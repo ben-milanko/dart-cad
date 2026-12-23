@@ -510,5 +510,16 @@
   "saveCopies": "コピーを保存",
   "discardMany": "{count, plural, =1{ドキュメントに未保存の変更があります。} other{{count} 件のドキュメントに未保存の変更があります。}}",
   "showInFolder": "フォルダーに表示",
-  "couldNotShowInFolder": "ファイルをフォルダーに表示できませんでした。"
+  "couldNotShowInFolder": "ファイルをフォルダーに表示できませんでした。",
+  "scanOpen": "開く",
+  "scanUnits": "ファイルの単位",
+  "scanUp": "上方向",
+  "scanSize": "サイズ: {size}",
+  "scanPoints": "{count, plural, other{{count} 点}}",
+  "scanTriangles": "{count, plural, other{{count} 個の三角形}}",
+  "scanThinned": "点が多すぎるため、{count} 点につき 1 点を表示しています。",
+  "scanCompressed": "圧縮された LAZ スキャンは開けません。LAS として書き出してください。",
+  "scanEmpty": "点が含まれていません。",
+  "scanUnreadable": "ファイルが破損しているか、DartCAD が対応していない種類のスキャンです。",
+  "scanKeepBeside": "このスキャンを図面と同じフォルダーに置いてください: {files}"
 }

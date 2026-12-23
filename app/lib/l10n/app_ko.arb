@@ -510,5 +510,16 @@
   "saveCopies": "사본 저장",
   "discardMany": "{count, plural, =1{한 문서에 저장되지 않은 변경 사항이 있습니다.} other{{count}개 문서에 저장되지 않은 변경 사항이 있습니다.}}",
   "showInFolder": "폴더에서 보기",
-  "couldNotShowInFolder": "폴더에서 파일을 표시할 수 없습니다."
+  "couldNotShowInFolder": "폴더에서 파일을 표시할 수 없습니다.",
+  "scanOpen": "열기",
+  "scanUnits": "파일의 단위",
+  "scanUp": "위쪽",
+  "scanSize": "크기: {size}",
+  "scanPoints": "{count, plural, other{점 {count}개}}",
+  "scanTriangles": "{count, plural, other{삼각형 {count}개}}",
+  "scanThinned": "점이 너무 많아 {count}개 중 1개만 표시합니다.",
+  "scanCompressed": "압축된 LAZ 스캔은 열 수 없습니다. LAS로 내보내세요.",
+  "scanEmpty": "파일에 점이 없습니다.",
+  "scanUnreadable": "파일이 손상되었거나 DartCAD가 모르는 종류의 스캔입니다.",
+  "scanKeepBeside": "이 스캔을 도면과 같은 폴더에 보관하세요: {files}"
 }

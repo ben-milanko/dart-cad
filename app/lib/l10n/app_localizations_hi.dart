@@ -1854,4 +1854,73 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'फ़ाइल को उसके फ़ोल्डर में नहीं दिखाया जा सका।';
+
+  @override
+  String get scanOpen => 'खोलें';
+
+  @override
+  String get scanUnits => 'फ़ाइल की इकाइयाँ';
+
+  @override
+  String get scanUp => 'ऊपर';
+
+  @override
+  String scanSize(String size) {
+    return 'आकार: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString बिंदु',
+      one: '$countString बिंदु',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString त्रिभुज',
+      one: '$countString त्रिभुज',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'बिंदु बहुत ज़्यादा हैं, इसलिए हर $countString में से 1 दिखाया गया है।';
+  }
+
+  @override
+  String get scanCompressed =>
+      'कंप्रेस किए गए LAZ स्कैन नहीं खुल सकते। इसे LAS के रूप में एक्सपोर्ट करें।';
+
+  @override
+  String get scanEmpty => 'इसमें कोई बिंदु नहीं है।';
+
+  @override
+  String get scanUnreadable =>
+      'फ़ाइल खराब है या ऐसा स्कैन है जिसे DartCAD नहीं जानता।';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'इस स्कैन को ड्रॉइंग वाले फ़ोल्डर में ही रखें: $files';
+  }
 }

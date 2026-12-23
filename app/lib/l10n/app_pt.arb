@@ -510,5 +510,16 @@
   "saveCopies": "Salvar cópias",
   "discardMany": "{count, plural, =1{Um documento tem alterações não salvas.} other{{count} documentos têm alterações não salvas.}}",
   "showInFolder": "Mostrar na pasta",
-  "couldNotShowInFolder": "Não foi possível mostrar o arquivo na pasta."
+  "couldNotShowInFolder": "Não foi possível mostrar o arquivo na pasta.",
+  "scanOpen": "Abrir",
+  "scanUnits": "Unidades do arquivo",
+  "scanUp": "Para cima",
+  "scanSize": "Tamanho: {size}",
+  "scanPoints": "{count, plural, one{{count} ponto} other{{count} pontos}}",
+  "scanTriangles": "{count, plural, one{{count} triângulo} other{{count} triângulos}}",
+  "scanThinned": "Há pontos demais, então 1 em cada {count} é mostrado.",
+  "scanCompressed": "Não é possível abrir digitalizações LAZ compactadas. Exporte como LAS.",
+  "scanEmpty": "Não há pontos no arquivo.",
+  "scanUnreadable": "Está danificado ou não é um tipo de digitalização que o DartCAD conhece.",
+  "scanKeepBeside": "Mantenha esta digitalização na mesma pasta do desenho: {files}"
 }

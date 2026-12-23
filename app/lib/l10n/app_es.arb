@@ -510,5 +510,16 @@
   "saveCopies": "Guardar copias",
   "discardMany": "{count, plural, =1{Un documento tiene cambios sin guardar.} other{{count} documentos tienen cambios sin guardar.}}",
   "showInFolder": "Mostrar en la carpeta",
-  "couldNotShowInFolder": "No se pudo mostrar el archivo en su carpeta."
+  "couldNotShowInFolder": "No se pudo mostrar el archivo en su carpeta.",
+  "scanOpen": "Abrir",
+  "scanUnits": "Unidades del archivo",
+  "scanUp": "Arriba",
+  "scanSize": "Tamaño: {size}",
+  "scanPoints": "{count, plural, =1{1 punto} other{{count} puntos}}",
+  "scanTriangles": "{count, plural, =1{1 triángulo} other{{count} triángulos}}",
+  "scanThinned": "Hay demasiados puntos, así que se muestra 1 de cada {count}.",
+  "scanCompressed": "No se pueden abrir escaneos LAZ comprimidos. Expórtalo como LAS.",
+  "scanEmpty": "No contiene ningún punto.",
+  "scanUnreadable": "Está dañado o no es un tipo de escaneo que DartCAD conozca.",
+  "scanKeepBeside": "Guarda este escaneo en la misma carpeta que el dibujo: {files}"
 }

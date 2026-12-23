@@ -1809,6 +1809,71 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => '无法在文件夹中显示该文件。';
+
+  @override
+  String get scanOpen => '打开';
+
+  @override
+  String get scanUnits => '文件中的单位';
+
+  @override
+  String get scanUp => '向上';
+
+  @override
+  String scanSize(String size) {
+    return '尺寸：$size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '点太多，因此每 $countString 个点显示 1 个。';
+  }
+
+  @override
+  String get scanCompressed => '无法打开压缩的 LAZ 扫描。请导出为 LAS。';
+
+  @override
+  String get scanEmpty => '文件中没有点。';
+
+  @override
+  String get scanUnreadable => '文件已损坏，或不是 DartCAD 支持的扫描类型。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '请将此扫描与图纸放在同一文件夹中：$files';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3612,4 +3677,69 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get couldNotShowInFolder => '無法在資料夾中顯示該檔案。';
+
+  @override
+  String get scanOpen => '開啟';
+
+  @override
+  String get scanUnits => '檔案中的單位';
+
+  @override
+  String get scanUp => '向上';
+
+  @override
+  String scanSize(String size) {
+    return '尺寸：$size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '點太多，因此每 $countString 個點顯示 1 個。';
+  }
+
+  @override
+  String get scanCompressed => '無法開啟壓縮的 LAZ 掃描。請匯出為 LAS。';
+
+  @override
+  String get scanEmpty => '檔案中沒有點。';
+
+  @override
+  String get scanUnreadable => '檔案已損毀，或不是 DartCAD 支援的掃描類型。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '請將此掃描與圖面放在同一資料夾中：$files';
+  }
 }

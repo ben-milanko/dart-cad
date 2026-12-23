@@ -510,5 +510,16 @@
   "saveCopies": "Zapisz kopie",
   "discardMany": "{count, plural, =1{Dokument ma niezapisane zmiany.} few{{count} dokumenty mają niezapisane zmiany.} many{{count} dokumentów ma niezapisane zmiany.} other{{count} dokumentów ma niezapisane zmiany.}}",
   "showInFolder": "Pokaż w folderze",
-  "couldNotShowInFolder": "Nie można pokazać pliku w folderze."
+  "couldNotShowInFolder": "Nie można pokazać pliku w folderze.",
+  "scanOpen": "Otwórz",
+  "scanUnits": "Jednostki w pliku",
+  "scanUp": "Góra",
+  "scanSize": "Rozmiar: {size}",
+  "scanPoints": "{count, plural, =1{1 punkt} few{{count} punkty} many{{count} punktów} other{{count} punktu}}",
+  "scanTriangles": "{count, plural, =1{1 trójkąt} few{{count} trójkąty} many{{count} trójkątów} other{{count} trójkąta}}",
+  "scanThinned": "Punktów jest za dużo, więc pokazywany jest 1 na {count}.",
+  "scanCompressed": "Nie można otworzyć skompresowanych skanów LAZ. Wyeksportuj skan jako LAS.",
+  "scanEmpty": "Nie ma w nim żadnych punktów.",
+  "scanUnreadable": "Plik jest uszkodzony lub nie jest skanem znanym DartCAD.",
+  "scanKeepBeside": "Trzymaj ten skan w tym samym folderze co rysunek: {files}"
 }

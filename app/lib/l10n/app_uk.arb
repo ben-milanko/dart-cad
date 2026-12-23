@@ -510,5 +510,16 @@
   "saveCopies": "Зберегти копії",
   "discardMany": "{count, plural, one{У {count} документі є незбережені зміни.} other{У {count} документах є незбережені зміни.}}",
   "showInFolder": "Показати в папці",
-  "couldNotShowInFolder": "Не вдалося показати файл у папці."
+  "couldNotShowInFolder": "Не вдалося показати файл у папці.",
+  "scanOpen": "Відкрити",
+  "scanUnits": "Одиниці у файлі",
+  "scanUp": "Верх",
+  "scanSize": "Розмір: {size}",
+  "scanPoints": "{count, plural, one{{count} точка} few{{count} точки} many{{count} точок} other{{count} точки}}",
+  "scanTriangles": "{count, plural, one{{count} трикутник} few{{count} трикутники} many{{count} трикутників} other{{count} трикутника}}",
+  "scanThinned": "Точок забагато, тому показано 1 з {count}.",
+  "scanCompressed": "Стиснені скани LAZ відкрити не можна. Експортуйте скан у LAS.",
+  "scanEmpty": "У файлі немає точок.",
+  "scanUnreadable": "Файл пошкоджено або це невідомий DartCAD вид скану.",
+  "scanKeepBeside": "Зберігайте цей скан в одній папці з кресленням: {files}"
 }

@@ -1851,6 +1851,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get scanOpen => 'Open';
+
+  @override
+  String get scanUnits => 'Units in the file';
+
+  @override
+  String get scanUp => 'Up';
+
+  @override
+  String scanSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '1 triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'There are too many points, so 1 in $countString is shown.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Compressed LAZ scans can’t be opened. Export it as LAS.';
+
+  @override
+  String get scanEmpty => 'There are no points in it.';
+
+  @override
+  String get scanUnreadable =>
+      'It is damaged, or not a kind of scan DartCAD knows.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Keep this scan in the same folder as the drawing: $files';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3696,6 +3765,75 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get scanOpen => 'Open';
+
+  @override
+  String get scanUnits => 'Units in the file';
+
+  @override
+  String get scanUp => 'Up';
+
+  @override
+  String scanSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '1 triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'There are too many points, so 1 in $countString is shown.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Compressed LAZ scans can’t be opened. Export it as LAS.';
+
+  @override
+  String get scanEmpty => 'There are no points in it.';
+
+  @override
+  String get scanUnreadable =>
+      'It is damaged, or not a kind of scan DartCAD knows.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Keep this scan in the same folder as the drawing: $files';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5541,4 +5679,73 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get scanOpen => 'Open';
+
+  @override
+  String get scanUnits => 'Units in the file';
+
+  @override
+  String get scanUp => 'Up';
+
+  @override
+  String scanSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '1 triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'There are too many points, so 1 in $countString is shown.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Compressed LAZ scans can’t be opened. Export it as LAS.';
+
+  @override
+  String get scanEmpty => 'There are no points in it.';
+
+  @override
+  String get scanUnreadable =>
+      'It is damaged, or not a kind of scan DartCAD knows.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Keep this scan in the same folder as the drawing: $files';
+  }
 }

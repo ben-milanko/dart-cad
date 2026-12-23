@@ -1865,4 +1865,73 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Não foi possível mostrar o arquivo na pasta.';
+
+  @override
+  String get scanOpen => 'Abrir';
+
+  @override
+  String get scanUnits => 'Unidades do arquivo';
+
+  @override
+  String get scanUp => 'Para cima';
+
+  @override
+  String scanSize(String size) {
+    return 'Tamanho: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pontos',
+      one: '$countString ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triângulos',
+      one: '$countString triângulo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Há pontos demais, então 1 em cada $countString é mostrado.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Não é possível abrir digitalizações LAZ compactadas. Exporte como LAS.';
+
+  @override
+  String get scanEmpty => 'Não há pontos no arquivo.';
+
+  @override
+  String get scanUnreadable =>
+      'Está danificado ou não é um tipo de digitalização que o DartCAD conhece.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Mantenha esta digitalização na mesma pasta do desenho: $files';
+  }
 }
