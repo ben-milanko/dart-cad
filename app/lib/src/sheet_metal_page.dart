@@ -151,7 +151,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         _askExport();
       // The main window starts one, before this page.
       case SheetTool.newPart:
-      case SheetTool.flange || SheetTool.hem || SheetTool.jog:
+      case SheetTool.flange || SheetTool.hem:
+      case SheetTool.jog || SheetTool.bend:
     }
   }
 
@@ -159,11 +160,13 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     _tool = null;
     switch (tool) {
       case SheetTool.hem:
-        _m.addHem(e.path, e.edge);
+        _m.addHem(e.path, e.edge, along: e);
       case SheetTool.jog:
         _m.addJog(e.path, e.edge);
+      case SheetTool.bend:
+        _m.addBend(e.path, e.edge);
       default:
-        _m.addFlange(e.path, e.edge);
+        _m.addFlange(e.path, e.edge, along: e);
     }
     _view.selected = null;
   }
@@ -502,6 +505,7 @@ class _Panel extends StatelessWidget {
                 HoleSize.of(outline),
                 field,
               ),
+              FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
               OtherShape() => _named(step, number, row),
             },
@@ -544,7 +548,12 @@ class _Panel extends StatelessWidget {
                   for (final b in flat.bends)
                     DataRow(
                       cells: [
-                        DataCell(Text('${m.numberOf(m.stepAt(b.path))}')),
+                        DataCell(
+                          Text(switch (m.numberOf(m.stepOfBend(b))) {
+                            final n when b.fold != null => l.sheetBend(n),
+                            final n => '$n',
+                          }),
+                        ),
                         DataCell(
                           Text(
                             '${deg(b.angle)} ${b.down ? l.sheetDown : l.sheetUp}',
@@ -809,16 +818,10 @@ class _Panel extends StatelessWidget {
       },
       row(
         l.sheetDirection,
-        DropdownButton<bool>(
-          isExpanded: true,
-          isDense: true,
-          underline: const SizedBox.shrink(),
-          value: form.down,
-          items: [
-            DropdownMenuItem(value: false, child: Text(l.sheetUp)),
-            DropdownMenuItem(value: true, child: Text(l.sheetDown)),
-          ],
-          onChanged: (v) => m.updateForm(
+        _upOrDown(
+          l,
+          form.down,
+          (v) => m.updateForm(
             (_) => switch (form) {
               SheetStamp() => form.copyWith(down: v),
               SheetLouvre() => form.copyWith(down: v),
@@ -833,6 +836,70 @@ class _Panel extends StatelessWidget {
           value: form.open,
           onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
         ),
+    ];
+  }
+
+  static Widget _upOrDown(
+    AppLocalizations l,
+    bool down,
+    ValueChanged<bool> set,
+  ) => DropdownButton<bool>(
+    isExpanded: true,
+    isDense: true,
+    underline: const SizedBox.shrink(),
+    value: down,
+    items: [
+      DropdownMenuItem(value: false, child: Text(l.sheetUp)),
+      DropdownMenuItem(value: true, child: Text(l.sheetDown)),
+    ],
+    onChanged: (v) => set(v!),
+  );
+
+  /// The sizes of a bend across a piece.
+  List<Widget> _bend(
+    AppLocalizations l,
+    SheetFold f,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    Widget Function(String, Widget) row,
+  ) {
+    const degree = math.pi / 180;
+    Widget number(
+      String label,
+      double value,
+      SheetFold Function(double) apply,
+    ) => field(
+      label,
+      value,
+      (v) => m.updateBend((_) => apply(v)),
+      key: m.step.id,
+    );
+    return [
+      number(l.sheetFromEdge, f.distance, (v) => f.copyWith(distance: v)),
+      number(
+        l.propRotation,
+        f.rotation / degree,
+        (v) => f.copyWith(rotation: v * degree),
+      ),
+      number(
+        l.propAngle,
+        f.angle / degree,
+        (v) => f.copyWith(angle: v * degree),
+      ),
+      number(
+        l.sheetBendRadius,
+        f.radius ?? m.part.radius,
+        (v) => f.copyWith(radius: v),
+      ),
+      row(
+        l.sheetDirection,
+        _upOrDown(l, f.down, (v) => m.updateBend((_) => f.copyWith(down: v))),
+      ),
+      SwitchListTile(
+        dense: true,
+        title: Text(l.sheetUnbend),
+        value: f.unbent,
+        onChanged: (v) => m.updateBend((_) => f.copyWith(unbent: v)),
+      ),
     ];
   }
 

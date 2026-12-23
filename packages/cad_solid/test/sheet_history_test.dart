@@ -189,6 +189,20 @@ void main() {
 
     final again = SheetHistory.fromJson(jsonDecode(jsonEncode(h.toJson())));
     expect(text(again.build().part), text(h.build().part));
+    // With a wall that has one already.
+    final whole = edit(
+      h,
+      (p) => p.addFlange(
+        const SheetFlange(
+          edge: 2,
+          length: 30,
+          startInset: 5,
+          endInset: 60,
+          folds: [SheetFold(edge: 2, distance: 10)],
+        ),
+      ),
+    );
+    expect(whole.steps.last.shape, isA<FoldShape>());
     final bent = SheetHistory.of(plate().addFold(fold));
     expect(bent.steps.last.shape, isA<FoldShape>());
 
