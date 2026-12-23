@@ -2683,4 +2683,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get threadRemove => 'Убрать резьбу';
+
+  @override
+  String get devTools => 'Инструменты разработчика';
 }

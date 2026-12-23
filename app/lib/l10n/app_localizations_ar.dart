@@ -2686,4 +2686,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get threadRemove => 'إزالة السن اللولبي';
+
+  @override
+  String get devTools => 'أدوات المطوّر';
 }

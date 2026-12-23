@@ -744,5 +744,6 @@
   "threadSize": "Thread size",
   "threadPitch": "Pitch",
   "threadWhole": "Whole length",
-  "threadRemove": "Remove thread"
+  "threadRemove": "Remove thread",
+  "devTools": "Developer tools"
 }

@@ -4603,6 +4603,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove thread'**
   String get threadRemove;
+
+  /// Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools'**
+  String get devTools;
 }
 
 class _AppLocalizationsDelegate

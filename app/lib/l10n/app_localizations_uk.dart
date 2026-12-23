@@ -2685,4 +2685,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get threadRemove => 'Прибрати різьбу';
+
+  @override
+  String get devTools => 'Інструменти розробника';
 }

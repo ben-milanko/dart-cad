@@ -312,6 +312,7 @@ final List<RibbonTab> ribbonTabs = [
           'BLOCKS',
           'XREF',
           '_commandLine',
+          'DEVTOOLS',
           '_resetPanels',
         ],
       ),

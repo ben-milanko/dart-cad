@@ -2658,4 +2658,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get threadRemove => 'Rimuovi filettatura';
+
+  @override
+  String get devTools => 'Strumenti per sviluppatori';
 }

@@ -470,6 +470,19 @@ place and scale, so a part that grows a lot can need its views moved apart.
 A new hole or flange shows but gets no dimensions by itself. In a DGN file,
 which can't hold parts, the drawing stays as it is.
 
+## Developer tools
+
+For finding out why something is slow or went wrong. Press F12, or choose
+Developer tools in the File menu.
+
+- **Speed** shows the frame rate of the last movement, how long each frame took
+  to build and to draw, memory, how long the parts of the viewer take, whether
+  the 3D view is drawn by the graphics card, and facts on the drawing.
+  Show over the window keeps the frame rate in sight on every page.
+- **Log** has errors, slow work, files opened and the lines of the command line.
+- Copy report and Save report put all of it in one text. It can hold file names
+  and what was typed, and stays on the computer until you share it.
+
 ## AI agents
 
 An AI agent on the same computer, such as Claude Code, can draw with you over
@@ -484,6 +497,7 @@ desktop only.
 - It can also use dialogs, panels, menus and pages, and click and drag in the
   view. Questions such as whether to discard changes are left to you.
 - What it does shows in the window as it happens, and is undone as usual.
+- It can read the developer tools: times, errors and the log.
 - It can read a 3D part as steps with their sizes and named sizes, and change
   them. A step that would no longer fit is refused.
 - It opens, saves and exports files by their path, in place of the file dialog.
