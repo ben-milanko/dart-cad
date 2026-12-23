@@ -216,7 +216,10 @@ void main() {
     await t.pump();
     expect(find.text('Only in Plan'), findsOneWidget);
 
-    await t.tap(find.byTooltip('Freeze in this viewport').last);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: t.getCenter(find.text('A')));
+    await t.pump();
+    await t.tap(find.byTooltip('Freeze in this viewport'));
     // The row waits for a second click.
     await t.pump(kDoubleTapTimeout);
     expect(c.viewports.last.frozenLayers, ['A']);
@@ -238,6 +241,7 @@ void main() {
     expect(c.viewports.first.layerLooks, isEmpty);
     await color('Same as the layer');
     expect(c.viewports.last.layerLooks, isEmpty);
+    await mouse.removePointer();
     debugDefaultTargetPlatformOverride = null;
   });
 }
