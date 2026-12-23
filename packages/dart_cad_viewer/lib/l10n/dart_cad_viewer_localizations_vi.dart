@@ -2677,6 +2677,17 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       'Hai hình chiếu này không có hướng chung để căn chỉnh.';
 
   @override
+  String get selectLayerObjects => 'Chọn các đối tượng của lớp';
+
+  @override
+  String get zoomToLayer => 'Thu phóng đến lớp';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Không có gì trên lớp $layer để hiển thị hoặc chọn ở đây.';
+  }
+
+  @override
   String get commandViewDetail => 'Hình trích';
 
   @override

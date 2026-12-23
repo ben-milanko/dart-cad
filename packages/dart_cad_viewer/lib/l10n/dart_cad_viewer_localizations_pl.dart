@@ -2691,6 +2691,17 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Te dwa widoki nie mają wspólnego kierunku do wyrównania.';
 
   @override
+  String get selectLayerObjects => 'Zaznacz jej obiekty';
+
+  @override
+  String get zoomToLayer => 'Powiększ do warstwy';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Na warstwie $layer nie ma tu nic do pokazania ani zaznaczenia.';
+  }
+
+  @override
   String get commandViewDetail => 'Widok szczegółu';
 
   @override

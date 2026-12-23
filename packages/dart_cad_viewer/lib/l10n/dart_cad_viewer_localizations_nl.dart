@@ -2718,6 +2718,17 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
       'Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen.';
 
   @override
+  String get selectLayerObjects => 'Objecten erop selecteren';
+
+  @override
+  String get zoomToLayer => 'Naar laag zoomen';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Op laag $layer is hier niets te tonen of te selecteren.';
+  }
+
+  @override
   String get commandViewDetail => 'Detailaanzicht';
 
   @override

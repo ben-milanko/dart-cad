@@ -2731,6 +2731,17 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
       'Estas dos vistas no tienen ninguna dirección en común para alinearlas.';
 
   @override
+  String get selectLayerObjects => 'Seleccionar sus objetos';
+
+  @override
+  String get zoomToLayer => 'Ampliar a la capa';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'No hay nada en la capa $layer que mostrar o seleccionar aquí.';
+  }
+
+  @override
   String get commandViewDetail => 'Vista de detalle';
 
   @override

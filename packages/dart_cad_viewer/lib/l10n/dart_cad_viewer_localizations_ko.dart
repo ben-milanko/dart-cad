@@ -2574,6 +2574,17 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get noteViewportsNotInLine => '이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다.';
 
   @override
+  String get selectLayerObjects => '이 레이어의 객체 선택';
+
+  @override
+  String get zoomToLayer => '레이어로 확대';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '레이어 $layer에 여기서 표시하거나 선택할 것이 없습니다.';
+  }
+
+  @override
   String get commandViewDetail => '상세 뷰';
 
   @override

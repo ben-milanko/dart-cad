@@ -2706,6 +2706,17 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       'These two views have no direction in common to line up.';
 
   @override
+  String get selectLayerObjects => 'Select its objects';
+
+  @override
+  String get zoomToLayer => 'Zoom to layer';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Nothing on layer $layer to show or select here.';
+  }
+
+  @override
   String get commandViewDetail => 'Detail view';
 
   @override
@@ -5455,6 +5466,17 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       'These two views have no direction in common to line up.';
 
   @override
+  String get selectLayerObjects => 'Select its objects';
+
+  @override
+  String get zoomToLayer => 'Zoom to layer';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Nothing on layer $layer to show or select here.';
+  }
+
+  @override
   String get commandViewDetail => 'Detail view';
 
   @override
@@ -8202,6 +8224,17 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewportsNotInLine =>
       'These two views have no direction in common to line up.';
+
+  @override
+  String get selectLayerObjects => 'Select its objects';
+
+  @override
+  String get zoomToLayer => 'Zoom to layer';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Nothing on layer $layer to show or select here.';
+  }
 
   @override
   String get commandViewDetail => 'Detail view';

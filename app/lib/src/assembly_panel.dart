@@ -29,6 +29,13 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
 
   AssemblyModel get _m => widget.model;
 
+  /// [row], which lights up the parts it is about.
+  Widget _lit(List<ScenePart> parts, Widget row) => CadHighlightRegion(
+    controller: _m.scene.drawing,
+    highlight: () => CadHighlight(objects: [for (final p in parts) p.insert]),
+    child: row,
+  );
+
   String _name(ScenePart p) =>
       p.name ?? appL10n(context).assemblyPart(p.number);
 
@@ -149,20 +156,23 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
                 if (_m.fits.isNotEmpty) ...[
                   PanelHeader(l.assemblyFits),
                   for (final f in _m.fits) ...[
-                    ListTile(
-                      dense: true,
-                      visualDensity: VisualDensity.compact,
-                      selected: f.mate.id == _m.current?.mate.id,
-                      contentPadding: const EdgeInsetsDirectional.only(
-                        start: 16,
-                        end: 4,
-                      ),
-                      title: Text('${_name(f.a)} + ${_name(f.b)}'),
-                      onTap: () => _m.current = f,
-                      trailing: IconButton(
-                        tooltip: l.assemblyRemoveFit,
-                        icon: const Icon(Icons.link_off, size: 16),
-                        onPressed: () => _m.removeFit(f),
+                    _lit(
+                      [f.a, f.b],
+                      ListTile(
+                        dense: true,
+                        visualDensity: VisualDensity.compact,
+                        selected: f.mate.id == _m.current?.mate.id,
+                        contentPadding: const EdgeInsetsDirectional.only(
+                          start: 16,
+                          end: 4,
+                        ),
+                        title: Text('${_name(f.a)} + ${_name(f.b)}'),
+                        onTap: () => _m.current = f,
+                        trailing: IconButton(
+                          tooltip: l.assemblyRemoveFit,
+                          icon: const Icon(Icons.link_off, size: 16),
+                          onPressed: () => _m.removeFit(f),
+                        ),
                       ),
                     ),
                     if (f.mate.id == _m.current?.mate.id) ...[
@@ -204,13 +214,18 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
                   ),
                   if (_m.unsure > 0) _text(l.assemblyUnsure(_m.unsure)),
                   for (final (a, b, c) in found)
-                    ListTile(
-                      dense: true,
-                      title: Text('${_name(a)} + ${_name(b)}'),
-                      subtitle: Text(
-                        l.assemblyDepth(_m.scene.drawing.formatLength(c.depth)),
+                    _lit(
+                      [a, b],
+                      ListTile(
+                        dense: true,
+                        title: Text('${_name(a)} + ${_name(b)}'),
+                        subtitle: Text(
+                          l.assemblyDepth(
+                            _m.scene.drawing.formatLength(c.depth),
+                          ),
+                        ),
+                        onTap: () => _m.show(c, a, b),
                       ),
-                      onTap: () => _m.show(c, a, b),
                     ),
                 ],
                 PanelHeader(

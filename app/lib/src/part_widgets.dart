@@ -446,17 +446,26 @@ class PanelRow extends StatelessWidget {
 
 /// A setting that is on or off, changed by a click anywhere on its label too.
 class PanelToggle extends StatelessWidget {
-  const PanelToggle(this.label, this.value, this.onChanged, {super.key});
+  const PanelToggle(
+    this.label,
+    this.value,
+    this.onChanged, {
+    super.key,
+    this.share = 5 / 9,
+  });
 
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
 
+  /// See [PropertyRow.share].
+  final double share;
+
   @override
   Widget build(BuildContext context) => PropertyRow(
     label,
     OnOff(value: value, onChanged: onChanged),
-    share: 5 / 9,
+    share: share,
     onLabelTap: () => onChanged(!value),
   );
 }
@@ -655,3 +664,46 @@ class _NumberFieldState extends State<NumberField> {
     onSubmitted: (_) => _commit(),
   );
 }
+
+/// Asks for one of [choices], each with what it is called. Null when
+/// cancelled.
+Future<T?> askChoice<T>(
+  BuildContext context, {
+  required String title,
+  required List<(String, T)> choices,
+}) => showDialog<T>(
+  context: context,
+  builder: (context) {
+    final sizes = CadDensity.of(context);
+    return CadAlertDialog(
+      title: Text(title),
+      content: SizedBox(
+        width: 260,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (label, value) in choices)
+                InkWell(
+                  borderRadius: BorderRadius.circular(sizes.radius),
+                  onTap: () => Navigator.pop(context, value),
+                  child: Container(
+                    constraints: BoxConstraints(minHeight: sizes.menuRow),
+                    padding: EdgeInsets.symmetric(horizontal: sizes.padding),
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(label),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(appL10n(context).cancel),
+        ),
+      ],
+    );
+  },
+);

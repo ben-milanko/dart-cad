@@ -2738,6 +2738,17 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Queste due viste non hanno una direzione in comune su cui allinearle.';
 
   @override
+  String get selectLayerObjects => 'Seleziona i suoi oggetti';
+
+  @override
+  String get zoomToLayer => 'Zoom sul layer';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Qui non c’è nulla da mostrare o selezionare sul layer $layer.';
+  }
+
+  @override
   String get commandViewDetail => 'Vista di dettaglio';
 
   @override

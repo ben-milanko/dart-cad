@@ -627,11 +627,16 @@ extension _Cutting on SheetMetalPart {
 
   /// The mesh of what is left of the cells.
   TriMesh _cutMesh(double tolerance, double fold) {
-    final cut = _cut!;
-    final (cells, places, frames) = _cells(fold, tolerance: tolerance);
     // Cutting triangles at a slant can put points very close together. Those
     // that belong together are the same to the last few digits.
     final b = MeshBuilder(weld: 1e-9);
+    _cutMeshInto(b, tolerance, fold);
+    return b.build();
+  }
+
+  void _cutMeshInto(MeshBuilder b, double tolerance, double fold) {
+    final cut = _cut!;
+    final (cells, places, frames) = _cells(fold, tolerance: tolerance);
     // Straight sided, with the same points on both sides of every joint.
     final regions = [
       for (final list in cut.regions)
@@ -655,6 +660,7 @@ extension _Cutting on SheetMetalPart {
       }
     }
     for (final (i, cell) in cells.indexed) {
+      b.nextPlace();
       final forms = cell.piece?.forms ?? const <SheetForm>[];
       final rims = [for (final g in forms) g.rim(tolerance: tolerance)];
       final place = places[i];
@@ -742,7 +748,6 @@ extension _Cutting on SheetMetalPart {
         );
       }
     }
-    return b.build();
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/solids_page.dart';
 import 'package:dartcad/src/workshop_drawing.dart';
 import 'package:flutter/rendering.dart';
+import 'package:dartcad/src/part_widgets.dart' show PanelToggle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,7 +31,7 @@ Future<void> _menu(WidgetTester t) async {
 }
 
 Future<void> _type(WidgetTester t, String label, String text) async {
-  await t.enterText(find.widgetWithText(TextField, label), text);
+  await t.enterText(inRow<TextField>(label), text);
   await t.pump();
 }
 
@@ -188,10 +189,8 @@ void main() {
     await _leave(t);
     await _menu(t);
     if (!t
-        .widget<CheckboxListTile>(
-          find.widgetWithText(CheckboxListTile, 'Dimensions'),
-        )
-        .value!) {
+        .widget<PanelToggle>(find.widgetWithText(PanelToggle, 'Dimensions'))
+        .value) {
       await t.ensureVisible(find.text('Dimensions'));
       await t.tap(find.text('Dimensions'));
       await t.pump();
@@ -259,10 +258,8 @@ void main() {
     await _type(t, 'Title', '');
     await t.ensureVisible(find.text('Dimensions'));
     if (!t
-        .widget<CheckboxListTile>(
-          find.widgetWithText(CheckboxListTile, 'Dimensions'),
-        )
-        .value!) {
+        .widget<PanelToggle>(find.widgetWithText(PanelToggle, 'Dimensions'))
+        .value) {
       await t.tap(find.text('Dimensions'));
       await t.pump();
     }
