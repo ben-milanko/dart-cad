@@ -751,5 +751,13 @@
   "noteScanNoPart": "لا توجد قطعة قرب المسح",
   "scanLegendInside": "داخل",
   "scanLegendOutside": "خارج",
-  "scanLegendFar": "الرمادي ليس قرب أي قطعة"
+  "scanLegendFar": "الرمادي ليس قرب أي قطعة",
+  "commandViewEdit": "تعديل المسقط",
+  "helpViewEdit": "تغيير خطوط المساقط ثنائية الأبعاد ومقياسها",
+  "promptSelectViews": "حدد المساقط ثنائية الأبعاد",
+  "promptEditView": "اختر ما تريد تغييره، أو اضغط Enter للإنهاء",
+  "noteNoViews": "لا يوجد بين هذه العناصر مسقط ثنائي الأبعاد لأجزاء ثلاثية الأبعاد",
+  "noteCenterLinesOn": "ستظهر خطوط المركز",
+  "noteCenterLinesOff": "لن تظهر خطوط المركز",
+  "keywordCenterLines": "خطوط المركز"
 }

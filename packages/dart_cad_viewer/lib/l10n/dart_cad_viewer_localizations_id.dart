@@ -2622,4 +2622,30 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => 'Abu-abu tidak dekat dengan komponen';
+
+  @override
+  String get commandViewEdit => 'Edit tampak';
+
+  @override
+  String get helpViewEdit => 'Ubah garis dan skala tampak 2D';
+
+  @override
+  String get promptSelectViews => 'Pilih tampak 2D';
+
+  @override
+  String get promptEditView =>
+      'Pilih yang akan diubah, atau tekan Enter untuk selesai';
+
+  @override
+  String get noteNoViews =>
+      'Tidak ada tampak 2D dari bagian 3D di antara objek ini';
+
+  @override
+  String get noteCenterLinesOn => 'Garis sumbu akan ditampilkan';
+
+  @override
+  String get noteCenterLinesOff => 'Garis sumbu tidak akan ditampilkan';
+
+  @override
+  String get keywordCenterLines => 'Garis sumbu';
 }

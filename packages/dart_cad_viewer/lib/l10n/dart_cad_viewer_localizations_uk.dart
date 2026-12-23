@@ -2624,4 +2624,29 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => 'Сіре не поруч із деталлю';
+
+  @override
+  String get commandViewEdit => 'Змінити вигляд';
+
+  @override
+  String get helpViewEdit => 'Змінити лінії та масштаб 2D-виглядів';
+
+  @override
+  String get promptSelectViews => 'Виберіть 2D-вигляди';
+
+  @override
+  String get promptEditView =>
+      'Виберіть, що змінити, або натисніть Enter, щоб завершити';
+
+  @override
+  String get noteNoViews => 'Серед цих об’єктів немає 2D-вигляду 3D-деталей';
+
+  @override
+  String get noteCenterLinesOn => 'Осьові лінії буде показано';
+
+  @override
+  String get noteCenterLinesOff => 'Осьові лінії не буде показано';
+
+  @override
+  String get keywordCenterLines => 'Осьові лінії';
 }

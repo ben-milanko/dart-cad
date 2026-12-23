@@ -2651,4 +2651,30 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => 'Grijs is niet in de buurt van een onderdeel';
+
+  @override
+  String get commandViewEdit => 'Aanzicht bewerken';
+
+  @override
+  String get helpViewEdit =>
+      'De lijnen en de schaal van 2D-aanzichten wijzigen';
+
+  @override
+  String get promptSelectViews => 'Selecteer 2D-aanzichten';
+
+  @override
+  String get promptEditView =>
+      'Kies wat u wilt wijzigen of druk op Enter om te stoppen';
+
+  @override
+  String get noteNoViews => 'Hier zit geen 2D-aanzicht van 3D-onderdelen bij';
+
+  @override
+  String get noteCenterLinesOn => 'Hartlijnen worden getoond';
+
+  @override
+  String get noteCenterLinesOff => 'Hartlijnen worden niet getoond';
+
+  @override
+  String get keywordCenterLines => 'Hartlijnen';
 }

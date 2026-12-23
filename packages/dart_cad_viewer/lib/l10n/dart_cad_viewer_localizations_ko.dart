@@ -2513,4 +2513,28 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => '회색은 부품 가까이에 있지 않습니다';
+
+  @override
+  String get commandViewEdit => '뷰 편집';
+
+  @override
+  String get helpViewEdit => '2D 뷰의 선과 축척 변경';
+
+  @override
+  String get promptSelectViews => '2D 뷰 선택';
+
+  @override
+  String get promptEditView => '변경할 항목을 선택하거나 Enter 키를 눌러 마침';
+
+  @override
+  String get noteNoViews => '이 중에 3D 부품의 2D 뷰가 없습니다';
+
+  @override
+  String get noteCenterLinesOn => '중심선이 표시됩니다';
+
+  @override
+  String get noteCenterLinesOff => '중심선이 표시되지 않습니다';
+
+  @override
+  String get keywordCenterLines => '중심선';
 }

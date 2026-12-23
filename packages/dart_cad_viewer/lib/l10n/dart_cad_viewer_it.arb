@@ -751,5 +751,13 @@
   "noteScanNoPart": "Nessuna parte è vicina alla scansione",
   "scanLegendInside": "Dentro",
   "scanLegendOutside": "Fuori",
-  "scanLegendFar": "Il grigio non è vicino a una parte"
+  "scanLegendFar": "Il grigio non è vicino a una parte",
+  "commandViewEdit": "Modifica vista",
+  "helpViewEdit": "Cambia le linee e la scala delle viste 2D",
+  "promptSelectViews": "Selezionare viste 2D",
+  "promptEditView": "Scegliere cosa cambiare o premere Invio per terminare",
+  "noteNoViews": "Tra questi oggetti non c’è alcuna vista 2D di parti 3D",
+  "noteCenterLinesOn": "Gli assi saranno visibili",
+  "noteCenterLinesOff": "Gli assi non saranno visibili",
+  "keywordCenterLines": "Assi"
 }

@@ -751,5 +751,13 @@
   "noteScanNoPart": "Taramanın yakınında parça yok",
   "scanLegendInside": "İçeride",
   "scanLegendOutside": "Dışarıda",
-  "scanLegendFar": "Gri, bir parçanın yakınında değil"
+  "scanLegendFar": "Gri, bir parçanın yakınında değil",
+  "commandViewEdit": "Görünüşü düzenle",
+  "helpViewEdit": "2B görünüşlerin çizgilerini ve ölçeğini değiştir",
+  "promptSelectViews": "2B görünüşleri seçin",
+  "promptEditView": "Neyin değişeceğini seçin veya bitirmek için Enter tuşuna basın",
+  "noteNoViews": "Bunların arasında 3B parçaların 2B görünüşü yok",
+  "noteCenterLinesOn": "Eksen çizgileri gösterilecek",
+  "noteCenterLinesOff": "Eksen çizgileri gösterilmeyecek",
+  "keywordCenterLines": "Eksen çizgileri"
 }

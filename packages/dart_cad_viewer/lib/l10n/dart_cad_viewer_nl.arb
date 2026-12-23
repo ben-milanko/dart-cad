@@ -751,5 +751,13 @@
   "noteScanNoPart": "Geen onderdeel is in de buurt van de scan",
   "scanLegendInside": "Binnen",
   "scanLegendOutside": "Buiten",
-  "scanLegendFar": "Grijs is niet in de buurt van een onderdeel"
+  "scanLegendFar": "Grijs is niet in de buurt van een onderdeel",
+  "commandViewEdit": "Aanzicht bewerken",
+  "helpViewEdit": "De lijnen en de schaal van 2D-aanzichten wijzigen",
+  "promptSelectViews": "Selecteer 2D-aanzichten",
+  "promptEditView": "Kies wat u wilt wijzigen of druk op Enter om te stoppen",
+  "noteNoViews": "Hier zit geen 2D-aanzicht van 3D-onderdelen bij",
+  "noteCenterLinesOn": "Hartlijnen worden getoond",
+  "noteCenterLinesOff": "Hartlijnen worden niet getoond",
+  "keywordCenterLines": "Hartlijnen"
 }

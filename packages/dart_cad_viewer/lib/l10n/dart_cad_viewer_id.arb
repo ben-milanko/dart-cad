@@ -751,5 +751,13 @@
   "noteScanNoPart": "Tidak ada komponen di dekat pindaian",
   "scanLegendInside": "Di dalam",
   "scanLegendOutside": "Di luar",
-  "scanLegendFar": "Abu-abu tidak dekat dengan komponen"
+  "scanLegendFar": "Abu-abu tidak dekat dengan komponen",
+  "commandViewEdit": "Edit tampak",
+  "helpViewEdit": "Ubah garis dan skala tampak 2D",
+  "promptSelectViews": "Pilih tampak 2D",
+  "promptEditView": "Pilih yang akan diubah, atau tekan Enter untuk selesai",
+  "noteNoViews": "Tidak ada tampak 2D dari bagian 3D di antara objek ini",
+  "noteCenterLinesOn": "Garis sumbu akan ditampilkan",
+  "noteCenterLinesOff": "Garis sumbu tidak akan ditampilkan",
+  "keywordCenterLines": "Garis sumbu"
 }

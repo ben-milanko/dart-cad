@@ -751,5 +751,13 @@
   "noteScanNoPart": "掃描附近沒有零件",
   "scanLegendInside": "內側",
   "scanLegendOutside": "外側",
-  "scanLegendFar": "灰色表示不在零件附近"
+  "scanLegendFar": "灰色表示不在零件附近",
+  "commandViewEdit": "編輯視圖",
+  "helpViewEdit": "變更 2D 視圖的線和比例",
+  "promptSelectViews": "選取 2D 視圖",
+  "promptEditView": "選擇要變更的內容，或按 Enter 鍵結束",
+  "noteNoViews": "這些物件中沒有 3D 零件的 2D 視圖",
+  "noteCenterLinesOn": "將顯示中心線",
+  "noteCenterLinesOff": "將不顯示中心線",
+  "keywordCenterLines": "中心線"
 }

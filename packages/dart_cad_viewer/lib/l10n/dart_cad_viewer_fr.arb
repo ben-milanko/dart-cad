@@ -751,5 +751,13 @@
   "noteScanNoPart": "Aucune pièce n'est près du scan",
   "scanLegendInside": "Dedans",
   "scanLegendOutside": "Dehors",
-  "scanLegendFar": "Le gris n'est près d'aucune pièce"
+  "scanLegendFar": "Le gris n'est près d'aucune pièce",
+  "commandViewEdit": "Modifier la vue",
+  "helpViewEdit": "Modifier les lignes et l’échelle des vues 2D",
+  "promptSelectViews": "Sélectionnez des vues 2D",
+  "promptEditView": "Choisissez quoi modifier ou appuyez sur Entrée pour terminer",
+  "noteNoViews": "Il n’y a aucune vue 2D de pièces 3D parmi ces objets",
+  "noteCenterLinesOn": "Les axes seront affichés",
+  "noteCenterLinesOff": "Les axes ne seront pas affichés",
+  "keywordCenterLines": "Axes"
 }
