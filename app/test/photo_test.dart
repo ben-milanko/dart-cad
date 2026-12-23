@@ -8,7 +8,7 @@ import 'package:cad_trace/cad_trace.dart';
 import 'package:dartcad/src/photo_page.dart';
 import 'package:dartcad/src/photo_trace.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
-import 'package:dartcad/src/sketch_page.dart';
+import 'package:dartcad/src/sketch_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -146,7 +146,7 @@ void main() {
     expect(sizes(), matches(r'^120 × 80 mm\n1 × Ø6\.[456]$'));
 
     await press(t, 'Make sheet metal part');
-    final sketch = t.widget<SketchPage>(find.byType(SketchPage)).model.sketch;
+    final sketch = t.widget<SketchView>(find.byType(SketchView)).model.sketch;
     // The one round hole, and the bracket's own sides and slot.
     expect(sketch.curves, hasLength(1 + 7 + 4 + 4));
     await t.tap(find.text('Finish'));

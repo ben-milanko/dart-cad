@@ -3923,6 +3923,11 @@ class CadViewController extends ChangeNotifier {
   /// shows outside the drawing (a dialog or a page of its own).
   final Map<String, void Function()> hostCommands = {};
 
+  /// Asked before a command starts, by upper-case name or alias, by what the
+  /// host app has open over the drawing. True when that has dealt with it, or
+  /// it isn't to start. Not asked about zooming.
+  bool Function(String name)? beforeCommand;
+
   /// Runs a typed command name or alias. Returns false when unknown.
   bool runCommand(String name) {
     final n = name.trim().toUpperCase();
@@ -3930,6 +3935,7 @@ class CadViewController extends ChangeNotifier {
       lastCommand = n;
       return true;
     }
+    if (beforeCommand?.call(n) ?? false) return true;
     switch (n) {
       case 'U' || 'UNDO':
         _log(strings.historyCommand('UNDO'));

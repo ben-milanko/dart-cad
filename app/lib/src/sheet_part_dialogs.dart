@@ -25,7 +25,7 @@ extension SheetPartOutput on SheetMetalModel {
 Future<void> editSheetSketch(BuildContext context, SheetMetalModel m) async {
   final path = m.selected;
   final step = m.step;
-  final model = _sketchModel(m, m.sketch);
+  final model = sheetSketchModel(m, m.sketch);
   await Navigator.push(
     context,
     MaterialPageRoute<void>(
@@ -45,7 +45,7 @@ Future<void> editSheetSketch(BuildContext context, SheetMetalModel m) async {
 }
 
 /// [sketch] of [m], with the names that its sizes can use.
-SketchModel _sketchModel(SheetMetalModel m, Sketch sketch) => SketchModel(
+SketchModel sheetSketchModel(SheetMetalModel m, Sketch sketch) => SketchModel(
   sketch,
   unitsPerMm: unitsPerMm(m.units),
   parameters: m.parameters,
@@ -53,7 +53,7 @@ SketchModel _sketchModel(SheetMetalModel m, Sketch sketch) => SketchModel(
 
 /// Edits the line that [m] is folded along, likewise.
 Future<void> editSheetProfile(BuildContext context, SheetMetalModel m) {
-  final model = _sketchModel(m, m.part.profile!.sketch);
+  final model = sheetSketchModel(m, m.part.profile!.sketch);
   return Navigator.push(
     context,
     MaterialPageRoute<void>(
