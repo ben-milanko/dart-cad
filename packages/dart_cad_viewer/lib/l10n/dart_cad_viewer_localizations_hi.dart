@@ -2771,4 +2771,53 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return 'ब्लॉक \"$name\" की यहाँ दिखाने या चुनने के लिए कोई प्रति नहीं है।';
   }
+
+  @override
+  String get commandViewDetail => 'विस्तृत दृश्य';
+
+  @override
+  String get helpViewDetail => '2D दृश्य का एक भाग बड़े स्केल पर बनाएँ';
+
+  @override
+  String get promptDetailCenter => 'विवरण का केंद्र बताएँ';
+
+  @override
+  String get promptDetailRadius => 'विवरण की त्रिज्या बताएँ';
+
+  @override
+  String get promptDetailPosition => 'विस्तृत दृश्य की स्थिति बताएँ';
+
+  @override
+  String get commandViewBreak => 'दृश्य तोड़ें';
+
+  @override
+  String get helpViewBreak => 'लंबे 2D दृश्य का बीच का भाग छोड़ें';
+
+  @override
+  String get promptBreakStart => 'बताएँ कि विराम कहाँ शुरू हो';
+
+  @override
+  String get promptBreakEnd => 'बताएँ कि विराम कहाँ समाप्त हो';
+
+  @override
+  String get noteBreakTooShort => 'विराम इतना छोटा है कि कुछ नहीं छूटेगा';
+
+  @override
+  String get keywordRestoreView => 'पुनर्स्थापित करें';
+
+  @override
+  String get commandViewUpdate => 'दृश्य अपडेट करें';
+
+  @override
+  String get helpViewUpdate => 'पुर्ज़े बदलने के बाद 2D दृश्य फिर से बनाएँ';
+
+  @override
+  String get promptUpdateViews => '2D दृश्य चुनें, या सभी के लिए Enter दबाएँ';
+
+  @override
+  String get noteViewsUpdated => 'दृश्य अप टू डेट हैं';
+
+  @override
+  String get noteViewsKept =>
+      'जो पुर्ज़े अब नहीं हैं, उनके दृश्य वैसे ही छोड़ दिए गए। बाकी अप टू डेट हैं।';
 }

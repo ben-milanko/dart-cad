@@ -2814,4 +2814,57 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return 'Vom Block \"$name\" gibt es hier keine Kopie zum Zeigen oder Auswählen.';
   }
+
+  @override
+  String get commandViewDetail => 'Detailansicht';
+
+  @override
+  String get helpViewDetail =>
+      'Einen Teil einer 2D-Ansicht in größerem Maßstab zeichnen';
+
+  @override
+  String get promptDetailCenter => 'Mittelpunkt des Details angeben';
+
+  @override
+  String get promptDetailRadius => 'Radius des Details angeben';
+
+  @override
+  String get promptDetailPosition => 'Position der Detailansicht angeben';
+
+  @override
+  String get commandViewBreak => 'Ansicht unterbrechen';
+
+  @override
+  String get helpViewBreak => 'Die Mitte einer langen 2D-Ansicht auslassen';
+
+  @override
+  String get promptBreakStart => 'Anfang der Unterbrechung angeben';
+
+  @override
+  String get promptBreakEnd => 'Ende der Unterbrechung angeben';
+
+  @override
+  String get noteBreakTooShort =>
+      'Die Unterbrechung ist zu kurz, um etwas auszulassen';
+
+  @override
+  String get keywordRestoreView => 'Wiederherstellen';
+
+  @override
+  String get commandViewUpdate => 'Ansichten aktualisieren';
+
+  @override
+  String get helpViewUpdate =>
+      '2D-Ansichten nach Änderungen an Teilen neu zeichnen';
+
+  @override
+  String get promptUpdateViews =>
+      '2D-Ansichten wählen oder Eingabetaste für alle';
+
+  @override
+  String get noteViewsUpdated => 'Die Ansichten sind aktuell';
+
+  @override
+  String get noteViewsKept =>
+      'Ansichten von Teilen, die es nicht mehr gibt, blieben unverändert. Die anderen sind aktuell.';
 }

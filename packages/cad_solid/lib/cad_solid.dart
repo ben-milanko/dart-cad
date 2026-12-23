@@ -63,5 +63,7 @@ export 'src/step_read.dart';
 export 'src/stl.dart';
 export 'src/surface.dart';
 export 'src/triangulate.dart';
+export 'src/view_break.dart';
+export 'src/view_clip.dart';
 export 'src/workshop_sheet.dart';
 export 'src/workshop_update.dart';

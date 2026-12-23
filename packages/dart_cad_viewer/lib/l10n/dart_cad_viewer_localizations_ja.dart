@@ -2663,4 +2663,52 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return 'ここには表示または選択できるブロック「$name」のコピーがありません。';
   }
+
+  @override
+  String get commandViewDetail => '詳細ビュー';
+
+  @override
+  String get helpViewDetail => '2D ビューの一部を大きな尺度で作図';
+
+  @override
+  String get promptDetailCenter => '詳細の中心を指定';
+
+  @override
+  String get promptDetailRadius => '詳細の半径を指定';
+
+  @override
+  String get promptDetailPosition => '詳細ビューの位置を指定';
+
+  @override
+  String get commandViewBreak => 'ビューを破断';
+
+  @override
+  String get helpViewBreak => '長い 2D ビューの中央を省略';
+
+  @override
+  String get promptBreakStart => '省略の開始位置を指定';
+
+  @override
+  String get promptBreakEnd => '省略の終了位置を指定';
+
+  @override
+  String get noteBreakTooShort => '省略するには短すぎます';
+
+  @override
+  String get keywordRestoreView => '元に戻す';
+
+  @override
+  String get commandViewUpdate => 'ビューを更新';
+
+  @override
+  String get helpViewUpdate => 'パーツの変更後に 2D ビューを描き直す';
+
+  @override
+  String get promptUpdateViews => '2D ビューを選択するか、Enter キーですべてを選択';
+
+  @override
+  String get noteViewsUpdated => 'ビューは最新です';
+
+  @override
+  String get noteViewsKept => 'なくなったパーツのビューはそのまま残しました。ほかのビューは最新です。';
 }

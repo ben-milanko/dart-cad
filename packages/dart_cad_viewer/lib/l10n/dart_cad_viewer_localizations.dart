@@ -4923,6 +4923,102 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Block \"{name}\" has no copy here to show or select.'**
   String noteBlockNotHere(String name);
+
+  /// Command name (VIEWDETAIL): a part of a 2D view drawn again at a larger scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail view'**
+  String get commandViewDetail;
+
+  /// Command list: what VIEWDETAIL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a part of a 2D view at a larger scale'**
+  String get helpViewDetail;
+
+  /// Command prompt (VIEWDETAIL): the middle of the circle on the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of the detail'**
+  String get promptDetailCenter;
+
+  /// Command prompt (VIEWDETAIL).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify radius of the detail'**
+  String get promptDetailRadius;
+
+  /// Command prompt (VIEWDETAIL): where the larger view goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify position of the detail view'**
+  String get promptDetailPosition;
+
+  /// Command name (VIEWBREAK): leave out the middle of a 2D view of something long.
+  ///
+  /// In en, this message translates to:
+  /// **'Break view'**
+  String get commandViewBreak;
+
+  /// Command list: what VIEWBREAK does.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out the middle of a long 2D view'**
+  String get helpViewBreak;
+
+  /// Command prompt (VIEWBREAK): what is between the start and the end is left out of the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the break starts'**
+  String get promptBreakStart;
+
+  /// Command prompt (VIEWBREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the break ends'**
+  String get promptBreakEnd;
+
+  /// Command note (VIEWBREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'The break is too short to leave anything out'**
+  String get noteBreakTooShort;
+
+  /// Command option (VIEWBREAK): show again what was left out of the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get keywordRestoreView;
+
+  /// Command name (VIEWUPDATE): draw 2D views of 3D parts again.
+  ///
+  /// In en, this message translates to:
+  /// **'Update views'**
+  String get commandViewUpdate;
+
+  /// Command list: what VIEWUPDATE does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw 2D views again after parts were changed'**
+  String get helpViewUpdate;
+
+  /// Command prompt (VIEWUPDATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Select 2D views, or press Enter for all of them'**
+  String get promptUpdateViews;
+
+  /// Command note (VIEWUPDATE).
+  ///
+  /// In en, this message translates to:
+  /// **'The views are up to date'**
+  String get noteViewsUpdated;
+
+  /// Command note (VIEWUPDATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Views of parts that are gone were left as they were. The others are up to date.'**
+  String get noteViewsKept;
 }
 
 class _DartCadViewerLocalizationsDelegate

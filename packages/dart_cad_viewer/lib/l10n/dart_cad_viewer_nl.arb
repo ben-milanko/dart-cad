@@ -796,5 +796,21 @@
   "undoDeleteBlock": "Blok verwijderen",
   "selectBlockCopies": "Kopieën selecteren",
   "zoomToBlockCopies": "Zoomen naar kopieën",
-  "noteBlockNotHere": "Blok \"{name}\" heeft hier geen kopie om te tonen of te selecteren."
+  "noteBlockNotHere": "Blok \"{name}\" heeft hier geen kopie om te tonen of te selecteren.",
+  "commandViewDetail": "Detailaanzicht",
+  "helpViewDetail": "Een deel van een 2D-aanzicht op grotere schaal tekenen",
+  "promptDetailCenter": "Geef het middelpunt van het detail op",
+  "promptDetailRadius": "Geef de straal van het detail op",
+  "promptDetailPosition": "Geef de positie van het detailaanzicht op",
+  "commandViewBreak": "Aanzicht onderbreken",
+  "helpViewBreak": "Het midden van een lang 2D-aanzicht weglaten",
+  "promptBreakStart": "Geef op waar de onderbreking begint",
+  "promptBreakEnd": "Geef op waar de onderbreking eindigt",
+  "noteBreakTooShort": "De onderbreking is te kort om iets weg te laten",
+  "keywordRestoreView": "Herstellen",
+  "commandViewUpdate": "Aanzichten bijwerken",
+  "helpViewUpdate": "2D-aanzichten opnieuw tekenen nadat onderdelen zijn gewijzigd",
+  "promptUpdateViews": "Selecteer 2D-aanzichten of druk op Enter voor alle",
+  "noteViewsUpdated": "De aanzichten zijn bijgewerkt",
+  "noteViewsKept": "Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt."
 }

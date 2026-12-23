@@ -2768,4 +2768,55 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return 'Khối \"$name\" không có bản sao nào ở đây để hiển thị hoặc chọn.';
   }
+
+  @override
+  String get commandViewDetail => 'Hình trích';
+
+  @override
+  String get helpViewDetail => 'Vẽ một phần của hình chiếu 2D ở tỷ lệ lớn hơn';
+
+  @override
+  String get promptDetailCenter => 'Chỉ định tâm của hình trích';
+
+  @override
+  String get promptDetailRadius => 'Chỉ định bán kính của hình trích';
+
+  @override
+  String get promptDetailPosition => 'Chỉ định vị trí của hình trích';
+
+  @override
+  String get commandViewBreak => 'Cắt lìa hình chiếu';
+
+  @override
+  String get helpViewBreak => 'Bỏ phần giữa của hình chiếu 2D dài';
+
+  @override
+  String get promptBreakStart => 'Chỉ định nơi bắt đầu cắt lìa';
+
+  @override
+  String get promptBreakEnd => 'Chỉ định nơi kết thúc cắt lìa';
+
+  @override
+  String get noteBreakTooShort => 'Đoạn cắt lìa quá ngắn để bỏ bớt';
+
+  @override
+  String get keywordRestoreView => 'Khôi phục';
+
+  @override
+  String get commandViewUpdate => 'Cập nhật hình chiếu';
+
+  @override
+  String get helpViewUpdate =>
+      'Vẽ lại các hình chiếu 2D sau khi chi tiết thay đổi';
+
+  @override
+  String get promptUpdateViews =>
+      'Chọn các hình chiếu 2D hoặc nhấn Enter để chọn tất cả';
+
+  @override
+  String get noteViewsUpdated => 'Các hình chiếu đã được cập nhật';
+
+  @override
+  String get noteViewsKept =>
+      'Hình chiếu của các chi tiết không còn nữa được giữ nguyên. Các hình khác đã được cập nhật.';
 }

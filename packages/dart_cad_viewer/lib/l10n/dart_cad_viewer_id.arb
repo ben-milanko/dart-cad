@@ -796,5 +796,21 @@
   "undoDeleteBlock": "Hapus blok",
   "selectBlockCopies": "Pilih salinannya",
   "zoomToBlockCopies": "Zoom ke salinannya",
-  "noteBlockNotHere": "Blok \"{name}\" tidak punya salinan di sini untuk ditampilkan atau dipilih."
+  "noteBlockNotHere": "Blok \"{name}\" tidak punya salinan di sini untuk ditampilkan atau dipilih.",
+  "commandViewDetail": "Tampak detail",
+  "helpViewDetail": "Gambar sebagian tampak 2D pada skala lebih besar",
+  "promptDetailCenter": "Tentukan pusat detail",
+  "promptDetailRadius": "Tentukan radius detail",
+  "promptDetailPosition": "Tentukan posisi tampak detail",
+  "commandViewBreak": "Potong tampak",
+  "helpViewBreak": "Hilangkan bagian tengah tampak 2D yang panjang",
+  "promptBreakStart": "Tentukan awal bagian yang dihilangkan",
+  "promptBreakEnd": "Tentukan akhir bagian yang dihilangkan",
+  "noteBreakTooShort": "Bagian itu terlalu pendek untuk dihilangkan",
+  "keywordRestoreView": "Pulihkan",
+  "commandViewUpdate": "Perbarui tampak",
+  "helpViewUpdate": "Gambar ulang tampak 2D setelah bagian diubah",
+  "promptUpdateViews": "Pilih tampak 2D, atau tekan Enter untuk semuanya",
+  "noteViewsUpdated": "Tampak sudah diperbarui",
+  "noteViewsKept": "Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui."
 }

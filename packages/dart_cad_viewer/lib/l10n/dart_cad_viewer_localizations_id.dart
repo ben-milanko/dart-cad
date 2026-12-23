@@ -2781,4 +2781,55 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return 'Blok \"$name\" tidak punya salinan di sini untuk ditampilkan atau dipilih.';
   }
+
+  @override
+  String get commandViewDetail => 'Tampak detail';
+
+  @override
+  String get helpViewDetail =>
+      'Gambar sebagian tampak 2D pada skala lebih besar';
+
+  @override
+  String get promptDetailCenter => 'Tentukan pusat detail';
+
+  @override
+  String get promptDetailRadius => 'Tentukan radius detail';
+
+  @override
+  String get promptDetailPosition => 'Tentukan posisi tampak detail';
+
+  @override
+  String get commandViewBreak => 'Potong tampak';
+
+  @override
+  String get helpViewBreak => 'Hilangkan bagian tengah tampak 2D yang panjang';
+
+  @override
+  String get promptBreakStart => 'Tentukan awal bagian yang dihilangkan';
+
+  @override
+  String get promptBreakEnd => 'Tentukan akhir bagian yang dihilangkan';
+
+  @override
+  String get noteBreakTooShort => 'Bagian itu terlalu pendek untuk dihilangkan';
+
+  @override
+  String get keywordRestoreView => 'Pulihkan';
+
+  @override
+  String get commandViewUpdate => 'Perbarui tampak';
+
+  @override
+  String get helpViewUpdate => 'Gambar ulang tampak 2D setelah bagian diubah';
+
+  @override
+  String get promptUpdateViews =>
+      'Pilih tampak 2D, atau tekan Enter untuk semuanya';
+
+  @override
+  String get noteViewsUpdated => 'Tampak sudah diperbarui';
+
+  @override
+  String get noteViewsKept =>
+      'Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui.';
 }

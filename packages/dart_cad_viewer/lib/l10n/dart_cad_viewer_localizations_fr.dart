@@ -2840,4 +2840,58 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return 'Le bloc \"$name\" n\'a ici aucune copie à afficher ou à sélectionner.';
   }
+
+  @override
+  String get commandViewDetail => 'Vue de détail';
+
+  @override
+  String get helpViewDetail =>
+      'Dessiner une partie d’une vue 2D à plus grande échelle';
+
+  @override
+  String get promptDetailCenter => 'Spécifiez le centre du détail';
+
+  @override
+  String get promptDetailRadius => 'Spécifiez le rayon du détail';
+
+  @override
+  String get promptDetailPosition =>
+      'Spécifiez la position de la vue de détail';
+
+  @override
+  String get commandViewBreak => 'Vue interrompue';
+
+  @override
+  String get helpViewBreak => 'Omettre le milieu d’une longue vue 2D';
+
+  @override
+  String get promptBreakStart => 'Spécifiez le début de l’interruption';
+
+  @override
+  String get promptBreakEnd => 'Spécifiez la fin de l’interruption';
+
+  @override
+  String get noteBreakTooShort =>
+      'L’interruption est trop courte pour omettre quoi que ce soit';
+
+  @override
+  String get keywordRestoreView => 'Rétablir';
+
+  @override
+  String get commandViewUpdate => 'Mettre à jour les vues';
+
+  @override
+  String get helpViewUpdate =>
+      'Redessiner les vues 2D après modification des pièces';
+
+  @override
+  String get promptUpdateViews =>
+      'Sélectionnez des vues 2D ou appuyez sur Entrée pour toutes';
+
+  @override
+  String get noteViewsUpdated => 'Les vues sont à jour';
+
+  @override
+  String get noteViewsKept =>
+      'Les vues de pièces disparues sont restées telles quelles. Les autres sont à jour.';
 }

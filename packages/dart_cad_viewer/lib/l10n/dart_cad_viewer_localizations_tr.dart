@@ -2766,4 +2766,56 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return '\"$name\" bloğunun burada gösterilecek veya seçilecek kopyası yok.';
   }
+
+  @override
+  String get commandViewDetail => 'Detay görünüşü';
+
+  @override
+  String get helpViewDetail =>
+      '2B görünüşün bir bölümünü daha büyük ölçekte çiz';
+
+  @override
+  String get promptDetailCenter => 'Detayın merkezini belirtin';
+
+  @override
+  String get promptDetailRadius => 'Detayın yarıçapını belirtin';
+
+  @override
+  String get promptDetailPosition => 'Detay görünüşünün konumunu belirtin';
+
+  @override
+  String get commandViewBreak => 'Görünüşü kes';
+
+  @override
+  String get helpViewBreak => 'Uzun bir 2B görünüşün ortasını çıkar';
+
+  @override
+  String get promptBreakStart => 'Kesintinin başladığı yeri belirtin';
+
+  @override
+  String get promptBreakEnd => 'Kesintinin bittiği yeri belirtin';
+
+  @override
+  String get noteBreakTooShort => 'Kesinti bir şey çıkarmak için çok kısa';
+
+  @override
+  String get keywordRestoreView => 'Geri yükle';
+
+  @override
+  String get commandViewUpdate => 'Görünüşleri güncelle';
+
+  @override
+  String get helpViewUpdate =>
+      'Parçalar değiştikten sonra 2B görünüşleri yeniden çiz';
+
+  @override
+  String get promptUpdateViews =>
+      '2B görünüşleri seçin veya tümü için Enter tuşuna basın';
+
+  @override
+  String get noteViewsUpdated => 'Görünüşler güncel';
+
+  @override
+  String get noteViewsKept =>
+      'Artık olmayan parçaların görünüşleri olduğu gibi bırakıldı. Diğerleri güncel.';
 }
