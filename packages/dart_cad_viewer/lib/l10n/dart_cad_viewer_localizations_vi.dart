@@ -2709,4 +2709,46 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => 'Không thể đóng băng lớp hiện hành';
+
+  @override
+  String get commandViewportLayers => 'Lớp của khung nhìn';
+
+  @override
+  String get helpVplayer => 'Ẩn hoặc đổi màu lớp chỉ trong một khung nhìn';
+
+  @override
+  String get promptViewportLayers =>
+      'Bấm vào một đối tượng trên lớp hoặc nhập tên lớp';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers trong khung nhìn này';
+  }
+
+  @override
+  String get promptLayerColor => 'Số màu (1 đến 255) hoặc đỏ,lục,lam';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Không có lớp nào tên là $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name không phải là màu';
+  }
+
+  @override
+  String get keywordReset => 'Đặt lại';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Chỉ trong $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Màu trong khung nhìn này';
+
+  @override
+  String get colorAsLayer => 'Giống như lớp';
 }

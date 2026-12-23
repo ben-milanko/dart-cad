@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "सभी लेयर चालू करें",
   "promptLayerObject": "लेयर का कोई ऑब्जेक्ट चुनें",
   "noteCurrentLayer": "वर्तमान लेयर: {name}",
-  "noteCurrentLayerNotFrozen": "वर्तमान लेयर को फ़्रीज़ नहीं किया जा सकता"
+  "noteCurrentLayerNotFrozen": "वर्तमान लेयर को फ़्रीज़ नहीं किया जा सकता",
+  "commandViewportLayers": "व्यूपोर्ट परतें",
+  "helpVplayer": "केवल एक व्यूपोर्ट में परतें छिपाएँ या उनका रंग बदलें",
+  "promptViewportLayers": "परत की किसी वस्तु पर क्लिक करें या परतों के नाम लिखें",
+  "promptViewportLayer": "इस व्यूपोर्ट में {layers}",
+  "promptLayerColor": "रंग संख्या (1 से 255) या लाल,हरा,नीला",
+  "noteNoSuchLayer": "{name} नाम की कोई परत नहीं है",
+  "noteNoSuchColor": "{name} कोई रंग नहीं है",
+  "keywordReset": "रीसेट करें",
+  "onlyInViewport": "केवल {viewport} में",
+  "colorInViewport": "इस व्यूपोर्ट में रंग",
+  "colorAsLayer": "परत के समान"
 }

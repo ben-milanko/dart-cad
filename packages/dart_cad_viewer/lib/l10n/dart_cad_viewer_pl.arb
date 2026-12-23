@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Włącz wszystkie warstwy",
   "promptLayerObject": "Wybierz obiekt na warstwie",
   "noteCurrentLayer": "Bieżąca warstwa: {name}",
-  "noteCurrentLayerNotFrozen": "Bieżącej warstwy nie można zamrozić"
+  "noteCurrentLayerNotFrozen": "Bieżącej warstwy nie można zamrozić",
+  "commandViewportLayers": "Warstwy rzutni",
+  "helpVplayer": "Ukryj warstwy lub zmień ich kolor tylko w jednej rzutni",
+  "promptViewportLayers": "Kliknij obiekt na warstwie lub wpisz nazwy warstw",
+  "promptViewportLayer": "{layers} w tej rzutni",
+  "promptLayerColor": "Numer koloru (1 do 255) lub czerwony,zielony,niebieski",
+  "noteNoSuchLayer": "Żadna warstwa nie nazywa się {name}",
+  "noteNoSuchColor": "{name} to nie jest kolor",
+  "keywordReset": "Resetuj",
+  "onlyInViewport": "Tylko w: {viewport}",
+  "colorInViewport": "Kolor w tej rzutni",
+  "colorAsLayer": "Taki jak warstwa"
 }

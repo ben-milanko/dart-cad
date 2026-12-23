@@ -2599,6 +2599,47 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => '无法冻结当前图层';
+
+  @override
+  String get commandViewportLayers => '视口图层';
+
+  @override
+  String get helpVplayer => '仅在一个视口中隐藏图层或更改颜色';
+
+  @override
+  String get promptViewportLayers => '单击图层上的对象，或输入图层名称';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '此视口中的 $layers';
+  }
+
+  @override
+  String get promptLayerColor => '颜色编号（1 到 255）或 红,绿,蓝';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '没有名为 $name 的图层';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name 不是颜色';
+  }
+
+  @override
+  String get keywordReset => '重置';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return '仅 $viewport';
+  }
+
+  @override
+  String get colorInViewport => '此视口中的颜色';
+
+  @override
+  String get colorAsLayer => '与图层相同';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5192,4 +5233,45 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteCurrentLayerNotFrozen => '無法凍結目前圖層';
+
+  @override
+  String get commandViewportLayers => '視埠圖層';
+
+  @override
+  String get helpVplayer => '僅在一個視埠中隱藏圖層或變更顏色';
+
+  @override
+  String get promptViewportLayers => '按一下圖層上的物件，或輸入圖層名稱';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '此視埠中的 $layers';
+  }
+
+  @override
+  String get promptLayerColor => '顏色編號（1 到 255）或 紅,綠,藍';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '沒有名為 $name 的圖層';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name 不是顏色';
+  }
+
+  @override
+  String get keywordReset => '重設';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return '僅 $viewport';
+  }
+
+  @override
+  String get colorInViewport => '此視埠中的顏色';
+
+  @override
+  String get colorAsLayer => '與圖層相同';
 }

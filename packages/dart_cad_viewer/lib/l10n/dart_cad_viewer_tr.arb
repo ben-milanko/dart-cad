@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Tüm katmanları aç",
   "promptLayerObject": "Katmandaki bir nesneyi seçin",
   "noteCurrentLayer": "Geçerli katman: {name}",
-  "noteCurrentLayerNotFrozen": "Geçerli katman dondurulamaz"
+  "noteCurrentLayerNotFrozen": "Geçerli katman dondurulamaz",
+  "commandViewportLayers": "Görünüm penceresi katmanları",
+  "helpVplayer": "Katmanları yalnızca bir görünüm penceresinde gizle veya yeniden renklendir",
+  "promptViewportLayers": "Katmandaki bir nesneye tıklayın veya katman adlarını yazın",
+  "promptViewportLayer": "Bu görünüm penceresinde {layers}",
+  "promptLayerColor": "Renk numarası (1 - 255) veya kırmızı,yeşil,mavi",
+  "noteNoSuchLayer": "{name} adlı bir katman yok",
+  "noteNoSuchColor": "{name} bir renk değil",
+  "keywordReset": "Sıfırla",
+  "onlyInViewport": "Yalnızca {viewport}",
+  "colorInViewport": "Bu görünüm penceresindeki renk",
+  "colorAsLayer": "Katmanla aynı"
 }

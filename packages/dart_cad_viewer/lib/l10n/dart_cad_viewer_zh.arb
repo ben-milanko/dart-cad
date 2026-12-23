@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "打开所有图层",
   "promptLayerObject": "选择该图层上的对象",
   "noteCurrentLayer": "当前图层：{name}",
-  "noteCurrentLayerNotFrozen": "无法冻结当前图层"
+  "noteCurrentLayerNotFrozen": "无法冻结当前图层",
+  "commandViewportLayers": "视口图层",
+  "helpVplayer": "仅在一个视口中隐藏图层或更改颜色",
+  "promptViewportLayers": "单击图层上的对象，或输入图层名称",
+  "promptViewportLayer": "此视口中的 {layers}",
+  "promptLayerColor": "颜色编号（1 到 255）或 红,绿,蓝",
+  "noteNoSuchLayer": "没有名为 {name} 的图层",
+  "noteNoSuchColor": "{name} 不是颜色",
+  "keywordReset": "重置",
+  "onlyInViewport": "仅 {viewport}",
+  "colorInViewport": "此视口中的颜色",
+  "colorAsLayer": "与图层相同"
 }

@@ -2751,4 +2751,47 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteCurrentLayerNotFrozen =>
       'De huidige laag kan niet worden bevroren';
+
+  @override
+  String get commandViewportLayers => 'Viewportlagen';
+
+  @override
+  String get helpVplayer =>
+      'Lagen in slechts één viewport verbergen of een andere kleur geven';
+
+  @override
+  String get promptViewportLayers =>
+      'Klik op een object op de laag of typ laagnamen';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in deze viewport';
+  }
+
+  @override
+  String get promptLayerColor => 'Kleurnummer (1 tot 255) of rood,groen,blauw';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Geen laag heet $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name is geen kleur';
+  }
+
+  @override
+  String get keywordReset => 'Herstellen';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Alleen in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Kleur in deze viewport';
+
+  @override
+  String get colorAsLayer => 'Zelfde als de laag';
 }

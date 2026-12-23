@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Увімкнути всі шари",
   "promptLayerObject": "Виберіть об’єкт на шарі",
   "noteCurrentLayer": "Поточний шар: {name}",
-  "noteCurrentLayerNotFrozen": "Поточний шар не можна заморозити"
+  "noteCurrentLayerNotFrozen": "Поточний шар не можна заморозити",
+  "commandViewportLayers": "Шари видового екрана",
+  "helpVplayer": "Приховати шари або змінити їхній колір лише в одному видовому екрані",
+  "promptViewportLayers": "Клацніть об’єкт на шарі або введіть назви шарів",
+  "promptViewportLayer": "{layers} у цьому видовому екрані",
+  "promptLayerColor": "Номер кольору (1–255) або червоний,зелений,синій",
+  "noteNoSuchLayer": "Немає шару з назвою {name}",
+  "noteNoSuchColor": "{name} — це не колір",
+  "keywordReset": "Скинути",
+  "onlyInViewport": "Лише в: {viewport}",
+  "colorInViewport": "Колір у цьому видовому екрані",
+  "colorAsLayer": "Як у шару"
 }

@@ -24,6 +24,7 @@ CadViewport copyViewport(
   CadViewStyle? style,
   CadEntity? boundary,
   String? name,
+  Map<String, CadLayerLook>? layerLooks,
 }) => CadViewport(
   props ?? v.props,
   center: center ?? v.center,
@@ -40,7 +41,49 @@ CadViewport copyViewport(
   style: style ?? v.style,
   boundary: boundary ?? v.boundary,
   name: name ?? v.name,
+  layerLooks: layerLooks ?? v.layerLooks,
 );
+
+/// Whether [v] hides [layer], which others show.
+bool isFrozenIn(CadViewport v, String layer) {
+  final u = layer.toUpperCase();
+  return v.frozenLayers.any((l) => l.toUpperCase() == u);
+}
+
+/// [v] with [layer] hidden in it alone, or shown again.
+CadViewport freezeIn(CadViewport v, String layer, bool frozen) {
+  final u = layer.toUpperCase();
+  return copyViewport(
+    v,
+    frozenLayers: [
+      for (final l in v.frozenLayers)
+        if (l.toUpperCase() != u) l,
+      if (frozen) layer,
+    ],
+  );
+}
+
+/// How [v] shows [layer] instead of as the layer says; null for the same.
+CadLayerLook? layerLookIn(CadViewport v, String layer) {
+  final u = layer.toUpperCase();
+  for (final MapEntry(:key, :value) in v.layerLooks.entries) {
+    if (key.toUpperCase() == u) return value;
+  }
+  return null;
+}
+
+/// [v] showing [layer] with [look], or as the layer says for null.
+CadViewport withLayerLook(CadViewport v, String layer, CadLayerLook? look) {
+  final u = layer.toUpperCase();
+  return copyViewport(
+    v,
+    layerLooks: {
+      for (final MapEntry(:key, :value) in v.layerLooks.entries)
+        if (key.toUpperCase() != u) key: value,
+      if (look != null && !look.isPlain) layer: look,
+    },
+  );
+}
 
 /// The window of [v] on its sheet.
 CadBounds viewportBounds(CadViewport v) => CadBounds()
@@ -291,6 +334,7 @@ CadViewport matchViewport(CadViewport v, CadViewport from) {
     next,
     style: from.style,
     frozenLayers: from.frozenLayers,
+    layerLooks: from.layerLooks,
     locked: from.locked,
     on: from.on,
   );

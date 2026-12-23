@@ -2605,4 +2605,45 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => '現在の画層はフリーズできません';
+
+  @override
+  String get commandViewportLayers => 'ビューポートの画層';
+
+  @override
+  String get helpVplayer => '1 つのビューポートだけで画層を非表示または色変更';
+
+  @override
+  String get promptViewportLayers => '画層上のオブジェクトをクリックするか、画層名を入力';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return 'このビューポートの $layers';
+  }
+
+  @override
+  String get promptLayerColor => '色番号 (1～255) または 赤,緑,青';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '$name という画層はありません';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name は色ではありません';
+  }
+
+  @override
+  String get keywordReset => 'リセット';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return '$viewport のみ';
+  }
+
+  @override
+  String get colorInViewport => 'このビューポートでの色';
+
+  @override
+  String get colorAsLayer => '画層と同じ';
 }

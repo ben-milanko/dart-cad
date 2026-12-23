@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Attiva tutti i layer",
   "promptLayerObject": "Selezionare un oggetto sul layer",
   "noteCurrentLayer": "Layer corrente: {name}",
-  "noteCurrentLayerNotFrozen": "Il layer corrente non può essere congelato"
+  "noteCurrentLayerNotFrozen": "Il layer corrente non può essere congelato",
+  "commandViewportLayers": "Layer della finestra",
+  "helpVplayer": "Nascondi o ricolora i layer in una sola finestra",
+  "promptViewportLayers": "Fai clic su un oggetto del layer o digita i nomi dei layer",
+  "promptViewportLayer": "{layers} in questa finestra",
+  "promptLayerColor": "Numero del colore (da 1 a 255) o rosso,verde,blu",
+  "noteNoSuchLayer": "Nessun layer si chiama {name}",
+  "noteNoSuchColor": "{name} non è un colore",
+  "keywordReset": "Reimposta",
+  "onlyInViewport": "Solo in {viewport}",
+  "colorInViewport": "Colore in questa finestra",
+  "colorAsLayer": "Come il layer"
 }

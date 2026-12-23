@@ -225,6 +225,9 @@ class DwgDrawingBuilder {
     for (final h in byType[DwgType.style] ?? const <int>[]) {
       _guard('STYLE', () => _readStyle(h, drawing));
     }
+    for (final MapEntry(key: layer, value: h) in _layerDicts.entries) {
+      _guard('XRECORD', () => _readLayerLooks(layer, h), h);
+    }
     for (final h in byType[DwgType.blockHeader] ?? const <int>[]) {
       _guard('BLOCK_HEADER', () => _readBlockHeader(h), h);
     }
@@ -854,6 +857,7 @@ class DwgDrawingBuilder {
     if (o.version.isR2007Plus) o.readHandle(); // material
     final lt = o.readHandle();
     layerNames[o.handle] = name;
+    if (o.dictionary != 0) _layerDicts[name] = o.dictionary;
     drawing.layers[name] = CadLayer(
       name,
       color: color is CadIndexColor || color is CadTrueColor
@@ -871,6 +875,72 @@ class DwgDrawingBuilder {
   }
 
   final _pendingLayerLtypes = <String, int>{};
+
+  /// The extension dictionaries of the layers that have one.
+  final _layerDicts = <String, int>{};
+
+  /// What viewports show layers with instead of what the layers say, by the
+  /// handle of the viewport.
+  final layerLooks = <int, Map<String, CadLayerLook>>{};
+
+  /// Reads what viewports show [layer] with from its extension dictionary: an
+  /// XRECORD for each of colour, linetype, lineweight and transparency, with
+  /// a group for every viewport.
+  void _readLayerLooks(String layer, int dictionary) {
+    final (dict, _) = open(dictionary) ?? (null, null);
+    if (dict == null || dict.type != DwgType.dictionary) return;
+    final count = dict.data.readBL();
+    for (var i = 0; i < count && dict.handles.bitsRemaining >= 8; i++) {
+      final h = dict.readHandle();
+      if (reader.peekType(h) != DwgType.xrecord) continue;
+      final (o, _) = open(h)!;
+      final r = o.data;
+      final end = r.readBL() * 8 + r.bitPosition;
+      int? viewport;
+      void look(CadLayerLook Function(CadLayerLook) change) {
+        if (viewport case final v?) {
+          final all = layerLooks[v] ??= {};
+          all[layer] = change(all[layer] ?? const CadLayerLook());
+        }
+      }
+
+      // A dictionary can hold records of other programs too: those have
+      // groups that are none of these.
+      groups:
+      while (r.bitPosition < end) {
+        switch (r.readRS()) {
+          case 102:
+            final n = r.readRS();
+            if (!o.version.isR2007Plus) r.readRC(); // code page
+            r.readBytes(o.version.isR2007Plus ? n * 2 : n);
+          case 335:
+            viewport = _wholeHandle(r);
+          case 420:
+            final color = colorFrom(0, r.readRL());
+            if (color is CadTrueColor || color is CadIndexColor) {
+              look((l) => l.copyWith(color: color));
+            }
+          case 343:
+            final name = ltypeNames[_wholeHandle(r)];
+            look((l) => l.copyWith(linetype: name));
+          case 91:
+            final weight = r.readRL().toSigned(32);
+            look((l) => l.copyWith(lineweight: weight));
+          case 440:
+            final v = opacityFrom(r.readRL());
+            if (v >= 0) look((l) => l.copyWith(opacity: v));
+          default:
+            break groups;
+        }
+      }
+    }
+  }
+
+  /// A handle among other data, as eight bytes.
+  static int _wholeHandle(BitReader r) {
+    final low = r.readRL() & 0xFFFFFFFF, high = r.readRL() & 0xFFFFFFFF;
+    return high * 0x100000000 + low;
+  }
 
   void _readLtype(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;

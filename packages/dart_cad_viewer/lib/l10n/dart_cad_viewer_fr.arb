@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Activer tous les calques",
   "promptLayerObject": "Choisissez un objet du calque",
   "noteCurrentLayer": "Calque courant : {name}",
-  "noteCurrentLayerNotFrozen": "Le calque courant ne peut pas être gelé"
+  "noteCurrentLayerNotFrozen": "Le calque courant ne peut pas être gelé",
+  "commandViewportLayers": "Calques de la fenêtre",
+  "helpVplayer": "Masquer ou recolorer des calques dans une seule fenêtre",
+  "promptViewportLayers": "Cliquez sur un objet du calque ou saisissez des noms de calques",
+  "promptViewportLayer": "{layers} dans cette fenêtre",
+  "promptLayerColor": "Numéro de couleur (1 à 255) ou rouge,vert,bleu",
+  "noteNoSuchLayer": "Aucun calque ne s’appelle {name}",
+  "noteNoSuchColor": "{name} n’est pas une couleur",
+  "keywordReset": "Réinitialiser",
+  "onlyInViewport": "Seulement dans {viewport}",
+  "colorInViewport": "Couleur dans cette fenêtre",
+  "colorAsLayer": "Comme le calque"
 }

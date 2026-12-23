@@ -2657,4 +2657,45 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => 'ไม่สามารถตรึงเลเยอร์ปัจจุบันได้';
+
+  @override
+  String get commandViewportLayers => 'เลเยอร์ของวิวพอร์ต';
+
+  @override
+  String get helpVplayer => 'ซ่อนหรือเปลี่ยนสีเลเยอร์ในวิวพอร์ตเดียวเท่านั้น';
+
+  @override
+  String get promptViewportLayers => 'คลิกวัตถุบนเลเยอร์ หรือพิมพ์ชื่อเลเยอร์';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers ในวิวพอร์ตนี้';
+  }
+
+  @override
+  String get promptLayerColor => 'หมายเลขสี (1 ถึง 255) หรือ แดง,เขียว,น้ำเงิน';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'ไม่มีเลเยอร์ชื่อ $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name ไม่ใช่สี';
+  }
+
+  @override
+  String get keywordReset => 'รีเซ็ต';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'เฉพาะใน $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'สีในวิวพอร์ตนี้';
+
+  @override
+  String get colorAsLayer => 'เหมือนเลเยอร์';
 }

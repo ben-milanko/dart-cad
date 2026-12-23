@@ -292,6 +292,7 @@ final _all = <AppTool>[
   const AppTool('VPORTS', CadGlyph.fourViews),
   const AppTool('VPALIGN', CadGlyph.alignViewports),
   const AppTool('VPSET', CadGlyph.viewportSettings),
+  const AppTool('VPLAYER', CadGlyph.viewportLayers),
   AppTool('VIEWPORTS', CadGlyph.viewportPanel, label: (l) => l.ribbonViewports),
   AppTool(
     'MSPACE',
@@ -546,7 +547,7 @@ final drawItems = _named(
 
 /// Commands for layouts only.
 final layoutItems = _named(
-  'MVIEW VPORTS VPALIGN VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION VIEWEDIT',
+  'MVIEW VPORTS VPALIGN VPCLIP VPSET VPLAYER VIEWBASE VIEWPROJ VIEWSECTION VIEWEDIT',
 );
 
 final modifyItems = _named(

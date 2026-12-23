@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Включить все слои",
   "promptLayerObject": "Выберите объект на слое",
   "noteCurrentLayer": "Текущий слой: {name}",
-  "noteCurrentLayerNotFrozen": "Текущий слой нельзя заморозить"
+  "noteCurrentLayerNotFrozen": "Текущий слой нельзя заморозить",
+  "commandViewportLayers": "Слои видового экрана",
+  "helpVplayer": "Скрыть слои или изменить их цвет только в одном видовом экране",
+  "promptViewportLayers": "Щёлкните объект на слое или введите имена слоёв",
+  "promptViewportLayer": "{layers} в этом видовом экране",
+  "promptLayerColor": "Номер цвета (1–255) или красный,зелёный,синий",
+  "noteNoSuchLayer": "Слоя с именем {name} нет",
+  "noteNoSuchColor": "{name} — это не цвет",
+  "keywordReset": "Сбросить",
+  "onlyInViewport": "Только в: {viewport}",
+  "colorInViewport": "Цвет в этом видовом экране",
+  "colorAsLayer": "Как у слоя"
 }

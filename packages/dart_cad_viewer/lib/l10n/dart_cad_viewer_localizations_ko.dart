@@ -2606,4 +2606,45 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => '현재 도면층은 동결할 수 없습니다';
+
+  @override
+  String get commandViewportLayers => '뷰포트 도면층';
+
+  @override
+  String get helpVplayer => '한 뷰포트에서만 도면층 숨기기 또는 색상 변경';
+
+  @override
+  String get promptViewportLayers => '도면층의 객체를 클릭하거나 도면층 이름 입력';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '이 뷰포트의 $layers';
+  }
+
+  @override
+  String get promptLayerColor => '색상 번호(1~255) 또는 빨강,초록,파랑';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '$name(이)라는 도면층이 없습니다';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name은(는) 색상이 아닙니다';
+  }
+
+  @override
+  String get keywordReset => '재설정';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return '$viewport에서만';
+  }
+
+  @override
+  String get colorInViewport => '이 뷰포트의 색상';
+
+  @override
+  String get colorAsLayer => '도면층과 동일';
 }
