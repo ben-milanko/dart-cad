@@ -233,7 +233,8 @@ class CadEditSession {
   /// first of [behind] that is in the list. Hatches follow the
   /// objects they fill (see [followBoundaries]), dimensions those they
   /// are attached to (see [followObjects]), and leaders and their notes each
-  /// other (see [followNotes]).
+  /// other (see [followNotes]). [elsewhere] has entities to swap in other
+  /// lists, as in [redefine].
   void change(
     List<CadEntity> list, {
     String label = 'Edit',
@@ -243,9 +244,11 @@ class CadEditSession {
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
     Iterable<CadEntity> behind = const [],
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
   }) => _change(
     list,
     label: label,
+    elsewhere: elsewhere,
     replace: replace,
     remove: remove,
     add: add,
@@ -263,8 +266,10 @@ class CadEditSession {
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
     Iterable<CadEntity> behind = const [],
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
     CadMatrix? moved,
   }) {
+    if (elsewhere[list] case final here?) replace = {...here, ...replace};
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
     final gone = Set<CadEntity>.identity()..addAll(remove);
     final added = add.toList();
@@ -314,7 +319,22 @@ class CadEditSession {
     );
     if (own == null) return;
     replace.forEach(recordReplacement);
-    final plans = [own, ..._viewPlans(list, replace, remove, add, behind)];
+    final plans = [
+      own,
+      ..._viewPlans(list, replace, remove, add, behind),
+      for (final MapEntry(key: other, value: swaps) in elsewhere.entries)
+        if (!identical(other, list))
+          ?_plan(
+            other,
+            replace: swaps,
+            remove: const [],
+            add: const [],
+            behind: const [],
+          ),
+    ];
+    for (final swaps in elsewhere.values) {
+      swaps.forEach(recordReplacement);
+    }
     final out = [for (final (_, e) in own.removed) e];
     final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.

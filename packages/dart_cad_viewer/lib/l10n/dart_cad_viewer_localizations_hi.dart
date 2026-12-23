@@ -1941,4 +1941,46 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'ठोस नहीं बनाया जा सकता: $reason';
   }
+
+  @override
+  String get commandUnion => 'संघ';
+
+  @override
+  String get commandSubtract => 'घटाव';
+
+  @override
+  String get commandIntersect => 'प्रतिच्छेदन';
+
+  @override
+  String get helpUnion => 'ठोसों को जोड़कर एक बनाएँ';
+
+  @override
+  String get helpSubtract => 'ठोसों को दूसरे ठोसों से काटकर हटाएँ';
+
+  @override
+  String get helpIntersect => 'केवल ठोसों का साझा भाग रखें';
+
+  @override
+  String get promptSolidsToCombine =>
+      'जोड़ने के लिए ठोस चुनें (पूरा होने पर Enter)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'वे ठोस चुनें जिनसे काटना है (पूरा होने पर Enter)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'काटकर हटाने वाले ठोस चुनें (पूरा होने पर Enter)';
+
+  @override
+  String get noteNeedsSolids => 'पर्याप्त ठोस नहीं चुने गए।';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'छोड़े गए: $countString। शीट मेटल, दर्पण किए या खींचे गए पुर्ज़े और अन्य ऑब्जेक्ट जोड़े नहीं जा सकते।';
+  }
 }

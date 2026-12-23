@@ -283,16 +283,46 @@ class SolidFeature {
   /// without it.
   List<SolidFeature> separate() {
     final own = frame;
-    return [
-      for (final p in parts)
-        () {
-          final f = own.moveFrame(p.frame);
-          return p.copyWith(
-            position: f.origin,
-            rotation: rotation == CadVec3.zero ? p.rotation : _turns(f),
-          );
-        }(),
+    return [for (final p in parts) p.moved(own)];
+  }
+
+  /// This, taken along by [motion].
+  SolidFeature moved(Frame3 motion) {
+    final f = motion.moveFrame(frame);
+    const w = Frame3.world;
+    final turned = motion.x != w.x || motion.y != w.y || motion.z != w.z;
+    return copyWith(
+      position: f.origin,
+      rotation: turned ? _turns(f) : rotation,
+    );
+  }
+
+  /// This, [by] times as large about the origin it is placed from.
+  SolidFeature scaled(double by) {
+    if (by == 1) return this;
+    Loop loop(Loop l) => [
+      for (final v in l) CadPolylineVertex(v.x * by, v.y * by, bulge: v.bulge),
     ];
+    return SolidFeature(
+      kind: kind,
+      sizes: {
+        for (final MapEntry(:key, :value) in sizes.entries)
+          key: key.isAngle ? value : value * by,
+      },
+      outline: loop(outline),
+      holes: [for (final h in holes) loop(h)],
+      axis: (axis.$1 * by, axis.$2 * by),
+      path: loop(path),
+      pathClosed: pathClosed,
+      sections: [
+        for (final s in sections)
+          (outline: loop(s.outline), height: s.height * by),
+      ],
+      position: position * by,
+      rotation: rotation,
+      parts: [for (final p in parts) p.scaled(by)],
+      edges: [for (final e in edges) EdgeMark(e.middle * by, e.index, e.count)],
+    );
   }
 
   /// The turns about X, Y and Z that give the axes of [f].
