@@ -97,8 +97,19 @@ class EdgeMark {
   /// Halfway along it.
   final CadVec3 middle;
 
-  /// Its number among the solid's edges, and how many there were.
+  /// Its number among the solid's edges, and how many there were: below zero
+  /// when only [middle] tells which it is.
   final int index, count;
+
+  /// This in the numbers and the place that [edge] has on [solid] now.
+  EdgeMark _on(Solid solid, SolidEdge edge) {
+    final now = EdgeMark.of(solid, edge);
+    return now.index == index &&
+            now.count == count &&
+            (now.middle - middle).length < 1e-9
+        ? this
+        : now;
+  }
 
   /// The edge with this number on a solid that was only moved or stretched,
   /// where another may be in its old place; else the one with this middle.
@@ -148,7 +159,8 @@ class FaceMark {
   /// that is sketched on it.
   final int part;
 
-  /// Its number among the part's faces, and how many there were.
+  /// Its number among the part's faces, and how many there were: below zero
+  /// when only the place of the sketch tells which it is, and of which part.
   final int index, count;
 
   /// The sketch's axes in those of the face.
@@ -211,6 +223,9 @@ class SolidFeature {
     this.rotation = CadVec3.zero,
     this.parts = const [],
     this.edges = const [],
+    this.name = '',
+    this.suppressed = false,
+    this.problem,
   });
 
   final SolidKind kind;
@@ -262,6 +277,43 @@ class SolidFeature {
   /// The edges of its part that a blend changes.
   final List<EdgeMark> edges;
 
+  /// As the user called it, or empty.
+  final String name;
+
+  /// Left out of what it is part of, with everything sketched on it. Without
+  /// a blend its part keeps its edges.
+  final bool suppressed;
+
+  /// Why it no longer fits, in English, and is left out like a [suppressed]
+  /// one. [fitted] sets it.
+  final String? problem;
+
+  bool get _skipped => suppressed || problem != null;
+
+  /// Whether nothing is left of it, so that [build] throws.
+  bool get isOut {
+    if (kind.isBlend) return parts.single.isOut;
+    if (_skipped) return true;
+    if (parts.isEmpty) return false;
+    final out = _partsOut;
+    return out.every((o) => o) || kind == SolidKind.subtraction && out.first;
+  }
+
+  /// Which of [parts] are left out, or are on one that is.
+  List<bool> get _partsOut {
+    final out = <bool>[];
+    for (final p in parts) {
+      out.add(p.isOut || _isOn(p, out));
+    }
+    return out;
+  }
+
+  /// Whether [part] is sketched on one that is [out].
+  static bool _isOn(SolidFeature part, List<bool> out) => switch (part.face) {
+    final m? => m.part >= 0 && m.part < out.length && out[m.part],
+    null => false,
+  };
+
   static final _built = Expando<Solid>();
 
   Frame3 get frame {
@@ -290,16 +342,19 @@ class SolidFeature {
   /// make the others again. Throws a [SolidException] when it can't be made.
   Solid build() => _built[this] ??= _build();
 
+  static const _nothing = 'Nothing would be left of the solids';
+
   Solid _combined(SolidOperation operation) {
     if (parts.length < 2) {
       throw SolidException('Combining takes two solids or more');
     }
-    final whole = parts
-        .map((p) => p.build())
-        .reduce((a, b) => combineSolids(a, b, operation));
-    if (whole.isEmpty) {
-      throw SolidException('Nothing would be left of the solids');
-    }
+    if (isOut) throw const SolidException(_nothing);
+    final out = _partsOut;
+    final whole = [
+      for (final (i, p) in parts.indexed)
+        if (!out[i]) p.build(),
+    ].reduce((a, b) => combineSolids(a, b, operation));
+    if (whole.isEmpty) throw const SolidException(_nothing);
     return _placed(whole);
   }
 
@@ -364,6 +419,7 @@ class SolidFeature {
       SolidKind.intersection => _combined(kind.operation!),
       SolidKind.fillet || SolidKind.chamfer => () {
         final part = parts.single.build();
+        if (_skipped) return _placed(part);
         final found = {for (final e in edges) e.find(part)};
         return _placed(
           kind == SolidKind.fillet
@@ -396,7 +452,10 @@ class SolidFeature {
     final own = frame;
     return [
       for (final p in parts)
-        p.moved(own)._with(sketch: p.sketch, face: null, through: false),
+        p
+            .moved(own)
+            ._with(sketch: p.sketch, face: null, through: false)
+            .withProblem(null),
     ];
   }
 
@@ -441,6 +500,9 @@ class SolidFeature {
       rotation: rotation,
       parts: [for (final p in parts) p.scaled(by)],
       edges: [for (final e in edges) EdgeMark(e.middle * by, e.index, e.count)],
+      name: name,
+      suppressed: suppressed,
+      problem: problem,
     );
   }
 
@@ -604,6 +666,9 @@ class SolidFeature {
     rotation: rotation ?? this.rotation,
     parts: parts,
     edges: edges,
+    name: name,
+    suppressed: suppressed,
+    problem: problem,
   );
 
   /// Whether it is made from outlines that can be edited as a sketch.
@@ -799,7 +864,9 @@ class SolidFeature {
     ];
     (int, int)? best;
     var most = 0;
+    final out = _partsOut;
     for (final (i, p) in parts.indexed) {
+      if (out[i]) continue;
       for (final (j, own) in p.build().faces.indexed) {
         if (own.surface is! PlaneSurface ||
             own.normal(CadVec3.zero).dot(f.normal(CadVec3.zero)).abs() <
@@ -816,38 +883,149 @@ class SolidFeature {
   }
 
   /// This with every sketch in it moved to where the face it is on is now,
-  /// and solved again for the face's new outline. Call it after any change to
-  /// what the faces belong to. A face that is gone is marked as
+  /// and solved again for the face's new outline. Call it, or [fitted], after
+  /// any change to what the faces belong to. A face that is gone is marked as
   /// [FaceMark.lost]. Throws a [SolidException] when a sketch's sizes can't
-  /// be met any more.
-  SolidFeature followFaces() {
-    if (parts.isEmpty) return this;
-    final next = <SolidFeature>[];
-    var same = true;
-    for (final p in parts) {
-      var f = p.followFaces();
-      if (f.face case final mark?) f = f._followed(next, mark);
-      if (f.through && next.isNotEmpty) {
-        // What was cut away before needs no cutting through.
-        final cut = kind == SolidKind.subtraction;
-        f = f._deepened(cut ? [next.first] : next);
-      }
-      same = same && identical(f, p);
-      next.add(f);
-    }
-    return same ? this : copyWith(parts: next);
+  /// be met any more, or a part can't be made.
+  SolidFeature followFaces() => _follow(false);
+
+  /// The same, but parts and blends that no longer fit are left out, with the
+  /// reason in their [problem]. They are put back when they fit again. Throws
+  /// a [SolidException] when what comes first can't be made.
+  SolidFeature fitted() => _follow(true);
+
+  /// Those that [fitted] or [followFaces] would leave as they are.
+  static final _fits = Expando<bool>();
+
+  SolidFeature _follow(bool lenient) {
+    if (_fits[this] ?? false) return this;
+    final f = parts.isEmpty
+        ? withProblem(null)
+        : kind.isBlend
+        ? _followBlend(lenient)
+        : _followParts(lenient);
+    _fits[f] = true;
+    return f;
   }
 
-  SolidFeature _followed(List<SolidFeature> before, FaceMark mark) {
+  SolidFeature _followBlend(bool lenient) {
+    final part = parts.single._follow(lenient);
+    final whole = identical(part, parts.single)
+        ? this
+        : copyWith(parts: [part]);
+    final f = whole.withProblem(null);
+    if (suppressed || part.isOut) return f;
+    try {
+      final solid = part.build();
+      final now = [for (final e in edges) e._on(solid, e.find(solid))];
+      final same = now.indexed.every((e) => identical(e.$2, edges[e.$1]));
+      return (same ? f : f.copyWith(edges: now))..build();
+    } on SolidException catch (e) {
+      if (!lenient) rethrow;
+      return whole.withProblem(e.message);
+    }
+  }
+
+  SolidFeature _followParts(bool lenient) {
+    final cut = kind == SolidKind.subtraction;
+    final next = <SolidFeature>[], out = <bool>[];
+    Solid? whole;
+    for (final p in parts) {
+      var f = p._owned((o) => o.withProblem(null));
+      var gone = cut && next.isNotEmpty && out.first;
+      try {
+        f = f._follow(lenient);
+        gone = gone || f.isOut || _isOn(f, out);
+        if (!gone) {
+          if (f.face case final mark?) f = f._followed(next, out, mark);
+          if (f.through && next.isNotEmpty) {
+            // What was cut away before needs no cutting through.
+            f = f._deepened([
+              for (final (i, b) in next.indexed)
+                if (!out[i] && (i == 0 || !cut)) b,
+            ]);
+          }
+          final own = f.build();
+          final all = whole == null
+              ? own
+              : combineSolids(whole, own, kind.operation!);
+          if (all.isEmpty) throw const SolidException(_nothing);
+          whole = all;
+        }
+      } on SolidException catch (e) {
+        if (!lenient || whole == null) rethrow;
+        f = p._owned((o) => o.withProblem(e.message));
+        gone = true;
+      }
+      next.add(f);
+      out.add(gone);
+    }
+    final same = next.indexed.every((e) => identical(e.$2, parts[e.$1]));
+    final f = same ? this : copyWith(parts: next);
+    if (whole != null && parts.length > 1 && !_skipped) {
+      _built[f] ??= f._placed(whole);
+    }
+    return f;
+  }
+
+  /// This with [change] made to what [name], [suppressed] and [problem] count
+  /// for when it is part of a combination: under a blend, which has its own,
+  /// the solid it is a blend of.
+  SolidFeature _owned(SolidFeature Function(SolidFeature) change) {
+    if (!kind.isBlend) return change(this);
+    final part = parts.single._owned(change);
+    return identical(part, parts.single) ? this : copyWith(parts: [part]);
+  }
+
+  /// Whether [f] is flat and in the plane of the sketch.
+  bool _liesIn(SolidFace f) =>
+      f.surface is PlaneSurface &&
+      f.surface.frame.z.dot(frame.z).abs() > 1 - 1e-9 &&
+      f.surface.distance(position).abs() < 1e-7;
+
+  /// This on the face in its plane, of any part [before] it, that has most of
+  /// its first outline on it.
+  SolidFeature? _onAny(
+    List<SolidFeature> before,
+    List<bool> out,
+    FaceMark mark,
+  ) {
+    final own = frame;
+    final spots = [for (final v in flattenLoop(outline)) own.at(v.x, v.y)];
+    FaceMark? best;
+    var most = -1;
+    for (final (i, p) in before.indexed) {
+      if (out[i]) continue;
+      final faces = p.build().faces;
+      for (final (j, f) in faces.indexed) {
+        if (!_liesIn(f)) continue;
+        final on = spots
+            .where((s) => f.locate(s, 1e-7) != Containment.outside)
+            .length;
+        if (on <= most) continue;
+        most = on;
+        best = FaceMark(
+          i,
+          j,
+          faces.length,
+          f.surface.frame.inverse.moveFrame(own),
+        );
+      }
+    }
+    return best == null ? null : _on(best)._followed(before, out, best);
+  }
+
+  SolidFeature _followed(
+    List<SolidFeature> before,
+    List<bool> out,
+    FaceMark mark,
+  ) {
     final last = frame;
     SolidFeature lost() => mark.lost ? this : _on(mark._as(lost: true));
     if (mark.part < 0 || mark.part >= before.length) return lost();
+    if (mark.count < 0) return _onAny(before, out, mark) ?? lost();
     final faces = before[mark.part].build().faces;
     bool flat(int i) => i < faces.length && faces[i].surface is PlaneSurface;
-    bool stays(SolidFace f) =>
-        f.surface is PlaneSurface &&
-        f.surface.frame.z.dot(last.z).abs() > 1 - 1e-9 &&
-        f.surface.distance(last.origin).abs() < 1e-7;
     // The ends of an extrusion come first, however many sides it has.
     final known =
         faces.length == mark.count ||
@@ -855,7 +1033,7 @@ class SolidFeature {
     var at = mark;
     if (!known || !flat(mark.index)) {
       // With another number of faces it is the one in the old place.
-      final i = faces.indexWhere(stays);
+      final i = faces.indexWhere(_liesIn);
       if (i < 0) return lost();
       at = FaceMark(
         mark.part,
@@ -1010,6 +1188,10 @@ class SolidFeature {
     List<SolidFeature>? parts,
     List<LoftSection>? sections,
     bool? through,
+    FaceMark? face,
+    List<EdgeMark>? edges,
+    String? name,
+    bool? suppressed,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
@@ -1017,7 +1199,7 @@ class SolidFeature {
     holes: holes,
     others: others,
     sketch: sketch,
-    face: face,
+    face: face ?? this.face,
     through: through ?? this.through,
     axis: axis,
     path: path,
@@ -1026,8 +1208,36 @@ class SolidFeature {
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
     parts: parts ?? this.parts,
-    edges: edges,
+    edges: edges ?? this.edges,
+    name: name ?? this.name,
+    suppressed: suppressed ?? this.suppressed,
+    problem: problem,
   );
+
+  /// This with another [problem], or none.
+  SolidFeature withProblem(String? problem) => problem == this.problem
+      ? this
+      : SolidFeature(
+          kind: kind,
+          sizes: sizes,
+          outline: outline,
+          holes: holes,
+          others: others,
+          sketch: sketch,
+          face: face,
+          through: through,
+          axis: axis,
+          path: path,
+          pathClosed: pathClosed,
+          sections: sections,
+          position: position,
+          rotation: rotation,
+          parts: parts,
+          edges: edges,
+          name: name,
+          suppressed: suppressed,
+          problem: problem,
+        );
 
   /// Everything needed to rebuild it, for `jsonEncode`.
   Map<String, Object?> toJson() => {
@@ -1065,6 +1275,9 @@ class SolidFeature {
       'edges': [
         for (final e in edges) [..._toList(e.middle), e.index, e.count],
       ],
+    if (name.isNotEmpty) 'name': name,
+    if (suppressed) 'suppressed': true,
+    'problem': ?problem,
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1134,6 +1347,9 @@ class SolidFeature {
                 (e[4] as num).toInt(),
               ),
         ],
+        name: m['name'] as String? ?? '',
+        suppressed: m['suppressed'] == true,
+        problem: m['problem'] as String?,
       );
     } on TypeError {
       throw const FormatException('The solid is damaged');
