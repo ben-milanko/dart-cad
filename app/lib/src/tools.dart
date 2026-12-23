@@ -248,6 +248,7 @@ final _all = <AppTool>[
   AppTool('AREA', CadGlyph.area, alias: 'AA', label: (l) => l.propArea),
   AppTool('LIST', CadGlyph.list, alias: 'LI', label: (l) => l.toolList),
   AppTool('ID', CadGlyph.id, label: (l) => l.toolCoordinates),
+  AppTool('CAL', CadGlyph.calculator, label: (l) => l.toolCalculator),
   AppTool(
     '_find',
     CadGlyph.find,
