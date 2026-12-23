@@ -14,6 +14,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Draws the 3D view on the graphics card, where Flutter has Impeller.
+  flutter_gpu:
+    sdk: flutter
   flutter_localizations:
     sdk: flutter
   cad_dgn: ^0.0.1
@@ -39,3 +42,6 @@ flutter:
   # Generates DartCadViewerLocalizations from lib/l10n (see l10n.yaml). The
   # generated Dart is checked in, so hosts never run codegen.
   generate: true
+  # Built from shaders/ by tool/shaders.sh.
+  assets:
+    - assets/scene.shaderbundle
