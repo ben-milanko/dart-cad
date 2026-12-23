@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -13,6 +14,7 @@ import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:dartcad/src/sheet_toolbar.dart';
 import 'package:dartcad/src/sketch_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -59,6 +61,16 @@ List<CadSurface> _solid(SheetMetalPart part, Frame3 at) {
 /// A page takes longer to slide away than [settle] waits.
 Future<void> leave(WidgetTester t) async {
   await settle(t);
+  await settle(t);
+}
+
+/// Picks [action] from the menu of the feature called [name].
+Future<void> feature(WidgetTester t, String name, String action) async {
+  final menu = find.byTooltip('Options: $name');
+  await t.ensureVisible(menu);
+  await t.tap(menu);
+  await settle(t);
+  await t.tap(find.text(action).last);
   await settle(t);
 }
 
@@ -137,7 +149,7 @@ void main() {
       final back = SheetMetalModel.decode(m.encode());
       expect(back.flat.area, closeTo(m.flat.area, 1e-9));
       expect(back.dirty, isFalse);
-      final saved = m.part;
+      final saved = m.history;
       m.markSaved(saved);
       expect(m.dirty, isFalse);
 
@@ -183,13 +195,14 @@ void main() {
       expect(m.part.holes, hasLength(1));
       expect(m.flat.holes, hasLength(2));
       m.undo();
+      expect(m.selectedHole, 0);
+      m.selected = const [0];
       expect(m.selectedHole, isNull);
-      m.updateHole(x: 1);
-      m.deleteHole();
+      m.updateHole(x: 1); // nothing to move
       expect(m.part.flangeAt([0]).holes, hasLength(1));
       m.selected = const [0];
       m.selectedHole = 0;
-      m.deleteHole();
+      m.deleteSelected();
       expect(m.holes, isEmpty);
     });
 
@@ -266,8 +279,8 @@ void main() {
       m.updateForm((f) => (f as SheetStamp).copyWith(depth: 90));
       expect(m.error, contains('no room'));
       expect((m.forms[1] as SheetStamp).depth, 5);
-      m.deleteForm();
-      m.deleteForm();
+      m.deleteSelected();
+      m.deleteSelected();
       m.updateForm((f) => throw StateError('nothing is selected'));
       expect(m.forms, hasLength(2));
 
@@ -379,8 +392,7 @@ void main() {
       await enter('Diameter', '25');
       expect(find.text('Corner radius'), findsNothing);
       expect(find.textContaining('too close to an edge'), findsOneWidget);
-      await t.tap(find.byTooltip('Delete'));
-      await settle(t);
+      await feature(t, 'Stamp 2', 'Delete');
       await tap('Louvre 1');
       expect(m.selectedForm, 0);
 
@@ -407,6 +419,298 @@ void main() {
     });
   });
 
+  group('history', () {
+    /// Base, wall, a hole in the base and a lip on the wall.
+    SheetMetalModel tray() => _model()
+      ..addFlange(const [], 1)
+      ..selected = const []
+      ..addHole(round: true)
+      ..addFlange(const [0], 2);
+
+    List<int> order(SheetMetalModel m) => [
+      for (final s in m.history.steps) s.id,
+    ];
+
+    test('features are left out, moved, named and removed', () {
+      final m = tray();
+      expect(order(m), [0, 1, 2, 3]);
+      expect(m.step.id, 3);
+      expect(m.outlineOfStep(), hasLength(2));
+      m.suppress(1, true);
+      expect(m.part.flanges, isEmpty);
+      expect(m.contains(m.step), isFalse);
+      expect(m.outlineOfStep(), isEmpty);
+      // Changed while it is out.
+      m.updateSelected((f) => f.copyWith(length: 25));
+      expect(m.error, isNull);
+      m.suppress(1, false);
+      expect(m.part.flangeAt(const [0, 0]).length, 25);
+      m.move(2, 3);
+      expect(order(m), [0, 1, 3, 2]);
+      m.rename(1, 'Wall');
+      expect(m.history.step(1).name, 'Wall');
+      m.remove(1);
+      expect(order(m), [0, 2]);
+      expect(m.step.id, 0, reason: 'the selected one went too');
+      for (var i = 0; i < 6; i++) {
+        m.undo();
+      }
+      expect(order(m), [0, 1, 2, 3]);
+      expect(m.part.flangeAt(const [0, 0]).length, 20);
+    });
+
+    test('goes to other programs as an exact solid, in millimetres', () {
+      final m = SheetMetalModel.fromEntities([_plate()], CadUnits.inches)!
+        ..addFlange(const [], 1);
+      final step = utf8.decode(m.encodeStepFile('tray'));
+      expect(step, startsWith('ISO-10303-21;'));
+      expect(step, contains("'tray'"));
+      expect(step, contains('MANIFOLD_SOLID_BREP'));
+      // The two sides of the bend.
+      expect('CYLINDRICAL_SURFACE'.allMatches(step), hasLength(2));
+      expect(step, contains('2540.'));
+    });
+
+    test('rolls back, and adds there', () {
+      final m = tray();
+      final whole = m.source;
+      m.rollBack(1);
+      expect(m.end, 2);
+      expect(m.part.holes, isEmpty);
+      expect(m.source, same(whole), reason: 'nothing changed');
+      m.selected = const [0];
+      m.addHole(round: true);
+      expect(order(m), [0, 1, 4, 2, 3]);
+      expect(m.end, 3);
+      expect(m.part.flangeAt(const [0]).flanges, isEmpty);
+      expect(m.source.sheetMetal!.flangeAt(const [0]).flanges, hasLength(1));
+      m.undo();
+      expect(m.end, 2);
+      m.rollBack(3);
+      expect(m.end, isNull);
+      expect(m.part.holes, hasLength(1));
+    });
+
+    test('says what no longer fits, and mends it', () {
+      final m = tray();
+      m.change((p) => p.copyWith(thickness: 19));
+      expect(m.error, isNull);
+      expect(m.problems.keys, [1]);
+      expect(m.part.flanges, isEmpty);
+      // Changing a broken one is no reason to refuse.
+      m.step = m.history.step(1);
+      m.updateSelected((f) => f.copyWith(length: 16));
+      expect(m.error, isNull);
+      m.updateSelected((f) => f.copyWith(length: 60));
+      expect(m.problems.keys, [3]);
+      m.change((p) => p.copyWith(thickness: 2));
+      expect(m.problems, isEmpty);
+    });
+
+    test('only looking at a part keeps it as the drawing has it', () {
+      final old = PartSource.sheetMetal(tray().part);
+      final m = SheetMetalModel.from(old);
+      expect(m.source.encode(), old.encode());
+      m.rename(1, 'Wall');
+      expect(m.source.id, old.id);
+      expect(m.source.sheetHistory!.step(1).name, 'Wall');
+    });
+
+    testWidgets('a pattern shows as one, and opens up', (t) async {
+      setWindow(t, const Size(1280, 1800));
+      final m = SheetMetalModel.of(
+        SheetHistory([
+          ...SheetHistory.of(_model().part).steps,
+          for (var i = 1; i < 5; i++)
+            SheetStep(
+              id: i,
+              on: 0,
+              group: 1,
+              name: 'Vents',
+              shape: HoleShape(circleLoop(30.0 * i, 40, 5)),
+              sizes: [if (i == 1) const SheetSize('Pitch', 30)],
+            ),
+          SheetStep(id: 5, on: 0, shape: HoleShape(circleLoop(30, 70, 5))),
+        ]),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'vent',
+            onOpen: (_) {},
+            onPlace: (_) {},
+            onDraw: (_, _) {},
+          ),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Vents (4)'));
+      await settle(t);
+      expect(m.outlineOfStep(), hasLength(8));
+      expect(find.text('Pitch'), findsOneWidget);
+      expect(find.text('Diameter'), findsNothing);
+      await feature(t, 'Vents', 'Roll back to here');
+      expect(m.part.holes, hasLength(4));
+      await t.tap(find.text('Show the whole part'));
+      await settle(t);
+      await feature(t, 'Vents', 'Suppress');
+      expect(m.part.holes, hasLength(1));
+      await feature(t, 'Vents', 'Unsuppress');
+
+      await t.tap(find.byIcon(Icons.expand_more));
+      await settle(t);
+      await t.tap(find.text('Hole 2'));
+      await settle(t);
+      expect(m.outlineOfStep(), hasLength(2));
+      expect(find.text('Diameter'), findsOneWidget);
+      await feature(t, 'Hole 2', 'Delete');
+      expect(m.part.holes, hasLength(4));
+      await feature(t, 'Hole 2', 'Roll back to here');
+      expect(m.part.holes, hasLength(2));
+      await t.tap(find.text('Show the whole part'));
+      await settle(t);
+      await t.tap(find.byIcon(Icons.expand_less));
+      await settle(t);
+      await feature(t, 'Vents', 'Delete');
+      expect(m.part.holes, hasLength(1));
+    });
+
+    testWidgets('on the page', (t) async {
+      setWindow(t, const Size(1280, 1800));
+      final m = SheetMetalModel.of(
+        SheetHistory([
+          ...tray().history.steps,
+          const SheetStep(
+            id: 9,
+            on: 0,
+            name: 'Rib',
+            shape: OtherShape('stiffener'),
+            sizes: [
+              SheetSize('Reach', 12, expression: 'L/2'),
+              SheetSize('Turn', 4),
+            ],
+          ),
+        ]),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'tray',
+            onOpen: (_) {},
+            onPlace: (_) {},
+            onDraw: (_, _) {},
+            tool: SheetTool.hem,
+          ),
+        ),
+      );
+      await settle(t);
+      // The tool it was opened with waits for an edge.
+      expect(find.text('Click an edge of the part.'), findsOneWidget);
+      final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+      view.selected = view.edges[3];
+      await settle(t);
+      expect(find.text('Click an edge of the part.'), findsNothing);
+      expect(m.part.flanges.last.angle, closeTo(3.14159, 1e-4));
+      m.undo();
+      // And can be put away again.
+      await t.tap(find.text('Add flange'));
+      await settle(t);
+      expect(find.text('Click an edge of the part.'), findsOneWidget);
+      await t.tap(find.text('Add flange'));
+      await settle(t);
+      expect(find.text('Click an edge of the part.'), findsNothing);
+
+      await t.tap(find.text('Rib'));
+      await settle(t);
+      expect(find.text('12.00 (L/2)'), findsOneWidget);
+      expect(find.text('4.00'), findsOneWidget);
+      expect(find.byTooltip("Can't be changed here"), findsOneWidget);
+
+      await feature(t, 'Flange 1', 'Rename');
+      await t.enterText(find.byType(TextField).last, 'Wall');
+      await t.tap(find.text('OK'));
+      await settle(t);
+      expect(m.history.step(1).name, 'Wall');
+      await t.tap(find.text('Wall'));
+      await settle(t);
+      expect(view.highlight, hasLength(2));
+
+      await feature(t, 'Wall', 'Suppress');
+      expect(m.part.flanges, isEmpty);
+      await feature(t, 'Wall', 'Unsuppress');
+      expect(m.part.flanges, hasLength(1));
+      await feature(t, 'Wall', 'Roll back to here');
+      expect(m.part.holes, isEmpty);
+      await t.tap(find.text('Show the whole part'));
+      await settle(t);
+      expect(m.part.holes, hasLength(1));
+
+      // The hole goes above the wall.
+      await t.timedDrag(
+        find.byIcon(Icons.drag_indicator).at(1),
+        const Offset(0, -900),
+        const Duration(milliseconds: 400),
+      );
+      await settle(t);
+      expect(m.history.steps[1].shape, isA<HoleShape>());
+
+      m.change((p) => p.copyWith(thickness: 19));
+      await settle(t);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.textContaining('too short'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the main window has the tools', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1800));
+    SheetMetalPage page() =>
+        t.widget<SheetMetalPage>(find.byType(SheetMetalPage));
+    c.addEntities([_plate()], select: true);
+    await t.tap(find.text('New part'));
+    await leave(t);
+    final first = page().model;
+    await t.pageBack();
+    await leave(t);
+    expect(partIn(c.drawing, c.selection)!.id, first.source.id);
+
+    // On the part that is selected, also as a command.
+    c.runCommand('SMHOLE');
+    await leave(t);
+    expect(page().model.part.holes, hasLength(1));
+    await t.tap(find.text('Export'));
+    await settle(t);
+    expect(find.text('Export STEP…'), findsOneWidget);
+    await t.tapAt(const Offset(5, 5));
+    await settle(t);
+    await t.pageBack();
+    await leave(t);
+    expect(partsOf(c.drawing).single.$2.sheetMetal!.holes, hasLength(1));
+
+    // Lasercut files come from the drawing, without opening the part.
+    await t.tap(find.text('Lasercut file'));
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    expect(find.text('Quantity'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+
+    // A new one, with a part selected, is drawn from nothing.
+    await t.tap(find.text('New part'));
+    await leave(t);
+    expect(find.byType(SketchPage), findsOneWidget);
+    await t.pageBack();
+    await leave(t);
+
+    // It can be hidden.
+    await t.tap(find.byTooltip('3D'));
+    await settle(t);
+    await t.tap(find.text('Sheet metal toolbar'));
+    await settle(t);
+    expect(find.byType(SheetToolbar), findsNothing);
+  });
+
   testWidgets('a part drawn from nothing', (t) async {
     final c = await newDrawing(t);
     c.runCommand('SM');
@@ -419,7 +723,7 @@ void main() {
       ..tap(80, 50, 1);
     await t.tap(find.text('Finish'));
     await leave(t);
-    expect(find.text('80.00 × 50.00'), findsOneWidget);
+    expect(find.text('80.00 × 50.00'), findsNWidgets(2));
     final m = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
     expect(m.dirty, isTrue);
 
@@ -440,7 +744,7 @@ void main() {
       ..tap(30, 20, 1);
     await t.tap(find.text('Finish'));
     await leave(t);
-    expect(find.text('30.00 × 20.00'), findsOneWidget);
+    expect(find.text('30.00 × 20.00'), findsNWidgets(2));
   });
 
   testWidgets('from outline to flat pattern in the drawing', (t) async {
@@ -483,7 +787,7 @@ void main() {
     await settle(t);
     expect(find.byType(SheetMetalPage), findsOneWidget);
     final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
-    expect(find.text('160.00 × 100.00'), findsOneWidget);
+    expect(find.text('160.00 × 100.00'), findsNWidgets(2));
 
     view.selected = view.edges[1];
     await settle(t);
@@ -548,8 +852,7 @@ void main() {
     await enter('Width', '12');
     await enter('Height', '5');
     expect(find.text('12.00 × 5.00'), findsOneWidget);
-    await t.tap(find.byTooltip('Delete hole'));
-    await settle(t);
+    await feature(t, 'Hole 2', 'Delete');
     expect(find.text('Hole 2'), findsNothing);
     await t.tap(find.text('Hole 1'));
     await settle(t);
@@ -557,11 +860,13 @@ void main() {
     await t.ensureVisible(find.text('Base'));
     await t.tap(find.text('Base'));
     await settle(t);
-    expect(find.text('Hole 1'), findsNothing);
+    expect(find.text('Diameter'), findsNothing);
     await t.tap(find.text('Flange 1'));
     await settle(t);
     // Picking an edge that has a flange selects the flange.
     await t.tap(find.byTooltip('Undo'));
+    await settle(t);
+    await t.tap(find.text('Base'));
     await settle(t);
     expect(find.text('Direction'), findsNothing);
     await t.tap(find.byTooltip('Redo'));
@@ -604,8 +909,7 @@ void main() {
     expect(find.text('Flange 1'), findsOneWidget);
     await t.tap(find.text('Flange 1'));
     await settle(t);
-    await t.tap(find.byTooltip('Delete flange'));
-    await settle(t);
+    await feature(t, 'Flange 1', 'Delete');
     expect(find.text('Flange 1'), findsNothing);
     await t.pageBack();
     await leave(t);
@@ -762,10 +1066,7 @@ void main() {
     expect(c.drawing.block('*U1'), same(solid));
 
     Future<void> removeFlange() async {
-      await t.tap(find.text('Flange 1'));
-      await settle(t);
-      await t.tap(find.byTooltip('Delete flange'));
-      await settle(t);
+      await feature(t, 'Flange 1', 'Delete');
       await t.pageBack();
       await leave(t);
     }
@@ -875,7 +1176,9 @@ void main() {
     expect(find.text('Start miter'), findsOneWidget);
     await t.tap(find.text('Close corners'));
     await settle(t);
-    expect(find.text('Close corners'), findsNothing);
+    expect(t.widget<SheetToolbar>(find.byType(SheetToolbar)).disabled, {
+      SheetTool.corners,
+    });
     expect(find.text('Start miter'), findsNothing);
     expect(find.text('Gap'), findsNWidgets(2));
     expect(m.part.corners.map((c) => c.joint.style), [

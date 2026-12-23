@@ -685,12 +685,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetKFactor => 'K 係数';
 
   @override
-  String get sheetFlanges => 'フランジ';
-
-  @override
-  String get sheetPickEdge => '部品のエッジをクリックしてフランジを追加します。';
-
-  @override
   String get sheetAddFlange => 'フランジを追加';
 
   @override
@@ -701,9 +695,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
     return 'フランジ $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'フランジを削除';
 
   @override
   String get sheetDirection => '方向';
@@ -897,9 +888,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetMeasureTangent => '曲げの終わり';
 
   @override
-  String get sheetHoles => '穴';
-
-  @override
   String sheetHole(int number) {
     return '穴 $number';
   }
@@ -909,9 +897,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => '角穴';
-
-  @override
-  String get sheetDeleteHole => '穴を削除';
 
   @override
   String get sheetWidth => '幅';
@@ -1129,9 +1114,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetJogAdds => '部品に追加する';
-
-  @override
-  String get sheetForms => 'エンボスとルーバー';
 
   @override
   String get sheetRoundStamp => '円形エンボス';
@@ -1705,4 +1687,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get turnOffLayer => '非表示';
+
+  @override
+  String get sheetNewPart => '新しい部品';
+
+  @override
+  String get sheetHistory => '履歴';
+
+  @override
+  String get sheetExport => '書き出す';
+
+  @override
+  String get sheetClickEdge => '部品のエッジをクリックしてください。';
+
+  @override
+  String get sheetRename => '名前を変更';
+
+  @override
+  String get sheetRollBack => 'ここまで戻す';
+
+  @override
+  String get sheetShowWhole => '部品全体を表示';
+
+  @override
+  String get sheetLeaveOut => '抑制';
+
+  @override
+  String get sheetPutBack => '抑制を解除';
+
+  @override
+  String get sheetFeatureMenu => 'オプション';
+
+  @override
+  String get sheetOtherStep => 'ここでは変更できません';
+
+  @override
+  String get sheetToolbar => '板金ツールバー';
 }

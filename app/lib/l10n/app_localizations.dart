@@ -1208,18 +1208,6 @@ abstract class AppLocalizations {
   /// **'K-factor'**
   String get sheetKFactor;
 
-  /// Sheet metal page: heading over the list of flanges (bent-up edges).
-  ///
-  /// In en, this message translates to:
-  /// **'Flanges'**
-  String get sheetFlanges;
-
-  /// Sheet metal page: hint while no edge is selected.
-  ///
-  /// In en, this message translates to:
-  /// **'Click an edge of the part to add a flange.'**
-  String get sheetPickEdge;
-
   /// Sheet metal page: button that adds a flange to the selected edge.
   ///
   /// In en, this message translates to:
@@ -1231,12 +1219,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flange {number}'**
   String sheetFlange(int number);
-
-  /// Sheet metal page: tooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete flange'**
-  String get sheetDeleteFlange;
 
   /// Sheet metal page: whether a flange bends up or down.
   ///
@@ -1604,12 +1586,6 @@ abstract class AppLocalizations {
   /// **'End of bend'**
   String get sheetMeasureTangent;
 
-  /// Heading over the holes in the selected piece.
-  ///
-  /// In en, this message translates to:
-  /// **'Holes'**
-  String get sheetHoles;
-
   /// List entry: a hole in a sheet metal piece.
   ///
   /// In en, this message translates to:
@@ -1627,12 +1603,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rectangular hole'**
   String get sheetRectangularHole;
-
-  /// Tooltip of the button that removes the hole.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete hole'**
-  String get sheetDeleteHole;
 
   /// Number field: width of a rectangular hole.
   ///
@@ -2053,12 +2023,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adds size'**
   String get sheetJogAdds;
-
-  /// Heading over shapes pressed into the sheet: dishes and ventilation slots.
-  ///
-  /// In en, this message translates to:
-  /// **'Stamps and louvres'**
-  String get sheetForms;
 
   /// Button: presses a round dish into the sheet.
   ///
@@ -3019,6 +2983,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off'**
   String get turnOffLayer;
+
+  /// Sheet metal tool: starts a new part.
+  ///
+  /// In en, this message translates to:
+  /// **'New part'**
+  String get sheetNewPart;
+
+  /// Heading over the list of a part's features, in the order they were made.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get sheetHistory;
+
+  /// Sheet metal tool: writes the part to a file. Also the title of the dialog that asks which kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get sheetExport;
+
+  /// Hint while a sheet metal tool waits: the user has to click an edge of the part, where the flange, hem or jog goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Click an edge of the part.'**
+  String get sheetClickEdge;
+
+  /// Menu item and dialog title: gives a feature of a part another name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get sheetRename;
+
+  /// Menu item: shows the part as it was right after this feature was made. New features go in there.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll back to here'**
+  String get sheetRollBack;
+
+  /// Button: ends rolling back, so that all features of the part show again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole part'**
+  String get sheetShowWhole;
+
+  /// Menu item: leaves a feature out of the part without deleting it (suppress, in other CAD programs).
+  ///
+  /// In en, this message translates to:
+  /// **'Suppress'**
+  String get sheetLeaveOut;
+
+  /// Menu item: puts a feature that was left out back into the part (unsuppress).
+  ///
+  /// In en, this message translates to:
+  /// **'Unsuppress'**
+  String get sheetPutBack;
+
+  /// Tooltip of the menu button of a feature, before a colon and the feature's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get sheetFeatureMenu;
+
+  /// Note under a feature that came from another program and is only listed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be changed here'**
+  String get sheetOtherStep;
+
+  /// 3D menu item that shows or hides the strip of sheet metal tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal toolbar'**
+  String get sheetToolbar;
 }
 
 class _AppLocalizationsDelegate

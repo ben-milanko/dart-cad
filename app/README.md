@@ -219,6 +219,13 @@ outline into a folded part:
 - Edit sketch opens the selected piece, the base or a flange, with its outline to
   notch, cut or round. A flange's outline keeps to its length and the edge it
   is on, and has to run along its bend.
+- The sheet metal toolbar has every tool, above the drawing and on the page. Each
+  is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`, `SMEXPORT` and so
+  on). The 3D menu hides the toolbar in the main window.
+- History lists the features in the order they were made. Select one to
+  highlight it and change its sizes; drag it to reorder; its menu renames,
+  suppresses, deletes or rolls the part back to it. A feature that no longer
+  fits says why and is left out until it does. The order is saved with the part.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
