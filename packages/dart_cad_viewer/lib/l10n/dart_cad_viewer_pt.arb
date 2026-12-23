@@ -705,5 +705,12 @@
   "keywordSwIso": "Isométrica sudoeste",
   "keywordSeIso": "Isométrica sudeste",
   "keywordNeIso": "Isométrica nordeste",
-  "keywordNwIso": "Isométrica noroeste"
+  "keywordNwIso": "Isométrica noroeste",
+  "promptExtrudeFrom": "Especifique um ponto e depois quanto a outra extremidade se desloca de lado",
+  "promptExtrudeTo": "Especifique para onde vai a outra extremidade a partir desse ponto",
+  "promptExtrudePath": "Selecione uma linha inclinada ou uma curva a seguir",
+  "keywordPath": "Caminho",
+  "keywordSmooth": "Suave",
+  "keywordStraight": "Reto",
+  "keywordNormal": "Extremidades perpendiculares"
 }

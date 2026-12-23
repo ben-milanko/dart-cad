@@ -2432,4 +2432,27 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Trục đo tây bắc';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Chỉ định một điểm, rồi đầu kia lệch sang bên bao xa';
+
+  @override
+  String get promptExtrudeTo => 'Chỉ định đầu kia đi tới đâu từ điểm đó';
+
+  @override
+  String get promptExtrudePath =>
+      'Chọn đường thẳng nghiêng hoặc đường cong để đi theo';
+
+  @override
+  String get keywordPath => 'Đường dẫn';
+
+  @override
+  String get keywordSmooth => 'Trơn';
+
+  @override
+  String get keywordStraight => 'Thẳng';
+
+  @override
+  String get keywordNormal => 'Hai đầu vuông góc';
 }

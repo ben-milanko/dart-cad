@@ -705,5 +705,12 @@
   "keywordSwIso": "남서 등각투영",
   "keywordSeIso": "남동 등각투영",
   "keywordNeIso": "북동 등각투영",
-  "keywordNwIso": "북서 등각투영"
+  "keywordNwIso": "북서 등각투영",
+  "promptExtrudeFrom": "점을 지정한 다음 반대쪽 끝이 옆으로 얼마나 가는지 지정",
+  "promptExtrudeTo": "그 점에서 반대쪽 끝이 어디로 가는지 지정",
+  "promptExtrudePath": "따라갈 기울어진 선 또는 곡선 선택",
+  "keywordPath": "경로",
+  "keywordSmooth": "부드럽게",
+  "keywordStraight": "직선",
+  "keywordNormal": "끝을 직각으로"
 }

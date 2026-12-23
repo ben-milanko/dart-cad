@@ -705,5 +705,12 @@
   "keywordSwIso": "SW isometric",
   "keywordSeIso": "SE isometric",
   "keywordNeIso": "NE isometric",
-  "keywordNwIso": "NW isometric"
+  "keywordNwIso": "NW isometric",
+  "promptExtrudeFrom": "Specify a point, then how far sideways the other end goes",
+  "promptExtrudeTo": "Specify where the other end goes from that point",
+  "promptExtrudePath": "Select a sloping line or a curve to follow",
+  "keywordPath": "Path",
+  "keywordSmooth": "Smooth",
+  "keywordStraight": "Straight",
+  "keywordNormal": "Square ends"
 }
