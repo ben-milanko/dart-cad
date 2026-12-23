@@ -802,9 +802,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetPlaceFlat => 'วางแบบแผ่คลี่ในแบบวาด';
 
   @override
-  String get sheetExportFlat => 'ส่งออกแบบแผ่คลี่ (DXF)…';
-
-  @override
   String get sheetExportStl => 'ส่งออกชิ้นงานที่พับแล้ว (STL)…';
 
   @override
@@ -1666,4 +1663,31 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'คัดลอกเป็นข้อความ';
+
+  @override
+  String get lasercutMenu => 'สร้างไฟล์ตัดเลเซอร์…';
+
+  @override
+  String get lasercutFile => 'ไฟล์ตัดเลเซอร์';
+
+  @override
+  String get lasercutQuantity => 'จำนวน';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ข้ามโซลิด $countString ชิ้น เพราะไม่ได้พับจากแผ่นเดียว',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'ไม่มีชิ้นงานโลหะแผ่นให้ตัดที่นี่ เลือกชิ้นงาน หรือเปิดแบบที่มีชิ้นงาน 3D';
 }

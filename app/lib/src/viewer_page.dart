@@ -26,6 +26,7 @@ import 'assembly_panel.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
+import 'lasercut.dart';
 import 'layout_menu.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
@@ -312,6 +313,7 @@ class _ViewerPageState extends State<ViewerPage> {
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
           'SKETCH': _sketchNewPart,
+          for (final n in ['LASERCUT', 'LC']) n: _lasercut,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
@@ -597,6 +599,35 @@ class _ViewerPageState extends State<ViewerPage> {
     if (drawn == null || !mounted || _controller != c) return;
     _part = drawn;
     await _showSheetMetal(c);
+  }
+
+  /// Makes the files for a laser cutter from the selected sheet metal parts,
+  /// or from all of them when none is selected.
+  Future<void> _lasercut() async {
+    final c = _controller;
+    if (c == null) return;
+    final d = c.drawing;
+    final chosen = lasercutParts(d, c.selection);
+    final (:parts, :leftOut) = chosen.parts.isEmpty && chosen.leftOut == 0
+        ? lasercutParts(d, d.modelSpace)
+        : chosen;
+    if (parts.isEmpty) {
+      _tell([_l.lasercutNone, if (leftOut > 0) _l.lasercutLeftOut(leftOut)]);
+      return;
+    }
+    final name = baseNameWithoutExtension(_name ?? _l.untitled);
+    try {
+      final saved = await makeLasercut(
+        context,
+        parts: parts,
+        leftOut: leftOut,
+        drawing: name,
+      );
+      if (saved != null && mounted) _tell([_l.saved(saved)]);
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+    }
+    _focusCanvas();
   }
 
   Future<void> _showSheetMetal(CadViewController c) async {
@@ -2014,6 +2045,11 @@ class _ViewerPageState extends State<ViewerPage> {
         leadingIcon: const Icon(Icons.layers_outlined, size: 18),
         onPressed: _sheetMetal,
         child: Text('${_l.sheetMetal} (SM)'),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.content_cut, size: 18),
+        onPressed: _lasercut,
+        child: Text('${_l.lasercutMenu} (LC)'),
       ),
     ],
     builder: (context, menu, _) => IconButton(

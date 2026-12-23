@@ -215,7 +215,6 @@
   "sheetOpenPart": "Parça aç…",
   "sheetSavePart": "Parçayı kaydet…",
   "sheetPlaceFlat": "Açınımı çizime yerleştir",
-  "sheetExportFlat": "Açınımı dışa aktar (DXF)…",
   "sheetExportStl": "Bükülmüş parçayı dışa aktar (STL)…",
   "sheetPartFileType": "Sac metal parçalar",
   "exportPdf": "PDF olarak dışa aktar…",
@@ -467,5 +466,10 @@
   "assemblyName": "Ad",
   "assemblyQuantity": "Adet",
   "assemblySize": "Dış ölçüler",
-  "assemblyCopyList": "Metin olarak kopyala"
+  "assemblyCopyList": "Metin olarak kopyala",
+  "lasercutMenu": "Lazer kesim dosyası oluştur…",
+  "lasercutFile": "Lazer kesim dosyası",
+  "lasercutQuantity": "Adet",
+  "lasercutLeftOut": "{count, plural, =1{1 katı dışarıda bırakıldı: tek bir sacdan bükülmemiş.} other{{count} katı dışarıda bırakıldı: tek bir sacdan bükülmemişler.}}",
+  "lasercutNone": "Burada kesilecek sac metal parça yok. Bir parça seçin veya 3D parçanın bulunduğu çizimi açın."
 }

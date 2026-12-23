@@ -215,7 +215,6 @@
   "sheetOpenPart": "เปิดชิ้นงาน…",
   "sheetSavePart": "บันทึกชิ้นงาน…",
   "sheetPlaceFlat": "วางแบบแผ่คลี่ในแบบวาด",
-  "sheetExportFlat": "ส่งออกแบบแผ่คลี่ (DXF)…",
   "sheetExportStl": "ส่งออกชิ้นงานที่พับแล้ว (STL)…",
   "sheetPartFileType": "ชิ้นงานโลหะแผ่น",
   "exportPdf": "ส่งออกเป็น PDF…",
@@ -467,5 +466,10 @@
   "assemblyName": "ชื่อ",
   "assemblyQuantity": "จำนวน",
   "assemblySize": "ขนาดโดยรวม",
-  "assemblyCopyList": "คัดลอกเป็นข้อความ"
+  "assemblyCopyList": "คัดลอกเป็นข้อความ",
+  "lasercutMenu": "สร้างไฟล์ตัดเลเซอร์…",
+  "lasercutFile": "ไฟล์ตัดเลเซอร์",
+  "lasercutQuantity": "จำนวน",
+  "lasercutLeftOut": "{count, plural, other{ข้ามโซลิด {count} ชิ้น เพราะไม่ได้พับจากแผ่นเดียว}}",
+  "lasercutNone": "ไม่มีชิ้นงานโลหะแผ่นให้ตัดที่นี่ เลือกชิ้นงาน หรือเปิดแบบที่มีชิ้นงาน 3D"
 }

@@ -215,7 +215,6 @@
   "sheetOpenPart": "Apri parte…",
   "sheetSavePart": "Salva parte…",
   "sheetPlaceFlat": "Inserisci sviluppo nel disegno",
-  "sheetExportFlat": "Esporta sviluppo (DXF)…",
   "sheetExportStl": "Esporta parte piegata (STL)…",
   "sheetPartFileType": "Parti in lamiera",
   "exportPdf": "Esporta come PDF…",
@@ -467,5 +466,10 @@
   "assemblyName": "Nome",
   "assemblyQuantity": "Quantità",
   "assemblySize": "Dimensioni d’ingombro",
-  "assemblyCopyList": "Copia come testo"
+  "assemblyCopyList": "Copia come testo",
+  "lasercutMenu": "Crea file per taglio laser…",
+  "lasercutFile": "File per taglio laser",
+  "lasercutQuantity": "Quantità",
+  "lasercutLeftOut": "{count, plural, =1{1 solido è escluso: non è piegato da un'unica lamiera.} other{{count} solidi sono esclusi: non sono piegati da un'unica lamiera.}}",
+  "lasercutNone": "Qui non c'è nessuna parte in lamiera da tagliare. Selezionane una o apri il disegno che contiene la parte 3D."
 }

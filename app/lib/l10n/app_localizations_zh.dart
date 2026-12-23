@@ -799,9 +799,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetPlaceFlat => '将展开图放入图形';
 
   @override
-  String get sheetExportFlat => '导出展开图 (DXF)…';
-
-  @override
   String get sheetExportStl => '导出折弯零件 (STL)…';
 
   @override
@@ -1651,6 +1648,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assemblyCopyList => '复制为文本';
+
+  @override
+  String get lasercutMenu => '创建激光切割文件…';
+
+  @override
+  String get lasercutFile => '激光切割文件';
+
+  @override
+  String get lasercutQuantity => '数量';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已略过 $countString 个实体：它们不是由一张板折弯而成的。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone => '这里没有可切割的钣金零件。请选择一个零件，或打开包含三维零件的图纸。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2442,9 +2465,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetPlaceFlat => '將展開圖放入圖面';
-
-  @override
-  String get sheetExportFlat => '匯出展開圖 (DXF)…';
 
   @override
   String get sheetExportStl => '匯出折彎零件 (STL)…';
@@ -3296,4 +3316,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get assemblyCopyList => '複製為文字';
+
+  @override
+  String get lasercutMenu => '建立雷射切割檔案…';
+
+  @override
+  String get lasercutFile => '雷射切割檔案';
+
+  @override
+  String get lasercutQuantity => '數量';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已略過 $countString 個實體：它們不是由一張板折彎而成的。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone => '這裡沒有可切割的鈑金零件。請選取一個零件，或開啟包含 3D 零件的圖面。';
 }

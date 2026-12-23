@@ -1427,12 +1427,6 @@ abstract class AppLocalizations {
   /// Sheet metal page menu.
   ///
   /// In en, this message translates to:
-  /// **'Export flat pattern (DXF)…'**
-  String get sheetExportFlat;
-
-  /// Sheet metal page menu.
-  ///
-  /// In en, this message translates to:
   /// **'Export folded part (STL)…'**
   String get sheetExportStl;
 
@@ -2941,6 +2935,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy as text'**
   String get assemblyCopyList;
+
+  /// Sheet metal page menu and 3D menu: opens the window that makes the files for a laser cutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make lasercut file…'**
+  String get lasercutMenu;
+
+  /// Title of the window that makes files for a laser cutter from sheet metal parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Lasercut file'**
+  String get lasercutFile;
+
+  /// Lasercut window: how many of a part to cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get lasercutQuantity;
+
+  /// Lasercut window: 3D solids in the drawing that no flat sheet can be bent into.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 solid is left out: it isn\'t bent from one sheet.} other{{count} solids are left out: they aren\'t bent from one sheet.}}'**
+  String lasercutLeftOut(int count);
+
+  /// Message when the lasercut command finds no sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.'**
+  String get lasercutNone;
 }
 
 class _AppLocalizationsDelegate

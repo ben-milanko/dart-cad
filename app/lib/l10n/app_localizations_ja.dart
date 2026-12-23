@@ -801,9 +801,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetPlaceFlat => '展開図を図面に配置';
 
   @override
-  String get sheetExportFlat => '展開図を書き出し (DXF)…';
-
-  @override
   String get sheetExportStl => '曲げた部品を書き出し (STL)…';
 
   @override
@@ -1655,4 +1652,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'テキストとしてコピー';
+
+  @override
+  String get lasercutMenu => 'レーザー切断ファイルを作成…';
+
+  @override
+  String get lasercutFile => 'レーザー切断ファイル';
+
+  @override
+  String get lasercutQuantity => '数量';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個のソリッドは 1 枚の板を曲げたものではないため除外されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone => 'ここには切断する板金部品がありません。部品を選択するか、3D 部品がある図面を開いてください。';
 }

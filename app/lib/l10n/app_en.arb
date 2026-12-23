@@ -1050,10 +1050,6 @@
   "@sheetPlaceFlat": {
     "description": "Sheet metal page menu, and Undo label in the drawing."
   },
-  "sheetExportFlat": "Export flat pattern (DXF)…",
-  "@sheetExportFlat": {
-    "description": "Sheet metal page menu."
-  },
   "sheetExportStl": "Export folded part (STL)…",
   "@sheetExportStl": {
     "description": "Sheet metal page menu."
@@ -2197,5 +2193,31 @@
   "assemblyCopyList": "Copy as text",
   "@assemblyCopyList": {
     "description": "Parts list button: puts the table on the clipboard, for pasting into a spreadsheet."
+  },
+  "lasercutMenu": "Make lasercut file…",
+  "@lasercutMenu": {
+    "description": "Sheet metal page menu and 3D menu: opens the window that makes the files for a laser cutter."
+  },
+  "lasercutFile": "Lasercut file",
+  "@lasercutFile": {
+    "description": "Title of the window that makes files for a laser cutter from sheet metal parts."
+  },
+  "lasercutQuantity": "Quantity",
+  "@lasercutQuantity": {
+    "description": "Lasercut window: how many of a part to cut."
+  },
+  "lasercutLeftOut": "{count, plural, =1{1 solid is left out: it isn't bent from one sheet.} other{{count} solids are left out: they aren't bent from one sheet.}}",
+  "@lasercutLeftOut": {
+    "description": "Lasercut window: 3D solids in the drawing that no flat sheet can be bent into.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "lasercutNone": "There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.",
+  "@lasercutNone": {
+    "description": "Message when the lasercut command finds no sheet metal part."
   }
 }
