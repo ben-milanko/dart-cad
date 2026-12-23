@@ -2133,6 +2133,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -2370,6 +2373,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 
   @override
   String get agents => 'AI agents (MCP)';
@@ -4530,6 +4542,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -4767,6 +4782,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 
   @override
   String get agents => 'AI agents (MCP)';
@@ -6927,6 +6951,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -7164,6 +7191,15 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 
   @override
   String get agents => 'AI agents (MCP)';

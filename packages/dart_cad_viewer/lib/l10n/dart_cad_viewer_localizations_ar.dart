@@ -1386,6 +1386,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get helpId => 'عرض إحداثيات نقطة';
 
   @override
+  String get helpCal => 'حساب عملية';
+
+  @override
+  String get promptExpression => 'اكتب عملية حسابية';
+
+  @override
   String get keywordHorizontal => 'أفقي';
 
   @override

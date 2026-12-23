@@ -3662,6 +3662,12 @@ abstract class AppLocalizations {
   /// **'Coordinates'**
   String get toolCoordinates;
 
+  /// Tool that works out a sum (AutoCAD: CAL).
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get toolCalculator;
+
   /// Tool that finds text in the drawing.
   ///
   /// In en, this message translates to:
@@ -4099,6 +4105,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show'**
   String get historyShow;
+
+  /// Tool that adds a 3D scan file (a point cloud or mesh) to the open drawing, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Add a 3D scan'**
+  String get scanAdd;
+
+  /// Names the file type in the open dialog for 3D scan files
+  ///
+  /// In en, this message translates to:
+  /// **'3D scans'**
+  String get scanFileType;
+
+  /// Ribbon group with the tools for 3D scans: add, line up, slice
+  ///
+  /// In en, this message translates to:
+  /// **'3D scans'**
+  String get ribbonScans;
 
   /// Entry in the File menu and title of its dialog, about letting AI agents such as Claude use the app. MCP is the name of the protocol and stays as it is.
   ///

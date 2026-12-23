@@ -2078,6 +2078,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolCoordinates => '坐标';
 
   @override
+  String get toolCalculator => '计算器';
+
+  @override
   String get toolFind => '查找';
 
   @override
@@ -2309,6 +2312,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get historyShow => '显示';
+
+  @override
+  String get scanAdd => '添加三维扫描';
+
+  @override
+  String get scanFileType => '三维扫描';
+
+  @override
+  String get ribbonScans => '三维扫描';
 
   @override
   String get agents => 'AI 智能体 (MCP)';
@@ -4412,6 +4424,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toolCoordinates => '座標';
 
   @override
+  String get toolCalculator => '計算機';
+
+  @override
   String get toolFind => '尋找';
 
   @override
@@ -4643,6 +4658,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get historyShow => '顯示';
+
+  @override
+  String get scanAdd => '加入 3D 掃描';
+
+  @override
+  String get scanFileType => '3D 掃描';
+
+  @override
+  String get ribbonScans => '3D 掃描';
 
   @override
   String get agents => 'AI 代理程式 (MCP)';

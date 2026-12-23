@@ -2135,6 +2135,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get toolCoordinates => 'निर्देशांक';
 
   @override
+  String get toolCalculator => 'कैलकुलेटर';
+
+  @override
   String get toolFind => 'खोजें';
 
   @override
@@ -2373,6 +2376,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get historyShow => 'दिखाएँ';
+
+  @override
+  String get scanAdd => '3D स्कैन जोड़ें';
+
+  @override
+  String get scanFileType => '3D स्कैन';
+
+  @override
+  String get ribbonScans => '3D स्कैन';
 
   @override
   String get agents => 'AI एजेंट (MCP)';

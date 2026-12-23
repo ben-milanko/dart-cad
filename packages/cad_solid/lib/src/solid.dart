@@ -401,8 +401,9 @@ class SolidLump {
 }
 
 /// A solid body with exact faces: planes, cylinders, cones, spheres, tori,
-/// the straight-lined sides of lofts, and free curves moved straight or
-/// turned about an axis. It can be in several separate lumps, and has none when empty.
+/// the straight-lined sides of lofts, free curves moved straight or turned
+/// about an axis, and free surfaces, as of sweeps and smooth lofts. It can be
+/// in several separate lumps, and has none when empty.
 class Solid {
   Solid(this.lumps);
 

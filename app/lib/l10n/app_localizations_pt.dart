@@ -2147,6 +2147,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get toolCoordinates => 'Coordenadas';
 
   @override
+  String get toolCalculator => 'Calculadora';
+
+  @override
   String get toolFind => 'Localizar';
 
   @override
@@ -2385,6 +2388,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get historyShow => 'Mostrar';
+
+  @override
+  String get scanAdd => 'Adicionar digitalização 3D';
+
+  @override
+  String get scanFileType => 'Digitalizações 3D';
+
+  @override
+  String get ribbonScans => 'Digitalizações 3D';
 
   @override
   String get agents => 'Agentes de IA (MCP)';

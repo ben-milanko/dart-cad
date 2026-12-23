@@ -2150,6 +2150,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toolCoordinates => 'Coordonnées';
 
   @override
+  String get toolCalculator => 'Calculatrice';
+
+  @override
   String get toolFind => 'Rechercher';
 
   @override
@@ -2388,6 +2391,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyShow => 'Afficher';
+
+  @override
+  String get scanAdd => 'Ajouter un scan 3D';
+
+  @override
+  String get scanFileType => 'Scans 3D';
+
+  @override
+  String get ribbonScans => 'Scans 3D';
 
   @override
   String get agents => 'Agents IA (MCP)';
