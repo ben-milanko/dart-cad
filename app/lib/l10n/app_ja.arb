@@ -689,5 +689,10 @@
   "viewportsOnLayout": "レイアウトを開くとビューポートが表示されます。",
   "viewportShowAll": "モデル全体を表示",
   "viewportWorkInside": "中で作業",
-  "ribbonViews2d": "2D ビュー"
+  "ribbonViews2d": "2D ビュー",
+  "solidSlant": "傾斜",
+  "solidSlantDirection": "傾斜の方向",
+  "solidSmooth": "滑らかな側面",
+  "solidSquareStart": "下端を直角に",
+  "solidSquareEnd": "上端を直角に"
 }

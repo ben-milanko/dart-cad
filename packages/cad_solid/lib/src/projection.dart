@@ -52,7 +52,7 @@ enum ViewLine {
 
 /// A part drawn as lines and arcs, seen from one direction.
 class PartView {
-  const PartView(this.lines, this.regions);
+  const PartView(this.lines, this.regions, [this.owners = const []]);
 
   /// Lines, arcs, circles, ellipses and polylines in the view's X and Y at
   /// the part's own size, with default properties.
@@ -60,7 +60,52 @@ class PartView {
 
   /// Material that a section cuts through, to be hatched.
   final List<CutRegion> regions;
+
+  /// Which of the pieces each of [regions] is of, for neighbours to be hatched
+  /// apart. Empty when there is only one.
+  final List<int> owners;
 }
+
+/// Where a section goes through what a view shows, seen along the cut: a
+/// step for each depth it is at.
+class SectionPath {
+  const SectionPath(this.along, this.steps);
+
+  /// The cut that goes along [points] and on past both ends. The view looks at
+  /// it from the side [towards] points to. Every other side of a stepped one
+  /// goes that way or back, and only gets it from one depth to the next. With
+  /// [half], what is past the last point isn't cut.
+  factory SectionPath.through(
+    List<CadVec3> points,
+    CadVec3 towards, {
+    bool half = false,
+  }) {
+    final way = points[1] - points[0];
+    final along = (way - towards * way.dot(towards)).normalized();
+    final steps = <SectionStep>[];
+    for (var i = 0; i + 1 < points.length; i += 2) {
+      final last = i + 3 >= points.length;
+      final a = points[i].dot(along), b = points[i + 1].dot(along);
+      steps.add((
+        from: i == 0 ? double.negativeInfinity : a,
+        to: last && !half ? double.infinity : b,
+        depth: points[i].dot(towards),
+      ));
+      if (last && half) {
+        steps.add((from: b, to: double.infinity, depth: double.infinity));
+      }
+    }
+    return SectionPath(along, steps);
+  }
+
+  /// Unit vector of the model.
+  final CadVec3 along;
+  final List<SectionStep> steps;
+}
+
+/// From where to where along the section, and how far towards the viewer what
+/// is left reaches: distances from the origin of the model.
+typedef SectionStep = ({double from, double to, double depth});
 
 /// Draws [mesh] as seen in [view] (its X right, Y up and Z towards the
 /// viewer), with the lines behind something as [ViewLine.hidden].
@@ -82,7 +127,14 @@ PartView projectPart(
 /// One of the things a view shows.
 class ModelPiece {
   ModelPiece(this.mesh, {this.rounds, List<PartEdge>? edges})
-    : edges = edges ?? partEdges(mesh);
+    : edges = edges ?? partEdges(mesh),
+      _cuts = const [];
+
+  ModelPiece._(this.mesh, this.rounds, this.edges, this._cuts);
+
+  /// Planes that [rounds] reach past and [mesh] doesn't, with Z towards what
+  /// is gone.
+  final List<Frame3> _cuts;
 
   final TriMesh mesh;
 
@@ -113,39 +165,28 @@ class ModelPiece {
 }
 
 /// Draws [pieces] together, as [projectPart] does one. Each is cut on its
-/// own, so where two touch there is a line.
+/// own, so where two touch there is a line. A [path] is a section too, in
+/// place of [section]. Where it steps from one depth to another there is no
+/// line, as on any drawing.
 PartView projectPieces(
   Iterable<ModelPiece> pieces,
   Frame3 view, {
   Frame3? section,
+  SectionPath? path,
 }) {
-  final regions = <CutRegion>[];
-  if (section != null) {
-    CadPolylineVertex move(CadPolylineVertex v) {
-      final p = view.local(section.at(v.x, v.y));
-      return CadPolylineVertex(p.x, p.y);
-    }
-
+  final regions = <CutRegion>[], owners = <int>[];
+  if (section != null || path != null) {
     final left = <ModelPiece>[];
-    for (final p in pieces) {
-      final heights = [for (final q in p.mesh.points) section.local(q).z];
-      // One that isn't cut stays as it is.
-      if (heights.every((z) => z < 0)) {
-        left.add(p);
-        continue;
+    for (final (i, p) in pieces.indexed) {
+      final parts = section != null
+          ? [_cutPiece(p, section, view)]
+          : [for (final s in path!.steps) _cutStep(p, s, path.along, view)];
+      for (final part in parts) {
+        if (part == null) continue;
+        left.add(part.$1);
+        regions.addAll(part.$2);
+        owners.addAll([for (final _ in part.$2) i]);
       }
-      if (heights.every((z) => z > 0)) continue;
-      final cut = cutMesh(p.mesh, section);
-      left.add(ModelPiece(cut.mesh, rounds: p.rounds));
-      regions.addAll([
-        for (final r in cut.regions)
-          (
-            outer: [for (final v in r.outer) move(v)],
-            holes: [
-              for (final h in r.holes) [for (final v in h) move(v)],
-            ],
-          ),
-      ]);
     }
     pieces = left;
   }
@@ -153,8 +194,81 @@ PartView projectPieces(
     for (final p in pieces)
       if (p.mesh.triangleCount > 0) p,
   ];
-  if (shown.isEmpty) return PartView(const {}, regions);
-  return PartView(_Projector(shown, view, section).run(), regions);
+  return PartView(
+    shown.isEmpty ? const {} : _Projector(shown, view).run(),
+    regions,
+    owners,
+  );
+}
+
+/// What is left of [p] behind [plane], and what of it was cut through, as
+/// [view] sees it. Null when nothing is left.
+(ModelPiece, List<CutRegion>)? _cutPiece(
+  ModelPiece p,
+  Frame3 plane,
+  Frame3 view,
+) {
+  final heights = [for (final q in p.mesh.points) plane.local(q).z];
+  // One that isn't cut stays as it is.
+  if (heights.every((z) => z < 0)) return (p, const []);
+  if (heights.every((z) => z > 0)) return null;
+  final cut = cutMesh(p.mesh, plane);
+  CadPolylineVertex move(CadPolylineVertex v) {
+    final q = view.local(plane.at(v.x, v.y));
+    return CadPolylineVertex(q.x, q.y);
+  }
+
+  return (
+    ModelPiece._(cut.mesh, p.rounds, partEdges(cut.mesh), [...p._cuts, plane]),
+    [
+      for (final r in cut.regions)
+        (
+          outer: [for (final v in r.outer) move(v)],
+          holes: [
+            for (final h in r.holes) [for (final v in h) move(v)],
+          ],
+        ),
+    ],
+  );
+}
+
+/// What [step] of a section leaves of [p]. The sides it is cut out by aren't
+/// drawn.
+(ModelPiece, List<CutRegion>)? _cutStep(
+  ModelPiece p,
+  SectionStep step,
+  CadVec3 along,
+  Frame3 view,
+) {
+  var left = p;
+  final sides = <Frame3>[
+    if (step.from.isFinite) frameAt(along * step.from, along * -1),
+    if (step.to.isFinite) frameAt(along * step.to, along),
+  ];
+  for (final side in sides) {
+    final part = _cutPiece(left, side, view);
+    if (part == null) return null;
+    left = part.$1;
+  }
+  final (piece, regions) = step.depth.isFinite
+      ? _cutPiece(
+              left,
+              Frame3(view.z * step.depth, view.x, view.y, view.z),
+              view,
+            ) ??
+            (null, const <CutRegion>[])
+      : (left, const <CutRegion>[]);
+  if (piece == null) return null;
+  if (sides.isEmpty || identical(piece, p)) return (piece, regions);
+  final near = 1e-6 * p.mesh.size;
+  return (
+    ModelPiece._(piece.mesh, piece.rounds, [
+      for (final e in piece.edges)
+        if (!sides.any((s) => e.points.every((q) => s.local(q).z.abs() < near)))
+          e,
+    ], piece._cuts),
+    regions,
+  );
 }
 
 /// How far a part reaches in the X and Y of [view]: [mesh] with its [edges],
@@ -201,10 +315,10 @@ CadBounds viewBounds(
 const _none = CadEntityProps();
 
 class _Projector {
-  _Projector(List<ModelPiece> pieces, Frame3 view, Frame3? section)
-    : this._(pieces, TriMesh.joined(pieces.map((p) => p.mesh)), view, section);
+  _Projector(List<ModelPiece> pieces, Frame3 view)
+    : this._(pieces, TriMesh.joined(pieces.map((p) => p.mesh)), view);
 
-  _Projector._(this.pieces, this.mesh, this.view, this.section)
+  _Projector._(this.pieces, this.mesh, this.view)
     : points = [for (final p in mesh.points) view.local(p)] {
     final (lo, hi) = mesh.bounds;
     size = (hi - lo).length;
@@ -217,7 +331,6 @@ class _Projector {
   /// All of them.
   final TriMesh mesh;
   final Frame3 view;
-  final Frame3? section;
 
   /// In the view's coordinates.
   final List<CadVec3> points;
@@ -289,7 +402,7 @@ class _Projector {
       p.edges.forEach(_edge);
       if (p.rounds case final r?) {
         for (final o in r.outlines(view.z)) {
-          _outline(o, 1.5 * r.tolerance);
+          _outline(o, 1.5 * r.tolerance, p._cuts);
         }
       } else {
         _turning(p.mesh, firstPoint, firstTriangle);
@@ -321,8 +434,12 @@ class _Projector {
 
   /// The mesh can reach past the outline [o], or not as far, so what is in
   /// front is looked for [off] outside it.
-  void _outline(FaceOutline o, double off) {
-    for (final points in _uncut(o.points)) {
+  void _outline(FaceOutline o, double off, List<Frame3> cuts) {
+    var left = [o.points];
+    for (final c in cuts) {
+      left = [for (final l in left) ..._uncut(l, c)];
+    }
+    for (final points in left) {
       final beside = [
         for (final p in points) view.local(p + o.face.normal(p) * off),
       ];
@@ -360,10 +477,8 @@ class _Projector {
     }
   }
 
-  /// The stretches of a line along [points] that the section leaves.
-  List<List<CadVec3>> _uncut(List<CadVec3> points) {
-    final s = section;
-    if (s == null) return [points];
+  /// The stretches of a line along [points] behind the plane [s].
+  List<List<CadVec3>> _uncut(List<CadVec3> points, Frame3 s) {
     final out = <List<CadVec3>>[];
     List<CadVec3>? on;
     for (final (i, p) in points.indexed) {
@@ -586,6 +701,9 @@ class _RoundLine {
   double _from = 0;
   double _way = 1;
 
+  /// The most one straight step of the mesh turns.
+  double _step = 0;
+
   /// Gets ready for angles counted from the start of [e].
   void turn(RoundEdge e, Frame3 view) {
     CadVec3 seen(CadVec3 v) =>
@@ -593,6 +711,7 @@ class _RoundLine {
     final x = seen(e.frame.x);
     _from = math.atan2(x.dot(frame.y), x.dot(frame.x));
     _way = seen(e.frame.z).dot(frame.z) > 0 ? 1 : -1;
+    _step = math.max(_step, e.sweep / (e.points.length - 1));
   }
 
   void add(ViewLine kind, double a, double b) {
@@ -623,10 +742,51 @@ class _RoundLine {
       }
       all.addAll([for (final (a, b) in own) (k, a, b)]);
     }
-    all = _settled(all, turns, tolerance, gap);
+    all = _settled(_steadied(all, gap), turns, tolerance, gap);
     for (final (k, a, b) in all) {
       out[k]!.add(_entity(a, b, gap));
     }
+  }
+
+  /// [all] without the flicker of an edge that lies on the round side of
+  /// another part, a pin in its hole say, whose mesh is now before it and now
+  /// behind. It is seen.
+  List<(ViewLine, double, double)> _steadied(
+    List<(ViewLine, double, double)> all,
+    double gap,
+  ) {
+    if (all.length < 5) return all;
+    final sorted = [...all]..sort((x, y) => x.$2.compareTo(y.$2));
+    final out = <(ViewLine, double, double)>[];
+    for (var i = 0; i < sorted.length;) {
+      var end = i;
+      while (end < sorted.length &&
+          sorted[end].$3 - sorted[end].$2 < 1.01 * _step + gap &&
+          (end == i ||
+              sorted[end].$1 != sorted[end - 1].$1 &&
+                  sorted[end].$2 - sorted[end - 1].$3 < 2 * gap)) {
+        end++;
+      }
+      if (end - i < 5) {
+        out.add(sorted[i++]);
+        continue;
+      }
+      final seen = sorted
+          .sublist(i, end)
+          .map((s) => s.$1)
+          .reduce((a, b) => a.index < b.index ? a : b);
+      out.add((seen, sorted[i].$2, sorted[end - 1].$3));
+      i = end;
+    }
+    // Onto what was seen of it before.
+    return [
+      for (final k in ViewLine.values)
+        for (final (a, b) in _union([
+          for (final s in out)
+            if (s.$1 == k) (s.$2, s.$3),
+        ], gap))
+          (k, a, b),
+    ];
   }
 
   /// [all] with the places where one kind takes over from another moved to

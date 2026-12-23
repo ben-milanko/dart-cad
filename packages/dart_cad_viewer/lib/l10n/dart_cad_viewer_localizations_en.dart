@@ -2424,6 +2424,69 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get keywordNwIso => 'NW isometric';
 
   @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Section view';
+
+  @override
+  String get helpViewSection => 'Cut the parts along a line on a 2D view';
+
+  @override
+  String get promptSectionStart => 'Specify start of the cutting line';
+
+  @override
+  String get promptSectionNext => 'Specify next point of the cutting line';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specify where the cut ends, in the middle of the parts';
+
+  @override
+  String get promptSectionPosition => 'Specify position of the section view';
+
+  @override
+  String get keywordFullSection => 'Full section';
+
+  @override
+  String get keywordHalfSection => 'Half section';
+
+  @override
+  String get keywordSteppedSection => 'Stepped section';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override
@@ -4996,6 +5059,69 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get keywordNwIso => 'NW isometric';
 
   @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Section view';
+
+  @override
+  String get helpViewSection => 'Cut the parts along a line on a 2D view';
+
+  @override
+  String get promptSectionStart => 'Specify start of the cutting line';
+
+  @override
+  String get promptSectionNext => 'Specify next point of the cutting line';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specify where the cut ends, in the middle of the parts';
+
+  @override
+  String get promptSectionPosition => 'Specify position of the section view';
+
+  @override
+  String get keywordFullSection => 'Full section';
+
+  @override
+  String get keywordHalfSection => 'Half section';
+
+  @override
+  String get keywordSteppedSection => 'Stepped section';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override
@@ -7566,6 +7692,69 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordNwIso => 'NW isometric';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Section view';
+
+  @override
+  String get helpViewSection => 'Cut the parts along a line on a 2D view';
+
+  @override
+  String get promptSectionStart => 'Specify start of the cutting line';
+
+  @override
+  String get promptSectionNext => 'Specify next point of the cutting line';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specify where the cut ends, in the middle of the parts';
+
+  @override
+  String get promptSectionPosition => 'Specify position of the section view';
+
+  @override
+  String get keywordFullSection => 'Full section';
+
+  @override
+  String get keywordHalfSection => 'Half section';
+
+  @override
+  String get keywordSteppedSection => 'Stepped section';
 
   @override
   String get commandScanFit => 'Fit part to scan';

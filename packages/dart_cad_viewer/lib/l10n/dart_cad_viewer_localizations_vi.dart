@@ -2434,6 +2434,69 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Trục đo tây bắc';
 
   @override
+  String get promptExtrudeFrom =>
+      'Chỉ định một điểm, rồi đầu kia lệch sang bên bao xa';
+
+  @override
+  String get promptExtrudeTo => 'Chỉ định đầu kia đi tới đâu từ điểm đó';
+
+  @override
+  String get promptExtrudePath =>
+      'Chọn đường thẳng nghiêng hoặc đường cong để đi theo';
+
+  @override
+  String get keywordPath => 'Đường dẫn';
+
+  @override
+  String get keywordSmooth => 'Trơn';
+
+  @override
+  String get keywordStraight => 'Thẳng';
+
+  @override
+  String get keywordNormal => 'Hai đầu vuông góc';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count kích thước trên bố cục không còn khớp với mô hình. Chúng được đánh dấu đỏ: hãy kéo các đầu đến đúng vị trí.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Hình cắt';
+
+  @override
+  String get helpViewSection =>
+      'Cắt chi tiết theo một đường trên hình chiếu 2D';
+
+  @override
+  String get promptSectionStart => 'Chỉ định điểm đầu của đường cắt';
+
+  @override
+  String get promptSectionNext => 'Chỉ định điểm tiếp theo của đường cắt';
+
+  @override
+  String get promptSectionMiddle =>
+      'Chỉ định nơi kết thúc vết cắt, ở giữa chi tiết';
+
+  @override
+  String get promptSectionPosition => 'Chỉ định vị trí của hình cắt';
+
+  @override
+  String get keywordFullSection => 'Cắt toàn bộ';
+
+  @override
+  String get keywordHalfSection => 'Cắt một nửa';
+
+  @override
+  String get keywordSteppedSection => 'Cắt bậc';
+
+  @override
   String get commandScanFit => 'Khớp chi tiết với bản quét';
 
   @override

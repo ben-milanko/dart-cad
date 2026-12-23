@@ -2431,6 +2431,70 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Kuzeybatı izometrik';
 
   @override
+  String get promptExtrudeFrom =>
+      'Bir nokta belirtin, sonra diğer ucun yana ne kadar kaydığını';
+
+  @override
+  String get promptExtrudeTo =>
+      'Diğer ucun o noktadan nereye gittiğini belirtin';
+
+  @override
+  String get promptExtrudePath => 'İzlenecek eğimli bir çizgi veya eğri seçin';
+
+  @override
+  String get keywordPath => 'Yol';
+
+  @override
+  String get keywordSmooth => 'Yumuşak';
+
+  @override
+  String get keywordStraight => 'Düz';
+
+  @override
+  String get keywordNormal => 'Dik uçlar';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Yerleşimlerdeki $count ölçü artık modele uymuyor. Kırmızıyla işaretlendiler: uçlarını doğru yere sürükleyin.',
+      one: 'Bir yerleşimdeki 1 ölçü artık modele uymuyor. Kırmızıyla işaretlendi: uçlarını doğru yere sürükleyin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Kesit görünüşü';
+
+  @override
+  String get helpViewSection =>
+      'Parçaları 2B görünüşteki bir çizgi boyunca kes';
+
+  @override
+  String get promptSectionStart => 'Kesme çizgisinin başlangıcını belirtin';
+
+  @override
+  String get promptSectionNext => 'Kesme çizgisinin sonraki noktasını belirtin';
+
+  @override
+  String get promptSectionMiddle =>
+      'Kesmenin parçaların ortasında nerede bittiğini belirtin';
+
+  @override
+  String get promptSectionPosition => 'Kesit görünüşünün konumunu belirtin';
+
+  @override
+  String get keywordFullSection => 'Tam kesit';
+
+  @override
+  String get keywordHalfSection => 'Yarım kesit';
+
+  @override
+  String get keywordSteppedSection => 'Kademeli kesit';
+
+  @override
   String get commandScanFit => 'Parçayı taramaya uydur';
 
   @override
