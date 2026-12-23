@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
@@ -530,5 +531,37 @@ void main() {
       expect(kept.frozenLayers, ['B']);
       expect(kept.locked, isFalse);
     });
+  });
+
+  test('layers of one viewport', () {
+    const red = CadLayerLook(color: CadIndexColor(1));
+    var v = freezeIn(_view, 'walls', true);
+    expect(v.frozenLayers, ['A', 'walls']);
+    expect(isFrozenIn(v, 'WALLS'), isTrue);
+    expect(freezeIn(v, 'Walls', false).frozenLayers, ['A']);
+    v = withLayerLook(v, 'walls', red);
+    expect(layerLookIn(v, 'WALLS'), red);
+    expect(layerLookIn(v, 'A'), isNull);
+    v = withLayerLook(v, 'Walls', red.copyWith(lineweight: 50));
+    expect(v.layerLooks.keys, ['Walls']);
+    expect(v.withBoundary(null).layerLooks, v.layerLooks);
+    expect(withLayerLook(v, 'WALLS', const CadLayerLook()).layerLooks, isEmpty);
+    expect(matchViewport(_view, v).layerLooks, v.layerLooks);
+  });
+
+  test('the layer of what is drawn nearest', () {
+    CadStroke line(String layer, double y) =>
+        CadStroke(layer, 0, Float64List.fromList([0, y, 10, y]));
+    final drawn = [
+      CadClipGroup('VP', Float64List.fromList([0, 0, 10, 0, 10, 10]), [
+        line('A', 1),
+        line('B', 2),
+      ]),
+      line('C', 5),
+    ];
+    expect(layerNearest(drawn, 5, 1.2, 1), 'A');
+    expect(layerNearest(drawn, 5, 1.8, 1), 'B');
+    expect(layerNearest(drawn, 5, 1.8, 1, include: (l) => l != 'B'), 'A');
+    expect(layerNearest(drawn, 5, 8, 1), isNull);
   });
 }
