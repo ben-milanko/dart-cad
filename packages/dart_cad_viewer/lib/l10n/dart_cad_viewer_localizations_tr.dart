@@ -2534,4 +2534,22 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Detay görünüşünün konumunu belirtin';
+
+  @override
+  String get commandViewBreak => 'Görünüşü kes';
+
+  @override
+  String get helpViewBreak => 'Uzun bir 2B görünüşün ortasını çıkar';
+
+  @override
+  String get promptBreakStart => 'Kesintinin başladığı yeri belirtin';
+
+  @override
+  String get promptBreakEnd => 'Kesintinin bittiği yeri belirtin';
+
+  @override
+  String get noteBreakTooShort => 'Kesinti bir şey çıkarmak için çok kısa';
+
+  @override
+  String get keywordRestoreView => 'Geri yükle';
 }

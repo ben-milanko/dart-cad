@@ -2552,4 +2552,23 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Określ położenie widoku szczegółu';
+
+  @override
+  String get commandViewBreak => 'Przerwij widok';
+
+  @override
+  String get helpViewBreak => 'Pomiń środek długiego widoku 2D';
+
+  @override
+  String get promptBreakStart => 'Określ początek przerwania';
+
+  @override
+  String get promptBreakEnd => 'Określ koniec przerwania';
+
+  @override
+  String get noteBreakTooShort =>
+      'Przerwanie jest za krótkie, aby cokolwiek pominąć';
+
+  @override
+  String get keywordRestoreView => 'Przywróć';
 }

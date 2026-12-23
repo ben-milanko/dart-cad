@@ -2548,4 +2548,22 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Tentukan posisi tampak detail';
+
+  @override
+  String get commandViewBreak => 'Potong tampak';
+
+  @override
+  String get helpViewBreak => 'Hilangkan bagian tengah tampak 2D yang panjang';
+
+  @override
+  String get promptBreakStart => 'Tentukan awal bagian yang dihilangkan';
+
+  @override
+  String get promptBreakEnd => 'Tentukan akhir bagian yang dihilangkan';
+
+  @override
+  String get noteBreakTooShort => 'Bagian itu terlalu pendek untuk dihilangkan';
+
+  @override
+  String get keywordRestoreView => 'Pulihkan';
 }

@@ -2488,4 +2488,22 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'ระบุตำแหน่งของมุมมองขยาย';
+
+  @override
+  String get commandViewBreak => 'ตัดย่อมุมมอง';
+
+  @override
+  String get helpViewBreak => 'ละส่วนกลางของมุมมอง 2D ที่ยาว';
+
+  @override
+  String get promptBreakStart => 'ระบุจุดเริ่มของการตัดย่อ';
+
+  @override
+  String get promptBreakEnd => 'ระบุจุดสิ้นสุดของการตัดย่อ';
+
+  @override
+  String get noteBreakTooShort => 'ช่วงตัดย่อสั้นเกินกว่าจะละส่วนใดได้';
+
+  @override
+  String get keywordRestoreView => 'คืนค่า';
 }

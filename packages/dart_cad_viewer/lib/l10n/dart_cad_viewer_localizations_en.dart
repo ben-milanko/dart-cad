@@ -2525,6 +2525,25 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Specify position of the detail view';
+
+  @override
+  String get commandViewBreak => 'Break view';
+
+  @override
+  String get helpViewBreak => 'Leave out the middle of a long 2D view';
+
+  @override
+  String get promptBreakStart => 'Specify where the break starts';
+
+  @override
+  String get promptBreakEnd => 'Specify where the break ends';
+
+  @override
+  String get noteBreakTooShort =>
+      'The break is too short to leave anything out';
+
+  @override
+  String get keywordRestoreView => 'Restore';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5044,6 +5063,25 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptDetailPosition => 'Specify position of the detail view';
+
+  @override
+  String get commandViewBreak => 'Break view';
+
+  @override
+  String get helpViewBreak => 'Leave out the middle of a long 2D view';
+
+  @override
+  String get promptBreakStart => 'Specify where the break starts';
+
+  @override
+  String get promptBreakEnd => 'Specify where the break ends';
+
+  @override
+  String get noteBreakTooShort =>
+      'The break is too short to leave anything out';
+
+  @override
+  String get keywordRestoreView => 'Restore';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7563,4 +7601,23 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptDetailPosition => 'Specify position of the detail view';
+
+  @override
+  String get commandViewBreak => 'Break view';
+
+  @override
+  String get helpViewBreak => 'Leave out the middle of a long 2D view';
+
+  @override
+  String get promptBreakStart => 'Specify where the break starts';
+
+  @override
+  String get promptBreakEnd => 'Specify where the break ends';
+
+  @override
+  String get noteBreakTooShort =>
+      'The break is too short to leave anything out';
+
+  @override
+  String get keywordRestoreView => 'Restore';
 }

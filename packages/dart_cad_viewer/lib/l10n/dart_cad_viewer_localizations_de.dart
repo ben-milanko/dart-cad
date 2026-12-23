@@ -2577,4 +2577,23 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Position der Detailansicht angeben';
+
+  @override
+  String get commandViewBreak => 'Ansicht unterbrechen';
+
+  @override
+  String get helpViewBreak => 'Die Mitte einer langen 2D-Ansicht auslassen';
+
+  @override
+  String get promptBreakStart => 'Anfang der Unterbrechung angeben';
+
+  @override
+  String get promptBreakEnd => 'Ende der Unterbrechung angeben';
+
+  @override
+  String get noteBreakTooShort =>
+      'Die Unterbrechung ist zu kurz, um etwas auszulassen';
+
+  @override
+  String get keywordRestoreView => 'Wiederherstellen';
 }

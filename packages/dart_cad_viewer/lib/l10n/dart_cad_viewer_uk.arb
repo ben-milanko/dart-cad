@@ -735,5 +735,11 @@
   "helpViewDetail": "Накреслити частину 2D-вигляду в більшому масштабі",
   "promptDetailCenter": "Укажіть центр виносного елемента",
   "promptDetailRadius": "Укажіть радіус виносного елемента",
-  "promptDetailPosition": "Укажіть розташування виносного елемента"
+  "promptDetailPosition": "Укажіть розташування виносного елемента",
+  "commandViewBreak": "Вигляд із розривом",
+  "helpViewBreak": "Прибрати середину довгого 2D-вигляду",
+  "promptBreakStart": "Укажіть початок розриву",
+  "promptBreakEnd": "Укажіть кінець розриву",
+  "noteBreakTooShort": "Розрив закороткий, щоб щось прибрати",
+  "keywordRestoreView": "Відновити"
 }

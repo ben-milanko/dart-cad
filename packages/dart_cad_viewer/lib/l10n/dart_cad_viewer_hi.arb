@@ -735,5 +735,11 @@
   "helpViewDetail": "2D दृश्य का एक भाग बड़े स्केल पर बनाएँ",
   "promptDetailCenter": "विवरण का केंद्र बताएँ",
   "promptDetailRadius": "विवरण की त्रिज्या बताएँ",
-  "promptDetailPosition": "विस्तृत दृश्य की स्थिति बताएँ"
+  "promptDetailPosition": "विस्तृत दृश्य की स्थिति बताएँ",
+  "commandViewBreak": "दृश्य तोड़ें",
+  "helpViewBreak": "लंबे 2D दृश्य का बीच का भाग छोड़ें",
+  "promptBreakStart": "बताएँ कि विराम कहाँ शुरू हो",
+  "promptBreakEnd": "बताएँ कि विराम कहाँ समाप्त हो",
+  "noteBreakTooShort": "विराम इतना छोटा है कि कुछ नहीं छूटेगा",
+  "keywordRestoreView": "पुनर्स्थापित करें"
 }

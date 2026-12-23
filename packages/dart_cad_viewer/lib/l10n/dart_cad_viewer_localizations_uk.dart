@@ -2550,4 +2550,22 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Укажіть розташування виносного елемента';
+
+  @override
+  String get commandViewBreak => 'Вигляд із розривом';
+
+  @override
+  String get helpViewBreak => 'Прибрати середину довгого 2D-вигляду';
+
+  @override
+  String get promptBreakStart => 'Укажіть початок розриву';
+
+  @override
+  String get promptBreakEnd => 'Укажіть кінець розриву';
+
+  @override
+  String get noteBreakTooShort => 'Розрив закороткий, щоб щось прибрати';
+
+  @override
+  String get keywordRestoreView => 'Відновити';
 }

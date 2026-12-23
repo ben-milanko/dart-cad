@@ -2508,4 +2508,22 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'حدد موضع المسقط التفصيلي';
+
+  @override
+  String get commandViewBreak => 'قطع المسقط';
+
+  @override
+  String get helpViewBreak => 'حذف وسط مسقط ثنائي الأبعاد طويل';
+
+  @override
+  String get promptBreakStart => 'حدد بداية القطع';
+
+  @override
+  String get promptBreakEnd => 'حدد نهاية القطع';
+
+  @override
+  String get noteBreakTooShort => 'القطع أقصر من أن يحذف شيئًا';
+
+  @override
+  String get keywordRestoreView => 'استعادة';
 }

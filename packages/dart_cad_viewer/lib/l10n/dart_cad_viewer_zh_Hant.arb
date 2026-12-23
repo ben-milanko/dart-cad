@@ -735,5 +735,11 @@
   "helpViewDetail": "以較大比例繪製 2D 視圖的一部分",
   "promptDetailCenter": "指定局部放大區域的中心",
   "promptDetailRadius": "指定局部放大區域的半徑",
-  "promptDetailPosition": "指定局部放大圖的位置"
+  "promptDetailPosition": "指定局部放大圖的位置",
+  "commandViewBreak": "斷開視圖",
+  "helpViewBreak": "省略長 2D 視圖的中間部分",
+  "promptBreakStart": "指定斷開的起點",
+  "promptBreakEnd": "指定斷開的終點",
+  "noteBreakTooShort": "斷開長度太短，無法省略任何內容",
+  "keywordRestoreView": "還原"
 }

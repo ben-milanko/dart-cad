@@ -735,5 +735,11 @@
   "helpViewDetail": "Draw a part of a 2D view at a larger scale",
   "promptDetailCenter": "Specify centre of the detail",
   "promptDetailRadius": "Specify radius of the detail",
-  "promptDetailPosition": "Specify position of the detail view"
+  "promptDetailPosition": "Specify position of the detail view",
+  "commandViewBreak": "Break view",
+  "helpViewBreak": "Leave out the middle of a long 2D view",
+  "promptBreakStart": "Specify where the break starts",
+  "promptBreakEnd": "Specify where the break ends",
+  "noteBreakTooShort": "The break is too short to leave anything out",
+  "keywordRestoreView": "Restore"
 }

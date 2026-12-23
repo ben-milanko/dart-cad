@@ -2444,4 +2444,22 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => '상세 뷰 위치 지정';
+
+  @override
+  String get commandViewBreak => '뷰 파단';
+
+  @override
+  String get helpViewBreak => '긴 2D 뷰의 가운데 생략';
+
+  @override
+  String get promptBreakStart => '파단 시작 위치 지정';
+
+  @override
+  String get promptBreakEnd => '파단 끝 위치 지정';
+
+  @override
+  String get noteBreakTooShort => '파단이 너무 짧아 생략할 부분이 없습니다';
+
+  @override
+  String get keywordRestoreView => '복원';
 }

@@ -735,5 +735,11 @@
   "helpViewDetail": "2D ビューの一部を大きな尺度で作図",
   "promptDetailCenter": "詳細の中心を指定",
   "promptDetailRadius": "詳細の半径を指定",
-  "promptDetailPosition": "詳細ビューの位置を指定"
+  "promptDetailPosition": "詳細ビューの位置を指定",
+  "commandViewBreak": "ビューを破断",
+  "helpViewBreak": "長い 2D ビューの中央を省略",
+  "promptBreakStart": "省略の開始位置を指定",
+  "promptBreakEnd": "省略の終了位置を指定",
+  "noteBreakTooShort": "省略するには短すぎます",
+  "keywordRestoreView": "元に戻す"
 }

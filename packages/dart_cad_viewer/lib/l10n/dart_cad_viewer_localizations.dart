@@ -4552,6 +4552,42 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Specify position of the detail view'**
   String get promptDetailPosition;
+
+  /// Command name (VIEWBREAK): leave out the middle of a 2D view of something long.
+  ///
+  /// In en, this message translates to:
+  /// **'Break view'**
+  String get commandViewBreak;
+
+  /// Command list: what VIEWBREAK does.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out the middle of a long 2D view'**
+  String get helpViewBreak;
+
+  /// Command prompt (VIEWBREAK): what is between the start and the end is left out of the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the break starts'**
+  String get promptBreakStart;
+
+  /// Command prompt (VIEWBREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the break ends'**
+  String get promptBreakEnd;
+
+  /// Command note (VIEWBREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'The break is too short to leave anything out'**
+  String get noteBreakTooShort;
+
+  /// Command option (VIEWBREAK): show again what was left out of the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get keywordRestoreView;
 }
 
 class _DartCadViewerLocalizationsDelegate

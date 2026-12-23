@@ -735,5 +735,11 @@
   "helpViewDetail": "Dibujar una parte de una vista 2D a mayor escala",
   "promptDetailCenter": "Precise el centro del detalle",
   "promptDetailRadius": "Precise el radio del detalle",
-  "promptDetailPosition": "Precise la posición de la vista de detalle"
+  "promptDetailPosition": "Precise la posición de la vista de detalle",
+  "commandViewBreak": "Vista interrumpida",
+  "helpViewBreak": "Omitir la parte central de una vista 2D larga",
+  "promptBreakStart": "Precise el inicio de la interrupción",
+  "promptBreakEnd": "Precise el final de la interrupción",
+  "noteBreakTooShort": "La interrupción es demasiado corta para omitir algo",
+  "keywordRestoreView": "Restaurar"
 }

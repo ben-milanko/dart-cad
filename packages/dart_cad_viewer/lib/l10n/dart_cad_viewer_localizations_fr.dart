@@ -2606,4 +2606,23 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptDetailPosition =>
       'Spécifiez la position de la vue de détail';
+
+  @override
+  String get commandViewBreak => 'Vue interrompue';
+
+  @override
+  String get helpViewBreak => 'Omettre le milieu d’une longue vue 2D';
+
+  @override
+  String get promptBreakStart => 'Spécifiez le début de l’interruption';
+
+  @override
+  String get promptBreakEnd => 'Spécifiez la fin de l’interruption';
+
+  @override
+  String get noteBreakTooShort =>
+      'L’interruption est trop courte pour omettre quoi que ce soit';
+
+  @override
+  String get keywordRestoreView => 'Rétablir';
 }

@@ -735,5 +735,11 @@
   "helpViewDetail": "Начертить часть 2D-вида в более крупном масштабе",
   "promptDetailCenter": "Укажите центр выносного элемента",
   "promptDetailRadius": "Укажите радиус выносного элемента",
-  "promptDetailPosition": "Укажите положение выносного элемента"
+  "promptDetailPosition": "Укажите положение выносного элемента",
+  "commandViewBreak": "Вид с разрывом",
+  "helpViewBreak": "Убрать середину длинного 2D-вида",
+  "promptBreakStart": "Укажите начало разрыва",
+  "promptBreakEnd": "Укажите конец разрыва",
+  "noteBreakTooShort": "Разрыв слишком короткий, чтобы что-то убрать",
+  "keywordRestoreView": "Восстановить"
 }

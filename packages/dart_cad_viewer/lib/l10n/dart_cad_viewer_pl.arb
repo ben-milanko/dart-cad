@@ -735,5 +735,11 @@
   "helpViewDetail": "Narysuj część widoku 2D w większej skali",
   "promptDetailCenter": "Określ środek szczegółu",
   "promptDetailRadius": "Określ promień szczegółu",
-  "promptDetailPosition": "Określ położenie widoku szczegółu"
+  "promptDetailPosition": "Określ położenie widoku szczegółu",
+  "commandViewBreak": "Przerwij widok",
+  "helpViewBreak": "Pomiń środek długiego widoku 2D",
+  "promptBreakStart": "Określ początek przerwania",
+  "promptBreakEnd": "Określ koniec przerwania",
+  "noteBreakTooShort": "Przerwanie jest za krótkie, aby cokolwiek pominąć",
+  "keywordRestoreView": "Przywróć"
 }
