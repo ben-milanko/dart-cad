@@ -484,6 +484,30 @@ void main() {
       expect(both[ViewLine.hidden]!.single, isA<CadArc>());
     });
 
+    test('a cut through a ring keeps its outline from behind', () {
+      final half = subtractSolids(
+        torusSolid(20, 5),
+        boxSolid(
+          80,
+          40,
+          20,
+          frame: frameAt(const CadVec3(-40, -40, -10), CadVec3.unitZ),
+        ),
+      );
+      final v = of(half, ViewDirection.back).lines;
+      expect(v[ViewLine.visible]!.whereType<CadLine>(), hasLength(2));
+      for (final kind in [ViewLine.visible, ViewLine.hidden]) {
+        final arcs = v[kind]!.whereType<CadArc>().toList();
+        expect(arcs, hasLength(2));
+        for (final a in arcs) {
+          final outside = kind == ViewLine.visible;
+          final middle = along(a, 0.5).x.abs();
+          expect(middle, closeTo(outside ? 25 : 15, 1e-6));
+          expect(lengthOf([a]), closeTo(5 * math.pi, 1e-6));
+        }
+      }
+    });
+
     test('round solids are as large as they are', () {
       final askew = frameAt(
         const CadVec3(1, 2, 3),
