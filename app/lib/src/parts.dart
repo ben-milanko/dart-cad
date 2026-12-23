@@ -51,6 +51,10 @@ class RecognizedPart {
       identical(d.block(block.name), block) && _shown(d, block.name);
 }
 
+/// What [recognizePart] found, as looking takes a while: a double-click asks
+/// more than once.
+final _found = Expando<(CadUnits, RecognizedPart?, SheetMetalException?)>();
+
 /// The sheet metal part with the shape of the solid among [entities], such as
 /// one made in nanoCAD, or null when a single solid isn't there. Throws a
 /// [SheetMetalException] when it has another shape.
@@ -62,9 +66,23 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
   };
   if (solids.length != 1) return null;
   final block = solids.first;
+  var known = _found[block];
+  if (known == null || known.$1 != d.units) {
+    try {
+      known = (d.units, _recognize(block, d.units), null);
+    } on SheetMetalException catch (e) {
+      known = (d.units, null, e);
+    }
+    _found[block] = known;
+  }
+  if (known.$3 case final why?) throw why;
+  return known.$2;
+}
+
+RecognizedPart _recognize(CadBlock block, CadUnits units) {
   final found = recognizeSheetMetal(
     block.surfaces,
-    tolerance: 0.01 * unitsPerMm(d.units),
+    tolerance: 0.01 * unitsPerMm(units),
     history: block.history,
   );
   final part = found.part;
@@ -77,9 +95,9 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
         part,
         frame,
         block.history,
-        tolerance: 0.02 * unitsPerMm(d.units),
+        tolerance: 0.02 * unitsPerMm(units),
       ),
-      units: d.units,
+      units: units,
     ).copyWith(frame: frame),
     squared: found.squared,
   );

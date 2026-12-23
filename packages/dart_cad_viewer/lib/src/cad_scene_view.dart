@@ -968,6 +968,9 @@ abstract class CadSceneTool {
 
   void tap(Offset at) {}
 
+  /// The second of two quick taps in one place, after [tap] had both.
+  void doubleTap(Offset at) {}
+
   /// The pointer moved with no button down; null when it left the view.
   void hover(Offset? at) {}
 
@@ -1457,9 +1460,22 @@ class _CadSceneViewState extends State<CadSceneView>
     );
   }
 
+  Duration _downTime = Duration.zero;
+  (Offset, Duration)? _lastTap;
+
   void _tap(TapUpDetails d) {
     if (_c.tool case final tool?) {
-      tool.tap(d.localPosition);
+      final at = d.localPosition, down = _downTime;
+      // By the time of the events: the first tap may have taken long.
+      final again = switch (_lastTap) {
+        (final from, final since) =>
+          down - since < kDoubleTapTimeout &&
+              (from - at).distance < kDoubleTapSlop,
+        null => false,
+      };
+      _lastTap = again ? null : (at, down);
+      tool.tap(at);
+      if (again) tool.doubleTap(at);
       return;
     }
     final touch = d.kind == PointerDeviceKind.touch;
@@ -1690,6 +1706,7 @@ class _CadSceneViewState extends State<CadSceneView>
                 _buttons = e.buttons;
                 _onTrackpad = false;
                 _down = e.localPosition;
+                _downTime = e.timeStamp;
                 _pivot = _pointAt(e.localPosition);
                 Focus.of(context).requestFocus();
               },
