@@ -12,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'cad_icons.dart';
 import 'named_sizes.dart';
+import 'notices.dart';
 import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
@@ -327,12 +328,7 @@ class _SolidsPageState extends State<SolidsPage> {
       if (name == null) return;
       if (all) _m.markSaved(saving);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_l.saved(name)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      notify(context, _l.saved(name), kind: NoticeKind.done);
     } catch (e) {
       if (mounted) {
         setState(() => _problem = _l.couldNotSave(widget.name, '$e'));
