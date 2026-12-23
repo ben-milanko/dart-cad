@@ -1156,7 +1156,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.';
+      'Bir kabartma, panjur veya nervür kenara, büküme, deliğe ya da başka bir şekle çok yakın.';
 
   @override
   String get paperPortrait => 'Dikey';
@@ -2201,4 +2201,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeDark => 'Koyu';
+
+  @override
+  String get sheetAddBead => 'Nervür';
+
+  @override
+  String sheetBead(int number) {
+    return 'Nervür $number';
+  }
+
+  @override
+  String get sheetSection => 'Kesit';
+
+  @override
+  String get sheetSectionRound => 'Yuvarlak';
+
+  @override
+  String get sheetSectionFlat => 'Düz taban';
+
+  @override
+  String get sheetSectionV => 'V biçimli';
 }

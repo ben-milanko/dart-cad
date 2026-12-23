@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Fondo aperto",
   "sheetMakeStamp": "Trasforma in imbutitura",
   "sheetDeleteForm": "Elimina",
-  "sheetProblemFormNoRoom": "Un'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un'altra.",
+  "sheetProblemFormNoRoom": "Un'imbutitura, una feritoia o una nervatura è troppo vicina a un bordo, una piega, un foro o un altro elemento.",
   "paperPortrait": "Verticale",
   "paperLandscape": "Orizzontale",
   "solidUnion": "Unione",
@@ -610,5 +610,11 @@
   "ribbonReset": "Ripristina standard",
   "theme": "Tema",
   "themeLight": "Chiaro",
-  "themeDark": "Scuro"
+  "themeDark": "Scuro",
+  "sheetAddBead": "Nervatura",
+  "sheetBead": "Nervatura {number}",
+  "sheetSection": "Sezione trasversale",
+  "sheetSectionRound": "Tonda",
+  "sheetSectionFlat": "Fondo piatto",
+  "sheetSectionV": "A V"
 }

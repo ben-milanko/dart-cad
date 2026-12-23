@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Fondo abierto",
   "sheetMakeStamp": "Convertir en embutido",
   "sheetDeleteForm": "Eliminar",
-  "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.",
+  "sheetProblemFormNoRoom": "Un embutido, una persiana o una nervadura está demasiado cerca de un borde, un pliegue, un agujero u otro elemento.",
   "paperPortrait": "Vertical",
   "paperLandscape": "Horizontal",
   "solidUnion": "Unión",
@@ -610,5 +610,11 @@
   "ribbonReset": "Restablecer la estándar",
   "theme": "Tema",
   "themeLight": "Claro",
-  "themeDark": "Oscuro"
+  "themeDark": "Oscuro",
+  "sheetAddBead": "Nervadura",
+  "sheetBead": "Nervadura {number}",
+  "sheetSection": "Sección transversal",
+  "sheetSectionRound": "Redonda",
+  "sheetSectionFlat": "Fondo plano",
+  "sheetSectionV": "En V"
 }

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'cad_icons.dart';
 import 'export_file.dart';
 import 'filter_dropdown.dart';
 import 'lasercut.dart';
@@ -149,6 +150,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         _m.addStamp(round: false);
       case SheetTool.louvre:
         _m.addLouvre();
+      case SheetTool.bead:
+        _m.addBead();
       case SheetTool.flat:
         _place();
       case SheetTool.drawing:
@@ -538,7 +541,7 @@ class _Panel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
                   onPressed: onProfile,
-                  icon: const Icon(Icons.draw_outlined, size: 18),
+                  icon: const CadIcon(CadGlyph.sheetSketch),
                   label: Text(l.sheetEditProfile),
                 ),
               ),
@@ -772,7 +775,7 @@ class _Panel extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: OutlinedButton.icon(
         onPressed: onSketch,
-        icon: const Icon(Icons.draw_outlined, size: 18),
+        icon: const CadIcon(CadGlyph.sheetSketch),
         label: Text(l.sketchEdit),
       ),
     ),
@@ -807,7 +810,7 @@ class _Panel extends StatelessWidget {
     ];
   }
 
-  /// The numbers of a stamp or louvre.
+  /// The numbers of a stamp, louvre or bead.
   List<Widget> _form(
     BuildContext context,
     SheetForm form,
@@ -824,7 +827,7 @@ class _Panel extends StatelessWidget {
     const degree = math.pi / 180;
     final size = switch (form) {
       SheetStamp(:final outline) => HoleSize.of(outline),
-      SheetLouvre() => null,
+      SheetLouvre() || SheetBead() => null,
     };
     final radius = form.radius ?? m.part.radius;
     return [
@@ -890,6 +893,45 @@ class _Panel extends StatelessWidget {
             (v) => form.copyWith(cornerRadius: v),
           ),
         ],
+        SheetBead() => [
+          if (form.straight case final s?) ...[
+            number('X', s.x, (v) => form.place(x: v)),
+            number('Y', s.y, (v) => form.place(y: v)),
+            number(
+              l.propRotation,
+              s.rotation / degree,
+              (v) => form.place(rotation: v * degree),
+            ),
+            number(l.propLength, s.length, (v) => form.place(length: v)),
+          ],
+          row(
+            l.sheetSection,
+            FilterDropdown<BeadSection>(
+              value: form.section,
+              choices: [
+                DropdownChoice(BeadSection.round, l.sheetSectionRound),
+                DropdownChoice(BeadSection.flat, l.sheetSectionFlat),
+                DropdownChoice(BeadSection.v, l.sheetSectionV),
+              ],
+              onChanged: (v) => m.updateForm((_) => form.copyWith(section: v)),
+            ),
+          ),
+          number(l.sheetWidth, form.width, (v) => form.place(width: v)),
+          number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+          if (form.section == BeadSection.flat)
+            number(
+              l.propAngle,
+              form.angle / degree,
+              (v) => form.copyWith(angle: v * degree),
+            ),
+          number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+          if (form.path.length > 2)
+            number(
+              l.sheetCornerRadius,
+              form.cornerRadius,
+              (v) => form.copyWith(cornerRadius: v),
+            ),
+        ],
       },
       row(
         l.sheetDirection,
@@ -900,6 +942,7 @@ class _Panel extends StatelessWidget {
             (_) => switch (form) {
               SheetStamp() => form.copyWith(down: v),
               SheetLouvre() => form.copyWith(down: v),
+              SheetBead() => form.copyWith(down: v),
             },
           ),
         ),
