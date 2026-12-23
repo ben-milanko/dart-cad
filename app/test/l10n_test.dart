@@ -10,6 +10,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/dock.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,10 +105,10 @@ Future<void> _tour(WidgetTester t, Size size, Locale locale) async {
   final compact = size.width < 720;
   if (!compact) {
     expect(find.text(s.entityLine), findsWidgets);
-    Finder tab(String label) => find.descendant(
-      of: find.byType(SegmentedButton<int>),
-      matching: find.text(label),
-    );
+    // The panel under it may say the same.
+    Finder tab(String label) => find
+        .descendant(of: find.byType(DockArea), matching: find.text(label))
+        .first;
     await t.tap(tab(l.layersTab));
     await settle(t);
     expect(find.text(s.layersShowAll), findsOneWidget);

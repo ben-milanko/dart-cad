@@ -82,14 +82,15 @@ class _FaceOutliner {
   final ends = <CadVec3>[];
 
   bool _atTip(CadVec3 p) => switch (face.surface) {
-    final ConeSurface s => (s.tip - p).length <= near,
+    Surface(:final tip?) => (tip - p).length <= near,
     _ => false,
   };
 
   double _facing(CadVec3 p) => face.surface.normal(p).dot(d);
 
   void run() {
-    if (face.surface case CylinderSurface(:final frame)
+    if (face.surface
+        case CylinderSurface(:final frame) || ExtrudedSurface(:final frame)
         when frame.z.cross(d).length < 1e-9) {
       // Edge-on all over.
       return;
@@ -175,7 +176,23 @@ class _FaceOutliner {
           for (final w in [across, across * -1])
             EllipseCurve.circle(f.origin + w * radius, w, f.z, tube),
         ];
-      case LoftSurface() || BendEndSurface():
+      case ExtrudedSurface(:final curve):
+        // Where the curve runs along the view as seen from above.
+        final roots = functionRoots(
+          (t) {
+            final v = curve.at(t).$2.normalized();
+            return v.x * y - v.y * x;
+          },
+          curve.from,
+          curve.to,
+          1e-9,
+          samples: 48 + 8 * curve.stops.length,
+        );
+        return [
+          for (final r in roots ?? const <Root>[])
+            if (curve.at(r.at).$1 case final p) LineCurve(f.at(p.x, p.y), f.z),
+        ];
+      case LoftSurface() || BendEndSurface() || TurnedSurface():
         return null;
     }
   }
@@ -279,7 +296,8 @@ class _FaceOutliner {
   /// Follows the outlines from edge to edge. None can close within a face:
   /// on a torus there is one place for each angle about the axis on either
   /// side of the tube, and on a loft or the end of a bend one for each of
-  /// its straight lines.
+  /// its straight lines. A turned curve bends one way only, so its slope says
+  /// how high up it is.
   void _trace() {
     final lines = <List<CadVec3>>[];
     bool known(CadVec3 p) => lines.any((l) {

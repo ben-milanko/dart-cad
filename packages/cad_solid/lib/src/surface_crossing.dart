@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'solid.dart';
@@ -45,6 +46,13 @@ class _Exact {
   double get slack => tolerance * 0.01;
 
   Crossing? cross(Surface a, Surface b) {
+    if (b is ExtrudedSurface || b is TurnedSurface) (a, b) = (b, a);
+    if (a is ExtrudedSurface) {
+      return b is PlaneSurface ? _planeExtruded(b, a) : null;
+    }
+    if (a is TurnedSurface) {
+      return b is PlaneSurface ? _planeTurned(b, a) : null;
+    }
     if (a is LoftSurface || b is LoftSurface) return null;
     if (a is BendEndSurface || b is BendEndSurface) return null;
     if (a is PlaneSurface && b is PlaneSurface) return _planes(a, b);
@@ -56,6 +64,56 @@ class _Exact {
     if (b is PlaneSurface && a is! PlaneSurface) return cross(b, a);
     if (a is CylinderSurface && b is CylinderSurface) return _cylinders(a, b);
     return null;
+  }
+
+  /// Straight across, or straight along.
+  Crossing? _planeExtruded(PlaneSurface p, ExtrudedSurface s) {
+    final n = p.frame.z, f = s.frame, up = n.dot(f.z);
+    if (n.cross(f.z).length * size < slack) {
+      final h = -p.distance(f.origin) / up;
+      return (
+        curves: [SplineCurve(s.curve.map((q) => f.at(q.x, q.y, h)))],
+        corners: const [],
+      );
+    }
+    if (up.abs() * size >= slack) return null;
+    final at = _through(s.curve, (q) => p.distance(f.at(q.x, q.y)));
+    if (at == null) return null;
+    return (
+      curves: [for (final q in at) LineCurve(f.at(q.x, q.y), f.z)],
+      corners: const [],
+    );
+  }
+
+  /// Square to the axis.
+  Crossing? _planeTurned(PlaneSurface p, TurnedSurface s) {
+    final n = p.frame.z, f = s.frame;
+    if (n.cross(f.z).length * size >= slack) return null;
+    final h = -p.distance(f.origin) / n.dot(f.z);
+    final at = _through(s.curve, (q) => q.y - h);
+    if (at == null || at.any((q) => q.x < slack)) return null;
+    return (
+      curves: [
+        for (final q in at) EllipseCurve.circle(f.at(0, 0, q.y), f.x, f.y, q.x),
+      ],
+      corners: const [],
+    );
+  }
+
+  /// Points where [c] goes through zero of [f], but for those where it only
+  /// touches. Null when that isn't clear.
+  List<CadVec3>? _through(BSpline c, double Function(CadVec3) f) {
+    // Faces can reach past the ends of the curve by a hair.
+    final more = 100 * tolerance / c.length * (c.to - c.from);
+    final roots = functionRoots(
+      (t) => f(c.at(t).$1),
+      c.from - more,
+      c.to + more,
+      tolerance,
+      samples: 48 + 8 * c.stops.length,
+    );
+    if (roots == null || roots.any((r) => r.touching)) return null;
+    return [for (final r in roots) c.at(r.at).$1];
   }
 
   Crossing _planes(PlaneSurface a, PlaneSurface b) {
@@ -298,8 +356,8 @@ class _Tracer {
     margin = 100 * tolerance;
     reach = region.diagonal + margin;
     for (final (s, t) in [(a.surface, b.surface), (b.surface, a.surface)]) {
-      if (s is ConeSurface && t.distance(s.tip).abs() < 0.01 * tolerance) {
-        _tips.add(s.tip);
+      if (s.tip case final tip? when t.distance(tip).abs() < 0.01 * tolerance) {
+        _tips.add(tip);
       }
     }
   }

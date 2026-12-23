@@ -5,8 +5,10 @@ import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/command_line.dart';
+import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/properties_panel.dart';
-import 'package:dartcad/src/tool_palette.dart';
+import 'package:dartcad/src/ribbon.dart';
+import 'package:dartcad/src/tools.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +22,7 @@ void main() {
     t,
   ) async {
     final c = await newDrawing(t);
-    expect(find.byType(ToolPalette), findsOneWidget);
+    expect(find.byType(Ribbon), findsOneWidget);
     expect(find.byType(CommandLine), findsOneWidget);
     expect(find.byType(PropertiesPanel), findsOneWidget);
     expect(find.text('Untitled'), findsOneWidget);
@@ -29,20 +31,79 @@ void main() {
     expect(c.drawing.units, CadUnits.millimeters);
 
     // Layers tab and back.
-    await t.tap(find.text('Layers'));
+    await t.tap(find.text('Layers').last);
     await settle(t);
     expect(find.byType(CadLayerList), findsOneWidget);
     await t.tap(find.text('Properties'));
     await settle(t);
     expect(find.byType(PropertiesPanel), findsOneWidget);
 
-    // Hide and show the side panel.
-    await t.tap(find.byTooltip('Properties and layers'));
+    // Hide and show a panel, and both with the keyboard.
+    for (final there in [false, true]) {
+      await t.tap(find.byTooltip('Panels'));
+      await settle(t);
+      await t.tap(find.widgetWithText(CadMenuItem, 'Properties'));
+      await settle(t);
+      expect(
+        find.byType(PropertiesPanel),
+        there ? findsOneWidget : findsNothing,
+      );
+    }
+    for (final there in [false, true]) {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyL);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await settle(t);
+      expect(
+        find.byType(PropertiesPanel),
+        there ? findsOneWidget : findsNothing,
+      );
+    }
+  });
+
+  testWidgets('typing opens the command line when it is closed', (t) async {
+    final c = await newDrawing(t);
+    await t.tap(find.byTooltip('Panels'));
     await settle(t);
-    expect(find.byType(PropertiesPanel), findsNothing);
-    await t.tap(find.byTooltip('Properties and layers'));
+    await t.tap(find.widgetWithText(CadMenuItem, 'Command line'));
     await settle(t);
+    expect(find.byType(CommandLine), findsNothing);
+    for (final k in [LogicalKeyboardKey.keyL, LogicalKeyboardKey.space]) {
+      await t.sendKeyEvent(
+        k,
+        character: k == LogicalKeyboardKey.space ? ' ' : 'l',
+      );
+      await settle(t);
+    }
+    expect(find.byType(CommandLine), findsOneWidget);
+    expect(c.command?.name, 'LINE');
+  });
+
+  testWidgets('panels and aids are as they were left', (t) async {
+    final p = Preferences.memory();
+    var c = await newDrawing(t, preferences: p);
+    c.toggleOrtho();
+    c.darkBackground = false;
+    await t.drag(find.text('Layers').last, const Offset(-600, 100));
+    await settle(t);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Theme'));
+    await settle(t);
+    await t.tap(find.text('Dark'));
+    await settle(t);
+    await t.pumpWidget(const SizedBox());
+
+    c = await newDrawing(t, preferences: p);
+    expect(c.orthoOn, isTrue);
+    expect(c.darkBackground, isFalse);
+    // Both show now that they aren't stacked.
+    expect(find.byType(CadLayerList), findsOneWidget);
     expect(find.byType(PropertiesPanel), findsOneWidget);
+    expect(
+      Theme.of(t.element(find.byType(CadView))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets('zoom buttons, tool selector and tool hints', (t) async {
@@ -50,6 +111,7 @@ void main() {
     c.addEntities([line(0, 0, 100, 50)]);
     await settle(t);
     final s0 = c.scale;
+    await ribbonTab(t, 'View');
     await t.tap(find.byTooltip('Zoom in (+)'));
     await t.pump();
     expect(c.scale, greaterThan(s0));
@@ -112,19 +174,14 @@ void main() {
     expect(find.textContaining('1 selected'), findsOneWidget);
   });
 
-  testWidgets('display menu toggles dark background', (t) async {
+  testWidgets('the View tab toggles dark background', (t) async {
     final c = await newDrawing(t);
     final dark = c.darkBackground;
-    await t.tap(find.byTooltip('Display'));
-    await settle(t);
-    expect(find.text('Show lineweights'), findsOneWidget);
-    await t.tap(find.text('Dark background'));
+    await ribbonTab(t, 'View');
+    expect(find.byTooltip('Show lineweights'), findsOneWidget);
+    await t.tap(find.byTooltip('Dark background'));
     await settle(t);
     expect(c.darkBackground, !dark);
-    await t.tap(find.byTooltip('Display'));
-    await settle(t);
-    await t.tap(find.byTooltip('Display'));
-    await settle(t);
   });
 
   testWidgets('drawing info dialog', (t) async {
@@ -272,7 +329,7 @@ void main() {
     expect(c.entities, hasLength(1));
     await click(t, at, buttons: kSecondaryButton);
     await settle(t);
-    await t.tap(find.text('Paste'));
+    await t.tap(find.text('Paste').last);
     await settle(t);
     await click(t, at);
     await settle(t);
@@ -730,28 +787,33 @@ void main() {
     await waitFor(t, find.textContaining('file picker'));
   });
 
-  testWidgets('tool palette starts each command', (t) async {
+  testWidgets('the ribbon starts each command', (t) async {
     final c = await newDrawing(t);
     for (final it in [...drawItems, ...modifyItems]) {
-      final b = find.byTooltip('${it.label} (${it.alias})');
-      await t.ensureVisible(b);
+      // In the menu beside Text.
+      if (it.command == 'MTEXT') continue;
+      final name = it.labelIn(t.element(find.byType(Ribbon)));
+      final b = find.byTooltip(
+        RegExp('^${RegExp.escape('$name (${it.alias})')}'),
+      );
       await t.tap(b);
       await t.pump();
-      expect(c.command?.name, it.command, reason: it.label);
+      expect(c.command?.name, it.command, reason: name);
       c.cancel();
       await t.pump();
     }
 
     // Viewports are only for layouts.
-    expect(find.byTooltip('Viewport (MV)'), findsNothing);
+    expect(find.byTooltip(RegExp('Viewport')), findsNothing);
     c.drawing.blocks['S'] = CadBlock('S', entities: [line(0, 0, 9, 9)]);
     const sheet = CadLayout('S', block: 'S');
     c.drawing.layouts.add(sheet);
     c.space = const CadLayoutSpace(sheet);
     await t.pump();
-    await t.tap(find.byTooltip('Viewport (MV)'));
+    await ribbonTab(t, 'Layout');
+    await t.tap(find.byTooltip(RegExp(r'^Viewport \(MV\)')));
     expect(c.command?.name, 'MVIEW');
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('the tab of the open layout stays in view', (t) async {
     final c = await newDrawing(t, size: const Size(1600, 700));
@@ -789,17 +851,34 @@ void main() {
     expect(c.command?.name, 'LINE');
   });
 
-  testWidgets('medium width hides the zoom in/out buttons', (t) async {
-    // The status bar overflows at this width with the side panel open in
-    // the test font (wider than real fonts); see the skipped test below.
+  testWidgets('the ribbon fits a medium width', (t) async {
     await newDrawing(t, size: const Size(1600, 700));
     t.view.physicalSize = const Size(990, 700);
-    await t.pump();
-    t.takeException();
-    await t.tap(find.byTooltip('Properties and layers'));
     await settle(t);
-    expect(find.byTooltip('Zoom in (+)'), findsNothing);
-    expect(find.byTooltip('Zoom extents (Home)'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    expect(find.byType(PropertiesPanel), findsOneWidget);
+  });
+
+  testWidgets('panels are ticked and shown from the ribbon', (t) async {
+    await newDrawing(t);
+    await ribbonTab(t, 'View');
+    final button = find.byTooltip('Properties and layers');
+    Future<void> choose(String panel) async {
+      await t.tapAt(t.getTopRight(button) + const Offset(6, 8));
+      await settle(t);
+      await t.tap(find.widgetWithText(ToolMenuItem, panel));
+      await settle(t);
+    }
+
+    await choose('Command line');
+    expect(find.byType(CommandLine), findsNothing);
+    await choose('Command line');
+    expect(find.byType(CommandLine), findsOneWidget);
+    await t.tap(button);
+    await settle(t);
+    expect(find.byType(PropertiesPanel), findsNothing);
+    await choose('Reset panel layout');
+    expect(find.byType(PropertiesPanel), findsOneWidget);
   });
 
   testWidgets('double-click on text edits it in a dialog', (t) async {
@@ -997,7 +1076,7 @@ void main() {
     await settle(t);
     expect(c.activeViewportLocked, isTrue);
 
-    await t.tap(find.text('Layers'));
+    await t.tap(find.text('Layers').last);
     await settle(t);
     Future<void> menu(String item) async {
       await t.tap(

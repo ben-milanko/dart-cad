@@ -3,6 +3,7 @@
 library;
 
 export 'src/assembly.dart';
+export 'src/b_spline.dart';
 export 'src/bend_rule.dart';
 export 'src/block_mesh.dart';
 export 'src/blend.dart' show chamferEdges, filletEdges;
@@ -23,6 +24,7 @@ export 'src/part_combine.dart';
 export 'src/part_edges.dart';
 export 'src/part_features.dart';
 export 'src/part_source.dart';
+export 'src/outline_entities.dart';
 export 'src/parts_list.dart';
 export 'src/profile.dart';
 export 'src/projection.dart';
@@ -42,6 +44,7 @@ export 'src/sketch_trim.dart';
 export 'src/solid.dart';
 export 'src/solid_build.dart';
 export 'src/solid_feature.dart';
+export 'src/solid_steps.dart';
 export 'src/solid_loft.dart';
 export 'src/solid_mesh.dart';
 export 'src/solid_outline.dart';

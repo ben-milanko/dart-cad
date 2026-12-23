@@ -62,6 +62,18 @@ void main() {
       expect(g.strips[DockSide.bottom], const Rect.fromLTWH(0, 640, 739, 60));
     });
 
+    test('past an edge counts as at it', () {
+      final g = at(_layout());
+      DockSide? side(Offset p) => switch (g.target(p)) {
+        DockAtSide(:final side) => side,
+        _ => null,
+      };
+      expect(side(const Offset(10, 300)), DockSide.start);
+      expect(side(const Offset(-40, 300)), DockSide.start);
+      expect(side(const Offset(300, -40)), DockSide.top);
+      expect(side(const Offset(300, 300)), isNull);
+    });
+
     test('a small window keeps some room for the drawing', () {
       final l = _layout()..strip(DockSide.end).size = 900;
       expect(at(l, const Size(500, 400)).center.width, greaterThan(90));

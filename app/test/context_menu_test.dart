@@ -185,7 +185,7 @@ void main() {
 
   testWidgets('properties open from the menu', (t) async {
     final c = await newDrawing(t);
-    await t.tap(find.text('Layers'));
+    await t.tap(find.text('Layers').last);
     await settle(t);
     expect(find.text('Filter layers'), findsNothing);
     expect(find.byType(CadLayerList), findsOne);
@@ -285,7 +285,7 @@ void main() {
   testWidgets('layers and the space below them', (t) async {
     final c = await newDrawing(t);
     c.addLayer('Walls');
-    await t.tap(find.text('Layers'));
+    await t.tap(find.text('Layers').last);
     await settle(t);
     await _menu(t, t.getCenter(find.text('Walls')));
     await _pick(t, 'Make current');

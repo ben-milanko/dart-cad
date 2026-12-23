@@ -139,6 +139,21 @@ List<double> edgeStops(
     return [for (var i = 1; i < n; i++) e.from + sweep * i / n];
   }
   final out = <double>[];
+  if (c is SplineCurve) {
+    // Each stretch by itself, so that none is stepped over.
+    final stops = [
+      e.from,
+      for (final t in c.spline.stops)
+        if (t > e.from && t < e.to) t,
+      e.to,
+    ];
+    for (var i = 0; i + 1 < stops.length; i++) {
+      final part = c.spline.part(stops[i], stops[i + 1]);
+      if (i > 0) out.add(stops[i]);
+      out.addAll(part.steps(tolerance, angle * 1.2).skip(1));
+    }
+    return out;
+  }
   void split(double a, CadVec3 pa, double b, CadVec3 pb, int depth) {
     final m = (a + b) / 2, pm = c.at(m);
     final turn = c.derivative(a).normalized().dot(c.derivative(b).normalized());
@@ -184,11 +199,12 @@ class _FlatFace {
       }
       _rings.add(loop);
     }
-    if (s is CylinderSurface || s is ConeSurface) {
+    if (s is CylinderSurface || s is ConeSurface || s is ExtrudedSurface) {
       // Straight along the height, so distances that way hardly count.
       final ys = [for (final r in _rings) ...r.map((v) => v.y)];
       final tall = ys.reduce(math.max) - ys.reduce(math.min);
-      if (tall > 0) _squash = 0.05 / tall;
+      final wide = s is ExtrudedSurface ? s.curve.length / math.pi : 1;
+      if (tall > 0) _squash = 0.05 * wide / tall;
       for (final (i, r) in _rings.indexed) {
         _rings[i] = [for (final v in r) CadPolylineVertex(v.x, v.y * _squash)];
       }
@@ -363,6 +379,10 @@ class _FlatFace {
       case TorusSurface():
         dx = step(s.radius + s.tube) * s.radius;
         dy = step(s.tube) * s.tube;
+      case TurnedSurface(:final curve) when !s.hasPole:
+        final widest = curve.poles.fold(0.0, (r, p) => math.max(r, p.x));
+        dx = step(widest) * s.wide;
+        dy = curve.length / curve.steps(tolerance, angle).length;
       default:
         return;
     }
@@ -425,6 +445,8 @@ class _FlatFace {
   void _refine(double tolerance, double angle) {
     final limit = math.cos(angle * 1.05);
     final s = face.surface;
+    final normals = <int, CadVec3>{};
+    CadVec3 normal(int i) => normals[i] ??= s.normal(_solid[i]);
     bool coarse(int a, int b) {
       final p = _solid[a], q = _solid[b];
       if (names.length > a && names.length > b && names[a] == names[b]) {
@@ -432,9 +454,10 @@ class _FlatFace {
       }
       final m = _lift((_pts[a] + _pts[b]) * 0.5);
       if ((m - (p + q) * 0.5).length > tolerance * 1.05) return true;
+      if (s.tip == null) return normal(a).dot(normal(b)) < limit;
       // The tip of a cone has no normal of its own.
-      final na = s.normal(s is ConeSurface ? p + (q - p) * 1e-3 : p);
-      final nb = s.normal(s is ConeSurface ? q + (p - q) * 1e-3 : q);
+      final na = s.normal(p + (q - p) * 1e-3);
+      final nb = s.normal(q + (p - q) * 1e-3);
       return na.dot(nb) < limit;
     }
 

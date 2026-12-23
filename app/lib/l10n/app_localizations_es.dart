@@ -1764,9 +1764,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetOtherStep => 'No se puede cambiar aquí';
 
   @override
-  String get sheetToolbar => 'Barra de chapa metálica';
-
-  @override
   String get snapNextPoint => 'Referencia para el siguiente punto';
 
   @override
@@ -2059,4 +2056,161 @@ class AppLocalizationsEs extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Guarda este escaneo en la misma carpeta que el dibujo: $files';
   }
+
+  @override
+  String get ribbonHome => 'Inicio';
+
+  @override
+  String get ribbonInsert => 'Insertar';
+
+  @override
+  String get ribbonAnnotate => 'Anotar';
+
+  @override
+  String get ribbonView => 'Vista';
+
+  @override
+  String get ribbonOutput => 'Salida';
+
+  @override
+  String get ribbonLayout => 'Presentación';
+
+  @override
+  String get ribbonBlock => 'Editor de bloques';
+
+  @override
+  String get ribbonCollapse => 'Contraer la cinta';
+
+  @override
+  String get ribbonExpand => 'Expandir la cinta';
+
+  @override
+  String get ribbonSelection => 'Selección';
+
+  @override
+  String get ribbonUtilities => 'Utilidades';
+
+  @override
+  String get ribbonClipboard => 'Portapapeles';
+
+  @override
+  String get ribbonMarkup => 'Marcas';
+
+  @override
+  String get ribbonCombine => 'Combinar';
+
+  @override
+  String get ribbonEdges => 'Aristas';
+
+  @override
+  String get ribbonNavigate => 'Navegar';
+
+  @override
+  String get ribbonViewports => 'Ventanas gráficas';
+
+  @override
+  String get toolPolarArray => 'Matriz polar';
+
+  @override
+  String get toolDimLinear => 'Lineal';
+
+  @override
+  String get toolDimAligned => 'Alineada';
+
+  @override
+  String get toolDimOrdinate => 'Coordenada';
+
+  @override
+  String get toolDimContinue => 'Continua';
+
+  @override
+  String get toolDimBaseline => 'Línea base';
+
+  @override
+  String get toolLayerIsolate => 'Aislar capas';
+
+  @override
+  String get toolLayerRestore => 'Restaurar capas';
+
+  @override
+  String get toolLayerOff => 'Desactivar capas';
+
+  @override
+  String get toolCopyClip => 'Copiar al portapapeles';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Coordenadas';
+
+  @override
+  String get toolFind => 'Buscar';
+
+  @override
+  String get toolNewLayout => 'Nueva presentación';
+
+  @override
+  String get toolModelSpace => 'Modelo en la ventana';
+
+  @override
+  String get toolFilletEdge => 'Empalmar arista';
+
+  @override
+  String get toolChamferEdge => 'Achaflanar arista';
+
+  @override
+  String get ribbonBends => 'Pliegues';
+
+  @override
+  String get ribbonCutouts => 'Agujeros y embutidos';
+
+  @override
+  String get ribbonCustomize => 'Personalizar la cinta';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Arrastre las herramientas y secciones a donde quiera, o haga doble clic en una herramienta para añadirla.';
+
+  @override
+  String get ribbonFindTool => 'Buscar una herramienta';
+
+  @override
+  String get ribbonAdd => 'Añadir a la cinta';
+
+  @override
+  String get ribbonRemove => 'Quitar de la cinta';
+
+  @override
+  String get ribbonLarge => 'Botón grande';
+
+  @override
+  String get ribbonMoveUp => 'Subir';
+
+  @override
+  String get ribbonMoveDown => 'Bajar';
+
+  @override
+  String get ribbonNewTab => 'Ficha nueva';
+
+  @override
+  String get ribbonNewGroup => 'Sección nueva';
+
+  @override
+  String get ribbonShowTab => 'Mostrar esta ficha';
+
+  @override
+  String get ribbonHideTab => 'Ocultar esta ficha';
+
+  @override
+  String get ribbonReset => 'Restablecer la estándar';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
 }

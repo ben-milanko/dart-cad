@@ -1712,9 +1712,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetOtherStep => '无法在此更改';
 
   @override
-  String get sheetToolbar => '钣金工具栏';
-
-  @override
   String get snapNextPoint => '下一点的捕捉';
 
   @override
@@ -1992,6 +1989,162 @@ class AppLocalizationsZh extends AppLocalizations {
   String scanKeepBeside(String files) {
     return '请将此扫描与图纸放在同一文件夹中：$files';
   }
+
+  @override
+  String get ribbonHome => '默认';
+
+  @override
+  String get ribbonInsert => '插入';
+
+  @override
+  String get ribbonAnnotate => '注释';
+
+  @override
+  String get ribbonView => '视图';
+
+  @override
+  String get ribbonOutput => '输出';
+
+  @override
+  String get ribbonLayout => '布局';
+
+  @override
+  String get ribbonBlock => '块编辑器';
+
+  @override
+  String get ribbonCollapse => '折叠功能区';
+
+  @override
+  String get ribbonExpand => '展开功能区';
+
+  @override
+  String get ribbonSelection => '选择';
+
+  @override
+  String get ribbonUtilities => '实用工具';
+
+  @override
+  String get ribbonClipboard => '剪贴板';
+
+  @override
+  String get ribbonMarkup => '标记';
+
+  @override
+  String get ribbonCombine => '组合';
+
+  @override
+  String get ribbonEdges => '边';
+
+  @override
+  String get ribbonNavigate => '导航';
+
+  @override
+  String get ribbonViewports => '视口';
+
+  @override
+  String get toolPolarArray => '环形阵列';
+
+  @override
+  String get toolDimLinear => '线性';
+
+  @override
+  String get toolDimAligned => '对齐';
+
+  @override
+  String get toolDimOrdinate => '坐标标注';
+
+  @override
+  String get toolDimContinue => '连续';
+
+  @override
+  String get toolDimBaseline => '基线';
+
+  @override
+  String get toolLayerIsolate => '隔离图层';
+
+  @override
+  String get toolLayerRestore => '恢复图层';
+
+  @override
+  String get toolLayerOff => '关闭图层';
+
+  @override
+  String get toolCopyClip => '复制到剪贴板';
+
+  @override
+  String get toolList => '列表';
+
+  @override
+  String get toolCoordinates => '坐标';
+
+  @override
+  String get toolFind => '查找';
+
+  @override
+  String get toolNewLayout => '新建布局';
+
+  @override
+  String get toolModelSpace => '视口中的模型';
+
+  @override
+  String get toolFilletEdge => '圆角边';
+
+  @override
+  String get toolChamferEdge => '倒角边';
+
+  @override
+  String get ribbonBends => '折弯';
+
+  @override
+  String get ribbonCutouts => '孔和冲压';
+
+  @override
+  String get ribbonCustomize => '自定义功能区';
+
+  @override
+  String get ribbonCustomizeHint => '将工具和分组拖到所需位置，或双击工具以添加。';
+
+  @override
+  String get ribbonFindTool => '查找工具';
+
+  @override
+  String get ribbonAdd => '添加到功能区';
+
+  @override
+  String get ribbonRemove => '从功能区移除';
+
+  @override
+  String get ribbonLarge => '大按钮';
+
+  @override
+  String get ribbonMoveUp => '上移';
+
+  @override
+  String get ribbonMoveDown => '下移';
+
+  @override
+  String get ribbonNewTab => '新选项卡';
+
+  @override
+  String get ribbonNewGroup => '新分组';
+
+  @override
+  String get ribbonShowTab => '显示此选项卡';
+
+  @override
+  String get ribbonHideTab => '隐藏此选项卡';
+
+  @override
+  String get ribbonReset => '恢复标准设置';
+
+  @override
+  String get theme => '主题';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3698,9 +3851,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetOtherStep => '無法在此變更';
 
   @override
-  String get sheetToolbar => '鈑金工具列';
-
-  @override
   String get snapNextPoint => '下一點的鎖點';
 
   @override
@@ -3978,4 +4128,160 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String scanKeepBeside(String files) {
     return '請將此掃描與圖面放在同一資料夾中：$files';
   }
+
+  @override
+  String get ribbonHome => '常用';
+
+  @override
+  String get ribbonInsert => '插入';
+
+  @override
+  String get ribbonAnnotate => '註解';
+
+  @override
+  String get ribbonView => '檢視';
+
+  @override
+  String get ribbonOutput => '輸出';
+
+  @override
+  String get ribbonLayout => '配置';
+
+  @override
+  String get ribbonBlock => '圖塊編輯器';
+
+  @override
+  String get ribbonCollapse => '收合功能區';
+
+  @override
+  String get ribbonExpand => '展開功能區';
+
+  @override
+  String get ribbonSelection => '選取';
+
+  @override
+  String get ribbonUtilities => '公用程式';
+
+  @override
+  String get ribbonClipboard => '剪貼簿';
+
+  @override
+  String get ribbonMarkup => '標記';
+
+  @override
+  String get ribbonCombine => '組合';
+
+  @override
+  String get ribbonEdges => '邊';
+
+  @override
+  String get ribbonNavigate => '導覽';
+
+  @override
+  String get ribbonViewports => '視埠';
+
+  @override
+  String get toolPolarArray => '環形陣列';
+
+  @override
+  String get toolDimLinear => '線性';
+
+  @override
+  String get toolDimAligned => '對齊';
+
+  @override
+  String get toolDimOrdinate => '座標式標註';
+
+  @override
+  String get toolDimContinue => '連續式';
+
+  @override
+  String get toolDimBaseline => '基線式';
+
+  @override
+  String get toolLayerIsolate => '隔離圖層';
+
+  @override
+  String get toolLayerRestore => '還原圖層';
+
+  @override
+  String get toolLayerOff => '關閉圖層';
+
+  @override
+  String get toolCopyClip => '複製到剪貼簿';
+
+  @override
+  String get toolList => '清單';
+
+  @override
+  String get toolCoordinates => '座標';
+
+  @override
+  String get toolFind => '尋找';
+
+  @override
+  String get toolNewLayout => '新增配置';
+
+  @override
+  String get toolModelSpace => '視埠中的模型';
+
+  @override
+  String get toolFilletEdge => '圓角邊';
+
+  @override
+  String get toolChamferEdge => '倒角邊';
+
+  @override
+  String get ribbonBends => '折彎';
+
+  @override
+  String get ribbonCutouts => '孔與沖壓';
+
+  @override
+  String get ribbonCustomize => '自訂功能區';
+
+  @override
+  String get ribbonCustomizeHint => '將工具和區段拖到所需位置，或按兩下工具以加入。';
+
+  @override
+  String get ribbonFindTool => '尋找工具';
+
+  @override
+  String get ribbonAdd => '加入功能區';
+
+  @override
+  String get ribbonRemove => '從功能區移除';
+
+  @override
+  String get ribbonLarge => '大按鈕';
+
+  @override
+  String get ribbonMoveUp => '上移';
+
+  @override
+  String get ribbonMoveDown => '下移';
+
+  @override
+  String get ribbonNewTab => '新頁籤';
+
+  @override
+  String get ribbonNewGroup => '新區段';
+
+  @override
+  String get ribbonShowTab => '顯示此頁籤';
+
+  @override
+  String get ribbonHideTab => '隱藏此頁籤';
+
+  @override
+  String get ribbonReset => '還原為標準';
+
+  @override
+  String get theme => '主題';
+
+  @override
+  String get themeLight => '淺色';
+
+  @override
+  String get themeDark => '深色';
 }
