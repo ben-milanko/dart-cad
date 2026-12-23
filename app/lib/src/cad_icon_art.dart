@@ -1025,6 +1025,19 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           IconInk.right,
         );
       }
+    case CadGlyph.bead:
+      _plate(p);
+      p.path(
+        (q) => q
+          ..moveTo(9, 15)
+          ..lineTo(20, 20.5)
+          ..arcToPoint(const .new(23, 17), radius: const .circular(2.6))
+          ..lineTo(12, 11.5)
+          ..arcToPoint(const .new(9, 15), radius: const .circular(2.6)),
+        _blue,
+        IconInk.right,
+      );
+      if (p.big) p.line([11.5, 13.5, 20.5, 18], _blue);
     case CadGlyph.unbend:
       p
         ..line([4, 5, 4, 14, 13, 14], _soft)
