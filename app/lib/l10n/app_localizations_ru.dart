@@ -2668,4 +2668,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Второе расстояние';
+
+  @override
+  String get toolThread => 'Резьба';
+
+  @override
+  String get threadSize => 'Размер резьбы';
+
+  @override
+  String get threadPitch => 'Шаг';
+
+  @override
+  String get threadWhole => 'По всей длине';
+
+  @override
+  String get threadRemove => 'Убрать резьбу';
 }

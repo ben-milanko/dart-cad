@@ -16,9 +16,15 @@ import 'solid_loft.dart';
 import 'solid_mesh.dart';
 import 'solid_sweep.dart';
 import 'surface.dart';
+import 'thread.dart';
 
 /// A number that sets the size of a [SolidFeature].
 enum SolidSize {
+  /// Over the crests of a thread, as it is called: 6 for M6.
+  diameter,
+
+  /// From one turn of a thread to the next.
+  pitch,
   length,
   width,
   height,
@@ -72,7 +78,13 @@ enum SolidKind {
   /// Another solid with some of its edges rounded, or cut off flat. A
   /// chamfer can also have one of [chamferExtras].
   fillet({SolidSize.radius}),
-  chamfer({SolidSize.distance});
+  chamfer({SolidSize.distance}),
+
+  /// Another solid with threads that start at some of its round edges. They
+  /// are only marked: the shape stays as it is, and [SolidFeature.threads]
+  /// has their lines. Without a length, one of the [extras], they go on to
+  /// the end.
+  thread({SolidSize.diameter, SolidSize.pitch});
 
   const SolidKind(this.sizes, [this.operation]);
   final Set<SolidSize> sizes;
@@ -85,10 +97,15 @@ enum SolidKind {
   static const chamferExtras = {SolidSize.secondDistance, SolidSize.angle};
 
   /// The sizes it can have besides [sizes].
-  Set<SolidSize> get extras => this == chamfer ? chamferExtras : const {};
+  Set<SolidSize> get extras => switch (this) {
+    chamfer => chamferExtras,
+    thread => const {SolidSize.length},
+    _ => const {},
+  };
 
-  /// Whether it changes the edges of a single one of [SolidFeature.parts].
-  bool get isBlend => this == fillet || this == chamfer;
+  /// Whether it does something at the edges of a single one of
+  /// [SolidFeature.parts].
+  bool get isBlend => this == fillet || this == chamfer || this == thread;
 
   /// Whether it is made from other solids.
   bool get hasParts => operation != null || isBlend;
@@ -639,6 +656,11 @@ class SolidFeature {
       SolidKind.union ||
       SolidKind.subtraction ||
       SolidKind.intersection => _combined(kind.operation!),
+      SolidKind.thread => () {
+        final part = parts.single.build();
+        if (!_skipped) _seats(part);
+        return _placed(part);
+      }(),
       SolidKind.fillet || SolidKind.chamfer => () {
         final part = parts.single.build();
         if (_skipped) return _placed(part);
@@ -657,6 +679,123 @@ class SolidFeature {
         );
       }(),
     };
+  }
+
+  /// The faces on [part] that a thread goes on, each once. Throws a
+  /// [SolidException] where it doesn't fit.
+  List<ThreadSeat> _seats(Solid part) {
+    final diameter = sizes[SolidSize.diameter]!;
+    final pitch = sizes[SolidSize.pitch]!, length = sizes[SolidSize.length];
+    if (!(pitch > 0) ||
+        !(diameter > pitch) ||
+        !(length == null || length > 0)) {
+      throw const SolidException(
+        'A thread needs a pitch, a larger diameter and a length above zero.',
+      );
+    }
+    final out = <ThreadSeat>[];
+    for (final m in edges) {
+      final s = ThreadSeat.at(part, m.find(part));
+      // A round edge is made of two halves.
+      if (out.any(
+        (o) =>
+            (o.frame.origin - s.frame.origin).length < 1e-9 * s.radius &&
+            o.frame.z.dot(s.frame.z) > 0 &&
+            (o.radius - s.radius).abs() < 1e-9 * s.radius,
+      )) {
+        continue;
+      }
+      if (!s.takes(diameter, pitch)) {
+        throw SolidException(
+          s.inside
+              ? 'That thread does not fit a hole of this diameter.'
+              : 'That thread does not fit a bar of this diameter.',
+        );
+      }
+      out.add(s);
+    }
+    return out;
+  }
+
+  /// The metric sizes that fit where this thread goes, where [mm] is a
+  /// millimetre, the likeliest first. Whether it has one of them now doesn't
+  /// matter.
+  List<ThreadSize> threadSizes(double mm) {
+    final part = parts.single.build();
+    final seats = [for (final m in edges) ThreadSeat.at(part, m.find(part))];
+    return [
+      for (final t in seats.first.sizes(mm))
+        if (seats.every((s) => s.takes(t.diameter * mm, t.pitch * mm))) t,
+    ];
+  }
+
+  /// The metric size of this thread, or null when it is none of those.
+  ThreadSize? threadSize(double mm) => ThreadSize.of(
+    sizes[SolidSize.diameter]! / mm,
+    sizes[SolidSize.pitch]! / mm,
+  );
+
+  /// This thread with [size] instead.
+  SolidFeature withThreadSize(ThreadSize size, double mm) => copyWith(
+    sizes: {
+      ...sizes,
+      SolidSize.diameter: size.diameter * mm,
+      SolidSize.pitch: size.pitch * mm,
+    },
+  );
+
+  /// This thread all the way along, or [length] from its start.
+  SolidFeature withThreadLength(double? length) => copyWith(
+    sizes: {
+      for (final s in kind.sizes) s: sizes[s]!,
+      SolidSize.length: ?length,
+    },
+  );
+
+  /// The lines to draw for the threads on it, placed as [build] is. Those
+  /// that something later took away are left out.
+  List<List<CadVec3>> get threads {
+    if (isOut) return const [];
+    final inside = <List<CadVec3>>[];
+    final out = _partsOut;
+    for (final (i, p) in parts.indexed) {
+      if (!out[i]) inside.addAll(p.threads);
+    }
+    if (inside.isNotEmpty && (!kind.isBlend || !_skipped)) {
+      // Only what is still on the solid, in one or more pieces.
+      final whole = kind == SolidKind.thread
+          ? null
+          : build().moved(frame.inverse);
+      if (whole != null) {
+        final near = 1e-7 * whole.bounds.diagonal;
+        final left = <List<CadVec3>>[];
+        for (final line in inside) {
+          var run = <CadVec3>[];
+          for (final p in line) {
+            if (whole.locate(p, tolerance: near) == Containment.boundary) {
+              run.add(p);
+              continue;
+            }
+            if (run.length > 1) left.add(run);
+            run = [];
+          }
+          if (run.length > 1) left.add(run);
+        }
+        inside
+          ..clear()
+          ..addAll(left);
+      }
+    }
+    if (kind == SolidKind.thread && !_skipped) {
+      for (final s in _seats(parts.single.build())) {
+        inside.add(
+          s.line(sizes[SolidSize.pitch]!, length: sizes[SolidSize.length]),
+        );
+      }
+    }
+    return [
+      for (final line in inside) [for (final p in line) frame.movePoint(p)],
+    ];
   }
 
   /// Which of [SolidKind.extras] it has.
@@ -1273,7 +1412,9 @@ class SolidFeature {
     if (suppressed || part.isOut) return f;
     try {
       final solid = part.build();
-      final first = extra == null ? null : _firstFaces(solid);
+      final first = kind == SolidKind.chamfer && extra != null
+          ? _firstFaces(solid)
+          : null;
       final now = [
         for (final m in edges)
           () {
@@ -1540,7 +1681,8 @@ class SolidFeature {
           SolidKind.subtraction ||
           SolidKind.intersection ||
           SolidKind.fillet ||
-          SolidKind.chamfer:
+          SolidKind.chamfer ||
+          SolidKind.thread:
         throw StateError('$kind is measured');
     }
   }

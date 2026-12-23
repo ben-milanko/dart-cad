@@ -4573,6 +4573,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Second distance'**
   String get chamferSecond;
+
+  /// Tool that puts a screw thread on a hole or a round bar of a solid, and the name of that step in the history (AutoCAD: none, nanoCAD: 3D Thread).
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get toolThread;
+
+  /// Label of a choice in a panel: which standard screw thread, such as M6 or M10x1.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread size'**
+  String get threadSize;
+
+  /// Size of a screw thread: from one turn to the next.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get threadPitch;
+
+  /// Setting of a screw thread: whether it goes all the way along the hole or bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole length'**
+  String get threadWhole;
+
+  /// Button and menu item: takes the screw thread off a solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove thread'**
+  String get threadRemove;
 }
 
 class _AppLocalizationsDelegate

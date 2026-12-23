@@ -2596,4 +2596,19 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get chamferSecond => 'ระยะที่สอง';
+
+  @override
+  String get toolThread => 'เกลียว';
+
+  @override
+  String get threadSize => 'ขนาดเกลียว';
+
+  @override
+  String get threadPitch => 'ระยะพิตช์';
+
+  @override
+  String get threadWhole => 'ตลอดความยาว';
+
+  @override
+  String get threadRemove => 'ลบเกลียว';
 }

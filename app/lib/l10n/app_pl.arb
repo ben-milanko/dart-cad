@@ -739,5 +739,10 @@
   "chamferTwo": "Dwie odległości",
   "chamferAngle": "Odległość i kąt",
   "chamferSwap": "Zamień strony",
-  "chamferSecond": "Druga odległość"
+  "chamferSecond": "Druga odległość",
+  "toolThread": "Gwint",
+  "threadSize": "Rozmiar gwintu",
+  "threadPitch": "Skok",
+  "threadWhole": "Cała długość",
+  "threadRemove": "Usuń gwint"
 }

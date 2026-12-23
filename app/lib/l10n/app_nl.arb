@@ -739,5 +739,10 @@
   "chamferTwo": "Twee afstanden",
   "chamferAngle": "Afstand en hoek",
   "chamferSwap": "Zijden omwisselen",
-  "chamferSecond": "Tweede afstand"
+  "chamferSecond": "Tweede afstand",
+  "toolThread": "Schroefdraad",
+  "threadSize": "Draadmaat",
+  "threadPitch": "Spoed",
+  "threadWhole": "Hele lengte",
+  "threadRemove": "Schroefdraad verwijderen"
 }

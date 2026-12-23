@@ -191,6 +191,7 @@ enum CadGlyph {
   intersect,
   filletEdge,
   chamferEdge,
+  thread,
   // Any object in space.
   move3d,
   rotate3d,

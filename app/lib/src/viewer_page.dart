@@ -1056,6 +1056,7 @@ class _ViewerPageState extends State<ViewerPage>
         for (final n in ['SOLIDS', '3D']) n: _openSolids,
         'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
         'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
+        'THREAD': () => _blendEdges(SolidKind.thread),
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
