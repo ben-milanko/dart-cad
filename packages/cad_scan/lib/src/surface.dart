@@ -54,30 +54,23 @@ ScanSurface? flatSurfaceAt(CadScan scan, CadVec3 at) {
     scan.triangles == null ? few : math.min(few, size * 0.02),
     size * 1e-4,
   );
-  _Patch near;
-  for (var tries = 0; ; tries++) {
+  // Around an edge or on something round it is as thick as it is wide, but
+  // so is a dense scan, by its noise, until seen from further off.
+  var near = _Patch();
+  (CadVec3, CadVec3)? plane;
+  var first = 0.0;
+  for (var tries = 0; plane == null; tries++, radius *= 1.6) {
+    if (tries == 8 || radius > size * (tries > 1 ? 0.1 : 1)) return null;
     near = _Patch.around(scan, at, radius);
-    if (near.count >= 40) break;
-    if (tries == 6 || radius > size) return null;
-    radius *= 1.6;
+    if (near.count < 40) continue;
+    final found = _flat(near, radius);
+    if (found == null) continue;
+    first = near.offBy(found);
+    if (first > radius * 0.12) continue;
+    if ((at - found.$1).dot(found.$2).abs() > radius * 0.4) continue;
+    plane = found;
   }
-  var plane = near.guess();
-  if (plane == null) return null;
-  // What the surface is off by here, before asking whether more of it is in
-  // the same plane.
-  for (var i = 0; i < 4; i++) {
-    plane = near.plane(
-      within: math.max(3 * near.offBy(plane!), radius * 0.005),
-      of: plane,
-    );
-    if (plane == null) return null;
-  }
-  final (point, normal) = plane!;
-  final first = near.offBy(plane);
-  // A ball of points, an edge or a round thing is as thick as it is wide.
-  if (first > radius * 0.12 || (at - point).dot(normal).abs() > radius * 0.4) {
-    return null;
-  }
+  radius = near.radius;
   final slack = math.max(3 * first, radius * 0.02);
   final density = near.weightWithin(plane, slack) / (radius * radius);
   var reach = radius;
@@ -100,6 +93,18 @@ ScanSurface? flatSurfaceAt(CadScan scan, CadVec3 at) {
     roughness: near.offBy(plane, within: slack),
     reach: reach,
   );
+}
+
+/// The plane most of [near] is in.
+(CadVec3, CadVec3)? _flat(_Patch near, double radius) {
+  var plane = near.guess();
+  for (var i = 0; i < 4 && plane != null; i++) {
+    plane = near.plane(
+      within: math.max(3 * near.offBy(plane), radius * 0.005),
+      of: plane,
+    );
+  }
+  return plane;
 }
 
 /// How a scan lies: which way is up from its largest level surface and
@@ -288,10 +293,10 @@ List<_Facing> _directions(CadScan scan) {
 
 /// Points of a scan near each other, with how much of it each stands for.
 class _Patch {
-  _Patch();
+  _Patch([this.radius = 0]);
 
   factory _Patch.around(CadScan scan, CadVec3 at, double radius) {
-    final patch = _Patch();
+    final patch = _Patch(radius);
     final p = scan.points, t = scan.triangles;
     final r2 = radius * radius;
     bool inside(double x, double y, double z) {
@@ -335,6 +340,8 @@ class _Patch {
     }
     return patch;
   }
+
+  final double radius;
 
   /// More points than this say nothing new about a plane.
   static const _most = 60000;
