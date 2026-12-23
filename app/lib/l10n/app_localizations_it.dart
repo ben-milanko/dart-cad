@@ -672,6 +672,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get attributesNeedBlock => 'Seleziona prima un blocco con attributi.';
 
   @override
+  String get editNeedsText => 'Seleziona prima un testo.';
+
+  @override
   String get cut => 'Taglia';
 
   @override

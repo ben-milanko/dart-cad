@@ -676,6 +676,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wählen Sie zuerst einen Block mit Attributen aus.';
 
   @override
+  String get editNeedsText => 'Wählen Sie zuerst einen Text aus.';
+
+  @override
   String get cut => 'Ausschneiden';
 
   @override

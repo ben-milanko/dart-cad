@@ -172,6 +172,7 @@
   "hintEditingBlock": "Blok {name} wordt bewerkt. Wijzigingen zijn overal te zien waar het staat.",
   "closeBlock": "Blok sluiten",
   "attributesNeedBlock": "Selecteer eerst een blok met attributen.",
+  "editNeedsText": "Selecteer eerst een tekst.",
   "cut": "Knippen",
   "sheetMetal": "Plaatwerk",
   "sheetNeedsOutline": "Selecteer eerst een gesloten omtrek. Gesloten vormen daarbinnen worden gaten.",

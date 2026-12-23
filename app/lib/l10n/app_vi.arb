@@ -172,6 +172,7 @@
   "hintEditingBlock": "Đang sửa khối {name}. Thay đổi hiện ở mọi nơi khối được đặt.",
   "closeBlock": "Đóng khối",
   "attributesNeedBlock": "Hãy chọn trước một khối có thuộc tính.",
+  "editNeedsText": "Hãy chọn trước một văn bản.",
   "cut": "Cắt",
   "sheetMetal": "Kim loại tấm",
   "sheetNeedsOutline": "Trước tiên hãy chọn một đường bao kín. Các hình kín bên trong sẽ thành lỗ.",

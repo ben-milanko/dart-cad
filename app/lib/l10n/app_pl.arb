@@ -172,6 +172,7 @@
   "hintEditingBlock": "Edytujesz blok {name}. Zmiany widać wszędzie, gdzie jest wstawiony.",
   "closeBlock": "Zamknij blok",
   "attributesNeedBlock": "Najpierw zaznacz blok z atrybutami.",
+  "editNeedsText": "Najpierw zaznacz tekst.",
   "cut": "Wytnij",
   "sheetMetal": "Arkusz blachy",
   "sheetNeedsOutline": "Najpierw wybierz zamknięty kontur. Zamknięte kształty w jego wnętrzu staną się otworami.",

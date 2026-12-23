@@ -674,6 +674,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
 
   @override
+  String get editNeedsText => 'Selecteer eerst een tekst.';
+
+  @override
   String get cut => 'Knippen';
 
   @override

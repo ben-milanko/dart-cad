@@ -172,6 +172,7 @@
   "hintEditingBlock": "{name} bloğu düzenleniyor. Değişiklikler yerleştirildiği her yerde görünür.",
   "closeBlock": "Bloğu kapat",
   "attributesNeedBlock": "Önce niteliği olan bir blok seçin.",
+  "editNeedsText": "Önce bir metin seçin.",
   "cut": "Kes",
   "sheetMetal": "Sac metal",
   "sheetNeedsOutline": "Önce kapalı bir kontur seçin. İçindeki kapalı şekiller delik olur.",
