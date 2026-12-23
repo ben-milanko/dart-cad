@@ -1042,9 +1042,12 @@ class ViewEditCommand extends _SelectionCommand {
       c.note(s.noteNoParts);
       return false;
     }
+    final elsewhere = dimensionsOnViews(d, replace, blocks);
+    replace.addAll(elsewhere.remove(c.entities) ?? const {});
     c.session.change(
       c.entities,
       replace: replace,
+      elsewhere: elsewhere,
       blocks: [...blocks.values],
       define: ModelViewCommand._styles(
         d,

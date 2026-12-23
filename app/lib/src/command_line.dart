@@ -314,7 +314,7 @@ class CommandLineState extends State<CommandLine> {
     return Material(
       color: scheme.surfaceContainerLow,
       child: ListenableBuilder(
-        listenable: Listenable.merge([_c, _text]),
+        listenable: Listenable.merge([_c.changes, _text]),
         builder: (context, _) {
           final running = _c.commandName;
           final strings = cadL10n(context), l = appL10n(context);

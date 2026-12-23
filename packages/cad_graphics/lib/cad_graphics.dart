@@ -15,6 +15,7 @@ export 'src/grid_axis.dart';
 export 'src/scene.dart';
 export 'src/scene_circle.dart';
 export 'src/scene_face.dart';
+export 'src/scene_keeper.dart';
 export 'src/scene_measure.dart';
 export 'src/scene_render.dart';
 export 'src/shade.dart' show faceBrightness;

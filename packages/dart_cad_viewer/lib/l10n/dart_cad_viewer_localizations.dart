@@ -4001,6 +4001,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Sheet metal isn\'t scaled: change its dimensions instead'**
   String get noteSheetMetalSize;
 
+  /// Note when a new dimension on a 2D view of 3D parts would show a size or an angle that isn't the real one
+  ///
+  /// In en, this message translates to:
+  /// **'The real size between these points can\'t be told from this view, so the dimension shows a red question mark. Pick points on edges of the part, or a view that shows it from straight ahead.'**
+  String get noteDimUnsure;
+
   /// Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model.
   ///
   /// In en, this message translates to:

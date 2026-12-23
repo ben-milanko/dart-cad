@@ -2251,6 +2251,10 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße';
 
   @override
+  String get noteDimUnsure =>
+      'Das wahre Maß zwischen diesen Punkten lässt sich in dieser Ansicht nicht bestimmen, deshalb zeigt die Bemaßung ein rotes Fragezeichen. Wählen Sie Punkte auf Kanten des Teils oder eine Ansicht, die es gerade von vorn zeigt.';
+
+  @override
   String get noteDimAtAngle =>
       'Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten.';
 

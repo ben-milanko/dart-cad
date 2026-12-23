@@ -2225,6 +2225,10 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
 
   @override
+  String get noteDimUnsure =>
+      'Z tego widoku nie da się ustalić rzeczywistego wymiaru między tymi punktami, dlatego wymiar pokazuje czerwony znak zapytania. Wskaż punkty na krawędziach części albo użyj widoku, który pokazuje ją na wprost.';
+
+  @override
   String get noteDimAtAngle =>
       'Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.';
 
