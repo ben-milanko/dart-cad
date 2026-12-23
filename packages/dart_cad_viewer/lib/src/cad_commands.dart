@@ -24,6 +24,7 @@ import 'outlines.dart';
 import 'sums.dart';
 import 'view_dimensions.dart';
 
+part 'cad_commands_cut.dart';
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
 part 'cad_commands_paste.dart';
@@ -101,6 +102,9 @@ abstract class CadCommand {
   /// counts, so no object snap, ortho or grid moves it.
   bool get picksInside => false;
 
+  /// Whether points snap to the objects near them.
+  bool get snaps => true;
+
   /// True when the next click is on something in space, a scan or a part,
   /// which goes to [surface].
   bool get picksSurface => false;
@@ -154,6 +158,13 @@ abstract class CadCommand {
   void finish() => _done = true;
 
   void point(Offset p) {}
+
+  /// The pointer is at [p], for a command that shows more than [preview]
+  /// does while it moves.
+  void moved(CadPointer p) {}
+
+  /// Given up before it was finished.
+  void cancelled() {}
 
   /// Called once the controller has made this the running command.
   void started() {}
@@ -311,6 +322,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'LOFT' => LoftCommand(c),
       'SMRULED' => RuledShellCommand(c),
       'PRESSPULL' || 'PULL' => PressPullCommand(c),
+      '3DCLIP' || 'DVIEW' || 'SECTIONPLANE' => CutViewCommand(c),
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
@@ -458,6 +470,7 @@ const commandHelp = <(String, String, String)>[
   ('LOFT', '', 'Make a solid between outlines above each other'),
   ('SMRULED', '', 'Bend a sheet between two outlines, as for a duct'),
   ('PRESSPULL', 'PULL', 'Pull a flat face of a solid out, or push it in'),
+  ('3DCLIP', 'DVIEW', 'Cut the 3D view open with a plane, to look inside'),
   ('UNION', 'UNI', 'Join solids into one'),
   ('SUBTRACT', 'SU', 'Cut solids away from others'),
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),
