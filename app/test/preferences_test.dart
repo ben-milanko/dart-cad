@@ -138,7 +138,7 @@ void main() {
     );
     final first = askWorkshopDrawing(context, name: 'A');
     await t.pumpAndSettle();
-    await t.enterText(find.widgetWithText(TextField, 'Material'), 'Zinc');
+    await t.enterText(inRow<TextField>('Material'), 'Zinc');
     await t.tap(find.text('Section view'));
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();

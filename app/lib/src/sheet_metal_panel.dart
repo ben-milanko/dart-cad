@@ -226,11 +226,11 @@ class SheetMetalPanel extends StatelessWidget {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
-                headingRowHeight: 36,
-                dataRowMinHeight: 32,
-                dataRowMaxHeight: 32,
-                columnSpacing: 10,
-                horizontalMargin: 16,
+                columnSpacing: 8,
+                headingTextStyle: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                dataTextStyle: theme.textTheme.bodySmall,
                 columns: [
                   const DataColumn(label: Text('#')),
                   DataColumn(label: Text(l.propAngle)),

@@ -19,7 +19,7 @@ void main() {
     expect(find.text('Dimension styles'), findsOneWidget);
   }
 
-  Finder field(String label) => find.widgetWithText(TextField, label);
+  Finder field(String label) => inRow<TextField>(label);
 
   Future<void> choose(WidgetTester t, String from, String to) async {
     await t.ensureVisible(find.text(from).last);
