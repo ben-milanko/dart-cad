@@ -302,7 +302,9 @@ class SheetFlange {
     'line': ?line,
   };
 
-  static SheetFlange _from(Object? json) {
+  /// Reads what [toJson] wrote. Throws a [TypeError] or an [ArgumentError]
+  /// for anything else.
+  static SheetFlange fromJson(Object? json) {
     final m = json as Map<String, Object?>;
     final r = m['relief'] as Map<String, Object?>;
     double? maybe(Object? v) => v == null ? null : _number(v);
@@ -342,7 +344,7 @@ class SheetFlange {
       holes: [for (final h in m['holes'] as List) loopFromJson(h)],
       sketch: _sketch(m['sketch']),
       forms: _forms(m['forms']),
-      flanges: [for (final f in m['flanges'] as List) _from(f)],
+      flanges: [for (final f in m['flanges'] as List) fromJson(f)],
       line: m['line'] as int?,
     );
   }
@@ -860,6 +862,14 @@ class SheetMetalPart {
     return b.build();
   }
 
+  /// Throws a [SheetMetalException] when the part can't be made.
+  void check({double tolerance = 0.05}) {
+    // Whether the walls of stamps fit only shows when they are built.
+    if (flatPattern(tolerance: tolerance).forms.isNotEmpty) {
+      mesh(tolerance: tolerance);
+    }
+  }
+
   /// The blank to cut, with its bend lines.
   FlatPattern flatPattern({double tolerance = 0.05}) {
     final root = _solve();
@@ -928,7 +938,9 @@ class SheetMetalPart {
         holes: [for (final h in m['holes'] as List) loopFromJson(h)],
         sketch: _sketch(m['sketch']),
         forms: _forms(m['forms']),
-        flanges: [for (final f in m['flanges'] as List) SheetFlange._from(f)],
+        flanges: [
+          for (final f in m['flanges'] as List) SheetFlange.fromJson(f),
+        ],
         profile: switch (m['profile']) {
           null => null,
           final p => FoldProfile.fromJson(p),
@@ -1692,13 +1704,7 @@ class SheetMetalPart {
   /// flange on it moved it in, halfway through the sheet.
   List<SheetEdge> edges({double fold = 1}) {
     final out = <SheetEdge>[];
-    void visit(
-      _Piece piece,
-      Frame3 f,
-      List<int> path,
-      Loop loop,
-      List<SheetFlange> flanges,
-    ) {
+    _visit(fold, (piece, f, path, loop, flanges) {
       for (var i = piece.attached ? 1 : 0; i < loop.length; i++) {
         final a = loop[i], b = loop[(i + 1) % loop.length];
         if (a.bulge != 0) continue;
@@ -1712,6 +1718,34 @@ class SheetMetalPart {
           ),
         );
       }
+    });
+    return out;
+  }
+
+  /// Where the coordinates of the piece at [path] are in space at [fold],
+  /// with Z 0 on its underside.
+  Frame3 frameAt(List<int> path, {double fold = 1}) {
+    late Frame3 out;
+    _visit(fold, (_, f, at, _, _) {
+      if (at.join('.') == path.join('.')) out = f;
+    });
+    return out;
+  }
+
+  /// Goes through the pieces, each with its frame at [fold], its path, its
+  /// outline as [outlineAt] gives it and the flanges on it.
+  void _visit(
+    double fold,
+    void Function(_Piece, Frame3, List<int>, Loop, List<SheetFlange>) each,
+  ) {
+    void visit(
+      _Piece piece,
+      Frame3 f,
+      List<int> path,
+      Loop loop,
+      List<SheetFlange> flanges,
+    ) {
+      each(piece, f, path, loop, flanges);
       for (final (i, s) in piece.path.indexed) {
         final bend = s.bend;
         if (bend == null) continue;
@@ -1740,7 +1774,6 @@ class SheetMetalPart {
     }
 
     visit(_solve(), Frame3.world, const [], outline, flanges);
-    return out;
   }
 
   // --- flat ---

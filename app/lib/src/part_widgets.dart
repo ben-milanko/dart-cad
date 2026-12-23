@@ -40,6 +40,8 @@ class PartScaffold extends StatelessWidget {
     required this.onSave,
     required this.menu,
     required this.panel,
+    this.toolbar,
+    this.hint,
     this.footer,
     this.onTap,
   });
@@ -53,6 +55,12 @@ class PartScaffold extends StatelessWidget {
   final VoidCallback onSave;
   final List<Widget> menu;
   final Widget panel;
+
+  /// Tools above the view.
+  final Widget? toolbar;
+
+  /// What to do in the view, for a tool that waits for it.
+  final String? hint;
 
   /// Controls over the bottom of the view.
   final Widget? footer;
@@ -98,6 +106,28 @@ class PartScaffold extends StatelessWidget {
             ],
           ),
         ),
+        if (hint case final text?)
+          PositionedDirectional(
+            top: 48,
+            start: 16,
+            end: 16,
+            child: Center(
+              child: Material(
+                color: theme.colorScheme.inverseSurface,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    text,
+                    style: TextStyle(color: theme.colorScheme.onInverseSurface),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (footer != null)
           PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer!),
       ],
@@ -147,6 +177,7 @@ class PartScaffold extends StatelessWidget {
         ),
         body: Column(
           children: [
+            if (toolbar case final tools?) ...[tools, const Divider(height: 1)],
             if (message != null)
               Material(
                 color: theme.colorScheme.errorContainer,
