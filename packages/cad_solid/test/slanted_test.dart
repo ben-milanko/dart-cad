@@ -167,4 +167,32 @@ void main() {
     expect(f.moved(frame).lean, f.lean);
     expect(f.withProblem('Too long').lean, f.lean);
   });
+
+  test('its slant is a size', () {
+    final f = SolidFeature(
+      kind: SolidKind.extrusion,
+      sizes: const {SolidSize.height: 10, SolidSize.taper: 0},
+      outline: plate,
+    );
+    expect(f.numbers['slant'], 0);
+    expect(f.numbers, isNot(contains('slantDirection')));
+    expect(f.withNumber('slantDirection', 30).lean.x, 0);
+    final leaning = f.withNumber('slant', 45);
+    expect(leaning.lean.x, closeTo(1, 1e-12));
+    final turned = leaning
+        .withFormula('slant', '40 + 5', Parameters.none)
+        .withNumber('slantDirection', 120);
+    expect(turned.numbers['slant'], closeTo(45, 1e-9));
+    expect(turned.numbers['slantDirection'], closeTo(120, 1e-9));
+    expect(turned.formulas, {'slant': '40 + 5'});
+    expect(turned.withNumber('slant', 20).formulas, isEmpty);
+    expect(turned.lean.x, closeTo(-0.5, 1e-9));
+    for (final v in [-1.0, 90.0, 100.0]) {
+      expect(() => f.withNumber('slant', v), refuses('from 0'));
+    }
+    expect(
+      const SolidFeature(kind: SolidKind.box, sizes: {}).numbers,
+      isNot(contains('slant')),
+    );
+  });
 }

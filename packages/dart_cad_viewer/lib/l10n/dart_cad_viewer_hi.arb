@@ -705,5 +705,22 @@
   "keywordSwIso": "दक्षिण-पश्चिम आइसोमेट्रिक",
   "keywordSeIso": "दक्षिण-पूर्व आइसोमेट्रिक",
   "keywordNeIso": "उत्तर-पूर्व आइसोमेट्रिक",
-  "keywordNwIso": "उत्तर-पश्चिम आइसोमेट्रिक"
+  "keywordNwIso": "उत्तर-पश्चिम आइसोमेट्रिक",
+  "promptExtrudeFrom": "एक बिंदु बताएँ, फिर दूसरा सिरा बगल में कितना खिसकता है",
+  "promptExtrudeTo": "बताएँ कि उस बिंदु से दूसरा सिरा कहाँ जाता है",
+  "promptExtrudePath": "अनुसरण के लिए तिरछी रेखा या वक्र चुनें",
+  "keywordPath": "पथ",
+  "keywordSmooth": "चिकना",
+  "keywordStraight": "सीधा",
+  "keywordNormal": "लंबवत सिरे",
+  "noteDimsLost": "{count, plural, one{लेआउट का {count} आयाम अब मॉडल से मेल नहीं खाता। वह लाल रंग में चिह्नित है: उसके सिरों को सही जगह पर खींचें।} other{लेआउट के {count} आयाम अब मॉडल से मेल नहीं खाते। वे लाल रंग में चिह्नित हैं: उनके सिरों को सही जगह पर खींचें।}}",
+  "commandViewSection": "काट दृश्य",
+  "helpViewSection": "2D दृश्य पर बनी रेखा से पुर्ज़ों को काटें",
+  "promptSectionStart": "काट रेखा का आरंभ बताएँ",
+  "promptSectionNext": "काट रेखा का अगला बिंदु बताएँ",
+  "promptSectionMiddle": "बताएँ कि काट पुर्ज़ों के बीच में कहाँ रुके",
+  "promptSectionPosition": "काट दृश्य की स्थिति बताएँ",
+  "keywordFullSection": "पूर्ण काट",
+  "keywordHalfSection": "अर्ध काट",
+  "keywordSteppedSection": "सीढ़ीदार काट"
 }

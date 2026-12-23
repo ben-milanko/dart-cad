@@ -19,6 +19,7 @@ export 'src/cad_measure.dart';
 export 'src/cad_part_view.dart';
 export 'src/cad_scans.dart';
 export 'src/cad_scene_view.dart';
+export 'src/cad_step.dart';
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
 export 'src/outlines.dart';
