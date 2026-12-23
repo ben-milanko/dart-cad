@@ -143,12 +143,14 @@ bool putPart(
 }
 
 /// Puts [part] into the drawing of [c] as [putPart] does, or else to the
-/// right of everything. Selects it when nothing else is.
+/// right of everything, or with its origin [at]. Selects it when nothing else
+/// is.
 void keepPart(
   CadViewController c,
   PartSource part, {
   required String label,
   RecognizedPart? recognized,
+  CadVec3? at,
 }) {
   final d = c.drawing;
   if (putPart(c, part, label: label, recognized: recognized)) {
@@ -180,7 +182,7 @@ void keepPart(
   }
   final used = c.displayList.bounds;
   final scale = unitsPerMm(d.units) / unitsPerMm(part.units);
-  final at = used.isEmpty
+  at ??= used.isEmpty
       ? CadVec3.zero
       : CadVec3(
           used.maxX + (size.width * 0.1 - size.minX) * scale,

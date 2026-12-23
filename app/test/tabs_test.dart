@@ -13,6 +13,7 @@ import 'package:dartcad/src/document_tab.dart';
 import 'package:dartcad/src/open_session.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
+import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/tab_widgets.dart';
 import 'package:dartcad/src/viewer_page.dart';
 import 'package:dartcad/src/windows.dart';
@@ -211,10 +212,8 @@ void main() {
     // The page's commands are the new window's.
     c.runCommand('SHEETMETAL');
     await settle(t);
-    bool covered(String window) => t
-        .state<NavigatorState>(of(window, find.byType(Navigator)).first)
-        .canPop();
-    expect((covered('left'), covered('right')), (false, true));
+    expect(of('left', find.byType(SketchView)), findsNothing);
+    expect(of('right', find.byType(SketchView)), findsOne);
   });
 
   testWidgets('the model and a sheet of one drawing', (t) async {
