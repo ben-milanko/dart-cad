@@ -215,7 +215,6 @@
   "sheetOpenPart": "Open part…",
   "sheetSavePart": "Save part…",
   "sheetPlaceFlat": "Place flat pattern in drawing",
-  "sheetExportFlat": "Export flat pattern (DXF)…",
   "sheetExportStl": "Export folded part (STL)…",
   "sheetPartFileType": "Sheet metal parts",
   "exportPdf": "Export as PDF…",
@@ -467,5 +466,10 @@
   "assemblyName": "Name",
   "assemblyQuantity": "Quantity",
   "assemblySize": "Overall size",
-  "assemblyCopyList": "Copy as text"
+  "assemblyCopyList": "Copy as text",
+  "lasercutMenu": "Make lasercut file…",
+  "lasercutFile": "Lasercut file",
+  "lasercutQuantity": "Quantity",
+  "lasercutLeftOut": "{count, plural, =1{1 solid is left out: it isn't bent from one sheet.} other{{count} solids are left out: they aren't bent from one sheet.}}",
+  "lasercutNone": "There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part."
 }

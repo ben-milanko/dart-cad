@@ -215,7 +215,6 @@
   "sheetOpenPart": "Onderdeel openen…",
   "sheetSavePart": "Onderdeel opslaan…",
   "sheetPlaceFlat": "Uitslag in tekening plaatsen",
-  "sheetExportFlat": "Uitslag exporteren (DXF)…",
   "sheetExportStl": "Gebogen onderdeel exporteren (STL)…",
   "sheetPartFileType": "Plaatwerkonderdelen",
   "exportPdf": "Exporteren als PDF…",
@@ -467,5 +466,10 @@
   "assemblyName": "Naam",
   "assemblyQuantity": "Aantal",
   "assemblySize": "Buitenmaten",
-  "assemblyCopyList": "Als tekst kopiëren"
+  "assemblyCopyList": "Als tekst kopiëren",
+  "lasercutMenu": "Lasersnijbestand maken…",
+  "lasercutFile": "Lasersnijbestand",
+  "lasercutQuantity": "Aantal",
+  "lasercutLeftOut": "{count, plural, =1{1 solid is weggelaten: die is niet uit één plaat gebogen.} other{{count} solids zijn weggelaten: die zijn niet uit één plaat gebogen.}}",
+  "lasercutNone": "Er is hier geen plaatwerkonderdeel om te snijden. Selecteer er een of ga naar de tekening met het 3D-onderdeel."
 }
