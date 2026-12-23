@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'assembly.dart';
 import 'block_mesh.dart';
+import 'center_lines.dart';
 import 'drawing_view.dart';
 import 'frame.dart';
 import 'part_source.dart';
@@ -163,6 +164,7 @@ class ModelView {
     this.shows = const [],
     this.hidden = true,
     this.tangent = true,
+    this.centers = false,
     this.hatch = 3,
     this.dashes = 1,
     this.cut = const [],
@@ -184,7 +186,11 @@ class ModelView {
   /// Whether lines behind something show, and those where a bend starts.
   final bool hidden, tangent;
 
-  /// Distance between the lines that hatch a section.
+  /// Whether round holes and sides have centre lines.
+  final bool centers;
+
+  /// Distance between the lines that hatch a section: 3 mm on paper, which
+  /// the size of centre lines goes by too.
   final double hatch;
 
   /// How many times longer the dashes of hidden lines are than those of the
@@ -212,18 +218,22 @@ class ModelView {
     List<ViewedPart>? shows,
     bool? hidden,
     bool? tangent,
+    bool? centers,
+    double? hatch,
     double? dashes,
+    double? textHeight,
   }) => ModelView(
     look: look ?? this.look,
     shows: shows ?? this.shows,
     hidden: hidden ?? this.hidden,
     tangent: tangent ?? this.tangent,
-    hatch: hatch,
+    centers: centers ?? this.centers,
+    hatch: hatch ?? this.hatch,
     dashes: dashes ?? this.dashes,
     cut: cut,
     half: half,
     label: label,
-    textHeight: textHeight,
+    textHeight: textHeight ?? this.textHeight,
   );
 
   /// The one [text], the source of a block, holds, or null.
@@ -264,19 +274,31 @@ class ModelView {
 
   /// Draws [pieces] this way, at their own size.
   List<CadEntity> draw(Iterable<ModelPiece> pieces) {
-    final lines = drawnView(
-      projectPieces(
-        pieces,
-        look,
-        path: cut.length < 2
-            ? null
-            : SectionPath.through(cut, look.z, half: half),
-      ),
-      hidden: hidden,
-      tangent: tangent,
-      hatch: hatch,
-      dashes: dashes,
+    final seen = projectPieces(
+      pieces,
+      look,
+      path: cut.length < 2
+          ? null
+          : SectionPath.through(cut, look.z, half: half),
     );
+    final lines = [
+      ...drawnView(
+        seen,
+        hidden: hidden,
+        tangent: tangent,
+        hatch: hatch,
+        dashes: dashes,
+      ),
+      if (centers)
+        ...centerLines(
+          pieces,
+          look,
+          seen,
+          hidden: hidden,
+          mm: hatch / 3,
+          dashes: dashes,
+        ),
+    ];
     if (label.isEmpty) return lines;
     final (lo, hi) = piecesBox(pieces, look);
     final at = CadVec3((lo.x + hi.x) / 2, lo.y - 2 * textHeight);
@@ -350,9 +372,13 @@ class ModelView {
     ];
   }
 
-  /// The layer and linetype of what sections add to those of any view.
+  /// The layer of what sections add to those of any view.
   static const cutLayers = [CadLayer(cutLayer, lineweight: 25)];
 
+  /// The layer centre lines add.
+  static const centerLayers = [CadLayer(centerLayer, lineweight: 18)];
+
+  /// The linetype of cutting lines and centre lines.
   static CadLinetype chain([double unitsPerMm = 1]) => CadLinetype(
     'CENTER',
     description: '____ _ ____ _',
@@ -379,6 +405,7 @@ class ModelView {
     if (shows.isNotEmpty) 'shows': [for (final p in shows) p.toJson()],
     'hidden': hidden,
     'tangent': tangent,
+    if (centers) 'centers': true,
     'hatch': hatch,
     'dashes': dashes,
     if (cut.isNotEmpty) ...{
@@ -423,6 +450,7 @@ class ModelView {
           shows: [for (final p in shows) ViewedPart.fromJson(p)],
           hidden: hidden,
           tangent: tangent,
+          centers: json['centers'] == true,
           hatch: hatch.toDouble(),
           dashes: dashes.toDouble(),
           cut: [for (final p in cut) _vector(p! as List<Object?>)],

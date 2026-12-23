@@ -1516,6 +1516,14 @@
   "@keywordPrevious": {
     "description": "Option while selecting objects: what the last command worked on."
   },
+  "keywordExtents": "Extents",
+  "@keywordExtents": {
+    "description": "Option of ZOOM: show the whole drawing."
+  },
+  "promptZoom": "Drag a box, or type a scale such as 2x",
+  "@promptZoom": {
+    "description": "Prompt of ZOOM. 2x is typed as it is, for twice as large."
+  },
   "keywordFence": "Fence",
   "@keywordFence": {
     "description": "Option while selecting objects: draw a line, and select what it crosses."
@@ -3262,5 +3270,248 @@
   "keywordSteppedSection": "Stepped section",
   "@keywordSteppedSection": {
     "description": "Command option (VIEWSECTION): the cutting line has steps."
+  },
+  "commandScanFit": "Fit part to scan",
+  "@commandScanFit": {
+    "description": "Undo label for SCANFIT, which makes a sheet metal part that fits a 3D scan"
+  },
+  "helpScanFit": "Fit an editable sheet metal part to a 3D scan of one",
+  "@helpScanFit": {
+    "description": "Help for SCANFIT"
+  },
+  "commandScanCompare": "Compare scan with parts",
+  "@commandScanCompare": {
+    "description": "Name of SCANCOMPARE, which colours a 3D scan by how far it is from the parts"
+  },
+  "helpScanCompare": "Show in color how far a 3D scan is from the parts",
+  "@helpScanCompare": {
+    "description": "Help for SCANCOMPARE"
+  },
+  "keywordRound": "Round",
+  "@keywordRound": {
+    "description": "SCANFIT option: what sizes are rounded to"
+  },
+  "keywordOtherside": "Otherside",
+  "@keywordOtherside": {
+    "description": "SCANFIT option: puts the material on the other side of the scanned faces"
+  },
+  "promptScanFit": "Press Enter to fit a sheet metal part to the scan, with sizes rounded to {size}",
+  "@promptScanFit": {
+    "description": "SCANFIT prompt when there is one scan. A size of 0 means not rounded.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "promptScanFitPick": "Click the scan to fit a sheet metal part to, with sizes rounded to {size}",
+  "@promptScanFitPick": {
+    "description": "SCANFIT prompt when there are several scans. A size of 0 means not rounded.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "promptScanFitRound": "Type what to round sizes to, or 0 to keep them as measured",
+  "@promptScanFitRound": {
+    "description": "SCANFIT prompt"
+  },
+  "promptScanFitThickness": "Type how thick the sheet is, or press Enter to measure it",
+  "@promptScanFitThickness": {
+    "description": "SCANFIT prompt"
+  },
+  "promptScanFitting": "Finding flat sides, bends and holes…",
+  "@promptScanFitting": {
+    "description": "SCANFIT prompt while it works"
+  },
+  "promptScanComparing": "Measuring from the scan to the parts…",
+  "@promptScanComparing": {
+    "description": "SCANCOMPARE prompt while it works"
+  },
+  "noteScanFitted": "Sheet metal {thickness} thick (measured {measured}), {bends, plural, =0{no bends} =1{1 bend} other{{bends} bends}}, {holes, plural, =0{no holes} =1{1 hole} other{{holes} holes}}",
+  "@noteScanFitted": {
+    "description": "Command line note after SCANFIT: what part it made. The measured thickness is before rounding.",
+    "placeholders": {
+      "thickness": {
+        "type": "String"
+      },
+      "measured": {
+        "type": "String"
+      },
+      "bends": {
+        "type": "int"
+      },
+      "holes": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanFittedGiven": "Sheet metal {thickness} thick, {bends, plural, =0{no bends} =1{1 bend} other{{bends} bends}}, {holes, plural, =0{no holes} =1{1 hole} other{{holes} holes}}",
+  "@noteScanFittedGiven": {
+    "description": "Command line note after SCANFIT when the thickness was typed",
+    "placeholders": {
+      "thickness": {
+        "type": "String"
+      },
+      "bends": {
+        "type": "int"
+      },
+      "holes": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanDiffers": "Half of the scan is within {half} of the part, 95% within {most}",
+  "@noteScanDiffers": {
+    "description": "How far a 3D scan is from the parts. Points far from any part don't count.",
+    "placeholders": {
+      "half": {
+        "type": "String"
+      },
+      "most": {
+        "type": "String"
+      }
+    }
+  },
+  "noteScanUnproven": "Not proven on real scans yet. Check sizes on the real part before you make anything.",
+  "@noteScanUnproven": {
+    "description": "Warning after a part was fitted to a 3D scan or compared with one, and beside the colours that show the difference"
+  },
+  "noteScanSideUnknown": "The scan doesn't show which side the material is on. If it is wrong, undo and use Otherside.",
+  "@noteScanSideUnknown": {
+    "description": "Command line note after SCANFIT. Otherside is an option of it and is translated as keywordOtherside."
+  },
+  "noteScanOtherSideOn": "Material goes on the other side of the scan",
+  "@noteScanOtherSideOn": {
+    "description": "Command line note: the SCANFIT option Otherside was turned on"
+  },
+  "noteScanOtherSideOff": "Material goes on the likely side of the scan",
+  "@noteScanOtherSideOff": {
+    "description": "Command line note: the SCANFIT option Otherside was turned off"
+  },
+  "noteScanLeftOut": "{count, plural, =1{1 flat piece was} other{{count} flat pieces were}} left out, as no bend was found to join",
+  "@noteScanLeftOut": {
+    "description": "Command line note after SCANFIT",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanGaps": "{count, plural, =1{1 gap in the scan was} other{{count} gaps in the scan were}} filled. Check that none is a hole.",
+  "@noteScanGaps": {
+    "description": "Command line note after SCANFIT",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanFewEdges": "The edges of the sheet are hardly in the scan, so its outline is less certain",
+  "@noteScanFewEdges": {
+    "description": "Command line note after SCANFIT"
+  },
+  "noteScanOneSide": "Only one side of the sheet is in the scan, so its thickness can't be measured",
+  "@noteScanOneSide": {
+    "description": "Command line note: SCANFIT then asks for the thickness"
+  },
+  "noteScanNoSheet": "No flat sheet found in the scan",
+  "@noteScanNoSheet": {
+    "description": "Command line note after SCANFIT"
+  },
+  "noteScanNoFit": "No sheet metal part fits the scan",
+  "@noteScanNoFit": {
+    "description": "Command line note after SCANFIT"
+  },
+  "noteScanNoPart": "No part is near the scan",
+  "@noteScanNoPart": {
+    "description": "Command line note after SCANCOMPARE"
+  },
+  "scanLegendInside": "Inside",
+  "@scanLegendInside": {
+    "description": "Legend, before a distance: the scan is this far inside of the part"
+  },
+  "scanLegendOutside": "Outside",
+  "@scanLegendOutside": {
+    "description": "Legend, after a distance: the scan is this far outside of the part"
+  },
+  "scanLegendFar": "Gray isn't near a part",
+  "@scanLegendFar": {
+    "description": "Legend: what the gray points of a scan are"
+  },
+  "commandViewEdit": "Edit view",
+  "@commandViewEdit": {
+    "description": "Command name (VIEWEDIT): change a 2D view of 3D parts."
+  },
+  "helpViewEdit": "Change the lines and the scale of 2D views",
+  "@helpViewEdit": {
+    "description": "Command list: what VIEWEDIT does."
+  },
+  "promptSelectViews": "Select 2D views",
+  "@promptSelectViews": {
+    "description": "Command prompt (VIEWEDIT): the views to change."
+  },
+  "promptEditView": "Choose what to change, or press Enter to finish",
+  "@promptEditView": {
+    "description": "Command prompt (VIEWEDIT): the options are Hidden lines, Tangent lines, Center lines and Scale."
+  },
+  "noteNoViews": "There is no 2D view of 3D parts among these",
+  "@noteNoViews": {
+    "description": "Command note (VIEWEDIT): what was selected holds no 2D view."
+  },
+  "noteCenterLinesOn": "Center lines will show",
+  "@noteCenterLinesOn": {
+    "description": "Command note (VIEWBASE, VIEWEDIT): lines through the middle of round holes and sides."
+  },
+  "noteCenterLinesOff": "Center lines won't show",
+  "@noteCenterLinesOff": {
+    "description": "Command note (VIEWBASE, VIEWEDIT)."
+  },
+  "keywordCenterLines": "Center lines",
+  "@keywordCenterLines": {
+    "description": "Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides."
+  },
+  "commandFourViews": "Four views",
+  "@commandFourViews": {
+    "description": "Name of the VPORTS command, which puts four viewports on a layout: the front, top and side of the model, and all of it from a corner."
+  },
+  "helpVports": "Front, top, side and corner views of the model on a layout",
+  "@helpVports": {
+    "description": "Help text of the VPORTS command."
+  },
+  "promptFourViews": "First corner for the four views ({projection})",
+  "@promptFourViews": {
+    "description": "Prompt of the VPORTS command for the area to fill with four viewports. The name of the projection says how they are arranged.",
+    "placeholders": {
+      "projection": {
+        "type": "String",
+        "example": "Third angle"
+      }
+    }
+  },
+  "noteNothingToShow": "There is nothing in the model to show, or no room for the views.",
+  "@noteNothingToShow": {
+    "description": "Command history when VPORTS makes no viewports."
+  },
+  "commandAlignViewport": "Align viewports",
+  "@commandAlignViewport": {
+    "description": "Name of the VPALIGN command."
+  },
+  "helpVpalign": "Line up what a viewport shows with another",
+  "@helpVpalign": {
+    "description": "Help text of the VPALIGN command."
+  },
+  "promptAlignViewportTo": "Viewport to line up with",
+  "@promptAlignViewportTo": {
+    "description": "Prompt of the VPALIGN command: the viewport that stays as it is."
+  },
+  "promptAlignViewport": "Viewport to move into line",
+  "@promptAlignViewport": {
+    "description": "Prompt of the VPALIGN command: the viewport whose view is moved."
+  },
+  "noteViewportsNotInLine": "These two views have no direction in common to line up.",
+  "@noteViewportsNotInLine": {
+    "description": "Command history when VPALIGN is used on viewports such as one from the front and one from a corner."
   }
 }

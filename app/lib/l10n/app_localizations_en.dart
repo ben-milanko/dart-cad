@@ -222,6 +222,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zoomExtents => 'Zoom extents';
 
   @override
+  String get zoomSelection => 'Zoom to selection';
+
+  @override
   String get propertiesAndLayers => 'Properties and layers';
 
   @override
@@ -2713,6 +2716,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get zoomExtents => 'Zoom extents';
 
   @override
+  String get zoomSelection => 'Zoom to selection';
+
+  @override
   String get propertiesAndLayers => 'Properties and layers';
 
   @override
@@ -5202,6 +5208,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get zoomExtents => 'Zoom extents';
+
+  @override
+  String get zoomSelection => 'Zoom to selection';
 
   @override
   String get propertiesAndLayers => 'Properties and layers';
