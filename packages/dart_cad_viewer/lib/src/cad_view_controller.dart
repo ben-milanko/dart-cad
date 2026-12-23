@@ -22,6 +22,7 @@ import 'cad_measure.dart';
 import 'cad_scan_compare.dart';
 import 'cad_scans.dart' show surfaceOf;
 import 'sums.dart';
+import 'view_dimensions.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -3950,10 +3951,13 @@ class CadViewController extends ChangeNotifier {
     final style = dimStyle;
     if (style == null) return null;
     if (drawing.dimStyle(_dimStyle ?? '') == null) {
-      final last = entities.reversed.whereType<CadDimension>().first.style;
-      // What the last one measured through a viewport is its own affair.
+      final from = entities.reversed.whereType<CadDimension>().first;
+      final last = from.style;
+      // What the last one measured through a viewport or on a view of 3D
+      // parts is its own affair.
       return last.withValues({
-        if (_onSheet && last.values.containsKey(CadDimVar.lengthFactor))
+        if ((_onSheet || viewUnder(from) != null) &&
+            last.values.containsKey(CadDimVar.lengthFactor))
           CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor),
       });
     }
@@ -3987,14 +3991,94 @@ class CadViewController extends ChangeNotifier {
     return onSheet.links.nonNulls.length > 1 ? null : v;
   }
 
-  /// [d], a new length on a sheet in a style made from [own], with the true
-  /// size of what it measures where the model is seen from a corner: every
-  /// direction is shortened differently there. Not so (`isTrue`) when an end
-  /// isn't on a line of the model.
+  /// The 2D view of 3D parts that [d] measures something on, if it does.
+  ViewInPlace? viewUnder(CadDimension d) => viewMeasured(
+    drawing,
+    entities,
+    d.links.isEmpty ? attachDimension(d, objectsAt(d.points)) : d,
+  );
+
+  /// [d], a new angle, marked when it is on a view of 3D parts that doesn't
+  /// show their angles.
+  ({CadDimension dimension, bool isTrue}) trueAngle(CadDimension d) {
+    final isTrue = viewUnder(d)?.hasAngleOf(d) ?? true;
+    return (dimension: isTrue ? d : markLost(d), isTrue: isTrue);
+  }
+
+  /// [to] with the size of what it measures, when that is on a view of 3D
+  /// parts and it was [d] before one of its ends went somewhere else.
+  CadDimension _resized(CadDimension d, CadDimension to) {
+    final ends = [...linkablePoints(d)];
+    if (!isLength(d) ||
+        to.kind != d.kind ||
+        ends.where((i) => to.points[i] != d.points[i]).length != 1) {
+      return to;
+    }
+    final was = viewUnder(d), now = viewUnder(to);
+    if (was == null && now == null) return to;
+    // What one unit of it stands for, before and after.
+    double? unit(CadDimension d, ViewInPlace? on) {
+      if (on == null) {
+        return 1 / (_viewportBehind(measuredPoints(d))?.scale ?? 1);
+      }
+      final length = on.lengthOf(d, _viewedPoints), drawn = d.measurement ?? 0;
+      return length == null || drawn < 1e-9 ? null : length / drawn;
+    }
+
+    final a = unit(d, was), b = unit(to, now);
+    if (b == null) return markLost(to);
+    // An own factor of it stays, if there is anything to tell it by.
+    if (a != null && a > 0) return timesLength(to, b / a);
+    final own = drawing.dimStyle(to.style.name)?.number(CadDimVar.lengthFactor);
+    return timesLength(
+      to,
+      b * (own ?? 1) / to.style.number(CadDimVar.lengthFactor),
+    );
+  }
+
+  (CadVec3, CadVec3)? _viewedPoints(ModelView view, CadVec3 a, CadVec3 b) {
+    final asked = (contentVersion, view, a, b);
+    if (_viewedAsked == asked) return _viewedFound;
+    _viewedAsked = asked;
+    final parts = Set<CadEntity>.identity()
+      ..addAll([
+        for (final e in view.of(shownModel(drawing)) ?? const <CadEntity>[])
+          if (showsPart(drawing, e)) e,
+      ]);
+    return _viewedFound = modelPointsBehind(
+      _modelScene,
+      viewportLookingAs(view.look, math.max(a.length, b.length)),
+      a,
+      b,
+      shows: (item) =>
+          parts.contains(item.place?.path.first) &&
+          item.primitive.isShown(isLayerVisible),
+    );
+  }
+
+  Object? _viewedAsked;
+  (CadVec3, CadVec3)? _viewedFound;
+
+  /// [d], a new length in a style made from [own], with the true size of what
+  /// it measures on a sheet where the model is seen from a corner, and on a
+  /// view of 3D parts: every direction is shortened differently there, views
+  /// have scales, and their middle can be left out. Not so (`isTrue`) when an
+  /// end isn't on a line of the model.
   ({CadDimension dimension, bool isTrue}) trueLength(
     CadDimension d,
     CadDimStyle own,
   ) {
+    if (viewUnder(d) case final view?) {
+      final length = view.lengthOf(d, _viewedPoints), drawn = d.measurement;
+      if (length == null || drawn == null || drawn < 1e-9) {
+        return (dimension: markLost(d), isTrue: false);
+      }
+      final k = own.number(CadDimVar.lengthFactor) * length / drawn;
+      return (
+        dimension: timesLength(d, k / d.style.number(CadDimVar.lengthFactor)),
+        isTrue: true,
+      );
+    }
     final v = _viewportMeasured(d.points[0], d.points[1]);
     if (v == null || !v.isPictorial) return (dimension: d, isTrue: true);
     final ends = _behind(v, d.points[0], d.points[1]);
@@ -4630,7 +4714,12 @@ class CadViewController extends ChangeNotifier {
 
   void replaceEntities(Map<CadEntity, CadEntity> changes, {String? label}) {
     if (changes.isEmpty) return;
-    final swap = Map<CadEntity, CadEntity>.identity()..addAll(changes);
+    final swap = Map<CadEntity, CadEntity>.identity()
+      ..addAll(changes)
+      ..updateAll(
+        (e, to) =>
+            e is CadDimension && to is CadDimension ? _resized(e, to) : to,
+      );
     final chosen = {...swap.keys};
     // Not those that only look different.
     final fits = _fitsOf(chosen.where((e) => !_staysPut(e, swap[e]!)), (e) {
@@ -4800,7 +4889,11 @@ class CadViewController extends ChangeNotifier {
   /// The entity as it would be with the dragged grip at [world].
   CadEntity? gripPreview(Offset world) {
     final d = _gripDrag;
-    return d == null ? null : moveGrip(d.$1, d.$2, world.dx, world.dy);
+    if (d == null) return null;
+    final was = d.$1, next = moveGrip(was, d.$2, world.dx, world.dy);
+    return was is CadDimension && next is CadDimension
+        ? _resized(was, next)
+        : next;
   }
 
   /// [e] with its grip [g] at [p]. Putting an end of a dimension that was
