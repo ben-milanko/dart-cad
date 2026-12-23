@@ -805,9 +805,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetOpenPart => 'Onderdeel openen…';
 
   @override
-  String get sheetSavePart => 'Onderdeel opslaan…';
-
-  @override
   String get sheetPlaceFlat => 'Uitslag in tekening plaatsen';
 
   @override
@@ -1016,9 +1013,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidOpen => 'Solids openen…';
-
-  @override
-  String get solidSave => 'Solids opslaan…';
 
   @override
   String get solidExportStep => 'STEP exporteren…';
@@ -1805,4 +1799,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Afstand tot de rand';
+
+  @override
+  String get partFinishTip => 'Onderdeel in de tekening zetten en teruggaan';
+
+  @override
+  String get partSaveFile => 'Opslaan in een onderdeelbestand…';
 }

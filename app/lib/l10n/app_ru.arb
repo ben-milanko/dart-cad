@@ -212,7 +212,6 @@
   "sheetViewFront": "Спереди",
   "sheetViewRight": "Справа",
   "sheetOpenPart": "Открыть деталь…",
-  "sheetSavePart": "Сохранить деталь…",
   "sheetPlaceFlat": "Вставить развёртку в чертёж",
   "sheetExportStl": "Экспорт согнутой детали (STL)…",
   "sheetPartFileType": "Детали из листового металла",
@@ -279,7 +278,6 @@
   "solidVolume": "Объём",
   "solidDelete": "Удалить тело",
   "solidOpen": "Открыть тела…",
-  "solidSave": "Сохранить тела…",
   "solidExportStep": "Экспорт в STEP…",
   "solidExportStl": "Экспорт в STL…",
   "solidNeedsOutline": "Сначала выберите замкнутый контур.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "Нарисуйте один или несколько замкнутых контуров.",
   "sheetAddBend": "Добавить сгиб",
   "sheetBend": "Сгиб {number}",
-  "sheetFromEdge": "Расстояние от ребра"
+  "sheetFromEdge": "Расстояние от ребра",
+  "partFinishTip": "Поместить деталь в чертёж и вернуться",
+  "partSaveFile": "Сохранить в файл детали…"
 }

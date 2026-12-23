@@ -212,7 +212,6 @@
   "sheetViewFront": "Depan",
   "sheetViewRight": "Kanan",
   "sheetOpenPart": "Buka komponen…",
-  "sheetSavePart": "Simpan komponen…",
   "sheetPlaceFlat": "Tempatkan pola bentangan di gambar",
   "sheetExportStl": "Ekspor komponen terlipat (STL)…",
   "sheetPartFileType": "Komponen pelat logam",
@@ -279,7 +278,6 @@
   "solidVolume": "Volume",
   "solidDelete": "Hapus benda padat",
   "solidOpen": "Buka benda padat…",
-  "solidSave": "Simpan benda padat…",
   "solidExportStep": "Ekspor STEP…",
   "solidExportStl": "Ekspor STL…",
   "solidNeedsOutline": "Pilih garis tepi tertutup terlebih dahulu.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "Gambar satu atau beberapa garis luar tertutup.",
   "sheetAddBend": "Tambah tekukan",
   "sheetBend": "Tekukan {number}",
-  "sheetFromEdge": "Jarak dari tepi"
+  "sheetFromEdge": "Jarak dari tepi",
+  "partFinishTip": "Masukkan komponen ke gambar dan kembali",
+  "partSaveFile": "Simpan ke file komponen…"
 }

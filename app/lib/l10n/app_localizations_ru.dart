@@ -816,9 +816,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetOpenPart => 'Открыть деталь…';
 
   @override
-  String get sheetSavePart => 'Сохранить деталь…';
-
-  @override
   String get sheetPlaceFlat => 'Вставить развёртку в чертёж';
 
   @override
@@ -1026,9 +1023,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidOpen => 'Открыть тела…';
-
-  @override
-  String get solidSave => 'Сохранить тела…';
 
   @override
   String get solidExportStep => 'Экспорт в STEP…';
@@ -1830,4 +1824,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Расстояние от ребра';
+
+  @override
+  String get partFinishTip => 'Поместить деталь в чертёж и вернуться';
+
+  @override
+  String get partSaveFile => 'Сохранить в файл детали…';
 }

@@ -1038,10 +1038,6 @@
   "@sheetOpenPart": {
     "description": "Sheet metal page menu."
   },
-  "sheetSavePart": "Save part…",
-  "@sheetSavePart": {
-    "description": "Sheet metal page menu."
-  },
   "sheetPlaceFlat": "Place flat pattern in drawing",
   "@sheetPlaceFlat": {
     "description": "Sheet metal page menu, and Undo label in the drawing."
@@ -1330,10 +1326,6 @@
   "solidOpen": "Open solids…",
   "@solidOpen": {
     "description": "Menu item: opens a saved file of solids."
-  },
-  "solidSave": "Save solids…",
-  "@solidSave": {
-    "description": "Menu item: saves the solids to a file."
   },
   "solidExportStep": "Export STEP…",
   "@solidExportStep": {
@@ -2332,5 +2324,13 @@
   "sheetFromEdge": "Distance from edge",
   "@sheetFromEdge": {
     "description": "Number field: how far the bend line is from the edge it is measured from."
+  },
+  "partFinishTip": "Put the part in the drawing and go back",
+  "@partFinishTip": {
+    "description": "Tooltip of the Finish button on the page of a 3D part."
+  },
+  "partSaveFile": "Save to a part file…",
+  "@partSaveFile": {
+    "description": "Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing."
   }
 }

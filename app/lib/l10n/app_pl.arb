@@ -212,7 +212,6 @@
   "sheetViewFront": "Przód",
   "sheetViewRight": "Prawo",
   "sheetOpenPart": "Otwórz część…",
-  "sheetSavePart": "Zapisz część…",
   "sheetPlaceFlat": "Wstaw rozwinięcie do rysunku",
   "sheetExportStl": "Eksportuj zagiętą część (STL)…",
   "sheetPartFileType": "Części z blachy",
@@ -279,7 +278,6 @@
   "solidVolume": "Objętość",
   "solidDelete": "Usuń bryłę",
   "solidOpen": "Otwórz bryły…",
-  "solidSave": "Zapisz bryły…",
   "solidExportStep": "Eksportuj STEP…",
   "solidExportStl": "Eksportuj STL…",
   "solidNeedsOutline": "Najpierw wybierz zamknięty kontur.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "Narysuj jeden lub więcej zamkniętych konturów.",
   "sheetAddBend": "Dodaj gięcie",
   "sheetBend": "Gięcie {number}",
-  "sheetFromEdge": "Odległość od krawędzi"
+  "sheetFromEdge": "Odległość od krawędzi",
+  "partFinishTip": "Umieść część na rysunku i wróć",
+  "partSaveFile": "Zapisz do pliku części…"
 }

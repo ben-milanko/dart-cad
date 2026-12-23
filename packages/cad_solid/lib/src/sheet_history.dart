@@ -57,16 +57,16 @@ class FormShape extends SheetShape {
   final SheetForm form;
 }
 
-/// Lays the whole part out flat, with every bend unbent.
-class UnfoldShape extends SheetShape {
-  const UnfoldShape();
-}
-
 /// A bend across a piece. What is past it stays on the piece.
 class FoldShape extends SheetShape {
   const FoldShape(this.fold);
 
   final SheetFold fold;
+}
+
+/// Lays the whole part out flat, with every bend unbent.
+class UnfoldShape extends SheetShape {
+  const UnfoldShape();
 }
 
 /// A step known only by name, as another program or a later version made it.
@@ -150,8 +150,8 @@ class SheetStep {
         'item': loopToJson(outline),
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
-      UnfoldShape() => {'type': 'unfold'},
       FoldShape(:final fold) => {'type': 'fold', 'item': fold.toJson()},
+      UnfoldShape() => {'type': 'unfold'},
       OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
     },
     'on': ?on,
@@ -175,8 +175,8 @@ class SheetStep {
         'flange' => FlangeShape(SheetFlange.fromJson(item)),
         'hole' => HoleShape(loopFromJson(item)),
         'form' => FormShape(SheetForm.fromJson(item)),
-        'unfold' => const UnfoldShape(),
         'fold' => FoldShape(SheetFold.fromJson(item)),
+        'unfold' => const UnfoldShape(),
         final type => OtherShape(type, data: item),
       },
       on: m['on'] as int?,
@@ -391,7 +391,7 @@ class SheetHistory {
               throw SheetMetalException('The edge it was on is gone');
             }
             places[s.id] = (path: path, index: folds.length);
-            folds.add(fold.copyWith(unbent: unfolds.isEmpty ? null : true));
+            folds.add(unfolds.isEmpty ? fold : fold.copyWith(unbent: true));
           case FlangeShape(:final flange):
             if (flange.edge < 0) {
               throw SheetMetalException('The edge it was on is gone');

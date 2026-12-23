@@ -212,7 +212,6 @@
   "sheetViewFront": "Спереду",
   "sheetViewRight": "Справа",
   "sheetOpenPart": "Відкрити деталь…",
-  "sheetSavePart": "Зберегти деталь…",
   "sheetPlaceFlat": "Вставити розгортку в креслення",
   "sheetExportStl": "Експорт зігнутої деталі (STL)…",
   "sheetPartFileType": "Деталі з листового металу",
@@ -279,7 +278,6 @@
   "solidVolume": "Об'єм",
   "solidDelete": "Видалити тіло",
   "solidOpen": "Відкрити тіла…",
-  "solidSave": "Зберегти тіла…",
   "solidExportStep": "Експорт у STEP…",
   "solidExportStl": "Експорт у STL…",
   "solidNeedsOutline": "Спочатку виберіть замкнений контур.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "Намалюйте один або кілька замкнених контурів.",
   "sheetAddBend": "Додати згин",
   "sheetBend": "Згин {number}",
-  "sheetFromEdge": "Відстань від ребра"
+  "sheetFromEdge": "Відстань від ребра",
+  "partFinishTip": "Помістити деталь у креслення та повернутися",
+  "partSaveFile": "Зберегти у файл деталі…"
 }

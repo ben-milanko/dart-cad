@@ -806,9 +806,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetOpenPart => 'पुर्ज़ा खोलें…';
 
   @override
-  String get sheetSavePart => 'पुर्ज़ा सहेजें…';
-
-  @override
   String get sheetPlaceFlat => 'सपाट पैटर्न ड्रॉइंग में रखें';
 
   @override
@@ -1016,9 +1013,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidOpen => 'ठोस खोलें…';
-
-  @override
-  String get solidSave => 'ठोस सहेजें…';
 
   @override
   String get solidExportStep => 'STEP निर्यात करें…';
@@ -1803,4 +1797,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'किनारे से दूरी';
+
+  @override
+  String get partFinishTip => 'पुर्ज़े को ड्रॉइंग में रखें और वापस जाएँ';
+
+  @override
+  String get partSaveFile => 'पुर्ज़ा फ़ाइल में सहेजें…';
 }

@@ -212,7 +212,6 @@
   "sheetViewFront": "Fronte",
   "sheetViewRight": "Destra",
   "sheetOpenPart": "Apri parte…",
-  "sheetSavePart": "Salva parte…",
   "sheetPlaceFlat": "Inserisci sviluppo nel disegno",
   "sheetExportStl": "Esporta parte piegata (STL)…",
   "sheetPartFileType": "Parti in lamiera",
@@ -279,7 +278,6 @@
   "solidVolume": "Volume",
   "solidDelete": "Elimina solido",
   "solidOpen": "Apri solidi…",
-  "solidSave": "Salva solidi…",
   "solidExportStep": "Esporta STEP…",
   "solidExportStl": "Esporta STL…",
   "solidNeedsOutline": "Selezionare prima un contorno chiuso.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "Disegna uno o più contorni chiusi.",
   "sheetAddBend": "Aggiungi piega",
   "sheetBend": "Piega {number}",
-  "sheetFromEdge": "Distanza dallo spigolo"
+  "sheetFromEdge": "Distanza dallo spigolo",
+  "partFinishTip": "Inserisci la parte nel disegno e torna indietro",
+  "partSaveFile": "Salva in un file di parte…"
 }

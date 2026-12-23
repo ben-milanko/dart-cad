@@ -270,6 +270,9 @@ outline into a folded part:
   flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.
 - The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
   Right buttons set the view.
+- Finish, or the back arrow, puts the part in the drawing. Cmd+S or Ctrl+S does
+  so too and saves the drawing, without leaving the page. A DGN drawing can't
+  keep parts, so there it saves a part file.
 - The menu saves the part as a `.dcpart` file, puts the flat pattern in the
   drawing with its bend lines dashed, makes the file to lasercut it from, or
   exports the folded part as STL in millimetres.

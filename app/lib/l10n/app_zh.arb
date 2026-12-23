@@ -212,7 +212,6 @@
   "sheetViewFront": "主视",
   "sheetViewRight": "右视",
   "sheetOpenPart": "打开零件…",
-  "sheetSavePart": "保存零件…",
   "sheetPlaceFlat": "将展开图放入图形",
   "sheetExportStl": "导出折弯零件 (STL)…",
   "sheetPartFileType": "钣金零件",
@@ -279,7 +278,6 @@
   "solidVolume": "体积",
   "solidDelete": "删除实体",
   "solidOpen": "打开实体…",
-  "solidSave": "保存实体…",
   "solidExportStep": "导出 STEP…",
   "solidExportStl": "导出 STL…",
   "solidNeedsOutline": "请先选择一个闭合轮廓。",
@@ -498,5 +496,7 @@
   "solidSketchHint": "绘制一个或多个闭合轮廓。",
   "sheetAddBend": "添加折弯",
   "sheetBend": "折弯 {number}",
-  "sheetFromEdge": "到边的距离"
+  "sheetFromEdge": "到边的距离",
+  "partFinishTip": "将零件放入图纸并返回",
+  "partSaveFile": "保存为零件文件…"
 }
