@@ -852,7 +852,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
       for (final n in ['PAPERTRACE', 'PTD']) n: _tracePaper,
       'LC': _lasercut,
-      '3DHISTORY': _panelAction('history').run,
+      '3DHISTORY': _toggleParts,
       // The edges are picked on the page.
       for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
         n: _openSolids,
@@ -2238,7 +2238,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         title: _l.layersTab,
         builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
       ),
-      if (HistoryTree.hasParts(c))
+      if (_roomForParts && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
           title: _l.history3d,
@@ -2748,10 +2748,21 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   /// What the button for panels shows and hides together, the first in front.
   static const _sidePanels = {'layers', 'properties'};
 
-  ToolAction _panelAction(String id, {bool enabled = true}) => ToolAction(
+  /// Whether the tree of parts was asked for in a narrow window, where it
+  /// would leave little of the drawing beside the other panels.
+  bool _partsAsked = false;
+  bool get _roomForParts =>
+      _partsAsked || MediaQuery.sizeOf(context).width >= 1000;
+
+  void _toggleParts() {
+    if (_roomForParts) return _panelAction('history').run();
+    setState(() => _partsAsked = true);
+    _dock.show('history');
+  }
+
+  ToolAction _panelAction(String id) => ToolAction(
     () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
-    on: enabled && _dock.isOpen(id),
-    enabled: enabled,
+    on: _dock.isOpen(id),
   );
 
   bool get _compact => MediaQuery.sizeOf(context).width < _compactWidth;
@@ -3547,7 +3558,12 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       ),
       '_properties': _panelAction('properties'),
       '_layers': _panelAction('layers'),
-      '3DHISTORY': _panelAction('history', enabled: HistoryTree.hasParts(c)),
+      '3DHISTORY': ToolAction(
+        _toggleParts,
+        on:
+            _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
+        enabled: HistoryTree.hasParts(c),
+      ),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),
