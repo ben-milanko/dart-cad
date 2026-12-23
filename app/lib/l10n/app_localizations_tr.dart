@@ -1753,9 +1753,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetOtherStep => 'Burada değiştirilemez';
 
   @override
-  String get sheetToolbar => 'Sac metal araç çubuğu';
-
-  @override
   String get snapNextPoint => 'Sonraki nokta için kenetleme';
 
   @override
@@ -2047,6 +2044,154 @@ class AppLocalizationsTr extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Bu taramayı çizimle aynı klasörde tutun: $files';
   }
+
+  @override
+  String get ribbonHome => 'Giriş';
+
+  @override
+  String get ribbonInsert => 'Ekle';
+
+  @override
+  String get ribbonAnnotate => 'Açıklama';
+
+  @override
+  String get ribbonView => 'Görünüm';
+
+  @override
+  String get ribbonOutput => 'Çıktı';
+
+  @override
+  String get ribbonLayout => 'Yerleşim';
+
+  @override
+  String get ribbonBlock => 'Blok düzenleyici';
+
+  @override
+  String get ribbonCollapse => 'Şeridi daralt';
+
+  @override
+  String get ribbonExpand => 'Şeridi genişlet';
+
+  @override
+  String get ribbonSelection => 'Seçim';
+
+  @override
+  String get ribbonUtilities => 'Yardımcılar';
+
+  @override
+  String get ribbonClipboard => 'Pano';
+
+  @override
+  String get ribbonMarkup => 'İşaretleme';
+
+  @override
+  String get ribbonCombine => 'Birleştir';
+
+  @override
+  String get ribbonEdges => 'Kenarlar';
+
+  @override
+  String get ribbonNavigate => 'Gezin';
+
+  @override
+  String get ribbonViewports => 'Görünüm pencereleri';
+
+  @override
+  String get toolPolarArray => 'Kutupsal dizi';
+
+  @override
+  String get toolDimLinear => 'Doğrusal';
+
+  @override
+  String get toolDimAligned => 'Hizalı';
+
+  @override
+  String get toolDimOrdinate => 'Ordinat';
+
+  @override
+  String get toolDimContinue => 'Devam';
+
+  @override
+  String get toolDimBaseline => 'Taban çizgisi';
+
+  @override
+  String get toolLayerIsolate => 'Katmanları yalıt';
+
+  @override
+  String get toolLayerRestore => 'Katmanları geri getir';
+
+  @override
+  String get toolLayerOff => 'Katmanları kapat';
+
+  @override
+  String get toolCopyClip => 'Panoya kopyala';
+
+  @override
+  String get toolList => 'Liste';
+
+  @override
+  String get toolCoordinates => 'Koordinatlar';
+
+  @override
+  String get toolFind => 'Bul';
+
+  @override
+  String get toolNewLayout => 'Yeni yerleşim';
+
+  @override
+  String get toolModelSpace => 'Penceredeki model';
+
+  @override
+  String get toolFilletEdge => 'Kenarı yuvarla';
+
+  @override
+  String get toolChamferEdge => 'Kenara pah kır';
+
+  @override
+  String get ribbonBends => 'Bükümler';
+
+  @override
+  String get ribbonCutouts => 'Delikler ve kabartmalar';
+
+  @override
+  String get ribbonCustomize => 'Şeridi özelleştir';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Araçları ve bölümleri istediğiniz yere sürükleyin veya eklemek için bir araca çift tıklayın.';
+
+  @override
+  String get ribbonFindTool => 'Araç bul';
+
+  @override
+  String get ribbonAdd => 'Şeride ekle';
+
+  @override
+  String get ribbonRemove => 'Şeritten kaldır';
+
+  @override
+  String get ribbonLarge => 'Büyük düğme';
+
+  @override
+  String get ribbonMoveUp => 'Yukarı taşı';
+
+  @override
+  String get ribbonMoveDown => 'Aşağı taşı';
+
+  @override
+  String get ribbonNewTab => 'Yeni sekme';
+
+  @override
+  String get ribbonNewGroup => 'Yeni bölüm';
+
+  @override
+  String get ribbonShowTab => 'Bu sekmeyi göster';
+
+  @override
+  String get ribbonHideTab => 'Bu sekmeyi gizle';
+
+  @override
+  String get ribbonReset => 'Standarda sıfırla';
 
   @override
   String get paperTitle => 'Çizimden aktar';

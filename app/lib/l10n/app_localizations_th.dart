@@ -1729,9 +1729,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetOtherStep => 'เปลี่ยนที่นี่ไม่ได้';
 
   @override
-  String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
-
-  @override
   String get snapNextPoint => 'สแนปสำหรับจุดถัดไป';
 
   @override
@@ -2015,6 +2012,154 @@ class AppLocalizationsTh extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'เก็บสแกนนี้ไว้ในโฟลเดอร์เดียวกับแบบ: $files';
   }
+
+  @override
+  String get ribbonHome => 'หน้าหลัก';
+
+  @override
+  String get ribbonInsert => 'แทรก';
+
+  @override
+  String get ribbonAnnotate => 'คำอธิบาย';
+
+  @override
+  String get ribbonView => 'มุมมอง';
+
+  @override
+  String get ribbonOutput => 'เอาต์พุต';
+
+  @override
+  String get ribbonLayout => 'เลย์เอาต์';
+
+  @override
+  String get ribbonBlock => 'ตัวแก้ไขบล็อก';
+
+  @override
+  String get ribbonCollapse => 'ยุบริบบอน';
+
+  @override
+  String get ribbonExpand => 'ขยายริบบอน';
+
+  @override
+  String get ribbonSelection => 'การเลือก';
+
+  @override
+  String get ribbonUtilities => 'ยูทิลิตี';
+
+  @override
+  String get ribbonClipboard => 'คลิปบอร์ด';
+
+  @override
+  String get ribbonMarkup => 'มาร์กอัป';
+
+  @override
+  String get ribbonCombine => 'รวมกัน';
+
+  @override
+  String get ribbonEdges => 'ขอบ';
+
+  @override
+  String get ribbonNavigate => 'นำทาง';
+
+  @override
+  String get ribbonViewports => 'วิวพอร์ต';
+
+  @override
+  String get toolPolarArray => 'อาร์เรย์เชิงขั้ว';
+
+  @override
+  String get toolDimLinear => 'เชิงเส้น';
+
+  @override
+  String get toolDimAligned => 'ขนานแนว';
+
+  @override
+  String get toolDimOrdinate => 'พิกัดแกน';
+
+  @override
+  String get toolDimContinue => 'ต่อเนื่อง';
+
+  @override
+  String get toolDimBaseline => 'เส้นฐาน';
+
+  @override
+  String get toolLayerIsolate => 'แยกแสดงเลเยอร์';
+
+  @override
+  String get toolLayerRestore => 'คืนค่าเลเยอร์';
+
+  @override
+  String get toolLayerOff => 'ปิดเลเยอร์';
+
+  @override
+  String get toolCopyClip => 'คัดลอกไปยังคลิปบอร์ด';
+
+  @override
+  String get toolList => 'รายการ';
+
+  @override
+  String get toolCoordinates => 'พิกัด';
+
+  @override
+  String get toolFind => 'ค้นหา';
+
+  @override
+  String get toolNewLayout => 'เลย์เอาต์ใหม่';
+
+  @override
+  String get toolModelSpace => 'โมเดลในวิวพอร์ต';
+
+  @override
+  String get toolFilletEdge => 'ลบมุมโค้งที่ขอบ';
+
+  @override
+  String get toolChamferEdge => 'ลบมุมเฉียงที่ขอบ';
+
+  @override
+  String get ribbonBends => 'รอยพับ';
+
+  @override
+  String get ribbonCutouts => 'รูและปั๊มขึ้นรูป';
+
+  @override
+  String get ribbonCustomize => 'ปรับแต่งริบบอน';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'ลากเครื่องมือและส่วนไปยังตำแหน่งที่ต้องการ หรือดับเบิลคลิกเครื่องมือเพื่อเพิ่ม';
+
+  @override
+  String get ribbonFindTool => 'ค้นหาเครื่องมือ';
+
+  @override
+  String get ribbonAdd => 'เพิ่มลงในริบบอน';
+
+  @override
+  String get ribbonRemove => 'นำออกจากริบบอน';
+
+  @override
+  String get ribbonLarge => 'ปุ่มใหญ่';
+
+  @override
+  String get ribbonMoveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get ribbonMoveDown => 'เลื่อนลง';
+
+  @override
+  String get ribbonNewTab => 'แท็บใหม่';
+
+  @override
+  String get ribbonNewGroup => 'ส่วนใหม่';
+
+  @override
+  String get ribbonShowTab => 'แสดงแท็บนี้';
+
+  @override
+  String get ribbonHideTab => 'ซ่อนแท็บนี้';
+
+  @override
+  String get ribbonReset => 'คืนค่ามาตรฐาน';
 
   @override
   String get paperTitle => 'ลอกแบบจากกระดาษ';
