@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get commandMove => 'Verplaatsen';
 
   @override
+  String get commandCut => 'Knippen';
+
+  @override
+  String get commandCopyBase => 'Kopiëren met basispunt';
+
+  @override
+  String get commandPaste => 'Plakken';
+
+  @override
+  String get commandPasteOriginal => 'Plakken op oorspronkelijke coördinaten';
+
+  @override
+  String get keywordOriginal => 'Oorspronkelijk';
+
+  @override
+  String get noteClipboardEmpty => 'Er is niets gekopieerd';
+
+  @override
+  String get helpCopyclip => 'Objecten naar het klembord kopiëren';
+
+  @override
+  String get helpCutclip => 'Objecten naar het klembord verplaatsen';
+
+  @override
+  String get helpCopybase =>
+      'Objecten met een basispunt naar het klembord kopiëren';
+
+  @override
+  String get helpPasteclip => 'Plakken wat is gekopieerd, bij de aanwijzer';
+
+  @override
+  String get helpPasteorig => 'Plakken wat is gekopieerd, waar het was';
+
+  @override
   String get commandCopy => 'Kopiëren';
 
   @override
@@ -1987,10 +2021,6 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
       'Selecteer de solids om te combineren (Enter als u klaar bent)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Selecteer de solids waarvan wordt afgetrokken (Enter als u klaar bent)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Selecteer de solids die worden afgetrokken (Enter als u klaar bent)';
 
@@ -2015,4 +2045,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Alle lagen verbergen';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Selecteer solids of een plaatwerkdeel om uit te snijden (Enter als u klaar bent)';
+
+  @override
+  String get noteSheetAlone =>
+      'Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen.';
 }

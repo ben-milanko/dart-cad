@@ -177,7 +177,8 @@ List<_ShapeSize> _shapeSizes(
       (f, v) => f.copyWith(cornerRadius: v),
     ),
   ]),
-  BaseShape() || UnfoldShape() || OtherShape() => const [],
+  // Its solid has more than one kind of size: see [HistoryTree].
+  CutShape() || BaseShape() || UnfoldShape() || OtherShape() => const [],
 };
 
 List<_ShapeSize> _press<F extends SheetForm>(

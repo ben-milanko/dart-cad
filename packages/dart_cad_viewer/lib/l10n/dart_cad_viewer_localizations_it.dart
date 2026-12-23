@@ -334,6 +334,39 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get commandMove => 'Sposta';
 
   @override
+  String get commandCut => 'Taglia';
+
+  @override
+  String get commandCopyBase => 'Copia con punto base';
+
+  @override
+  String get commandPaste => 'Incolla';
+
+  @override
+  String get commandPasteOriginal => 'Incolla alle coordinate originali';
+
+  @override
+  String get keywordOriginal => 'Originale';
+
+  @override
+  String get noteClipboardEmpty => 'Non è stato copiato nulla';
+
+  @override
+  String get helpCopyclip => 'Copia oggetti negli Appunti';
+
+  @override
+  String get helpCutclip => 'Sposta oggetti negli Appunti';
+
+  @override
+  String get helpCopybase => 'Copia oggetti negli Appunti con un punto base';
+
+  @override
+  String get helpPasteclip => 'Incolla ciò che è stato copiato sul puntatore';
+
+  @override
+  String get helpPasteorig => 'Incolla ciò che è stato copiato dove si trovava';
+
+  @override
   String get commandCopy => 'Copia';
 
   @override
@@ -2000,10 +2033,6 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Selezionare i solidi da combinare (Invio per terminare)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Selezionare i solidi da cui sottrarre (Invio per terminare)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Selezionare i solidi da sottrarre (Invio per terminare)';
 
@@ -2028,4 +2057,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Nascondi tutti i layer';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Selezionare i solidi o una parte in lamiera da cui sottrarre (Invio per terminare)';
+
+  @override
+  String get noteSheetAlone =>
+      'La lamiera si taglia una parte alla volta. Le altre parti sono state escluse.';
 }

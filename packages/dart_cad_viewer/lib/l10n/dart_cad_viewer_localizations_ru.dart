@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandMove => 'Перенести';
 
   @override
+  String get commandCut => 'Вырезать';
+
+  @override
+  String get commandCopyBase => 'Копировать с базовой точкой';
+
+  @override
+  String get commandPaste => 'Вставить';
+
+  @override
+  String get commandPasteOriginal => 'Вставить с исходными координатами';
+
+  @override
+  String get keywordOriginal => 'Исходное место';
+
+  @override
+  String get noteClipboardEmpty => 'Ничего не скопировано';
+
+  @override
+  String get helpCopyclip => 'Копирование объектов в буфер обмена';
+
+  @override
+  String get helpCutclip => 'Перемещение объектов в буфер обмена';
+
+  @override
+  String get helpCopybase =>
+      'Копирование объектов в буфер обмена с базовой точкой';
+
+  @override
+  String get helpPasteclip => 'Вставка скопированного у указателя';
+
+  @override
+  String get helpPasteorig => 'Вставка скопированного на исходное место';
+
+  @override
   String get commandCopy => 'Копировать';
 
   @override
@@ -1968,10 +2002,6 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
       'Выберите тела для объединения или пересечения (Enter для завершения)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Выберите тела, из которых вычитать (Enter для завершения)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Выберите вычитаемые тела (Enter для завершения)';
 
@@ -1996,4 +2026,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Скрыть все слои';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Выберите тела или деталь из листового металла, из которых вычитать (Enter, когда готово)';
+
+  @override
+  String get noteSheetAlone =>
+      'Листовой металл вырезается по одной детали. Остальные детали пропущены.';
 }

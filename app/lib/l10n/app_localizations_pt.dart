@@ -774,6 +774,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um furo está tão perto de uma dobra que vai deformar.';
 
   @override
+  String get sheetSquared =>
+      'As paredes desta peça encontram-se com um corte inclinado através da chapa. Aqui o corte é reto, com a largura do lado interior.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Não é possível fabricar: $reason';
   }
@@ -1909,6 +1913,154 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Através de tudo';
+
+  @override
+  String get assemblyFits => 'Encaixes';
+
+  @override
+  String get assemblyRemoveFit => 'Remover encaixe';
+
+  @override
+  String get assemblyFixed => 'Fixa no lugar';
+
+  @override
+  String get photoTitle => 'Traçar uma foto';
+
+  @override
+  String get photoSheet => 'Folha de marcadores';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Imprima a folha de marcadores em tamanho real.';
+
+  @override
+  String get photoStepLay =>
+      'Coloque a peça plana entre os quadrados, com luz suave de todos os lados. Sombras fortes deslocam as bordas.';
+
+  @override
+  String get photoStepTake =>
+      'Tire a foto de cima, com todos os quadrados visíveis.';
+
+  @override
+  String get photoRulerAcross => 'Régua, largura';
+
+  @override
+  String get photoRulerDown => 'Régua, altura';
+
+  @override
+  String get photoRulerHelp =>
+      'Impressoras raramente mantêm o tamanho. Meça as duas linhas impressas e digite o que a régua indica.';
+
+  @override
+  String get photoEdge => 'Escuridão da borda';
+
+  @override
+  String get photoRound => 'Arredondar medidas para';
+
+  @override
+  String get photoLeaveOut => 'Clique em um furo para excluí-lo.';
+
+  @override
+  String get photoMakePart => 'Criar peça de chapa';
+
+  @override
+  String get photoPlace => 'Adicionar ao desenho';
+
+  @override
+  String get photoUnreadable =>
+      'Esta imagem não pode ser aberta aqui. Tente um JPEG ou PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'A folha de marcadores não foi encontrada. Pelo menos quatro quadrados devem estar nítidos e inteiros.';
+
+  @override
+  String get photoNotFlat =>
+      'Os quadrados não se alinham. Deixe a folha plana e tire a foto de novo.';
+
+  @override
+  String get photoNoPart =>
+      'Nenhuma peça foi encontrada na folha. Tente mudar a escuridão da borda.';
+
+  @override
+  String get photoCutOff =>
+      'A peça cobre os quadrados. Use uma folha maior ou mova a peça para o meio.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Corte $number';
+  }
+
+  @override
+  String get scanOpen => 'Abrir';
+
+  @override
+  String get scanUnits => 'Unidades do arquivo';
+
+  @override
+  String get scanUp => 'Para cima';
+
+  @override
+  String scanSize(String size) {
+    return 'Tamanho: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pontos',
+      one: '$countString ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triângulos',
+      one: '$countString triângulo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Há pontos demais, então 1 em cada $countString é mostrado.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Não é possível abrir digitalizações LAZ compactadas. Exporte como LAS.';
+
+  @override
+  String get scanEmpty => 'Não há pontos no arquivo.';
+
+  @override
+  String get scanUnreadable =>
+      'Está danificado ou não é um tipo de digitalização que o DartCAD conhece.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Mantenha esta digitalização na mesma pasta do desenho: $files';
+  }
 
   @override
   String get history3d => 'Peças e histórico';

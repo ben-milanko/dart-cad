@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get commandMove => 'Schieben';
 
   @override
+  String get commandCut => 'Ausschneiden';
+
+  @override
+  String get commandCopyBase => 'Mit Basispunkt kopieren';
+
+  @override
+  String get commandPaste => 'Einfügen';
+
+  @override
+  String get commandPasteOriginal => 'An Originalkoordinaten einfügen';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Es wurde nichts kopiert';
+
+  @override
+  String get helpCopyclip => 'Objekte in die Zwischenablage kopieren';
+
+  @override
+  String get helpCutclip => 'Objekte in die Zwischenablage verschieben';
+
+  @override
+  String get helpCopybase =>
+      'Objekte mit Basispunkt in die Zwischenablage kopieren';
+
+  @override
+  String get helpPasteclip => 'Kopiertes am Zeiger einfügen';
+
+  @override
+  String get helpPasteorig => 'Kopiertes an der ursprünglichen Stelle einfügen';
+
+  @override
   String get commandCopy => 'Kopieren';
 
   @override
@@ -1989,10 +2023,6 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Zu kombinierende Volumenkörper wählen (Eingabe zum Beenden)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Volumenkörper wählen, von denen abgezogen wird (Eingabe zum Beenden)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Abzuziehende Volumenkörper wählen (Eingabe zum Beenden)';
 
@@ -2017,4 +2047,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Alle Layer ausblenden';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Volumenkörper oder ein Blechteil wählen, von dem abgezogen wird (Enter, wenn fertig)';
+
+  @override
+  String get noteSheetAlone =>
+      'Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen.';
 }

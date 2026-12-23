@@ -512,6 +512,7 @@ class SolidFeature {
       ],
       sketch: drawn,
       face: face,
+      through: through,
       axis: kind == SolidKind.revolution
           ? (across(axis.$2), across(axis.$1))
           : axis,

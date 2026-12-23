@@ -1,9 +1,11 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'recent_files.dart';
+import 'shortcuts.dart';
 
 /// Shown before a drawing is open: open button, drop hint, recent files.
 class StartView extends StatelessWidget {
@@ -35,10 +37,13 @@ class StartView extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l = appL10n(context);
-    final shortcut = defaultTargetPlatform == TargetPlatform.macOS
-        ? '⌘O'
-        : 'Ctrl+O';
-    return Center(
+    final shortcut = shortcutLabel(LogicalKeyboardKey.keyO);
+    final dense = CadDensity.of(context).dense;
+    final roomy = EdgeInsets.symmetric(
+      horizontal: dense ? 16 : 24,
+      vertical: dense ? 9 : 16,
+    );
+    final view = Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
@@ -67,24 +72,14 @@ class StartView extends StatelessWidget {
                     onPressed: onOpen,
                     icon: const Icon(Icons.folder_open),
                     label: Text(l.openDrawing),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 16,
-                      ),
-                    ),
+                    style: FilledButton.styleFrom(padding: roomy),
                   ),
                   if (onNew != null)
                     OutlinedButton.icon(
                       onPressed: onNew,
                       icon: const Icon(Icons.note_add_outlined),
                       label: Text(l.newDrawing),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 16,
-                        ),
-                      ),
+                      style: OutlinedButton.styleFrom(padding: roomy),
                     ),
                 ],
               ),
@@ -182,5 +177,7 @@ class StartView extends StatelessWidget {
         ),
       ),
     );
+    // With nothing in focus the page around this hears no shortcuts.
+    return Focus(autofocus: true, skipTraversal: true, child: view);
   }
 }

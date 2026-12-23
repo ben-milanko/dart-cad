@@ -334,6 +334,39 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get commandMove => 'نقل';
 
   @override
+  String get commandCut => 'قص';
+
+  @override
+  String get commandCopyBase => 'نسخ بنقطة أساس';
+
+  @override
+  String get commandPaste => 'لصق';
+
+  @override
+  String get commandPasteOriginal => 'لصق في الإحداثيات الأصلية';
+
+  @override
+  String get keywordOriginal => 'الأصل';
+
+  @override
+  String get noteClipboardEmpty => 'لم يتم نسخ أي شيء';
+
+  @override
+  String get helpCopyclip => 'نسخ الكائنات إلى الحافظة';
+
+  @override
+  String get helpCutclip => 'نقل الكائنات إلى الحافظة';
+
+  @override
+  String get helpCopybase => 'نسخ الكائنات إلى الحافظة بنقطة أساس';
+
+  @override
+  String get helpPasteclip => 'لصق ما تم نسخه عند المؤشر';
+
+  @override
+  String get helpPasteorig => 'لصق ما تم نسخه في مكانه الأصلي';
+
+  @override
   String get commandCopy => 'نسخ';
 
   @override
@@ -1937,10 +1970,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
       'حدد المجسمات المراد دمجها (Enter عند الانتهاء)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'حدد المجسمات المراد الطرح منها (Enter عند الانتهاء)';
-
-  @override
   String get promptSolidsToCutAway =>
       'حدد المجسمات المراد طرحها (Enter عند الانتهاء)';
 
@@ -1964,4 +1993,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'إخفاء كل الطبقات';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'حدد المجسمات أو قطعة صفائح معدنية واحدة للطرح منها (Enter عند الانتهاء)';
+
+  @override
+  String get noteSheetAlone =>
+      'تُقطع الصفائح المعدنية قطعة واحدة في كل مرة. تم استبعاد القطع الأخرى.';
 }

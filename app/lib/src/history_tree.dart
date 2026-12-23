@@ -15,7 +15,7 @@ import 'parts.dart';
 import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
 import 'solid_model.dart';
-import 'solids_page.dart' show solidKindName, solidSizeName;
+import 'solids_page.dart' show solidFields, solidKindName;
 import 'text_prompt.dart';
 
 /// The 3D parts of a drawing and how each was made: its steps, and under
@@ -478,20 +478,35 @@ class _HistoryTreeState extends State<HistoryTree> {
 
   bool get _canEdit => c.editable && keepsParts(c.drawing);
 
-  /// Changes [part] in the drawing, or says why that can't be.
-  void _edit(_Part part, void Function(SheetMetalModel) change) => _try(() {
+  /// A model of [part] whose changes go into the drawing, or aren't made and
+  /// say why.
+  SheetMetalModel _editable(_Part part) {
     final design = part.design(c.drawing);
     final m = SheetMetalModel.from(design.source!);
-    change(m);
-    if (m.error case final why?) return why;
-    keepPart(
-      c,
-      m.source,
-      label: appL10n(context).sheetMetal,
-      recognized: design.recognized,
+    return m..addListener(
+      () => _try(() {
+        if (m.error case final why?) return why;
+        keepPart(
+          c,
+          m.source,
+          label: appL10n(context).sheetMetal,
+          recognized: design.recognized,
+        );
+        return null;
+      }),
     );
-    return null;
-  });
+  }
+
+  void _edit(_Part part, void Function(SheetMetalModel) change) {
+    final m = _editable(part);
+    try {
+      change(m);
+    } on SketchException catch (e) {
+      setState(() => _problem = e.message);
+    } on SheetMetalException catch (e) {
+      setState(() => _problem = e.message);
+    }
+  }
 
   void _editSolid(
     _Part part,
@@ -574,43 +589,16 @@ class _HistoryTreeState extends State<HistoryTree> {
     final top = part.path.length == 1;
     final design = part.parts.isEmpty ? part.design(c.drawing) : null;
     final m = design?.sheet;
-    final all = node.run.length > 1;
-    final suppressed = node.run.every((s) => s.suppressed);
     final edit = widget.onEdit;
     return [
       if (node.run.isNotEmpty && _canEdit) ...[
-        if (!node.inside)
-          CadMenuItem(
-            l.sheetRename,
-            () => _rename(node),
-            icon: Icons.edit_outlined,
-          ),
-        CadMenuItem(
-          l.sheetRollBack,
-          m!.history.indexOf(node.run.last.id) + 1 ==
-                  (m.end ?? m.history.steps.length)
-              ? null
-              : () => _edit(part, (m) => m.rollBack(node.run.last.id)),
-          icon: Icons.history,
+        ...sheetStepItems(
+          context,
+          _editable(part),
+          node.run.first,
+          all: node.run.length > 1,
+          inside: node.inside,
         ),
-        if (node.run.first.on != null) ...[
-          if (!node.locked)
-            CadMenuItem(
-              suppressed ? l.sheetPutBack : l.sheetLeaveOut,
-              () => _edit(
-                part,
-                (m) => m.suppress(node.run.first.id, !suppressed, all: all),
-              ),
-              icon: suppressed
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-            ),
-          CadMenuItem(
-            l.sheetDeleteForm,
-            () => _edit(part, (m) => m.remove(node.run.first.id, all: all)),
-            icon: Icons.delete_outline,
-          ),
-        ],
         const CadMenuDivider(),
       ],
       if (_canEdit && m?.end != null)
@@ -750,7 +738,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     final step = run.first;
     final all = run.length > 1;
     final key = _stepKey(p, run, inside);
-    final name = SheetStepLook.name(m, l, step, inside: inside);
+    final name = sheetStepName(l, m, step, inside: inside);
     final end = m.end;
     final other = step.shape is OtherShape;
     return _Node(
@@ -758,7 +746,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       all ? '$name ×${run.length}' : name,
       part: p,
       icon: SheetStepLook.icon(step.shape),
-      detail: all ? null : SheetStepLook.sizes(l, m.units, step.shape),
+      detail: all ? null : SheetStepLook.sizes(context, m, step.shape),
       problem: run.map((s) => m.problems[s.id]).nonNulls.firstOrNull,
       run: run,
       inside: inside,
@@ -768,7 +756,15 @@ class _HistoryTreeState extends State<HistoryTree> {
       last: end != null && m.history.steps[end - 1].id == run.last.id,
       children: () {
         final sketch = all ? null : sketchSizes(l, m, step);
-        final sizes = sheetSizes(l, m, run);
+        final sizes = [
+          ...sheetSizes(l, m, run),
+          if (step.shape case CutShape(:final cut) when !all)
+            for (final (label, value, apply) in _solidSizes(cut.solid))
+              PartSize<SheetMetalModel>(label, value, (m, v) {
+                m.step = m.history.step(step.id);
+                m.updateCut(apply(v));
+              }),
+        ];
         void Function(PartSize<SheetMetalModel>, double) set() =>
             (s, v) => _edit(p, (m) => s.set(m, v));
         return [
@@ -815,6 +811,18 @@ class _HistoryTreeState extends State<HistoryTree> {
       ),
   ];
 
+  /// What can be changed about [s], as on the page of solids.
+  List<(String, double, SolidFeature Function(double))> _solidSizes(
+    SolidFeature s,
+  ) {
+    final out = <(String, double, SolidFeature Function(double))>[];
+    solidFields(context, s, (label, value, apply) {
+      out.add((label, value, apply));
+      return const SizedBox.shrink();
+    });
+    return out;
+  }
+
   _Node _solidNode(_Part p, SolidFeature s, List<int> path) {
     final l = appL10n(context);
     final key = '${p.key}:${path.join('.')}';
@@ -825,7 +833,6 @@ class _HistoryTreeState extends State<HistoryTree> {
     );
     void set(PartSize<SolidModel> size, double v) =>
         _editSolid(p, path, (m) => size.set(m, v));
-    const degree = math.pi / 180;
     return _Node(
       key,
       '${solidKindName(context, s.kind)} ${path.last + 1}',
@@ -844,17 +851,12 @@ class _HistoryTreeState extends State<HistoryTree> {
                 : () => _sizeNodes(p, '$key:sketch', sketch, set),
           ),
         ..._sizeNodes(p, key, [
-          for (final size in SolidSize.values)
-            if (s.sizes[size] case final v?)
-              PartSize<SolidModel>(
-                solidSizeName(context, size),
-                size.isAngle ? v / degree : v,
-                (m, v) => m.update(
-                  (s) => s.copyWith(
-                    sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
-                  ),
-                ),
-              ),
+          for (final (label, value, apply) in _solidSizes(s))
+            PartSize<SolidModel>(
+              label,
+              value,
+              (m, v) => m.update((_) => apply(v)),
+            ),
         ], set),
         for (final (i, part) in s.parts.indexed)
           _solidNode(p, part, [...path, i]),

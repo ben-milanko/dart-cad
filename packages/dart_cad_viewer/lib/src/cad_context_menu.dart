@@ -93,11 +93,20 @@ class _CadSubmenuState extends State<CadSubmenu> {
 
 /// An item of a [CadContextMenu].
 class CadMenuItem extends StatelessWidget {
-  const CadMenuItem(this.label, this.onPressed, {super.key, this.icon});
+  const CadMenuItem(
+    this.label,
+    this.onPressed, {
+    super.key,
+    this.icon,
+    this.shortcut,
+  });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Only shown: the page has to listen for the keys.
+  final MenuSerializableShortcut? shortcut;
 
   @override
   Widget build(BuildContext context) => MenuItemButton(
@@ -105,6 +114,7 @@ class CadMenuItem extends StatelessWidget {
       width: 16,
       child: icon == null ? null : Icon(icon, size: 16),
     ),
+    shortcut: shortcut,
     onPressed: onPressed,
     child: Text(label),
   );
