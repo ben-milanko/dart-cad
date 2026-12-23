@@ -1787,9 +1787,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetOtherStep => 'لا يمكن تغييره هنا';
 
   @override
-  String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
-
-  @override
   String get snapNextPoint => 'التقاط للنقطة التالية';
 
   @override
@@ -2090,15 +2087,150 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get namedSizes => 'مقاسات مسمّاة';
+  String get ribbonHome => 'الرئيسية';
 
   @override
-  String get namedSizesHint =>
-      'يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.';
+  String get ribbonInsert => 'إدراج';
 
   @override
-  String get namedSizesFormula => 'المقاس أو الصيغة';
+  String get ribbonAnnotate => 'تعليقات';
 
   @override
-  String get namedSizesValue => 'القيمة';
+  String get ribbonView => 'عرض';
+
+  @override
+  String get ribbonOutput => 'إخراج';
+
+  @override
+  String get ribbonLayout => 'تخطيط';
+
+  @override
+  String get ribbonBlock => 'محرر الكتل';
+
+  @override
+  String get ribbonCollapse => 'طي الشريط';
+
+  @override
+  String get ribbonExpand => 'توسيع الشريط';
+
+  @override
+  String get ribbonSelection => 'التحديد';
+
+  @override
+  String get ribbonUtilities => 'أدوات';
+
+  @override
+  String get ribbonClipboard => 'الحافظة';
+
+  @override
+  String get ribbonMarkup => 'ترميز';
+
+  @override
+  String get ribbonCombine => 'دمج';
+
+  @override
+  String get ribbonEdges => 'الحواف';
+
+  @override
+  String get ribbonNavigate => 'تنقل';
+
+  @override
+  String get ribbonViewports => 'إطارات العرض';
+
+  @override
+  String get toolPolarArray => 'مصفوفة قطبية';
+
+  @override
+  String get toolDimLinear => 'خطي';
+
+  @override
+  String get toolDimAligned => 'محاذٍ';
+
+  @override
+  String get toolDimOrdinate => 'إحداثي';
+
+  @override
+  String get toolDimContinue => 'متابعة';
+
+  @override
+  String get toolDimBaseline => 'خط الأساس';
+
+  @override
+  String get toolLayerIsolate => 'عزل الطبقات';
+
+  @override
+  String get toolLayerRestore => 'استعادة الطبقات';
+
+  @override
+  String get toolLayerOff => 'إيقاف الطبقات';
+
+  @override
+  String get toolCopyClip => 'نسخ إلى الحافظة';
+
+  @override
+  String get toolList => 'سرد';
+
+  @override
+  String get toolCoordinates => 'الإحداثيات';
+
+  @override
+  String get toolFind => 'بحث';
+
+  @override
+  String get toolNewLayout => 'تخطيط جديد';
+
+  @override
+  String get toolModelSpace => 'النموذج في إطار العرض';
+
+  @override
+  String get toolFilletEdge => 'تدوير الحافة';
+
+  @override
+  String get toolChamferEdge => 'شطف الحافة';
+
+  @override
+  String get ribbonBends => 'الثنيات';
+
+  @override
+  String get ribbonCutouts => 'الثقوب والكبس';
+
+  @override
+  String get ribbonCustomize => 'تخصيص الشريط';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'اسحب الأدوات والأقسام إلى حيث تريد، أو انقر نقرًا مزدوجًا على أداة لإضافتها.';
+
+  @override
+  String get ribbonFindTool => 'البحث عن أداة';
+
+  @override
+  String get ribbonAdd => 'إضافة إلى الشريط';
+
+  @override
+  String get ribbonRemove => 'إزالة من الشريط';
+
+  @override
+  String get ribbonLarge => 'زر كبير';
+
+  @override
+  String get ribbonMoveUp => 'تحريك لأعلى';
+
+  @override
+  String get ribbonMoveDown => 'تحريك لأسفل';
+
+  @override
+  String get ribbonNewTab => 'علامة تبويب جديدة';
+
+  @override
+  String get ribbonNewGroup => 'قسم جديد';
+
+  @override
+  String get ribbonShowTab => 'إظهار علامة التبويب هذه';
+
+  @override
+  String get ribbonHideTab => 'إخفاء علامة التبويب هذه';
+
+  @override
+  String get ribbonReset => 'إعادة إلى الوضع القياسي';
 }

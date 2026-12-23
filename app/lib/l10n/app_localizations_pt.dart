@@ -1767,9 +1767,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetOtherStep => 'Não pode ser alterado aqui';
 
   @override
-  String get sheetToolbar => 'Barra de chapa metálica';
-
-  @override
   String get snapNextPoint => 'Snap para o próximo ponto';
 
   @override
@@ -2063,15 +2060,150 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get namedSizes => 'Medidas com nome';
+  String get ribbonHome => 'Início';
 
   @override
-  String get namedSizesHint =>
-      'Uma medida pode ser um número, um nome ou uma fórmula, como width / 2 - 1.5. Altere-a aqui e tudo o que a usa acompanha.';
+  String get ribbonInsert => 'Inserir';
 
   @override
-  String get namedSizesFormula => 'Medida ou fórmula';
+  String get ribbonAnnotate => 'Anotar';
 
   @override
-  String get namedSizesValue => 'Valor';
+  String get ribbonView => 'Exibir';
+
+  @override
+  String get ribbonOutput => 'Saída';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Editor de blocos';
+
+  @override
+  String get ribbonCollapse => 'Recolher a faixa de opções';
+
+  @override
+  String get ribbonExpand => 'Expandir a faixa de opções';
+
+  @override
+  String get ribbonSelection => 'Seleção';
+
+  @override
+  String get ribbonUtilities => 'Utilitários';
+
+  @override
+  String get ribbonClipboard => 'Área de transferência';
+
+  @override
+  String get ribbonMarkup => 'Marcação';
+
+  @override
+  String get ribbonCombine => 'Combinar';
+
+  @override
+  String get ribbonEdges => 'Arestas';
+
+  @override
+  String get ribbonNavigate => 'Navegar';
+
+  @override
+  String get ribbonViewports => 'Janelas de visualização';
+
+  @override
+  String get toolPolarArray => 'Matriz polar';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Alinhada';
+
+  @override
+  String get toolDimOrdinate => 'Ordenada';
+
+  @override
+  String get toolDimContinue => 'Contínua';
+
+  @override
+  String get toolDimBaseline => 'Linha de base';
+
+  @override
+  String get toolLayerIsolate => 'Isolar camadas';
+
+  @override
+  String get toolLayerRestore => 'Restaurar camadas';
+
+  @override
+  String get toolLayerOff => 'Desativar camadas';
+
+  @override
+  String get toolCopyClip => 'Copiar para a área de transferência';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Coordenadas';
+
+  @override
+  String get toolFind => 'Localizar';
+
+  @override
+  String get toolNewLayout => 'Novo layout';
+
+  @override
+  String get toolModelSpace => 'Modelo na janela';
+
+  @override
+  String get toolFilletEdge => 'Arredondar aresta';
+
+  @override
+  String get toolChamferEdge => 'Chanfrar aresta';
+
+  @override
+  String get ribbonBends => 'Dobras';
+
+  @override
+  String get ribbonCutouts => 'Furos e estampos';
+
+  @override
+  String get ribbonCustomize => 'Personalizar a faixa de opções';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Arraste ferramentas e seções para onde quiser ou clique duas vezes em uma ferramenta para adicioná-la.';
+
+  @override
+  String get ribbonFindTool => 'Localizar uma ferramenta';
+
+  @override
+  String get ribbonAdd => 'Adicionar à faixa de opções';
+
+  @override
+  String get ribbonRemove => 'Remover da faixa de opções';
+
+  @override
+  String get ribbonLarge => 'Botão grande';
+
+  @override
+  String get ribbonMoveUp => 'Mover para cima';
+
+  @override
+  String get ribbonMoveDown => 'Mover para baixo';
+
+  @override
+  String get ribbonNewTab => 'Nova guia';
+
+  @override
+  String get ribbonNewGroup => 'Nova seção';
+
+  @override
+  String get ribbonShowTab => 'Mostrar esta guia';
+
+  @override
+  String get ribbonHideTab => 'Ocultar esta guia';
+
+  @override
+  String get ribbonReset => 'Restaurar o padrão';
 }

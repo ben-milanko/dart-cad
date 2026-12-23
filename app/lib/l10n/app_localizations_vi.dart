@@ -1739,9 +1739,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetOtherStep => 'Không thể thay đổi ở đây';
 
   @override
-  String get sheetToolbar => 'Thanh công cụ kim loại tấm';
-
-  @override
   String get snapNextPoint => 'Bắt điểm cho điểm tiếp theo';
 
   @override
@@ -2031,15 +2028,150 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get namedSizes => 'Kích thước có tên';
+  String get ribbonHome => 'Trang chủ';
 
   @override
-  String get namedSizesHint =>
-      'Kích thước có thể là số, tên hoặc công thức, chẳng hạn width / 2 - 1.5. Thay đổi ở đây và mọi thứ dùng nó sẽ thay đổi theo.';
+  String get ribbonInsert => 'Chèn';
 
   @override
-  String get namedSizesFormula => 'Kích thước hoặc công thức';
+  String get ribbonAnnotate => 'Chú thích';
 
   @override
-  String get namedSizesValue => 'Giá trị';
+  String get ribbonView => 'Xem';
+
+  @override
+  String get ribbonOutput => 'Xuất';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Trình sửa khối';
+
+  @override
+  String get ribbonCollapse => 'Thu gọn ribbon';
+
+  @override
+  String get ribbonExpand => 'Mở rộng ribbon';
+
+  @override
+  String get ribbonSelection => 'Lựa chọn';
+
+  @override
+  String get ribbonUtilities => 'Tiện ích';
+
+  @override
+  String get ribbonClipboard => 'Bảng tạm';
+
+  @override
+  String get ribbonMarkup => 'Đánh dấu';
+
+  @override
+  String get ribbonCombine => 'Kết hợp';
+
+  @override
+  String get ribbonEdges => 'Cạnh';
+
+  @override
+  String get ribbonNavigate => 'Điều hướng';
+
+  @override
+  String get ribbonViewports => 'Khung nhìn';
+
+  @override
+  String get toolPolarArray => 'Mảng tròn';
+
+  @override
+  String get toolDimLinear => 'Thẳng';
+
+  @override
+  String get toolDimAligned => 'Căn theo điểm';
+
+  @override
+  String get toolDimOrdinate => 'Tọa độ điểm';
+
+  @override
+  String get toolDimContinue => 'Nối tiếp';
+
+  @override
+  String get toolDimBaseline => 'Đường gốc';
+
+  @override
+  String get toolLayerIsolate => 'Cô lập lớp';
+
+  @override
+  String get toolLayerRestore => 'Khôi phục lớp';
+
+  @override
+  String get toolLayerOff => 'Tắt lớp';
+
+  @override
+  String get toolCopyClip => 'Sao chép vào bảng tạm';
+
+  @override
+  String get toolList => 'Liệt kê';
+
+  @override
+  String get toolCoordinates => 'Tọa độ';
+
+  @override
+  String get toolFind => 'Tìm';
+
+  @override
+  String get toolNewLayout => 'Layout mới';
+
+  @override
+  String get toolModelSpace => 'Mô hình trong khung nhìn';
+
+  @override
+  String get toolFilletEdge => 'Bo góc cạnh';
+
+  @override
+  String get toolChamferEdge => 'Vát góc cạnh';
+
+  @override
+  String get ribbonBends => 'Nếp gấp';
+
+  @override
+  String get ribbonCutouts => 'Lỗ và dập';
+
+  @override
+  String get ribbonCustomize => 'Tùy chỉnh ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Kéo công cụ và nhóm đến nơi bạn muốn, hoặc nhấp đúp vào công cụ để thêm.';
+
+  @override
+  String get ribbonFindTool => 'Tìm công cụ';
+
+  @override
+  String get ribbonAdd => 'Thêm vào ribbon';
+
+  @override
+  String get ribbonRemove => 'Xóa khỏi ribbon';
+
+  @override
+  String get ribbonLarge => 'Nút lớn';
+
+  @override
+  String get ribbonMoveUp => 'Chuyển lên';
+
+  @override
+  String get ribbonMoveDown => 'Chuyển xuống';
+
+  @override
+  String get ribbonNewTab => 'Thẻ mới';
+
+  @override
+  String get ribbonNewGroup => 'Nhóm mới';
+
+  @override
+  String get ribbonShowTab => 'Hiện thẻ này';
+
+  @override
+  String get ribbonHideTab => 'Ẩn thẻ này';
+
+  @override
+  String get ribbonReset => 'Đặt lại mặc định';
 }

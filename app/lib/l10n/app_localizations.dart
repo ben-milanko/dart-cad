@@ -3038,12 +3038,6 @@ abstract class AppLocalizations {
   /// **'Can\'t be changed here'**
   String get sheetOtherStep;
 
-  /// 3D menu item that shows or hides the strip of sheet metal tools.
-  ///
-  /// In en, this message translates to:
-  /// **'Sheet metal toolbar'**
-  String get sheetToolbar;
-
   /// Menu during a command: a submenu of object snaps, used for the next point only.
   ///
   /// In en, this message translates to:
@@ -3494,29 +3488,299 @@ abstract class AppLocalizations {
   /// **'Keep this scan in the same folder as the drawing: {files}'**
   String scanKeepBeside(String files);
 
-  /// Button and title of the table of sizes with names that formulas in a part can use
+  /// Ribbon tab with the drawing and editing tools used most (AutoCAD: Home).
   ///
   /// In en, this message translates to:
-  /// **'Named sizes'**
-  String get namedSizes;
+  /// **'Home'**
+  String get ribbonHome;
 
-  /// Above the table of named sizes. Keep the formula as it is, but the word width may be translated
+  /// Ribbon tab for blocks and imported files (AutoCAD: Insert).
   ///
   /// In en, this message translates to:
-  /// **'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.'**
-  String get namedSizesHint;
+  /// **'Insert'**
+  String get ribbonInsert;
 
-  /// Heading of the column with the number or formula of a named size
+  /// Ribbon tab and group for text, dimensions and leaders (AutoCAD: Annotate).
   ///
   /// In en, this message translates to:
-  /// **'Size or formula'**
-  String get namedSizesFormula;
+  /// **'Annotate'**
+  String get ribbonAnnotate;
 
-  /// Heading of the column with what the formula of a named size gives
+  /// Ribbon tab for zooming, view directions and visual styles.
   ///
   /// In en, this message translates to:
-  /// **'Value'**
-  String get namedSizesValue;
+  /// **'View'**
+  String get ribbonView;
+
+  /// Ribbon tab for printing, saving and exporting (AutoCAD: Output).
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get ribbonOutput;
+
+  /// Ribbon tab shown while a paper layout is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get ribbonLayout;
+
+  /// Ribbon tab shown while a block definition is edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Block editor'**
+  String get ribbonBlock;
+
+  /// Tooltip of the button that folds the ribbon away to its tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse the ribbon'**
+  String get ribbonCollapse;
+
+  /// Tooltip of the button that brings the folded ribbon back.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand the ribbon'**
+  String get ribbonExpand;
+
+  /// Ribbon group of tools that select, hide and isolate objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get ribbonSelection;
+
+  /// Ribbon group of tools that measure and list objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities'**
+  String get ribbonUtilities;
+
+  /// Ribbon group with Cut, Copy and Paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get ribbonClipboard;
+
+  /// Ribbon group with leaders, revision clouds and hatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup'**
+  String get ribbonMarkup;
+
+  /// Ribbon group that joins, subtracts and intersects 3D solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine'**
+  String get ribbonCombine;
+
+  /// Ribbon group that rounds and bevels the edges of 3D solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges'**
+  String get ribbonEdges;
+
+  /// Ribbon group with zoom, pan and orbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get ribbonNavigate;
+
+  /// Ribbon group with the tools for viewports on a layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewports'**
+  String get ribbonViewports;
+
+  /// Tool that copies objects around a center (AutoCAD: ARRAYPOLAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Polar array'**
+  String get toolPolarArray;
+
+  /// Tool for a horizontal or vertical dimension (AutoCAD: DIMLINEAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Linear'**
+  String get toolDimLinear;
+
+  /// Tool for a dimension aligned to two points (AutoCAD: DIMALIGNED).
+  ///
+  /// In en, this message translates to:
+  /// **'Aligned'**
+  String get toolDimAligned;
+
+  /// Tool for the X or Y coordinate of a point as a dimension (AutoCAD: DIMORDINATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinate'**
+  String get toolDimOrdinate;
+
+  /// Tool for dimensions in a row from the last one (AutoCAD: DIMCONTINUE).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get toolDimContinue;
+
+  /// Tool for dimensions from the same start as the last one (AutoCAD: DIMBASELINE).
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline'**
+  String get toolDimBaseline;
+
+  /// Tool that shows only the layers of the picked objects (AutoCAD: LAYISO).
+  ///
+  /// In en, this message translates to:
+  /// **'Isolate layers'**
+  String get toolLayerIsolate;
+
+  /// Tool that brings back the layers that were isolated away (AutoCAD: LAYUNISO).
+  ///
+  /// In en, this message translates to:
+  /// **'Restore layers'**
+  String get toolLayerRestore;
+
+  /// Tool that turns off the layers of the picked objects (AutoCAD: LAYOFF).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off layers'**
+  String get toolLayerOff;
+
+  /// Tool that copies the selected objects to the clipboard, unlike the Copy command.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to clipboard'**
+  String get toolCopyClip;
+
+  /// Tool that tells the layer, position and size of objects (AutoCAD: LIST).
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get toolList;
+
+  /// Tool that tells the coordinates of a point (AutoCAD: ID).
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get toolCoordinates;
+
+  /// Tool that finds text in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get toolFind;
+
+  /// Tool that adds a paper layout.
+  ///
+  /// In en, this message translates to:
+  /// **'New layout'**
+  String get toolNewLayout;
+
+  /// Tool to work on the model through a viewport of the layout (AutoCAD: MSPACE).
+  ///
+  /// In en, this message translates to:
+  /// **'Model in viewport'**
+  String get toolModelSpace;
+
+  /// Tool that rounds an edge of a solid (AutoCAD: FILLETEDGE).
+  ///
+  /// In en, this message translates to:
+  /// **'Fillet edge'**
+  String get toolFilletEdge;
+
+  /// Tool that bevels an edge of a solid (AutoCAD: CHAMFEREDGE).
+  ///
+  /// In en, this message translates to:
+  /// **'Chamfer edge'**
+  String get toolChamferEdge;
+
+  /// Ribbon group of the sheet metal tools that bend the sheet: flange, hem, jog, corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Bends'**
+  String get ribbonBends;
+
+  /// Ribbon group of the sheet metal tools that cut or press the sheet: holes, stamps, louvres.
+  ///
+  /// In en, this message translates to:
+  /// **'Holes and stamps'**
+  String get ribbonCutouts;
+
+  /// Title of the dialog that arranges the ribbon, and the button and menu item that open it.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize the ribbon'**
+  String get ribbonCustomize;
+
+  /// Line at the top of the dialog that arranges the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag tools and sections where you want them, or double-click a tool to add it.'**
+  String get ribbonCustomizeHint;
+
+  /// Hint in the field that filters the list of all tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tool'**
+  String get ribbonFindTool;
+
+  /// Button: put the chosen tool on the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the ribbon'**
+  String get ribbonAdd;
+
+  /// Take a button, section or tab off the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the ribbon'**
+  String get ribbonRemove;
+
+  /// Shows a ribbon button with a large icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Large button'**
+  String get ribbonLarge;
+
+  /// Moves a tab, section or button one place up in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get ribbonMoveUp;
+
+  /// Moves a tab, section or button one place down in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get ribbonMoveDown;
+
+  /// Button that adds a ribbon tab, and the name the tab starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get ribbonNewTab;
+
+  /// Button that adds a named group of tools to a ribbon tab, and the name it starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'New section'**
+  String get ribbonNewGroup;
+
+  /// Tick box beside a ribbon tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this tab'**
+  String get ribbonShowTab;
+
+  /// Right-click menu of a ribbon tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this tab'**
+  String get ribbonHideTab;
+
+  /// Puts back the ribbon as it was before any change by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to standard'**
+  String get ribbonReset;
 }
 
 class _AppLocalizationsDelegate
