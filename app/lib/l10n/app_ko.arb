@@ -755,6 +755,7 @@
   "threadPitch": "피치",
   "threadWhole": "전체 길이",
   "threadRemove": "나사산 제거",
-  "devTools": "개발자 도구",
-  "sheetBody": "결합된 솔리드 {number}"
+  "sheetBody": "결합된 솔리드 {number}",
+  "threadNone": "없음",
+  "devTools": "개발자 도구"
 }

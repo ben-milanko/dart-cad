@@ -22,12 +22,14 @@ import 'solid_build.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
 import 'surface.dart';
+import 'thread.dart';
 import 'triangulate.dart';
 
 part 'sheet_body.dart';
 part 'sheet_cut.dart';
 part 'sheet_folding.dart';
 part 'sheet_ribs.dart';
+part 'sheet_tap.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
 /// in English.
@@ -764,6 +766,7 @@ class SheetMetalPart {
     this.shell,
     this.cuts = const [],
     this.bodies = const [],
+    this.taps = const [],
   }) : outline = _outline(
          shell
                  ?.layout(
@@ -835,6 +838,9 @@ class SheetMetalPart {
   /// Solids joined to the folded part.
   final List<SheetBody> bodies;
 
+  /// Threads in its round holes.
+  final List<SheetTap> taps;
+
   late final _Piece _solved = _solve();
 
   /// The flat pattern with the [cuts] in it, if there are any.
@@ -843,6 +849,10 @@ class SheetMetalPart {
 
   /// The [bodies] on the folded part.
   late final List<Solid> _bodies = _placedBodies();
+
+  late final List<(SheetTap, FlatThread)> _taps = taps.isEmpty
+      ? const []
+      : _tapped();
 
   static Loop _outline(Loop loop) {
     _noSplines([loop]);
@@ -887,6 +897,7 @@ class SheetMetalPart {
     RuledShell? shell,
     List<SheetCut>? cuts,
     List<SheetBody>? bodies,
+    List<SheetTap>? taps,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
     thickness: thickness ?? this.thickness,
@@ -901,6 +912,7 @@ class SheetMetalPart {
     shell: shell ?? this.shell,
     cuts: cuts ?? this.cuts,
     bodies: bodies ?? this.bodies,
+    taps: taps ?? this.taps,
   );
 
   /// The opposite hand of this part: the same blank, bent the other way.
@@ -1459,6 +1471,7 @@ class SheetMetalPart {
       holes: cut?.holes ?? holes,
       bends: cut == null ? bends : _cutBends(bends, cut),
       forms: forms,
+      threads: [for (final (_, flat) in _taps) flat],
       thickness: thickness,
       problems: [
         if (loopsCross(flat)) FlatPatternProblem.overlap,
@@ -1491,6 +1504,7 @@ class SheetMetalPart {
     'shell': ?shell?.toJson(),
     if (cuts.isNotEmpty) 'cuts': [for (final c in cuts) c.toJson()],
     if (bodies.isNotEmpty) 'bodies': [for (final b in bodies) b.toJson()],
+    if (taps.isNotEmpty) 'taps': [for (final t in taps) t.toJson()],
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1527,6 +1541,9 @@ class SheetMetalPart {
         bodies: [
           for (final b in m['bodies'] as List? ?? const [])
             SheetBody.fromJson(b),
+        ],
+        taps: [
+          for (final t in m['taps'] as List? ?? const []) SheetTap.fromJson(t),
         ],
       );
     } on TypeError {
@@ -2644,8 +2661,10 @@ class SheetMetalPart {
     List<Loop> holes,
     List<FlatBend> bends,
     List<FlatForm> forms,
-    double tolerance,
-  ) {
+    double tolerance, {
+    void Function(_Piece, _Flat, List<int> path)? each,
+  }) {
+    each?.call(piece, at, path);
     for (final h in piece.holes) {
       holes.add([for (final v in h) at.vertex(v)]);
     }
@@ -2721,7 +2740,17 @@ class SheetMetalPart {
           beside(bend.width + bend.pastStart(i / round), i / round);
         }
       }
-      _unfold(bend.child, child, id, outline, holes, bends, forms, tolerance);
+      _unfold(
+        bend.child,
+        child,
+        id,
+        outline,
+        holes,
+        bends,
+        forms,
+        tolerance,
+        each: each,
+      );
       final near = child.vertex(bend.child.path.first.vertex);
       outline.add(near);
       if ((f.bendEnd?.miter ?? 0) != 0) {

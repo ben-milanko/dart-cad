@@ -2723,4 +2723,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String sheetBody(int number) {
     return 'Приєднане тіло $number';
   }
+
+  @override
+  String get threadNone => 'Немає';
 }

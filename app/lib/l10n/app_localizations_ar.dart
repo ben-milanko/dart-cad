@@ -2724,4 +2724,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String sheetBody(int number) {
     return 'مجسم مدمج $number';
   }
+
+  @override
+  String get threadNone => 'بدون';
 }

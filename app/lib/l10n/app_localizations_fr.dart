@@ -2704,4 +2704,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String sheetBody(int number) {
     return 'Solide joint $number';
   }
+
+  @override
+  String get threadNone => 'Aucun';
 }

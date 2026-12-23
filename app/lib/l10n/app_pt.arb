@@ -755,6 +755,7 @@
   "threadPitch": "Passo",
   "threadWhole": "Todo o comprimento",
   "threadRemove": "Remover rosca",
-  "devTools": "Ferramentas do desenvolvedor",
-  "sheetBody": "Sólido unido {number}"
+  "sheetBody": "Sólido unido {number}",
+  "threadNone": "Nenhuma",
+  "devTools": "Ferramentas do desenvolvedor"
 }

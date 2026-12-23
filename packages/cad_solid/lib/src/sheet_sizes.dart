@@ -10,6 +10,7 @@ import 'sheet_fold.dart';
 import 'sheet_form.dart';
 import 'sheet_history.dart';
 import 'sheet_metal.dart';
+import 'thread.dart';
 
 /// A hole as its position and size, for editing.
 class HoleSize {
@@ -148,7 +149,10 @@ Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
     },
   },
   FlangeShape(:final flange) => _flange(flange),
-  HoleShape(:final outline) => _loop(outline, HoleShape.new),
+  final HoleShape hole => {
+    ..._loop(hole.outline, hole.withOutline),
+    if (HoleSize.of(hole.outline).round) ..._thread(hole),
+  },
   FormShape(:final form) => _form(form),
   FoldShape(:final fold) => _fold(fold),
   StiffenerShape(:final stiffener) => {
@@ -181,6 +185,34 @@ Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
   },
   _ => const {},
 };
+
+/// The diameter of the thread in [hole], or 0 without one, and its pitch.
+/// Another diameter has the usual pitch, and the hole becomes as large as is
+/// drilled for it.
+Map<String, ShapeSize> _thread(HoleShape hole) {
+  final now = hole.thread;
+  return {
+    'thread': ShapeSize(now?.diameter ?? 0, (v) {
+      if (v == 0) return hole.withThread(null);
+      final found = ThreadSize.coarseOf(v);
+      if (found == null) {
+        throw SheetMetalException('There is no metric thread of this diameter');
+      }
+      final (size, mm) = found;
+      return hole.withThread((
+        diameter: size.diameter * mm,
+        pitch: size.pitch * mm,
+      ));
+    }),
+    if (now != null)
+      'pitch': ShapeSize(now.pitch, (v) {
+        if (!(v > 0 && v < now.diameter / 2)) {
+          throw SheetMetalException('The pitch doesn\'t suit this thread');
+        }
+        return hole.withThread((diameter: now.diameter, pitch: v));
+      }),
+  };
+}
 
 Map<String, ShapeSize> _flange(SheetFlange f) {
   ShapeSize size(double? value, SheetFlange Function(double) apply) =>

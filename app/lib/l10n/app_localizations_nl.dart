@@ -2689,4 +2689,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String sheetBody(int number) {
     return 'Verbonden volume $number';
   }
+
+  @override
+  String get threadNone => 'Geen';
 }

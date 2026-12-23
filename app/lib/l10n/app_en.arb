@@ -3479,5 +3479,9 @@
         "type": "int"
       }
     }
+  },
+  "threadNone": "None",
+  "@threadNone": {
+    "description": "Choice of a screw thread for a hole: a plain hole without one."
   }
 }

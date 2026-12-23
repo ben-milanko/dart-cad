@@ -2047,6 +2047,11 @@ class _ViewerPageState extends State<ViewerPage>
   /// Rounds the edges that are picked, or cuts them off. Opens the solids to
   /// pick some when none are being changed.
   Future<void> _blendEdges(SolidKind kind) async {
+    final sheet = _editing?.model;
+    if (kind == SolidKind.thread && sheet != null && sheet.canThread) {
+      sheet.addThread();
+      return _focusCanvas();
+    }
     final editing = _solidEditing;
     if (editing == null || !editing.isOpen) return _openSolids();
     editing.model!.blend(kind, editing.edges.picked());

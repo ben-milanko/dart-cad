@@ -2677,4 +2677,7 @@ class AppLocalizationsId extends AppLocalizations {
   String sheetBody(int number) {
     return 'Solid gabungan $number';
   }
+
+  @override
+  String get threadNone => 'Tidak ada';
 }

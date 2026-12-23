@@ -2718,4 +2718,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String sheetBody(int number) {
     return 'Dołączona bryła $number';
   }
+
+  @override
+  String get threadNone => 'Brak';
 }
