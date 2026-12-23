@@ -3111,6 +3111,51 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Polished';
+
+  @override
+  String get commandLight => 'Light';
+
+  @override
+  String get helpLight => 'Choose where the light in the 3D view comes from';
+
+  @override
+  String get promptLight => 'Click where the light comes from';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Type how far it comes from the right, in degrees, below zero for the left <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Type its direction in the plan, in degrees from X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Type how far it comes from above, in degrees <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Type how bright it is, in percent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Turn the drawing in 3D first.';
+
+  @override
+  String get noteLightBrightness =>
+      'The brightness has to be from 20 to 300 percent.';
+
+  @override
+  String get keywordBrightness => 'Brightness';
+
+  @override
+  String get keywordViewer => 'Viewer';
+
+  @override
+  String get keywordModel => 'Model';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -6216,6 +6261,51 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get finishPolished => 'Polished';
+
+  @override
+  String get commandLight => 'Light';
+
+  @override
+  String get helpLight => 'Choose where the light in the 3D view comes from';
+
+  @override
+  String get promptLight => 'Click where the light comes from';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Type how far it comes from the right, in degrees, below zero for the left <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Type its direction in the plan, in degrees from X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Type how far it comes from above, in degrees <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Type how bright it is, in percent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Turn the drawing in 3D first.';
+
+  @override
+  String get noteLightBrightness =>
+      'The brightness has to be from 20 to 300 percent.';
+
+  @override
+  String get keywordBrightness => 'Brightness';
+
+  @override
+  String get keywordViewer => 'Viewer';
+
+  @override
+  String get keywordModel => 'Model';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -9321,4 +9411,49 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get finishPolished => 'Polished';
+
+  @override
+  String get commandLight => 'Light';
+
+  @override
+  String get helpLight => 'Choose where the light in the 3D view comes from';
+
+  @override
+  String get promptLight => 'Click where the light comes from';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Type how far it comes from the right, in degrees, below zero for the left <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Type its direction in the plan, in degrees from X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Type how far it comes from above, in degrees <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Type how bright it is, in percent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Turn the drawing in 3D first.';
+
+  @override
+  String get noteLightBrightness =>
+      'The brightness has to be from 20 to 300 percent.';
+
+  @override
+  String get keywordBrightness => 'Brightness';
+
+  @override
+  String get keywordViewer => 'Viewer';
+
+  @override
+  String get keywordModel => 'Model';
 }

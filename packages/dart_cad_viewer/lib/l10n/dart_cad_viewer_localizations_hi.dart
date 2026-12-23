@@ -3081,4 +3081,48 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'पॉलिश किया हुआ';
+
+  @override
+  String get commandLight => 'रोशनी';
+
+  @override
+  String get helpLight => 'चुनें कि 3D दृश्य में रोशनी कहाँ से आए';
+
+  @override
+  String get promptLight => 'क्लिक करें कि रोशनी कहाँ से आए';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'लिखें कि वह दाईं ओर से कितने अंश पर आए, बाईं ओर के लिए शून्य से कम <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'प्लान में उसकी दिशा लिखें, X से अंशों में <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'लिखें कि वह ऊपर से कितने अंश पर आए <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'चमक प्रतिशत में लिखें <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'पहले ड्रॉइंग को 3D में घुमाएँ।';
+
+  @override
+  String get noteLightBrightness => 'चमक 20 से 300 प्रतिशत के बीच होनी चाहिए।';
+
+  @override
+  String get keywordBrightness => 'चमक';
+
+  @override
+  String get keywordViewer => 'दर्शक';
+
+  @override
+  String get keywordModel => 'मॉडल';
 }

@@ -888,5 +888,17 @@
   "finishMatte": "Doff",
   "finishGlossy": "Mengilap",
   "finishBrushed": "Disikat",
-  "finishPolished": "Dipoles"
+  "finishPolished": "Dipoles",
+  "commandLight": "Cahaya",
+  "helpLight": "Pilih dari mana cahaya di tampilan 3D datang",
+  "promptLight": "Klik dari mana cahaya datang",
+  "promptLightSide": "Ketik seberapa jauh dari kanan, dalam derajat, di bawah nol untuk kiri <{angle}>",
+  "promptLightPlan": "Ketik arahnya pada denah, dalam derajat dari X <{angle}>",
+  "promptLightUp": "Ketik seberapa jauh dari atas, dalam derajat <{angle}>",
+  "promptLightBrightness": "Ketik kecerahannya, dalam persen <{percent}>",
+  "noteLightNoView": "Putar gambar dalam 3D dahulu.",
+  "noteLightBrightness": "Kecerahan harus antara 20 dan 300 persen.",
+  "keywordBrightness": "Kecerahan",
+  "keywordViewer": "Pengamat",
+  "keywordModel": "Model"
 }

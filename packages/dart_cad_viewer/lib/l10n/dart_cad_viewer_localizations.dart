@@ -5475,6 +5475,78 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Polished'**
   String get finishPolished;
+
+  /// Name of the LIGHT command: where the light in the 3D view comes from.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get commandLight;
+
+  /// Command list: what LIGHT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the light in the 3D view comes from'**
+  String get helpLight;
+
+  /// Command prompt (LIGHT). The light follows the pointer.
+  ///
+  /// In en, this message translates to:
+  /// **'Click where the light comes from'**
+  String get promptLight;
+
+  /// Command prompt (LIGHT). The angle is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how far it comes from the right, in degrees, below zero for the left <{angle}>'**
+  String promptLightSide(String angle);
+
+  /// Command prompt (LIGHT), for a light that stays with the model: an angle in the plan, from the X axis. The angle is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type its direction in the plan, in degrees from X <{angle}>'**
+  String promptLightPlan(String angle);
+
+  /// Command prompt (LIGHT). The angle is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how far it comes from above, in degrees <{angle}>'**
+  String promptLightUp(String angle);
+
+  /// Command prompt (LIGHT). The number is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how bright it is, in percent <{percent}>'**
+  String promptLightBrightness(String percent);
+
+  /// Note (LIGHT) without a 3D view.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the drawing in 3D first.'**
+  String get noteLightNoView;
+
+  /// Note (LIGHT) when the number is too small or too large.
+  ///
+  /// In en, this message translates to:
+  /// **'The brightness has to be from 20 to 300 percent.'**
+  String get noteLightBrightness;
+
+  /// Option (LIGHT): how bright the light is. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get keywordBrightness;
+
+  /// Option (LIGHT): the light moves with the viewer. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get keywordViewer;
+
+  /// Option (LIGHT): the light stays with the model when that is turned. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get keywordModel;
 }
 
 class _DartCadViewerLocalizationsDelegate

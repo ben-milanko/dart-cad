@@ -132,6 +132,10 @@ abstract interface class CadLens implements Listenable {
   CadSceneCut? get cut;
   set cut(CadSceneCut? cut);
 
+  /// Where the light on the parts comes from.
+  CadLight get light;
+  set light(CadLight light);
+
   /// The box round everything that shows, cut away or not: of the parts, if
   /// there are any. Null for nothing.
   CadBox? get modelBox;

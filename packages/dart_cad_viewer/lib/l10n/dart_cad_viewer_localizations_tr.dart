@@ -3082,4 +3082,49 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Cilalı';
+
+  @override
+  String get commandLight => 'Işık';
+
+  @override
+  String get helpLight => '3B görünümde ışığın nereden geldiğini seç';
+
+  @override
+  String get promptLight => 'Işığın geldiği yeri tıklayın';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Ne kadar sağdan geldiğini derece olarak yazın, sol için sıfırın altında <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Plandaki yönünü X’ten derece olarak yazın <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Ne kadar yukarıdan geldiğini derece olarak yazın <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Parlaklığını yüzde olarak yazın <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Önce çizimi 3B döndürün.';
+
+  @override
+  String get noteLightBrightness =>
+      'Parlaklık yüzde 20 ile 300 arasında olmalıdır.';
+
+  @override
+  String get keywordBrightness => 'Parlaklık';
+
+  @override
+  String get keywordViewer => 'İzleyici';
+
+  @override
+  String get keywordModel => 'Model';
 }

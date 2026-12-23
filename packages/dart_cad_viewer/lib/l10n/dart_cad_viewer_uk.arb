@@ -888,5 +888,17 @@
   "finishMatte": "Матова",
   "finishGlossy": "Глянцева",
   "finishBrushed": "Шліфована",
-  "finishPolished": "Полірована"
+  "finishPolished": "Полірована",
+  "commandLight": "Світло",
+  "helpLight": "Вибрати, звідки падає світло у 3D-вигляді",
+  "promptLight": "Клацніть, звідки падає світло",
+  "promptLightSide": "Введіть, наскільки воно падає справа, у градусах, менше нуля для лівого боку <{angle}>",
+  "promptLightPlan": "Введіть напрямок на плані, у градусах від X <{angle}>",
+  "promptLightUp": "Введіть, наскільки воно падає згори, у градусах <{angle}>",
+  "promptLightBrightness": "Введіть яскравість у відсотках <{percent}>",
+  "noteLightNoView": "Спочатку поверніть креслення у 3D.",
+  "noteLightBrightness": "Яскравість має бути від 20 до 300 відсотків.",
+  "keywordBrightness": "Яскравість",
+  "keywordViewer": "Спостерігач",
+  "keywordModel": "Модель"
 }

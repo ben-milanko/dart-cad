@@ -333,6 +333,10 @@ into the parts list and the title block of workshop drawings. The Realistic
 style shows parts in the colour of their material, with a finish: plain, matte,
 glossy, brushed or polished.
 
+`LIGHT` chooses where the light in the 3D view comes from: point at the place,
+or type angles. It moves with you, or stays with the model, and its brightness
+can be set. The drawing itself doesn't change.
+
 ## Parts and history
 
 A drawing with 3D parts has a tree of them on the left: every part, the steps it
