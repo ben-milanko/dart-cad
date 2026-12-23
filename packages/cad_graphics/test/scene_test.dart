@@ -691,6 +691,74 @@ void main() {
     },
   );
 
+  test('a shallow edge of a part is sharp, and a curve beside it smooth', () {
+    // Along Y: flat, down by 11 degrees (a chamfer), then a curve in three
+    // steps of 10 degrees that starts as steep as the chamfer.
+    final xs = <double>[0, 20, 30], zs = <double>[0, 0, -2];
+    final start = math.atan2(2, 10);
+    for (var i = 0; i < 3; i++) {
+      final a = start + (i + 0.5) * math.pi / 18;
+      xs.add(xs.last + 3 * math.cos(a));
+      zs.add(zs.last - 3 * math.sin(a));
+    }
+    // Side 1 of a face is where it meets the next.
+    CadFace strip(int i, {required bool triangle}) {
+      CadVec3 at(int i, double y) => CadVec3(xs[i], y, zs[i]);
+      final before = i > 1 ? 1 : 0, after = i > 0 && i < 4 ? 1 : 0;
+      return triangle
+          ? CadFace(
+              _p,
+              corners: [at(i, 0), at(i + 1, 0), at(i + 1, 9), at(i + 1, 9)],
+              hiddenEdges: after << 1 | 4 | 8,
+            )
+          : CadFace(
+              _p,
+              corners: [at(i, 0), at(i + 1, 9), at(i, 9), at(i, 9)],
+              hiddenEdges: 1 | 4 | before << 3,
+            );
+    }
+
+    CadScene scene(String? source) => CadScene.of(
+      CadDrawing(
+        blocks: {
+          'B': CadBlock(
+            'B',
+            source: source,
+            entities: [
+              for (var i = 0; i < 5; i++) ...[
+                strip(i, triangle: true),
+                strip(i, triangle: false),
+              ],
+            ],
+          ),
+        },
+        modelSpace: const [
+          CadInsert(_p, block: 'B', position: CadVec3.zero, scale: _unit),
+        ],
+      ),
+    );
+
+    /// The directions that corners at [x] are shaded in, as angles.
+    Set<int> at(CadScene s, double x) => {
+      for (var i = 0; i < s.faces.length; i++)
+        if ((s.origin.x + s.corners[s.faces[i] * 3] - x).abs() < 1e-9)
+          (math.atan2(s.normals[i * 3].abs(), s.normals[i * 3 + 2].abs()) *
+                  180 /
+                  math.pi)
+              .round(),
+    };
+    // As good as one: unsmoothed, the steps of the curve are 10 apart.
+    int spread(Set<int> all) => all.reduce(math.max) - all.reduce(math.min);
+    final ours = scene('{}');
+    expect(at(ours, 0), {0});
+    expect(at(ours, 20), {0, 11}, reason: 'sharp, though shallow');
+    expect(spread(at(ours, xs[3])), lessThan(6), reason: 'within the curve');
+    expect(spread(at(ours, xs[4])), lessThan(6));
+    expect(spread(at(ours, 30)), lessThan(6), reason: 'into the curve');
+    // Other programs hide what they like: all of it looks smooth.
+    expect(spread(at(scene(null), 20)), lessThan(6));
+  });
+
   test('faces drawn one by one in a block are one smooth skin', () {
     CadFace strip(double a, double b) {
       CadVec3 at(double t, double y) =>
