@@ -375,6 +375,31 @@ void main() {
     expect((await t.runAsync(OpenSession.load))!.paths, [two]);
   });
 
+  testWidgets('a last file that can\'t be read keeps its tab', (t) async {
+    setWindow(t, const Size(1400, 900));
+    final one = dxf('one.dxf', 1), two = dxf('two.dxf', 2);
+    final session = SessionWindow.memory([one, two], two);
+    // Not gone, but not to be read either.
+    File(two).deleteSync();
+    Directory(two).createSync();
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), session: session),
+    );
+    await waitFor(t, find.textContaining('Could not read two.dxf'));
+    expect(titles(t), ['one.dxf', 'two.dxf']);
+    expect(session.paths, [one, two]);
+
+    // Shown again once it is back, it opens.
+    await t.tap(tab('one.dxf'));
+    await waitFor(t, find.byType(CadView));
+    Directory(two).deleteSync();
+    dxf('two.dxf', 2);
+    await t.tap(tab('two.dxf'));
+    await waitFor(t, find.byType(CadView));
+    expect(controllerOf(t).entities, hasLength(2));
+    expect(find.textContaining('Could not read'), findsNothing);
+  });
+
   testWidgets('files opened together are all kept within reach', (t) async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
