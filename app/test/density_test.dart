@@ -1,0 +1,105 @@
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/properties_panel.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+/// Runs [body] with the app on [platform].
+void _on(
+  String name,
+  TargetPlatform platform,
+  Future<void> Function(WidgetTester t, CadViewController c) body,
+) => testWidgets(name, (t) async {
+  debugDefaultTargetPlatformOverride = platform;
+  try {
+    await body(t, await newDrawing(t));
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+  }
+});
+
+double _rowStep(WidgetTester t) =>
+    t.getCenter(find.text('Start Y')).dy - t.getCenter(find.text('Start X')).dy;
+
+void main() {
+  test('sizes by platform', () {
+    for (final p in TargetPlatform.values) {
+      final touch = const {
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+        TargetPlatform.fuchsia,
+      }.contains(p);
+      expect(CadDensity.forPlatform(p).dense, !touch);
+    }
+  });
+
+  _on('dense with a mouse', TargetPlatform.windows, (t, c) async {
+    const sizes = CadDensity.desktop;
+    c.addEntities([line(0, 0, 10, 10)]);
+    c.select([c.entities.first]);
+    await settle(t);
+    expect(_rowStep(t), sizes.row);
+    expect(t.getSize(find.byType(AppBar)).height, sizes.topBar);
+    expect(
+      t.getSize(find.widgetWithIcon(IconButton, Icons.fit_screen)),
+      Size.square(sizes.button),
+    );
+    expect(t.getSize(find.byType(SegmentedButton<int>)).height, sizes.button);
+    await t.tap(find.text('Layers'));
+    await settle(t);
+    expect(
+      t.getSize(find.byType(Checkbox).first).height,
+      lessThanOrEqualTo(sizes.button),
+    );
+  });
+
+  _on('roomy for fingers', TargetPlatform.android, (t, c) async {
+    c.addEntities([line(0, 0, 10, 10)]);
+    c.select([c.entities.first]);
+    await settle(t);
+    expect(_rowStep(t), greaterThanOrEqualTo(CadDensity.touch.row));
+    expect(t.getSize(find.byType(AppBar)).height, CadDensity.touch.topBar);
+  });
+
+  _on('a tick box for a mouse', TargetPlatform.windows, (t, c) async {
+    c.addEntities([
+      CadPolyline(
+        const CadEntityProps(),
+        vertices: const [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 10),
+        ],
+      ),
+    ]);
+    c.select([c.entities.first]);
+    await settle(t);
+    await t.tap(
+      find.descendant(
+        of: find.byType(PropertiesPanel),
+        matching: find.byType(Checkbox),
+      ),
+    );
+    await settle(t);
+    expect((c.entities.first as CadPolyline).closed, isTrue);
+  });
+
+  _on('layout tabs never run into the text', TargetPlatform.windows, (
+    t,
+    c,
+  ) async {
+    for (var i = 0; i < 12; i++) {
+      c.newLayout();
+    }
+    await settle(t);
+    final tabs = find.ancestor(
+      of: find.text('Model'),
+      matching: find.byType(SingleChildScrollView),
+    );
+    final text = find.textContaining('layer');
+    expect(t.getRect(tabs.first).right, lessThan(t.getRect(text.last).left));
+  });
+}

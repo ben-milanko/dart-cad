@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Grijstinten",
   "styleXRay": "Röntgen",
   "styleSketchy": "Schetsmatig",
-  "styleNeedsViewport": "Selecteer eerst een viewport."
+  "styleNeedsViewport": "Selecteer eerst een viewport.",
+  "editPart": "Onderdeel bewerken",
+  "turnOffLayer": "Uitschakelen"
 }

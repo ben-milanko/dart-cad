@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Nuansa abu-abu",
   "styleXRay": "Sinar-X",
   "styleSketchy": "Sketsa",
-  "styleNeedsViewport": "Pilih viewport terlebih dahulu."
+  "styleNeedsViewport": "Pilih viewport terlebih dahulu.",
+  "editPart": "Edit komponen",
+  "turnOffLayer": "Matikan"
 }

@@ -1751,4 +1751,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Sélectionnez d\'abord une fenêtre.';
+
+  @override
+  String get editPart => 'Modifier la pièce';
+
+  @override
+  String get turnOffLayer => 'Désactiver';
 }

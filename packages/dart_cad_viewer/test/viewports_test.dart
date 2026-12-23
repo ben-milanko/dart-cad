@@ -771,6 +771,14 @@ void main() {
       c.setPaper(c.layout!, 210, 297);
       expect(c.paper!.sheet.width, 210);
       expect(c.paper!.printable.minX, 0);
+      // The view lays out again, and shows all of the new sheet.
+      c.attachViewport(c.viewportSize);
+      final sheet = c.paper!.sheet;
+      final top = c.toScreen(Offset(sheet.minX, sheet.maxY));
+      final bottom = c.toScreen(Offset(sheet.maxX, sheet.minY));
+      expect(top.dy, greaterThan(0));
+      expect(bottom.dy, lessThan(c.viewportSize.height));
+      expect((top.dx + bottom.dx) / 2, closeTo(c.viewportSize.width / 2, 1));
       c
         ..undo()
         ..undo();

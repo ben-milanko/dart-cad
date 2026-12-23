@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Shades of grey",
   "styleXRay": "X-ray",
   "styleSketchy": "Sketchy",
-  "styleNeedsViewport": "Select a viewport first."
+  "styleNeedsViewport": "Select a viewport first.",
+  "editPart": "Edit part",
+  "turnOffLayer": "Turn off"
 }

@@ -478,5 +478,7 @@
   "styleShadesOfGray": "धूसर रंग",
   "styleXRay": "एक्स-रे",
   "styleSketchy": "रेखाचित्र",
-  "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।"
+  "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।",
+  "editPart": "पुर्ज़ा संपादित करें",
+  "turnOffLayer": "बंद करें"
 }

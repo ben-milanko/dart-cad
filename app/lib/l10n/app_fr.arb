@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Niveaux de gris",
   "styleXRay": "Rayons X",
   "styleSketchy": "Esquisse",
-  "styleNeedsViewport": "Sélectionnez d'abord une fenêtre."
+  "styleNeedsViewport": "Sélectionnez d'abord une fenêtre.",
+  "editPart": "Modifier la pièce",
+  "turnOffLayer": "Désactiver"
 }

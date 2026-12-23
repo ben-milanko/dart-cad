@@ -1711,4 +1711,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'เลือกวิวพอร์ตก่อน';
+
+  @override
+  String get editPart => 'แก้ไขชิ้นงาน';
+
+  @override
+  String get turnOffLayer => 'ปิด';
 }

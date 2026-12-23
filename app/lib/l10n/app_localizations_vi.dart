@@ -1721,4 +1721,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Hãy chọn một khung nhìn trước.';
+
+  @override
+  String get editPart => 'Sửa chi tiết';
+
+  @override
+  String get turnOffLayer => 'Tắt';
 }

@@ -478,5 +478,7 @@
   "styleShadesOfGray": "تدرجات الرمادي",
   "styleXRay": "أشعة سينية",
   "styleSketchy": "رسم يدوي",
-  "styleNeedsViewport": "حدد إطار عرض أولاً."
+  "styleNeedsViewport": "حدد إطار عرض أولاً.",
+  "editPart": "تحرير القطعة",
+  "turnOffLayer": "إيقاف"
 }

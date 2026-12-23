@@ -6,8 +6,10 @@ import 'package:cad_model/cad_model.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'sheet_metal.dart';
+import 'solid.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
+import 'solid_outline.dart';
 
 /// Drawing units in a millimetre; drawings without units count as mm.
 double unitsPerMm(CadUnits units) => switch (units) {
@@ -205,6 +207,19 @@ class PartSource {
     return null;
   }
 
+  /// The solids that [mesh] is of, for views of it to have exact outlines.
+  /// Null for sheet metal. They lie as on the part's own page, whatever the
+  /// [frame].
+  RoundSides? get rounds {
+    final all = solids?.map((s) => s.build()).toList();
+    if (all == null) return null;
+    final fine = 0.02 * unitsPerMm(units);
+    return RoundSides(
+      all,
+      tolerance: all.map((s) => _finenessOf(s, fine)).fold(0, math.max),
+    );
+  }
+
   /// A block of this part, as faces that draw only the part's real edges.
   /// Null when it isn't a part itself.
   CadBlock? block(
@@ -222,11 +237,11 @@ class PartSource {
 /// take forever.
 TriMesh meshFeature(SolidFeature s, {required double tolerance}) {
   final solid = s.build();
-  return meshSolid(
-    solid,
-    tolerance: math.max(tolerance, solid.bounds.diagonal / 5000),
-  );
+  return meshSolid(solid, tolerance: _finenessOf(solid, tolerance));
 }
+
+double _finenessOf(Solid s, double tolerance) =>
+    math.max(tolerance, s.bounds.diagonal / 5000);
 
 /// The triangles of [m] as faces, showing only its edges worth drawing.
 List<CadFace> meshFaces(TriMesh m, CadEntityProps props) {
