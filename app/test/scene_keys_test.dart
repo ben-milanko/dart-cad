@@ -97,6 +97,9 @@ void main() {
       await select();
       await _press(t, LogicalKeyboardKey.keyC, hold: hold);
       await _press(t, LogicalKeyboardKey.keyV, hold: hold);
+      expect(c.command?.name, 'PASTECLIP');
+      await t.tapAt(t.getCenter(view));
+      await _draw(t);
       expect(c.entities, hasLength(2), reason: 'paste');
       await _press(t, LogicalKeyboardKey.keyA, hold: hold);
       expect(c.selection, hasLength(2), reason: 'select all');

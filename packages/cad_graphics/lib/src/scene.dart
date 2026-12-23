@@ -34,6 +34,11 @@ class CadSceneItem {
   double _minY = double.infinity, _maxY = double.negativeInfinity;
   double _minZ = double.infinity, _maxZ = double.negativeInfinity;
 
+  /// For a [CadScanSkin], from the points of the scan to the coordinates
+  /// here, relative to [CadScene.origin].
+  CadMatrix? get scanMatrix => _scanMatrix;
+  CadMatrix? _scanMatrix;
+
   /// Its box, relative to [CadScene.origin]; empty when [low] is past
   /// [high].
   CadVec3 get low => CadVec3(_minX, _minY, _minZ);
@@ -209,6 +214,8 @@ class _SceneBuilder {
       switch (p) {
         case CadSkin(:final points) when points.isNotEmpty:
           return points.first;
+        case CadScanSkin(:final matrix):
+          return matrix.map(CadVec3.zero);
         case CadClipGroup(:final children) when children.isNotEmpty:
           return _originOf(children);
         case CadStroke(:final spatial?) || CadSegments(:final spatial?):
@@ -261,6 +268,8 @@ class _SceneBuilder {
           _end(item);
         case CadSkin():
           _skin(p);
+        case CadScanSkin():
+          _scan(p);
         case CadFill(:final spatial?):
           final item = _start(p, false);
           for (final ring in spatial.lines) {
@@ -394,6 +403,24 @@ class _SceneBuilder {
     }
     final n = p.length ~/ 3;
     return _isOutside(x / n, y / n);
+  }
+
+  void _scan(CadScanSkin p) {
+    final item = _start(p, false);
+    final m = item._scanMatrix =
+        CadMatrix.translation(-_ox, -_oy, -_oz) * p.matrix;
+    for (final c in p.scan.cells) {
+      final a = c.low, b = c.high;
+      for (final x in [a.x, b.x]) {
+        for (final y in [a.y, b.y]) {
+          for (final z in [a.z, b.z]) {
+            final q = m.map(CadVec3(x, y, z));
+            item._grow(q.x, q.y, q.z);
+          }
+        }
+      }
+    }
+    _end(item);
   }
 
   /// Pieces of a surface that meet at less than this look like one curve.

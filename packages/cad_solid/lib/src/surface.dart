@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'frame.dart';
 
 /// An exact, unbounded surface that a face of a solid lies on.
@@ -28,6 +29,9 @@ sealed class Surface {
   CadVec3 fromChart(CadVec3 q);
 
   Surface moved(Frame3 m);
+
+  /// The one point where it has no normal, if there is one.
+  CadVec3? get tip => null;
 
   /// The nearest point on the surface.
   CadVec3 project(CadVec3 p) => p - normal(p) * distance(p);
@@ -116,6 +120,7 @@ class ConeSurface extends RevolvedSurface {
 
   double get _sin => math.sin(slope.abs());
 
+  @override
   CadVec3 get tip => frame.at(0, 0, -radius / math.tan(slope));
 
   @override
@@ -482,4 +487,130 @@ class BendEndSurface extends Surface {
     flare: flare,
     miter: miter,
   );
+}
+
+/// What [curve], in the XY plane of the [frame], covers when it is moved along
+/// Z. The normal is on its right.
+class ExtrudedSurface extends Surface {
+  ExtrudedSurface(super.frame, this.curve);
+
+  final BSpline curve;
+
+  /// Chart units for each unit of the curve's parameter.
+  late final double _pace = curve.length / (curve.to - curve.from);
+
+  double _foot(CadVec3 local) => curve.nearest(CadVec3(local.x, local.y));
+
+  static CadVec3 _right(CadVec3 v) => CadVec3(v.y, -v.x).normalized();
+
+  @override
+  double distance(CadVec3 p) {
+    final l = frame.local(p);
+    final (c, v, _) = curve.at(_foot(l));
+    return (CadVec3(l.x, l.y) - c).dot(_right(v));
+  }
+
+  @override
+  CadVec3 normal(CadVec3 p) =>
+      frame.moveVector(_right(curve.at(_foot(frame.local(p))).$2));
+
+  @override
+  CadVec3 toChart(CadVec3 p) {
+    final l = frame.local(p);
+    return CadVec3((_foot(l) - curve.from) * _pace, l.z);
+  }
+
+  @override
+  CadVec3 fromChart(CadVec3 q) {
+    final p = curve.at(curve.from + q.x / _pace).$1;
+    return frame.at(p.x, p.y, q.y);
+  }
+
+  @override
+  ExtrudedSurface moved(Frame3 m) => ExtrudedSurface(m.moveFrame(frame), curve);
+}
+
+/// What [curve] covers when it is turned about the [frame]'s Z axis. It has
+/// the distance from the axis as x and the height as y, and can touch the
+/// axis at one end. The normal is on its right.
+class TurnedSurface extends Surface {
+  TurnedSurface(super.frame, this.curve);
+
+  final BSpline curve;
+
+  late final double _pace = curve.length / (curve.to - curve.from);
+
+  /// Which end is on the axis: -1 for the start, 1 for the end, 0 for none.
+  late final int _pole = curve.start.x == 0
+      ? -1
+      : curve.end.x == 0
+      ? 1
+      : 0;
+
+  bool get hasPole => _pole != 0;
+
+  /// How wide a radian is in the chart, without an end on the axis.
+  late final double wide =
+      curve.poles.fold(0.0, (s, p) => s + p.x) / curve.poles.length;
+
+  @override
+  late final CadVec3? tip = () {
+    if (_pole == 0) return null;
+    final end = _pole < 0 ? curve.from : curve.to;
+    final (p, v, _) = curve.at(end);
+    // Smooth where it reaches the axis square to it.
+    if (v.y.abs() < 1e-9 * v.length) return null;
+    return frame.at(0, 0, p.y);
+  }();
+
+  /// Distance from the axis and height along it.
+  CadVec3 _profile(CadVec3 local) =>
+      CadVec3(math.sqrt(local.x * local.x + local.y * local.y), local.z);
+
+  @override
+  double distance(CadVec3 p) {
+    final q = _profile(frame.local(p));
+    final (c, v, _) = curve.at(curve.nearest(q));
+    return (q - c).dot(ExtrudedSurface._right(v));
+  }
+
+  @override
+  CadVec3 normal(CadVec3 p) {
+    final l = frame.local(p), q = _profile(l);
+    final n = ExtrudedSurface._right(curve.at(curve.nearest(q)).$2);
+    return frame.moveVector(
+      q.x == 0
+          ? CadVec3(n.x, 0, n.y).normalized()
+          : CadVec3(n.x * l.x / q.x, n.x * l.y / q.x, n.y),
+    );
+  }
+
+  // Angle and way along the curve, or seen along the axis when it reaches
+  // that.
+  @override
+  CadVec3 toChart(CadVec3 p) {
+    final l = frame.local(p), turn = math.atan2(l.y, l.x);
+    final u = curve.nearest(_profile(l));
+    if (_pole == 0) return CadVec3(turn * wide, (u - curve.from) * _pace);
+    final r = math.max(0.0, _pole < 0 ? u - curve.from : curve.to - u) * _pace;
+    return CadVec3(r * math.cos(turn), _pole * r * math.sin(turn));
+  }
+
+  @override
+  CadVec3 fromChart(CadVec3 q) {
+    final double turn, u;
+    if (_pole == 0) {
+      turn = q.x / wide;
+      u = curve.from + q.y / _pace;
+    } else {
+      turn = math.atan2(_pole * q.y, q.x);
+      final r = math.sqrt(q.x * q.x + q.y * q.y) / _pace;
+      u = _pole < 0 ? curve.from + r : curve.to - r;
+    }
+    final p = curve.at(u).$1;
+    return frame.at(p.x * math.cos(turn), p.x * math.sin(turn), p.y);
+  }
+
+  @override
+  TurnedSurface moved(Frame3 m) => TurnedSurface(m.moveFrame(frame), curve);
 }

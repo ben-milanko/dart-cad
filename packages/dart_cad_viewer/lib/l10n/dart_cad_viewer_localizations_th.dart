@@ -333,6 +333,39 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandMove => 'ย้าย';
 
   @override
+  String get commandCut => 'ตัด';
+
+  @override
+  String get commandCopyBase => 'คัดลอกพร้อมจุดฐาน';
+
+  @override
+  String get commandPaste => 'วาง';
+
+  @override
+  String get commandPasteOriginal => 'วางที่พิกัดเดิม';
+
+  @override
+  String get keywordOriginal => 'ตำแหน่งเดิม';
+
+  @override
+  String get noteClipboardEmpty => 'ยังไม่ได้คัดลอกอะไร';
+
+  @override
+  String get helpCopyclip => 'คัดลอกวัตถุไปยังคลิปบอร์ด';
+
+  @override
+  String get helpCutclip => 'ย้ายวัตถุไปยังคลิปบอร์ด';
+
+  @override
+  String get helpCopybase => 'คัดลอกวัตถุไปยังคลิปบอร์ดพร้อมจุดฐาน';
+
+  @override
+  String get helpPasteclip => 'วางสิ่งที่คัดลอกไว้ที่ตัวชี้';
+
+  @override
+  String get helpPasteorig => 'วางสิ่งที่คัดลอกไว้ที่ตำแหน่งเดิม';
+
+  @override
   String get commandCopy => 'คัดลอก';
 
   @override
@@ -1925,10 +1958,6 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       'เลือกทรงตันที่ต้องการนำมารวม (กด Enter เมื่อเสร็จ)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'เลือกทรงตันที่จะถูกตัด (กด Enter เมื่อเสร็จ)';
-
-  @override
   String get promptSolidsToCutAway =>
       'เลือกทรงตันที่ต้องการตัดออก (กด Enter เมื่อเสร็จ)';
 
@@ -1953,4 +1982,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'ซ่อนเลเยอร์ทั้งหมด';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'เลือกทรงตันหรือชิ้นส่วนโลหะแผ่นหนึ่งชิ้นที่จะถูกตัด (กด Enter เมื่อเสร็จ)';
+
+  @override
+  String get noteSheetAlone =>
+      'โลหะแผ่นตัดได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
 }

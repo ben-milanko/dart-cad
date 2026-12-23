@@ -68,6 +68,7 @@ BendTrace? traceBends(
     for (var base = 0; base < pieces.length; base++) {
       for (final trace in tracer.from(base, steps, turned: turned)) {
         final found = trace.bends.values.fold(0, (n, b) => n + b.length);
+        if (found == 0) continue;
         final moved = trace.motion.origin.length;
         // A single edge would be on any bend that way, if it was moved.
         if (!turned &&

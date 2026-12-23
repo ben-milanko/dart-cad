@@ -761,6 +761,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetProblemHoleNearBend => '有孔离折弯太近，会变形。';
 
   @override
+  String get sheetSquared => '此零件的侧壁在转角处沿板厚斜切相接。这里改为垂直切断，宽度与内侧相同。';
+
+  @override
   String sheetCantMake(String reason) {
     return '无法制作：$reason';
   }
@@ -1709,9 +1712,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetOtherStep => '无法在此更改';
 
   @override
-  String get sheetToolbar => '钣金工具栏';
-
-  @override
   String get snapNextPoint => '下一点的捕捉';
 
   @override
@@ -1853,6 +1853,289 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidThroughAll => '完全贯穿';
+
+  @override
+  String get assemblyFits => '配合';
+
+  @override
+  String get assemblyRemoveFit => '删除配合';
+
+  @override
+  String get assemblyFixed => '固定位置';
+
+  @override
+  String get photoTitle => '描摹照片';
+
+  @override
+  String get photoSheet => '标记纸';
+
+  @override
+  String get photoFile => '照片';
+
+  @override
+  String get photoStepPrint => '按实际大小打印标记纸。';
+
+  @override
+  String get photoStepLay => '将零件平放在方块之间，使用来自四周的柔和光线。浓重的阴影会使边缘偏移。';
+
+  @override
+  String get photoStepTake => '从上方拍照，让所有方块都在画面中。';
+
+  @override
+  String get photoRulerAcross => '尺子，横向';
+
+  @override
+  String get photoRulerDown => '尺子，纵向';
+
+  @override
+  String get photoRulerHelp => '打印机很少完全保持尺寸。请测量两条打印的线，并输入尺子的读数。';
+
+  @override
+  String get photoEdge => '边缘深浅';
+
+  @override
+  String get photoRound => '尺寸取整到';
+
+  @override
+  String get photoLeaveOut => '单击孔可将其排除。';
+
+  @override
+  String get photoMakePart => '创建钣金零件';
+
+  @override
+  String get photoPlace => '添加到图形';
+
+  @override
+  String get photoUnreadable => '无法在此打开这张图片。请尝试 JPEG 或 PNG。';
+
+  @override
+  String get photoNoSheet => '未找到标记纸。至少要有四个方块清晰且完整可见。';
+
+  @override
+  String get photoNotFlat => '方块对不齐。请将纸放平后重新拍照。';
+
+  @override
+  String get photoNoPart => '纸上未找到零件。请尝试调整边缘深浅。';
+
+  @override
+  String get photoCutOff => '零件盖住了方块。请使用更大的纸，或将零件移到中间。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
+
+  @override
+  String get scanOpen => '打开';
+
+  @override
+  String get scanUnits => '文件中的单位';
+
+  @override
+  String get scanUp => '向上';
+
+  @override
+  String scanSize(String size) {
+    return '尺寸：$size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '点太多，因此每 $countString 个点显示 1 个。';
+  }
+
+  @override
+  String get scanCompressed => '无法打开压缩的 LAZ 扫描。请导出为 LAS。';
+
+  @override
+  String get scanEmpty => '文件中没有点。';
+
+  @override
+  String get scanUnreadable => '文件已损坏，或不是 DartCAD 支持的扫描类型。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '请将此扫描与图纸放在同一文件夹中：$files';
+  }
+
+  @override
+  String get ribbonHome => '默认';
+
+  @override
+  String get ribbonInsert => '插入';
+
+  @override
+  String get ribbonAnnotate => '注释';
+
+  @override
+  String get ribbonView => '视图';
+
+  @override
+  String get ribbonOutput => '输出';
+
+  @override
+  String get ribbonLayout => '布局';
+
+  @override
+  String get ribbonBlock => '块编辑器';
+
+  @override
+  String get ribbonCollapse => '折叠功能区';
+
+  @override
+  String get ribbonExpand => '展开功能区';
+
+  @override
+  String get ribbonSelection => '选择';
+
+  @override
+  String get ribbonUtilities => '实用工具';
+
+  @override
+  String get ribbonClipboard => '剪贴板';
+
+  @override
+  String get ribbonMarkup => '标记';
+
+  @override
+  String get ribbonCombine => '组合';
+
+  @override
+  String get ribbonEdges => '边';
+
+  @override
+  String get ribbonNavigate => '导航';
+
+  @override
+  String get ribbonViewports => '视口';
+
+  @override
+  String get toolPolarArray => '环形阵列';
+
+  @override
+  String get toolDimLinear => '线性';
+
+  @override
+  String get toolDimAligned => '对齐';
+
+  @override
+  String get toolDimOrdinate => '坐标标注';
+
+  @override
+  String get toolDimContinue => '连续';
+
+  @override
+  String get toolDimBaseline => '基线';
+
+  @override
+  String get toolLayerIsolate => '隔离图层';
+
+  @override
+  String get toolLayerRestore => '恢复图层';
+
+  @override
+  String get toolLayerOff => '关闭图层';
+
+  @override
+  String get toolCopyClip => '复制到剪贴板';
+
+  @override
+  String get toolList => '列表';
+
+  @override
+  String get toolCoordinates => '坐标';
+
+  @override
+  String get toolFind => '查找';
+
+  @override
+  String get toolNewLayout => '新建布局';
+
+  @override
+  String get toolModelSpace => '视口中的模型';
+
+  @override
+  String get toolFilletEdge => '圆角边';
+
+  @override
+  String get toolChamferEdge => '倒角边';
+
+  @override
+  String get ribbonBends => '折弯';
+
+  @override
+  String get ribbonCutouts => '孔和冲压';
+
+  @override
+  String get ribbonCustomize => '自定义功能区';
+
+  @override
+  String get ribbonCustomizeHint => '将工具和分组拖到所需位置，或双击工具以添加。';
+
+  @override
+  String get ribbonFindTool => '查找工具';
+
+  @override
+  String get ribbonAdd => '添加到功能区';
+
+  @override
+  String get ribbonRemove => '从功能区移除';
+
+  @override
+  String get ribbonLarge => '大按钮';
+
+  @override
+  String get ribbonMoveUp => '上移';
+
+  @override
+  String get ribbonMoveDown => '下移';
+
+  @override
+  String get ribbonNewTab => '新选项卡';
+
+  @override
+  String get ribbonNewGroup => '新分组';
+
+  @override
+  String get ribbonShowTab => '显示此选项卡';
+
+  @override
+  String get ribbonHideTab => '隐藏此选项卡';
+
+  @override
+  String get ribbonReset => '恢复标准设置';
 
   @override
   String get moveToNewWindow => '移至新窗口';
@@ -2615,6 +2898,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProblemHoleNearBend => '有孔離折彎太近，會變形。';
+
+  @override
+  String get sheetSquared => '此零件的側壁在轉角處沿板厚斜切相接。這裡改為垂直切斷，寬度與內側相同。';
 
   @override
   String sheetCantMake(String reason) {
@@ -3565,9 +3851,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetOtherStep => '無法在此變更';
 
   @override
-  String get sheetToolbar => '鈑金工具列';
-
-  @override
   String get snapNextPoint => '下一點的鎖點';
 
   @override
@@ -3709,6 +3992,289 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidThroughAll => '完全貫穿';
+
+  @override
+  String get assemblyFits => '配合';
+
+  @override
+  String get assemblyRemoveFit => '移除配合';
+
+  @override
+  String get assemblyFixed => '固定位置';
+
+  @override
+  String get photoTitle => '描摹照片';
+
+  @override
+  String get photoSheet => '標記紙';
+
+  @override
+  String get photoFile => '照片';
+
+  @override
+  String get photoStepPrint => '按實際大小列印標記紙。';
+
+  @override
+  String get photoStepLay => '將零件平放在方塊之間，使用來自四周的柔和光線。濃重的陰影會使邊緣偏移。';
+
+  @override
+  String get photoStepTake => '從上方拍照，讓所有方塊都在畫面中。';
+
+  @override
+  String get photoRulerAcross => '尺，橫向';
+
+  @override
+  String get photoRulerDown => '尺，縱向';
+
+  @override
+  String get photoRulerHelp => '印表機很少完全保持尺寸。請測量兩條列印的線，並輸入尺的讀數。';
+
+  @override
+  String get photoEdge => '邊緣深淺';
+
+  @override
+  String get photoRound => '尺寸取整至';
+
+  @override
+  String get photoLeaveOut => '按一下孔可將其排除。';
+
+  @override
+  String get photoMakePart => '建立鈑金零件';
+
+  @override
+  String get photoPlace => '加入圖面';
+
+  @override
+  String get photoUnreadable => '無法在此開啟這張圖片。請嘗試 JPEG 或 PNG。';
+
+  @override
+  String get photoNoSheet => '找不到標記紙。至少要有四個方塊清晰且完整可見。';
+
+  @override
+  String get photoNotFlat => '方塊對不齊。請將紙放平後重新拍照。';
+
+  @override
+  String get photoNoPart => '紙上找不到零件。請嘗試調整邊緣深淺。';
+
+  @override
+  String get photoCutOff => '零件蓋住了方塊。請使用更大的紙，或將零件移到中間。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
+
+  @override
+  String get scanOpen => '開啟';
+
+  @override
+  String get scanUnits => '檔案中的單位';
+
+  @override
+  String get scanUp => '向上';
+
+  @override
+  String scanSize(String size) {
+    return '尺寸：$size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '點太多，因此每 $countString 個點顯示 1 個。';
+  }
+
+  @override
+  String get scanCompressed => '無法開啟壓縮的 LAZ 掃描。請匯出為 LAS。';
+
+  @override
+  String get scanEmpty => '檔案中沒有點。';
+
+  @override
+  String get scanUnreadable => '檔案已損毀，或不是 DartCAD 支援的掃描類型。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '請將此掃描與圖面放在同一資料夾中：$files';
+  }
+
+  @override
+  String get ribbonHome => '常用';
+
+  @override
+  String get ribbonInsert => '插入';
+
+  @override
+  String get ribbonAnnotate => '註解';
+
+  @override
+  String get ribbonView => '檢視';
+
+  @override
+  String get ribbonOutput => '輸出';
+
+  @override
+  String get ribbonLayout => '配置';
+
+  @override
+  String get ribbonBlock => '圖塊編輯器';
+
+  @override
+  String get ribbonCollapse => '收合功能區';
+
+  @override
+  String get ribbonExpand => '展開功能區';
+
+  @override
+  String get ribbonSelection => '選取';
+
+  @override
+  String get ribbonUtilities => '公用程式';
+
+  @override
+  String get ribbonClipboard => '剪貼簿';
+
+  @override
+  String get ribbonMarkup => '標記';
+
+  @override
+  String get ribbonCombine => '組合';
+
+  @override
+  String get ribbonEdges => '邊';
+
+  @override
+  String get ribbonNavigate => '導覽';
+
+  @override
+  String get ribbonViewports => '視埠';
+
+  @override
+  String get toolPolarArray => '環形陣列';
+
+  @override
+  String get toolDimLinear => '線性';
+
+  @override
+  String get toolDimAligned => '對齊';
+
+  @override
+  String get toolDimOrdinate => '座標式標註';
+
+  @override
+  String get toolDimContinue => '連續式';
+
+  @override
+  String get toolDimBaseline => '基線式';
+
+  @override
+  String get toolLayerIsolate => '隔離圖層';
+
+  @override
+  String get toolLayerRestore => '還原圖層';
+
+  @override
+  String get toolLayerOff => '關閉圖層';
+
+  @override
+  String get toolCopyClip => '複製到剪貼簿';
+
+  @override
+  String get toolList => '清單';
+
+  @override
+  String get toolCoordinates => '座標';
+
+  @override
+  String get toolFind => '尋找';
+
+  @override
+  String get toolNewLayout => '新增配置';
+
+  @override
+  String get toolModelSpace => '視埠中的模型';
+
+  @override
+  String get toolFilletEdge => '圓角邊';
+
+  @override
+  String get toolChamferEdge => '倒角邊';
+
+  @override
+  String get ribbonBends => '折彎';
+
+  @override
+  String get ribbonCutouts => '孔與沖壓';
+
+  @override
+  String get ribbonCustomize => '自訂功能區';
+
+  @override
+  String get ribbonCustomizeHint => '將工具和區段拖到所需位置，或按兩下工具以加入。';
+
+  @override
+  String get ribbonFindTool => '尋找工具';
+
+  @override
+  String get ribbonAdd => '加入功能區';
+
+  @override
+  String get ribbonRemove => '從功能區移除';
+
+  @override
+  String get ribbonLarge => '大按鈕';
+
+  @override
+  String get ribbonMoveUp => '上移';
+
+  @override
+  String get ribbonMoveDown => '下移';
+
+  @override
+  String get ribbonNewTab => '新頁籤';
+
+  @override
+  String get ribbonNewGroup => '新區段';
+
+  @override
+  String get ribbonShowTab => '顯示此頁籤';
+
+  @override
+  String get ribbonHideTab => '隱藏此頁籤';
+
+  @override
+  String get ribbonReset => '還原為標準';
 
   @override
   String get moveToNewWindow => '移至新視窗';

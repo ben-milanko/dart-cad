@@ -785,6 +785,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отверстие так близко к сгибу, что исказится.';
 
   @override
+  String get sheetSquared =>
+      'Стенки этой детали соединяются косым срезом по толщине листа. Здесь они обрезаны прямо, по ширине внутренней стороны.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Это невозможно изготовить: $reason';
   }
@@ -1777,9 +1781,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetOtherStep => 'Здесь изменить нельзя';
 
   @override
-  String get sheetToolbar => 'Панель листового металла';
-
-  @override
   String get snapNextPoint => 'Привязка для следующей точки';
 
   @override
@@ -1924,6 +1925,307 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Насквозь';
+
+  @override
+  String get assemblyFits => 'Стыковки';
+
+  @override
+  String get assemblyRemoveFit => 'Убрать стыковку';
+
+  @override
+  String get assemblyFixed => 'Закреплено на месте';
+
+  @override
+  String get photoTitle => 'Обвести фото';
+
+  @override
+  String get photoSheet => 'Лист с метками';
+
+  @override
+  String get photoFile => 'Фото';
+
+  @override
+  String get photoStepPrint =>
+      'Напечатайте лист с метками в натуральную величину.';
+
+  @override
+  String get photoStepLay =>
+      'Положите деталь плашмя между квадратами при мягком свете со всех сторон. Резкие тени сдвигают края.';
+
+  @override
+  String get photoStepTake =>
+      'Снимите сверху так, чтобы были видны все квадраты.';
+
+  @override
+  String get photoRulerAcross => 'Линейка, поперёк';
+
+  @override
+  String get photoRulerDown => 'Линейка, вдоль';
+
+  @override
+  String get photoRulerHelp =>
+      'Принтеры редко точно соблюдают размер. Измерьте две напечатанные линии и введите показания линейки.';
+
+  @override
+  String get photoEdge => 'Темнота края';
+
+  @override
+  String get photoRound => 'Округлять размеры до';
+
+  @override
+  String get photoLeaveOut => 'Щёлкните отверстие, чтобы исключить его.';
+
+  @override
+  String get photoMakePart => 'Создать деталь из листа';
+
+  @override
+  String get photoPlace => 'Добавить в чертёж';
+
+  @override
+  String get photoUnreadable =>
+      'Это изображение нельзя открыть здесь. Попробуйте JPEG или PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Лист с метками не найден. Не менее четырёх квадратов должны быть резкими и видны целиком.';
+
+  @override
+  String get photoNotFlat =>
+      'Квадраты не совпадают. Положите лист ровно и снимите ещё раз.';
+
+  @override
+  String get photoNoPart =>
+      'На листе не найдено детали. Измените темноту края.';
+
+  @override
+  String get photoCutOff =>
+      'Деталь заходит на квадраты. Возьмите лист побольше или сдвиньте деталь к середине.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Вырез $number';
+  }
+
+  @override
+  String get scanOpen => 'Открыть';
+
+  @override
+  String get scanUnits => 'Единицы в файле';
+
+  @override
+  String get scanUp => 'Верх';
+
+  @override
+  String scanSize(String size) {
+    return 'Размер: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString точки',
+      many: '$countString точек',
+      few: '$countString точки',
+      one: '$countString точка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString треугольника',
+      many: '$countString треугольников',
+      few: '$countString треугольника',
+      one: '$countString треугольник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Точек слишком много, поэтому показана 1 из $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Сжатые сканы LAZ открыть нельзя. Экспортируйте скан в LAS.';
+
+  @override
+  String get scanEmpty => 'В файле нет точек.';
+
+  @override
+  String get scanUnreadable =>
+      'Файл повреждён или это неизвестный DartCAD вид скана.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Храните этот скан в одной папке с чертежом: $files';
+  }
+
+  @override
+  String get ribbonHome => 'Главная';
+
+  @override
+  String get ribbonInsert => 'Вставка';
+
+  @override
+  String get ribbonAnnotate => 'Аннотации';
+
+  @override
+  String get ribbonView => 'Вид';
+
+  @override
+  String get ribbonOutput => 'Вывод';
+
+  @override
+  String get ribbonLayout => 'Лист';
+
+  @override
+  String get ribbonBlock => 'Редактор блоков';
+
+  @override
+  String get ribbonCollapse => 'Свернуть ленту';
+
+  @override
+  String get ribbonExpand => 'Развернуть ленту';
+
+  @override
+  String get ribbonSelection => 'Выбор';
+
+  @override
+  String get ribbonUtilities => 'Утилиты';
+
+  @override
+  String get ribbonClipboard => 'Буфер обмена';
+
+  @override
+  String get ribbonMarkup => 'Пометки';
+
+  @override
+  String get ribbonCombine => 'Объединить';
+
+  @override
+  String get ribbonEdges => 'Кромки';
+
+  @override
+  String get ribbonNavigate => 'Навигация';
+
+  @override
+  String get ribbonViewports => 'Видовые экраны';
+
+  @override
+  String get toolPolarArray => 'Круговой массив';
+
+  @override
+  String get toolDimLinear => 'Линейный';
+
+  @override
+  String get toolDimAligned => 'Параллельный';
+
+  @override
+  String get toolDimOrdinate => 'Ординатный';
+
+  @override
+  String get toolDimContinue => 'Цепочка';
+
+  @override
+  String get toolDimBaseline => 'От базы';
+
+  @override
+  String get toolLayerIsolate => 'Изолировать слои';
+
+  @override
+  String get toolLayerRestore => 'Восстановить слои';
+
+  @override
+  String get toolLayerOff => 'Отключить слои';
+
+  @override
+  String get toolCopyClip => 'Копировать в буфер';
+
+  @override
+  String get toolList => 'Список';
+
+  @override
+  String get toolCoordinates => 'Координаты';
+
+  @override
+  String get toolFind => 'Найти';
+
+  @override
+  String get toolNewLayout => 'Новый лист';
+
+  @override
+  String get toolModelSpace => 'Модель в видовом экране';
+
+  @override
+  String get toolFilletEdge => 'Скруглить кромку';
+
+  @override
+  String get toolChamferEdge => 'Фаска на кромке';
+
+  @override
+  String get ribbonBends => 'Сгибы';
+
+  @override
+  String get ribbonCutouts => 'Отверстия и штамповка';
+
+  @override
+  String get ribbonCustomize => 'Настроить ленту';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Перетащите инструменты и разделы в нужное место или дважды щёлкните инструмент, чтобы добавить его.';
+
+  @override
+  String get ribbonFindTool => 'Найти инструмент';
+
+  @override
+  String get ribbonAdd => 'Добавить на ленту';
+
+  @override
+  String get ribbonRemove => 'Убрать с ленты';
+
+  @override
+  String get ribbonLarge => 'Большая кнопка';
+
+  @override
+  String get ribbonMoveUp => 'Вверх';
+
+  @override
+  String get ribbonMoveDown => 'Вниз';
+
+  @override
+  String get ribbonNewTab => 'Новая вкладка';
+
+  @override
+  String get ribbonNewGroup => 'Новый раздел';
+
+  @override
+  String get ribbonShowTab => 'Показать эту вкладку';
+
+  @override
+  String get ribbonHideTab => 'Скрыть эту вкладку';
+
+  @override
+  String get ribbonReset => 'Вернуть стандартную';
 
   @override
   String get moveToNewWindow => 'Переместить в новое окно';

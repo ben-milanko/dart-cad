@@ -174,6 +174,9 @@ class CadDensity extends ThemeExtension<CadDensity> {
     );
     final button = style(this.button, padding + 2);
     final menuItem = style(menuRow, padding);
+    // Thin lines, not shadows, set off what lies over the drawing.
+    final line = BorderSide(color: scheme.outlineVariant);
+    final raised = shape.copyWith(side: line);
     const tightest = VisualDensity(horizontal: -4, vertical: -4);
     const menuEdge = EdgeInsets.symmetric(vertical: 3);
     return theme.copyWith(
@@ -213,16 +216,43 @@ class CadDensity extends ThemeExtension<CadDensity> {
         ),
       ),
       menuButtonTheme: MenuButtonThemeData(style: menuItem),
-      menuTheme: const MenuThemeData(
+      menuTheme: MenuThemeData(
         style: MenuStyle(
           visualDensity: VisualDensity.standard,
-          padding: WidgetStatePropertyAll(menuEdge),
+          padding: const WidgetStatePropertyAll(menuEdge),
+          backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
+          shape: WidgetStatePropertyAll(raised),
         ),
       ),
-      popupMenuTheme: theme.popupMenuTheme.copyWith(menuPadding: menuEdge),
+      popupMenuTheme: theme.popupMenuTheme.copyWith(
+        menuPadding: menuEdge,
+        color: scheme.surfaceContainer,
+        shape: raised,
+      ),
       inputDecorationTheme: theme.inputDecorationTheme.copyWith(
         isDense: true,
         visualDensity: VisualDensity.standard,
+        filled: true,
+        fillColor: scheme.surfaceContainerLowest,
+        hoverColor: Colors.transparent,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
+        outlineBorder: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.disabled)
+                ? scheme.outlineVariant
+                : states.contains(WidgetState.error)
+                ? scheme.error
+                : states.contains(WidgetState.focused)
+                ? scheme.primary
+                : scheme.outline,
+          ),
+        ),
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        // Drawn at three quarters of it.
+        floatingLabelStyle: TextStyle(
+          fontSize: text + 1.5,
+          color: scheme.onSurfaceVariant,
+        ),
         contentPadding: EdgeInsets.symmetric(
           horizontal: padding - 2,
           vertical: (field - text * 1.3) / 2,
@@ -255,6 +285,7 @@ class CadDensity extends ThemeExtension<CadDensity> {
       chipTheme: theme.chipTheme.copyWith(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+        side: line,
         shape: shape,
       ),
       dialogTheme: theme.dialogTheme.copyWith(
@@ -266,7 +297,13 @@ class CadDensity extends ThemeExtension<CadDensity> {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius * 2),
+          side: line,
         ),
+      ),
+      sliderTheme: theme.sliderTheme.copyWith(
+        trackHeight: 3,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
       ),
       tooltipTheme: theme.tooltipTheme.copyWith(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),

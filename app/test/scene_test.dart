@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_dxf/cad_dxf.dart';
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
@@ -47,7 +47,9 @@ Future<void> _orbit(WidgetTester t, Offset by) async {
     await mouse.moveBy(by / 10);
     await t.pump();
   }
+  expect(_scene(t).orbitCentre, isNotNull);
   await mouse.up();
+  if (_turned.evaluate().isNotEmpty) expect(_scene(t).orbitCentre, isNull);
   await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
   await _draw(t);
 }
@@ -154,13 +156,14 @@ void main() {
     expect(scene.camera.pitch, 0);
     expect(find.text('Front'), findsOne);
     final fitted = scene.camera.scale;
+    await ribbonTab(t, 'View');
     await t.tap(find.byTooltip('Zoom in (+)'));
     await _draw(t);
     expect(scene.camera.scale, greaterThan(fitted));
     await t.tap(find.byTooltip('Zoom extents (Home)'));
     await _draw(t);
     expect(scene.camera.scale, closeTo(fitted, 1e-9));
-    await t.tap(find.text('Back to plan'));
+    await t.tap(find.text('Back to plan').last);
     await settle(t);
     expect(_plan, findsOne);
 
@@ -172,6 +175,9 @@ void main() {
     c.runCommand('LINE');
     await settle(t);
     expect(_turned, findsOne);
+    // Clear of the buttons over the view.
+    _scene(t).camera = _scene(t).camera.zoom(0.7);
+    await _draw(t);
     final corner = t.getTopLeft(_turned);
     await t.tapAt(corner + _scene(t).project(const CadVec3(100, 50)));
     await settle(t);
@@ -374,5 +380,49 @@ void main() {
         });
       }
     }
+  });
+
+  testWidgets('the compass turns the view smoothly, and back', (t) async {
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [_face], label: 'x');
+    await settle(t);
+    Offset at(double x, double y) =>
+        t.getCenter(find.byType(ViewCompass)) + Offset(x, y) * 1.5;
+    // The quarter at the bottom left, from the plan.
+    await t.tapAt(at(-29, 29));
+    await t.pump();
+    final scene = _scene(t);
+    // It has the name of where it is going at once.
+    expect(find.text('Southwest isometric'), findsOne);
+    expect(scene.isPlan, isFalse);
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 60)),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    final pitch = scene.camera.pitch;
+    expect(pitch, inExclusiveRange(0.62, 1.57));
+    await _draw(t);
+    expect(scene.camera.pitch, closeTo(0.6155, 1e-3));
+    expect(scene.turning, isNull);
+    expect(scene.style, CadViewStyle.shadedWithEdges);
+
+    // Dragging takes over from it.
+    scene.turnTo(CadSceneController.front);
+    final done = scene.turning!;
+    scene.turn(10, 0);
+    expect(await done, isFalse);
+    expect(scene.camera.pitch, closeTo(0.6155, 1e-3));
+
+    // The middle leads back to the plan, though parts are shaded.
+    await t.tapAt(at(0, 0));
+    await _draw(t);
+    await settle(t);
+    expect(_turned, findsNothing);
+    // There it shows everything.
+    c.lookAt(const Offset(1000, 1000), 30);
+    await t.tapAt(at(0, 0));
+    await settle(t);
+    expect(c.center.dx, closeTo(50, 1));
   });
 }

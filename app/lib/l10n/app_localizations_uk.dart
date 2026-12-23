@@ -789,6 +789,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Отвір так близько до згину, що деформується.';
 
   @override
+  String get sheetSquared =>
+      'Стінки цієї деталі з’єднуються косим зрізом по товщині листа. Тут їх обрізано прямо, за шириною внутрішнього боку.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Це неможливо виготовити: $reason';
   }
@@ -1780,9 +1784,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sheetOtherStep => 'Тут змінити не можна';
 
   @override
-  String get sheetToolbar => 'Панель листового металу';
-
-  @override
   String get snapNextPoint => 'Прив’язка для наступної точки';
 
   @override
@@ -1926,6 +1927,307 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Наскрізь';
+
+  @override
+  String get assemblyFits => 'Стикування';
+
+  @override
+  String get assemblyRemoveFit => 'Прибрати стикування';
+
+  @override
+  String get assemblyFixed => 'Закріплено на місці';
+
+  @override
+  String get photoTitle => 'Обвести фото';
+
+  @override
+  String get photoSheet => 'Аркуш із мітками';
+
+  @override
+  String get photoFile => 'Фото';
+
+  @override
+  String get photoStepPrint =>
+      'Надрукуйте аркуш із мітками в натуральну величину.';
+
+  @override
+  String get photoStepLay =>
+      'Покладіть деталь пласко між квадратами за м\'якого світла з усіх боків. Різкі тіні зсувають краї.';
+
+  @override
+  String get photoStepTake =>
+      'Зніміть зверху так, щоб було видно всі квадрати.';
+
+  @override
+  String get photoRulerAcross => 'Лінійка, впоперек';
+
+  @override
+  String get photoRulerDown => 'Лінійка, уздовж';
+
+  @override
+  String get photoRulerHelp =>
+      'Принтери рідко точно дотримуються розміру. Виміряйте дві надруковані лінії та введіть покази лінійки.';
+
+  @override
+  String get photoEdge => 'Темність краю';
+
+  @override
+  String get photoRound => 'Округлювати розміри до';
+
+  @override
+  String get photoLeaveOut => 'Клацніть отвір, щоб вилучити його.';
+
+  @override
+  String get photoMakePart => 'Створити деталь із листа';
+
+  @override
+  String get photoPlace => 'Додати до креслення';
+
+  @override
+  String get photoUnreadable =>
+      'Це зображення не можна відкрити тут. Спробуйте JPEG або PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Аркуш із мітками не знайдено. Щонайменше чотири квадрати мають бути чіткими й видимими повністю.';
+
+  @override
+  String get photoNotFlat =>
+      'Квадрати не збігаються. Покладіть аркуш рівно й зніміть ще раз.';
+
+  @override
+  String get photoNoPart =>
+      'На аркуші не знайдено деталі. Змініть темність краю.';
+
+  @override
+  String get photoCutOff =>
+      'Деталь заходить на квадрати. Візьміть більший аркуш або посуньте деталь до середини.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Виріз $number';
+  }
+
+  @override
+  String get scanOpen => 'Відкрити';
+
+  @override
+  String get scanUnits => 'Одиниці у файлі';
+
+  @override
+  String get scanUp => 'Верх';
+
+  @override
+  String scanSize(String size) {
+    return 'Розмір: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString точки',
+      many: '$countString точок',
+      few: '$countString точки',
+      one: '$countString точка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString трикутника',
+      many: '$countString трикутників',
+      few: '$countString трикутники',
+      one: '$countString трикутник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Точок забагато, тому показано 1 з $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Стиснені скани LAZ відкрити не можна. Експортуйте скан у LAS.';
+
+  @override
+  String get scanEmpty => 'У файлі немає точок.';
+
+  @override
+  String get scanUnreadable =>
+      'Файл пошкоджено або це невідомий DartCAD вид скану.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Зберігайте цей скан в одній папці з кресленням: $files';
+  }
+
+  @override
+  String get ribbonHome => 'Головна';
+
+  @override
+  String get ribbonInsert => 'Вставлення';
+
+  @override
+  String get ribbonAnnotate => 'Анотації';
+
+  @override
+  String get ribbonView => 'Вигляд';
+
+  @override
+  String get ribbonOutput => 'Виведення';
+
+  @override
+  String get ribbonLayout => 'Аркуш';
+
+  @override
+  String get ribbonBlock => 'Редактор блоків';
+
+  @override
+  String get ribbonCollapse => 'Згорнути стрічку';
+
+  @override
+  String get ribbonExpand => 'Розгорнути стрічку';
+
+  @override
+  String get ribbonSelection => 'Вибір';
+
+  @override
+  String get ribbonUtilities => 'Утиліти';
+
+  @override
+  String get ribbonClipboard => 'Буфер обміну';
+
+  @override
+  String get ribbonMarkup => 'Позначки';
+
+  @override
+  String get ribbonCombine => 'Об’єднати';
+
+  @override
+  String get ribbonEdges => 'Кромки';
+
+  @override
+  String get ribbonNavigate => 'Навігація';
+
+  @override
+  String get ribbonViewports => 'Видові екрани';
+
+  @override
+  String get toolPolarArray => 'Круговий масив';
+
+  @override
+  String get toolDimLinear => 'Лінійний';
+
+  @override
+  String get toolDimAligned => 'Паралельний';
+
+  @override
+  String get toolDimOrdinate => 'Ординатний';
+
+  @override
+  String get toolDimContinue => 'Ланцюг';
+
+  @override
+  String get toolDimBaseline => 'Від бази';
+
+  @override
+  String get toolLayerIsolate => 'Ізолювати шари';
+
+  @override
+  String get toolLayerRestore => 'Відновити шари';
+
+  @override
+  String get toolLayerOff => 'Вимкнути шари';
+
+  @override
+  String get toolCopyClip => 'Копіювати в буфер';
+
+  @override
+  String get toolList => 'Список';
+
+  @override
+  String get toolCoordinates => 'Координати';
+
+  @override
+  String get toolFind => 'Знайти';
+
+  @override
+  String get toolNewLayout => 'Новий аркуш';
+
+  @override
+  String get toolModelSpace => 'Модель у видовому екрані';
+
+  @override
+  String get toolFilletEdge => 'Заокруглити кромку';
+
+  @override
+  String get toolChamferEdge => 'Фаска на кромці';
+
+  @override
+  String get ribbonBends => 'Згини';
+
+  @override
+  String get ribbonCutouts => 'Отвори та штампування';
+
+  @override
+  String get ribbonCustomize => 'Налаштувати стрічку';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Перетягніть інструменти та розділи в потрібне місце або двічі клацніть інструмент, щоб додати його.';
+
+  @override
+  String get ribbonFindTool => 'Знайти інструмент';
+
+  @override
+  String get ribbonAdd => 'Додати на стрічку';
+
+  @override
+  String get ribbonRemove => 'Прибрати зі стрічки';
+
+  @override
+  String get ribbonLarge => 'Велика кнопка';
+
+  @override
+  String get ribbonMoveUp => 'Угору';
+
+  @override
+  String get ribbonMoveDown => 'Униз';
+
+  @override
+  String get ribbonNewTab => 'Нова вкладка';
+
+  @override
+  String get ribbonNewGroup => 'Новий розділ';
+
+  @override
+  String get ribbonShowTab => 'Показати цю вкладку';
+
+  @override
+  String get ribbonHideTab => 'Приховати цю вкладку';
+
+  @override
+  String get ribbonReset => 'Повернути стандартну';
 
   @override
   String get moveToNewWindow => 'Перемістити до нового вікна';

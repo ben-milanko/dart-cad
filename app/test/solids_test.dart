@@ -9,6 +9,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/solid_model.dart';
@@ -205,6 +206,137 @@ void main() {
       expect(m.solids, hasLength(3));
     });
 
+    test('names, leaves out, rolls back and moves steps', () {
+      final m = SolidModel()..add(SolidKind.box);
+      void onTop(double size, {bool cut = false}) {
+        final (solid, face) = () {
+          final mesh = m.mesh, high = mesh.bounds.$2.z;
+          for (var i = 0; i < mesh.triangles.length; i += 3) {
+            final p = [
+              for (final t in mesh.triangles.sublist(i, i + 3)) mesh.points[t],
+            ];
+            if (p.every((p) => (p.z - high).abs() < 1e-6)) {
+              return (0, mesh.faces[i ~/ 3]);
+            }
+          }
+          throw StateError('no top');
+        }();
+        final (:frame, :sketch) = m.shown[solid].sketchOn(face)!;
+        var s = sketch;
+        final p = <int>[];
+        for (final (x, y) in [(0, 0), (1, 0), (1, 1), (0, 1)]) {
+          final int id;
+          (s, id) = s.addPoint(5 + x * size, 5 + y * size);
+          p.add(id);
+        }
+        for (var i = 0; i < 4; i++) {
+          (s, _) = s.addLine(p[i], p[(i + 1) % 4]);
+        }
+        expect(m.addOnFace(solid, face, frame, s, cut: cut), isTrue);
+      }
+
+      double volume() => m.mesh.volume;
+      onTop(20);
+      onTop(10, cut: true);
+      expect(volume(), closeTo(96000 + 4000 - 5000, 1));
+      m.rename([0, 0, 1], ' Boss ');
+      expect(m.at([0, 0, 1]).name, 'Boss');
+
+      // Without the boss its hole has no face to be on, but stays.
+      m.suppress([0, 0, 1], true);
+      expect(m.error, isNull);
+      expect(m.at([0, 1]).face!.lost, isTrue);
+      expect(m.at([0, 1]).problem, isNull);
+      expect(volume(), closeTo(96000 - 4000, 1));
+      m.undo();
+      expect(volume(), closeTo(95000, 1));
+
+      // What is added goes in where it is rolled back to.
+      m.rollBack(0, 2);
+      expect(m.rolled, (0, 2));
+      expect(volume(), closeTo(100000, 1));
+      onTop(5);
+      expect(m.rolled, (0, 3));
+      expect(volume(), closeTo(100250, 1));
+      // The drawing shows it that way too.
+      expect(m.source.mesh()!.volume, closeTo(100250, 1));
+      expect(SolidModel.from(m.source).rolled, (0, 3));
+      expect(m.at(m.selected!).sizes[SolidSize.height], 10);
+      expect(m.selected, [0, 0, 2]);
+      m.rollBack(0, null);
+      expect(m.rolled, isNull);
+      expect(m.solids.single.history, hasLength(4));
+      // It stands on where the hole starts.
+      expect(volume(), closeTo(95250, 1));
+      m.undo();
+      expect(m.rolled, (0, 2));
+      m.redo();
+      expect(m.rolled, isNull);
+      m.rollBack(0, 1);
+      m.rollBack(0, 9);
+      expect(m.rolled, isNull);
+
+      m
+        ..add(SolidKind.box)
+        ..selected = [1]
+        ..pending = SolidKind.union
+        ..combineWith(0);
+      expect(m.solids.single.history, hasLength(2));
+      m.undo();
+      m.rollBack(0, 2);
+      m.removeStep(0, 1);
+      expect(m.rolled, (0, 1));
+      m.rollBack(0, null);
+      expect(m.solids.first.history, hasLength(3));
+      expect(m.error, isNull);
+      // The boss can take the place of the box, but not a cut.
+      m.removeStep(0, 0);
+      expect(m.error, isNull);
+      m.removeStep(0, 0);
+      expect(m.error, contains('first one'));
+    });
+
+    test('a step that no longer fits is left out', () {
+      final m = SolidModel();
+      SolidFeature box(double h, [double z = 0]) => SolidFeature(
+        kind: SolidKind.box,
+        sizes: {SolidSize.length: 20, SolidSize.width: 20, SolidSize.height: h},
+        position: CadVec3(0, 0, z),
+      );
+      m.add(SolidKind.box);
+      m.update(
+        (_) => SolidFeature(
+          kind: SolidKind.subtraction,
+          sizes: const {},
+          parts: [box(20), box(10)],
+        ),
+      );
+      expect(m.mesh.volume, closeTo(4000, 1e-6));
+      // The edited step has to fit.
+      m.selected = [0, 1];
+      m.update((s) => s.copyWith(sizes: {...s.sizes, SolidSize.height: 20}));
+      expect(m.error, contains('Nothing would be left'));
+      expect(m.mesh.volume, closeTo(4000, 1e-6));
+      // Another one is left out.
+      m.selected = [0, 0];
+      m.update((s) => s.copyWith(sizes: {...s.sizes, SolidSize.height: 5}));
+      expect(m.error, isNull);
+      expect(m.at([0, 1]).problem, contains('Nothing would be left'));
+      expect(m.mesh.volume, closeTo(2000, 1e-6));
+      final again = SolidModel.decode(m.encode());
+      expect(again.at([0, 1]).problem, isNotNull);
+      m.moveStep(0, 1, 5);
+      expect(m.selected, [0, 1]);
+      // Nothing at all is left.
+      m.suppress([0, 0], true);
+      expect(m.mesh.points, isEmpty);
+      expect(m.edges, isEmpty);
+      m.add(SolidKind.box);
+      expect(m.error, isNull);
+      expect(m.selected, [1]);
+      expect(m.source.mesh()!.volume, closeTo(96000, 1e-6));
+    });
+
     test('files are in millimetres', () {
       final m = SolidModel(units: CadUnits.inches)..add(SolidKind.box);
       m.update((s) => s.copyWith(sizes: {...s.sizes, SolidSize.length: 10}));
@@ -298,9 +430,8 @@ void main() {
 
     // They are in the drawing now, and there to come back to.
     c.clearSelection();
-    await t.tap(find.byTooltip('3D'));
-    await settle(t);
-    await t.tap(find.text('Solids (3D)'));
+    await ribbonTab(t, '3D');
+    await t.tap(find.byTooltip('Solids (3D)'));
     await _leave(t);
     expect(find.text('Box 1'), findsOneWidget);
     expect(find.text('Extrude outline'), findsNothing);
@@ -410,8 +541,8 @@ void main() {
     // Right through, until that is switched off.
     expect(find.text('Height'), findsNothing);
     final m = t.widget<SolidsPage>(find.byType(SolidsPage)).model;
-    final through = find.widgetWithText(SwitchListTile, 'Through all');
-    expect(t.widget<SwitchListTile>(through).value, isTrue);
+    final through = find.widgetWithText(PanelToggle, 'Through all');
+    expect(t.widget<PanelToggle>(through).value, isTrue);
     await press(find.text('Extrusion 2'));
     await _enter(t, 'Height', '12');
     expect(
@@ -541,6 +672,59 @@ void main() {
     await _leave(t);
     expect(find.text('Box 1'), findsNothing);
     expect(find.text('Sphere 1'), findsOneWidget);
+  });
+
+  testWidgets('steps are named, left out and rolled back on the page', (
+    t,
+  ) async {
+    // All of it fits, as scrolling closes menus.
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(1400, 1600);
+    addTearDown(t.view.reset);
+    final m = SolidModel()..add(SolidKind.box);
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: SolidsPage(
+          model: m,
+          name: 'x',
+          onOpen: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    m
+      ..add(SolidKind.cylinder)
+      ..selected = [0]
+      ..pending = SolidKind.union
+      ..combineWith(1)
+      ..selected = null;
+    await settle(t);
+    Future<void> menu(String row, String item) async {
+      await t.tap(find.text(row), buttons: kSecondaryButton);
+      await settle(t);
+      await t.tap(find.text(item).last);
+      await settle(t);
+    }
+
+    await menu('Cylinder 3', 'Rename');
+    await t.enterText(find.byType(TextField).last, 'Pin');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await _leave(t);
+    expect(m.at([0, 1]).name, 'Pin');
+    TextStyle style(String s) => t.widget<Text>(find.text(s)).style!;
+    expect(style('Pin').decoration, isNull);
+    await menu('Pin', 'Suppress');
+    expect(style('Pin').decoration, TextDecoration.lineThrough);
+    expect(m.mesh.volume, closeTo(96000, 1e-6));
+    await menu('Pin', 'Unsuppress');
+    await menu('Box 2', 'Roll back to here');
+    expect(m.rolled, (0, 1));
+    expect(style('Pin').color, isNotNull);
+    await t.tap(find.text('Show the whole part'));
+    await settle(t);
+    expect(m.rolled, isNull);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('fillet and chamfer edges picked in the view', (t) async {

@@ -461,7 +461,7 @@ class CombineSolidsCommand extends _SelectionCommand {
   final SolidKind kind;
 
   /// What to cut from, once that is picked.
-  List<PlacedSolids>? _from;
+  List<PlacedDesign>? _from;
 
   @override
   String get name => switch (kind) {
@@ -475,7 +475,7 @@ class CombineSolidsCommand extends _SelectionCommand {
       c.selectionPrompt ??
       switch (kind) {
         SolidKind.subtraction when _from != null => s.promptSolidsToCutAway,
-        SolidKind.subtraction => s.promptSolidsToCutFrom,
+        SolidKind.subtraction => s.promptPartsToCutFrom,
         _ => s.promptSolidsToCombine,
       };
 
@@ -487,18 +487,26 @@ class CombineSolidsCommand extends _SelectionCommand {
   bool canPick(CadEntity e) =>
       e is CadInsert && c.drawing.block(e.block)?.source != null;
 
-  /// The solids picked, with a note when something else was too.
-  List<PlacedSolids> _picked() {
+  /// The parts picked, with a note when something was that can't be used.
+  /// Sheet metal can only be cut from.
+  List<PlacedDesign> _picked() {
+    final sheets = kind == SolidKind.subtraction && _from == null;
     final before = {for (final p in _from ?? const []) p.insert};
     final found = [
       for (final e in c.selection)
         if (!before.contains(e))
-          e is CadInsert ? PlacedSolids.of(c.drawing, e) : null,
+          switch (e is CadInsert ? PlacedDesign.of(c.drawing, e) : null) {
+            PlacedSheet() when !sheets => null,
+            final p => p,
+          },
     ];
-    final solids = [...found.nonNulls];
-    final others = found.length - solids.length;
+    final parts = [...found.nonNulls];
+    final others = found.length - parts.length;
     if (others > 0) c.note(s.noteNotSolids(others));
-    return solids;
+    final sheet = parts.whereType<PlacedSheet>().firstOrNull;
+    if (sheet == null || parts.length == 1) return parts;
+    c.note(s.noteSheetAlone);
+    return [sheet];
   }
 
   void _again() {
@@ -514,13 +522,14 @@ class CombineSolidsCommand extends _SelectionCommand {
       if (picked.isNotEmpty) _from = picked;
       return _again();
     }
+    final solids = [...picked.whereType<PlacedSolids>()];
     if (from == null
-        ? picked.fold(0, (n, p) => n + p.solids.length) < 2
+        ? solids.fold(0, (n, p) => n + p.solids.length) < 2
         : picked.isEmpty) {
       c.note(s.noteNeedsSolids);
       return _again();
     }
-    if (_combine(from ?? picked, from == null ? const [] : picked)) {
+    if (_combine(from ?? solids, from == null ? const [] : solids)) {
       c.clearSelection();
       finish();
     } else {
@@ -529,14 +538,22 @@ class CombineSolidsCommand extends _SelectionCommand {
     }
   }
 
-  bool _combine(List<PlacedSolids> parts, List<PlacedSolids> tools) {
+  bool _combine(List<PlacedDesign> parts, List<PlacedSolids> tools) {
     final d = c.drawing;
     final first = parts.first.insert;
     final old = d.block(first.block)!;
     // Where the part is shown again it stays as it is.
     final alone = timesShown(d, old.name) == 1;
-    final source = combineParts(kind, parts, tools: tools, separate: !alone);
     try {
+      final source = switch (parts.first) {
+        final PlacedSheet sheet => cutSheetPart(sheet, tools, separate: !alone),
+        PlacedSolids() => combineParts(
+          kind,
+          [...parts.whereType<PlacedSolids>()],
+          tools: tools,
+          separate: !alone,
+        ),
+      };
       final CadInsert? now;
       final List<CadBlock> blocks;
       var elsewhere = const <List<CadEntity>, Map<CadEntity, CadEntity>>{};
@@ -583,6 +600,9 @@ class CombineSolidsCommand extends _SelectionCommand {
         );
       }
     } on SolidException catch (e) {
+      c.note(s.noteSolidFailed(e.message));
+      return false;
+    } on SheetMetalException catch (e) {
       c.note(s.noteSolidFailed(e.message));
       return false;
     }

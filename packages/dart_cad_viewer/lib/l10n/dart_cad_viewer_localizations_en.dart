@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandMove => 'Move';
 
   @override
+  String get commandCut => 'Cut';
+
+  @override
+  String get commandCopyBase => 'Copy with base point';
+
+  @override
+  String get commandPaste => 'Paste';
+
+  @override
+  String get commandPasteOriginal => 'Paste to original coordinates';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nothing has been copied';
+
+  @override
+  String get helpCopyclip => 'Copy objects to the clipboard';
+
+  @override
+  String get helpCutclip => 'Move objects to the clipboard';
+
+  @override
+  String get helpCopybase =>
+      'Copy objects to the clipboard, held by a base point';
+
+  @override
+  String get helpPasteclip => 'Paste what was copied, at the pointer';
+
+  @override
+  String get helpPasteorig => 'Paste what was copied, where it was';
+
+  @override
   String get commandCopy => 'Copy';
 
   @override
@@ -1952,10 +1986,6 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       'Select solids to combine (Enter when done)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Select solids to cut from (Enter when done)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Select solids to cut away (Enter when done)';
 
@@ -1980,6 +2010,14 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Hide all layers';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Select solids or a sheet metal part to cut from (Enter when done)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sheet metal is cut one part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2308,6 +2346,40 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandMove => 'Move';
 
   @override
+  String get commandCut => 'Cut';
+
+  @override
+  String get commandCopyBase => 'Copy with base point';
+
+  @override
+  String get commandPaste => 'Paste';
+
+  @override
+  String get commandPasteOriginal => 'Paste to original coordinates';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nothing has been copied';
+
+  @override
+  String get helpCopyclip => 'Copy objects to the clipboard';
+
+  @override
+  String get helpCutclip => 'Move objects to the clipboard';
+
+  @override
+  String get helpCopybase =>
+      'Copy objects to the clipboard, held by a base point';
+
+  @override
+  String get helpPasteclip => 'Paste what was copied, at the pointer';
+
+  @override
+  String get helpPasteorig => 'Paste what was copied, where it was';
+
+  @override
   String get commandCopy => 'Copy';
 
   @override
@@ -3926,10 +3998,6 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       'Select solids to combine (Enter when done)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Select solids to cut from (Enter when done)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Select solids to cut away (Enter when done)';
 
@@ -3954,6 +4022,14 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get hideAllLayers => 'Hide all layers';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Select solids or a sheet metal part to cut from (Enter when done)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sheet metal is cut one part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4282,6 +4358,40 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get commandMove => 'Move';
 
   @override
+  String get commandCut => 'Cut';
+
+  @override
+  String get commandCopyBase => 'Copy with base point';
+
+  @override
+  String get commandPaste => 'Paste';
+
+  @override
+  String get commandPasteOriginal => 'Paste to original coordinates';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nothing has been copied';
+
+  @override
+  String get helpCopyclip => 'Copy objects to the clipboard';
+
+  @override
+  String get helpCutclip => 'Move objects to the clipboard';
+
+  @override
+  String get helpCopybase =>
+      'Copy objects to the clipboard, held by a base point';
+
+  @override
+  String get helpPasteclip => 'Paste what was copied, at the pointer';
+
+  @override
+  String get helpPasteorig => 'Paste what was copied, where it was';
+
+  @override
   String get commandCopy => 'Copy';
 
   @override
@@ -5900,10 +6010,6 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
       'Select solids to combine (Enter when done)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Select solids to cut from (Enter when done)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Select solids to cut away (Enter when done)';
 
@@ -5928,4 +6034,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get hideAllLayers => 'Hide all layers';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Select solids or a sheet metal part to cut from (Enter when done)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sheet metal is cut one part at a time. The other parts were left out.';
 }

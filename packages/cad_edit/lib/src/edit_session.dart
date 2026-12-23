@@ -383,9 +383,14 @@ class CadEditSession {
     final (addDefinitions, removeDefinitions) = _definitions(newBlocks, define);
 
     // Other entities may already use a name that had no definition, except
-    // for the anonymous blocks made for one entity.
+    // for the anonymous blocks made for one entity, and those that only keep
+    // a source.
+    bool draws(CadBlock? b) =>
+        b != null && (b.entities.isNotEmpty || b.hasSurfaces);
     final redrawAll =
-        newBlocks.any((b) => !b.isAnonymous) ||
+        newBlocks.any(
+          (b) => !b.isAnonymous && (draws(b) || draws(drawing.block(b.name))),
+        ) ||
         define.layers.isNotEmpty ||
         define.linetypes.isNotEmpty ||
         define.textStyles.isNotEmpty;

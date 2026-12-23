@@ -775,6 +775,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'एक छेद मोड़ के इतना पास है कि विकृत हो जाएगा।';
 
   @override
+  String get sheetSquared =>
+      'इस पार्ट की दीवारें शीट की मोटाई में तिरछे कट से मिलती हैं। यहाँ वे सीधी काटी गई हैं, अपनी भीतरी तरफ़ जितनी चौड़ी।';
+
+  @override
   String sheetCantMake(String reason) {
     return 'यह नहीं बनाया जा सकता: $reason';
   }
@@ -1752,9 +1756,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetOtherStep => 'यहाँ नहीं बदला जा सकता';
 
   @override
-  String get sheetToolbar => 'शीट मेटल टूलबार';
-
-  @override
   String get snapNextPoint => 'अगले बिंदु के लिए स्नैप';
 
   @override
@@ -1898,6 +1899,301 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'पूरे आर-पार';
+
+  @override
+  String get assemblyFits => 'बैठाए गए पुर्ज़े';
+
+  @override
+  String get assemblyRemoveFit => 'जोड़ हटाएँ';
+
+  @override
+  String get assemblyFixed => 'अपनी जगह स्थिर';
+
+  @override
+  String get photoTitle => 'फ़ोटो से रेखांकन';
+
+  @override
+  String get photoSheet => 'मार्कर शीट';
+
+  @override
+  String get photoFile => 'फ़ोटो';
+
+  @override
+  String get photoStepPrint => 'मार्कर शीट को पूरे आकार में प्रिंट करें।';
+
+  @override
+  String get photoStepLay =>
+      'पार्ट को वर्गों के बीच सपाट रखें, रोशनी चारों ओर से नरम हो। गहरी छाया किनारों को खिसका देती है।';
+
+  @override
+  String get photoStepTake => 'फ़ोटो ऊपर से लें, जिसमें सभी वर्ग दिखें।';
+
+  @override
+  String get photoRulerAcross => 'स्केल, आड़ा';
+
+  @override
+  String get photoRulerDown => 'स्केल, खड़ा';
+
+  @override
+  String get photoRulerHelp =>
+      'प्रिंटर अक्सर सही आकार नहीं रखते। छपी दोनों रेखाएँ नापें और स्केल का माप भरें।';
+
+  @override
+  String get photoEdge => 'किनारे का गहरापन';
+
+  @override
+  String get photoRound => 'माप पूर्णांकित करें';
+
+  @override
+  String get photoLeaveOut => 'किसी छेद को छोड़ने के लिए उस पर क्लिक करें।';
+
+  @override
+  String get photoMakePart => 'शीट मेटल पार्ट बनाएँ';
+
+  @override
+  String get photoPlace => 'ड्रॉइंग में जोड़ें';
+
+  @override
+  String get photoUnreadable =>
+      'यह चित्र यहाँ नहीं खुल सकता। JPEG या PNG आज़माएँ।';
+
+  @override
+  String get photoNoSheet =>
+      'मार्कर शीट नहीं मिली। कम से कम चार वर्ग साफ़ और पूरे दिखने चाहिए।';
+
+  @override
+  String get photoNotFlat =>
+      'वर्ग मेल नहीं खाते। शीट को सपाट रखें और फिर से फ़ोटो लें।';
+
+  @override
+  String get photoNoPart =>
+      'शीट पर कोई पार्ट नहीं मिला। किनारे का गहरापन बदलकर देखें।';
+
+  @override
+  String get photoCutOff =>
+      'पार्ट वर्गों के ऊपर आ रहा है। बड़ी शीट लें या पार्ट को बीच में रखें।';
+
+  @override
+  String sheetCut(int number) {
+    return 'कट $number';
+  }
+
+  @override
+  String get scanOpen => 'खोलें';
+
+  @override
+  String get scanUnits => 'फ़ाइल की इकाइयाँ';
+
+  @override
+  String get scanUp => 'ऊपर';
+
+  @override
+  String scanSize(String size) {
+    return 'आकार: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString बिंदु',
+      one: '$countString बिंदु',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString त्रिभुज',
+      one: '$countString त्रिभुज',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'बिंदु बहुत ज़्यादा हैं, इसलिए हर $countString में से 1 दिखाया गया है।';
+  }
+
+  @override
+  String get scanCompressed =>
+      'कंप्रेस किए गए LAZ स्कैन नहीं खुल सकते। इसे LAS के रूप में एक्सपोर्ट करें।';
+
+  @override
+  String get scanEmpty => 'इसमें कोई बिंदु नहीं है।';
+
+  @override
+  String get scanUnreadable =>
+      'फ़ाइल खराब है या ऐसा स्कैन है जिसे DartCAD नहीं जानता।';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'इस स्कैन को ड्रॉइंग वाले फ़ोल्डर में ही रखें: $files';
+  }
+
+  @override
+  String get ribbonHome => 'होम';
+
+  @override
+  String get ribbonInsert => 'इन्सर्ट';
+
+  @override
+  String get ribbonAnnotate => 'एनोटेट';
+
+  @override
+  String get ribbonView => 'व्यू';
+
+  @override
+  String get ribbonOutput => 'आउटपुट';
+
+  @override
+  String get ribbonLayout => 'लेआउट';
+
+  @override
+  String get ribbonBlock => 'ब्लॉक एडिटर';
+
+  @override
+  String get ribbonCollapse => 'रिबन समेटें';
+
+  @override
+  String get ribbonExpand => 'रिबन फैलाएँ';
+
+  @override
+  String get ribbonSelection => 'चयन';
+
+  @override
+  String get ribbonUtilities => 'उपयोगिताएँ';
+
+  @override
+  String get ribbonClipboard => 'क्लिपबोर्ड';
+
+  @override
+  String get ribbonMarkup => 'मार्कअप';
+
+  @override
+  String get ribbonCombine => 'संयोजन';
+
+  @override
+  String get ribbonEdges => 'किनारे';
+
+  @override
+  String get ribbonNavigate => 'नेविगेट';
+
+  @override
+  String get ribbonViewports => 'व्यूपोर्ट';
+
+  @override
+  String get toolPolarArray => 'ध्रुवीय ऐरे';
+
+  @override
+  String get toolDimLinear => 'रैखिक';
+
+  @override
+  String get toolDimAligned => 'संरेखित';
+
+  @override
+  String get toolDimOrdinate => 'ऑर्डिनेट';
+
+  @override
+  String get toolDimContinue => 'जारी';
+
+  @override
+  String get toolDimBaseline => 'आधार रेखा';
+
+  @override
+  String get toolLayerIsolate => 'लेयर अलग दिखाएँ';
+
+  @override
+  String get toolLayerRestore => 'लेयर वापस लाएँ';
+
+  @override
+  String get toolLayerOff => 'लेयर बंद करें';
+
+  @override
+  String get toolCopyClip => 'क्लिपबोर्ड पर कॉपी करें';
+
+  @override
+  String get toolList => 'सूची';
+
+  @override
+  String get toolCoordinates => 'निर्देशांक';
+
+  @override
+  String get toolFind => 'खोजें';
+
+  @override
+  String get toolNewLayout => 'नया लेआउट';
+
+  @override
+  String get toolModelSpace => 'व्यूपोर्ट में मॉडल';
+
+  @override
+  String get toolFilletEdge => 'किनारा गोल करें';
+
+  @override
+  String get toolChamferEdge => 'किनारा चैम्फर करें';
+
+  @override
+  String get ribbonBends => 'बेंड';
+
+  @override
+  String get ribbonCutouts => 'छेद और स्टैम्प';
+
+  @override
+  String get ribbonCustomize => 'रिबन कस्टमाइज़ करें';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'टूल और सेक्शन को जहाँ चाहें खींचें, या टूल जोड़ने के लिए उस पर डबल-क्लिक करें।';
+
+  @override
+  String get ribbonFindTool => 'टूल खोजें';
+
+  @override
+  String get ribbonAdd => 'रिबन में जोड़ें';
+
+  @override
+  String get ribbonRemove => 'रिबन से हटाएँ';
+
+  @override
+  String get ribbonLarge => 'बड़ा बटन';
+
+  @override
+  String get ribbonMoveUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get ribbonMoveDown => 'नीचे ले जाएँ';
+
+  @override
+  String get ribbonNewTab => 'नया टैब';
+
+  @override
+  String get ribbonNewGroup => 'नया सेक्शन';
+
+  @override
+  String get ribbonShowTab => 'यह टैब दिखाएँ';
+
+  @override
+  String get ribbonHideTab => 'यह टैब छिपाएँ';
+
+  @override
+  String get ribbonReset => 'मानक पर रीसेट करें';
 
   @override
   String get moveToNewWindow => 'नई विंडो में ले जाएँ';

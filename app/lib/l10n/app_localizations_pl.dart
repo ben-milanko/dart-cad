@@ -783,6 +783,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Otwór jest tak blisko gięcia, że się odkształci.';
 
   @override
+  String get sheetSquared =>
+      'Ściany tej części stykają się skośnym cięciem przez grubość blachy. Tutaj są cięte prosto, na szerokość ich wewnętrznej strony.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Nie można tego wykonać: $reason';
   }
@@ -1775,9 +1779,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetOtherStep => 'Nie można tu zmienić';
 
   @override
-  String get sheetToolbar => 'Pasek narzędzi blach';
-
-  @override
   String get snapNextPoint => 'Lokalizacja następnego punktu';
 
   @override
@@ -1923,6 +1924,306 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Przez wszystko';
+
+  @override
+  String get assemblyFits => 'Dopasowania';
+
+  @override
+  String get assemblyRemoveFit => 'Usuń dopasowanie';
+
+  @override
+  String get assemblyFixed => 'Unieruchomione';
+
+  @override
+  String get photoTitle => 'Odrysuj zdjęcie';
+
+  @override
+  String get photoSheet => 'Arkusz znaczników';
+
+  @override
+  String get photoFile => 'Zdjęcie';
+
+  @override
+  String get photoStepPrint => 'Wydrukuj arkusz znaczników w pełnym rozmiarze.';
+
+  @override
+  String get photoStepLay =>
+      'Połóż część płasko między kwadratami, w miękkim świetle ze wszystkich stron. Ostre cienie przesuwają krawędzie.';
+
+  @override
+  String get photoStepTake =>
+      'Zrób zdjęcie z góry, tak aby było widać wszystkie kwadraty.';
+
+  @override
+  String get photoRulerAcross => 'Linijka, wszerz';
+
+  @override
+  String get photoRulerDown => 'Linijka, wzdłuż';
+
+  @override
+  String get photoRulerHelp =>
+      'Drukarki rzadko zachowują rozmiar. Zmierz dwie wydrukowane linie i wpisz wskazania linijki.';
+
+  @override
+  String get photoEdge => 'Ciemność krawędzi';
+
+  @override
+  String get photoRound => 'Zaokrąglaj wymiary do';
+
+  @override
+  String get photoLeaveOut => 'Kliknij otwór, aby go pominąć.';
+
+  @override
+  String get photoMakePart => 'Utwórz część z blachy';
+
+  @override
+  String get photoPlace => 'Dodaj do rysunku';
+
+  @override
+  String get photoUnreadable =>
+      'Nie można tu otworzyć tego obrazu. Spróbuj pliku JPEG lub PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Nie znaleziono arkusza znaczników. Co najmniej cztery kwadraty muszą być ostre i całe widoczne.';
+
+  @override
+  String get photoNotFlat =>
+      'Kwadraty nie pasują do siebie. Połóż arkusz płasko i zrób zdjęcie ponownie.';
+
+  @override
+  String get photoNoPart =>
+      'Nie znaleziono części na arkuszu. Zmień ciemność krawędzi.';
+
+  @override
+  String get photoCutOff =>
+      'Część zachodzi na kwadraty. Użyj większego arkusza albo przesuń część na środek.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Wycięcie $number';
+  }
+
+  @override
+  String get scanOpen => 'Otwórz';
+
+  @override
+  String get scanUnits => 'Jednostki w pliku';
+
+  @override
+  String get scanUp => 'Góra';
+
+  @override
+  String scanSize(String size) {
+    return 'Rozmiar: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString punktu',
+      many: '$countString punktów',
+      few: '$countString punkty',
+      one: '1 punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trójkąta',
+      many: '$countString trójkątów',
+      few: '$countString trójkąty',
+      one: '1 trójkąt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Punktów jest za dużo, więc pokazywany jest 1 na $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Nie można otworzyć skompresowanych skanów LAZ. Wyeksportuj skan jako LAS.';
+
+  @override
+  String get scanEmpty => 'Nie ma w nim żadnych punktów.';
+
+  @override
+  String get scanUnreadable =>
+      'Plik jest uszkodzony lub nie jest skanem znanym DartCAD.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Trzymaj ten skan w tym samym folderze co rysunek: $files';
+  }
+
+  @override
+  String get ribbonHome => 'Główne';
+
+  @override
+  String get ribbonInsert => 'Wstaw';
+
+  @override
+  String get ribbonAnnotate => 'Opisy';
+
+  @override
+  String get ribbonView => 'Widok';
+
+  @override
+  String get ribbonOutput => 'Wyjście';
+
+  @override
+  String get ribbonLayout => 'Układ';
+
+  @override
+  String get ribbonBlock => 'Edytor bloków';
+
+  @override
+  String get ribbonCollapse => 'Zwiń wstążkę';
+
+  @override
+  String get ribbonExpand => 'Rozwiń wstążkę';
+
+  @override
+  String get ribbonSelection => 'Wybór';
+
+  @override
+  String get ribbonUtilities => 'Narzędzia';
+
+  @override
+  String get ribbonClipboard => 'Schowek';
+
+  @override
+  String get ribbonMarkup => 'Oznaczenia';
+
+  @override
+  String get ribbonCombine => 'Połącz';
+
+  @override
+  String get ribbonEdges => 'Krawędzie';
+
+  @override
+  String get ribbonNavigate => 'Nawigacja';
+
+  @override
+  String get ribbonViewports => 'Rzutnie';
+
+  @override
+  String get toolPolarArray => 'Szyk kołowy';
+
+  @override
+  String get toolDimLinear => 'Liniowy';
+
+  @override
+  String get toolDimAligned => 'Wyrównany';
+
+  @override
+  String get toolDimOrdinate => 'Współrzędna';
+
+  @override
+  String get toolDimContinue => 'Szeregowy';
+
+  @override
+  String get toolDimBaseline => 'Od bazy';
+
+  @override
+  String get toolLayerIsolate => 'Izoluj warstwy';
+
+  @override
+  String get toolLayerRestore => 'Przywróć warstwy';
+
+  @override
+  String get toolLayerOff => 'Wyłącz warstwy';
+
+  @override
+  String get toolCopyClip => 'Kopiuj do schowka';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Współrzędne';
+
+  @override
+  String get toolFind => 'Znajdź';
+
+  @override
+  String get toolNewLayout => 'Nowy układ';
+
+  @override
+  String get toolModelSpace => 'Model w rzutni';
+
+  @override
+  String get toolFilletEdge => 'Zaokrąglij krawędź';
+
+  @override
+  String get toolChamferEdge => 'Fazuj krawędź';
+
+  @override
+  String get ribbonBends => 'Gięcia';
+
+  @override
+  String get ribbonCutouts => 'Otwory i przetłoczenia';
+
+  @override
+  String get ribbonCustomize => 'Dostosuj wstążkę';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Przeciągnij narzędzia i sekcje w wybrane miejsce lub kliknij narzędzie dwukrotnie, aby je dodać.';
+
+  @override
+  String get ribbonFindTool => 'Znajdź narzędzie';
+
+  @override
+  String get ribbonAdd => 'Dodaj do wstążki';
+
+  @override
+  String get ribbonRemove => 'Usuń ze wstążki';
+
+  @override
+  String get ribbonLarge => 'Duży przycisk';
+
+  @override
+  String get ribbonMoveUp => 'W górę';
+
+  @override
+  String get ribbonMoveDown => 'W dół';
+
+  @override
+  String get ribbonNewTab => 'Nowa karta';
+
+  @override
+  String get ribbonNewGroup => 'Nowa sekcja';
+
+  @override
+  String get ribbonShowTab => 'Pokaż tę kartę';
+
+  @override
+  String get ribbonHideTab => 'Ukryj tę kartę';
+
+  @override
+  String get ribbonReset => 'Przywróć standardową';
 
   @override
   String get moveToNewWindow => 'Przenieś do nowego okna';
