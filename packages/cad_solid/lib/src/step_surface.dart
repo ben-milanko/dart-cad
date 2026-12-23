@@ -184,7 +184,8 @@ class StepExtrusion extends StepSurface {
 /// What [curve] passes over as it turns about the [axis]' Z axis: u is the
 /// angle and v is along the curve.
 class StepRevolution extends StepSurface {
-  StepRevolution(this.axis, this.curve) {
+  /// With a [range], only that part of the curve is used.
+  StepRevolution(this.axis, this.curve, {this.range}) {
     // The curve is on one side of the axis, but for what is on it. Its point
     // furthest out tells which. A circle across the axis is on both, and it
     // is where it starts that counts.
@@ -223,6 +224,7 @@ class StepRevolution extends StepSurface {
 
   final Frame3 axis;
   final Curve3 curve;
+  final (double, double)? range;
   double _side = 0;
 
   @override
@@ -234,6 +236,10 @@ class StepRevolution extends StepSurface {
   }
 
   late final List<double> _samples = switch (curve) {
+    _ when range != null => [
+      for (var i = 0; i <= 32; i++)
+        range!.$1 + (range!.$2 - range!.$1) * i / 32,
+    ],
     SplineCurve(:final spline) => [
       for (var i = 0; i <= 32; i++)
         spline.from + (spline.to - spline.from) * i / 32,
@@ -304,27 +310,38 @@ class StepSpline extends StepSurface {
   }
 
   /// The surface with its first and last knots as many times as
-  /// [SplineSurface] wants them.
+  /// [SplineSurface] wants them. With a [range], from and to u and then v, only
+  /// that part of it.
   static StepSpline? clamped(
     int du,
     List<double> ku,
     int dv,
     List<double> kv,
     List<List<CadVec3>> poles,
-    List<List<double>>? weights,
-  ) {
-    bool open(List<double> k, int d) =>
-        k[0] != k[d] || k[k.length - 1] != k[k.length - 1 - d];
-    if (open(kv, dv)) {
+    List<List<double>>? weights, [
+    (double, double, double, double)? range,
+  ]) {
+    if (!(ku[du] < ku[poles.length] && kv[dv] < kv[poles.first.length])) {
+      return null;
+    }
+    final (u0, u1, v0, v1) =
+        range ?? (ku[du], ku[poles.length], kv[dv], kv[poles.first.length]);
+    if (!(u0 < u1 && v0 < v1)) return null;
+    bool open(List<double> k, int d, double from, double to) =>
+        k[0] != from ||
+        k[d] != from ||
+        k.last != to ||
+        k[k.length - 1 - d] != to;
+    if (open(kv, dv, v0, v1)) {
       final rows = [
         for (final (i, r) in poles.indexed)
-          BSpline(dv, kv, r, weights?[i]).part(kv[dv], kv[r.length]),
+          BSpline(dv, kv, r, weights?[i]).part(v0, v1),
       ];
       poles = [for (final r in rows) r.poles];
       if (weights != null) weights = [for (final r in rows) r.weights!];
       kv = rows.first.knots;
     }
-    if (open(ku, du)) {
+    if (open(ku, du, u0, u1)) {
       final n = poles.first.length;
       final columns = [
         for (var j = 0; j < n; j++)
@@ -333,7 +350,7 @@ class StepSpline extends StepSurface {
             ku,
             [for (final r in poles) r[j]],
             [for (var i = 0; i < poles.length; i++) weights?[i][j] ?? 1],
-          ).part(ku[du], ku[poles.length]),
+          ).part(u0, u1),
       ];
       poles = [
         for (var i = 0; i < columns.first.poles.length; i++)
@@ -347,7 +364,6 @@ class StepSpline extends StepSurface {
       }
       ku = columns.first.knots;
     }
-    if (!(ku.first < ku.last && kv.first < kv.last)) return null;
     return StepSpline(SplineSurface(du, ku, dv, kv, poles, weights));
   }
 
