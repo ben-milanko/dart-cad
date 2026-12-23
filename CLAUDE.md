@@ -58,6 +58,12 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
 - Test fixtures are built programmatically where possible so offsets and
   CRCs are always correct. Real drawings go in `corpus/` (git-ignored).
 
+- A tool of the app is a command name (`runCommand`, or `hostCommands`
+  for what the window does). List it in `app/lib/src/tools.dart`, place
+  it in `app/lib/src/ribbon_layout.dart`, and draw its icon in
+  `app/lib/src/cad_icon_art.dart`. `ICONS=dir` and `RIBBON=dir` make
+  `icons_test.dart` and `ribbon_test.dart` write pictures.
+
 ## Clean room
 
 LibreDWG is GPLv3 and this repo is Apache-2.0. Never copy or port its

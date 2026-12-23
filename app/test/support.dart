@@ -3,6 +3,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_pdf_tabs/dart_pdf_tabs.dart' show MiddleEllipsisText;
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/ribbon.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +30,15 @@ Future<CadViewController> newDrawing(
 
 CadViewController controllerOf(WidgetTester t) =>
     t.widget<CadView>(find.byType(CadView)).controller;
+
+/// Opens the ribbon's tab called [label].
+Future<void> ribbonTab(WidgetTester t, String label) async {
+  await t.tap(
+    find.descendant(of: find.byType(Ribbon), matching: find.text(label)).first,
+  );
+  // Longer than a double tap.
+  await settle(t);
+}
 
 /// The document tab named [title].
 Finder tab(String title) => find.byWidgetPredicate(

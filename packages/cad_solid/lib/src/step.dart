@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'solid.dart';
 import 'surface.dart';
@@ -165,9 +166,37 @@ END-ISO-10303-21;
         final at = _placement(c.center, c.x.cross(c.y), c.x);
         final a = _number(c.a * scale), b = _number(c.b * scale);
         return _add(c.isCircle ? "CIRCLE('',$at,$a)" : "ELLIPSE('',$at,$a,$b)");
+      case SplineCurve(:final spline):
+        return _bSpline(spline);
       case CrossingCurve():
         return _spline(e);
     }
+  }
+
+  /// [c] as it is.
+  String _bSpline(BSpline c) {
+    final poles = [for (final p in c.poles) _point(p)].join(',');
+    final times = <int>[], knots = <double>[];
+    for (final k in c.knots) {
+      if (knots.isNotEmpty && knots.last == k) {
+        times.last++;
+      } else {
+        knots.add(k);
+        times.add(1);
+      }
+    }
+    final shape = '${c.degree},($poles),.UNSPECIFIED.,.F.,.F.';
+    final pace =
+        '(${times.join(',')}),(${knots.map(_number).join(',')}),.UNSPECIFIED.';
+    final w = c.weights;
+    if (w == null) return _add("B_SPLINE_CURVE_WITH_KNOTS('',$shape,$pace)");
+    return _add(
+      '( BOUNDED_CURVE() B_SPLINE_CURVE($shape) '
+      'B_SPLINE_CURVE_WITH_KNOTS($pace) CURVE() '
+      'GEOMETRIC_REPRESENTATION_ITEM() '
+      'RATIONAL_B_SPLINE_CURVE((${w.map(_number).join(',')})) '
+      "REPRESENTATION_ITEM('') )",
+    );
   }
 
   /// A cubic spline through points of [e] with its directions, fine enough
@@ -244,6 +273,15 @@ END-ISO-10303-21;
           "TOROIDAL_SURFACE('',${_placement(f.origin, f.z, back)},"
           '${_number(radius * scale)},${_number(tube * scale)})',
         );
+      case ExtrudedSurface(:final curve):
+        final c = _bSpline(curve.map((p) => f.at(p.x, p.y)));
+        final v = _add("VECTOR('',${_direction(f.z)},1.)");
+        return _add("SURFACE_OF_LINEAR_EXTRUSION('',$c,$v)");
+      case TurnedSurface(:final curve):
+        final c = _bSpline(curve.map((p) => f.origin + back * p.x + f.z * p.y));
+        final p = _point(f.origin), z = _direction(f.z);
+        final axis = _add("AXIS1_PLACEMENT('',$p,$z)");
+        return _add("SURFACE_OF_REVOLUTION('',$c,$axis)");
       case LoftSurface(:final height, :final low, :final high):
         // The same straight lines as a rational surface has.
         String pole(CadVec3 a, CadVec3 b) =>
