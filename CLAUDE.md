@@ -69,6 +69,12 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
   `app/lib/src/cad_icon_art.dart`. `ICONS=dir` and `RIBBON=dir` make
   `icons_test.dart` and `ribbon_test.dart` write pictures.
 
+- Every tool must also work for an AI agent over MCP (`app/lib/src/agent/`).
+  A command listed in `tools.dart` or `commandHelp` does by itself, provided
+  each of its steps can be answered by typing. Write files through
+  `SafeSaver.write` or `exportFile`, or call `SafeSaver.checkReplace` first,
+  so that the person is asked when an agent would replace one.
+
 ## Clean room
 
 LibreDWG is GPLv3 and this repo is Apache-2.0. Never copy or port its

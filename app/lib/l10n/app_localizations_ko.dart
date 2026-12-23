@@ -2353,4 +2353,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D 스캔';
+
+  @override
+  String get agents => 'AI 에이전트(MCP)';
+
+  @override
+  String get agentsAllow => '이 컴퓨터의 에이전트가 DartCAD를 사용하도록 허용';
+
+  @override
+  String get agentsAbout =>
+      '키가 있는 이 컴퓨터의 프로그램만 연결할 수 있습니다. 에이전트가 파일을 바꾸기 전에 DartCAD가 묻습니다.';
+
+  @override
+  String get agentsConnect => 'Claude Code를 연결하려면 터미널에서 한 번 실행하세요:';
+
+  @override
+  String get agentsCopy => '명령 복사';
+
+  @override
+  String get agentsNewKey => '새 키';
+
+  @override
+  String agentsFailed(String error) {
+    return '에이전트가 연결할 수 없음: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => '에이전트가 이 파일을 바꾸도록 허용할까요?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return '에이전트가 $path에 덮어쓰려고 합니다. 파일의 현재 내용은 사라집니다.';
+  }
 }

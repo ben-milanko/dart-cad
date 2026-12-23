@@ -671,5 +671,14 @@
   "historyShow": "Afficher",
   "scanAdd": "Ajouter un scan 3D",
   "scanFileType": "Scans 3D",
-  "ribbonScans": "Scans 3D"
+  "ribbonScans": "Scans 3D",
+  "agents": "Agents IA (MCP)",
+  "agentsAllow": "Autoriser les agents de cet ordinateur à utiliser DartCAD",
+  "agentsAbout": "Seuls les programmes de cet ordinateur qui possèdent la clé peuvent se connecter. DartCAD vous demande votre accord avant qu’un agent remplace un fichier.",
+  "agentsConnect": "Pour connecter Claude Code, exécutez ceci une fois dans un terminal :",
+  "agentsCopy": "Copier la commande",
+  "agentsNewKey": "Nouvelle clé",
+  "agentsFailed": "Les agents ne peuvent pas se connecter : {error}",
+  "agentsReplaceTitle": "Autoriser l’agent à remplacer ce fichier ?",
+  "agentsReplaceBody": "Un agent veut enregistrer par-dessus {path}. Le contenu actuel du fichier serait perdu."
 }

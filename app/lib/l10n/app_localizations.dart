@@ -4165,6 +4165,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'3D scans'**
   String get ribbonScans;
+
+  /// Entry in the File menu and title of its dialog, about letting AI agents such as Claude use the app. MCP is the name of the protocol and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'AI agents (MCP)'**
+  String get agents;
+
+  /// Label of an on/off switch in the AI agents dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Let agents on this computer use DartCAD'**
+  String get agentsAllow;
+
+  /// Explanation under the switch in the AI agents dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.'**
+  String get agentsAbout;
+
+  /// In the AI agents dialog, above a command to copy. Claude Code is a product name.
+  ///
+  /// In en, this message translates to:
+  /// **'To connect Claude Code, run this once in a terminal:'**
+  String get agentsConnect;
+
+  /// Button in the AI agents dialog: copies the command for the terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy command'**
+  String get agentsCopy;
+
+  /// Button in the AI agents dialog: makes a new secret key, so that programs with the old one can no longer connect.
+  ///
+  /// In en, this message translates to:
+  /// **'New key'**
+  String get agentsNewKey;
+
+  /// Error in the AI agents dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents can\'t connect: {error}'**
+  String agentsFailed(String error);
+
+  /// Title of the question shown when an AI agent is about to save over a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the agent replace this file?'**
+  String get agentsReplaceTitle;
+
+  /// Question shown when an AI agent is about to save over a file. {path} is the file.
+  ///
+  /// In en, this message translates to:
+  /// **'An agent wants to save over {path}. What the file holds now would be lost.'**
+  String agentsReplaceBody(String path);
 }
 
 class _AppLocalizationsDelegate

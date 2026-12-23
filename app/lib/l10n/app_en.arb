@@ -3101,5 +3101,51 @@
   "ribbonScans": "3D scans",
   "@ribbonScans": {
     "description": "Ribbon group with the tools for 3D scans: add, line up, slice"
+  },
+  "agents": "AI agents (MCP)",
+  "@agents": {
+    "description": "Entry in the File menu and title of its dialog, about letting AI agents such as Claude use the app. MCP is the name of the protocol and stays as it is."
+  },
+  "agentsAllow": "Let agents on this computer use DartCAD",
+  "@agentsAllow": {
+    "description": "Label of an on/off switch in the AI agents dialog."
+  },
+  "agentsAbout": "Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.",
+  "@agentsAbout": {
+    "description": "Explanation under the switch in the AI agents dialog."
+  },
+  "agentsConnect": "To connect Claude Code, run this once in a terminal:",
+  "@agentsConnect": {
+    "description": "In the AI agents dialog, above a command to copy. Claude Code is a product name."
+  },
+  "agentsCopy": "Copy command",
+  "@agentsCopy": {
+    "description": "Button in the AI agents dialog: copies the command for the terminal."
+  },
+  "agentsNewKey": "New key",
+  "@agentsNewKey": {
+    "description": "Button in the AI agents dialog: makes a new secret key, so that programs with the old one can no longer connect."
+  },
+  "agentsFailed": "Agents can't connect: {error}",
+  "@agentsFailed": {
+    "description": "Error in the AI agents dialog.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsReplaceTitle": "Let the agent replace this file?",
+  "@agentsReplaceTitle": {
+    "description": "Title of the question shown when an AI agent is about to save over a file."
+  },
+  "agentsReplaceBody": "An agent wants to save over {path}. What the file holds now would be lost.",
+  "@agentsReplaceBody": {
+    "description": "Question shown when an AI agent is about to save over a file. {path} is the file.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
   }
 }

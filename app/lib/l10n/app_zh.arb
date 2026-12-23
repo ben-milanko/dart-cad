@@ -671,5 +671,14 @@
   "historyShow": "显示",
   "scanAdd": "添加三维扫描",
   "scanFileType": "三维扫描",
-  "ribbonScans": "三维扫描"
+  "ribbonScans": "三维扫描",
+  "agents": "AI 智能体 (MCP)",
+  "agentsAllow": "允许此计算机上的智能体使用 DartCAD",
+  "agentsAbout": "只有此计算机上持有密钥的程序才能连接。智能体替换文件之前，DartCAD 会先询问您。",
+  "agentsConnect": "要连接 Claude Code，请在终端中运行一次此命令：",
+  "agentsCopy": "复制命令",
+  "agentsNewKey": "新密钥",
+  "agentsFailed": "智能体无法连接：{error}",
+  "agentsReplaceTitle": "允许智能体替换此文件吗？",
+  "agentsReplaceBody": "智能体想要覆盖保存 {path}。文件的当前内容将会丢失。"
 }
