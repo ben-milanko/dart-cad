@@ -2023,4 +2023,93 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Sac parçalar tek tek kesilir. Diğer parçalar dışarıda bırakıldı.';
+
+  @override
+  String get helpMove3d => 'Nesneleri yukarı ve aşağı dahil her yönde taşı';
+
+  @override
+  String get helpRotate3d =>
+      'Nesneleri bir noktadan geçen eksen çevresinde döndür';
+
+  @override
+  String get helpRotateAxis =>
+      'Nesneleri uzaydaki herhangi bir doğru çevresinde döndür';
+
+  @override
+  String get helpScale3d => 'Nesneleri uzaydaki bir noktaya göre ölçekle';
+
+  @override
+  String get helpMirror3d => 'Nesneleri herhangi bir düzlemde aynala';
+
+  @override
+  String get helpArray3d =>
+      'Nesneleri satır, sütun ve kat halinde veya bir eksen çevresinde kopyala';
+
+  @override
+  String get promptAxisThrough => 'Eksen üzerinde bir nokta belirtin';
+
+  @override
+  String get promptAxisCurve => 'Bir çizgi, çember veya yay seçin';
+
+  @override
+  String get promptAxisDirection => 'Eksenin yönünü belirtin';
+
+  @override
+  String get promptAngleOrStart =>
+      'Döndürme açısını veya başlangıç noktasını belirtin';
+
+  @override
+  String get promptPlaneFirst => 'Ayna düzleminde birinci noktayı belirtin';
+
+  @override
+  String get promptPlaneSecond => 'Ayna düzleminde ikinci noktayı belirtin';
+
+  @override
+  String get promptPlaneThird => 'Ayna düzleminde üçüncü noktayı belirtin';
+
+  @override
+  String get promptPlaneThrough => 'Düzlem üzerinde bir nokta belirtin';
+
+  @override
+  String get promptPlaneFacing => 'Düzlemin baktığı bir nokta belirtin';
+
+  @override
+  String get promptPlaneObject =>
+      'Bir çember, yay, düz çoklu çizgi veya yüzey seçin';
+
+  @override
+  String get promptArrayType => 'Dizi türünü belirtin';
+
+  @override
+  String get promptArrayLevels => 'Kat sayısını girin <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Katlar arası mesafeyi belirtin';
+
+  @override
+  String get promptArrayTurn => 'Kopyalar döndürülsün mü?';
+
+  @override
+  String get noteNoAxis => 'Bu nesnenin ekseni yok';
+
+  @override
+  String get noteNoPlane => 'Bu nesne düz değil';
+
+  @override
+  String get keywordXaxis => 'X ekseni';
+
+  @override
+  String get keywordYaxis => 'Y ekseni';
+
+  @override
+  String get keywordZaxis => 'Z ekseni';
+
+  @override
+  String get keywordFree => 'Serbest';
+
+  @override
+  String get keywordView => 'Görünüm';
+
+  @override
+  String get keywordPolar => 'Kutupsal';
 }

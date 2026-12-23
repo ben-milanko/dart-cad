@@ -1990,4 +1990,89 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'โลหะแผ่นตัดได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
+
+  @override
+  String get helpMove3d => 'ย้ายวัตถุไปได้ทุกทิศทาง รวมทั้งขึ้นและลง';
+
+  @override
+  String get helpRotate3d => 'หมุนวัตถุรอบแกนที่ผ่านจุดหนึ่ง';
+
+  @override
+  String get helpRotateAxis => 'หมุนวัตถุรอบเส้นตรงใดก็ได้ในปริภูมิ';
+
+  @override
+  String get helpScale3d => 'ปรับขนาดวัตถุรอบจุดในปริภูมิ';
+
+  @override
+  String get helpMirror3d => 'สะท้อนวัตถุในระนาบใดก็ได้';
+
+  @override
+  String get helpArray3d => 'คัดลอกวัตถุเป็นแถว คอลัมน์ และชั้น หรือรอบแกน';
+
+  @override
+  String get promptAxisThrough => 'ระบุจุดบนแกน';
+
+  @override
+  String get promptAxisCurve => 'เลือกเส้น วงกลม หรือส่วนโค้ง';
+
+  @override
+  String get promptAxisDirection => 'ระบุทิศทางของแกน';
+
+  @override
+  String get promptAngleOrStart => 'ระบุมุมหมุนหรือจุดเริ่มต้น';
+
+  @override
+  String get promptPlaneFirst => 'ระบุจุดแรกบนระนาบสะท้อน';
+
+  @override
+  String get promptPlaneSecond => 'ระบุจุดที่สองบนระนาบสะท้อน';
+
+  @override
+  String get promptPlaneThird => 'ระบุจุดที่สามบนระนาบสะท้อน';
+
+  @override
+  String get promptPlaneThrough => 'ระบุจุดบนระนาบ';
+
+  @override
+  String get promptPlaneFacing => 'ระบุจุดที่ระนาบหันไปหา';
+
+  @override
+  String get promptPlaneObject =>
+      'เลือกวงกลม ส่วนโค้ง โพลีไลน์แบบแบน หรือผิวหน้า';
+
+  @override
+  String get promptArrayType => 'ระบุชนิดของอาร์เรย์';
+
+  @override
+  String get promptArrayLevels => 'ป้อนจำนวนชั้น <1>';
+
+  @override
+  String get promptArrayLevelGap => 'ระบุระยะห่างระหว่างชั้น';
+
+  @override
+  String get promptArrayTurn => 'หมุนสำเนาด้วยหรือไม่?';
+
+  @override
+  String get noteNoAxis => 'วัตถุนั้นไม่มีแกน';
+
+  @override
+  String get noteNoPlane => 'วัตถุนั้นไม่แบน';
+
+  @override
+  String get keywordXaxis => 'แกน X';
+
+  @override
+  String get keywordYaxis => 'แกน Y';
+
+  @override
+  String get keywordZaxis => 'แกน Z';
+
+  @override
+  String get keywordFree => 'อิสระ';
+
+  @override
+  String get keywordView => 'มุมมอง';
+
+  @override
+  String get keywordPolar => 'เชิงขั้ว';
 }

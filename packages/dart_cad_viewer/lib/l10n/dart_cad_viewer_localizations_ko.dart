@@ -1960,4 +1960,88 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetAlone => '판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다.';
+
+  @override
+  String get helpMove3d => '객체를 위아래를 포함한 모든 방향으로 이동';
+
+  @override
+  String get helpRotate3d => '점을 지나는 축을 중심으로 객체 회전';
+
+  @override
+  String get helpRotateAxis => '공간의 임의 직선을 중심으로 객체 회전';
+
+  @override
+  String get helpScale3d => '공간의 점을 기준으로 객체 축척';
+
+  @override
+  String get helpMirror3d => '임의의 평면에서 객체 대칭';
+
+  @override
+  String get helpArray3d => '객체를 행, 열, 레벨 또는 축 둘레로 복사';
+
+  @override
+  String get promptAxisThrough => '축 위의 점 지정';
+
+  @override
+  String get promptAxisCurve => '선, 원 또는 호 선택';
+
+  @override
+  String get promptAxisDirection => '축의 방향 지정';
+
+  @override
+  String get promptAngleOrStart => '회전 각도 또는 시작점 지정';
+
+  @override
+  String get promptPlaneFirst => '대칭 평면의 첫 번째 점 지정';
+
+  @override
+  String get promptPlaneSecond => '대칭 평면의 두 번째 점 지정';
+
+  @override
+  String get promptPlaneThird => '대칭 평면의 세 번째 점 지정';
+
+  @override
+  String get promptPlaneThrough => '평면 위의 점 지정';
+
+  @override
+  String get promptPlaneFacing => '평면이 향하는 점 지정';
+
+  @override
+  String get promptPlaneObject => '원, 호, 평면 폴리선 또는 면 선택';
+
+  @override
+  String get promptArrayType => '배열 유형 지정';
+
+  @override
+  String get promptArrayLevels => '레벨 수 입력 <1>';
+
+  @override
+  String get promptArrayLevelGap => '레벨 사이의 거리 지정';
+
+  @override
+  String get promptArrayTurn => '사본을 회전하시겠습니까?';
+
+  @override
+  String get noteNoAxis => '이 객체에는 축이 없습니다';
+
+  @override
+  String get noteNoPlane => '이 객체는 평평하지 않습니다';
+
+  @override
+  String get keywordXaxis => 'X축';
+
+  @override
+  String get keywordYaxis => 'Y축';
+
+  @override
+  String get keywordZaxis => 'Z축';
+
+  @override
+  String get keywordFree => '자유';
+
+  @override
+  String get keywordView => '뷰';
+
+  @override
+  String get keywordPolar => '원형';
 }

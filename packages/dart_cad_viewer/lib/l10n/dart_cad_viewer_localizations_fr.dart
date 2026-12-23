@@ -2073,4 +2073,100 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'La tôlerie se découpe une pièce à la fois. Les autres pièces ont été ignorées.';
+
+  @override
+  String get helpMove3d =>
+      'Déplacer des objets dans toutes les directions, y compris vers le haut et le bas';
+
+  @override
+  String get helpRotate3d =>
+      'Faire tourner des objets autour d\'un axe passant par un point';
+
+  @override
+  String get helpRotateAxis =>
+      'Faire tourner des objets autour d\'une droite quelconque de l\'espace';
+
+  @override
+  String get helpScale3d =>
+      'Mettre des objets à l\'échelle par rapport à un point de l\'espace';
+
+  @override
+  String get helpMirror3d =>
+      'Créer le symétrique d\'objets par rapport à un plan quelconque';
+
+  @override
+  String get helpArray3d =>
+      'Copier des objets en rangées, colonnes et niveaux, ou autour d\'un axe';
+
+  @override
+  String get promptAxisThrough => 'Spécifiez un point sur l\'axe';
+
+  @override
+  String get promptAxisCurve => 'Sélectionnez une ligne, un cercle ou un arc';
+
+  @override
+  String get promptAxisDirection => 'Spécifiez la direction de l\'axe';
+
+  @override
+  String get promptAngleOrStart =>
+      'Spécifiez l\'angle de rotation ou le point de départ';
+
+  @override
+  String get promptPlaneFirst =>
+      'Spécifiez le premier point du plan de symétrie';
+
+  @override
+  String get promptPlaneSecond =>
+      'Spécifiez le deuxième point du plan de symétrie';
+
+  @override
+  String get promptPlaneThird =>
+      'Spécifiez le troisième point du plan de symétrie';
+
+  @override
+  String get promptPlaneThrough => 'Spécifiez un point du plan';
+
+  @override
+  String get promptPlaneFacing =>
+      'Spécifiez un point vers lequel le plan est orienté';
+
+  @override
+  String get promptPlaneObject =>
+      'Sélectionnez un cercle, un arc, une polyligne plane ou une face';
+
+  @override
+  String get promptArrayType => 'Spécifiez le type de réseau';
+
+  @override
+  String get promptArrayLevels => 'Entrez le nombre de niveaux <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Spécifiez la distance entre les niveaux';
+
+  @override
+  String get promptArrayTurn => 'Faire pivoter les copies ?';
+
+  @override
+  String get noteNoAxis => 'Cet objet n\'a pas d\'axe';
+
+  @override
+  String get noteNoPlane => 'Cet objet n\'est pas plan';
+
+  @override
+  String get keywordXaxis => 'Axe X';
+
+  @override
+  String get keywordYaxis => 'Axe Y';
+
+  @override
+  String get keywordZaxis => 'Axe Z';
+
+  @override
+  String get keywordFree => 'Libre';
+
+  @override
+  String get keywordView => 'Vue';
+
+  @override
+  String get keywordPolar => 'Polaire';
 }
