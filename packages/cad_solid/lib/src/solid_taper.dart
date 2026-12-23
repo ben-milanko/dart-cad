@@ -27,6 +27,9 @@ Solid taperedSolid(
   if (!(taper.abs() < math.pi / 2 - 1e-3)) {
     throw const SolidException('The taper must be less than a right angle.');
   }
+  if (loops.any(hasSplines)) {
+    throw const SolidException('Sides along a free curve can\'t lean yet.');
+  }
   final shift = height * math.tan(taper);
   final lines = [for (final l in loops) _Outline.of(l, shift)];
   // On the way as well, since an outline can close up and open again.

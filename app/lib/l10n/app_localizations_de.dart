@@ -778,6 +778,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Loch liegt so nah an einer Biegung, dass es sich verzieht.';
 
   @override
+  String get sheetSquared =>
+      'Die Wände dieses Teils sind an den Ecken schräg durch das Blech geschnitten. Hier sind sie rechtwinklig geschnitten, so breit wie ihre Innenseite.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Das lässt sich nicht herstellen: $reason';
   }
@@ -1906,6 +1910,155 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Durch alles';
+
+  @override
+  String get assemblyFits => 'Anfügungen';
+
+  @override
+  String get assemblyRemoveFit => 'Anfügung lösen';
+
+  @override
+  String get assemblyFixed => 'Fixiert';
+
+  @override
+  String get photoTitle => 'Foto nachzeichnen';
+
+  @override
+  String get photoSheet => 'Markierungsblatt';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint =>
+      'Drucken Sie das Markierungsblatt in voller Größe.';
+
+  @override
+  String get photoStepLay =>
+      'Legen Sie das Teil flach zwischen die Quadrate, bei weichem Licht von allen Seiten. Harte Schatten verschieben Kanten.';
+
+  @override
+  String get photoStepTake =>
+      'Fotografieren Sie von oben, mit allen Quadraten im Bild.';
+
+  @override
+  String get photoRulerAcross => 'Lineal, quer';
+
+  @override
+  String get photoRulerDown => 'Lineal, hoch';
+
+  @override
+  String get photoRulerHelp =>
+      'Drucker halten die Größe selten genau ein. Messen Sie die zwei gedruckten Linien und geben Sie die Werte ein.';
+
+  @override
+  String get photoEdge => 'Kantendunkelheit';
+
+  @override
+  String get photoRound => 'Maße runden auf';
+
+  @override
+  String get photoLeaveOut => 'Klicken Sie auf ein Loch, um es wegzulassen.';
+
+  @override
+  String get photoMakePart => 'Blechteil erstellen';
+
+  @override
+  String get photoPlace => 'Zur Zeichnung hinzufügen';
+
+  @override
+  String get photoUnreadable =>
+      'Dieses Bild kann hier nicht geöffnet werden. Versuchen Sie es mit JPEG oder PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Das Markierungsblatt wurde nicht gefunden. Mindestens vier Quadrate müssen scharf und ganz sichtbar sein.';
+
+  @override
+  String get photoNotFlat =>
+      'Die Quadrate passen nicht zusammen. Legen Sie das Blatt flach hin und fotografieren Sie erneut.';
+
+  @override
+  String get photoNoPart =>
+      'Auf dem Blatt wurde kein Teil gefunden. Ändern Sie die Kantendunkelheit.';
+
+  @override
+  String get photoCutOff =>
+      'Das Teil ragt über die Quadrate. Nehmen Sie ein größeres Blatt oder legen Sie das Teil in die Mitte.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Ausschnitt $number';
+  }
+
+  @override
+  String get scanOpen => 'Öffnen';
+
+  @override
+  String get scanUnits => 'Einheiten in der Datei';
+
+  @override
+  String get scanUp => 'Oben';
+
+  @override
+  String scanSize(String size) {
+    return 'Größe: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Punkte',
+      one: '1 Punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Dreiecke',
+      one: '1 Dreieck',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Es sind zu viele Punkte, daher wird 1 von $countString angezeigt.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Komprimierte LAZ-Scans können nicht geöffnet werden. Exportieren Sie den Scan als LAS.';
+
+  @override
+  String get scanEmpty => 'Die Datei enthält keine Punkte.';
+
+  @override
+  String get scanUnreadable =>
+      'Die Datei ist beschädigt oder keine Art von Scan, die DartCAD kennt.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: $files';
+  }
 
   @override
   String get ribbonHome => 'Start';

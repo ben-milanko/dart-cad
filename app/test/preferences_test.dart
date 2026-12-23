@@ -82,6 +82,7 @@ void main() {
             message: null,
             onUndo: null,
             onRedo: null,
+            onOpen: () {},
             onSave: () {},
             menu: const [],
             panel: const Text('numbers'),

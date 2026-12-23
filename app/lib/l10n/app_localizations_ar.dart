@@ -788,6 +788,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أحد الثقوب قريب جدًا من الثني وسيتشوه.';
 
   @override
+  String get sheetSquared =>
+      'تلتقي جدران هذه القطعة بقطع مائل عبر سماكة الصفيحة. هنا قُطعت بشكل قائم بعرض جانبها الداخلي.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'لا يمكن تصنيع ذلك: $reason';
   }
@@ -1928,6 +1932,159 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'عبر الكل';
+
+  @override
+  String get assemblyFits => 'التركيبات';
+
+  @override
+  String get assemblyRemoveFit => 'إزالة التركيب';
+
+  @override
+  String get assemblyFixed => 'مثبتة في مكانها';
+
+  @override
+  String get photoTitle => 'رسم من صورة';
+
+  @override
+  String get photoSheet => 'ورقة العلامات';
+
+  @override
+  String get photoFile => 'صورة';
+
+  @override
+  String get photoStepPrint => 'اطبع ورقة العلامات بالحجم الكامل.';
+
+  @override
+  String get photoStepLay =>
+      'ضع القطعة مسطحة بين المربعات، في ضوء ناعم من كل الجهات. الظلال الحادة تزيح الحواف.';
+
+  @override
+  String get photoStepTake => 'التقط الصورة من الأعلى بحيث تظهر كل المربعات.';
+
+  @override
+  String get photoRulerAcross => 'المسطرة، عرضًا';
+
+  @override
+  String get photoRulerDown => 'المسطرة، طولًا';
+
+  @override
+  String get photoRulerHelp =>
+      'نادرًا ما تحافظ الطابعات على الحجم. قس الخطين المطبوعين وأدخل ما تشير إليه المسطرة.';
+
+  @override
+  String get photoEdge => 'قتامة الحافة';
+
+  @override
+  String get photoRound => 'تقريب القياسات إلى';
+
+  @override
+  String get photoLeaveOut => 'انقر على ثقب لاستبعاده.';
+
+  @override
+  String get photoMakePart => 'إنشاء قطعة صاج';
+
+  @override
+  String get photoPlace => 'إضافة إلى الرسم';
+
+  @override
+  String get photoUnreadable => 'لا يمكن فتح هذه الصورة هنا. جرّب JPEG أو PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'لم يُعثر على ورقة العلامات. يجب أن تكون أربعة مربعات على الأقل واضحة وظاهرة بالكامل.';
+
+  @override
+  String get photoNotFlat =>
+      'المربعات غير متوافقة. ابسط الورقة والتقط الصورة مجددًا.';
+
+  @override
+  String get photoNoPart =>
+      'لم يُعثر على قطعة على الورقة. جرّب تغيير قتامة الحافة.';
+
+  @override
+  String get photoCutOff =>
+      'القطعة تغطي المربعات. استخدم ورقة أكبر أو انقل القطعة إلى الوسط.';
+
+  @override
+  String sheetCut(int number) {
+    return 'قطع $number';
+  }
+
+  @override
+  String get scanOpen => 'فتح';
+
+  @override
+  String get scanUnits => 'الوحدات في الملف';
+
+  @override
+  String get scanUp => 'الأعلى';
+
+  @override
+  String scanSize(String size) {
+    return 'الحجم: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString نقطة',
+      many: '$countString نقطة',
+      few: '$countString نقاط',
+      two: 'نقطتان',
+      one: 'نقطة واحدة',
+      zero: 'لا نقاط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString مثلث',
+      many: '$countString مثلثًا',
+      few: '$countString مثلثات',
+      two: 'مثلثان',
+      one: 'مثلث واحد',
+      zero: 'لا مثلثات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'النقاط كثيرة جدًا، لذلك تُعرض نقطة واحدة من كل $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'لا يمكن فتح مسوحات LAZ المضغوطة. صدّر المسح بصيغة LAS.';
+
+  @override
+  String get scanEmpty => 'لا توجد نقاط في الملف.';
+
+  @override
+  String get scanUnreadable => 'الملف تالف أو ليس نوع مسح يعرفه DartCAD.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'احتفظ بهذا المسح في مجلد الرسم نفسه: $files';
+  }
 
   @override
   String get ribbonHome => 'الرئيسية';

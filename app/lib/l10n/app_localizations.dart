@@ -1352,6 +1352,12 @@ abstract class AppLocalizations {
   /// **'A hole is close enough to a bend to distort.'**
   String get sheetProblemHoleNearBend;
 
+  /// Sheet metal page: message when a solid from another program was opened as a part. Its corner cuts through the sheet were made square to it.
+  ///
+  /// In en, this message translates to:
+  /// **'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.'**
+  String get sheetSquared;
+
   /// Sheet metal page: a change was refused. The reason is in English.
   ///
   /// In en, this message translates to:
@@ -3277,6 +3283,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Through all'**
   String get solidThroughAll;
+
+  /// Assembly panel: heading over the list of parts that are fitted together.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits'**
+  String get assemblyFits;
+
+  /// Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove fit'**
+  String get assemblyRemoveFit;
+
+  /// Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed in place'**
+  String get assemblyFixed;
+
+  /// Title of the page that turns a photo of a flat part into outlines, its menu item, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Trace a photo'**
+  String get photoTitle;
+
+  /// Heading over the paper size and print button of the sheet with printed squares that parts are photographed on; also its file name
+  ///
+  /// In en, this message translates to:
+  /// **'Marker sheet'**
+  String get photoSheet;
+
+  /// Heading over the button that opens the photo; also names the file type in the open dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoFile;
+
+  /// First step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Print the marker sheet at full size.'**
+  String get photoStepPrint;
+
+  /// Second step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.'**
+  String get photoStepLay;
+
+  /// Third step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Take the photo from above, with all the squares in it.'**
+  String get photoStepTake;
+
+  /// Label of a length: what a ruler reads along the line printed across the marker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler, across'**
+  String get photoRulerAcross;
+
+  /// Label of a length: what a ruler reads along the line printed down the marker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler, down'**
+  String get photoRulerDown;
+
+  /// Under the two ruler lengths
+  ///
+  /// In en, this message translates to:
+  /// **'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.'**
+  String get photoRulerHelp;
+
+  /// Label of a slider: how dark something in the photo must be to count as part
+  ///
+  /// In en, this message translates to:
+  /// **'Edge darkness'**
+  String get photoEdge;
+
+  /// Label of a dropdown: sizes become multiples of this
+  ///
+  /// In en, this message translates to:
+  /// **'Round sizes to'**
+  String get photoRound;
+
+  /// Under the list of sizes
+  ///
+  /// In en, this message translates to:
+  /// **'Click a hole to leave it out.'**
+  String get photoLeaveOut;
+
+  /// Button: starts a sheet metal part from the traced outline
+  ///
+  /// In en, this message translates to:
+  /// **'Make sheet metal part'**
+  String get photoMakePart;
+
+  /// Button: adds the traced outline to the drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Add to drawing'**
+  String get photoPlace;
+
+  /// Message when the picture file can't be decoded
+  ///
+  /// In en, this message translates to:
+  /// **'This picture can\'t be opened here. Try a JPEG or PNG.'**
+  String get photoUnreadable;
+
+  /// Message when the marker sheet isn't found in the photo
+  ///
+  /// In en, this message translates to:
+  /// **'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.'**
+  String get photoNoSheet;
+
+  /// Message when the printed squares don't line up
+  ///
+  /// In en, this message translates to:
+  /// **'The squares don\'t line up. Lay the sheet flat and take the photo again.'**
+  String get photoNotFlat;
+
+  /// Message when nothing lies on the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No part was found on the sheet. Try the edge darkness.'**
+  String get photoNoPart;
+
+  /// Message when the part isn't wholly inside the printed squares
+  ///
+  /// In en, this message translates to:
+  /// **'The part runs over the squares. Use a larger sheet, or move the part to the middle.'**
+  String get photoCutOff;
+
+  /// List entry: a solid cut out of a sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut {number}'**
+  String sheetCut(int number);
+
+  /// Button in the dialog about a 3D scan file: opens it with the units chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get scanOpen;
+
+  /// Label of a dropdown in the dialog about a 3D scan file, with units such as millimeters and meters. The file itself doesn't say what its numbers mean.
+  ///
+  /// In en, this message translates to:
+  /// **'Units in the file'**
+  String get scanUnits;
+
+  /// Label of a dropdown in the dialog about a 3D scan file: which axis of the file, Y or Z, points up.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get scanUp;
+
+  /// In the dialog about a 3D scan file: how large the scan is with the units chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {size}'**
+  String scanSize(String size);
+
+  /// In the dialog about a 3D scan file: how many points it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String scanPoints(int count);
+
+  /// In the dialog about a 3D scan file: how many triangles its surface has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 triangle} other{{count} triangles}}'**
+  String scanTriangles(int count);
+
+  /// In the dialog about a 3D scan file with more points than can be held.
+  ///
+  /// In en, this message translates to:
+  /// **'There are too many points, so 1 in {count} is shown.'**
+  String scanThinned(int count);
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressed LAZ scans can’t be opened. Export it as LAS.'**
+  String get scanCompressed;
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no points in it.'**
+  String get scanEmpty;
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'It is damaged, or not a kind of scan DartCAD knows.'**
+  String get scanUnreadable;
+
+  /// Added to the message after saving a drawing that shows a 3D scan, when the scan's file isn't in the folder it was saved to. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this scan in the same folder as the drawing: {files}'**
+  String scanKeepBeside(String files);
 
   /// Ribbon tab with the drawing and editing tools used most (AutoCAD: Home).
   ///

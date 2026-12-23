@@ -5,6 +5,7 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,7 @@ import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'solid_model.dart';
+import 'text_prompt.dart';
 import 'workshop_drawing.dart';
 
 /// Extension of a saved set of solids.
@@ -39,7 +41,8 @@ CadGlyph _kindGlyph(SolidKind kind) => switch (kind) {
   SolidKind.chamfer => CadGlyph.chamferEdge,
 };
 
-String _kindName(BuildContext context, SolidKind kind) {
+/// What to call a solid of this [kind].
+String solidKindName(BuildContext context, SolidKind kind) {
   final l = appL10n(context);
   return switch (kind) {
     SolidKind.box => l.solidBox,
@@ -60,10 +63,79 @@ String _kindName(BuildContext context, SolidKind kind) {
   };
 }
 
-/// The kind of solid number [solid] and its place in the whole list.
-String _solidName(BuildContext context, SolidModel m, int solid) {
-  final i = m.rows.indexWhere((r) => listEquals(r.$1, [solid]));
-  return '${_kindName(context, m.solids[solid].kind)} ${i + 1}';
+/// The sizes and the place of [s] to change, each made by [field] from its
+/// name, its value and the solid with another value.
+List<Widget> solidFields(
+  BuildContext context,
+  SolidFeature s,
+  Widget Function(String, double, SolidFeature Function(double)) field,
+) {
+  final l = appL10n(context);
+  const degree = math.pi / 180;
+  final p = s.position, r = s.rotation;
+  return [
+    for (final size in SolidSize.values)
+      if (s.sizes[size] case final v?
+          when !(s.through && size == SolidSize.height))
+        field(
+          switch (size) {
+            SolidSize.length => l.propLength,
+            SolidSize.width => l.sheetWidth,
+            SolidSize.height => l.propHeight,
+            SolidSize.radius => l.propRadius,
+            SolidSize.topRadius => l.solidTopRadius,
+            SolidSize.tube => l.solidTubeRadius,
+            SolidSize.angle => l.propAngle,
+            SolidSize.distance => cadL10n(context).keywordDistance,
+            SolidSize.taper => cadL10n(context).keywordTaper,
+          },
+          size.isAngle ? v / degree : v,
+          (v) => s.copyWith(
+            sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
+          ),
+        ),
+    // The first outline of a loft is at the bottom.
+    for (final (i, section) in s.sections.indexed.skip(1))
+      field(
+        '${l.propHeight} ${i + 1}',
+        section.height,
+        (v) => s.copyWith(
+          sections: [...s.sections]
+            ..[i] = (outline: section.outline, height: v),
+        ),
+      ),
+    // The face it is sketched on says where it is.
+    if (s.face?.lost ?? true) ...[
+      field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
+      field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
+      field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
+      field(
+        '${l.propRotation} X',
+        r.x / degree,
+        (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
+      ),
+      field(
+        '${l.propRotation} Y',
+        r.y / degree,
+        (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
+      ),
+      field(
+        '${l.propRotation} Z',
+        r.z / degree,
+        (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
+      ),
+    ],
+  ];
+}
+
+/// The name of solid number [solid], or its kind and place in the whole list.
+String _solidName(BuildContext context, SolidModel m, int solid) =>
+    _rowName(context, m, [solid]);
+
+String _rowName(BuildContext context, SolidModel m, List<int> path) {
+  final i = m.rows.indexWhere((r) => listEquals(r.$1, path));
+  final s = m.rows[i].$2;
+  return s.name.isEmpty ? '${solidKindName(context, s.kind)} ${i + 1}' : s.name;
 }
 
 /// Makes solids from basic shapes and from a drawing's outlines: the 3D
@@ -128,7 +200,7 @@ class _SolidsPageState extends State<SolidsPage> {
   }
 
   void _attach() {
-    _shown = _m.solids;
+    _shown = _m.shown;
     _colour();
     _edgesOf = null;
     _offerEdges();
@@ -147,14 +219,14 @@ class _SolidsPageState extends State<SolidsPage> {
   }
 
   void _changed() {
-    if (!identical(_m.solids, _shown) ||
+    if (!identical(_m.shown, _shown) ||
         _m.selected?.length != 1 ||
         _m.selected!.single != _shownSelected) {
       _face = null;
     }
-    if (!identical(_m.solids, _shown)) {
-      final more = _m.solids.length > _shown!.length;
-      _shown = _m.solids;
+    if (!identical(_m.shown, _shown)) {
+      final more = _m.shown.length > _shown!.length;
+      _shown = _m.shown;
       _view.show(_m.mesh);
       _colour();
       // A new one may be out of view.
@@ -170,7 +242,7 @@ class _SolidsPageState extends State<SolidsPage> {
   /// until it changes.
   void _offerEdges() {
     final edges = _m.edges;
-    final on = edges.isEmpty ? null : _m.solids[_m.selected!.single];
+    final on = edges.isEmpty ? null : _m.shown[_m.selected!.single];
     if (identical(on, _edgesOf)) return;
     _edgesOf = on;
     _view.lines = [for (final e in edges) _m.lineOf(e)];
@@ -185,10 +257,8 @@ class _SolidsPageState extends State<SolidsPage> {
       return;
     }
     final m = _m;
-    final first = m.solids
-        .take(on)
-        .fold(0, (n, s) => n + m.meshOf(s).faceCount);
-    final end = first + m.meshOf(m.solids[on]).faceCount;
+    final first = m.shown.take(on).fold(0, (n, s) => n + m.meshOf(s).faceCount);
+    final end = first + m.meshOf(m.shown[on]).faceCount;
     _view.faceColor = (f) => f < first || f >= end
         ? null
         : f - first == face
@@ -202,12 +272,12 @@ class _SolidsPageState extends State<SolidsPage> {
     if (_m.pending == null) {
       _m.selected = solid == null ? null : [solid];
       if (solid == null) return;
-      final first = _m.solids
+      final first = _m.shown
           .take(solid)
           .fold(0, (n, s) => n + _m.meshOf(s).faceCount);
       final own = face! - first;
       setState(
-        () => _face = _m.solids[solid].sketchOn(own) == null ? null : own,
+        () => _face = _m.shown[solid].sketchOn(own) == null ? null : own,
       );
       _colour();
     } else if (solid == null) {
@@ -255,11 +325,11 @@ class _SolidsPageState extends State<SolidsPage> {
 
   void _sketchOnFace(bool cut) {
     final solid = _m.selected!.single, face = _face!;
-    final (:frame, :sketch) = _m.solids[solid].sketchOn(face)!;
+    final (:frame, :sketch) = _m.shown[solid].sketchOn(face)!;
     _openSketch(
       sketch,
       finish: (s) => _m.addOnFace(solid, face, frame, s, cut: cut),
-      ground: _m.groundOf(_m.solids[solid], face, frame),
+      ground: _m.groundOf(_m.shown[solid], face, frame),
       starts: true,
     );
   }
@@ -386,6 +456,7 @@ class _SolidsPageState extends State<SolidsPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       keeps: widget.onSave != null,
       onSave: _saveDrawing,
+      onOpen: _open,
       onTap: _tapped,
       contextItems: (at) {
         final face = _view.faceAt(at);
@@ -397,8 +468,19 @@ class _SolidsPageState extends State<SolidsPage> {
         return _solidItems(context, _m, _view);
       },
       menu: [
-        PartMenuItem(Icons.folder_open, l.solidOpen, _open),
-        PartMenuItem(Icons.save_outlined, l.partSaveFile, any ? _save : null),
+        PartMenuItem(
+          Icons.folder_open,
+          l.solidOpen,
+          _open,
+          shortcut: LogicalKeyboardKey.keyO,
+        ),
+        PartMenuItem(
+          Icons.save_outlined,
+          l.partSaveFile,
+          any ? _save : null,
+          // With a drawing to keep it in, the keys save that.
+          shortcut: widget.onSave == null ? LogicalKeyboardKey.keyS : null,
+        ),
         const Divider(height: 1),
         PartMenuItem(
           Icons.architecture,
@@ -442,21 +524,23 @@ List<Widget> _solidItems(
       for (final kind in SolidKind.values)
         if (!kind.hasOutline && !kind.hasParts)
           CadMenuItem(
-            _kindName(context, kind),
+            solidKindName(context, kind),
             () => m.add(kind),
             leading: CadIcon(_kindGlyph(kind)),
           ),
     ];
   }
   final whole = path.length == 1;
-  final blend =
-      m.canSeparate &&
-      m.rows.firstWhere((r) => listEquals(r.$1, path)).$2.kind.isBlend;
+  final on = m.at(path);
+  final blend = m.canSeparate && on.kind.isBlend;
+  final history = m.solids[path.first].history;
+  final step = history.indexWhere((s) => listEquals(s.path, path.sublist(1)));
+  final rolled = m.rolled?.$1 == path.first;
   return [
     if (whole)
       for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
         CadMenuItem(
-          _kindName(context, kind),
+          solidKindName(context, kind),
           view.picked.isEmpty ? null : () => m.blend(kind, view.picked),
           leading: CadIcon(_kindGlyph(kind)),
         ),
@@ -464,12 +548,35 @@ List<Widget> _solidItems(
       for (final kind in SolidKind.values)
         if (kind.operation != null)
           CadMenuItem(
-            _kindName(context, kind),
+            solidKindName(context, kind),
             () => m.pending = kind,
             leading: CadIcon(_kindGlyph(kind)),
           ),
     if (m.canSeparate)
       CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
+    CadMenuItem(l.sheetRename, () async {
+      final name = _rowName(context, m, path);
+      final typed = await promptText(
+        context,
+        title: l.sheetRename,
+        initial: name,
+      );
+      if (typed != null && typed != name) m.rename(path, typed);
+    }),
+    if (whole || on.kind.isBlend || path.last > 0)
+      CadMenuItem(
+        on.suppressed ? l.sheetPutBack : l.sheetLeaveOut,
+        () => m.suppress(path, !on.suppressed),
+      ),
+    if (step >= 0 && history.length > 1)
+      CadMenuItem(
+        l.sheetRollBack,
+        step + 1 == (rolled ? m.rolled!.$2 : history.length)
+            ? null
+            : () => m.rollBack(path.first, step + 1),
+      ),
+    if (rolled)
+      CadMenuItem(l.sheetShowWhole, () => m.rollBack(path.first, null)),
     CadMenuItem(l.solidDelete, m.deleteSelected, icon: Icons.delete_outline),
   ];
 }
@@ -503,6 +610,11 @@ class _Panel extends StatelessWidget {
       locale: l.localeName,
       decimalDigits: m.units == CadUnits.inches ? 4 : 2,
     );
+    final rolledOff = {
+      if (m.rolled case (final solid, final count)?)
+        for (final s in m.solids[solid].history.skip(count))
+          [solid, ...s.path].join('.'),
+    };
     return Material(
       color: theme.colorScheme.surfaceContainerLow,
       child: ListView(
@@ -520,7 +632,7 @@ class _Panel extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => m.add(kind),
                       icon: CadIcon(_kindGlyph(kind)),
-                      label: Text(_kindName(context, kind)),
+                      label: Text(solidKindName(context, kind)),
                     ),
                 OutlinedButton.icon(
                   onPressed: onNewSketch,
@@ -567,7 +679,24 @@ class _Panel extends StatelessWidget {
                   end: 16,
                 ),
                 selected: listEquals(path, m.selected),
-                title: Text('${_kindName(context, s.kind)} ${i + 1}'),
+                title: Text(
+                  _rowName(context, m, path),
+                  style: TextStyle(
+                    color: s.isOut || rolledOff.contains(path.join('.'))
+                        ? theme.disabledColor
+                        : null,
+                    decoration: s.suppressed
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
+                subtitle: switch (s.problem) {
+                  final why? => Text(
+                    why,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  null => null,
+                },
                 trailing: listEquals(path, m.selected)
                     ? IconButton(
                         tooltip: l.solidDelete,
@@ -611,6 +740,17 @@ class _Panel extends StatelessWidget {
               ..._solid(context, path, s, number),
             ],
           ],
+          if (m.rolled case (final solid, _)?)
+            Padding(
+              padding: panelInsets(context),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.tonal(
+                  onPressed: () => m.rollBack(solid, null),
+                  child: Text(l.sheetShowWhole),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -631,7 +771,7 @@ class _Panel extends StatelessWidget {
                   ? null
                   : () => m.blend(kind, view.picked),
               icon: CadIcon(_kindGlyph(kind)),
-              label: Text(_kindName(context, kind)),
+              label: Text(solidKindName(context, kind)),
             ),
           if (view.picked.isEmpty)
             Text(
@@ -686,7 +826,7 @@ class _Panel extends StatelessWidget {
               ChoiceChip(
                 avatar: CadIcon(_kindGlyph(kind)),
                 showCheckmark: false,
-                label: Text(_kindName(context, kind)),
+                label: Text(solidKindName(context, kind)),
                 selected: m.pending == kind,
                 onSelected: (on) => m.pending = on ? kind : null,
               ),
@@ -727,77 +867,25 @@ class _Panel extends StatelessWidget {
       key: ValueKey((label, path.join('.'), s.kind)),
     );
     final l = appL10n(context);
-    const degree = math.pi / 180;
-    final p = s.position, r = s.rotation;
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
-        SwitchListTile(
-          dense: true,
-          title: Text(l.solidThroughAll),
-          value: s.through,
-          onChanged: (v) => m.update((_) => s.copyWith(through: v)),
+        PanelToggle(
+          l.solidThroughAll,
+          s.through,
+          (v) => m.update((_) => s.copyWith(through: v)),
         ),
-      for (final size in SolidSize.values)
-        if (s.sizes[size] case final v?
-            when !(s.through && size == SolidSize.height))
-          field(
-            switch (size) {
-              SolidSize.length => l.propLength,
-              SolidSize.width => l.sheetWidth,
-              SolidSize.height => l.propHeight,
-              SolidSize.radius => l.propRadius,
-              SolidSize.topRadius => l.solidTopRadius,
-              SolidSize.tube => l.solidTubeRadius,
-              SolidSize.angle => l.propAngle,
-              SolidSize.distance => cadL10n(context).keywordDistance,
-              SolidSize.taper => cadL10n(context).keywordTaper,
-            },
-            size.isAngle ? v / degree : v,
-            (v) => s.copyWith(
-              sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
-            ),
-          ),
-      // The first outline of a loft is at the bottom.
-      for (final (i, section) in s.sections.indexed.skip(1))
-        field(
-          '${l.propHeight} ${i + 1}',
-          section.height,
-          (v) => s.copyWith(
-            sections: [...s.sections]
-              ..[i] = (outline: section.outline, height: v),
+      ...solidFields(context, s, field),
+      if (!s.isOut)
+        PanelRow(
+          l.solidVolume,
+          Text(
+            s.isVolumeExact
+                ? number.format(s.volume)
+                // As many digits as are right.
+                : '≈ ${NumberFormat('#,##0.####', l.localeName).format(double.parse(s.volume.toStringAsPrecision(4)))}',
           ),
         ),
-      // The face it is sketched on says where it is.
-      if (s.face?.lost ?? true) ...[
-        field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
-        field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
-        field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
-        field(
-          '${l.propRotation} X',
-          r.x / degree,
-          (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
-        ),
-        field(
-          '${l.propRotation} Y',
-          r.y / degree,
-          (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
-        ),
-        field(
-          '${l.propRotation} Z',
-          r.z / degree,
-          (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
-        ),
-      ],
-      PanelRow(
-        l.solidVolume,
-        Text(
-          s.isVolumeExact
-              ? number.format(s.volume)
-              // As many digits as are right.
-              : '≈ ${NumberFormat('#,##0.####', l.localeName).format(double.parse(s.volume.toStringAsPrecision(4)))}',
-        ),
-      ),
     ];
   }
 }

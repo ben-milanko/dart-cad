@@ -13,6 +13,7 @@ import 'dock.dart';
 import 'dock_layout.dart';
 import 'part_widgets.dart';
 import 'preferences.dart';
+import 'shortcuts.dart';
 import 'sketch_model.dart';
 import 'sketch_view.dart';
 import 'view_styles.dart';
@@ -138,8 +139,18 @@ class _SketchPageState extends State<SketchPage> {
         for (final (tool, glyph, label) in _tools(l, cadL10n(context)))
           CadMenuItem(label, () => _tool(tool), leading: CadIcon(glyph)),
       const CadMenuDivider(),
-      CadMenuItem(l.undo, _m.canUndo ? _m.undo : null, icon: Icons.undo),
-      CadMenuItem(l.redo, _m.canRedo ? _m.redo : null, icon: Icons.redo),
+      CadMenuItem(
+        l.undo,
+        _m.canUndo ? _m.undo : null,
+        icon: Icons.undo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ),
+      ),
+      CadMenuItem(
+        l.redo,
+        _m.canRedo ? _m.redo : null,
+        icon: Icons.redo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ, shift: true),
+      ),
       CadMenuItem(
         l.zoomExtents,
         () => _view.currentState?.fit(),
@@ -250,18 +261,7 @@ class _SketchPageState extends State<SketchPage> {
       DockPanel(id: 'constraints', title: l.sketchConstraints, builder: _panel),
     ];
     return CallbackShortcuts(
-      bindings: {
-        for (final meta in [true, false]) ...{
-          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
-              _m.undo,
-          SingleActivator(
-            LogicalKeyboardKey.keyZ,
-            meta: meta,
-            control: !meta,
-            shift: true,
-          ): _m.redo,
-        },
-      },
+      bindings: undoShortcuts(_m.undo, _m.redo),
       child: PopScope(
         canPop: !_m.dirty,
         onPopInvokedWithResult: (popped, _) async {
@@ -275,12 +275,16 @@ class _SketchPageState extends State<SketchPage> {
             title: Text(l.sketch),
             actions: [
               IconButton(
-                tooltip: l.undo,
+                tooltip: tipWithShortcut(l.undo, LogicalKeyboardKey.keyZ),
                 icon: const Icon(Icons.undo),
                 onPressed: _m.canUndo ? _m.undo : null,
               ),
               IconButton(
-                tooltip: l.redo,
+                tooltip: tipWithShortcut(
+                  l.redo,
+                  LogicalKeyboardKey.keyZ,
+                  shift: true,
+                ),
                 icon: const Icon(Icons.redo),
                 onPressed: _m.canRedo ? _m.redo : null,
               ),

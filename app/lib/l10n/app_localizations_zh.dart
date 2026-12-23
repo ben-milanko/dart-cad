@@ -761,6 +761,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetProblemHoleNearBend => '有孔离折弯太近，会变形。';
 
   @override
+  String get sheetSquared => '此零件的侧壁在转角处沿板厚斜切相接。这里改为垂直切断，宽度与内侧相同。';
+
+  @override
   String sheetCantMake(String reason) {
     return '无法制作：$reason';
   }
@@ -1852,6 +1855,142 @@ class AppLocalizationsZh extends AppLocalizations {
   String get solidThroughAll => '完全贯穿';
 
   @override
+  String get assemblyFits => '配合';
+
+  @override
+  String get assemblyRemoveFit => '删除配合';
+
+  @override
+  String get assemblyFixed => '固定位置';
+
+  @override
+  String get photoTitle => '描摹照片';
+
+  @override
+  String get photoSheet => '标记纸';
+
+  @override
+  String get photoFile => '照片';
+
+  @override
+  String get photoStepPrint => '按实际大小打印标记纸。';
+
+  @override
+  String get photoStepLay => '将零件平放在方块之间，使用来自四周的柔和光线。浓重的阴影会使边缘偏移。';
+
+  @override
+  String get photoStepTake => '从上方拍照，让所有方块都在画面中。';
+
+  @override
+  String get photoRulerAcross => '尺子，横向';
+
+  @override
+  String get photoRulerDown => '尺子，纵向';
+
+  @override
+  String get photoRulerHelp => '打印机很少完全保持尺寸。请测量两条打印的线，并输入尺子的读数。';
+
+  @override
+  String get photoEdge => '边缘深浅';
+
+  @override
+  String get photoRound => '尺寸取整到';
+
+  @override
+  String get photoLeaveOut => '单击孔可将其排除。';
+
+  @override
+  String get photoMakePart => '创建钣金零件';
+
+  @override
+  String get photoPlace => '添加到图形';
+
+  @override
+  String get photoUnreadable => '无法在此打开这张图片。请尝试 JPEG 或 PNG。';
+
+  @override
+  String get photoNoSheet => '未找到标记纸。至少要有四个方块清晰且完整可见。';
+
+  @override
+  String get photoNotFlat => '方块对不齐。请将纸放平后重新拍照。';
+
+  @override
+  String get photoNoPart => '纸上未找到零件。请尝试调整边缘深浅。';
+
+  @override
+  String get photoCutOff => '零件盖住了方块。请使用更大的纸，或将零件移到中间。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
+
+  @override
+  String get scanOpen => '打开';
+
+  @override
+  String get scanUnits => '文件中的单位';
+
+  @override
+  String get scanUp => '向上';
+
+  @override
+  String scanSize(String size) {
+    return '尺寸：$size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '点太多，因此每 $countString 个点显示 1 个。';
+  }
+
+  @override
+  String get scanCompressed => '无法打开压缩的 LAZ 扫描。请导出为 LAS。';
+
+  @override
+  String get scanEmpty => '文件中没有点。';
+
+  @override
+  String get scanUnreadable => '文件已损坏，或不是 DartCAD 支持的扫描类型。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '请将此扫描与图纸放在同一文件夹中：$files';
+  }
+
+  @override
   String get ribbonHome => '默认';
 
   @override
@@ -2759,6 +2898,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProblemHoleNearBend => '有孔離折彎太近，會變形。';
+
+  @override
+  String get sheetSquared => '此零件的側壁在轉角處沿板厚斜切相接。這裡改為垂直切斷，寬度與內側相同。';
 
   @override
   String sheetCantMake(String reason) {
@@ -3850,6 +3992,142 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidThroughAll => '完全貫穿';
+
+  @override
+  String get assemblyFits => '配合';
+
+  @override
+  String get assemblyRemoveFit => '移除配合';
+
+  @override
+  String get assemblyFixed => '固定位置';
+
+  @override
+  String get photoTitle => '描摹照片';
+
+  @override
+  String get photoSheet => '標記紙';
+
+  @override
+  String get photoFile => '照片';
+
+  @override
+  String get photoStepPrint => '按實際大小列印標記紙。';
+
+  @override
+  String get photoStepLay => '將零件平放在方塊之間，使用來自四周的柔和光線。濃重的陰影會使邊緣偏移。';
+
+  @override
+  String get photoStepTake => '從上方拍照，讓所有方塊都在畫面中。';
+
+  @override
+  String get photoRulerAcross => '尺，橫向';
+
+  @override
+  String get photoRulerDown => '尺，縱向';
+
+  @override
+  String get photoRulerHelp => '印表機很少完全保持尺寸。請測量兩條列印的線，並輸入尺的讀數。';
+
+  @override
+  String get photoEdge => '邊緣深淺';
+
+  @override
+  String get photoRound => '尺寸取整至';
+
+  @override
+  String get photoLeaveOut => '按一下孔可將其排除。';
+
+  @override
+  String get photoMakePart => '建立鈑金零件';
+
+  @override
+  String get photoPlace => '加入圖面';
+
+  @override
+  String get photoUnreadable => '無法在此開啟這張圖片。請嘗試 JPEG 或 PNG。';
+
+  @override
+  String get photoNoSheet => '找不到標記紙。至少要有四個方塊清晰且完整可見。';
+
+  @override
+  String get photoNotFlat => '方塊對不齊。請將紙放平後重新拍照。';
+
+  @override
+  String get photoNoPart => '紙上找不到零件。請嘗試調整邊緣深淺。';
+
+  @override
+  String get photoCutOff => '零件蓋住了方塊。請使用更大的紙，或將零件移到中間。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
+
+  @override
+  String get scanOpen => '開啟';
+
+  @override
+  String get scanUnits => '檔案中的單位';
+
+  @override
+  String get scanUp => '向上';
+
+  @override
+  String scanSize(String size) {
+    return '尺寸：$size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '點太多，因此每 $countString 個點顯示 1 個。';
+  }
+
+  @override
+  String get scanCompressed => '無法開啟壓縮的 LAZ 掃描。請匯出為 LAS。';
+
+  @override
+  String get scanEmpty => '檔案中沒有點。';
+
+  @override
+  String get scanUnreadable => '檔案已損毀，或不是 DartCAD 支援的掃描類型。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '請將此掃描與圖面放在同一資料夾中：$files';
+  }
 
   @override
   String get ribbonHome => '常用';

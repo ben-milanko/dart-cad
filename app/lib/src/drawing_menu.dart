@@ -1,7 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show PartSource;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import 'layout_menu.dart';
 import 'parts.dart';
 import 'properties_panel.dart';
 import 'scene_pane.dart';
+import 'shortcuts.dart';
 import 'tools.dart';
 
 /// What a right-click in the drawing offers: what can be done to the
@@ -23,6 +23,7 @@ class DrawingMenu {
     required this.canPaste,
     required this.onCut,
     required this.onCopy,
+    required this.onCopyBase,
     required this.onPaste,
     required this.onZoomExtents,
     required this.onChangeView,
@@ -40,7 +41,8 @@ class DrawingMenu {
   final CadSceneController? scene;
 
   final bool canPaste;
-  final VoidCallback onCut, onCopy, onPaste, onZoomExtents, onPlan, onInfo;
+  final VoidCallback onCut, onCopy, onCopyBase, onPaste;
+  final VoidCallback onZoomExtents, onPlan, onInfo;
   final ChangeView onChangeView;
 
   /// Shows the properties; null where there is no place for them.
@@ -61,14 +63,12 @@ class DrawingMenu {
     VoidCallback? onPressed, {
     Widget? icon,
     LogicalKeyboardKey? key,
+    bool shift = false,
   }) {
-    final mac = defaultTargetPlatform == TargetPlatform.macOS;
     return MenuItemButton(
       leadingIcon: SizedBox(width: 16, child: icon),
       // Only shown: the page listens for the keys.
-      shortcut: key == null
-          ? null
-          : SingleActivator(key, meta: mac, control: !mac),
+      shortcut: key == null ? null : platformShortcut(key, shift: shift),
       onPressed: onPressed == null
           ? null
           : () {
@@ -130,6 +130,8 @@ class DrawingMenu {
           redo == null ? _l.redo : _l.redoNamed(redo),
           () => c.runCommand('REDO'),
           icon: const Icon(Icons.redo, size: 16),
+          key: LogicalKeyboardKey.keyZ,
+          shift: true,
         ),
     ];
   }
@@ -196,6 +198,11 @@ class DrawingMenu {
         icon: const Icon(Icons.content_copy, size: 16),
         key: LogicalKeyboardKey.keyC,
       ),
+      _item(
+        commandLabel('COPYBASE', _s),
+        onCopyBase,
+        icon: const Icon(Icons.control_point_duplicate, size: 16),
+      ),
     ],
     if (selected || canPaste)
       _item(
@@ -204,6 +211,7 @@ class DrawingMenu {
         icon: const Icon(Icons.content_paste, size: 16),
         key: LogicalKeyboardKey.keyV,
       ),
+    if (canPaste) _command('PASTEORIG'),
   ];
 
   List<Widget> _change() => [
