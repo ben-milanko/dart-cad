@@ -2350,4 +2350,39 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get namedSizesValue => 'Значення';
+
+  @override
+  String get sheetBendRule => 'Розгортати за';
+
+  @override
+  String get sheetOtherBends => 'Інші згини';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Редагувати таблицю згинів ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Згинів, яких немає в таблиці: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Виміряні згини для кожної товщини, внутрішнього радіуса й кута. Проміжні радіуси та кути обчислюються.';
+
+  @override
+  String get importCsv => 'Імпортувати CSV…';
+
+  @override
+  String get exportCsv => 'Експортувати CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Рядок $line не є згином.';
+  }
 }

@@ -2330,4 +2330,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get namedSizesValue => 'Wert';
+
+  @override
+  String get sheetBendRule => 'Abwickeln nach';
+
+  @override
+  String get sheetOtherBends => 'Andere Biegungen';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Biegetabelle bearbeiten ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Biegungen, die nicht in der Tabelle stehen: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Gemessene Biegungen für jede Dicke, jeden Innenradius und jeden Winkel. Radien und Winkel dazwischen werden berechnet.';
+
+  @override
+  String get importCsv => 'CSV importieren…';
+
+  @override
+  String get exportCsv => 'CSV exportieren…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Die erste Zeile muss die Spalten benennen: Thickness, Radius, Angle und K-factor, Allowance oder Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Zeile $line ist keine Biegung.';
+  }
 }

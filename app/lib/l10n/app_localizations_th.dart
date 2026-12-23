@@ -2282,4 +2282,39 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get namedSizesValue => 'ค่า';
+
+  @override
+  String get sheetBendRule => 'คลี่ตาม';
+
+  @override
+  String get sheetOtherBends => 'รอยพับอื่น';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'แก้ไขตารางพับ ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'รอยพับที่ไม่อยู่ในตาราง: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'รอยพับที่วัดไว้สำหรับแต่ละความหนา รัศมีด้านใน และมุม ค่ารัศมีและมุมระหว่างนั้นจะคำนวณให้';
+
+  @override
+  String get importCsv => 'นำเข้า CSV…';
+
+  @override
+  String get exportCsv => 'ส่งออก CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'บรรทัดแรกต้องระบุชื่อคอลัมน์: Thickness, Radius, Angle และ K-factor, Allowance หรือ Deduction';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'บรรทัดที่ $line ไม่ใช่รอยพับ';
+  }
 }

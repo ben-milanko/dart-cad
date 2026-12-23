@@ -644,5 +644,14 @@
   "namedSizes": "Medidas con nombre",
   "namedSizesHint": "Una medida puede ser un número, un nombre o una fórmula, como width / 2 - 1.5. Cámbiela aquí y todo lo que la usa cambia con ella.",
   "namedSizesFormula": "Medida o fórmula",
-  "namedSizesValue": "Valor"
+  "namedSizesValue": "Valor",
+  "sheetBendRule": "Desplegar según",
+  "sheetOtherBends": "Otros pliegues",
+  "sheetEditBendTable": "Editar tabla de pliegues ({count})…",
+  "sheetBendsNotInTable": "Pliegues que no están en la tabla: {count}",
+  "sheetBendTableHelp": "Pliegues medidos para cada espesor, radio interior y ángulo. Los radios y ángulos intermedios se calculan.",
+  "importCsv": "Importar CSV…",
+  "exportCsv": "Exportar CSV…",
+  "sheetBendTableColumns": "La primera línea debe nombrar las columnas: Thickness, Radius, Angle y K-factor, Allowance o Deduction.",
+  "sheetBendTableLine": "La línea {line} no es un pliegue."
 }

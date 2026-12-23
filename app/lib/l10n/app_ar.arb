@@ -644,5 +644,14 @@
   "namedSizes": "مقاسات مسمّاة",
   "namedSizesHint": "يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.",
   "namedSizesFormula": "المقاس أو الصيغة",
-  "namedSizesValue": "القيمة"
+  "namedSizesValue": "القيمة",
+  "sheetBendRule": "الفرد حسب",
+  "sheetOtherBends": "الثنيات الأخرى",
+  "sheetEditBendTable": "تحرير جدول الثني ({count})…",
+  "sheetBendsNotInTable": "ثنيات غير موجودة في الجدول: {count}",
+  "sheetBendTableHelp": "ثنيات مقاسة لكل سماكة ونصف قطر داخلي وزاوية. تُحسب أنصاف الأقطار والزوايا الواقعة بينها.",
+  "importCsv": "استيراد CSV…",
+  "exportCsv": "تصدير CSV…",
+  "sheetBendTableColumns": "يجب أن يسمّي السطر الأول الأعمدة: Thickness وRadius وAngle وK-factor أو Allowance أو Deduction.",
+  "sheetBendTableLine": "السطر {line} ليس ثنية."
 }
