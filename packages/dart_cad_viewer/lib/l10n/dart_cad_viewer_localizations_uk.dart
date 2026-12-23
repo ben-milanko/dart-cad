@@ -2961,4 +2961,24 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'У цій точці немає тіла.';
+
+  @override
+  String get commandCutView => 'Розріз вигляду';
+
+  @override
+  String get helpCutView =>
+      'Розрізати 3D-вигляд площиною, щоб зазирнути всередину';
+
+  @override
+  String get promptCutFace =>
+      'Клацніть грань, щоб різати вздовж неї, або всередині отвору, щоб різати через його середину';
+
+  @override
+  String get promptCutAt => 'Клацніть або введіть, де різати';
+
+  @override
+  String get noteCutNothing => 'У 3D немає чого розрізати.';
+
+  @override
+  String get keywordFlip => 'Перевернути';
 }

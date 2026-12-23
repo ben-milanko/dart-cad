@@ -2713,4 +2713,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidPushed => 'Hineingedrückte Fläche';
+
+  @override
+  String get cutViewOff => 'Nicht mehr aufschneiden';
 }

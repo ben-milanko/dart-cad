@@ -2641,4 +2641,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidPushed => '민 면';
+
+  @override
+  String get cutViewOff => '단면 보기 끄기';
 }

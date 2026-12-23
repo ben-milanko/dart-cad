@@ -2713,4 +2713,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidPushed => 'Cara empujada';
+
+  @override
+  String get cutViewOff => 'Dejar de cortar';
 }

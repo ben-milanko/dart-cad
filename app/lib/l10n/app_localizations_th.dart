@@ -2661,4 +2661,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidPushed => 'หน้าที่ดันเข้า';
+
+  @override
+  String get cutViewOff => 'เลิกผ่า';
 }

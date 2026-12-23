@@ -2973,6 +2973,25 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'There is no solid at that point.';
+
+  @override
+  String get commandCutView => 'Cut open';
+
+  @override
+  String get helpCutView => 'Cut the 3D view open with a plane, to look inside';
+
+  @override
+  String get promptCutFace =>
+      'Click a face to cut along, or the inside of a hole to cut through its middle';
+
+  @override
+  String get promptCutAt => 'Click or type where to cut';
+
+  @override
+  String get noteCutNothing => 'There is nothing in 3D to cut open.';
+
+  @override
+  String get keywordFlip => 'Flip';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5940,6 +5959,25 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get notePullNone => 'There is no solid at that point.';
+
+  @override
+  String get commandCutView => 'Cut open';
+
+  @override
+  String get helpCutView => 'Cut the 3D view open with a plane, to look inside';
+
+  @override
+  String get promptCutFace =>
+      'Click a face to cut along, or the inside of a hole to cut through its middle';
+
+  @override
+  String get promptCutAt => 'Click or type where to cut';
+
+  @override
+  String get noteCutNothing => 'There is nothing in 3D to cut open.';
+
+  @override
+  String get keywordFlip => 'Flip';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8907,4 +8945,23 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get notePullNone => 'There is no solid at that point.';
+
+  @override
+  String get commandCutView => 'Cut open';
+
+  @override
+  String get helpCutView => 'Cut the 3D view open with a plane, to look inside';
+
+  @override
+  String get promptCutFace =>
+      'Click a face to cut along, or the inside of a hole to cut through its middle';
+
+  @override
+  String get promptCutAt => 'Click or type where to cut';
+
+  @override
+  String get noteCutNothing => 'There is nothing in 3D to cut open.';
+
+  @override
+  String get keywordFlip => 'Flip';
 }

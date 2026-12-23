@@ -2630,6 +2630,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidPushed => '推入的面';
+
+  @override
+  String get cutViewOff => '停止剖开';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5254,4 +5257,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidPushed => '推入的面';
+
+  @override
+  String get cutViewOff => '停止剖開';
 }

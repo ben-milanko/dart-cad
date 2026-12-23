@@ -2959,4 +2959,24 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'Tidak ada solid di titik itu.';
+
+  @override
+  String get commandCutView => 'Tampilan terpotong';
+
+  @override
+  String get helpCutView =>
+      'Potong tampilan 3D dengan bidang untuk melihat ke dalam';
+
+  @override
+  String get promptCutFace =>
+      'Klik muka untuk memotong sepanjang muka itu, atau bagian dalam lubang untuk memotong lewat tengahnya';
+
+  @override
+  String get promptCutAt => 'Klik atau ketik tempat memotong';
+
+  @override
+  String get noteCutNothing => 'Tidak ada yang bisa dipotong dalam 3D.';
+
+  @override
+  String get keywordFlip => 'Balik';
 }

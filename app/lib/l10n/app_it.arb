@@ -760,5 +760,6 @@
   "threadNone": "Nessuna",
   "devTools": "Strumenti per sviluppatori",
   "solidPulled": "Faccia tirata",
-  "solidPushed": "Faccia spinta"
+  "solidPushed": "Faccia spinta",
+  "cutViewOff": "Non tagliare più"
 }

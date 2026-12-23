@@ -2889,4 +2889,23 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'ไม่มีของแข็งที่จุดนั้น';
+
+  @override
+  String get commandCutView => 'ผ่าดูภายใน';
+
+  @override
+  String get helpCutView => 'ผ่ามุมมอง 3 มิติด้วยระนาบเพื่อดูภายใน';
+
+  @override
+  String get promptCutFace =>
+      'คลิกหน้าเพื่อผ่าตามแนวนั้น หรือคลิกด้านในรูเพื่อผ่าผ่านกึ่งกลาง';
+
+  @override
+  String get promptCutAt => 'คลิกหรือพิมพ์ตำแหน่งที่จะผ่า';
+
+  @override
+  String get noteCutNothing => 'ไม่มีสิ่งใดใน 3 มิติให้ผ่า';
+
+  @override
+  String get keywordFlip => 'กลับด้าน';
 }

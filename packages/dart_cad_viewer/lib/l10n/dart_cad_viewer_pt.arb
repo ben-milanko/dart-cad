@@ -846,5 +846,11 @@
   "notePullFlat": "Só é possível puxar faces planas de sólidos.",
   "notePullSheet": "Não é possível puxar as faces de peças de chapa. Altere antes o comprimento das abas.",
   "notePullLinked": "Essa peça pertence a outro arquivo. Altere-a lá.",
-  "notePullNone": "Não há nenhum sólido nesse ponto."
+  "notePullNone": "Não há nenhum sólido nesse ponto.",
+  "commandCutView": "Vista cortada",
+  "helpCutView": "Cortar a vista 3D com um plano para ver o interior",
+  "promptCutFace": "Clique numa face para cortar ao longo dela, ou dentro de um furo para cortar pelo meio",
+  "promptCutAt": "Clique ou digite onde cortar",
+  "noteCutNothing": "Não há nada em 3D para cortar.",
+  "keywordFlip": "Inverter"
 }
