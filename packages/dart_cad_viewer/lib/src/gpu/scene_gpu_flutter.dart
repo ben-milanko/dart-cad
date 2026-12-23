@@ -874,6 +874,8 @@ class _Pass {
 
   int get _allCorners => of._corners.sizeInBytes ~/ (_cornerSize * 4);
 
+  late final _lamp = shot.light.seenBy(shot.view);
+
   _Light get _light => switch (shot.style) {
     CadViewStyle.wireframe ||
     CadViewStyle.hidden ||
@@ -947,6 +949,7 @@ class _Pass {
         (paper >> 8 & 0xFF) / 255,
         (paper & 0xFF) / 255,
         light.index.toDouble(),
+        ...[_lamp.x, _lamp.y, _lamp.z, _lamp.all],
       ],
     );
     pass

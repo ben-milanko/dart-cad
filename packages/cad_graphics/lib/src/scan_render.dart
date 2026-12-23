@@ -150,7 +150,7 @@ extension on CadSceneRenderer {
     final mg = m.g, mh = m.h, mi = m.i, mtz = m.tz;
     // Those of a surface show its sides, as its triangles would.
     final lights = scan.triangles != null && _style.isLit
-        ? _lightOf(m, scan.normals)
+        ? _lightOf(m, scan.normals, _lamp)
         : null;
     final tones = _tonesFor(colors.plain);
     final view = _CellView();
@@ -252,7 +252,11 @@ extension on CadSceneRenderer {
 
   /// How bright a surface seen by [m] is, by where in [n] the direction it
   /// faces starts.
-  static double Function(int i) _lightOf(CadMatrix m, Float32List n) {
+  static double Function(int i) _lightOf(
+    CadMatrix m,
+    Float32List n,
+    CadSeenLight lamp,
+  ) {
     final k = 1 / math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
     final a = m.a * k, b = m.b * k, c = m.c * k;
     final d = -m.d * k, e = -m.e * k, f = -m.f * k;
@@ -261,9 +265,7 @@ extension on CadSceneRenderer {
       final x = n[i], y = n[i + 1], z = n[i + 2];
       final vx = a * x + b * y + c * z, vy = d * x + e * y + f * z;
       final vz = g * x + h * y + j * z;
-      return vz < 0
-          ? faceBrightness(-vx, -vy, -vz)
-          : faceBrightness(vx, vy, vz);
+      return vz < 0 ? lamp.on(-vx, -vy, -vz) : lamp.on(vx, vy, vz);
     };
   }
 
@@ -289,7 +291,7 @@ extension on CadSceneRenderer {
     if (_scanView.length < count) _scanView = Float64List(count);
     if (_scanLight.length < count ~/ 3) _scanLight = Float32List(count ~/ 3);
     final v = _scanView, lights = _scanLight;
-    final light = _lightOf(m, scan.normals);
+    final light = _lightOf(m, scan.normals, _lamp);
     final near = _eye * _near;
     final ahead = scan.shades == null
         ? 0.0

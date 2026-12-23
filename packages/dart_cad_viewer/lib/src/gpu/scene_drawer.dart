@@ -30,6 +30,7 @@ class SceneShot {
     this.selected,
     this.tints,
     this.materials,
+    this.light = CadLight.usual,
     this.lineWidth = 1,
     this.marks = const [],
     this.eye,
@@ -48,6 +49,7 @@ class SceneShot {
   final Uint8List? visible, selected;
   final Int32List? tints;
   final List<CadMaterial?>? materials;
+  final CadLight light;
   final int lineWidth;
   final List<CadSceneMark> marks;
   final double? eye;
