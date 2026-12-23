@@ -2664,4 +2664,52 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteBlockNotHere(String name) {
     return '여기에는 표시하거나 선택할 블록 \"$name\"의 복사본이 없습니다.';
   }
+
+  @override
+  String get commandViewDetail => '상세 뷰';
+
+  @override
+  String get helpViewDetail => '2D 뷰의 일부를 더 큰 축척으로 그리기';
+
+  @override
+  String get promptDetailCenter => '상세의 중심 지정';
+
+  @override
+  String get promptDetailRadius => '상세의 반지름 지정';
+
+  @override
+  String get promptDetailPosition => '상세 뷰 위치 지정';
+
+  @override
+  String get commandViewBreak => '뷰 파단';
+
+  @override
+  String get helpViewBreak => '긴 2D 뷰의 가운데 생략';
+
+  @override
+  String get promptBreakStart => '파단 시작 위치 지정';
+
+  @override
+  String get promptBreakEnd => '파단 끝 위치 지정';
+
+  @override
+  String get noteBreakTooShort => '파단이 너무 짧아 생략할 부분이 없습니다';
+
+  @override
+  String get keywordRestoreView => '복원';
+
+  @override
+  String get commandViewUpdate => '뷰 업데이트';
+
+  @override
+  String get helpViewUpdate => '부품 변경 후 2D 뷰 다시 그리기';
+
+  @override
+  String get promptUpdateViews => '2D 뷰를 선택하거나 Enter 키를 눌러 모두 선택';
+
+  @override
+  String get noteViewsUpdated => '뷰가 최신 상태입니다';
+
+  @override
+  String get noteViewsKept => '없어진 부품의 뷰는 그대로 두었습니다. 나머지는 최신 상태입니다.';
 }

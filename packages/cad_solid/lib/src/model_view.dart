@@ -10,6 +10,8 @@ import 'frame.dart';
 import 'part_source.dart';
 import 'projection.dart';
 import 'solid_outline.dart';
+import 'view_break.dart';
+import 'view_clip.dart';
 
 /// The skins of the 3D parts among [entities], each where it is in the
 /// drawing, those inside blocks too. [find] looks blocks up by name.
@@ -170,6 +172,9 @@ class ModelView {
     this.cut = const [],
     this.half = false,
     this.label = '',
+    this.detail,
+    this.scaleNote = '',
+    this.breaks = const [],
     this.textHeight = 3.5,
   });
 
@@ -204,8 +209,22 @@ class ModelView {
   /// Whether the cut ends at the last of [cut].
   final bool half;
 
-  /// The letter of a section: A for the view with A-A below it.
+  /// The letter of a section, A for the view with A-A below it, or of a
+  /// detail.
   final String label;
+
+  /// The radius of the circle a detail shows, round the middle of the view.
+  /// Null for a view that isn't one.
+  final double? detail;
+
+  /// The scale as it is below a detail, such as 2:1.
+  final String scaleNote;
+
+  /// What is left out of the middle of it.
+  final List<ViewBreak> breaks;
+
+  /// Where things are in it when there are [breaks]: 3 mm apart on paper.
+  BrokenView get broken => BrokenView(breaks, hatch);
 
   /// Of what is below it.
   final double textHeight;
@@ -222,6 +241,8 @@ class ModelView {
     double? hatch,
     double? dashes,
     double? textHeight,
+    String? scaleNote,
+    List<ViewBreak>? breaks,
   }) => ModelView(
     look: look ?? this.look,
     shows: shows ?? this.shows,
@@ -233,6 +254,9 @@ class ModelView {
     cut: cut,
     half: half,
     label: label,
+    detail: detail,
+    scaleNote: scaleNote ?? this.scaleNote,
+    breaks: breaks ?? this.breaks,
     textHeight: textHeight ?? this.textHeight,
   );
 
@@ -274,6 +298,15 @@ class ModelView {
 
   /// Draws [pieces] this way, at their own size.
   List<CadEntity> draw(Iterable<ModelPiece> pieces) {
+    if (detail case final r? when cut.isEmpty) {
+      // What is beside the circle takes time and shows nowhere.
+      pieces = [
+        for (final p in pieces)
+          if (piecesBox([p], look) case (final lo, final hi)
+              when lo.x <= r && lo.y <= r && hi.x >= -r && hi.y >= -r)
+            p,
+      ];
+    }
     final seen = projectPieces(
       pieces,
       look,
@@ -281,7 +314,7 @@ class ModelView {
           ? null
           : SectionPath.through(cut, look.z, half: half),
     );
-    final lines = [
+    var lines = [
       ...drawnView(
         seen,
         hidden: hidden,
@@ -299,14 +332,34 @@ class ModelView {
           dashes: dashes,
         ),
     ];
+    final r = detail;
+    var (lo, hi) = r == null
+        ? piecesBox(pieces, look)
+        : (CadVec3(-r, -r), CadVec3(r, r));
+    if (breaks.isNotEmpty) {
+      final parts = broken;
+      lines = parts.draw(
+        lines,
+        lo,
+        hi,
+        props: const CadEntityProps(layer: DrawingView.tangentLayer),
+        over: hatch,
+      );
+      (lo, hi) = (parts.place(lo), parts.place(hi));
+    }
     if (label.isEmpty) return lines;
-    final (lo, hi) = piecesBox(pieces, look);
     final at = CadVec3((lo.x + hi.x) / 2, lo.y - 2 * textHeight);
+    const thin = CadEntityProps(layer: cutLayer);
     return [
-      ...lines,
+      if (r == null)
+        ...lines
+      else ...[
+        ...ClipArea.circle(CadVec3.zero, r).clip(lines),
+        CadCircle(thin, center: CadVec3.zero, radius: r),
+      ],
       CadText(
-        const CadEntityProps(layer: cutLayer),
-        text: '$label-$label',
+        thin,
+        text: r == null ? '$label-$label' : '$label ($scaleNote)',
         position: at,
         alignPoint: at,
         height: textHeight,
@@ -316,19 +369,39 @@ class ModelView {
     ];
   }
 
-  /// The line that shows on the view [on] where this section is cut, with
-  /// arrows the way it looks and its letter at both ends, in that view's
-  /// coordinates.
-  List<CadEntity> cutLine(Frame3 on) {
+  /// What shows on the view [on] where this one is, in that view's
+  /// coordinates: the line a section is cut along, with arrows the way it
+  /// looks and its letter at both ends, or the circle of a detail and its
+  /// letter.
+  List<CadEntity> mark(ModelView on) {
     const thin = CadEntityProps(layer: cutLayer);
     final h = textHeight;
     CadVec3 flat(CadVec3 p) {
-      final q = on.local(p);
-      return CadVec3(q.x, q.y);
+      final q = on.look.local(p);
+      return on.broken.place(CadVec3(q.x, q.y));
     }
 
+    if (detail case final r?) {
+      final middle = flat(look.origin);
+      final at = middle + CadVec3(1, 1).normalized() * (r + h);
+      return [
+        CadCircle(thin, center: middle, radius: r),
+        CadText(
+          thin,
+          text: label,
+          position: at,
+          alignPoint: at,
+          height: h,
+          hAlign: CadTextHAlign.center,
+          vAlign: CadTextVAlign.middle,
+        ),
+      ];
+    }
     final points = [for (final p in cut) flat(p)];
-    final into = CadVec3(-look.z.dot(on.x), -look.z.dot(on.y)).normalized();
+    final into = CadVec3(
+      -look.z.dot(on.look.x),
+      -look.z.dot(on.look.y),
+    ).normalized();
     return [
       CadPolyline(
         thin.copyWith(
@@ -413,9 +486,10 @@ class ModelView {
         for (final p in cut) [p.x, p.y, p.z],
       ],
       'half': half,
-      'label': label,
-      'text': textHeight,
     },
+    if (detail != null) ...{'detail': detail, 'scale': scaleNote},
+    if (breaks.isNotEmpty) 'breaks': [for (final b in breaks) b.toJson()],
+    if (label.isNotEmpty) ...{'label': label, 'text': textHeight},
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -436,13 +510,17 @@ class ModelView {
       final shows = json['shows'] ?? const <Object?>[];
       final cut = json['cut'] ?? const <Object?>[];
       final text = json['text'] ?? 3.5;
+      final detail = json['detail'];
+      final breaks = json['breaks'] ?? const <Object?>[];
       CadVec3 at(int i) => _vector(look.sublist(i, i + 3));
       if (shows is List<Object?> &&
+          breaks is List<Object?> &&
           cut is List<Object?> &&
           cut.length != 1 &&
           cut.every(
             (p) => p is List && p.length == 3 && p.every((v) => v is num),
           ) &&
+          (detail == null || detail is num && detail > 0) &&
           text is num &&
           text > 0) {
         return ModelView(
@@ -456,6 +534,9 @@ class ModelView {
           cut: [for (final p in cut) _vector(p! as List<Object?>)],
           half: json['half'] == true,
           label: '${json['label'] ?? ''}',
+          detail: (detail as num?)?.toDouble(),
+          scaleNote: '${json['scale'] ?? ''}',
+          breaks: [for (final b in breaks) ViewBreak.fromJson(b)],
           textHeight: text.toDouble(),
         );
       }

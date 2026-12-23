@@ -796,5 +796,21 @@
   "undoDeleteBlock": "Удалить блок",
   "selectBlockCopies": "Выбрать его копии",
   "zoomToBlockCopies": "Показать его копии",
-  "noteBlockNotHere": "Здесь нет копий блока \"{name}\", которые можно показать или выбрать."
+  "noteBlockNotHere": "Здесь нет копий блока \"{name}\", которые можно показать или выбрать.",
+  "commandViewDetail": "Выносной элемент",
+  "helpViewDetail": "Начертить часть 2D-вида в более крупном масштабе",
+  "promptDetailCenter": "Укажите центр выносного элемента",
+  "promptDetailRadius": "Укажите радиус выносного элемента",
+  "promptDetailPosition": "Укажите положение выносного элемента",
+  "commandViewBreak": "Вид с разрывом",
+  "helpViewBreak": "Убрать середину длинного 2D-вида",
+  "promptBreakStart": "Укажите начало разрыва",
+  "promptBreakEnd": "Укажите конец разрыва",
+  "noteBreakTooShort": "Разрыв слишком короткий, чтобы что-то убрать",
+  "keywordRestoreView": "Восстановить",
+  "commandViewUpdate": "Обновить виды",
+  "helpViewUpdate": "Перечертить 2D-виды после изменения деталей",
+  "promptUpdateViews": "Выберите 2D-виды или нажмите Enter, чтобы выбрать все",
+  "noteViewsUpdated": "Виды обновлены",
+  "noteViewsKept": "Виды деталей, которых больше нет, оставлены без изменений. Остальные обновлены."
 }

@@ -796,5 +796,21 @@
   "undoDeleteBlock": "Xóa khối",
   "selectBlockCopies": "Chọn các bản sao của khối",
   "zoomToBlockCopies": "Thu phóng tới các bản sao của khối",
-  "noteBlockNotHere": "Khối \"{name}\" không có bản sao nào ở đây để hiển thị hoặc chọn."
+  "noteBlockNotHere": "Khối \"{name}\" không có bản sao nào ở đây để hiển thị hoặc chọn.",
+  "commandViewDetail": "Hình trích",
+  "helpViewDetail": "Vẽ một phần của hình chiếu 2D ở tỷ lệ lớn hơn",
+  "promptDetailCenter": "Chỉ định tâm của hình trích",
+  "promptDetailRadius": "Chỉ định bán kính của hình trích",
+  "promptDetailPosition": "Chỉ định vị trí của hình trích",
+  "commandViewBreak": "Cắt lìa hình chiếu",
+  "helpViewBreak": "Bỏ phần giữa của hình chiếu 2D dài",
+  "promptBreakStart": "Chỉ định nơi bắt đầu cắt lìa",
+  "promptBreakEnd": "Chỉ định nơi kết thúc cắt lìa",
+  "noteBreakTooShort": "Đoạn cắt lìa quá ngắn để bỏ bớt",
+  "keywordRestoreView": "Khôi phục",
+  "commandViewUpdate": "Cập nhật hình chiếu",
+  "helpViewUpdate": "Vẽ lại các hình chiếu 2D sau khi chi tiết thay đổi",
+  "promptUpdateViews": "Chọn các hình chiếu 2D hoặc nhấn Enter để chọn tất cả",
+  "noteViewsUpdated": "Các hình chiếu đã được cập nhật",
+  "noteViewsKept": "Hình chiếu của các chi tiết không còn nữa được giữ nguyên. Các hình khác đã được cập nhật."
 }

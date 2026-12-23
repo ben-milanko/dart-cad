@@ -796,5 +796,21 @@
   "undoDeleteBlock": "Supprimer le bloc",
   "selectBlockCopies": "Sélectionner ses copies",
   "zoomToBlockCopies": "Zoomer sur ses copies",
-  "noteBlockNotHere": "Le bloc \"{name}\" n'a ici aucune copie à afficher ou à sélectionner."
+  "noteBlockNotHere": "Le bloc \"{name}\" n'a ici aucune copie à afficher ou à sélectionner.",
+  "commandViewDetail": "Vue de détail",
+  "helpViewDetail": "Dessiner une partie d’une vue 2D à plus grande échelle",
+  "promptDetailCenter": "Spécifiez le centre du détail",
+  "promptDetailRadius": "Spécifiez le rayon du détail",
+  "promptDetailPosition": "Spécifiez la position de la vue de détail",
+  "commandViewBreak": "Vue interrompue",
+  "helpViewBreak": "Omettre le milieu d’une longue vue 2D",
+  "promptBreakStart": "Spécifiez le début de l’interruption",
+  "promptBreakEnd": "Spécifiez la fin de l’interruption",
+  "noteBreakTooShort": "L’interruption est trop courte pour omettre quoi que ce soit",
+  "keywordRestoreView": "Rétablir",
+  "commandViewUpdate": "Mettre à jour les vues",
+  "helpViewUpdate": "Redessiner les vues 2D après modification des pièces",
+  "promptUpdateViews": "Sélectionnez des vues 2D ou appuyez sur Entrée pour toutes",
+  "noteViewsUpdated": "Les vues sont à jour",
+  "noteViewsKept": "Les vues de pièces disparues sont restées telles quelles. Les autres sont à jour."
 }

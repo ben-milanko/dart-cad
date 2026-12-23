@@ -796,5 +796,21 @@
   "undoDeleteBlock": "刪除圖塊",
   "selectBlockCopies": "選取其副本",
   "zoomToBlockCopies": "縮放至其副本",
-  "noteBlockNotHere": "此處沒有可顯示或選取的圖塊「{name}」副本。"
+  "noteBlockNotHere": "此處沒有可顯示或選取的圖塊「{name}」副本。",
+  "commandViewDetail": "局部放大圖",
+  "helpViewDetail": "以較大比例繪製 2D 視圖的一部分",
+  "promptDetailCenter": "指定局部放大區域的中心",
+  "promptDetailRadius": "指定局部放大區域的半徑",
+  "promptDetailPosition": "指定局部放大圖的位置",
+  "commandViewBreak": "斷開視圖",
+  "helpViewBreak": "省略長 2D 視圖的中間部分",
+  "promptBreakStart": "指定斷開的起點",
+  "promptBreakEnd": "指定斷開的終點",
+  "noteBreakTooShort": "斷開長度太短，無法省略任何內容",
+  "keywordRestoreView": "還原",
+  "commandViewUpdate": "更新視圖",
+  "helpViewUpdate": "零件變更後重新繪製 2D 視圖",
+  "promptUpdateViews": "選取 2D 視圖，或按 Enter 鍵選取全部",
+  "noteViewsUpdated": "視圖已是最新",
+  "noteViewsKept": "已不存在的零件的視圖保持原樣，其他視圖已是最新。"
 }
