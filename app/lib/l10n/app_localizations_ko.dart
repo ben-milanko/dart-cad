@@ -2263,4 +2263,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get namedSizesValue => '값';
+
+  @override
+  String get sheetBendRule => '전개 기준';
+
+  @override
+  String get sheetOtherBends => '기타 굽힘';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return '굽힘 표 편집 ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return '표에 없는 굽힘: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      '두께, 안쪽 반지름, 각도별로 측정한 굽힘입니다. 그 사이의 반지름과 각도는 계산됩니다.';
+
+  @override
+  String get importCsv => 'CSV 가져오기…';
+
+  @override
+  String get exportCsv => 'CSV 내보내기…';
+
+  @override
+  String get sheetBendTableColumns =>
+      '첫 줄에 열 이름이 있어야 합니다: Thickness, Radius, Angle 및 K-factor, Allowance 또는 Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return '$line번째 줄은 굽힘이 아닙니다.';
+  }
 }

@@ -2327,4 +2327,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get namedSizesValue => 'Valor';
+
+  @override
+  String get sheetBendRule => 'Desplegar según';
+
+  @override
+  String get sheetOtherBends => 'Otros pliegues';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Editar tabla de pliegues ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Pliegues que no están en la tabla: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Pliegues medidos para cada espesor, radio interior y ángulo. Los radios y ángulos intermedios se calculan.';
+
+  @override
+  String get importCsv => 'Importar CSV…';
+
+  @override
+  String get exportCsv => 'Exportar CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'La primera línea debe nombrar las columnas: Thickness, Radius, Angle y K-factor, Allowance o Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'La línea $line no es un pliegue.';
+  }
 }

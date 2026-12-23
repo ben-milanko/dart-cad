@@ -2348,4 +2348,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get namedSizesValue => 'Значение';
+
+  @override
+  String get sheetBendRule => 'Развёртка по';
+
+  @override
+  String get sheetOtherBends => 'Другие сгибы';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Изменить таблицу сгибов ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Сгибов, которых нет в таблице: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Измеренные сгибы для каждой толщины, внутреннего радиуса и угла. Промежуточные радиусы и углы вычисляются.';
+
+  @override
+  String get importCsv => 'Импорт CSV…';
+
+  @override
+  String get exportCsv => 'Экспорт CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Первая строка должна называть столбцы: Thickness, Radius, Angle и K-factor, Allowance или Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Строка $line не описывает сгиб.';
+  }
 }
