@@ -25,6 +25,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newDrawing => 'رسم جديد';
 
   @override
+  String get sampleModel => 'نموذج تجريبي';
+
+  @override
   String dropHint(String shortcut) {
     return 'أو أفلت ملفًا هنا · $shortcut';
   }
@@ -2724,4 +2727,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String sheetBody(int number) {
     return 'مجسم مدمج $number';
   }
+
+  @override
+  String get threadNone => 'بدون';
 }

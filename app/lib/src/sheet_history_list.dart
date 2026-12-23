@@ -9,7 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'part_widgets.dart' show panelInsets;
+import 'cad_icons.dart';
 import 'cut_text.dart';
+import 'part_sizes.dart' show selectRun;
 import 'sheet_metal_model.dart';
 import 'solids_panel.dart';
 import 'text_prompt.dart';
@@ -301,7 +303,8 @@ abstract final class SheetStepLook {
       FoldShape(:final fold) =>
         '${angle.format(fold.angle * 180 / math.pi)}° · '
             '${number.format(fold.distance)}',
-      HoleShape(:final outline) => size(HoleSize.of(outline)),
+      final HoleShape hole =>
+        m.threadOf(hole)?.name ?? size(HoleSize.of(hole.outline)),
       FormShape(form: SheetStamp(:final outline)) => size(HoleSize.of(outline)),
       FormShape(form: SheetLouvre(:final length, :final width)) =>
         '${number.format(length)} × ${number.format(width)}',
@@ -377,6 +380,16 @@ List<Widget> sheetStepItems(
           : () => m.rollBack(run.last.id),
       child: Text(l.sheetRollBack),
     ),
+    if (step.shape case HoleShape(:final outline, :final thread)
+        when HoleSize.of(outline).round)
+      MenuItemButton(
+        leadingIcon: const CadIcon(CadGlyph.thread),
+        onPressed: () {
+          selectRun(m, run);
+          if (m.canThread) thread == null ? m.addThread() : m.setThread(null);
+        },
+        child: Text(thread == null ? l.toolThread : l.threadRemove),
+      ),
     if (step.on != null) ...[
       if (step.shape is! OtherShape)
         MenuItemButton(

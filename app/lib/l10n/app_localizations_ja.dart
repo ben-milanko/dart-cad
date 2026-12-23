@@ -25,6 +25,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newDrawing => '新規図面';
 
   @override
+  String get sampleModel => 'サンプルモデル';
+
+  @override
   String dropHint(String shortcut) {
     return 'またはここにファイルをドロップ · $shortcut';
   }
@@ -2627,4 +2630,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String sheetBody(int number) {
     return '結合ソリッド $number';
   }
+
+  @override
+  String get threadNone => 'なし';
 }

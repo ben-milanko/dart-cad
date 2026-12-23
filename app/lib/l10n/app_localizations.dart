@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'New drawing'**
   String get newDrawing;
 
+  /// Button on the start screen, and a tool: opens the 3D model that comes with the app
+  ///
+  /// In en, this message translates to:
+  /// **'Sample model'**
+  String get sampleModel;
+
   /// Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).
   ///
   /// In en, this message translates to:
@@ -4675,6 +4681,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Joined solid {number}'**
   String sheetBody(int number);
+
+  /// Choice of a screw thread for a hole: a plain hole without one.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get threadNone;
 }
 
 class _AppLocalizationsDelegate

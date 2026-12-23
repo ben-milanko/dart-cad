@@ -4,6 +4,7 @@
   "appTagline": "View and edit DWG, DXF and DGN drawings",
   "openDrawing": "Open drawing",
   "newDrawing": "New drawing",
+  "sampleModel": "Sample model",
   "dropHint": "or drop a file here · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF",
   "recentFiles": "Recent",
@@ -756,5 +757,6 @@
   "threadWhole": "Whole length",
   "threadRemove": "Remove thread",
   "devTools": "Developer tools",
-  "sheetBody": "Joined solid {number}"
+  "sheetBody": "Joined solid {number}",
+  "threadNone": "None"
 }

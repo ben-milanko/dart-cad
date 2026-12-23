@@ -78,6 +78,7 @@ import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'ribbon.dart';
 import 'safe_save.dart';
+import 'sample_model.dart';
 import 'scan_legend.dart';
 import 'scan_open.dart';
 import 'scene_pane.dart';
@@ -161,6 +162,7 @@ class ViewerPage extends StatefulWidget {
     this.language,
     this.startupFile,
     this.openFiles = const [],
+    this.firstRun = false,
     this.shared,
     this.window,
     this.session,
@@ -181,6 +183,10 @@ class ViewerPage extends StatefulWidget {
 
   /// Opened on launch too: what the app was started with.
   final List<String> openFiles;
+
+  /// Whether the app may be used for the first time. The sample model then
+  /// opens if nothing else does, once.
+  final bool firstRun;
 
   final SharedTools? shared;
 
@@ -241,6 +247,9 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// Round the drawing on screen, to keep a picture of it.
   final _canvas = GlobalKey();
+
+  /// The sample model, when it opened by itself.
+  DocumentTab? _welcome;
 
   /// Several tabs are being added, and only the last is to be shown.
   bool _adding = false;
@@ -318,6 +327,12 @@ class _ViewerPageState extends State<ViewerPage>
     final f = widget.startupFile;
     if (f != null && f.isNotEmpty && !kIsWeb) _addFiles([_fileTab(f)]);
     if (!kIsWeb) _addFiles([for (final f in widget.openFiles) _fileTab(f)]);
+    if (widget.firstRun &&
+        _tabs.tabs.isEmpty &&
+        _preferences.get<bool>(sampleShownKey) == null) {
+      _preferences.set(sampleShownKey, true);
+      _addFiles([_welcome = sampleTab()]);
+    }
     _adding = false;
     // Reading needs the page's strings.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -366,7 +381,11 @@ class _ViewerPageState extends State<ViewerPage>
   @override
   Map<String, ToolAction> get toolActions => switch (_controller) {
     final c? => _ribbonActions(c),
-    null => {'_new': ToolAction(_newDrawing), '_open': ToolAction(_pick)},
+    null => {
+      '_new': ToolAction(_newDrawing),
+      '_open': ToolAction(_pick),
+      '_sample': ToolAction(_openSample),
+    },
   };
 
   @override
@@ -1134,6 +1153,7 @@ class _ViewerPageState extends State<ViewerPage>
           n: () => _openPanel('properties'),
         for (final n in ['NEW', 'QNEW']) n: _newDrawing,
         'OPEN': _pick,
+        'SAMPLE': _openSample,
         for (final n in ['REGEN', 'RE', 'REGENALL', 'REA']) n: c.regenerate,
         for (final n in ['SAVE', 'QSAVE']) n: _save,
         'SAVEAS': _saveAs,
@@ -2047,6 +2067,11 @@ class _ViewerPageState extends State<ViewerPage>
   /// Rounds the edges that are picked, or cuts them off. Opens the solids to
   /// pick some when none are being changed.
   Future<void> _blendEdges(SolidKind kind) async {
+    final sheet = _editing?.model;
+    if (kind == SolidKind.thread && sheet != null && sheet.canThread) {
+      sheet.addThread();
+      return _focusCanvas();
+    }
     final editing = _solidEditing;
     if (editing == null || !editing.isOpen) return _openSolids();
     editing.model!.blend(kind, editing.edges.picked());
@@ -3072,8 +3097,14 @@ class _ViewerPageState extends State<ViewerPage>
   void _openPath(String path) => openPaths([path]);
 
   @override
-  void openPaths(List<String> paths) =>
-      _addFiles([for (final p in paths) _fileTab(p)]);
+  void openPaths(List<String> paths) {
+    // The app was started with a file, which the system tells it of only now.
+    if (_welcome case final tab? when tab.isPlaceholder) _tabs.remove([tab]);
+    _welcome = null;
+    _addFiles([for (final p in paths) _fileTab(p)]);
+  }
+
+  void _openSample() => _addFiles([sampleTab()]);
 
   /// Reads the file of [tab], which is on screen for the first time.
   Future<void> _read(DocumentTab tab) async {
@@ -3967,6 +3998,7 @@ class _ViewerPageState extends State<ViewerPage>
                           ? StartView(
                               onOpen: _pick,
                               onNew: _newDrawing,
+                              onSample: _openSample,
                               onOpenRecent: _openPath,
                               recents: widget.recents,
                             )
@@ -4787,6 +4819,7 @@ class _ViewerPageState extends State<ViewerPage>
       '_newLayout': ToolAction(c.newLayout),
       '_new': ToolAction(_newDrawing),
       '_open': ToolAction(_pick),
+      '_sample': ToolAction(_openSample),
       '_save': ToolAction(_save),
       '_saveDxf': ToolAction(() => _saveCopy('dxf')),
       '_lineweights': ToolAction(

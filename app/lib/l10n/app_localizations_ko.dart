@@ -25,6 +25,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get newDrawing => '새 도면';
 
   @override
+  String get sampleModel => '샘플 모델';
+
+  @override
   String dropHint(String shortcut) {
     return '또는 여기에 파일을 놓기 · $shortcut';
   }
@@ -2629,4 +2632,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String sheetBody(int number) {
     return '결합된 솔리드 $number';
   }
+
+  @override
+  String get threadNone => '없음';
 }

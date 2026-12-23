@@ -25,6 +25,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get newDrawing => 'Nowy rysunek';
 
   @override
+  String get sampleModel => 'Model przykładowy';
+
+  @override
   String dropHint(String shortcut) {
     return 'lub upuść tu plik · $shortcut';
   }
@@ -2718,4 +2721,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String sheetBody(int number) {
     return 'Dołączona bryła $number';
   }
+
+  @override
+  String get threadNone => 'Brak';
 }

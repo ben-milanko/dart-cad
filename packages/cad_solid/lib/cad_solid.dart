@@ -44,7 +44,7 @@ export 'src/sheet_fold.dart' show SheetFold;
 export 'src/sheet_form.dart';
 export 'src/sheet_history.dart';
 export 'src/sheet_metal.dart'
-    hide cutSheetSolid, joinSheetBodies, ribSheetSolid;
+    hide cutSheetSolid, joinSheetBodies, ribSheetSolid, threadFromJson;
 export 'src/sheet_recognize.dart';
 export 'src/sheet_sizes.dart';
 export 'src/sheet_solid.dart' show solidOfSheetMetal;

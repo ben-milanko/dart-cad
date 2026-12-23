@@ -4,6 +4,7 @@
   "appTagline": "查看和编辑 DWG、DXF 和 DGN 图形",
   "openDrawing": "打开图形",
   "newDrawing": "新建图形",
+  "sampleModel": "示例模型",
   "dropHint": "或将文件拖放到此处 · {shortcut}",
   "supportedFormats": "DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF",
   "recentFiles": "最近使用",
@@ -755,6 +756,7 @@
   "threadPitch": "螺距",
   "threadWhole": "全长",
   "threadRemove": "移除螺纹",
-  "devTools": "开发者工具",
-  "sheetBody": "合并实体 {number}"
+  "sheetBody": "合并实体 {number}",
+  "threadNone": "无",
+  "devTools": "开发者工具"
 }

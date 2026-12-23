@@ -4,6 +4,7 @@
   "appTagline": "Lihat dan edit gambar DWG, DXF, dan DGN",
   "openDrawing": "Buka gambar",
   "newDrawing": "Gambar baru",
+  "sampleModel": "Model contoh",
   "dropHint": "atau letakkan file di sini · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 dan V8, STEP, PDF",
   "recentFiles": "Terbaru",
@@ -755,6 +756,7 @@
   "threadPitch": "Jarak ulir",
   "threadWhole": "Seluruh panjang",
   "threadRemove": "Hapus ulir",
-  "devTools": "Alat pengembang",
-  "sheetBody": "Solid gabungan {number}"
+  "sheetBody": "Solid gabungan {number}",
+  "threadNone": "Tidak ada",
+  "devTools": "Alat pengembang"
 }

@@ -112,8 +112,9 @@ extension JoinedSolids on SheetMetalPart {
     ).moveFrame(frameOfBody(bodies[index]).inverse),
   );
 
-  /// The threads of the bodies on the folded part, as lines.
+  /// The threads in the holes and on the bodies of the folded part, as lines.
   List<List<CadVec3>> get threads => [
+    ..._tapLines,
     for (final (i, b) in bodies.indexed)
       if (frameOfBody(b) case final f)
         for (final line in b.solid.threads)

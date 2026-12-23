@@ -26,6 +26,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get newDrawing => 'Yeni çizim';
 
   @override
+  String get sampleModel => 'Örnek model';
+
+  @override
   String dropHint(String shortcut) {
     return 'veya bir dosyayı buraya bırakın · $shortcut';
   }
@@ -2686,4 +2689,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String sheetBody(int number) {
     return 'Birleştirilmiş katı $number';
   }
+
+  @override
+  String get threadNone => 'Yok';
 }

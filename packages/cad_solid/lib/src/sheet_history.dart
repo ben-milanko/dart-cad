@@ -15,6 +15,7 @@ import 'sheet_sizes.dart';
 import 'sketch.dart';
 import 'solid.dart';
 import 'solid_mesh.dart';
+import 'thread.dart';
 
 /// What a step of a [SheetHistory] makes.
 sealed class SheetShape {
@@ -33,6 +34,7 @@ class BaseShape extends SheetShape {
         flanges: const [],
         cuts: const [],
         bodies: const [],
+        taps: const [],
       );
 
   final SheetMetalPart part;
@@ -55,9 +57,44 @@ class FlangeShape extends SheetShape {
 
 /// A cut-out, in the coordinates of its piece.
 class HoleShape extends SheetShape {
-  const HoleShape(this.outline);
+  const HoleShape(this.outline, {this.thread});
 
   final Loop outline;
+
+  /// The thread cut in it, which only a round one can have.
+  final ThreadCut? thread;
+
+  /// Another outline with the same thread.
+  HoleShape withOutline(Loop outline) => HoleShape(outline, thread: thread);
+
+  /// The hole drilled for [thread], in the same place, or without a thread
+  /// the hole as it is.
+  HoleShape withThread(ThreadCut? thread) {
+    final size = HoleSize.of(outline);
+    if (!size.round) {
+      throw SheetMetalException('Only a round hole can have a thread');
+    }
+    return HoleShape(
+      thread == null
+          ? outline
+          : size.apply(outline, width: thread.diameter - thread.pitch),
+      thread: thread,
+    );
+  }
+
+  /// Throws a [SheetMetalException] when the [thread] can't be in it.
+  void _check() {
+    final thread = this.thread;
+    if (thread == null) return;
+    final size = HoleSize.of(outline);
+    if (!size.round ||
+        !ThreadSeat.hole(
+          Frame3.world,
+          radius: size.width / 2,
+        ).takes(thread.diameter, thread.pitch)) {
+      throw SheetMetalException('The thread doesn\'t fit this hole');
+    }
+  }
 }
 
 /// A stamp, louvre or bead, in the coordinates of its piece.
@@ -239,9 +276,11 @@ class SheetStep {
     ...switch (shape) {
       BaseShape(:final part) => {'type': 'base', 'item': part.toJson()},
       FlangeShape(:final flange) => {'type': 'flange', 'item': flange.toJson()},
-      HoleShape(:final outline) => {
+      HoleShape(:final outline, :final thread) => {
         'type': 'hole',
         'item': loopToJson(outline),
+        if (thread case (:final diameter, :final pitch)?)
+          'thread': [diameter, pitch],
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
       CutShape(:final cut) => {'type': 'cut', 'item': cut.toJson()},
@@ -274,7 +313,10 @@ class SheetStep {
       shape: switch (m['type'] as String) {
         'base' => BaseShape(SheetMetalPart.fromJson(item)),
         'flange' => FlangeShape(SheetFlange.fromJson(item)),
-        'hole' => HoleShape(loopFromJson(item)),
+        'hole' => HoleShape(
+          loopFromJson(item),
+          thread: threadFromJson(m['thread']),
+        ),
         'form' => FormShape(SheetForm.fromJson(item)),
         'cut' => CutShape(SheetCut.fromJson(item)),
         'body' => BodyShape(SheetBody.fromJson(item)),
@@ -556,7 +598,15 @@ class SheetHistory {
       void add(SheetShape shape) =>
           steps.add(SheetStep(id: steps.length, on: on, shape: shape));
       for (final h in items.holes) {
-        add(HoleShape(h));
+        final HoleSize(:x, :y, :width) = HoleSize.of(h);
+        final tap = part.taps
+            .where(
+              (t) =>
+                  t.path.join('.') == path.join('.') &&
+                  (t.x - x).abs() + (t.y - y).abs() < 1e-6 * width,
+            )
+            .firstOrNull;
+        add(HoleShape(h, thread: tap?.thread));
       }
       for (final f in items.forms) {
         add(FormShape(f));
@@ -688,6 +738,7 @@ class SheetHistory {
 
   SheetBuild _assemble(Set<int> use, double tolerance) {
     final places = <int, SheetPlace>{};
+    final taps = <SheetTap>[];
     final unfolds = {
       for (final s in steps)
         if (s.shape is UnfoldShape && use.contains(s.id)) s.id,
@@ -711,7 +762,12 @@ class SheetHistory {
       for (final s in steps) {
         if (s.on != piece || !use.contains(s.id)) continue;
         switch (s.shape) {
-          case HoleShape(:final outline):
+          case final HoleShape hole:
+            final HoleShape(:outline, :thread) = hole.._check();
+            if (thread != null) {
+              final HoleSize(:x, :y) = HoleSize.of(outline);
+              taps.add(SheetTap(thread, x: x, y: y, path: path));
+            }
             places[s.id] = (path: path, index: holes.length);
             holes.add(outline);
           case FormShape(:final form):
@@ -775,6 +831,7 @@ class SheetHistory {
       flanges: own.flanges,
       cuts: cuts,
       bodies: bodies,
+      taps: taps,
     );
     // A profile only drives the part while all its flanges are there: without
     // some, it would drop their lines.
@@ -844,7 +901,11 @@ class SheetHistory {
     var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
 
     // [shape] as [was] is bent, when it is only unbent as the whole part is.
+    // A hole keeps its thread.
     SheetShape bent(SheetShape shape, [SheetShape? was]) {
+      if ((shape, was) case (HoleShape(:final outline), final HoleShape was)) {
+        return was.withOutline(outline);
+      }
       if (before.unfolds.isEmpty) return shape;
       return switch (shape) {
         FlangeShape(:final flange) => FlangeShape(

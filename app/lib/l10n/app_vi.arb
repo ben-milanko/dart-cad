@@ -4,6 +4,7 @@
   "appTagline": "Xem và chỉnh sửa bản vẽ DWG, DXF và DGN",
   "openDrawing": "Mở bản vẽ",
   "newDrawing": "Bản vẽ mới",
+  "sampleModel": "Mô hình mẫu",
   "dropHint": "hoặc thả tệp vào đây · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 và V8, STEP, PDF",
   "recentFiles": "Gần đây",
@@ -755,6 +756,7 @@
   "threadPitch": "Bước ren",
   "threadWhole": "Toàn bộ chiều dài",
   "threadRemove": "Bỏ ren",
-  "devTools": "Công cụ cho nhà phát triển",
-  "sheetBody": "Khối ghép {number}"
+  "sheetBody": "Khối ghép {number}",
+  "threadNone": "Không có",
+  "devTools": "Công cụ cho nhà phát triển"
 }

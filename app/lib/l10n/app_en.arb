@@ -16,6 +16,10 @@
   "@newDrawing": {
     "description": "Start screen button and File menu item; also the subtitle of an unsaved new drawing."
   },
+  "sampleModel": "Sample model",
+  "@sampleModel": {
+    "description": "Button on the start screen, and a tool: opens the 3D model that comes with the app"
+  },
   "dropHint": "or drop a file here · {shortcut}",
   "@dropHint": {
     "description": "Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).",
@@ -3479,5 +3483,9 @@
         "type": "int"
       }
     }
+  },
+  "threadNone": "None",
+  "@threadNone": {
+    "description": "Choice of a screw thread for a hole: a plain hole without one."
   }
 }

@@ -9,6 +9,8 @@ environment:
   flutter: '>=3.50.0'
 
 dependencies:
+  # Unpacks the sample model.
+  archive: ^4.7.1
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -54,6 +56,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Made by tool/sample_model.dart.
+    - assets/sample.dxf.gz
   # Generate the AppLocalizations bundle from lib/l10n (see l10n.yaml). The
   # generated Dart is checked in so builds need no extra codegen step.
   generate: true

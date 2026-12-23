@@ -25,6 +25,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get newDrawing => 'Nuovo disegno';
 
   @override
+  String get sampleModel => 'Modello di esempio';
+
+  @override
   String dropHint(String shortcut) {
     return 'o trascina qui un file · $shortcut';
   }
@@ -2696,4 +2699,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String sheetBody(int number) {
     return 'Solido unito $number';
   }
+
+  @override
+  String get threadNone => 'Nessuna';
 }
