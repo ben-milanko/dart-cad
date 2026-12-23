@@ -81,7 +81,7 @@ void main() {
     final c = await _pump(t, _drawing());
     List<Rect> rects() => [
       for (final n in ['0', 'A']) t.getRect(find.text(n)),
-      t.getRect(find.byTooltip('Lock').last),
+      t.getRect(find.byIcon(Icons.lock_open).last),
     ];
     final before = rects();
     final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
@@ -91,6 +91,8 @@ void main() {
       await t.pump();
       expect(rects(), before);
       expect(find.byTooltip('Layer options'), findsOneWidget);
+      // The other row has no tips to build.
+      expect(find.byTooltip('Lock'), findsOneWidget);
     }
     await t.tap(find.byTooltip('Show only this layer'));
     await t.pump();
