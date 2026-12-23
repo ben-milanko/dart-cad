@@ -664,5 +664,13 @@
   "historyShow": "Pokaż",
   "scanAdd": "Dodaj skan 3D",
   "scanFileType": "Skany 3D",
-  "ribbonScans": "Skany 3D"
+  "ribbonScans": "Skany 3D",
+  "viewportOtherView": "Inny widok",
+  "viewportCurrentView": "Bieżący widok 3D",
+  "viewportsFilter": "Znajdź rzutnię",
+  "viewportsNone": "Ten arkusz nie ma jeszcze rzutni.",
+  "viewportsNoMatch": "Brak pasującej rzutni.",
+  "viewportsOnLayout": "Otwórz arkusz, aby zobaczyć jego rzutnie.",
+  "viewportShowAll": "Pokaż cały model",
+  "viewportWorkInside": "Pracuj wewnątrz"
 }

@@ -664,5 +664,13 @@
   "historyShow": "表示",
   "scanAdd": "3Dスキャンを追加",
   "scanFileType": "3Dスキャン",
-  "ribbonScans": "3Dスキャン"
+  "ribbonScans": "3Dスキャン",
+  "viewportOtherView": "その他のビュー",
+  "viewportCurrentView": "現在の3Dビュー",
+  "viewportsFilter": "ビューポートを検索",
+  "viewportsNone": "このレイアウトにはまだビューポートがありません。",
+  "viewportsNoMatch": "一致するビューポートはありません。",
+  "viewportsOnLayout": "レイアウトを開くとビューポートが表示されます。",
+  "viewportShowAll": "モデル全体を表示",
+  "viewportWorkInside": "中で作業"
 }

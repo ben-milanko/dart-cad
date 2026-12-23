@@ -2382,6 +2382,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D scans';
+
+  @override
+  String get viewportOtherView => 'Other view';
+
+  @override
+  String get viewportCurrentView => 'Current 3D view';
+
+  @override
+  String get viewportsFilter => 'Find a viewport';
+
+  @override
+  String get viewportsNone => 'This layout has no viewports yet.';
+
+  @override
+  String get viewportsNoMatch => 'No viewport matches.';
+
+  @override
+  String get viewportsOnLayout => 'Open a layout to see its viewports.';
+
+  @override
+  String get viewportShowAll => 'Show all of the model';
+
+  @override
+  String get viewportWorkInside => 'Work inside';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4758,6 +4782,30 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get ribbonScans => '3D scans';
+
+  @override
+  String get viewportOtherView => 'Other view';
+
+  @override
+  String get viewportCurrentView => 'Current 3D view';
+
+  @override
+  String get viewportsFilter => 'Find a viewport';
+
+  @override
+  String get viewportsNone => 'This layout has no viewports yet.';
+
+  @override
+  String get viewportsNoMatch => 'No viewport matches.';
+
+  @override
+  String get viewportsOnLayout => 'Open a layout to see its viewports.';
+
+  @override
+  String get viewportShowAll => 'Show all of the model';
+
+  @override
+  String get viewportWorkInside => 'Work inside';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7134,4 +7182,28 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonScans => '3D scans';
+
+  @override
+  String get viewportOtherView => 'Other view';
+
+  @override
+  String get viewportCurrentView => 'Current 3D view';
+
+  @override
+  String get viewportsFilter => 'Find a viewport';
+
+  @override
+  String get viewportsNone => 'This layout has no viewports yet.';
+
+  @override
+  String get viewportsNoMatch => 'No viewport matches.';
+
+  @override
+  String get viewportsOnLayout => 'Open a layout to see its viewports.';
+
+  @override
+  String get viewportShowAll => 'Show all of the model';
+
+  @override
+  String get viewportWorkInside => 'Work inside';
 }

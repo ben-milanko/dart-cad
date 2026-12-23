@@ -2421,4 +2421,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ribbonScans => 'عمليات المسح ثلاثية الأبعاد';
+
+  @override
+  String get viewportOtherView => 'منظر آخر';
+
+  @override
+  String get viewportCurrentView => 'المنظر ثلاثي الأبعاد الحالي';
+
+  @override
+  String get viewportsFilter => 'ابحث عن إطار عرض';
+
+  @override
+  String get viewportsNone => 'لا توجد إطارات عرض في هذا التخطيط بعد.';
+
+  @override
+  String get viewportsNoMatch => 'لا يوجد إطار عرض مطابق.';
+
+  @override
+  String get viewportsOnLayout => 'افتح تخطيطًا لعرض إطارات العرض فيه.';
+
+  @override
+  String get viewportShowAll => 'إظهار النموذج كاملًا';
+
+  @override
+  String get viewportWorkInside => 'العمل في الداخل';
 }

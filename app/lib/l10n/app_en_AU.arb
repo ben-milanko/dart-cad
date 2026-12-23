@@ -664,5 +664,13 @@
   "historyShow": "Show",
   "scanAdd": "Add a 3D scan",
   "scanFileType": "3D scans",
-  "ribbonScans": "3D scans"
+  "ribbonScans": "3D scans",
+  "viewportOtherView": "Other view",
+  "viewportCurrentView": "Current 3D view",
+  "viewportsFilter": "Find a viewport",
+  "viewportsNone": "This layout has no viewports yet.",
+  "viewportsNoMatch": "No viewport matches.",
+  "viewportsOnLayout": "Open a layout to see its viewports.",
+  "viewportShowAll": "Show all of the model",
+  "viewportWorkInside": "Work inside"
 }

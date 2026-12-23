@@ -4123,6 +4123,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'3D scans'**
   String get ribbonScans;
+
+  /// Viewports panel: the side a viewport shows the model from, when it is none of the usual ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Other view'**
+  String get viewportOtherView;
+
+  /// Viewports panel: makes a viewport show the model the way model space was last turned.
+  ///
+  /// In en, this message translates to:
+  /// **'Current 3D view'**
+  String get viewportCurrentView;
+
+  /// Hint of the field that filters the list of viewports.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a viewport'**
+  String get viewportsFilter;
+
+  /// Shown in the Viewports panel of an empty layout.
+  ///
+  /// In en, this message translates to:
+  /// **'This layout has no viewports yet.'**
+  String get viewportsNone;
+
+  /// Shown in the Viewports panel when nothing fits what was typed in the filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No viewport matches.'**
+  String get viewportsNoMatch;
+
+  /// Shown in the Viewports panel while model space is on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a layout to see its viewports.'**
+  String get viewportsOnLayout;
+
+  /// Button in the Viewports panel: centres the model in a viewport, at the largest usual scale at which all of it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all of the model'**
+  String get viewportShowAll;
+
+  /// Button in the Viewports panel: goes into the viewport, to work on the model from the layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Work inside'**
+  String get viewportWorkInside;
 }
 
 class _AppLocalizationsDelegate

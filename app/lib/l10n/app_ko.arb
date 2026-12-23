@@ -664,5 +664,13 @@
   "historyShow": "표시",
   "scanAdd": "3D 스캔 추가",
   "scanFileType": "3D 스캔",
-  "ribbonScans": "3D 스캔"
+  "ribbonScans": "3D 스캔",
+  "viewportOtherView": "기타 뷰",
+  "viewportCurrentView": "현재 3D 뷰",
+  "viewportsFilter": "뷰포트 찾기",
+  "viewportsNone": "이 배치에는 아직 뷰포트가 없습니다.",
+  "viewportsNoMatch": "일치하는 뷰포트가 없습니다.",
+  "viewportsOnLayout": "배치를 열면 뷰포트가 표시됩니다.",
+  "viewportShowAll": "모델 전체 표시",
+  "viewportWorkInside": "안에서 작업"
 }

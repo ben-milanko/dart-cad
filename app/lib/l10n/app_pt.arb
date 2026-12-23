@@ -664,5 +664,13 @@
   "historyShow": "Mostrar",
   "scanAdd": "Adicionar digitalização 3D",
   "scanFileType": "Digitalizações 3D",
-  "ribbonScans": "Digitalizações 3D"
+  "ribbonScans": "Digitalizações 3D",
+  "viewportOtherView": "Outra vista",
+  "viewportCurrentView": "Vista 3D atual",
+  "viewportsFilter": "Localizar uma janela de visualização",
+  "viewportsNone": "Este layout ainda não tem janelas de visualização.",
+  "viewportsNoMatch": "Nenhuma janela de visualização corresponde.",
+  "viewportsOnLayout": "Abra um layout para ver suas janelas de visualização.",
+  "viewportShowAll": "Mostrar todo o modelo",
+  "viewportWorkInside": "Trabalhar dentro"
 }

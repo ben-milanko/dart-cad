@@ -2414,4 +2414,28 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Skany 3D';
+
+  @override
+  String get viewportOtherView => 'Inny widok';
+
+  @override
+  String get viewportCurrentView => 'Bieżący widok 3D';
+
+  @override
+  String get viewportsFilter => 'Znajdź rzutnię';
+
+  @override
+  String get viewportsNone => 'Ten arkusz nie ma jeszcze rzutni.';
+
+  @override
+  String get viewportsNoMatch => 'Brak pasującej rzutni.';
+
+  @override
+  String get viewportsOnLayout => 'Otwórz arkusz, aby zobaczyć jego rzutnie.';
+
+  @override
+  String get viewportShowAll => 'Pokaż cały model';
+
+  @override
+  String get viewportWorkInside => 'Pracuj wewnątrz';
 }

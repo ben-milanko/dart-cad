@@ -2219,4 +2219,65 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Этот вид наклонный, поэтому указан размер на листе. Чтобы получить истинный размер, укажите обе точки на рёбрах модели.';
+
+  @override
+  String get commandViewportSettings => 'Параметры видового экрана';
+
+  @override
+  String get helpVpset => 'Имя, масштаб, вид и блокировка видового экрана';
+
+  @override
+  String get promptViewportSetting => 'Что изменить';
+
+  @override
+  String get promptViewportName => 'Имя видового экрана';
+
+  @override
+  String get promptViewportScale => 'Масштаб, например 1:50';
+
+  @override
+  String get promptViewportView => 'Откуда смотреть';
+
+  @override
+  String get noteViewportLocked =>
+      'Видовой экран заблокирован. Разблокируйте его, чтобы изменить масштаб или вид.';
+
+  @override
+  String get keywordOn => 'Вкл';
+
+  @override
+  String get keywordUnlock => 'Разблокировать';
+
+  @override
+  String get viewCurrent => 'Текущий 3D-вид';
+
+  @override
+  String get viewTop => 'Сверху';
+
+  @override
+  String get viewBottom => 'Снизу';
+
+  @override
+  String get viewFront => 'Спереди';
+
+  @override
+  String get viewBack => 'Сзади';
+
+  @override
+  String get viewLeft => 'Слева';
+
+  @override
+  String get viewRight => 'Справа';
+
+  @override
+  String get viewSouthwest => 'ЮЗ изометрия';
+
+  @override
+  String get viewSoutheast => 'ЮВ изометрия';
+
+  @override
+  String get viewNortheast => 'СВ изометрия';
+
+  @override
+  String get viewNorthwest => 'СЗ изометрия';
 }

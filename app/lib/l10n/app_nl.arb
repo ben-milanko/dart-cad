@@ -664,5 +664,13 @@
   "historyShow": "Tonen",
   "scanAdd": "3D-scan toevoegen",
   "scanFileType": "3D-scans",
-  "ribbonScans": "3D-scans"
+  "ribbonScans": "3D-scans",
+  "viewportOtherView": "Andere weergave",
+  "viewportCurrentView": "Huidige 3D-weergave",
+  "viewportsFilter": "Viewport zoeken",
+  "viewportsNone": "Deze lay-out heeft nog geen viewports.",
+  "viewportsNoMatch": "Geen viewport komt overeen.",
+  "viewportsOnLayout": "Open een lay-out om de viewports te zien.",
+  "viewportShowAll": "Hele model tonen",
+  "viewportWorkInside": "Erin werken"
 }

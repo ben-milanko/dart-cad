@@ -664,5 +664,13 @@
   "historyShow": "Показать",
   "scanAdd": "Добавить 3D-скан",
   "scanFileType": "3D-сканы",
-  "ribbonScans": "3D-сканы"
+  "ribbonScans": "3D-сканы",
+  "viewportOtherView": "Другой вид",
+  "viewportCurrentView": "Текущий 3D-вид",
+  "viewportsFilter": "Найти видовой экран",
+  "viewportsNone": "На этом листе пока нет видовых экранов.",
+  "viewportsNoMatch": "Нет подходящих видовых экранов.",
+  "viewportsOnLayout": "Откройте лист, чтобы увидеть его видовые экраны.",
+  "viewportShowAll": "Показать всю модель",
+  "viewportWorkInside": "Работать внутри"
 }

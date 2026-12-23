@@ -664,5 +664,13 @@
   "historyShow": "แสดง",
   "scanAdd": "เพิ่มสแกน 3 มิติ",
   "scanFileType": "สแกน 3 มิติ",
-  "ribbonScans": "สแกน 3 มิติ"
+  "ribbonScans": "สแกน 3 มิติ",
+  "viewportOtherView": "มุมมองอื่น",
+  "viewportCurrentView": "มุมมอง 3 มิติปัจจุบัน",
+  "viewportsFilter": "ค้นหาวิวพอร์ต",
+  "viewportsNone": "เลย์เอาต์นี้ยังไม่มีวิวพอร์ต",
+  "viewportsNoMatch": "ไม่มีวิวพอร์ตที่ตรงกัน",
+  "viewportsOnLayout": "เปิดเลย์เอาต์เพื่อดูวิวพอร์ต",
+  "viewportShowAll": "แสดงโมเดลทั้งหมด",
+  "viewportWorkInside": "ทำงานภายใน"
 }

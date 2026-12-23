@@ -2418,4 +2418,29 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-скани';
+
+  @override
+  String get viewportOtherView => 'Інший вигляд';
+
+  @override
+  String get viewportCurrentView => 'Поточний 3D-вигляд';
+
+  @override
+  String get viewportsFilter => 'Знайти видовий екран';
+
+  @override
+  String get viewportsNone => 'На цьому аркуші ще немає видових екранів.';
+
+  @override
+  String get viewportsNoMatch => 'Немає відповідних видових екранів.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Відкрийте аркуш, щоб побачити його видові екрани.';
+
+  @override
+  String get viewportShowAll => 'Показати всю модель';
+
+  @override
+  String get viewportWorkInside => 'Працювати всередині';
 }

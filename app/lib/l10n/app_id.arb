@@ -664,5 +664,13 @@
   "historyShow": "Tampilkan",
   "scanAdd": "Tambah pindaian 3D",
   "scanFileType": "Pindaian 3D",
-  "ribbonScans": "Pindaian 3D"
+  "ribbonScans": "Pindaian 3D",
+  "viewportOtherView": "Tampilan lain",
+  "viewportCurrentView": "Tampilan 3D saat ini",
+  "viewportsFilter": "Cari viewport",
+  "viewportsNone": "Tata letak ini belum memiliki viewport.",
+  "viewportsNoMatch": "Tidak ada viewport yang cocok.",
+  "viewportsOnLayout": "Buka tata letak untuk melihat viewportnya.",
+  "viewportShowAll": "Tampilkan seluruh model",
+  "viewportWorkInside": "Bekerja di dalamnya"
 }

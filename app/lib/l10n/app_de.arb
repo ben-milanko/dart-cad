@@ -664,5 +664,13 @@
   "historyShow": "Einblenden",
   "scanAdd": "3D-Scan hinzufügen",
   "scanFileType": "3D-Scans",
-  "ribbonScans": "3D-Scans"
+  "ribbonScans": "3D-Scans",
+  "viewportOtherView": "Andere Ansicht",
+  "viewportCurrentView": "Aktuelle 3D-Ansicht",
+  "viewportsFilter": "Ansichtsfenster suchen",
+  "viewportsNone": "Dieses Layout hat noch keine Ansichtsfenster.",
+  "viewportsNoMatch": "Kein passendes Ansichtsfenster.",
+  "viewportsOnLayout": "Öffnen Sie ein Layout, um seine Ansichtsfenster zu sehen.",
+  "viewportShowAll": "Ganzes Modell zeigen",
+  "viewportWorkInside": "Darin arbeiten"
 }

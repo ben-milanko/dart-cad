@@ -664,5 +664,13 @@
   "historyShow": "Göster",
   "scanAdd": "3B tarama ekle",
   "scanFileType": "3B taramalar",
-  "ribbonScans": "3B taramalar"
+  "ribbonScans": "3B taramalar",
+  "viewportOtherView": "Başka görünüm",
+  "viewportCurrentView": "Geçerli 3B görünüm",
+  "viewportsFilter": "Görünüm penceresi bul",
+  "viewportsNone": "Bu düzende henüz görünüm penceresi yok.",
+  "viewportsNoMatch": "Eşleşen görünüm penceresi yok.",
+  "viewportsOnLayout": "Görünüm pencerelerini görmek için bir düzen açın.",
+  "viewportShowAll": "Modelin tamamını göster",
+  "viewportWorkInside": "İçinde çalış"
 }
