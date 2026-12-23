@@ -1163,11 +1163,16 @@ class SolidFeature {
     };
   }
 
-  /// This with one of its [numbers] calculated from [formula] from now on.
-  /// Throws a [FormulaException] when that can't be.
+  /// This with one of its [numbers] calculated from [formula] from now on. A
+  /// plain number takes its formula away. Throws a [FormulaException] when
+  /// that can't be.
   SolidFeature withFormula(String name, String formula, Parameters names) {
     final next = withNumber(name, names.evaluate(formula));
-    return next.copyWith(formulas: {...next.formulas, name: formula});
+    return next.copyWith(
+      formulas: Formula.isNumber(formula)
+          ? ({...next.formulas}..remove(name))
+          : {...next.formulas, name: formula},
+    );
   }
 
   /// All formulas in it, also those of its sketch and its parts.

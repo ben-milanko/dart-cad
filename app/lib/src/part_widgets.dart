@@ -387,11 +387,17 @@ class PanelNumber extends StatelessWidget {
     this.onSubmit, {
     super.key,
     this.autofocus = false,
+    this.formula,
+    this.onFormula,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
+
+  /// See [NumberField.formula].
+  final String? formula;
+  final ValueChanged<String>? onFormula;
 
   /// See [NumberField.autofocus].
   final bool autofocus;
@@ -404,6 +410,8 @@ class PanelNumber extends StatelessWidget {
       value: value,
       onSubmit: onSubmit,
       autofocus: autofocus,
+      formula: formula,
+      onFormula: onFormula,
     ),
   );
 }
@@ -416,11 +424,22 @@ class NumberField extends StatefulWidget {
     required this.value,
     required this.onSubmit,
     this.autofocus = false,
+    this.formula,
+    this.onFormula,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
+
+  /// What [value] is calculated from. It takes the number's place while the
+  /// field has the focus.
+  final String? formula;
+
+  /// Called with anything typed that isn't a number, and with a number too
+  /// when that takes the place of a [formula]. Null when only numbers will
+  /// do.
+  final ValueChanged<String>? onFormula;
 
   /// Takes the focus when it appears, with the number selected.
   final bool autofocus;
@@ -436,6 +455,7 @@ class _NumberFieldState extends State<NumberField> {
   /// Up to four decimals, without trailing zeros. A period in every
   /// language, like the other fields a value is typed in.
   String get _shown {
+    if (widget.formula case final f? when _focus.hasFocus) return f;
     final s = widget.value.toStringAsFixed(4);
     return s.replaceFirst(RegExp(r'\.?0+$'), '');
   }
@@ -444,7 +464,11 @@ class _NumberFieldState extends State<NumberField> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus) _commit();
+      if (!_focus.hasFocus) {
+        _commit();
+      } else if (widget.formula != null) {
+        _text.text = _shown;
+      }
     });
     if (widget.autofocus) {
       _text.selection = TextSelection(
@@ -462,7 +486,9 @@ class _NumberFieldState extends State<NumberField> {
   @override
   void didUpdateWidget(NumberField old) {
     super.didUpdateWidget(old);
-    if (!_focus.hasFocus) _text.text = _shown;
+    if (!_focus.hasFocus || old.formula != widget.formula) {
+      _text.text = _shown;
+    }
   }
 
   @override
@@ -474,9 +500,19 @@ class _NumberFieldState extends State<NumberField> {
 
   void _commit() {
     final text = _text.text.trim();
-    if (text == _shown) return;
+    if (text == (widget.formula ?? _shown)) {
+      _text.text = _shown;
+      return;
+    }
     final v = double.tryParse(text);
-    if (v != null && v.isFinite) widget.onSubmit(v);
+    final onFormula = widget.onFormula;
+    if (onFormula != null &&
+        text.isNotEmpty &&
+        (v == null || widget.formula != null)) {
+      onFormula(text);
+    } else if (v != null && v.isFinite) {
+      widget.onSubmit(v);
+    }
     // Refused, or not a number: back to what the part has.
     if (mounted) _text.text = _shown;
   }
@@ -486,9 +522,26 @@ class _NumberFieldState extends State<NumberField> {
     controller: _text,
     focusNode: _focus,
     textDirection: TextDirection.ltr,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
-    decoration: const InputDecoration(isDense: true),
+    keyboardType: widget.onFormula == null
+        ? const TextInputType.numberWithOptions(decimal: true)
+        : null,
+    autocorrect: false,
+    inputFormatters: [
+      if (widget.onFormula == null)
+        FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]')),
+    ],
+    decoration: InputDecoration(
+      isDense: true,
+      prefix: widget.formula == null
+          ? null
+          : Tooltip(
+              message: widget.formula,
+              child: Text(
+                'ƒ ',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary),
+              ),
+            ),
+    ),
     onSubmitted: (_) => _commit(),
   );
 }

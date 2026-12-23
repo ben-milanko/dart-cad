@@ -793,15 +793,20 @@ class _ViewerPageState extends State<ViewerPage> {
   /// A new part from a sketch drawn from nothing, or null.
   Future<SheetMetalModel?> _sketchPart(CadUnits units) async {
     SheetMetalModel? made;
+    final model = SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
+      ..tool = SketchTool.rectangle;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SketchPage(
-          model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
-            ..tool = SketchTool.rectangle,
+          model: model,
           startHint: _l.sketchHintNew,
           onFinish: (s) {
             try {
-              made = SheetMetalModel.fromSketch(s, units);
+              made = SheetMetalModel.fromSketch(
+                s,
+                units,
+                parameters: model.parameters,
+              );
               return null;
             } on SheetMetalException catch (e) {
               return e.message;
