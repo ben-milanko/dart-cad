@@ -2816,6 +2816,18 @@
   "@ribbonReset": {
     "description": "Puts back the ribbon as it was before any change by the user."
   },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Submenu of the File menu: whether the interface is light or dark."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Choice in the Theme menu: a light interface."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Choice in the Theme menu: a dark interface."
+  },
   "moveToNewWindow": "Move to new window",
   "@moveToNewWindow": {
     "description": "In the menu of a document tab: shows the tab in a window of its own."

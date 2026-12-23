@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,6 +113,10 @@ class Preferences extends ChangeNotifier {
       set(key, value == null ? null : jsonEncode(value));
 }
 
+/// Whether the interface is light or dark, a ThemeMode; like the device's
+/// when there is none.
+const themeModeKey = 'theme';
+
 /// Gives [preferences] to the widgets below, dialogs and pages included when
 /// it is around the app.
 class PreferencesScope extends InheritedWidget {
@@ -126,4 +131,50 @@ class PreferencesScope extends InheritedWidget {
   @override
   bool updateShouldNotify(PreferencesScope old) =>
       preferences != old.preferences;
+}
+
+/// Keeps the drawing aids (snaps, grid, tracking, background...) of the
+/// drawing on screen and the saved ones the same, both ways: they are set
+/// once for all drawings and windows, as in AutoCAD.
+class SharedAids {
+  SharedAids(this.preferences) {
+    preferences.addListener(_load);
+  }
+
+  static const _key = 'drawingAids';
+
+  final Preferences preferences;
+  CadViewController? _controller;
+
+  /// Those a new drawing starts with.
+  CadAids get saved => CadAids.fromJson(preferences.getJson(_key));
+
+  /// The drawing on screen. It takes the saved aids.
+  set controller(CadViewController? c) {
+    if (c == _controller) return;
+    _controller?.removeListener(_save);
+    _controller = c;
+    _load();
+    c?.addListener(_save);
+  }
+
+  /// What was saved or loaded last.
+  late CadAids _last = saved;
+
+  void _load() {
+    _last = saved;
+    _controller?.aids = _last;
+  }
+
+  void _save() {
+    final aids = _controller?.aids;
+    if (aids == null || aids == _last) return;
+    _last = aids;
+    preferences.setJson(_key, aids.toJson());
+  }
+
+  void dispose() {
+    preferences.removeListener(_load);
+    _controller?.removeListener(_save);
+  }
 }

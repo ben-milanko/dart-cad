@@ -608,6 +608,9 @@
   "ribbonShowTab": "Mostrar esta guia",
   "ribbonHideTab": "Ocultar esta guia",
   "ribbonReset": "Restaurar o padrão",
+  "theme": "Tema",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
   "moveToNewWindow": "Mover para uma nova janela",
   "newWindow": "Nova janela",
   "newView": "Nova vista deste desenho"

@@ -608,6 +608,9 @@
   "ribbonShowTab": "顯示此頁籤",
   "ribbonHideTab": "隱藏此頁籤",
   "ribbonReset": "還原為標準",
+  "theme": "主題",
+  "themeLight": "淺色",
+  "themeDark": "深色",
   "moveToNewWindow": "移至新視窗",
   "newWindow": "新增視窗",
   "newView": "此圖面的新檢視"

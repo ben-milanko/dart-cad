@@ -2194,6 +2194,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ribbonReset => 'Reset to standard';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get moveToNewWindow => 'Move to new window';
 
   @override
@@ -4389,6 +4398,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get ribbonReset => 'Reset to standard';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get moveToNewWindow => 'Move to new window';
 
   @override
@@ -6582,6 +6600,15 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 
   @override
   String get moveToNewWindow => 'Move to new window';

@@ -2211,6 +2211,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ribbonReset => 'Rétablir le ruban standard';
 
   @override
+  String get theme => 'Thème';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
   String get moveToNewWindow => 'Déplacer vers une nouvelle fenêtre';
 
   @override

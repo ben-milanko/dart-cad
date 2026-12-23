@@ -2208,6 +2208,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ribbonReset => 'Restaurar o padrão';
 
   @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
   String get moveToNewWindow => 'Mover para uma nova janela';
 
   @override

@@ -608,6 +608,9 @@
   "ribbonShowTab": "Afficher cet onglet",
   "ribbonHideTab": "Masquer cet onglet",
   "ribbonReset": "Rétablir le ruban standard",
+  "theme": "Thème",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
   "moveToNewWindow": "Déplacer vers une nouvelle fenêtre",
   "newWindow": "Nouvelle fenêtre",
   "newView": "Nouvelle vue de ce dessin"

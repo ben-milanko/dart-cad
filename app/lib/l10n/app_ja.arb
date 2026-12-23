@@ -608,6 +608,9 @@
   "ribbonShowTab": "このタブを表示",
   "ribbonHideTab": "このタブを非表示",
   "ribbonReset": "標準に戻す",
+  "theme": "テーマ",
+  "themeLight": "ライト",
+  "themeDark": "ダーク",
   "moveToNewWindow": "新しいウィンドウに移動",
   "newWindow": "新しいウィンドウ",
   "newView": "この図面の新しいビュー"

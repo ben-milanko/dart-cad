@@ -2235,6 +2235,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ribbonReset => 'إعادة إلى الوضع القياسي';
 
   @override
+  String get theme => 'المظهر';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
   String get moveToNewWindow => 'نقل إلى نافذة جديدة';
 
   @override

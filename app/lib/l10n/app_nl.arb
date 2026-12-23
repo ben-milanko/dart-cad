@@ -608,6 +608,9 @@
   "ribbonShowTab": "Dit tabblad tonen",
   "ribbonHideTab": "Dit tabblad verbergen",
   "ribbonReset": "Standaard herstellen",
+  "theme": "Thema",
+  "themeLight": "Licht",
+  "themeDark": "Donker",
   "moveToNewWindow": "Naar nieuw venster verplaatsen",
   "newWindow": "Nieuw venster",
   "newView": "Nieuwe weergave van deze tekening"

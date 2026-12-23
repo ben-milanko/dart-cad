@@ -608,6 +608,9 @@
   "ribbonShowTab": "显示此选项卡",
   "ribbonHideTab": "隐藏此选项卡",
   "ribbonReset": "恢复标准设置",
+  "theme": "主题",
+  "themeLight": "浅色",
+  "themeDark": "深色",
   "moveToNewWindow": "移至新窗口",
   "newWindow": "新建窗口",
   "newView": "此图纸的新视图"

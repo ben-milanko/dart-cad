@@ -7,6 +7,7 @@ import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
 import 'src/open_session.dart';
+import 'src/preferences.dart';
 import 'src/recent_files.dart';
 import 'src/viewer_page.dart';
 import 'src/windows.dart';
@@ -21,12 +22,14 @@ Future<void> main() async {
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   final recents = await RecentFiles.load();
   final language = await AppLanguage.load();
+  final preferences = await Preferences.load();
   final session = await OpenSession.load();
   final shared = SharedTools();
   final first = session.windows.firstOrNull ?? session.add();
   Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(
     recents: recents,
     language: language,
+    preferences: preferences,
     session: files,
     shared: shared,
     window: window,
@@ -44,6 +47,7 @@ class DartCadApp extends StatefulWidget {
     super.key,
     required this.recents,
     this.language,
+    this.preferences,
     this.session,
     this.shared,
     this.window,
@@ -54,6 +58,9 @@ class DartCadApp extends StatefulWidget {
 
   /// The chosen UI language; an unsaved system-default choice when null.
   final AppLanguage? language;
+
+  /// How the interface is set up; forgotten when it closes if null.
+  final Preferences? preferences;
 
   /// The files open in the last run; none are remembered when null.
   final SessionWindow? session;
@@ -74,33 +81,42 @@ class _DartCadAppState extends State<DartCadApp> {
 
   AppLanguage get _language => widget.language ?? _ownLanguage;
 
+  late final Preferences _ownPreferences = Preferences.memory();
+
+  Preferences get _preferences => widget.preferences ?? _ownPreferences;
+
   @override
   void dispose() {
     _ownLanguage.dispose();
+    _ownPreferences.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _language,
-      builder: (context, _) => MaterialApp(
-        onGenerateTitle: (context) => appL10n(context).appTitle,
-        debugShowCheckedModeBanner: false,
-        theme: appTheme(Brightness.light),
-        darkTheme: appTheme(Brightness.dark),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: appSupportedLocales,
-        // Passed as `locale` (not only read in a resolution callback), so
-        // WidgetsApp re-resolves as soon as the choice changes.
-        locale: _language.locale,
-        home: ViewerPage(
-          recents: widget.recents,
-          language: _language,
-          session: widget.session,
-          shared: widget.shared,
-          window: widget.window,
-          startupFile: widget.startupFile,
+    return PreferencesScope(
+      preferences: _preferences,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_language, _preferences]),
+        builder: (context, _) => MaterialApp(
+          onGenerateTitle: (context) => appL10n(context).appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: appTheme(Brightness.light),
+          darkTheme: appTheme(Brightness.dark),
+          themeMode: _preferences.getEnum(themeModeKey, ThemeMode.values),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          // Passed as `locale` (not only read in a resolution callback), so
+          // WidgetsApp re-resolves as soon as the choice changes.
+          locale: _language.locale,
+          home: ViewerPage(
+            recents: widget.recents,
+            language: _language,
+            session: widget.session,
+            shared: widget.shared,
+            window: widget.window,
+            startupFile: widget.startupFile,
+          ),
         ),
       ),
     );

@@ -2196,6 +2196,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ribbonReset => 'मानक पर रीसेट करें';
 
   @override
+  String get theme => 'थीम';
+
+  @override
+  String get themeLight => 'हल्की';
+
+  @override
+  String get themeDark => 'गहरी';
+
+  @override
   String get moveToNewWindow => 'नई विंडो में ले जाएँ';
 
   @override

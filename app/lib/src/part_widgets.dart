@@ -1,3 +1,4 @@
+import 'package:cad_model/cad_model.dart' show CadViewStyle;
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'dock.dart';
+import 'dock_layout.dart';
+import 'preferences.dart';
 import 'property_grid.dart';
 import 'shortcuts.dart';
 import 'view_styles.dart';
@@ -89,6 +93,43 @@ class PartScaffold extends StatefulWidget {
 class _PartScaffoldState extends State<PartScaffold> {
   final _menu = GlobalKey<CadContextMenuState>();
 
+  static const _styleKey = 'partStyle';
+  late final _preferences = Preferences.of(context);
+  late final _dock = DockLayout(
+    key: 'dockPart',
+    preferences: _preferences,
+    defaults: const {
+      DockSide.end: [
+        ['part'],
+      ],
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    final style = _preferences.getEnum(_styleKey, CadViewStyle.values);
+    if (style != null) widget.view.style = style;
+    widget.view.addListener(_keepStyle);
+  }
+
+  @override
+  void didUpdateWidget(PartScaffold old) {
+    super.didUpdateWidget(old);
+    if (old.view == widget.view) return;
+    old.view.removeListener(_keepStyle);
+    widget.view.addListener(_keepStyle);
+  }
+
+  @override
+  void dispose() {
+    widget.view.removeListener(_keepStyle);
+    _dock.dispose();
+    super.dispose();
+  }
+
+  void _keepStyle() => _preferences.setEnum(_styleKey, widget.view.style);
+
   static List<(String, OrbitCamera)> _views(AppLocalizations l) => [
     (l.sheetView3d, const OrbitCamera()),
     (l.sheetViewTop, OrbitCamera.top),
@@ -140,6 +181,9 @@ class _PartScaffoldState extends State<PartScaffold> {
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final dark = theme.brightness == Brightness.dark;
     final message = widget.message;
+    final panels = [
+      DockPanel(id: 'part', title: l.propertiesTab, builder: (_) => panel),
+    ];
 
     final stack = Stack(
       children: [
@@ -241,6 +285,7 @@ class _PartScaffoldState extends State<PartScaffold> {
                 onPressed: () => menu.isOpen ? menu.close() : menu.open(),
               ),
             ),
+            if (wide) DockMenuButton(layout: _dock, panels: panels),
             const SizedBox(width: 8),
             Tooltip(
               message: widget.keeps ? l.partFinishTip : '',
@@ -274,24 +319,21 @@ class _PartScaffoldState extends State<PartScaffold> {
                 ),
               ),
             Expanded(
-              child: Flex(
-                direction: wide ? Axis.horizontal : Axis.vertical,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: stack),
-                  if (wide)
-                    const VerticalDivider(width: 1)
-                  else
-                    const Divider(height: 1),
-                  if (wide)
-                    SizedBox(
-                      width: CadDensity.of(context).dense ? 290 : 360,
-                      child: panel,
+              child: wide
+                  ? DockArea(
+                      layout: _dock,
+                      sideWidth: CadDensity.of(context).dense ? 290 : 360,
+                      panels: panels,
+                      child: stack,
                     )
-                  else
-                    Expanded(child: panel),
-                ],
-              ),
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: stack),
+                        const Divider(height: 1),
+                        Expanded(child: panel),
+                      ],
+                    ),
             ),
           ],
         ),

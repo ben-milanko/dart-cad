@@ -608,6 +608,9 @@
   "ribbonShowTab": "Показати цю вкладку",
   "ribbonHideTab": "Приховати цю вкладку",
   "ribbonReset": "Повернути стандартну",
+  "theme": "Тема",
+  "themeLight": "Світла",
+  "themeDark": "Темна",
   "moveToNewWindow": "Перемістити до нового вікна",
   "newWindow": "Нове вікно",
   "newView": "Новий вигляд цього креслення"

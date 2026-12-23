@@ -608,6 +608,9 @@
   "ribbonShowTab": "Diese Registerkarte anzeigen",
   "ribbonHideTab": "Diese Registerkarte ausblenden",
   "ribbonReset": "Auf Standard zurücksetzen",
+  "theme": "Design",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
   "moveToNewWindow": "In neues Fenster verschieben",
   "newWindow": "Neues Fenster",
   "newView": "Neue Ansicht der Zeichnung"

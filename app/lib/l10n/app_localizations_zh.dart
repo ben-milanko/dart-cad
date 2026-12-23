@@ -2138,6 +2138,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ribbonReset => '恢复标准设置';
 
   @override
+  String get theme => '主题';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
   String get moveToNewWindow => '移至新窗口';
 
   @override
@@ -4275,6 +4284,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ribbonReset => '還原為標準';
+
+  @override
+  String get theme => '主題';
+
+  @override
+  String get themeLight => '淺色';
+
+  @override
+  String get themeDark => '深色';
 
   @override
   String get moveToNewWindow => '移至新視窗';

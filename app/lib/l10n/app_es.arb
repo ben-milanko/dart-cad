@@ -608,6 +608,9 @@
   "ribbonShowTab": "Mostrar esta ficha",
   "ribbonHideTab": "Ocultar esta ficha",
   "ribbonReset": "Restablecer la estándar",
+  "theme": "Tema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
   "moveToNewWindow": "Mover a una ventana nueva",
   "newWindow": "Nueva ventana",
   "newView": "Nueva vista de este dibujo"

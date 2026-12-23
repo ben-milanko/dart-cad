@@ -608,6 +608,9 @@
   "ribbonShowTab": "이 탭 표시",
   "ribbonHideTab": "이 탭 숨기기",
   "ribbonReset": "기본값으로 되돌리기",
+  "theme": "테마",
+  "themeLight": "밝게",
+  "themeDark": "어둡게",
   "moveToNewWindow": "새 창으로 이동",
   "newWindow": "새 창",
   "newView": "이 도면의 새 보기"
