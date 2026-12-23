@@ -406,4 +406,32 @@ void main() {
     await settle(t);
     expect(find.byType(HistoryTree), findsNothing);
   });
+
+  testWidgets("another program's solid lists its steps to read", (t) async {
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          CadBlock(
+            '*U1',
+            readSurfaces: () => const [],
+            readHistory: () => const [
+              CadFeature(
+                name: 'McRectangularPatternFeature (3)',
+                kind: CadFeatureKind.other,
+                sizes: [CadFeatureSize('Step', 12, expression: '3*t')],
+              ),
+            ],
+          ),
+        ],
+        entities: [_place('*U1')],
+      ),
+    );
+    await _open(t, 'Part 1');
+    await _open(t, 'Rectangular pattern (3)');
+    expect(find.text('Step'), findsOneWidget);
+    expect(find.text('12.00 (3*t)'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(c.session.canUndo, isFalse);
+  });
 }
