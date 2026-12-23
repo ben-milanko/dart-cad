@@ -1864,4 +1864,84 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'Немає такого кола, яке торкається цих об’єктів.';
+
+  @override
+  String get commandExtrude => 'Видавити';
+
+  @override
+  String get commandRevolve => 'Обертати';
+
+  @override
+  String get commandSweep => 'Зсув';
+
+  @override
+  String get commandLoft => 'За перерізами';
+
+  @override
+  String get helpExtrude => 'Створити тіло, видавивши контур угору';
+
+  @override
+  String get helpRevolve => 'Створити тіло, повернувши контур навколо осі';
+
+  @override
+  String get helpSweep => 'Створити тіло, провівши контур уздовж траєкторії';
+
+  @override
+  String get helpLoft =>
+      'Створити тіло між контурами, що лежать один над одним';
+
+  @override
+  String get keywordTaper => 'Звуження';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Висота видавлювання <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Кут звуження <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Початок осі';
+
+  @override
+  String get promptAxisEnd => 'Кінець осі';
+
+  @override
+  String get promptAxisObject => 'Виберіть відрізок як вісь';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Кут обертання <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Виберіть траєкторію зсуву';
+
+  @override
+  String get notePathUnsupported =>
+      'Траєкторією може бути відрізок, дуга, коло або 2D-полілінія.';
+
+  @override
+  String get promptLoftSection =>
+      'Виберіть замкнені контури знизу вгору (Enter для завершення)';
+
+  @override
+  String get promptLoftTip => 'Точка, у якій закінчується тіло';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Висота контуру $number над попереднім <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Потрібен замкнений контур: коло, замкнена полілінія або відрізки й дуги, що з’єднуються.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Не вдається створити тіло: $reason';
+  }
 }
