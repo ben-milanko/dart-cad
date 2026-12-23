@@ -426,5 +426,10 @@
   "workshopBend": "Gięcie",
   "workshopSheet": "Arkusz",
   "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia.",
-  "viewPerspective": "Perspektywa"
+  "viewPerspective": "Perspektywa",
+  "sketchHintNew": "Narysuj zamknięty obrys płyty albo otwarty widok z boku części do zagięcia.",
+  "sheetProfile": "Profil",
+  "sheetEditProfile": "Edytuj profil",
+  "sheetProfileFlip": "Blacha po drugiej stronie linii",
+  "sheetProfileDrives": "Długość i gięcie określa profil."
 }

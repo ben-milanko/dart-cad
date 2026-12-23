@@ -31,6 +31,10 @@ class FoldProfile {
   /// How long the base is, without the bends beside it.
   final double length;
 
+  /// Whether the bend that leads to [line] is drawn as an arc, which sets
+  /// its radius.
+  bool rounds(int line) => _Run(sketch, base).rounded(line);
+
   Map<String, Object?> toJson() => {
     'sketch': sketch.toJson(),
     'width': width,

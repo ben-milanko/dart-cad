@@ -233,7 +233,7 @@ class SheetMetalModel extends ChangeNotifier {
   /// can't be made. Returns whether it was applied.
   bool change(SheetMetalPart Function(SheetMetalPart) change) {
     try {
-      final next = change(_part).followSketches();
+      final next = change(_part).followProfile();
       _solve(next);
       _undo.add(_part);
       _redo.clear();
@@ -249,10 +249,15 @@ class SheetMetalModel extends ChangeNotifier {
     return true;
   }
 
-  /// Starts a plate of the outline in [sketch], 2 mm thick. Throws a
-  /// [SheetMetalException] when it has none.
+  /// Starts a plate of the outline in [sketch], or when it is an open run of
+  /// lines a part folded along them, 100 mm wide. Either is 2 mm thick.
+  /// Throws a [SheetMetalException] when it is neither.
   factory SheetMetalModel.fromSketch(Sketch sketch, CadUnits units) {
     final mm = unitsPerMm(units);
+    if (sketch.isChain) {
+      final part = foldSheet(sketch, width: 100 * mm, thickness: 2 * mm);
+      return SheetMetalModel(part, units: units).._started = true;
+    }
     // Any plate will do for the sketch to take the place of.
     final part = SheetMetalPart(
       outline: rectangleLoop(0, 0, mm, mm),
@@ -270,6 +275,15 @@ class SheetMetalModel extends ChangeNotifier {
   bool applySketch(Sketch sketch) {
     final done = change((p) => p.withSketch(sketch, path: _selected));
     if (done) _hole = null;
+    return done;
+  }
+
+  /// Folds the part from [sketch] in place of its profile. False when it
+  /// can't be, which [error] explains.
+  bool applyProfile(Sketch sketch) {
+    final done = change((p) => p.withProfile(sketch: sketch));
+    // The pieces may be others now.
+    if (done) selected = const [];
     return done;
   }
 

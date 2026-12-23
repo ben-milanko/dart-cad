@@ -162,6 +162,7 @@ void main() {
     var p = fold(s);
     double? radius(int line) =>
         p.flanges.singleWhere((f) => f.line == line).radius;
+    expect(p.profile!.rounds(lines[0]), isTrue);
     expect(radius(lines[0]), closeTo(4, 1e-9)); // the outside
     expect(radius(lines[2]), closeTo(6, 1e-9)); // the inside
     near(size(p), [70, 102, 200]);

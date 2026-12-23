@@ -44,7 +44,8 @@ part 'v8_writer.dart';
 //    40  u16  properties; 0x0800 marks a 3D element
 //    44  i32  line style (0x7FFFFFFF by level)
 //    48  u32  weight (0xFFFFFFFF by level)
-//    52  u32  colour (0xFFFFFFFF by level; > 255 is an extended colour)
+//    52  u32  colour (0xFFFFFFFF by level; > 255 is an extended colour, its
+//             number from 1 above the closest index in the low byte)
 //    56  6 x i64 range: low x, y, z then size x, y, z
 //   104  type-specific data
 //
@@ -110,11 +111,29 @@ class _El {
 
   /// Property bit 0x8000 (the H bit, as in V7): a closed element is a hole.
   bool get hole => props & 0x8000 != 0;
+
+  /// Display priority: what has a higher one is drawn over the rest, and
+  /// what has the same in the order of the file. Many elements have the
+  /// lowest number there is for none. The parts of complex elements and
+  /// text nodes can have one where the element itself doesn't.
+  int get priority {
+    if (is3d) return 0;
+    final v = i32(36);
+    if (v != 0 && v != -0x80000000) return v;
+    return switch (type) {
+      _T.complexChain ||
+      _T.complexShape ||
+      _T.textNode => children.firstOrNull?.priority ?? 0,
+      _ => 0,
+    };
+  }
+
   int get style => i32(44);
   int get weight => u32(48);
   int get color => u32(52);
 
-  /// Number of direct components of a complex header.
+  /// Number of components of a complex header, those inside its components
+  /// included: with that every header in the samples has as many as it says.
   int get componentCount => len >= 0x6C ? u32(0x68) : 0;
 
   int get linkageStart => (u32(8) * 2).clamp(0, len);
@@ -210,6 +229,10 @@ class _Level {
   final bool on;
 }
 
+/// How a reference shows a model: without the levels [hidden], and when it
+/// is the model's reference to itself, without such references in turn.
+typedef _View = ({Set<int> hidden, bool ofItself});
+
 class _Model {
   _Model(
     this.index,
@@ -235,8 +258,17 @@ class _Model {
   /// Block name of a model read from a referenced file.
   String? blockNameOverride;
 
-  /// The model as seen through a reference attachment.
-  String get refBlockName => '*Model_$name (reference)';
+  /// The model as seen through a reference attachment, the [n]th (from 0)
+  /// of the ways it is seen (see [_View]).
+  String refBlockName(int n) =>
+      '*Model_$name (reference${n == 0 ? '' : ' ${n + 1}'})';
+
+  /// Levels that only hold frames references are cut to.
+  Set<int> frameLevels = const {};
+
+  /// Whether the block called [name] shows this model.
+  bool isShownBy(String name) =>
+      name == blockName || name.startsWith('$blockName (reference');
 }
 
 /// Reads a MicroStation V8 design file.
@@ -348,14 +380,15 @@ class DgnV8Reader {
       _blocks[_sharedBlockName(def.key)] = CadBlock(
         _sharedBlockName(def.key),
         basePoint: _defOrigin(def.value),
-        entities: _convertAll(def.value.children),
+        entities: _inOrder(_convertAll(def.value.children)),
       );
     }
 
     // Shapes that bound a reference (named through dependency records,
     // see _attachment) are not drawn through references, nor is anything
     // else on their levels: the plots of sheets show none of the sheet
-    // frames drawn on the design model's boundary level.
+    // frames drawn on the design model's boundary level. A boundary drawn
+    // on the level of the design itself doesn't hide that (also as plotted).
     final boundaries = <int>{};
     for (final m in models) {
       final attachments = {
@@ -369,69 +402,86 @@ class DgnV8Reader {
       }
     }
     final spaces = <_Model, List<CadEntity>>{};
-    final referenced = <_Model, List<CadEntity>>{};
-    final hidden = <_Model, Set<String>>{};
+    final own = <_Model, List<CadEntity>>{};
+    final records = <_Model, List<_Converted>>{};
     for (final m in models) {
       _scale = m.uorPerMaster;
       // Paper-like models (mm, cm) get plot-sized dashes; for models in
       // metres or larger, a unit stands in for a plotted millimetre.
       _ltScale = m.masterPerMm >= 0.1 ? m.masterPerMm : 1;
-      final levels = {for (final id in boundaries) _find(m.graphics, id)?.level}
-        ..remove(null);
-      if (levels.isEmpty) {
-        spaces[m] = _convertAll(m.graphics);
-      } else {
-        final record = <_Converted>[];
-        final all = spaces[m] = _convertAll(m.graphics, record);
-        _skipLevels = levels.cast<int>().toSet();
-        hidden[m] = {for (final id in _skipLevels) _levelName(id)};
-        referenced[m] = _convertAllAgain(m.graphics, all, record);
-        _skipLevels = const {};
-      }
+      own[m] = _convertAll(m.graphics, records[m] = []);
+      spaces[m] = [..._inOrder(own[m]!)];
+      m.frameLevels = {
+        for (final id in boundaries) ?_find(m.graphics, id)?.level,
+      }..removeWhere((l) => _holdsMost(own[m]!, _levelName(l)));
     }
     // Reference attachments to other models of the same file become block
     // inserts, so a sheet shows the design it references.
+    final views = <_Model, List<_View>>{};
     for (final m in models) {
       _scale = m.uorPerMaster;
-      for (final e in m.control) {
+      for (final (i, e) in m.control.indexed) {
         if (e.type != _T.referenceAttachment) continue;
         var ins = _attachment(e, m, models);
         if (ins == null) continue;
         final target = models
             .where((t) => t.blockName == ins!.block)
             .firstOrNull;
-        if (target != null && referenced.containsKey(target)) {
+        final hidden = {
+          ...?target?.frameLevels,
+          ..._hiddenLevels(m.control, i),
+        };
+        final ofItself = identical(target, m);
+        if (target != null && (hidden.isNotEmpty || ofItself)) {
+          final known = views[target] ??= [];
+          var n = known.indexWhere(
+            (v) =>
+                v.ofItself == ofItself &&
+                v.hidden.length == hidden.length &&
+                v.hidden.containsAll(hidden),
+          );
+          if (n < 0) {
+            n = known.length;
+            known.add((hidden: hidden, ofItself: ofItself));
+          }
           ins = CadInsert(
             ins.props,
-            block: target.refBlockName,
+            block: target.refBlockName(n),
             position: ins.position,
             scale: ins.scale,
             rotation: ins.rotation,
             clip: ins.clip,
           );
         }
-        // Each attachment also has per-view level masks (type 99
-        // elements after it, linkage 0x5710, two bits per level), but
-        // their indexing isn't understood yet: they are not applied.
         spaces[m]!.insert(0, ins);
       }
     }
     for (final m in models) {
       _blocks[m.blockName] = CadBlock(m.blockName, entities: spaces[m]);
-      final ref = referenced[m];
-      if (ref != null) {
+      final converted = own[m]!;
+      for (final (n, view) in (views[m] ?? const <_View>[]).indexed) {
+        _scale = m.uorPerMaster;
+        _ltScale = m.masterPerMm >= 0.1 ? m.masterPerMm : 1;
+        _skipLevels = view.hidden;
+        final ref = [
+          ..._inOrder(_convertAllAgain(m.graphics, converted, records[m]!)),
+        ];
+        _skipLevels = const {};
         // Shares the references the model itself holds.
+        final refs = spaces[m]!.take(spaces[m]!.length - converted.length);
         ref.insertAll(
           0,
-          spaces[m]!.whereType<CadInsert>().where(
-            (i) => i.block.startsWith('*Model_'),
+          refs.cast<CadInsert>().where(
+            (i) =>
+                i.block.startsWith('*Model_') &&
+                !(view.ofItself && m.isShownBy(i.block)),
           ),
         );
-        _blocks[m.refBlockName] = CadBlock(
-          m.refBlockName,
+        _blocks[m.refBlockName(n)] = CadBlock(
+          m.refBlockName(n),
           entities: ref,
           viewOf: m.blockName,
-          hiddenLayers: hidden[m]!,
+          hiddenLayers: {for (final id in view.hidden) _levelName(id)},
         );
       }
     }
@@ -608,7 +658,8 @@ class DgnV8Reader {
     }
   }
 
-  /// Nests the components of complex headers under them.
+  /// Nests the components of complex headers under them. A count takes in
+  /// what is inside the components too (a spline in a shape is three).
   List<_El> _tree(List<_El> flat) {
     final top = <_El>[];
     var i = 0;
@@ -616,8 +667,8 @@ class DgnV8Reader {
     take = () {
       final e = flat[i++];
       if (e.isHeader && e.type < 90) {
-        final n = e.componentCount;
-        while (e.children.length < n && i < flat.length) {
+        final end = i + e.componentCount;
+        while (i < end && i < flat.length) {
           if (!flat[i].isComponent) break;
           e.children.add(take());
         }
@@ -722,6 +773,7 @@ class DgnV8Reader {
       if (e.type == _T.colorTable && e.level == 1) _readColorTable(e);
       if (e.type == _T.tableEntry && e.level == 1) {
         _levelShown.putIfAbsent(e.u32(0x20), () => e.u16(0x2A) & 0x60 == 0x60);
+        if (own) _ownLevels[e.id] = e.u32(0x20);
         own ? _readLevel(e) : others.add(e);
       }
       if (e.type == _T.tableEntry && e.level == 2) _readFont(e);
@@ -747,6 +799,9 @@ class DgnV8Reader {
     }
     others.forEach(_readLevel);
   }
+
+  /// The levels of the drawing's own table, by element id.
+  final _ownLevels = <int, int>{};
 
   void _readColorTable(_El e) {
     // As in V7: the background colour, then 255 RGB triples for indexes
@@ -918,6 +973,17 @@ class DgnV8Reader {
     return out;
   }
 
+  /// Priorities of the entities that have one, see [_El.priority].
+  final _priorities = Map<CadEntity, int>.identity();
+
+  /// [entities] in the order they are drawn in.
+  List<CadEntity> _inOrder(List<CadEntity> entities) {
+    if (!entities.any(_priorities.containsKey)) return entities;
+    final out = [...entities];
+    sortByDrawOrder(out, (e) => _priorities[e] ?? 0);
+    return out;
+  }
+
   void _convertOne(_El e, List<CadEntity> out) {
     try {
       final made = _convert(e);
@@ -989,6 +1055,50 @@ class DgnV8Reader {
     _ => !_onLevels(e, _skipLevels),
   };
 
+  /// Whether over half of [entities], closed outlines aside, is on [layer].
+  static bool _holdsMost(List<CadEntity> entities, String layer) {
+    var on = 0, all = 0;
+    for (final e in entities) {
+      if (e is CadPolyline && e.closed) continue;
+      all++;
+      if (e.props.layer == layer) on++;
+    }
+    return on * 2 > all;
+  }
+
+  /// The levels the first view leaves out of the attachment at [index] of
+  /// [control].
+  ///
+  /// An attachment is followed by an element of type 99 for each view (its
+  /// number at 0x26) with a level mask in linkage 0x5710: bits per level
+  /// (u32, 2) at +8, a number of slots and of u16 words, then the slots,
+  /// lowest bits first. 0 is a hidden level, 1 a shown one and 2 a slot not
+  /// in use. The used ones are the levels of the drawing's own table in the
+  /// order they were made. Checked on a panel drawing with eight
+  /// attachments of one model, dimensions shown in some of them only.
+  Set<int> _hiddenLevels(List<_El> control, int index) {
+    for (final e in control.skip(index + 1)) {
+      if (e.type != 99) break;
+      if (e.u16(0x26) != 0) continue;
+      for (final l in e.linkages) {
+        if (l.id != 0x5710 || e.u32(l.at + 8) != 2) continue;
+        final slots = e.u32(l.at + 12);
+        final used = <int>[];
+        for (var i = 0; i < slots && e.has(l.at + 20 + i ~/ 4, 1); i++) {
+          final v = e.u8(l.at + 20 + i ~/ 4) >> i % 4 * 2 & 3;
+          if (v < 2) used.add(v);
+        }
+        if (used.length != _ownLevels.length) return const {};
+        final byAge = _ownLevels.keys.toList()..sort();
+        return {
+          for (final (i, id) in byAge.indexed)
+            if (used[i] == 0) _ownLevels[id]!,
+        };
+      }
+    }
+    return const {};
+  }
+
   /// Whether [e] or any element nested in it is on one of [levels].
   static bool _onLevels(_El e, Set<int> levels) {
     if (levels.contains(e.level)) return true;
@@ -1007,7 +1117,50 @@ class DgnV8Reader {
   final _skipLog = <String>[];
   bool _logSkips = false;
 
-  CadColor _rgb(int index) => dgnColor(_colors, index);
+  /// True colours outside the colour table, numbered from 1.
+  late final List<int> _extendedColors = _readExtendedColors();
+
+  /// They are XML in an attachment to the tables, as UTF-16:
+  /// `<ExtendedColors><Entry Color="(0,115,207)" .../>...`. An attachment's
+  /// data follows its length before compression (u32), a 3 (u32, when it
+  /// is compressed) and, 18 bytes further back, what it is for (u16).
+  List<int> _readExtendedColors() {
+    for (final s in _numbered('Dgn^NmA')) {
+      final raw = _inflate(_cfb.read(s));
+      for (var i = 24; i + 2 < raw.length; i++) {
+        if (raw[i] != 0x78 ||
+            raw[i - 22] != 0x09 ||
+            raw[i - 21] != 0x57 ||
+            raw[i - 8] != 3) {
+          continue;
+        }
+        final data = _inflate(raw, i);
+        final text = String.fromCharCodes([
+          for (var k = 0; k + 1 < data.length; k += 2)
+            data[k] | data[k + 1] << 8,
+        ]);
+        if (!text.startsWith('<ExtendedColors')) continue;
+        return [
+          for (final m in _extendedColor.allMatches(text))
+            [for (var k = 1; k <= 3; k++) int.parse(m[k]!) & 0xFF]
+                .fold(0, (rgb, part) => rgb << 8 | part),
+        ];
+      }
+    }
+    return const [];
+  }
+
+  static final _extendedColor = RegExp(
+    r'<Entry\b[^>]*?\bColor="\((\d{1,3}),(\d{1,3}),(\d{1,3})\)"',
+  );
+
+  CadColor _rgb(int index) {
+    if (index <= 0xFF || index > 0xFFFFFF) return dgnColor(_colors, index);
+    final n = (index >> 8) - 1;
+    return n < _extendedColors.length
+        ? CadTrueColor(_extendedColors[n])
+        : dgnColor(_colors, index & 0xFF);
+  }
 
   static int _lineweight(int w) => dgnLineweight(w);
 
@@ -1030,7 +1183,22 @@ class DgnV8Reader {
           ? _styleScale(e) / _scale
           : _ltScale,
       lineweight: w == 0xFFFFFFFF ? CadLineweight.byLayer : _lineweight(w),
+      opacity: _opacity(e),
     );
+  }
+
+  /// From linkage 0x0041 with 0x10009 at +4: how clear the element is, from
+  /// 0 to 1, at +8. Checked on a panel's tinted areas, 0.85 clear, which
+  /// plot as a sixth of their colour.
+  static int _opacity(_El e) {
+    for (final l in e.linkages) {
+      if (l.id != 0x0041 || e.u32(l.at + 4) != 0x10009) continue;
+      final clear = e.f64(l.at + 8);
+      if (clear > 0 && clear <= 1) {
+        return ((1 - clear) * CadOpacity.opaque).round();
+      }
+    }
+    return CadOpacity.byLayer;
   }
 
   CadVec3 _pt(_El e, int at, bool is3d) => CadVec3(
@@ -1066,6 +1234,17 @@ class DgnV8Reader {
   }
 
   List<CadEntity> _convert(_El e) {
+    final made = _convertAnyOrder(e);
+    final priority = e.priority;
+    if (priority != 0 && e.type != _T.cellHeader) {
+      for (final x in made) {
+        _priorities[x] ??= priority;
+      }
+    }
+    return made;
+  }
+
+  List<CadEntity> _convertAnyOrder(_El e) {
     if (e.invisible || e.construction || _skipLevels.contains(e.level)) {
       return const [];
     }
@@ -1153,12 +1332,10 @@ class DgnV8Reader {
 
   /// What fills a closed element: a solid fill from a fill linkage (id
   /// 0x0041: 8 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
-  /// element's own colour), then hatching from a pattern linkage.
-  ///
-  /// The same linkage with 0x10009 at +4 and 0.2 at +8 is something else:
-  /// only dashed elements have it, one an open line that plots unfilled.
+  /// element's own colour), then hatching from a pattern linkage. A hole is
+  /// only one inside a cell: free-standing shapes marked so plot filled.
   List<CadHatch> _fills(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
-    if (loop.isEmpty || e.hole) return const [];
+    if (loop.isEmpty || e.hole && e.isComponent) return const [];
     CadHatch? solid, pattern;
     for (final l in e.linkages) {
       switch (l.id) {
@@ -1168,6 +1345,7 @@ class DgnV8Reader {
             CadEntityProps(
               layer: p.layer,
               color: fill == 0xFFFFFFFF ? p.color : _rgb(fill),
+              opacity: p.opacity,
             ),
             loops: [loop],
             solid: true,
@@ -1260,6 +1438,7 @@ class DgnV8Reader {
             elevation: fill.elevation,
           );
           if (_origin?[fill] case final from?) _origin![out[i]] = from;
+          if (_priorities[fill] case final n?) _priorities[out[i]] = n;
         }
       }
       out.addAll(ents);
@@ -1824,7 +2003,7 @@ class DgnV8Reader {
     }
     // Checked against the title block of a sheet: 0xA0 the tag origin,
     // 0xB8 the offset of the justification point from it, 0xF0/0xF8 width
-    // and height multipliers, 0x130 the justification, 0x138 the value's
+    // and height multipliers, 0x100 the angle, 0x130 the justification, 0x138 the value's
     // byte length and 0x140 the value.
     final flags = e.u16(0x9A);
     // Bit 0x0001 of the flags: displayed. Hidden tags hold data only.
@@ -1844,6 +2023,7 @@ class DgnV8Reader {
       text: text,
       position: at,
       alignPoint: at,
+      rotation: e.f64(0x100),
       height: height.abs(),
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
       hAlign: h,
@@ -2008,6 +2188,26 @@ class DgnV8Reader {
     );
   }
 
+  /// What bounds other attachments in place of the shape [id], which is no
+  /// longer in [target]: drawing a frame again leaves the old one's records
+  /// behind, and only the attachments that were cut to it since name the new
+  /// one. Checked on a key plan that shows a sheet whose frame was redrawn.
+  _El? _replacement(int id, _Model target, List<_Model> models) {
+    for (final m in models) {
+      final cut = <int>{};
+      for (final dep in m.control) {
+        if (dep.type != 66) continue;
+        final attachment = dep.u32(0x46), shape = dep.u32(0x3E);
+        if (shape == id) {
+          cut.add(attachment);
+        } else if (cut.contains(attachment)) {
+          if (_find(target.graphics, shape) case final found?) return found;
+        }
+      }
+    }
+    return null;
+  }
+
   CadInsert? _attachment(_El e, _Model host, List<_Model> models) {
     // Reference attachment (checked on sheets that reference their design
     // model): 0xA8 the reference origin in the referenced model's UORs,
@@ -2026,7 +2226,7 @@ class DgnV8Reader {
       target = targetName == null
           ? models.first
           : models.where((m) => m.name == targetName).firstOrNull;
-      if (target == null || identical(target, host)) return null;
+      if (target == null) return null;
     }
     final refOrigin =
         CadVec3(e.f64(0xA8), e.f64(0xB0), e.f64(0xB8)) *
@@ -2070,7 +2270,9 @@ class DgnV8Reader {
       // them all puts one frame's content on top of another's.
       for (final dep in host.control) {
         if (dep.type != 66 || dep.u32(0x46) != e.id) continue;
-        final shape = _find(target.graphics, dep.u32(0x3E));
+        final id = dep.u32(0x3E);
+        final shape =
+            _find(target.graphics, id) ?? _replacement(id, target, models);
         if (shape == null || shape.type != _T.shape) continue;
         final saved = _scale;
         _scale = target.uorPerMaster;

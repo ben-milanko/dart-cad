@@ -1,0 +1,288 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:test/test.dart';
+
+const quarter = math.pi / 2;
+
+/// Somewhere askew.
+final askew = frameAt(
+  const CadVec3(1200, -340, 75),
+  const CadVec3(1, 2, 3),
+  const CadVec3(3, 1, -2),
+);
+
+const props = CadEntityProps();
+
+CadVec3 at(double x, double y, double z) => askew.movePoint(CadVec3(x, y, z));
+
+CadLine line(CadVec3 a, CadVec3 b) => CadLine(props, start: a, end: b);
+
+/// A circle in the plan, or part of one.
+CadEllipse round(CadVec3 center, double radius, CadVec3 axis) => CadEllipse(
+  props,
+  center: center,
+  majorAxis: axis.orthogonal * radius,
+  ratio: 1,
+  normal: axis,
+);
+
+extension on CadVec3 {
+  /// Some direction square to this one.
+  CadVec3 get orthogonal {
+    final other = cross(const CadVec3(0, 0, 1));
+    return other * (1 / other.length);
+  }
+}
+
+/// The sides of a hole in a plate, at the height [z].
+List<CadLine> sides(List<(double, double)> corners, double z) => [
+  for (final (i, (x, y)) in corners.indexed)
+    line(at(x, y, z), () {
+      final (x2, y2) = corners[(i + 1) % corners.length];
+      return at(x2, y2, z);
+    }()),
+];
+
+List<(double, double)> box(double x, double y, double w, double h) => [
+  (x, y),
+  (x + w, y),
+  (x + w, y + h),
+  (x, y + h),
+];
+
+CadFeature step(
+  String name,
+  CadFeatureKind kind, {
+  List<CadEntity> edges = const [],
+  Map<String, double> sizes = const {},
+}) => CadFeature(
+  name: name,
+  kind: kind,
+  edges: edges,
+  sizes: [for (final s in sizes.entries) CadFeatureSize(s.key, s.value)],
+);
+
+const bend = CadFeatureKind.bend, cutout = CadFeatureKind.cutout;
+
+/// A plate 100 by 60 and 2 thick with an upstand on two of its sides, which
+/// turn about lines 3 above its top, and what is asked for.
+SheetMetalPart plate({
+  List<Loop> holes = const [],
+  List<double> lengths = const [20, 30],
+}) => SheetMetalPart(
+  outline: rectangleLoop(0, 0, 100, 60),
+  thickness: 2,
+  radius: 3,
+  holes: holes,
+  flanges: [
+    for (final (i, length) in lengths.indexed)
+      SheetFlange(edge: i * 2, angle: quarter, length: length),
+  ],
+);
+
+final x = askew.moveVector(const CadVec3(1, 0, 0));
+final z = askew.moveVector(const CadVec3(0, 0, 1));
+
+/// The arc at an end of the bend along the front side, and of the back one.
+final front = round(at(0, 0, 5), 3, x);
+final back = round(at(0, 60, 5), 5, x);
+
+void main() {
+  List<SheetStepMatch> match(SheetMetalPart part, List<CadFeature> history) =>
+      matchSheetHistory(part, askew, history);
+
+  test('bends by their arcs, however the steps are ordered', () {
+    final sheet = step('Sheet metal', CadFeatureKind.sheet);
+    final found = match(plate(), [
+      sheet,
+      step('Bend (3)', bend, edges: [back]),
+      step('Bend (2)', bend, edges: [front]),
+    ]);
+    expect(found, hasLength(3));
+    expect(found[0].feature, same(sheet));
+    expect(found[0].isEmpty, isTrue);
+    expect(found[1].flanges, [
+      [1],
+    ]);
+    expect(found[2].flanges, [
+      [0],
+    ]);
+  });
+
+  test('two bends of one step', () {
+    final found = match(plate(), [
+      step('Bend', bend, edges: [front, back]),
+    ]);
+    expect(found.single.flanges, [
+      [0],
+      [1],
+    ]);
+  });
+
+  test('a flange on a flange', () {
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      radius: 3,
+      flanges: const [
+        SheetFlange(
+          edge: 0,
+          angle: quarter,
+          length: 20,
+          flanges: [SheetFlange(edge: 2, angle: quarter, length: 10)],
+        ),
+      ],
+    );
+    final found = match(part, [
+      step('Bend', bend, edges: [front]),
+      step('Bend (2)', bend),
+    ]);
+    expect(found[0].flanges, [
+      [0],
+    ]);
+    expect(found[1].flanges, [
+      [0, 0],
+    ]);
+  });
+
+  test('bends without their arcs by size, or by where they start', () {
+    // The length there leaves out the 5 mm that the bend takes.
+    final sized = match(plate(), [
+      step('A', bend, sizes: {'Radius': 3, 'Length': 25}),
+      step('B', bend, sizes: {'Radius': 3, 'Length': 15}),
+      step('C', bend),
+    ]);
+    expect(sized[0].flanges, [
+      [1],
+    ]);
+    expect(sized[1].flanges, [
+      [0],
+    ]);
+    expect(sized[2].isEmpty, isTrue);
+
+    final lined = match(plate(), [
+      step('A', bend, edges: [line(at(0, 60, 2), at(100, 60, 2))]),
+      // Not along a bend, and no length at all.
+      step(
+        'B',
+        bend,
+        edges: [
+          line(at(0, 0, 2), at(0, 60, 2)),
+          line(at(0, 0, 2), at(0, 0, 2)),
+          const CadPoint(props, position: CadVec3.zero),
+        ],
+      ),
+      step('C', bend),
+    ]);
+    expect(lined[0].flanges, [
+      [1],
+    ]);
+    expect(lined[1].isEmpty, isTrue);
+    expect(lined[2].isEmpty, isTrue);
+    // Two steps have nothing, so it isn't known which made this one.
+    expect(lined[3].feature, isNull);
+    expect(lined[3].flanges, [
+      [0],
+    ]);
+  });
+
+  test('holes by their corners and centres, on either face', () {
+    final found = match(
+      plate(
+        holes: [
+          rectangleLoop(10, 10, 12, 8),
+          circleLoop(50, 30, 4),
+          circleLoop(70, 30, 4),
+        ],
+      ),
+      [
+        step('Bend', bend, edges: [front, back]),
+        step('Cutout', cutout, edges: sides(box(10, 10, 12, 8), 2)),
+        step('Cutout (2)', cutout, edges: [round(at(50, 30, 0), 4, z)]),
+        step(
+          'Pattern',
+          CadFeatureKind.pattern,
+          edges: [
+            const CadPoint(props, position: CadVec3.zero),
+            round(at(70, 30, 2), 4, z),
+          ],
+        ),
+        step('Fillet', CadFeatureKind.fillet),
+      ],
+    );
+    expect(found, hasLength(5));
+    expect(
+      [for (final f in found) f.holes.map((h) => h.$2).toList()],
+      [
+        isEmpty,
+        [0],
+        [1],
+        [2],
+        isEmpty,
+      ],
+    );
+    expect(found[1].holes.single.$1, isEmpty);
+  });
+
+  test('a hole whose corners were rounded later, by its sides', () {
+    // 2 mm round corners.
+    final bulge = math.tan(quarter / 4);
+    final found = match(
+      plate(
+        lengths: const [],
+        holes: [
+          [
+            const CadPolylineVertex(22, 20),
+            CadPolylineVertex(38, 20, bulge: bulge),
+            const CadPolylineVertex(40, 22),
+            CadPolylineVertex(40, 28, bulge: bulge),
+            const CadPolylineVertex(38, 30),
+            CadPolylineVertex(22, 30, bulge: bulge),
+            const CadPolylineVertex(20, 28),
+            CadPolylineVertex(20, 22, bulge: bulge),
+          ],
+          rectangleLoop(60, 10, 5, 5),
+        ],
+      ),
+      [
+        step(
+          'Cutout',
+          cutout,
+          edges: [
+            line(at(1, 1, 0), at(1, 1, 0)),
+            ...sides(box(20, 20, 20, 10), 2),
+          ],
+        ),
+        step('Cutout (2)', cutout),
+      ],
+    );
+    expect(found[0].holes.single.$2, 0);
+    // The only step with nothing made the only hole left.
+    expect(found[1].holes.single.$2, 1);
+    expect(found, hasLength(2));
+  });
+
+  test('a jog is one flange', () {
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      radius: 3,
+      flanges: const [
+        SheetFlange(edge: 0, angle: quarter, length: 20, jog: 15),
+      ],
+    );
+    expect(match(part, const []).single.flanges, [
+      [0],
+    ]);
+  });
+
+  test('says what no step made', () {
+    final found = match(plate(holes: [circleLoop(50, 30, 4)]), const []);
+    expect(found.single.feature, isNull);
+    expect(found.single.flanges, hasLength(2));
+    expect(found.single.holes, hasLength(1));
+    expect(match(plate(lengths: const []), const []), isEmpty);
+  });
+}

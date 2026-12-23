@@ -426,5 +426,10 @@
   "workshopBend": "Tekukan",
   "workshopSheet": "Lembar",
   "sketchHintTrim": "Klik bagian garis, busur, atau lingkaran yang akan dipotong.",
-  "viewPerspective": "Perspektif"
+  "viewPerspective": "Perspektif",
+  "sketchHintNew": "Gambar garis tepi tertutup untuk pelat, atau tampak samping terbuka dari part yang akan ditekuk.",
+  "sheetProfile": "Profil",
+  "sheetEditProfile": "Edit profil",
+  "sheetProfileFlip": "Pelat di sisi lain garis",
+  "sheetProfileDrives": "Profil menentukan panjang dan tekukannya."
 }

@@ -1538,4 +1538,20 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Перспектива';
+
+  @override
+  String get sketchHintNew =>
+      'Накресліть замкнений контур пластини або відкритий вигляд збоку деталі, яку треба зігнути.';
+
+  @override
+  String get sheetProfile => 'Профіль';
+
+  @override
+  String get sheetEditProfile => 'Змінити профіль';
+
+  @override
+  String get sheetProfileFlip => 'Лист з іншого боку лінії';
+
+  @override
+  String get sheetProfileDrives => 'Довжину та згин задає профіль.';
 }
