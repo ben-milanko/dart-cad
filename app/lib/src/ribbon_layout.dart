@@ -265,7 +265,9 @@ final List<RibbonTab> ribbonTabs = [
   RibbonTab('view', (l) => l.ribbonView, [
     RibbonGroup('view.navigate', (l) => l.ribbonNavigate, [
       _large('_zoomExtents'),
-      ..._small('_zoomWindow _zoomIn _zoomOut _select _pan _measure'),
+      ..._small(
+        '_zoomWindow _zoomSelection _zoomIn _zoomOut _select _pan _measure',
+      ),
       _large('3DORBIT'),
       _large('PLAN'),
     ]),
