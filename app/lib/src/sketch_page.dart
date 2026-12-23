@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_view.dart';
+import 'view_styles.dart';
 
 /// Draws and constrains the sketch behind a part.
 class SketchPage extends StatefulWidget {
@@ -180,23 +181,31 @@ class _SketchPageState extends State<SketchPage> {
           top: 8,
           start: 8,
           end: 8,
-          child: Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final (tool, icon, label) in _tools(l, cad))
-                IconButton.filledTonal(
-                  tooltip: label,
-                  isSelected: _m.tool == tool,
-                  icon: Icon(icon),
-                  onPressed: () => _tool(tool),
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: FloatingBar(
+              children: [
+                for (final (tool, icon, label) in _tools(l, cad))
+                  IconButton(
+                    tooltip: label,
+                    style: _m.tool == tool
+                        ? IconButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primaryContainer,
+                            foregroundColor:
+                                theme.colorScheme.onPrimaryContainer,
+                          )
+                        : null,
+                    isSelected: _m.tool == tool,
+                    icon: Icon(icon),
+                    onPressed: () => _tool(tool),
+                  ),
+                IconButton(
+                  tooltip: l.zoomExtents,
+                  icon: const Icon(Icons.fit_screen_outlined),
+                  onPressed: () => _view.currentState?.fit(),
                 ),
-              IconButton(
-                tooltip: l.zoomExtents,
-                icon: const Icon(Icons.fit_screen_outlined),
-                onPressed: () => _view.currentState?.fit(),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         PositionedDirectional(

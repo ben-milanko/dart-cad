@@ -63,10 +63,12 @@ class _CadLayerListState extends State<CadLayerList> {
                     child: Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(
-                            text: '${s.layersTitle} ',
-                            style: theme.textTheme.titleSmall,
-                          ),
+                          // The tab above a desktop's list says so.
+                          if (!sizes.dense)
+                            TextSpan(
+                              text: '${s.layersTitle} ',
+                              style: theme.textTheme.titleSmall,
+                            ),
                           TextSpan(
                             text: s.layersVisibleCount(
                               c.visibleLayerCount,
@@ -294,6 +296,7 @@ class _LayerRow extends StatefulWidget {
 
 class _LayerRowState extends State<_LayerRow> {
   bool _hover = false;
+  final _menu = MenuController();
 
   /// What the row's button and a right-click on it offer.
   List<Widget> _items(BuildContext context) {
@@ -401,17 +404,63 @@ class _LayerRowState extends State<_LayerRow> {
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: InkWell(
-          onTap: () => c.setLayerVisible(name, !visible),
+          // With a mouse each state has its own button, and a double click
+          // makes the layer current, as in AutoCAD.
+          onTap: sizes.dense ? null : () => c.setLayerVisible(name, !visible),
+          onDoubleTap: sizes.dense && c.editable
+              ? () => c.currentLayer = name
+              : null,
           onLongPress: () => c.soloLayer(name),
-          child: Padding(
+          child: Container(
+            constraints: BoxConstraints(minHeight: sizes.dense ? sizes.row : 0),
+            color: current && sizes.dense
+                ? theme.colorScheme.primaryContainer.withValues(alpha: 0.45)
+                : null,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
-                Checkbox(
-                  value: visible,
-                  onChanged: (v) => c.setLayerVisible(name, v ?? true),
-                  visualDensity: sizes.dense ? null : VisualDensity.compact,
-                ),
+                if (sizes.dense) ...[
+                  _State(
+                    icon: Icons.check,
+                    tooltip: current
+                        ? s.currentLayerTooltip
+                        : s.makeLayerCurrent,
+                    on: current,
+                    faint: _hover ? 0.4 : 0,
+                    color: theme.colorScheme.primary,
+                    onTap: c.editable ? () => c.currentLayer = name : null,
+                  ),
+                  _State(
+                    icon: visible
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    tooltip: s.undoLayerVisibility,
+                    on: visible,
+                    onTap: () => c.setLayerVisible(name, !visible),
+                  ),
+                  if (c.editable) ...[
+                    _State(
+                      icon: frozen ? Icons.ac_unit : Icons.wb_sunny_outlined,
+                      tooltip: frozen ? s.thawLayer : s.freezeLayer,
+                      on: frozen,
+                      onTap: current && !frozen
+                          ? null
+                          : () => c.setLayerFrozen(name, !frozen),
+                    ),
+                    _State(
+                      icon: locked ? Icons.lock_outline : Icons.lock_open,
+                      tooltip: locked ? s.unlockLayer : s.lockLayer,
+                      on: locked,
+                      onTap: () => c.setLayerLocked(name, !locked),
+                    ),
+                  ],
+                  const SizedBox(width: 4),
+                ] else
+                  Checkbox(
+                    value: visible,
+                    onChanged: (v) => c.setLayerVisible(name, v ?? true),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 Container(
                   width: 12,
                   height: 12,
@@ -442,7 +491,7 @@ class _LayerRowState extends State<_LayerRow> {
                     ),
                   ),
                 ),
-                if (current)
+                if (current && !sizes.dense)
                   Tooltip(
                     message: s.currentLayerTooltip,
                     child: Icon(
@@ -451,7 +500,7 @@ class _LayerRowState extends State<_LayerRow> {
                       color: theme.colorScheme.primary,
                     ),
                   ),
-                if (locked)
+                if (locked && !sizes.dense)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 4),
                     child: Tooltip(
@@ -463,7 +512,7 @@ class _LayerRowState extends State<_LayerRow> {
                       ),
                     ),
                   ),
-                if (frozen)
+                if (frozen && !sizes.dense)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 4),
                     child: Tooltip(
@@ -486,8 +535,10 @@ class _LayerRowState extends State<_LayerRow> {
                       onPressed: () => c.soloLayer(name),
                     ),
                   ),
-                if (c.editable)
+                if (c.editable && (_hover || !sizes.dense || _menu.isOpen))
                   MenuAnchor(
+                    controller: _menu,
+                    onClose: () => setState(() {}),
                     menuChildren: _items(context),
                     builder: (context, menu, _) => IconButton(
                       tooltip: s.layerOptions,
@@ -503,6 +554,46 @@ class _LayerRowState extends State<_LayerRow> {
       ),
     );
   }
+}
+
+/// One state of a layer as a small button: bright when it is [on].
+class _State extends StatelessWidget {
+  const _State({
+    required this.icon,
+    required this.tooltip,
+    required this.on,
+    required this.onTap,
+    this.faint = 0.4,
+    this.color,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool on;
+  final VoidCallback? onTap;
+
+  /// How much of it shows when it isn't on.
+  final double faint;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: InkWell(
+      canRequestFocus: false,
+      onTap: onTap,
+      child: SizedBox.square(
+        dimension: 20,
+        child: Icon(
+          icon,
+          size: 14,
+          color: (color ?? Theme.of(context).colorScheme.onSurface).withValues(
+            alpha: on ? 1 : faint,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A widget of its own so that looking for objects on the layer waits

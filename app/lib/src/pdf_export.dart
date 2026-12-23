@@ -227,7 +227,7 @@ class _PdfDialogState extends State<_PdfDialog> {
                     ),
                   ),
                 ),
-                SizedBox(height: CadDensity.of(context).padding),
+                const SizedBox(height: 14),
               ],
               FilterDropdown<String?>(
                 value: _paper,
@@ -245,7 +245,7 @@ class _PdfDialogState extends State<_PdfDialog> {
                 onChanged: (v) => setState(() => _paper = v),
               ),
               if (_model) ...[
-                SizedBox(height: CadDensity.of(context).padding),
+                const SizedBox(height: 14),
                 ScaleField(
                   controller: _scale,
                   emptyLabel: l.pdfScaleFit,
@@ -253,7 +253,7 @@ class _PdfDialogState extends State<_PdfDialog> {
                   onChanged: () => setState(() {}),
                 ),
                 if (widget.view != null) ...[
-                  SizedBox(height: CadDensity.of(context).padding),
+                  const SizedBox(height: 14),
                   FilterDropdown<bool>(
                     value: _onlyView,
                     decoration: InputDecoration(labelText: l.pdfArea),
@@ -265,7 +265,7 @@ class _PdfDialogState extends State<_PdfDialog> {
                   ),
                 ],
               ],
-              SizedBox(height: CadDensity.of(context).padding),
+              const SizedBox(height: 14),
               FilterDropdown<CadPdfColors>(
                 value: _colors,
                 decoration: InputDecoration(labelText: l.pdfColors),
