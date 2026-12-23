@@ -317,7 +317,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('MVIEW'),
       _large('VPORTS'),
       _large('VIEWPORTS'),
-      ..._small('VPSET VPCLIP MSPACE PSPACE'),
+      ..._small('VPSET VPALIGN VPCLIP MSPACE PSPACE'),
     ]),
     RibbonGroup('layout.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),

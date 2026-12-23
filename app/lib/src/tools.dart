@@ -275,6 +275,7 @@ final _all = <AppTool>[
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
   const AppTool('VPCLIP', CadGlyph.clipViewport),
   const AppTool('VPORTS', CadGlyph.fourViews),
+  const AppTool('VPALIGN', CadGlyph.alignViewports),
   const AppTool('VPSET', CadGlyph.viewportSettings),
   AppTool('VIEWPORTS', CadGlyph.viewportPanel, label: (l) => l.ribbonViewports),
   AppTool(
@@ -507,7 +508,9 @@ final drawItems = _named(
 
 /// Commands for layouts only.
 final layoutItems = _named(
-  'MVIEW VPORTS VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION',
+final layoutItems = _named(
+  'MVIEW VPORTS VPALIGN VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION',
+);
 );
 
 final modifyItems = _named(
