@@ -1756,9 +1756,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetOtherStep => 'यहाँ नहीं बदला जा सकता';
 
   @override
-  String get sheetToolbar => 'शीट मेटल टूलबार';
-
-  @override
   String get snapNextPoint => 'अगले बिंदु के लिए स्नैप';
 
   @override
@@ -2049,6 +2046,154 @@ class AppLocalizationsHi extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'इस स्कैन को ड्रॉइंग वाले फ़ोल्डर में ही रखें: $files';
   }
+
+  @override
+  String get ribbonHome => 'होम';
+
+  @override
+  String get ribbonInsert => 'इन्सर्ट';
+
+  @override
+  String get ribbonAnnotate => 'एनोटेट';
+
+  @override
+  String get ribbonView => 'व्यू';
+
+  @override
+  String get ribbonOutput => 'आउटपुट';
+
+  @override
+  String get ribbonLayout => 'लेआउट';
+
+  @override
+  String get ribbonBlock => 'ब्लॉक एडिटर';
+
+  @override
+  String get ribbonCollapse => 'रिबन समेटें';
+
+  @override
+  String get ribbonExpand => 'रिबन फैलाएँ';
+
+  @override
+  String get ribbonSelection => 'चयन';
+
+  @override
+  String get ribbonUtilities => 'उपयोगिताएँ';
+
+  @override
+  String get ribbonClipboard => 'क्लिपबोर्ड';
+
+  @override
+  String get ribbonMarkup => 'मार्कअप';
+
+  @override
+  String get ribbonCombine => 'संयोजन';
+
+  @override
+  String get ribbonEdges => 'किनारे';
+
+  @override
+  String get ribbonNavigate => 'नेविगेट';
+
+  @override
+  String get ribbonViewports => 'व्यूपोर्ट';
+
+  @override
+  String get toolPolarArray => 'ध्रुवीय ऐरे';
+
+  @override
+  String get toolDimLinear => 'रैखिक';
+
+  @override
+  String get toolDimAligned => 'संरेखित';
+
+  @override
+  String get toolDimOrdinate => 'ऑर्डिनेट';
+
+  @override
+  String get toolDimContinue => 'जारी';
+
+  @override
+  String get toolDimBaseline => 'आधार रेखा';
+
+  @override
+  String get toolLayerIsolate => 'लेयर अलग दिखाएँ';
+
+  @override
+  String get toolLayerRestore => 'लेयर वापस लाएँ';
+
+  @override
+  String get toolLayerOff => 'लेयर बंद करें';
+
+  @override
+  String get toolCopyClip => 'क्लिपबोर्ड पर कॉपी करें';
+
+  @override
+  String get toolList => 'सूची';
+
+  @override
+  String get toolCoordinates => 'निर्देशांक';
+
+  @override
+  String get toolFind => 'खोजें';
+
+  @override
+  String get toolNewLayout => 'नया लेआउट';
+
+  @override
+  String get toolModelSpace => 'व्यूपोर्ट में मॉडल';
+
+  @override
+  String get toolFilletEdge => 'किनारा गोल करें';
+
+  @override
+  String get toolChamferEdge => 'किनारा चैम्फर करें';
+
+  @override
+  String get ribbonBends => 'बेंड';
+
+  @override
+  String get ribbonCutouts => 'छेद और स्टैम्प';
+
+  @override
+  String get ribbonCustomize => 'रिबन कस्टमाइज़ करें';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'टूल और सेक्शन को जहाँ चाहें खींचें, या टूल जोड़ने के लिए उस पर डबल-क्लिक करें।';
+
+  @override
+  String get ribbonFindTool => 'टूल खोजें';
+
+  @override
+  String get ribbonAdd => 'रिबन में जोड़ें';
+
+  @override
+  String get ribbonRemove => 'रिबन से हटाएँ';
+
+  @override
+  String get ribbonLarge => 'बड़ा बटन';
+
+  @override
+  String get ribbonMoveUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get ribbonMoveDown => 'नीचे ले जाएँ';
+
+  @override
+  String get ribbonNewTab => 'नया टैब';
+
+  @override
+  String get ribbonNewGroup => 'नया सेक्शन';
+
+  @override
+  String get ribbonShowTab => 'यह टैब दिखाएँ';
+
+  @override
+  String get ribbonHideTab => 'यह टैब छिपाएँ';
+
+  @override
+  String get ribbonReset => 'मानक पर रीसेट करें';
 
   @override
   String get history3d => 'पुर्ज़े और इतिहास';

@@ -11,6 +11,7 @@ import 'solid.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
 import 'solid_outline.dart';
+import 'solid_steps.dart';
 
 /// Drawing units in a millimetre; drawings without units count as mm.
 double unitsPerMm(CadUnits units) => switch (units) {
@@ -65,9 +66,10 @@ class PartSource {
     data: {...history.toJson(), 'end': ?end},
   );
 
-  /// Solids kept together as one part.
+  /// Solids kept together as one part, one of which may be [rolled] back.
   factory PartSource.solids(
     List<SolidFeature> solids, {
+    (int, int)? rolled,
     String? id,
     CadUnits units = CadUnits.millimeters,
   }) => PartSource(
@@ -76,6 +78,7 @@ class PartSource {
     units: units,
     data: {
       'solids': [for (final s in solids) s.toJson()],
+      if (rolled case (final solid, final count)?) 'end': [solid, count],
     },
   );
 
@@ -208,6 +211,22 @@ class PartSource {
       ? [for (final s in data['solids'] as List) SolidFeature.fromJson(s)]
       : null;
 
+  /// Which of [solids] is shown as it was after its first steps, and how many
+  /// of them. Null when all are whole.
+  (int, int)? get rolled => switch (data['end']) {
+    [final int solid, final int count] => (solid, count),
+    _ => null,
+  };
+
+  /// [all] with the one that is [rolled] back as it was then.
+  static List<SolidFeature> shown(List<SolidFeature> all, (int, int)? rolled) =>
+      rolled == null
+      ? all
+      : [
+          for (final (i, s) in all.indexed)
+            i == rolled.$1 ? s.rolledBack(rolled.$2).fitted() : s,
+        ];
+
   /// Its shape in the block, in [units], or null when it isn't a part
   /// itself.
   TriMesh? mesh() {
@@ -228,7 +247,8 @@ class PartSource {
     if (sheetMetal case final part?) return part.mesh(tolerance: 2.5 * fine);
     if (solids case final all?) {
       return TriMesh.joined([
-        for (final s in all) meshFeature(s, tolerance: fine),
+        for (final s in shown(all, rolled))
+          if (!s.isOut) meshFeature(s, tolerance: fine),
       ]);
     }
     return null;
@@ -238,8 +258,12 @@ class PartSource {
   /// Null for sheet metal. They lie as on the part's own page, whatever the
   /// [frame].
   RoundSides? get rounds {
-    final all = solids?.map((s) => s.build()).toList();
-    if (all == null) return null;
+    final own = solids;
+    if (own == null) return null;
+    final all = [
+      for (final s in shown(own, rolled))
+        if (!s.isOut) s.build(),
+    ];
     final fine = 0.02 * unitsPerMm(units);
     return RoundSides(
       all,

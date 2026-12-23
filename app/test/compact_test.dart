@@ -6,7 +6,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/command_line.dart';
 import 'package:dartcad/src/recent_files.dart';
-import 'package:dartcad/src/tool_palette.dart';
+import 'package:dartcad/src/ribbon.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,7 @@ void main() {
     t,
   ) async {
     final c = await newDrawing(t, size: _phone);
-    expect(find.byType(ToolPalette), findsNothing);
+    expect(find.byType(Ribbon), findsNothing);
     expect(find.byType(CommandLine), findsNothing);
     expect(find.byType(BottomAppBar), findsOneWidget);
     // The compact tool selector has no zoom-window segment.

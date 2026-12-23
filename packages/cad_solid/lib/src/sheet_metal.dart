@@ -653,6 +653,7 @@ class SheetMetalPart {
   late final _CutFlat? _cut = cuts.isEmpty ? null : _cutFlat();
 
   static Loop _outline(Loop loop) {
+    _noSplines([loop]);
     final clean = cleanLoop(loop);
     final area = clean.length < 2 ? 0.0 : loopArea(clean);
     if (!area.isFinite || area.abs() < 1e-9) {
@@ -662,6 +663,14 @@ class SheetMetalPart {
       throw SheetMetalException('The outline crosses itself');
     }
     return area > 0 ? clean : reverseLoop(clean);
+  }
+
+  static void _noSplines(Iterable<Loop> loops) {
+    if (loops.any(hasSplines)) {
+      throw SheetMetalException(
+        'Sheet metal can\'t have free curves; draw them as arcs',
+      );
+    }
   }
 
   static void _checkRadius(double r) {
@@ -1272,6 +1281,7 @@ class SheetMetalPart {
     double ownEnd = 0,
     double cornerRadius = 0,
   }) {
+    _noSplines([whole.loop, ...whole.holes]);
     var region = whole;
     while (region.folds) {
       region = region.split(this, attached: attached, name: name);
