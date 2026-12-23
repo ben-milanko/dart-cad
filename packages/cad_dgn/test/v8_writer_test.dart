@@ -700,7 +700,11 @@ void main() {
       final d = readDgn(_file([line(1, 300), line(2, 100)]));
       _entities(d)
           .add(const CadLine(_p, start: CadVec3.zero, end: CadVec3(9, 0)));
-      expect(_entities(_again(d)).map((e) => (e as CadLine).end.x), [2000, 1000, 9]);
+      expect(_entities(_again(d)).map((e) => (e as CadLine).end.x), [
+        2000,
+        1000,
+        9,
+      ]);
     });
 
     test('fills with holes, and islands in them', () {
