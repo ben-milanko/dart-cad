@@ -1898,4 +1898,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'पूरे आर-पार';
+
+  @override
+  String get moveToNewWindow => 'नई विंडो में ले जाएँ';
+
+  @override
+  String get newWindow => 'नई विंडो';
+
+  @override
+  String get newView => 'इस ड्रॉइंग का नया दृश्य';
 }

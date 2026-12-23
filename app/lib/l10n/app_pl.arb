@@ -524,5 +524,8 @@
   "dockReset": "Przywróć układ paneli",
   "panels": "Panele",
   "commandLinePanel": "Wiersz poleceń",
-  "solidThroughAll": "Przez wszystko"
+  "solidThroughAll": "Przez wszystko",
+  "moveToNewWindow": "Przenieś do nowego okna",
+  "newWindow": "Nowe okno",
+  "newView": "Nowy widok tego rysunku"
 }

@@ -524,5 +524,8 @@
   "dockReset": "รีเซ็ตการจัดวางแผง",
   "panels": "แผง",
   "commandLinePanel": "บรรทัดคำสั่ง",
-  "solidThroughAll": "ทะลุทั้งหมด"
+  "solidThroughAll": "ทะลุทั้งหมด",
+  "moveToNewWindow": "ย้ายไปยังหน้าต่างใหม่",
+  "newWindow": "หน้าต่างใหม่",
+  "newView": "มุมมองใหม่ของแบบนี้"
 }

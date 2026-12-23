@@ -1895,4 +1895,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Tümünün içinden';
+
+  @override
+  String get moveToNewWindow => 'Yeni pencereye taşı';
+
+  @override
+  String get newWindow => 'Yeni pencere';
+
+  @override
+  String get newView => 'Bu çizimin yeni görünümü';
 }

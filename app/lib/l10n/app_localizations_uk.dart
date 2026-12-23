@@ -1926,4 +1926,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Наскрізь';
+
+  @override
+  String get moveToNewWindow => 'Перемістити до нового вікна';
+
+  @override
+  String get newWindow => 'Нове вікно';
+
+  @override
+  String get newView => 'Новий вигляд цього креслення';
 }

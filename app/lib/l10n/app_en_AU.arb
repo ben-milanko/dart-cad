@@ -524,5 +524,8 @@
   "dockReset": "Reset panel layout",
   "panels": "Panels",
   "commandLinePanel": "Command line",
-  "solidThroughAll": "Through all"
+  "solidThroughAll": "Through all",
+  "moveToNewWindow": "Move to new window",
+  "newWindow": "New window",
+  "newView": "New view of this drawing"
 }

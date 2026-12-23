@@ -1880,4 +1880,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Xuyên suốt';
+
+  @override
+  String get moveToNewWindow => 'Chuyển sang cửa sổ mới';
+
+  @override
+  String get newWindow => 'Cửa sổ mới';
+
+  @override
+  String get newView => 'Khung nhìn mới của bản vẽ này';
 }

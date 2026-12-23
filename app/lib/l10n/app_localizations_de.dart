@@ -1909,4 +1909,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Durch alles';
+
+  @override
+  String get moveToNewWindow => 'In neues Fenster verschieben';
+
+  @override
+  String get newWindow => 'Neues Fenster';
+
+  @override
+  String get newView => 'Neue Ansicht der Zeichnung';
 }

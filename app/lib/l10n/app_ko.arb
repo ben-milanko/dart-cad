@@ -524,5 +524,8 @@
   "dockReset": "패널 배치 재설정",
   "panels": "패널",
   "commandLinePanel": "명령행",
-  "solidThroughAll": "전체 관통"
+  "solidThroughAll": "전체 관통",
+  "moveToNewWindow": "새 창으로 이동",
+  "newWindow": "새 창",
+  "newView": "이 도면의 새 보기"
 }

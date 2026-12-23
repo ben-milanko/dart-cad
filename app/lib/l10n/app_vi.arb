@@ -524,5 +524,8 @@
   "dockReset": "Đặt lại bố cục bảng",
   "panels": "Bảng",
   "commandLinePanel": "Dòng lệnh",
-  "solidThroughAll": "Xuyên suốt"
+  "solidThroughAll": "Xuyên suốt",
+  "moveToNewWindow": "Chuyển sang cửa sổ mới",
+  "newWindow": "Cửa sổ mới",
+  "newView": "Khung nhìn mới của bản vẽ này"
 }

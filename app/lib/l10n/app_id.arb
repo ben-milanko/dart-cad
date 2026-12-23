@@ -524,5 +524,8 @@
   "dockReset": "Atur ulang tata letak panel",
   "panels": "Panel",
   "commandLinePanel": "Baris perintah",
-  "solidThroughAll": "Tembus semua"
+  "solidThroughAll": "Tembus semua",
+  "moveToNewWindow": "Pindahkan ke jendela baru",
+  "newWindow": "Jendela baru",
+  "newView": "Tampilan baru gambar ini"
 }

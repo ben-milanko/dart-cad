@@ -3283,6 +3283,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Through all'**
   String get solidThroughAll;
+
+  /// In the menu of a document tab: shows the tab in a window of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to new window'**
+  String get moveToNewWindow;
+
+  /// File menu: opens another, empty window of the app (desktop).
+  ///
+  /// In en, this message translates to:
+  /// **'New window'**
+  String get newWindow;
+
+  /// Tab menu: shows the same drawing a second time, so that its model and a sheet can be seen side by side.
+  ///
+  /// In en, this message translates to:
+  /// **'New view of this drawing'**
+  String get newView;
 }
 
 class _AppLocalizationsDelegate

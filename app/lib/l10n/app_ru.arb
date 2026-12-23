@@ -524,5 +524,8 @@
   "dockReset": "Сбросить расположение панелей",
   "panels": "Панели",
   "commandLinePanel": "Командная строка",
-  "solidThroughAll": "Насквозь"
+  "solidThroughAll": "Насквозь",
+  "moveToNewWindow": "Переместить в новое окно",
+  "newWindow": "Новое окно",
+  "newView": "Новый вид этого чертежа"
 }
