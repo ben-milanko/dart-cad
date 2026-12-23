@@ -211,7 +211,6 @@
   "sheetViewFront": "सामने",
   "sheetViewRight": "दायाँ",
   "sheetOpenPart": "पुर्ज़ा खोलें…",
-  "sheetSavePart": "पुर्ज़ा सहेजें…",
   "sheetPlaceFlat": "सपाट पैटर्न ड्रॉइंग में रखें",
   "sheetExportStl": "मुड़ा पुर्ज़ा निर्यात करें (STL)…",
   "sheetPartFileType": "शीट मेटल पुर्ज़े",
@@ -278,7 +277,6 @@
   "solidVolume": "आयतन",
   "solidDelete": "ठोस हटाएँ",
   "solidOpen": "ठोस खोलें…",
-  "solidSave": "ठोस सहेजें…",
   "solidExportStep": "STEP निर्यात करें…",
   "solidExportStl": "STL निर्यात करें…",
   "solidNeedsOutline": "पहले एक बंद रूपरेखा चुनें।",
@@ -497,5 +495,7 @@
   "solidSketchHint": "एक या अधिक बंद रूपरेखाएँ बनाएँ।",
   "sheetAddBend": "मोड़ जोड़ें",
   "sheetBend": "मोड़ {number}",
-  "sheetFromEdge": "किनारे से दूरी"
+  "sheetFromEdge": "किनारे से दूरी",
+  "partFinishTip": "पुर्ज़े को ड्रॉइंग में रखें और वापस जाएँ",
+  "partSaveFile": "पुर्ज़ा फ़ाइल में सहेजें…"
 }

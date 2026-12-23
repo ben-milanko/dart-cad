@@ -803,9 +803,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetOpenPart => 'Ouvrir une pièce…';
 
   @override
-  String get sheetSavePart => 'Enregistrer la pièce…';
-
-  @override
   String get sheetPlaceFlat => 'Placer le développé dans le dessin';
 
   @override
@@ -1013,9 +1010,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get solidOpen => 'Ouvrir des solides…';
-
-  @override
-  String get solidSave => 'Enregistrer les solides…';
 
   @override
   String get solidExportStep => 'Exporter en STEP…';
@@ -1811,4 +1805,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Distance à l\'arête';
+
+  @override
+  String get partFinishTip => 'Placer la pièce dans le dessin et revenir';
+
+  @override
+  String get partSaveFile => 'Enregistrer dans un fichier de pièce…';
 }

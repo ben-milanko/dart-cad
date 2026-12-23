@@ -211,7 +211,6 @@
   "sheetViewFront": "Frontal",
   "sheetViewRight": "Direita",
   "sheetOpenPart": "Abrir peça…",
-  "sheetSavePart": "Salvar peça…",
   "sheetPlaceFlat": "Inserir planificação no desenho",
   "sheetExportStl": "Exportar peça dobrada (STL)…",
   "sheetPartFileType": "Peças de chapa",
@@ -278,7 +277,6 @@
   "solidVolume": "Volume",
   "solidDelete": "Excluir sólido",
   "solidOpen": "Abrir sólidos…",
-  "solidSave": "Salvar sólidos…",
   "solidExportStep": "Exportar STEP…",
   "solidExportStl": "Exportar STL…",
   "solidNeedsOutline": "Selecione primeiro um contorno fechado.",
@@ -497,5 +495,7 @@
   "solidSketchHint": "Desenhe um ou mais contornos fechados.",
   "sheetAddBend": "Adicionar dobra",
   "sheetBend": "Dobra {number}",
-  "sheetFromEdge": "Distância da aresta"
+  "sheetFromEdge": "Distância da aresta",
+  "partFinishTip": "Colocar a peça no desenho e voltar",
+  "partSaveFile": "Salvar em um arquivo de peça…"
 }
