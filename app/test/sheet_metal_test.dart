@@ -1961,10 +1961,12 @@ void main() {
       expect(m.dirty, isTrue);
       target = '${dir.path}/bracket';
       await menu(t, 'Save to a part file…');
-      expect(m.dirty, isFalse);
+      await waitUntil(t, () => !m.dirty);
       expect(find.textContaining('bracket.dcpart'), findsOneWidget);
       await menu(t, 'Export folded part (STL)…');
-      final stl = File('${dir.path}/bracket.stl').readAsBytesSync();
+      final file = File('${dir.path}/bracket.stl');
+      await waitUntil(t, () => file.existsSync() && file.lengthSync() > 0);
+      final stl = file.readAsBytesSync();
       expect(stl.length, greaterThan(84));
       target = '${dir.path}/flat.dxf';
       await menu(t, 'Make lasercut file…');
