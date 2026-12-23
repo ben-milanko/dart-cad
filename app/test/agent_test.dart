@@ -192,7 +192,7 @@ void main() {
     expect(parts['parts'], [containsPair('in_reference', 'FRAME')]);
     final no = await a.answer('change_part', {'part': part.id, 'name': 'New'});
     expect(no.json['error'], contains('Open that file'));
-    final gone = await a.run('-XREF', ['FRAME', 'D']);
+    final gone = await a.run('-XREF', ['D']);
     expect(gone, isNot(contains('error')), reason: '$gone');
     expect(a.c.entities, isEmpty);
     await t.pumpWidget(const SizedBox());

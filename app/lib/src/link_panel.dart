@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'cad_icons.dart';
-import 'cut_text.dart';
 import 'drawing_links.dart';
 
 /// The other drawings that this one shows, with how each is: up to date,
@@ -233,26 +232,28 @@ class _LinkRow extends StatelessWidget {
                 children: [
                   Icon(icon, size: sizes.icon, color: color),
                   SizedBox(width: sizes.gap),
-                  Flexible(
-                    child: CutText(
-                      block.name,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                  SizedBox(width: sizes.gap),
                   Expanded(
                     child: Tooltip(
                       message: [
+                        block.name,
                         links.fileOf(block) ?? block.xrefPath,
                         if (said != null && why.isNotEmpty) why,
                       ].join('\n'),
-                      child: Text(
-                        said ?? block.xrefPath,
+                      child: Text.rich(
+                        TextSpan(
+                          text: block.name,
+                          children: [
+                            TextSpan(
+                              text: '  ${said ?? block.xrefPath}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        style: theme.textTheme.bodyMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: color,
-                        ),
                       ),
                     ),
                   ),

@@ -371,7 +371,7 @@ const commandHelp = <(String, String, String)>[
   ('DONUT', 'DO', 'Filled ring or disc'),
   ('BLOCK', 'B', 'Make a block of objects, to insert again and again'),
   ('INSERT', 'I', 'Insert a block'),
-  ('-XREF', '-XR', 'Reload, detach or bind a reference by its name'),
+  ('-XREF', '-XR', 'Reload, detach or bind an external reference'),
   ('BEDIT', 'BE', 'Change a block everywhere it is placed'),
   ('BCLOSE', 'BC', 'Leave the block being edited'),
   ('ATTSYNC', '', 'Give placed blocks the attributes their block has now'),
