@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_edit/cad_edit.dart' show blockNameOf;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -73,6 +74,18 @@ class _TreeState {
 
   int? _revision;
   List<_Part> parts = const [];
+
+  /// Keeps the rows open and chosen as they are when the block [from] gets
+  /// the name [to].
+  void rename(String from, String to) {
+    final name = RegExp('(?<=^|/)${RegExp.escape(from)}(?=[/#])');
+    String now(String key) => key.replaceAll(name, to);
+    final all = [...open];
+    open
+      ..clear()
+      ..addAll(all.map(now));
+    chosen = chosen == null ? null : now(chosen!);
+  }
 
   /// Lists the parts again when the drawing has changed. Whether there are
   /// any.
@@ -787,24 +800,49 @@ class _HistoryTreeState extends State<HistoryTree> {
 
   Future<void> _rename(_Node node) async {
     final l = appL10n(context);
+    final block = node.part.block;
+    final old = node.isPart ? nameOfPart(block) ?? '' : node.label;
     final typed = await promptText(
       context,
       title: l.sheetRename,
-      initial: node.label,
+      initial: old.isEmpty ? node.label : old,
     );
-    if (typed == null || typed == node.label || !mounted) return;
+    if (typed == null || typed == old || !mounted) return;
+    // Another change can have come in between.
+    if (node.isPart && !identical(c.drawing.block(block.name), block)) return;
     if (node.solid case final at?) {
       return _editSolid(node.part, at.owner, (m) => m.rename(at.owner, typed));
     }
     if (!node.isPart) {
       return _edit(node.part, (m) => m.rename(node.run.first.id, typed));
     }
+    if (typed.trim().isEmpty) return;
+    final design = node.part.parts.isEmpty ? node.part.design(c.drawing) : null;
+    final edited = _isEdited(node.part);
     _try(() {
-      final source = node.part.design(c.drawing).source!;
+      // Another program's solid stays that until its shape is changed.
+      if (design?.source == null || design!.recognized != null && !edited) {
+        if (!isForeignSolid(block)) {
+          final to = blockNameOf(typed);
+          if (to == null) return cadL10n(context).layoutNameInvalid;
+          final same = c.drawing.block(to);
+          if (same != null && !identical(same, block)) return l.blockNameTaken;
+          // Before the drawing says that it has changed.
+          _state.rename(block.name, to);
+        }
+        renamePart(c, block, typed, label: l.sheetRename);
+        return null;
+      }
+      final source = design.source!;
       final named = source.copyWith(name: typed);
       // Without selecting it, which would end the work on it.
-      _isEdited(node.part)
-          ? putPart(c, named, label: l.sheetRename)
+      edited
+          ? putPart(
+              c,
+              named,
+              label: l.sheetRename,
+              recognized: design.recognized,
+            )
           : keepPart(c, named, label: l.sheetRename);
       return null;
     });
@@ -943,7 +981,7 @@ class _HistoryTreeState extends State<HistoryTree> {
           icon: Icons.view_in_ar,
         ),
       if (node.isPart) ...[
-        if (_canEdit && design?.source != null && design?.recognized == null)
+        if (_canEdit)
           CadMenuItem(
             l.sheetRename,
             () => _rename(node),
@@ -976,18 +1014,12 @@ class _HistoryTreeState extends State<HistoryTree> {
   _Node _partNode(_Part p) {
     final l = appL10n(context);
     final source = _sourceOf(p.block);
-    // Those of other programs have names nobody gave them.
-    final name = switch (source?.name) {
-      final n? when n.isNotEmpty => n,
-      _ when p.block.name.startsWith('*') =>
-        '${l.sheetPart} ${_state.parts.indexOf(p) + 1}',
-      _ => p.block.name,
-    };
+    // Those of other programs can have names nobody gave them.
+    final given = nameOfPart(p.block);
+    final name = given ?? '${l.sheetPart} ${_state.parts.indexOf(p) + 1}';
     return _Node(
       p.key,
-      p.number > 1 && !p.block.name.startsWith('*')
-          ? '$name (${p.number})'
-          : name,
+      p.number > 1 && given != null ? '$name (${p.number})' : name,
       part: p,
       icon: p.parts.isNotEmpty
           ? Icons.account_tree_outlined
@@ -1635,6 +1667,17 @@ class _HistoryTreeState extends State<HistoryTree> {
             Tooltip(
               message: appL10n(context).sheetOtherStep,
               child: Icon(Icons.lock_outline, size: sizes.icon * 0.75),
+            ),
+          if (chosen && node.isPart && _canEdit)
+            IconButton(
+              tooltip: appL10n(context).sheetRename,
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints.tightFor(
+                width: sizes.row,
+                height: sizes.row,
+              ),
+              icon: Icon(Icons.edit_outlined, size: sizes.icon),
+              onPressed: () => _rename(node),
             ),
           if (node.isPart && node.part.path.length == 1)
             IconButton(

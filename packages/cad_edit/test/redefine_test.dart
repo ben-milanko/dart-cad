@@ -91,4 +91,60 @@ void main() {
     expect(define.blocks.single.source, 'x');
     expect(define.blocks.single.history, hasLength(1));
   });
+
+  test('a block is renamed wherever it is used', () {
+    CadInsert at(String block) =>
+        CadInsert(props, block: block, position: const CadVec3(1, 2));
+    final rack = CadBlock('RACK', source: 'x', entities: [a]);
+    final row = CadBlock('ROW', entities: [at('Rack'), b]);
+    final d = CadDrawing(
+      blocks: {
+        'RACK': rack,
+        'ROW': row,
+        'VIEW': CadBlock('VIEW', viewOf: 'rack', hiddenLayers: {'L'}),
+        'KEPT': CadBlock('KEPT', source: 'RACK'),
+      },
+      modelSpace: [at('RACK'), at('ROW'), a],
+    );
+    final before = [...d.modelSpace];
+    final s = CadEditSession(d);
+    s.renameBlock('NONE', 'X');
+    s.renameBlock('RACK', 'RACK');
+    expect(s.canUndo, isFalse);
+    expect(() => s.renameBlock('RACK', 'row'), throwsArgumentError);
+
+    s.renameBlock(
+      'rack',
+      'Frame',
+      also: [
+        CadBlock('KEPT', source: 'Frame'),
+        CadBlock('NEW'),
+      ],
+      label: 'Rename',
+    );
+    expect(s.undoLabel, 'Rename');
+    expect(d.blocks.keys, ['Frame', 'ROW', 'VIEW', 'KEPT', 'NEW']);
+    expect(d.block('rack'), isNull);
+    expect(d.block('frame')!.name, 'Frame');
+    expect(d.block('frame')!.source, 'x');
+    expect(d.block('frame')!.entities, same(rack.entities));
+    expect(d.block('view')!.viewOf, 'Frame');
+    expect(d.block('view')!.hiddenLayers, {'L'});
+    expect(d.block('kept')!.source, 'Frame');
+    final (now as CadInsert) = d.modelSpace.first;
+    expect(now.block, 'Frame');
+    expect(now.position, const CadVec3(1, 2));
+    expect((d.modelSpace[1] as CadInsert).block, 'ROW');
+    expect((row.entities.first as CadInsert).block, 'Frame');
+    expect(s.lastLayerChange!.replaced[before.first], same(now));
+
+    s.undo();
+    expect(d.blocks.keys, ['RACK', 'ROW', 'VIEW', 'KEPT']);
+    expect(d.block('rack'), same(rack));
+    expect(d.modelSpace, before);
+    s.redo();
+    // Only in capitals.
+    s.renameBlock('Frame', 'FRAME');
+    expect((d.modelSpace.first as CadInsert).block, 'FRAME');
+  });
 }
