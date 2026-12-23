@@ -838,5 +838,13 @@
   "keywordReload": "Muat ulang",
   "keywordDetach": "Lepaskan",
   "keywordBind": "Satukan",
-  "noteSheetJoinAlone": "Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati."
+  "noteSheetJoinAlone": "Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati.",
+  "commandPull": "Dorong dan tarik",
+  "helpPull": "Tarik muka datar solid ke luar, atau dorong ke dalam",
+  "promptPullFace": "Pilih muka datar sebuah solid",
+  "promptPullDistance": "Tentukan seberapa jauh muka ditarik keluar, di bawah nol untuk mendorongnya",
+  "notePullFlat": "Hanya muka datar solid yang dapat ditarik.",
+  "notePullSheet": "Muka komponen pelat logam tidak dapat ditarik. Ubah panjang flensanya saja.",
+  "notePullLinked": "Komponen itu milik berkas lain. Ubah di sana.",
+  "notePullNone": "Tidak ada solid di titik itu."
 }

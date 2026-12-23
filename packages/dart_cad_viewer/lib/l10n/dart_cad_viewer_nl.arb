@@ -838,5 +838,13 @@
   "keywordReload": "Herladen",
   "keywordDetach": "Ontkoppelen",
   "keywordBind": "Inbinden",
-  "noteSheetJoinAlone": "Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten."
+  "noteSheetJoinAlone": "Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten.",
+  "commandPull": "Duwen en trekken",
+  "helpPull": "Een vlak van een volume naar buiten trekken of naar binnen duwen",
+  "promptPullFace": "Selecteer een plat vlak van een volume",
+  "promptPullDistance": "Geef op hoe ver het vlak naar buiten gaat, onder nul om het in te duwen",
+  "notePullFlat": "Alleen platte vlakken van volumes kunnen worden getrokken.",
+  "notePullSheet": "Vlakken van plaatwerkdelen kunnen niet worden getrokken. Wijzig in plaats daarvan de lengte van de flenzen.",
+  "notePullLinked": "Dat deel hoort bij een ander bestand. Wijzig het daar.",
+  "notePullNone": "Op dat punt is geen volume."
 }

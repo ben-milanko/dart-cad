@@ -758,5 +758,7 @@
   "threadRemove": "Hapus ulir",
   "sheetBody": "Solid gabungan {number}",
   "threadNone": "Tidak ada",
-  "devTools": "Alat pengembang"
+  "devTools": "Alat pengembang",
+  "solidPulled": "Muka ditarik",
+  "solidPushed": "Muka didorong"
 }

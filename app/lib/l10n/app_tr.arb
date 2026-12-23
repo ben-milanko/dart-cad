@@ -758,5 +758,7 @@
   "threadRemove": "Dişi kaldır",
   "sheetBody": "Birleştirilmiş katı {number}",
   "threadNone": "Yok",
-  "devTools": "Geliştirici araçları"
+  "devTools": "Geliştirici araçları",
+  "solidPulled": "Çekilen yüz",
+  "solidPushed": "İtilen yüz"
 }

@@ -2655,4 +2655,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get threadNone => 'ไม่มี';
+
+  @override
+  String get solidPulled => 'หน้าที่ดึงออก';
+
+  @override
+  String get solidPushed => 'หน้าที่ดันเข้า';
 }

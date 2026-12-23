@@ -838,5 +838,13 @@
   "keywordReload": "重新加载",
   "keywordDetach": "拆离",
   "keywordBind": "绑定",
-  "noteSheetJoinAlone": "实体一次只能与一个钣金件合并。其他零件已忽略。"
+  "noteSheetJoinAlone": "实体一次只能与一个钣金件合并。其他零件已忽略。",
+  "commandPull": "推拉",
+  "helpPull": "将实体的平面拉出或推入",
+  "promptPullFace": "选择实体的一个平面",
+  "promptPullDistance": "指定拉出的距离,小于零则推入",
+  "notePullFlat": "只能推拉实体的平面。",
+  "notePullSheet": "钣金件的面不能推拉。请改为修改其折边的长度。",
+  "notePullLinked": "该零件属于另一个文件。请在那里修改。",
+  "notePullNone": "该点处没有实体。"
 }

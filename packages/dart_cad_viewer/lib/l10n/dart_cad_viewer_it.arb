@@ -838,5 +838,13 @@
   "keywordReload": "Ricarica",
   "keywordDetach": "Distacca",
   "keywordBind": "Unisci",
-  "noteSheetJoinAlone": "I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse."
+  "noteSheetJoinAlone": "I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse.",
+  "commandPull": "Spingi e tira",
+  "helpPull": "Tira fuori una faccia piana di un solido o spingila dentro",
+  "promptPullFace": "Seleziona una faccia piana di un solido",
+  "promptPullDistance": "Specifica di quanto tirare la faccia, sotto zero per spingerla",
+  "notePullFlat": "Si possono tirare solo le facce piane dei solidi.",
+  "notePullSheet": "Le facce delle parti in lamiera non si possono tirare. Modifica invece la lunghezza delle flange.",
+  "notePullLinked": "Questa parte appartiene a un altro file. Modificala lì.",
+  "notePullNone": "In quel punto non c’è nessun solido."
 }

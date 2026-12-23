@@ -2710,4 +2710,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get threadNone => 'Aucun';
+
+  @override
+  String get solidPulled => 'Face tirée';
+
+  @override
+  String get solidPushed => 'Face poussée';
 }

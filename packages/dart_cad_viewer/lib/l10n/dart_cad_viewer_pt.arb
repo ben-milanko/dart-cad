@@ -838,5 +838,13 @@
   "keywordReload": "Recarregar",
   "keywordDetach": "Desanexar",
   "keywordBind": "Vincular",
-  "noteSheetJoinAlone": "Os sólidos são unidos a uma peça de chapa de cada vez. As outras peças ficaram de fora."
+  "noteSheetJoinAlone": "Os sólidos são unidos a uma peça de chapa de cada vez. As outras peças ficaram de fora.",
+  "commandPull": "Empurrar e puxar",
+  "helpPull": "Puxar uma face plana de um sólido para fora ou empurrá-la para dentro",
+  "promptPullFace": "Selecione uma face plana de um sólido",
+  "promptPullDistance": "Indique quanto puxar a face, abaixo de zero para a empurrar",
+  "notePullFlat": "Só é possível puxar faces planas de sólidos.",
+  "notePullSheet": "Não é possível puxar as faces de peças de chapa. Altere antes o comprimento das abas.",
+  "notePullLinked": "Essa peça pertence a outro arquivo. Altere-a lá.",
+  "notePullNone": "Não há nenhum sólido nesse ponto."
 }
