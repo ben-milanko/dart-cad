@@ -1393,6 +1393,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get helpId => 'Tell the coordinates of a point';
 
   @override
+  String get helpCal => 'Work out a sum';
+
+  @override
+  String get promptExpression => 'Type a sum';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -2189,6 +2195,14 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteDimAtAngle =>
+      'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
   @override
   String get commandViewBase => '2D view';
@@ -3685,6 +3699,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get helpId => 'Tell the coordinates of a point';
 
   @override
+  String get helpCal => 'Work out a sum';
+
+  @override
+  String get promptExpression => 'Type a sum';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -4481,6 +4501,14 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteDimAtAngle =>
+      'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
   @override
   String get commandViewBase => '2D view';
@@ -5977,6 +6005,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get helpId => 'Tell the coordinates of a point';
 
   @override
+  String get helpCal => 'Work out a sum';
+
+  @override
+  String get promptExpression => 'Type a sum';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -6773,6 +6807,14 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteDimAtAngle =>
+      'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
   @override
   String get commandViewBase => '2D view';

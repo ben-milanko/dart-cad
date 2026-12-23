@@ -17,10 +17,10 @@ import 'filter_dropdown.dart';
 /// Files of 3D scans by their endings, to offer in a file dialog.
 final scanExtensions = [...CadScanFormat.extensions.keys];
 
-/// Reads the 3D scan [name] and asks what its numbers mean. Gives a drawing
-/// that shows it, or null when that was cancelled. Throws a
-/// [CadOpenException] saying why when it can't be read.
-Future<CadDrawing?> openScanDrawing(
+/// Reads the 3D scan [name] and asks what its numbers mean. Null when that
+/// was cancelled. Throws a [CadOpenException] saying why when it can't be
+/// read.
+Future<(CadScan, CadScanSetup)?> askScan(
   BuildContext context,
   String name,
   Uint8List bytes,
@@ -45,7 +45,7 @@ Future<CadDrawing?> openScanDrawing(
       guess: CadScanSetup.guess(scanFormatOf(name)!, scan),
     ),
   );
-  return setup == null ? null : scanDrawing(name, scan, setup);
+  return setup == null ? null : (scan, setup);
 }
 
 /// The files of the scans [drawing] shows that aren't in the folder of

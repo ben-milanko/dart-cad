@@ -1405,6 +1405,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get helpId => 'Tampilkan koordinat titik';
 
   @override
+  String get helpCal => 'Menghitung sebuah perhitungan';
+
+  @override
+  String get promptExpression => 'Ketik perhitungan';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -2208,6 +2214,14 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '$count garis tepi digambar di layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
+
+  @override
+  String get noteDimAtAngle =>
+      'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
 
   @override
   String get commandViewBase => 'Tampak 2D';

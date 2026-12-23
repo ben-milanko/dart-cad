@@ -1404,6 +1404,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get helpId => 'Показати координати точки';
 
   @override
+  String get helpCal => 'Обчислити вираз';
+
+  @override
+  String get promptExpression => 'Введіть вираз';
+
+  @override
   String get keywordHorizontal => 'Горизонтальна';
 
   @override
@@ -2205,6 +2211,14 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Контурів на шарі Scan slice: $count';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Деталі з листового металу не масштабуються: змініть їхні розміри';
+
+  @override
+  String get noteDimAtAngle =>
+      'Цей вигляд похилий, тому вказано розмір на аркуші. Щоб отримати справжній розмір, вкажіть обидві точки на ребрах моделі.';
 
   @override
   String get commandViewBase => '2D-вигляд';

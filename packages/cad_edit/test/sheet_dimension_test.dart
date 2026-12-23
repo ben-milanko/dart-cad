@@ -180,7 +180,9 @@ void main() {
         ),
       },
     );
-    expect(c.attached, 0);
+    // The wall is still seen, shorter, and keeps its true size.
+    expect(c.attached, 2);
+    expect(c.shown, '5000');
     c.s.undo();
     c.s.change(c.sheet, remove: [c.view]);
     expect(c.attached, 0);
@@ -240,5 +242,144 @@ void main() {
       points: [a, b],
     );
     expect(attachThroughViewport(round, turned, const [_wall]), same(round));
+  });
+
+  group('seen from', () {
+    CadViewport from(CadVec3 direction, {double viewHeight = 5000}) =>
+        CadViewport(
+          _p,
+          center: const CadVec3(150, 100),
+          width: 200,
+          height: 100,
+          viewCenter: CadVec3.zero,
+          viewTarget: const CadVec3(1000, 0, 500),
+          viewHeight: viewHeight,
+          viewDirection: direction,
+        );
+    CadDimension over(CadViewport v, CadLine e, {double factor = 50}) =>
+        newLinearDimension(
+          _p,
+          p1: v.toSheet(e.start),
+          p2: v.toSheet(e.end),
+          at: v.toSheet(e.end) + const CadVec3(5, 9),
+          direction: null,
+          style: CadDimStyle('', {
+            CadDimVar.lengthFactor: factor,
+            CadDimVar.decimals: 0,
+          }),
+        )!;
+    String shown(CadDimension d) => d.picture.whereType<CadMText>().single.text;
+    CadDimension after(
+      CadViewport v,
+      CadDimension d,
+      CadLine was,
+      CadLine now,
+    ) => followObjects(
+      [d],
+      replace: {was: now},
+      remove: const {},
+      add: const [],
+    )[d]!;
+
+    test('the front, a dimension follows a post in the model', () {
+      const post = CadLine(
+        _p,
+        start: CadVec3(1000, 300),
+        end: CadVec3(1000, 300, 2000),
+      );
+      final v = from(const CadVec3(0, -1, 0));
+      expect(v.isPictorial, isFalse);
+      final d = attachThroughViewport(over(v, post), v, const [post]);
+      expect(d.links.nonNulls, hasLength(2));
+      expect(shown(d), '2000');
+      final higher = after(
+        v,
+        d,
+        post,
+        const CadLine(
+          _p,
+          start: CadVec3(1000, 300),
+          end: CadVec3(1000, 300, 2600),
+        ),
+      );
+      expect(shown(higher), '2600');
+      expect((higher.points[1] - d.points[1]).length, closeTo(12, 1e-6));
+    });
+
+    test('a corner, it keeps showing the true length', () {
+      const post = CadLine(_p, start: CadVec3.zero, end: CadVec3(0, 0, 2000));
+      const longer = CadLine(
+        _p,
+        start: CadVec3.zero,
+        end: CadVec3(1000, 0, 2000),
+      );
+      final v = from(const CadVec3(1, -1, 1));
+      expect(v.isPictorial, isTrue);
+      final plain = attachThroughViewport(over(v, post), v, const [post]);
+      final d = showingLength(plain, post.start, post.end);
+      expect(shown(d), '2000');
+      expect(shown(after(v, d, post, longer)), '2236');
+
+      // Zoomed, and then from the front, where it is its height that shows.
+      final near = from(v.viewDirection, viewHeight: 2500);
+      CadDimension through(CadDimension d, CadViewport a, CadViewport b) =>
+          followObjects(
+            [d],
+            replace: {a: b},
+            remove: const {},
+            add: const [],
+          )[d]!;
+      final zoomed = through(d, v, near);
+      expect(shown(zoomed), '2000');
+      final front = from(const CadVec3(0, -1, 0));
+      expect(shown(through(zoomed, near, front)), '2000');
+      // One end gone, the other still held.
+      final half = zoomed.copyWith(links: [zoomed.links[0], null, null]);
+      expect(shown(through(half, near, v)), isNot('0'));
+      expect(showingLength(d, post.start, post.start), same(d));
+    });
+
+    test('a corner, the points of the model are found', () {
+      const near = CadLine(_p, start: CadVec3.zero, end: CadVec3(0, 0, 2000));
+      // Hides behind it, and one end on.
+      const by = CadVec3(-100, 100, -100);
+      final behind = CadLine(_p, start: by, end: near.end + by);
+      final endOn = CadLine(_p, start: near.end, end: near.end + by);
+      final v = from(const CadVec3(1, -1, 1));
+      final scene = CadScene.of(
+        CadDrawing(
+          layers: {'A': const CadLayer('A')},
+          modelSpace: [behind, near, endOn],
+        ),
+      );
+      Matcher at(CadVec3 q) =>
+          predicate<CadVec3>((p) => (p - q).length < 1e-6, 'at $q');
+      final a = v.toSheet(near.start), b = v.toSheet(near.end);
+      final both = modelPointsBehind(scene, v, a, b)!;
+      expect(both.$1, at(near.start));
+      expect(both.$2, at(near.end));
+      final part = modelPointsBehind(scene, v, (a + b) * 0.5, b)!;
+      expect(part.$1, at(const CadVec3(0, 0, 1000)));
+      final other = modelPointsBehind(
+        scene,
+        v,
+        a,
+        b,
+        shows: (i) => identical(i.source, behind),
+      )!;
+      expect(other.$1, at(behind.start));
+      expect(
+        modelPointsBehind(
+          scene,
+          v,
+          b,
+          b,
+          shows: (i) => identical(i.source, endOn),
+        )!.$1,
+        at(near.end),
+      );
+      expect(modelPointsBehind(scene, v, a, a + const CadVec3(3, 0)), isNull);
+      expect(modelPointsBehind(scene, v, a + const CadVec3(1, 5), b), isNull);
+    });
   });
 }

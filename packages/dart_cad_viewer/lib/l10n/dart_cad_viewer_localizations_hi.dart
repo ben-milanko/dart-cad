@@ -1400,6 +1400,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get helpId => 'बिंदु के निर्देशांक बताएँ';
 
   @override
+  String get helpCal => 'गणना करें';
+
+  @override
+  String get promptExpression => 'गणना लिखें';
+
+  @override
   String get keywordHorizontal => 'क्षैतिज';
 
   @override
@@ -2200,6 +2206,14 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'लेयर Scan slice पर $count रूपरेखाएँ बनाई गईं';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें';
+
+  @override
+  String get noteDimAtAngle =>
+      'यह दृश्य तिरछा है, इसलिए माप शीट का है। सही माप के लिए दोनों बिंदु मॉडल के किनारों पर चुनें।';
 
   @override
   String get commandViewBase => '2D दृश्य';

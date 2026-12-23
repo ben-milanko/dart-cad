@@ -588,6 +588,7 @@
   "toolCopyClip": "Copia negli appunti",
   "toolList": "Lista",
   "toolCoordinates": "Coordinate",
+  "toolCalculator": "Calcolatrice",
   "toolFind": "Trova",
   "toolNewLayout": "Nuovo layout",
   "toolModelSpace": "Modello nella finestra",
@@ -654,5 +655,15 @@
   "exportCsv": "Esporta CSV…",
   "sheetBendTableColumns": "La prima riga deve indicare le colonne: Thickness, Radius, Angle e K-factor, Allowance o Deduction.",
   "sheetBendTableLine": "La riga {line} non è una piega.",
+  "history3d": "Parti e cronologia",
+  "historyFilterHint": "Filtra parti e passaggi",
+  "historyNone": "Questo disegno non contiene parti 3D.",
+  "historyNoMatch": "Nessuna parte o passaggio corrisponde.",
+  "historyEditPart": "Modifica parte",
+  "historyHide": "Nascondi",
+  "historyShow": "Mostra",
+  "scanAdd": "Aggiungi una scansione 3D",
+  "scanFileType": "Scansioni 3D",
+  "ribbonScans": "Scansioni 3D",
   "ribbonViews2d": "Viste 2D"
 }

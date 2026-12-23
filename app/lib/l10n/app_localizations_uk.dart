@@ -2172,6 +2172,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get toolCoordinates => 'Координати';
 
   @override
+  String get toolCalculator => 'Калькулятор';
+
+  @override
   String get toolFind => 'Знайти';
 
   @override
@@ -2388,4 +2391,34 @@ class AppLocalizationsUk extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Рядок $line не є згином.';
   }
+
+  @override
+  String get history3d => 'Деталі та історія';
+
+  @override
+  String get historyFilterHint => 'Фільтр деталей і кроків';
+
+  @override
+  String get historyNone => 'У цьому кресленні немає 3D-деталей.';
+
+  @override
+  String get historyNoMatch => 'Немає відповідних деталей чи кроків.';
+
+  @override
+  String get historyEditPart => 'Редагувати деталь';
+
+  @override
+  String get historyHide => 'Сховати';
+
+  @override
+  String get historyShow => 'Показати';
+
+  @override
+  String get scanAdd => 'Додати 3D-скан';
+
+  @override
+  String get scanFileType => '3D-скани';
+
+  @override
+  String get ribbonScans => '3D-скани';
 }

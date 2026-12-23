@@ -1393,6 +1393,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get helpId => 'Bir noktanın koordinatlarını göster';
 
   @override
+  String get helpCal => 'Bir işlemi hesapla';
+
+  @override
+  String get promptExpression => 'Bir işlem yazın';
+
+  @override
   String get keywordHorizontal => 'Yatay';
 
   @override
@@ -2193,6 +2199,14 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Scan slice katmanına $count dış hat çizildi';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
+
+  @override
+  String get noteDimAtAngle =>
+      'Bu görünüm eğik olduğundan ölçü paftadaki ölçüdür. Gerçek ölçü için iki noktayı da modelin kenarlarında seçin.';
 
   @override
   String get commandViewBase => '2B görünüş';

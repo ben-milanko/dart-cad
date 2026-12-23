@@ -1406,6 +1406,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get helpId => 'Pokaż współrzędne punktu';
 
   @override
+  String get helpCal => 'Wykonaj obliczenie';
+
+  @override
+  String get promptExpression => 'Wpisz działanie';
+
+  @override
   String get keywordHorizontal => 'Pozioma';
 
   @override
@@ -2207,6 +2213,14 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Obrysy narysowane na warstwie Scan slice: $count';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
+
+  @override
+  String get noteDimAtAngle =>
+      'Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.';
 
   @override
   String get commandViewBase => 'Widok 2D';

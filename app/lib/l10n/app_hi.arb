@@ -588,6 +588,7 @@
   "toolCopyClip": "क्लिपबोर्ड पर कॉपी करें",
   "toolList": "सूची",
   "toolCoordinates": "निर्देशांक",
+  "toolCalculator": "कैलकुलेटर",
   "toolFind": "खोजें",
   "toolNewLayout": "नया लेआउट",
   "toolModelSpace": "व्यूपोर्ट में मॉडल",
@@ -654,5 +655,15 @@
   "exportCsv": "CSV निर्यात करें…",
   "sheetBendTableColumns": "पहली पंक्ति में कॉलम के नाम होने चाहिए: Thickness, Radius, Angle, और K-factor, Allowance या Deduction।",
   "sheetBendTableLine": "पंक्ति {line} कोई मोड़ नहीं है।",
+  "history3d": "पुर्ज़े और इतिहास",
+  "historyFilterHint": "पुर्ज़े और चरण फ़िल्टर करें",
+  "historyNone": "इस ड्रॉइंग में कोई 3D पुर्ज़ा नहीं है।",
+  "historyNoMatch": "कोई पुर्ज़ा या चरण मेल नहीं खाता।",
+  "historyEditPart": "पुर्ज़ा संपादित करें",
+  "historyHide": "छिपाएँ",
+  "historyShow": "दिखाएँ",
+  "scanAdd": "3D स्कैन जोड़ें",
+  "scanFileType": "3D स्कैन",
+  "ribbonScans": "3D स्कैन",
   "ribbonViews2d": "2D दृश्य"
 }

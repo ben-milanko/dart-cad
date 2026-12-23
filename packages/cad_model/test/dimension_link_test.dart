@@ -226,4 +226,56 @@ void main() {
     expect(link.through(null).point, _near(30, 4));
     expect(v.isPlan, isTrue);
   });
+
+  test('through a viewport from any side', () {
+    CadViewport from(CadVec3 direction) => CadViewport(
+      _p,
+      center: const CadVec3(150, 100),
+      width: 200,
+      height: 100,
+      viewCenter: const CadVec3(20, 0),
+      viewTarget: const CadVec3(5, 5, 5),
+      viewHeight: 200,
+      viewDirection: direction,
+      twist: 0.3,
+    );
+    const line = CadLine(_p, start: CadVec3(1, 2, 3), end: CadVec3(30, 4, 50));
+    const disc = CadCircle(_p, center: CadVec3(9, 9, 9), radius: 7);
+    for (final v in [
+      from(CadVec3.unitZ),
+      from(const CadVec3(0, -1, 0)),
+      from(const CadVec3(2, -1, 1)),
+    ]) {
+      final (right, up, out) = v.axes;
+      expect((right.cross(up) - out).length, lessThan(1e-9));
+      final q = v.toSheet(v.viewTarget + right * 10 + up * 4 + out * 99);
+      expect(q.x, closeTo(150 + (10 - 20) / 2, 1e-9));
+      expect(q.y, closeTo(100 + 4 / 2, 1e-9));
+      expect((v.toSheet(v.toModel(q)) - q).length, lessThan(1e-9));
+
+      CadDimensionLink? link(CadEntity e, CadVec3 p) =>
+          CadDimensionLink.find(e, v.toSheet(p), along: true, through: v);
+      final end = link(line, line.end)!;
+      expect(end.at, CadLinkPoint.end);
+      expect(end.viewport, same(v));
+      final some = line.start + (line.end - line.start) * 0.3;
+      expect(link(line, some)!.param, closeTo(0.3, 1e-9));
+      if (v.viewDirection.z == 0) continue; // The disc is seen edge on.
+      final rim = CadVec3(9 + 7 * math.cos(1), 9 + 7 * math.sin(1), 9);
+      expect(link(disc, rim)!.param, closeTo(1, 1e-9));
+      expect(link(disc, const CadVec3(9, 16, 9))!.at, CadLinkPoint.along);
+    }
+    final front = from(const CadVec3(0, -1, 0));
+    expect(front.isPictorial, isFalse);
+    expect(from(const CadVec3(2, -1, 1)).isPictorial, isTrue);
+    expect(
+      CadDimensionLink.find(
+        disc,
+        front.toSheet(const CadVec3(11, 9, 9)),
+        along: true,
+        through: front,
+      ),
+      isNull,
+    );
+  });
 }

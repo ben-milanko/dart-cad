@@ -588,6 +588,7 @@
   "toolCopyClip": "Salin ke papan klip",
   "toolList": "Daftar",
   "toolCoordinates": "Koordinat",
+  "toolCalculator": "Kalkulator",
   "toolFind": "Cari",
   "toolNewLayout": "Layout baru",
   "toolModelSpace": "Model di viewport",
@@ -654,5 +655,15 @@
   "exportCsv": "Ekspor CSV…",
   "sheetBendTableColumns": "Baris pertama harus menyebut kolom: Thickness, Radius, Angle, dan K-factor, Allowance, atau Deduction.",
   "sheetBendTableLine": "Baris {line} bukan tekukan.",
+  "history3d": "Komponen dan riwayat",
+  "historyFilterHint": "Filter komponen dan langkah",
+  "historyNone": "Gambar ini tidak memiliki komponen 3D.",
+  "historyNoMatch": "Tidak ada komponen atau langkah yang cocok.",
+  "historyEditPart": "Edit komponen",
+  "historyHide": "Sembunyikan",
+  "historyShow": "Tampilkan",
+  "scanAdd": "Tambah pindaian 3D",
+  "scanFileType": "Pindaian 3D",
+  "ribbonScans": "Pindaian 3D",
   "ribbonViews2d": "Tampak 2D"
 }

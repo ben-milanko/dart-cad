@@ -588,6 +588,7 @@
   "toolCopyClip": "Panoya kopyala",
   "toolList": "Liste",
   "toolCoordinates": "Koordinatlar",
+  "toolCalculator": "Hesap makinesi",
   "toolFind": "Bul",
   "toolNewLayout": "Yeni yerleşim",
   "toolModelSpace": "Penceredeki model",
@@ -654,5 +655,15 @@
   "exportCsv": "CSV dışa aktar…",
   "sheetBendTableColumns": "İlk satır sütunları adlandırmalıdır: Thickness, Radius, Angle ve K-factor, Allowance veya Deduction.",
   "sheetBendTableLine": "{line}. satır bir büküm değil.",
+  "history3d": "Parçalar ve geçmiş",
+  "historyFilterHint": "Parçaları ve adımları filtrele",
+  "historyNone": "Bu çizimde 3B parça yok.",
+  "historyNoMatch": "Eşleşen parça veya adım yok.",
+  "historyEditPart": "Parçayı düzenle",
+  "historyHide": "Gizle",
+  "historyShow": "Göster",
+  "scanAdd": "3B tarama ekle",
+  "scanFileType": "3B taramalar",
+  "ribbonScans": "3B taramalar",
   "ribbonViews2d": "2B görünüşler"
 }

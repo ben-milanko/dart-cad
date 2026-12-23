@@ -1358,6 +1358,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get helpId => '显示点的坐标';
 
   @override
+  String get helpCal => '计算算式';
+
+  @override
+  String get promptExpression => '输入算式';
+
+  @override
   String get keywordHorizontal => '水平';
 
   @override
@@ -2115,6 +2121,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '已在图层 Scan slice 上绘制 $count 个轮廓';
   }
+
+  @override
+  String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
+
+  @override
+  String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
 
   @override
   String get commandViewBase => '二维视图';
@@ -3573,6 +3585,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get helpId => '顯示點的座標';
 
   @override
+  String get helpCal => '計算算式';
+
+  @override
+  String get promptExpression => '輸入算式';
+
+  @override
   String get keywordHorizontal => '水平';
 
   @override
@@ -4330,6 +4348,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String noteScanCut(int count) {
     return '已在圖層 Scan slice 上繪製 $count 個輪廓';
   }
+
+  @override
+  String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
+
+  @override
+  String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';
 
   @override
   String get commandViewBase => '2D 視圖';

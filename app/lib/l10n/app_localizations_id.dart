@@ -2130,6 +2130,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get toolCoordinates => 'Koordinat';
 
   @override
+  String get toolCalculator => 'Kalkulator';
+
+  @override
   String get toolFind => 'Cari';
 
   @override
@@ -2347,4 +2350,34 @@ class AppLocalizationsId extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Baris $line bukan tekukan.';
   }
+
+  @override
+  String get history3d => 'Komponen dan riwayat';
+
+  @override
+  String get historyFilterHint => 'Filter komponen dan langkah';
+
+  @override
+  String get historyNone => 'Gambar ini tidak memiliki komponen 3D.';
+
+  @override
+  String get historyNoMatch => 'Tidak ada komponen atau langkah yang cocok.';
+
+  @override
+  String get historyEditPart => 'Edit komponen';
+
+  @override
+  String get historyHide => 'Sembunyikan';
+
+  @override
+  String get historyShow => 'Tampilkan';
+
+  @override
+  String get scanAdd => 'Tambah pindaian 3D';
+
+  @override
+  String get scanFileType => 'Pindaian 3D';
+
+  @override
+  String get ribbonScans => 'Pindaian 3D';
 }

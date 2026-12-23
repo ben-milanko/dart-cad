@@ -588,6 +588,7 @@
   "toolCopyClip": "Копировать в буфер",
   "toolList": "Список",
   "toolCoordinates": "Координаты",
+  "toolCalculator": "Калькулятор",
   "toolFind": "Найти",
   "toolNewLayout": "Новый лист",
   "toolModelSpace": "Модель в видовом экране",
@@ -654,5 +655,15 @@
   "exportCsv": "Экспорт CSV…",
   "sheetBendTableColumns": "Первая строка должна называть столбцы: Thickness, Radius, Angle и K-factor, Allowance или Deduction.",
   "sheetBendTableLine": "Строка {line} не описывает сгиб.",
+  "history3d": "Детали и история",
+  "historyFilterHint": "Фильтр деталей и шагов",
+  "historyNone": "В этом чертеже нет 3D-деталей.",
+  "historyNoMatch": "Нет подходящих деталей или шагов.",
+  "historyEditPart": "Изменить деталь",
+  "historyHide": "Скрыть",
+  "historyShow": "Показать",
+  "scanAdd": "Добавить 3D-скан",
+  "scanFileType": "3D-сканы",
+  "ribbonScans": "3D-сканы",
   "ribbonViews2d": "2D-виды"
 }

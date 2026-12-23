@@ -1836,6 +1836,14 @@
   "@helpId": {
     "description": "Help for ID."
   },
+  "helpCal": "Work out a sum",
+  "@helpCal": {
+    "description": "Command list: what CAL, the calculator, does."
+  },
+  "promptExpression": "Type a sum",
+  "@promptExpression": {
+    "description": "Command prompt (CAL): a calculation such as 1200/2-15."
+  },
   "keywordHorizontal": "Horizontal",
   "@keywordHorizontal": {
     "description": "XLINE option: level lines."
@@ -2874,6 +2882,14 @@
         "type": "int"
       }
     }
+  },
+  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
+  "@noteSheetMetalSize": {
+    "description": "Said when sheet metal parts were asked to be scaled, which would change their thickness."
+  },
+  "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.",
+  "@noteDimAtAngle": {
+    "description": "Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model."
   },
   "commandViewBase": "2D view",
   "@commandViewBase": {

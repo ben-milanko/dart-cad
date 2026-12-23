@@ -2146,6 +2146,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get toolCoordinates => 'Coordinate';
 
   @override
+  String get toolCalculator => 'Calcolatrice';
+
+  @override
   String get toolFind => 'Trova';
 
   @override
@@ -2363,4 +2366,34 @@ class AppLocalizationsIt extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'La riga $line non è una piega.';
   }
+
+  @override
+  String get history3d => 'Parti e cronologia';
+
+  @override
+  String get historyFilterHint => 'Filtra parti e passaggi';
+
+  @override
+  String get historyNone => 'Questo disegno non contiene parti 3D.';
+
+  @override
+  String get historyNoMatch => 'Nessuna parte o passaggio corrisponde.';
+
+  @override
+  String get historyEditPart => 'Modifica parte';
+
+  @override
+  String get historyHide => 'Nascondi';
+
+  @override
+  String get historyShow => 'Mostra';
+
+  @override
+  String get scanAdd => 'Aggiungi una scansione 3D';
+
+  @override
+  String get scanFileType => 'Scansioni 3D';
+
+  @override
+  String get ribbonScans => 'Scansioni 3D';
 }

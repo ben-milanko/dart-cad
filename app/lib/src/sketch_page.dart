@@ -7,6 +7,7 @@ import '../l10n/app_l10n.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
 import 'part_widgets.dart';
+import 'notices.dart';
 import 'preferences.dart';
 import 'shortcuts.dart';
 import 'sketch_model.dart';
@@ -141,6 +142,8 @@ class _SketchPageState extends State<SketchPage> {
             ),
           ),
         ),
+        // Goes with the next change.
+        Positioned.fill(child: NoticeLayer(problem: message, lift: 20)),
         Positioned.fill(
           child: CadContextMenu(key: _menu, child: const SizedBox.expand()),
         ),
@@ -190,23 +193,6 @@ class _SketchPageState extends State<SketchPage> {
           ),
           body: Column(
             children: [
-              if (message != null)
-                Material(
-                  color: theme.colorScheme.errorContainer,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      message,
-                      style: TextStyle(
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
-                    ),
-                  ),
-                ),
               Expanded(
                 child: wide
                     ? DockArea(

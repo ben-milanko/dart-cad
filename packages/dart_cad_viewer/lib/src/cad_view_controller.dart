@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -17,6 +18,8 @@ import 'cad_l10n.dart';
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
+import 'cad_scans.dart' show surfaceOf;
+import 'sums.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -501,14 +504,17 @@ class CadViewController extends ChangeNotifier {
 
   List<CadEntity> get _sheetEntities => _entitiesOf(_space);
 
-  /// The viewports of the current layout that can be worked in. The first
-  /// one is the sheet itself.
-  Iterable<CadViewport> get _openable => layout == null
+  /// The viewports of the current layout that show the model. The first one
+  /// is the sheet itself.
+  Iterable<CadViewport> get _showing => layout == null
       ? const []
       : _sheetEntities
             .whereType<CadViewport>()
             .skip(1)
-            .where((v) => isPlanViewport(v) && !_hidden.contains(v));
+            .where((v) => showsModel(v) && !_hidden.contains(v));
+
+  /// Those of [_showing] that can be worked in.
+  Iterable<CadViewport> get _openable => _showing.where(isPlanViewport);
 
   /// The viewport shown at [screen] that can be worked in, topmost first.
   CadViewport? viewportAt(Offset screen) {
@@ -1170,6 +1176,22 @@ class CadViewController extends ChangeNotifier {
       ..addAll(es),
   );
 
+  /// Shows [es] again, where [hideObjects] hid them.
+  void showObjects(Iterable<CadEntity> es) {
+    final back = Set<CadEntity>.identity()..addAll(es);
+    _setHidden(Set.identity()..addAll(_hidden.where((e) => !back.contains(e))));
+  }
+
+  /// Lines in space, in drawing coordinates, to point something out with:
+  /// drawn over the plan and the turned view alike.
+  List<List<CadVec3>> get outlines => _outlines;
+  List<List<CadVec3>> _outlines = const [];
+  set outlines(List<List<CadVec3>> lines) {
+    if (lines.isEmpty && _outlines.isEmpty) return;
+    _outlines = lines;
+    notifyListeners();
+  }
+
   /// Hides everything in the current space but [es].
   void isolateObjects(Iterable<CadEntity> es) {
     final keep = Set<CadEntity>.identity()..addAll(es);
@@ -1410,6 +1432,16 @@ class CadViewController extends ChangeNotifier {
           }
         }
       }
+    } else if (hit?.item.primitive is CadScanSkin && first && !off) {
+      // On the surface, and not on the one point that is nearest.
+      final on = surfaceOf(hit!)?.$1 ?? hit.point;
+      if (only == null ? osnapOn : only == CadOsnapMode.nearest) {
+        (snap, mode) = (Offset(on.x, on.y), CadOsnapMode.nearest);
+        mark = lens.project(on);
+        height = on.z;
+      } else if (from == null) {
+        height = on.z;
+      }
     } else if (hit?.normal case final n?
         when first && from == null && n.z.abs() > 0.999) {
       // On top of something level.
@@ -1522,8 +1554,15 @@ class CadViewController extends ChangeNotifier {
     if (_fitPending && !size.isEmpty) {
       _fitPending = false;
       _fitNow(_visibleBounds());
+    } else if (_fitted case (final bounds, final center, final scale)
+        when _center == center && _scale == scale && !size.isEmpty) {
+      // A panel beside the drawing opened or closed: still show all of it.
+      _fitNow(bounds);
     }
   }
+
+  /// What the view was last fitted to, and as it was then.
+  (CadBounds, Offset, double)? _fitted;
 
   CadBounds _visibleBounds() {
     final b = CadBounds()
@@ -1663,6 +1702,7 @@ class CadViewController extends ChangeNotifier {
     _center = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
     final w = math.max(b.width, 1e-9), h = math.max(b.height, 1e-9);
     _scale = math.min(_viewport.width / w, _viewport.height / h) * 0.92;
+    _fitted = (b, _center, _scale);
   }
 
   Offset _sheetToScreen(Offset p) => Offset(
@@ -2009,6 +2049,7 @@ class CadViewController extends ChangeNotifier {
 
   /// The running command's prompt, with the snap chosen for the next point.
   String? get commandPrompt {
+    if (_calculating) return strings.promptExpression;
     final prompt = _command?.prompt;
     return switch (_snapOnce) {
       null => prompt,
@@ -2230,6 +2271,14 @@ class CadViewController extends ChangeNotifier {
         from: base == null ? null : (base.dx, base.dy),
       );
       if (hit != null) return (Offset(hit.x, hit.y), hit.mode);
+      final part = _partSnaps?.find(
+        world.dx,
+        world.dy,
+        r,
+        modes: only == null ? osnapModes : {only},
+        include: isLayerVisible,
+      );
+      if (part != null) return (Offset(part.x, part.y), part.mode);
     }
     if (only != null) return (null, null);
     // Geometry seen through layout viewports (and anything the object
@@ -2412,6 +2461,10 @@ class CadViewController extends ChangeNotifier {
   void cancel() {
     if (_gripDrag != null) {
       _gripDrag = null;
+      notifyListeners();
+    } else if (_calculating) {
+      // Back from calculating to the command.
+      _calculating = false;
       notifyListeners();
     } else if (_command != null &&
         (_tool == CadTool.zoomWindow || _tool == CadTool.pan)) {
@@ -3331,22 +3384,99 @@ class CadViewController extends ChangeNotifier {
   /// size of the model when both are seen in a viewport and aren't on
   /// objects of the sheet.
   CadDimStyle dimensionStyleFor(CadDimStyle style, CadVec3 a, CadVec3 b) {
+    final v = _viewportMeasured(a, b);
+    return v == null
+        ? style
+        : style.withValues({
+            CadDimVar.lengthFactor:
+                style.number(CadDimVar.lengthFactor) / v.scale,
+          });
+  }
+
+  /// The viewport whose model a dimension from [a] to [b] measures.
+  CadViewport? _viewportMeasured(CadVec3 a, CadVec3 b) {
     final v = _viewportBehind([a, b]);
-    if (v == null) return style;
+    if (v == null) return null;
     final onSheet = attachDimension(
-      CadDimension(
-        newProps,
-        kind: CadDimensionKind.aligned,
-        points: [a, b, b],
-        style: style,
-      ),
+      CadDimension(newProps, kind: CadDimensionKind.aligned, points: [a, b, b]),
       objectsAt([a, b]),
     );
-    if (onSheet.links.nonNulls.length > 1) return style;
-    return style.withValues({
-      CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor) / v.scale,
-    });
+    return onSheet.links.nonNulls.length > 1 ? null : v;
   }
+
+  /// [d], a new length on a sheet in a style made from [own], with the true
+  /// size of what it measures where the model is seen from a corner: every
+  /// direction is shortened differently there. Not so (`isTrue`) when an end
+  /// isn't on a line of the model.
+  ({CadDimension dimension, bool isTrue}) trueLength(
+    CadDimension d,
+    CadDimStyle own,
+  ) {
+    final v = _viewportMeasured(d.points[0], d.points[1]);
+    if (v == null || !v.isPictorial) return (dimension: d, isTrue: true);
+    final ends = _behind(v, d.points[0], d.points[1]);
+    return ends == null
+        ? (dimension: d, isTrue: false)
+        : (
+            dimension: showingLength(
+              d,
+              ends.$1,
+              ends.$2,
+              factor: own.number(CadDimVar.lengthFactor),
+            ),
+            isTrue: true,
+          );
+  }
+
+  /// See [modelPointsBehind]. The last answer is kept, because a preview
+  /// asks again with every move of the pointer.
+  (CadVec3, CadVec3)? _behind(CadViewport v, CadVec3 a, CadVec3 b) {
+    final asked = (contentVersion, v, a, b);
+    if (_behindAsked == asked) return _behindFound;
+    final frozen = {for (final l in v.frozenLayers) l.toUpperCase()};
+    _behindAsked = asked;
+    return _behindFound = modelPointsBehind(
+      _modelScene,
+      v,
+      a,
+      b,
+      shows: (item) => item.primitive.isShown(
+        (l) => isLayerVisible(l) && !frozen.contains(l.toUpperCase()),
+      ),
+    );
+  }
+
+  Object? _behindAsked;
+  (CadVec3, CadVec3)? _behindFound;
+
+  /// Model space in 3D, for what a sheet shows of it.
+  CadScene get _modelScene {
+    if (_modelSceneOf != contentVersion) {
+      _modelSceneNow = CadScene.of(drawing, hidden: _hidden);
+      _modelSceneOf = contentVersion;
+    }
+    return _modelSceneNow!;
+  }
+
+  CadScene? _modelSceneNow;
+  int? _modelSceneOf;
+
+  /// What there is to snap to on the 3D parts that this sheet shows; null
+  /// for none.
+  CadViewportSnaps? get _partSnaps {
+    if (!_onSheet || !drawing.blocks.values.any((b) => b.hasSurfaces)) {
+      return null;
+    }
+    final of = (contentVersion, layout);
+    if (_partSnapsOf != of) {
+      _partSnapsNow = CadViewportSnaps(_modelScene, _showing);
+      _partSnapsOf = of;
+    }
+    return _partSnapsNow;
+  }
+
+  CadViewportSnaps? _partSnapsNow;
+  Object? _partSnapsOf;
 
   /// The viewport of the sheet that shows all of [points], topmost first.
   CadViewport? _viewportBehind(Iterable<CadVec3> points) {
@@ -3359,7 +3489,7 @@ class CadViewController extends ChangeNotifier {
       ].every((held) => held);
     }
 
-    return _openable.where((v) => points.every((p) => inside(v, p))).lastOrNull;
+    return _showing.where((v) => points.every((p) => inside(v, p))).lastOrNull;
   }
 
   /// [e], a new dimension of this space, attached to what it measures, on a
@@ -3644,10 +3774,24 @@ class CadViewController extends ChangeNotifier {
 
   /// Applies [m] to the selection (or to copies when [copy]), which then
   /// selects the results.
+  ///
+  /// Mirrored, a part becomes its opposite hand and stays a part, and one
+  /// made of solids stays one in another size. Sheet metal keeps its size.
   void transformSelection(CadMatrix m, {bool copy = false, String? label}) {
     if (_selection.isEmpty) return;
-    final from = _selection;
-    final out = session.transform(entities, from, m, copy: copy, label: label);
+    final twins = _twins(m, copy);
+    final from = twins.from;
+    if (from.isEmpty) return;
+    final out = session.transform(
+      entities,
+      from,
+      m,
+      copy: copy,
+      label: label,
+      instead: twins.instead,
+      blocks: twins.blocks,
+      elsewhere: twins.elsewhere,
+    );
     if (!copy) {
       for (var i = 0; i < out.length; i++) {
         _followPrevious(from[i], out[i]);
@@ -3656,6 +3800,120 @@ class CadViewController extends ChangeNotifier {
       _selectionVersion++;
       notifyListeners();
     }
+  }
+
+  /// What of the selection [m] applies to, and the parts in it that need a
+  /// design of their own for that.
+  ({
+    List<CadEntity> from,
+    Map<CadEntity, CadEntity> instead,
+    List<CadBlock> blocks,
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere,
+  })
+  _twins(CadMatrix m, bool copy) {
+    final mirrors = m.determinant < 0;
+    final scale = m.spatialScale;
+    final scales = (scale - 1).abs() > 1e-9;
+    final instead = Map<CadEntity, CadEntity>.identity();
+    final blocks = <CadBlock>[];
+    var elsewhere = const <List<CadEntity>, Map<CadEntity, CadEntity>>{};
+    final d = drawing;
+    final keeps = d.format != CadFormat.dgnV7 && d.format != CadFormat.dgnV8;
+    if (!keeps || mirrors == scales) {
+      return (
+        from: _selection,
+        instead: instead,
+        blocks: blocks,
+        elsewhere: elsewhere,
+      );
+    }
+    final made = <String, (PartTwin, CadBlock)?>{};
+    var number = 0;
+    String newName() {
+      while (true) {
+        final name = 'PART${++number}';
+        if (d.block(name) == null) return name;
+      }
+    }
+
+    (PartTwin, CadBlock)? make(CadBlock b) {
+      try {
+        var part = PartSource.decode(b.source);
+        if (mirrors && b.source == null && b.hasSurfaces) {
+          // One with its corners changed wouldn't be the same part.
+          final (found, :squared) = recognizeBlock(b, d.units);
+          if (!squared) part = found;
+        }
+        if (part == null) return null;
+        final alone = !mirrors && !copy && timesShown(d, b.name) == 1;
+        final twin = mirrors
+            ? PartTwin.mirrored(part)
+            : PartTwin.scaled(part, scale, same: alone);
+        if (twin == null) return null;
+        if (alone) {
+          final change = changePart(
+            d,
+            twin.source,
+            builders: workshopBuilders(d),
+          );
+          blocks.addAll(change.blocks);
+          elsewhere = {...elsewhere, ...change.replace};
+          final now = change.blocks.firstWhere((n) => n.name == b.name);
+          return (twin, now);
+        }
+        final block = twin.source.block(
+          newName(),
+          props: b.entities.firstOrNull?.props ?? const CadEntityProps(),
+        )!;
+        blocks.add(block);
+        return (twin, block);
+      } on SolidException {
+        return null;
+      } on SheetMetalException {
+        return null;
+      } on FormatException {
+        return null;
+      }
+    }
+
+    var sheets = false;
+    final from = <CadEntity>[];
+    for (final e in _selection) {
+      final b = e is CadInsert ? d.block(e.block) : null;
+      if (e is! CadInsert || b == null) {
+        from.add(e);
+        continue;
+      }
+      if (scales &&
+          PartSource.decode(b.source)?.kind == PartSource.sheetMetalKind) {
+        sheets = true;
+        continue;
+      }
+      from.add(e);
+      final place = e.columns > 1 || e.rows > 1 || e.clip.isNotEmpty
+          ? null
+          : placeOfInsert(e, b.basePoint);
+      if (place == null) continue;
+      final twin = made.putIfAbsent(b.name, () => make(b));
+      if (twin == null) continue;
+      final (design, block) = twin;
+      final at = insertAt(
+        e.props,
+        block.name,
+        design.at(place, m.map),
+        block.basePoint,
+      );
+      instead[e] = CadInsert(
+        at.props,
+        block: at.block,
+        position: at.position,
+        rotation: at.rotation,
+        normal: at.normal,
+        attributes: (transformEntity(e, m) as CadInsert).attributes,
+      );
+    }
+    if (sheets) note(strings.noteSheetMetalSize);
+    return (from: from, instead: instead, blocks: blocks, elsewhere: elsewhere);
   }
 
   void eraseSelection({String? label}) {
@@ -3887,7 +4145,47 @@ class CadViewController extends ChangeNotifier {
     if (history.length > 200) history.removeAt(0);
   }
 
+  /// Whether CAL waits for a sum while [command] waits for its answer.
+  bool _calculating = false;
+
+  /// Whether what is typed next is free text, in which a space doesn't end
+  /// the input.
+  bool get takesText => _calculating || (_command?.acceptsText ?? false);
+
+  /// The options of the running command that can be chosen now.
+  List<String> get commandOptions =>
+      _calculating ? const [] : _command?.options ?? const [];
+
+  /// CAL, which leaves a command that is running where it is.
+  void _startCalculating() {
+    if (_command == null) return startCommand(CalculateCommand(this));
+    if (_command is CalculateCommand) return;
+    _calculating = true;
+    notifyListeners();
+  }
+
+  /// The sum typed for CAL during another command, which gets the result.
+  bool _calculated(CadCommand cmd, String typed) {
+    final v = typed.isEmpty ? null : calculate(typed);
+    if (v == null && typed.isNotEmpty) {
+      _log(strings.historyInvalidInput(typed));
+      notifyListeners();
+      return false;
+    }
+    _calculating = false;
+    if (v != null) {
+      _log('$typed = ${sumLabel(v)}');
+      if (!cmd.acceptsText && cmd.value(v)) {
+        _settle();
+        return true;
+      }
+    }
+    notifyListeners();
+    return true;
+  }
+
   void _cancelCommand() {
+    _calculating = false;
     _endPicking();
     _removing = false;
     _pointGiven();
@@ -3937,6 +4235,10 @@ class CadViewController extends ChangeNotifier {
     final n = name.trim().toUpperCase();
     if (_zoomCommand(n)) {
       lastCommand = n;
+      return true;
+    }
+    if (n == 'CAL') {
+      _startCalculating();
       return true;
     }
     if (beforeCommand?.call(n) ?? false) return true;
@@ -4033,7 +4335,7 @@ class CadViewController extends ChangeNotifier {
         zoomPrevious();
       default:
         final by = t.endsWith('X')
-            ? double.tryParse(t.substring(0, t.length - 1))
+            ? calculate(t.substring(0, t.length - 1))
             : null;
         if (by == null || !(by > 0) || !by.isFinite) return false;
         _keepView();
@@ -4045,6 +4347,7 @@ class CadViewController extends ChangeNotifier {
 
   /// Drops a finished command and notifies.
   void _settle() {
+    _calculating = false;
     _pointGiven();
     if (_command?.done ?? false) _command = null;
     if (_command == null) _height = 0;
@@ -4058,17 +4361,30 @@ class CadViewController extends ChangeNotifier {
   /// The cursor position with snaps and ortho, for command previews.
   Offset? get cursorWorld => pointer.value?.point;
 
+  /// CAL typed, with AutoCAD's mark for running inside another command or
+  /// without, and perhaps the sum on the same line.
+  static final _calculator = RegExp(
+    r"^'?CAL(?:\s+(.+))?$",
+    caseSensitive: false,
+  );
+
   /// Text typed on the command line: a command when none is running, else
-  /// a point, a number, a keyword or text for the running command. Empty
+  /// a point, a number, a keyword or text for the running command. A sum
+  /// does for any number, and is only worked out when nothing runs. Empty
   /// input is Enter.
   bool commandInput(String raw) {
     final cmd = _command;
-    final t = raw.trim();
+    var t = raw.trim();
+    if (_calculating && cmd != null) return _calculated(cmd, t);
     if (_tool == CadTool.zoomWindow && _zoomOption(t)) return true;
     if (!(cmd?.acceptsText ?? false)) {
       // AutoCAD's mark for running a command inside another.
       if (t.startsWith("'") && _zoomCommand(t.substring(1).toUpperCase())) {
         return true;
+      }
+      if (_calculator.firstMatch(t) case final m?) {
+        runCommand('CAL');
+        return m[1] == null || commandInput(m[1]!);
       }
       if (_tool == CadTool.measure && _typedSnap(t)) return true;
     }
@@ -4076,6 +4392,11 @@ class CadViewController extends ChangeNotifier {
       _enterPicking();
       notifyListeners();
       return true;
+    }
+    final sums = cmd?.acceptsText ?? false ? null : workOutSums(t);
+    if (sums != null) {
+      _log('$t = ${sums.shown}');
+      t = sums.plain;
     }
     if (cmd == null || cmd.selecting) {
       final last = _pickPath.lastOrNull;
@@ -4086,6 +4407,10 @@ class CadViewController extends ChangeNotifier {
       }
     }
     if (cmd == null) {
+      if (sums != null) {
+        notifyListeners();
+        return true;
+      }
       if (t.isEmpty) {
         final last = lastCommand;
         return last != null && runCommand(last);
@@ -4140,7 +4465,7 @@ class CadViewController extends ChangeNotifier {
     // Anything else is refused and the command carries on, even the name of
     // another command: a letter that isn't an option here must not throw
     // away what has been drawn.
-    _log(strings.historyInvalidInput(t));
+    _log(strings.historyInvalidInput(raw.trim()));
     notifyListeners();
     return false;
   }

@@ -2151,6 +2151,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolCoordinates => 'Koordinaten';
 
   @override
+  String get toolCalculator => 'Taschenrechner';
+
+  @override
   String get toolFind => 'Suchen';
 
   @override
@@ -2368,4 +2371,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Zeile $line ist keine Biegung.';
   }
+
+  @override
+  String get history3d => 'Teile und Verlauf';
+
+  @override
+  String get historyFilterHint => 'Teile und Schritte filtern';
+
+  @override
+  String get historyNone => 'Diese Zeichnung enthält keine 3D-Teile.';
+
+  @override
+  String get historyNoMatch => 'Kein Teil oder Schritt passt.';
+
+  @override
+  String get historyEditPart => 'Teil bearbeiten';
+
+  @override
+  String get historyHide => 'Ausblenden';
+
+  @override
+  String get historyShow => 'Einblenden';
+
+  @override
+  String get scanAdd => '3D-Scan hinzufügen';
+
+  @override
+  String get scanFileType => '3D-Scans';
+
+  @override
+  String get ribbonScans => '3D-Scans';
 }

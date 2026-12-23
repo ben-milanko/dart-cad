@@ -588,6 +588,7 @@
   "toolCopyClip": "Kopiuj do schowka",
   "toolList": "Lista",
   "toolCoordinates": "Współrzędne",
+  "toolCalculator": "Kalkulator",
   "toolFind": "Znajdź",
   "toolNewLayout": "Nowy układ",
   "toolModelSpace": "Model w rzutni",
@@ -654,5 +655,15 @@
   "exportCsv": "Eksportuj CSV…",
   "sheetBendTableColumns": "Pierwszy wiersz musi nazywać kolumny: Thickness, Radius, Angle oraz K-factor, Allowance lub Deduction.",
   "sheetBendTableLine": "Wiersz {line} nie opisuje gięcia.",
+  "history3d": "Części i historia",
+  "historyFilterHint": "Filtruj części i kroki",
+  "historyNone": "Ten rysunek nie zawiera części 3D.",
+  "historyNoMatch": "Żadna część ani krok nie pasuje.",
+  "historyEditPart": "Edytuj część",
+  "historyHide": "Ukryj",
+  "historyShow": "Pokaż",
+  "scanAdd": "Dodaj skan 3D",
+  "scanFileType": "Skany 3D",
+  "ribbonScans": "Skany 3D",
   "ribbonViews2d": "Widoki 2D"
 }

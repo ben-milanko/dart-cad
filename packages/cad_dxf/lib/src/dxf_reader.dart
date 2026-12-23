@@ -1918,11 +1918,8 @@ class _DxfReader {
           final v = sheet[tags[k + 1].value.trim().toUpperCase()];
           final e = model[tags[k + 2].value.trim().toUpperCase()];
           if (at < 0 || at >= links.length || e == null) continue;
-          if (v is! CadViewport || !v.isPlan) continue;
-          links[at] = CadDimensionLink.find(
-            e,
-            v.toModel(d.points[at]),
-          )?.through(v);
+          if (v is! CadViewport) continue;
+          links[at] = CadDimensionLink.find(e, d.points[at], through: v);
         }
         if (links.nonNulls.isEmpty) continue;
         final next = list[i] = d.copyWith(links: links);

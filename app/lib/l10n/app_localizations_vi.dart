@@ -2118,6 +2118,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get toolCoordinates => 'Tọa độ';
 
   @override
+  String get toolCalculator => 'Máy tính';
+
+  @override
   String get toolFind => 'Tìm';
 
   @override
@@ -2335,4 +2338,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Dòng $line không phải là đường gấp.';
   }
+
+  @override
+  String get history3d => 'Chi tiết và lịch sử';
+
+  @override
+  String get historyFilterHint => 'Lọc chi tiết và bước';
+
+  @override
+  String get historyNone => 'Bản vẽ này không có chi tiết 3D.';
+
+  @override
+  String get historyNoMatch => 'Không có chi tiết hoặc bước nào khớp.';
+
+  @override
+  String get historyEditPart => 'Sửa chi tiết';
+
+  @override
+  String get historyHide => 'Ẩn';
+
+  @override
+  String get historyShow => 'Hiện';
+
+  @override
+  String get scanAdd => 'Thêm bản quét 3D';
+
+  @override
+  String get scanFileType => 'Bản quét 3D';
+
+  @override
+  String get ribbonScans => 'Bản quét 3D';
 }

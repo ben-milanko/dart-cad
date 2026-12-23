@@ -605,22 +605,42 @@ class CadViewport extends CadEntity {
   /// Paper units per model unit.
   double get scale => viewHeight == 0 ? 1 : height / viewHeight;
 
-  /// Where the sheet point [p] is in the model, for a view from above.
+  /// Unit vectors in the model: right on the sheet, up it, and towards the
+  /// viewer.
+  (CadVec3, CadVec3, CadVec3) get axes {
+    final (x, y, z) = viewDirection.isUnitZ
+        ? (const CadVec3(1, 0), const CadVec3(0, 1), CadVec3.unitZ)
+        : ocsAxes(viewDirection);
+    final c = math.cos(twist), s = math.sin(twist);
+    return (x * c - y * s, x * s + y * c, z);
+  }
+
+  /// Where the sheet point [p] is in the model: at height 0 for a view from
+  /// above, and for another in the plane through [viewTarget] square to it.
   CadVec3 toModel(CadVec3 p) {
     final u = (p.x - center.x) / scale + viewCenter.x;
     final w = (p.y - center.y) / scale + viewCenter.y;
-    final c = math.cos(twist), s = math.sin(twist);
-    return CadVec3(u * c + w * s + viewTarget.x, w * c - u * s + viewTarget.y);
+    final (right, up, _) = axes;
+    final at = right * u + up * w + viewTarget;
+    return viewDirection.isUnitZ ? CadVec3(at.x, at.y) : at;
   }
 
-  /// Where the model point [p] shows on the sheet, for a view from above.
+  /// Where the model point [p] shows on the sheet, whatever side it is seen
+  /// from.
   CadVec3 toSheet(CadVec3 p) {
-    final dx = p.x - viewTarget.x, dy = p.y - viewTarget.y;
-    final c = math.cos(twist), s = math.sin(twist);
+    final d = p - viewTarget;
+    final (right, up, _) = axes;
     return CadVec3(
-      (dx * c - dy * s - viewCenter.x) * scale + center.x,
-      (dx * s + dy * c - viewCenter.y) * scale + center.y,
+      (d.dot(right) - viewCenter.x) * scale + center.x,
+      (d.dot(up) - viewCenter.y) * scale + center.y,
     );
+  }
+
+  /// Whether this shows the model from a corner, as an isometric view does:
+  /// lengths on the sheet are then those of nothing, along any axis.
+  bool get isPictorial {
+    final d = viewDirection.normalized();
+    return [d.x, d.y, d.z].every((v) => v.abs() > 1e-6);
   }
 
   /// Whether this shows the model from straight above, or did when it was

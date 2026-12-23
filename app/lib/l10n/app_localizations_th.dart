@@ -2104,6 +2104,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toolCoordinates => 'พิกัด';
 
   @override
+  String get toolCalculator => 'เครื่องคิดเลข';
+
+  @override
   String get toolFind => 'ค้นหา';
 
   @override
@@ -2320,4 +2323,34 @@ class AppLocalizationsTh extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'บรรทัดที่ $line ไม่ใช่รอยพับ';
   }
+
+  @override
+  String get history3d => 'ชิ้นงานและประวัติ';
+
+  @override
+  String get historyFilterHint => 'กรองชิ้นงานและขั้นตอน';
+
+  @override
+  String get historyNone => 'แบบนี้ไม่มีชิ้นงาน 3 มิติ';
+
+  @override
+  String get historyNoMatch => 'ไม่มีชิ้นงานหรือขั้นตอนที่ตรงกัน';
+
+  @override
+  String get historyEditPart => 'แก้ไขชิ้นงาน';
+
+  @override
+  String get historyHide => 'ซ่อน';
+
+  @override
+  String get historyShow => 'แสดง';
+
+  @override
+  String get scanAdd => 'เพิ่มสแกน 3 มิติ';
+
+  @override
+  String get scanFileType => 'สแกน 3 มิติ';
+
+  @override
+  String get ribbonScans => 'สแกน 3 มิติ';
 }

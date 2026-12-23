@@ -2136,6 +2136,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -2352,6 +2355,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Line $line is not a bend.';
   }
+
+  @override
+  String get history3d => 'Parts and history';
+
+  @override
+  String get historyFilterHint => 'Filter parts and steps';
+
+  @override
+  String get historyNone => 'This drawing has no 3D parts.';
+
+  @override
+  String get historyNoMatch => 'No part or step matches.';
+
+  @override
+  String get historyEditPart => 'Edit part';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4482,6 +4515,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -4698,6 +4734,36 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String sheetBendTableLine(int line) {
     return 'Line $line is not a bend.';
   }
+
+  @override
+  String get history3d => 'Parts and history';
+
+  @override
+  String get historyFilterHint => 'Filter parts and steps';
+
+  @override
+  String get historyNone => 'This drawing has no 3D parts.';
+
+  @override
+  String get historyNoMatch => 'No part or step matches.';
+
+  @override
+  String get historyEditPart => 'Edit part';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6828,6 +6894,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -7044,4 +7113,34 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String sheetBendTableLine(int line) {
     return 'Line $line is not a bend.';
   }
+
+  @override
+  String get history3d => 'Parts and history';
+
+  @override
+  String get historyFilterHint => 'Filter parts and steps';
+
+  @override
+  String get historyNone => 'This drawing has no 3D parts.';
+
+  @override
+  String get historyNoMatch => 'No part or step matches.';
+
+  @override
+  String get historyEditPart => 'Edit part';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }

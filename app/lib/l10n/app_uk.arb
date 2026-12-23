@@ -588,6 +588,7 @@
   "toolCopyClip": "Копіювати в буфер",
   "toolList": "Список",
   "toolCoordinates": "Координати",
+  "toolCalculator": "Калькулятор",
   "toolFind": "Знайти",
   "toolNewLayout": "Новий аркуш",
   "toolModelSpace": "Модель у видовому екрані",
@@ -654,5 +655,15 @@
   "exportCsv": "Експортувати CSV…",
   "sheetBendTableColumns": "Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.",
   "sheetBendTableLine": "Рядок {line} не є згином.",
+  "history3d": "Деталі та історія",
+  "historyFilterHint": "Фільтр деталей і кроків",
+  "historyNone": "У цьому кресленні немає 3D-деталей.",
+  "historyNoMatch": "Немає відповідних деталей чи кроків.",
+  "historyEditPart": "Редагувати деталь",
+  "historyHide": "Сховати",
+  "historyShow": "Показати",
+  "scanAdd": "Додати 3D-скан",
+  "scanFileType": "3D-скани",
+  "ribbonScans": "3D-скани",
   "ribbonViews2d": "2D-вигляди"
 }

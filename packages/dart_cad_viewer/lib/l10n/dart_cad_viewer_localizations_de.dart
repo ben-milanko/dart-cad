@@ -1413,6 +1413,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get helpId => 'Koordinaten eines Punkts anzeigen';
 
   @override
+  String get helpCal => 'Eine Rechnung ausrechnen';
+
+  @override
+  String get promptExpression => 'Rechnung eingeben';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -2233,6 +2239,14 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
     );
     return '$_temp0 auf dem Layer Scan slice gezeichnet';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße';
+
+  @override
+  String get noteDimAtAngle =>
+      'Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten.';
 
   @override
   String get commandViewBase => '2D-Ansicht';

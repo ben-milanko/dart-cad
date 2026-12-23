@@ -2740,6 +2740,10 @@
   "@toolCoordinates": {
     "description": "Tool that tells the coordinates of a point (AutoCAD: ID)."
   },
+  "toolCalculator": "Calculator",
+  "@toolCalculator": {
+    "description": "Tool that works out a sum (AutoCAD: CAL)."
+  },
   "toolFind": "Find",
   "@toolFind": {
     "description": "Tool that finds text in the drawing."
@@ -3033,5 +3037,45 @@
         "type": "int"
       }
     }
+  },
+  "history3d": "Parts and history",
+  "@history3d": {
+    "description": "Title of the panel that lists the 3D parts of the drawing and the steps each was made in."
+  },
+  "historyFilterHint": "Filter parts and steps",
+  "@historyFilterHint": {
+    "description": "Hint of the field that filters that list."
+  },
+  "historyNone": "This drawing has no 3D parts.",
+  "@historyNone": {
+    "description": "Shown in that list for a drawing without 3D parts."
+  },
+  "historyNoMatch": "No part or step matches.",
+  "@historyNoMatch": {
+    "description": "Shown in that list when the filter finds nothing."
+  },
+  "historyEditPart": "Edit part",
+  "@historyEditPart": {
+    "description": "Menu item: opens a 3D part to edit it."
+  },
+  "historyHide": "Hide",
+  "@historyHide": {
+    "description": "Hides a 3D part in the drawing."
+  },
+  "historyShow": "Show",
+  "@historyShow": {
+    "description": "Shows a hidden 3D part again."
+  },
+  "scanAdd": "Add a 3D scan",
+  "@scanAdd": {
+    "description": "Tool that adds a 3D scan file (a point cloud or mesh) to the open drawing, and the label of the undo step"
+  },
+  "scanFileType": "3D scans",
+  "@scanFileType": {
+    "description": "Names the file type in the open dialog for 3D scan files"
+  },
+  "ribbonScans": "3D scans",
+  "@ribbonScans": {
+    "description": "Ribbon group with the tools for 3D scans: add, line up, slice"
   }
 }

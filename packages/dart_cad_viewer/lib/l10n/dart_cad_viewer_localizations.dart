@@ -2591,6 +2591,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Tell the coordinates of a point'**
   String get helpId;
 
+  /// Command list: what CAL, the calculator, does.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out a sum'**
+  String get helpCal;
+
+  /// Command prompt (CAL): a calculation such as 1200/2-15.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a sum'**
+  String get promptExpression;
+
   /// XLINE option: level lines.
   ///
   /// In en, this message translates to:
@@ -3970,6 +3982,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice'**
   String noteScanCut(int count);
+
+  /// Said when sheet metal parts were asked to be scaled, which would change their thickness.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal isn\'t scaled: change its dimensions instead'**
+  String get noteSheetMetalSize;
+
+  /// Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model.
+  ///
+  /// In en, this message translates to:
+  /// **'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.'**
+  String get noteDimAtAngle;
 
   /// Name of the VIEWBASE command, which draws 3D parts as a 2D view on the drawing.
   ///

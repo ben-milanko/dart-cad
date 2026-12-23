@@ -67,13 +67,20 @@ class _Exact {
     return null;
   }
 
-  /// Straight across, or straight along.
+  /// Across, or straight along.
   Crossing? _planeExtruded(PlaneSurface p, ExtrudedSurface s) {
     final n = p.frame.z, f = s.frame, up = n.dot(f.z);
-    if (n.cross(f.z).length * size < slack) {
-      final h = -p.distance(f.origin) / up;
+    if (up.abs() > 0.05) {
+      // Every point moves straight along to the plane.
       return (
-        curves: [SplineCurve(s.curve.map((q) => f.at(q.x, q.y, h)))],
+        curves: [
+          SplineCurve(
+            s.curve.map((q) {
+              final o = f.at(q.x, q.y);
+              return o - f.z * (p.distance(o) / up);
+            }),
+          ),
+        ],
         corners: const [],
       );
     }
