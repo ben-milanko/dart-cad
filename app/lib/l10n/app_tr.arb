@@ -559,5 +559,9 @@
   "scanCompressed": "Sıkıştırılmış LAZ taramaları açılamaz. LAS olarak dışa aktarın.",
   "scanEmpty": "İçinde nokta yok.",
   "scanUnreadable": "Dosya hasarlı veya DartCAD’in bildiği bir tarama türü değil.",
-  "scanKeepBeside": "Bu taramayı çizimle aynı klasörde tutun: {files}"
+  "scanKeepBeside": "Bu taramayı çizimle aynı klasörde tutun: {files}",
+  "namedSizes": "Adlandırılmış ölçüler",
+  "namedSizesHint": "Bir ölçü sayı, ad veya width / 2 - 1.5 gibi bir formül olabilir. Burada değiştirin, onu kullanan her şey uyum sağlar.",
+  "namedSizesFormula": "Ölçü veya formül",
+  "namedSizesValue": "Değer"
 }

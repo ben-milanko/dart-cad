@@ -2047,6 +2047,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Keep this scan in the same folder as the drawing: $files';
   }
+
+  @override
+  String get namedSizes => 'Named sizes';
+
+  @override
+  String get namedSizesHint =>
+      'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.';
+
+  @override
+  String get namedSizesFormula => 'Size or formula';
+
+  @override
+  String get namedSizesValue => 'Value';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4088,6 +4101,19 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String scanKeepBeside(String files) {
     return 'Keep this scan in the same folder as the drawing: $files';
   }
+
+  @override
+  String get namedSizes => 'Named sizes';
+
+  @override
+  String get namedSizesHint =>
+      'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.';
+
+  @override
+  String get namedSizesFormula => 'Size or formula';
+
+  @override
+  String get namedSizesValue => 'Value';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6129,4 +6155,17 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String scanKeepBeside(String files) {
     return 'Keep this scan in the same folder as the drawing: $files';
   }
+
+  @override
+  String get namedSizes => 'Named sizes';
+
+  @override
+  String get namedSizesHint =>
+      'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.';
+
+  @override
+  String get namedSizesFormula => 'Size or formula';
+
+  @override
+  String get namedSizesValue => 'Value';
 }

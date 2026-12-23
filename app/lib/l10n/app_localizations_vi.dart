@@ -2029,4 +2029,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Giữ bản quét này trong cùng thư mục với bản vẽ: $files';
   }
+
+  @override
+  String get namedSizes => 'Kích thước có tên';
+
+  @override
+  String get namedSizesHint =>
+      'Kích thước có thể là số, tên hoặc công thức, chẳng hạn width / 2 - 1.5. Thay đổi ở đây và mọi thứ dùng nó sẽ thay đổi theo.';
+
+  @override
+  String get namedSizesFormula => 'Kích thước hoặc công thức';
+
+  @override
+  String get namedSizesValue => 'Giá trị';
 }

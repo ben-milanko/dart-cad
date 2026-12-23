@@ -559,5 +559,9 @@
   "scanCompressed": "Le scansioni LAZ compresse non si possono aprire. Esportala come LAS.",
   "scanEmpty": "Non contiene punti.",
   "scanUnreadable": "È danneggiata o non è un tipo di scansione che DartCAD conosce.",
-  "scanKeepBeside": "Tieni questa scansione nella stessa cartella del disegno: {files}"
+  "scanKeepBeside": "Tieni questa scansione nella stessa cartella del disegno: {files}",
+  "namedSizes": "Misure con nome",
+  "namedSizesHint": "Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.",
+  "namedSizesFormula": "Misura o formula",
+  "namedSizesValue": "Valore"
 }

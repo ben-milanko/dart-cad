@@ -559,5 +559,9 @@
   "scanCompressed": "Les scans LAZ compressés ne peuvent pas être ouverts. Exportez-le en LAS.",
   "scanEmpty": "Il ne contient aucun point.",
   "scanUnreadable": "Il est endommagé ou d’un type de scan que DartCAD ne connaît pas.",
-  "scanKeepBeside": "Gardez ce scan dans le même dossier que le dessin : {files}"
+  "scanKeepBeside": "Gardez ce scan dans le même dossier que le dessin : {files}",
+  "namedSizes": "Cotes nommées",
+  "namedSizesHint": "Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.",
+  "namedSizesFormula": "Cote ou formule",
+  "namedSizesValue": "Valeur"
 }

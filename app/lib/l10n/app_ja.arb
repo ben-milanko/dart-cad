@@ -559,5 +559,9 @@
   "scanCompressed": "圧縮された LAZ スキャンは開けません。LAS として書き出してください。",
   "scanEmpty": "点が含まれていません。",
   "scanUnreadable": "ファイルが破損しているか、DartCAD が対応していない種類のスキャンです。",
-  "scanKeepBeside": "このスキャンを図面と同じフォルダーに置いてください: {files}"
+  "scanKeepBeside": "このスキャンを図面と同じフォルダーに置いてください: {files}",
+  "namedSizes": "名前付き寸法",
+  "namedSizesHint": "寸法には数値、名前、または width / 2 - 1.5 のような式を使えます。ここで変更すると、使っている箇所すべてに反映されます。",
+  "namedSizesFormula": "寸法または式",
+  "namedSizesValue": "値"
 }

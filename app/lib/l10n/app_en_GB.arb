@@ -559,5 +559,9 @@
   "scanCompressed": "Compressed LAZ scans can’t be opened. Export it as LAS.",
   "scanEmpty": "There are no points in it.",
   "scanUnreadable": "It is damaged, or not a kind of scan DartCAD knows.",
-  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}"
+  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}",
+  "namedSizes": "Named sizes",
+  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
+  "namedSizesFormula": "Size or formula",
+  "namedSizesValue": "Value"
 }

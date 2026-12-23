@@ -2062,4 +2062,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: $files';
   }
+
+  @override
+  String get namedSizes => 'Benannte Maße';
+
+  @override
+  String get namedSizesHint =>
+      'Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.';
+
+  @override
+  String get namedSizesFormula => 'Maß oder Formel';
+
+  @override
+  String get namedSizesValue => 'Wert';
 }

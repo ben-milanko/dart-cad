@@ -559,5 +559,9 @@
   "scanCompressed": "Nie można otworzyć skompresowanych skanów LAZ. Wyeksportuj skan jako LAS.",
   "scanEmpty": "Nie ma w nim żadnych punktów.",
   "scanUnreadable": "Plik jest uszkodzony lub nie jest skanem znanym DartCAD.",
-  "scanKeepBeside": "Trzymaj ten skan w tym samym folderze co rysunek: {files}"
+  "scanKeepBeside": "Trzymaj ten skan w tym samym folderze co rysunek: {files}",
+  "namedSizes": "Nazwane wymiary",
+  "namedSizesHint": "Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.",
+  "namedSizesFormula": "Wymiar lub wzór",
+  "namedSizesValue": "Wartość"
 }

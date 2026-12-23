@@ -559,5 +559,9 @@
   "scanCompressed": "Không mở được bản quét LAZ nén. Hãy xuất bản quét dưới dạng LAS.",
   "scanEmpty": "Tệp không có điểm nào.",
   "scanUnreadable": "Tệp bị hỏng hoặc không phải loại bản quét mà DartCAD biết.",
-  "scanKeepBeside": "Giữ bản quét này trong cùng thư mục với bản vẽ: {files}"
+  "scanKeepBeside": "Giữ bản quét này trong cùng thư mục với bản vẽ: {files}",
+  "namedSizes": "Kích thước có tên",
+  "namedSizesHint": "Kích thước có thể là số, tên hoặc công thức, chẳng hạn width / 2 - 1.5. Thay đổi ở đây và mọi thứ dùng nó sẽ thay đổi theo.",
+  "namedSizesFormula": "Kích thước hoặc công thức",
+  "namedSizesValue": "Giá trị"
 }
