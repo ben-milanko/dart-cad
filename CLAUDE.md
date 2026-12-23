@@ -37,6 +37,10 @@ native modelling library.)
   phones and tablets. The app theme already applies them to Material's
   buttons, menus, fields and lists, so give those no sizes of their own.
   Dropdowns are `FilterDropdown` and dialogs `CadAlertDialog`.
+- Colours come from `appTheme` (`app/lib/src/app_theme.dart`), whose comment
+  says which surface is for what. Settings in a panel are `PropertyRow`s
+  under a `PropertyHeading` or `PropertySection` (`property_grid.dart`), with
+  `OnOff` for a yes or no, and bars over a drawing are `FloatingBar`.
 - `dart:io` is not allowed anywhere in `lib/` (web support).
 - `cad_model` is format-neutral: no DWG handles or DGN element types leak
   into it. Keep format-specific data as an opaque extension on the entity
