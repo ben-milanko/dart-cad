@@ -616,5 +616,9 @@
   "sheetSection": "Переріз",
   "sheetSectionRound": "Круглий",
   "sheetSectionFlat": "Плоске дно",
-  "sheetSectionV": "V-подібний"
+  "sheetSectionV": "V-подібний",
+  "namedSizes": "Іменовані розміри",
+  "namedSizesHint": "Розмір може бути числом, ім’ям або формулою, наприклад width / 2 - 1.5. Змініть його тут, і все, що його використовує, зміниться слідом.",
+  "namedSizesFormula": "Розмір або формула",
+  "namedSizesValue": "Значення"
 }

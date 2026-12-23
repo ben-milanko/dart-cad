@@ -616,5 +616,9 @@
   "sheetSection": "橫截面",
   "sheetSectionRound": "圓形",
   "sheetSectionFlat": "平底",
-  "sheetSectionV": "V 形"
+  "sheetSectionV": "V 形",
+  "namedSizes": "命名尺寸",
+  "namedSizesHint": "尺寸可以是數字、名稱或公式，例如 width / 2 - 1.5。在此處變更後，所有使用它的地方都會隨之變更。",
+  "namedSizesFormula": "尺寸或公式",
+  "namedSizesValue": "值"
 }

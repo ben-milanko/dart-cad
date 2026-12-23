@@ -616,5 +616,9 @@
   "sheetSection": "المقطع العرضي",
   "sheetSectionRound": "دائري",
   "sheetSectionFlat": "قاع مسطح",
-  "sheetSectionV": "على شكل V"
+  "sheetSectionV": "على شكل V",
+  "namedSizes": "مقاسات مسمّاة",
+  "namedSizesHint": "يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.",
+  "namedSizesFormula": "المقاس أو الصيغة",
+  "namedSizesValue": "القيمة"
 }

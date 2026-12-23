@@ -616,5 +616,9 @@
   "sheetSection": "Cross-section",
   "sheetSectionRound": "Round",
   "sheetSectionFlat": "Flat bottom",
-  "sheetSectionV": "V-shaped"
+  "sheetSectionV": "V-shaped",
+  "namedSizes": "Named sizes",
+  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
+  "namedSizesFormula": "Size or formula",
+  "namedSizesValue": "Value"
 }

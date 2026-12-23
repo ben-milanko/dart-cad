@@ -616,5 +616,9 @@
   "sheetSection": "หน้าตัด",
   "sheetSectionRound": "โค้งมน",
   "sheetSectionFlat": "ก้นแบน",
-  "sheetSectionV": "รูปตัว V"
+  "sheetSectionV": "รูปตัว V",
+  "namedSizes": "ขนาดที่มีชื่อ",
+  "namedSizesHint": "ขนาดเป็นตัวเลข ชื่อ หรือสูตรก็ได้ เช่น width / 2 - 1.5 เปลี่ยนที่นี่แล้วทุกอย่างที่ใช้ขนาดนี้จะเปลี่ยนตาม",
+  "namedSizesFormula": "ขนาดหรือสูตร",
+  "namedSizesValue": "ค่า"
 }
