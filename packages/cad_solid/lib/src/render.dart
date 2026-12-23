@@ -179,6 +179,9 @@ class MeshRenderer {
   /// [faceColor] gives the colour of a face by its number in
   /// [TriMesh.faces], or null for [color].
   ///
+  /// In [style] faces that aren't coloured in are left clear, but for those
+  /// that [faceColor] has a colour for.
+  ///
   /// With [smooth], edges are softened by drawing at twice the size, which
   /// takes about four times as long.
   MeshImage render(
@@ -188,10 +191,20 @@ class MeshRenderer {
     int color = 0x9fb4cc,
     int? Function(int face)? faceColor,
     int edgeColor = 0x1b2733,
+    CadViewStyle style = CadViewStyle.shadedWithEdges,
     bool smooth = false,
   }) {
     if (!smooth) {
-      return _render(camera, width, height, color, faceColor, edgeColor, 1);
+      return _render(
+        camera,
+        width,
+        height,
+        color,
+        faceColor,
+        edgeColor,
+        style,
+        1,
+      );
     }
     final big = _render(
       camera.copyWith(scale: camera.scale * 2),
@@ -200,6 +213,7 @@ class MeshRenderer {
       color,
       faceColor,
       edgeColor,
+      style,
       2,
     );
     final pixels = Uint8List(width * height * 4);
@@ -231,6 +245,7 @@ class MeshRenderer {
     int color,
     int? Function(int face)? faceColor,
     int edgeColor,
+    CadViewStyle style,
     int lineWidth,
   ) {
     final depth = Float32List(width * height)
@@ -255,10 +270,26 @@ class MeshRenderer {
       return 0.42 + 0.58 * math.max(0, n.dot(light));
     }
 
-    for (var i = 0; i < mesh.triangles.length; i += 3) {
-      final paint = faceColor?.call(mesh.faces[i ~/ 3]) ?? color;
-      final red = paint >> 16 & 255;
-      final green = paint >> 8 & 255, blue = paint & 255;
+    final order = [for (var i = 0; i < mesh.triangles.length; i += 3) i];
+    final alpha = (style.faceOpacity * 256).round();
+    if (alpha < 256) {
+      // See-through faces: those at the back first.
+      double z(int i) =>
+          view[mesh.triangles[i]].z +
+          view[mesh.triangles[i + 1]].z +
+          view[mesh.triangles[i + 2]].z;
+      final depths = {for (final i in order) i: z(i)};
+      order.sort((a, b) => depths[a]!.compareTo(depths[b]!));
+    }
+    final allTones = <int, Uint32List>{};
+    for (final i in order) {
+      final own = faceColor?.call(mesh.faces[i ~/ 3]);
+      if (own == null && style.isWireframe) continue;
+      final clear = own == null && style.isBlank;
+      final paint = own ?? color;
+      final tones = allTones[paint] ??= Uint32List.fromList([
+        for (var s = 0; s < 256; s++) style.lit(paint, s / 255),
+      ]);
       var a = view[mesh.triangles[i]];
       var b = view[mesh.triangles[i + 1]];
       final c = view[mesh.triangles[i + 2]];
@@ -305,12 +336,17 @@ class MeshRenderer {
           final at = y * width + x0 + k;
           if (z <= depth[at]) continue;
           depth[at] = z;
+          if (clear) {
+            bytes.fillRange(at * 4, at * 4 + 4, 0);
+            continue;
+          }
           final s = sa * u + sb * v + sc * w;
+          final tone = tones[math.max(0, math.min(255, (s * 255).toInt()))];
           final o = at * 4;
-          bytes[o] = (red * s).toInt();
-          bytes[o + 1] = (green * s).toInt();
-          bytes[o + 2] = (blue * s).toInt();
-          bytes[o + 3] = 255;
+          for (var c = 0; c < 4; c++) {
+            final top = c == 3 ? 255 : tone >> 16 - 8 * c & 255;
+            bytes[o + c] = (top * alpha + bytes[o + c] * (256 - alpha)) >> 8;
+          }
         }
       }
     }
@@ -318,6 +354,7 @@ class MeshRenderer {
     // Edges lie on the surface, so they win ties by a couple of pixels'
     // worth of depth.
     final bias = 2.5 * lineWidth / camera.scale;
+    if (!style.hasEdges) return MeshImage._(width, height, bytes, depth);
     for (final (i, j) in _creases) {
       final a = view[i], b = view[j];
       final dx = b.x - a.x, dy = b.y - a.y;
@@ -336,7 +373,7 @@ class MeshRenderer {
             final px = x + p, py = y + q;
             if (px < 0 || py < 0 || px >= width || py >= height) continue;
             final at = py * width + px;
-            if (z < depth[at]) continue;
+            if (alpha == 256 && z < depth[at]) continue;
             final o = at * 4;
             bytes[o] = edgeColor >> 16 & 255;
             bytes[o + 1] = edgeColor >> 8 & 255;

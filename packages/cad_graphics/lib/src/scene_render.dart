@@ -408,8 +408,8 @@ class CadSceneRenderer {
     }
 
     final faces = style != CadViewStyle.wireframe;
-    final lit =
-        style == CadViewStyle.shaded || style == CadViewStyle.shadedWithEdges;
+    final lit = style.isLit;
+    _style = style;
     final glass = <int>[];
     for (final i in shown) {
       final item = items[i];
@@ -417,7 +417,9 @@ class CadSceneRenderer {
       if (c0 == c1) continue;
       if (item.primitive is CadSkin) {
         if (!faces) continue;
-        if (lit && item.primitive.opacity < CadOpacity.opaque) {
+        if (lit &&
+            (style.faceOpacity < 1 ||
+                item.primitive.opacity < CadOpacity.opaque)) {
           glass.add(i);
           continue;
         }
@@ -454,16 +456,21 @@ class CadSceneRenderer {
       final item = items[i];
       final (l0, l1) = item.lines;
       if (l0 == l1) continue;
-      if (item.ofPart && style == CadViewStyle.shaded && !isSelected(i)) {
+      if (item.ofPart && !style.hasEdges && !isSelected(i)) {
         continue;
       }
       var c = color(i);
       // Edges would be lost against faces of their own colour.
+      // Through faces they show best as they are.
       if (item.ofPart && lit && !isSelected(i)) {
-        c = _darker(color(i, lit: true));
+        c = color(i, lit: true);
+        if (style.faceOpacity == 1) c = _darker(c);
       }
       _look(item);
-      _lines(scene.lines, l0, l1, i + 1, _pack(c), hide: faces);
+      final sketch = style == CadViewStyle.sketchy && item.ofPart;
+      for (var pass = sketch ? 1 : 0; pass <= (sketch ? 2 : 0); pass++) {
+        _lines(scene.lines, l0, l1, i + 1, _pack(c), hide: faces, stroke: pass);
+      }
     }
     _m = view;
     for (final mark in marks) {
@@ -482,6 +489,22 @@ class CadSceneRenderer {
   }
 
   late CadMatrix _fixed;
+  CadViewStyle _style = CadViewStyle.shadedWithEdges;
+
+  /// What [CadViewStyle.lit] makes of a colour from dark to light, as
+  /// pixels.
+  final _tones = <int, Uint32List>{};
+  CadViewStyle? _tonesOf;
+
+  Uint32List _tonesFor(int color) {
+    if (_tonesOf != _style) {
+      _tones.clear();
+      _tonesOf = _style;
+    }
+    return _tones[color] ??= Uint32List.fromList([
+      for (var i = 0; i < 256; i++) _pack(_style.lit(color, i / 255)),
+    ]);
+  }
 
   /// See [render]; 0 for a parallel view.
   double _eye = 0;
@@ -568,7 +591,9 @@ class CadSceneRenderer {
         i + 1,
         color(i),
         only: t,
-        alpha: item.primitive.opacity * 256 ~/ CadOpacity.opaque,
+        alpha:
+            (item.primitive.opacity * 256 * _style.faceOpacity) ~/
+            CadOpacity.opaque,
       );
     }
   }
@@ -703,6 +728,14 @@ class CadSceneRenderer {
   static int _pack(int c) =>
       0xFF000000 | (c & 0xFF) << 16 | c & 0xFF00 | c >> 16 & 0xFF;
 
+  /// [light] as an index into tones. Just off the corners of a triangle it
+  /// can be a hair out of range.
+  static int _tone(double light) => light <= 0
+      ? 0
+      : light >= 1
+      ? 255
+      : (light * 255).toInt();
+
   static int _darker(int c) =>
       (c >> 16 & 0xFF) * 3 ~/ 10 << 16 |
       (c >> 8 & 0xFF) * 3 ~/ 10 << 8 |
@@ -743,41 +776,25 @@ class CadSceneRenderer {
           : faceBrightness(vx, vy, vz);
     }
 
-    final r = color >> 16 & 0xFF, g = color >> 8 & 0xFF, b = color & 0xFF;
+    final tones = _tonesFor(color);
     for (var i = f0 * 3; i < f1 * 3; i += 3) {
       final at = i * 3;
       final s0 = light(at), s1 = light(at + 3), s2 = light(at + 6);
       final low = math.min(s0, math.min(s1, s2));
       final high = math.max(s0, math.max(s1, s2));
-      if (high - low < 1 / 128) {
-        final s = (s0 + s1 + s2) / 3;
-        final pixel =
-            0xFF000000 |
-            (b * s).round() << 16 |
-            (g * s).round() << 8 |
-            (r * s).round();
-        _triangle(
-          f[i] * 3,
-          f[i + 1] * 3,
-          f[i + 2] * 3,
-          id,
-          pixel,
-          alpha: alpha,
-        );
-      } else {
-        _triangle(
-          f[i] * 3,
-          f[i + 1] * 3,
-          f[i + 2] * 3,
-          id,
-          0xFF000000 | b << 16 | g << 8 | r,
-          light: true,
-          alpha: alpha,
-          sa: s0,
-          sb: s1,
-          sc: s2,
-        );
-      }
+      final flat = high - low < 1 / 128;
+      _triangle(
+        f[i] * 3,
+        f[i + 1] * 3,
+        f[i + 2] * 3,
+        id,
+        flat ? tones[((s0 + s1 + s2) / 3 * 255).round()] : 0,
+        tones: flat ? null : tones,
+        alpha: alpha,
+        sa: s0,
+        sb: s1,
+        sc: s2,
+      );
     }
   }
 
@@ -787,7 +804,7 @@ class CadSceneRenderer {
       math.min(24.0, math.max(dzdx.abs(), dzdy.abs())) * _line + 0.25;
 
   /// Fills the triangle at [a], [b] and [c] in [_view] with [pixel], or with
-  /// its colour times the [light] at each corner. With an [alpha] below 256
+  /// those of [tones] for the light at each corner. With an [alpha] below 256
   /// it covers nothing behind it, and shows itself when no more than [lift]
   /// behind something.
   void _triangle(
@@ -796,7 +813,7 @@ class CadSceneRenderer {
     int c,
     int id,
     int pixel, {
-    bool light = false,
+    Uint32List? tones,
     double sa = 1,
     double sb = 1,
     double sc = 1,
@@ -813,7 +830,7 @@ class CadSceneRenderer {
           c,
           id,
           pixel,
-          light: light,
+          tones: tones,
           sa: sa,
           sb: sb,
           sc: sc,
@@ -852,10 +869,9 @@ class CadSceneRenderer {
     final dzdx = (bz - az) * p - (cz - az) * q;
     final dzdy = (cz - az) * t - (bz - az) * s;
     final z0 = az - _back(dzdx, dzdy);
+    final light = tones != null;
     final dsdx = light ? (sb - sa) * p - (sc - sa) * q : 0.0;
     final dsdy = light ? (sc - sa) * t - (sb - sa) * s : 0.0;
-    final red = pixel & 0xFF, green = pixel >> 8 & 0xFF;
-    final blue = pixel >> 16 & 0xFF;
 
     final long = (cx - ax) / (cy - ay);
     final top = by > ay ? (bx - ax) / (by - ay) : 0.0;
@@ -876,18 +892,14 @@ class CadSceneRenderer {
         var s = sa + dsdx * dx + dsdy * dy;
         for (var i = row + x0; i < row + x1; i++, z += dzdx, s += dsdx) {
           if (z + lift < depth[i]) continue;
-          final l = light ? math.min(1.0, math.max(0.0, s)) : 1.0;
-          final own =
-              0xFF000000 |
-              (blue * l).toInt() << 16 |
-              (green * l).toInt() << 8 |
-              (red * l).toInt();
+          final own = tones == null ? pixel : tones[_tone(s)];
           out[i] = _over(own, out[i], alpha);
-          if (ids[i] == 0) ids[i] = id;
+          // Those at the back come first.
+          if (id != 0) ids[i] = id;
         }
         continue;
       }
-      if (!light) {
+      if (tones == null) {
         for (var i = row + x0; i < row + x1; i++, z += dzdx) {
           if (z > depth[i]) {
             depth[i] = z;
@@ -901,17 +913,7 @@ class CadSceneRenderer {
       for (var i = row + x0; i < row + x1; i++, z += dzdx, s += dsdx) {
         if (z > depth[i]) {
           depth[i] = z;
-          // Just off the corners it can be a hair out of range.
-          final l = s < 0
-              ? 0.0
-              : s > 1
-              ? 1.0
-              : s;
-          out[i] =
-              0xFF000000 |
-              (blue * l).toInt() << 16 |
-              (green * l).toInt() << 8 |
-              (red * l).toInt();
+          out[i] = tones[_tone(s)];
           ids[i] = id;
         }
       }
@@ -1024,7 +1026,15 @@ class CadSceneRenderer {
         two(top >>> 8 & mask, under >>> 8 & mask) << 8;
   }
 
+  /// How far a line drawn by hand misses: somewhere from -1 to 1, the same
+  /// every time for the same [seed].
+  static double _slip(int seed) {
+    final s = (seed * 7919 + 104729) % 65521;
+    return (s * 31 % 65521) / 32760.5 - 1;
+  }
+
   /// Draws lines [from] to [to] of [l]. Those with no [id] can't be picked.
+  /// With a [stroke] other than 0, as that stroke of a hand would go.
   void _lines(
     Float64List l,
     int from,
@@ -1032,6 +1042,7 @@ class CadSceneRenderer {
     int id,
     int pixel, {
     required bool hide,
+    int stroke = 0,
   }) {
     final m = _m;
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
@@ -1067,6 +1078,19 @@ class CadSceneRenderer {
         dx = ends[3] - ax;
         dy = ends[4] - ay;
         dz = ends[5] - az;
+      }
+      if (stroke > 0) {
+        final long = math.sqrt(dx * dx + dy * dy);
+        // The pieces of a curve are too short to go astray one by one.
+        final off = long < 12 * wide ? 0.0 : 1.3 * wide;
+        final over = long < 12 * wide ? 0.0 : math.min(0.05, 9 * wide / long);
+        final seed = i ~/ 6 * 4 + stroke * 2;
+        ax += _slip(seed) * off - dx * over;
+        ay += _slip(seed + 1) * off - dy * over;
+        dx = dx * (1 + 2 * over) + _slip(seed + 2) * off;
+        dy = dy * (1 + 2 * over) + _slip(seed + 3) * off;
+        az -= dz * over;
+        dz *= 1 + 2 * over;
       }
       ax -= shift;
       ay -= shift;

@@ -1,0 +1,76 @@
+/// How a 3D view or a viewport shows parts, after the visual styles nanoCAD
+/// and AutoCAD come with.
+enum CadViewStyle {
+  /// Every edge, with nothing covering another.
+  wireframe,
+
+  /// Just the edges that nothing covers.
+  hidden,
+
+  /// Faces lit from over the viewer's shoulder.
+  shaded,
+  shadedWithEdges,
+
+  /// Shaded with a shine, like metal. Files don't give the materials.
+  realistic,
+
+  /// From a cold tone to a warm one rather than from dark to light, which
+  /// shows more of the form.
+  conceptual,
+
+  /// Shaded in one grey, whatever the colours, with edges.
+  shadesOfGray,
+
+  /// See-through faces, with every edge.
+  xRay,
+
+  /// [hidden], as if drawn by hand.
+  sketchy;
+
+  /// Whether nothing covers anything.
+  bool get isWireframe => this == wireframe;
+
+  /// Whether faces only cover what is behind them, in the colour of the
+  /// background.
+  bool get isBlank => this == hidden || this == sketchy;
+
+  /// Whether faces are coloured in.
+  bool get isLit => !isWireframe && !isBlank;
+
+  bool get hasEdges => this != shaded && this != realistic;
+
+  /// How solid faces are, up to 1.
+  double get faceOpacity => this == xRay ? 0.4 : 1;
+
+  /// What a face of [color] shows as (both 0xRRGGBB) where [light] of up to
+  /// 1 falls on it.
+  int lit(int color, double light) {
+    final s = light < 0
+        ? 0.0
+        : light > 1
+        ? 1.0
+        : light;
+    final r = color >> 16 & 0xFF, g = color >> 8 & 0xFF, b = color & 0xFF;
+    switch (this) {
+      case shadesOfGray:
+        return _rgb(208 * s, 208 * s, 208 * s);
+      case conceptual:
+        // Gooch shading: a cold colour, a warm one, and some of its own.
+        final t = s < 0.25 ? 0.0 : (s - 0.25) / 0.75;
+        double mix(int own, double cold, double warm) =>
+            (cold + 0.35 * own) * (1 - t) + (warm + 0.6 * own) * t;
+        return _rgb(mix(r, 10, 95), mix(g, 25, 85), mix(b, 110, 30));
+      case realistic:
+        final near = s < 0.72 ? 0.0 : (s - 0.72) / 0.28;
+        final shine = 110 * near * near;
+        return _rgb(r * s + shine, g * s + shine, b * s + shine);
+      default:
+        return _rgb(r * s, g * s, b * s);
+    }
+  }
+
+  static int _rgb(double r, double g, double b) {
+    int part(double v) => v >= 255 ? 255 : v.round();
+    return part(r) << 16 | part(g) << 8 | part(b);
+  }
+}

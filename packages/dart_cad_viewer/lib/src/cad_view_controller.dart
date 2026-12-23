@@ -437,6 +437,32 @@ class CadViewController extends ChangeNotifier {
     );
   }
 
+  /// The viewports that [setViewportStyle] changes: the one being worked in,
+  /// or those selected on the sheet, or the only one there.
+  List<CadViewport> get viewportsToStyle {
+    if (layout == null) return const [];
+    if (_inside case final v?) return [v];
+    final all = _sheetEntities.whereType<CadViewport>().skip(1).toList();
+    final chosen = [
+      for (final v in all)
+        if (_selection.any((e) => identical(e, v))) v,
+    ];
+    return chosen.isEmpty && all.length == 1 ? all : chosen;
+  }
+
+  /// Shows the parts in [viewportsToStyle] in [style].
+  void setViewportStyle(CadViewStyle style, {String? label}) {
+    label ??= strings.entityViewport;
+    if (_inside case final v?) {
+      return _replaceInside(copyViewport(v, style: style), label);
+    }
+    final views = viewportsToStyle;
+    if (views.isEmpty) return;
+    replaceEntities({
+      for (final v in views) v: copyViewport(v, style: style),
+    }, label: label);
+  }
+
   /// Whether zooming and panning in the viewport moves the sheet instead of
   /// changing what the viewport shows.
   bool get activeViewportLocked => _inside?.locked ?? false;
