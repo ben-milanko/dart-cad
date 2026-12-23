@@ -34,6 +34,7 @@ import 'layout_menu.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
+import 'photo_page.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'scene_pane.dart';
@@ -322,6 +323,7 @@ class _ViewerPageState extends State<ViewerPage> {
           for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
           for (final t in SheetTool.values) t.command: () => _sheetTool(t),
           'SKETCH': _sketchNewPart,
+          for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
           'LC': _lasercut,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
@@ -728,6 +730,47 @@ class _ViewerPageState extends State<ViewerPage> {
     await _showSheetMetal(c, null);
   }
 
+  /// Traces a flat part from a photo, for a new sheet metal part or as lines
+  /// in the drawing.
+  Future<void> _tracePhoto() async {
+    final c = _controller;
+    if (c == null) return;
+    final traced = await Navigator.of(context).push(
+      MaterialPageRoute<PhotoResult>(builder: (context) => const PhotoPage()),
+    );
+    if (traced == null || !mounted || _controller != c) return;
+    final units = c.drawing.units;
+    if (!traced.makePart) {
+      final by = unitsPerMm(units);
+      final loops = [
+        for (final loop in traced.loops)
+          [
+            for (final v in loop)
+              CadPolylineVertex(v.x * by, v.y * by, bulge: v.bulge),
+          ],
+      ];
+      final props = CadEntityProps(layer: c.currentLayer);
+      _placeBeside(c, loops.first, [
+        for (final loop in loops)
+          CadPolyline(props, vertices: loop, closed: true),
+      ], label: _l.photoTitle);
+      _focusCanvas();
+      return;
+    }
+    if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
+      if (!await _confirmDiscard(always: true)) return;
+      if (!mounted || _controller != c) return;
+    }
+    final drawn = await _sketchPart(
+      units,
+      from: Sketch.fromLoops(traced.loops).scaled(unitsPerMm(units)),
+      thickness: traced.thickness,
+    );
+    if (drawn == null || !mounted || _controller != c) return;
+    _part = drawn;
+    await _showSheetMetal(c, null);
+  }
+
   /// Lasercut files are made from the drawing, which can hold many parts. The
   /// other tools open one part.
   Future<void> _sheetTool(SheetTool t) =>
@@ -790,18 +833,25 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  /// A new part from a sketch drawn from nothing, or null.
-  Future<SheetMetalModel?> _sketchPart(CadUnits units) async {
+  /// A new part from a sketch drawn from nothing, or [from] one, or null.
+  /// [thickness] is in millimetres.
+  Future<SheetMetalModel?> _sketchPart(
+    CadUnits units, {
+    Sketch? from,
+    double thickness = 2,
+  }) async {
     SheetMetalModel? made;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SketchPage(
-          model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
-            ..tool = SketchTool.rectangle,
+          model: SketchModel(
+            from ?? Sketch.empty,
+            unitsPerMm: unitsPerMm(units),
+          )..tool = from == null ? SketchTool.rectangle : SketchTool.select,
           startHint: _l.sketchHintNew,
           onFinish: (s) {
             try {
-              made = SheetMetalModel.fromSketch(s, units);
+              made = SheetMetalModel.fromSketch(s, units, thickness: thickness);
               return null;
             } on SheetMetalException catch (e) {
               return e.message;
@@ -883,25 +933,15 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  /// Adds [flat] to the right of everything in the drawing, selected.
   void _placeFlat(CadViewController c, FlatPattern flat) {
     final d = c.drawing;
-    final used = c.displayList.bounds;
-    final size = CadBounds();
-    for (final v in flattenLoop(flat.outline)) {
-      size.add(v.x, v.y);
-    }
-    final m = used.isEmpty
-        ? CadTransforms.move(-size.minX, -size.minY)
-        : CadTransforms.move(
-            used.maxX + size.width * 0.1 - size.minX,
-            used.minY - size.minY,
-          );
-    final out = [for (final e in flat.entities()) transformEntity(e, m)];
-    final layers = {for (final e in out) e.props.layer};
-    c.session.change(
-      c.entities,
-      add: out,
+    final entities = flat.entities();
+    final layers = {for (final e in entities) e.props.layer};
+    _placeBeside(
+      c,
+      flat.outline,
+      entities,
+      label: _l.sheetPlaceFlat,
       define: CadDefinitions(
         layers: [
           for (final l in FlatPattern.layers)
@@ -912,8 +952,31 @@ class _ViewerPageState extends State<ViewerPage> {
             FlatPattern.dashed(unitsPerMm(d.units)),
         ],
       ),
-      label: _l.sheetPlaceFlat,
     );
+  }
+
+  /// Adds [entities], which [outline] goes round, to the right of everything
+  /// in the drawing, selected.
+  void _placeBeside(
+    CadViewController c,
+    Loop outline,
+    Iterable<CadEntity> entities, {
+    required String label,
+    CadDefinitions define = const CadDefinitions(),
+  }) {
+    final used = c.displayList.bounds;
+    final size = CadBounds();
+    for (final v in flattenLoop(outline)) {
+      size.add(v.x, v.y);
+    }
+    final m = used.isEmpty
+        ? CadTransforms.move(-size.minX, -size.minY)
+        : CadTransforms.move(
+            used.maxX + size.width * 0.1 - size.minX,
+            used.minY - size.minY,
+          );
+    final out = [for (final e in entities) transformEntity(e, m)];
+    c.session.change(c.entities, add: out, define: define, label: label);
     c.select(out);
     c.zoomExtents();
   }
@@ -2164,6 +2227,11 @@ class _ViewerPageState extends State<ViewerPage> {
         leadingIcon: const Icon(Icons.content_cut, size: 18),
         onPressed: _lasercut,
         child: Text('${_l.lasercutMenu} (LC)'),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.photo_outlined, size: 18),
+        onPressed: _tracePhoto,
+        child: Text('${_l.photoTitle} (PT)'),
       ),
     ],
     builder: (context, menu, _) => IconButton(
