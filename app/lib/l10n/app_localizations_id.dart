@@ -1535,4 +1535,153 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Profil menentukan panjang dan tekukannya.';
+
+  @override
+  String get assembly => 'Rakitan';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Komponen $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Tidak ada komponen 3D dalam gambar ini.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count komponen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Pilih';
+
+  @override
+  String get assemblyDrag => 'Seret';
+
+  @override
+  String get assemblyFit => 'Pasang';
+
+  @override
+  String get assemblySelectHint =>
+      'Klik komponen untuk memilihnya. Tahan Shift untuk menambah yang lain.';
+
+  @override
+  String get assemblyDragHint =>
+      'Seret komponen untuk menggesernya di sepanjang muka tempat Anda memegangnya.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Klik muka, lubang, atau tepi pada komponen yang akan dipindahkan.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Klik tempat tujuannya pada komponen lain. $part akan dipindahkan.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'Itu tidak bisa dilakukan bersama pemasangan sebelumnya.';
+
+  @override
+  String get assemblyDistance => 'Jarak di antaranya';
+
+  @override
+  String get assemblyFlip => 'Balik';
+
+  @override
+  String get assemblyNoneSelected => 'Tidak ada komponen dipilih';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count komponen dipilih',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Pindahkan';
+
+  @override
+  String get assemblyAngle => 'Sudut';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Putar terhadap $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Putar';
+
+  @override
+  String get assemblyCopies => 'Salinan berderet';
+
+  @override
+  String get assemblyCount => 'Jumlah salinan';
+
+  @override
+  String get assemblySpacing => 'Jarak antarsalinan';
+
+  @override
+  String get assemblyCopy => 'Salin';
+
+  @override
+  String get assemblyCheck => 'Periksa';
+
+  @override
+  String get assemblyClashes => 'Periksa tabrakan';
+
+  @override
+  String get assemblyNoClash => 'Tidak ada komponen yang tumpang tindih.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasang komponen tumpang tindih',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count komponen memiliki celah pada permukaannya, jadi hasil pemeriksaannya tidak pasti.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Kedalaman minimal $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'Daftar komponen';
+
+  @override
+  String get assemblyItem => 'No.';
+
+  @override
+  String get assemblyName => 'Nama';
+
+  @override
+  String get assemblyQuantity => 'Jumlah';
+
+  @override
+  String get assemblySize => 'Ukuran keseluruhan';
+
+  @override
+  String get assemblyCopyList => 'Salin sebagai teks';
 }

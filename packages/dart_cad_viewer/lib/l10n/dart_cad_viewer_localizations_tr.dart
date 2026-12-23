@@ -1854,4 +1854,84 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'Bu nesnelere değen böyle bir daire yok.';
+
+  @override
+  String get commandExtrude => 'Ekstrüde et';
+
+  @override
+  String get commandRevolve => 'Döndürerek oluştur';
+
+  @override
+  String get commandSweep => 'Süpür';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Bir konturu yükselterek katı oluşturur';
+
+  @override
+  String get helpRevolve =>
+      'Bir konturu eksen etrafında döndürerek katı oluşturur';
+
+  @override
+  String get helpSweep => 'Bir konturu yol boyunca götürerek katı oluşturur';
+
+  @override
+  String get helpLoft => 'Üst üste duran konturlar arasında katı oluşturur';
+
+  @override
+  String get keywordTaper => 'Koniklik';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Ekstrüzyon yüksekliğini belirtin <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Koniklik açısını belirtin <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Eksenin başlangıcını belirtin';
+
+  @override
+  String get promptAxisEnd => 'Eksenin sonunu belirtin';
+
+  @override
+  String get promptAxisObject => 'Eksen olarak bir çizgi seçin';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Dönme açısını belirtin <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Süpürme yolunu seçin';
+
+  @override
+  String get notePathUnsupported =>
+      'Yol bir çizgi, yay, daire veya 2B çoklu çizgi olabilir.';
+
+  @override
+  String get promptLoftSection =>
+      'Kapalı konturları aşağıdan yukarıya seçin (bitince Enter)';
+
+  @override
+  String get promptLoftTip => 'Katının bittiği noktayı belirtin';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return '$number. konturun öncekinin üzerindeki yüksekliğini belirtin <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Kapalı bir kontur gerekli: daire, kapalı çoklu çizgi veya birleşen çizgi ve yaylar.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Katı oluşturulamıyor: $reason';
+  }
 }

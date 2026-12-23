@@ -1798,6 +1798,82 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => '没有这样的圆与这些对象相切。';
+
+  @override
+  String get commandExtrude => '拉伸';
+
+  @override
+  String get commandRevolve => '旋转成体';
+
+  @override
+  String get commandSweep => '扫掠';
+
+  @override
+  String get commandLoft => '放样';
+
+  @override
+  String get helpExtrude => '将轮廓向上拉伸成实体';
+
+  @override
+  String get helpRevolve => '将轮廓绕轴旋转成实体';
+
+  @override
+  String get helpSweep => '将轮廓沿路径移动成实体';
+
+  @override
+  String get helpLoft => '在上下排列的轮廓之间创建实体';
+
+  @override
+  String get keywordTaper => '锥度';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return '指定拉伸高度 <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return '指定锥度角 <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => '指定轴的起点';
+
+  @override
+  String get promptAxisEnd => '指定轴的端点';
+
+  @override
+  String get promptAxisObject => '选择一条直线作为轴';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return '指定绕轴旋转的角度 <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => '选择扫掠路径';
+
+  @override
+  String get notePathUnsupported => '路径可以是直线、圆弧、圆或二维多段线。';
+
+  @override
+  String get promptLoftSection => '从下到上选择闭合轮廓（完成后按 Enter）';
+
+  @override
+  String get promptLoftTip => '指定实体收尾的点';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return '指定轮廓 $number 高出前一个轮廓的距离 <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline => '需要闭合轮廓：圆、闭合多段线，或首尾相接的直线和圆弧。';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return '无法创建实体：$reason';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3590,4 +3666,80 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteNoTangentCircle => '沒有這樣的圓與這些物件相切。';
+
+  @override
+  String get commandExtrude => '擠出';
+
+  @override
+  String get commandRevolve => '迴轉';
+
+  @override
+  String get commandSweep => '掃掠';
+
+  @override
+  String get commandLoft => '斷面混成';
+
+  @override
+  String get helpExtrude => '將輪廓向上擠出成實體';
+
+  @override
+  String get helpRevolve => '將輪廓繞軸迴轉成實體';
+
+  @override
+  String get helpSweep => '將輪廓沿路徑移動成實體';
+
+  @override
+  String get helpLoft => '在上下排列的輪廓之間建立實體';
+
+  @override
+  String get keywordTaper => '錐度';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return '指定擠出高度 <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return '指定錐度角 <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => '指定軸的起點';
+
+  @override
+  String get promptAxisEnd => '指定軸的終點';
+
+  @override
+  String get promptAxisObject => '選取一條線作為軸';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return '指定繞軸迴轉的角度 <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => '選取掃掠路徑';
+
+  @override
+  String get notePathUnsupported => '路徑可以是線、弧、圓或 2D 聚合線。';
+
+  @override
+  String get promptLoftSection => '由下往上選取封閉輪廓（完成後按 Enter）';
+
+  @override
+  String get promptLoftTip => '指定實體收尾的點';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return '指定輪廓 $number 高出前一個輪廓的距離 <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline => '需要封閉輪廓：圓、封閉聚合線，或首尾相接的線和弧。';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return '無法建立實體：$reason';
+  }
 }

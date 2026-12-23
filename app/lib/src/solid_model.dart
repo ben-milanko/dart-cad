@@ -3,9 +3,8 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
-
-import 'outlines.dart';
 
 /// Outlines from a drawing to make solids from, and the line to turn them
 /// about, moved so that their lower left corner is at zero.
@@ -242,7 +241,7 @@ class SolidModel extends ChangeNotifier {
               SolidSize.length => 60 * mm,
               SolidSize.width || SolidSize.height => 40 * mm,
               SolidSize.radius => 20 * mm,
-              SolidSize.topRadius => 0,
+              SolidSize.topRadius || SolidSize.taper => 0,
               SolidSize.tube || SolidSize.distance => 5 * mm,
               SolidSize.angle => 2 * math.pi,
             },
@@ -256,7 +255,7 @@ class SolidModel extends ChangeNotifier {
     for (final o in sketch.outlines)
       SolidFeature(
         kind: SolidKind.extrusion,
-        sizes: {SolidSize.height: 10 * unitsPerMm(units)},
+        sizes: {SolidSize.height: 10 * unitsPerMm(units), SolidSize.taper: 0},
         outline: o.outline,
         holes: o.holes,
       ),

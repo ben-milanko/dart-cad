@@ -1521,4 +1521,149 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'โพรไฟล์กำหนดความยาวและการพับ';
+
+  @override
+  String get assembly => 'การประกอบ';
+
+  @override
+  String assemblyPart(int number) {
+    return 'ชิ้นส่วน $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'แบบนี้ไม่มีชิ้นส่วน 3 มิติ';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ชิ้นส่วน $count ชิ้น',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'เลือก';
+
+  @override
+  String get assemblyDrag => 'ลาก';
+
+  @override
+  String get assemblyFit => 'ประกบ';
+
+  @override
+  String get assemblySelectHint =>
+      'คลิกชิ้นส่วนเพื่อเลือก กด Shift ค้างไว้เพื่อเลือกเพิ่ม';
+
+  @override
+  String get assemblyDragHint => 'ลากชิ้นส่วนเพื่อเลื่อนไปตามผิวหน้าที่จับ';
+
+  @override
+  String get assemblyFitFirst => 'คลิกผิวหน้า รู หรือขอบบนชิ้นส่วนที่จะย้าย';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'คลิกตำแหน่งปลายทางบนชิ้นส่วนอื่น $part จะถูกย้าย';
+  }
+
+  @override
+  String get assemblyRefused => 'ทำไม่ได้เมื่อรวมกับการประกบก่อนหน้า';
+
+  @override
+  String get assemblyDistance => 'ระยะห่างระหว่างกัน';
+
+  @override
+  String get assemblyFlip => 'พลิกกลับ';
+
+  @override
+  String get assemblyNoneSelected => 'ไม่ได้เลือกชิ้นส่วน';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เลือกชิ้นส่วน $count ชิ้น',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'ย้าย';
+
+  @override
+  String get assemblyAngle => 'มุม';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'หมุนรอบแกน $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'หมุน';
+
+  @override
+  String get assemblyCopies => 'สำเนาเรียงเป็นแถว';
+
+  @override
+  String get assemblyCount => 'จำนวนสำเนา';
+
+  @override
+  String get assemblySpacing => 'ระยะห่าง';
+
+  @override
+  String get assemblyCopy => 'คัดลอก';
+
+  @override
+  String get assemblyCheck => 'ตรวจสอบ';
+
+  @override
+  String get assemblyClashes => 'ตรวจหาการชนกัน';
+
+  @override
+  String get assemblyNoClash => 'ไม่มีชิ้นส่วนซ้อนทับกัน';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ชิ้นส่วนซ้อนทับกัน $count คู่',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ชิ้นส่วน $count ชิ้นมีช่องว่างบนพื้นผิว ผลการตรวจจึงไม่แน่นอน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'ลึกอย่างน้อย $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'รายการชิ้นส่วน';
+
+  @override
+  String get assemblyItem => 'ลำดับ';
+
+  @override
+  String get assemblyName => 'ชื่อ';
+
+  @override
+  String get assemblyQuantity => 'จำนวน';
+
+  @override
+  String get assemblySize => 'ขนาดโดยรวม';
+
+  @override
+  String get assemblyCopyList => 'คัดลอกเป็นข้อความ';
 }

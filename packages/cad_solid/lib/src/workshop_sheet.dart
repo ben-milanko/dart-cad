@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'drawing_view.dart';
 import 'flat_pattern.dart';
 import 'mesh.dart';
+import 'openings.dart';
 import 'part_source.dart';
 import 'profile.dart';
 import 'projection.dart';
@@ -549,17 +550,96 @@ class _Composer {
       turn++;
     }
 
+    // Holes of another shape, by how far they reach.
+    final seen = <CadVec3>[
+      for (final e in drawn)
+        if (e.props.layer == DrawingView.visibleLayer)
+          ...switch (e) {
+            CadLine() => [e.start, e.end],
+            CadArc() => [
+              for (final t in [e.startAngle, e.endAngle])
+                e.center + CadVec3(math.cos(t), math.sin(t)) * e.radius,
+            ],
+            _ => const <CadVec3>[],
+          },
+    ];
+    final near = 1e-4 * u;
+    final cuts = [
+      for (final b in openings(mesh, view.direction.frame))
+        // Its lowest corner and its highest show, so nothing covers it.
+        if ([b.minX, b.maxX].every(
+              (x) => seen.any(
+                (q) =>
+                    (q.x - x).abs() < near &&
+                    q.y > b.minY - near &&
+                    q.y < b.maxY + near,
+              ),
+            ) ||
+            [b.minY, b.maxY].every(
+              (y) => seen.any(
+                (q) =>
+                    (q.y - y).abs() < near &&
+                    q.x > b.minX - near &&
+                    q.x < b.maxX + near,
+              ),
+            ))
+          b,
+    ];
+    final alike = <(int, int), List<CadBounds>>{};
+    for (final b in cuts) {
+      (alike[((b.width / u * 1e4).round(), (b.height / u * 1e4).round())] ??=
+              [])
+          .add(b);
+    }
+    for (final same in alike.values) {
+      final b = same.reduce(
+        (a, b) => a.maxX + a.maxY >= b.maxX + b.maxY ? a : b,
+      );
+      final text = same.length == 1 ? '' : '${same.length}x <>';
+      // Below and to the left, where text that has no room between the
+      // arrows goes different ways.
+      final corner = at(CadVec3(b.minX, b.minY));
+      _dimension(
+        CadDimensionKind.linear,
+        [corner, at(CadVec3(b.maxX, b.minY)), corner - const CadVec3(0, 4)],
+        scale,
+        text: text,
+      );
+      _dimension(
+        CadDimensionKind.linear,
+        [corner, at(CadVec3(b.minX, b.maxY)), corner - const CadVec3(4, 0)],
+        scale,
+        text: text,
+        upright: true,
+      );
+    }
+
     final columns = _chain(
-      [for (final h in holes) h.center.x],
+      [
+        for (final h in holes) h.center.x,
+        for (final b in cuts) b.minX + b.width / 2,
+      ],
       size.minX,
       size.maxX,
     );
     final rows = _chain(
-      [for (final h in holes) h.center.y],
+      [
+        for (final h in holes) h.center.y,
+        for (final b in cuts) b.minY + b.height / 2,
+      ],
       size.minY,
       size.maxY,
     );
+    var above = false;
     for (final (a, b, text) in columns) {
+      final middle = CadVec3(
+        (at(CadVec3(a, 0)).x + at(CadVec3(b, 0)).x) / 2,
+        y - 6,
+      );
+      final shift = text.isEmpty
+          ? _aside((b - a) * k, (b - a) / u, above)
+          : null;
+      above = shift != null && shift > 0;
       _dimension(
         CadDimensionKind.linear,
         [
@@ -569,9 +649,19 @@ class _Composer {
         ],
         scale,
         text: text,
+        textAt: shift == null ? null : middle + CadVec3(0, shift),
       );
     }
+    above = false;
     for (final (a, b, text) in rows) {
+      final middle = CadVec3(
+        x - 5,
+        (at(CadVec3(0, a)).y + at(CadVec3(0, b)).y) / 2,
+      );
+      final shift = text.isEmpty
+          ? _aside((b - a) * k, (b - a) / u, above)
+          : null;
+      above = shift != null && shift > 0;
       _dimension(
         CadDimensionKind.linear,
         [
@@ -582,6 +672,7 @@ class _Composer {
         scale,
         text: text,
         upright: true,
+        textAt: shift == null ? null : middle - CadVec3(shift, 0),
       );
     }
     // The depth is the same above and beside the front view.
@@ -625,6 +716,17 @@ class _Composer {
         textAt: center - way * 8,
       );
     }
+  }
+
+  /// Where the text of a dimension in a row goes when [room] mm is too short
+  /// for it and the arrows: this far to the side of its line. On the usual
+  /// side, or on the other one when it would run into the one before, which
+  /// is already on the [usual] side.
+  static double? _aside(double room, double size, bool usual) {
+    final wide = approximateTextWidth(_number(size)) * _text;
+    if (room > wide + 6.5) return null;
+    const off = _text * 0.75;
+    return room > wide + 1 || !usual ? off : -off;
   }
 
   /// The gaps between [stops] on the way from [from] to [to], leaving out
@@ -678,13 +780,13 @@ class _Composer {
       _dimension(CadDimensionKind.linear, [
         a,
         CadVec3(x + size.width * k, y),
-        CadVec3(x, y - 6 - 6.5 * below),
+        CadVec3(x, y - 6 - 8 * below),
       ], scale);
     }
     if (up) {
       _dimension(
         CadDimensionKind.linear,
-        [a, CadVec3(x, y + size.height * k), CadVec3(x - 5 - 6.5 * beside, y)],
+        [a, CadVec3(x, y + size.height * k), CadVec3(x - 5 - 8 * beside, y)],
         scale,
         upright: true,
       );

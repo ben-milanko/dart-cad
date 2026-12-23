@@ -36,7 +36,7 @@ void main() {
   void click(CadViewController c, double x, double y) =>
       c.tapAt(c.toScreen(Offset(x, y)));
 
-  CadHatch last(CadViewController c) => c.entities.last as CadHatch;
+  CadHatch last(CadViewController c) => c.entities.whereType<CadHatch>().last;
 
   testWidgets('a click hatches the area around it, and the next another', (
     t,
@@ -66,10 +66,15 @@ void main() {
     c.enter();
     expect(c.command, isNull);
 
+    // Behind what is around it, so that nothing gets covered.
+    expect(c.entities.indexOf(h), 0);
+    final hole = c.entities.whereType<CadCircle>().single;
+    expect(c.entities.indexOf(last(c)), c.entities.indexOf(hole) - 1);
+
     // Dragging a corner takes the hatch with it.
-    c.select([c.entities[3], h]);
+    c.select([hole, h]);
     c.replaceEntity(
-      c.entities[3],
+      hole,
       const CadCircle(CadEntityProps(), center: CadVec3(50, 25), radius: 5),
     );
     expect(c.selection, hasLength(2));
@@ -79,7 +84,8 @@ void main() {
     c.setLayerVisible('Off', true);
     c.runCommand('H');
     c.commandInput('20,5');
-    expect(last(c).boundary, contains(same(c.entities[4])));
+    final third = c.entities.whereType<CadHatch>().elementAt(1);
+    expect(third.boundary, contains(same(c.entities.last)));
   });
 
   testWidgets('says where the gap is', (t) async {
@@ -152,12 +158,12 @@ void main() {
     c.enter();
     final d = readDxf(encodeDxf(c.drawing));
     final s = CadEditSession(d);
-    double area() => areaOf(d.modelSpace.last)!.area;
+    double area() => areaOf(d.modelSpace.first)!.area;
     expect(area(), closeTo(4000 - 314.159, 1e-2));
     s.change(
       d.modelSpace,
       replace: {
-        d.modelSpace[3]: const CadCircle(
+        d.modelSpace.last: const CadCircle(
           CadEntityProps(),
           center: CadVec3(50, 25),
           radius: 5,

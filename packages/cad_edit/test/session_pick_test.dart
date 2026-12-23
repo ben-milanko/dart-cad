@@ -63,6 +63,20 @@ void main() {
       expect(ms, [a, a2, e]);
     });
 
+    test('adding behind something', () {
+      final d = line(1, 1, 2, 2), e = line(5, 5, 6, 6);
+      final b2 = line(9, 9, 8, 8);
+      s.change(ms, remove: [a], replace: {b: b2}, add: [d, e], behind: [c, b]);
+      expect(ms, [d, e, b2, c]);
+      s.undo();
+      expect(ms, [a, b, c]);
+      s.redo();
+      expect(ms, [d, e, b2, c]);
+      // What isn't there has nothing behind it.
+      s.change(ms, add: [a], behind: [b]);
+      expect(ms, [d, e, b2, c, a]);
+    });
+
     test('removing first and last, undone in any order', () {
       s.change(ms, remove: [a, c]);
       expect(ms, [b]);
@@ -202,6 +216,52 @@ void main() {
         () => s2.entitiesOf(const CadLayout('x', block: 'missing')),
         throwsStateError,
       );
+    });
+
+    test('edits reach what stands in for a text in a view', () {
+      CadText text(double x, double height, {CadVec3? align}) => CadText(
+        const CadEntityProps(),
+        text: 'T',
+        position: CadVec3(x, 0),
+        height: height,
+        alignPoint: align,
+      );
+      final note = text(10, 2), large = text(15, 4);
+      final model = <CadEntity>[a, note];
+      final view = CadBlock(
+        'view',
+        entities: [a, large],
+        viewOf: 'model',
+        standIns: Map.identity()..[note] = large,
+      );
+      final s2 = CadEditSession(
+        CadDrawing(
+          modelSpace: model,
+          blocks: {
+            'model': CadBlock('model', entities: model),
+            'view': view,
+          },
+        ),
+      );
+      CadText seen() => view.entities.last as CadText;
+
+      // As far from the text, and as much larger, as it was.
+      final moved = text(20, 3, align: const CadVec3(21, 1));
+      s2.change(model, replace: {note: moved});
+      expect(seen().position, const CadVec3(25, 0));
+      expect(seen().alignPoint, const CadVec3(26, 1));
+      expect(seen().height, 6);
+      final again = text(30, 1);
+      s2.change(model, replace: {moved: again});
+      expect(seen().position, const CadVec3(35, 0));
+      expect(seen().height, 2);
+      s2.change(model, remove: [again]);
+      expect(view.entities, [same(a)]);
+      while (s2.undo()) {}
+      expect(view.entities, [same(a), same(large)]);
+      // Something else in its place is shown as it is.
+      s2.change(model, replace: {note: b});
+      expect(view.entities, [same(a), same(b)]);
     });
 
     test('edits reach views of the space, less their hidden layers', () {
