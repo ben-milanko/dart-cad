@@ -821,6 +821,44 @@ void main() {
       expect(hit.normal, const CadVec3(0, 1));
     });
 
+    test('a piece of a picture is as the whole one is there', () {
+      final d = CadDrawing(
+        blocks: {'P': _plate('P', 60, 10)},
+        modelSpace: [
+          const CadInsert(_red, block: 'P', position: CadVec3(20, 20)),
+          _line(const CadVec3(0, 0), const CadVec3(100, 100, 40)),
+        ],
+      );
+      final s = CadScene.of(d);
+      for (final eye in [null, 100.0]) {
+        final r = CadSceneRenderer(s);
+        final whole = r.render(_above(s), 100, 100, eye: eye);
+        final pixels = Uint8List.fromList(whole.pixels);
+        final hit = whole.pick(30.5, 40.5)!;
+        // 20 x 15 pixels from (25, 32).
+        final piece = r.render(
+          CadMatrix.translation(-25, -32) * _above(s),
+          20,
+          15,
+          eye: eye,
+          middle: (50 - 25, 50 - 32),
+        );
+        for (var y = 0; y < 15; y++) {
+          for (var x = 0; x < 20; x++) {
+            final a = (y * 20 + x) * 4, b = ((y + 32) * 100 + x + 25) * 4;
+            expect(
+              piece.pixels.sublist(a, a + 4),
+              pixels.sublist(b, b + 4),
+              reason: '$x, $y',
+            );
+          }
+        }
+        final same = piece.pick(5.5, 8.5)!;
+        expect(same.item, hit.item);
+        expect((same.point - hit.point).length, closeTo(0, 1e-6));
+      }
+    });
+
     test('a filled area', () {
       final d = CadDrawing(
         modelSpace: const [
