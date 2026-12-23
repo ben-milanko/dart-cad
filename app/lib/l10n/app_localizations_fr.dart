@@ -1767,9 +1767,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetOtherStep => 'Non modifiable ici';
 
   @override
-  String get sheetToolbar => 'Barre d\'outils de tôlerie';
-
-  @override
   String get snapNextPoint => 'Accrochage pour le point suivant';
 
   @override
@@ -2064,6 +2061,154 @@ class AppLocalizationsFr extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Gardez ce scan dans le même dossier que le dessin : $files';
   }
+
+  @override
+  String get ribbonHome => 'Accueil';
+
+  @override
+  String get ribbonInsert => 'Insertion';
+
+  @override
+  String get ribbonAnnotate => 'Annoter';
+
+  @override
+  String get ribbonView => 'Vue';
+
+  @override
+  String get ribbonOutput => 'Sortie';
+
+  @override
+  String get ribbonLayout => 'Présentation';
+
+  @override
+  String get ribbonBlock => 'Éditeur de blocs';
+
+  @override
+  String get ribbonCollapse => 'Réduire le ruban';
+
+  @override
+  String get ribbonExpand => 'Développer le ruban';
+
+  @override
+  String get ribbonSelection => 'Sélection';
+
+  @override
+  String get ribbonUtilities => 'Utilitaires';
+
+  @override
+  String get ribbonClipboard => 'Presse-papiers';
+
+  @override
+  String get ribbonMarkup => 'Marques';
+
+  @override
+  String get ribbonCombine => 'Combiner';
+
+  @override
+  String get ribbonEdges => 'Arêtes';
+
+  @override
+  String get ribbonNavigate => 'Naviguer';
+
+  @override
+  String get ribbonViewports => 'Fenêtres';
+
+  @override
+  String get toolPolarArray => 'Réseau polaire';
+
+  @override
+  String get toolDimLinear => 'Linéaire';
+
+  @override
+  String get toolDimAligned => 'Alignée';
+
+  @override
+  String get toolDimOrdinate => 'Ordonnée';
+
+  @override
+  String get toolDimContinue => 'Continue';
+
+  @override
+  String get toolDimBaseline => 'Ligne de base';
+
+  @override
+  String get toolLayerIsolate => 'Isoler les calques';
+
+  @override
+  String get toolLayerRestore => 'Restaurer les calques';
+
+  @override
+  String get toolLayerOff => 'Désactiver les calques';
+
+  @override
+  String get toolCopyClip => 'Copier dans le presse-papiers';
+
+  @override
+  String get toolList => 'Liste';
+
+  @override
+  String get toolCoordinates => 'Coordonnées';
+
+  @override
+  String get toolFind => 'Rechercher';
+
+  @override
+  String get toolNewLayout => 'Nouvelle présentation';
+
+  @override
+  String get toolModelSpace => 'Objet dans la fenêtre';
+
+  @override
+  String get toolFilletEdge => 'Raccorder l’arête';
+
+  @override
+  String get toolChamferEdge => 'Chanfreiner l’arête';
+
+  @override
+  String get ribbonBends => 'Plis';
+
+  @override
+  String get ribbonCutouts => 'Trous et emboutis';
+
+  @override
+  String get ribbonCustomize => 'Personnaliser le ruban';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Faites glisser les outils et les sections où vous voulez, ou double-cliquez sur un outil pour l’ajouter.';
+
+  @override
+  String get ribbonFindTool => 'Rechercher un outil';
+
+  @override
+  String get ribbonAdd => 'Ajouter au ruban';
+
+  @override
+  String get ribbonRemove => 'Retirer du ruban';
+
+  @override
+  String get ribbonLarge => 'Grand bouton';
+
+  @override
+  String get ribbonMoveUp => 'Monter';
+
+  @override
+  String get ribbonMoveDown => 'Descendre';
+
+  @override
+  String get ribbonNewTab => 'Nouvel onglet';
+
+  @override
+  String get ribbonNewGroup => 'Nouvelle section';
+
+  @override
+  String get ribbonShowTab => 'Afficher cet onglet';
+
+  @override
+  String get ribbonHideTab => 'Masquer cet onglet';
+
+  @override
+  String get ribbonReset => 'Rétablir le ruban standard';
 
   @override
   String get history3d => 'Pièces et historique';

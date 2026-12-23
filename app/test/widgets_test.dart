@@ -3,11 +3,9 @@ import 'dart:io';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart' as app;
-import 'package:dartcad/src/cad_icons.dart';
 import 'package:dartcad/src/info_dialog.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/text_prompt.dart';
-import 'package:dartcad/src/tool_palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 // The app only depends on shared_preferences; its platform interface
@@ -22,63 +20,6 @@ import 'package:shared_preferences_platform_interface/types.dart';
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
-  testWidgets('every glyph paints, and repaints on change', (t) async {
-    for (final color in [Colors.black, Colors.red]) {
-      await t.pumpWidget(
-        _host(
-          IconTheme(
-            data: IconThemeData(color: color),
-            child: Wrap(
-              children: [for (final g in CadGlyph.values) CadIcon(g, size: 32)],
-            ),
-          ),
-        ),
-      );
-    }
-    expect(find.byType(CadIcon), findsNWidgets(CadGlyph.values.length));
-    // Same glyph and colour: no repaint needed.
-    await t.pumpWidget(
-      _host(
-        const IconTheme(
-          data: IconThemeData(color: Colors.red),
-          child: CadIcon(CadGlyph.line, size: 32),
-        ),
-      ),
-    );
-    await t.pumpWidget(
-      _host(
-        const IconTheme(
-          data: IconThemeData(color: Colors.red),
-          child: CadIcon(CadGlyph.line, size: 32),
-        ),
-      ),
-    );
-    // No icon colour: falls back to the theme.
-    await t.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => IconTheme(
-            data: const IconThemeData(),
-            child: const CadIcon(CadGlyph.arc),
-          ),
-        ),
-      ),
-    );
-  });
-
-  testWidgets('palette items build glyph and Material icons', (t) async {
-    await t.pumpWidget(
-      _host(
-        Wrap(
-          children: [
-            for (final it in [...drawItems, ...modifyItems]) it.iconWidget(),
-          ],
-        ),
-      ),
-    );
-    expect(find.byType(CadIcon), findsNWidgets(13));
-  });
-
   testWidgets('drawing info lists facts and every message level', (t) async {
     final d = CadDrawing(
       format: CadFormat.dwg,
