@@ -749,6 +749,72 @@ abstract class DartCadViewerLocalizations {
   /// **'Move'**
   String get commandMove;
 
+  /// Name of the CUTCLIP command and its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get commandCut;
+
+  /// Name of the COPYBASE command, in menus: copies the selection to the clipboard, held by a point chosen first.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy with base point'**
+  String get commandCopyBase;
+
+  /// Name of the PASTECLIP command and its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get commandPaste;
+
+  /// Name of the PASTEORIG command, in menus: pastes at the coordinates copied from.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste to original coordinates'**
+  String get commandPasteOriginal;
+
+  /// Option of PASTECLIP: paste at the coordinates copied from.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get keywordOriginal;
+
+  /// Note when PASTECLIP has nothing to paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been copied'**
+  String get noteClipboardEmpty;
+
+  /// Command help (COPYCLIP).
+  ///
+  /// In en, this message translates to:
+  /// **'Copy objects to the clipboard'**
+  String get helpCopyclip;
+
+  /// Command help (CUTCLIP).
+  ///
+  /// In en, this message translates to:
+  /// **'Move objects to the clipboard'**
+  String get helpCutclip;
+
+  /// Command help (COPYBASE).
+  ///
+  /// In en, this message translates to:
+  /// **'Copy objects to the clipboard, held by a base point'**
+  String get helpCopybase;
+
+  /// Command help (PASTECLIP).
+  ///
+  /// In en, this message translates to:
+  /// **'Paste what was copied, at the pointer'**
+  String get helpPasteclip;
+
+  /// Command help (PASTEORIG).
+  ///
+  /// In en, this message translates to:
+  /// **'Paste what was copied, where it was'**
+  String get helpPasteorig;
+
   /// Modify command display name.
   ///
   /// In en, this message translates to:

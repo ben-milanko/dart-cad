@@ -333,6 +333,40 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandMove => 'मूव';
 
   @override
+  String get commandCut => 'काटें';
+
+  @override
+  String get commandCopyBase => 'आधार बिंदु के साथ कॉपी करें';
+
+  @override
+  String get commandPaste => 'पेस्ट';
+
+  @override
+  String get commandPasteOriginal => 'मूल निर्देशांकों पर पेस्ट करें';
+
+  @override
+  String get keywordOriginal => 'मूल';
+
+  @override
+  String get noteClipboardEmpty => 'कुछ भी कॉपी नहीं किया गया है';
+
+  @override
+  String get helpCopyclip => 'ऑब्जेक्ट क्लिपबोर्ड पर कॉपी करें';
+
+  @override
+  String get helpCutclip => 'ऑब्जेक्ट क्लिपबोर्ड पर ले जाएँ';
+
+  @override
+  String get helpCopybase =>
+      'आधार बिंदु के साथ ऑब्जेक्ट क्लिपबोर्ड पर कॉपी करें';
+
+  @override
+  String get helpPasteclip => 'कॉपी की गई चीज़ें पॉइंटर पर पेस्ट करें';
+
+  @override
+  String get helpPasteorig => 'कॉपी की गई चीज़ें उनकी मूल जगह पर पेस्ट करें';
+
+  @override
   String get commandCopy => 'कॉपी';
 
   @override

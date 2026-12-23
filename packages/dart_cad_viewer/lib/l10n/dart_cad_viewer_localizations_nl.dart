@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get commandMove => 'Verplaatsen';
 
   @override
+  String get commandCut => 'Knippen';
+
+  @override
+  String get commandCopyBase => 'Kopiëren met basispunt';
+
+  @override
+  String get commandPaste => 'Plakken';
+
+  @override
+  String get commandPasteOriginal => 'Plakken op oorspronkelijke coördinaten';
+
+  @override
+  String get keywordOriginal => 'Oorspronkelijk';
+
+  @override
+  String get noteClipboardEmpty => 'Er is niets gekopieerd';
+
+  @override
+  String get helpCopyclip => 'Objecten naar het klembord kopiëren';
+
+  @override
+  String get helpCutclip => 'Objecten naar het klembord verplaatsen';
+
+  @override
+  String get helpCopybase =>
+      'Objecten met een basispunt naar het klembord kopiëren';
+
+  @override
+  String get helpPasteclip => 'Plakken wat is gekopieerd, bij de aanwijzer';
+
+  @override
+  String get helpPasteorig => 'Plakken wat is gekopieerd, waar het was';
+
+  @override
   String get commandCopy => 'Kopiëren';
 
   @override
