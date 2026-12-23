@@ -2434,5 +2434,121 @@
   "noteNoTangentCircle": "No such circle touches these objects.",
   "@noteNoTangentCircle": {
     "description": "Note when no circle touches all the picked objects."
+  },
+  "commandExtrude": "Extrude",
+  "@commandExtrude": {
+    "description": "Name of the EXTRUDE command and of the solid it makes: an outline raised straight up."
+  },
+  "commandRevolve": "Revolve",
+  "@commandRevolve": {
+    "description": "Name of the REVOLVE command and of the solid it makes: an outline turned about an axis."
+  },
+  "commandSweep": "Sweep",
+  "@commandSweep": {
+    "description": "Name of the SWEEP command and of the solid it makes: an outline taken along a path."
+  },
+  "commandLoft": "Loft",
+  "@commandLoft": {
+    "description": "Name of the LOFT command and of the solid it makes: from one outline to others above it."
+  },
+  "helpExtrude": "Make a solid by raising an outline",
+  "@helpExtrude": {
+    "description": "Command list: what EXTRUDE does."
+  },
+  "helpRevolve": "Make a solid by turning an outline about an axis",
+  "@helpRevolve": {
+    "description": "Command list: what REVOLVE does."
+  },
+  "helpSweep": "Make a solid by taking an outline along a path",
+  "@helpSweep": {
+    "description": "Command list: what SWEEP does."
+  },
+  "helpLoft": "Make a solid between outlines above each other",
+  "@helpLoft": {
+    "description": "Command list: what LOFT does."
+  },
+  "keywordTaper": "Taper",
+  "@keywordTaper": {
+    "description": "Command option (EXTRUDE) and size of a solid: the angle its sides lean inwards by."
+  },
+  "promptExtrudeHeight": "Specify height of extrusion <{height}>",
+  "@promptExtrudeHeight": {
+    "description": "Command prompt (EXTRUDE). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "promptTaperAngle": "Specify angle of taper <{angle}>",
+  "@promptTaperAngle": {
+    "description": "Command prompt (EXTRUDE): how much the sides lean inwards. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptAxisStart": "Specify start of axis",
+  "@promptAxisStart": {
+    "description": "Command prompt (REVOLVE)."
+  },
+  "promptAxisEnd": "Specify end of axis",
+  "@promptAxisEnd": {
+    "description": "Command prompt (REVOLVE)."
+  },
+  "promptAxisObject": "Select a line as axis",
+  "@promptAxisObject": {
+    "description": "Command prompt (REVOLVE, Object option), and the note when something else is picked."
+  },
+  "promptRevolveAngle": "Specify angle of revolution <{angle}>",
+  "@promptRevolveAngle": {
+    "description": "Command prompt (REVOLVE). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptSweepPath": "Select the path to sweep along",
+  "@promptSweepPath": {
+    "description": "Command prompt (SWEEP)."
+  },
+  "notePathUnsupported": "A path can be a line, an arc, a circle or a 2D polyline.",
+  "@notePathUnsupported": {
+    "description": "Note when SWEEP is given another kind of object as its path."
+  },
+  "promptLoftSection": "Select closed outlines from the bottom up (Enter when done)",
+  "@promptLoftSection": {
+    "description": "Command prompt (LOFT), repeated until Enter. The first outline is at the bottom."
+  },
+  "promptLoftTip": "Specify point where the solid ends",
+  "@promptLoftTip": {
+    "description": "Command prompt (LOFT, Point option): the solid comes to a point there."
+  },
+  "promptLoftHeight": "Specify height of outline {number} above the one before <{distance}>",
+  "@promptLoftHeight": {
+    "description": "Command prompt (LOFT): the distance from the outline before. The value in <> is what Enter accepts.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNeedsOutline": "A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.",
+  "@noteNeedsOutline": {
+    "description": "Note when what is picked has no closed outline to make a solid from."
+  },
+  "noteSolidFailed": "The solid can't be made: {reason}",
+  "@noteSolidFailed": {
+    "description": "Note when a solid can't be made. The reason is a sentence in English.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1855,4 +1855,84 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'Không có đường tròn nào như vậy tiếp xúc với các đối tượng này.';
+
+  @override
+  String get commandExtrude => 'Đùn';
+
+  @override
+  String get commandRevolve => 'Xoay tròn';
+
+  @override
+  String get commandSweep => 'Quét';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Tạo khối đặc bằng cách nâng đường bao lên';
+
+  @override
+  String get helpRevolve => 'Tạo khối đặc bằng cách xoay đường bao quanh trục';
+
+  @override
+  String get helpSweep =>
+      'Tạo khối đặc bằng cách đưa đường bao dọc theo đường dẫn';
+
+  @override
+  String get helpLoft => 'Tạo khối đặc giữa các đường bao nằm chồng lên nhau';
+
+  @override
+  String get keywordTaper => 'Độ côn';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Chỉ định chiều cao đùn <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Chỉ định góc côn <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Chỉ định điểm đầu của trục';
+
+  @override
+  String get promptAxisEnd => 'Chỉ định điểm cuối của trục';
+
+  @override
+  String get promptAxisObject => 'Chọn một đường thẳng làm trục';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Chỉ định góc xoay tròn <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Chọn đường dẫn để quét';
+
+  @override
+  String get notePathUnsupported =>
+      'Đường dẫn có thể là đường thẳng, cung, đường tròn hoặc đa tuyến 2D.';
+
+  @override
+  String get promptLoftSection =>
+      'Chọn các đường bao kín từ dưới lên (Enter khi xong)';
+
+  @override
+  String get promptLoftTip => 'Chỉ định điểm kết thúc của khối';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Chỉ định chiều cao của đường bao $number so với đường trước <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Cần một đường bao kín: đường tròn, đa tuyến khép kín, hoặc các đường thẳng và cung nối nhau.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Không thể tạo khối đặc: $reason';
+  }
 }

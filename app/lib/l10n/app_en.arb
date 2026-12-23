@@ -1994,6 +1994,26 @@
   "@viewPerspective": {
     "description": "3D view, on or off: what is further away looks smaller."
   },
+  "sketchHintNew": "Draw a closed outline for a plate, or the open side view of a part to fold it from.",
+  "@sketchHintNew": {
+    "description": "Hint in the empty sketch a new sheet metal part starts from"
+  },
+  "sheetProfile": "Profile",
+  "@sheetProfile": {
+    "description": "Heading for the open side view a sheet metal part is folded from"
+  },
+  "sheetEditProfile": "Edit profile",
+  "@sheetEditProfile": {
+    "description": "Button that opens the sketch of a sheet metal part's profile"
+  },
+  "sheetProfileFlip": "Sheet on the other side of the line",
+  "@sheetProfileFlip": {
+    "description": "Switch for which side of its drawn profile the sheet metal is on"
+  },
+  "sheetProfileDrives": "The profile sets its length and bend.",
+  "@sheetProfileDrives": {
+    "description": "Shown for a flange whose sizes come from the part's profile"
+  },
   "visualStyle": "Visual style",
   "@visualStyle": {
     "description": "How 3D parts are shown (wireframe, shaded and so on): title of the list, label in the properties palette, and tooltip."

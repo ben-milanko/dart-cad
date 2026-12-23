@@ -1538,6 +1538,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewPerspective => 'منظور';
 
   @override
+  String get sketchHintNew =>
+      'ارسم محيطًا مغلقًا للوح، أو المنظر الجانبي المفتوح لقطعة لثنيها منه.';
+
+  @override
+  String get sheetProfile => 'المقطع';
+
+  @override
+  String get sheetEditProfile => 'تحرير المقطع';
+
+  @override
+  String get sheetProfileFlip => 'الصفيحة على الجانب الآخر من الخط';
+
+  @override
+  String get sheetProfileDrives => 'يحدد المقطع طولها وثنيتها.';
+
+  @override
   String get visualStyle => 'النمط المرئي';
 
   @override

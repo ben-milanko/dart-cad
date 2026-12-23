@@ -1538,6 +1538,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get viewPerspective => 'Перспектива';
 
   @override
+  String get sketchHintNew =>
+      'Начертите замкнутый контур пластины или открытый вид сбоку детали, которую нужно согнуть.';
+
+  @override
+  String get sheetProfile => 'Профиль';
+
+  @override
+  String get sheetEditProfile => 'Изменить профиль';
+
+  @override
+  String get sheetProfileFlip => 'Лист с другой стороны линии';
+
+  @override
+  String get sheetProfileDrives => 'Длину и сгиб задаёт профиль.';
+
+  @override
   String get visualStyle => 'Визуальный стиль';
 
   @override

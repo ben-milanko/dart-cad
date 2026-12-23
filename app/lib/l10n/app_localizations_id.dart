@@ -1521,6 +1521,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get viewPerspective => 'Perspektif';
 
   @override
+  String get sketchHintNew =>
+      'Gambar garis tepi tertutup untuk pelat, atau tampak samping terbuka dari part yang akan ditekuk.';
+
+  @override
+  String get sheetProfile => 'Profil';
+
+  @override
+  String get sheetEditProfile => 'Edit profil';
+
+  @override
+  String get sheetProfileFlip => 'Pelat di sisi lain garis';
+
+  @override
+  String get sheetProfileDrives => 'Profil menentukan panjang dan tekukannya.';
+
+  @override
   String get visualStyle => 'Gaya visual';
 
   @override

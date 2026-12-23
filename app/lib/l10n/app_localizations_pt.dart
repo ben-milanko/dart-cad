@@ -1528,6 +1528,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get viewPerspective => 'Perspetiva';
 
   @override
+  String get sketchHintNew =>
+      'Desenhe um contorno fechado para uma chapa, ou a vista lateral aberta de uma peça a ser dobrada.';
+
+  @override
+  String get sheetProfile => 'Perfil';
+
+  @override
+  String get sheetEditProfile => 'Editar perfil';
+
+  @override
+  String get sheetProfileFlip => 'Chapa do outro lado da linha';
+
+  @override
+  String get sheetProfileDrives =>
+      'O perfil define seu comprimento e sua dobra.';
+
+  @override
   String get visualStyle => 'Estilo visual';
 
   @override

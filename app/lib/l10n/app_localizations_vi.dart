@@ -1513,6 +1513,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get viewPerspective => 'Phối cảnh';
 
   @override
+  String get sketchHintNew =>
+      'Vẽ đường bao kín cho tấm, hoặc hình chiếu cạnh hở của chi tiết để gấp.';
+
+  @override
+  String get sheetProfile => 'Biên dạng';
+
+  @override
+  String get sheetEditProfile => 'Sửa biên dạng';
+
+  @override
+  String get sheetProfileFlip => 'Tấm ở phía bên kia đường';
+
+  @override
+  String get sheetProfileDrives => 'Biên dạng quyết định chiều dài và góc gấp.';
+
+  @override
   String get visualStyle => 'Kiểu hiển thị';
 
   @override

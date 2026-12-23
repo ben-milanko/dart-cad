@@ -2513,13 +2513,17 @@ class CadViewController extends ChangeNotifier {
   /// Properties for new entities.
   CadEntityProps get newProps => CadEntityProps(layer: currentLayer);
 
-  /// Height for new text: the last used, else a round number suited to
-  /// the view.
-  double get textHeight => _textHeight ??= _niceLength(
-    _viewport.height / math.max(scale, 1e-12) / 40,
-  );
-  set textHeight(double v) => _textHeight = v;
-  double? _textHeight;
+  /// Height for new text: the last used, else 2.5 mm on a sheet and a round
+  /// number suited to the view elsewhere. Sheets have one of their own, as
+  /// the model is seldom at the scale of the paper.
+  double get textHeight => _onSheet
+      ? _sheetTextHeight ??=
+            2.5 * (layout!.unitsPerMm ?? sheetUnitsPerMm(drawing))
+      : _textHeight ??= _niceLength(
+          _viewport.height / math.max(scale, 1e-12) / 40,
+        );
+  set textHeight(double v) => _onSheet ? _sheetTextHeight = v : _textHeight = v;
+  double? _textHeight, _sheetTextHeight;
 
   /// The style new dimensions get: the one chosen, or that of the last
   /// dimension in the space. Null when there is neither, and they are sized
@@ -2535,6 +2539,60 @@ class CadViewController extends ChangeNotifier {
     return style.name.toUpperCase() == 'STANDARD' && own.isNotEmpty
         ? null
         : style;
+  }
+
+  /// [dimStyle], with the sizes that the last dimension has of its own when
+  /// it is that one's: programs keep a drawing's scale there, and without it
+  /// the next dimension can be too small to see.
+  ///
+  /// On a sheet a style with sizes for the model is scaled to [textHeight].
+  CadDimStyle? get newDimensionStyle {
+    final style = dimStyle;
+    if (style == null) return null;
+    if (drawing.dimStyle(_dimStyle ?? '') == null) {
+      final last = entities.reversed.whereType<CadDimension>().first.style;
+      // What the last one measured through a viewport is its own affair.
+      return last.withValues({
+        if (_onSheet && last.values.containsKey(CadDimVar.lengthFactor))
+          CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor),
+      });
+    }
+    final size = style.number(CadDimVar.textHeight);
+    return _onSheet && size > 0 && style.textHeight > 4 * textHeight
+        ? style.withValues({CadDimVar.scale: textHeight / size})
+        : style;
+  }
+
+  /// [style] for a dimension from [a] to [b], which on a sheet gives the
+  /// size of the model when both are seen in a viewport and aren't on
+  /// objects of the sheet.
+  CadDimStyle dimensionStyleFor(CadDimStyle style, CadVec3 a, CadVec3 b) {
+    if (!_onSheet) return style;
+    bool inside(CadViewport v, CadVec3 p) {
+      final r = CadDimensionLink.tolerance(p);
+      return [
+        for (final x in [p.x - r, p.x + r])
+          for (final y in [p.y - r, p.y + r]) viewportHolds(v, x, y),
+      ].every((held) => held);
+    }
+
+    final v = _openable
+        .where((v) => v.scale > 0 && inside(v, a) && inside(v, b))
+        .lastOrNull;
+    if (v == null) return style;
+    final onSheet = attachDimension(
+      CadDimension(
+        newProps,
+        kind: CadDimensionKind.aligned,
+        points: [a, b, b],
+        style: style,
+      ),
+      objectsAt([a, b]),
+    );
+    if (onSheet.links.nonNulls.length > 1) return style;
+    return style.withValues({
+      CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor) / v.scale,
+    });
   }
 
   String? _dimStyle;
@@ -2571,6 +2629,9 @@ class CadViewController extends ChangeNotifier {
 
   /// Width of the lines RECTANG draws.
   double rectangleLineWidth = 0;
+
+  /// Height of the last EXTRUDE, null before the first.
+  double? extrudeHeight;
 
   /// Width PLINE starts with: the last one set.
   double polylineWidth = 0;
@@ -2707,13 +2768,14 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Adds [es] to the current space (selecting them when [select]), in
-  /// place of [remove].
+  /// place of [remove]. They are drawn last, or behind the first of [behind].
   void addEntities(
     List<CadEntity> es, {
     String? label,
     bool select = false,
     CadDefinitions define = const CadDefinitions(),
     List<CadEntity> remove = const [],
+    Iterable<CadEntity> behind = const [],
   }) {
     if (es.isEmpty) return;
     for (final e in es) {
@@ -2724,6 +2786,7 @@ class CadViewController extends ChangeNotifier {
       add: _withSheet(es),
       remove: remove,
       define: define,
+      behind: behind,
       label: label ?? strings.undoAdd,
     );
     if (select) this.select(es);
