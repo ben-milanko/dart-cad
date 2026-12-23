@@ -813,5 +813,16 @@
   "helpViewUpdate": "零件變更後重新繪製 2D 視圖",
   "promptUpdateViews": "選取 2D 視圖，或按 Enter 鍵選取全部",
   "noteViewsUpdated": "視圖已是最新",
-  "noteViewsKept": "已不存在的零件的視圖保持原樣，其他視圖已是最新。"
+  "noteViewsKept": "已不存在的零件的視圖保持原樣，其他視圖已是最新。",
+  "commandRuledShell": "直紋殼",
+  "helpRuledShell": "在兩個輪廓之間折彎板材，例如風管",
+  "keywordInside": "內側",
+  "keywordOutside": "外側",
+  "promptRuledLower": "選取下方輪廓（封閉或開放）",
+  "promptRuledUpper": "選取上方輪廓",
+  "promptRuledHeight": "指定上方輪廓高出下方輪廓的距離 <{distance}>",
+  "promptRuledThickness": "指定板厚 <{distance}>",
+  "promptRuledRadius": "指定內折彎半徑 <{distance}>",
+  "noteRuledOutline": "請選取圓、圓弧或不含自由曲線的聚合線。",
+  "noteRuledMixed": "兩個輪廓必須都封閉或都開放。"
 }

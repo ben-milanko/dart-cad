@@ -11,6 +11,7 @@ import 'fold_profile.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'profile.dart';
+import 'ruled_shell.dart';
 import 'sheet_fold.dart';
 import 'sheet_form.dart';
 import 'sheet_solid.dart';
@@ -759,12 +760,20 @@ class SheetMetalPart {
     this.folds = const [],
     this.flanges = const [],
     this.profile,
+    this.shell,
     this.cuts = const [],
-  }) : outline = _outline(outline),
+  }) : outline = _outline(
+         shell
+                 ?.layout(
+                   thickness: _thick(thickness),
+                   radius: _checkRadius(radius ?? thickness),
+                   rule: rule,
+                 )
+                 .outline ??
+             outline,
+       ),
        radius = radius ?? thickness {
-    if (!(thickness > 0) || !thickness.isFinite) {
-      throw SheetMetalException('The thickness must be more than zero');
-    }
+    _thick(thickness);
     _checkRadius(this.radius);
   }
 
@@ -800,6 +809,24 @@ class SheetMetalPart {
   /// if they are. Change it with [ProfiledPart.withProfile].
   final FoldProfile? profile;
 
+  /// The two outlines that the base is bent between, if it is. The [outline]
+  /// is then the whole blank of that, and the bends aren't among the [folds].
+  final RuledShell? shell;
+
+  late final ShellLayout? _shellLayout = shell?.layout(
+    thickness: thickness,
+    radius: radius,
+    rule: rule,
+  );
+
+  /// Where the part is for its [shell] to stand on the bottom outline as that
+  /// was drawn.
+  Frame3? get shellFrame => _shellLayout?.frame;
+
+  /// The direction that the side with the seam of the [shell] faces, if it
+  /// has one.
+  double? get shellSeam => _shellLayout?.seam;
+
   /// Solids cut out of the folded part, after everything else.
   final List<SheetCut> cuts;
 
@@ -830,11 +857,13 @@ class SheetMetalPart {
     }
   }
 
-  static void _checkRadius(double r) {
-    if (!(r >= 0) || !r.isFinite) {
-      throw SheetMetalException('The bend radius can\'t be negative');
-    }
-  }
+  static double _thick(double t) => t > 0 && t.isFinite
+      ? t
+      : throw SheetMetalException('The thickness must be more than zero');
+
+  static double _checkRadius(double r) => r >= 0 && r.isFinite
+      ? r
+      : throw SheetMetalException('The bend radius can\'t be negative');
 
   SheetMetalPart copyWith({
     Loop? outline,
@@ -847,6 +876,7 @@ class SheetMetalPart {
     List<SheetFold>? folds,
     List<SheetFlange>? flanges,
     FoldProfile? profile,
+    RuledShell? shell,
     List<SheetCut>? cuts,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
@@ -859,6 +889,7 @@ class SheetMetalPart {
     folds: folds ?? this.folds,
     flanges: flanges ?? this.flanges,
     profile: profile ?? this.profile,
+    shell: shell ?? this.shell,
     cuts: cuts ?? this.cuts,
   );
 
@@ -871,6 +902,7 @@ class SheetMetalPart {
     folds: [for (final f in folds) f.turnedOver],
     flanges: [for (final f in flanges) f.turnedOver],
     profile: profile?.turnedOver,
+    shell: shell?.turnedOver,
     cuts: [for (final c in cuts) c.mirrored(thickness)],
   );
 
@@ -1167,6 +1199,11 @@ class SheetMetalPart {
   /// from, and sketches on them follow. Throws a [SheetMetalException] when
   /// that can't be.
   SheetMetalPart withSketch(Sketch sketch, {List<int> path = const []}) {
+    if (shell != null && path.isEmpty) {
+      throw SheetMetalException(
+        'The blank of a ruled shell comes from its two outlines',
+      );
+    }
     final solved = sketch.solve();
     if (!solved.solved) {
       throw SheetMetalException('The sizes in the sketch can\'t all be met');
@@ -1416,6 +1453,7 @@ class SheetMetalPart {
     if (folds.isNotEmpty) 'folds': [for (final f in folds) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
     'profile': ?profile?.toJson(),
+    'shell': ?shell?.toJson(),
     if (cuts.isNotEmpty) 'cuts': [for (final c in cuts) c.toJson()],
   };
 
@@ -1443,6 +1481,10 @@ class SheetMetalPart {
           null => null,
           final p => FoldProfile.fromJson(p),
         },
+        shell: switch (m['shell']) {
+          null => null,
+          final s => RuledShell.fromJson(s),
+        },
         cuts: [
           for (final c in m['cuts'] as List? ?? const []) SheetCut.fromJson(c),
         ],
@@ -1463,6 +1505,7 @@ class SheetMetalPart {
       forms: forms,
       flanges: [...flanges.indexed],
       folds: folds,
+      shell: _shellLayout?.bends ?? const [],
       name: 'the base',
     ),
     attached: false,
@@ -2000,7 +2043,10 @@ class SheetMetalPart {
         ownRadius: b.radius,
         ownStart: -b.pastEnd(1),
         ownEnd: w + b.pastStart(1),
-        name: 'the part of $on past the bend',
+        // A shell has too many of them to say which.
+        name: shell != null && (on == 'the base' || on == 'the shell')
+            ? 'the shell'
+            : 'the part of $on past the bend',
       );
     }
     // X runs against the parent's edge, so the flange's start is at x = w.
@@ -2450,6 +2496,21 @@ class SheetMetalPart {
     _visit(fold, (piece, f, at, _) {
       if (piece.region.fold != index || at.join('.') != path.join('.')) return;
       out = [for (final v in flattenLoop(piece.region.loop)) f.at(v.x, v.y)];
+    });
+    return out;
+  }
+
+  /// The faces of the [shell], on both sides of the sheet.
+  List<List<CadVec3>> shellOutlines({double fold = 1}) {
+    final out = <List<CadVec3>>[];
+    _visit(fold, (piece, f, at, _) {
+      if (at.isNotEmpty) return;
+      final loop = piece.region.loop;
+      for (final z in [0.0, thickness]) {
+        out.add([
+          for (final v in [...loop, loop.first]) f.at(v.x, v.y, z),
+        ]);
+      }
     });
     return out;
   }

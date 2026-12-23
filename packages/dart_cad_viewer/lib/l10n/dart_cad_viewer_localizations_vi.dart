@@ -2823,4 +2823,44 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Hình chiếu của các chi tiết không còn nữa được giữ nguyên. Các hình khác đã được cập nhật.';
+
+  @override
+  String get commandRuledShell => 'Vỏ kẻ';
+
+  @override
+  String get helpRuledShell => 'Uốn tấm giữa hai đường bao, như làm ống gió';
+
+  @override
+  String get keywordInside => 'Bên trong';
+
+  @override
+  String get keywordOutside => 'Bên ngoài';
+
+  @override
+  String get promptRuledLower => 'Chọn đường bao dưới, kín hoặc hở';
+
+  @override
+  String get promptRuledUpper => 'Chọn đường bao trên';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Chỉ định chiều cao của đường bao trên so với đường dưới <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Chỉ định độ dày tấm <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Chỉ định bán kính uốn trong <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Hãy chọn đường tròn, cung tròn hoặc đa tuyến không có đường cong tự do.';
+
+  @override
+  String get noteRuledMixed => 'Cả hai đường bao phải cùng kín hoặc cùng hở.';
 }

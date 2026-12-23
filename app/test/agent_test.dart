@@ -164,6 +164,25 @@ void main() {
     expect(part['part'], containsPair('kind', 'solids'));
     expect((await a.run('ERASE', ['#999']))['error'], contains('999'));
 
+    // With a view of it, which is drawn again when it moves.
+    await a.call('cancel_command');
+    final view = await a.run('VIEWBASE', ['', '0,-100', '']);
+    expect(view, isNot(contains('error')), reason: '$view');
+    for (final (command, x) in [('MOVE', 10), ('U', 0), ('REDO', 10)]) {
+      if (command == 'MOVE') {
+        await a.call('select_objects', {
+          'ids': [part['id']],
+        });
+      }
+      final moved = await a.run(command, [
+        if (command == 'MOVE') ...['0,0', '10,0'],
+      ]);
+      expect(moved, isNot(contains('added')), reason: command);
+      expect(moved['changed'], [
+        allOf(containsPair('id', part['id']), containsPair('position', [x, 0])),
+      ]);
+    }
+
     await a.call('cancel_command');
     final far = await a.run('LINE', ['100,0', '100,50', '']);
     final near = await a.run('LINE', ['90,25', '80,25', '']);

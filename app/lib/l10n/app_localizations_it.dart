@@ -2568,4 +2568,13 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Angolo per piega negli archi (°)';
+
+  @override
+  String get sheetShellSeam => 'Orientamento della giunzione (°)';
+
+  @override
+  String get sheetShellOutside => 'I contorni sono il lato esterno';
 }

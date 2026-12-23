@@ -46,6 +46,7 @@ void main() {
     expect(unusedDefinitions(d).blocks, isEmpty);
     put(CadBlock('KEPT', entities: const [a]), b, a);
     expect(s.lastChange, isNull);
+    expect(s.lastSwaps, isNotEmpty);
     put(CadBlock('KEPT', source: 'x'), a, b);
     expect(s.lastChange, isNull);
   });

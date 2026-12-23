@@ -813,5 +813,16 @@
   "helpViewUpdate": "2D-Ansichten nach Änderungen an Teilen neu zeichnen",
   "promptUpdateViews": "2D-Ansichten wählen oder Eingabetaste für alle",
   "noteViewsUpdated": "Die Ansichten sind aktuell",
-  "noteViewsKept": "Ansichten von Teilen, die es nicht mehr gibt, blieben unverändert. Die anderen sind aktuell."
+  "noteViewsKept": "Ansichten von Teilen, die es nicht mehr gibt, blieben unverändert. Die anderen sind aktuell.",
+  "commandRuledShell": "Regelschale",
+  "helpRuledShell": "Ein Blech zwischen zwei Konturen biegen, etwa für einen Kanal",
+  "keywordInside": "Innen",
+  "keywordOutside": "Außen",
+  "promptRuledLower": "Untere Kontur wählen, geschlossen oder offen",
+  "promptRuledUpper": "Obere Kontur wählen",
+  "promptRuledHeight": "Höhe der oberen Kontur über der unteren angeben <{distance}>",
+  "promptRuledThickness": "Blechdicke angeben <{distance}>",
+  "promptRuledRadius": "Innenradius der Biegungen angeben <{distance}>",
+  "noteRuledOutline": "Wählen Sie einen Kreis, einen Bogen oder eine Polylinie ohne freie Kurven.",
+  "noteRuledMixed": "Beide Konturen müssen geschlossen oder beide offen sein."
 }

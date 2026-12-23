@@ -2574,4 +2574,13 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Ângulo por dobra nos arcos (°)';
+
+  @override
+  String get sheetShellSeam => 'Direção da junta (°)';
+
+  @override
+  String get sheetShellOutside => 'Os contornos são o lado externo';
 }

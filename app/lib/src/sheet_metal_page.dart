@@ -143,7 +143,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     setState(() => _tool = null);
     switch (tool) {
       case SheetTool.sketch:
-        _editSketch();
+        if (_m.canSketch()) _editSketch();
       case SheetTool.flat:
         _place();
       case SheetTool.drawing:

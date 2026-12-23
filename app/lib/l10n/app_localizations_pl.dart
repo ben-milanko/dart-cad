@@ -2589,4 +2589,13 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Kąt jednego gięcia w łukach (°)';
+
+  @override
+  String get sheetShellSeam => 'Kierunek szwu (°)';
+
+  @override
+  String get sheetShellOutside => 'Kontury są stroną zewnętrzną';
 }

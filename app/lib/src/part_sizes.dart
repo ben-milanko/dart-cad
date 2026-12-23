@@ -97,6 +97,10 @@ List<(String, String)> _names(AppLocalizations l, SheetShape shape) {
       ('radius', l.sheetBendRadius),
       ('kFactor', l.sheetKFactor),
       ('width', l.sheetWidth),
+      ('height', l.propHeight),
+      ('bendStep', l.sheetShellStep),
+      ('gap', l.sheetGap),
+      ('seam', l.sheetShellSeam),
     ],
     HoleShape(outline: final loop) => outline(loop),
     FoldShape() => [

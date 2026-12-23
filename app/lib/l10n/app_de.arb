@@ -716,5 +716,8 @@
   "blocksFilter": "Block suchen",
   "blocksNoMatch": "Kein Block passt.",
   "blockOptions": "Blockoptionen",
-  "blockPlaced": "{count, plural, =0{In der Zeichnung nicht verwendet} one{Einmal in der Zeichnung platziert} other{{count}-mal in der Zeichnung platziert}}"
+  "blockPlaced": "{count, plural, =0{In der Zeichnung nicht verwendet} one{Einmal in der Zeichnung platziert} other{{count}-mal in der Zeichnung platziert}}",
+  "sheetShellStep": "Winkel je Biegung in Bögen (°)",
+  "sheetShellSeam": "Naht zeigt nach (°)",
+  "sheetShellOutside": "Konturen sind die Außenseite"
 }

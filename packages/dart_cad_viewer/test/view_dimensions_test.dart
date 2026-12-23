@@ -1,6 +1,7 @@
 // Dimensions on 2D views of 3D parts show the size of the part, whatever the
 // scale of the view and what is left out of it.
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -179,6 +180,62 @@ void main() {
     final all = _dims(c.entities);
     expect(all.where(isLost), isEmpty);
     expect(_text(all.first), before);
+  });
+
+  test('radius, diameter and angle of what is on a view', () {
+    final plate = PartSource.solids([
+      SolidFeature(
+        kind: SolidKind.extrusion,
+        sizes: const {SolidSize.height: 10},
+        outline: rectangleLoop(0, 0, 200, 100),
+        holes: [circleLoop(50, 50, 15)],
+      ),
+    ]).block('PLATE')!;
+    final d = _bar();
+    d.blocks['PLATE'] = plate;
+    d.modelSpace[0] = const CadInsert(
+      _p,
+      block: 'PLATE',
+      position: CadVec3(0, 0),
+    );
+    d.invalidateIndexes();
+    final c = CadViewController(d)
+      ..attachViewport(const Size(800, 800))
+      ..osnapOn = false
+      ..polarOn = false;
+    // Half as large, the hole is at 475, -200.
+    _type(c, ['VIEWBASE', '', 'O', 'T', 'S', '1:2', '500,-200', '']);
+    c.zoomExtents();
+    _type(c, ['DIMDIAMETER', '482.5,-200', '490,-190']);
+    expect(_last(c), 'Ø30');
+    _type(c, ['DIMRADIUS', '475,-192.5', '480,-180']);
+    expect(_last(c), 'R15');
+    _type(c, ['DIMANGULAR', '500,-225', '550,-205', '540,-215']);
+    expect(_last(c), '90°');
+    // Nowhere near anything.
+    _type(c, ['DIMRADIUS', '520,-200']);
+    expect(c.commandPrompt, 'Select arc or circle');
+    _type(c, ['']);
+
+    // Through a viewport, and after the scale is another.
+    c.space = const CadLayoutSpace(CadLayout('Sheet', block: '*Paper_Space'));
+    c.zoomExtents();
+    final hole = 100 + (475 - 500) / 10;
+    _type(c, ['DIMDIAMETER', '${hole + 0.75},0', '105,10']);
+    expect(_last(c), 'Ø30');
+    c.space = const CadModelSpace();
+    c.select([_view(c)]);
+    _type(c, ['VIEWEDIT', 'S', '1:1', '']);
+    expect(_dims(c.entities).map(_text), ['Ø30', 'R15', '90°']);
+    expect(
+      _text(_dims(c.drawing.block('*Paper_Space')!.entities).single),
+      'Ø30',
+    );
+    c.session.transform(c.drawing.modelSpace, [
+      c.drawing.modelSpace.first,
+    ], CadMatrix.translation(5, 0));
+    expect(_dims(c.entities).where(isLost), isEmpty);
+    expect(_dims(c.entities).map(_text), ['Ø30', 'R15', '90°']);
   });
 
   test('when the scale of the view changes', () {
