@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'lasercut.dart';
@@ -464,7 +465,7 @@ class _Panel extends StatelessWidget {
           if (part.profile case final p?) ...[
             header(l.sheetProfile),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: panelInsets(context),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
@@ -480,7 +481,7 @@ class _Panel extends StatelessWidget {
               (v) => m.change((part) => part.withProfile(width: v)),
               key: 'profile',
             ),
-            SwitchListTile(
+            OnOffTile(
               dense: true,
               title: Text(l.sheetProfileFlip),
               value: p.flip,
@@ -492,10 +493,10 @@ class _Panel extends StatelessWidget {
             m,
             details: (step) => switch (step.shape) {
               _ when m.wholeGroup => _group(l, step, number, field, row),
-              BaseShape() => [_sketchButton(l)],
+              BaseShape() => [_sketchButton(context, l)],
               FlangeShape(:final flange) => [
                 ..._flange(context, flange, corners, field, row),
-                if (m.contains(step)) _sketchButton(l),
+                if (m.contains(step)) _sketchButton(context, l),
               ],
               HoleShape(:final outline) => _hole(
                 context,
@@ -682,8 +683,8 @@ class _Panel extends StatelessWidget {
     return [...fields, ...given];
   }
 
-  Widget _sketchButton(AppLocalizations l) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+  Widget _sketchButton(BuildContext context, AppLocalizations l) => Padding(
+    padding: panelInsets(context),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
       child: OutlinedButton.icon(
@@ -711,7 +712,7 @@ class _Panel extends StatelessWidget {
         field(l.propHeight, h.height, (v) => m.updateHole(height: v), key: key),
       ],
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        padding: panelInsets(context),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton(
@@ -809,14 +810,11 @@ class _Panel extends StatelessWidget {
       },
       row(
         l.sheetDirection,
-        DropdownButton<bool>(
-          isExpanded: true,
-          isDense: true,
-          underline: const SizedBox.shrink(),
+        FilterDropdown<bool>(
           value: form.down,
-          items: [
-            DropdownMenuItem(value: false, child: Text(l.sheetUp)),
-            DropdownMenuItem(value: true, child: Text(l.sheetDown)),
+          choices: [
+            DropdownChoice(false, l.sheetUp),
+            DropdownChoice(true, l.sheetDown),
           ],
           onChanged: (v) => m.updateForm(
             (_) => switch (form) {
@@ -860,21 +858,13 @@ class _Panel extends StatelessWidget {
       ValueChanged<T> set,
     ) => row(
       label,
-      DropdownButton<T>(
-        isExpanded: true,
-        isDense: true,
-        underline: const SizedBox.shrink(),
+      FilterDropdown<T>(
         value: value,
-        items: [
+        choices: [
           for (final MapEntry(key: v, value: text) in options.entries)
-            DropdownMenuItem(
-              value: v,
-              child: Text(text, overflow: TextOverflow.ellipsis),
-            ),
+            DropdownChoice(v, text),
         ],
-        onChanged: (v) {
-          if (v != null) set(v);
-        },
+        onChanged: set,
       ),
     );
     Widget choice<T>(
@@ -919,7 +909,7 @@ class _Panel extends StatelessWidget {
     return [
       if (driven)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          padding: panelInsets(context),
           child: Text(
             l.sheetProfileDrives,
             style: Theme.of(context).textTheme.bodySmall,
@@ -1024,7 +1014,7 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ],
-      SwitchListTile(
+      OnOffTile(
         dense: true,
         title: Text(l.sheetUnbend),
         value: f.unbent,

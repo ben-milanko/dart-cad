@@ -103,6 +103,25 @@ class CommandLineState extends State<CommandLine> {
     ].take(6).toList();
   }
 
+  List<Widget> _historyItems() {
+    final last = _c.lastCommand, l = appL10n(context);
+    return [
+      if (last != null && _c.command == null)
+        CadMenuItem(l.repeatCommand(last), () {
+          _c.runCommand(last);
+          widget.onDone?.call();
+        }, icon: Icons.replay),
+      CadMenuItem(
+        l.copyHistory,
+        _c.history.isEmpty
+            ? null
+            : () =>
+                  Clipboard.setData(ClipboardData(text: _c.history.join('\n'))),
+        icon: Icons.content_copy,
+      ),
+    ];
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     if (e.logicalKey == LogicalKeyboardKey.f2) {
@@ -155,40 +174,43 @@ class CommandLineState extends State<CommandLine> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_expanded)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 200),
-                    child: SelectionArea(
-                      child: ListView(
-                        reverse: true, // starts at the newest
-                        shrinkWrap: true,
-                        children: [
-                          for (final h in hist.reversed) Text(h, style: mono),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _toggleHistory,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Always two lines, so the drawing above doesn't
-                        // shift as history fills.
-                        for (var i = 0; i < 2 - recent.length; i++)
-                          Text('', style: mono),
-                        for (final h in recent)
-                          Text(
-                            h,
-                            style: mono,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                CadContextMenu(
+                  items: _historyItems,
+                  child: _expanded
+                      ? ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 200),
+                          child: SelectionArea(
+                            child: ListView(
+                              reverse: true, // starts at the newest
+                              shrinkWrap: true,
+                              children: [
+                                for (final h in hist.reversed)
+                                  Text(h, style: mono),
+                              ],
+                            ),
                           ),
-                      ],
-                    ),
-                  ),
+                        )
+                      : GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _toggleHistory,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Always two lines, so the drawing above doesn't
+                              // shift as history fills.
+                              for (var i = 0; i < 2 - recent.length; i++)
+                                Text('', style: mono),
+                              for (final h in recent)
+                                Text(
+                                  h,
+                                  style: mono,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                        ),
+                ),
                 SizedBox(
                   height: sizes.dense ? sizes.field : 32,
                   child: LayoutBuilder(

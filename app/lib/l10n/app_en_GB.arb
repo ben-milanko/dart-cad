@@ -172,6 +172,7 @@
   "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
   "closeBlock": "Close block",
   "attributesNeedBlock": "Select a block that has attributes first.",
+  "editNeedsText": "Select a text first.",
   "cut": "Cut",
   "sheetMetal": "Sheet metal",
   "sheetNeedsOutline": "Select a closed outline first. Closed shapes inside it become holes.",
@@ -486,5 +487,12 @@
   "sheetPutBack": "Unsuppress",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Can't be changed here",
-  "sheetToolbar": "Sheet metal toolbar"
+  "sheetToolbar": "Sheet metal toolbar",
+  "snapNextPoint": "Snap for next point",
+  "copyHistory": "Copy history",
+  "solidFaceAdd": "Add on face",
+  "solidFaceCut": "Cut from face",
+  "solidPickFace": "Click a flat face to sketch on it.",
+  "solidFaceGone": "The face this was sketched on is gone, so it stays where it was.",
+  "solidSketchHint": "Draw one or more closed outlines."
 }

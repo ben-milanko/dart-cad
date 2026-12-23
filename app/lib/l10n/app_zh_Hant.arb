@@ -172,6 +172,7 @@
   "hintEditingBlock": "正在編輯圖塊 {name}。變更會顯示在所有放置處。",
   "closeBlock": "關閉圖塊",
   "attributesNeedBlock": "請先選取帶有屬性的圖塊。",
+  "editNeedsText": "請先選取文字。",
   "cut": "剪下",
   "sheetMetal": "鈑金",
   "sheetNeedsOutline": "請先選取一個封閉輪廓。其內部的封閉形狀將成為孔。",
@@ -486,5 +487,12 @@
   "sheetPutBack": "取消抑制",
   "sheetFeatureMenu": "選項",
   "sheetOtherStep": "無法在此變更",
-  "sheetToolbar": "鈑金工具列"
+  "sheetToolbar": "鈑金工具列",
+  "snapNextPoint": "下一點的鎖點",
+  "copyHistory": "複製歷史記錄",
+  "solidFaceAdd": "在面上新增",
+  "solidFaceCut": "從面上切除",
+  "solidPickFace": "按一下平面即可在其上繪製草圖。",
+  "solidFaceGone": "繪製此草圖的面已不存在，因此它保持在原來的位置。",
+  "solidSketchHint": "繪製一個或多個封閉輪廓。"
 }

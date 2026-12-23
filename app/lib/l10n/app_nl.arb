@@ -172,6 +172,7 @@
   "hintEditingBlock": "Blok {name} wordt bewerkt. Wijzigingen zijn overal te zien waar het staat.",
   "closeBlock": "Blok sluiten",
   "attributesNeedBlock": "Selecteer eerst een blok met attributen.",
+  "editNeedsText": "Selecteer eerst een tekst.",
   "cut": "Knippen",
   "sheetMetal": "Plaatwerk",
   "sheetNeedsOutline": "Selecteer eerst een gesloten omtrek. Gesloten vormen daarbinnen worden gaten.",
@@ -486,5 +487,12 @@
   "sheetPutBack": "Onderdrukking opheffen",
   "sheetFeatureMenu": "Opties",
   "sheetOtherStep": "Kan hier niet worden gewijzigd",
-  "sheetToolbar": "Werkbalk plaatwerk"
+  "sheetToolbar": "Werkbalk plaatwerk",
+  "snapNextPoint": "Snap voor volgend punt",
+  "copyHistory": "Geschiedenis kopiëren",
+  "solidFaceAdd": "Toevoegen op vlak",
+  "solidFaceCut": "Uit vlak snijden",
+  "solidPickFace": "Klik op een plat vlak om erop te schetsen.",
+  "solidFaceGone": "Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.",
+  "solidSketchHint": "Teken een of meer gesloten contouren."
 }

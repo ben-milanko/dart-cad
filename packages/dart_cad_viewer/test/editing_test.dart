@@ -1108,6 +1108,94 @@ void dimensionKindTests() {
     expect(last().style, site);
   });
 
+  testWidgets('dimensions on a sheet follow the model', (t) async {
+    const frozen = CadLine(
+      CadEntityProps(layer: 'F'),
+      start: CadVec3(1000, 0),
+      end: CadVec3(1000, 900),
+    );
+    final d = CadDrawing(
+      modelSpace: [_line(0, 0, 5000, 0), frozen],
+      layers: {'F': const CadLayer('F')},
+      layouts: [const CadLayout('S', block: 'S', unitsPerMm: 1)],
+      blocks: {
+        'S': CadBlock(
+          'S',
+          entities: [
+            const CadViewport(
+              CadEntityProps(),
+              center: CadVec3(150, 100),
+              width: 300,
+              height: 200,
+              viewCenter: CadVec3.zero,
+              viewHeight: 200,
+            ),
+            const CadViewport(
+              CadEntityProps(),
+              center: CadVec3(150, 100),
+              width: 200,
+              height: 100,
+              viewCenter: CadVec3(2500, 0),
+              viewHeight: 5000,
+              frozenLayers: ['f'],
+            ),
+          ],
+        ),
+      },
+    );
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.polarOn = false;
+    c.space = CadLayoutSpace(d.layouts.single);
+    await t.pump();
+    final sheet = d.block('S')!.entities;
+    String number(int i) => sheet
+        .whereType<CadDimension>()
+        .elementAt(i)
+        .picture
+        .whereType<CadMText>()
+        .single
+        .text;
+    int links(int i) =>
+        sheet.whereType<CadDimension>().elementAt(i).links.nonNulls.length;
+
+    type(c, ['DLI', '100,100', '200,100', '150,90']);
+    expect(number(0), '5000');
+    expect(links(0), 2);
+    // Goes on from there to a point on nothing.
+    type(c, ['DCO', '220,100', '']);
+    expect(number(1), '1000');
+    expect(links(1), 1);
+    // Only on what is frozen in this view.
+    type(c, ['DLI', '120,100', '120,118', '110,110']);
+    expect(number(2), '900');
+    expect(links(2), 0);
+
+    // Edited inside the viewport, which it is zoomed in as well.
+    c.enterViewport(c.viewportAt(c.toScreen(const Offset(150, 100)))!);
+    await t.pump();
+    c.addEntities([_line(0, 900, 4000, 900)]);
+    c.zoomExtents();
+    await t.pump();
+    expect(number(0), '5000');
+    expect(number(1), '1000');
+    c.select([d.modelSpace.first]);
+    type(c, ['SC', '0,0', '0.5']);
+    await t.pump();
+    expect(number(0), '2500');
+    c.undo();
+    expect(number(0), '5000');
+    c.leaveViewport();
+    await t.pump();
+
+    // And from the model.
+    c.space = const CadModelSpace();
+    await t.pump();
+    c.select([d.modelSpace.first]);
+    type(c, ['SC', '0,0', '2']);
+    expect(number(0), '10000');
+  });
+
   testWidgets('Enter after the window of STRETCH goes on', (t) async {
     final c = await start(t, [_line(0, 0, 100, 0)]);
     type(c, ['S', '120,10', '80,-10', '']);

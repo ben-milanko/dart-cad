@@ -1986,4 +1986,14 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
     return 'Пропущено: $countString. Детали из листового металла, отражённые или растянутые детали и другие объекты нельзя комбинировать.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Немного поверните вид: плоскость чертежа видна с ребра';
+
+  @override
+  String get showAllLayers => 'Показать все слои';
+
+  @override
+  String get hideAllLayers => 'Скрыть все слои';
 }

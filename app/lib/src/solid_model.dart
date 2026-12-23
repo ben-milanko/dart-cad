@@ -211,11 +211,12 @@ class SolidModel extends ChangeNotifier {
   }
 
   /// Shows [solids], or keeps what there is and sets [error] when one can't
-  /// be made. [make] may throw a [SolidException] too.
+  /// be made. [make] may throw a [SolidException] too. What is sketched on
+  /// faces goes along with them.
   void _change(List<SolidFeature> Function() make, List<int>? select) {
     _pending = null;
     try {
-      final next = make();
+      final next = [for (final s in make()) s.followFaces()];
       next.forEach(meshOf);
       _undo.add(_solids);
       _redo.clear();
@@ -232,60 +233,149 @@ class SolidModel extends ChangeNotifier {
   /// Adds a solid of [kind] beside the others and selects it.
   void add(SolidKind kind) {
     final mm = unitsPerMm(units);
-    _addAll([
-      SolidFeature(
-        kind: kind,
-        sizes: {
-          for (final s in kind.sizes)
-            s: switch (s) {
-              SolidSize.length => 60 * mm,
-              SolidSize.width || SolidSize.height => 40 * mm,
-              SolidSize.radius => 20 * mm,
-              SolidSize.topRadius || SolidSize.taper => 0,
-              SolidSize.tube || SolidSize.distance => 5 * mm,
-              SolidSize.angle => 2 * math.pi,
-            },
-        },
-      ),
-    ]);
+    _addAll(
+      () => [
+        SolidFeature(
+          kind: kind,
+          sizes: {
+            for (final s in kind.sizes)
+              s: switch (s) {
+                SolidSize.length => 60 * mm,
+                SolidSize.width || SolidSize.height => 40 * mm,
+                SolidSize.radius => 20 * mm,
+                SolidSize.topRadius || SolidSize.taper => 0,
+                SolidSize.tube || SolidSize.distance => 5 * mm,
+                SolidSize.angle => 2 * math.pi,
+              },
+          },
+        ),
+      ],
+    );
   }
 
   /// Adds the outlines of [sketch] moved up 10 mm.
-  void extrude(SolidSketch sketch) => _addAll([
-    for (final o in sketch.outlines)
-      SolidFeature(
-        kind: SolidKind.extrusion,
-        sizes: {SolidSize.height: 10 * unitsPerMm(units), SolidSize.taper: 0},
-        outline: o.outline,
-        holes: o.holes,
-      ),
-  ]);
+  void extrude(SolidSketch sketch) => _addAll(
+    () => [
+      for (final o in sketch.outlines)
+        SolidFeature(
+          kind: SolidKind.extrusion,
+          sizes: {SolidSize.height: 10 * unitsPerMm(units), SolidSize.taper: 0},
+          outline: o.outline,
+          holes: o.holes,
+        ),
+    ],
+  );
 
   /// Adds the outlines of [sketch] turned about its axis.
-  void revolve(SolidSketch sketch) => _addAll([
-    for (final o in sketch.outlines)
-      SolidFeature(
-        kind: SolidKind.revolution,
-        sizes: const {SolidSize.angle: 2 * math.pi},
-        outline: o.outline,
-        holes: o.holes,
-        axis: sketch.axis,
-      ),
-  ]);
+  void revolve(SolidSketch sketch) => _addAll(
+    () => [
+      for (final o in sketch.outlines)
+        SolidFeature(
+          kind: SolidKind.revolution,
+          sizes: const {SolidSize.angle: 2 * math.pi},
+          outline: o.outline,
+          holes: o.holes,
+          axis: sketch.axis,
+        ),
+    ],
+  );
 
-  void _addAll(List<SolidFeature> added) => _change(() {
-    if (_solids.isEmpty) return added;
-    // Clear of what is there already, keeping their places to each other.
-    final used = mesh.bounds.$2.x;
-    final left = added
-        .map((f) => meshOf(f).bounds.$1.x)
-        .reduce((a, b) => math.min(a, b));
-    final by = CadVec3(used - left + 10 * unitsPerMm(units), 0);
-    return [
-      ..._solids,
-      for (final f in added) f.copyWith(position: f.position + by),
-    ];
-  }, [_solids.length + added.length - 1]);
+  /// Adds the outlines of [drawn] moved up 10 mm. False when that can't be
+  /// done, see [error].
+  bool addSketch(Sketch drawn) {
+    _addAll(
+      () => [
+        SolidFeature(
+          kind: SolidKind.extrusion,
+          sizes: {SolidSize.height: 10 * unitsPerMm(units), SolidSize.taper: 0},
+        ).withSketch(drawn),
+      ],
+    );
+    return _error == null;
+  }
+
+  /// Makes the solid at [path] from [drawn] instead. False when that can't
+  /// be done, see [error].
+  bool applySketch(List<int> path, Sketch drawn) {
+    _change(() => _replace(_solids, path, (s) => [s.withSketch(drawn)]), path);
+    return _error == null;
+  }
+
+  /// Adds what [drawn] on face [face] of solid number [solid] makes, 10 mm
+  /// up, or with [cut] takes it away, 10 mm deep, and selects it. False when
+  /// that can't be done, see [error].
+  bool addOnFace(
+    int solid,
+    int face,
+    Frame3 frame,
+    Sketch drawn, {
+    required bool cut,
+  }) {
+    final path = [solid, 0];
+    _change(
+      () => _replace(_solids, [solid], (s) {
+        final whole = s.withSketchOn(
+          face,
+          frame,
+          drawn,
+          height: 10 * unitsPerMm(units),
+          cut: cut,
+        );
+        path.last = whole.parts.length - 1;
+        return [whole];
+      }),
+      path,
+    );
+    return _error == null;
+  }
+
+  /// The face number [face] of [on], drawn in [frame], to sketch over.
+  List<List<(double, double)>> groundOf(
+    SolidFeature on,
+    int face,
+    Frame3 frame,
+  ) => [
+    for (final l in on.build().faces[face].loops)
+      [
+        for (final u in l)
+          for (final p in u.reversed ? lineOf(u.edge).reversed : lineOf(u.edge))
+            switch (frame.local(p)) {
+              CadVec3(:final x, :final y) => (x, y),
+            },
+      ],
+  ];
+
+  /// The same for the face that the solid at [path] is sketched on.
+  List<List<(double, double)>> groundUnder(List<int> path) {
+    final s = at(path);
+    return switch (s.face) {
+      final m? when !m.lost => groundOf(
+        at([...path]..last = m.part),
+        m.index,
+        s.frame,
+      ),
+      _ => const [],
+    };
+  }
+
+  void _addAll(List<SolidFeature> Function() make) {
+    final last = [0];
+    _change(() {
+      final added = make();
+      last.first = _solids.length + added.length - 1;
+      if (_solids.isEmpty) return added;
+      // Clear of what is there already, keeping their places to each other.
+      final used = mesh.bounds.$2.x;
+      final left = added
+          .map((f) => meshOf(f).bounds.$1.x)
+          .reduce((a, b) => math.min(a, b));
+      final by = CadVec3(used - left + 10 * unitsPerMm(units), 0);
+      return [
+        ..._solids,
+        for (final f in added) f.copyWith(position: f.position + by),
+      ];
+    }, last);
+  }
 
   /// Applies [change] to the selected solid.
   void update(SolidFeature Function(SolidFeature) change) {
@@ -344,14 +434,14 @@ class SolidModel extends ChangeNotifier {
   bool get canSeparate {
     final path = _selected;
     if (path == null) return false;
-    final s = _at(path);
+    final s = at(path);
     return s.kind.hasParts &&
         (s.kind.isBlend ||
             path.length == 1 ||
-            !_at(path.sublist(0, path.length - 1)).kind.isBlend);
+            !at(path.sublist(0, path.length - 1)).kind.isBlend);
   }
 
-  SolidFeature _at(List<int> path) =>
+  SolidFeature at(List<int> path) =>
       path.skip(1).fold(_solids[path.first], (s, i) => s.parts[i]);
 
   /// Takes the selected combination apart again, or gives a solid its edges
@@ -368,16 +458,14 @@ class SolidModel extends ChangeNotifier {
     var path = _selected;
     if (path == null) return;
     while (path!.length > 1 &&
-        _at(path.sublist(0, path.length - 1)).kind.isBlend) {
+        at(path.sublist(0, path.length - 1)).kind.isBlend) {
       path = path.sublist(0, path.length - 1);
     }
     final gone = path;
     _change(() {
       if (gone.length == 1) return _replace(_solids, gone, (_) => const []);
       return _replace(_solids, gone.sublist(0, gone.length - 1), (whole) {
-        final left = whole.copyWith(
-          parts: [...whole.parts]..removeAt(gone.last),
-        );
+        final left = whole.withoutPart(gone.last);
         return left.parts.length > 1 ? [left] : left.separate();
       });
     }, null);

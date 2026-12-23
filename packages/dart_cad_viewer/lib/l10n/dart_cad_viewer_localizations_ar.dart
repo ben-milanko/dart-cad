@@ -1955,4 +1955,13 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
     return 'تم استبعاد: $countString. لا يمكن دمج قطع الصفائح المعدنية أو القطع المعكوسة أو الممدودة أو الكائنات الأخرى.';
   }
+
+  @override
+  String get noteSeenFromEdge => 'أدر العرض قليلاً: مستوى الرسم يظهر من حافته';
+
+  @override
+  String get showAllLayers => 'إظهار كل الطبقات';
+
+  @override
+  String get hideAllLayers => 'إخفاء كل الطبقات';
 }

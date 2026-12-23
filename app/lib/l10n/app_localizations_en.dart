@@ -672,6 +672,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -1761,6 +1764,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2427,6 +2452,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -3516,6 +3544,28 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4182,6 +4232,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -5271,4 +5324,26 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 }
