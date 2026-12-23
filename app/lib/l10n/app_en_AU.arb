@@ -702,5 +702,9 @@
   "solidSquareEnd": "Square at the top",
   "stepAdd": "Add a STEP file",
   "stepFileType": "STEP files",
-  "blockNameTaken": "There is already a block with that name."
+  "blockNameTaken": "There is already a block with that name.",
+  "blocksFilter": "Find a block",
+  "blocksNoMatch": "No block matches.",
+  "blockOptions": "Block options",
+  "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}"
 }

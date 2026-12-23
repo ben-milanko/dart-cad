@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "Ці два вигляди не мають спільного напрямку для вирівнювання.",
   "selectLayerObjects": "Вибрати його об’єкти",
   "zoomToLayer": "Показати шар повністю",
-  "noteNothingOnLayer": "На шарі {layer} тут немає чого показати чи вибрати."
+  "noteNothingOnLayer": "На шарі {layer} тут немає чого показати чи вибрати.",
+  "undoRenameBlock": "Перейменувати блок",
+  "undoDeleteBlock": "Видалити блок",
+  "selectBlockCopies": "Вибрати його копії",
+  "zoomToBlockCopies": "Показати його копії",
+  "noteBlockNotHere": "Тут немає копій блоку \"{name}\", які можна показати або вибрати."
 }

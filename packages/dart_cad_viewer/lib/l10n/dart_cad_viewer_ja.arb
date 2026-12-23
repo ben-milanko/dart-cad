@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。",
   "selectLayerObjects": "このレイヤーのオブジェクトを選択",
   "zoomToLayer": "レイヤーにズーム",
-  "noteNothingOnLayer": "レイヤー {layer} には、ここで表示または選択できるものがありません。"
+  "noteNothingOnLayer": "レイヤー {layer} には、ここで表示または選択できるものがありません。",
+  "undoRenameBlock": "ブロック名を変更",
+  "undoDeleteBlock": "ブロックを削除",
+  "selectBlockCopies": "配置されたコピーを選択",
+  "zoomToBlockCopies": "配置されたコピーにズーム",
+  "noteBlockNotHere": "ここには表示または選択できるブロック「{name}」のコピーがありません。"
 }

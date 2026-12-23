@@ -2486,4 +2486,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Đã có khối mang tên đó.';
+
+  @override
+  String get blocksFilter => 'Tìm khối';
+
+  @override
+  String get blocksNoMatch => 'Không có khối nào khớp.';
+
+  @override
+  String get blockOptions => 'Tùy chọn khối';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Được đặt $count lần trong bản vẽ',
+      zero: 'Không dùng trong bản vẽ',
+    );
+    return '$_temp0';
+  }
 }

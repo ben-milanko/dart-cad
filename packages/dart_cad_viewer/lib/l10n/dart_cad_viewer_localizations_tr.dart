@@ -2682,4 +2682,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return '$layer katmanında burada gösterilecek veya seçilecek bir şey yok.';
   }
+
+  @override
+  String get undoRenameBlock => 'Bloğu yeniden adlandır';
+
+  @override
+  String get undoDeleteBlock => 'Bloğu sil';
+
+  @override
+  String get selectBlockCopies => 'Kopyalarını seç';
+
+  @override
+  String get zoomToBlockCopies => 'Kopyalarına yakınlaştır';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '\"$name\" bloğunun burada gösterilecek veya seçilecek kopyası yok.';
+  }
 }

@@ -702,5 +702,9 @@
   "solidSquareEnd": "متعامد عند الأعلى",
   "stepAdd": "إضافة ملف STEP",
   "stepFileType": "ملفات STEP",
-  "blockNameTaken": "توجد كتلة بهذا الاسم بالفعل."
+  "blockNameTaken": "توجد كتلة بهذا الاسم بالفعل.",
+  "blocksFilter": "البحث عن كتلة",
+  "blocksNoMatch": "لا توجد كتلة مطابقة.",
+  "blockOptions": "خيارات الكتلة",
+  "blockPlaced": "{count, plural, =0{غير مستخدمة في الرسم} one{موضوعة مرة واحدة في الرسم} two{موضوعة مرتين في الرسم} few{موضوعة {count} مرات في الرسم} many{موضوعة {count} مرة في الرسم} other{موضوعة {count} مرة في الرسم}}"
 }

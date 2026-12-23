@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।",
   "selectLayerObjects": "इसके ऑब्जेक्ट चुनें",
   "zoomToLayer": "लेयर पर ज़ूम करें",
-  "noteNothingOnLayer": "लेयर {layer} पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।"
+  "noteNothingOnLayer": "लेयर {layer} पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।",
+  "undoRenameBlock": "ब्लॉक का नाम बदलें",
+  "undoDeleteBlock": "ब्लॉक हटाएँ",
+  "selectBlockCopies": "इसकी प्रतियाँ चुनें",
+  "zoomToBlockCopies": "इसकी प्रतियों पर ज़ूम करें",
+  "noteBlockNotHere": "ब्लॉक \"{name}\" की यहाँ दिखाने या चुनने के लिए कोई प्रति नहीं है।"
 }

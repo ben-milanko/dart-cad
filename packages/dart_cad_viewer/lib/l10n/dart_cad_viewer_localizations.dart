@@ -4785,6 +4785,36 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Nothing on layer {layer} to show or select here.'**
   String noteNothingOnLayer(String layer);
+
+  /// Block menu, title of the dialog it opens and Undo label: gives a block another name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename block'**
+  String get undoRenameBlock;
+
+  /// Block menu and Undo label: deletes the definition of a block that is used nowhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete block'**
+  String get undoDeleteBlock;
+
+  /// Block menu: selects every placed copy of the block in the space shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Select its copies'**
+  String get selectBlockCopies;
+
+  /// Block menu: zooms the drawing to show the placed copies of the block.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to its copies'**
+  String get zoomToBlockCopies;
+
+  /// Command history when the copies of a block are asked for and none can be shown or selected in the space shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" has no copy here to show or select.'**
+  String noteBlockNotHere(String name);
 }
 
 class _DartCadViewerLocalizationsDelegate

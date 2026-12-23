@@ -2743,4 +2743,21 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Não há nada na camada $layer para mostrar ou selecionar aqui.';
   }
+
+  @override
+  String get undoRenameBlock => 'Renomear bloco';
+
+  @override
+  String get undoDeleteBlock => 'Excluir bloco';
+
+  @override
+  String get selectBlockCopies => 'Selecionar suas cópias';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom nas suas cópias';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'O bloco \"$name\" não tem aqui nenhuma cópia para mostrar ou selecionar.';
+  }
 }

@@ -2686,4 +2686,21 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Không có gì trên lớp $layer để hiển thị hoặc chọn ở đây.';
   }
+
+  @override
+  String get undoRenameBlock => 'Đổi tên khối';
+
+  @override
+  String get undoDeleteBlock => 'Xóa khối';
+
+  @override
+  String get selectBlockCopies => 'Chọn các bản sao của khối';
+
+  @override
+  String get zoomToBlockCopies => 'Thu phóng tới các bản sao của khối';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Khối \"$name\" không có bản sao nào ở đây để hiển thị hoặc chọn.';
+  }
 }

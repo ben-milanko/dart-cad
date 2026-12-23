@@ -3235,5 +3235,26 @@
   "blockNameTaken": "There is already a block with that name.",
   "@blockNameTaken": {
     "description": "Error when renaming a block with 3D parts in it from the parts list to the name of another block"
+  },
+  "blocksFilter": "Find a block",
+  "@blocksFilter": {
+    "description": "Hint of the field that filters the list of blocks."
+  },
+  "blocksNoMatch": "No block matches.",
+  "@blocksNoMatch": {
+    "description": "Shown in the Blocks panel when nothing fits what was typed in the filter."
+  },
+  "blockOptions": "Block options",
+  "@blockOptions": {
+    "description": "Tooltip of the button at the end of a row in the Blocks panel that opens its menu."
+  },
+  "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}",
+  "@blockPlaced": {
+    "description": "Tooltip of the number beside a block in the Blocks panel: how many copies of it the whole drawing has, also inside other blocks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

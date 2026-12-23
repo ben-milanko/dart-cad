@@ -2509,4 +2509,25 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Er is al een blok met die naam.';
+
+  @override
+  String get blocksFilter => 'Blok zoeken';
+
+  @override
+  String get blocksNoMatch => 'Geen blok komt overeen.';
+
+  @override
+  String get blockOptions => 'Blokopties';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count keer geplaatst in de tekening',
+      one: 'Eén keer geplaatst in de tekening',
+      zero: 'Niet gebruikt in de tekening',
+    );
+    return '$_temp0';
+  }
 }

@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar.",
   "selectLayerObjects": "Selecionar seus objetos",
   "zoomToLayer": "Aplicar zoom à camada",
-  "noteNothingOnLayer": "Não há nada na camada {layer} para mostrar ou selecionar aqui."
+  "noteNothingOnLayer": "Não há nada na camada {layer} para mostrar ou selecionar aqui.",
+  "undoRenameBlock": "Renomear bloco",
+  "undoDeleteBlock": "Excluir bloco",
+  "selectBlockCopies": "Selecionar suas cópias",
+  "zoomToBlockCopies": "Zoom nas suas cópias",
+  "noteBlockNotHere": "O bloco \"{name}\" não tem aqui nenhuma cópia para mostrar ou selecionar."
 }

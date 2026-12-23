@@ -2583,4 +2583,21 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return '레이어 $layer에 여기서 표시하거나 선택할 것이 없습니다.';
   }
+
+  @override
+  String get undoRenameBlock => '블록 이름 바꾸기';
+
+  @override
+  String get undoDeleteBlock => '블록 삭제';
+
+  @override
+  String get selectBlockCopies => '배치된 복사본 선택';
+
+  @override
+  String get zoomToBlockCopies => '배치된 복사본으로 확대';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '여기에는 표시하거나 선택할 블록 \"$name\"의 복사본이 없습니다.';
+  }
 }

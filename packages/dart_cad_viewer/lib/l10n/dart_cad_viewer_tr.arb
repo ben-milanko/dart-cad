@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "Bu iki görünüşün hizalanacak ortak bir yönü yok.",
   "selectLayerObjects": "Nesnelerini seç",
   "zoomToLayer": "Katmana yakınlaş",
-  "noteNothingOnLayer": "{layer} katmanında burada gösterilecek veya seçilecek bir şey yok."
+  "noteNothingOnLayer": "{layer} katmanında burada gösterilecek veya seçilecek bir şey yok.",
+  "undoRenameBlock": "Bloğu yeniden adlandır",
+  "undoDeleteBlock": "Bloğu sil",
+  "selectBlockCopies": "Kopyalarını seç",
+  "zoomToBlockCopies": "Kopyalarına yakınlaştır",
+  "noteBlockNotHere": "\"{name}\" bloğunun burada gösterilecek veya seçilecek kopyası yok."
 }

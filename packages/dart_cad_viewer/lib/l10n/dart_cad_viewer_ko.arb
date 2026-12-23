@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다.",
   "selectLayerObjects": "이 레이어의 객체 선택",
   "zoomToLayer": "레이어로 확대",
-  "noteNothingOnLayer": "레이어 {layer}에 여기서 표시하거나 선택할 것이 없습니다."
+  "noteNothingOnLayer": "레이어 {layer}에 여기서 표시하거나 선택할 것이 없습니다.",
+  "undoRenameBlock": "블록 이름 바꾸기",
+  "undoDeleteBlock": "블록 삭제",
+  "selectBlockCopies": "배치된 복사본 선택",
+  "zoomToBlockCopies": "배치된 복사본으로 확대",
+  "noteBlockNotHere": "여기에는 표시하거나 선택할 블록 \"{name}\"의 복사본이 없습니다."
 }

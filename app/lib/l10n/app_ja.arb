@@ -702,5 +702,9 @@
   "solidSquareEnd": "上端を直角に",
   "stepAdd": "STEP ファイルを追加",
   "stepFileType": "STEP ファイル",
-  "blockNameTaken": "その名前のブロックは既にあります。"
+  "blockNameTaken": "その名前のブロックは既にあります。",
+  "blocksFilter": "ブロックを検索",
+  "blocksNoMatch": "一致するブロックはありません。",
+  "blockOptions": "ブロックのオプション",
+  "blockPlaced": "{count, plural, =0{図面で使われていません} other{図面に{count}か所配置}}"
 }
