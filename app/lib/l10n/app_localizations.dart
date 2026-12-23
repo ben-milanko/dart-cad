@@ -3085,6 +3085,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw one or more closed outlines.'**
   String get solidSketchHint;
+
+  /// Switch for a cut in a solid: it goes all the way through, whatever the thickness
+  ///
+  /// In en, this message translates to:
+  /// **'Through all'**
+  String get solidThroughAll;
 }
 
 class _AppLocalizationsDelegate

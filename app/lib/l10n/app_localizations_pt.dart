@@ -1790,4 +1790,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Desenhe um ou mais contornos fechados.';
+
+  @override
+  String get solidThroughAll => 'Através de tudo';
 }

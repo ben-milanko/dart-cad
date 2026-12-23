@@ -1802,4 +1802,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Narysuj jeden lub więcej zamkniętych konturów.';
+
+  @override
+  String get solidThroughAll => 'Przez wszystko';
 }

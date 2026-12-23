@@ -491,5 +491,6 @@
   "solidFaceCut": "從面上切除",
   "solidPickFace": "按一下平面即可在其上繪製草圖。",
   "solidFaceGone": "繪製此草圖的面已不存在，因此它保持在原來的位置。",
-  "solidSketchHint": "繪製一個或多個封閉輪廓。"
+  "solidSketchHint": "繪製一個或多個封閉輪廓。",
+  "solidThroughAll": "完全貫穿"
 }

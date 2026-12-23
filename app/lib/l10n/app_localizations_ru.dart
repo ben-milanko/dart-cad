@@ -1806,4 +1806,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Нарисуйте один или несколько замкнутых контуров.';
+
+  @override
+  String get solidThroughAll => 'Насквозь';
 }

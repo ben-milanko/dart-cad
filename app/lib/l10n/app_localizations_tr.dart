@@ -1777,4 +1777,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Bir veya daha fazla kapalı dış hat çizin.';
+
+  @override
+  String get solidThroughAll => 'Tümünün içinden';
 }

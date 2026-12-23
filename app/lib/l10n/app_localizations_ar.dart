@@ -1809,4 +1809,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'ارسم محيطًا مغلقًا واحدًا أو أكثر.';
+
+  @override
+  String get solidThroughAll => 'عبر الكل';
 }
