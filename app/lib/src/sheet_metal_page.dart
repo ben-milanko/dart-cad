@@ -266,7 +266,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   }
 
   Future<void> _draw() async {
-    final options = await askWorkshopDrawing(context, name: widget.name);
+    final options = await askWorkshopDrawing(
+      context,
+      name: widget.name,
+      material: _m.source.material,
+    );
     if (options == null || !mounted) return;
     widget.onDraw(_m.workshopPart, options);
     Navigator.pop(context);

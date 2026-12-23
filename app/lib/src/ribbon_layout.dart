@@ -230,7 +230,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       '3d.assembly',
       (l) => l.assembly,
-      _small('ASSEMBLY ASSEMBLYMOVE INTERFERE'),
+      _small('ASSEMBLY ASSEMBLYMOVE INTERFERE MATERIAL'),
     ),
     RibbonGroup('3d.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),
