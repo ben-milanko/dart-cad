@@ -72,18 +72,21 @@ class DocumentTab with DocumentTabEntry {
     required Future<Uint8List> Function() this.read,
     String? path,
     this.opener,
+    this.fromLastRun = false,
   }) : file = OpenFile(name, path: path) {
     file.views.add(this);
   }
 
   DocumentTab.drawing(String name, CadViewController this.controller)
-    : file = OpenFile(name) {
+    : file = OpenFile(name),
+      fromLastRun = false {
     file.views.add(this);
   }
 
   /// Another view of the drawing in [other].
   DocumentTab.view(DocumentTab other, CadViewController this.controller)
-    : file = other.file {
+    : file = other.file,
+      fromLastRun = false {
     file.views.add(this);
   }
 
@@ -100,6 +103,9 @@ class DocumentTab with DocumentTabEntry {
 
   /// Gets the file's bytes. Null once it has been read.
   Future<Uint8List> Function()? read;
+
+  /// Open in the last run: it stays when it can't be read just now.
+  final bool fromLastRun;
 
   /// The tab to go back to when the file can't be opened.
   DocumentTab? opener;
