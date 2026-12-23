@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'bend_rule.dart';
 import 'fold_profile.dart';
 import 'profile.dart';
+import 'ruled_shell.dart';
 import 'sheet_fold.dart';
 import 'sheet_form.dart';
 import 'sheet_history.dart';
@@ -92,6 +93,8 @@ class ShapeSize {
 
 const _degree = math.pi / 180;
 
+typedef _SetShell = RuledShell Function(double value);
+
 /// The sizes of [shape] by the names that [SheetStep.formulas] gives them.
 Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
   BaseShape(:final part) => {
@@ -125,6 +128,24 @@ Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
           ),
         );
       }),
+    if (part.shell case final s?) ...{
+      for (final (name, value, set) in <(String, double?, _SetShell)>[
+        ('height', s.height, (v) => s.copyWith(height: v)),
+        ('bendStep', s.step / _degree, (v) => s.copyWith(step: v * _degree)),
+        if (s.closed) ...[
+          ('gap', s.gap, (v) => s.copyWith(gap: v)),
+          (
+            'seam',
+            switch (s.seam ?? part.shellSeam) {
+              final a? => (a / _degree * 1e6).round() / 1e6,
+              null => null,
+            },
+            (v) => s.copyWith(seam: v * _degree),
+          ),
+        ],
+      ])
+        name: ShapeSize(value, (v) => BaseShape(part.copyWith(shell: set(v)))),
+    },
   },
   FlangeShape(:final flange) => _flange(flange),
   HoleShape(:final outline) => _loop(outline, HoleShape.new),

@@ -922,6 +922,75 @@ void main() {
     });
   });
 
+  testWidgets('a ruled shell has its sizes on the page', (t) async {
+    setWindow(t, const Size(1280, 1800));
+    final shell = RuledShell(
+      bottom: rectangleLoop(-100, -100, 200, 200),
+      top: circleLoop(0, 0, 60),
+      height: 150,
+    );
+    final m = SheetMetalModel.from(
+      PartSource.sheetHistory(
+        SheetHistory.of(
+          SheetMetalPart(outline: shell.bottom, thickness: 2, shell: shell),
+        ),
+      ),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: m,
+          name: 'duct',
+          onOpen: (_) {},
+          onPlace: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Ruled shell'), findsOneWidget);
+    // Its bends are the base's own, and its blank isn't drawn.
+    expect(m.stepOfBend(m.flat.bends.last).id, m.history.steps.first.id);
+    m.step = m.history.steps.first;
+    await settle(t);
+    expect(find.text('Edit sketch'), findsOneWidget);
+    await t.tap(find.text('Edit sketch'));
+    await settle(t);
+    expect(m.error, contains('comes from its two outlines'));
+
+    Future<void> size(String label, String value) async {
+      final row = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(PanelNumber),
+      );
+      await t.enterText(
+        find.descendant(of: row, matching: find.byType(EditableText)).first,
+        value,
+      );
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+      expect(m.error, isNull);
+    }
+
+    await size('Height', '90');
+    await size('Turn per bend in arcs (°)', '15');
+    await size('Gap', '3');
+    await size('Seam faces (°)', '90');
+    await t.tap(find.text('Outlines are the outer side'));
+    await settle(t);
+    final now = m.part.shell!;
+    expect((now.height, now.gap, now.outside), (90, 3, true));
+    expect(now.step, closeTo(math.pi / 12, 1e-9));
+    expect(now.seam, closeTo(math.pi / 2, 1e-9));
+    expect(m.flat.bends, hasLength(24));
+    // It still stands on its bottom outline.
+    final (lo, hi) = m.source.mesh()!.bounds;
+    expect(lo.z, closeTo(0, 2));
+    expect(hi.z, closeTo(90, 1));
+    m.refuse('');
+    expect(m.canSketch(), isFalse);
+  });
+
   testWidgets('a solid cut out of a part is a step to change', (t) async {
     setWindow(t, const Size(1280, 1800));
     final m = SheetMetalModel(

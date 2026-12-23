@@ -248,6 +248,7 @@ final List<RibbonTab> ribbonTabs = [
   RibbonTab('sheet', (l) => l.sheetMetal, [
     RibbonGroup('sheet.part', (l) => l.sheetPart, [
       _large('SHEETMETAL'),
+      _large('SMRULED'),
       ..._small('SMNEW SKETCH SMSKETCH'),
     ]),
     RibbonGroup('sheet.bends', (l) => l.ribbonBends, [

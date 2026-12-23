@@ -389,6 +389,10 @@ class SheetBuild {
               (turned - b.angle) * r <= reach) {
             return switch (b.fold) {
               null => pieceAt(to),
+              // Those of a ruled shell are the base's own.
+              final i when path.isEmpty && i >= part.folds.length => pieceAt(
+                path,
+              ),
               final i =>
                 places.entries
                     .firstWhere(
@@ -461,6 +465,9 @@ class SheetBuild {
             for (final p in [...loop, loop.first]) p + up * z,
           ],
       ];
+    }
+    if (step.shape is BaseShape && part.shell != null) {
+      return part.shellOutlines(fold: fold);
     }
     final loop = flattenLoop(switch (step.shape) {
       HoleShape(:final outline) => outline,
@@ -1259,6 +1266,12 @@ class SheetHistory {
     ];
     return _of(rest..insertAll(index.clamp(first, last), all));
   }
+
+  /// The [SheetMetalPart.shellFrame] of the base.
+  Frame3? get shellFrame => switch (steps.first.shape) {
+    BaseShape(:final part) => part.shellFrame,
+    _ => null,
+  };
 
   static const _version = 2;
 

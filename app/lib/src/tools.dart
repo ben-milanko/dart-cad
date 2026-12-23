@@ -497,6 +497,7 @@ final _all = <AppTool>[
   // Sheet metal.
   AppTool('SMNEW', CadGlyph.newSheetMetal, label: (l) => l.sheetNewPart),
   AppTool('SMSKETCH', CadGlyph.sheetSketch, label: (l) => l.sketchEdit),
+  const AppTool('SMRULED', CadGlyph.ruledShell),
   AppTool('SMFLANGE', CadGlyph.flange, label: (l) => l.sheetAddFlange),
   AppTool('SMADDEDGE', CadGlyph.addEdge, label: (l) => l.sheetAddEdge),
   AppTool('SMHEM', CadGlyph.hem, label: (l) => l.sheetAddHem),

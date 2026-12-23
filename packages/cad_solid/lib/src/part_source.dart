@@ -65,7 +65,23 @@ class PartSource {
     kind: sheetMetalKind,
     units: units,
     data: {...history.toJson(), 'end': ?end},
+    frame: history.shellFrame ?? Frame3.world,
   );
+
+  /// This sheet metal part made as [history] says. A ruled shell stays on its
+  /// bottom outline, although the face it is folded from moves.
+  PartSource withHistory(SheetHistory history, {int? end}) {
+    final from = sheetHistory?.shellFrame, to = history.shellFrame;
+    return copyWith(
+      data: {...history.toJson(), 'end': ?end},
+      frame: from == null || to == null || _sameFrame(from, to)
+          ? null
+          : frame.moveFrame(from.inverse).moveFrame(to),
+    );
+  }
+
+  static bool _sameFrame(Frame3 a, Frame3 b) =>
+      a.origin == b.origin && a.x == b.x && a.y == b.y && a.z == b.z;
 
   /// Solids kept together as one part, one of which may be [rolled] back.
   factory PartSource.solids(

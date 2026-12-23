@@ -751,6 +751,181 @@ class LoftCommand extends CadCommand with _MakesSolids {
   }
 }
 
+enum _RuledAsk { outlines, height, thickness, radius }
+
+/// SMRULED: a sheet bent between two outlines, put into the drawing as a
+/// sheet metal part that stands on the lower one.
+class RuledShellCommand extends CadCommand with _MakesSolids {
+  RuledShellCommand(super.c);
+
+  final _outlines = <({Loop path, bool closed, CadEntity from})>[];
+  _RuledAsk _ask = _RuledAsk.outlines;
+
+  late double _thickness = 2 * _mm;
+
+  /// Inside the bends; as thick as the sheet when null.
+  double? _radius;
+
+  /// Whether the outlines are the outer side of the sheet.
+  bool _outside = false;
+
+  @override
+  String get name => 'SMRULED';
+
+  double get _height => c.extrudeHeight ?? 100 * _mm;
+
+  @override
+  String get prompt => switch (_ask) {
+    _RuledAsk.outlines =>
+      _outlines.isEmpty ? s.promptRuledLower : s.promptRuledUpper,
+    _RuledAsk.height => s.promptRuledHeight(c.formatLength(_height)),
+    _RuledAsk.thickness => s.promptRuledThickness(c.formatLength(_thickness)),
+    _RuledAsk.radius => s.promptRuledRadius(
+      c.formatLength(_radius ?? _thickness),
+    ),
+  };
+
+  @override
+  List<String> get keywords => _ask != _RuledAsk.outlines
+      ? const []
+      : [
+          'Thickness',
+          'Radius',
+          _outside ? 'Inside' : 'Outside',
+          if (_outlines.isNotEmpty) 'Undo',
+        ];
+
+  @override
+  bool get picksObjects => _ask == _RuledAsk.outlines;
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'T':
+        _ask = _RuledAsk.thickness;
+      case 'R':
+        _ask = _RuledAsk.radius;
+      case 'I' || 'O':
+        _outside = k == 'O';
+      default:
+        _outlines.removeLast();
+        _show();
+    }
+    return true;
+  }
+
+  void _show() => c.select([for (final o in _outlines) o.from]);
+
+  @override
+  void point(Offset p) {
+    if (_ask != _RuledAsk.outlines) return;
+    final e = c.entityAt(p);
+    if (e == null || _outlines.any((o) => identical(o.from, e))) return;
+    final found = sweepPathOf(e);
+    if (found == null || hasSplines(found.path)) {
+      c.note(s.noteRuledOutline);
+      return;
+    }
+    if (_outlines.any((o) => o.closed != found.closed)) {
+      c.note(s.noteRuledMixed);
+      return;
+    }
+    _outlines.add((path: found.path, closed: found.closed, from: e));
+    _show();
+    if (_outlines.length < 2) return;
+    // Drawn at different heights they stay there. Those of a flat drawing are
+    // asked how far apart they go.
+    final [a, b] = [for (final o in _outlines) _MakesSolids._heightOf(o.from)];
+    if (a == b) {
+      _ask = _RuledAsk.height;
+      return;
+    }
+    if (b < a) _outlines.add(_outlines.removeAt(0));
+    _make((b - a).abs());
+  }
+
+  @override
+  bool value(double v) {
+    switch (_ask) {
+      case _RuledAsk.outlines:
+        return false;
+      case _RuledAsk.height:
+        if (v <= 0) return false;
+        _make(v);
+      case _RuledAsk.thickness:
+        if (v <= 0) return false;
+        _thickness = v;
+        _ask = _RuledAsk.outlines;
+      case _RuledAsk.radius:
+        if (v < 0) return false;
+        _radius = v;
+        _ask = _RuledAsk.outlines;
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    switch (_ask) {
+      case _RuledAsk.outlines:
+        c.clearSelection();
+        finish();
+      case _RuledAsk.height:
+        value(_height);
+      case _RuledAsk.thickness || _RuledAsk.radius:
+        _ask = _RuledAsk.outlines;
+    }
+  }
+
+  void _make(double height) {
+    final [low, high] = _outlines;
+    final at = lowerLeft([low.path, high.path]);
+    try {
+      final shell = RuledShell(
+        bottom: movedLoop(low.path, at),
+        top: movedLoop(high.path, at),
+        height: height,
+        closed: low.closed,
+        outside: _outside,
+        gap: _mm,
+      );
+      final history = SheetHistory.of(
+        SheetMetalPart(
+          outline: shell.bottom,
+          thickness: _thickness,
+          radius: _radius,
+          // As new parts have.
+          rule: const KFactorRule(0.4),
+          shell: shell,
+        ),
+      );
+      final source = PartSource.sheetHistory(history, units: c.drawing.units);
+      var name = '';
+      for (var i = 1; name.isEmpty || c.drawing.block(name) != null; i++) {
+        name = 'PART$i';
+      }
+      final block = source.block(name)!;
+      final insert = CadInsert(
+        c.newProps,
+        block: name,
+        position: CadVec3(at.x, at.y, _MakesSolids._heightOf(low.from)),
+      );
+      c.session.change(
+        c.entities,
+        add: [insert],
+        blocks: [block],
+        label: commandLabel(this.name, s),
+      );
+      c.select([insert]);
+    } on SheetMetalException catch (e) {
+      c.note(s.noteSolidFailed(e.message));
+      c.clearSelection();
+    }
+    finish();
+  }
+}
+
 /// UNION, SUBTRACT and INTERSECT: one solid from those of several parts. It
 /// takes the place of the first, and the others go.
 class CombineSolidsCommand extends _SelectionCommand {

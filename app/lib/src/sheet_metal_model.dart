@@ -59,8 +59,9 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     }
     _opened = _history;
     _openedEnd = _end;
-    final now = PartSource.sheetHistory(_history, end: _end, units: units);
-    return _source = old?.copyWith(data: now.data) ?? now;
+    return _source =
+        old?.withHistory(_history, end: _end) ??
+        PartSource.sheetHistory(_history, end: _end, units: units);
   }
 
   /// Starts a plate from [entities] of a drawing in [units], 2 mm thick.
@@ -269,6 +270,9 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   /// step of a bend across a piece.
   SheetStep stepOfBend(FlatBend b) => switch (b.fold) {
     null => stepAt(b.path),
+    // Those of a ruled shell are the base's own.
+    final i when b.path.isEmpty && i >= part.folds.length =>
+      _history.steps.first,
     final i => _made<FoldShape>(i, on: b.path),
   };
 
@@ -535,6 +539,14 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
 
   /// The sketch of the selected piece, or a new one for it.
   Sketch get sketch => part.sketchAt(selected);
+
+  /// Whether the selected piece can have a sketch, or else [error] says why
+  /// not.
+  bool canSketch() {
+    if (part.shell == null || selected.isNotEmpty) return true;
+    refuse('The blank of a ruled shell comes from its two outlines');
+    return false;
+  }
 
   /// Shapes the selected piece with [sketch]. False when it can't be, which
   /// [error] explains.
