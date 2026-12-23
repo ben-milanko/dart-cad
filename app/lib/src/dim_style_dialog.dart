@@ -337,7 +337,7 @@ class _PreviewState extends State<_Preview> {
         ],
       ),
       editable: false,
-    );
+    )..gridOn = false;
   }
 
   @override
