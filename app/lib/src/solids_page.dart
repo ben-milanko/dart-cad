@@ -331,7 +331,7 @@ class _Panel extends StatelessWidget {
         children: [
           PanelHeader(l.solidAdd),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -357,7 +357,9 @@ class _Panel extends StatelessWidget {
           ),
           if (sketch == null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: CadDensity.of(context).padding,
+              ),
               child: Text(
                 l.solidOutlineHint,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -390,7 +392,7 @@ class _Panel extends StatelessWidget {
             if (listEquals(path, m.selected)) ...[
               if (path.length == 1 && m.solids.length > 1 || m.canSeparate)
                 _combine(context, theme, path, s),
-              if (path.length == 1 && m.pending == null) _edges(theme),
+              if (path.length == 1 && m.pending == null) _edges(context, theme),
               ..._solid(context, path, s, number),
             ],
           ],
@@ -400,8 +402,8 @@ class _Panel extends StatelessWidget {
   }
 
   /// Buttons to round the picked edges or cut them off.
-  Widget _edges(ThemeData theme) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+  Widget _edges(BuildContext context, ThemeData theme) => Padding(
+    padding: panelInsets(context),
     child: ListenableBuilder(
       listenable: view,
       builder: (context, _) => Wrap(
@@ -432,7 +434,7 @@ class _Panel extends StatelessWidget {
     List<int> path,
     SolidFeature s,
   ) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    padding: panelInsets(context),
     child: Wrap(
       spacing: 8,
       runSpacing: 8,
