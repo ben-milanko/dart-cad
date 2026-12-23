@@ -761,5 +761,6 @@
   "devTools": "開発者ツール",
   "solidPulled": "引き出した面",
   "solidPushed": "押し込んだ面",
-  "cutViewOff": "断面表示を終了"
+  "cutViewOff": "断面表示を終了",
+  "shellRemove": "中空を元に戻す"
 }

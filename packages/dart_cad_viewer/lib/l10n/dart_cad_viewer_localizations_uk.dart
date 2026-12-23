@@ -2981,4 +2981,30 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Перевернути';
+
+  @override
+  String get commandShell => 'Оболонка';
+
+  @override
+  String get helpShell =>
+      'Зробити тіло порожнистим, залишивши деякі грані відкритими';
+
+  @override
+  String get promptShellFaces =>
+      'Клацніть грані тіла, які залишаться відкритими';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Клацніть інші відкриті грані або введіть товщину стінок, менше нуля для стінок зовні <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Усі грані мають належати одному тілу.';
+
+  @override
+  String get noteShellSheet =>
+      'Деталі з листового металу не можна зробити порожнистими.';
+
+  @override
+  String get keywordClosed => 'Закрита';
 }

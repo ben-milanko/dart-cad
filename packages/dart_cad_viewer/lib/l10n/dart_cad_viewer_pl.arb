@@ -852,5 +852,12 @@
   "promptCutFace": "Kliknij ścianę, aby ciąć wzdłuż niej, lub wnętrze otworu, aby ciąć przez jego środek",
   "promptCutAt": "Kliknij lub wpisz, gdzie ciąć",
   "noteCutNothing": "W 3D nie ma nic do przecięcia.",
-  "keywordFlip": "Odwróć"
+  "keywordFlip": "Odwróć",
+  "commandShell": "Wydrąż",
+  "helpShell": "Wydrąż bryłę, zostawiając niektóre ściany otwarte",
+  "promptShellFaces": "Kliknij ściany bryły, które mają zostać otwarte",
+  "promptShellWall": "Kliknij kolejne otwarte ściany lub wpisz grubość ścianek, poniżej zera dla ścianek na zewnątrz <{thickness}>",
+  "noteShellOther": "Wszystkie ściany muszą należeć do jednej bryły.",
+  "noteShellSheet": "Części blaszanych nie można wydrążyć.",
+  "keywordClosed": "Zamknięta"
 }

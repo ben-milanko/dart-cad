@@ -2733,4 +2733,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Wyłącz przekrój';
+
+  @override
+  String get shellRemove => 'Wypełnij ponownie';
 }

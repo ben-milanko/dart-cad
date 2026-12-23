@@ -761,5 +761,6 @@
   "devTools": "Narzędzia deweloperskie",
   "solidPulled": "Wyciągnięta ściana",
   "solidPushed": "Wciśnięta ściana",
-  "cutViewOff": "Wyłącz przekrój"
+  "cutViewOff": "Wyłącz przekrój",
+  "shellRemove": "Wypełnij ponownie"
 }

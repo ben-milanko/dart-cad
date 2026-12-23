@@ -852,5 +852,12 @@
   "promptCutFace": "Cliquez sur une face pour couper le long de celle-ci, ou dans un trou pour couper par son milieu",
   "promptCutAt": "Cliquez ou saisissez où couper",
   "noteCutNothing": "Il n’y a rien à couper en 3D.",
-  "keywordFlip": "Inverser"
+  "keywordFlip": "Inverser",
+  "commandShell": "Évider",
+  "helpShell": "Évider un solide en laissant certaines faces ouvertes",
+  "promptShellFaces": "Cliquez sur les faces d’un solide à laisser ouvertes",
+  "promptShellWall": "Cliquez sur d’autres faces à laisser ouvertes, ou saisissez l’épaisseur des parois, négative pour des parois à l’extérieur <{thickness}>",
+  "noteShellOther": "Toutes les faces doivent appartenir au même solide.",
+  "noteShellSheet": "Les pièces de tôlerie ne peuvent pas être évidées.",
+  "keywordClosed": "Fermé"
 }

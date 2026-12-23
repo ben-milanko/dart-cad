@@ -761,5 +761,6 @@
   "devTools": "Geliştirici araçları",
   "solidPulled": "Çekilen yüz",
   "solidPushed": "İtilen yüz",
-  "cutViewOff": "Kesmeyi kapat"
+  "cutViewOff": "Kesmeyi kapat",
+  "shellRemove": "Yeniden doldur"
 }

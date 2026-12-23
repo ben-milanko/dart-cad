@@ -2979,4 +2979,28 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Balik';
+
+  @override
+  String get commandShell => 'Kosongkan';
+
+  @override
+  String get helpShell =>
+      'Kosongkan bagian dalam benda padat dengan beberapa muka tetap terbuka';
+
+  @override
+  String get promptShellFaces => 'Klik muka benda padat yang dibiarkan terbuka';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Klik muka terbuka lainnya, atau ketik tebal dinding, di bawah nol untuk dinding di luar <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Semua muka harus pada satu benda padat.';
+
+  @override
+  String get noteShellSheet => 'Komponen pelat logam tidak dapat dikosongkan.';
+
+  @override
+  String get keywordClosed => 'Tertutup';
 }

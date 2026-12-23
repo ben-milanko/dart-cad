@@ -5259,6 +5259,48 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Flip'**
   String get keywordFlip;
+
+  /// Name of the SHELL command, which hollows out a solid. Also the name of that step in its history.
+  ///
+  /// In en, this message translates to:
+  /// **'Hollow out'**
+  String get commandShell;
+
+  /// Command list: what SHELL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Hollow a solid out, with some of its faces left open'**
+  String get helpShell;
+
+  /// Command prompt (SHELL).
+  ///
+  /// In en, this message translates to:
+  /// **'Click the faces of a solid to leave open'**
+  String get promptShellFaces;
+
+  /// Command prompt (SHELL), after a first face was clicked. The thickness is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <{thickness}>'**
+  String promptShellWall(String thickness);
+
+  /// Note (SHELL) when a face of another solid is clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'All of the faces have to be on one solid.'**
+  String get noteShellOther;
+
+  /// Note (SHELL) when a sheet metal part is clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal parts can\'t be hollowed out.'**
+  String get noteShellSheet;
+
+  /// Option (SHELL): leave no face open, so that the hollow is closed all round.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get keywordClosed;
 }
 
 class _DartCadViewerLocalizationsDelegate

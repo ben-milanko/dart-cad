@@ -3015,4 +3015,30 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Umkehren';
+
+  @override
+  String get commandShell => 'Aushöhlen';
+
+  @override
+  String get helpShell =>
+      'Einen Volumenkörper aushöhlen und dabei Flächen offen lassen';
+
+  @override
+  String get promptShellFaces =>
+      'Auf die Flächen eines Volumenkörpers klicken, die offen bleiben sollen';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Weitere offene Flächen anklicken oder die Wandstärke eingeben, unter null für Wände außen <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Alle Flächen müssen zu einem Volumenkörper gehören.';
+
+  @override
+  String get noteShellSheet => 'Blechteile können nicht ausgehöhlt werden.';
+
+  @override
+  String get keywordClosed => 'Geschlossen';
 }

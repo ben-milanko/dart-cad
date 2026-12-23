@@ -761,5 +761,6 @@
   "threadNone": "None",
   "solidPulled": "Pulled face",
   "solidPushed": "Pushed face",
-  "cutViewOff": "Stop cutting open"
+  "cutViewOff": "Stop cutting open",
+  "shellRemove": "Fill it again"
 }

@@ -2981,4 +2981,29 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Odwróć';
+
+  @override
+  String get commandShell => 'Wydrąż';
+
+  @override
+  String get helpShell => 'Wydrąż bryłę, zostawiając niektóre ściany otwarte';
+
+  @override
+  String get promptShellFaces =>
+      'Kliknij ściany bryły, które mają zostać otwarte';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Kliknij kolejne otwarte ściany lub wpisz grubość ścianek, poniżej zera dla ścianek na zewnątrz <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Wszystkie ściany muszą należeć do jednej bryły.';
+
+  @override
+  String get noteShellSheet => 'Części blaszanych nie można wydrążyć.';
+
+  @override
+  String get keywordClosed => 'Zamknięta';
 }

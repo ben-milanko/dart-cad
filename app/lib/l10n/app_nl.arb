@@ -761,5 +761,6 @@
   "devTools": "Hulpprogramma’s voor ontwikkelaars",
   "solidPulled": "Uitgetrokken vlak",
   "solidPushed": "Ingeduwd vlak",
-  "cutViewOff": "Niet meer opensnijden"
+  "cutViewOff": "Niet meer opensnijden",
+  "shellRemove": "Weer opvullen"
 }
