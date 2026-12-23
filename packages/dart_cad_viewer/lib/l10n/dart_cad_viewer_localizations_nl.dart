@@ -2534,4 +2534,37 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Getrapte doorsnede';
+
+  @override
+  String get commandFourViews => 'Vier aanzichten';
+
+  @override
+  String get helpVports =>
+      'Voor-, boven-, zij- en hoekaanzicht van het model op een lay-out';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Eerste hoek voor de vier aanzichten ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Er is niets in het model om te tonen, of geen ruimte voor de aanzichten.';
+
+  @override
+  String get commandAlignViewport => 'Viewports uitlijnen';
+
+  @override
+  String get helpVpalign =>
+      'Lijn de inhoud van een viewport uit met een andere';
+
+  @override
+  String get promptAlignViewportTo => 'Viewport om mee uit te lijnen';
+
+  @override
+  String get promptAlignViewport => 'Viewport die wordt uitgelijnd';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen.';
 }

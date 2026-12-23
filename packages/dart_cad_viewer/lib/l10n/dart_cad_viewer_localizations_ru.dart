@@ -2509,4 +2509,36 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Ступенчатый разрез';
+
+  @override
+  String get commandFourViews => 'Четыре вида';
+
+  @override
+  String get helpVports =>
+      'Виды модели спереди, сверху, сбоку и с угла на листе';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Первый угол для четырёх видов ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'В модели нечего показывать, или для видов нет места.';
+
+  @override
+  String get commandAlignViewport => 'Выровнять видовые экраны';
+
+  @override
+  String get helpVpalign => 'Выровнять содержимое видового экрана по другому';
+
+  @override
+  String get promptAlignViewportTo => 'Видовой экран, по которому выровнять';
+
+  @override
+  String get promptAlignViewport => 'Видовой экран, который выровнять';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'У этих двух видов нет общего направления для выравнивания.';
 }

@@ -2400,6 +2400,35 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '阶梯剖';
+
+  @override
+  String get commandFourViews => '四个视图';
+
+  @override
+  String get helpVports => '在布局上显示模型的前视、俯视、侧视和角视图';
+
+  @override
+  String promptFourViews(String projection) {
+    return '四个视图的第一个角点（$projection）';
+  }
+
+  @override
+  String get noteNothingToShow => '模型中没有可显示的内容，或没有放置视图的空间。';
+
+  @override
+  String get commandAlignViewport => '对齐视口';
+
+  @override
+  String get helpVpalign => '将视口显示的内容与另一视口对齐';
+
+  @override
+  String get promptAlignViewportTo => '作为对齐基准的视口';
+
+  @override
+  String get promptAlignViewport => '要对齐的视口';
+
+  @override
+  String get noteViewportsNotInLine => '这两个视图没有可对齐的共同方向。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4794,4 +4823,33 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordSteppedSection => '階梯剖';
+
+  @override
+  String get commandFourViews => '四個視圖';
+
+  @override
+  String get helpVports => '在配置上顯示模型的前視、上視、側視和角視圖';
+
+  @override
+  String promptFourViews(String projection) {
+    return '四個視圖的第一個角點（$projection）';
+  }
+
+  @override
+  String get noteNothingToShow => '模型中沒有可顯示的內容，或沒有放置視圖的空間。';
+
+  @override
+  String get commandAlignViewport => '對齊視埠';
+
+  @override
+  String get helpVpalign => '將視埠顯示的內容與另一視埠對齊';
+
+  @override
+  String get promptAlignViewportTo => '作為對齊基準的視埠';
+
+  @override
+  String get promptAlignViewport => '要對齊的視埠';
+
+  @override
+  String get noteViewportsNotInLine => '這兩個視圖沒有可對齊的共同方向。';
 }

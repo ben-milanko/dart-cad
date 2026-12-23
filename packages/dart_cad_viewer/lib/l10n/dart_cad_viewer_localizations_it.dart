@@ -2553,4 +2553,36 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Sezione a gradini';
+
+  @override
+  String get commandFourViews => 'Quattro viste';
+
+  @override
+  String get helpVports =>
+      'Viste frontale, dall\'alto, laterale e d\'angolo del modello in un layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Primo angolo per le quattro viste ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Non c\'è nulla da mostrare nel modello, o non c\'è spazio per le viste.';
+
+  @override
+  String get commandAlignViewport => 'Allinea finestre';
+
+  @override
+  String get helpVpalign => 'Allinea ciò che mostra una finestra con un\'altra';
+
+  @override
+  String get promptAlignViewportTo => 'Finestra con cui allineare';
+
+  @override
+  String get promptAlignViewport => 'Finestra da allineare';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Queste due viste non hanno una direzione in comune su cui allinearle.';
 }

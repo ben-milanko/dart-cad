@@ -722,5 +722,14 @@
   "promptSectionPosition": "Geef de positie van de doorsnede op",
   "keywordFullSection": "Volledige doorsnede",
   "keywordHalfSection": "Halve doorsnede",
-  "keywordSteppedSection": "Getrapte doorsnede"
+  "keywordSteppedSection": "Getrapte doorsnede",
+  "commandFourViews": "Vier aanzichten",
+  "helpVports": "Voor-, boven-, zij- en hoekaanzicht van het model op een lay-out",
+  "promptFourViews": "Eerste hoek voor de vier aanzichten ({projection})",
+  "noteNothingToShow": "Er is niets in het model om te tonen, of geen ruimte voor de aanzichten.",
+  "commandAlignViewport": "Viewports uitlijnen",
+  "helpVpalign": "Lijn de inhoud van een viewport uit met een andere",
+  "promptAlignViewportTo": "Viewport om mee uit te lijnen",
+  "promptAlignViewport": "Viewport die wordt uitgelijnd",
+  "noteViewportsNotInLine": "Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen."
 }

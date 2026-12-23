@@ -2468,4 +2468,36 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'مقطع متدرج';
+
+  @override
+  String get commandFourViews => 'أربعة مناظر';
+
+  @override
+  String get helpVports =>
+      'مناظر أمامية وعلوية وجانبية ومن الزاوية للنموذج في تخطيط';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'الركن الأول للمناظر الأربعة ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'لا يوجد في النموذج ما يُعرض، أو لا توجد مساحة للمناظر.';
+
+  @override
+  String get commandAlignViewport => 'محاذاة إطارات العرض';
+
+  @override
+  String get helpVpalign => 'محاذاة ما يعرضه إطار عرض مع إطار آخر';
+
+  @override
+  String get promptAlignViewportTo => 'إطار العرض المراد المحاذاة معه';
+
+  @override
+  String get promptAlignViewport => 'إطار العرض المراد محاذاته';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.';
 }

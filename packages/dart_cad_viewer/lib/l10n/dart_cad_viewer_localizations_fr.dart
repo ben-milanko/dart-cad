@@ -2563,4 +2563,36 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Coupe brisée';
+
+  @override
+  String get commandFourViews => 'Quatre vues';
+
+  @override
+  String get helpVports =>
+      'Vues de face, de dessus, de côté et de coin du modèle dans une présentation';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Premier coin des quatre vues ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Il n\'y a rien à montrer dans le modèle, ou pas de place pour les vues.';
+
+  @override
+  String get commandAlignViewport => 'Aligner les fenêtres';
+
+  @override
+  String get helpVpalign => 'Aligner ce que montre une fenêtre sur une autre';
+
+  @override
+  String get promptAlignViewportTo => 'Fenêtre sur laquelle aligner';
+
+  @override
+  String get promptAlignViewport => 'Fenêtre à aligner';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Ces deux vues n\'ont aucune direction commune pour les aligner.';
 }

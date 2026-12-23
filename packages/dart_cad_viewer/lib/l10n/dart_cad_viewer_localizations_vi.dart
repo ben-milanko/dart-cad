@@ -2495,4 +2495,36 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Cắt bậc';
+
+  @override
+  String get commandFourViews => 'Bốn hình chiếu';
+
+  @override
+  String get helpVports =>
+      'Hình chiếu trước, trên, cạnh và góc của mô hình trên bố cục';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Góc đầu tiên cho bốn hình chiếu ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Không có gì trong mô hình để hiển thị, hoặc không đủ chỗ cho các hình chiếu.';
+
+  @override
+  String get commandAlignViewport => 'Căn chỉnh khung nhìn';
+
+  @override
+  String get helpVpalign => 'Căn nội dung của khung nhìn theo khung nhìn khác';
+
+  @override
+  String get promptAlignViewportTo => 'Khung nhìn dùng làm chuẩn';
+
+  @override
+  String get promptAlignViewport => 'Khung nhìn cần căn chỉnh';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Hai hình chiếu này không có hướng chung để căn chỉnh.';
 }

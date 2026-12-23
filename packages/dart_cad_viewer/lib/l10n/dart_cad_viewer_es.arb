@@ -722,5 +722,14 @@
   "promptSectionPosition": "Precise la posición de la vista en sección",
   "keywordFullSection": "Sección completa",
   "keywordHalfSection": "Media sección",
-  "keywordSteppedSection": "Sección escalonada"
+  "keywordSteppedSection": "Sección escalonada",
+  "commandFourViews": "Cuatro vistas",
+  "helpVports": "Vistas frontal, superior, lateral y desde una esquina del modelo en una presentación",
+  "promptFourViews": "Primera esquina de las cuatro vistas ({projection})",
+  "noteNothingToShow": "No hay nada que mostrar en el modelo, o no hay sitio para las vistas.",
+  "commandAlignViewport": "Alinear ventanas gráficas",
+  "helpVpalign": "Alinear lo que muestra una ventana gráfica con otra",
+  "promptAlignViewportTo": "Ventana gráfica con la que alinear",
+  "promptAlignViewport": "Ventana gráfica que se alinea",
+  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas."
 }

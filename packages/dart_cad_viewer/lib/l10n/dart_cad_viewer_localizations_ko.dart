@@ -2405,4 +2405,33 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '계단 단면';
+
+  @override
+  String get commandFourViews => '뷰 4개';
+
+  @override
+  String get helpVports => '레이아웃에 모델의 정면, 평면, 측면, 모서리 뷰 배치';
+
+  @override
+  String promptFourViews(String projection) {
+    return '뷰 4개의 첫 번째 구석 ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow => '모델에 표시할 것이 없거나 뷰를 놓을 자리가 없습니다.';
+
+  @override
+  String get commandAlignViewport => '뷰포트 정렬';
+
+  @override
+  String get helpVpalign => '뷰포트에 보이는 내용을 다른 뷰포트에 맞추기';
+
+  @override
+  String get promptAlignViewportTo => '기준이 될 뷰포트';
+
+  @override
+  String get promptAlignViewport => '정렬할 뷰포트';
+
+  @override
+  String get noteViewportsNotInLine => '이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다.';
 }

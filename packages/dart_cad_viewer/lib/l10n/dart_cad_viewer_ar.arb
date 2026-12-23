@@ -722,5 +722,14 @@
   "promptSectionPosition": "حدد موضع المسقط المقطعي",
   "keywordFullSection": "مقطع كامل",
   "keywordHalfSection": "نصف مقطع",
-  "keywordSteppedSection": "مقطع متدرج"
+  "keywordSteppedSection": "مقطع متدرج",
+  "commandFourViews": "أربعة مناظر",
+  "helpVports": "مناظر أمامية وعلوية وجانبية ومن الزاوية للنموذج في تخطيط",
+  "promptFourViews": "الركن الأول للمناظر الأربعة ({projection})",
+  "noteNothingToShow": "لا يوجد في النموذج ما يُعرض، أو لا توجد مساحة للمناظر.",
+  "commandAlignViewport": "محاذاة إطارات العرض",
+  "helpVpalign": "محاذاة ما يعرضه إطار عرض مع إطار آخر",
+  "promptAlignViewportTo": "إطار العرض المراد المحاذاة معه",
+  "promptAlignViewport": "إطار العرض المراد محاذاته",
+  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة."
 }

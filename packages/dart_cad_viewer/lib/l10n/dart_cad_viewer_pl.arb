@@ -722,5 +722,14 @@
   "promptSectionPosition": "Określ położenie przekroju",
   "keywordFullSection": "Przekrój pełny",
   "keywordHalfSection": "Półprzekrój",
-  "keywordSteppedSection": "Przekrój stopniowy"
+  "keywordSteppedSection": "Przekrój stopniowy",
+  "commandFourViews": "Cztery widoki",
+  "helpVports": "Widoki modelu z przodu, z góry, z boku i z narożnika na układzie",
+  "promptFourViews": "Pierwszy narożnik dla czterech widoków ({projection})",
+  "noteNothingToShow": "W modelu nie ma nic do pokazania albo brakuje miejsca na widoki.",
+  "commandAlignViewport": "Wyrównaj rzutnie",
+  "helpVpalign": "Wyrównaj zawartość rzutni z inną",
+  "promptAlignViewportTo": "Rzutnia, z którą wyrównać",
+  "promptAlignViewport": "Rzutnia do wyrównania",
+  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania."
 }

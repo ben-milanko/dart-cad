@@ -722,5 +722,14 @@
   "promptSectionPosition": "ระบุตำแหน่งของมุมมองตัด",
   "keywordFullSection": "ภาพตัดเต็ม",
   "keywordHalfSection": "ภาพตัดครึ่ง",
-  "keywordSteppedSection": "ภาพตัดเยื้อง"
+  "keywordSteppedSection": "ภาพตัดเยื้อง",
+  "commandFourViews": "สี่มุมมอง",
+  "helpVports": "มุมมองด้านหน้า ด้านบน ด้านข้าง และมุมของโมเดลบนเลย์เอาต์",
+  "promptFourViews": "มุมแรกของสี่มุมมอง ({projection})",
+  "noteNothingToShow": "ไม่มีอะไรในโมเดลให้แสดง หรือไม่มีที่ว่างสำหรับมุมมอง",
+  "commandAlignViewport": "จัดแนววิวพอร์ต",
+  "helpVpalign": "จัดแนวสิ่งที่วิวพอร์ตแสดงให้ตรงกับอีกวิวพอร์ต",
+  "promptAlignViewportTo": "วิวพอร์ตที่จะใช้เป็นแนว",
+  "promptAlignViewport": "วิวพอร์ตที่จะจัดแนว",
+  "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว"
 }
