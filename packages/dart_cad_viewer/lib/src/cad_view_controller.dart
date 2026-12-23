@@ -1170,6 +1170,22 @@ class CadViewController extends ChangeNotifier {
       ..addAll(es),
   );
 
+  /// Shows [es] again, where [hideObjects] hid them.
+  void showObjects(Iterable<CadEntity> es) {
+    final back = Set<CadEntity>.identity()..addAll(es);
+    _setHidden(Set.identity()..addAll(_hidden.where((e) => !back.contains(e))));
+  }
+
+  /// Lines in space, in drawing coordinates, to point something out with:
+  /// drawn over the plan and the turned view alike.
+  List<List<CadVec3>> get outlines => _outlines;
+  List<List<CadVec3>> _outlines = const [];
+  set outlines(List<List<CadVec3>> lines) {
+    if (lines.isEmpty && _outlines.isEmpty) return;
+    _outlines = lines;
+    notifyListeners();
+  }
+
   /// Hides everything in the current space but [es].
   void isolateObjects(Iterable<CadEntity> es) {
     final keep = Set<CadEntity>.identity()..addAll(es);
@@ -1522,8 +1538,15 @@ class CadViewController extends ChangeNotifier {
     if (_fitPending && !size.isEmpty) {
       _fitPending = false;
       _fitNow(_visibleBounds());
+    } else if (_fitted case (final bounds, final center, final scale)
+        when _center == center && _scale == scale && !size.isEmpty) {
+      // A panel beside the drawing opened or closed: still show all of it.
+      _fitNow(bounds);
     }
   }
+
+  /// What the view was last fitted to, and as it was then.
+  (CadBounds, Offset, double)? _fitted;
 
   CadBounds _visibleBounds() {
     final b = CadBounds()
@@ -1663,6 +1686,7 @@ class CadViewController extends ChangeNotifier {
     _center = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
     final w = math.max(b.width, 1e-9), h = math.max(b.height, 1e-9);
     _scale = math.min(_viewport.width / w, _viewport.height / h) * 0.92;
+    _fitted = (b, _center, _scale);
   }
 
   Offset _sheetToScreen(Offset p) => Offset(

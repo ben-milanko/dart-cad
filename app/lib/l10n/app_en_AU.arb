@@ -653,5 +653,12 @@
   "importCsv": "Import CSV…",
   "exportCsv": "Export CSV…",
   "sheetBendTableColumns": "The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.",
-  "sheetBendTableLine": "Line {line} is not a bend."
+  "sheetBendTableLine": "Line {line} is not a bend.",
+  "history3d": "Parts and history",
+  "historyFilterHint": "Filter parts and steps",
+  "historyNone": "This drawing has no 3D parts.",
+  "historyNoMatch": "No part or step matches.",
+  "historyEditPart": "Edit part",
+  "historyHide": "Hide",
+  "historyShow": "Show"
 }

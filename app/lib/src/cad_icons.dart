@@ -177,6 +177,7 @@ enum CadGlyph {
   mate,
   clash,
   partsList,
+  historyTree,
   // Sheet metal.
   sheetMetal,
   newSheetMetal,
