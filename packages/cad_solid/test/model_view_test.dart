@@ -238,6 +238,7 @@ void main() {
       ],
       hidden: false,
       dashes: 5,
+      plain: true,
     );
 
     test('is kept in the source of its block', () {
