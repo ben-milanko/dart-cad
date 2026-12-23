@@ -1,0 +1,20 @@
+/// Outlines of flat parts from photos, at true size.
+library;
+
+export 'src/camera.dart' show SheetCamera;
+export 'src/marker_finder.dart' show FoundMarker, findMarkers;
+export 'src/marker_sheet.dart' show MarkerSheet, SheetMarker;
+export 'src/photo.dart' show Photo, focalLength35;
+export 'src/outline_fit.dart'
+    show FittedOutline, FittedPart, OutlineFitOptions, fitOutlines;
+export 'src/solve.dart' show Pt;
+export 'src/trace.dart'
+    show
+        FlatPhoto,
+        PhotoTrace,
+        TraceException,
+        TraceOptions,
+        TraceProblem,
+        TracedPart,
+        flattenPhoto,
+        traceParts;
