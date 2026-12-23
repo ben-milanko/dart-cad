@@ -2902,4 +2902,8 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Nhập';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Mỗi lần chỉ ghép khối đặc vào một chi tiết kim loại tấm. Các chi tiết khác đã được bỏ qua.';
 }

@@ -2980,4 +2980,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Lier';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Les solides sont joints à une seule pièce de tôlerie à la fois. Les autres pièces ont été laissées de côté.';
 }

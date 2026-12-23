@@ -2903,4 +2903,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'मिलाएँ';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'ठोस एक बार में एक ही शीट मेटल पार्ट से जोड़े जाते हैं। बाकी पार्ट छोड़ दिए गए।';
 }

@@ -2903,4 +2903,8 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Bağla';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı.';
 }

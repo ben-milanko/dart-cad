@@ -835,5 +835,6 @@
   "noteXrefNotRead": "The file of {name} has not been read.",
   "keywordReload": "Reload",
   "keywordDetach": "Detach",
-  "keywordBind": "Bind"
+  "keywordBind": "Bind",
+  "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out."
 }

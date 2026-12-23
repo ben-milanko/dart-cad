@@ -744,5 +744,6 @@
   "threadSize": "चूड़ी का आकार",
   "threadPitch": "पिच",
   "threadWhole": "पूरी लंबाई",
-  "threadRemove": "चूड़ी हटाएँ"
+  "threadRemove": "चूड़ी हटाएँ",
+  "sheetBody": "जुड़ा ठोस {number}"
 }

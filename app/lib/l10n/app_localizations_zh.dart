@@ -2580,6 +2580,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get threadRemove => '移除螺纹';
+
+  @override
+  String sheetBody(int number) {
+    return '合并实体 $number';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5154,4 +5159,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get threadRemove => '移除螺紋';
+
+  @override
+  String sheetBody(int number) {
+    return '合併實體 $number';
+  }
 }

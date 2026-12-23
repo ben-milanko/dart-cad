@@ -2963,4 +2963,8 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Unir';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Los sólidos se unen a una sola pieza de chapa cada vez. Las demás piezas se dejaron fuera.';
 }

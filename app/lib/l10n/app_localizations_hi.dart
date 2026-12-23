@@ -2650,4 +2650,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get threadRemove => 'चूड़ी हटाएँ';
+
+  @override
+  String sheetBody(int number) {
+    return 'जुड़ा ठोस $number';
+  }
 }

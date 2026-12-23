@@ -2651,4 +2651,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get threadRemove => 'Schroefdraad verwijderen';
+
+  @override
+  String sheetBody(int number) {
+    return 'Verbonden volume $number';
+  }
 }

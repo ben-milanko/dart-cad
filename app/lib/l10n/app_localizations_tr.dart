@@ -2648,4 +2648,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get threadRemove => 'Dişi kaldır';
+
+  @override
+  String sheetBody(int number) {
+    return 'Birleştirilmiş katı $number';
+  }
 }

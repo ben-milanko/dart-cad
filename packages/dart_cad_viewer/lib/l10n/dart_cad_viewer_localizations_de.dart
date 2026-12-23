@@ -2952,4 +2952,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Binden';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen.';
 }

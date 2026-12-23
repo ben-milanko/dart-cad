@@ -2665,4 +2665,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get threadRemove => 'Remover rosca';
+
+  @override
+  String sheetBody(int number) {
+    return 'Sólido unido $number';
+  }
 }

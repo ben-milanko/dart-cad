@@ -744,5 +744,6 @@
   "threadSize": "Rozmiar gwintu",
   "threadPitch": "Skok",
   "threadWhole": "Cała długość",
-  "threadRemove": "Usuń gwint"
+  "threadRemove": "Usuń gwint",
+  "sheetBody": "Dołączona bryła {number}"
 }

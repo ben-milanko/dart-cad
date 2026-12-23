@@ -2663,4 +2663,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get threadRemove => 'Gewinde entfernen';
+
+  @override
+  String sheetBody(int number) {
+    return 'Verbundener Körper $number';
+  }
 }

@@ -2683,4 +2683,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get threadRemove => 'Убрать резьбу';
+
+  @override
+  String sheetBody(int number) {
+    return 'Присоединённое тело $number';
+  }
 }

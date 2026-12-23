@@ -835,5 +835,6 @@
   "noteXrefNotRead": "Plik {name} nie został odczytany.",
   "keywordReload": "Wczytaj ponownie",
   "keywordDetach": "Odłącz",
-  "keywordBind": "Zwiąż"
+  "keywordBind": "Zwiąż",
+  "noteSheetJoinAlone": "Bryły łączy się z jedną częścią blaszaną naraz. Pozostałe części pominięto."
 }

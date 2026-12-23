@@ -835,5 +835,6 @@
   "noteXrefNotRead": "O arquivo de {name} não foi lido.",
   "keywordReload": "Recarregar",
   "keywordDetach": "Desanexar",
-  "keywordBind": "Vincular"
+  "keywordBind": "Vincular",
+  "noteSheetJoinAlone": "Os sólidos são unidos a uma peça de chapa de cada vez. As outras peças ficaram de fora."
 }

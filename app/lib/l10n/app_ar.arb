@@ -744,5 +744,6 @@
   "threadSize": "مقاس السن",
   "threadPitch": "الخطوة",
   "threadWhole": "الطول كاملاً",
-  "threadRemove": "إزالة السن اللولبي"
+  "threadRemove": "إزالة السن اللولبي",
+  "sheetBody": "مجسم مدمج {number}"
 }

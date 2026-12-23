@@ -835,5 +835,6 @@
   "noteXrefNotRead": "{name} dosyası okunmadı.",
   "keywordReload": "Yeniden yükle",
   "keywordDetach": "Ayır",
-  "keywordBind": "Bağla"
+  "keywordBind": "Bağla",
+  "noteSheetJoinAlone": "Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı."
 }

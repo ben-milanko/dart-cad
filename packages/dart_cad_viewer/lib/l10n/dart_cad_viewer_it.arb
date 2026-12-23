@@ -835,5 +835,6 @@
   "noteXrefNotRead": "Il file di {name} non è stato letto.",
   "keywordReload": "Ricarica",
   "keywordDetach": "Distacca",
-  "keywordBind": "Unisci"
+  "keywordBind": "Unisci",
+  "noteSheetJoinAlone": "I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse."
 }

@@ -2685,4 +2685,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get threadRemove => 'Прибрати різьбу';
+
+  @override
+  String sheetBody(int number) {
+    return 'Приєднане тіло $number';
+  }
 }

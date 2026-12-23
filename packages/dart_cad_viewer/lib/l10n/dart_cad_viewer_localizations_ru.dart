@@ -2919,4 +2919,8 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Внедрить';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Тела соединяются только с одной листовой деталью за раз. Остальные детали пропущены.';
 }
