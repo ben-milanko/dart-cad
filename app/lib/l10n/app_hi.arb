@@ -204,6 +204,7 @@
   "sheetProblemOverlap": "सपाट पैटर्न में फ़्लैंज एक-दूसरे पर आते हैं।",
   "sheetProblemHoleOutside": "एक छेद किनारे से बाहर जाता है।",
   "sheetProblemHoleNearBend": "एक छेद मोड़ के इतना पास है कि विकृत हो जाएगा।",
+  "sheetSquared": "इस पार्ट की दीवारें शीट की मोटाई में तिरछे कट से मिलती हैं। यहाँ वे सीधी काटी गई हैं, अपनी भीतरी तरफ़ जितनी चौड़ी।",
   "sheetCantMake": "यह नहीं बनाया जा सकता: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "शीर्ष",

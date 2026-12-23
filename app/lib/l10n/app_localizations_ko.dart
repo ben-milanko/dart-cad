@@ -766,6 +766,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetProblemHoleNearBend => '구멍이 굽힘에 너무 가까워 변형됩니다.';
 
   @override
+  String get sheetSquared =>
+      '이 부품의 벽은 판 두께 방향으로 비스듬히 잘려 모서리에서 만납니다. 여기서는 안쪽 너비에 맞춰 직각으로 잘랐습니다.';
+
+  @override
   String sheetCantMake(String reason) {
     return '만들 수 없습니다: $reason';
   }

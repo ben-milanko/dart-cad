@@ -767,6 +767,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetProblemHoleNearBend => 'มีรูอยู่ใกล้รอยพับจนจะบิดเบี้ยว';
 
   @override
+  String get sheetSquared =>
+      'ผนังของชิ้นงานนี้บรรจบกันด้วยรอยตัดเฉียงผ่านความหนาของแผ่น ที่นี่ตัดเป็นมุมฉาก โดยกว้างเท่ากับด้านใน';
+
+  @override
   String sheetCantMake(String reason) {
     return 'ไม่สามารถทำได้: $reason';
   }

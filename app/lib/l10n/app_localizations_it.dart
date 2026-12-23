@@ -777,6 +777,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Un foro è così vicino a una piega che si deformerà.';
 
   @override
+  String get sheetSquared =>
+      'Le pareti di questo pezzo si uniscono con un taglio inclinato attraverso la lamiera. Qui sono tagliate a squadra, larghe quanto il loro lato interno.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Impossibile da realizzare: $reason';
   }

@@ -35,11 +35,14 @@ bool _shown(CadDrawing d, String block) =>
 
 /// Another program's solid, and the part that has its shape.
 class RecognizedPart {
-  const RecognizedPart(this.block, this.part);
+  const RecognizedPart(this.block, this.part, {this.squared = false});
 
   /// What the drawing has until the part is changed.
   final CadBlock block;
   final PartSource part;
+
+  /// See [SheetRecognition.squared].
+  final bool squared;
 
   /// Whether [d] still shows the solid, and not the part.
   bool isIn(CadDrawing d) =>
@@ -76,6 +79,7 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
       ),
       units: d.units,
     ).copyWith(frame: frame),
+    squared: found.squared,
   );
 }
 

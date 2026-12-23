@@ -791,6 +791,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أحد الثقوب قريب جدًا من الثني وسيتشوه.';
 
   @override
+  String get sheetSquared =>
+      'تلتقي جدران هذه القطعة بقطع مائل عبر سماكة الصفيحة. هنا قُطعت بشكل قائم بعرض جانبها الداخلي.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'لا يمكن تصنيع ذلك: $reason';
   }

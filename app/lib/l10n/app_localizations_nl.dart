@@ -778,6 +778,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een gat ligt zo dicht bij een buiging dat het vervormt.';
 
   @override
+  String get sheetSquared =>
+      'De wanden van dit onderdeel sluiten aan met een schuine snede door de plaat. Hier zijn ze recht afgesneden, zo breed als hun binnenzijde.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Dit kan niet worden gemaakt: $reason';
   }
