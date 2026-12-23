@@ -504,14 +504,17 @@ class CadViewController extends ChangeNotifier {
 
   List<CadEntity> get _sheetEntities => _entitiesOf(_space);
 
-  /// The viewports of the current layout that can be worked in. The first
-  /// one is the sheet itself.
-  Iterable<CadViewport> get _openable => layout == null
+  /// The viewports of the current layout that show the model. The first one
+  /// is the sheet itself.
+  Iterable<CadViewport> get _showing => layout == null
       ? const []
       : _sheetEntities
             .whereType<CadViewport>()
             .skip(1)
-            .where((v) => isPlanViewport(v) && !_hidden.contains(v));
+            .where((v) => showsModel(v) && !_hidden.contains(v));
+
+  /// Those of [_showing] that can be worked in.
+  Iterable<CadViewport> get _openable => _showing.where(isPlanViewport);
 
   /// The viewport shown at [screen] that can be worked in, topmost first.
   CadViewport? viewportAt(Offset screen) {
@@ -2268,6 +2271,14 @@ class CadViewController extends ChangeNotifier {
         from: base == null ? null : (base.dx, base.dy),
       );
       if (hit != null) return (Offset(hit.x, hit.y), hit.mode);
+      final part = _partSnaps?.find(
+        world.dx,
+        world.dy,
+        r,
+        modes: only == null ? osnapModes : {only},
+        include: isLayerVisible,
+      );
+      if (part != null) return (Offset(part.x, part.y), part.mode);
     }
     if (only != null) return (null, null);
     // Geometry seen through layout viewports (and anything the object
@@ -3373,22 +3384,99 @@ class CadViewController extends ChangeNotifier {
   /// size of the model when both are seen in a viewport and aren't on
   /// objects of the sheet.
   CadDimStyle dimensionStyleFor(CadDimStyle style, CadVec3 a, CadVec3 b) {
+    final v = _viewportMeasured(a, b);
+    return v == null
+        ? style
+        : style.withValues({
+            CadDimVar.lengthFactor:
+                style.number(CadDimVar.lengthFactor) / v.scale,
+          });
+  }
+
+  /// The viewport whose model a dimension from [a] to [b] measures.
+  CadViewport? _viewportMeasured(CadVec3 a, CadVec3 b) {
     final v = _viewportBehind([a, b]);
-    if (v == null) return style;
+    if (v == null) return null;
     final onSheet = attachDimension(
-      CadDimension(
-        newProps,
-        kind: CadDimensionKind.aligned,
-        points: [a, b, b],
-        style: style,
-      ),
+      CadDimension(newProps, kind: CadDimensionKind.aligned, points: [a, b, b]),
       objectsAt([a, b]),
     );
-    if (onSheet.links.nonNulls.length > 1) return style;
-    return style.withValues({
-      CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor) / v.scale,
-    });
+    return onSheet.links.nonNulls.length > 1 ? null : v;
   }
+
+  /// [d], a new length on a sheet in a style made from [own], with the true
+  /// size of what it measures where the model is seen from a corner: every
+  /// direction is shortened differently there. Not so (`isTrue`) when an end
+  /// isn't on a line of the model.
+  ({CadDimension dimension, bool isTrue}) trueLength(
+    CadDimension d,
+    CadDimStyle own,
+  ) {
+    final v = _viewportMeasured(d.points[0], d.points[1]);
+    if (v == null || !v.isPictorial) return (dimension: d, isTrue: true);
+    final ends = _behind(v, d.points[0], d.points[1]);
+    return ends == null
+        ? (dimension: d, isTrue: false)
+        : (
+            dimension: showingLength(
+              d,
+              ends.$1,
+              ends.$2,
+              factor: own.number(CadDimVar.lengthFactor),
+            ),
+            isTrue: true,
+          );
+  }
+
+  /// See [modelPointsBehind]. The last answer is kept, because a preview
+  /// asks again with every move of the pointer.
+  (CadVec3, CadVec3)? _behind(CadViewport v, CadVec3 a, CadVec3 b) {
+    final asked = (contentVersion, v, a, b);
+    if (_behindAsked == asked) return _behindFound;
+    final frozen = {for (final l in v.frozenLayers) l.toUpperCase()};
+    _behindAsked = asked;
+    return _behindFound = modelPointsBehind(
+      _modelScene,
+      v,
+      a,
+      b,
+      shows: (item) => item.primitive.isShown(
+        (l) => isLayerVisible(l) && !frozen.contains(l.toUpperCase()),
+      ),
+    );
+  }
+
+  Object? _behindAsked;
+  (CadVec3, CadVec3)? _behindFound;
+
+  /// Model space in 3D, for what a sheet shows of it.
+  CadScene get _modelScene {
+    if (_modelSceneOf != contentVersion) {
+      _modelSceneNow = CadScene.of(drawing, hidden: _hidden);
+      _modelSceneOf = contentVersion;
+    }
+    return _modelSceneNow!;
+  }
+
+  CadScene? _modelSceneNow;
+  int? _modelSceneOf;
+
+  /// What there is to snap to on the 3D parts that this sheet shows; null
+  /// for none.
+  CadViewportSnaps? get _partSnaps {
+    if (!_onSheet || !drawing.blocks.values.any((b) => b.hasSurfaces)) {
+      return null;
+    }
+    final of = (contentVersion, layout);
+    if (_partSnapsOf != of) {
+      _partSnapsNow = CadViewportSnaps(_modelScene, _showing);
+      _partSnapsOf = of;
+    }
+    return _partSnapsNow;
+  }
+
+  CadViewportSnaps? _partSnapsNow;
+  Object? _partSnapsOf;
 
   /// The viewport of the sheet that shows all of [points], topmost first.
   CadViewport? _viewportBehind(Iterable<CadVec3> points) {
@@ -3401,7 +3489,7 @@ class CadViewController extends ChangeNotifier {
       ].every((held) => held);
     }
 
-    return _openable.where((v) => points.every((p) => inside(v, p))).lastOrNull;
+    return _showing.where((v) => points.every((p) => inside(v, p))).lastOrNull;
   }
 
   /// [e], a new dimension of this space, attached to what it measures, on a

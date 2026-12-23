@@ -641,5 +641,6 @@
   "keywordThickness": "厚さ",
   "noteScanNothingCut": "そこに線は見つかりません。別の高さか場所を試してください。",
   "noteScanCut": "画層 Scan slice に輪郭を{count}個作図しました",
-  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください"
+  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください",
+  "noteDimAtAngle": "このビューは斜めなので、寸法はシート上の長さです。実際の寸法にするには、両方の点をモデルのエッジ上で指定してください。"
 }

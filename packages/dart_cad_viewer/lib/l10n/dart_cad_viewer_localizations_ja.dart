@@ -2127,4 +2127,8 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
+
+  @override
+  String get noteDimAtAngle =>
+      'このビューは斜めなので、寸法はシート上の長さです。実際の寸法にするには、両方の点をモデルのエッジ上で指定してください。';
 }

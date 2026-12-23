@@ -2215,4 +2215,8 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Деталі з листового металу не масштабуються: змініть їхні розміри';
+
+  @override
+  String get noteDimAtAngle =>
+      'Цей вигляд похилий, тому вказано розмір на аркуші. Щоб отримати справжній розмір, вкажіть обидві точки на ребрах моделі.';
 }

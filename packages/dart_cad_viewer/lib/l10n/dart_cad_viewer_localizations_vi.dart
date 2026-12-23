@@ -2207,4 +2207,8 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng';
+
+  @override
+  String get noteDimAtAngle =>
+      'Khung nhìn này nghiêng nên kích thước là kích thước trên trang giấy. Hãy chọn cả hai điểm trên cạnh của mô hình để có kích thước thật.';
 }

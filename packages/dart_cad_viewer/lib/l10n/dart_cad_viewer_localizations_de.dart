@@ -2243,4 +2243,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße';
+
+  @override
+  String get noteDimAtAngle =>
+      'Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten.';
 }
