@@ -2197,4 +2197,8 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Đã vẽ $count đường bao trên lớp Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Khung nhìn này nghiêng nên kích thước là kích thước trên trang giấy. Hãy chọn cả hai điểm trên cạnh của mô hình để có kích thước thật.';
 }

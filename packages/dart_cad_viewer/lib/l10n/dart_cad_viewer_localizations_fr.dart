@@ -2258,4 +2258,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
     );
     return '$_temp0 sur le calque Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Cette vue est inclinée : la cote est celle de la feuille. Choisissez les deux points sur des arêtes du modèle pour obtenir la vraie dimension.';
 }

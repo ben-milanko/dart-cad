@@ -638,5 +638,6 @@
   "keywordLevel": "Poziomo",
   "keywordThickness": "Grubość",
   "noteScanNothingCut": "Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.",
-  "noteScanCut": "Obrysy narysowane na warstwie Scan slice: {count}"
+  "noteScanCut": "Obrysy narysowane na warstwie Scan slice: {count}",
+  "noteDimAtAngle": "Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar."
 }

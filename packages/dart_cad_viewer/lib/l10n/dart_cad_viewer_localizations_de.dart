@@ -2233,4 +2233,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
     );
     return '$_temp0 auf dem Layer Scan slice gezeichnet';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten.';
 }

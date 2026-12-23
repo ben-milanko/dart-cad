@@ -638,5 +638,6 @@
   "keywordLevel": "Waagerecht",
   "keywordThickness": "Dicke",
   "noteScanNothingCut": "Dort wurden keine Linien gefunden. Versuchen Sie eine andere Höhe oder Stelle.",
-  "noteScanCut": "{count, plural, =1{1 Umriss} other{{count} Umrisse}} auf dem Layer Scan slice gezeichnet"
+  "noteScanCut": "{count, plural, =1{1 Umriss} other{{count} Umrisse}} auf dem Layer Scan slice gezeichnet",
+  "noteDimAtAngle": "Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten."
 }

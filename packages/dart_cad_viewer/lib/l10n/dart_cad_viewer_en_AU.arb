@@ -638,5 +638,6 @@
   "keywordLevel": "Level",
   "keywordThickness": "Thickness",
   "noteScanNothingCut": "No lines found there. Try another height or place.",
-  "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice"
+  "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice",
+  "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size."
 }

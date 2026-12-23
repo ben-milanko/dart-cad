@@ -2117,4 +2117,8 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '도면층 Scan slice에 윤곽선 $count개를 그렸습니다';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      '이 뷰는 기울어져 있어 치수가 시트 위의 길이입니다. 실제 치수를 얻으려면 두 점을 모두 모델의 모서리에서 선택하세요.';
 }

@@ -2208,4 +2208,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '$count garis tepi digambar di layer Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
 }

@@ -2243,4 +2243,8 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
     );
     return '$_temp0 en la capa Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Esta vista está inclinada, así que la medida es la de la hoja. Elija ambos puntos en aristas del modelo para obtener la medida real.';
 }

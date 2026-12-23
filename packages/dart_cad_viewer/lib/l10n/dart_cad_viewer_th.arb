@@ -638,5 +638,6 @@
   "keywordLevel": "แนวราบ",
   "keywordThickness": "ความหนา",
   "noteScanNothingCut": "ไม่พบเส้นตรงนั้น ลองความสูงหรือตำแหน่งอื่น",
-  "noteScanCut": "วาดเส้นขอบ {count} เส้นบนเลเยอร์ Scan slice"
+  "noteScanCut": "วาดเส้นขอบ {count} เส้นบนเลเยอร์ Scan slice",
+  "noteDimAtAngle": "มุมมองนี้เอียง ขนาดจึงเป็นขนาดบนแผ่นงาน เลือกจุดทั้งสองบนขอบของโมเดลเพื่อให้ได้ขนาดจริง"
 }

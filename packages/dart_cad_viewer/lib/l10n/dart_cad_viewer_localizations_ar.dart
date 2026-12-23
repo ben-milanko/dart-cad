@@ -2167,4 +2167,8 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'عدد الحدود المرسومة على الطبقة Scan slice: $count';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'هذا المنظر مائل، لذا فالقياس هو قياس الورقة. اختر النقطتين على حواف النموذج للحصول على القياس الحقيقي.';
 }

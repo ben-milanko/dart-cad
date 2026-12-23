@@ -638,5 +638,6 @@
   "keywordLevel": "Horizontal",
   "keywordThickness": "Grosor",
   "noteScanNothingCut": "No se encontraron líneas ahí. Pruebe con otra altura o lugar.",
-  "noteScanCut": "{count, plural, =1{1 contorno dibujado} other{{count} contornos dibujados}} en la capa Scan slice"
+  "noteScanCut": "{count, plural, =1{1 contorno dibujado} other{{count} contornos dibujados}} en la capa Scan slice",
+  "noteDimAtAngle": "Esta vista está inclinada, así que la medida es la de la hoja. Elija ambos puntos en aristas del modelo para obtener la medida real."
 }
