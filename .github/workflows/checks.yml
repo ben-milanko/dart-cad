@@ -78,6 +78,16 @@ jobs:
         working-directory: packages/dart_cad_viewer
         run: flutter test -r failures-only
 
+      # The 3D view on a graphics card made by software.
+      - name: Graphics card tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: packages/dart_cad_viewer
+        env:
+          NEEDS_GPU: 'true'
+        run: >-
+          flutter test -r failures-only --enable-impeller --enable-flutter-gpu
+          test/gpu_scene_test.dart test/scene_view_test.dart
+
       - name: App tests
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: app
