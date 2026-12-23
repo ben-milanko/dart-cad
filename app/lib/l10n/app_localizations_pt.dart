@@ -2364,4 +2364,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'A linha $line não é uma dobra.';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }

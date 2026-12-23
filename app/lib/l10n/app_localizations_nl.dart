@@ -2355,4 +2355,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Regel $line is geen zetting.';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }

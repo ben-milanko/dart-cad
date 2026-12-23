@@ -2298,4 +2298,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return '$line번째 줄은 굽힘이 아닙니다.';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
