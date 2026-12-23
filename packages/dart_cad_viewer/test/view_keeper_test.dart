@@ -405,5 +405,110 @@ void main() {
         expect(drawing.block('*U9')!.source, known ? isNotNull : isNull);
       }
     });
+
+    test('marks sizes on it while it is a picture', () async {
+      final d = opened(x: -1);
+      CadDimension at(double x, double y) => CadDimension(
+        _p,
+        kind: CadDimensionKind.aligned,
+        points: [CadVec3(x, y), CadVec3(x + 20, y), CadVec3(x, y + 9)],
+      );
+      // On the view, and on nothing.
+      d.modelSpace.addAll([at(500, -1000), at(500, 3000)]);
+      final c = open(d);
+      await c.viewsDrawn;
+      // Something else moves.
+      _move(c, [2], 50, 0);
+      expect(_dims(c).map(isLost), [false, false]);
+      // One of its two parts moves, and then both change.
+      _move(c, [1], 50, 0);
+      expect(_dims(c).map(isLost), [true, false]);
+      c.undo();
+      expect(_dims(c).map(isLost), [false, false]);
+      _change(c, 'POST', _box(20, 20, 120));
+      expect(_dims(c).map(isLost), [true, false]);
+    });
+
+    test('marks sizes that are on none of its edges', () async {
+      final c = open(opened());
+      await c.viewsDrawn;
+      final box = _box2(c, '*U9');
+      // One on the empty middle of it, and one a little beside it.
+      final x = box.$2 + 500.2;
+      c.session.change(
+        c.entities,
+        add: [
+          for (final (a, b) in [
+            (const CadVec3(490, -1001), const CadVec3(512, -1001)),
+            (CadVec3(x, -1001), CadVec3(x, -990)),
+          ])
+            CadDimension(
+              _p,
+              kind: CadDimensionKind.aligned,
+              points: [a, b, a + const CadVec3(9, 9)],
+            ),
+        ],
+      );
+      expect(_dims(c), hasLength(2));
+      expect(_dims(c).map(isLost), [false, false]);
+      _change(c, 'POST', _box(20, 20, 120));
+      expect(_dims(c).map(isLost), [true, true]);
+    });
+  });
+
+  test('dimensions follow when a solid of another program is changed', () {
+    // As those come: a skin, and true lines and circles for its edges.
+    PartSource plate(double long) => PartSource.sheetMetal(
+      SheetMetalPart(
+        outline: rectangleLoop(0, 0, long, 60),
+        thickness: 2,
+        holes: [circleLoop(long - 30, 20, 8)],
+      ),
+    );
+    final mesh = plate(100).mesh()!;
+    final edges = partEdges(mesh);
+    // Each side by itself, and that of the hole in one.
+    final sides = <Object, List<List<int>>>{};
+    for (var i = 0; i < mesh.triangleCount; i++) {
+      final t = mesh.triangles.sublist(i * 3, i * 3 + 3);
+      final n = mesh.normals[i];
+      final isHole = t.every((k) {
+        final p = mesh.points[k];
+        return (CadVec3(p.x - 70, p.y - 20).length - 8).abs() < 1e-6;
+      });
+      final way = (n.x.round(), n.y.round(), n.z.round());
+      (sides[isHole && way.$3 == 0 ? 'hole' : way] ??= []).add(t);
+    }
+    final d = CadDrawing(
+      units: CadUnits.millimeters,
+      blocks: {
+        'P': CadBlock(
+          'P',
+          entities: [
+            for (final e in edges)
+              if (e is RoundEdge)
+                CadCircle(_p, center: e.frame.origin, radius: e.radius)
+              else
+                CadLine(_p, start: e.points.first, end: e.points.last),
+          ],
+          readSurfaces: () => [
+            for (final faces in sides.values)
+              CadSurface(_p, points: mesh.points, faces: faces),
+          ],
+        ),
+      },
+      modelSpace: [const CadInsert(_p, block: 'P', position: CadVec3.zero)],
+    );
+    final c = CadViewController(d)
+      ..attachViewport(const Size(800, 800))
+      ..osnapOn = false
+      ..polarOn = false;
+    _type(c, ['VIEWBASE', '', 'O', 'T', '0,-1000', '']);
+    // From the left side to the middle of the hole, and its length.
+    _type(c, ['DIMLINEAR', '-50,-1030', '20,-1010', '0,-1100']);
+    _type(c, ['DIMLINEAR', '-50,-1030', '50,-1030', '0,-1150']);
+    expect(_dims(c).map(_text), ['70', '100']);
+    c.session.redefine([plate(130).block('P')!]);
+    expect(_dims(c).map(_text), ['100', '130']);
   });
 }

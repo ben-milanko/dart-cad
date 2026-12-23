@@ -62,11 +62,7 @@ class _Source {
 /// viewport that looks straight down on it, shows it on a sheet.
 class ViewInPlace {
   ViewInPlace._(this.insert, this.block, this._source, this.through)
-    : _to =
-          CadMatrix.translation(insert.position.x, insert.position.y) *
-          CadMatrix.rotationZ(insert.rotation) *
-          CadMatrix.scale(insert.scale.x, insert.scale.x, insert.scale.x) *
-          CadMatrix.translation(-block.basePoint.x, -block.basePoint.y);
+    : _to = _placed(insert, block);
 
   /// The view [e] is, with what it shows in [block]. Null when it is
   /// something else, or is mirrored or stretched.
@@ -130,37 +126,7 @@ class ViewInPlace {
 
   /// How far its lines reach, as [local] gives it, without the zigzags of a
   /// break, which go on beyond the part.
-  CadBounds get bounds => _bounds[block] ??= _boundsOf();
-  static final _bounds = Expando<CadBounds>();
-
-  CadBounds _boundsOf() {
-    final b = CadBounds();
-    void round(CadVec3 c, double r) => b
-      ..add(c.x - r, c.y - r)
-      ..add(c.x + r, c.y + r);
-    for (final e in block.entities) {
-      switch (e) {
-        case CadLine():
-          b
-            ..add(e.start.x, e.start.y)
-            ..add(e.end.x, e.end.y);
-        case CadPolyline()
-            when _source.broken == null ||
-                e.props.layer != DrawingView.tangentLayer:
-          for (final v in e.vertices) {
-            b.add(v.x, v.y);
-          }
-        case CadCircle():
-          round(e.center, e.radius);
-        case CadArc():
-          round(e.center, e.radius);
-        case CadEllipse():
-          round(e.center, e.majorAxis.length);
-        default:
-      }
-    }
-    return b;
-  }
+  CadBounds get bounds => _drawnIn(block, zigzags: _source.broken != null);
 
   /// The view a block is of; null when it is something else.
   static ModelView? modelOf(CadBlock block) => _Source.of(block)?.model;
@@ -352,6 +318,46 @@ CadViewport viewportLookingAs(Frame3 look, double reach) {
 bool isLength(CadDimension d) =>
     d.kind == CadDimensionKind.linear || d.kind == CadDimensionKind.aligned;
 
+/// From the coordinates of [block] to where [e] puts it.
+CadMatrix _placed(CadInsert e, CadBlock block) =>
+    CadMatrix.translation(e.position.x, e.position.y) *
+    CadMatrix.rotationZ(e.rotation) *
+    CadMatrix.scale(e.scale.x, e.scale.y, e.scale.x) *
+    CadMatrix.translation(-block.basePoint.x, -block.basePoint.y);
+
+/// How far the lines of [block] reach. Those of a view that is broken have
+/// [zigzags], which don't count.
+CadBounds _drawnIn(CadBlock block, {bool zigzags = false}) {
+  if (_drawnBounds[block] case final known?) return known;
+  final b = _drawnBounds[block] = CadBounds();
+  void round(CadVec3 c, double r) => b
+    ..add(c.x - r, c.y - r)
+    ..add(c.x + r, c.y + r);
+  for (final e in block.entities) {
+    switch (e) {
+      case CadLine():
+        b
+          ..add(e.start.x, e.start.y)
+          ..add(e.end.x, e.end.y);
+      case CadPolyline()
+          when !zigzags || e.props.layer != DrawingView.tangentLayer:
+        for (final v in e.vertices) {
+          b.add(v.x, v.y);
+        }
+      case CadCircle():
+        round(e.center, e.radius);
+      case CadArc():
+        round(e.center, e.radius);
+      case CadEllipse():
+        round(e.center, e.majorAxis.length);
+      default:
+    }
+  }
+  return b;
+}
+
+final _drawnBounds = Expando<CadBounds>();
+
 bool isAngle(CadDimension d) =>
     d.kind == CadDimensionKind.angularLines ||
     d.kind == CadDimensionKind.angularPoints;
@@ -424,17 +430,36 @@ Map<List<CadEntity>, Map<CadEntity, CadEntity>> followOnViews(
     for (final e in v.model!.of(d.modelSpace) ?? const <CadEntity>[])
       if (e is CadInsert && isPart(e)) e,
   ];
+
+  /// Whether what a view of [parts] measures can be another size afterwards.
+  bool resizes(List<CadInsert> parts) =>
+      parts.any((e) => edit.reshapes(d, e)) ||
+      parts.length > 1 && parts.any(touched.contains);
+
+  /// Marks [e], which can't follow, unless what it is on stays the same.
+  void mark(List<CadEntity> space, CadDimension e, List<CadInsert> parts) {
+    if (resizes(parts)) (out[space] ??= Map.identity())[e] = markLost(e);
+  }
+
   for (final space in _spacesOf(d)) {
     final on = <CadInsert, (ViewInPlace, Map<CadDimension, CadDimension>)>{};
     for (final e in space) {
       if (e is! CadDimension || isLost(e)) continue;
       if (e.kind == CadDimensionKind.ordinate) continue;
       final view = viewMeasured(d, space, e);
-      if (view == null ||
-          view.model == null ||
-          !partsOn(view).any(touched.contains)) {
+      if (view == null) {
+        if (!e.normal.isUnitZ || e.links.nonNulls.length > 1) continue;
+        if (_pictureAt(d, space, measuredPoints(e)) case final insert?) {
+          final near = ViewInPlace.of(insert, d.block(insert.block));
+          mark(
+            space,
+            e,
+            near?.model == null ? _solidsOf(d, insert) : partsOn(near!),
+          );
+        }
         continue;
       }
+      if (view.model == null || !partsOn(view).any(touched.contains)) continue;
       final (_, dims) = on[view.insert] ??= (view, Map.identity());
       dims[e] = view.atFullSize(e);
     }
@@ -447,13 +472,26 @@ Map<List<CadEntity>, Map<CadEntity, CadEntity>> followOnViews(
       );
       // Only what is under those points matters, and a scene of everything
       // takes long to make.
-      final under = [
+      final boxes = [
         for (final e in partsOn(view))
-          if (piecesBox(modelPieces([e], d.block), look)
-              case (final lo, final hi) when _isUnder(points, lo, hi))
-            e,
+          (e, piecesBox(modelPieces([e], d.block), look)),
       ];
-      if (!under.any(touched.contains)) continue;
+      List<CadInsert> partsUnder(List<CadVec3> points) => [
+        for (final (e, (lo, hi)) in boxes)
+          if (_isUnder(points, lo, hi)) e,
+      ];
+      void unknown(CadDimension e, CadDimension was) {
+        final parts = partsUnder(measuredPoints(was));
+        mark(space, e, parts.isEmpty ? partsOn(view) : parts);
+      }
+
+      final under = partsUnder(points);
+      if (!under.any(touched.contains)) {
+        for (final MapEntry(key: e, value: was) in dims.entries) {
+          if (partsUnder(measuredPoints(was)).isEmpty) unknown(e, was);
+        }
+        continue;
+      }
       final model = CadDrawing(
         layers: d.layers,
         linetypes: d.linetypes,
@@ -462,21 +500,82 @@ Map<List<CadEntity>, Map<CadEntity, CadEntity>> followOnViews(
         modelSpace: under,
       );
       final window = viewportLookingAs(look, 2 * reach + 1);
+      final unplaced = Set<CadEntity>.identity();
       final moved = followParts(
         model,
         [window, window, ...dims.values],
         parts: () => sceneOfParts(model),
         edit: edit,
         follow: follow,
+        unplaced: unplaced,
       );
       dims.forEach((e, was) {
         if (moved[was] case final now?) {
           (out[space] ??= Map.identity())[e] = view.followed(e, was, now);
+        } else if (unplaced.contains(was)) {
+          unknown(e, was);
         }
       });
     }
   }
   return out;
+}
+
+/// The 2D view that [points] of [space] are on or right beside, when it is a
+/// picture of another program, or they aren't quite on a view of ours: they
+/// may be from before its part was last changed.
+CadInsert? _pictureAt(
+  CadDrawing d,
+  List<CadEntity> space,
+  List<CadVec3> points,
+) {
+  CadInsert? on(List<CadEntity> entities, List<CadVec3> points) {
+    for (final e in entities.reversed) {
+      if (e is! CadInsert || !e.props.visible || !e.normal.isUnitZ) continue;
+      if (e.scale.x == 0 || e.scale.y == 0) continue;
+      final block = d.block(e.block);
+      if (block == null) continue;
+      final view = ViewInPlace.modelOf(block);
+      if (block.readView == null && view == null) continue;
+      final b = _drawnIn(block, zigzags: view?.breaks.isNotEmpty ?? false);
+      if (b.isEmpty) continue;
+      final near = 0.005 * (b.width + b.height);
+      final back = _placed(e, block).inverted();
+      if (points
+          .map(back.map)
+          .every(
+            (p) =>
+                p.x > b.minX - near &&
+                p.x < b.maxX + near &&
+                p.y > b.minY - near &&
+                p.y < b.maxY + near,
+          )) {
+        return e;
+      }
+    }
+    return null;
+  }
+
+  if (points.isEmpty) return null;
+  if (on(space, points) case final e?) return e;
+  if (identical(space, d.modelSpace)) return null;
+  for (final v in space.whereType<CadViewport>().skip(1).toList().reversed) {
+    if (!v.on || !points.every((p) => viewportHolds(v, p.x, p.y))) continue;
+    return v.isPlan ? on(d.modelSpace, [...points.map(v.toModel)]) : null;
+  }
+  return null;
+}
+
+/// The solids that [view], a picture of another program, says it is of.
+List<CadInsert> _solidsOf(CadDrawing d, CadInsert view) {
+  final names = {
+    for (final n in d.block(view.block)?.view?.solids ?? const <String>[])
+      n.toUpperCase(),
+  };
+  return [
+    for (final e in d.modelSpace)
+      if (e is CadInsert && names.contains(e.block.toUpperCase())) e,
+  ];
 }
 
 bool _isUnder(List<CadVec3> points, CadVec3 lo, CadVec3 hi) {
