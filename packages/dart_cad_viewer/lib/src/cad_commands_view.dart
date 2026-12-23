@@ -1,4 +1,4 @@
-// 2D views of 3D parts: VIEWBASE, VIEWPROJ and FLATSHOT.
+// 2D views of 3D parts: VIEWBASE, VIEWPROJ, VIEWSECTION and FLATSHOT.
 part of 'cad_commands.dart';
 
 /// Which way a view placed beside another one looks.
@@ -19,6 +19,10 @@ class ModelViewCommand extends _SelectionCommand {
   }
 
   ModelViewCommand.beside(super.c) : name = 'VIEWPROJ' {
+    _selecting = false;
+  }
+
+  ModelViewCommand._section(super.c) : name = 'VIEWSECTION' {
     _selecting = false;
   }
 
@@ -68,7 +72,8 @@ class ModelViewCommand extends _SelectionCommand {
     'NWiso': ViewDirection.isoNorthWest,
   };
 
-  bool get _picking => name == 'VIEWPROJ' && _at == null;
+  bool get _picking =>
+      (name == 'VIEWPROJ' || name == 'VIEWSECTION') && _at == null;
 
   @override
   bool get picksObjects => _picking;
@@ -189,8 +194,12 @@ class ModelViewCommand extends _SelectionCommand {
     return frameAt(CadVec3.zero, z, x);
   }
 
-  /// The view [e] shows, its parts, or null when it is something else.
-  ModelView? _viewOf(CadEntity e) => e is CadInsert && e.scale.x > 0
+  /// The view [e] shows, or null when it is something else, or turned.
+  ModelView? _viewOf(CadEntity e) =>
+      e is CadInsert &&
+          e.scale.x > 0 &&
+          e.normal.z > 0 &&
+          math.cos(e.rotation) > 1 - 1e-12
       ? ModelView.decode(c.drawing.block(e.block)?.source)
       : null;
 
@@ -305,6 +314,10 @@ class ModelViewCommand extends _SelectionCommand {
     };
   }
 
+  /// Drawing units of the view to a millimetre on paper.
+  double get _paperMm =>
+      _onSheet ? _perMm / _scale : _dashes * unitsPerMm(c.drawing.units);
+
   bool _hides(Frame3 look) =>
       _hidden ?? [look.z.x, look.z.y, look.z.z].any((n) => n.abs() > 1 - 1e-9);
 
@@ -313,6 +326,7 @@ class ModelViewCommand extends _SelectionCommand {
     shows: _shows,
     hidden: _hides(look),
     tangent: _tangent,
+    hatch: 3 * _paperMm,
     dashes: _onSheet ? 1 : _dashes,
   );
 
@@ -387,16 +401,26 @@ class ModelViewCommand extends _SelectionCommand {
         CadMatrix.scale(_scale, _scale, _scale);
   }
 
-  static CadDefinitions _styles(CadDrawing d, double perMm) {
+  static CadDefinitions _styles(
+    CadDrawing d,
+    double perMm, {
+    bool cut = false,
+  }) {
     bool lacks(Iterable<String> names, String name) =>
         !names.any((n) => n.toUpperCase() == name.toUpperCase());
     final dashes = DrawingView.dashes(perMm);
     return CadDefinitions(
       layers: [
-        for (final l in DrawingView.layers)
+        for (final l in [
+          ...DrawingView.layers,
+          if (cut) ...ModelView.cutLayers,
+        ])
           if (lacks(d.layers.keys, l.name)) l,
       ],
-      linetypes: [if (lacks(d.linetypes.keys, dashes.name)) dashes],
+      linetypes: [
+        for (final t in [dashes, if (cut) ModelView.chain(perMm)])
+          if (lacks(d.linetypes.keys, t.name)) t,
+      ],
     );
   }
 
@@ -425,23 +449,34 @@ class ModelViewCommand extends _SelectionCommand {
     }
     final (look, at) = _viewAt(p);
     if (_at != null && (p - _at!).distance == 0) return;
-    final d = c.drawing;
-    final define = _styles(d, _perMm);
-    final lines = _draw(look);
-    final label = commandLabel(name, s);
     if (_flat) {
       final m =
           CadMatrix.translation(at.dx, at.dy) *
           CadMatrix.scale(_scale, _scale, _scale);
       c.session.change(
         c.entities,
-        add: [for (final e in lines) transformEntity(e, m)],
-        define: define,
-        label: label,
+        add: [for (final e in _draw(look)) transformEntity(e, m)],
+        define: _styles(c.drawing, _perMm),
+        label: commandLabel(name, s),
       );
       finish();
       return;
     }
+    _put(look, at);
+    _placed++;
+    _at ??= at;
+  }
+
+  /// Puts the view that looks as [look] in the drawing at [at], with
+  /// [beside], in the coordinates of the view it is placed round, on that.
+  void _put(Frame3 look, Offset at, [List<CadEntity> beside = const []]) {
+    final d = c.drawing;
+    CadInsert insert(String block, Offset at) => CadInsert(
+      c.newProps,
+      block: block,
+      position: CadVec3(at.dx, at.dy),
+      scale: CadVec3(_scale, _scale, _scale),
+    );
     var i = 1;
     while (d.block('VIEW$i') != null) {
       i++;
@@ -449,28 +484,217 @@ class ModelViewCommand extends _SelectionCommand {
     c.session.change(
       c.entities,
       add: [
-        CadInsert(
-          c.newProps,
-          block: 'VIEW$i',
-          position: CadVec3(at.dx, at.dy),
-          scale: CadVec3(_scale, _scale, _scale),
-        ),
+        insert('VIEW$i', at),
+        if (beside.isNotEmpty) insert('VIEW$i CUT', _at!),
       ],
       blocks: [
         CadBlock(
           'VIEW$i',
-          entities: lines,
+          entities: _draw(look),
           source: _view(look).source(d.units, uses: [..._uses]).encode(),
         ),
+        if (beside.isNotEmpty) CadBlock('VIEW$i CUT', entities: beside),
       ],
-      define: define,
-      label: label,
+      define: _styles(d, _perMm, cut: beside.isNotEmpty),
+      label: commandLabel(name, s),
     );
-    _placed++;
-    _at ??= at;
   }
 
   @override
   String? readout(Offset cursor) =>
       _at == null ? null : formatPlotScale(_scale / _fullSize);
+}
+
+/// How VIEWSECTION cuts: right through, as far as the middle, or along a line
+/// with steps in it.
+enum _Cut { full, half, offset }
+
+/// VIEWSECTION: a line on a view says where the parts are cut, and a click
+/// beside it from which side the cut is seen.
+class SectionViewCommand extends ModelViewCommand {
+  SectionViewCommand(super.c) : super._section();
+
+  _Cut _kind = _Cut.full;
+
+  /// The corners of the line, on the drawing.
+  final _line = <Offset>[];
+  bool _drawnLine = false;
+
+  @override
+  Offset? get base => _drawnLine ? null : _line.lastOrNull;
+
+  @override
+  String get prompt => _picking
+      ? super.prompt
+      : _drawnLine
+      ? s.promptSectionPosition
+      : _line.isEmpty
+      ? s.promptSectionStart
+      : _kind == _Cut.half
+      ? s.promptSectionMiddle
+      : s.promptSectionNext;
+
+  @override
+  List<String> get keywords => _picking
+      ? const []
+      : _drawnLine
+      ? ['Hidden', 'Tangent', c.thirdAngle ? 'FirstAngle' : 'Third']
+      : _line.isEmpty
+      ? [
+          if (_kind != _Cut.full) 'Full',
+          if (_kind != _Cut.half) 'Half',
+          if (_kind != _Cut.offset) 'Stepped',
+        ]
+      : const ['Undo'];
+
+  @override
+  bool keyword(String k) {
+    if (_drawnLine) return super.keyword(k);
+    if (!keywords.any((n) => keyFor(n) == k)) return false;
+    switch (k) {
+      case 'F':
+        _kind = _Cut.full;
+      case 'H':
+        _kind = _Cut.half;
+      case 'S':
+        _kind = _Cut.offset;
+      case 'U':
+        _line.removeLast();
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_kind == _Cut.offset && !_drawnLine && _line.length >= 2) {
+      // What ends in a step stops before it.
+      if (_line.length.isOdd) _line.removeLast();
+      _drawnLine = true;
+    } else {
+      finish();
+    }
+  }
+
+  static Offset _unit(Offset v) => v / v.distance;
+
+  static double _dot(Offset a, Offset b) => a.dx * b.dx + a.dy * b.dy;
+
+  /// The next corner for the pointer at [p]: a line that is nearly level or
+  /// upright is, and steps go straight out from it.
+  Offset _corner(Offset p) {
+    if (_line.isEmpty) return p;
+    final from = _line.last, d = p - from;
+    if (_line.length == 1) {
+      if (d.dy.abs() < 0.035 * d.dx.abs()) return Offset(p.dx, from.dy);
+      if (d.dx.abs() < 0.035 * d.dy.abs()) return Offset(from.dx, p.dy);
+      return p;
+    }
+    final along = _unit(_line[1] - _line[0]);
+    final way = _line.length.isEven ? Offset(-along.dy, along.dx) : along;
+    final far = _dot(d, way);
+    // A section can't go back over itself.
+    return from + way * (_line.length.isOdd ? math.max(0, far) : far);
+  }
+
+  @override
+  void point(Offset p) {
+    if (_picking) return super.point(p);
+    if (_drawnLine) {
+      final (look, at) = _viewAt(p);
+      final view = _view(look);
+      _put(look, at, view.cutLine(_frame));
+      finish();
+      return;
+    }
+    final next = _corner(p);
+    if (_line.isNotEmpty && (next - _line.last).distance == 0) return;
+    _line.add(next);
+    if (_kind != _Cut.offset && _line.length == 2) _drawnLine = true;
+  }
+
+  /// The way the view that is cut looks, from the middle of the parts.
+  Frame3 get _frame => Frame3(_center, _look.x, _look.y, _look.z);
+
+  @override
+  (Frame3, Offset) _viewAt(Offset p) {
+    if (!_drawnLine) return (_look, _at ?? p);
+    final f = _look, from = _at!;
+    final along = _unit(_line[1] - _line[0]);
+    var out = Offset(-along.dy, along.dx);
+    if (_dot(p - _line[0], out) < 0) out = -out;
+    final sign = c.thirdAngle ? 1.0 : -1.0;
+    final z = f.x * (sign * out.dx) + f.y * (sign * out.dy);
+    if (along.dy.abs() < 1e-9) {
+      return (
+        Frame3(CadVec3.zero, f.x, z.cross(f.x), z),
+        Offset(from.dx, p.dy),
+      );
+    }
+    if (along.dx.abs() < 1e-9) {
+      return (
+        Frame3(CadVec3.zero, f.y.cross(z), f.y, z),
+        Offset(p.dx, from.dy),
+      );
+    }
+    return (Frame3(CadVec3.zero, f.z.cross(z), f.z, z), p);
+  }
+
+  /// Hidden lines are what a section is there to do without.
+  @override
+  bool _hides(Frame3 look) => _hidden ?? false;
+
+  /// The first letter no section has yet, without those that look like
+  /// numbers.
+  late final String _letter = () {
+    final used = {
+      for (final b in c.drawing.blocks.values)
+        if (b.name.startsWith('VIEW')) ?ModelView.decode(b.source)?.label,
+    };
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    for (var i = 0; ; i++) {
+      final n = i ~/ letters.length;
+      final name = '${letters[i % letters.length]}${n == 0 ? '' : n}';
+      if (!used.contains(name)) return name;
+    }
+  }();
+
+  @override
+  ModelView _view(Frame3 look) {
+    final view = super._view(look);
+    final f = _frame;
+    return ModelView(
+      look: view.look,
+      shows: view.shows,
+      hidden: view.hidden,
+      tangent: view.tangent,
+      hatch: view.hatch,
+      dashes: view.dashes,
+      cut: [
+        for (final p in _line)
+          f.at((p.dx - _at!.dx) / _scale, (p.dy - _at!.dy) / _scale),
+      ],
+      half: _kind == _Cut.half,
+      label: _letter,
+      textHeight: 3.5 * _paperMm,
+    );
+  }
+
+  @override
+  CadGhost? get ghost => _drawnLine ? super.ghost : null;
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _picking || _line.isEmpty
+      ? const []
+      : [
+          CadPolyline(
+            c.newProps,
+            vertices: [
+              for (final p in [..._line, if (!_drawnLine) _corner(cursor)])
+                CadPolylineVertex(p.dx, p.dy),
+            ],
+          ),
+        ];
+
+  @override
+  String? readout(Offset cursor) => null;
 }

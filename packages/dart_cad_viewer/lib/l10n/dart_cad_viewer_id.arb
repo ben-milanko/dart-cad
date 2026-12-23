@@ -705,5 +705,22 @@
   "keywordSwIso": "Isometrik barat daya",
   "keywordSeIso": "Isometrik tenggara",
   "keywordNeIso": "Isometrik timur laut",
-  "keywordNwIso": "Isometrik barat laut"
+  "keywordNwIso": "Isometrik barat laut",
+  "promptExtrudeFrom": "Tentukan titik, lalu seberapa jauh ujung lain bergeser ke samping",
+  "promptExtrudeTo": "Tentukan ke mana ujung lain dari titik itu",
+  "promptExtrudePath": "Pilih garis miring atau kurva untuk diikuti",
+  "keywordPath": "Jalur",
+  "keywordSmooth": "Halus",
+  "keywordStraight": "Lurus",
+  "keywordNormal": "Ujung tegak lurus",
+  "noteDimsLost": "{count, plural, =1{1 dimensi pada tata letak tidak lagi cocok dengan model. Dimensi itu ditandai merah: seret ujungnya ke tempat yang benar.} other{{count} dimensi pada tata letak tidak lagi cocok dengan model. Semuanya ditandai merah: seret ujungnya ke tempat yang benar.}}",
+  "commandViewSection": "Tampak potongan",
+  "helpViewSection": "Potong bagian sepanjang garis pada tampak 2D",
+  "promptSectionStart": "Tentukan awal garis potong",
+  "promptSectionNext": "Tentukan titik berikutnya dari garis potong",
+  "promptSectionMiddle": "Tentukan tempat potongan berakhir, di tengah bagian",
+  "promptSectionPosition": "Tentukan posisi tampak potongan",
+  "keywordFullSection": "Potongan penuh",
+  "keywordHalfSection": "Potongan setengah",
+  "keywordSteppedSection": "Potongan bertingkat"
 }

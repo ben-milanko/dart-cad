@@ -2502,4 +2502,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Працювати всередині';
+
+  @override
+  String get solidSlant => 'Нахил';
+
+  @override
+  String get solidSlantDirection => 'Напрямок нахилу';
+
+  @override
+  String get solidSmooth => 'Плавні сторони';
+
+  @override
+  String get solidSquareStart => 'Перпендикулярно внизу';
+
+  @override
+  String get solidSquareEnd => 'Перпендикулярно вгорі';
 }
