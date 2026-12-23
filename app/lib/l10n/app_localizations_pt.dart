@@ -1799,4 +1799,69 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Desenhe um ou mais contornos fechados.';
+
+  @override
+  String get photoTitle => 'Traçar uma foto';
+
+  @override
+  String get photoSheet => 'Folha de marcadores';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Imprima a folha de marcadores em tamanho real.';
+
+  @override
+  String get photoStepLay =>
+      'Coloque a peça plana entre os quadrados, com luz suave de todos os lados. Sombras fortes deslocam as bordas.';
+
+  @override
+  String get photoStepTake =>
+      'Tire a foto de cima, com todos os quadrados visíveis.';
+
+  @override
+  String get photoRulerAcross => 'Régua, largura';
+
+  @override
+  String get photoRulerDown => 'Régua, altura';
+
+  @override
+  String get photoRulerHelp =>
+      'Impressoras raramente mantêm o tamanho. Meça as duas linhas impressas e digite o que a régua indica.';
+
+  @override
+  String get photoEdge => 'Escuridão da borda';
+
+  @override
+  String get photoRound => 'Arredondar medidas para';
+
+  @override
+  String get photoLeaveOut => 'Clique em um furo para excluí-lo.';
+
+  @override
+  String get photoMakePart => 'Criar peça de chapa';
+
+  @override
+  String get photoPlace => 'Adicionar ao desenho';
+
+  @override
+  String get photoUnreadable =>
+      'Esta imagem não pode ser aberta aqui. Tente um JPEG ou PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'A folha de marcadores não foi encontrada. Pelo menos quatro quadrados devem estar nítidos e inteiros.';
+
+  @override
+  String get photoNotFlat =>
+      'Os quadrados não se alinham. Deixe a folha plana e tire a foto de novo.';
+
+  @override
+  String get photoNoPart =>
+      'Nenhuma peça foi encontrada na folha. Tente mudar a escuridão da borda.';
+
+  @override
+  String get photoCutOff =>
+      'A peça cobre os quadrados. Use uma folha maior ou mova a peça para o meio.';
 }

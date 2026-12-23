@@ -1790,4 +1790,69 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Teken een of meer gesloten contouren.';
+
+  @override
+  String get photoTitle => 'Foto overtrekken';
+
+  @override
+  String get photoSheet => 'Markeringsblad';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Druk het markeringsblad op ware grootte af.';
+
+  @override
+  String get photoStepLay =>
+      'Leg het onderdeel plat tussen de vierkanten, in zacht licht van alle kanten. Harde schaduwen verschuiven randen.';
+
+  @override
+  String get photoStepTake =>
+      'Neem de foto van bovenaf, met alle vierkanten in beeld.';
+
+  @override
+  String get photoRulerAcross => 'Liniaal, breedte';
+
+  @override
+  String get photoRulerDown => 'Liniaal, hoogte';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers houden zich zelden aan de maat. Meet de twee gedrukte lijnen en vul in wat de liniaal aangeeft.';
+
+  @override
+  String get photoEdge => 'Donkerte van rand';
+
+  @override
+  String get photoRound => 'Maten afronden op';
+
+  @override
+  String get photoLeaveOut => 'Klik op een gat om het weg te laten.';
+
+  @override
+  String get photoMakePart => 'Plaatwerkdeel maken';
+
+  @override
+  String get photoPlace => 'Aan tekening toevoegen';
+
+  @override
+  String get photoUnreadable =>
+      'Deze afbeelding kan hier niet worden geopend. Probeer een JPEG of PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Het markeringsblad is niet gevonden. Minstens vier vierkanten moeten scherp en helemaal zichtbaar zijn.';
+
+  @override
+  String get photoNotFlat =>
+      'De vierkanten kloppen niet met elkaar. Leg het blad plat en neem de foto opnieuw.';
+
+  @override
+  String get photoNoPart =>
+      'Er is geen onderdeel op het blad gevonden. Pas de donkerte van de rand aan.';
+
+  @override
+  String get photoCutOff =>
+      'Het onderdeel ligt over de vierkanten. Gebruik een groter blad of leg het onderdeel in het midden.';
 }

@@ -1786,4 +1786,69 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Bir veya daha fazla kapalı dış hat çizin.';
+
+  @override
+  String get photoTitle => 'Fotoğraftan çiz';
+
+  @override
+  String get photoSheet => 'İşaret sayfası';
+
+  @override
+  String get photoFile => 'Fotoğraf';
+
+  @override
+  String get photoStepPrint => 'İşaret sayfasını tam boyutta yazdırın.';
+
+  @override
+  String get photoStepLay =>
+      'Parçayı karelerin arasına düz koyun, ışık her yandan yumuşak gelsin. Sert gölgeler kenarları kaydırır.';
+
+  @override
+  String get photoStepTake =>
+      'Fotoğrafı yukarıdan, tüm kareler görünecek şekilde çekin.';
+
+  @override
+  String get photoRulerAcross => 'Cetvel, enine';
+
+  @override
+  String get photoRulerDown => 'Cetvel, boyuna';
+
+  @override
+  String get photoRulerHelp =>
+      'Yazıcılar boyutu nadiren korur. Basılı iki çizgiyi ölçüp cetveldeki değeri girin.';
+
+  @override
+  String get photoEdge => 'Kenar koyuluğu';
+
+  @override
+  String get photoRound => 'Ölçüleri yuvarla';
+
+  @override
+  String get photoLeaveOut => 'Dışarıda bırakmak için bir deliğe tıklayın.';
+
+  @override
+  String get photoMakePart => 'Sac parça oluştur';
+
+  @override
+  String get photoPlace => 'Çizime ekle';
+
+  @override
+  String get photoUnreadable =>
+      'Bu resim burada açılamıyor. JPEG veya PNG deneyin.';
+
+  @override
+  String get photoNoSheet =>
+      'İşaret sayfası bulunamadı. En az dört kare net ve tam görünür olmalı.';
+
+  @override
+  String get photoNotFlat =>
+      'Kareler hizalı değil. Sayfayı düz koyup fotoğrafı yeniden çekin.';
+
+  @override
+  String get photoNoPart =>
+      'Sayfada parça bulunamadı. Kenar koyuluğunu değiştirin.';
+
+  @override
+  String get photoCutOff =>
+      'Parça karelerin üzerine taşıyor. Daha büyük bir sayfa kullanın veya parçayı ortaya alın.';
 }

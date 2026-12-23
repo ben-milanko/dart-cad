@@ -1818,4 +1818,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'ارسم محيطًا مغلقًا واحدًا أو أكثر.';
+
+  @override
+  String get photoTitle => 'رسم من صورة';
+
+  @override
+  String get photoSheet => 'ورقة العلامات';
+
+  @override
+  String get photoFile => 'صورة';
+
+  @override
+  String get photoStepPrint => 'اطبع ورقة العلامات بالحجم الكامل.';
+
+  @override
+  String get photoStepLay =>
+      'ضع القطعة مسطحة بين المربعات، في ضوء ناعم من كل الجهات. الظلال الحادة تزيح الحواف.';
+
+  @override
+  String get photoStepTake => 'التقط الصورة من الأعلى بحيث تظهر كل المربعات.';
+
+  @override
+  String get photoRulerAcross => 'المسطرة، عرضًا';
+
+  @override
+  String get photoRulerDown => 'المسطرة، طولًا';
+
+  @override
+  String get photoRulerHelp =>
+      'نادرًا ما تحافظ الطابعات على الحجم. قس الخطين المطبوعين وأدخل ما تشير إليه المسطرة.';
+
+  @override
+  String get photoEdge => 'قتامة الحافة';
+
+  @override
+  String get photoRound => 'تقريب القياسات إلى';
+
+  @override
+  String get photoLeaveOut => 'انقر على ثقب لاستبعاده.';
+
+  @override
+  String get photoMakePart => 'إنشاء قطعة صاج';
+
+  @override
+  String get photoPlace => 'إضافة إلى الرسم';
+
+  @override
+  String get photoUnreadable => 'لا يمكن فتح هذه الصورة هنا. جرّب JPEG أو PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'لم يُعثر على ورقة العلامات. يجب أن تكون أربعة مربعات على الأقل واضحة وظاهرة بالكامل.';
+
+  @override
+  String get photoNotFlat =>
+      'المربعات غير متوافقة. ابسط الورقة والتقط الصورة مجددًا.';
+
+  @override
+  String get photoNoPart =>
+      'لم يُعثر على قطعة على الورقة. جرّب تغيير قتامة الحافة.';
+
+  @override
+  String get photoCutOff =>
+      'القطعة تغطي المربعات. استخدم ورقة أكبر أو انقل القطعة إلى الوسط.';
 }
