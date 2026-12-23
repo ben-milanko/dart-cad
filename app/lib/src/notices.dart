@@ -61,6 +61,9 @@ class NoticeScopeState extends State<NoticeScope> {
   final _notices = ValueNotifier<List<Notice>>(const []);
   final _timers = <Notice, Timer>{};
 
+  /// What shows now, the newest last.
+  List<Notice> get notices => _notices.value;
+
   void _add(Notice notice) {
     // Again rather than twice.
     for (final n in _notices.value) {

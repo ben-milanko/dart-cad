@@ -2322,6 +2322,157 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings => 'Ansichtsfenster-Einstellungen';
+
+  @override
+  String get helpVpset =>
+      'Name, Maßstab, Ansicht und Sperre eines Ansichtsfensters';
+
+  @override
+  String get promptViewportSetting => 'Was soll geändert werden';
+
+  @override
+  String get promptViewportName => 'Name des Ansichtsfensters';
+
+  @override
+  String get promptViewportScale => 'Maßstab, zum Beispiel 1:50';
+
+  @override
+  String get promptViewportView => 'Blickrichtung';
+
+  @override
+  String get noteViewportLocked =>
+      'Das Ansichtsfenster ist gesperrt. Entsperren Sie es, um Maßstab oder Ansicht zu ändern.';
+
+  @override
+  String get keywordOn => 'Ein';
+
+  @override
+  String get keywordUnlock => 'Entsperren';
+
+  @override
+  String get viewCurrent => 'Aktuelle 3D-Ansicht';
+
+  @override
+  String get viewTop => 'Oben';
+
+  @override
+  String get viewBottom => 'Unten';
+
+  @override
+  String get viewFront => 'Vorne';
+
+  @override
+  String get viewBack => 'Hinten';
+
+  @override
+  String get viewLeft => 'Links';
+
+  @override
+  String get viewRight => 'Rechts';
+
+  @override
+  String get viewSouthwest => 'Isometrie Südwest';
+
+  @override
+  String get viewSoutheast => 'Isometrie Südost';
+
+  @override
+  String get viewNortheast => 'Isometrie Nordost';
+
+  @override
+  String get viewNorthwest => 'Isometrie Nordwest';
+
+  @override
+  String get commandViewBase => '2D-Ansicht';
+
+  @override
+  String get commandViewProj => 'Projizierte Ansicht';
+
+  @override
+  String get commandFlatshot => 'Flache Linien';
+
+  @override
+  String get helpViewBase =>
+      '3D-Teile von einer Seite zeichnen, dann die Seiten daneben';
+
+  @override
+  String get helpViewProj => 'Die Seiten neben einer 2D-Ansicht zeichnen';
+
+  @override
+  String get helpFlatshot =>
+      '3D-Teile wie jetzt zu sehen als einfache Linien zeichnen';
+
+  @override
+  String get promptSelectParts =>
+      '3D-Teile wählen oder Eingabetaste für das ganze Modell drücken';
+
+  @override
+  String get promptViewSide => 'Seite wählen, auf die geblickt wird';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Maßstab der Ansicht angeben, etwa 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => '2D-Ansicht wählen';
+
+  @override
+  String get promptViewPosition => 'Position der Ansicht angeben';
+
+  @override
+  String get promptProjectedView =>
+      'Position einer projizierten Ansicht angeben oder mit Eingabetaste beenden';
+
+  @override
+  String get noteNoParts => 'Es gibt keine 3D-Teile zum Zeichnen';
+
+  @override
+  String get noteHiddenLinesOn => 'Verdeckte Linien werden angezeigt';
+
+  @override
+  String get noteHiddenLinesOff => 'Verdeckte Linien werden nicht angezeigt';
+
+  @override
+  String get noteTangentLinesOn => 'Tangentiallinien werden angezeigt';
+
+  @override
+  String get noteTangentLinesOff => 'Tangentiallinien werden nicht angezeigt';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text ist kein Maßstab';
+  }
+
+  @override
+  String get keywordOrientation => 'Ausrichtung';
+
+  @override
+  String get keywordHidden => 'Verdeckte Linien';
+
+  @override
+  String get keywordTangent => 'Tangentiallinien';
+
+  @override
+  String get keywordThirdAngle => 'Dritter Winkel';
+
+  @override
+  String get keywordFirstAngle => 'Erster Winkel';
+
+  @override
+  String get keywordSwIso => 'Isometrie Südwest';
+
+  @override
+  String get keywordSeIso => 'Isometrie Südost';
+
+  @override
+  String get keywordNeIso => 'Isometrie Nordost';
+
+  @override
+  String get keywordNwIso => 'Isometrie Nordwest';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override

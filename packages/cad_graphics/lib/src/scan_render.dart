@@ -99,8 +99,8 @@ extension on CadSceneRenderer {
             _h.toDouble(),
             4,
             _eye,
-            _w / 2,
-            _h / 2,
+            _mx,
+            _my,
           ))
             c,
       ];
@@ -137,7 +137,7 @@ extension on CadSceneRenderer {
     final total = cells.fold(0, (n, c) => n + c.end - c.start);
     final share = total <= most ? 1.0 : most / total;
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
-    final eye = _eye, mx = w / 2, my = h / 2, near = eye * _near;
+    final eye = _eye, mx = _mx, my = _my, near = eye * _near;
     final ma = m.a, mb = m.b, mc = m.c, mtx = m.tx;
     final md = m.d, me = m.e, mf = m.f, mty = m.ty;
     final mg = m.g, mh = m.h, mi = m.i, mtz = m.tz;
@@ -358,7 +358,7 @@ extension on CadSceneImage {
   ) {
     final eye = _eye ?? 0;
     final x = px + 0.5, y = py + 0.5;
-    final mx = width / 2, my = height / 2;
+    final mx = _mx, my = _my;
     final o = _scene.origin;
     final place = (item.moved ?? CadMatrix.identity) * item.scanMatrix!;
     final p = scan.points;

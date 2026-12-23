@@ -80,29 +80,7 @@ class DrawingView {
       section: plane(mesh),
       rounds: rounds,
     );
-    return [
-      for (final r in v.regions)
-        CadHatch(
-          const CadEntityProps(layer: hatchLayer),
-          loops: [r.outer, ...r.holes],
-          pattern: 'ANSI31',
-          patternLines: [
-            CadHatchLine(
-              angle: math.pi / 4,
-              base: CadVec3.zero,
-              offset: CadVec3(-hatch * math.sqrt1_2, hatch * math.sqrt1_2),
-            ),
-          ],
-        ),
-      for (final (kind, layer, shown) in [
-        (ViewLine.hidden, hiddenLayer, hidden),
-        (ViewLine.tangent, tangentLayer, tangent),
-        (ViewLine.visible, visibleLayer, true),
-      ])
-        if (shown)
-          for (final e in v.lines[kind] ?? const <CadEntity>[])
-            _onLayer(e, layer),
-    ];
+    return drawnView(v, hidden: hidden, tangent: tangent, hatch: hatch);
   }
 
   Map<String, Object?> toJson() => {
@@ -142,30 +120,67 @@ class DrawingView {
   }
 }
 
-CadEntity _onLayer(CadEntity e, String layer) {
-  final p = CadEntityProps(layer: layer);
-  return switch (e) {
-    CadLine() => CadLine(p, start: e.start, end: e.end),
-    CadCircle() => CadCircle(p, center: e.center, radius: e.radius),
-    CadArc() => CadArc(
-      p,
-      center: e.center,
-      radius: e.radius,
-      startAngle: e.startAngle,
-      endAngle: e.endAngle,
+/// The lines of [v] on the [DrawingView.layers], with those that are [hidden]
+/// or [tangent] when they are to show, and its cut material hatched with lines
+/// [hatch] apart. The dashes of hidden lines are [dashes] times as long as
+/// those of the linetype.
+List<CadEntity> drawnView(
+  PartView v, {
+  required bool hidden,
+  required bool tangent,
+  required double hatch,
+  double dashes = 1,
+}) => [
+  for (final r in v.regions)
+    CadHatch(
+      const CadEntityProps(layer: DrawingView.hatchLayer),
+      loops: [r.outer, ...r.holes],
+      pattern: 'ANSI31',
+      patternLines: [
+        CadHatchLine(
+          angle: math.pi / 4,
+          base: CadVec3.zero,
+          offset: CadVec3(-hatch * math.sqrt1_2, hatch * math.sqrt1_2),
+        ),
+      ],
     ),
-    CadEllipse() => CadEllipse(
-      p,
-      center: e.center,
-      majorAxis: e.majorAxis,
-      ratio: e.ratio,
-      startParam: e.startParam,
-      endParam: e.endParam,
-    ),
-    CadPolyline() => CadPolyline(p, vertices: e.vertices, closed: e.closed),
-    _ => e,
-  };
-}
+  for (final (kind, layer, shown) in [
+    (ViewLine.hidden, DrawingView.hiddenLayer, hidden),
+    (ViewLine.tangent, DrawingView.tangentLayer, tangent),
+    (ViewLine.visible, DrawingView.visibleLayer, true),
+  ])
+    if (shown)
+      for (final e in v.lines[kind] ?? const <CadEntity>[])
+        _withProps(
+          e,
+          CadEntityProps(
+            layer: layer,
+            linetypeScale: kind == ViewLine.hidden ? dashes : 1,
+          ),
+        ),
+];
+
+CadEntity _withProps(CadEntity e, CadEntityProps p) => switch (e) {
+  CadLine() => CadLine(p, start: e.start, end: e.end),
+  CadCircle() => CadCircle(p, center: e.center, radius: e.radius),
+  CadArc() => CadArc(
+    p,
+    center: e.center,
+    radius: e.radius,
+    startAngle: e.startAngle,
+    endAngle: e.endAngle,
+  ),
+  CadEllipse() => CadEllipse(
+    p,
+    center: e.center,
+    majorAxis: e.majorAxis,
+    ratio: e.ratio,
+    startParam: e.startParam,
+    endParam: e.endParam,
+  ),
+  CadPolyline() => CadPolyline(p, vertices: e.vertices, closed: e.closed),
+  _ => e,
+};
 
 /// The flat pattern as a view: its cuts and bend lines, each bend with the
 /// number it has in the bend table, in letters [text] high.

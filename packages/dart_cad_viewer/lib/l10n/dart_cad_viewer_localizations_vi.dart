@@ -2284,6 +2284,156 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings => 'Cài đặt khung nhìn';
+
+  @override
+  String get helpVpset => 'Tên, tỉ lệ, hướng nhìn và khóa của khung nhìn';
+
+  @override
+  String get promptViewportSetting => 'Thay đổi gì';
+
+  @override
+  String get promptViewportName => 'Tên khung nhìn';
+
+  @override
+  String get promptViewportScale => 'Tỉ lệ, ví dụ 1:50';
+
+  @override
+  String get promptViewportView => 'Nhìn từ hướng nào';
+
+  @override
+  String get noteViewportLocked =>
+      'Khung nhìn đang bị khóa. Hãy mở khóa để đổi tỉ lệ hoặc hướng nhìn.';
+
+  @override
+  String get keywordOn => 'Bật';
+
+  @override
+  String get keywordUnlock => 'Mở khóa';
+
+  @override
+  String get viewCurrent => 'Hướng nhìn 3D hiện tại';
+
+  @override
+  String get viewTop => 'Trên';
+
+  @override
+  String get viewBottom => 'Dưới';
+
+  @override
+  String get viewFront => 'Trước';
+
+  @override
+  String get viewBack => 'Sau';
+
+  @override
+  String get viewLeft => 'Trái';
+
+  @override
+  String get viewRight => 'Phải';
+
+  @override
+  String get viewSouthwest => 'Trục đo tây nam';
+
+  @override
+  String get viewSoutheast => 'Trục đo đông nam';
+
+  @override
+  String get viewNortheast => 'Trục đo đông bắc';
+
+  @override
+  String get viewNorthwest => 'Trục đo tây bắc';
+
+  @override
+  String get commandViewBase => 'Hình chiếu 2D';
+
+  @override
+  String get commandViewProj => 'Hình chiếu cạnh';
+
+  @override
+  String get commandFlatshot => 'Đường phẳng';
+
+  @override
+  String get helpViewBase =>
+      'Vẽ chi tiết 3D từ một phía, rồi các phía bên cạnh';
+
+  @override
+  String get helpViewProj => 'Vẽ các phía bên cạnh một hình chiếu 2D';
+
+  @override
+  String get helpFlatshot =>
+      'Vẽ chi tiết 3D như đang nhìn thấy bằng đường nét đơn';
+
+  @override
+  String get promptSelectParts =>
+      'Chọn chi tiết 3D, hoặc nhấn Enter để lấy cả mô hình';
+
+  @override
+  String get promptViewSide => 'Chọn phía để nhìn';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Nhập tỷ lệ của hình chiếu, ví dụ 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Chọn một hình chiếu 2D';
+
+  @override
+  String get promptViewPosition => 'Chỉ định vị trí của hình chiếu';
+
+  @override
+  String get promptProjectedView =>
+      'Chỉ định vị trí hình chiếu cạnh, hoặc nhấn Enter để kết thúc';
+
+  @override
+  String get noteNoParts => 'Không có chi tiết 3D nào để vẽ';
+
+  @override
+  String get noteHiddenLinesOn => 'Nét khuất sẽ hiện';
+
+  @override
+  String get noteHiddenLinesOff => 'Nét khuất sẽ không hiện';
+
+  @override
+  String get noteTangentLinesOn => 'Đường tiếp tuyến sẽ hiện';
+
+  @override
+  String get noteTangentLinesOff => 'Đường tiếp tuyến sẽ không hiện';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text không phải là tỷ lệ';
+  }
+
+  @override
+  String get keywordOrientation => 'Hướng';
+
+  @override
+  String get keywordHidden => 'Nét khuất';
+
+  @override
+  String get keywordTangent => 'Đường tiếp tuyến';
+
+  @override
+  String get keywordThirdAngle => 'Góc thứ ba';
+
+  @override
+  String get keywordFirstAngle => 'Góc thứ nhất';
+
+  @override
+  String get keywordSwIso => 'Trục đo tây nam';
+
+  @override
+  String get keywordSeIso => 'Trục đo đông nam';
+
+  @override
+  String get keywordNeIso => 'Trục đo đông bắc';
+
+  @override
+  String get keywordNwIso => 'Trục đo tây bắc';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override
