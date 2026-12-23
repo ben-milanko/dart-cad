@@ -634,5 +634,9 @@
   "paperDiameter": "Średnica",
   "paperRadius": "Promień",
   "paperSizeHelp": "Kliknij linię i wpisz jej prawdziwą długość, aby ustalić skalę.",
-  "paperNoLines": "Nie znaleziono linii. Zmień ciemność krawędzi."
+  "paperNoLines": "Nie znaleziono linii. Zmień ciemność krawędzi.",
+  "namedSizes": "Nazwane wymiary",
+  "namedSizesHint": "Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.",
+  "namedSizesFormula": "Wymiar lub wzór",
+  "namedSizesValue": "Wartość"
 }

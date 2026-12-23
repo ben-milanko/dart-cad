@@ -2315,4 +2315,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paperNoLines => 'Линии не найдены. Измените темноту края.';
+
+  @override
+  String get namedSizes => 'Именованные размеры';
+
+  @override
+  String get namedSizesHint =>
+      'Размер может быть числом, именем или формулой, например width / 2 - 1.5. Измените его здесь, и всё, что его использует, изменится следом.';
+
+  @override
+  String get namedSizesFormula => 'Размер или формула';
+
+  @override
+  String get namedSizesValue => 'Значение';
 }

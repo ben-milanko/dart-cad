@@ -2933,5 +2933,21 @@
   "paperNoLines": "No lines were found. Try the edge darkness.",
   "@paperNoLines": {
     "description": "Message when no lines are found"
+  },
+  "namedSizes": "Named sizes",
+  "@namedSizes": {
+    "description": "Button and title of the table of sizes with names that formulas in a part can use"
+  },
+  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
+  "@namedSizesHint": {
+    "description": "Above the table of named sizes. Keep the formula as it is, but the word width may be translated"
+  },
+  "namedSizesFormula": "Size or formula",
+  "@namedSizesFormula": {
+    "description": "Heading of the column with the number or formula of a named size"
+  },
+  "namedSizesValue": "Value",
+  "@namedSizesValue": {
+    "description": "Heading of the column with what the formula of a named size gives"
   }
 }

@@ -2230,4 +2230,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paperNoLines => '선을 찾지 못했습니다. 가장자리 어둡기를 바꿔 보세요.';
+
+  @override
+  String get namedSizes => '이름 있는 치수';
+
+  @override
+  String get namedSizesHint =>
+      '치수는 숫자, 이름 또는 width / 2 - 1.5 같은 수식일 수 있습니다. 여기서 바꾸면 이를 사용하는 모든 곳이 함께 바뀝니다.';
+
+  @override
+  String get namedSizesFormula => '치수 또는 수식';
+
+  @override
+  String get namedSizesValue => '값';
 }

@@ -3943,6 +3943,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No lines were found. Try the edge darkness.'**
   String get paperNoLines;
+
+  /// Button and title of the table of sizes with names that formulas in a part can use
+  ///
+  /// In en, this message translates to:
+  /// **'Named sizes'**
+  String get namedSizes;
+
+  /// Above the table of named sizes. Keep the formula as it is, but the word width may be translated
+  ///
+  /// In en, this message translates to:
+  /// **'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.'**
+  String get namedSizesHint;
+
+  /// Heading of the column with the number or formula of a named size
+  ///
+  /// In en, this message translates to:
+  /// **'Size or formula'**
+  String get namedSizesFormula;
+
+  /// Heading of the column with what the formula of a named size gives
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get namedSizesValue;
 }
 
 class _AppLocalizationsDelegate

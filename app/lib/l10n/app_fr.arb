@@ -634,5 +634,9 @@
   "paperDiameter": "Diamètre",
   "paperRadius": "Rayon",
   "paperSizeHelp": "Cliquez sur une ligne et entrez sa longueur réelle pour fixer l'échelle.",
-  "paperNoLines": "Aucune ligne trouvée. Modifiez la noirceur des bords."
+  "paperNoLines": "Aucune ligne trouvée. Modifiez la noirceur des bords.",
+  "namedSizes": "Cotes nommées",
+  "namedSizesHint": "Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.",
+  "namedSizesFormula": "Cote ou formule",
+  "namedSizesValue": "Valeur"
 }
