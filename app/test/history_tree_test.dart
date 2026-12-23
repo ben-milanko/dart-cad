@@ -1162,4 +1162,44 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(c.session.canUndo, isFalse);
   });
+
+  testWidgets("another program's solid keeps its steps and name in a saved "
+      'file', (t) async {
+    final bracket = CadBlock(
+      '*U1',
+      entities: const [
+        CadLine(CadEntityProps(), start: CadVec3.zero, end: CadVec3(100, 0)),
+      ],
+      source: PartSource.imported(
+        name: 'Bracket',
+        from: 'DWG',
+        faces: const [],
+      ).encode(),
+      readSurfaces: () => const [
+        CadSurface(
+          CadEntityProps(),
+          points: [CadVec3.zero, CadVec3(100, 0), CadVec3(0, 60)],
+          faces: [
+            [0, 1, 2],
+          ],
+        ),
+      ],
+      readHistory: () => const [
+        CadFeature(
+          name: 'McRectangularPatternFeature (3)',
+          kind: CadFeatureKind.other,
+          sizes: [CadFeatureSize('Step', 12, expression: '3*t')],
+        ),
+      ],
+    );
+    final d = readDxf(
+      encodeDxf(_drawing(blocks: [bracket], entities: [_place('*U1')])),
+    );
+    expect(isForeignSolid(d.block('*U1')!), isTrue);
+    expect(surfacesOf(d.block('*U1')!), hasLength(1));
+    await _show(t, d);
+    await _open(t, 'Bracket');
+    await _open(t, 'Rectangular pattern (3)');
+    expect(find.text('12.00 (3*t)'), findsOneWidget);
+  });
 }
