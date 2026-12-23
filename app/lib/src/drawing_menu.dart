@@ -11,7 +11,7 @@ import 'parts.dart';
 import 'properties_panel.dart';
 import 'scene_pane.dart';
 import 'shortcuts.dart';
-import 'tool_palette.dart';
+import 'tools.dart';
 
 /// What a right-click in the drawing offers: what can be done to the
 /// selection, or to the drawing when nothing is selected.
@@ -80,15 +80,10 @@ class DrawingMenu {
   }
 
   Widget _command(String command, {String? label}) {
-    final it = [
-      ...modifyItems,
-      ...drawItems,
-      ...layoutItems,
-    ].where((it) => it.command == command).firstOrNull;
     return _item(
       label ?? commandLabel(command, _s),
       () => controller.runCommand(command),
-      icon: it?.iconWidget(16),
+      icon: tools[command]?.iconWidget(),
     );
   }
 

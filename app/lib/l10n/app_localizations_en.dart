@@ -1754,9 +1754,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetOtherStep => 'Can\'t be changed here';
 
   @override
-  String get sheetToolbar => 'Sheet metal toolbar';
-
-  @override
   String get snapNextPoint => 'Snap for next point';
 
   @override
@@ -2047,6 +2044,163 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Keep this scan in the same folder as the drawing: $files';
   }
+
+  @override
+  String get ribbonHome => 'Home';
+
+  @override
+  String get ribbonInsert => 'Insert';
+
+  @override
+  String get ribbonAnnotate => 'Annotate';
+
+  @override
+  String get ribbonView => 'View';
+
+  @override
+  String get ribbonOutput => 'Output';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Block editor';
+
+  @override
+  String get ribbonCollapse => 'Collapse the ribbon';
+
+  @override
+  String get ribbonExpand => 'Expand the ribbon';
+
+  @override
+  String get ribbonSelection => 'Selection';
+
+  @override
+  String get ribbonUtilities => 'Utilities';
+
+  @override
+  String get ribbonClipboard => 'Clipboard';
+
+  @override
+  String get ribbonMarkup => 'Markup';
+
+  @override
+  String get ribbonCombine => 'Combine';
+
+  @override
+  String get ribbonEdges => 'Edges';
+
+  @override
+  String get ribbonNavigate => 'Navigate';
+
+  @override
+  String get ribbonViewports => 'Viewports';
+
+  @override
+  String get toolPolarArray => 'Polar array';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Aligned';
+
+  @override
+  String get toolDimOrdinate => 'Ordinate';
+
+  @override
+  String get toolDimContinue => 'Continue';
+
+  @override
+  String get toolDimBaseline => 'Baseline';
+
+  @override
+  String get toolLayerIsolate => 'Isolate layers';
+
+  @override
+  String get toolLayerRestore => 'Restore layers';
+
+  @override
+  String get toolLayerOff => 'Turn off layers';
+
+  @override
+  String get toolCopyClip => 'Copy to clipboard';
+
+  @override
+  String get toolList => 'List';
+
+  @override
+  String get toolCoordinates => 'Coordinates';
+
+  @override
+  String get toolFind => 'Find';
+
+  @override
+  String get toolNewLayout => 'New layout';
+
+  @override
+  String get toolModelSpace => 'Model in viewport';
+
+  @override
+  String get toolFilletEdge => 'Fillet edge';
+
+  @override
+  String get toolChamferEdge => 'Chamfer edge';
+
+  @override
+  String get ribbonBends => 'Bends';
+
+  @override
+  String get ribbonCutouts => 'Holes and stamps';
+
+  @override
+  String get ribbonCustomize => 'Customize the ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Drag tools and sections where you want them, or double-click a tool to add it.';
+
+  @override
+  String get ribbonFindTool => 'Find a tool';
+
+  @override
+  String get ribbonAdd => 'Add to the ribbon';
+
+  @override
+  String get ribbonRemove => 'Remove from the ribbon';
+
+  @override
+  String get ribbonLarge => 'Large button';
+
+  @override
+  String get ribbonMoveUp => 'Move up';
+
+  @override
+  String get ribbonMoveDown => 'Move down';
+
+  @override
+  String get ribbonNewTab => 'New tab';
+
+  @override
+  String get ribbonNewGroup => 'New section';
+
+  @override
+  String get ribbonShowTab => 'Show this tab';
+
+  @override
+  String get ribbonHideTab => 'Hide this tab';
+
+  @override
+  String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3795,9 +3949,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetOtherStep => 'Can\'t be changed here';
 
   @override
-  String get sheetToolbar => 'Sheet metal toolbar';
-
-  @override
   String get snapNextPoint => 'Snap for next point';
 
   @override
@@ -4088,6 +4239,163 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String scanKeepBeside(String files) {
     return 'Keep this scan in the same folder as the drawing: $files';
   }
+
+  @override
+  String get ribbonHome => 'Home';
+
+  @override
+  String get ribbonInsert => 'Insert';
+
+  @override
+  String get ribbonAnnotate => 'Annotate';
+
+  @override
+  String get ribbonView => 'View';
+
+  @override
+  String get ribbonOutput => 'Output';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Block editor';
+
+  @override
+  String get ribbonCollapse => 'Collapse the ribbon';
+
+  @override
+  String get ribbonExpand => 'Expand the ribbon';
+
+  @override
+  String get ribbonSelection => 'Selection';
+
+  @override
+  String get ribbonUtilities => 'Utilities';
+
+  @override
+  String get ribbonClipboard => 'Clipboard';
+
+  @override
+  String get ribbonMarkup => 'Markup';
+
+  @override
+  String get ribbonCombine => 'Combine';
+
+  @override
+  String get ribbonEdges => 'Edges';
+
+  @override
+  String get ribbonNavigate => 'Navigate';
+
+  @override
+  String get ribbonViewports => 'Viewports';
+
+  @override
+  String get toolPolarArray => 'Polar array';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Aligned';
+
+  @override
+  String get toolDimOrdinate => 'Ordinate';
+
+  @override
+  String get toolDimContinue => 'Continue';
+
+  @override
+  String get toolDimBaseline => 'Baseline';
+
+  @override
+  String get toolLayerIsolate => 'Isolate layers';
+
+  @override
+  String get toolLayerRestore => 'Restore layers';
+
+  @override
+  String get toolLayerOff => 'Turn off layers';
+
+  @override
+  String get toolCopyClip => 'Copy to clipboard';
+
+  @override
+  String get toolList => 'List';
+
+  @override
+  String get toolCoordinates => 'Coordinates';
+
+  @override
+  String get toolFind => 'Find';
+
+  @override
+  String get toolNewLayout => 'New layout';
+
+  @override
+  String get toolModelSpace => 'Model in viewport';
+
+  @override
+  String get toolFilletEdge => 'Fillet edge';
+
+  @override
+  String get toolChamferEdge => 'Chamfer edge';
+
+  @override
+  String get ribbonBends => 'Bends';
+
+  @override
+  String get ribbonCutouts => 'Holes and stamps';
+
+  @override
+  String get ribbonCustomize => 'Customise the ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Drag tools and sections where you want them, or double-click a tool to add it.';
+
+  @override
+  String get ribbonFindTool => 'Find a tool';
+
+  @override
+  String get ribbonAdd => 'Add to the ribbon';
+
+  @override
+  String get ribbonRemove => 'Remove from the ribbon';
+
+  @override
+  String get ribbonLarge => 'Large button';
+
+  @override
+  String get ribbonMoveUp => 'Move up';
+
+  @override
+  String get ribbonMoveDown => 'Move down';
+
+  @override
+  String get ribbonNewTab => 'New tab';
+
+  @override
+  String get ribbonNewGroup => 'New section';
+
+  @override
+  String get ribbonShowTab => 'Show this tab';
+
+  @override
+  String get ribbonHideTab => 'Hide this tab';
+
+  @override
+  String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5836,9 +6144,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetOtherStep => 'Can\'t be changed here';
 
   @override
-  String get sheetToolbar => 'Sheet metal toolbar';
-
-  @override
   String get snapNextPoint => 'Snap for next point';
 
   @override
@@ -6129,4 +6434,161 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String scanKeepBeside(String files) {
     return 'Keep this scan in the same folder as the drawing: $files';
   }
+
+  @override
+  String get ribbonHome => 'Home';
+
+  @override
+  String get ribbonInsert => 'Insert';
+
+  @override
+  String get ribbonAnnotate => 'Annotate';
+
+  @override
+  String get ribbonView => 'View';
+
+  @override
+  String get ribbonOutput => 'Output';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Block editor';
+
+  @override
+  String get ribbonCollapse => 'Collapse the ribbon';
+
+  @override
+  String get ribbonExpand => 'Expand the ribbon';
+
+  @override
+  String get ribbonSelection => 'Selection';
+
+  @override
+  String get ribbonUtilities => 'Utilities';
+
+  @override
+  String get ribbonClipboard => 'Clipboard';
+
+  @override
+  String get ribbonMarkup => 'Markup';
+
+  @override
+  String get ribbonCombine => 'Combine';
+
+  @override
+  String get ribbonEdges => 'Edges';
+
+  @override
+  String get ribbonNavigate => 'Navigate';
+
+  @override
+  String get ribbonViewports => 'Viewports';
+
+  @override
+  String get toolPolarArray => 'Polar array';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Aligned';
+
+  @override
+  String get toolDimOrdinate => 'Ordinate';
+
+  @override
+  String get toolDimContinue => 'Continue';
+
+  @override
+  String get toolDimBaseline => 'Baseline';
+
+  @override
+  String get toolLayerIsolate => 'Isolate layers';
+
+  @override
+  String get toolLayerRestore => 'Restore layers';
+
+  @override
+  String get toolLayerOff => 'Turn off layers';
+
+  @override
+  String get toolCopyClip => 'Copy to clipboard';
+
+  @override
+  String get toolList => 'List';
+
+  @override
+  String get toolCoordinates => 'Coordinates';
+
+  @override
+  String get toolFind => 'Find';
+
+  @override
+  String get toolNewLayout => 'New layout';
+
+  @override
+  String get toolModelSpace => 'Model in viewport';
+
+  @override
+  String get toolFilletEdge => 'Fillet edge';
+
+  @override
+  String get toolChamferEdge => 'Chamfer edge';
+
+  @override
+  String get ribbonBends => 'Bends';
+
+  @override
+  String get ribbonCutouts => 'Holes and stamps';
+
+  @override
+  String get ribbonCustomize => 'Customise the ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Drag tools and sections where you want them, or double-click a tool to add it.';
+
+  @override
+  String get ribbonFindTool => 'Find a tool';
+
+  @override
+  String get ribbonAdd => 'Add to the ribbon';
+
+  @override
+  String get ribbonRemove => 'Remove from the ribbon';
+
+  @override
+  String get ribbonLarge => 'Large button';
+
+  @override
+  String get ribbonMoveUp => 'Move up';
+
+  @override
+  String get ribbonMoveDown => 'Move down';
+
+  @override
+  String get ribbonNewTab => 'New tab';
+
+  @override
+  String get ribbonNewGroup => 'New section';
+
+  @override
+  String get ribbonShowTab => 'Show this tab';
+
+  @override
+  String get ribbonHideTab => 'Hide this tab';
+
+  @override
+  String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

@@ -1,10 +1,10 @@
-import 'dart:typed_data';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
@@ -189,6 +189,110 @@ class CadMeasurement {
     final a = math.atan2(dy, dx) * 180 / math.pi;
     return a < 0 ? a + 360 : a;
   }
+}
+
+/// How points are found while drawing, and how the drawing is shown: what a
+/// person sets once, for every drawing. See [CadViewController.aids].
+@immutable
+class CadAids {
+  const CadAids({
+    this.osnap = true,
+    this.osnapModes = CadOsnapMode.defaults,
+    this.track = true,
+    this.ortho = false,
+    this.polar = true,
+    this.polarStep = 45,
+    this.grid = true,
+    this.sheetGrid = false,
+    this.gridSnap = false,
+    this.lineweights = true,
+    this.darkBackground = true,
+  });
+
+  /// Reads what [toJson] made. What is missing or unreadable is as it is at
+  /// first.
+  factory CadAids.fromJson(Object? json) {
+    const first = CadAids();
+    if (json is! Map) return first;
+    bool on(String key, bool first) => switch (json[key]) {
+      final bool b => b,
+      _ => first,
+    };
+    final modes = json['osnapModes'], step = json['polarStep'];
+    return CadAids(
+      osnap: on('osnap', first.osnap),
+      osnapModes: modes is List
+          ? {
+              for (final m in CadOsnapMode.values)
+                if (modes.contains(m.name)) m,
+            }
+          : first.osnapModes,
+      track: on('track', first.track),
+      ortho: on('ortho', first.ortho),
+      polar: on('polar', first.polar),
+      polarStep: step is num && step > 0 && step <= 90
+          ? step.toDouble()
+          : first.polarStep,
+      grid: on('grid', first.grid),
+      sheetGrid: on('sheetGrid', first.sheetGrid),
+      gridSnap: on('gridSnap', first.gridSnap),
+      lineweights: on('lineweights', first.lineweights),
+      darkBackground: on('darkBackground', first.darkBackground),
+    );
+  }
+
+  final bool osnap, track, ortho, polar, gridSnap;
+
+  /// In the model, and on sheets.
+  final bool grid, sheetGrid;
+  final bool lineweights, darkBackground;
+  final Set<CadOsnapMode> osnapModes;
+
+  /// In degrees.
+  final double polarStep;
+
+  Map<String, Object> toJson() => {
+    'osnap': osnap,
+    'osnapModes': [for (final m in osnapModes) m.name],
+    'track': track,
+    'ortho': ortho,
+    'polar': polar,
+    'polarStep': polarStep,
+    'grid': grid,
+    'sheetGrid': sheetGrid,
+    'gridSnap': gridSnap,
+    'lineweights': lineweights,
+    'darkBackground': darkBackground,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CadAids &&
+      other.osnap == osnap &&
+      setEquals(other.osnapModes, osnapModes) &&
+      other.track == track &&
+      other.ortho == ortho &&
+      other.polar == polar &&
+      (other.polarStep - polarStep).abs() < 1e-9 &&
+      other.grid == grid &&
+      other.sheetGrid == sheetGrid &&
+      other.gridSnap == gridSnap &&
+      other.lineweights == lineweights &&
+      other.darkBackground == darkBackground;
+
+  @override
+  int get hashCode => Object.hash(
+    osnap,
+    Object.hashAllUnordered(osnapModes),
+    track,
+    ortho,
+    polar,
+    grid,
+    sheetGrid,
+    gridSnap,
+    lineweights,
+    darkBackground,
+  );
 }
 
 /// State of a [CadView]: the drawing, visible space, layer visibility and
@@ -2416,6 +2520,39 @@ class CadViewController extends ChangeNotifier {
     _modelGrid = other._modelGrid;
     _sheetGrid = other._sheetGrid;
     gridSnapOn = other.gridSnapOn;
+  }
+
+  /// All of these at once, for keeping them between drawings and sessions.
+  CadAids get aids => CadAids(
+    osnap: osnapOn,
+    osnapModes: osnapModes,
+    track: trackOn,
+    ortho: orthoOn,
+    polar: polarOn,
+    polarStep: polarStep,
+    grid: _modelGrid,
+    sheetGrid: _sheetGrid,
+    gridSnap: gridSnapOn,
+    lineweights: showLineweights,
+    darkBackground: darkBackground,
+  );
+  set aids(CadAids a) {
+    if (a == aids) return;
+    osnapOn = a.osnap;
+    osnapModes = {...a.osnapModes};
+    if (a.track != trackOn) {
+      trackOn = a.track;
+      _forgetTracks();
+    }
+    orthoOn = a.ortho;
+    polarOn = a.polar;
+    polarIncrement = a.polarStep * math.pi / 180;
+    _modelGrid = a.grid;
+    _sheetGrid = a.sheetGrid;
+    gridSnapOn = a.gridSnap;
+    showLineweights = a.lineweights;
+    darkBackground = a.darkBackground;
+    notifyListeners();
   }
 
   void togglePolar() {

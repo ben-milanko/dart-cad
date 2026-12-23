@@ -1747,9 +1747,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetOtherStep => 'Tidak dapat diubah di sini';
 
   @override
-  String get sheetToolbar => 'Bilah alat pelat logam';
-
-  @override
   String get snapNextPoint => 'Snap untuk titik berikutnya';
 
   @override
@@ -2041,4 +2038,161 @@ class AppLocalizationsId extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Simpan pindaian ini di folder yang sama dengan gambar: $files';
   }
+
+  @override
+  String get ribbonHome => 'Beranda';
+
+  @override
+  String get ribbonInsert => 'Sisipkan';
+
+  @override
+  String get ribbonAnnotate => 'Anotasi';
+
+  @override
+  String get ribbonView => 'Tampilan';
+
+  @override
+  String get ribbonOutput => 'Keluaran';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Editor blok';
+
+  @override
+  String get ribbonCollapse => 'Ciutkan pita';
+
+  @override
+  String get ribbonExpand => 'Luaskan pita';
+
+  @override
+  String get ribbonSelection => 'Seleksi';
+
+  @override
+  String get ribbonUtilities => 'Utilitas';
+
+  @override
+  String get ribbonClipboard => 'Papan klip';
+
+  @override
+  String get ribbonMarkup => 'Markah';
+
+  @override
+  String get ribbonCombine => 'Gabungkan';
+
+  @override
+  String get ribbonEdges => 'Tepi';
+
+  @override
+  String get ribbonNavigate => 'Navigasi';
+
+  @override
+  String get ribbonViewports => 'Viewport';
+
+  @override
+  String get toolPolarArray => 'Larik polar';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Sejajar';
+
+  @override
+  String get toolDimOrdinate => 'Ordinat';
+
+  @override
+  String get toolDimContinue => 'Lanjutkan';
+
+  @override
+  String get toolDimBaseline => 'Garis dasar';
+
+  @override
+  String get toolLayerIsolate => 'Isolasi lapisan';
+
+  @override
+  String get toolLayerRestore => 'Pulihkan lapisan';
+
+  @override
+  String get toolLayerOff => 'Matikan lapisan';
+
+  @override
+  String get toolCopyClip => 'Salin ke papan klip';
+
+  @override
+  String get toolList => 'Daftar';
+
+  @override
+  String get toolCoordinates => 'Koordinat';
+
+  @override
+  String get toolFind => 'Cari';
+
+  @override
+  String get toolNewLayout => 'Layout baru';
+
+  @override
+  String get toolModelSpace => 'Model di viewport';
+
+  @override
+  String get toolFilletEdge => 'Fillet tepi';
+
+  @override
+  String get toolChamferEdge => 'Chamfer tepi';
+
+  @override
+  String get ribbonBends => 'Tekukan';
+
+  @override
+  String get ribbonCutouts => 'Lubang dan cetakan';
+
+  @override
+  String get ribbonCustomize => 'Sesuaikan pita';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Seret alat dan bagian ke tempat yang diinginkan, atau klik dua kali alat untuk menambahkannya.';
+
+  @override
+  String get ribbonFindTool => 'Cari alat';
+
+  @override
+  String get ribbonAdd => 'Tambahkan ke pita';
+
+  @override
+  String get ribbonRemove => 'Hapus dari pita';
+
+  @override
+  String get ribbonLarge => 'Tombol besar';
+
+  @override
+  String get ribbonMoveUp => 'Pindah ke atas';
+
+  @override
+  String get ribbonMoveDown => 'Pindah ke bawah';
+
+  @override
+  String get ribbonNewTab => 'Tab baru';
+
+  @override
+  String get ribbonNewGroup => 'Bagian baru';
+
+  @override
+  String get ribbonShowTab => 'Tampilkan tab ini';
+
+  @override
+  String get ribbonHideTab => 'Sembunyikan tab ini';
+
+  @override
+  String get ribbonReset => 'Kembalikan ke standar';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
 }

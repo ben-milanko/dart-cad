@@ -46,8 +46,7 @@ class SolidModel extends ChangeNotifier {
   factory SolidModel.from(PartSource source) {
     final m = SolidModel(units: source.units)
       .._source = source
-      .._solids = source.solids!;
-    m._solids.forEach(m.meshOf);
+      .._set(source.solids!, source.rolled);
     return m;
   }
 
@@ -55,7 +54,12 @@ class SolidModel extends ChangeNotifier {
 
   /// The solids as a drawing keeps them, always with the same id.
   PartSource get source {
-    final now = PartSource.solids(_solids, id: _source?.id, units: units);
+    final now = PartSource.solids(
+      _solids,
+      rolled: _rolled,
+      id: _source?.id,
+      units: units,
+    );
     return _source = _source?.copyWith(data: now.data) ?? now;
   }
 
@@ -71,10 +75,9 @@ class SolidModel extends ChangeNotifier {
     final m = SolidModel(
       units: CadUnits.values.asNameMap()[json['units']] ?? CadUnits.millimeters,
     );
-    m._solids = [
+    m._set([
       for (final s in json['solids']! as List) SolidFeature.fromJson(s),
-    ];
-    m._solids.forEach(m.meshOf);
+    ], null);
     m._saved = true;
     return m;
   }
@@ -92,9 +95,46 @@ class SolidModel extends ChangeNotifier {
   List<SolidFeature> _solids = const [];
   List<SolidFeature> get solids => _solids;
 
+  List<SolidFeature> _shown = const [];
+
+  /// [solids] as the view shows them: one may be [rolled] back.
+  List<SolidFeature> get shown => _shown;
+
+  (int, int)? _rolled;
+
+  /// The solid that is rolled back, and to how many steps of its history.
+  /// What is added to it comes after those.
+  (int, int)? get rolled => _rolled;
+
+  /// Shows solid number [solid] as it was after [count] steps of its
+  /// [SolidHistory.history], or whole again when null.
+  void rollBack(int solid, int? count) {
+    final all = count == null || count >= _solids[solid].history.length;
+    _error = null;
+    try {
+      _set(_solids, all ? null : (solid, math.max(count, 1)));
+    } on SolidException catch (e) {
+      _error = e.message;
+    }
+    notifyListeners();
+  }
+
+  /// Goes over to [solids]. Throws a [SolidException], and changes nothing,
+  /// when one can't be made.
+  void _set(List<SolidFeature> solids, (int, int)? rolled) {
+    final shown = PartSource.shown(solids, rolled);
+    solids.forEach(meshOf);
+    shown.forEach(meshOf);
+    _solids = solids;
+    _shown = shown;
+    _rolled = rolled;
+  }
+
   final _meshes = Expando<TriMesh>();
 
+  /// Its triangles, none when all of it is left out.
   TriMesh meshOf(SolidFeature f) => _meshes[f] ??= () {
+    if (f.isOut) return TriMesh.joined(const []);
     return meshFeature(f, tolerance: 0.02 * unitsPerMm(units));
   }();
 
@@ -104,7 +144,8 @@ class SolidModel extends ChangeNotifier {
   List<SolidEdge> get edges {
     final on = _selected;
     if (on == null || on.length != 1 || _pending != null) return const [];
-    final solid = _solids[on.single].build();
+    if (_shown[on.single].isOut) return const [];
+    final solid = _shown[on.single].build();
     return [
       for (final e in solid.edges)
         if (!solid.seams.contains(e)) e,
@@ -124,32 +165,51 @@ class SolidModel extends ChangeNotifier {
   void blend(SolidKind kind, Set<int> picked) {
     final path = _selected, all = edges;
     if (path == null || picked.isEmpty) return;
-    final part = _solids[path.single];
-    final solid = part.build();
-    _change(
-      () => _replace(
-        _solids,
-        path,
-        (_) => [
-          SolidFeature(
-            kind: kind,
-            sizes: {for (final s in kind.sizes) s: 2 * unitsPerMm(units)},
-            parts: [part],
-            edges: [for (final i in picked) EdgeMark.of(solid, all[i])],
-          ),
-        ],
-      ),
+    _grow(path.single, (part) {
+      final solid = part.build();
+      return SolidFeature(
+        kind: kind,
+        sizes: {for (final s in kind.sizes) s: 2 * unitsPerMm(units)},
+        parts: [part],
+        edges: [for (final i in picked) EdgeMark.of(solid, all[i])],
+      );
+    });
+  }
+
+  /// Adds the steps that [change] adds to solid number [solid], as shown,
+  /// where it is rolled back to or at its end, and selects the last. False
+  /// when they can't be made, see [error].
+  bool _grow(int solid, SolidFeature Function(SolidFeature) change) {
+    final path = [solid];
+    final count = _countOf(solid);
+    var rolled = _rolled;
+    return _change(
+      () {
+        final start = change(_shown[solid]);
+        final added = start.history.length - _shown[solid].history.length;
+        final next = count == null
+            ? start
+            : _solids[solid].continued(count, start);
+        final at = (count ?? next.history.length - added) + added;
+        if (count != null) rolled = (solid, at);
+        path.addAll(next.history[at - 1].path);
+        return _replace(_solids, [solid], (_) => [next]);
+      },
       path,
+      edited: path,
+      rolled: () => rolled,
     );
   }
 
-  /// All the solids, one after another.
-  TriMesh get mesh => TriMesh.joined(_solids.map(meshOf));
+  int? _countOf(int solid) => _rolled?.$1 == solid ? _rolled!.$2 : null;
+
+  /// All that is [shown], one after another.
+  TriMesh get mesh => TriMesh.joined(_shown.map(meshOf));
 
   /// Which of [solids] face [face] of [mesh] is on.
   int solidAt(int face) {
     var next = 0;
-    return _solids.indexWhere((s) => face < (next += meshOf(s).faceCount));
+    return _shown.indexWhere((s) => face < (next += meshOf(s).faceCount));
   }
 
   /// Why the latest change was refused, in English, or null.
@@ -195,8 +255,8 @@ class SolidModel extends ChangeNotifier {
     return out;
   }
 
-  final _undo = <List<SolidFeature>>[];
-  final _redo = <List<SolidFeature>>[];
+  final _undo = <(List<SolidFeature>, (int, int)?)>[];
+  final _redo = <(List<SolidFeature>, (int, int)?)>[];
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -210,17 +270,39 @@ class SolidModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Shows [solids], or keeps what there is and sets [error] when one can't
-  /// be made. [make] may throw a [SolidException] too. What is sketched on
-  /// faces goes along with them.
-  void _change(List<SolidFeature> Function() make, List<int>? select) {
+  /// Goes over to what [make] gives, or keeps what there is and sets [error]
+  /// when it can't be made. [make] may throw a [SolidException] too. What is
+  /// sketched on faces goes along with them.
+  ///
+  /// Parts that no longer fit are left out, which their
+  /// [SolidFeature.problem] says. Only when that is the one at [edited] is
+  /// the change refused.
+  ///
+  /// One solid stays rolled back as [rolled] says, or as it was while no
+  /// solid gets more or fewer steps.
+  bool _change(
+    List<SolidFeature> Function() make,
+    List<int>? select, {
+    List<int>? edited,
+    (int, int)? Function()? rolled,
+  }) {
     _pending = null;
+    final last = (_solids, _rolled);
     try {
-      final next = [for (final s in make()) s.followFaces()];
-      next.forEach(meshOf);
-      _undo.add(_solids);
+      final next = [for (final s in make()) s.fitted()];
+      if (edited != null) {
+        if (_problemAt(next, edited) case final why?) {
+          throw SolidException(why);
+        }
+      }
+      final same =
+          next.length == _solids.length &&
+          next.indexed.every(
+            (e) => e.$2.history.length == _solids[e.$1].history.length,
+          );
+      _set(next, rolled == null ? (same ? _rolled : null) : rolled());
+      _undo.add(last);
       _redo.clear();
-      _solids = next;
       _selected = select;
       _error = null;
       _saved = false;
@@ -228,6 +310,35 @@ class SolidModel extends ChangeNotifier {
       _error = e.message;
     }
     notifyListeners();
+    return _error == null;
+  }
+
+  /// Why what is at [path] doesn't fit, or a part it belongs to because of
+  /// it, unless that was so before.
+  String? _problemAt(List<SolidFeature> solids, List<int> path) {
+    var list = solids;
+    SolidFeature? before;
+    List<SolidFeature>? old = _solids;
+    for (final (depth, i) in path.indexed) {
+      final s = list[i];
+      before = old != null && i < old.length ? old[i] : null;
+      old = before?.parts;
+      // A blend that fails because of what it is on is one of the others.
+      if (depth == path.length - 1 || !s.kind.isBlend) {
+        if (s.problem != null && before?.problem == null) return s.problem;
+      }
+      list = s.parts;
+    }
+    // With a blend of its own, the reason is with the solid under that.
+    while (list.length == 1) {
+      final s = list.single;
+      before = before != null && before.parts.length == 1
+          ? before.parts.single
+          : null;
+      if (s.problem != null && before?.problem == null) return s.problem;
+      list = s.parts;
+    }
+    return null;
   }
 
   /// Adds a solid of [kind] beside the others and selects it.
@@ -297,8 +408,11 @@ class SolidModel extends ChangeNotifier {
   /// Makes the solid at [path] from [drawn] instead. False when that can't
   /// be done, see [error].
   bool applySketch(List<int> path, Sketch drawn) {
-    _change(() => _replace(_solids, path, (s) => [s.withSketch(drawn)]), path);
-    return _error == null;
+    return _change(
+      () => _replace(_solids, path, (s) => [s.withSketch(drawn)]),
+      path,
+      edited: path,
+    );
   }
 
   /// Adds what [drawn] on face [face] of solid number [solid] makes, 10 mm
@@ -310,25 +424,17 @@ class SolidModel extends ChangeNotifier {
     Frame3 frame,
     Sketch drawn, {
     required bool cut,
-  }) {
-    final path = [solid, 0];
-    _change(
-      () => _replace(_solids, [solid], (s) {
-        final whole = s.withSketchOn(
-          face,
-          frame,
-          drawn,
-          height: 10 * unitsPerMm(units),
-          cut: cut,
-          through: cut,
-        );
-        path.last = whole.parts.length - 1;
-        return [whole];
-      }),
-      path,
-    );
-    return _error == null;
-  }
+  }) => _grow(
+    solid,
+    (s) => s.withSketchOn(
+      face,
+      frame,
+      drawn,
+      height: 10 * unitsPerMm(units),
+      cut: cut,
+      through: cut,
+    ),
+  );
 
   /// The face number [face] of [on], drawn in [frame], to sketch over.
   List<List<(double, double)>> groundOf(
@@ -350,7 +456,7 @@ class SolidModel extends ChangeNotifier {
   List<List<(double, double)>> groundUnder(List<int> path) {
     final s = at(path);
     return switch (s.face) {
-      final m? when !m.lost => groundOf(
+      final m? when !m.lost && !at([...path]..last = m.part).isOut => groundOf(
         at([...path]..last = m.part),
         m.index,
         s.frame,
@@ -364,9 +470,10 @@ class SolidModel extends ChangeNotifier {
     _change(() {
       final added = make();
       last.first = _solids.length + added.length - 1;
-      if (_solids.isEmpty) return added;
       // Clear of what is there already, keeping their places to each other.
-      final used = mesh.bounds.$2.x;
+      final there = TriMesh.joined(_solids.map(meshOf));
+      if (there.points.isEmpty) return [..._solids, ...added];
+      final used = there.bounds.$2.x;
       final left = added
           .map((f) => meshOf(f).bounds.$1.x)
           .reduce((a, b) => math.min(a, b));
@@ -382,7 +489,49 @@ class SolidModel extends ChangeNotifier {
   void update(SolidFeature Function(SolidFeature) change) {
     final path = _selected;
     if (path == null) return;
-    _change(() => _replace(_solids, path, (s) => [change(s)]), path);
+    _change(
+      () => _replace(_solids, path, (s) => [change(s)]),
+      path,
+      edited: path,
+    );
+  }
+
+  /// Names what is at [path]. For a step of a solid's history, that is its
+  /// [SolidStep.owner].
+  void rename(List<int> path, String name) => _change(
+    () => _replace(_solids, path, (s) => [s.copyWith(name: name.trim())]),
+    _selected,
+  );
+
+  /// Leaves out what is at [path] with all that is sketched on it, or puts it
+  /// back. For a step of a solid's history, that is its [SolidStep.owner].
+  void suppress(List<int> path, bool suppressed) => _change(
+    () => _replace(_solids, path, (s) => [s.copyWith(suppressed: suppressed)]),
+    _selected,
+  );
+
+  /// Moves step [from] in the history of solid number [solid] to place [to],
+  /// or as near to it as it can go, and selects it.
+  void moveStep(int solid, int from, int to) {
+    final path = [solid];
+    _change(() {
+      final (first, last) = _solids[solid].stepRange(from);
+      final next = _solids[solid].withStepMoved(from, to);
+      path.addAll(next.history[to.clamp(first, last)].path);
+      return _replace(_solids, [solid], (_) => [next]);
+    }, path);
+  }
+
+  /// Takes step [index] out of the history of solid number [solid].
+  void removeStep(int solid, int index) {
+    final at = _rolled;
+    _change(
+      () => _replace(_solids, [solid], (s) => [s.withoutStep(index)]),
+      [solid],
+      rolled: () => at != null && at.$1 == solid && index < at.$2
+          ? (solid, math.max(1, at.$2 - 1))
+          : at,
+    );
   }
 
   static List<SolidFeature> _replace(
@@ -421,12 +570,14 @@ class SolidModel extends ChangeNotifier {
         _solids[other],
       ],
     );
+    final at = other < on ? on - 1 : on;
     _change(
       () => [
         for (final (i, s) in _solids.indexed)
           if (i == on) whole else if (i != other) s,
       ],
-      [other < on ? on - 1 : on],
+      [at],
+      edited: [at, whole.parts.length - 1],
     );
   }
 
@@ -475,10 +626,14 @@ class SolidModel extends ChangeNotifier {
   void undo() => _step(_undo, _redo);
   void redo() => _step(_redo, _undo);
 
-  void _step(List<List<SolidFeature>> from, List<List<SolidFeature>> to) {
+  void _step(
+    List<(List<SolidFeature>, (int, int)?)> from,
+    List<(List<SolidFeature>, (int, int)?)> to,
+  ) {
     if (from.isEmpty) return;
-    to.add(_solids);
-    _solids = from.removeLast();
+    to.add((_solids, _rolled));
+    final (solids, rolled) = from.removeLast();
+    _set(solids, rolled);
     // It may not exist in that state, or be another one.
     _selected = null;
     _pending = null;
@@ -490,10 +645,14 @@ class SolidModel extends ChangeNotifier {
   /// The solids with exact faces for another CAD program, in mm.
   Uint8List encodeStepFile(String Function(int index) nameOf) => utf8.encode(
     encodeStep([
-      for (final (i, s) in _solids.indexed) (name: nameOf(i), solid: s.build()),
+      for (final (i, s) in _solids.indexed)
+        if (!s.isOut) (name: nameOf(i), solid: s.build()),
     ], scale: 1 / unitsPerMm(units)),
   );
 
   /// The solids as triangles for a 3D printer, in mm.
-  Uint8List encodeStlFile() => encodeStl(mesh, scale: 1 / unitsPerMm(units));
+  Uint8List encodeStlFile() => encodeStl(
+    TriMesh.joined(_solids.map(meshOf)),
+    scale: 1 / unitsPerMm(units),
+  );
 }
