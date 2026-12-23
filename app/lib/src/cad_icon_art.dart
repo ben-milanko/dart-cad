@@ -1179,6 +1179,17 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
       p
         ..arc(10, 24, 10, -90, 90, _blue)
         ..line([10, 14, 10, 24, 20, 24], _orange, 2.5);
+    case CadGlyph.scan:
+      _dots(p);
+      p.arrow(30, 4, 19, 15, _orange);
+    case CadGlyph.scanAlign:
+      _dots(p);
+      p
+        ..line([3, 3, 3, 29, 29, 29], _orange, 2.5)
+        ..node(3, 29);
+    case CadGlyph.scanSlice:
+      _dots(p);
+      p.shape([1, 19, 16, 26, 31, 19, 16, 12], _red, 2);
     case CadGlyph.lasercut:
       p
         ..fill([11, 2, 21, 2, 18, 11, 14, 11], _soft)
@@ -1448,3 +1459,17 @@ void _two(Path q, Path Function(Path a, Path b) combine) => q.addPath(
   ),
   .zero,
 );
+
+/// A box as a scanner sees it: points on its three sides.
+void _dots(IconPen p) {
+  final step = p.small ? 1.0 : 0.5;
+  final r = p.small ? 1.7 : 1.3;
+  for (var a = 0.0; a <= 1; a += step) {
+    for (var b = 0.0; b <= 1; b += step) {
+      p
+        ..disc(6 + a * 10, 11 + a * 5 + b * 11, r, _blue)
+        ..disc(16 + a * 10, 16 - a * 5 + b * 11, r, _ink)
+        ..disc(16 + (a - b) * 10, 6 + (a + b) * 5, r, _soft);
+    }
+  }
+}

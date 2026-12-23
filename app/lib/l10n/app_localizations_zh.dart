@@ -2288,6 +2288,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return '第 $line 行不是折弯。';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

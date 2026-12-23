@@ -3029,5 +3029,17 @@
         "type": "int"
       }
     }
+  },
+  "scanAdd": "Add a 3D scan",
+  "@scanAdd": {
+    "description": "Tool that adds a 3D scan file (a point cloud or mesh) to the open drawing, and the label of the undo step"
+  },
+  "scanFileType": "3D scans",
+  "@scanFileType": {
+    "description": "Names the file type in the open dialog for 3D scan files"
+  },
+  "ribbonScans": "3D scans",
+  "@ribbonScans": {
+    "description": "Ribbon group with the tools for 3D scans: add, line up, slice"
   }
 }

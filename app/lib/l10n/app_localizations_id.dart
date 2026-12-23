@@ -2344,4 +2344,13 @@ class AppLocalizationsId extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Baris $line bukan tekukan.';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
