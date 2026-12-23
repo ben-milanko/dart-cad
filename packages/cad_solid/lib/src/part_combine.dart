@@ -118,10 +118,11 @@ PartSource cutSheetPart(
 }) {
   final steps = sheet.history.steps;
   bool opened(SheetStep s) => switch (s.shape) {
-    FlangeShape(:final flange) => flange.unbent && !s.suppressed,
+    FlangeShape(:final flange) => flange.unbent,
+    UnfoldShape() => true,
     _ => false,
   };
-  if (steps.any(opened)) {
+  if (steps.any((s) => !s.suppressed && opened(s))) {
     // It isn't where it will be in the finished part.
     throw SheetMetalException('Fold the unbent flanges first');
   }

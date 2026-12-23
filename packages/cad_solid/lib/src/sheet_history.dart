@@ -63,6 +63,11 @@ class CutShape extends SheetShape {
   final SheetCut cut;
 }
 
+/// Lays the whole part out flat, with every flange unbent.
+class UnfoldShape extends SheetShape {
+  const UnfoldShape();
+}
+
 /// A step known only by name, as another program or a later version made it.
 /// It has no effect on the part, and [data] is kept as it is.
 class OtherShape extends SheetShape {
@@ -145,6 +150,7 @@ class SheetStep {
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
       CutShape(:final cut) => {'type': 'cut', 'item': cut.toJson()},
+      UnfoldShape() => {'type': 'unfold'},
       OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
     },
     'on': ?on,
@@ -169,6 +175,7 @@ class SheetStep {
         'hole' => HoleShape(loopFromJson(item)),
         'form' => FormShape(SheetForm.fromJson(item)),
         'cut' => CutShape(SheetCut.fromJson(item)),
+        'unfold' => const UnfoldShape(),
         final type => OtherShape(type, data: item),
       },
       on: m['on'] as int?,
@@ -193,12 +200,15 @@ typedef SheetPlace = ({List<int> path, int? index});
 
 /// A part made from a [SheetHistory].
 class SheetBuild {
-  const SheetBuild._(this.part, this.places, this.errors);
+  const SheetBuild._(this.part, this.places, this.unfolds, this.errors);
 
   final SheetMetalPart part;
 
   /// The steps that are in the part, by [SheetStep.id].
   final Map<int, SheetPlace> places;
+
+  /// The steps that laid the part out flat.
+  final Set<int> unfolds;
 
   /// Why the steps that no longer fit were left out.
   final Map<int, String> errors;
@@ -333,11 +343,15 @@ class SheetHistory {
         errors[id] = e.message;
       }
     }
-    return SheetBuild._(made.part, made.places, errors);
+    return SheetBuild._(made.part, made.places, made.unfolds, errors);
   }
 
   SheetBuild _assemble(Set<int> use, double tolerance) {
     final places = <int, SheetPlace>{};
+    final unfolds = {
+      for (final s in steps)
+        if (s.shape is UnfoldShape && use.contains(s.id)) s.id,
+    };
     (List<Loop>, List<SheetForm>, List<SheetFlange>) on(
       int piece,
       List<int> path,
@@ -358,8 +372,15 @@ class SheetHistory {
               throw SheetMetalException('The edge it was on is gone');
             }
             final (h, f, g) = on(s.id, [...path, flanges.length]);
-            flanges.add(flange.copyWith(holes: h, forms: f, flanges: g));
-          case BaseShape() || CutShape() || OtherShape():
+            flanges.add(
+              flange.copyWith(
+                holes: h,
+                forms: f,
+                flanges: g,
+                unbent: unfolds.isEmpty ? null : true,
+              ),
+            );
+          case BaseShape() || CutShape() || UnfoldShape() || OtherShape():
         }
       }
       return (holes, forms, flanges);
@@ -385,7 +406,7 @@ class SheetHistory {
         ? whole.followProfile()
         : whole.followSketches();
     part.check(tolerance: tolerance);
-    return SheetBuild._(part, places, const {});
+    return SheetBuild._(part, places, unfolds, const {});
   }
 
   /// Whether the steps in [use] make all that [profile] draws.
@@ -431,6 +452,12 @@ class SheetHistory {
 
     void set(int id, SheetShape shape) {
       final s = now[id]!;
+      if (shape case FlangeShape(:final flange)
+          when before.unfolds.isNotEmpty) {
+        // It is only unbent as the whole part is.
+        final own = (s.shape as FlangeShape).flange.unbent;
+        shape = FlangeShape(flange.copyWith(unbent: own));
+      }
       if (jsonEncode(s.toJson()['item']) !=
           jsonEncode(s.copyWith(shape: shape).toJson()['item'])) {
         now[id] = s.copyWith(shape: shape);
