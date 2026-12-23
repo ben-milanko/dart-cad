@@ -86,6 +86,13 @@ String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
 String commandLabel(String command, DartCadViewerLocalizations s) =>
     switch (command) {
       'LINE' => s.commandLine,
+      'LAYON' => s.commandTurnOnLayers,
+      'LAYFRZ' => s.undoFreezeLayer,
+      'LAYTHW' => s.commandThawLayers,
+      'LAYLCK' => s.undoLockLayer,
+      'LAYULK' => s.undoUnlockLayer,
+      'LAYMCUR' => s.commandLayerCurrent,
+      'LAYCUR' => s.commandToCurrentLayer,
       'SCANALIGN' => s.commandScanAlign,
       'SCANSLICE' => s.commandScanSlice,
       'SCANFIT' => s.commandScanFit,
@@ -284,6 +291,13 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'LAYISO' => s.helpLayiso,
       'LAYUNISO' => s.helpLayuniso,
       'LAYOFF' => s.helpLayoff,
+      'LAYON' => s.commandTurnOnLayers,
+      'LAYFRZ' => s.undoFreezeLayer,
+      'LAYTHW' => s.commandThawLayers,
+      'LAYLCK' => s.undoLockLayer,
+      'LAYULK' => s.undoUnlockLayer,
+      'LAYMCUR' => s.commandLayerCurrent,
+      'LAYCUR' => s.commandToCurrentLayer,
       _ => name,
     };
 

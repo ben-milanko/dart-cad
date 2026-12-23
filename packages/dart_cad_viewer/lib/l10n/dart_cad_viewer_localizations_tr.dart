@@ -2682,4 +2682,27 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return '$layer katmanında burada gösterilecek veya seçilecek bir şey yok.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Katmanı geçerli yap';
+
+  @override
+  String get commandToCurrentLayer => 'Geçerli katmana taşı';
+
+  @override
+  String get commandThawLayers => 'Tüm katmanları çöz';
+
+  @override
+  String get commandTurnOnLayers => 'Tüm katmanları aç';
+
+  @override
+  String get promptLayerObject => 'Katmandaki bir nesneyi seçin';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Geçerli katman: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Geçerli katman dondurulamaz';
 }

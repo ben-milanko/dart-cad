@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "У этих двух видов нет общего направления для выравнивания.",
   "selectLayerObjects": "Выбрать его объекты",
   "zoomToLayer": "Показать слой целиком",
-  "noteNothingOnLayer": "На слое {layer} здесь нечего показать или выбрать."
+  "noteNothingOnLayer": "На слое {layer} здесь нечего показать или выбрать.",
+  "commandLayerCurrent": "Сделать слой текущим",
+  "commandToCurrentLayer": "Перенести на текущий слой",
+  "commandThawLayers": "Разморозить все слои",
+  "commandTurnOnLayers": "Включить все слои",
+  "promptLayerObject": "Выберите объект на слое",
+  "noteCurrentLayer": "Текущий слой: {name}",
+  "noteCurrentLayerNotFrozen": "Текущий слой нельзя заморозить"
 }

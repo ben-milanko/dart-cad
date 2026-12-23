@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว",
   "selectLayerObjects": "เลือกวัตถุในเลเยอร์นี้",
   "zoomToLayer": "ซูมไปที่เลเยอร์",
-  "noteNothingOnLayer": "ไม่มีสิ่งใดในเลเยอร์ {layer} ให้แสดงหรือเลือกที่นี่"
+  "noteNothingOnLayer": "ไม่มีสิ่งใดในเลเยอร์ {layer} ให้แสดงหรือเลือกที่นี่",
+  "commandLayerCurrent": "ตั้งเลเยอร์เป็นปัจจุบัน",
+  "commandToCurrentLayer": "ย้ายไปเลเยอร์ปัจจุบัน",
+  "commandThawLayers": "เลิกตรึงเลเยอร์ทั้งหมด",
+  "commandTurnOnLayers": "เปิดเลเยอร์ทั้งหมด",
+  "promptLayerObject": "เลือกวัตถุบนเลเยอร์",
+  "noteCurrentLayer": "เลเยอร์ปัจจุบัน: {name}",
+  "noteCurrentLayerNotFrozen": "ไม่สามารถตรึงเลเยอร์ปัจจุบันได้"
 }

@@ -2697,4 +2697,27 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Tidak ada yang bisa ditampilkan atau dipilih di lapisan $layer di sini.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Jadikan lapisan aktif';
+
+  @override
+  String get commandToCurrentLayer => 'Pindahkan ke lapisan aktif';
+
+  @override
+  String get commandThawLayers => 'Cairkan semua lapisan';
+
+  @override
+  String get commandTurnOnLayers => 'Nyalakan semua lapisan';
+
+  @override
+  String get promptLayerObject => 'Pilih objek pada lapisan';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Lapisan aktif: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Lapisan aktif tidak dapat dibekukan';
 }

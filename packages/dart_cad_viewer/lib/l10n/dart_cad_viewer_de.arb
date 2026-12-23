@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten.",
   "selectLayerObjects": "Objekte darauf auswählen",
   "zoomToLayer": "Auf Layer zoomen",
-  "noteNothingOnLayer": "Auf dem Layer {layer} gibt es hier nichts zu zeigen oder auszuwählen."
+  "noteNothingOnLayer": "Auf dem Layer {layer} gibt es hier nichts zu zeigen oder auszuwählen.",
+  "commandLayerCurrent": "Layer aktuell setzen",
+  "commandToCurrentLayer": "Auf aktuellen Layer verschieben",
+  "commandThawLayers": "Alle Layer tauen",
+  "commandTurnOnLayers": "Alle Layer einschalten",
+  "promptLayerObject": "Objekt auf dem Layer wählen",
+  "noteCurrentLayer": "Aktueller Layer: {name}",
+  "noteCurrentLayerNotFrozen": "Der aktuelle Layer kann nicht gefroren werden"
 }

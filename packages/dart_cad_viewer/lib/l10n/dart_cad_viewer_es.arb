@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas.",
   "selectLayerObjects": "Seleccionar sus objetos",
   "zoomToLayer": "Ampliar a la capa",
-  "noteNothingOnLayer": "No hay nada en la capa {layer} que mostrar o seleccionar aquí."
+  "noteNothingOnLayer": "No hay nada en la capa {layer} que mostrar o seleccionar aquí.",
+  "commandLayerCurrent": "Establecer capa actual",
+  "commandToCurrentLayer": "Mover a la capa actual",
+  "commandThawLayers": "Reutilizar todas las capas",
+  "commandTurnOnLayers": "Activar todas las capas",
+  "promptLayerObject": "Designe un objeto de la capa",
+  "noteCurrentLayer": "Capa actual: {name}",
+  "noteCurrentLayerNotFrozen": "La capa actual no se puede inutilizar"
 }

@@ -128,7 +128,10 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       'home.layers',
       (l) => l.layersTab,
-      _small('LAYISO LAYUNISO LAYOFF'),
+      _small(
+        'LAYMCUR LAYCUR LAYISO LAYUNISO LAYOFF LAYON '
+        'LAYFRZ LAYTHW LAYLCK LAYULK',
+      ),
     ),
     RibbonGroup(
       'home.selection',

@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।",
   "selectLayerObjects": "इसके ऑब्जेक्ट चुनें",
   "zoomToLayer": "लेयर पर ज़ूम करें",
-  "noteNothingOnLayer": "लेयर {layer} पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।"
+  "noteNothingOnLayer": "लेयर {layer} पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।",
+  "commandLayerCurrent": "लेयर को वर्तमान बनाएँ",
+  "commandToCurrentLayer": "वर्तमान लेयर पर ले जाएँ",
+  "commandThawLayers": "सभी लेयर अनफ़्रीज़ करें",
+  "commandTurnOnLayers": "सभी लेयर चालू करें",
+  "promptLayerObject": "लेयर का कोई ऑब्जेक्ट चुनें",
+  "noteCurrentLayer": "वर्तमान लेयर: {name}",
+  "noteCurrentLayerNotFrozen": "वर्तमान लेयर को फ़्रीज़ नहीं किया जा सकता"
 }

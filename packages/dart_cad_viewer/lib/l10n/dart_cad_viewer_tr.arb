@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Bu iki görünüşün hizalanacak ortak bir yönü yok.",
   "selectLayerObjects": "Nesnelerini seç",
   "zoomToLayer": "Katmana yakınlaş",
-  "noteNothingOnLayer": "{layer} katmanında burada gösterilecek veya seçilecek bir şey yok."
+  "noteNothingOnLayer": "{layer} katmanında burada gösterilecek veya seçilecek bir şey yok.",
+  "commandLayerCurrent": "Katmanı geçerli yap",
+  "commandToCurrentLayer": "Geçerli katmana taşı",
+  "commandThawLayers": "Tüm katmanları çöz",
+  "commandTurnOnLayers": "Tüm katmanları aç",
+  "promptLayerObject": "Katmandaki bir nesneyi seçin",
+  "noteCurrentLayer": "Geçerli katman: {name}",
+  "noteCurrentLayerNotFrozen": "Geçerli katman dondurulamaz"
 }

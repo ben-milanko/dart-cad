@@ -2634,4 +2634,27 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'ไม่มีสิ่งใดในเลเยอร์ $layer ให้แสดงหรือเลือกที่นี่';
   }
+
+  @override
+  String get commandLayerCurrent => 'ตั้งเลเยอร์เป็นปัจจุบัน';
+
+  @override
+  String get commandToCurrentLayer => 'ย้ายไปเลเยอร์ปัจจุบัน';
+
+  @override
+  String get commandThawLayers => 'เลิกตรึงเลเยอร์ทั้งหมด';
+
+  @override
+  String get commandTurnOnLayers => 'เปิดเลเยอร์ทั้งหมด';
+
+  @override
+  String get promptLayerObject => 'เลือกวัตถุบนเลเยอร์';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'เลเยอร์ปัจจุบัน: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'ไม่สามารถตรึงเลเยอร์ปัจจุบันได้';
 }
