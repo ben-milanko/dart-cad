@@ -6,6 +6,7 @@ import 'b_spline.dart';
 import 'blend.dart';
 import 'boolean.dart';
 import 'curve.dart';
+import 'face_graph.dart';
 import 'formula.dart';
 import 'frame.dart';
 import 'profile.dart';
@@ -14,6 +15,7 @@ import 'solid.dart';
 import 'solid_build.dart';
 import 'solid_loft.dart';
 import 'solid_mesh.dart';
+import 'solid_shell.dart';
 import 'solid_sweep.dart';
 import 'surface.dart';
 import 'thread.dart';
@@ -42,7 +44,11 @@ enum SolidSize {
   angle,
 
   /// How far the sides of an extrusion lean in, as an angle.
-  taper;
+  taper,
+
+  /// Of the walls of a solid that is hollowed out: inside of it, or outside
+  /// for one below zero.
+  thickness;
 
   /// Whether it is an angle, not a length.
   bool get isAngle => this == angle || this == taper;
@@ -84,7 +90,10 @@ enum SolidKind {
   /// are only marked: the shape stays as it is, and [SolidFeature.threads]
   /// has their lines. Without a length, one of the [extras], they go on to
   /// the end.
-  thread({SolidSize.diameter, SolidSize.pitch});
+  thread({SolidSize.diameter, SolidSize.pitch}),
+
+  /// Another solid hollowed out, with some of its faces left open.
+  shell({SolidSize.thickness});
 
   const SolidKind(this.sizes, [this.operation]);
   final Set<SolidSize> sizes;
@@ -103,9 +112,10 @@ enum SolidKind {
     _ => const {},
   };
 
-  /// Whether it does something at the edges of a single one of
+  /// Whether it does something at the edges, or the faces, of a single one of
   /// [SolidFeature.parts].
-  bool get isBlend => this == fillet || this == chamfer || this == thread;
+  bool get isBlend =>
+      this == fillet || this == chamfer || this == thread || this == shell;
 
   /// Whether it is made from other solids.
   bool get hasParts => operation != null || isBlend;
@@ -115,10 +125,18 @@ enum SolidKind {
       this == extrusion || this == revolution || this == sweep || this == loft;
 }
 
-/// An edge to round or cut off, in a way that finds it again after the solid
-/// it is on has changed.
+/// An edge to round or cut off, or a face to leave open, in a way that finds
+/// it again after the solid it is on has changed.
 class EdgeMark {
   const EdgeMark(this.middle, this.index, this.count, [this.side]);
+
+  /// The mark of face number [index] of [solid].
+  factory EdgeMark.ofFace(Solid solid, int index) {
+    final f = solid.faces[index];
+    final inside = pointsInside(f, 1, 1e-7 * solid.bounds.diagonal);
+    final p = inside.firstOrNull ?? f.uses.first.at(0.5);
+    return EdgeMark(p, index, solid.faces.length, f.normal(p));
+  }
 
   factory EdgeMark.of(Solid solid, SolidEdge edge) => EdgeMark(
     edge.middle,
@@ -126,15 +144,16 @@ class EdgeMark {
     solid.edges.length,
   );
 
-  /// Halfway along it.
+  /// Halfway along it, or a place within a face.
   final CadVec3 middle;
 
-  /// Its number among the solid's edges, and how many there were: below zero
-  /// when only [middle] tells which it is.
+  /// Its number among the solid's edges or faces, and how many there were:
+  /// below zero when only [middle] tells which it is.
   final int index, count;
 
   /// The direction out of the face, halfway along the edge, that the first
   /// distance of a chamfer is measured along. Only needed where it matters.
+  /// Out of the face itself for the mark of one.
   final CadVec3? side;
 
   EdgeMark _along(CadVec3? side) => EdgeMark(middle, index, count, side);
@@ -142,7 +161,11 @@ class EdgeMark {
   /// This in the numbers and the place that [edge] has on [solid] now, with
   /// [face] as its [side].
   EdgeMark _on(Solid solid, SolidEdge edge, SolidFace? face) {
-    final now = EdgeMark.of(solid, edge)._along(face?.normal(edge.middle));
+    return _or(EdgeMark.of(solid, edge)._along(face?.normal(edge.middle)));
+  }
+
+  /// This, unless [now] says something else.
+  EdgeMark _or(EdgeMark now) {
     final (a, b) = (side, now.side);
     return now.index == index &&
             now.count == count &&
@@ -182,6 +205,28 @@ class EdgeMark {
     throw const SolidException(
       'An edge that was rounded or cut off is no longer there',
     );
+  }
+
+  /// The number of the face with this mark, as [find] does for an edge. A flat
+  /// one may have moved up or down.
+  int findFace(Solid solid) {
+    final faces = solid.faces;
+    if (faces.length == count) return index;
+    final way = side ?? CadVec3.zero, near = 1e-6 * solid.bounds.diagonal;
+    int? best;
+    var least = double.infinity;
+    for (final (i, f) in faces.indexed) {
+      final off = f.surface.distance(middle).abs();
+      if (off >= least || off > near && f.surface is! PlaneSurface) continue;
+      if (f.normal(middle).dot(way) < 1 - 1e-6) continue;
+      final p = f.surface.project(middle);
+      if (f.locate(p, near) == Containment.outside) continue;
+      (best, least) = (i, off);
+    }
+    return best ??
+        (throw const SolidException(
+          'A face that was left open is no longer there',
+        ));
   }
 
   /// The mark of the edge of [after] that this one of [before] is once it is
@@ -508,7 +553,8 @@ class SolidFeature {
   /// coordinates.
   final List<SolidFeature> parts;
 
-  /// The edges of its part that a blend changes.
+  /// The edges of its part that a blend changes, or for a shell the faces that
+  /// it leaves open.
   final List<EdgeMark> edges;
 
   /// As the user called it, or empty.
@@ -665,6 +711,17 @@ class SolidFeature {
         final part = parts.single.build();
         if (!_skipped) _seats(part);
         return _placed(part);
+      }(),
+      SolidKind.shell => () {
+        final part = parts.single.build();
+        if (_skipped) return _placed(part);
+        return _placed(
+          shellSolid(
+            part,
+            size(SolidSize.thickness),
+            open: [for (final m in edges) part.faces[m.findFace(part)]],
+          ),
+        );
       }(),
       SolidKind.fillet || SolidKind.chamfer => () {
         final part = parts.single.build();
@@ -1007,18 +1064,17 @@ class SolidFeature {
         parts: next,
         edges: [
           for (final e in edges)
-            parts.single.isOut
-                ? EdgeMark(
-                    inside.point(e.middle),
-                    e.index,
-                    -1,
-                    e._sideIn(inside),
-                  )
-                : e._mirrored(
-                    parts.single.build(),
-                    next.single.build(),
-                    inside,
-                  ),
+            if (EdgeMark(inside.point(e.middle), e.index, -1, e._sideIn(inside))
+                case final there)
+              if (parts.single.isOut)
+                there
+              else if (kind == SolidKind.shell)
+                EdgeMark.ofFace(
+                  next.single.build(),
+                  there.findFace(next.single.build()),
+                )
+              else
+                e._mirrored(parts.single.build(), next.single.build(), inside),
         ],
         name: name,
         suppressed: suppressed,
@@ -1422,6 +1478,23 @@ class SolidFeature {
     ).._checkPulled();
   }
 
+  /// This hollowed out, with walls as thick as [thickness] says and none at
+  /// its faces with the numbers in [open]. Throws a [SolidException] when they
+  /// don't fit.
+  SolidFeature hollowed(Iterable<int> open, double thickness) {
+    final solid = build();
+    final whole = wholeFaces(solid, open.map((i) => solid.faces[i]));
+    return SolidFeature(
+      kind: SolidKind.shell,
+      sizes: {SolidSize.thickness: thickness},
+      parts: [this],
+      edges: [
+        for (final (i, f) in solid.faces.indexed)
+          if (whole.contains(f)) EdgeMark.ofFace(solid, i),
+      ],
+    )..build();
+  }
+
   void _checkPulled() {
     if (build().isEmpty) throw const SolidException(_nothing);
   }
@@ -1596,6 +1669,9 @@ class SolidFeature {
       final now = [
         for (final m in edges)
           () {
+            if (kind == SolidKind.shell) {
+              return m._or(EdgeMark.ofFace(solid, m.findFace(solid)));
+            }
             final e = m.find(solid);
             return m._on(solid, e, first?[e] ?? m._face(solid, e));
           }(),
@@ -1927,7 +2003,8 @@ class SolidFeature {
           SolidKind.intersection ||
           SolidKind.fillet ||
           SolidKind.chamfer ||
-          SolidKind.thread:
+          SolidKind.thread ||
+          SolidKind.shell:
         throw StateError('$kind is measured');
     }
   }
