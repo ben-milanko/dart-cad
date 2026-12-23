@@ -1934,4 +1934,46 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Katı oluşturulamıyor: $reason';
   }
+
+  @override
+  String get commandUnion => 'Birleşim';
+
+  @override
+  String get commandSubtract => 'Çıkarma';
+
+  @override
+  String get commandIntersect => 'Kesişim';
+
+  @override
+  String get helpUnion => 'Katıları tek katıda birleştirir';
+
+  @override
+  String get helpSubtract => 'Katıları başka katılardan çıkarır';
+
+  @override
+  String get helpIntersect => 'Yalnızca katıların ortak kısmını bırakır';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Birleştirilecek katıları seçin (bitince Enter)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'İçinden çıkarılacak katıları seçin (bitince Enter)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Çıkarılacak katıları seçin (bitince Enter)';
+
+  @override
+  String get noteNeedsSolids => 'Yeterli sayıda katı seçilmedi.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dışarıda bırakılan: $countString. Sac parçalar, aynalanmış veya esnetilmiş parçalar ve diğer nesneler birleştirilemez.';
+  }
 }

@@ -230,9 +230,11 @@ class _Level {
 }
 
 /// How a reference shows a model: without the levels [hidden], when it is
-/// the model's reference to itself, without such references in turn, and
-/// with notes that keep their size on paper [notes] times larger.
-typedef _View = ({Set<int> hidden, bool ofItself, double notes});
+/// the model's reference to itself, without such references in turn, when
+/// [alone], without those shown on request only (see
+/// [DgnV8Reader._nestedOnRequest]), and with notes that keep their size on
+/// paper [notes] times larger.
+typedef _View = ({Set<int> hidden, bool ofItself, bool alone, double notes});
 
 class _Model {
   _Model(
@@ -419,6 +421,7 @@ class DgnV8Reader {
     // Reference attachments to other models of the same file become block
     // inserts, so a sheet shows the design it references.
     final views = <_Model, List<_View>>{};
+    final onRequest = Set<CadEntity>.identity();
     for (final m in models) {
       _scale = m.uorPerMaster;
       for (final (i, e) in m.control.indexed) {
@@ -433,21 +436,31 @@ class DgnV8Reader {
           ..._hiddenLevels(m.control, i),
         };
         final ofItself = identical(target, m);
+        final alone =
+            _withoutNested(e) &&
+            (target?.control.any(_nestedOnRequest) ?? false);
         final notes = own[target]?.any(_anchors.containsKey) ?? false
             ? _noteScale(e)
             : 1.0;
-        if (target != null && (hidden.isNotEmpty || ofItself || notes != 1)) {
+        if (target != null &&
+            (hidden.isNotEmpty || ofItself || alone || notes != 1)) {
           final known = views[target] ??= [];
           var n = known.indexWhere(
             (v) =>
                 v.ofItself == ofItself &&
+                v.alone == alone &&
                 v.notes == notes &&
                 v.hidden.length == hidden.length &&
                 v.hidden.containsAll(hidden),
           );
           if (n < 0) {
             n = known.length;
-            known.add((hidden: hidden, ofItself: ofItself, notes: notes));
+            known.add((
+              hidden: hidden,
+              ofItself: ofItself,
+              alone: alone,
+              notes: notes,
+            ));
           }
           ins = CadInsert(
             ins.props,
@@ -459,6 +472,7 @@ class DgnV8Reader {
           );
         }
         spaces[m]!.insert(0, ins);
+        if (_nestedOnRequest(e)) onRequest.add(ins);
       }
     }
     for (final m in models) {
@@ -488,6 +502,7 @@ class DgnV8Reader {
           refs.cast<CadInsert>().where(
             (i) =>
                 i.block.startsWith('*Model_') &&
+                !(view.alone && onRequest.contains(i)) &&
                 !(view.ofItself && m.isShownBy(i.block)),
           ),
         );
@@ -1014,11 +1029,17 @@ class DgnV8Reader {
   /// Priorities of the entities that have one, see [_El.priority].
   final _priorities = Map<CadEntity, int>.identity();
 
-  /// [entities] in the order they are drawn in.
+  /// [entities] in the order they are drawn in. Of those that share a
+  /// priority, text goes over the rest wherever it is in the file: the
+  /// numbers of a panel's buttons plot on top of the filled circles that
+  /// follow them. Without a priority the order of the file stands.
   List<CadEntity> _inOrder(List<CadEntity> entities) {
     if (!entities.any(_priorities.containsKey)) return entities;
     final out = [...entities];
-    sortByDrawOrder(out, (e) => _priorities[e] ?? 0);
+    sortByDrawOrder(out, (e) {
+      final priority = _priorities[e] ?? 0;
+      return priority * 2 + (priority != 0 && e is CadText ? 1 : 0);
+    });
     return out;
   }
 
@@ -1114,6 +1135,21 @@ class DgnV8Reader {
       e.type == _T.textNode &&
       !e.is3d &&
       e.linkages.any((l) => l.id == 0x56F3 && e.f64(l.at + 8) == 1);
+
+  /// Whether reference attachment [e] leaves out references of the model it
+  /// shows that are [_nestedOnRequest]: flags 0x0024 at 0x3A.
+  ///
+  /// Which of the two bits says so isn't known, they were only seen together.
+  /// Checked on two panel drawings whose design model shows a part of itself
+  /// moved aside. Their key plans have the flags. One plots without that
+  /// part (another attachment adds it); the other plots with it, and there
+  /// the model's own attachment has bit 0x0001 at 0x38.
+  static bool _withoutNested(_El e) => e.u16(0x3A) & 0x0024 == 0x0024;
+
+  /// Whether [e] is a reference attachment that others show only when they
+  /// ask for nested ones, see [_withoutNested].
+  static bool _nestedOnRequest(_El e) =>
+      e.type == _T.referenceAttachment && e.u16(0x38) & 0x0001 == 0;
 
   /// How much larger reference attachment [e] shows notes that keep their
   /// size: enough to undo its scale when flag 0x0800 at 0x3A is set.
@@ -1433,9 +1469,12 @@ class DgnV8Reader {
   /// What fills a closed element: a solid fill from a fill linkage (id
   /// 0x0041: 8 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
   /// element's own colour), then hatching from a pattern linkage. A hole is
-  /// only one inside a cell: free-standing shapes marked so plot filled.
+  /// only one inside a cell: free-standing shapes marked so plot filled, and
+  /// so do those in a cell with nothing to be cut from (see [_cell]).
   List<CadHatch> _fills(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
-    if (loop.isEmpty || e.hole && e.isComponent) return const [];
+    if (loop.isEmpty || e.hole && e.isComponent && !identical(e, _uncut)) {
+      return const [];
+    }
     CadHatch? solid, pattern;
     for (final l in e.linkages) {
       switch (l.id) {
@@ -1509,21 +1548,31 @@ class DgnV8Reader {
       ? const []
       : [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)];
 
+  /// The hole being converted that is filled all the same, see [_cell].
+  _El? _uncut;
+
   /// The components of a cell. Closed elements marked as holes are cut out
   /// of the filled one right before them, as in V7's grouped holes; in the
   /// samples such a cell can go on with separate outlines (the logos of a
-  /// title block: a filled ring, then its two circles).
+  /// title block: a filled ring, then its two circles). One with
+  /// nothing filled before it in its cell has nothing to be cut from, and it
+  /// plots filled (the buttons of a panel, which cover what is under them).
   List<CadEntity> _cell(_El cell) {
     final out = <CadEntity>[];
     // Where the fills that holes are cut from are in [out].
     var from = 0, to = 0;
+    var filled = false;
     for (final e in cell.children) {
-      final ents = _convertAll([e]);
       final closed =
           e.type == _T.shape ||
           e.type == _T.complexShape ||
           e.type == _T.ellipse;
-      if (!closed || !e.hole) {
+      final uncut = closed && e.hole && !filled;
+      if (uncut) _uncut = e;
+      final ents = _convertAll([e]);
+      _uncut = null;
+      filled |= closed && ents.any((e) => e is CadHatch);
+      if (!closed || !e.hole || uncut) {
         from = to = out.length;
         if (closed) to += ents.takeWhile((e) => e is CadHatch).length;
       } else if (from < to) {
@@ -2040,25 +2089,13 @@ class DgnV8Reader {
     final text = 'DGN dimension ${width.toStringAsFixed(3)}';
     _textStyles[text] ??= CadTextStyle(text, widthFactor: width);
     final scale = e.f64(0x78);
-    // Records follow the points, each starting with its size in words and
-    // its kind. Kind 9 with 0x11 in it is on dimensions labelled in whole
-    // units (three in a panel drawing plot as 22.0; what tells them apart
-    // isn't known). The others of that drawing, fifty of them, all plot
-    // with one decimal, zero or not.
-    // It mostly comes second, after 40 bytes.
-    var whole = e.u32(0x130 + n * 48 + 0x2C) == 0x11;
-    for (var at = 0x130 + n * 48; at + 8 <= e.linkageStart;) {
-      final kind = e.u8(at + 1), size = e.u8(at) * 2;
-      if (size < 8 || kind == 0 || kind > 0x0F) break;
-      if (kind == 9 && e.u32(at + 4) == 0x11) whole = true;
-      at += size;
-    }
+    final (:decimals, :trims) = _dimensionFormat(e, n);
     return CadDimStyle('DGN', {
       ...sizes,
       CadDimVar.textStyle: text,
       if (scale.isFinite && scale > 0) CadDimVar.lengthFactor: scale,
-      CadDimVar.decimals: whole ? 0 : 1,
-      CadDimVar.zeros: whole ? 8 : 0,
+      CadDimVar.decimals: decimals,
+      CadDimVar.zeros: trims ? 8 : 0,
       // Text above the line and along it, always between the witness lines
       // with the line under it. Moved, it has no leader.
       CadDimVar.textAbove: 1,
@@ -2068,6 +2105,33 @@ class DgnV8Reader {
       CadDimVar.lineInside: 1,
       CadDimVar.textMove: 2,
     });
+  }
+
+  /// The decimals dimension [e] of [n] points is labelled with, and whether
+  /// zeros at the end are left out.
+  ///
+  /// The low half of the byte at 0xB4 (with 0x40 set in all samples) is the
+  /// number of decimals, and 0x81 in the one at 0xB9 keeps the zeros; which
+  /// of the two bits isn't known. Checked on all dimensions of two panel
+  /// drawings, over a hundred: 22 plots as 22.0 with the bits and 350 as 350
+  /// without. Only 0 and 1 were seen, so more isn't taken for granted.
+  ({int decimals, bool trims}) _dimensionFormat(_El e, int n) {
+    final format = e.u8(0xB4), decimals = format & 0x0F;
+    if (format & 0x40 != 0 && decimals <= 1) {
+      return (decimals: decimals, trims: e.u8(0xB9) & 0x81 == 0);
+    }
+    // Otherwise from the records that follow the points, each starting with
+    // its size in words and its kind. Kind 9 with 0x11 in it is on most
+    // dimensions labelled in whole units, though on others too. It mostly
+    // comes second, after 40 bytes.
+    var whole = e.u32(0x130 + n * 48 + 0x2C) == 0x11;
+    for (var at = 0x130 + n * 48; at + 8 <= e.linkageStart;) {
+      final kind = e.u8(at + 1), size = e.u8(at) * 2;
+      if (size < 8 || kind == 0 || kind > 0x0F) break;
+      if (kind == 9 && e.u32(at + 4) == 0x11) whole = true;
+      at += size;
+    }
+    return (decimals: whole ? 0 : 1, trims: whole);
   }
 
   /// What was typed in place of a measurement, with `<>` where the element
@@ -2375,6 +2439,16 @@ class DgnV8Reader {
       );
     }
     final position = masterOrigin - mapped;
+    if (clip.isEmpty) {
+      // Linkage 0x56D0 has the id of the boundary at 0x0C. That can be a
+      // shape drawn in this model itself, around the reference (checked on
+      // a key plan that shows part of a panel).
+      for (final l in e.linkages) {
+        if (l.id != 0x56D0 || l.length < 0x10) continue;
+        final shape = _find(host.graphics, e.u32(l.at + 0x0C));
+        if (shape?.type == _T.shape) clip.addAll(_points(shape!, 0x68, 0x70));
+      }
+    }
     if (clip.isEmpty) {
       // Otherwise the boundary is a shape in the referenced model, named
       // by a dependency record (type 66) in this model's control

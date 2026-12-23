@@ -78,25 +78,48 @@ class HoleSize {
 /// A sheet metal part being edited, with its own undo.
 class SheetMetalModel extends ChangeNotifier {
   SheetMetalModel(
-    this._part, {
+    SheetMetalPart part, {
+    CadUnits units = CadUnits.millimeters,
+    PartSource? source,
+  }) : this.of(SheetHistory.of(part), units: units, source: source);
+
+  SheetMetalModel.of(
+    this._history, {
     this.units = CadUnits.millimeters,
     this._source,
-  }) {
-    _solve(_part);
+  }) : _opened = _history {
+    _build = _history.build(tolerance: _tolerance);
+    _flat = part.flatPattern(tolerance: _tolerance);
+    _step = _history.steps.first.id;
   }
 
   /// The part a drawing keeps as [source]. Throws a [FormatException] or a
   /// [SheetMetalException].
-  factory SheetMetalModel.from(PartSource source) =>
-      SheetMetalModel(source.sheetMetal!, units: source.units, source: source);
+  factory SheetMetalModel.from(PartSource source) => SheetMetalModel.of(
+    source.sheetHistory!,
+    units: source.units,
+    source: source,
+  );
+
+  /// What new parts bend by, as in nanoCAD.
+  static const _nanoRule = KFactorRule(0.4);
 
   PartSource? _source;
 
-  /// The part as a drawing keeps it, always with the same id.
-  PartSource get source => _source = switch (_source) {
-    null => PartSource.sheetMetal(_part, units: units),
-    final s => s.copyWith(data: _part.toJson()),
-  };
+  /// What [_source] describes, so that just looking at a part doesn't
+  /// change how the drawing has it.
+  SheetHistory _opened;
+
+  /// The part as a drawing keeps it, always with the same id, and whole
+  /// also while it is rolled back.
+  PartSource get source {
+    final old = _source;
+    if (old != null && identical(_opened, _history)) return old;
+    _opened = _history;
+    return _source = old == null
+        ? PartSource.sheetHistory(_history, units: units)
+        : old.copyWith(data: _history.toJson());
+  }
 
   /// Starts a plate from [entities] of a drawing in [units], 2 mm thick.
   /// Null when they hold no closed outline.
@@ -114,8 +137,7 @@ class SheetMetalModel extends ChangeNotifier {
         outline: movedLoop(found.outline, origin),
         holes: [for (final h in found.holes) movedLoop(h, origin)],
         thickness: 2 * unitsPerMm(units),
-        // As nanoCAD has it.
-        rule: const KFactorRule(0.4),
+        rule: _nanoRule,
       ),
       units: units,
     );
@@ -129,19 +151,45 @@ class SheetMetalModel extends ChangeNotifier {
       throw const FormatException('Not a sheet metal part');
     }
     final units = CadUnits.values.asNameMap()[json['units']];
-    return SheetMetalModel(
-      SheetMetalPart.fromJson(json['part']),
+    return SheetMetalModel.of(
+      SheetHistory.fromJson(json['part']),
       units: units ?? CadUnits.millimeters,
     ).._saved = true;
   }
 
   Uint8List encode() =>
-      utf8.encode(jsonEncode({'units': units.name, 'part': _part.toJson()}));
+      utf8.encode(jsonEncode({'units': units.name, 'part': _history.toJson()}));
 
   final CadUnits units;
 
-  SheetMetalPart _part;
-  SheetMetalPart get part => _part;
+  double get _tolerance => 0.05 * unitsPerMm(units);
+
+  SheetHistory _history;
+
+  /// How the part is made: its features in order.
+  SheetHistory get history => _history;
+
+  late SheetBuild _build;
+
+  /// Why features were left out, by [SheetStep.id].
+  Map<int, String> get problems => _build.errors;
+
+  /// The part as far as it is shown.
+  SheetMetalPart get part => _build.part;
+
+  int? _end;
+
+  /// How many steps of [history] the part is rolled back to; null for all.
+  /// What is added comes after them.
+  int? get end => _end;
+
+  /// Shows the part as it was after the step [id], or whole when null.
+  void rollBack(int? id) {
+    final n = id == null ? null : _history.indexOf(id) + 1;
+    _show(_history, n == _history.steps.length ? null : n);
+    _error = null;
+    notifyListeners();
+  }
 
   late FlatPattern _flat;
   FlatPattern get flat => _flat;
@@ -150,45 +198,92 @@ class SheetMetalModel extends ChangeNotifier {
   String? get error => _error;
   String? _error;
 
-  List<int> _selected = const [];
+  late int _step;
 
-  /// Path of the flange being edited; empty for the base.
-  List<int> get selected => _selected;
-  set selected(List<int> path) {
-    _selected = path;
-    _hole = _form = null;
+  /// The feature being edited; the base when nothing else is.
+  SheetStep get step => _history.step(_step);
+  set step(SheetStep s) {
+    _step = s.id;
+    _whole = false;
     _error = null;
     notifyListeners();
   }
+
+  bool _whole = false;
+
+  /// Whether all steps in the group of [step] are selected.
+  bool get wholeGroup => _whole;
+
+  /// Selects [s] with all steps in its group.
+  void selectGroup(SheetStep s) {
+    step = s;
+    _whole = true;
+    notifyListeners();
+  }
+
+  /// The step that made the piece at [path].
+  SheetStep stepAt(List<int> path) => _history.step(_build.pieceAt(path));
+
+  /// Whether [s] is in the part, not left out or rolled back.
+  bool contains(SheetStep s) => _build.places.containsKey(s.id);
+
+  /// The number that tells [s] from the others of its sort, from 1.
+  int numberOf(SheetStep s) {
+    final sort = _sort(s.shape);
+    return _history.steps
+            .takeWhile((t) => t.id != s.id)
+            .where((t) => _sort(t.shape) == sort)
+            .length +
+        1;
+  }
+
+  static Object _sort(SheetShape shape) => switch (shape) {
+    FormShape(:final form) => form.runtimeType,
+    OtherShape(:final type) => type,
+    _ => shape.runtimeType,
+  };
+
+  /// Lines around the selected feature in the view; none for the base.
+  List<List<CadVec3>> outlineOfStep() => step.on == null
+      ? const []
+      : [
+          for (final s in _whole ? _history.run(_step) : [step])
+            ..._build.outline(s, fold: _fold, tolerance: _tolerance),
+        ];
+
+  /// Path of the piece being edited, or of the one that the selected hole or
+  /// form is in; empty for the base.
+  List<int> get selected => _build.places[_step]?.path ?? const [];
+  set selected(List<int> path) => step = stepAt(path);
 
   /// Holes in the selected piece, in its own coordinates: for a flange, X
   /// runs along the bend and Y away from it.
   List<Loop> get holes =>
-      _selected.isEmpty ? _part.holes : _part.flangeAt(_selected).holes;
+      selected.isEmpty ? part.holes : part.flangeAt(selected).holes;
 
   /// Stamps and louvres in the selected piece, likewise.
   List<SheetForm> get forms =>
-      _selected.isEmpty ? _part.forms : _part.flangeAt(_selected).forms;
+      selected.isEmpty ? part.forms : part.flangeAt(selected).forms;
 
-  int? _hole, _form;
+  /// The step that made number [index] of [holes] or [forms].
+  SheetStep _made<T extends SheetShape>(int index) => _history.steps.firstWhere(
+    (s) =>
+        s.shape is T &&
+        _build.places[s.id]?.index == index &&
+        listEquals(_build.places[s.id]!.path, selected),
+  );
 
   /// Which of [holes] is being edited.
-  int? get selectedHole => _hole;
-  set selectedHole(int? i) {
-    _hole = i;
-    _form = null;
-    _error = null;
-    notifyListeners();
-  }
+  int? get selectedHole =>
+      step.shape is HoleShape ? _build.places[_step]?.index : null;
+  set selectedHole(int? i) =>
+      i == null ? selected = selected : step = _made<HoleShape>(i);
 
   /// Which of [forms] is being edited.
-  int? get selectedForm => _form;
-  set selectedForm(int? i) {
-    _form = i;
-    _hole = null;
-    _error = null;
-    notifyListeners();
-  }
+  int? get selectedForm =>
+      step.shape is FormShape ? _build.places[_step]?.index : null;
+  set selectedForm(int? i) =>
+      i == null ? selected = selected : step = _made<FormShape>(i);
 
   double _fold = 1;
 
@@ -199,8 +294,8 @@ class SheetMetalModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  final _undo = <SheetMetalPart>[];
-  final _redo = <SheetMetalPart>[];
+  final _undo = <(SheetHistory, int?)>[];
+  final _redo = <(SheetHistory, int?)>[];
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -213,39 +308,119 @@ class SheetMetalModel extends ChangeNotifier {
   /// Drawn here, so that it is lost with the part.
   bool _started = false;
 
-  void markSaved(SheetMetalPart part) {
-    if (!identical(part, _part)) return;
+  void markSaved(SheetHistory history) {
+    if (!identical(history, _history)) return;
     _saved = true;
     notifyListeners();
   }
 
-  /// Works out [part], throwing when it can't be made.
-  void _solve(SheetMetalPart part) {
-    final tolerance = 0.05 * unitsPerMm(units);
-    final flat = part.flatPattern(tolerance: tolerance);
-    // Whether the walls of stamps fit only shows when they are built.
-    if (flat.forms.isNotEmpty) part.mesh(tolerance: tolerance);
-    _flat = flat;
+  void _show(SheetHistory history, int? end) {
+    final build = history.build(count: end, tolerance: _tolerance);
+    _flat = build.part.flatPattern(tolerance: _tolerance);
+    _build = build;
+    _history = history;
+    _end = end;
+    if (history.indexOf(_step) < 0) {
+      _step = history.steps.first.id;
+      _whole = false;
+    }
+  }
+
+  /// Goes over to [next], unless one of the steps in [edited] doesn't fit
+  /// that did before: then the part stays and [error] says why. Others that
+  /// no longer fit are left out and named in [problems].
+  bool _go(SheetHistory next, Set<int> edited) {
+    int? end;
+    if (_end case final n?) {
+      // Up to the first of the steps that were left out before.
+      final later = {for (final s in _history.steps.skip(n)) s.id};
+      final i = next.steps.indexWhere((s) => later.contains(s.id));
+      end = i < 0 ? null : i;
+    }
+    final before = (_history, _end, _step);
+    final failed = problems.keys.toSet();
+    _show(next, end);
+    for (final MapEntry(key: id, value: why) in problems.entries) {
+      if (!edited.contains(id) || failed.contains(id)) continue;
+      _step = before.$3;
+      _show(before.$1, before.$2);
+      _error = why;
+      notifyListeners();
+      return false;
+    }
+    _undo.add((before.$1, before.$2));
+    _redo.clear();
+    _error = null;
+    _saved = false;
+    notifyListeners();
+    return true;
   }
 
   /// Applies [change], or keeps the part and sets [error] when the result
   /// can't be made. Returns whether it was applied.
   bool change(SheetMetalPart Function(SheetMetalPart) change) {
+    final SheetHistory next;
     try {
-      final next = change(_part).followProfile();
-      _solve(next);
-      _undo.add(_part);
-      _redo.clear();
-      _part = next;
-      _error = null;
-      _saved = false;
+      next = _history.edited(_build, change(part), count: _end);
     } on SheetMetalException catch (e) {
       _error = e.message;
       notifyListeners();
       return false;
     }
-    notifyListeners();
-    return true;
+    final old = {for (final s in _history.steps) s.id: s};
+    return _go(next, {
+      for (final s in next.steps)
+        if (!identical(s, old[s.id])) s.id,
+    });
+  }
+
+  /// Changes what the selected step makes, also when it isn't in the part.
+  void _reshape(SheetShape Function(SheetShape) f) {
+    final SheetHistory next;
+    try {
+      next = _history.reshape(_step, f(step.shape));
+    } on SheetMetalException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      return;
+    }
+    _go(next, {_step});
+  }
+
+  /// Changes every shape in the selected group, as one step to undo.
+  void updateGroup(SheetShape Function(SheetShape) f) {
+    final run = _history.run(_step);
+    var next = _history;
+    try {
+      for (final s in run) {
+        next = next.reshape(s.id, f(s.shape));
+      }
+    } on SheetMetalException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      return;
+    }
+    _go(next, {for (final s in run) s.id});
+  }
+
+  void rename(int id, String name) => _go(_history.rename(id, name), const {});
+
+  /// Leaves out a step, or [all] of its group, or puts it back.
+  void suppress(int id, bool suppressed, {bool all = false}) =>
+      _go(_history.suppress(id, suppressed, all: all), const {});
+
+  /// Moves a step, with its group, to [index] in the history, or as near as
+  /// it can go.
+  void move(int id, int index) => _go(_history.move(id, index), const {});
+
+  /// Removes a step, or [all] of its group, and all that is on it.
+  void remove(int id, {bool all = false}) {
+    final on = step.on;
+    _go(_history.remove(id, all: all), const {});
+    // What the selected one was on, when that went too.
+    if (step.on == null && on != null && _history.indexOf(on) > 0) {
+      step = _history.step(on);
+    }
   }
 
   /// Starts a plate of the outline in [sketch], or when it is an open run of
@@ -254,26 +429,34 @@ class SheetMetalModel extends ChangeNotifier {
   factory SheetMetalModel.fromSketch(Sketch sketch, CadUnits units) {
     final mm = unitsPerMm(units);
     if (sketch.isChain) {
-      final part = foldSheet(sketch, width: 100 * mm, thickness: 2 * mm);
+      final part = foldSheet(
+        sketch,
+        width: 100 * mm,
+        thickness: 2 * mm,
+        rule: _nanoRule,
+      );
       return SheetMetalModel(part, units: units).._started = true;
     }
     // Any plate will do for the sketch to take the place of.
     final part = SheetMetalPart(
       outline: rectangleLoop(0, 0, mm, mm),
       thickness: 2 * mm,
+      rule: _nanoRule,
     );
     return SheetMetalModel(part.withSketch(sketch), units: units)
       .._started = true;
   }
 
   /// The sketch of the selected piece, or a new one for it.
-  Sketch get sketch => _part.sketchAt(_selected);
+  Sketch get sketch => part.sketchAt(selected);
 
   /// Shapes the selected piece with [sketch]. False when it can't be, which
   /// [error] explains.
   bool applySketch(Sketch sketch) {
-    final done = change((p) => p.withSketch(sketch, path: _selected));
-    if (done) _hole = null;
+    // The hole being edited may become part of the sketch.
+    final path = selected;
+    final done = change((p) => p.withSketch(sketch, path: path));
+    if (done) selected = path;
     return done;
   }
 
@@ -290,14 +473,14 @@ class SheetMetalModel extends ChangeNotifier {
   /// and selects it.
   void addFlange(List<int> parent, int edge) {
     final mm = unitsPerMm(units);
-    final length = math.max(20 * mm, 3 * (_part.radius + _part.thickness));
+    final length = math.max(20 * mm, 3 * (part.radius + part.thickness));
     _addFlange(parent, SheetFlange(edge: edge, length: length));
   }
 
   void _addFlange(List<int> parent, SheetFlange flange) {
     final index = parent.isEmpty
-        ? _part.flanges.length
-        : _part.flangeAt(parent).flanges.length;
+        ? part.flanges.length
+        : part.flangeAt(parent).flanges.length;
     final done = change(
       (p) => flange.jog == null
           ? p.addFlange(flange, parent: parent)
@@ -312,9 +495,9 @@ class SheetMetalModel extends ChangeNotifier {
     parent,
     SheetFlange(
       edge: edge,
-      length: math.max(10 * unitsPerMm(units), 4 * _part.thickness),
+      length: math.max(10 * unitsPerMm(units), 4 * part.thickness),
       angle: math.pi,
-      radius: _part.thickness / 2,
+      radius: part.thickness / 2,
     ),
   );
 
@@ -322,13 +505,13 @@ class SheetMetalModel extends ChangeNotifier {
   /// selects the piece beyond.
   void addJog(List<int> parent, int edge) {
     final mm = unitsPerMm(units);
-    final piece = HoleSize.of(_part.outlineAt(parent));
+    final piece = HoleSize.of(part.outlineAt(parent));
     _addFlange(
       parent,
       SheetFlange(
         edge: edge,
         length: math.min(20 * mm, 0.3 * math.min(piece.width, piece.height)),
-        jog: math.max(10 * mm, 1.5 * (2 * _part.radius + _part.thickness)),
+        jog: math.max(10 * mm, 1.5 * (2 * part.radius + part.thickness)),
         position: FlangePosition.materialInside,
       ),
     );
@@ -349,19 +532,18 @@ class SheetMetalModel extends ChangeNotifier {
   void joinCorner(SheetCorner corner, CornerJoint joint) =>
       change((p) => p.joinCorner(corner.first, joint));
 
-  void _setHoles(SheetMetalPart Function(SheetMetalPart) change, int? select) {
-    if (this.change(change)) selectedHole = select;
+  void _addTo(SheetMetalPart Function(SheetMetalPart, List<int>) add) {
+    final before = {for (final s in _history.steps) s.id};
+    final path = selected;
+    if (change((p) => add(p, path))) {
+      step = _history.steps.firstWhere((s) => !before.contains(s.id));
+    }
   }
-
-  SheetMetalPart _withHoles(SheetMetalPart p, List<Loop> holes) =>
-      _selected.isEmpty
-      ? p.copyWith(holes: holes)
-      : p.updateFlange(_selected, (f) => f.copyWith(holes: holes));
 
   /// Cuts a hole in the middle of the selected piece, 10 mm across or less
   /// where that doesn't fit, and selects it.
   void addHole({required bool round}) {
-    final piece = HoleSize.of(_part.outlineAt(_selected));
+    final piece = HoleSize.of(part.outlineAt(selected));
     final d = math.min(
       10 * unitsPerMm(units),
       0.4 * math.min(piece.width, piece.height),
@@ -369,48 +551,31 @@ class SheetMetalModel extends ChangeNotifier {
     final hole = round
         ? circleLoop(piece.x, piece.y, d / 2)
         : rectangleLoop(piece.x - d / 2, piece.y - d / 2, d, d);
-    _setHoles((p) => _withHoles(p, [...holes, hole]), holes.length);
+    _addTo((p, path) => p.addHole(hole, parent: path));
   }
 
   /// Moves or resizes the selected hole.
   void updateHole({double? x, double? y, double? width, double? height}) {
-    final i = _hole;
-    if (i == null) return;
-    _setHoles((p) {
-      final hole = holes[i];
-      final next = HoleSize.of(hole)
-          .apply(hole, x: x, y: y, width: width, height: height);
-      return _withHoles(p, [
-        for (final (j, h) in holes.indexed) j == i ? next : h,
-      ]);
-    }, i);
-  }
-
-  void deleteHole() {
-    final i = _hole;
-    if (i == null) return;
-    _setHoles((p) => _withHoles(p, [...holes]..removeAt(i)), null);
-  }
-
-  SheetMetalPart _withForms(SheetMetalPart p, List<SheetForm> forms) =>
-      _selected.isEmpty
-      ? p.copyWith(forms: forms)
-      : p.updateFlange(_selected, (f) => f.copyWith(forms: forms));
-
-  void _setForms(SheetMetalPart Function(SheetMetalPart) change, int? select) {
-    if (this.change(change)) selectedForm = select;
+    if (step.shape case HoleShape(:final outline)) {
+      _reshape(
+        (_) => HoleShape(
+          HoleSize.of(outline)
+              .apply(outline, x: x, y: y, width: width, height: height),
+        ),
+      );
+    }
   }
 
   /// Bends that suit a new stamp or louvre: 5 mm out at 60 degrees, or
   /// further where the sheet needs it.
   OffsetBend get _wall {
     const angle = math.pi / 3;
-    final bends = 2 * _part.radius + _part.thickness;
+    final bends = 2 * part.radius + part.thickness;
     return OffsetBend(
       height: math.max(5 * unitsPerMm(units), 0.75 * bends),
       angle: angle,
-      radius: _part.radius,
-      thickness: _part.thickness,
+      radius: part.radius,
+      thickness: part.thickness,
     );
   }
 
@@ -429,7 +594,7 @@ class SheetMetalModel extends ChangeNotifier {
 
   /// Presses a dish into the middle of the selected piece, and selects it.
   void addStamp({required bool round}) {
-    final piece = HoleSize.of(_part.outlineAt(_selected));
+    final piece = HoleSize.of(part.outlineAt(selected));
     final d = math.max(
       _room(3),
       math.min(
@@ -443,13 +608,13 @@ class SheetMetalModel extends ChangeNotifier {
             rectangleLoop(piece.x - d / 2, piece.y - d / 2, d, d),
             cornerRadius: _room(1.2),
           );
-    _setForms((p) => _withForms(p, [...forms, stamp]), forms.length);
+    _addTo((p, path) => p.addForm(stamp, parent: path));
   }
 
   /// Presses a ventilation slot into the middle of the selected piece, and
   /// selects it.
   void addLouvre() {
-    final piece = HoleSize.of(_part.outlineAt(_selected));
+    final piece = HoleSize.of(part.outlineAt(selected));
     final louvre = SheetLouvre(
       x: piece.x,
       y: piece.y,
@@ -462,61 +627,42 @@ class SheetMetalModel extends ChangeNotifier {
       angle: _wall.angle,
       cornerRadius: _room(1.2),
     );
-    _setForms((p) => _withForms(p, [...forms, louvre]), forms.length);
+    _addTo((p, path) => p.addForm(louvre, parent: path));
   }
 
   /// Makes the selected hole, of any shape, the outline of a stamp.
   void stampHole() {
-    final i = _hole;
-    if (i == null) return;
-    final stamp = _stamp(holes[i]);
-    final at = forms.length;
-    _setForms(
-      (p) =>
-          _withForms(_withHoles(p, [...holes]..removeAt(i)), [...forms, stamp]),
-      at,
-    );
+    if (step.shape case HoleShape(:final outline)) {
+      _reshape((_) => FormShape(_stamp(outline)));
+    }
   }
 
   /// Applies [f] to the selected stamp or louvre.
   void updateForm(SheetForm Function(SheetForm) f) {
-    final i = _form;
-    if (i == null) return;
-    change(
-      (p) => _withForms(p, [
-        for (final (j, g) in forms.indexed) j == i ? f(g) : g,
-      ]),
-    );
+    if (step.shape case FormShape(:final form)) {
+      _reshape((_) => FormShape(f(form)));
+    }
   }
 
-  void deleteForm() {
-    final i = _form;
-    if (i == null) return;
-    _setForms((p) => _withForms(p, [...forms]..removeAt(i)), null);
+  /// Applies [f] to the selected flange.
+  void updateSelected(SheetFlange Function(SheetFlange) f) {
+    if (step.shape case FlangeShape(:final flange)) {
+      _reshape((_) => FlangeShape(f(flange)));
+    }
   }
-
-  void updateSelected(SheetFlange Function(SheetFlange) f) =>
-      change((p) => p.updateFlange(_selected, f));
 
   void deleteSelected() {
-    final path = _selected;
-    if (path.isEmpty) return;
-    _selected = const [];
-    _hole = _form = null;
-    change((p) => p.removeFlange(path));
+    if (step.on != null) remove(_step, all: _whole);
   }
 
-  void undo() => _step(_undo, _redo);
-  void redo() => _step(_redo, _undo);
+  void undo() => _back(_undo, _redo);
+  void redo() => _back(_redo, _undo);
 
-  void _step(List<SheetMetalPart> from, List<SheetMetalPart> to) {
+  void _back(List<(SheetHistory, int?)> from, List<(SheetHistory, int?)> to) {
     if (from.isEmpty) return;
-    to.add(_part);
-    _part = from.removeLast();
-    _solve(_part);
-    // The flange may not exist in that state, or be another one.
-    _selected = const [];
-    _hole = _form = null;
+    to.add((_history, _end));
+    final (history, end) = from.removeLast();
+    _show(history, end);
     _error = null;
     _saved = false;
     notifyListeners();
@@ -533,14 +679,23 @@ class SheetMetalModel extends ChangeNotifier {
       }
     }
 
-    visit(_part.flanges, const []);
+    visit(part.flanges, const []);
     return out;
   }
 
   TriMesh mesh({double? fold}) =>
-      _part.mesh(fold: fold ?? _fold, tolerance: 0.05 * unitsPerMm(units));
+      part.mesh(fold: fold ?? _fold, tolerance: _tolerance);
 
-  List<SheetEdge> edges() => _part.edges(fold: _fold);
+  List<SheetEdge> edges() => part.edges(fold: _fold);
+
+  /// The folded part with exact faces for another CAD program, in mm.
+  /// Throws a [SheetMetalException] or a [SolidException] when it can't be
+  /// made.
+  Uint8List encodeStepFile(String name) => utf8.encode(
+    encodeStep([
+      (name: name, solid: solidOfSheetMetal(part)),
+    ], scale: 1 / unitsPerMm(units)),
+  );
 
   /// The folded part for a 3D printer or another CAD program, in mm.
   Uint8List encodeStlFile() =>
