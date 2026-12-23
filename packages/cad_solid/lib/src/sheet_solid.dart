@@ -11,6 +11,7 @@ import 'self_crossing.dart';
 import 'sheet_form.dart';
 import 'sheet_metal.dart';
 import 'solid.dart';
+import 'solid_build.dart';
 import 'solid_mesh.dart';
 import 'solid_sweep.dart';
 import 'solid_taper.dart';
@@ -499,64 +500,44 @@ class _SheetBuild {
   /// the other, as holes in those faces.
   (EdgeLoop, EdgeLoop) _form(SheetForm form, Frame3 f) {
     // Always pressed upwards, from the side that goes hollow.
-    var rim = form.footprint;
     final louvre = form is SheetLouvre;
-    var g = f;
-    if (form.down) {
-      g = Frame3(f.at(0, 0, t), f.x, f.y * -1, f.z * -1);
-      rim = mirroredLoop(rim);
-      // The cut side of a louvre stays the first.
-      if (louvre) {
-        final n = rim.length - 2;
-        rim = [...rim.skip(n), ...rim.take(n)];
-      }
-    }
-    if (louvre) rim = [...rim.skip(1), rim.first];
-
-    final open = form is SheetStamp && form.open;
-    final a = form.angle, r = form.radius ?? part.radius;
-    if (a > math.pi / 2 + 1e-9) {
-      throw SheetMetalException('A wall can\'t lean over: 90 degrees at most');
-    }
-    final wall = OffsetBend(
-      height: form.depth,
-      angle: a,
-      radius: r,
-      thickness: t,
-      single: open,
-    ).wall;
-    // Across the wall: X in from the rim, Y out of the sheet. [through] is 0
-    // on the hollow side and 1 on the other.
-    final sin = math.sin(a), cos = math.cos(a), bend = math.tan(a / 4);
-    final (x1, y1) = ((r + t) * sin, (r + t) * (1 - cos));
-    final (x2, y2) = (x1 + wall * cos, y1 + wall * sin);
-    final (x3, y3) = (x2 + r * sin, y2 + r * (1 - cos));
-    final section = cleanLoop([
-      CadPolylineVertex(0, 0, bulge: bend),
-      CadPolylineVertex(x1, y1),
-      if (open) ...[
-        CadPolylineVertex(x2, y2),
-        CadPolylineVertex(x2 - t * sin, y2 + t * cos),
-      ] else ...[
-        CadPolylineVertex(x2, y2, bulge: -bend),
-        CadPolylineVertex(x3, y3),
-        CadPolylineVertex(x3, y3 + t, bulge: bend),
-        CadPolylineVertex(x2 - t * sin, y2 + t * cos),
-      ],
-      CadPolylineVertex(x1 - t * sin, y1 + t * cos, bulge: -bend),
-      CadPolylineVertex(0, t),
-    ]);
-    final path = outlinePath(rim, closed: !louvre, frame: g);
-    final start = path.first;
+    final g = form.down ? Frame3(f.at(0, 0, t), f.x, f.y * -1, f.z * -1) : f;
+    final r = form.radius ?? part.radius;
     final Solid walls;
+    // A bead closes over the middle itself, as an open stamp leaves it.
+    final bool open;
+    final double y3;
     try {
-      walls = sweepInPieces(
-        section,
-        path,
-        side: g.z.cross(start.curve.derivative(start.from)),
-      );
+      if (form is SheetBead) {
+        open = true;
+        y3 = 0;
+        walls = _beadWalls(form, form.across(thickness: t, radius: r), g);
+      } else {
+        final section = FormSection.of(form, thickness: t, radius: r);
+        open = section.open;
+        y3 = section.height;
+        var rim = form.footprint;
+        if (form.down) {
+          rim = mirroredLoop(rim);
+          // The cut side of a louvre stays the first.
+          if (louvre) {
+            final n = rim.length - 2;
+            rim = [...rim.skip(n), ...rim.take(n)];
+          }
+        }
+        if (louvre) rim = [...rim.skip(1), rim.first];
+        final path = outlinePath(rim, closed: !louvre, frame: g);
+        final start = path.first;
+        walls = sweepInPieces(
+          section.outline(),
+          path,
+          side: g.z.cross(start.curve.derivative(start.from)),
+        );
+      }
     } on SolidException catch (e) {
-      throw SheetMetalException('A stamp or louvre has no room: ${e.message}');
+      throw SheetMetalException(
+        'A stamp, louvre or bead has no room: ${e.message}',
+      );
     }
 
     // The walls end square to the sheet and to the middle. Those ends join
@@ -663,6 +644,98 @@ class _SheetBuild {
     }
     return bare(outer, 0);
   }
+}
+
+/// The whole of [bead], pressed upwards from [g] on: along its line, and
+/// half a turn at both ends. Only good for its faces.
+Solid _beadWalls(SheetBead bead, FormSection section, Frame3 g) {
+  final h = bead.width / 2;
+  // From one rim to the middle, on the hollow side and back on the other.
+  final half = section.outline(reach: h);
+  final k = half.indexWhere((v) => (v.x - h).abs() < 1e-9);
+  // The other half, by how far it is from the middle, where it starts.
+  final turned = reverseLoop([
+    for (final (i, v) in half.indexed)
+      CadPolylineVertex(
+        i == k || i == k + 1 ? 0 : h - v.x,
+        v.y,
+        bulge: -v.bulge,
+      ),
+  ]);
+  final n = half.length, first = n - 1 - k;
+  final other = [for (var i = 0; i < n; i++) turned[(first + i) % n]];
+  final whole = [
+    for (final v in half.take(k))
+      CadPolylineVertex(v.x - h, v.y, bulge: v.bulge),
+    ...other.take(n - 1),
+    CadPolylineVertex(0, other.last.y, bulge: half[k + 1].bulge),
+    for (final v in half.skip(k + 2))
+      CadPolylineVertex(v.x - h, v.y, bulge: v.bulge),
+  ];
+
+  var line = bead.centerLine;
+  if (bead.down) {
+    line = [
+      for (final v in line) CadPolylineVertex(v.x, -v.y, bulge: -v.bulge),
+    ];
+  }
+  final path = outlinePath(line, frame: g);
+  CadVec3 along(PathPiece p, double t) => p.curve.derivative(t).normalized();
+  final a = path.first, b = path.last;
+  final from = along(a, a.from), to = along(b, b.to);
+  final faces = [
+    // Without the ends, which come first.
+    ...sweepInPieces(whole, path, side: g.z.cross(from)).faces.skip(2),
+  ];
+  for (final (at, ahead) in [
+    (b.curve.at(b.to), to),
+    (a.curve.at(a.from), from * -1),
+  ]) {
+    final side = ahead.cross(g.z);
+    final end = revolve(
+      other,
+      axisFrom: CadVec3.zero,
+      axisTo: const CadVec3(0, 1),
+      angle: math.pi,
+      frame: Frame3(at, side, g.z, side.cross(g.z)),
+    ).faces;
+    faces.addAll(end.take(end.length - 2));
+  }
+  return Solid([SolidLump(SolidShell(_sewn(faces, 1e-7 * h)))]);
+}
+
+/// [faces] with one edge in place of those that are the same within [near].
+List<SolidFace> _sewn(List<SolidFace> faces, double near) {
+  final corners = <SolidVertex>[], edges = <SolidEdge>[];
+  final corner = <SolidVertex, SolidVertex>{}, edge = <SolidEdge, EdgeUse>{};
+  SolidVertex at(SolidVertex v) => corner[v] ??= corners.firstWhere(
+    (c) => (c.point - v.point).length <= near,
+    orElse: () {
+      corners.add(v);
+      return v;
+    },
+  );
+  EdgeUse on(SolidEdge e) => edge[e] ??= () {
+    final a = at(e.start), b = at(e.end);
+    for (final o in edges) {
+      if ((o.middle - e.middle).length > near) continue;
+      if (o.start == a && o.end == b) return EdgeUse(o);
+      if (o.start == b && o.end == a) return EdgeUse(o, reversed: true);
+    }
+    final own = SolidEdge(e.curve, e.from, e.to, a, b);
+    edges.add(own);
+    return EdgeUse(own);
+  }();
+  return [
+    for (final f in faces)
+      SolidFace(f.surface, [
+        for (final l in f.loops)
+          [
+            for (final u in l)
+              if (on(u.edge) case final o) u.reversed ? o.opposite : o,
+          ],
+      ], reversed: f.reversed),
+  ];
 }
 
 /// The surface that the side from [a] to [b] of an outline on [f] makes

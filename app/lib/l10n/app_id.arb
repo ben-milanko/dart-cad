@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Dasar terbuka",
   "sheetMakeStamp": "Jadikan cetakan tekan",
   "sheetDeleteForm": "Hapus",
-  "sheetProblemFormNoRoom": "Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.",
+  "sheetProblemFormNoRoom": "Cetakan tekan, kisi, atau alur terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.",
   "paperPortrait": "Potret",
   "paperLandscape": "Lanskap",
   "solidUnion": "Gabungan",
@@ -610,5 +610,11 @@
   "ribbonReset": "Kembalikan ke standar",
   "theme": "Tema",
   "themeLight": "Terang",
-  "themeDark": "Gelap"
+  "themeDark": "Gelap",
+  "sheetAddBead": "Alur",
+  "sheetBead": "Alur {number}",
+  "sheetSection": "Penampang",
+  "sheetSectionRound": "Bulat",
+  "sheetSectionFlat": "Dasar rata",
+  "sheetSectionV": "Bentuk V"
 }

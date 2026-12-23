@@ -440,6 +440,7 @@ final _all = <AppTool>[
     label: (l) => l.sheetRectangularStamp,
   ),
   AppTool('SMLOUVRE', CadGlyph.louvre, label: (l) => l.sheetAddLouvre),
+  AppTool('SMBEAD', CadGlyph.bead, label: (l) => l.sheetAddBead),
   AppTool('SMFLAT', CadGlyph.placeFlat, label: (l) => l.sheetFlatPattern),
   AppTool(
     'SMDRAWING',

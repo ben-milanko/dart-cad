@@ -323,7 +323,7 @@
   "sheetOpenBottom": "바닥 열림",
   "sheetMakeStamp": "스탬프로 바꾸기",
   "sheetDeleteForm": "삭제",
-  "sheetProblemFormNoRoom": "스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.",
+  "sheetProblemFormNoRoom": "스탬프, 루버 또는 비드가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.",
   "paperPortrait": "세로",
   "paperLandscape": "가로",
   "solidUnion": "합집합",
@@ -610,5 +610,11 @@
   "ribbonReset": "기본값으로 되돌리기",
   "theme": "테마",
   "themeLight": "밝게",
-  "themeDark": "어둡게"
+  "themeDark": "어둡게",
+  "sheetAddBead": "비드",
+  "sheetBead": "비드 {number}",
+  "sheetSection": "단면",
+  "sheetSectionRound": "둥근형",
+  "sheetSectionFlat": "평평한 바닥",
+  "sheetSectionV": "V자형"
 }
