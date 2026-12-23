@@ -12,6 +12,7 @@ class OutlineFitOptions {
     this.blur = 0.2,
     this.roundTo = 0,
     this.square = true,
+    this.noise = 0,
   });
 
   /// How far a line or arc may be from the points it stands for.
@@ -27,6 +28,12 @@ class OutlineFitOptions {
   /// Whether lines that are nearly square to each other, or at 45 degrees,
   /// become so.
   final bool square;
+
+  /// How far points are off typically, when that is known, as it is for
+  /// those of a scan. The pieces are then those that explain all of the
+  /// points best, and single ones that are further off make no difference.
+  /// When it is 0, no point may be further off than [tolerance].
+  final double noise;
 }
 
 /// A closed outline of lines and arcs made by [fitOutlines].
@@ -80,7 +87,7 @@ FittedPart fitOutlines(
   final shapes = [for (final r in rough) r.turned(c, s)];
   if (options.square) {
     for (final shape in shapes) {
-      shape.straighten(options.tolerance);
+      shape.straighten(options);
     }
   }
   final corner = _corner(shapes.first);
@@ -294,14 +301,16 @@ class _Shape {
   }
 
   /// Turns lines that are nearly along an axis, or at 45 degrees, to be so.
-  void straighten(double tolerance) {
+  void straighten(OutlineFitOptions o) {
     for (final p in pieces) {
       if (p is! _Line) continue;
       const step = math.pi / 4;
       final k = (p.angle / step).round();
       final off = (p.angle - k * step).abs();
       // By no more than the ends may move, and never far.
-      if (off * p.length / 2 > tolerance || off > 0.05) continue;
+      if (off * p.length / 2 > o.tolerance) continue;
+      // Noise turns short ones further.
+      if (off > (o.noise * 2 / p.length).clamp(0.05, 0.3)) continue;
       const half = math.sqrt1_2;
       const ways = [
         (1.0, 0.0),
@@ -379,6 +388,7 @@ class _Shape {
           pieces[i],
           touching[(i + n - 1) % n],
           points[pieces[i].from],
+          o.noise > 0 ? o.blur * 4 : double.infinity,
         ),
     ];
     var sum = 0.0, count = 0;
@@ -471,7 +481,9 @@ class _Shape {
     }
   }
 
-  static Pt _meet(_Piece a, _Piece b, bool touching, Pt near) {
+  /// [near] is where the points go over from one to the other. When they
+  /// meet further than [most] from there, they hardly do.
+  static Pt _meet(_Piece a, _Piece b, bool touching, Pt near, double most) {
     Pt middle() {
       final p = switch (a) {
         _Line() => a.nearest(near),
@@ -503,7 +515,8 @@ class _Shape {
             if (cross.abs() < 1e-3) return null;
             final t =
                 ((m.on.x - l.on.x) * m.dy - (m.on.y - l.on.y) * m.dx) / cross;
-            return (x: l.on.x + l.dx * t, y: l.on.y + l.dy * t);
+            final p = (x: l.on.x + l.dx * t, y: l.on.y + l.dy * t);
+            return distance(p, near) > most ? null : p;
           }(),
           (final _Line l, final _Arc r) => lineArc(l, r),
           (final _Arc r, final _Line l) => lineArc(l, r),
@@ -661,6 +674,10 @@ class _Fitter {
   }();
 
   _Shape run() {
+    if (o.noise > 0 && n > 12) {
+      final (pieces, circle) = _Steady(this).run();
+      return _Shape(points, pieces, circle, o.tolerance);
+    }
     if (_circleOn(points) case final c?) {
       // A small many-sided hole would pass for a circle at the tolerance,
       // and so would a small circle for a square if it were less.
@@ -924,5 +941,189 @@ class _Fitter {
       pieces = next;
     }
     return pieces;
+  }
+}
+
+/// Splits a closed run of points with noise where that explains them best:
+/// each piece costs something, and so does what points are off by.
+class _Steady {
+  _Steady(this.fitter) {
+    final o = fitter.o;
+    final long = fitter.along[fitter.n];
+    step = math.max(o.blur / 3, long / 420);
+    // Even distances, so that all of the outline counts the same.
+    final count = math.max(12, (long / step).round());
+    step = long / count;
+    var k = 0;
+    for (var i = 0; i < count; i++) {
+      while (fitter.along[k + 1] <= i * step) {
+        k++;
+      }
+      final p = fitter.points[k % fitter.n];
+      final q = fitter.points[(k + 1) % fitter.n];
+      final d = fitter.along[k + 1] - fitter.along[k];
+      final t = d == 0 ? 0.0 : (i * step - fitter.along[k]) / d;
+      points.add((x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t));
+      index.add(k % fitter.n);
+    }
+  }
+
+  final _Fitter fitter;
+  late double step;
+  final points = <Pt>[];
+
+  /// Which of the fitter's points each is at.
+  final index = <int>[];
+
+  int get n => points.length;
+  double get noise => fitter.o.noise;
+
+  /// Neighbouring points are off together, so they say less than they are
+  /// many.
+  late final worth = math.min(1.0, step / (fitter.o.blur * 0.7));
+  static const _line = 9.0, _arc = 16.0, _skipped = 3.0;
+
+  (List<_Piece>, ({Pt center, double radius})?) run() {
+    var (pieces, cost) = _from(0);
+    // Again from a corner, since none can run over the start.
+    var start = pieces.first.$1, sharpest = -1.0;
+    for (var i = 0; i < pieces.length; i++) {
+      final a = pieces[(i + pieces.length - 1) % pieces.length].$3;
+      final (from, _, b) = pieces[i];
+      if (i == 0 && pieces.length > 1) continue;
+      final sharp = a is _Line && b is _Line
+          ? 1 + (a.dx * b.dy - a.dy * b.dx).abs()
+          : 0.0;
+      if (sharp > sharpest) (start, sharpest) = (from, sharp);
+    }
+    (pieces, cost) = _from(start);
+    if (_circleOn(points) case final c?) {
+      var sum = 0.0;
+      for (final p in points) {
+        sum += math.pow((distance(p, c.center) - c.radius) / noise, 2);
+      }
+      // A circle is likelier than anything that is much like one.
+      if (sum * worth <= cost + 4) return (const [], c);
+    }
+    return ([for (final p in pieces) p.$3], null);
+  }
+
+  /// The best pieces of a run that starts and ends at [start], each with
+  /// its first and last point, and what they cost.
+  (List<(int, int, _Piece)>, double) _from(int start) {
+    // Sums of powers up to each point, from which anything between two is
+    // fitted without going through them.
+    final sums = List.generate(9, (_) => Float64List(n + 2));
+    final o = points[start];
+    for (var i = 0; i <= n; i++) {
+      final p = points[(start + i) % n];
+      final x = p.x - o.x, y = p.y - o.y, z = x * x + y * y;
+      for (final (k, v) in [
+        x,
+        y,
+        x * x,
+        x * y,
+        y * y,
+        x * z,
+        y * z,
+        z * z,
+      ].indexed) {
+        sums[k][i + 1] = sums[k][i] + v;
+      }
+    }
+    // What points i to j are off a line or an arc by, squared.
+    (double, bool) off(int i, int j) {
+      final m = j - i + 1.0;
+      double of(int k) => (sums[k][j + 1] - sums[k][i]) / m;
+      final mx = of(0), my = of(1);
+      final xx = of(2) - mx * mx, xy = of(3) - mx * my, yy = of(4) - my * my;
+      final least =
+          (xx + yy) / 2 -
+          math.sqrt(math.max(0, (xx - yy) * (xx - yy) / 4 + xy * xy));
+      final line = math.max(0.0, least) * m / (noise * noise) * worth + _line;
+      final det = xx * yy - xy * xy;
+      final long = (j - i) * step;
+      if (m < 5 || det < 1e-12) return (line, false);
+      final mz = of(2) + of(4);
+      final xz = of(5) - mx * mz, yz = of(6) - my * mz;
+      final a = (xz * yy - yz * xy) / det, b = (yz * xx - xz * xy) / det;
+      final zz = of(7) - mz * mz;
+      final cx = a / 2, cy = b / 2;
+      final r2 = mz - a * mx - b * my + cx * cx + cy * cy;
+      if (!(r2 > 0)) return (line, false);
+      final r = math.sqrt(r2);
+      final miss = math.max(0.0, zz - a * xz - b * yz) / (4 * r2);
+      final turn = long / r;
+      if (r < fitter.o.blur || turn < 0.3 || turn > 1.2 * math.pi) {
+        return (line, false);
+      }
+      final arc = miss * m / (noise * noise) * worth + _arc;
+      return arc < line ? (arc, true) : (line, false);
+    }
+
+    final skip = math.max(1, (fitter.o.blur * 1.3 / step).round());
+    final cost = Float64List(n + 1)..fillRange(1, n + 1, double.infinity);
+    final from = List.filled(n + 1, 0);
+    for (var j = 1; j <= n; j++) {
+      for (var i = 0; i < j; i++) {
+        if (cost[i] + _line >= cost[j]) continue;
+        // Points at both ends that are rounded off are left out.
+        for (var k = 0; k <= skip && j - i - 2 * k >= 2; k++) {
+          final c = cost[i] + off(i + k, j - k).$1 + 2 * k * _skipped * worth;
+          if (c < cost[j]) {
+            cost[j] = c;
+            from[j] = i;
+          }
+        }
+        if (j - i < 2 && cost[i] + _line * 2 < cost[j]) {
+          cost[j] = cost[i] + _line * 2;
+          from[j] = i;
+        }
+      }
+    }
+    final out = <(int, int, _Piece)>[];
+    for (var j = n; j > 0; j = from[j]) {
+      final i = from[j];
+      var best = double.infinity, cut = 0, arc = false;
+      for (var k = 0; k <= skip && j - i - 2 * k >= 2; k++) {
+        final (c, bent) = off(i + k, j - k);
+        if (c + 2 * k * _skipped * worth < best) {
+          (best, cut, arc) = (c + 2 * k * _skipped * worth, k, bent);
+        }
+      }
+      final a = (start + i) % n, b = (start + j) % n;
+      out.add((
+        a,
+        b,
+        _piece(
+          index[a],
+          index[b],
+          [for (var k = i + cut; k <= j - cut; k++) points[(start + k) % n]],
+          arc,
+          (j - i) * step,
+        ),
+      ));
+    }
+    return (out.reversed.toList(), cost[n]);
+  }
+
+  _Piece _piece(int from, int to, List<Pt> on, bool arc, double long) {
+    if (arc) {
+      if (_circleOn(on) case final c?) {
+        var turn = 0.0;
+        for (var i = 1; i < on.length; i++) {
+          final ax = on[i - 1].x - c.center.x, ay = on[i - 1].y - c.center.y;
+          final bx = on[i].x - c.center.x, by = on[i].y - c.center.y;
+          turn += math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+        }
+        final weight = long * math.pow(turn.abs(), 3);
+        return _Arc(from, to, c.center, c.radius, turn > 0, weight);
+      }
+    }
+    final fit = fitLine(on);
+    final ahead =
+        (on.last.x - on.first.x) * fit.dx + (on.last.y - on.first.y) * fit.dy;
+    final way = ahead >= 0 ? 1 : -1;
+    return _Line(from, to, fit.on, fit.dx * way, fit.dy * way, long);
   }
 }

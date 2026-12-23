@@ -2405,4 +2405,112 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '계단 단면';
+
+  @override
+  String get commandScanFit => '부품을 스캔에 맞추기';
+
+  @override
+  String get helpScanFit => '편집할 수 있는 판금 부품을 3D 스캔에 맞추기';
+
+  @override
+  String get commandScanCompare => '스캔을 부품과 비교';
+
+  @override
+  String get helpScanCompare => '3D 스캔이 부품에서 얼마나 떨어져 있는지 색으로 표시';
+
+  @override
+  String get keywordRound => '반올림';
+
+  @override
+  String get keywordOtherside => '반대쪽';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Enter 키를 누르면 치수를 $size(으)로 반올림하여 판금 부품을 스캔에 맞춥니다';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return '판금 부품을 맞출 스캔을 클릭하세요. 치수는 $size(으)로 반올림됩니다';
+  }
+
+  @override
+  String get promptScanFitRound => '치수를 반올림할 단위를 입력하거나, 측정한 대로 두려면 0을 입력하세요';
+
+  @override
+  String get promptScanFitThickness => '판의 두께를 입력하거나 Enter 키를 눌러 측정하세요';
+
+  @override
+  String get promptScanFitting => '평평한 면, 굽힘, 구멍을 찾는 중…';
+
+  @override
+  String get promptScanComparing => '스캔에서 부품까지 측정하는 중…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return '판 두께 $thickness(측정값 $measured), 굽힘: $bends, 구멍: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return '판 두께 $thickness, 굽힘: $bends, 구멍: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return '스캔의 절반은 부품에서 $half 이내, 95%는 $most 이내입니다';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      '실제 스캔으로는 아직 검증되지 않았습니다. 무엇이든 만들기 전에 실제 부품의 치수를 확인하세요.';
+
+  @override
+  String get noteScanSideUnknown =>
+      '스캔으로는 재료가 어느 쪽에 있는지 알 수 없습니다. 틀리면 실행 취소하고 ‘반대쪽’을 사용하세요.';
+
+  @override
+  String get noteScanOtherSideOn => '재료를 스캔의 반대쪽에 둡니다';
+
+  @override
+  String get noteScanOtherSideOff => '재료를 스캔의 가능성이 높은 쪽에 둡니다';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return '이어 주는 굽힘을 찾지 못해 제외한 평평한 조각: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return '채운 스캔의 빈 곳: $count. 구멍이 없는지 확인하세요.';
+  }
+
+  @override
+  String get noteScanFewEdges => '판의 가장자리가 스캔에 거의 없어 윤곽이 덜 확실합니다';
+
+  @override
+  String get noteScanOneSide => '스캔에 판의 한쪽 면만 있어 두께를 측정할 수 없습니다';
+
+  @override
+  String get noteScanNoSheet => '스캔에서 평평한 판을 찾지 못했습니다';
+
+  @override
+  String get noteScanNoFit => '스캔에 맞는 판금 부품이 없습니다';
+
+  @override
+  String get noteScanNoPart => '스캔 가까이에 부품이 없습니다';
+
+  @override
+  String get scanLegendInside => '안쪽';
+
+  @override
+  String get scanLegendOutside => '바깥쪽';
+
+  @override
+  String get scanLegendFar => '회색은 부품 가까이에 있지 않습니다';
 }

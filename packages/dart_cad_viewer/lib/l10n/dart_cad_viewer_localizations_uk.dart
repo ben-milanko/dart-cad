@@ -2509,4 +2509,119 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Ступінчастий розріз';
+
+  @override
+  String get commandScanFit => 'Підігнати деталь до скану';
+
+  @override
+  String get helpScanFit =>
+      'Підігнати редаговану листову деталь до її 3D-скану';
+
+  @override
+  String get commandScanCompare => 'Порівняти скан з деталями';
+
+  @override
+  String get helpScanCompare =>
+      'Показати кольором, наскільки 3D-скан віддалений від деталей';
+
+  @override
+  String get keywordRound => 'Округлити';
+
+  @override
+  String get keywordOtherside => 'Інший бік';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Натисніть Enter, щоб підігнати листову деталь до скану, розміри округлюються до $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Клацніть скан, до якого підігнати листову деталь, розміри округлюються до $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Введіть, до чого округлювати розміри, або 0, щоб залишити їх виміряними';
+
+  @override
+  String get promptScanFitThickness =>
+      'Введіть товщину листа або натисніть Enter, щоб виміряти її';
+
+  @override
+  String get promptScanFitting => 'Пошук плоских сторін, згинів і отворів…';
+
+  @override
+  String get promptScanComparing =>
+      'Вимірювання відстані від скану до деталей…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Лист завтовшки $thickness (виміряно $measured), згинів: $bends, отворів: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Лист завтовшки $thickness, згинів: $bends, отворів: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Половина скану в межах $half від деталі, 95% у межах $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Ще не перевірено на справжніх сканах. Перевірте розміри на справжній деталі, перш ніж щось виготовляти.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Скан не показує, з якого боку матеріал. Якщо неправильно, скасуйте й використайте «Інший бік».';
+
+  @override
+  String get noteScanOtherSideOn => 'Матеріал буде з іншого боку скану';
+
+  @override
+  String get noteScanOtherSideOff => 'Матеріал буде з імовірного боку скану';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Пропущено плоских шматків, для яких не знайдено з\'єднувального згину: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Заповнено прогалин у скані: $count. Перевірте, що серед них немає отворів.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Країв листа майже немає в скані, тому його контур менш певний';
+
+  @override
+  String get noteScanOneSide =>
+      'У скані лише один бік листа, тому товщину неможливо виміряти';
+
+  @override
+  String get noteScanNoSheet => 'Плоского листа в скані не знайдено';
+
+  @override
+  String get noteScanNoFit => 'Жодна листова деталь не підходить до скану';
+
+  @override
+  String get noteScanNoPart => 'Поруч зі сканом немає деталей';
+
+  @override
+  String get scanLegendInside => 'Усередині';
+
+  @override
+  String get scanLegendOutside => 'Зовні';
+
+  @override
+  String get scanLegendFar => 'Сіре не поруч із деталлю';
 }

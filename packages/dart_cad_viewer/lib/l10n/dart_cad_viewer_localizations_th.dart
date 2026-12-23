@@ -2447,4 +2447,117 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'ภาพตัดเยื้อง';
+
+  @override
+  String get commandScanFit => 'ปรับชิ้นส่วนให้เข้ากับสแกน';
+
+  @override
+  String get helpScanFit =>
+      'ปรับชิ้นส่วนโลหะแผ่นที่แก้ไขได้ให้เข้ากับสแกน 3 มิติของชิ้นนั้น';
+
+  @override
+  String get commandScanCompare => 'เปรียบเทียบสแกนกับชิ้นส่วน';
+
+  @override
+  String get helpScanCompare => 'แสดงเป็นสีว่าสแกน 3 มิติห่างจากชิ้นส่วนเท่าใด';
+
+  @override
+  String get keywordRound => 'ปัดเศษ';
+
+  @override
+  String get keywordOtherside => 'อีกด้าน';
+
+  @override
+  String promptScanFit(String size) {
+    return 'กด Enter เพื่อปรับชิ้นส่วนโลหะแผ่นให้เข้ากับสแกน โดยปัดขนาดเป็น $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'คลิกสแกนที่จะปรับชิ้นส่วนโลหะแผ่นให้เข้ากัน โดยปัดขนาดเป็น $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'พิมพ์ค่าที่จะปัดขนาด หรือ 0 เพื่อคงไว้ตามที่วัดได้';
+
+  @override
+  String get promptScanFitThickness =>
+      'พิมพ์ความหนาของแผ่น หรือกด Enter เพื่อวัด';
+
+  @override
+  String get promptScanFitting => 'กำลังหาด้านเรียบ รอยพับ และรู…';
+
+  @override
+  String get promptScanComparing => 'กำลังวัดจากสแกนถึงชิ้นส่วน…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'โลหะแผ่นหนา $thickness (วัดได้ $measured) รอยพับ: $bends รู: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'โลหะแผ่นหนา $thickness รอยพับ: $bends รู: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'ครึ่งหนึ่งของสแกนอยู่ห่างจากชิ้นส่วนไม่เกิน $half และ 95% ไม่เกิน $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'ยังไม่ได้พิสูจน์กับสแกนจริง ตรวจสอบขนาดบนชิ้นส่วนจริงก่อนผลิตสิ่งใด';
+
+  @override
+  String get noteScanSideUnknown =>
+      'สแกนไม่ได้บอกว่าเนื้อวัสดุอยู่ด้านใด หากผิด ให้เลิกทำแล้วใช้ “อีกด้าน”';
+
+  @override
+  String get noteScanOtherSideOn => 'เนื้อวัสดุจะอยู่อีกด้านของสแกน';
+
+  @override
+  String get noteScanOtherSideOff => 'เนื้อวัสดุจะอยู่ด้านที่น่าจะเป็นของสแกน';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'ชิ้นแบนที่ถูกละไว้เพราะไม่พบรอยพับที่เชื่อมต่อ: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'ช่องว่างในสแกนที่เติมแล้ว: $count ตรวจสอบว่าไม่มีช่องใดเป็นรู';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'ขอบของแผ่นแทบไม่มีในสแกน เส้นรอบรูปจึงแน่นอนน้อยลง';
+
+  @override
+  String get noteScanOneSide =>
+      'มีเพียงด้านเดียวของแผ่นในสแกน จึงวัดความหนาไม่ได้';
+
+  @override
+  String get noteScanNoSheet => 'ไม่พบแผ่นเรียบในสแกน';
+
+  @override
+  String get noteScanNoFit => 'ไม่มีชิ้นส่วนโลหะแผ่นที่เข้ากับสแกน';
+
+  @override
+  String get noteScanNoPart => 'ไม่มีชิ้นส่วนใกล้สแกน';
+
+  @override
+  String get scanLegendInside => 'ด้านใน';
+
+  @override
+  String get scanLegendOutside => 'ด้านนอก';
+
+  @override
+  String get scanLegendFar => 'สีเทาคือไม่อยู่ใกล้ชิ้นส่วน';
 }
