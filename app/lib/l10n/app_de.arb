@@ -701,5 +701,6 @@
   "solidSquareStart": "Unten rechtwinklig",
   "solidSquareEnd": "Oben rechtwinklig",
   "stepAdd": "STEP-Datei hinzufügen",
-  "stepFileType": "STEP-Dateien"
+  "stepFileType": "STEP-Dateien",
+  "blockNameTaken": "Es gibt bereits einen Block mit diesem Namen."
 }
