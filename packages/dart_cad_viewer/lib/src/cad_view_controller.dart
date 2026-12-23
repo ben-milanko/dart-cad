@@ -117,7 +117,8 @@ class CadPointer {
     this.handle,
   });
 
-  /// The point in space a click gives, when measuring there.
+  /// The point in space a click gives, when measuring there or for a command
+  /// that picks surfaces.
   final CadVec3? spot;
 
   /// The handle on the selection under the pointer.
@@ -2110,7 +2111,8 @@ class CadViewController extends ChangeNotifier {
 
   CadPointer _pointerAt(Offset screen) {
     final lens = _lens;
-    if (lens != null && _tool == CadTool.measure) {
+    if (lens != null &&
+        (_tool == CadTool.measure || (_command?.picksSurface ?? false))) {
       final (:at, hit: _, :mode) = _spotAt(lens, screen);
       final flat = at == null ? toWorld(screen) : Offset(at.x, at.y);
       return CadPointer(
