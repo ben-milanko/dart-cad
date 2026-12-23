@@ -639,5 +639,9 @@
   "keywordThickness": "Dicke",
   "noteScanNothingCut": "Dort wurden keine Linien gefunden. Versuchen Sie eine andere Höhe oder Stelle.",
   "noteScanCut": "{count, plural, =1{1 Umriss} other{{count} Umrisse}} auf dem Layer Scan slice gezeichnet",
-  "noteSheetMetalSize": "Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße"
+  "noteSheetMetalSize": "Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße",
+  "noteFitsRefuse": "Das lassen die Anfügungen nicht zu, es wurde nichts verschoben",
+  "noteFitsShort": "Die Anfügungen haben es nicht ganz bis dorthin gelassen",
+  "noteFitsAlong": "Mitbewegte angefügte Teile: {count}",
+  "noteFitsLost": "Teile, die ihre Anfügungen verloren haben: {count}"
 }

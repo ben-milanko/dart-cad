@@ -2201,4 +2201,29 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng';
+
+  @override
+  String get noteFitsRefuse =>
+      'Các mối ghép không cho phép, không có gì được di chuyển';
+
+  @override
+  String get noteFitsShort => 'Các mối ghép không cho nó đến hẳn vị trí đó';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Số chi tiết ghép di chuyển theo: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Số chi tiết mất mối ghép: $countString';
+  }
 }

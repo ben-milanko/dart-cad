@@ -2247,4 +2247,29 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Las piezas de chapa no se escalan: cambie sus medidas';
+
+  @override
+  String get noteFitsRefuse =>
+      'Los encajes no lo permiten: no se ha movido nada';
+
+  @override
+  String get noteFitsShort => 'Los encajes no han dejado que llegue hasta ahí';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Piezas encajadas que se han movido también: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Piezas que han perdido sus encajes: $countString';
+  }
 }

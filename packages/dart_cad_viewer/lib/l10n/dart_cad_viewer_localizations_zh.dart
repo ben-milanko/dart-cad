@@ -2118,6 +2118,30 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
+
+  @override
+  String get noteFitsRefuse => '配合关系不允许，未移动任何对象';
+
+  @override
+  String get noteFitsShort => '配合关系使其无法完全到达该处';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一起移动的配合零件：$countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '失去配合关系的零件：$countString';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4230,4 +4254,28 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
+
+  @override
+  String get noteFitsRefuse => '配合關係不允許，未移動任何物件';
+
+  @override
+  String get noteFitsShort => '配合關係使其無法完全到達該處';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一起移動的配合零件：$countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '失去配合關係的零件：$countString';
+  }
 }

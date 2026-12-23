@@ -639,5 +639,9 @@
   "keywordThickness": "Grosor",
   "noteScanNothingCut": "No se encontraron líneas ahí. Pruebe con otra altura o lugar.",
   "noteScanCut": "{count, plural, =1{1 contorno dibujado} other{{count} contornos dibujados}} en la capa Scan slice",
-  "noteSheetMetalSize": "Las piezas de chapa no se escalan: cambie sus medidas"
+  "noteSheetMetalSize": "Las piezas de chapa no se escalan: cambie sus medidas",
+  "noteFitsRefuse": "Los encajes no lo permiten: no se ha movido nada",
+  "noteFitsShort": "Los encajes no han dejado que llegue hasta ahí",
+  "noteFitsAlong": "Piezas encajadas que se han movido también: {count}",
+  "noteFitsLost": "Piezas que han perdido sus encajes: {count}"
 }

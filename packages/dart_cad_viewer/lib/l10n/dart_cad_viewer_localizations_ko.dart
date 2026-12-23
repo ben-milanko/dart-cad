@@ -2120,4 +2120,28 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오';
+
+  @override
+  String get noteFitsRefuse => '맞춤 조건이 허용하지 않아 아무것도 이동하지 않았습니다';
+
+  @override
+  String get noteFitsShort => '맞춤 조건 때문에 그곳까지 가지 못했습니다';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '함께 이동한 맞춤 부품: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '맞춤을 잃은 부품: $countString';
+  }
 }

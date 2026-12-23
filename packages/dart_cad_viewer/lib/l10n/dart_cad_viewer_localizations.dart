@@ -3976,6 +3976,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal isn\'t scaled: change its dimensions instead'**
   String get noteSheetMetalSize;
+
+  /// Note after moving or turning a part in 3D: parts it is fitted to are fixed in place, so it can't go there.
+  ///
+  /// In en, this message translates to:
+  /// **'The fits don\'t allow that, so nothing moved'**
+  String get noteFitsRefuse;
+
+  /// Note after moving or turning a part in 3D: it went only as far as what it is fitted to allows.
+  ///
+  /// In en, this message translates to:
+  /// **'The fits kept it from going all the way there'**
+  String get noteFitsShort;
+
+  /// Note after moving or turning a part in 3D: how many parts fitted to it went with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitted parts moved along: {count}'**
+  String noteFitsAlong(int count);
+
+  /// Note after mirroring or scaling parts that were fitted to others: they are other parts now.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts that lost their fits: {count}'**
+  String noteFitsLost(int count);
 }
 
 class _DartCadViewerLocalizationsDelegate

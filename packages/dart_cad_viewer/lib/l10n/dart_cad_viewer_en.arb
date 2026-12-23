@@ -2878,5 +2878,33 @@
   "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
   "@noteSheetMetalSize": {
     "description": "Said when sheet metal parts were asked to be scaled, which would change their thickness."
+  },
+  "noteFitsRefuse": "The fits don't allow that, so nothing moved",
+  "@noteFitsRefuse": {
+    "description": "Note after moving or turning a part in 3D: parts it is fitted to are fixed in place, so it can't go there."
+  },
+  "noteFitsShort": "The fits kept it from going all the way there",
+  "@noteFitsShort": {
+    "description": "Note after moving or turning a part in 3D: it went only as far as what it is fitted to allows."
+  },
+  "noteFitsAlong": "Fitted parts moved along: {count}",
+  "@noteFitsAlong": {
+    "description": "Note after moving or turning a part in 3D: how many parts fitted to it went with it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteFitsLost": "Parts that lost their fits: {count}",
+  "@noteFitsLost": {
+    "description": "Note after mirroring or scaling parts that were fitted to others: they are other parts now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

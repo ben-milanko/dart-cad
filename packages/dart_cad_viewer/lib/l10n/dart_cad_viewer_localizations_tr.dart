@@ -2197,4 +2197,29 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
+
+  @override
+  String get noteFitsRefuse =>
+      'Oturtmalar buna izin vermiyor, hiçbir şey taşınmadı';
+
+  @override
+  String get noteFitsShort => 'Oturtmalar oraya kadar gitmesine izin vermedi';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Birlikte taşınan oturtulmuş parçalar: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Oturtmalarını kaybeden parçalar: $countString';
+  }
 }

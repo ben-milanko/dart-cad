@@ -2209,4 +2209,29 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Деталі з листового металу не масштабуються: змініть їхні розміри';
+
+  @override
+  String get noteFitsRefuse =>
+      'Стикування цього не дозволяють, нічого не переміщено';
+
+  @override
+  String get noteFitsShort => 'Стикування не дали дійти до цього місця';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Зістикованих деталей переміщено разом: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Деталей, що втратили стикування: $countString';
+  }
 }

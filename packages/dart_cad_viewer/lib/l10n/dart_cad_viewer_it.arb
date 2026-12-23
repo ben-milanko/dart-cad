@@ -639,5 +639,9 @@
   "keywordThickness": "Spessore",
   "noteScanNothingCut": "Nessuna linea trovata in quel punto. Provare un’altra altezza o posizione.",
   "noteScanCut": "{count, plural, =1{1 contorno disegnato} other{{count} contorni disegnati}} sul layer Scan slice",
-  "noteSheetMetalSize": "I pezzi in lamiera non vengono scalati: modificarne invece le misure"
+  "noteSheetMetalSize": "I pezzi in lamiera non vengono scalati: modificarne invece le misure",
+  "noteFitsRefuse": "Gli accoppiamenti non lo consentono: nulla è stato spostato",
+  "noteFitsShort": "Gli accoppiamenti non gli hanno permesso di arrivare fin lì",
+  "noteFitsAlong": "Pezzi accoppiati spostati insieme: {count}",
+  "noteFitsLost": "Pezzi che hanno perso gli accoppiamenti: {count}"
 }

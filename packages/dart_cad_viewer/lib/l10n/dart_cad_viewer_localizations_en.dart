@@ -2193,6 +2193,30 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4380,6 +4404,30 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6567,4 +6615,28 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
 }

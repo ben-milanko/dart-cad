@@ -639,5 +639,9 @@
   "keywordThickness": "Espessura",
   "noteScanNothingCut": "Nenhuma linha encontrada ali. Tente outra altura ou outro lugar.",
   "noteScanCut": "{count, plural, =1{1 contorno desenhado} other{{count} contornos desenhados}} na camada Scan slice",
-  "noteSheetMetalSize": "Peças de chapa não são dimensionadas: altere as medidas delas"
+  "noteSheetMetalSize": "Peças de chapa não são dimensionadas: altere as medidas delas",
+  "noteFitsRefuse": "Os encaixes não permitem isso: nada foi movido",
+  "noteFitsShort": "Os encaixes impediram que chegasse até lá",
+  "noteFitsAlong": "Peças encaixadas movidas junto: {count}",
+  "noteFitsLost": "Peças que perderam os encaixes: {count}"
 }

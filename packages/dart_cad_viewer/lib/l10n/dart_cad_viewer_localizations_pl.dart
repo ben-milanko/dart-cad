@@ -2211,4 +2211,29 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
+
+  @override
+  String get noteFitsRefuse =>
+      'Dopasowania na to nie pozwalają, nic nie przesunięto';
+
+  @override
+  String get noteFitsShort => 'Dopasowania nie pozwoliły dotrzeć aż tam';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dopasowane części przesunięte razem: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Części, które straciły dopasowania: $countString';
+  }
 }
