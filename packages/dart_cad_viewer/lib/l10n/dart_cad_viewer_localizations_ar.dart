@@ -2126,4 +2126,45 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'قطبي';
+
+  @override
+  String get commandScanSlice => 'قص المسح';
+
+  @override
+  String get helpScanSlice => 'قص مسح ثلاثي الأبعاد إلى خطوط وأقواس ودوائر';
+
+  @override
+  String get promptScanSlice =>
+      'انقر المسح عند الارتفاع المطلوب قصه، أو اكتب الارتفاع';
+
+  @override
+  String get promptScanSliceFrom => 'انقر نقطة يمر بها القص القائم';
+
+  @override
+  String get promptScanSliceTo => 'انقر نقطة ثانية للقص القائم';
+
+  @override
+  String get promptScanThickness =>
+      'اكتب سُمك شريحة النقاط، أو اضغط Enter للسُمك التلقائي';
+
+  @override
+  String get promptScanCutting => 'جارٍ البحث عن الخطوط والأقواس…';
+
+  @override
+  String get keywordUpright => 'قائم';
+
+  @override
+  String get keywordLevel => 'أفقي';
+
+  @override
+  String get keywordThickness => 'السُمك';
+
+  @override
+  String get noteScanNothingCut =>
+      'لم يُعثر على خطوط هناك. جرّب ارتفاعًا أو مكانًا آخر.';
+
+  @override
+  String noteScanCut(int count) {
+    return 'عدد الحدود المرسومة على الطبقة Scan slice: $count';
+  }
 }

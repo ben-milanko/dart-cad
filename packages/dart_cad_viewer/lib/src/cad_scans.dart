@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_scan/cad_scan.dart';
-import 'package:cad_solid/cad_solid.dart' show PartSource, unitsPerMm;
+import 'package:cad_solid/cad_solid.dart'
+    show Frame3, PartSource, placeOfInsert, unitsPerMm;
 import 'package:flutter/foundation.dart';
 
 import 'cad_document.dart';
@@ -146,6 +147,30 @@ CadDrawing scanDrawing(String file, CadScan scan, CadScanSetup setup) {
   }
   final n = hit.normal;
   return n == null ? null : (hit.point, n);
+}
+
+/// Where [insert], of a scan, puts it, and how many times as large. Null when
+/// it stretches or mirrors it, or shows it several times.
+(Frame3, double)? scanPlace(CadInsert insert) {
+  final s = insert.scale;
+  if (s.x <= 0 ||
+      (s.y - s.x).abs() > 1e-9 * s.x ||
+      (s.z - s.x).abs() > 1e-9 * s.x ||
+      insert.rows > 1 ||
+      insert.columns > 1) {
+    return null;
+  }
+  final place = placeOfInsert(
+    CadInsert(
+      insert.props,
+      block: insert.block,
+      position: insert.position,
+      rotation: insert.rotation,
+      normal: insert.normal,
+    ),
+    CadVec3.zero,
+  );
+  return place == null ? null : (place, s.x);
 }
 
 /// The file of the scan [block] shows; null when it shows none.
