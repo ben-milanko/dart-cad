@@ -569,11 +569,12 @@
   "helpSubtract": "从其他实体中减去实体",
   "helpIntersect": "只保留实体的公共部分",
   "promptSolidsToCombine": "选择要组合的实体（完成后按 Enter）",
-  "promptSolidsToCutFrom": "选择要从中减去的实体（完成后按 Enter）",
   "promptSolidsToCutAway": "选择要减去的实体（完成后按 Enter）",
   "noteNeedsSolids": "选择的实体不够。",
   "noteNotSolids": "已略过：{count}。钣金件、镜像或拉伸变形的零件以及其他对象无法组合。",
   "noteSeenFromEdge": "请稍微旋转视图：当前从侧边看绘图平面",
   "showAllLayers": "显示所有图层",
-  "hideAllLayers": "隐藏所有图层"
+  "hideAllLayers": "隐藏所有图层",
+  "promptPartsToCutFrom": "选择要从中减去的实体或一个钣金件（完成后按 Enter）",
+  "noteSheetAlone": "钣金件一次只能切割一个。其他零件已略过。"
 }

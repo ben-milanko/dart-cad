@@ -569,11 +569,12 @@
   "helpSubtract": "ठोसों को दूसरे ठोसों से काटकर हटाएँ",
   "helpIntersect": "केवल ठोसों का साझा भाग रखें",
   "promptSolidsToCombine": "जोड़ने के लिए ठोस चुनें (पूरा होने पर Enter)",
-  "promptSolidsToCutFrom": "वे ठोस चुनें जिनसे काटना है (पूरा होने पर Enter)",
   "promptSolidsToCutAway": "काटकर हटाने वाले ठोस चुनें (पूरा होने पर Enter)",
   "noteNeedsSolids": "पर्याप्त ठोस नहीं चुने गए।",
   "noteNotSolids": "छोड़े गए: {count}। शीट मेटल, दर्पण किए या खींचे गए पुर्ज़े और अन्य ऑब्जेक्ट जोड़े नहीं जा सकते।",
   "noteSeenFromEdge": "दृश्य को थोड़ा घुमाएँ: आरेखण तल किनारे से दिख रहा है",
   "showAllLayers": "सभी लेयर दिखाएँ",
-  "hideAllLayers": "सभी लेयर छिपाएँ"
+  "hideAllLayers": "सभी लेयर छिपाएँ",
+  "promptPartsToCutFrom": "जिनसे काटना है वे सॉलिड या एक शीट मेटल पार्ट चुनें (पूरा होने पर Enter)",
+  "noteSheetAlone": "शीट मेटल एक बार में एक ही पार्ट काटा जाता है। बाकी पार्ट छोड़ दिए गए।"
 }

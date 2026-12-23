@@ -1989,10 +1989,6 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Zu kombinierende Volumenkörper wählen (Eingabe zum Beenden)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Volumenkörper wählen, von denen abgezogen wird (Eingabe zum Beenden)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Abzuziehende Volumenkörper wählen (Eingabe zum Beenden)';
 
@@ -2017,4 +2013,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Alle Layer ausblenden';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Volumenkörper oder ein Blechteil wählen, von dem abgezogen wird (Enter, wenn fertig)';
+
+  @override
+  String get noteSheetAlone =>
+      'Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen.';
 }

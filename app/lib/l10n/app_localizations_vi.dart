@@ -1770,4 +1770,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Vết cắt $number';
+  }
 }

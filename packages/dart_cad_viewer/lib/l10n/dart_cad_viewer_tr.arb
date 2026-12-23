@@ -569,11 +569,12 @@
   "helpSubtract": "Katıları başka katılardan çıkarır",
   "helpIntersect": "Yalnızca katıların ortak kısmını bırakır",
   "promptSolidsToCombine": "Birleştirilecek katıları seçin (bitince Enter)",
-  "promptSolidsToCutFrom": "İçinden çıkarılacak katıları seçin (bitince Enter)",
   "promptSolidsToCutAway": "Çıkarılacak katıları seçin (bitince Enter)",
   "noteNeedsSolids": "Yeterli sayıda katı seçilmedi.",
   "noteNotSolids": "Dışarıda bırakılan: {count}. Sac parçalar, aynalanmış veya esnetilmiş parçalar ve diğer nesneler birleştirilemez.",
   "noteSeenFromEdge": "Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor",
   "showAllLayers": "Tüm katmanları göster",
-  "hideAllLayers": "Tüm katmanları gizle"
+  "hideAllLayers": "Tüm katmanları gizle",
+  "promptPartsToCutFrom": "Kesilecek katıları veya bir sac parçayı seçin (bitince Enter)",
+  "noteSheetAlone": "Sac parçalar tek tek kesilir. Diğer parçalar dışarıda bırakıldı."
 }

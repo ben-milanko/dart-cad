@@ -1816,4 +1816,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Намалюйте один або кілька замкнених контурів.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Виріз $number';
+  }
 }

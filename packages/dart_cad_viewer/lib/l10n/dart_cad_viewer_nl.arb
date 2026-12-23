@@ -569,11 +569,12 @@
   "helpSubtract": "Solids van andere aftrekken",
   "helpIntersect": "Alleen behouden wat solids gemeen hebben",
   "promptSolidsToCombine": "Selecteer de solids om te combineren (Enter als u klaar bent)",
-  "promptSolidsToCutFrom": "Selecteer de solids waarvan wordt afgetrokken (Enter als u klaar bent)",
   "promptSolidsToCutAway": "Selecteer de solids die worden afgetrokken (Enter als u klaar bent)",
   "noteNeedsSolids": "Er zijn niet genoeg solids geselecteerd.",
   "noteNotSolids": "Overgeslagen: {count}. Plaatwerk, gespiegelde of uitgerekte onderdelen en andere objecten kunnen niet worden gecombineerd.",
   "noteSeenFromEdge": "Draai de weergave iets: het tekenvlak is vanaf de rand te zien",
   "showAllLayers": "Alle lagen tonen",
-  "hideAllLayers": "Alle lagen verbergen"
+  "hideAllLayers": "Alle lagen verbergen",
+  "promptPartsToCutFrom": "Selecteer solids of een plaatwerkdeel om uit te snijden (Enter als u klaar bent)",
+  "noteSheetAlone": "Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen."
 }

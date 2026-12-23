@@ -569,11 +569,12 @@
   "helpSubtract": "從其他實體中減去實體",
   "helpIntersect": "只保留實體的共同部分",
   "promptSolidsToCombine": "選取要組合的實體（完成後按 Enter）",
-  "promptSolidsToCutFrom": "選取要從中減去的實體（完成後按 Enter）",
   "promptSolidsToCutAway": "選取要減去的實體（完成後按 Enter）",
   "noteNeedsSolids": "選取的實體不足。",
   "noteNotSolids": "已略過：{count}。鈑金件、鏡射或拉伸變形的零件以及其他物件無法組合。",
   "noteSeenFromEdge": "請稍微旋轉視圖：目前從側邊看繪圖平面",
   "showAllLayers": "顯示所有圖層",
-  "hideAllLayers": "隱藏所有圖層"
+  "hideAllLayers": "隱藏所有圖層",
+  "promptPartsToCutFrom": "選取要從中減去的實體或一個鈑金件（完成後按 Enter）",
+  "noteSheetAlone": "鈑金件一次只能切割一個。其他零件已略過。"
 }

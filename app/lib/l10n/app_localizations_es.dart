@@ -1796,4 +1796,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Corte $number';
+  }
 }

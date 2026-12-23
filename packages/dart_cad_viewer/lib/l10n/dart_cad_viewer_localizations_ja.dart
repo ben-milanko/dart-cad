@@ -1900,9 +1900,6 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptSolidsToCombine => '組み合わせるソリッドを選択（終わったら Enter）';
 
   @override
-  String get promptSolidsToCutFrom => '切り取られる側のソリッドを選択（終わったら Enter）';
-
-  @override
   String get promptSolidsToCutAway => '取り除くソリッドを選択（終わったら Enter）';
 
   @override
@@ -1925,4 +1922,10 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'すべての画層を非表示';
+
+  @override
+  String get promptPartsToCutFrom => '切り取られる側のソリッドまたは板金部品 1 つを選択（終わったら Enter）';
+
+  @override
+  String get noteSheetAlone => '板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。';
 }

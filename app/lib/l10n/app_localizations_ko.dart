@@ -1749,4 +1749,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidSketchHint => '닫힌 윤곽선을 하나 이상 그리세요.';
+
+  @override
+  String sheetCut(int number) {
+    return '잘라내기 $number';
+  }
 }

@@ -2000,10 +2000,6 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Selezionare i solidi da combinare (Invio per terminare)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Selezionare i solidi da cui sottrarre (Invio per terminare)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Selezionare i solidi da sottrarre (Invio per terminare)';
 
@@ -2028,4 +2024,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Nascondi tutti i layer';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Selezionare i solidi o una parte in lamiera da cui sottrarre (Invio per terminare)';
+
+  @override
+  String get noteSheetAlone =>
+      'La lamiera si taglia una parte alla volta. Le altre parti sono state escluse.';
 }

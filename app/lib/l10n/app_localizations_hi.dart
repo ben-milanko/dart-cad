@@ -1788,4 +1788,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'एक या अधिक बंद रूपरेखाएँ बनाएँ।';
+
+  @override
+  String sheetCut(int number) {
+    return 'कट $number';
+  }
 }
