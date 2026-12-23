@@ -390,6 +390,24 @@ void main() {
       );
     });
 
+    test('not by an edge that runs another way', () {
+      final odd = CadFeature(
+        name: 'Odd',
+        kind: CadFeatureKind.bend,
+        sizes: const [],
+        edges: [
+          CadLine(
+            const CadEntityProps(),
+            start: askew.movePoint(const CadVec3(0, 0, 2)),
+            end: askew.movePoint(const CadVec3(30, 20, 2)),
+          ),
+        ],
+      );
+      final found = matchSheetHistory(part, askew, [odd, odd]);
+      expect(found[0].isEmpty, isTrue);
+      expect(found[1].isEmpty, isTrue);
+    });
+
     test('though some of its edges lead nowhere', () {
       final history = steps(at: askew);
       final odd = CadFeature(
