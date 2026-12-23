@@ -172,6 +172,7 @@
   "hintEditingBlock": "{name} bloğu düzenleniyor. Değişiklikler yerleştirildiği her yerde görünür.",
   "closeBlock": "Bloğu kapat",
   "attributesNeedBlock": "Önce niteliği olan bir blok seçin.",
+  "editNeedsText": "Önce bir metin seçin.",
   "cut": "Kes",
   "sheetMetal": "Sac metal",
   "sheetNeedsOutline": "Önce kapalı bir kontur seçin. İçindeki kapalı şekiller delik olur.",
@@ -487,5 +488,15 @@
   "sheetPutBack": "Geri getir",
   "sheetFeatureMenu": "Seçenekler",
   "sheetOtherStep": "Burada değiştirilemez",
-  "sheetToolbar": "Sac metal araç çubuğu"
+  "sheetToolbar": "Sac metal araç çubuğu",
+  "snapNextPoint": "Sonraki nokta için kenetleme",
+  "copyHistory": "Geçmişi kopyala",
+  "solidFaceAdd": "Yüzeye ekle",
+  "solidFaceCut": "Yüzeyden kes",
+  "solidPickFace": "Üzerine eskiz çizmek için düz bir yüzeye tıklayın.",
+  "solidFaceGone": "Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.",
+  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin.",
+  "sheetAddBend": "Büküm ekle",
+  "sheetBend": "Büküm {number}",
+  "sheetFromEdge": "Kenardan uzaklık"
 }

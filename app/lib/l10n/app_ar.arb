@@ -172,6 +172,7 @@
   "hintEditingBlock": "يجري تحرير الكتلة {name}. تظهر التغييرات في كل مكان توجد فيه.",
   "closeBlock": "إغلاق الكتلة",
   "attributesNeedBlock": "حدد أولاً كتلة تحتوي على سمات.",
+  "editNeedsText": "حدد أولاً نصًا.",
   "cut": "قص",
   "sheetMetal": "الصفائح المعدنية",
   "sheetNeedsOutline": "حدد أولاً محيطًا مغلقًا. تصبح الأشكال المغلقة داخله ثقوبًا.",
@@ -487,5 +488,15 @@
   "sheetPutBack": "إعادة التفعيل",
   "sheetFeatureMenu": "خيارات",
   "sheetOtherStep": "لا يمكن تغييره هنا",
-  "sheetToolbar": "شريط أدوات الصفائح المعدنية"
+  "sheetToolbar": "شريط أدوات الصفائح المعدنية",
+  "snapNextPoint": "التقاط للنقطة التالية",
+  "copyHistory": "نسخ السجل",
+  "solidFaceAdd": "إضافة على الوجه",
+  "solidFaceCut": "قص من الوجه",
+  "solidPickFace": "انقر على وجه مستوٍ للرسم عليه.",
+  "solidFaceGone": "الوجه الذي رُسم عليه هذا لم يعد موجودًا، لذا يبقى في مكانه.",
+  "solidSketchHint": "ارسم محيطًا مغلقًا واحدًا أو أكثر.",
+  "sheetAddBend": "إضافة ثنية",
+  "sheetBend": "ثنية {number}",
+  "sheetFromEdge": "المسافة من الحافة"
 }

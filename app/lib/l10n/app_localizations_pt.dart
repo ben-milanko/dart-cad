@@ -674,6 +674,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecione primeiro um bloco que tenha atributos.';
 
   @override
+  String get editNeedsText => 'Selecione primeiro um texto.';
+
+  @override
   String get cut => 'Recortar';
 
   @override
@@ -1778,4 +1781,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get snapNextPoint => 'Snap para o próximo ponto';
+
+  @override
+  String get copyHistory => 'Copiar histórico';
+
+  @override
+  String get solidFaceAdd => 'Adicionar na face';
+
+  @override
+  String get solidFaceCut => 'Cortar da face';
+
+  @override
+  String get solidPickFace => 'Clique em uma face plana para esboçar nela.';
+
+  @override
+  String get solidFaceGone =>
+      'A face em que isto foi esboçado não existe mais, por isso fica onde estava.';
+
+  @override
+  String get solidSketchHint => 'Desenhe um ou mais contornos fechados.';
+
+  @override
+  String get sheetAddBend => 'Adicionar dobra';
+
+  @override
+  String sheetBend(int number) {
+    return 'Dobra $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distância da aresta';
 }

@@ -687,6 +687,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
 
   @override
+  String get editNeedsText => 'حدد أولاً نصًا.';
+
+  @override
   String get cut => 'قص';
 
   @override
@@ -1797,4 +1800,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
+
+  @override
+  String get snapNextPoint => 'التقاط للنقطة التالية';
+
+  @override
+  String get copyHistory => 'نسخ السجل';
+
+  @override
+  String get solidFaceAdd => 'إضافة على الوجه';
+
+  @override
+  String get solidFaceCut => 'قص من الوجه';
+
+  @override
+  String get solidPickFace => 'انقر على وجه مستوٍ للرسم عليه.';
+
+  @override
+  String get solidFaceGone =>
+      'الوجه الذي رُسم عليه هذا لم يعد موجودًا، لذا يبقى في مكانه.';
+
+  @override
+  String get solidSketchHint => 'ارسم محيطًا مغلقًا واحدًا أو أكثر.';
+
+  @override
+  String get sheetAddBend => 'إضافة ثنية';
+
+  @override
+  String sheetBend(int number) {
+    return 'ثنية $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'المسافة من الحافة';
 }

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'dim_style_dialog.dart';
+import 'filter_dropdown.dart';
 import 'text_prompt.dart';
 import 'view_styles.dart';
 
@@ -147,13 +148,10 @@ class PropertiesPanel extends StatelessWidget {
       ),
       _Row(
         l.propLinetype,
-        DropdownButton<String>(
-          isExpanded: true,
-          isDense: true,
-          underline: const SizedBox.shrink(),
+        FilterDropdown<String>(
           value: lt,
-          hint: Text(l.varies),
-          items: [
+          hint: l.varies,
+          choices: [
             for (final name in {
               'ByLayer',
               'ByBlock',
@@ -167,18 +165,14 @@ class PropertiesPanel extends StatelessWidget {
               ),
               ?lt,
             })
-              DropdownMenuItem(
-                value: name,
-                child: Text(switch (name) {
-                  'ByLayer' => s.colorByLayer,
-                  'ByBlock' => s.colorByBlock,
-                  'Continuous' => s.linetypeContinuous,
-                  _ => name,
-                }, overflow: TextOverflow.ellipsis),
-              ),
+              DropdownChoice(name, switch (name) {
+                'ByLayer' => s.colorByLayer,
+                'ByBlock' => s.colorByBlock,
+                'Continuous' => s.linetypeContinuous,
+                _ => name,
+              }),
           ],
           onChanged: (v) {
-            if (v == null) return;
             final ref = switch (v) {
               'ByLayer' => CadLinetypeRef.byLayer,
               'ByBlock' => CadLinetypeRef.byBlock,
@@ -193,23 +187,17 @@ class PropertiesPanel extends StatelessWidget {
       ),
       _Row(
         l.propLineweight,
-        DropdownButton<int>(
-          isExpanded: true,
-          isDense: true,
-          underline: const SizedBox.shrink(),
+        FilterDropdown<int>(
           value: lw,
-          hint: Text(l.varies),
-          items: [
+          hint: l.varies,
+          choices: [
             for (final w in {..._lineweights, ?lw})
-              DropdownMenuItem(value: w, child: Text(_lwLabel(w, l, s))),
+              DropdownChoice(w, _lwLabel(w, l, s)),
           ],
-          onChanged: (v) {
-            if (v == null) return;
-            c.setSelectionProps(
-              (p) => p.copyWith(lineweight: v),
-              label: l.propLineweight,
-            );
-          },
+          onChanged: (v) => c.setSelectionProps(
+            (p) => p.copyWith(lineweight: v),
+            label: l.propLineweight,
+          ),
         ),
       ),
     ];
@@ -596,14 +584,11 @@ class PropertiesPanel extends StatelessWidget {
           ),
           _Row(
             l.visualStyle,
-            DropdownButton<CadViewStyle>(
+            FilterDropdown<CadViewStyle>(
               value: e.style,
-              isDense: true,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: [
+              choices: [
                 for (final s in viewStyles)
-                  DropdownMenuItem(value: s, child: Text(viewStyleName(l, s))),
+                  DropdownChoice(s, viewStyleName(l, s)),
               ],
               onChanged: (s) => c.replaceEntity(
                 e,
@@ -762,28 +747,14 @@ class _LayerDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final names = {...c.drawing.layers.keys, ?value}.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    return DropdownButton<String>(
-      isExpanded: true,
-      isDense: true,
-      underline: const SizedBox.shrink(),
+    return FilterDropdown<String>(
       value: value,
-      hint: Text(appL10n(context).varies),
-      items: [
+      hint: appL10n(context).varies,
+      choices: [
         for (final n in names)
-          DropdownMenuItem(
-            value: n,
-            child: Row(
-              children: [
-                _Swatch(c.drawing.layer(n)?.color.rgb),
-                const SizedBox(width: 8),
-                Flexible(child: Text(n, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
+          DropdownChoice(n, n, leading: _Swatch(c.drawing.layer(n)?.color.rgb)),
       ],
-      onChanged: (v) {
-        if (v != null) onChanged(v);
-      },
+      onChanged: onChanged,
     );
   }
 }
@@ -831,28 +802,14 @@ class _ColorDropdown extends StatelessWidget {
       for (final c in _named) (c, colorLabel(c, s)!),
       if (v != null && !_named.contains(v)) (v, v.toString()),
     ];
-    return DropdownButton<CadColor>(
-      isExpanded: true,
-      isDense: true,
-      underline: const SizedBox.shrink(),
+    return FilterDropdown<CadColor>(
       value: v,
-      hint: Text(appL10n(context).varies),
-      items: [
+      hint: appL10n(context).varies,
+      choices: [
         for (final (col, name) in entries)
-          DropdownMenuItem(
-            value: col,
-            child: Row(
-              children: [
-                _Swatch(col.rgb),
-                const SizedBox(width: 8),
-                Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
+          DropdownChoice(col, name, leading: _Swatch(col.rgb)),
       ],
-      onChanged: (c) {
-        if (c != null) onChanged(c);
-      },
+      onChanged: onChanged,
     );
   }
 }
@@ -886,27 +843,19 @@ class _PlotScaleField extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = formatPlotScale(scale);
     if (locked) return Text(text);
-    return Row(
-      children: [
-        Expanded(
-          child: _TextField(
-            value: text,
-            onSubmit: (v) {
-              final next = parsePlotScale(v);
-              if (next != null) onSubmit(next);
-            },
-          ),
-        ),
-        MenuAnchor(
-          menuChildren: plotScaleItems(scale, onSubmit),
-          builder: (context, menu, _) => IconButton(
-            visualDensity: CadDensity.of(context).tight,
-            icon: const Icon(Icons.arrow_drop_down),
-            tooltip: appL10n(context).propScale,
-            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-          ),
-        ),
+    return FilterDropdown<double>(
+      tooltip: appL10n(context).propScale,
+      value: plotScales.where((s) => (s - scale).abs() <= 1e-9 * s).firstOrNull,
+      hint: text,
+      choices: [
+        for (final s in plotScales) DropdownChoice(s, formatPlotScale(s)),
       ],
+      onChanged: onSubmit,
+      onText: (v) {
+        final next = parsePlotScale(v);
+        if (next != null) onSubmit(next);
+        return next != null;
+      },
     );
   }
 }
@@ -1210,7 +1159,7 @@ class _FieldsDialogState extends State<_FieldsDialog> {
     final l = appL10n(context);
     final first = widget.fields.indexWhere((f) => f.enabled);
     final last = widget.fields.lastIndexWhere((f) => f.enabled);
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(widget.title),
       content: SizedBox(
         width: 420,

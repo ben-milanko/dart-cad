@@ -682,6 +682,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
 
   @override
+  String get editNeedsText => 'Najpierw zaznacz tekst.';
+
+  @override
   String get cut => 'Wytnij';
 
   @override
@@ -1789,4 +1792,38 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Pasek narzędzi blach';
+
+  @override
+  String get snapNextPoint => 'Lokalizacja następnego punktu';
+
+  @override
+  String get copyHistory => 'Kopiuj historię';
+
+  @override
+  String get solidFaceAdd => 'Dodaj na ścianie';
+
+  @override
+  String get solidFaceCut => 'Wytnij ze ściany';
+
+  @override
+  String get solidPickFace => 'Kliknij płaską ścianę, aby na niej szkicować.';
+
+  @override
+  String get solidFaceGone =>
+      'Ściana, na której to naszkicowano, już nie istnieje, więc element zostaje na swoim miejscu.';
+
+  @override
+  String get solidSketchHint =>
+      'Narysuj jeden lub więcej zamkniętych konturów.';
+
+  @override
+  String get sheetAddBend => 'Dodaj gięcie';
+
+  @override
+  String sheetBend(int number) {
+    return 'Gięcie $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Odległość od krawędzi';
 }

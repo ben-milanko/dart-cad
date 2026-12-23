@@ -673,6 +673,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
 
   @override
+  String get editNeedsText => 'Önce bir metin seçin.';
+
+  @override
   String get cut => 'Kes';
 
   @override
@@ -1764,4 +1767,38 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Sac metal araç çubuğu';
+
+  @override
+  String get snapNextPoint => 'Sonraki nokta için kenetleme';
+
+  @override
+  String get copyHistory => 'Geçmişi kopyala';
+
+  @override
+  String get solidFaceAdd => 'Yüzeye ekle';
+
+  @override
+  String get solidFaceCut => 'Yüzeyden kes';
+
+  @override
+  String get solidPickFace =>
+      'Üzerine eskiz çizmek için düz bir yüzeye tıklayın.';
+
+  @override
+  String get solidFaceGone =>
+      'Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.';
+
+  @override
+  String get solidSketchHint => 'Bir veya daha fazla kapalı dış hat çizin.';
+
+  @override
+  String get sheetAddBend => 'Büküm ekle';
+
+  @override
+  String sheetBend(int number) {
+    return 'Büküm $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Kenardan uzaklık';
 }

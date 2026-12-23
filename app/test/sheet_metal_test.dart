@@ -12,6 +12,7 @@ import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/sheet_history_list.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/sheet_toolbar.dart';
@@ -417,6 +418,102 @@ void main() {
       await tap('Keeps size');
       expect(m.part.flanges.single.position, FlangePosition.materialInside);
       expect(find.text('Start miter'), findsNothing);
+    });
+  });
+
+  group('bends across a piece', () {
+    test('turn up the end, and take flanges on what is left of a side', () {
+      final m = _model();
+      m.addBend(const [], 1);
+      expect(m.error, isNull);
+      expect(m.step.shape, isA<FoldShape>());
+      expect(m.outlineOfStep(), hasLength(2));
+      final edges = [
+        for (final e in m.edges())
+          if (e.edge == 0) e,
+      ]..sort((a, b) => a.from.compareTo(b.from));
+      expect(edges, hasLength(2));
+      final flat = HoleSize.of(m.flat.outline);
+      expect((flat.width, flat.height), (160, 100));
+
+      m.addFlange(const [], 0, along: edges.first);
+      expect(m.error, isNull);
+      final f = m.part.flanges.single;
+      expect(f.startInset, 0);
+      expect(
+        160 - f.endInset,
+        closeTo((edges.first.end - edges.first.start).length, 1e-9),
+      );
+      m.addHem(const [], 0, along: edges.last);
+      expect(m.error, isNull);
+      expect(m.part.flanges.last.startInset, closeTo(edges.last.from, 1e-9));
+      expect(m.part.flanges.last.endInset, 0);
+      expect(m.flat.problems, isEmpty);
+      // One line each in the bend table.
+      expect([
+        for (final b in m.flat.bends) m.stepOfBend(b).shape.runtimeType,
+      ], unorderedEquals([FoldShape, FlangeShape, FlangeShape]));
+      m.mesh();
+    });
+
+    testWidgets('are added from the toolbar and changed in the list', (
+      t,
+    ) async {
+      setWindow(t, const Size(1280, 1400));
+      final m = _model();
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'tray',
+            onOpen: (_) {},
+            onPlace: (_) {},
+            onDraw: (_, _) {},
+          ),
+        ),
+      );
+      await settle(t);
+      // The part and the bend table have some of the same names.
+      Finder inList(Finder of) =>
+          find.descendant(of: find.byType(SheetHistoryList), matching: of);
+      Future<void> enter(String label, String value) async {
+        final row = find.ancestor(
+          of: inList(find.text(label)),
+          matching: find.byType(Row),
+        );
+        await t.enterText(
+          find.descendant(of: row, matching: find.byType(TextField)).first,
+          value,
+        );
+        await t.testTextInput.receiveAction(TextInputAction.done);
+        await settle(t);
+        expect(m.error, isNull, reason: label);
+      }
+
+      await t.tap(find.text('Add bend'));
+      await settle(t);
+      final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+      view.selected = view.edges[1];
+      await settle(t);
+      // In the list and in the bend table.
+      expect(find.text('Bend 1'), findsNWidgets(2));
+      await enter('Distance from edge', '40');
+      await enter('Rotation', '10');
+      await enter('Angle', '60');
+      await enter('Bend radius', '3');
+      await t.tap(find.text('Up'));
+      await settle(t);
+      await t.tap(find.text('Down').last);
+      await settle(t);
+      await t.tap(find.byType(Switch));
+      await settle(t);
+      final f = m.part.folds.single;
+      expect((f.edge, f.distance, f.radius), (1, 40, 3));
+      expect(f.rotation, closeTo(0.17453, 1e-5));
+      expect(f.angle, closeTo(1.04720, 1e-5));
+      expect((f.down, f.unbent), (true, true));
+      await feature(t, 'Bend 1', 'Delete');
+      expect(m.part.folds, isEmpty);
     });
   });
 

@@ -99,6 +99,18 @@ void main() {
     );
   });
 
+  test('a bend across the base stays when the profile changes', () {
+    final (s, _) = run([(0, 0), (100, 0), (100, 30)]);
+    final p = fold(s);
+    // The side across from the wall.
+    final edge = (p.flanges.single.edge + 2) % 4;
+    final bent = p.addFold(SheetFold(edge: edge, distance: 25));
+    final next = bent.withProfile(width: 120);
+    expect(next.folds.single.distance, 25);
+    expect(next.flatPattern().bends, hasLength(2));
+    expect(next.mesh().isClosed, isTrue);
+  });
+
   test('a dimension on the profile changes the part, extras stay', () {
     var (s, lines) = run([(0, 40), (0, 0), (100, 0), (100, 30)]);
     final int size0;

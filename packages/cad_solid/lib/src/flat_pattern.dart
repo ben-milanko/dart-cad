@@ -36,6 +36,7 @@ class FlatForm {
 class FlatBend {
   const FlatBend({
     required this.path,
+    this.fold,
     required this.start,
     required this.end,
     required this.angle,
@@ -47,6 +48,9 @@ class FlatBend {
 
   /// Which flange it belongs to, as in `SheetMetalPart`.
   final List<int> path;
+
+  /// Which bend across that piece it is; null for the flange's own.
+  final int? fold;
 
   /// The bend's centre line.
   final CadVec3 start, end;
