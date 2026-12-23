@@ -24,8 +24,9 @@ bool _radial(CadDimension d) =>
     d.kind == CadDimensionKind.radius || d.kind == CadDimensionKind.diameter;
 
 /// [d] attached to those of [objects] that have a point where one of its is,
-/// so that it follows them. Where several do, as at a corner, one that has
-/// more of its points comes first, then the one drawn last. With [along],
+/// so that it follows them. Where several do, as at a corner, an end comes
+/// before the middle of something, then one that has more of its points, then
+/// the one drawn last. With [along],
 /// lying anywhere on an object is enough.
 CadDimension attachDimension(
   CadDimension d,
@@ -54,8 +55,12 @@ CadDimension attachDimension(
   for (var i = 0; i < links.length; i++) {
     var most = -1;
     for (final f in found) {
-      if (f[i] case final l? when points(f, i) > most) {
-        most = points(f, i);
+      final l = f[i];
+      if (l == null) continue;
+      final end = l.at != CadLinkPoint.middle && l.at != CadLinkPoint.along;
+      final rank = points(f, i) + (end ? d.points.length : 0);
+      if (rank > most) {
+        most = rank;
         links[i] = l;
       }
     }
