@@ -32,14 +32,19 @@ class CadContextMenuState extends State<CadContextMenu> {
     _menu.open(position: box.globalToLocal(global));
   }
 
+  /// Lets go of what the menu was for, unless it only closed to open again
+  /// for another right-click.
+  void _closed() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (mounted && !isOpen) _items = const [];
+  });
+
   @override
   Widget build(BuildContext context) {
     final make = widget.items;
     return MenuAnchor(
       controller: _menu,
       consumeOutsideTap: true,
-      // Lets go of what the menu was for.
-      onClose: () => _items = const [],
+      onClose: _closed,
       menuChildren: _items,
       child: make == null
           ? widget.child

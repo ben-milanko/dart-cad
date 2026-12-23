@@ -161,6 +161,10 @@ class _CadLayerListState extends State<CadLayerList> {
                         ),
                       )
                     : ListView.builder(
+                        // Those out of sight would hold up the panel.
+                        scrollCacheExtent: sizes.dense
+                            ? const ScrollCacheExtent.pixels(0)
+                            : null,
                         itemCount: layers.length,
                         itemBuilder: (context, i) =>
                             _LayerRow(controller: c, name: layers[i]),
@@ -440,175 +444,180 @@ class _LayerRowState extends State<_LayerRow> {
     final frozen = c.isLayerFrozen(name);
     final sizes = CadDensity.of(context);
     final s = cadL10n(context);
-    return CadContextMenu(
-      items: () => _items(context),
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: InkWell(
-          // With a mouse each state has its own button.
-          onTap: sizes.dense ? null : () => c.setLayerVisible(name, !visible),
-          onLongPress: () => c.soloLayer(name),
-          child: Container(
-            constraints: BoxConstraints(minHeight: sizes.dense ? sizes.row : 0),
-            color: current && sizes.dense ? _currentColor(theme) : null,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: _under(
-              [
-                _State(
-                  icon: Icons.center_focus_strong,
-                  tooltip: s.showOnlyThisLayer,
-                  on: true,
-                  onTap: () => c.soloLayer(name),
-                ),
-                if (c.editable)
-                  _options(
-                    (toggle) => _State(
-                      icon: Icons.more_vert,
-                      tooltip: s.layerOptions,
-                      on: true,
-                      onTap: toggle,
-                    ),
-                  ),
-              ],
-              current: current,
-              row: Row(
-                children: [
-                  if (sizes.dense) ...[
-                    _State(
-                      icon: Icons.check,
-                      tooltip: current
-                          ? s.currentLayerTooltip
-                          : s.makeLayerCurrent,
-                      on: current,
-                      faint: _hover ? 0.4 : 0,
-                      color: theme.colorScheme.primary,
-                      onTap: c.editable ? () => c.currentLayer = name : null,
-                    ),
-                    _State(
-                      icon: visible
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      tooltip: s.undoLayerVisibility,
-                      on: visible,
-                      onTap: () => c.setLayerVisible(name, !visible),
-                    ),
-                    if (c.editable) ...[
-                      _State(
-                        icon: frozen ? Icons.ac_unit : Icons.wb_sunny_outlined,
-                        tooltip: frozen ? s.thawLayer : s.freezeLayer,
-                        on: frozen,
-                        onTap: current && !frozen
-                            ? null
-                            : () => c.setLayerFrozen(name, !frozen),
-                      ),
-                      _State(
-                        icon: locked ? Icons.lock_outline : Icons.lock_open,
-                        tooltip: locked ? s.unlockLayer : s.lockLayer,
-                        on: locked,
-                        onTap: () => c.setLayerLocked(name, !locked),
-                      ),
-                    ],
-                    const SizedBox(width: 4),
-                  ] else
-                    Checkbox(
-                      value: visible,
-                      onChanged: (v) => c.setLayerVisible(name, v ?? true),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: layer?.uiColor ?? const Color(0xFFFFFFFF),
-                      borderRadius: BorderRadius.circular(2),
-                      border: Border.all(color: theme.colorScheme.outline),
-                    ),
-                  ),
-                  SizedBox(width: sizes.dense ? 6 : 10),
-                  Expanded(
-                    // Makes the layer current, as in AutoCAD. Only here, as
-                    // the buttons would wait to see if a second click comes.
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onDoubleTap: sizes.dense && c.editable
-                          ? () => c.currentLayer = name
-                          : null,
-                      child: Tooltip(
-                        message: name,
-                        waitDuration: const Duration(milliseconds: 600),
-                        // Long-press solos the layer on touch screens.
-                        triggerMode: TooltipTriggerMode.manual,
-                        child: Text(
-                          name,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: current ? FontWeight.w700 : null,
-                            color: visible
-                                ? null
-                                : theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.5,
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (current && !sizes.dense)
-                    Tooltip(
-                      message: s.currentLayerTooltip,
-                      child: Icon(
-                        Icons.check_circle,
-                        size: 16,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  if (locked && !sizes.dense)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Tooltip(
-                        message: s.lockedLayerTooltip,
-                        child: Icon(
-                          Icons.lock_outline,
-                          size: 16,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  if (frozen && !sizes.dense)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Tooltip(
-                        message: s.frozenLayerTooltip,
-                        child: Icon(
-                          Icons.ac_unit,
-                          size: 16,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  if (!sizes.dense) ...[
-                    Opacity(
-                      opacity: _hover ? 1 : 0,
-                      child: IconButton(
-                        tooltip: s.showOnlyThisLayer,
-                        icon: const Icon(Icons.center_focus_strong, size: 18),
-                        visualDensity: sizes.tight,
-                        onPressed: () => c.soloLayer(name),
-                      ),
-                    ),
-                    if (c.editable)
-                      _options(
-                        (toggle) => IconButton(
-                          tooltip: s.layerOptions,
-                          icon: const Icon(Icons.more_vert, size: 18),
-                          visualDensity: sizes.tight,
-                          onPressed: toggle,
-                        ),
-                      ),
-                  ],
-                ],
+    // A drawing can have many layers in sight, and all are built when the
+    // panel comes to the front. So the menu is the list's, and with a mouse
+    // only the row it is on has tips and highlights.
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: InkWell(
+        onSecondaryTapUp: (d) => context
+            .findAncestorStateOfType<CadContextMenuState>()
+            ?.open(d.globalPosition, _items(context)),
+        // With a mouse each state has its own button.
+        onTap: sizes.dense ? null : () => c.setLayerVisible(name, !visible),
+        onLongPress: () => c.soloLayer(name),
+        child: Container(
+          constraints: BoxConstraints(minHeight: sizes.dense ? sizes.row : 0),
+          color: current && sizes.dense ? _currentColor(theme) : null,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _under(
+            [
+              _State(
+                icon: Icons.center_focus_strong,
+                tooltip: s.showOnlyThisLayer,
+                on: true,
+                onTap: () => c.soloLayer(name),
               ),
+              if (c.editable)
+                _options(
+                  (toggle) => _State(
+                    icon: Icons.more_vert,
+                    tooltip: s.layerOptions,
+                    on: true,
+                    onTap: toggle,
+                  ),
+                ),
+            ],
+            current: current,
+            row: Row(
+              children: [
+                if (sizes.dense) ...[
+                  _State(
+                    live: _hover,
+                    icon: Icons.check,
+                    tooltip: current
+                        ? s.currentLayerTooltip
+                        : s.makeLayerCurrent,
+                    on: current,
+                    faint: _hover ? 0.4 : 0,
+                    color: theme.colorScheme.primary,
+                    onTap: c.editable ? () => c.currentLayer = name : null,
+                  ),
+                  _State(
+                    live: _hover,
+                    icon: visible
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    tooltip: s.undoLayerVisibility,
+                    on: visible,
+                    onTap: () => c.setLayerVisible(name, !visible),
+                  ),
+                  if (c.editable) ...[
+                    _State(
+                      live: _hover,
+                      icon: frozen ? Icons.ac_unit : Icons.wb_sunny_outlined,
+                      tooltip: frozen ? s.thawLayer : s.freezeLayer,
+                      on: frozen,
+                      onTap: current && !frozen
+                          ? null
+                          : () => c.setLayerFrozen(name, !frozen),
+                    ),
+                    _State(
+                      live: _hover,
+                      icon: locked ? Icons.lock_outline : Icons.lock_open,
+                      tooltip: locked ? s.unlockLayer : s.lockLayer,
+                      on: locked,
+                      onTap: () => c.setLayerLocked(name, !locked),
+                    ),
+                  ],
+                  const SizedBox(width: 4),
+                ] else
+                  Checkbox(
+                    value: visible,
+                    onChanged: (v) => c.setLayerVisible(name, v ?? true),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: layer?.uiColor ?? const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: theme.colorScheme.outline),
+                  ),
+                ),
+                SizedBox(width: sizes.dense ? 6 : 10),
+                Expanded(
+                  // Makes the layer current, as in AutoCAD. Only here, as
+                  // the buttons would wait to see if a second click comes.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onDoubleTap: sizes.dense && c.editable
+                        ? () => c.currentLayer = name
+                        : null,
+                    child: _Tip(
+                      on: _hover || !sizes.dense,
+                      name: name,
+                      child: Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: current ? FontWeight.w700 : null,
+                          color: visible
+                              ? null
+                              : theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.5,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (current && !sizes.dense)
+                  Tooltip(
+                    message: s.currentLayerTooltip,
+                    child: Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                if (locked && !sizes.dense)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Tooltip(
+                      message: s.lockedLayerTooltip,
+                      child: Icon(
+                        Icons.lock_outline,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                if (frozen && !sizes.dense)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Tooltip(
+                      message: s.frozenLayerTooltip,
+                      child: Icon(
+                        Icons.ac_unit,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                if (!sizes.dense) ...[
+                  Opacity(
+                    opacity: _hover ? 1 : 0,
+                    child: IconButton(
+                      tooltip: s.showOnlyThisLayer,
+                      icon: const Icon(Icons.center_focus_strong, size: 18),
+                      visualDensity: sizes.tight,
+                      onPressed: () => c.soloLayer(name),
+                    ),
+                  ),
+                  if (c.editable)
+                    _options(
+                      (toggle) => IconButton(
+                        tooltip: s.layerOptions,
+                        icon: const Icon(Icons.more_vert, size: 18),
+                        visualDensity: sizes.tight,
+                        onPressed: toggle,
+                      ),
+                    ),
+                ],
+              ],
             ),
           ),
         ),
@@ -626,6 +635,7 @@ class _State extends StatelessWidget {
     required this.onTap,
     this.faint = 0.4,
     this.color,
+    this.live = true,
   });
 
   final IconData icon;
@@ -637,24 +647,55 @@ class _State extends StatelessWidget {
   final double faint;
   final Color? color;
 
+  /// Whether the pointer is near enough for its tip and highlight.
+  final bool live;
+
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: InkWell(
-      canRequestFocus: false,
-      onTap: onTap,
-      child: SizedBox.square(
-        dimension: 20,
-        child: Icon(
-          icon,
-          size: 14,
-          color: (color ?? Theme.of(context).colorScheme.onSurface).withValues(
-            alpha: on ? 1 : faint,
-          ),
+  Widget build(BuildContext context) {
+    final icon = SizedBox.square(
+      dimension: 20,
+      child: Icon(
+        this.icon,
+        size: 14,
+        color: (color ?? Theme.of(context).colorScheme.onSurface).withValues(
+          alpha: on ? 1 : faint,
         ),
       ),
-    ),
-  );
+    );
+    return live
+        ? Tooltip(
+            message: tooltip,
+            child: InkWell(canRequestFocus: false, onTap: onTap, child: icon),
+          )
+        : Semantics(
+            tooltip: tooltip,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: icon,
+            ),
+          );
+  }
+}
+
+/// The whole of a [name] that may be cut off, when it is [on].
+class _Tip extends StatelessWidget {
+  const _Tip({required this.on, required this.name, required this.child});
+
+  final bool on;
+  final String name;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => on
+      ? Tooltip(
+          message: name,
+          waitDuration: const Duration(milliseconds: 600),
+          // Long-press solos the layer on touch screens.
+          triggerMode: TooltipTriggerMode.manual,
+          child: child,
+        )
+      : child;
 }
 
 /// A widget of its own so that looking for objects on the layer waits
