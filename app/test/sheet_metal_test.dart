@@ -964,6 +964,71 @@ void main() {
     expect(keepsParts(CadDrawing(format: CadFormat.dgnV8)), isFalse);
   });
 
+  testWidgets("another program's steps are changed one by one", (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      holes: [rectangleLoop(20, 20, 10, 10), rectangleLoop(60, 20, 10, 10)],
+      flanges: const [SheetFlange(edge: 1, length: 20, angle: math.pi / 2)],
+    );
+    CadLine side(double x) =>
+        CadLine(_props, start: CadVec3(x, 20, 2), end: CadVec3(x + 10, 20, 2));
+    final solid = CadBlock(
+      '*U1',
+      readSurfaces: () => _solid(part, Frame3.world),
+      readHistory: () => [
+        const CadFeature(name: 'Sheet metal', kind: CadFeatureKind.sheet),
+        CadFeature(
+          name: 'Cutout (7)',
+          kind: CadFeatureKind.cutout,
+          edges: [side(20), side(60)],
+        ),
+        const CadFeature(
+          name: 'Bend by edge (2)',
+          kind: CadFeatureKind.bend,
+          sizes: [CadFeatureSize('Radius', 2, expression: 't')],
+        ),
+        const CadFeature(name: 'Fillet', kind: CadFeatureKind.fillet),
+      ],
+    );
+    const insert = CadInsert(_props, block: '*U1', position: CadVec3(5, 6, 7));
+    c.session.redefine([solid]);
+    c.addEntities([insert]);
+    c.select([insert]);
+    c.runCommand('SM');
+    await settle(t);
+    final tops = [
+      for (final name in [
+        'Sheet metal',
+        'Cutout (7) (2)',
+        'Bend by edge (2)',
+        'Fillet',
+      ])
+        t.getTopLeft(find.text(name).last).dy,
+    ];
+    expect(tops, [...tops]..sort());
+
+    await feature(t, 'Cutout (7)', 'Suppress');
+    await t.pageBack();
+    await leave(t);
+    final made = partsOf(c.drawing).single.$2;
+    expect(made.sheetMetal!.holes, isEmpty);
+    expect(made.sheetMetal!.flanges, hasLength(1));
+    // It is all still there when the part is opened again.
+    c.runCommand('SM');
+    await settle(t);
+    await feature(t, 'Cutout (7)', 'Unsuppress');
+    await t.pageBack();
+    await leave(t);
+    final again = partsOf(c.drawing).single.$2;
+    expect(again.sheetMetal!.holes, hasLength(2));
+    expect(
+      [for (final s in again.sheetHistory!.steps) s.name],
+      ['Sheet metal', 'Cutout (7)', 'Cutout (7)', 'Bend by edge (2)', 'Fillet'],
+    );
+  });
+
   testWidgets("another program's solid is changed where it stands", (t) async {
     final c = await newDrawing(t, size: const Size(1400, 2400));
     final part = SheetMetalPart(
