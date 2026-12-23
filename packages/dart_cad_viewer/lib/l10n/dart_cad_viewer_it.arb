@@ -741,5 +741,10 @@
   "promptBreakStart": "Specificare l’inizio dell’interruzione",
   "promptBreakEnd": "Specificare la fine dell’interruzione",
   "noteBreakTooShort": "L’interruzione è troppo corta per omettere qualcosa",
-  "keywordRestoreView": "Ripristina"
+  "keywordRestoreView": "Ripristina",
+  "commandViewUpdate": "Aggiorna viste",
+  "helpViewUpdate": "Ridisegna le viste 2D dopo la modifica delle parti",
+  "promptUpdateViews": "Selezionare viste 2D o premere Invio per tutte",
+  "noteViewsUpdated": "Le viste sono aggiornate",
+  "noteViewsKept": "Le viste di parti che non esistono più sono rimaste com’erano. Le altre sono aggiornate."
 }

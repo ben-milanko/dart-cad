@@ -2616,4 +2616,22 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Ripristina';
+
+  @override
+  String get commandViewUpdate => 'Aggiorna viste';
+
+  @override
+  String get helpViewUpdate =>
+      'Ridisegna le viste 2D dopo la modifica delle parti';
+
+  @override
+  String get promptUpdateViews =>
+      'Selezionare viste 2D o premere Invio per tutte';
+
+  @override
+  String get noteViewsUpdated => 'Le viste sono aggiornate';
+
+  @override
+  String get noteViewsKept =>
+      'Le viste di parti che non esistono più sono rimaste com’erano. Le altre sono aggiornate.';
 }

@@ -2596,4 +2596,22 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Herstellen';
+
+  @override
+  String get commandViewUpdate => 'Aanzichten bijwerken';
+
+  @override
+  String get helpViewUpdate =>
+      '2D-aanzichten opnieuw tekenen nadat onderdelen zijn gewijzigd';
+
+  @override
+  String get promptUpdateViews =>
+      'Selecteer 2D-aanzichten of druk op Enter voor alle';
+
+  @override
+  String get noteViewsUpdated => 'De aanzichten zijn bijgewerkt';
+
+  @override
+  String get noteViewsKept =>
+      'Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt.';
 }

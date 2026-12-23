@@ -2554,4 +2554,22 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Khôi phục';
+
+  @override
+  String get commandViewUpdate => 'Cập nhật hình chiếu';
+
+  @override
+  String get helpViewUpdate =>
+      'Vẽ lại các hình chiếu 2D sau khi chi tiết thay đổi';
+
+  @override
+  String get promptUpdateViews =>
+      'Chọn các hình chiếu 2D hoặc nhấn Enter để chọn tất cả';
+
+  @override
+  String get noteViewsUpdated => 'Các hình chiếu đã được cập nhật';
+
+  @override
+  String get noteViewsKept =>
+      'Hình chiếu của các chi tiết không còn nữa được giữ nguyên. Các hình khác đã được cập nhật.';
 }

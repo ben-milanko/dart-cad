@@ -741,5 +741,10 @@
   "promptBreakStart": "Określ początek przerwania",
   "promptBreakEnd": "Określ koniec przerwania",
   "noteBreakTooShort": "Przerwanie jest za krótkie, aby cokolwiek pominąć",
-  "keywordRestoreView": "Przywróć"
+  "keywordRestoreView": "Przywróć",
+  "commandViewUpdate": "Zaktualizuj widoki",
+  "helpViewUpdate": "Narysuj widoki 2D ponownie po zmianie części",
+  "promptUpdateViews": "Wybierz widoki 2D lub naciśnij Enter, aby wybrać wszystkie",
+  "noteViewsUpdated": "Widoki są aktualne",
+  "noteViewsKept": "Widoki części, których już nie ma, pozostawiono bez zmian. Pozostałe są aktualne."
 }

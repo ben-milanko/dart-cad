@@ -2506,4 +2506,21 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'คืนค่า';
+
+  @override
+  String get commandViewUpdate => 'อัปเดตมุมมอง';
+
+  @override
+  String get helpViewUpdate => 'เขียนมุมมอง 2D ใหม่หลังจากชิ้นส่วนเปลี่ยนแปลง';
+
+  @override
+  String get promptUpdateViews =>
+      'เลือกมุมมอง 2D หรือกด Enter เพื่อเลือกทั้งหมด';
+
+  @override
+  String get noteViewsUpdated => 'มุมมองเป็นปัจจุบันแล้ว';
+
+  @override
+  String get noteViewsKept =>
+      'มุมมองของชิ้นส่วนที่ไม่มีแล้วถูกคงไว้ตามเดิม ส่วนมุมมองอื่นเป็นปัจจุบันแล้ว';
 }

@@ -741,5 +741,10 @@
   "promptBreakStart": "Geef op waar de onderbreking begint",
   "promptBreakEnd": "Geef op waar de onderbreking eindigt",
   "noteBreakTooShort": "De onderbreking is te kort om iets weg te laten",
-  "keywordRestoreView": "Herstellen"
+  "keywordRestoreView": "Herstellen",
+  "commandViewUpdate": "Aanzichten bijwerken",
+  "helpViewUpdate": "2D-aanzichten opnieuw tekenen nadat onderdelen zijn gewijzigd",
+  "promptUpdateViews": "Selecteer 2D-aanzichten of druk op Enter voor alle",
+  "noteViewsUpdated": "De aanzichten zijn bijgewerkt",
+  "noteViewsKept": "Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt."
 }

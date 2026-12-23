@@ -741,5 +741,10 @@
   "promptBreakStart": "बताएँ कि विराम कहाँ शुरू हो",
   "promptBreakEnd": "बताएँ कि विराम कहाँ समाप्त हो",
   "noteBreakTooShort": "विराम इतना छोटा है कि कुछ नहीं छूटेगा",
-  "keywordRestoreView": "पुनर्स्थापित करें"
+  "keywordRestoreView": "पुनर्स्थापित करें",
+  "commandViewUpdate": "दृश्य अपडेट करें",
+  "helpViewUpdate": "पुर्ज़े बदलने के बाद 2D दृश्य फिर से बनाएँ",
+  "promptUpdateViews": "2D दृश्य चुनें, या सभी के लिए Enter दबाएँ",
+  "noteViewsUpdated": "दृश्य अप टू डेट हैं",
+  "noteViewsKept": "जो पुर्ज़े अब नहीं हैं, उनके दृश्य वैसे ही छोड़ दिए गए। बाकी अप टू डेट हैं।"
 }

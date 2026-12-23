@@ -741,5 +741,10 @@
   "promptBreakStart": "Укажіть початок розриву",
   "promptBreakEnd": "Укажіть кінець розриву",
   "noteBreakTooShort": "Розрив закороткий, щоб щось прибрати",
-  "keywordRestoreView": "Відновити"
+  "keywordRestoreView": "Відновити",
+  "commandViewUpdate": "Оновити вигляди",
+  "helpViewUpdate": "Накреслити 2D-вигляди знову після зміни деталей",
+  "promptUpdateViews": "Виберіть 2D-вигляди або натисніть Enter, щоб вибрати всі",
+  "noteViewsUpdated": "Вигляди оновлено",
+  "noteViewsKept": "Вигляди деталей, яких більше немає, залишено без змін. Решту оновлено."
 }

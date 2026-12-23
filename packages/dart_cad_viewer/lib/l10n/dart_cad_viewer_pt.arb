@@ -741,5 +741,10 @@
   "promptBreakStart": "Especifique o início da interrupção",
   "promptBreakEnd": "Especifique o fim da interrupção",
   "noteBreakTooShort": "A interrupção é curta demais para omitir algo",
-  "keywordRestoreView": "Restaurar"
+  "keywordRestoreView": "Restaurar",
+  "commandViewUpdate": "Atualizar vistas",
+  "helpViewUpdate": "Desenhar as vistas 2D novamente após alterar as peças",
+  "promptUpdateViews": "Selecione vistas 2D ou pressione Enter para todas",
+  "noteViewsUpdated": "As vistas estão atualizadas",
+  "noteViewsKept": "As vistas de peças que não existem mais ficaram como estavam. As outras estão atualizadas."
 }

@@ -2457,6 +2457,21 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => '恢复';
+
+  @override
+  String get commandViewUpdate => '更新视图';
+
+  @override
+  String get helpViewUpdate => '零件更改后重新绘制二维视图';
+
+  @override
+  String get promptUpdateViews => '选择二维视图，或按 Enter 键选择全部';
+
+  @override
+  String get noteViewsUpdated => '视图已是最新';
+
+  @override
+  String get noteViewsKept => '已不存在的零件的视图保持原样，其他视图已是最新。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4908,4 +4923,19 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordRestoreView => '還原';
+
+  @override
+  String get commandViewUpdate => '更新視圖';
+
+  @override
+  String get helpViewUpdate => '零件變更後重新繪製 2D 視圖';
+
+  @override
+  String get promptUpdateViews => '選取 2D 視圖，或按 Enter 鍵選取全部';
+
+  @override
+  String get noteViewsUpdated => '視圖已是最新';
+
+  @override
+  String get noteViewsKept => '已不存在的零件的視圖保持原樣，其他視圖已是最新。';
 }

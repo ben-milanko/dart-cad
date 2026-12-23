@@ -741,5 +741,10 @@
   "promptBreakStart": "省略の開始位置を指定",
   "promptBreakEnd": "省略の終了位置を指定",
   "noteBreakTooShort": "省略するには短すぎます",
-  "keywordRestoreView": "元に戻す"
+  "keywordRestoreView": "元に戻す",
+  "commandViewUpdate": "ビューを更新",
+  "helpViewUpdate": "パーツの変更後に 2D ビューを描き直す",
+  "promptUpdateViews": "2D ビューを選択するか、Enter キーですべてを選択",
+  "noteViewsUpdated": "ビューは最新です",
+  "noteViewsKept": "なくなったパーツのビューはそのまま残しました。ほかのビューは最新です。"
 }

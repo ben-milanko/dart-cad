@@ -2462,4 +2462,19 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => '복원';
+
+  @override
+  String get commandViewUpdate => '뷰 업데이트';
+
+  @override
+  String get helpViewUpdate => '부품 변경 후 2D 뷰 다시 그리기';
+
+  @override
+  String get promptUpdateViews => '2D 뷰를 선택하거나 Enter 키를 눌러 모두 선택';
+
+  @override
+  String get noteViewsUpdated => '뷰가 최신 상태입니다';
+
+  @override
+  String get noteViewsKept => '없어진 부품의 뷰는 그대로 두었습니다. 나머지는 최신 상태입니다.';
 }

@@ -2566,4 +2566,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Pulihkan';
+
+  @override
+  String get commandViewUpdate => 'Perbarui tampak';
+
+  @override
+  String get helpViewUpdate => 'Gambar ulang tampak 2D setelah bagian diubah';
+
+  @override
+  String get promptUpdateViews =>
+      'Pilih tampak 2D, atau tekan Enter untuk semuanya';
+
+  @override
+  String get noteViewsUpdated => 'Tampak sudah diperbarui';
+
+  @override
+  String get noteViewsKept =>
+      'Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui.';
 }
