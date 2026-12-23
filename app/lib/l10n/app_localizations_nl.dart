@@ -2709,4 +2709,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get shellRemove => 'Weer opvullen';
+
+  @override
+  String get propDensity => 'Dichtheid (g/cm³)';
+
+  @override
+  String get propWeight => 'Gewicht (kg)';
 }

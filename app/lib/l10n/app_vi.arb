@@ -762,5 +762,7 @@
   "solidPulled": "Mặt kéo ra",
   "solidPushed": "Mặt đẩy vào",
   "cutViewOff": "Ngừng cắt mở",
-  "shellRemove": "Lấp đầy lại"
+  "shellRemove": "Lấp đầy lại",
+  "propDensity": "KL riêng (g/cm³)",
+  "propWeight": "Khối lượng (kg)"
 }

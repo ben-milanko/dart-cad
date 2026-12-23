@@ -2987,4 +2987,99 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Kapalı';
+
+  @override
+  String get commandMaterial => 'Malzeme';
+
+  @override
+  String get helpMaterial =>
+      'Parçaların neden yapıldığını belirt, görünüm ve ağırlık için';
+
+  @override
+  String get promptMaterialParts => 'Parçaları seçin';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Malzeme seçin, şu an $material';
+  }
+
+  @override
+  String get promptMaterial => 'Malzeme seçin';
+
+  @override
+  String get promptMaterialName => 'Malzemenin adını yazın';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Yoğunluğunu g/cm³ olarak yazın <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Yüzeyin parlaklığını seçin';
+
+  @override
+  String get noteMaterialNone =>
+      'Bunların hiçbiri malzemesi olabilen bir parça değil.';
+
+  @override
+  String get noteMaterialDensity => 'Yoğunluk sıfırdan büyük olmalıdır.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Ağırlık: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Diğer';
+
+  @override
+  String get keywordNone => 'Yok';
+
+  @override
+  String get keywordFinish => 'Yüzey';
+
+  @override
+  String get materialSteel => 'Çelik';
+
+  @override
+  String get materialStainless => 'Paslanmaz çelik';
+
+  @override
+  String get materialGalvanized => 'Galvanizli çelik';
+
+  @override
+  String get materialPainted => 'Boyalı çelik';
+
+  @override
+  String get materialAluminum => 'Alüminyum';
+
+  @override
+  String get materialBrass => 'Pirinç';
+
+  @override
+  String get materialCopper => 'Bakır';
+
+  @override
+  String get materialPlastic => 'Plastik';
+
+  @override
+  String get materialRubber => 'Kauçuk';
+
+  @override
+  String get materialWood => 'Ahşap';
+
+  @override
+  String get finishPlain => 'Sade';
+
+  @override
+  String get finishMatte => 'Mat';
+
+  @override
+  String get finishGlossy => 'Parlak';
+
+  @override
+  String get finishBrushed => 'Fırçalanmış';
+
+  @override
+  String get finishPolished => 'Cilalı';
 }

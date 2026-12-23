@@ -3003,4 +3003,99 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Tertutup';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Tentukan bahan komponen, untuk tampilan dan beratnya';
+
+  @override
+  String get promptMaterialParts => 'Pilih komponen';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Pilih material, sekarang $material';
+  }
+
+  @override
+  String get promptMaterial => 'Pilih material';
+
+  @override
+  String get promptMaterialName => 'Ketik nama material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Ketik massa jenis dalam g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Pilih kilap permukaan';
+
+  @override
+  String get noteMaterialNone =>
+      'Tidak ada yang merupakan komponen yang bisa diberi material.';
+
+  @override
+  String get noteMaterialDensity => 'Massa jenis harus di atas nol.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Berat: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Lainnya';
+
+  @override
+  String get keywordNone => 'Tidak ada';
+
+  @override
+  String get keywordFinish => 'Permukaan';
+
+  @override
+  String get materialSteel => 'Baja';
+
+  @override
+  String get materialStainless => 'Baja tahan karat';
+
+  @override
+  String get materialGalvanized => 'Baja galvanis';
+
+  @override
+  String get materialPainted => 'Baja dicat';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Kuningan';
+
+  @override
+  String get materialCopper => 'Tembaga';
+
+  @override
+  String get materialPlastic => 'Plastik';
+
+  @override
+  String get materialRubber => 'Karet';
+
+  @override
+  String get materialWood => 'Kayu';
+
+  @override
+  String get finishPlain => 'Biasa';
+
+  @override
+  String get finishMatte => 'Doff';
+
+  @override
+  String get finishGlossy => 'Mengilap';
+
+  @override
+  String get finishBrushed => 'Disikat';
+
+  @override
+  String get finishPolished => 'Dipoles';
 }

@@ -762,5 +762,7 @@
   "solidPulled": "Вытянутая грань",
   "solidPushed": "Вдавленная грань",
   "cutViewOff": "Убрать разрез",
-  "shellRemove": "Снова заполнить"
+  "shellRemove": "Снова заполнить",
+  "propDensity": "Плотность (г/см³)",
+  "propWeight": "Масса (кг)"
 }

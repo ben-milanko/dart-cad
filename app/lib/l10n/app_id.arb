@@ -762,5 +762,7 @@
   "solidPulled": "Muka ditarik",
   "solidPushed": "Muka didorong",
   "cutViewOff": "Berhenti memotong",
-  "shellRemove": "Isi kembali"
+  "shellRemove": "Isi kembali",
+  "propDensity": "Massa jenis (g/cm³)",
+  "propWeight": "Berat (kg)"
 }

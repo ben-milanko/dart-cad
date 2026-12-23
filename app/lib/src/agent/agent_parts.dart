@@ -41,6 +41,7 @@ Map<String, Object?> describePart(PartSource part, {bool design = false}) => {
   if (part.name.isNotEmpty) 'name': part.name,
   if (part.material.isNotEmpty) 'material': part.material,
   'density': ?part.density,
+  'finish': ?part.look?.finish.name,
   'units': part.units.name,
   if (part.uses.isNotEmpty) 'made_from': part.uses,
   ...switch (part.kind) {

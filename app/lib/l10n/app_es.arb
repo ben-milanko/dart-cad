@@ -762,5 +762,7 @@
   "solidPulled": "Cara extraída",
   "solidPushed": "Cara empujada",
   "cutViewOff": "Dejar de cortar",
-  "shellRemove": "Volver a rellenar"
+  "shellRemove": "Volver a rellenar",
+  "propDensity": "Densidad (g/cm³)",
+  "propWeight": "Peso (kg)"
 }

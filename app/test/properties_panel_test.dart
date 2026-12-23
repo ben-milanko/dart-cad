@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/properties_panel.dart';
@@ -149,6 +150,79 @@ Future<void> _pick(WidgetTester t, String label, String item) async {
 }
 
 void main() {
+  testWidgets('parts are made of something, and weigh what that makes', (
+    t,
+  ) async {
+    PartSource box(double height) => PartSource.solids([
+      SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          SolidSize.length: 100,
+          SolidSize.width: 100,
+          SolidSize.height: height,
+        },
+      ),
+    ]);
+    final d = CadDrawing(
+      units: CadUnits.millimeters,
+      layers: const {'0': CadLayer('0')},
+      blocks: {'A': box(10).block('A')!, 'B': box(20).block('B')!},
+      modelSpace: const [
+        CadInsert(_p, block: 'A', position: CadVec3.zero),
+        CadInsert(_p, block: 'B', position: CadVec3(200, 0)),
+        CadLine(_p, start: CadVec3.zero, end: CadVec3(1, 1)),
+      ],
+    );
+    final c = await _pump(t, drawing: d);
+    PartSource part(String block) =>
+        PartSource.decode(c.drawing.block(block)!.source)!;
+    // The heading has the same word.
+    Future<void> make(String item) async {
+      final dd = find.byType(FilterDropdown<String>).last;
+      await t.ensureVisible(dd);
+      await t.tap(dd);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).first, item);
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+    }
+
+    final a = c.entities[0], b = c.entities[1];
+    c.select([a, c.entities[2]]);
+    await t.pump();
+    expect(find.text('Finish'), findsNothing);
+
+    c.select([a]);
+    await t.pump();
+    expect(find.text('Weight (kg)'), findsNothing);
+    await make('Aluminum');
+    expect(part('A').material, 'Aluminum');
+    expect(part('A').density, 2.7);
+    expect(find.text('0.27'), findsOneWidget);
+    await _submit(t, 'Density (g/cm³)', '2.8');
+    expect(find.text('0.28'), findsOneWidget);
+    await _submit(t, 'Density (g/cm³)', '-1');
+    expect(part('A').density, 2.8);
+    await _pick(t, 'Finish', 'Glossy');
+    expect(part('A').look!.finish, CadFinish.glossy);
+
+    // Two that differ, made of one that isn't in the list.
+    c.select([a, b]);
+    await t.pump();
+    expect(find.text('Density (g/cm³)'), findsNothing);
+    await make('Zinc');
+    expect(part('A').material, 'Zinc');
+    expect(part('B').material, 'Zinc');
+    expect(part('A').density, 2.8);
+    expect(part('B').density, isNull);
+    c.select([a]);
+    await t.pump();
+    expect(find.text('Zinc'), findsOneWidget);
+    await make('None');
+    expect(part('A').material, isEmpty);
+  });
+
   testWidgets('no selection sets the current layer', (t) async {
     final c = await _pump(t);
     expect(find.text('No selection'), findsOneWidget);

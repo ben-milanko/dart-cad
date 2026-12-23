@@ -223,6 +223,7 @@ PartSource remade(PartSource old, PartSource made, bool separate) => PartSource(
   name: old.name,
   material: old.material,
   density: old.density,
+  look: old.look,
   frame: old.frame,
 );
 

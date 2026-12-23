@@ -447,7 +447,17 @@ class AgentTools {
               'to take it away. They are set before sizes.',
         },
         'name': {'type': 'string'},
-        'material': {'type': 'string'},
+        'material': {
+          'type': 'string',
+          'description':
+              'A usual one, such as "Stainless steel", brings its density, '
+              'colour and finish.',
+        },
+        'finish': {
+          'type': 'string',
+          'enum': [for (final f in CadFinish.values) f.name],
+          'description': 'How the surface shines in the realistic style.',
+        },
         'density': {'type': 'number', 'description': 'In g/cm³.'},
         'design': {'type': 'object'},
         'kind': {
@@ -1224,9 +1234,14 @@ class AgentTools {
           ],
         );
       }
+      if (inputs['material'] case final String material) {
+        part = madeOfNamed(part, material);
+      }
+      if (CadFinish.named(inputs['finish'] as String?) case final finish?) {
+        part = finishedAs(part, finish);
+      }
       part = part.copyWith(
         name: inputs['name'] as String?,
-        material: inputs['material'] as String?,
         density: (inputs['density'] as num?)?.toDouble(),
       );
       final label = appL10n(w.context).editPart;

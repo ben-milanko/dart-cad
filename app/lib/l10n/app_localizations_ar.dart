@@ -2745,4 +2745,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shellRemove => 'ملؤه من جديد';
+
+  @override
+  String get propDensity => 'الكثافة (g/cm³)';
+
+  @override
+  String get propWeight => 'الوزن (kg)';
 }

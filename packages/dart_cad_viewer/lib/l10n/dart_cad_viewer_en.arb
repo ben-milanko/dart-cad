@@ -3949,5 +3949,136 @@
   "keywordClosed": "Closed",
   "@keywordClosed": {
     "description": "Option (SHELL): leave no face open, so that the hollow is closed all round."
+  },
+  "commandMaterial": "Material",
+  "@commandMaterial": {
+    "description": "Name of the MATERIAL command, which says what parts are made of. Also the heading and a row in the properties panel, and the label in Undo."
+  },
+  "helpMaterial": "Say what parts are made of, for their looks and weight",
+  "@helpMaterial": {
+    "description": "Command list: what MATERIAL does."
+  },
+  "promptMaterialParts": "Select parts",
+  "@promptMaterialParts": {
+    "description": "Command prompt (MATERIAL)."
+  },
+  "promptMaterialNow": "Choose a material, now {material}",
+  "@promptMaterialNow": {
+    "description": "Command prompt (MATERIAL). The material is what the parts are made of so far.",
+    "placeholders": {
+      "material": {
+        "type": "String"
+      }
+    }
+  },
+  "promptMaterial": "Choose a material",
+  "@promptMaterial": {
+    "description": "Command prompt (MATERIAL)."
+  },
+  "promptMaterialName": "Type the name of the material",
+  "@promptMaterialName": {
+    "description": "Command prompt (MATERIAL), for one that is not in the list."
+  },
+  "promptMaterialDensity": "Type its density in g/cm³ <{density}>",
+  "@promptMaterialDensity": {
+    "description": "Command prompt (MATERIAL). The density is what Enter takes.",
+    "placeholders": {
+      "density": {
+        "type": "String"
+      }
+    }
+  },
+  "promptMaterialFinish": "Choose how the surface shines",
+  "@promptMaterialFinish": {
+    "description": "Command prompt (MATERIAL), for how the surface throws light back."
+  },
+  "noteMaterialNone": "None of these is a part that can have a material.",
+  "@noteMaterialNone": {
+    "description": "Note (MATERIAL) when nothing selected is a part."
+  },
+  "noteMaterialDensity": "A density has to be above zero.",
+  "@noteMaterialDensity": {
+    "description": "Note (MATERIAL) when the density typed is not above zero."
+  },
+  "noteMaterialMass": "Weight: {mass} kg",
+  "@noteMaterialMass": {
+    "description": "Note (MATERIAL): what the parts weigh together.",
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordOther": "Other",
+  "@keywordOther": {
+    "description": "Option (MATERIAL): a material that is not in the list. Also a button."
+  },
+  "keywordNone": "None",
+  "@keywordNone": {
+    "description": "Option (MATERIAL): no material. Also a button."
+  },
+  "keywordFinish": "Finish",
+  "@keywordFinish": {
+    "description": "Option (MATERIAL) and row in the properties panel: how the surface throws light back."
+  },
+  "materialSteel": "Steel",
+  "@materialSteel": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialStainless": "Stainless steel",
+  "@materialStainless": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialGalvanized": "Galvanized steel",
+  "@materialGalvanized": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialPainted": "Painted steel",
+  "@materialPainted": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialAluminum": "Aluminum",
+  "@materialAluminum": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialBrass": "Brass",
+  "@materialBrass": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialCopper": "Copper",
+  "@materialCopper": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialPlastic": "Plastic",
+  "@materialPlastic": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialRubber": "Rubber",
+  "@materialRubber": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialWood": "Wood",
+  "@materialWood": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "finishPlain": "Plain",
+  "@finishPlain": {
+    "description": "How a surface throws light back."
+  },
+  "finishMatte": "Matte",
+  "@finishMatte": {
+    "description": "How a surface throws light back."
+  },
+  "finishGlossy": "Glossy",
+  "@finishGlossy": {
+    "description": "How a surface throws light back."
+  },
+  "finishBrushed": "Brushed",
+  "@finishBrushed": {
+    "description": "How a surface throws light back."
+  },
+  "finishPolished": "Polished",
+  "@finishPolished": {
+    "description": "How a surface throws light back."
   }
 }

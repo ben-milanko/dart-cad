@@ -2637,6 +2637,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shellRemove => '重新填实';
+
+  @override
+  String get propDensity => '密度 (g/cm³)';
+
+  @override
+  String get propWeight => '重量 (kg)';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5268,4 +5274,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellRemove => '重新填實';
+
+  @override
+  String get propDensity => '密度 (g/cm³)';
+
+  @override
+  String get propWeight => '重量 (kg)';
 }

@@ -762,5 +762,7 @@
   "solidPulled": "Herausgezogene Fläche",
   "solidPushed": "Hineingedrückte Fläche",
   "cutViewOff": "Nicht mehr aufschneiden",
-  "shellRemove": "Wieder füllen"
+  "shellRemove": "Wieder füllen",
+  "propDensity": "Dichte (g/cm³)",
+  "propWeight": "Gewicht (kg)"
 }

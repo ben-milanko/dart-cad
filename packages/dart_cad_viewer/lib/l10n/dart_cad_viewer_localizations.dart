@@ -5301,6 +5301,180 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Closed'**
   String get keywordClosed;
+
+  /// Name of the MATERIAL command, which says what parts are made of. Also the heading and a row in the properties panel, and the label in Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get commandMaterial;
+
+  /// Command list: what MATERIAL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what parts are made of, for their looks and weight'**
+  String get helpMaterial;
+
+  /// Command prompt (MATERIAL).
+  ///
+  /// In en, this message translates to:
+  /// **'Select parts'**
+  String get promptMaterialParts;
+
+  /// Command prompt (MATERIAL). The material is what the parts are made of so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a material, now {material}'**
+  String promptMaterialNow(String material);
+
+  /// Command prompt (MATERIAL).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a material'**
+  String get promptMaterial;
+
+  /// Command prompt (MATERIAL), for one that is not in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the name of the material'**
+  String get promptMaterialName;
+
+  /// Command prompt (MATERIAL). The density is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type its density in g/cm³ <{density}>'**
+  String promptMaterialDensity(String density);
+
+  /// Command prompt (MATERIAL), for how the surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the surface shines'**
+  String get promptMaterialFinish;
+
+  /// Note (MATERIAL) when nothing selected is a part.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these is a part that can have a material.'**
+  String get noteMaterialNone;
+
+  /// Note (MATERIAL) when the density typed is not above zero.
+  ///
+  /// In en, this message translates to:
+  /// **'A density has to be above zero.'**
+  String get noteMaterialDensity;
+
+  /// Note (MATERIAL): what the parts weigh together.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight: {mass} kg'**
+  String noteMaterialMass(String mass);
+
+  /// Option (MATERIAL): a material that is not in the list. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get keywordOther;
+
+  /// Option (MATERIAL): no material. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get keywordNone;
+
+  /// Option (MATERIAL) and row in the properties panel: how the surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get keywordFinish;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Steel'**
+  String get materialSteel;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stainless steel'**
+  String get materialStainless;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Galvanized steel'**
+  String get materialGalvanized;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Painted steel'**
+  String get materialPainted;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Aluminum'**
+  String get materialAluminum;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Brass'**
+  String get materialBrass;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Copper'**
+  String get materialCopper;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get materialPlastic;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Rubber'**
+  String get materialRubber;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Wood'**
+  String get materialWood;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get finishPlain;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Matte'**
+  String get finishMatte;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Glossy'**
+  String get finishGlossy;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Brushed'**
+  String get finishBrushed;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Polished'**
+  String get finishPolished;
 }
 
 class _DartCadViewerLocalizationsDelegate

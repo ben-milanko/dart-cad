@@ -3041,4 +3041,99 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Geschlossen';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Festlegen, woraus Teile bestehen, für Aussehen und Gewicht';
+
+  @override
+  String get promptMaterialParts => 'Teile wählen';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Material wählen, jetzt $material';
+  }
+
+  @override
+  String get promptMaterial => 'Material wählen';
+
+  @override
+  String get promptMaterialName => 'Namen des Materials eingeben';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Dichte in g/cm³ eingeben <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Glanz der Oberfläche wählen';
+
+  @override
+  String get noteMaterialNone =>
+      'Keines davon ist ein Teil, das ein Material haben kann.';
+
+  @override
+  String get noteMaterialDensity => 'Eine Dichte muss über null liegen.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Gewicht: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Anderes';
+
+  @override
+  String get keywordNone => 'Keines';
+
+  @override
+  String get keywordFinish => 'Oberfläche';
+
+  @override
+  String get materialSteel => 'Stahl';
+
+  @override
+  String get materialStainless => 'Edelstahl';
+
+  @override
+  String get materialGalvanized => 'Verzinkter Stahl';
+
+  @override
+  String get materialPainted => 'Lackierter Stahl';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Messing';
+
+  @override
+  String get materialCopper => 'Kupfer';
+
+  @override
+  String get materialPlastic => 'Kunststoff';
+
+  @override
+  String get materialRubber => 'Gummi';
+
+  @override
+  String get materialWood => 'Holz';
+
+  @override
+  String get finishPlain => 'Einfach';
+
+  @override
+  String get finishMatte => 'Matt';
+
+  @override
+  String get finishGlossy => 'Glänzend';
+
+  @override
+  String get finishBrushed => 'Gebürstet';
+
+  @override
+  String get finishPolished => 'Poliert';
 }

@@ -27,6 +27,7 @@ import 'view_dimensions.dart';
 part 'cad_commands_cut.dart';
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
+part 'cad_commands_material.dart';
 part 'cad_commands_paste.dart';
 part 'cad_commands_scan.dart';
 part 'cad_commands_solid.dart';
@@ -323,6 +324,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'SMRULED' => RuledShellCommand(c),
       'PRESSPULL' || 'PULL' => PressPullCommand(c),
       'SHELL' || 'HOLLOW' => ShellCommand(c),
+      'MATERIAL' || 'MATERIALS' || 'MAT' || 'RMAT' => MaterialCommand(c),
       '3DCLIP' || 'DVIEW' || 'SECTIONPLANE' => CutViewCommand(c),
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
@@ -472,6 +474,7 @@ const commandHelp = <(String, String, String)>[
   ('SMRULED', '', 'Bend a sheet between two outlines, as for a duct'),
   ('PRESSPULL', 'PULL', 'Pull a flat face of a solid out, or push it in'),
   ('SHELL', 'HOLLOW', 'Hollow a solid out, with some of its faces left open'),
+  ('MATERIAL', 'MAT', 'Say what parts are made of, for their looks and weight'),
   ('3DCLIP', 'DVIEW', 'Cut the 3D view open with a plane, to look inside'),
   ('UNION', 'UNI', 'Join solids into one'),
   ('SUBTRACT', 'SU', 'Cut solids away from others'),

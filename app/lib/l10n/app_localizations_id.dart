@@ -2697,4 +2697,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shellRemove => 'Isi kembali';
+
+  @override
+  String get propDensity => 'Massa jenis (g/cm³)';
+
+  @override
+  String get propWeight => 'Berat (kg)';
 }

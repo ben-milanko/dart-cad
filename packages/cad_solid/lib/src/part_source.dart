@@ -39,6 +39,7 @@ class PartSource {
     this.name = '',
     this.material = '',
     this.density,
+    this.look,
     this.frame = Frame3.world,
   });
 
@@ -150,6 +151,9 @@ class PartSource {
   final String name, material;
   final double? density;
 
+  /// How it looks in views that show materials.
+  final CadMaterial? look;
+
   /// Where the design's own coordinates are in the block. The world's unless
   /// the block was there before the design, as with a part recognised in
   /// another program's solid.
@@ -178,8 +182,24 @@ class PartSource {
     name: name ?? this.name,
     material: material ?? this.material,
     density: density ?? this.density,
+    look: look,
     frame: frame ?? this.frame,
   );
+
+  /// This made of something else, which can be nothing known.
+  PartSource madeOf(String material, {double? density, CadMaterial? look}) =>
+      PartSource(
+        id: id,
+        kind: kind,
+        units: units,
+        data: data,
+        uses: uses,
+        name: name,
+        material: material,
+        density: density,
+        look: look,
+        frame: frame,
+      );
 
   String encode() => jsonEncode({
     'dartcad': _version,
@@ -190,6 +210,8 @@ class PartSource {
     if (name.isNotEmpty) 'name': name,
     if (material.isNotEmpty) 'material': material,
     'density': ?density,
+    if (look case final l?)
+      'look': {'color': ?l.color, 'finish': l.finish.name},
     if (!identical(frame, Frame3.world))
       'frame': [
         for (final v in [frame.origin, frame.x, frame.z]) ...[v.x, v.y, v.z],
@@ -212,6 +234,13 @@ class PartSource {
         name: m['name'] as String? ?? '',
         material: m['material'] as String? ?? '',
         density: (m['density'] as num?)?.toDouble(),
+        look: switch (m['look']) {
+          final Map<String, Object?> l => CadMaterial(
+            color: l['color'] as int?,
+            finish: CadFinish.named('${l['finish']}') ?? CadFinish.plain,
+          ),
+          _ => null,
+        },
         frame: switch (m['frame']) {
           final List<Object?> n => () {
             CadVec3 at(int i) => CadVec3(
