@@ -676,5 +676,14 @@
   "keywordSwIso": "Isometrica sud-ovest",
   "keywordSeIso": "Isometrica sud-est",
   "keywordNeIso": "Isometrica nord-est",
-  "keywordNwIso": "Isometrica nord-ovest"
+  "keywordNwIso": "Isometrica nord-ovest",
+  "commandViewSection": "Vista in sezione",
+  "helpViewSection": "Taglia le parti lungo una linea su una vista 2D",
+  "promptSectionStart": "Specificare l’inizio della linea di taglio",
+  "promptSectionNext": "Specificare il punto successivo della linea di taglio",
+  "promptSectionMiddle": "Specificare dove finisce il taglio, al centro delle parti",
+  "promptSectionPosition": "Specificare la posizione della vista in sezione",
+  "keywordFullSection": "Sezione completa",
+  "keywordHalfSection": "Semisezione",
+  "keywordSteppedSection": "Sezione a gradini"
 }

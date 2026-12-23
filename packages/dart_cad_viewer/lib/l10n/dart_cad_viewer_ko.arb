@@ -676,5 +676,14 @@
   "keywordSwIso": "남서 등각투영",
   "keywordSeIso": "남동 등각투영",
   "keywordNeIso": "북동 등각투영",
-  "keywordNwIso": "북서 등각투영"
+  "keywordNwIso": "북서 등각투영",
+  "commandViewSection": "단면 뷰",
+  "helpViewSection": "2D 뷰의 선을 따라 부품 자르기",
+  "promptSectionStart": "절단선의 시작점 지정",
+  "promptSectionNext": "절단선의 다음 점 지정",
+  "promptSectionMiddle": "부품 가운데에서 절단이 끝나는 위치 지정",
+  "promptSectionPosition": "단면 뷰 위치 지정",
+  "keywordFullSection": "온단면",
+  "keywordHalfSection": "반단면",
+  "keywordSteppedSection": "계단 단면"
 }

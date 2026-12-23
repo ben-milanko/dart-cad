@@ -676,5 +676,14 @@
   "keywordSwIso": "Isométrico suroeste",
   "keywordSeIso": "Isométrico sureste",
   "keywordNeIso": "Isométrico noreste",
-  "keywordNwIso": "Isométrico noroeste"
+  "keywordNwIso": "Isométrico noroeste",
+  "commandViewSection": "Vista en sección",
+  "helpViewSection": "Cortar las piezas por una línea en una vista 2D",
+  "promptSectionStart": "Precise el inicio de la línea de corte",
+  "promptSectionNext": "Precise el punto siguiente de la línea de corte",
+  "promptSectionMiddle": "Precise dónde termina el corte, en el centro de las piezas",
+  "promptSectionPosition": "Precise la posición de la vista en sección",
+  "keywordFullSection": "Sección completa",
+  "keywordHalfSection": "Media sección",
+  "keywordSteppedSection": "Sección escalonada"
 }

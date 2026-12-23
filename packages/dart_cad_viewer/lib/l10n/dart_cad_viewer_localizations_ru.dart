@@ -2329,4 +2329,32 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'СЗ изометрия';
+
+  @override
+  String get commandViewSection => 'Разрез';
+
+  @override
+  String get helpViewSection => 'Разрезать детали по линии на 2D-виде';
+
+  @override
+  String get promptSectionStart => 'Укажите начало линии разреза';
+
+  @override
+  String get promptSectionNext => 'Укажите следующую точку линии разреза';
+
+  @override
+  String get promptSectionMiddle =>
+      'Укажите, где разрез заканчивается в середине деталей';
+
+  @override
+  String get promptSectionPosition => 'Укажите положение разреза';
+
+  @override
+  String get keywordFullSection => 'Полный разрез';
+
+  @override
+  String get keywordHalfSection => 'Половинный разрез';
+
+  @override
+  String get keywordSteppedSection => 'Ступенчатый разрез';
 }

@@ -676,5 +676,14 @@
   "keywordSwIso": "Trục đo tây nam",
   "keywordSeIso": "Trục đo đông nam",
   "keywordNeIso": "Trục đo đông bắc",
-  "keywordNwIso": "Trục đo tây bắc"
+  "keywordNwIso": "Trục đo tây bắc",
+  "commandViewSection": "Hình cắt",
+  "helpViewSection": "Cắt chi tiết theo một đường trên hình chiếu 2D",
+  "promptSectionStart": "Chỉ định điểm đầu của đường cắt",
+  "promptSectionNext": "Chỉ định điểm tiếp theo của đường cắt",
+  "promptSectionMiddle": "Chỉ định nơi kết thúc vết cắt, ở giữa chi tiết",
+  "promptSectionPosition": "Chỉ định vị trí của hình cắt",
+  "keywordFullSection": "Cắt toàn bộ",
+  "keywordHalfSection": "Cắt một nửa",
+  "keywordSteppedSection": "Cắt bậc"
 }

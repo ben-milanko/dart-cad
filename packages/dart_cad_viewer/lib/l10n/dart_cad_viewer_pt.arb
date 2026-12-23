@@ -676,5 +676,14 @@
   "keywordSwIso": "Isométrica sudoeste",
   "keywordSeIso": "Isométrica sudeste",
   "keywordNeIso": "Isométrica nordeste",
-  "keywordNwIso": "Isométrica noroeste"
+  "keywordNwIso": "Isométrica noroeste",
+  "commandViewSection": "Vista em corte",
+  "helpViewSection": "Cortar as peças ao longo de uma linha em uma vista 2D",
+  "promptSectionStart": "Especifique o início da linha de corte",
+  "promptSectionNext": "Especifique o próximo ponto da linha de corte",
+  "promptSectionMiddle": "Especifique onde o corte termina, no meio das peças",
+  "promptSectionPosition": "Especifique a posição da vista em corte",
+  "keywordFullSection": "Corte total",
+  "keywordHalfSection": "Meio corte",
+  "keywordSteppedSection": "Corte em desvio"
 }

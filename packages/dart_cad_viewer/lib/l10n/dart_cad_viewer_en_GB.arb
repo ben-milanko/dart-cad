@@ -676,5 +676,14 @@
   "keywordSwIso": "SW isometric",
   "keywordSeIso": "SE isometric",
   "keywordNeIso": "NE isometric",
-  "keywordNwIso": "NW isometric"
+  "keywordNwIso": "NW isometric",
+  "commandViewSection": "Section view",
+  "helpViewSection": "Cut the parts along a line on a 2D view",
+  "promptSectionStart": "Specify start of the cutting line",
+  "promptSectionNext": "Specify next point of the cutting line",
+  "promptSectionMiddle": "Specify where the cut ends, in the middle of the parts",
+  "promptSectionPosition": "Specify position of the section view",
+  "keywordFullSection": "Full section",
+  "keywordHalfSection": "Half section",
+  "keywordSteppedSection": "Stepped section"
 }

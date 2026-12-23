@@ -676,5 +676,14 @@
   "keywordSwIso": "ไอโซเมตริกตะวันตกเฉียงใต้",
   "keywordSeIso": "ไอโซเมตริกตะวันออกเฉียงใต้",
   "keywordNeIso": "ไอโซเมตริกตะวันออกเฉียงเหนือ",
-  "keywordNwIso": "ไอโซเมตริกตะวันตกเฉียงเหนือ"
+  "keywordNwIso": "ไอโซเมตริกตะวันตกเฉียงเหนือ",
+  "commandViewSection": "มุมมองตัด",
+  "helpViewSection": "ตัดชิ้นส่วนตามเส้นบนมุมมอง 2D",
+  "promptSectionStart": "ระบุจุดเริ่มของเส้นตัด",
+  "promptSectionNext": "ระบุจุดถัดไปของเส้นตัด",
+  "promptSectionMiddle": "ระบุตำแหน่งที่การตัดสิ้นสุดตรงกลางชิ้นส่วน",
+  "promptSectionPosition": "ระบุตำแหน่งของมุมมองตัด",
+  "keywordFullSection": "ภาพตัดเต็ม",
+  "keywordHalfSection": "ภาพตัดครึ่ง",
+  "keywordSteppedSection": "ภาพตัดเยื้อง"
 }

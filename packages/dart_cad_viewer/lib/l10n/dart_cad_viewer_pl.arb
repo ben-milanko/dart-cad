@@ -676,5 +676,14 @@
   "keywordSwIso": "Izometria płd.-zach.",
   "keywordSeIso": "Izometria płd.-wsch.",
   "keywordNeIso": "Izometria płn.-wsch.",
-  "keywordNwIso": "Izometria płn.-zach."
+  "keywordNwIso": "Izometria płn.-zach.",
+  "commandViewSection": "Przekrój",
+  "helpViewSection": "Przetnij części wzdłuż linii na widoku 2D",
+  "promptSectionStart": "Określ początek linii cięcia",
+  "promptSectionNext": "Określ następny punkt linii cięcia",
+  "promptSectionMiddle": "Określ, gdzie kończy się cięcie, w środku części",
+  "promptSectionPosition": "Określ położenie przekroju",
+  "keywordFullSection": "Przekrój pełny",
+  "keywordHalfSection": "Półprzekrój",
+  "keywordSteppedSection": "Przekrój stopniowy"
 }

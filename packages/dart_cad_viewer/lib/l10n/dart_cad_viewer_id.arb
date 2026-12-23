@@ -676,5 +676,14 @@
   "keywordSwIso": "Isometrik barat daya",
   "keywordSeIso": "Isometrik tenggara",
   "keywordNeIso": "Isometrik timur laut",
-  "keywordNwIso": "Isometrik barat laut"
+  "keywordNwIso": "Isometrik barat laut",
+  "commandViewSection": "Tampak potongan",
+  "helpViewSection": "Potong bagian sepanjang garis pada tampak 2D",
+  "promptSectionStart": "Tentukan awal garis potong",
+  "promptSectionNext": "Tentukan titik berikutnya dari garis potong",
+  "promptSectionMiddle": "Tentukan tempat potongan berakhir, di tengah bagian",
+  "promptSectionPosition": "Tentukan posisi tampak potongan",
+  "keywordFullSection": "Potongan penuh",
+  "keywordHalfSection": "Potongan setengah",
+  "keywordSteppedSection": "Potongan bertingkat"
 }

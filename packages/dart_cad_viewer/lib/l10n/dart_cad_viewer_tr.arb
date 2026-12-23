@@ -676,5 +676,14 @@
   "keywordSwIso": "Güneybatı izometrik",
   "keywordSeIso": "Güneydoğu izometrik",
   "keywordNeIso": "Kuzeydoğu izometrik",
-  "keywordNwIso": "Kuzeybatı izometrik"
+  "keywordNwIso": "Kuzeybatı izometrik",
+  "commandViewSection": "Kesit görünüşü",
+  "helpViewSection": "Parçaları 2B görünüşteki bir çizgi boyunca kes",
+  "promptSectionStart": "Kesme çizgisinin başlangıcını belirtin",
+  "promptSectionNext": "Kesme çizgisinin sonraki noktasını belirtin",
+  "promptSectionMiddle": "Kesmenin parçaların ortasında nerede bittiğini belirtin",
+  "promptSectionPosition": "Kesit görünüşünün konumunu belirtin",
+  "keywordFullSection": "Tam kesit",
+  "keywordHalfSection": "Yarım kesit",
+  "keywordSteppedSection": "Kademeli kesit"
 }

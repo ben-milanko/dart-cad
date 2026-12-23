@@ -2276,4 +2276,32 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
+
+  @override
+  String get commandViewSection => 'มุมมองตัด';
+
+  @override
+  String get helpViewSection => 'ตัดชิ้นส่วนตามเส้นบนมุมมอง 2D';
+
+  @override
+  String get promptSectionStart => 'ระบุจุดเริ่มของเส้นตัด';
+
+  @override
+  String get promptSectionNext => 'ระบุจุดถัดไปของเส้นตัด';
+
+  @override
+  String get promptSectionMiddle =>
+      'ระบุตำแหน่งที่การตัดสิ้นสุดตรงกลางชิ้นส่วน';
+
+  @override
+  String get promptSectionPosition => 'ระบุตำแหน่งของมุมมองตัด';
+
+  @override
+  String get keywordFullSection => 'ภาพตัดเต็ม';
+
+  @override
+  String get keywordHalfSection => 'ภาพตัดครึ่ง';
+
+  @override
+  String get keywordSteppedSection => 'ภาพตัดเยื้อง';
 }

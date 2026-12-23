@@ -676,5 +676,14 @@
   "keywordSwIso": "Isométrique sud-ouest",
   "keywordSeIso": "Isométrique sud-est",
   "keywordNeIso": "Isométrique nord-est",
-  "keywordNwIso": "Isométrique nord-ouest"
+  "keywordNwIso": "Isométrique nord-ouest",
+  "commandViewSection": "Vue en coupe",
+  "helpViewSection": "Couper les pièces le long d’une ligne sur une vue 2D",
+  "promptSectionStart": "Spécifiez le début de la ligne de coupe",
+  "promptSectionNext": "Spécifiez le point suivant de la ligne de coupe",
+  "promptSectionMiddle": "Spécifiez où la coupe s’arrête, au milieu des pièces",
+  "promptSectionPosition": "Spécifiez la position de la vue en coupe",
+  "keywordFullSection": "Coupe complète",
+  "keywordHalfSection": "Demi-coupe",
+  "keywordSteppedSection": "Coupe brisée"
 }
