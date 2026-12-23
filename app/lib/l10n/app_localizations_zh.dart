@@ -683,12 +683,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetKFactor => 'K 因子';
 
   @override
-  String get sheetFlanges => '法兰';
-
-  @override
-  String get sheetPickEdge => '单击零件的一条边以添加法兰。';
-
-  @override
   String get sheetAddFlange => '添加法兰';
 
   @override
@@ -699,9 +693,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
     return '法兰 $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => '删除法兰';
 
   @override
   String get sheetDirection => '方向';
@@ -898,9 +889,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetMeasureTangent => '折弯末端';
 
   @override
-  String get sheetHoles => '孔';
-
-  @override
   String sheetHole(int number) {
     return '孔 $number';
   }
@@ -910,9 +898,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => '矩形孔';
-
-  @override
-  String get sheetDeleteHole => '删除孔';
 
   @override
   String get sheetWidth => '宽度';
@@ -1129,9 +1114,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetJogAdds => '增加零件尺寸';
-
-  @override
-  String get sheetForms => '冲压与百叶窗';
 
   @override
   String get sheetRoundStamp => '圆形冲压';
@@ -1507,6 +1489,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => '其长度和折弯由轮廓线决定。';
+
+  @override
+  String get sheetNewPart => '新建零件';
+
+  @override
+  String get sheetHistory => '历史记录';
+
+  @override
+  String get sheetExport => '导出';
+
+  @override
+  String get sheetClickEdge => '请单击零件的一条边。';
+
+  @override
+  String get sheetRename => '重命名';
+
+  @override
+  String get sheetRollBack => '回退到此处';
+
+  @override
+  String get sheetShowWhole => '显示整个零件';
+
+  @override
+  String get sheetLeaveOut => '抑制';
+
+  @override
+  String get sheetPutBack => '取消抑制';
+
+  @override
+  String get sheetFeatureMenu => '选项';
+
+  @override
+  String get sheetOtherStep => '无法在此更改';
+
+  @override
+  String get sheetToolbar => '钣金工具栏';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2184,12 +2202,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetKFactor => 'K 係數';
 
   @override
-  String get sheetFlanges => '凸緣';
-
-  @override
-  String get sheetPickEdge => '按一下零件的一條邊以新增凸緣。';
-
-  @override
   String get sheetAddFlange => '新增凸緣';
 
   @override
@@ -2200,9 +2212,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
     return '凸緣 $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => '刪除凸緣';
 
   @override
   String get sheetDirection => '方向';
@@ -2399,9 +2408,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetMeasureTangent => '折彎末端';
 
   @override
-  String get sheetHoles => '孔';
-
-  @override
   String sheetHole(int number) {
     return '孔 $number';
   }
@@ -2411,9 +2417,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetRectangularHole => '矩形孔';
-
-  @override
-  String get sheetDeleteHole => '刪除孔';
 
   @override
   String get sheetWidth => '寬度';
@@ -2630,9 +2633,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetJogAdds => '增加零件尺寸';
-
-  @override
-  String get sheetForms => '沖壓與百葉窗';
 
   @override
   String get sheetRoundStamp => '圓形沖壓';
@@ -3008,4 +3008,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProfileDrives => '其長度和折彎由輪廓線決定。';
+
+  @override
+  String get sheetNewPart => '新增零件';
+
+  @override
+  String get sheetHistory => '歷程記錄';
+
+  @override
+  String get sheetExport => '匯出';
+
+  @override
+  String get sheetClickEdge => '請按一下零件的一條邊。';
+
+  @override
+  String get sheetRename => '重新命名';
+
+  @override
+  String get sheetRollBack => '回溯到此處';
+
+  @override
+  String get sheetShowWhole => '顯示整個零件';
+
+  @override
+  String get sheetLeaveOut => '抑制';
+
+  @override
+  String get sheetPutBack => '取消抑制';
+
+  @override
+  String get sheetFeatureMenu => '選項';
+
+  @override
+  String get sheetOtherStep => '無法在此變更';
+
+  @override
+  String get sheetToolbar => '鈑金工具列';
 }

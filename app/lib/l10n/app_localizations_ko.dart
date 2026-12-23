@@ -685,12 +685,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetKFactor => 'K 계수';
 
   @override
-  String get sheetFlanges => '플랜지';
-
-  @override
-  String get sheetPickEdge => '부품의 모서리를 클릭하여 플랜지를 추가하세요.';
-
-  @override
   String get sheetAddFlange => '플랜지 추가';
 
   @override
@@ -701,9 +695,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
     return '플랜지 $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => '플랜지 삭제';
 
   @override
   String get sheetDirection => '방향';
@@ -900,9 +891,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetMeasureTangent => '굽힘 끝';
 
   @override
-  String get sheetHoles => '구멍';
-
-  @override
   String sheetHole(int number) {
     return '구멍 $number';
   }
@@ -912,9 +900,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => '직사각형 구멍';
-
-  @override
-  String get sheetDeleteHole => '구멍 삭제';
 
   @override
   String get sheetWidth => '너비';
@@ -1132,9 +1117,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetJogAdds => '부품에 더하기';
-
-  @override
-  String get sheetForms => '스탬프와 루버';
 
   @override
   String get sheetRoundStamp => '원형 스탬프';
@@ -1512,4 +1494,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => '길이와 굽힘은 프로파일이 정합니다.';
+
+  @override
+  String get sheetNewPart => '새 부품';
+
+  @override
+  String get sheetHistory => '기록';
+
+  @override
+  String get sheetExport => '내보내기';
+
+  @override
+  String get sheetClickEdge => '부품의 모서리를 클릭하세요.';
+
+  @override
+  String get sheetRename => '이름 바꾸기';
+
+  @override
+  String get sheetRollBack => '여기까지 되돌리기';
+
+  @override
+  String get sheetShowWhole => '전체 부품 표시';
+
+  @override
+  String get sheetLeaveOut => '억제';
+
+  @override
+  String get sheetPutBack => '억제 해제';
+
+  @override
+  String get sheetFeatureMenu => '옵션';
+
+  @override
+  String get sheetOtherStep => '여기서 변경할 수 없음';
+
+  @override
+  String get sheetToolbar => '판금 도구 모음';
 }

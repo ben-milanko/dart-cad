@@ -707,12 +707,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetKFactor => 'Коэффициент K';
 
   @override
-  String get sheetFlanges => 'Фланцы';
-
-  @override
-  String get sheetPickEdge => 'Щёлкните кромку детали, чтобы добавить фланец.';
-
-  @override
   String get sheetAddFlange => 'Добавить фланец';
 
   @override
@@ -723,9 +717,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
     return 'Фланец $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Удалить фланец';
 
   @override
   String get sheetDirection => 'Направление';
@@ -923,9 +914,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetMeasureTangent => 'Конец сгиба';
 
   @override
-  String get sheetHoles => 'Отверстия';
-
-  @override
   String sheetHole(int number) {
     return 'Отверстие $number';
   }
@@ -935,9 +923,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Прямоугольное отверстие';
-
-  @override
-  String get sheetDeleteHole => 'Удалить отверстие';
 
   @override
   String get sheetWidth => 'Ширина';
@@ -1155,9 +1140,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Увеличивает деталь';
-
-  @override
-  String get sheetForms => 'Штамповки и жалюзи';
 
   @override
   String get sheetRoundStamp => 'Круглая штамповка';
@@ -1552,4 +1534,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Длину и сгиб задаёт профиль.';
+
+  @override
+  String get sheetNewPart => 'Новая деталь';
+
+  @override
+  String get sheetHistory => 'История';
+
+  @override
+  String get sheetExport => 'Экспорт';
+
+  @override
+  String get sheetClickEdge => 'Щёлкните ребро детали.';
+
+  @override
+  String get sheetRename => 'Переименовать';
+
+  @override
+  String get sheetRollBack => 'Вернуться к этому шагу';
+
+  @override
+  String get sheetShowWhole => 'Показать деталь целиком';
+
+  @override
+  String get sheetLeaveOut => 'Подавить';
+
+  @override
+  String get sheetPutBack => 'Вернуть';
+
+  @override
+  String get sheetFeatureMenu => 'Параметры';
+
+  @override
+  String get sheetOtherStep => 'Здесь изменить нельзя';
+
+  @override
+  String get sheetToolbar => 'Панель листового металла';
 }
