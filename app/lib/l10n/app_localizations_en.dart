@@ -1520,6 +1520,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get sketchHintNew =>
+      'Draw a closed outline for a plate, or the open side view of a part to fold it from.';
+
+  @override
+  String get sheetProfile => 'Profile';
+
+  @override
+  String get sheetEditProfile => 'Edit profile';
+
+  @override
+  String get sheetProfileFlip => 'Sheet on the other side of the line';
+
+  @override
+  String get sheetProfileDrives => 'The profile sets its length and bend.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3034,6 +3050,22 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get sketchHintNew =>
+      'Draw a closed outline for a plate, or the open side view of a part to fold it from.';
+
+  @override
+  String get sheetProfile => 'Profile';
+
+  @override
+  String get sheetEditProfile => 'Edit profile';
+
+  @override
+  String get sheetProfileFlip => 'Sheet on the other side of the line';
+
+  @override
+  String get sheetProfileDrives => 'The profile sets its length and bend.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4548,4 +4580,20 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get sketchHintNew =>
+      'Draw a closed outline for a plate, or the open side view of a part to fold it from.';
+
+  @override
+  String get sheetProfile => 'Profile';
+
+  @override
+  String get sheetEditProfile => 'Edit profile';
+
+  @override
+  String get sheetProfileFlip => 'Sheet on the other side of the line';
+
+  @override
+  String get sheetProfileDrives => 'The profile sets its length and bend.';
 }

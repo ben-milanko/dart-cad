@@ -570,6 +570,7 @@ class _ViewerPageState extends State<ViewerPage> {
         builder: (context) => SketchPage(
           model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
             ..tool = SketchTool.rectangle,
+          starts: true,
           onFinish: (s) {
             try {
               made = SheetMetalModel.fromSketch(s, units);

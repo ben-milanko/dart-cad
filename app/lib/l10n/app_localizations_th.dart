@@ -1505,4 +1505,20 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewPerspective => 'เพอร์สเปกทีฟ';
+
+  @override
+  String get sketchHintNew =>
+      'วาดเส้นรอบรูปปิดสำหรับแผ่น หรือมุมมองด้านข้างแบบเปิดของชิ้นส่วนที่จะพับ';
+
+  @override
+  String get sheetProfile => 'โพรไฟล์';
+
+  @override
+  String get sheetEditProfile => 'แก้ไขโพรไฟล์';
+
+  @override
+  String get sheetProfileFlip => 'แผ่นอยู่อีกด้านของเส้น';
+
+  @override
+  String get sheetProfileDrives => 'โพรไฟล์กำหนดความยาวและการพับ';
 }
