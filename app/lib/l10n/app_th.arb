@@ -480,5 +480,10 @@
   "styleSketchy": "แบบร่าง",
   "styleNeedsViewport": "เลือกวิวพอร์ตก่อน",
   "editPart": "แก้ไขชิ้นงาน",
-  "turnOffLayer": "ปิด"
+  "turnOffLayer": "ปิด",
+  "solidFaceAdd": "เพิ่มบนผิวหน้า",
+  "solidFaceCut": "ตัดจากผิวหน้า",
+  "solidPickFace": "คลิกผิวหน้าเรียบเพื่อสเก็ตช์บนนั้น",
+  "solidFaceGone": "ผิวหน้าที่ใช้สเก็ตช์ไม่มีอยู่แล้ว จึงคงอยู่ที่ตำแหน่งเดิม",
+  "solidSketchHint": "วาดเส้นรอบรูปปิดหนึ่งเส้นขึ้นไป"
 }

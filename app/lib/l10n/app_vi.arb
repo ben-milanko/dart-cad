@@ -480,5 +480,10 @@
   "styleSketchy": "Phác thảo",
   "styleNeedsViewport": "Hãy chọn một khung nhìn trước.",
   "editPart": "Sửa chi tiết",
-  "turnOffLayer": "Tắt"
+  "turnOffLayer": "Tắt",
+  "solidFaceAdd": "Thêm trên mặt",
+  "solidFaceCut": "Cắt từ mặt",
+  "solidPickFace": "Nhấp vào một mặt phẳng để vẽ phác trên đó.",
+  "solidFaceGone": "Mặt dùng để vẽ phác không còn nữa, nên phần này giữ nguyên vị trí.",
+  "solidSketchHint": "Vẽ một hoặc nhiều đường bao kín."
 }

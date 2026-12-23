@@ -480,5 +480,10 @@
   "styleSketchy": "Eskiz",
   "styleNeedsViewport": "Önce bir görünüm penceresi seçin.",
   "editPart": "Parçayı düzenle",
-  "turnOffLayer": "Kapat"
+  "turnOffLayer": "Kapat",
+  "solidFaceAdd": "Yüzeye ekle",
+  "solidFaceCut": "Yüzeyden kes",
+  "solidPickFace": "Üzerine eskiz çizmek için düz bir yüzeye tıklayın.",
+  "solidFaceGone": "Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.",
+  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin."
 }

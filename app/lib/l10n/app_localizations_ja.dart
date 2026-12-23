@@ -1705,4 +1705,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get turnOffLayer => '非表示';
+
+  @override
+  String get solidFaceAdd => '面に追加';
+
+  @override
+  String get solidFaceCut => '面から切り取り';
+
+  @override
+  String get solidPickFace => '平らな面をクリックすると、その上にスケッチできます。';
+
+  @override
+  String get solidFaceGone => 'スケッチした面がなくなったため、元の位置のままです。';
+
+  @override
+  String get solidSketchHint => '閉じた輪郭を 1 つ以上描いてください。';
 }

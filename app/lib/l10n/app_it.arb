@@ -480,5 +480,10 @@
   "styleSketchy": "Schizzo",
   "styleNeedsViewport": "Selezionare prima una finestra.",
   "editPart": "Modifica parte",
-  "turnOffLayer": "Disattiva"
+  "turnOffLayer": "Disattiva",
+  "solidFaceAdd": "Aggiungi sulla faccia",
+  "solidFaceCut": "Taglia dalla faccia",
+  "solidPickFace": "Fai clic su una faccia piana per disegnarvi uno schizzo.",
+  "solidFaceGone": "La faccia su cui era disegnato non esiste più, quindi resta dov'era.",
+  "solidSketchHint": "Disegna uno o più contorni chiusi."
 }

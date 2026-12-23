@@ -1743,4 +1743,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Kapat';
+
+  @override
+  String get solidFaceAdd => 'Yüzeye ekle';
+
+  @override
+  String get solidFaceCut => 'Yüzeyden kes';
+
+  @override
+  String get solidPickFace =>
+      'Üzerine eskiz çizmek için düz bir yüzeye tıklayın.';
+
+  @override
+  String get solidFaceGone =>
+      'Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.';
+
+  @override
+  String get solidSketchHint => 'Bir veya daha fazla kapalı dış hat çizin.';
 }

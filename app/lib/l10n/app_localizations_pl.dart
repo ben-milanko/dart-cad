@@ -1767,4 +1767,21 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Wyłącz';
+
+  @override
+  String get solidFaceAdd => 'Dodaj na ścianie';
+
+  @override
+  String get solidFaceCut => 'Wytnij ze ściany';
+
+  @override
+  String get solidPickFace => 'Kliknij płaską ścianę, aby na niej szkicować.';
+
+  @override
+  String get solidFaceGone =>
+      'Ściana, na której to naszkicowano, już nie istnieje, więc element zostaje na swoim miejscu.';
+
+  @override
+  String get solidSketchHint =>
+      'Narysuj jeden lub więcej zamkniętych konturów.';
 }

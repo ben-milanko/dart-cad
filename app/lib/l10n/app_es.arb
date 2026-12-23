@@ -480,5 +480,10 @@
   "styleSketchy": "Boceto",
   "styleNeedsViewport": "Seleccione primero una ventana gráfica.",
   "editPart": "Editar pieza",
-  "turnOffLayer": "Desactivar"
+  "turnOffLayer": "Desactivar",
+  "solidFaceAdd": "Añadir en la cara",
+  "solidFaceCut": "Cortar desde la cara",
+  "solidPickFace": "Haz clic en una cara plana para dibujar un croquis en ella.",
+  "solidFaceGone": "La cara en la que se dibujó esto ya no existe, así que se queda donde estaba.",
+  "solidSketchHint": "Dibuja uno o varios contornos cerrados."
 }

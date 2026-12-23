@@ -480,5 +480,10 @@
   "styleSketchy": "रेखाचित्र",
   "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।",
   "editPart": "पुर्ज़ा संपादित करें",
-  "turnOffLayer": "बंद करें"
+  "turnOffLayer": "बंद करें",
+  "solidFaceAdd": "फलक पर जोड़ें",
+  "solidFaceCut": "फलक से काटें",
+  "solidPickFace": "स्केच बनाने के लिए किसी समतल फलक पर क्लिक करें।",
+  "solidFaceGone": "जिस फलक पर यह स्केच था वह अब नहीं है, इसलिए यह अपनी जगह पर ही रहेगा।",
+  "solidSketchHint": "एक या अधिक बंद रूपरेखाएँ बनाएँ।"
 }
