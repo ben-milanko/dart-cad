@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:cad_model/cad_model.dart';
@@ -95,6 +96,32 @@ void main() {
     }
     expect(edges, hasLength(12));
     expect(PartSource.sheetMetal(plate).block('P')!.entities, isNotEmpty);
+  });
+
+  test('shows an edge that hardly turns, but no smooth joint', () {
+    // A chamfer of 2 x 10, and on the other side a round of 5 that runs into
+    // the sides around it.
+    final m = meshSolid(
+      extrude([
+        ...[
+          (5.0, 0.0),
+          (40.0, 0.0),
+          (40.0, 18.0),
+          (30.0, 20.0),
+          (0.0, 20.0),
+        ].map((p) => CadPolylineVertex(p.$1, p.$2)),
+        CadPolylineVertex(0, 5, bulge: math.tan(math.pi / 8)),
+      ], 10),
+      tolerance: 0.02,
+    );
+    Set<(double, double)> upright(TriMesh m) => {
+      for (final (a, b) in m.creases())
+        if (m.points[a].z != m.points[b].z) (m.points[a].x, m.points[a].y),
+    };
+    final all = {(40.0, 0.0), (40.0, 18.0), (30.0, 20.0), (0.0, 20.0)};
+    expect(upright(m), all);
+    expect(upright(TriMesh.joined([m, m])), all);
+    expect(upright(m.moved(Frame3.world)), all);
   });
 
   test('units in a millimetre', () {

@@ -149,6 +149,7 @@ MeshCut cutMesh(TriMesh mesh, Frame3 plane) {
         for (final (a, b) in mesh.seams)
           if (crossings[(a, b)] case final c?) heights[a] < 0 ? (a, c) : (b, c),
       },
+      allSeams: mesh.allSeams,
       smoothFaces: mesh.smoothFaces,
     ),
     [
