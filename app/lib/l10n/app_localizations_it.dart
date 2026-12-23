@@ -2211,4 +2211,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get themeDark => 'Scuro';
+
+  @override
+  String partEditing(String name) {
+    return 'Modifica di $name';
+  }
 }

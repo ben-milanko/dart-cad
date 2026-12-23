@@ -610,5 +610,6 @@
   "ribbonReset": "Ripristina standard",
   "theme": "Tema",
   "themeLight": "Chiaro",
-  "themeDark": "Scuro"
+  "themeDark": "Scuro",
+  "partEditing": "Modifica di {name}"
 }

@@ -2152,4 +2152,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get themeDark => 'ダーク';
+
+  @override
+  String partEditing(String name) {
+    return '$name を編集中';
+  }
 }

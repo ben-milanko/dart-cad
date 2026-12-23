@@ -2201,4 +2201,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeDark => 'Koyu';
+
+  @override
+  String partEditing(String name) {
+    return '$name düzenleniyor';
+  }
 }

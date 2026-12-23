@@ -610,5 +610,6 @@
   "ribbonReset": "Auf Standard zurücksetzen",
   "theme": "Design",
   "themeLight": "Hell",
-  "themeDark": "Dunkel"
+  "themeDark": "Dunkel",
+  "partEditing": "{name} wird bearbeitet"
 }

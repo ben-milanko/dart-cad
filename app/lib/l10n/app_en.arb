@@ -2827,5 +2827,14 @@
   "themeDark": "Dark",
   "@themeDark": {
     "description": "Choice in the Theme menu: a dark interface."
+  },
+  "partEditing": "Editing {name}",
+  "@partEditing": {
+    "description": "Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

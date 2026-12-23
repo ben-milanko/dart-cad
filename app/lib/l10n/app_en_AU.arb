@@ -610,5 +610,6 @@
   "ribbonReset": "Reset to standard",
   "theme": "Theme",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "partEditing": "Editing {name}"
 }

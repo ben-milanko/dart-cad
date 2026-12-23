@@ -2242,4 +2242,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeDark => 'داكن';
+
+  @override
+  String partEditing(String name) {
+    return 'تحرير $name';
+  }
 }

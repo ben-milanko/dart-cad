@@ -610,5 +610,6 @@
   "ribbonReset": "標準に戻す",
   "theme": "テーマ",
   "themeLight": "ライト",
-  "themeDark": "ダーク"
+  "themeDark": "ダーク",
+  "partEditing": "{name} を編集中"
 }

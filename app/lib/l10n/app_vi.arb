@@ -610,5 +610,6 @@
   "ribbonReset": "Đặt lại mặc định",
   "theme": "Giao diện",
   "themeLight": "Sáng",
-  "themeDark": "Tối"
+  "themeDark": "Tối",
+  "partEditing": "Đang chỉnh sửa {name}"
 }

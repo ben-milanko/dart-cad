@@ -610,5 +610,6 @@
   "ribbonReset": "Restablecer la estándar",
   "theme": "Tema",
   "themeLight": "Claro",
-  "themeDark": "Oscuro"
+  "themeDark": "Oscuro",
+  "partEditing": "Editando {name}"
 }

@@ -2195,4 +2195,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get themeDark => 'Gelap';
+
+  @override
+  String partEditing(String name) {
+    return 'Mengedit $name';
+  }
 }

@@ -610,5 +610,6 @@
   "ribbonReset": "Вернуть стандартную",
   "theme": "Тема",
   "themeLight": "Светлая",
-  "themeDark": "Тёмная"
+  "themeDark": "Тёмная",
+  "partEditing": "Редактирование: {name}"
 }

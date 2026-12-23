@@ -2216,4 +2216,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get themeDark => 'Dunkel';
+
+  @override
+  String partEditing(String name) {
+    return '$name wird bearbeitet';
+  }
 }
