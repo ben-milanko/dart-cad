@@ -2334,6 +2334,9 @@ class _ViewerPageState extends State<ViewerPage> {
                                                         _needsPlan(c) ||
                                                             c.tool ==
                                                                 CadTool
+                                                                    .measure ||
+                                                            c.tool ==
+                                                                CadTool
                                                                     .zoomWindow ||
                                                             compact &&
                                                                 c.command !=
