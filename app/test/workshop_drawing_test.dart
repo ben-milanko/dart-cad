@@ -93,11 +93,13 @@ void main() {
         'Fan bracket - Section A',
         'Fan bracket - Isometric',
         'Fan bracket - Flat pattern',
+        'Fan bracket - Bend table',
+        'Fan bracket - Thickness',
       ],
     );
     expect(
       _texts(c),
-      containsAll(['FRONT', 'SECTION A-A', 'D-100', '2 mm steel', 'B1']),
+      containsAll(['FRONT', 'SECTION A-A', 'D-100', '2 mm steel']),
     );
     expect(c.entities.whereType<CadDimension>(), isNotEmpty);
     expect(d.dimStyles, contains('Workshop'));
@@ -109,7 +111,7 @@ void main() {
     expect(back.layouts.single.name, 'Fan bracket');
     expect(
       back.block(back.layouts.single.block)!.entities.whereType<CadInsert>(),
-      hasLength(6),
+      hasLength(8),
     );
     expect(back.block('Fan bracket - Front')!.entities, isNotEmpty);
 
@@ -164,10 +166,85 @@ void main() {
     expect(c.layout!.name, 'Fan bracket (2)');
     expect(c.layout!.page!.width, 297);
     expect(_views(c).first.block, 'Fan bracket (2) - Front');
-    expect(_views(c), hasLength(5));
+    expect(_views(c), hasLength(7));
     expect(c.entities.whereType<CadDimension>(), isEmpty);
     final front = d.block('Fan bracket (2) - Front')!.entities;
     expect({for (final e in front) e.props.layer}, {'VISIBLE'});
+  });
+
+  testWidgets('the drawing follows the part', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1000));
+    c.addEntities([
+      CadPolyline(
+        const CadEntityProps(),
+        closed: true,
+        vertices: rectangleLoop(0, 0, 160, 100),
+      ),
+    ], select: true);
+    c.runCommand('SM');
+    await _leave(t);
+    await _menu(t);
+    if (!t
+        .widget<CheckboxListTile>(
+          find.widgetWithText(CheckboxListTile, 'Dimensions'),
+        )
+        .value!) {
+      await t.ensureVisible(find.text('Dimensions'));
+      await t.tap(find.text('Dimensions'));
+      await t.pump();
+    }
+    await _ok(t);
+    List<double> sizes() => [
+      for (final d in c.entities.whereType<CadDimension>())
+        (d.measurement! * d.style.number(CadDimVar.lengthFactor) * 1000)
+                .round() /
+            1000,
+    ];
+    expect(sizes(), containsAll([160, 100, 2]));
+    // The part itself is in the model, not on the sheet.
+    final d = c.drawing;
+    expect(d.modelSpace.whereType<CadInsert>().map((e) => e.block), ['PART1']);
+
+    c.runCommand('SM');
+    await _leave(t);
+    final thickness = find.descendant(
+      of: find.ancestor(of: find.text('Thickness'), matching: find.byType(Row)),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(thickness.first, '3');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    await t.pageBack();
+    await _leave(t);
+    expect(sizes(), containsAll([160, 100, 3]));
+    expect(sizes(), isNot(contains(2)));
+    String noted() => [
+      for (final MapEntry(:key, :value) in d.blocks.entries)
+        if (key.endsWith('Thickness'))
+          for (final e in value.entities.whereType<CadText>()) e.text,
+    ].single;
+    expect(noted(), '3');
+    c.undo();
+    expect(sizes(), contains(2));
+    expect(noted(), '2');
+
+    // Also after the drawing was saved and opened again.
+    final back = readDxf(encodeDxf(d));
+    final part = partsOf(back).firstWhere((p) => p.$1.name == 'PART1').$2;
+    final made = changePart(
+      back,
+      part.copyWith(data: part.sheetMetal!.copyWith(thickness: 4).toJson()),
+      builders: workshopBuilders(back),
+    );
+    expect(made.blocks, hasLength(8));
+    final moved = made.replace.values.single.values.whereType<CadDimension>();
+    expect(
+      moved.map(
+        (e) => (e.measurement! * e.style.number(CadDimVar.lengthFactor))
+            .toStringAsFixed(3),
+      ),
+      contains('4.000'),
+    );
   });
 
   testWidgets('solids too, in inches and without a title', (t) async {

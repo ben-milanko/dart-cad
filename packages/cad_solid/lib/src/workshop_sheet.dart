@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'drawing_view.dart';
 import 'flat_pattern.dart';
 import 'mesh.dart';
+import 'part_source.dart';
 import 'profile.dart';
 import 'projection.dart';
 
@@ -41,6 +42,18 @@ class SheetWords {
   final String bend, angle, direction, up, down, radius, length, allowance;
   final String title, number, revision, material, finish, thickness;
   final String drawnBy, date, scale, sheet;
+
+  /// The headings of the bend table, then up and down.
+  List<String> get table => [
+    bend,
+    angle,
+    direction,
+    radius,
+    length,
+    allowance,
+    up,
+    down,
+  ];
 }
 
 /// What is filled in at the bottom of a workshop drawing.
@@ -58,7 +71,8 @@ class TitleBlock {
   final String title, number, revision, material, finish, drawnBy, date;
 }
 
-/// One view on a [WorkshopSheet], to be a block placed at [position].
+/// One view on a [WorkshopSheet], or something else that follows the part,
+/// to be a block placed at [position].
 class PlacedView {
   const PlacedView(
     this.name,
@@ -66,6 +80,7 @@ class PlacedView {
     this.entities, {
     required this.position,
     required this.scale,
+    this.data = const {},
   });
 
   final String name;
@@ -81,17 +96,43 @@ class PlacedView {
 
   /// Units of the sheet to one of the part's.
   final double scale;
+
+  /// What the block is made from besides the part, for its source.
+  final Map<String, Object?> data;
+
+  /// The source of the block, so that it is made again when the part with
+  /// the id [part] changes. A drawing needs `workshopBuilders` for that.
+  PartSource source(String part, CadUnits units) => PartSource(
+    id: PartSource.newId(),
+    kind: view == null ? flatKind : viewKind,
+    units: units,
+    uses: [part],
+    data: data,
+  );
+
+  /// The [PartSource.kind] of views, and of what is made from the flat
+  /// pattern.
+  static const viewKind = 'view', flatKind = 'flatPattern';
 }
 
 /// A workshop drawing of one part: views, sizes, bend table and title block
 /// on one sheet of paper, in the third-angle arrangement (the top view above
 /// the front view, the right view to its right).
 class WorkshopSheet {
-  const WorkshopSheet._(this.views, this.entities, this.dimStyle, this.scale);
+  const WorkshopSheet._(
+    this.views,
+    this.notes,
+    this.entities,
+    this.dimStyle,
+    this.scale,
+  );
 
   final List<PlacedView> views;
 
-  /// Everything but the views, from the lower left corner of the paper.
+  /// The bend table and the thickness, when there is a flat pattern.
+  final List<PlacedView> notes;
+
+  /// Everything but the views and notes, from the lower left corner of the paper.
   final List<CadEntity> entities;
 
   /// The style of the dimensions, before each view's own scale.
@@ -171,6 +212,9 @@ const _pad = 22.0, _margin = 10.0, _titleHeight = 32.0;
 /// Height of the text of dimensions and labels.
 const _text = 3.0;
 
+/// Height of the names of bends on the flat pattern.
+const _flatText = 2.5;
+
 class _Composer {
   _Composer(
     this.mesh,
@@ -200,7 +244,7 @@ class _Composer {
   final TitleBlock title;
   final SheetWords words;
 
-  final views = <PlacedView>[];
+  final views = <PlacedView>[], notes = <PlacedView>[];
 
   /// In mm, until the end.
   final out = <CadEntity>[];
@@ -376,7 +420,7 @@ class _Composer {
       _place(
         'Flat pattern',
         null,
-        drawFlatPattern(flat, text: 2.5 * u / flatScale),
+        drawFlatPattern(flat, text: _flatText * u / flatScale),
         flatScale == scale
             ? words.flat
             : '${words.flat}  ${scaleName(flatScale)}',
@@ -386,14 +430,16 @@ class _Composer {
         flatScale,
       );
       if (dimensions) _overall(blank, x, y, flatScale, 0, 0);
-      if (flat.bends.isNotEmpty) {
-        _bendTable(flat, width - _margin - tableWidth + 4, y + h + _pad / 2);
-      }
+      // Also without bends: there can be some later.
+      const data = {'show': 'table'};
+      final table = {...data, 'words': words.table};
+      _note('Bend table', table, width - _margin - 118, y + h + _pad / 2);
     }
     _frame(scale);
 
     return WorkshopSheet._(
       views,
+      notes,
       [for (final e in out) _scaled(e, p)],
       style,
       scale,
@@ -437,6 +483,9 @@ class _Composer {
         name,
         view,
         entities,
+        data:
+            view?.toJson() ??
+            {'show': 'pattern', 'text': _flatText * u / scale},
         position: CadVec3(x - size.minX * k, y - size.minY * k) * p,
         scale: k * p,
       ),
@@ -696,52 +745,18 @@ class _Composer {
 
   // --- the rest of the sheet ---
 
-  void _bendTable(FlatPattern flat, double x, double y) {
-    const row = 5.0, widths = [13.0, 17.0, 22.0, 26.0, 18.0, 22.0];
-    final rows = [
-      [
-        words.bend,
-        words.angle,
-        words.direction,
-        words.radius,
-        words.length,
-        words.allowance,
-      ],
-      for (final (i, b) in flat.bends.indexed)
-        [
-          'B${i + 1}',
-          '${_number(b.angle * 180 / math.pi, 1)}°',
-          b.down ? words.down : words.up,
-          _number(b.radius),
-          _number(b.length),
-          _number(b.allowance, 3),
-        ],
-    ];
-    final high = math.min(
-      y,
-      math.max(y, _margin + _titleHeight + rows.length * row + 4),
-    );
-    final wide = widths.fold(0.0, (a, b) => a + b);
-    for (var i = 0; i <= rows.length; i++) {
-      _line(x, high - i * row, x + wide, high - i * row);
-    }
-    var at = x;
-    for (final (c, w) in widths.indexed) {
-      _line(at, high, at, high - rows.length * row);
-      for (final (i, r) in rows.indexed) {
-        _write(
-          r[c],
-          at + w / 2,
-          high - (i + 1) * row + 1.5,
-          height: i == 0 ? 1.8 : 2.2,
-          align: CadTextHAlign.center,
-          fit: w - 1.5,
-        );
-      }
-      at += w;
-    }
-    _line(at, high, at, high - rows.length * row);
-  }
+  /// Places what [drawFlatNote] makes of [data].
+  void _note(String name, Map<String, Object?> data, double x, double y) =>
+      notes.add(
+        PlacedView(
+          name,
+          null,
+          drawFlatNote(flat!, data),
+          position: CadVec3(x, y) * p,
+          scale: p,
+          data: data,
+        ),
+      );
 
   void _frame(double scale) {
     const m = _margin, t = _margin + _titleHeight;
@@ -759,12 +774,19 @@ class _Composer {
     const half = _titleHeight / 2, third = _titleHeight / 3;
     for (final (i, (name, value)) in [
       (words.material, title.material),
-      (words.thickness, thickness == null ? '' : _number(thickness!)),
+      (
+        words.thickness,
+        thickness == null || flat != null ? '' : _number(thickness!),
+      ),
       (words.finish, title.finish),
     ].indexed) {
       final y = t - (i + 1) * third;
       if (i > 0) _line(m, y + third, a, y + third);
       _field(name, value, m, y, a - m, third, 3);
+      if (i == 1 && flat != null) {
+        const data = {'show': 'thickness'};
+        _note('Thickness', data, m + 3, y + (third - 3) / 2 - 1);
+      }
     }
     _field(words.title, title.title, a, m + half, b - a, half, 5);
     _line(a, m + half, b, m + half);
@@ -823,15 +845,9 @@ class _Composer {
     _write(value, x + 3, y + (h - height) / 2 - 1, height: height, fit: w - 6);
   }
 
-  void _line(double x0, double y0, double x1, double y1) => out.add(
-    CadLine(
-      const CadEntityProps(layer: WorkshopSheet.sheetLayer),
-      start: CadVec3(x0, y0),
-      end: CadVec3(x1, y1),
-    ),
-  );
+  void _line(double x0, double y0, double x1, double y1) =>
+      out.add(_sheetLine(x0, y0, x1, y1));
 
-  /// Text no wider than [fit].
   void _write(
     String text,
     double x,
@@ -839,20 +855,96 @@ class _Composer {
     required double height,
     CadTextHAlign align = CadTextHAlign.left,
     double fit = double.infinity,
-  }) {
-    final wide = approximateTextWidth(text) * height;
-    out.add(
-      CadText(
-        const CadEntityProps(layer: WorkshopSheet.textLayer),
-        text: text,
-        position: CadVec3(x, y),
-        alignPoint: align == CadTextHAlign.left ? null : CadVec3(x, y),
-        height: height,
-        widthFactor: wide > fit ? fit / wide : 1,
-        hAlign: align,
+  }) => out.add(_sheetText(text, x, y, height: height, align: align, fit: fit));
+}
+
+CadLine _sheetLine(double x0, double y0, double x1, double y1) => CadLine(
+  const CadEntityProps(layer: WorkshopSheet.sheetLayer),
+  start: CadVec3(x0, y0),
+  end: CadVec3(x1, y1),
+);
+
+/// Text no wider than [fit].
+CadText _sheetText(
+  String text,
+  double x,
+  double y, {
+  required double height,
+  CadTextHAlign align = CadTextHAlign.left,
+  double fit = double.infinity,
+}) {
+  final wide = approximateTextWidth(text) * height;
+  return CadText(
+    const CadEntityProps(layer: WorkshopSheet.textLayer),
+    text: text,
+    position: CadVec3(x, y),
+    alignPoint: align == CadTextHAlign.left ? null : CadVec3(x, y),
+    height: height,
+    widthFactor: wide > fit ? fit / wide : 1,
+    hAlign: align,
+  );
+}
+
+/// What the source of something made from the flat pattern says to show:
+/// the pattern itself, its bend table (in millimetres on paper, from its top
+/// left corner) or the thickness. Throws a [FormatException] for anything
+/// else.
+List<CadEntity> drawFlatNote(FlatPattern flat, Map<String, Object?> data) =>
+    switch (data) {
+      {'show': 'pattern', 'text': final num text} => drawFlatPattern(
+        flat,
+        text: text.toDouble(),
       ),
-    );
+      {'show': 'table', 'words': final List<Object?> words}
+          when words.length == 8 =>
+        _bendTable(flat, [for (final w in words) '$w']),
+      {'show': 'thickness'} => [
+        _sheetText(_number(flat.thickness), 0, 0, height: 3),
+      ],
+      _ => throw const FormatException('Not a view this app knows'),
+    };
+
+/// [words] are those of [SheetWords.table].
+List<CadEntity> _bendTable(FlatPattern flat, List<String> words) {
+  if (flat.bends.isEmpty) return const [];
+  const row = 5.0, widths = [13.0, 17.0, 22.0, 26.0, 18.0, 22.0];
+  final [...names, up, down] = words;
+  final rows = [
+    names,
+    for (final (i, b) in flat.bends.indexed)
+      [
+        'B${i + 1}',
+        '${_number(b.angle * 180 / math.pi, 1)}°',
+        b.down ? down : up,
+        _number(b.radius),
+        _number(b.length),
+        _number(b.allowance, 3),
+      ],
+  ];
+  final wide = widths.fold(0.0, (a, b) => a + b), low = -rows.length * row;
+  final out = <CadEntity>[
+    for (var i = 0; i <= rows.length; i++)
+      _sheetLine(0, -i * row, wide, -i * row),
+    _sheetLine(wide, 0, wide, low),
+  ];
+  var at = 0.0;
+  for (final (c, w) in widths.indexed) {
+    out.add(_sheetLine(at, 0, at, low));
+    for (final (i, r) in rows.indexed) {
+      out.add(
+        _sheetText(
+          r[c],
+          at + w / 2,
+          -(i + 1) * row + 1.5,
+          height: i == 0 ? 1.8 : 2.2,
+          align: CadTextHAlign.center,
+          fit: w - 1.5,
+        ),
+      );
+    }
+    at += w;
   }
+  return out;
 }
 
 /// [e], which was laid out in millimetres, in units of which [k] make one.

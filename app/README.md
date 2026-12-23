@@ -183,7 +183,7 @@ Select a closed outline (closed shapes inside it become holes) and choose
 Sheet metal from the 3D button in the toolbar, or type `SM`. The page that opens turns the
 outline into a folded part:
 
-- With nothing selected, `SM` opens an empty sketch. Finish a closed outline for
+- `SKETCH`, or `SM` with nothing selected the first time, opens an empty sketch. Finish a closed outline for
   a plate, or the open side view of a part to fold it: each line becomes a flat
   piece, the longest one the base, and each corner a bend. Edit profile changes
   the side view later, along with the width and the side of the line the sheet
@@ -225,7 +225,13 @@ radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title
 block; the scale is the largest that fits. The views are blocks and the sizes
 are ordinary dimensions, so all of it can be edited. One undo removes it.
-The drawing doesn't follow later changes to the part yet.
+
+The drawing follows the part. Change the part, and its views, flat pattern,
+bend table and thickness are drawn again, and dimensions on the views move with
+the edges and holes they measure, your own included. The views keep their
+place and scale, so a part that grows a lot can need its views moved apart.
+A new hole or flange shows but gets no dimensions by itself. In a DGN file,
+which can't hold parts, the drawing stays as it is.
 
 ## Languages
 

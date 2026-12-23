@@ -1524,6 +1524,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।';
 
   @override
+  String get viewPerspective => 'परिप्रेक्ष्य';
+
+  @override
   String get sketchHintNew =>
       'प्लेट के लिए बंद रूपरेखा बनाएँ, या मोड़कर पुर्ज़ा बनाने के लिए उसका खुला पार्श्व दृश्य।';
 

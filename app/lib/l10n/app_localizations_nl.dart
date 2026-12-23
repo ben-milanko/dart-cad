@@ -1525,6 +1525,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Klik op het stuk van een lijn, boog of cirkel dat weg moet.';
 
   @override
+  String get viewPerspective => 'Perspectief';
+
+  @override
   String get sketchHintNew =>
       'Teken een gesloten omtrek voor een plaat, of het open zijaanzicht van een onderdeel om het uit te vouwen.';
 

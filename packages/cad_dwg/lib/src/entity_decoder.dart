@@ -9,6 +9,7 @@ import 'leaders.dart';
 import 'multilines.dart';
 import 'objects.dart';
 import 'proxy_graphics.dart';
+import 'solid_history.dart';
 
 /// A decoded entity waiting for its children (vertices, attributes) before
 /// it can become model entities.
@@ -285,7 +286,14 @@ class DwgEntityDecoder {
       codePage: b.file.textCodePage,
     );
     if (drawn.isEmpty) return null;
-    final block = b.addPicture(o.typeName, drawn, bytes);
+    final block = b.addPicture(
+      o.typeName,
+      drawn,
+      bytes,
+      design: o.typeName == solidWithHistory
+          ? o.data.readBytes(o.data.bitsRemaining ~/ 8)
+          : null,
+    );
     return DwgEntityRecord(
       o.handle,
       o.type,

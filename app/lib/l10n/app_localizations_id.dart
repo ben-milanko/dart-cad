@@ -1518,6 +1518,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Klik bagian garis, busur, atau lingkaran yang akan dipotong.';
 
   @override
+  String get viewPerspective => 'Perspektif';
+
+  @override
   String get sketchHintNew =>
       'Gambar garis tepi tertutup untuk pelat, atau tampak samping terbuka dari part yang akan ditekuk.';
 

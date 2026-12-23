@@ -1535,6 +1535,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقر على الجزء المراد قصه من خط أو قوس أو دائرة.';
 
   @override
+  String get viewPerspective => 'منظور';
+
+  @override
   String get sketchHintNew =>
       'ارسم محيطًا مغلقًا للوح، أو المنظر الجانبي المفتوح لقطعة لثنيها منه.';
 

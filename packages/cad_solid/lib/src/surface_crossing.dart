@@ -46,6 +46,7 @@ class _Exact {
 
   Crossing? cross(Surface a, Surface b) {
     if (a is LoftSurface || b is LoftSurface) return null;
+    if (a is BendEndSurface || b is BendEndSurface) return null;
     if (a is PlaneSurface && b is PlaneSurface) return _planes(a, b);
     if (_sharedAxis(a, b) case final axis?) return _rings(axis, a, b);
     if (a is PlaneSurface) {

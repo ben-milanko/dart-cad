@@ -1510,6 +1510,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.';
 
   @override
+  String get viewPerspective => 'Phối cảnh';
+
+  @override
   String get sketchHintNew =>
       'Vẽ đường bao kín cho tấm, hoặc hình chiếu cạnh hở của chi tiết để gấp.';
 

@@ -4,6 +4,7 @@ import 'code_page.dart';
 import 'color.dart';
 import 'dim_style.dart';
 import 'entities.dart';
+import 'feature.dart';
 import 'format.dart';
 import 'geometry.dart';
 import 'page_setup.dart';
@@ -134,6 +135,7 @@ class CadBlock {
     this.viewOf,
     this.hiddenLayers = const {},
     this.readSurfaces,
+    this.readHistory,
     this.source,
   }) : entities = entities ?? [];
 
@@ -153,6 +155,13 @@ class CadBlock {
   /// for: it can be many times the size of the rest of the drawing, and few
   /// views need it.
   late final List<CadSurface> surfaces = readSurfaces?.call() ?? const [];
+
+  /// Reads [history]. A copy of this block for elsewhere takes it along.
+  final List<CadFeature> Function()? readHistory;
+
+  /// The steps that another program made this solid in, first to last, when
+  /// its file tells. Read when first asked for.
+  late final List<CadFeature> history = readHistory?.call() ?? const [];
 
   /// Whether this stands for another drawing, the file at [xrefPath]. Its
   /// [entities] are that drawing's when a host loaded it, else empty; they

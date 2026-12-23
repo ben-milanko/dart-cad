@@ -1533,6 +1533,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Kliknij fragment linii, łuku lub okręgu do odcięcia.';
 
   @override
+  String get viewPerspective => 'Perspektywa';
+
+  @override
   String get sketchHintNew =>
       'Narysuj zamknięty obrys płyty albo otwarty widok z boku części do zagięcia.';
 

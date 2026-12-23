@@ -1494,6 +1494,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sketchHintTrim => '線、円弧、または円の切り取る部分をクリックします。';
 
   @override
+  String get viewPerspective => '透視投影';
+
+  @override
   String get sketchHintNew => '板にする閉じた輪郭、または曲げて部品にする開いた側面形状を描きます。';
 
   @override

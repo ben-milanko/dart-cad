@@ -1519,6 +1519,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Click the piece of a line, arc or circle to cut away.';
 
   @override
+  String get viewPerspective => 'Perspective';
+
+  @override
   String get sketchHintNew =>
       'Draw a closed outline for a plate, or the open side view of a part to fold it from.';
 
@@ -3046,6 +3049,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
       'Click the piece of a line, arc or circle to cut away.';
 
   @override
+  String get viewPerspective => 'Perspective';
+
+  @override
   String get sketchHintNew =>
       'Draw a closed outline for a plate, or the open side view of a part to fold it from.';
 
@@ -4571,6 +4577,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get sketchHintTrim =>
       'Click the piece of a line, arc or circle to cut away.';
+
+  @override
+  String get viewPerspective => 'Perspective';
 
   @override
   String get sketchHintNew =>

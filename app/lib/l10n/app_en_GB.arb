@@ -426,6 +426,7 @@
   "workshopBend": "Bend",
   "workshopSheet": "Sheet",
   "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
+  "viewPerspective": "Perspective",
   "sketchHintNew": "Draw a closed outline for a plate, or the open side view of a part to fold it from.",
   "sheetProfile": "Profile",
   "sheetEditProfile": "Edit profile",

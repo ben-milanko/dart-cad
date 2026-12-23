@@ -2690,6 +2690,12 @@ abstract class AppLocalizations {
   /// **'Click the piece of a line, arc or circle to cut away.'**
   String get sketchHintTrim;
 
+  /// 3D view, on or off: what is further away looks smaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Perspective'**
+  String get viewPerspective;
+
   /// Hint in the empty sketch a new sheet metal part starts from
   ///
   /// In en, this message translates to:

@@ -1535,6 +1535,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Щёлкните часть линии, дуги или окружности, которую нужно отрезать.';
 
   @override
+  String get viewPerspective => 'Перспектива';
+
+  @override
   String get sketchHintNew =>
       'Начертите замкнутый контур пластины или открытый вид сбоку детали, которую нужно согнуть.';
 

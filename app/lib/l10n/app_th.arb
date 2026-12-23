@@ -426,6 +426,7 @@
   "workshopBend": "รอยพับ",
   "workshopSheet": "แผ่น",
   "sketchHintTrim": "คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก",
+  "viewPerspective": "เพอร์สเปกทีฟ",
   "sketchHintNew": "วาดเส้นรอบรูปปิดสำหรับแผ่น หรือมุมมองด้านข้างแบบเปิดของชิ้นส่วนที่จะพับ",
   "sheetProfile": "โพรไฟล์",
   "sheetEditProfile": "แก้ไขโพรไฟล์",
