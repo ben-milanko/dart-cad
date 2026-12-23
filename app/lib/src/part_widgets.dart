@@ -462,6 +462,7 @@ class NumberField extends StatefulWidget {
 
 class _NumberFieldState extends State<NumberField> {
   late final _text = TextEditingController(text: _shown);
+  final _scroll = ScrollController();
   final _focus = FocusNode();
 
   /// Up to four decimals, without trailing zeros. A period in every
@@ -479,7 +480,7 @@ class _NumberFieldState extends State<NumberField> {
       if (!_focus.hasFocus) {
         _commit();
       } else if (widget.formula != null) {
-        _text.text = _shown;
+        _show();
       }
     });
     if (widget.autofocus) {
@@ -499,21 +500,30 @@ class _NumberFieldState extends State<NumberField> {
   void didUpdateWidget(NumberField old) {
     super.didUpdateWidget(old);
     if (!_focus.hasFocus || old.formula != widget.formula) {
-      _text.text = _shown;
+      _show();
     }
   }
 
   @override
   void dispose() {
     _text.dispose();
+    _scroll.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  void _show() {
+    _text.text = _shown;
+    // A long formula scrolls the field, and it would stay so.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_focus.hasFocus && _scroll.hasClients) _scroll.jumpTo(0);
+    });
   }
 
   void _commit() {
     final text = _text.text.trim();
     if (text == (widget.formula ?? _shown)) {
-      _text.text = _shown;
+      _show();
       return;
     }
     final v = double.tryParse(text);
@@ -526,12 +536,13 @@ class _NumberFieldState extends State<NumberField> {
       widget.onSubmit(v);
     }
     // Refused, or not a number: back to what the part has.
-    if (mounted) _text.text = _shown;
+    if (mounted) _show();
   }
 
   @override
   Widget build(BuildContext context) => TextField(
     controller: _text,
+    scrollController: _scroll,
     focusNode: _focus,
     textDirection: TextDirection.ltr,
     keyboardType: widget.onFormula == null
