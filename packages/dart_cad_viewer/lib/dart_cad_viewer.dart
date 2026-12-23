@@ -12,6 +12,7 @@ export 'src/cad_find_bar.dart';
 export 'src/cad_l10n.dart';
 export 'src/cad_layer_list.dart';
 export 'src/cad_part_view.dart';
+export 'src/cad_scans.dart';
 export 'src/cad_scene_view.dart';
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
