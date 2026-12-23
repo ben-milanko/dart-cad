@@ -2537,6 +2537,9 @@ class CadViewController extends ChangeNotifier {
   /// Width of the lines RECTANG draws.
   double rectangleLineWidth = 0;
 
+  /// Height of the last EXTRUDE, null before the first.
+  double? extrudeHeight;
+
   /// Width PLINE starts with: the last one set.
   double polylineWidth = 0;
 

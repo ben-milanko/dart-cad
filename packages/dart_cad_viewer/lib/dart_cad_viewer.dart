@@ -12,3 +12,4 @@ export 'src/cad_part_view.dart';
 export 'src/cad_scene_view.dart';
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
+export 'src/outlines.dart';
