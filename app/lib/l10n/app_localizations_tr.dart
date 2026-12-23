@@ -2283,6 +2283,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paperNoLines => 'Çizgi bulunamadı. Kenar koyuluğunu değiştirin.';
 
   @override
+  String get sheetAddStiffener => 'Destek kaburgası';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Destek kaburgası $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Büküm boyunca mesafe';
+
+  @override
+  String get sheetStiffenerLength => 'Her kenarın uzunluğu';
+
+  @override
+  String get ribbonModify3d => '3B değiştir';
+
+  @override
+  String get ribbonRotateAxis => 'Doğru çevresinde döndür';
+
+  @override
   String get history3d => 'Parçalar ve geçmiş';
 
   @override

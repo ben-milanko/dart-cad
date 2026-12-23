@@ -2231,6 +2231,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paperNoLines => '線が見つかりません。エッジの濃さを変えてみてください。';
 
   @override
+  String get sheetAddStiffener => '補強リブ';
+
+  @override
+  String sheetStiffener(int number) {
+    return '補強リブ $number';
+  }
+
+  @override
+  String get sheetAlongBend => '曲げに沿った距離';
+
+  @override
+  String get sheetStiffenerLength => '各辺の長さ';
+
+  @override
+  String get ribbonModify3d => '3D で修正';
+
+  @override
+  String get ribbonRotateAxis => '直線を軸に回転';
+
+  @override
   String get history3d => '部品と履歴';
 
   @override

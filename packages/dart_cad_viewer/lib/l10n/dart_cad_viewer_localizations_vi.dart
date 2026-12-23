@@ -2064,4 +2064,95 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Giữa hai mặt $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Di chuyển đối tượng theo mọi hướng, cả lên và xuống';
+
+  @override
+  String get helpRotate3d => 'Xoay đối tượng quanh trục đi qua một điểm';
+
+  @override
+  String get helpRotateAxis =>
+      'Xoay đối tượng quanh đường thẳng bất kỳ trong không gian';
+
+  @override
+  String get helpScale3d =>
+      'Thay đổi tỷ lệ đối tượng quanh một điểm trong không gian';
+
+  @override
+  String get helpMirror3d => 'Đối xứng đối tượng qua mặt phẳng bất kỳ';
+
+  @override
+  String get helpArray3d =>
+      'Sao chép đối tượng theo hàng, cột và tầng, hoặc quanh một trục';
+
+  @override
+  String get promptAxisThrough => 'Chỉ định một điểm trên trục';
+
+  @override
+  String get promptAxisCurve => 'Chọn đường thẳng, đường tròn hoặc cung';
+
+  @override
+  String get promptAxisDirection => 'Chỉ định hướng của trục';
+
+  @override
+  String get promptAngleOrStart => 'Chỉ định góc xoay hoặc điểm bắt đầu';
+
+  @override
+  String get promptPlaneFirst =>
+      'Chỉ định điểm thứ nhất trên mặt phẳng đối xứng';
+
+  @override
+  String get promptPlaneSecond =>
+      'Chỉ định điểm thứ hai trên mặt phẳng đối xứng';
+
+  @override
+  String get promptPlaneThird => 'Chỉ định điểm thứ ba trên mặt phẳng đối xứng';
+
+  @override
+  String get promptPlaneThrough => 'Chỉ định một điểm trên mặt phẳng';
+
+  @override
+  String get promptPlaneFacing => 'Chỉ định điểm mà mặt phẳng hướng tới';
+
+  @override
+  String get promptPlaneObject =>
+      'Chọn đường tròn, cung, đa tuyến phẳng hoặc mặt';
+
+  @override
+  String get promptArrayType => 'Chỉ định kiểu mảng';
+
+  @override
+  String get promptArrayLevels => 'Nhập số tầng <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Chỉ định khoảng cách giữa các tầng';
+
+  @override
+  String get promptArrayTurn => 'Xoay các bản sao?';
+
+  @override
+  String get noteNoAxis => 'Đối tượng đó không có trục';
+
+  @override
+  String get noteNoPlane => 'Đối tượng đó không phẳng';
+
+  @override
+  String get keywordXaxis => 'Trục X';
+
+  @override
+  String get keywordYaxis => 'Trục Y';
+
+  @override
+  String get keywordZaxis => 'Trục Z';
+
+  @override
+  String get keywordFree => 'Tự do';
+
+  @override
+  String get keywordView => 'Khung nhìn';
+
+  @override
+  String get keywordPolar => 'Cực';
 }

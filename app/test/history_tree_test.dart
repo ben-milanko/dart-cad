@@ -408,8 +408,7 @@ void main() {
   });
 
   testWidgets('a narrow window has it when it is asked for', (t) async {
-    setWindow(t, const Size(800, 900));
-    final c = await newDrawing(t, size: null);
+    final c = await newDrawing(t, size: const Size(800, 900));
     c.session.change(
       c.entities,
       add: [_place('B')],
@@ -439,6 +438,29 @@ void main() {
     expect(after.length, closeTo(bead.length - 2, 1e-9));
     expect(after.depth, 1.5);
     expect(after.width, bead.width);
+  });
+
+  testWidgets('a stiffener has its sizes', (t) async {
+    final m = SheetMetalModel.of(
+      SheetHistory.of(
+        SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 60),
+          thickness: 2,
+          flanges: const [SheetFlange(edge: 1, length: 25, angle: math.pi / 2)],
+        ),
+      ),
+    );
+    m
+      ..step = m.history.steps.last
+      ..addStiffener();
+    expect(m.error, isNull);
+    final sizes = sheetSizes(AppLocalizationsEn(), m, [m.step]);
+    for (final (i, v) in [25.0, 11.0, 12.0].indexed) {
+      sizes[i].set(m, v);
+    }
+    expect(m.error, isNull);
+    final s = (m.step.shape as StiffenerShape).stiffener;
+    expect((s.position, s.width, s.length), (25, 11, 12));
   });
 
   testWidgets("another program's solid lists its steps to read", (t) async {

@@ -165,6 +165,13 @@ enum CadGlyph {
   intersect,
   filletEdge,
   chamferEdge,
+  // Any object in space.
+  move3d,
+  rotate3d,
+  rotateAxis,
+  scale3d,
+  mirror3d,
+  array3d,
   // Assemblies.
   assemble,
   mate,
@@ -187,6 +194,7 @@ enum CadGlyph {
   stampRectangular,
   louvre,
   bead,
+  stiffener,
   unbend,
   bendTable,
   history,

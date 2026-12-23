@@ -258,6 +258,7 @@ abstract final class SheetStepLook {
     FlangeShape() => Icons.turn_left,
     HoleShape() => Icons.circle_outlined,
     FoldShape() => Icons.keyboard_return,
+    StiffenerShape() => Icons.change_history,
     FormShape(form: SheetLouvre()) => Icons.blinds_outlined,
     FormShape(form: SheetBead()) => Icons.water_outlined,
     FormShape() => Icons.album_outlined,
@@ -286,6 +287,9 @@ abstract final class SheetStepLook {
       FlangeShape(:final flange) =>
         '${angle.format(flange.angle * 180 / math.pi)}° · '
             '${number.format(flange.jog ?? flange.length)}',
+      StiffenerShape(:final stiffener) =>
+        '${number.format(stiffener.width)} × '
+            '${number.format(stiffener.length)}',
       FoldShape(:final fold) =>
         '${angle.format(fold.angle * 180 / math.pi)}° · '
             '${number.format(fold.distance)}',
@@ -316,6 +320,7 @@ String sheetStepName(
     FlangeShape() => l.sheetFlange(n),
     HoleShape() => l.sheetHole(n),
     FoldShape() => l.sheetBend(n),
+    StiffenerShape() => l.sheetStiffener(n),
     FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
     FormShape(form: SheetBead()) => l.sheetBead(n),
     FormShape() => l.sheetStamp(n),

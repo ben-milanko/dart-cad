@@ -2056,6 +2056,91 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Between surfaces $length';
   }
+
+  @override
+  String get helpMove3d => 'Move objects in any direction, up and down too';
+
+  @override
+  String get helpRotate3d => 'Rotate objects about an axis through a point';
+
+  @override
+  String get helpRotateAxis => 'Rotate objects about any line in space';
+
+  @override
+  String get helpScale3d => 'Scale objects about a point in space';
+
+  @override
+  String get helpMirror3d => 'Mirror objects in any plane';
+
+  @override
+  String get helpArray3d =>
+      'Copy objects in rows, columns and levels, or around an axis';
+
+  @override
+  String get promptAxisThrough => 'Specify a point on the axis';
+
+  @override
+  String get promptAxisCurve => 'Select a line, circle or arc';
+
+  @override
+  String get promptAxisDirection => 'Specify the direction of the axis';
+
+  @override
+  String get promptAngleOrStart => 'Specify rotation angle or start point';
+
+  @override
+  String get promptPlaneFirst => 'Specify first point on the mirror plane';
+
+  @override
+  String get promptPlaneSecond => 'Specify second point on the mirror plane';
+
+  @override
+  String get promptPlaneThird => 'Specify third point on the mirror plane';
+
+  @override
+  String get promptPlaneThrough => 'Specify a point on the plane';
+
+  @override
+  String get promptPlaneFacing => 'Specify a point the plane faces';
+
+  @override
+  String get promptPlaneObject => 'Select a circle, arc, flat polyline or face';
+
+  @override
+  String get promptArrayType => 'Specify the type of array';
+
+  @override
+  String get promptArrayLevels => 'Enter number of levels <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Specify the distance between levels';
+
+  @override
+  String get promptArrayTurn => 'Rotate the copies?';
+
+  @override
+  String get noteNoAxis => 'That has no axis';
+
+  @override
+  String get noteNoPlane => 'That isn\'t flat';
+
+  @override
+  String get keywordXaxis => 'X axis';
+
+  @override
+  String get keywordYaxis => 'Y axis';
+
+  @override
+  String get keywordZaxis => 'Z axis';
+
+  @override
+  String get keywordFree => 'Free';
+
+  @override
+  String get keywordView => 'View';
+
+  @override
+  String get keywordPolar => 'Polar';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4106,6 +4191,91 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String measureGap(String length) {
     return 'Between surfaces $length';
   }
+
+  @override
+  String get helpMove3d => 'Move objects in any direction, up and down too';
+
+  @override
+  String get helpRotate3d => 'Rotate objects about an axis through a point';
+
+  @override
+  String get helpRotateAxis => 'Rotate objects about any line in space';
+
+  @override
+  String get helpScale3d => 'Scale objects about a point in space';
+
+  @override
+  String get helpMirror3d => 'Mirror objects in any plane';
+
+  @override
+  String get helpArray3d =>
+      'Copy objects in rows, columns and levels, or around an axis';
+
+  @override
+  String get promptAxisThrough => 'Specify a point on the axis';
+
+  @override
+  String get promptAxisCurve => 'Select a line, circle or arc';
+
+  @override
+  String get promptAxisDirection => 'Specify the direction of the axis';
+
+  @override
+  String get promptAngleOrStart => 'Specify rotation angle or start point';
+
+  @override
+  String get promptPlaneFirst => 'Specify first point on the mirror plane';
+
+  @override
+  String get promptPlaneSecond => 'Specify second point on the mirror plane';
+
+  @override
+  String get promptPlaneThird => 'Specify third point on the mirror plane';
+
+  @override
+  String get promptPlaneThrough => 'Specify a point on the plane';
+
+  @override
+  String get promptPlaneFacing => 'Specify a point the plane faces';
+
+  @override
+  String get promptPlaneObject => 'Select a circle, arc, flat polyline or face';
+
+  @override
+  String get promptArrayType => 'Specify the type of array';
+
+  @override
+  String get promptArrayLevels => 'Enter number of levels <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Specify the distance between levels';
+
+  @override
+  String get promptArrayTurn => 'Rotate the copies?';
+
+  @override
+  String get noteNoAxis => 'That has no axis';
+
+  @override
+  String get noteNoPlane => 'That isn\'t flat';
+
+  @override
+  String get keywordXaxis => 'X axis';
+
+  @override
+  String get keywordYaxis => 'Y axis';
+
+  @override
+  String get keywordZaxis => 'Z axis';
+
+  @override
+  String get keywordFree => 'Free';
+
+  @override
+  String get keywordView => 'View';
+
+  @override
+  String get keywordPolar => 'Polar';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6156,4 +6326,89 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String measureGap(String length) {
     return 'Between surfaces $length';
   }
+
+  @override
+  String get helpMove3d => 'Move objects in any direction, up and down too';
+
+  @override
+  String get helpRotate3d => 'Rotate objects about an axis through a point';
+
+  @override
+  String get helpRotateAxis => 'Rotate objects about any line in space';
+
+  @override
+  String get helpScale3d => 'Scale objects about a point in space';
+
+  @override
+  String get helpMirror3d => 'Mirror objects in any plane';
+
+  @override
+  String get helpArray3d =>
+      'Copy objects in rows, columns and levels, or around an axis';
+
+  @override
+  String get promptAxisThrough => 'Specify a point on the axis';
+
+  @override
+  String get promptAxisCurve => 'Select a line, circle or arc';
+
+  @override
+  String get promptAxisDirection => 'Specify the direction of the axis';
+
+  @override
+  String get promptAngleOrStart => 'Specify rotation angle or start point';
+
+  @override
+  String get promptPlaneFirst => 'Specify first point on the mirror plane';
+
+  @override
+  String get promptPlaneSecond => 'Specify second point on the mirror plane';
+
+  @override
+  String get promptPlaneThird => 'Specify third point on the mirror plane';
+
+  @override
+  String get promptPlaneThrough => 'Specify a point on the plane';
+
+  @override
+  String get promptPlaneFacing => 'Specify a point the plane faces';
+
+  @override
+  String get promptPlaneObject => 'Select a circle, arc, flat polyline or face';
+
+  @override
+  String get promptArrayType => 'Specify the type of array';
+
+  @override
+  String get promptArrayLevels => 'Enter number of levels <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Specify the distance between levels';
+
+  @override
+  String get promptArrayTurn => 'Rotate the copies?';
+
+  @override
+  String get noteNoAxis => 'That has no axis';
+
+  @override
+  String get noteNoPlane => 'That isn\'t flat';
+
+  @override
+  String get keywordXaxis => 'X axis';
+
+  @override
+  String get keywordYaxis => 'Y axis';
+
+  @override
+  String get keywordZaxis => 'Z axis';
+
+  @override
+  String get keywordFree => 'Free';
+
+  @override
+  String get keywordView => 'View';
+
+  @override
+  String get keywordPolar => 'Polar';
 }
