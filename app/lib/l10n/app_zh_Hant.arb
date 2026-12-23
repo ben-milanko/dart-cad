@@ -634,5 +634,9 @@
   "paperDiameter": "直徑",
   "paperRadius": "半徑",
   "paperSizeHelp": "按一下一條線並輸入其真實長度以設定比例。",
-  "paperNoLines": "找不到線條。請嘗試調整邊緣深淺。"
+  "paperNoLines": "找不到線條。請嘗試調整邊緣深淺。",
+  "namedSizes": "命名尺寸",
+  "namedSizesHint": "尺寸可以是數字、名稱或公式，例如 width / 2 - 1.5。在此處變更後，所有使用它的地方都會隨之變更。",
+  "namedSizesFormula": "尺寸或公式",
+  "namedSizesValue": "值"
 }

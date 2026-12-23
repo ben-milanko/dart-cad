@@ -634,5 +634,9 @@
   "paperDiameter": "Diâmetro",
   "paperRadius": "Raio",
   "paperSizeHelp": "Clique em uma linha e digite o comprimento real para definir a escala.",
-  "paperNoLines": "Nenhuma linha foi encontrada. Tente mudar a escuridão da borda."
+  "paperNoLines": "Nenhuma linha foi encontrada. Tente mudar a escuridão da borda.",
+  "namedSizes": "Medidas com nome",
+  "namedSizesHint": "Uma medida pode ser um número, um nome ou uma fórmula, como width / 2 - 1.5. Altere-a aqui e tudo o que a usa acompanha.",
+  "namedSizesFormula": "Medida ou fórmula",
+  "namedSizesValue": "Valor"
 }

@@ -2281,4 +2281,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paperNoLines => 'Çizgi bulunamadı. Kenar koyuluğunu değiştirin.';
+
+  @override
+  String get namedSizes => 'Adlandırılmış ölçüler';
+
+  @override
+  String get namedSizesHint =>
+      'Bir ölçü sayı, ad veya width / 2 - 1.5 gibi bir formül olabilir. Burada değiştirin, onu kullanan her şey uyum sağlar.';
+
+  @override
+  String get namedSizesFormula => 'Ölçü veya formül';
+
+  @override
+  String get namedSizesValue => 'Değer';
 }

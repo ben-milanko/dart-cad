@@ -2229,4 +2229,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paperNoLines => '線が見つかりません。エッジの濃さを変えてみてください。';
+
+  @override
+  String get namedSizes => '名前付き寸法';
+
+  @override
+  String get namedSizesHint =>
+      '寸法には数値、名前、または width / 2 - 1.5 のような式を使えます。ここで変更すると、使っている箇所すべてに反映されます。';
+
+  @override
+  String get namedSizesFormula => '寸法または式';
+
+  @override
+  String get namedSizesValue => '値';
 }

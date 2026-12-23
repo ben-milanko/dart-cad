@@ -634,5 +634,9 @@
   "paperDiameter": "Diameter",
   "paperRadius": "Radius",
   "paperSizeHelp": "Klik sebuah garis dan masukkan panjang sebenarnya untuk menentukan skala.",
-  "paperNoLines": "Tidak ada garis yang ditemukan. Coba ubah kegelapan tepi."
+  "paperNoLines": "Tidak ada garis yang ditemukan. Coba ubah kegelapan tepi.",
+  "namedSizes": "Ukuran bernama",
+  "namedSizesHint": "Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.",
+  "namedSizesFormula": "Ukuran atau rumus",
+  "namedSizesValue": "Nilai"
 }

@@ -634,5 +634,9 @@
   "paperDiameter": "Diameter",
   "paperRadius": "Radius",
   "paperSizeHelp": "Click a line and enter its true length to set the scale.",
-  "paperNoLines": "No lines were found. Try the edge darkness."
+  "paperNoLines": "No lines were found. Try the edge darkness.",
+  "namedSizes": "Named sizes",
+  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
+  "namedSizesFormula": "Size or formula",
+  "namedSizesValue": "Value"
 }

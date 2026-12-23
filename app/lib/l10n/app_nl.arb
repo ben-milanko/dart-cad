@@ -634,5 +634,9 @@
   "paperDiameter": "Diameter",
   "paperRadius": "Straal",
   "paperSizeHelp": "Klik op een lijn en vul de ware lengte in om de schaal te bepalen.",
-  "paperNoLines": "Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan."
+  "paperNoLines": "Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan.",
+  "namedSizes": "Benoemde maten",
+  "namedSizesHint": "Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.",
+  "namedSizesFormula": "Maat of formule",
+  "namedSizesValue": "Waarde"
 }
