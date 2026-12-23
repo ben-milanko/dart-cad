@@ -792,9 +792,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetOpenPart => 'Buka komponen…';
 
   @override
-  String get sheetSavePart => 'Simpan komponen…';
-
-  @override
   String get sheetPlaceFlat => 'Tempatkan pola bentangan di gambar';
 
   @override
@@ -1002,9 +999,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidOpen => 'Buka benda padat…';
-
-  @override
-  String get solidSave => 'Simpan benda padat…';
 
   @override
   String get solidExportStep => 'Ekspor STEP…';
@@ -1844,6 +1838,56 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Tidak dapat menampilkan file di foldernya.';
+
+  @override
+  String get sheetAddBend => 'Tambah tekukan';
+
+  @override
+  String sheetBend(int number) {
+    return 'Tekukan $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Jarak dari tepi';
+
+  @override
+  String get partFinishTip => 'Masukkan komponen ke gambar dan kembali';
+
+  @override
+  String get partSaveFile => 'Simpan ke file komponen…';
+
+  @override
+  String get dockLeft => 'Tambatkan di kiri';
+
+  @override
+  String get dockRight => 'Tambatkan di kanan';
+
+  @override
+  String get dockTop => 'Tambatkan di atas';
+
+  @override
+  String get dockBottom => 'Tambatkan di bawah';
+
+  @override
+  String get dockFloat => 'Ambangkan';
+
+  @override
+  String get dockCollapse => 'Ciutkan';
+
+  @override
+  String get dockExpand => 'Luaskan';
+
+  @override
+  String get dockReset => 'Atur ulang tata letak panel';
+
+  @override
+  String get panels => 'Panel';
+
+  @override
+  String get commandLinePanel => 'Baris perintah';
+
+  @override
+  String get solidThroughAll => 'Tembus semua';
 
   @override
   String get ribbonHome => 'Beranda';

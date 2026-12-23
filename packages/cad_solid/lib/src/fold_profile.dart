@@ -42,6 +42,15 @@ class FoldProfile {
       if (c is SketchLine) c.id,
   };
 
+  /// The profile of the part bent the other way: this one upside down.
+  FoldProfile get turnedOver => FoldProfile(
+    sketch: sketch.mirrored(upsideDown: true),
+    width: width,
+    base: base,
+    length: length,
+    flip: !flip,
+  );
+
   Map<String, Object?> toJson() => {
     'sketch': sketch.toJson(),
     'width': width,
@@ -196,6 +205,7 @@ extension ProfiledPart on SheetMetalPart {
       holes: base.holes,
       sketch: base.sketch,
       forms: forms,
+      folds: folds,
       flanges: _joined(base.flanges, [
         if (middle < n - 1)
           fold(middle + 1, 1, base._sideAt(length: length, end: true)),

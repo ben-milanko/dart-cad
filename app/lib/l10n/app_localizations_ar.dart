@@ -808,9 +808,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetOpenPart => 'فتح قطعة…';
 
   @override
-  String get sheetSavePart => 'حفظ القطعة…';
-
-  @override
   String get sheetPlaceFlat => 'وضع المخطط المفرود في الرسم';
 
   @override
@@ -1018,9 +1015,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidOpen => 'فتح مجسمات…';
-
-  @override
-  String get solidSave => 'حفظ المجسمات…';
 
   @override
   String get solidExportStep => 'تصدير STEP…';
@@ -1884,6 +1878,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'تعذّر إظهار الملف في مجلده.';
+
+  @override
+  String get sheetAddBend => 'إضافة ثنية';
+
+  @override
+  String sheetBend(int number) {
+    return 'ثنية $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'المسافة من الحافة';
+
+  @override
+  String get partFinishTip => 'وضع القطعة في الرسم والرجوع';
+
+  @override
+  String get partSaveFile => 'حفظ في ملف قطعة…';
+
+  @override
+  String get dockLeft => 'إرساء إلى اليسار';
+
+  @override
+  String get dockRight => 'إرساء إلى اليمين';
+
+  @override
+  String get dockTop => 'إرساء في الأعلى';
+
+  @override
+  String get dockBottom => 'إرساء في الأسفل';
+
+  @override
+  String get dockFloat => 'تعويم';
+
+  @override
+  String get dockCollapse => 'طي';
+
+  @override
+  String get dockExpand => 'توسيع';
+
+  @override
+  String get dockReset => 'إعادة تعيين تخطيط اللوحات';
+
+  @override
+  String get panels => 'اللوحات';
+
+  @override
+  String get commandLinePanel => 'سطر الأوامر';
+
+  @override
+  String get solidThroughAll => 'عبر الكل';
 
   @override
   String get ribbonHome => 'الرئيسية';

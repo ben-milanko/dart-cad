@@ -77,7 +77,7 @@ void main() {
     expect(again.hasPoint(line.start) && again.hasPoint(line.end), isTrue);
     expect(
       () => p.withSketch(again.addLine(line.start, line.end).$1),
-      failsWith('grows from a line that was removed'),
+      failsWith('is on a line that was removed'),
     );
   });
 
@@ -375,7 +375,7 @@ void main() {
         expect(f.outline![f.flanges.single.edge].x, closeTo(80, 1e-9));
         expect(
           () => p.withSketch(shape([(50, 40), (0, 0), (100, 0)]), path: [0]),
-          failsWith('grows from a line'),
+          failsWith('is on a line that was removed'),
         );
         expect(
           () => plain().withSketch(

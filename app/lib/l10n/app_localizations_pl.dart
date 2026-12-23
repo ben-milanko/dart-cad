@@ -803,9 +803,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetOpenPart => 'Otwórz część…';
 
   @override
-  String get sheetSavePart => 'Zapisz część…';
-
-  @override
   String get sheetPlaceFlat => 'Wstaw rozwinięcie do rysunku';
 
   @override
@@ -1013,9 +1010,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidOpen => 'Otwórz bryły…';
-
-  @override
-  String get solidSave => 'Zapisz bryły…';
 
   @override
   String get solidExportStep => 'Eksportuj STEP…';
@@ -1876,6 +1870,56 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Nie można pokazać pliku w folderze.';
+
+  @override
+  String get sheetAddBend => 'Dodaj gięcie';
+
+  @override
+  String sheetBend(int number) {
+    return 'Gięcie $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Odległość od krawędzi';
+
+  @override
+  String get partFinishTip => 'Umieść część na rysunku i wróć';
+
+  @override
+  String get partSaveFile => 'Zapisz do pliku części…';
+
+  @override
+  String get dockLeft => 'Zadokuj po lewej';
+
+  @override
+  String get dockRight => 'Zadokuj po prawej';
+
+  @override
+  String get dockTop => 'Zadokuj u góry';
+
+  @override
+  String get dockBottom => 'Zadokuj u dołu';
+
+  @override
+  String get dockFloat => 'Odłącz';
+
+  @override
+  String get dockCollapse => 'Zwiń';
+
+  @override
+  String get dockExpand => 'Rozwiń';
+
+  @override
+  String get dockReset => 'Przywróć układ paneli';
+
+  @override
+  String get panels => 'Panele';
+
+  @override
+  String get commandLinePanel => 'Wiersz poleceń';
+
+  @override
+  String get solidThroughAll => 'Przez wszystko';
 
   @override
   String get ribbonHome => 'Główne';

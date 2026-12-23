@@ -1026,10 +1026,6 @@
   "@sheetOpenPart": {
     "description": "Sheet metal page menu."
   },
-  "sheetSavePart": "Save part…",
-  "@sheetSavePart": {
-    "description": "Sheet metal page menu."
-  },
   "sheetPlaceFlat": "Place flat pattern in drawing",
   "@sheetPlaceFlat": {
     "description": "Sheet metal page menu, and Undo label in the drawing."
@@ -1318,10 +1314,6 @@
   "solidOpen": "Open solids…",
   "@solidOpen": {
     "description": "Menu item: opens a saved file of solids."
-  },
-  "solidSave": "Save solids…",
-  "@solidSave": {
-    "description": "Menu item: saves the solids to a file."
   },
   "solidExportStep": "Export STEP…",
   "@solidExportStep": {
@@ -2383,6 +2375,75 @@
   "couldNotShowInFolder": "Could not show the file in its folder.",
   "@couldNotShowInFolder": {
     "description": "Shown when that failed."
+  },
+  "sheetAddBend": "Add bend",
+  "@sheetAddBend": {
+    "description": "Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks."
+  },
+  "sheetBend": "Bend {number}",
+  "@sheetBend": {
+    "description": "List entry: a bend across a piece of sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetFromEdge": "Distance from edge",
+  "@sheetFromEdge": {
+    "description": "Number field: how far the bend line is from the edge it is measured from."
+  },
+  "partFinishTip": "Put the part in the drawing and go back",
+  "@partFinishTip": {
+    "description": "Tooltip of the Finish button on the page of a 3D part."
+  },
+  "partSaveFile": "Save to a part file…",
+  "@partSaveFile": {
+    "description": "Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing."
+  },
+  "dockLeft": "Dock left",
+  "@dockLeft": {
+    "description": "Menu item on a panel's title: docks it to the left side of the window."
+  },
+  "dockRight": "Dock right",
+  "@dockRight": {
+    "description": "Menu item on a panel's title: docks it to the right side of the window."
+  },
+  "dockTop": "Dock at top",
+  "@dockTop": {
+    "description": "Menu item on a panel's title: docks it along the top, below the toolbar."
+  },
+  "dockBottom": "Dock at bottom",
+  "@dockBottom": {
+    "description": "Menu item on a panel's title: docks it along the bottom of the window."
+  },
+  "dockFloat": "Float",
+  "@dockFloat": {
+    "description": "Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing."
+  },
+  "dockCollapse": "Collapse",
+  "@dockCollapse": {
+    "description": "Button and menu item: shrinks a panel to its title."
+  },
+  "dockExpand": "Expand",
+  "@dockExpand": {
+    "description": "Button and menu item: shows a panel again that was shrunk to its title."
+  },
+  "dockReset": "Reset panel layout",
+  "@dockReset": {
+    "description": "Menu item: puts every panel back where it was at first."
+  },
+  "panels": "Panels",
+  "@panels": {
+    "description": "Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide."
+  },
+  "commandLinePanel": "Command line",
+  "@commandLinePanel": {
+    "description": "Name of the panel where commands are typed."
+  },
+  "solidThroughAll": "Through all",
+  "@solidThroughAll": {
+    "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
   },
   "ribbonHome": "Home",
   "@ribbonHome": {

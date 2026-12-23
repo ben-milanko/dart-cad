@@ -788,9 +788,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetOpenPart => 'Mở chi tiết…';
 
   @override
-  String get sheetSavePart => 'Lưu chi tiết…';
-
-  @override
   String get sheetPlaceFlat => 'Đặt hình trải phẳng vào bản vẽ';
 
   @override
@@ -998,9 +995,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidOpen => 'Mở khối đặc…';
-
-  @override
-  String get solidSave => 'Lưu khối đặc…';
 
   @override
   String get solidExportStep => 'Xuất STEP…';
@@ -1833,6 +1827,56 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Không thể hiển thị tệp trong thư mục.';
+
+  @override
+  String get sheetAddBend => 'Thêm nếp uốn';
+
+  @override
+  String sheetBend(int number) {
+    return 'Nếp uốn $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Khoảng cách từ cạnh';
+
+  @override
+  String get partFinishTip => 'Đưa chi tiết vào bản vẽ và quay lại';
+
+  @override
+  String get partSaveFile => 'Lưu vào tệp chi tiết…';
+
+  @override
+  String get dockLeft => 'Gắn bên trái';
+
+  @override
+  String get dockRight => 'Gắn bên phải';
+
+  @override
+  String get dockTop => 'Gắn phía trên';
+
+  @override
+  String get dockBottom => 'Gắn phía dưới';
+
+  @override
+  String get dockFloat => 'Để nổi';
+
+  @override
+  String get dockCollapse => 'Thu gọn';
+
+  @override
+  String get dockExpand => 'Mở rộng';
+
+  @override
+  String get dockReset => 'Đặt lại bố cục bảng';
+
+  @override
+  String get panels => 'Bảng';
+
+  @override
+  String get commandLinePanel => 'Dòng lệnh';
+
+  @override
+  String get solidThroughAll => 'Xuyên suốt';
 
   @override
   String get ribbonHome => 'Trang chủ';
