@@ -2663,4 +2663,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get threadRemove => 'Gewinde entfernen';
+
+  @override
+  String get devTools => 'Entwicklertools';
 }

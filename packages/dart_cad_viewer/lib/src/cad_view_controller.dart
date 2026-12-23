@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_diagnostics.dart';
 import 'cad_document.dart';
 import 'cad_find.dart';
 import 'cad_handles.dart';
@@ -1635,7 +1636,10 @@ class CadViewController extends ChangeNotifier {
     _measurement = null;
   }
 
-  void _rebuildList() {
+  void _rebuildList() =>
+      CadDiagnostics.time('Drawing list, whole', _rebuildWholeList);
+
+  void _rebuildWholeList() {
     final inside = _inside;
     final b = CadDisplayListBuilder(
       drawing,
@@ -3233,7 +3237,14 @@ class CadViewController extends ChangeNotifier {
       }
     }
     final change = session.lastChange;
-    if (!sameLists && (change == null || !_spliceList(change))) _rebuildList();
+    if (!sameLists &&
+        (change == null ||
+            !CadDiagnostics.time(
+              'Drawing list, after an edit',
+              () => _spliceList(change),
+            ))) {
+      _rebuildList();
+    }
     // A selected hatch may have followed its boundary.
     final followed = session.lastFollowed;
     if (followed.isNotEmpty) {
@@ -3373,7 +3384,10 @@ class CadViewController extends ChangeNotifier {
   };
 
   CadPickIndex? _pickIndex;
-  CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);
+  CadPickIndex get _pick => _pickIndex ??= CadDiagnostics.time<CadPickIndex>(
+    'Index for picking',
+    () => CadPickIndex(_displayList),
+  );
   CadOsnap? _osnapIndex;
   CadOsnap get _osnap => _osnapIndex ??= CadOsnap(_pick);
 
@@ -5089,6 +5103,7 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _log(String line) {
+    CadDiagnostics.log?.call(line);
     history.add(line);
     if (history.length > 200) history.removeAt(0);
   }

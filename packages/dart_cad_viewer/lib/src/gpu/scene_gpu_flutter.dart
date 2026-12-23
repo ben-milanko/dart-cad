@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gpu/gpu.dart' as gpu;
 
+import '../cad_diagnostics.dart';
 import 'scene_drawer.dart';
 
 /// Makes a [SceneDrawer]; null where there is no way to a graphics card.
@@ -24,14 +25,17 @@ Future<SceneDrawer? Function()?> _open() async {
     context = gpu.gpuContext;
   } catch (_) {
     // There is no Impeller here, or no flag for it.
+    CadDiagnostics.noGpu = 'Flutter GPU is off in this build or platform';
     return null;
   }
   try {
     final device = await _Device.open(context);
     if (await _works(device)) return () => _GpuSceneDrawer(device);
     debugPrint('3D view: the graphics card drew a wrong picture, not using it');
+    CadDiagnostics.noGpu = 'it drew a wrong picture';
   } catch (e) {
     debugPrint('3D view: drawing without the graphics card ($e)');
+    CadDiagnostics.noGpu = '$e';
   }
   return null;
 }
@@ -333,7 +337,13 @@ class _GpuSceneDrawer implements SceneDrawer {
       return;
     }
     if (surface == null) {
-      _surface = _context.createImageSurface(width, height);
+      // Not the default one: on Macs with a wide colour display that is one
+      // that Flutter GPU has no name for and refuses.
+      _surface = _context.createImageSurface(
+        width,
+        height,
+        format: gpu.PixelFormat.r8g8b8a8UNormInt,
+      );
     } else {
       surface.resize(width, height);
     }

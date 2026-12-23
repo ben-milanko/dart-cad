@@ -2680,4 +2680,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get threadRemove => 'Usuń gwint';
+
+  @override
+  String get devTools => 'Narzędzia deweloperskie';
 }

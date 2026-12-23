@@ -2648,4 +2648,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get threadRemove => 'Dişi kaldır';
+
+  @override
+  String get devTools => 'Geliştirici araçları';
 }

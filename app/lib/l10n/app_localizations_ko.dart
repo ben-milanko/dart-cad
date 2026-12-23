@@ -2591,4 +2591,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get threadRemove => '나사산 제거';
+
+  @override
+  String get devTools => '개발자 도구';
 }

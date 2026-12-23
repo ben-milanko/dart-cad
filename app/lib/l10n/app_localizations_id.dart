@@ -2639,4 +2639,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get threadRemove => 'Hapus ulir';
+
+  @override
+  String get devTools => 'Alat pengembang';
 }

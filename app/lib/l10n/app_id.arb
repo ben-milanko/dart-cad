@@ -744,5 +744,6 @@
   "threadSize": "Ukuran ulir",
   "threadPitch": "Jarak ulir",
   "threadWhole": "Seluruh panjang",
-  "threadRemove": "Hapus ulir"
+  "threadRemove": "Hapus ulir",
+  "devTools": "Alat pengembang"
 }

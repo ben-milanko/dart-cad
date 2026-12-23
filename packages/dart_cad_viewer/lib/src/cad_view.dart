@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_diagnostics.dart';
 import 'cad_ghost.dart';
 import 'cad_commands.dart' show GripCommand;
 import 'cad_highlight.dart';
@@ -393,37 +394,40 @@ class _CadViewState extends State<CadView> {
         list.unitsPerMm;
     final pixelsPerUnit = zoom == null ? null : math.pow(2, zoom) * viewScale;
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
-    into.picture = into._pieces.record(
-      list.primitives,
-      look: (
-        _c,
-        into.origin,
-        foreground,
-        _background,
-        _c.showLineweights,
-        unitsPerMm,
-        pixelsPerUnit,
-        ratio,
-        Object.hashAll(_c.images.values),
-        all
-            ? null
-            : Object.hashAll([
-                for (final l in {...list.layers, ..._c.drawing.layers.keys})
-                  if (!_c.isLayerVisible(l)) l,
-              ]),
+    into.picture = CadDiagnostics.time(
+      '2D picture',
+      () => into._pieces.record(
+        list.primitives,
+        look: (
+          _c,
+          into.origin,
+          foreground,
+          _background,
+          _c.showLineweights,
+          unitsPerMm,
+          pixelsPerUnit,
+          ratio,
+          Object.hashAll(_c.images.values),
+          all
+              ? null
+              : Object.hashAll([
+                  for (final l in {...list.layers, ..._c.drawing.layers.keys})
+                    if (!_c.isLayerVisible(l)) l,
+                ]),
+        ),
+        draw: (some) => CadPictureRecorder(
+          displayList: CadDisplayList(some, layers: const []),
+          origin: into.origin,
+          isLayerVisible: all ? (_) => true : _c.isLayerVisible,
+          foreground: foreground,
+          background: _background,
+          showLineweights: _c.showLineweights,
+          unitsPerMm: unitsPerMm,
+          pixelsPerUnit: pixelsPerUnit,
+          images: _c.images,
+          devicePixelRatio: ratio,
+        ).record(),
       ),
-      draw: (some) => CadPictureRecorder(
-        displayList: CadDisplayList(some, layers: const []),
-        origin: into.origin,
-        isLayerVisible: all ? (_) => true : _c.isLayerVisible,
-        foreground: foreground,
-        background: _background,
-        showLineweights: _c.showLineweights,
-        unitsPerMm: unitsPerMm,
-        pixelsPerUnit: pixelsPerUnit,
-        images: _c.images,
-        devicePixelRatio: ratio,
-      ).record(),
     );
     return true;
   }
@@ -823,106 +827,110 @@ class _CadViewState extends State<CadView> {
                 onScaleEnd: _onScaleEnd,
                 // Separate layers: pointer moves repaint only the overlay,
                 // not the (possibly huge) drawing picture.
-                child: Stack(
-                  children: [
-                    if (!turned)
-                      RepaintBoundary(
-                        child: CustomPaint(
-                          size: size,
-                          painter: _Painter(
-                            picture: inViewport ? null : _content.picture,
-                            selection: inViewport
-                                ? null
-                                : _ensureSelectionPicture(),
-                            grid: _c.gridOn && !inViewport
-                                ? _c.gridSpacing
-                                : null,
-                            gridColor: _c.darkBackground
-                                ? const Color(0xFFFFFFFF)
-                                : const Color(0xFF000000),
-                            origin: _origin,
-                            center: _c.center,
-                            scale: _c.scale,
-                            rotation: _c.rotation,
-                            window: _c.activeViewportRect,
-                            windowShape: _c.activeViewportShape,
-                            sheet: _c.activeViewport == null
-                                ? null
-                                : _sheet.picture,
-                            sheetOrigin: _sheet.origin,
-                            sheetCenter: _c.sheetCenter,
-                            sheetScale: _c.sheetScale,
-                            background: _background,
-                            paper: _c.paper,
-                            desk: _desk,
+                // Nothing in it goes over the panels beside it.
+                child: ClipRect(
+                  child: Stack(
+                    children: [
+                      if (!turned)
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            size: size,
+                            painter: _Painter(
+                              picture: inViewport ? null : _content.picture,
+                              selection: inViewport
+                                  ? null
+                                  : _ensureSelectionPicture(),
+                              grid: _c.gridOn && !inViewport
+                                  ? _c.gridSpacing
+                                  : null,
+                              gridColor: _c.darkBackground
+                                  ? const Color(0xFFFFFFFF)
+                                  : const Color(0xFF000000),
+                              origin: _origin,
+                              center: _c.center,
+                              scale: _c.scale,
+                              rotation: _c.rotation,
+                              window: _c.activeViewportRect,
+                              windowShape: _c.activeViewportShape,
+                              sheet: _c.activeViewport == null
+                                  ? null
+                                  : _sheet.picture,
+                              sheetOrigin: _sheet.origin,
+                              sheetCenter: _c.sheetCenter,
+                              sheetScale: _c.sheetScale,
+                              background: _background,
+                              paper: _c.paper,
+                              desk: _desk,
+                            ),
                           ),
                         ),
-                      ),
-                    if (_turned case final scene? when inViewport)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: ExcludeFocus(
-                            child: CustomPaint(
-                              // Half of the edge is under the picture.
-                              foregroundPainter: _WindowEdge(
-                                _c.activeViewportShape ??
-                                    _corners(_c.activeViewportRect!),
-                                _c.darkBackground
-                                    ? const Color(0xFFFFFFFF)
-                                    : const Color(0xFF000000),
-                              ),
-                              child: ClipPath(
-                                clipper: _WindowClipper(
+                      if (_turned case final scene? when inViewport)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: ExcludeFocus(
+                              child: CustomPaint(
+                                // Half of the edge is under the picture.
+                                foregroundPainter: _WindowEdge(
                                   _c.activeViewportShape ??
                                       _corners(_c.activeViewportRect!),
+                                  _c.darkBackground
+                                      ? const Color(0xFFFFFFFF)
+                                      : const Color(0xFF000000),
                                 ),
-                                child: CadSceneView(
-                                  key: ObjectKey(scene),
-                                  controller: scene,
-                                  autofocus: false,
-                                  onReady: () {
-                                    if (_turned == scene) {
-                                      _c.viewportPictured = true;
-                                    }
-                                  },
+                                child: ClipPath(
+                                  clipper: _WindowClipper(
+                                    _c.activeViewportShape ??
+                                        _corners(_c.activeViewportRect!),
+                                  ),
+                                  child: CadSceneView(
+                                    key: ObjectKey(scene),
+                                    controller: scene,
+                                    autofocus: false,
+                                    onReady: () {
+                                      if (_turned == scene) {
+                                        _c.viewportPictured = true;
+                                      }
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        size: size,
-                        painter: _MatchPainter(
-                          controller: _c,
-                          into: _matched,
-                          origin: _origin,
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          size: size,
+                          painter: _MatchPainter(
+                            controller: _c,
+                            into: _matched,
+                            origin: _origin,
+                          ),
                         ),
                       ),
-                    ),
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        size: size,
-                        painter: _OverlayPainter(
-                          controller: _c,
-                          box: _box,
-                          boxIsSelection: () => _drag == _Drag.selectBox,
-                          accent: _accent,
-                          dark: _c.darkBackground,
-                          selection: _selPicture,
-                          ghost: _ghost,
-                          origin: _origin,
-                          crosshair: () =>
-                              (_mouseInside || _fingerOffset != Offset.zero) &&
-                              _c.tool == CadTool.select,
-                          textDirection:
-                              Directionality.maybeOf(context) ??
-                              TextDirection.ltr,
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          size: size,
+                          painter: _OverlayPainter(
+                            controller: _c,
+                            box: _box,
+                            boxIsSelection: () => _drag == _Drag.selectBox,
+                            accent: _accent,
+                            dark: _c.darkBackground,
+                            selection: _selPicture,
+                            ghost: _ghost,
+                            origin: _origin,
+                            crosshair: () =>
+                                (_mouseInside ||
+                                    _fingerOffset != Offset.zero) &&
+                                _c.tool == CadTool.select,
+                            textDirection:
+                                Directionality.maybeOf(context) ??
+                                TextDirection.ltr,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
