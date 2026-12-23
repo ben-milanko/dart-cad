@@ -294,4 +294,48 @@ void main() {
     c.leaveViewport();
     expect(views().first.style, CadViewStyle.shadesOfGray);
   });
+
+  testWidgets('the compass turns the view smoothly, and back', (t) async {
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [_face], label: 'x');
+    await settle(t);
+    Offset at(double x, double y) =>
+        t.getCenter(find.byType(ViewCompass)) + Offset(x, y) * 1.5;
+    // The quarter at the bottom left, from the plan.
+    await t.tapAt(at(-29, 29));
+    await t.pump();
+    final scene = _scene(t);
+    // It has the name of where it is going at once.
+    expect(find.text('Southwest isometric'), findsOne);
+    expect(scene.isPlan, isFalse);
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 60)),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    final pitch = scene.camera.pitch;
+    expect(pitch, inExclusiveRange(0.62, 1.57));
+    await _draw(t);
+    expect(scene.camera.pitch, closeTo(0.6155, 1e-3));
+    expect(scene.turning, isNull);
+    expect(scene.style, CadViewStyle.shadedWithEdges);
+
+    // Dragging takes over from it.
+    scene.turnTo(CadSceneController.front);
+    final done = scene.turning!;
+    scene.turn(10, 0);
+    expect(await done, isFalse);
+    expect(scene.camera.pitch, closeTo(0.6155, 1e-3));
+
+    // The middle leads back to the plan, though parts are shaded.
+    await t.tapAt(at(0, 0));
+    await _draw(t);
+    await settle(t);
+    expect(_turned, findsNothing);
+    // There it shows everything.
+    c.lookAt(const Offset(1000, 1000), 30);
+    await t.tapAt(at(0, 0));
+    await settle(t);
+    expect(c.center.dx, closeTo(50, 1));
+  });
 }

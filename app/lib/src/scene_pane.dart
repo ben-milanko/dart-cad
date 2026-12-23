@@ -22,6 +22,10 @@ List<(String, OrbitCamera)?> _views(AppLocalizations l) => [
   (l.viewNorthwest, CadSceneController.northWest),
 ];
 
+/// What looking from [view], one of the standard ones, is called.
+String viewName(AppLocalizations l, OrbitCamera view) =>
+    _views(l).nonNulls.firstWhere((v) => v.$2 == view).$1;
+
 /// Changes a view that is turned in space, first turning it if it isn't.
 typedef ChangeView = void Function(
   void Function(CadSceneController scene) change,
@@ -39,7 +43,7 @@ List<Widget> viewItems(
     else
       MenuItemButton(
         style: button,
-        onPressed: () => onChange((s) => s.fit(v.$2)),
+        onPressed: () => onChange((s) => s.turnTo(v.$2)),
         child: Text(v.$1),
       ),
 ];

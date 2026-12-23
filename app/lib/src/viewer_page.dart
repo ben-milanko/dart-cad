@@ -351,7 +351,7 @@ class _ViewerPageState extends State<ViewerPage> {
             ('NEISO', CadSceneController.northEast),
             ('NWISO', CadSceneController.northWest),
           ])
-            name: () => _seeModel((s) => s.fit(matrix)),
+            name: () => _seeModel((s) => s.turnTo(matrix)),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -452,7 +452,21 @@ class _ViewerPageState extends State<ViewerPage> {
     // Turned away from the top, parts are shaded unless told otherwise.
     if (fromPlan && !scene.isPlan && !scene.perspective) scene.style = style;
     _backIfPlan();
+    scene.turning?.then((there) {
+      if (there && mounted && _scene == scene) _backIfPlan();
+    });
     _focusCanvas();
+  }
+
+  /// Everything, from straight above.
+  Future<void> _resetView() async {
+    final c = _controller, scene = _scene;
+    if (c == null) return;
+    if (scene == null) return c.zoomExtents();
+    scene.turnTo(CadSceneController.top);
+    if (await scene.turning == false) return;
+    // The panel works on the turned view.
+    if (mounted && _scene == scene && _assembly == null) _closeScene();
   }
 
   /// For putting parts together, while the panel for that is open.
@@ -1856,6 +1870,29 @@ class _ViewerPageState extends State<ViewerPage> {
                                                         ? _openAssembly()
                                                         : _closeAssembly(),
                                                   ),
+                                                ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        left: 6,
+                                        bottom: 6,
+                                        child: ListenableBuilder(
+                                          listenable: c,
+                                          builder: (context, _) =>
+                                              _needsPlan(c) ||
+                                                  compact && c.command != null
+                                              ? const SizedBox.shrink()
+                                              : ViewCompass(
+                                                  scene: _scene,
+                                                  darkBackground:
+                                                      c.darkBackground,
+                                                  onLook: (view) => _changeView(
+                                                    (s) => s.turnTo(view),
+                                                  ),
+                                                  onReset: _resetView,
+                                                  nameOf: (view) =>
+                                                      viewName(_l, view),
+                                                  resetName: _l.backToPlan,
                                                 ),
                                         ),
                                       ),
