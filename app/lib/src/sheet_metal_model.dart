@@ -83,12 +83,16 @@ class SheetMetalModel extends ChangeNotifier {
     PartSource? source,
   }) : this.of(SheetHistory.of(part), units: units, source: source);
 
+  /// Rolled back to the first [end] steps, if given.
   SheetMetalModel.of(
     this._history, {
+    int? end,
     this.units = CadUnits.millimeters,
     this._source,
   }) : _opened = _history {
-    _build = _history.build(tolerance: _tolerance);
+    if (end != null && end < _history.steps.length) _end = end;
+    _openedEnd = _end;
+    _build = _history.build(count: _end, tolerance: _tolerance);
     _flat = part.flatPattern(tolerance: _tolerance);
     _step = _history.steps.first.id;
   }
@@ -97,6 +101,7 @@ class SheetMetalModel extends ChangeNotifier {
   /// [SheetMetalException].
   factory SheetMetalModel.from(PartSource source) => SheetMetalModel.of(
     source.sheetHistory!,
+    end: source.sheetEnd,
     units: source.units,
     source: source,
   );
@@ -109,16 +114,18 @@ class SheetMetalModel extends ChangeNotifier {
   /// What [_source] describes, so that just looking at a part doesn't
   /// change how the drawing has it.
   SheetHistory _opened;
+  int? _openedEnd;
 
-  /// The part as a drawing keeps it, always with the same id, and whole
-  /// also while it is rolled back.
+  /// The part as a drawing keeps it, always with the same id.
   PartSource get source {
     final old = _source;
-    if (old != null && identical(_opened, _history)) return old;
+    if (old != null && identical(_opened, _history) && _openedEnd == _end) {
+      return old;
+    }
     _opened = _history;
-    return _source = old == null
-        ? PartSource.sheetHistory(_history, units: units)
-        : old.copyWith(data: _history.toJson());
+    _openedEnd = _end;
+    final now = PartSource.sheetHistory(_history, end: _end, units: units);
+    return _source = old?.copyWith(data: now.data) ?? now;
   }
 
   /// Starts a plate from [entities] of a drawing in [units], 2 mm thick.
@@ -223,6 +230,14 @@ class SheetMetalModel extends ChangeNotifier {
 
   /// The step that made the piece at [path].
   SheetStep stepAt(List<int> path) => _history.step(_build.pieceAt(path));
+
+  /// The step that made what is at [p], in the part's own coordinates, or
+  /// null when that is nothing, and while the part isn't fully folded.
+  SheetStep? stepNear(CadVec3 p) {
+    if (_fold != 1) return null;
+    final id = _build.stepAt(p, reach: 2 * _tolerance);
+    return id == null ? null : _history.step(id);
+  }
 
   /// Whether [s] is in the part, not left out or rolled back.
   bool contains(SheetStep s) =>
@@ -712,6 +727,21 @@ class SheetMetalModel extends ChangeNotifier {
 
   void deleteSelected() {
     if (step.on != null) remove(_step, all: _whole);
+  }
+
+  /// Shows the part as a drawing has it after an edit there, such as undoing
+  /// one of this. The drawing is what remembers those. [error] is why it had
+  /// to go back.
+  void adopt(PartSource source, {String? error}) {
+    _show(source.sheetHistory!, source.sheetEnd);
+    _source = source;
+    _opened = _history;
+    _openedEnd = _end;
+    _undo.clear();
+    _redo.clear();
+    _error = error;
+    _saved = true;
+    notifyListeners();
   }
 
   void undo() => _back(_undo, _redo);

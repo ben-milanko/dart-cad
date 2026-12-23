@@ -1955,6 +1955,7 @@ class SheetMetalPart {
               final curve = _curve(b, f, s.vertex, next.vertex, 1);
               return FoldedBend(
                 flange: b.index,
+                fold: b.past?.fold,
                 from: curve.from,
                 width: b.width,
                 angle: b.flange.angle,
@@ -2463,6 +2464,7 @@ class FoldedPiece {
 class FoldedBend {
   const FoldedBend({
     required this.flange,
+    this.fold,
     required this.from,
     required this.width,
     required this.angle,
@@ -2476,8 +2478,12 @@ class FoldedBend {
   });
 
   /// The number of its flange among those of the piece it is on. Null for the
-  /// second bend of a jog, which has the same flange as the first.
+  /// second bend of a jog, which has the same flange as the first, and for a
+  /// [fold].
   final int? flange;
+
+  /// Which bend across the piece it is, if it is one.
+  final int? fold;
 
   /// Starts at the end of the side it is on, with X back along it and Y
   /// outwards.

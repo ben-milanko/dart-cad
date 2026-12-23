@@ -104,6 +104,21 @@ void main() {
     expect(s.box((_) => false), isNull);
   });
 
+  test('a block can be shown another way than the drawing has it', () {
+    final d = CadDrawing(
+      blocks: {'P': _plate('P', 10, 0), 'Q': _plate('Q', 10, 0)},
+      modelSpace: const [
+        CadInsert(_p, block: 'P', position: CadVec3.zero),
+        CadInsert(_p, block: 'Q', position: CadVec3(20, 0)),
+      ],
+    );
+    double top(CadScene s, int i) =>
+        s.box((x) => identical(x.source, d.modelSpace[i]))!.$2.z + s.origin.z;
+    final s = CadScene.of(d, standIn: _plate('p', 10, 5));
+    expect([top(s, 0), top(s, 1)], [5, 0]);
+    expect(top(CadScene.of(d), 0), 0);
+  });
+
   test('what is nearer covers what is behind it, in each style', () {
     final low = CadInsert(_red, block: 'A', position: CadVec3.zero);
     final high = CadInsert(
