@@ -616,5 +616,9 @@
   "sheetSection": "Поперечное сечение",
   "sheetSectionRound": "Круглое",
   "sheetSectionFlat": "Плоское дно",
-  "sheetSectionV": "V-образное"
+  "sheetSectionV": "V-образное",
+  "namedSizes": "Именованные размеры",
+  "namedSizesHint": "Размер может быть числом, именем или формулой, например width / 2 - 1.5. Измените его здесь, и всё, что его использует, изменится следом.",
+  "namedSizesFormula": "Размер или формула",
+  "namedSizesValue": "Значение"
 }

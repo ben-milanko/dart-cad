@@ -616,5 +616,9 @@
   "sheetSection": "Przekrój poprzeczny",
   "sheetSectionRound": "Okrągły",
   "sheetSectionFlat": "Płaskie dno",
-  "sheetSectionV": "W kształcie V"
+  "sheetSectionV": "W kształcie V",
+  "namedSizes": "Nazwane wymiary",
+  "namedSizesHint": "Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.",
+  "namedSizesFormula": "Wymiar lub wzór",
+  "namedSizesValue": "Wartość"
 }

@@ -616,5 +616,9 @@
   "sheetSection": "Penampang",
   "sheetSectionRound": "Bulat",
   "sheetSectionFlat": "Dasar rata",
-  "sheetSectionV": "Bentuk V"
+  "sheetSectionV": "Bentuk V",
+  "namedSizes": "Ukuran bernama",
+  "namedSizesHint": "Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.",
+  "namedSizesFormula": "Ukuran atau rumus",
+  "namedSizesValue": "Nilai"
 }

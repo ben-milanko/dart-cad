@@ -616,5 +616,9 @@
   "sheetSection": "Sezione trasversale",
   "sheetSectionRound": "Tonda",
   "sheetSectionFlat": "Fondo piatto",
-  "sheetSectionV": "A V"
+  "sheetSectionV": "A V",
+  "namedSizes": "Misure con nome",
+  "namedSizesHint": "Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.",
+  "namedSizesFormula": "Misura o formula",
+  "namedSizesValue": "Valore"
 }
