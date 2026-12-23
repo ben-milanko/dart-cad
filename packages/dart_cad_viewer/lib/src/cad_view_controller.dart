@@ -1074,10 +1074,9 @@ class CadViewController extends ChangeNotifier {
   List<String> get listedLayers {
     if (!editable) return layers;
     final names = <String>{..._displayList.layers};
+    final known = {for (final n in names) n.toUpperCase()};
     for (final l in drawing.layers.values) {
-      if (!names.any((n) => n.toUpperCase() == l.name.toUpperCase())) {
-        names.add(l.name);
-      }
+      if (known.add(l.name.toUpperCase())) names.add(l.name);
     }
     return names.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));

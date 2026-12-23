@@ -101,7 +101,10 @@ class _DartCadAppState extends State<DartCadApp> {
     return PreferencesScope(
       preferences: _preferences,
       child: ListenableBuilder(
-        listenable: Listenable.merge([_language, _preferences]),
+        listenable: Listenable.merge([
+          _language,
+          _preferences.changesOf(themeModeKey),
+        ]),
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => appL10n(context).appTitle,
           debugShowCheckedModeBanner: false,
