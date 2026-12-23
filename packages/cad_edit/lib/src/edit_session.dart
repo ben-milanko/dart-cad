@@ -462,7 +462,7 @@ class CadEditSession {
     required Map<CadEntity, CadEntity> replace,
     required Iterable<CadEntity> remove,
     required Iterable<CadEntity> add,
-    required Iterable<CadEntity> behind,
+    Iterable<CadEntity> behind = const [],
   }) {
     final front = Set<CadEntity>.identity()..addAll(behind);
     final gone = Set<CadEntity>.identity()..addAll(remove);
