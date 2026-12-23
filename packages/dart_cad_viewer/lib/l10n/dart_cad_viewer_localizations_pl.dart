@@ -2443,4 +2443,28 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Izometria płn.-zach.';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Podaj punkt, a potem jak daleko w bok przesuwa się drugi koniec';
+
+  @override
+  String get promptExtrudeTo =>
+      'Podaj, dokąd od tego punktu idzie drugi koniec';
+
+  @override
+  String get promptExtrudePath =>
+      'Wybierz pochyłą linię lub krzywą, wzdłuż której wyciągnąć';
+
+  @override
+  String get keywordPath => 'Ścieżka';
+
+  @override
+  String get keywordSmooth => 'Gładko';
+
+  @override
+  String get keywordStraight => 'Prosto';
+
+  @override
+  String get keywordNormal => 'Prostopadłe końce';
 }

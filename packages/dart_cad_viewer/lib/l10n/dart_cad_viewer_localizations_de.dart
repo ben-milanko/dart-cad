@@ -2471,4 +2471,28 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isometrie Nordwest';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Punkt angeben, dann wie weit das andere Ende seitlich liegt';
+
+  @override
+  String get promptExtrudeTo =>
+      'Angeben, wohin das andere Ende von diesem Punkt aus geht';
+
+  @override
+  String get promptExtrudePath =>
+      'Eine geneigte Linie oder Kurve wählen, der gefolgt wird';
+
+  @override
+  String get keywordPath => 'Pfad';
+
+  @override
+  String get keywordSmooth => 'Glatt';
+
+  @override
+  String get keywordStraight => 'Gerade';
+
+  @override
+  String get keywordNormal => 'Rechtwinklige Enden';
 }

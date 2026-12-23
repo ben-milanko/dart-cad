@@ -689,5 +689,10 @@
   "viewportsOnLayout": "เปิดเลย์เอาต์เพื่อดูวิวพอร์ต",
   "viewportShowAll": "แสดงโมเดลทั้งหมด",
   "viewportWorkInside": "ทำงานภายใน",
-  "ribbonViews2d": "มุมมอง 2D"
+  "ribbonViews2d": "มุมมอง 2D",
+  "solidSlant": "ความเอียง",
+  "solidSlantDirection": "ทิศทางความเอียง",
+  "solidSmooth": "ด้านข้างเรียบ",
+  "solidSquareStart": "ตั้งฉากที่ด้านล่าง",
+  "solidSquareEnd": "ตั้งฉากที่ด้านบน"
 }

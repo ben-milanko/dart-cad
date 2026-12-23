@@ -2441,4 +2441,27 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'СЗ изометрия';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Укажите точку, затем насколько вбок смещается другой конец';
+
+  @override
+  String get promptExtrudeTo => 'Укажите, куда от этой точки идёт другой конец';
+
+  @override
+  String get promptExtrudePath =>
+      'Выберите наклонный отрезок или кривую, вдоль которой выдавить';
+
+  @override
+  String get keywordPath => 'Траектория';
+
+  @override
+  String get keywordSmooth => 'Плавно';
+
+  @override
+  String get keywordStraight => 'Прямо';
+
+  @override
+  String get keywordNormal => 'Перпендикулярные концы';
 }

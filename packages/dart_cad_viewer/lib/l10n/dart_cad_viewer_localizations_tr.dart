@@ -2429,4 +2429,27 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Kuzeybatı izometrik';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Bir nokta belirtin, sonra diğer ucun yana ne kadar kaydığını';
+
+  @override
+  String get promptExtrudeTo =>
+      'Diğer ucun o noktadan nereye gittiğini belirtin';
+
+  @override
+  String get promptExtrudePath => 'İzlenecek eğimli bir çizgi veya eğri seçin';
+
+  @override
+  String get keywordPath => 'Yol';
+
+  @override
+  String get keywordSmooth => 'Yumuşak';
+
+  @override
+  String get keywordStraight => 'Düz';
+
+  @override
+  String get keywordNormal => 'Dik uçlar';
 }

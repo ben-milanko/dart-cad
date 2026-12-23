@@ -2467,4 +2467,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'İçinde çalış';
+
+  @override
+  String get solidSlant => 'Eğim';
+
+  @override
+  String get solidSlantDirection => 'Eğim yönü';
+
+  @override
+  String get solidSmooth => 'Yumuşak kenarlar';
+
+  @override
+  String get solidSquareStart => 'Altta dik';
+
+  @override
+  String get solidSquareEnd => 'Üstte dik';
 }

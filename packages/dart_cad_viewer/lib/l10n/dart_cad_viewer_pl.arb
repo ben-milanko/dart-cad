@@ -705,5 +705,12 @@
   "keywordSwIso": "Izometria płd.-zach.",
   "keywordSeIso": "Izometria płd.-wsch.",
   "keywordNeIso": "Izometria płn.-wsch.",
-  "keywordNwIso": "Izometria płn.-zach."
+  "keywordNwIso": "Izometria płn.-zach.",
+  "promptExtrudeFrom": "Podaj punkt, a potem jak daleko w bok przesuwa się drugi koniec",
+  "promptExtrudeTo": "Podaj, dokąd od tego punktu idzie drugi koniec",
+  "promptExtrudePath": "Wybierz pochyłą linię lub krzywą, wzdłuż której wyciągnąć",
+  "keywordPath": "Ścieżka",
+  "keywordSmooth": "Gładko",
+  "keywordStraight": "Prosto",
+  "keywordNormal": "Prostopadłe końce"
 }

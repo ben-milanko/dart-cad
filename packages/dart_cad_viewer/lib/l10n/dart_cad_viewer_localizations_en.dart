@@ -2422,6 +2422,29 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'NW isometric';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4838,6 +4861,29 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordNwIso => 'NW isometric';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7254,4 +7300,27 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordNwIso => 'NW isometric';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
 }

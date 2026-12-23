@@ -705,5 +705,12 @@
   "keywordSwIso": "Güneybatı izometrik",
   "keywordSeIso": "Güneydoğu izometrik",
   "keywordNeIso": "Kuzeydoğu izometrik",
-  "keywordNwIso": "Kuzeybatı izometrik"
+  "keywordNwIso": "Kuzeybatı izometrik",
+  "promptExtrudeFrom": "Bir nokta belirtin, sonra diğer ucun yana ne kadar kaydığını",
+  "promptExtrudeTo": "Diğer ucun o noktadan nereye gittiğini belirtin",
+  "promptExtrudePath": "İzlenecek eğimli bir çizgi veya eğri seçin",
+  "keywordPath": "Yol",
+  "keywordSmooth": "Yumuşak",
+  "keywordStraight": "Düz",
+  "keywordNormal": "Dik uçlar"
 }

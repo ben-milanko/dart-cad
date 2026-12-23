@@ -2483,4 +2483,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isométrica noroeste';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Especifique um ponto e depois quanto a outra extremidade se desloca de lado';
+
+  @override
+  String get promptExtrudeTo =>
+      'Especifique para onde vai a outra extremidade a partir desse ponto';
+
+  @override
+  String get promptExtrudePath =>
+      'Selecione uma linha inclinada ou uma curva a seguir';
+
+  @override
+  String get keywordPath => 'Caminho';
+
+  @override
+  String get keywordSmooth => 'Suave';
+
+  @override
+  String get keywordStraight => 'Reto';
+
+  @override
+  String get keywordNormal => 'Extremidades perpendiculares';
 }

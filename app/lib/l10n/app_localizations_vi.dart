@@ -2447,4 +2447,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Làm việc bên trong';
+
+  @override
+  String get solidSlant => 'Độ nghiêng';
+
+  @override
+  String get solidSlantDirection => 'Hướng nghiêng';
+
+  @override
+  String get solidSmooth => 'Mặt bên trơn';
+
+  @override
+  String get solidSquareStart => 'Vuông góc ở đáy';
+
+  @override
+  String get solidSquareEnd => 'Vuông góc ở đỉnh';
 }

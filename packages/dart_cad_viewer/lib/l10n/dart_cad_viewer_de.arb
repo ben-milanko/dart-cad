@@ -705,5 +705,12 @@
   "keywordSwIso": "Isometrie Südwest",
   "keywordSeIso": "Isometrie Südost",
   "keywordNeIso": "Isometrie Nordost",
-  "keywordNwIso": "Isometrie Nordwest"
+  "keywordNwIso": "Isometrie Nordwest",
+  "promptExtrudeFrom": "Punkt angeben, dann wie weit das andere Ende seitlich liegt",
+  "promptExtrudeTo": "Angeben, wohin das andere Ende von diesem Punkt aus geht",
+  "promptExtrudePath": "Eine geneigte Linie oder Kurve wählen, der gefolgt wird",
+  "keywordPath": "Pfad",
+  "keywordSmooth": "Glatt",
+  "keywordStraight": "Gerade",
+  "keywordNormal": "Rechtwinklige Enden"
 }

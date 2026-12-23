@@ -705,5 +705,12 @@
   "keywordSwIso": "Isometrisch zuidwest",
   "keywordSeIso": "Isometrisch zuidoost",
   "keywordNeIso": "Isometrisch noordoost",
-  "keywordNwIso": "Isometrisch noordwest"
+  "keywordNwIso": "Isometrisch noordwest",
+  "promptExtrudeFrom": "Geef een punt op, en dan hoe ver het andere uiteinde opzij gaat",
+  "promptExtrudeTo": "Geef op waar het andere uiteinde heen gaat vanaf dat punt",
+  "promptExtrudePath": "Selecteer een hellende lijn of een kromme om te volgen",
+  "keywordPath": "Pad",
+  "keywordSmooth": "Vloeiend",
+  "keywordStraight": "Recht",
+  "keywordNormal": "Haakse uiteinden"
 }
