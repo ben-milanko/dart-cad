@@ -1108,7 +1108,9 @@ class _ViewerPageState extends State<ViewerPage>
         'THREAD': () => _blendEdges(SolidKind.thread),
         for (final n in ['PRESSPULL', 'PULL']) n: _pull,
         for (final n in ['SHELL', 'HOLLOW']) n: _hollow,
-        for (final n in ['3DCLIP', 'DVIEW', 'SECTIONPLANE']) n: _cutView,
+        for (final n in ['3DCLIP', 'DVIEW', 'SECTIONPLANE'])
+          n: () => _inScene((c, scene) => CutViewCommand(c, lens: scene)),
+        for (final n in ['LIGHT', 'LIGHTS', 'DISTANTLIGHT']) n: _light,
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
@@ -2140,12 +2142,20 @@ class _ViewerPageState extends State<ViewerPage>
     _focusCanvas();
   }
 
-  /// Cuts the 3D view open, turning the plan first.
-  void _cutView() {
+  /// Chooses where the light comes from, in a style that shows it.
+  void _light() => _inScene((c, scene) {
+    if (!scene.style.isLit) scene.style = CadViewStyle.shadedWithEdges;
+    return LightCommand(c, lens: scene);
+  });
+
+  /// Runs what [make] makes for the 3D view, turning the plan first.
+  void _inScene(
+    CadCommand Function(CadViewController, CadSceneController) make,
+  ) {
     final c = _controller!;
     if (c.space is! CadModelSpace) c.space = const CadModelSpace();
     if (_scene == null) _openScene();
-    c.startCommand(CutViewCommand(c, lens: _scene));
+    c.startCommand(make(c, _scene!));
     _focusCanvas();
   }
 

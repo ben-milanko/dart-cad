@@ -1116,6 +1116,18 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..shape([7, 17, 16, 17, 16, 25, 7, 25])
         ..line([3, 13, 12, 4, 29, 4, 20, 13])
         ..line([29, 4, 29, 20, 20, 29]);
+    case CadGlyph.light:
+      // The sun, and what it shines on.
+      p
+        ..disc(9, 9, 4, _orange)
+        ..line([9, 1, 9, 3], _orange)
+        ..line([1, 9, 3, 9], _orange)
+        ..line([3.5, 3.5, 4.5, 4.5], _orange)
+        ..line([14.5, 3.5, 13.5, 4.5], _orange)
+        ..line([3.5, 14.5, 4.5, 13.5], _orange)
+        ..disc(20, 20, 9, IconInk.left)
+        ..disc(17, 17, 3, IconInk.top)
+        ..circle(20, 20, 9);
     case CadGlyph.union:
       p.path(
         (q) => _two(q, (a, b) => .combine(.union, a, b)),
