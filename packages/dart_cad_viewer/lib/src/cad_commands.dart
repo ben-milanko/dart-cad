@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_fit/cad_fit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_scan/cad_scan.dart' show ScanSlice, lieOf, sliceScan;
@@ -15,6 +16,7 @@ import 'cad_l10n.dart';
 import 'cad_handles.dart';
 import 'cad_hold.dart';
 import 'cad_lens.dart';
+import 'cad_scan_compare.dart';
 import 'cad_scan_slice.dart';
 import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
@@ -317,8 +319,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'FSHOT' || 'FLATSHOT' => ModelViewCommand.flat(c),
       'SCANALIGN' => ScanAlignCommand(c),
       'SCANSLICE' => ScanSliceCommand(c),
+      'SCANFIT' => ScanFitCommand(c),
+      'SCANCOMPARE' => ScanCompareCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
+      'VPORTS' => FourViewportsCommand(c),
+      'VPALIGN' => AlignViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
       'VPSET' => ViewportSetCommand(c),
       'VPNAME' => ViewportSetCommand.name(c),
@@ -369,7 +375,9 @@ const commandHelp = <(String, String, String)>[
   ('LEADER', 'LE', 'Arrow with a note'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
+  ('VPORTS', '', 'Front, top, side and corner views of the model on a layout'),
   ('VPCLIP', '', 'Cut a viewport to another shape'),
+  ('VPALIGN', '', 'Line up what a viewport shows with another'),
   ('VPSET', '', 'Name, scale, view and lock of a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
@@ -438,6 +446,8 @@ const commandHelp = <(String, String, String)>[
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),
   ('SCANALIGN', '', 'Put a 3D scan level, square and at zero'),
   ('SCANSLICE', '', 'Cut a 3D scan into lines, arcs and circles'),
+  ('SCANFIT', '', 'Fit an editable sheet metal part to a 3D scan of one'),
+  ('SCANCOMPARE', '', 'Show in color how far a 3D scan is from the parts'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('CAL', '', 'Work out a sum'),
@@ -981,7 +991,10 @@ class CircleCommand extends CadCommand {
           ? s.promptCenterPoint
           : _diameter
           ? s.promptDiameter
-          : s.promptRadius,
+          : switch (c.circleRadius) {
+              final r? => s.promptTangentRadius(c.formatLength(r)),
+              null => s.promptRadius,
+            },
     _CircleBy.twoPoints =>
       _pts.isEmpty ? s.promptDiameterFirst : s.promptDiameterSecond,
     _CircleBy.threePoints => switch (_pts.length) {
@@ -1109,6 +1122,8 @@ class CircleCommand extends CadCommand {
   void enter() {
     if (_asksRadius) {
       value(_tangentRadius);
+    } else if (_hasCenter && !_diameter && c.circleRadius != null) {
+      value(c.circleRadius!);
     } else {
       super.enter();
     }
@@ -2454,6 +2469,23 @@ class EraseCommand extends _SelectionCommand {
   @override
   void begin() {
     c.eraseSelection();
+    finish();
+  }
+}
+
+/// ZOOM's Object option with nothing selected yet: asks for the objects.
+class ZoomObjectCommand extends _SelectionCommand {
+  ZoomObjectCommand(super.c);
+
+  @override
+  String get name => 'ZOOM';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    c.zoomToSelection();
     finish();
   }
 }
@@ -4732,7 +4764,7 @@ class GripCommand extends CadCommand {
 class MatchPropCommand extends CadCommand {
   MatchPropCommand(super.c);
 
-  CadEntityProps? _source;
+  CadEntity? _source;
 
   @override
   String get name => 'MATCHPROP';
@@ -4748,15 +4780,18 @@ class MatchPropCommand extends CadCommand {
   void point(Offset p) {
     final e = c.entityAt(p);
     if (e == null) return;
-    final src = _source;
-    if (src == null) {
-      _source = e.props;
+    final source = _source;
+    if (source == null) {
+      _source = e;
       return;
     }
+    final src = source.props;
     c.replaceEntity(
       e,
       withProps(
-        e,
+        source is CadViewport && e is CadViewport
+            ? matchViewport(e, source)
+            : e,
         e.props.copyWith(
           layer: src.layer,
           color: src.color,

@@ -78,6 +78,10 @@ class CadScan {
   /// 0xRRGGBB of every point; null when the scan has no colours.
   final Uint32List? colors;
 
+  /// Shown in place of [colors] for now, as while it is compared with a
+  /// part. Not kept.
+  Uint32List? shades;
+
   /// Three indexes into [points] for each triangle; null for a scan of
   /// points alone.
   final Int32List? triangles;

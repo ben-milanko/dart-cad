@@ -1158,6 +1158,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Sebelumnya';
 
   @override
+  String get keywordExtents => 'Batas';
+
+  @override
+  String get promptZoom => 'Seret kotak, atau ketik skala seperti 2x';
+
+  @override
   String get keywordFence => 'Pagar';
 
   @override
@@ -2508,6 +2514,122 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordSteppedSection => 'Potongan bertingkat';
 
   @override
+  String get commandScanFit => 'Paskan komponen ke pindaian';
+
+  @override
+  String get helpScanFit =>
+      'Paskan komponen pelat logam yang dapat diedit ke pindaian 3D-nya';
+
+  @override
+  String get commandScanCompare => 'Bandingkan pindaian dengan komponen';
+
+  @override
+  String get helpScanCompare =>
+      'Tampilkan dengan warna seberapa jauh pindaian 3D dari komponen';
+
+  @override
+  String get keywordRound => 'Bulatkan';
+
+  @override
+  String get keywordOtherside => 'Sisi lain';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Tekan Enter untuk memaskan komponen pelat logam ke pindaian, dengan ukuran dibulatkan ke $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Klik pindaian yang akan dipaskan dengan komponen pelat logam, dengan ukuran dibulatkan ke $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Ketik pembulatan ukuran, atau 0 untuk membiarkannya seperti terukur';
+
+  @override
+  String get promptScanFitThickness =>
+      'Ketik tebal pelat, atau tekan Enter untuk mengukurnya';
+
+  @override
+  String get promptScanFitting => 'Mencari sisi datar, tekukan, dan lubang…';
+
+  @override
+  String get promptScanComparing => 'Mengukur jarak pindaian ke komponen…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Pelat setebal $thickness (terukur $measured), tekukan: $bends, lubang: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Pelat setebal $thickness, tekukan: $bends, lubang: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Separuh pindaian berada dalam $half dari komponen, 95% dalam $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Belum terbukti pada pindaian nyata. Periksa ukuran pada komponen asli sebelum membuat apa pun.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Pindaian tidak menunjukkan di sisi mana materialnya. Jika salah, urungkan dan gunakan “Sisi lain”.';
+
+  @override
+  String get noteScanOtherSideOn => 'Material berada di sisi lain pindaian';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Material berada di sisi pindaian yang paling mungkin';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Potongan datar yang dilewati karena tekukan penyambung tidak ditemukan: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Celah pindaian yang diisi: $count. Pastikan tidak ada yang merupakan lubang.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Tepi pelat hampir tidak ada di pindaian, jadi garis luarnya kurang pasti';
+
+  @override
+  String get noteScanOneSide =>
+      'Hanya satu sisi pelat yang ada di pindaian, jadi tebalnya tidak dapat diukur';
+
+  @override
+  String get noteScanNoSheet => 'Tidak ada pelat datar di pindaian';
+
+  @override
+  String get noteScanNoFit =>
+      'Tidak ada komponen pelat logam yang cocok dengan pindaian';
+
+  @override
+  String get noteScanNoPart => 'Tidak ada komponen di dekat pindaian';
+
+  @override
+  String get scanLegendInside => 'Di dalam';
+
+  @override
+  String get scanLegendOutside => 'Di luar';
+
+  @override
+  String get scanLegendFar => 'Abu-abu tidak dekat dengan komponen';
+
+  @override
   String get commandViewEdit => 'Edit tampak';
 
   @override
@@ -2532,6 +2654,38 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Garis sumbu';
+
+  @override
+  String get commandFourViews => 'Empat tampilan';
+
+  @override
+  String get helpVports =>
+      'Tampilan depan, atas, samping, dan sudut dari model pada tata letak';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Sudut pertama untuk empat tampilan ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Tidak ada yang dapat ditampilkan di model, atau tidak ada ruang untuk tampilan.';
+
+  @override
+  String get commandAlignViewport => 'Ratakan viewport';
+
+  @override
+  String get helpVpalign => 'Ratakan isi viewport dengan viewport lain';
+
+  @override
+  String get promptAlignViewportTo => 'Viewport acuan';
+
+  @override
+  String get promptAlignViewport => 'Viewport yang akan diratakan';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan.';
 
   @override
   String get commandViewDetail => 'Tampak detail';

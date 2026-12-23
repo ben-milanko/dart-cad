@@ -49,6 +49,9 @@ class _CellView {
   }
 }
 
+/// How many spacings the colours of a comparison go in front.
+const _ahead = 0.75;
+
 /// The colours of a scan, 0xRRGGBB, or the [plain] one it is drawn in
 /// without. [marked] ones are halfway between the two.
 class _Colors {
@@ -85,7 +88,7 @@ extension on CadSceneRenderer {
       final m = _m * item.scanMatrix!;
       final own = color(i, lit: true);
       // A selected one shows its own colours through that of the selection.
-      final colors = _Colors(p.scan.colors, own, isMarked(i));
+      final colors = _Colors(p.scan.shades ?? p.scan.colors, own, isMarked(i));
       final view = _CellView();
       final cells = [
         for (final c in p.scan.cells)
@@ -128,8 +131,9 @@ extension on CadSceneRenderer {
     final scale = math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
     final apart = scan.spacing * scale;
     // Lines drawn on what was scanned lie in among its points: they go in
-    // front of them.
-    final back = 2 * apart;
+    // front of them. Colours that say how far it is from a part have to show
+    // where it is just inside of that.
+    final back = (scan.shades == null ? 2 : -_ahead) * apart;
     final total = cells.fold(0, (n, c) => n + c.end - c.start);
     final share = total <= most ? 1.0 : most / total;
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
@@ -278,11 +282,14 @@ extension on CadSceneRenderer {
     final v = _scanView, lights = _scanLight;
     final light = _lightOf(m, scan.normals);
     final near = _eye * _near;
+    final ahead = scan.shades == null
+        ? 0.0
+        : _ahead * scan.spacing * math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
     for (var i = 0; i < count; i += 3) {
       final x = p[i], y = p[i + 1], z = p[i + 2];
       v[i] = m.a * x + m.b * y + m.c * z + m.tx;
       v[i + 1] = m.d * x + m.e * y + m.f * z + m.ty;
-      final depth = v[i + 2] = m.g * x + m.h * y + m.i * z + m.tz;
+      final depth = v[i + 2] = m.g * x + m.h * y + m.i * z + m.tz + ahead;
       if (_eye > 0) {
         if (depth > near) {
           v[i + 2] = double.infinity;

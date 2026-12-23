@@ -101,7 +101,7 @@ class DrawingMenu {
       if (selected) ...[
         _change(),
         _choose(),
-        [_zoom()],
+        [_zoom(), _zoomSelection()],
       ] else ...[
         _space(),
         _view(),
@@ -325,6 +325,12 @@ class DrawingMenu {
     _l.zoomExtents,
     onZoomExtents,
     icon: tools['_zoomExtents']?.iconWidget(),
+  );
+
+  Widget _zoomSelection() => _item(
+    _l.zoomSelection,
+    controller.zoomToSelection,
+    icon: tools['_zoomSelection']?.iconWidget(),
   );
 
   List<Widget> _view() => [

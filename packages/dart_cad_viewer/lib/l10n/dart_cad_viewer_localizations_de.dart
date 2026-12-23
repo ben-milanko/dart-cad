@@ -1164,6 +1164,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Vorher';
 
   @override
+  String get keywordExtents => 'Grenzen';
+
+  @override
+  String get promptZoom => 'Rahmen aufziehen oder Faktor eingeben, z. B. 2x';
+
+  @override
   String get keywordFence => 'Zaun';
 
   @override
@@ -2538,6 +2544,124 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordSteppedSection => 'Stufenschnitt';
 
   @override
+  String get commandScanFit => 'Teil an Scan anpassen';
+
+  @override
+  String get helpScanFit =>
+      'Ein bearbeitbares Blechteil an seinen 3D-Scan anpassen';
+
+  @override
+  String get commandScanCompare => 'Scan mit Teilen vergleichen';
+
+  @override
+  String get helpScanCompare =>
+      'Farbig zeigen, wie weit ein 3D-Scan von den Teilen entfernt ist';
+
+  @override
+  String get keywordRound => 'Runden';
+
+  @override
+  String get keywordOtherside => 'Andere Seite';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Eingabetaste drücken, um ein Blechteil an den Scan anzupassen, Maße auf $size gerundet';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Klicken Sie auf den Scan, an den ein Blechteil angepasst werden soll, Maße auf $size gerundet';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Geben Sie ein, worauf Maße gerundet werden, oder 0, um sie wie gemessen zu lassen';
+
+  @override
+  String get promptScanFitThickness =>
+      'Geben Sie die Blechdicke ein, oder drücken Sie die Eingabetaste, um sie zu messen';
+
+  @override
+  String get promptScanFitting =>
+      'Ebene Seiten, Biegungen und Löcher werden gesucht…';
+
+  @override
+  String get promptScanComparing =>
+      'Abstand vom Scan zu den Teilen wird gemessen…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Blech $thickness dick (gemessen $measured), Biegungen: $bends, Löcher: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Blech $thickness dick, Biegungen: $bends, Löcher: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Die Hälfte des Scans liegt innerhalb von $half am Teil, 95 % innerhalb von $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Noch nicht an echten Scans erprobt. Prüfen Sie die Maße am echten Teil, bevor Sie etwas fertigen.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Der Scan zeigt nicht, auf welcher Seite das Material liegt. Wenn es falsch ist, machen Sie es rückgängig und verwenden Sie „Andere Seite“.';
+
+  @override
+  String get noteScanOtherSideOn =>
+      'Das Material kommt auf die andere Seite des Scans';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Das Material kommt auf die wahrscheinliche Seite des Scans';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Weggelassene ebene Stücke, weil keine Biegung zum Verbinden gefunden wurde: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Gefüllte Lücken im Scan: $count. Prüfen Sie, dass keine davon ein Loch ist.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Die Kanten des Blechs sind kaum im Scan, daher ist der Umriss weniger sicher';
+
+  @override
+  String get noteScanOneSide =>
+      'Nur eine Seite des Blechs ist im Scan, daher kann die Dicke nicht gemessen werden';
+
+  @override
+  String get noteScanNoSheet => 'Kein ebenes Blech im Scan gefunden';
+
+  @override
+  String get noteScanNoFit => 'Kein Blechteil passt zum Scan';
+
+  @override
+  String get noteScanNoPart => 'Kein Teil ist in der Nähe des Scans';
+
+  @override
+  String get scanLegendInside => 'Innen';
+
+  @override
+  String get scanLegendOutside => 'Außen';
+
+  @override
+  String get scanLegendFar => 'Grau ist nicht in der Nähe eines Teils';
+
+  @override
   String get commandViewEdit => 'Ansicht bearbeiten';
 
   @override
@@ -2561,6 +2685,40 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Mittellinien';
+
+  @override
+  String get commandFourViews => 'Vier Ansichten';
+
+  @override
+  String get helpVports =>
+      'Vorder-, Drauf-, Seiten- und Eckansicht des Modells in einem Layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Erste Ecke für die vier Ansichten ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Im Modell ist nichts zu zeigen, oder es ist kein Platz für die Ansichten.';
+
+  @override
+  String get commandAlignViewport => 'Ansichtsfenster ausrichten';
+
+  @override
+  String get helpVpalign =>
+      'Den Inhalt eines Ansichtsfensters an einem anderen ausrichten';
+
+  @override
+  String get promptAlignViewportTo =>
+      'Ansichtsfenster, an dem ausgerichtet wird';
+
+  @override
+  String get promptAlignViewport => 'Ansichtsfenster, das ausgerichtet wird';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten.';
 
   @override
   String get commandViewDetail => 'Detailansicht';
