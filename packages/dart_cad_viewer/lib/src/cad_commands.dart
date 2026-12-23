@@ -3257,7 +3257,7 @@ class PolarArrayCommand extends _SelectionCommand {
 /// How a command's dimensions look, settled when it starts: the current
 /// style, or one sized to suit the current text height.
 class _DimLook {
-  _DimLook(CadViewController c) : this._(c, c.dimStyle);
+  _DimLook(CadViewController c) : this._(c, c.newDimensionStyle);
 
   _DimLook._(CadViewController c, CadDimStyle? current)
     : style = current ?? c.drawing.dimStyle('Standard') ?? _standard,
@@ -3280,7 +3280,7 @@ class _DimLook {
     [attachDimension(e, c.objectsAt(e.points))],
     label: c.strings.commandDimension,
     define: CadDefinitions(
-      dimStyles: [if (c.drawing.dimStyle(e.style.name) == null) e.style],
+      dimStyles: [if (c.drawing.dimStyle(style.name) == null) sized],
     ),
   );
 }
@@ -3293,6 +3293,7 @@ class DimensionCommand extends CadCommand {
 
   final bool aligned;
   late final _look = _DimLook(c);
+  late final _style = c.dimensionStyleFor(_look.style, _v(_p1!), _v(_p2!));
   Offset? _p1, _p2;
 
   @override
@@ -3352,7 +3353,7 @@ class DimensionCommand extends CadCommand {
     at: _v(at),
     direction: _direction(at),
     textHeight: _look.textHeight,
-    style: _look.style,
+    style: _style,
   );
 
   @override
@@ -3836,6 +3837,9 @@ class HatchCommand extends _SelectionCommand {
 
   /// Kept from one click to the next, as long as the drawing is the same.
   CadRegionFinder? _finder;
+
+  /// What [_finder] looked at, as it refers to them by their place.
+  List<CadEntity> _finderEntities = const [];
   int? _finderVersion;
 
   String? _result;
@@ -3901,9 +3905,13 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   void point(Offset p) {
-    final entities = c.shownEntities;
     if (_finderVersion != c.contentVersion) {
-      _finder = CadRegionFinder(entities, c.drawing, include: c.isLayerVisible);
+      _finderEntities = [...c.shownEntities];
+      _finder = CadRegionFinder(
+        _finderEntities,
+        c.drawing,
+        include: c.isLayerVisible,
+      );
       _finderVersion = c.contentVersion;
     }
     final finder = _finder!;
@@ -3915,9 +3923,8 @@ class HatchCommand extends _SelectionCommand {
         : finder.gapsAround(p.dx, p.dy, share: 0.01);
     _result = null;
     if (region != null) {
-      c.addEntities([
-        _fill(finder, region, entities, _v(p)),
-      ], label: s.commandHatch);
+      final e = _fill(finder, region, _finderEntities, _v(p));
+      c.addEntities([e], label: s.commandHatch, behind: e.boundary);
       // The hatch bounds nothing, so it needn't be looked at again.
       _finderVersion = c.contentVersion;
     }
@@ -3967,7 +3974,11 @@ class HatchCommand extends _SelectionCommand {
       c.note(s.noteHatchNeedsClosed);
     } else {
       c.clearSelection();
-      c.addEntities(made, label: s.commandHatch);
+      c.addEntities(
+        made,
+        label: s.commandHatch,
+        behind: [for (final e in made) ...e.boundary],
+      );
     }
   }
 
@@ -4021,6 +4032,13 @@ class StretchCommand extends CadCommand {
   bool get picksObjects => _b == null;
 
   List<CadEntity> get _targets => c.entitiesInBox(_a!, _b!, crossing: true);
+
+  /// Other programs want Enter once the objects are chosen, so one before
+  /// the base point doesn't give up.
+  @override
+  void enter() {
+    if (_b == null || _from != null) finish();
+  }
 
   @override
   void point(Offset p) {

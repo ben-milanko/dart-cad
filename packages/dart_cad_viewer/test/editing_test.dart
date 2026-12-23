@@ -1013,6 +1013,112 @@ void dimensionKindTests() {
       .single
       .text;
 
+  testWidgets('new dimensions are as big as the last one', (t) async {
+    final c = await start(t, [_line(0, 0, 100, 0)]);
+    const site = CadDimStyle('Site', {CadDimVar.textHeight: 0.25});
+    final big = site.withValues({CadDimVar.textHeight: 20.0});
+    c.addEntities([
+      newLinearDimension(
+        const CadEntityProps(),
+        p1: CadVec3.zero,
+        p2: const CadVec3(100, 0),
+        at: const CadVec3(50, -50),
+        direction: 0,
+        style: big,
+      )!,
+    ], define: const CadDefinitions(dimStyles: [site]));
+    double height() => (c.entities.last as CadDimension).style.textHeight;
+    expect(c.dimStyle!.textHeight, 0.25);
+    type(c, ['DLI', '0,0', '100,0', '50,-90']);
+    expect(height(), 20);
+    // The style itself, once chosen.
+    c.useDimStyle('Site');
+    type(c, ['DLI', '0,0', '100,0', '50,-120']);
+    expect(height(), 0.25);
+  });
+
+  testWidgets('dimensions on a sheet give the size of the model', (t) async {
+    const site = CadDimStyle('Site', {
+      CadDimVar.textHeight: 200.0,
+      CadDimVar.lengthFactor: 2.0,
+      CadDimVar.decimals: 0,
+    });
+    final d = CadDrawing(
+      modelSpace: [_line(0, 0, 5000, 0)],
+      layouts: [const CadLayout('S', block: 'S', unitsPerMm: 1)],
+      dimStyles: {'Site': site},
+      blocks: {
+        'S': CadBlock(
+          'S',
+          entities: [
+            ...const [
+              CadViewport(
+                CadEntityProps(),
+                center: CadVec3(150, 100),
+                width: 300,
+                height: 200,
+                viewCenter: CadVec3.zero,
+                viewHeight: 200,
+              ),
+              CadViewport(
+                CadEntityProps(),
+                center: CadVec3(150, 100),
+                width: 200,
+                height: 100,
+                viewCenter: CadVec3(2500, 0),
+                viewHeight: 5000,
+              ),
+              CadLine(
+                CadEntityProps(),
+                start: CadVec3(80, 120),
+                end: CadVec3(180, 120),
+              ),
+            ],
+          ],
+        ),
+      },
+    );
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.polarOn = false;
+    c.textHeight = 300;
+    c.space = CadLayoutSpace(d.layouts.single);
+    await t.pump();
+    expect(c.textHeight, 2.5, reason: 'sheets have a text height of their own');
+    CadDimension last() => c.entities.last as CadDimension;
+
+    // Seen through the viewport at 1:50, then the frame of that, then a line
+    // of the sheet over it.
+    type(c, ['DLI', '100,100', '200,100', '150,90']);
+    expect(last().style.textHeight, 2.5);
+    expect(shown(c), '5000');
+    type(c, ['DLI', '50,50', '250,50', '150,40']);
+    expect(shown(c), '200');
+    type(c, ['DLI', '80,120', '180,120', '150,130']);
+    expect(shown(c), '100');
+
+    // In a style meant for the model, which then stays as readable.
+    c.useDimStyle('Site');
+    type(c, ['DLI', '100,100', '200,100', '150,80']);
+    expect(last().style.textHeight * last().style.scale, 2.5);
+    expect(shown(c), '10000');
+    c.enterViewport(c.viewportAt(c.toScreen(const Offset(150, 100)))!);
+    expect(c.textHeight, 300);
+    type(c, ['DLI', '0,0', '5000,0', '2500,-500']);
+    expect(last().style, site);
+  });
+
+  testWidgets('Enter after the window of STRETCH goes on', (t) async {
+    final c = await start(t, [_line(0, 0, 100, 0)]);
+    type(c, ['S', '120,10', '80,-10', '']);
+    expect(c.command, isNotNull);
+    type(c, ['0,0', '20,0']);
+    expect(c.command, isNull);
+    expect((c.entities.single as CadLine).end, const CadVec3(120, 0));
+    type(c, ['S', '']);
+    expect(c.command, isNull);
+  });
+
   testWidgets('new dimensions follow what they measure', (t) async {
     final c = await start(t, [
       _line(0, 0, 100, 0),
@@ -1314,10 +1420,10 @@ void moreCommandTests() {
     c.commandInput('L');
     expect(c.hatchPattern, CadHatchPattern.lines);
     c.enter();
-    final h = d.modelSpace.last as CadHatch;
+    final h = d.modelSpace.first as CadHatch;
     expect(h.patternLines, hasLength(1));
     // Nothing closed selected: a note.
-    c.select([d.modelSpace[1]]);
+    c.select([d.modelSpace.last]);
     c.runCommand('H');
     c.enter();
     expect(c.history.last, contains('closed'));
@@ -1325,12 +1431,12 @@ void moreCommandTests() {
     c.runCommand('S');
     c.commandInput('90,40');
     c.commandInput('110,60');
-    expect(c.selection.single, same(d.modelSpace[1]));
+    expect(c.selection.single, same(d.modelSpace.last));
     c.commandInput('0,0');
     c.hover(c.toScreen(const Offset(10, 0)));
     expect(c.command!.preview(c.cursorWorld!), hasLength(1));
     c.commandInput('10,5');
-    final l = d.modelSpace[1] as CadLine;
+    final l = d.modelSpace.last as CadLine;
     expect(l.start, const CadVec3(0, 50));
     expect(l.end, const CadVec3(110, 55));
 
@@ -1338,8 +1444,8 @@ void moreCommandTests() {
     c.tapAt(c.toScreen(const Offset(25, 0)));
     c.tapAt(c.toScreen(const Offset(50, 52.5)));
     c.enter();
-    expect(d.modelSpace[1].props.layer, 'R');
-    expect(d.modelSpace[1].props.color, const CadIndexColor(1));
+    expect(d.modelSpace.last.props.layer, 'R');
+    expect(d.modelSpace.last.props.color, const CadIndexColor(1));
   });
 }
 
