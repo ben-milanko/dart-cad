@@ -4,6 +4,15 @@ The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
 (R12–2018) and MicroStation DGN (V7 and V8) drawings, and imports PDFs, on macOS, Windows,
 Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 
+## Parts from other programs
+
+STEP files (.step and .stp) open like a drawing, in the 3D view and in
+millimetres: each part is a block, and assemblies keep their structure, names
+and colours. Import > Add a STEP file (`STEPIMPORT`) puts them in the open
+drawing instead, in its units. Parts that are sheet metal can be changed
+with a double-click. Of others there is only the shape. What can't be read
+is left out, and the command line says so.
+
 ## Opening and saving
 
 Open a drawing with the button, Cmd/Ctrl+O, or by dropping a file on the

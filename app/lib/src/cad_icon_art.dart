@@ -1307,6 +1307,10 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..cube(16, 9, 7, 6)
         ..arrow(16, 17, 16, 23, _orange)
         ..line([4, 28, 28, 28], _blue, 3);
+    case CadGlyph.importStep:
+      p
+        ..cube(12, 15, 9, 10)
+        ..arrow(31, 27, 17, 27, _blue);
     case CadGlyph.exportStep:
       p
         ..cube(12, 15, 9, 10)

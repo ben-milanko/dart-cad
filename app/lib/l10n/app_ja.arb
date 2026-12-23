@@ -5,7 +5,7 @@
   "openDrawing": "図面を開く",
   "newDrawing": "新規図面",
   "dropHint": "またはここにファイルをドロップ · {shortcut}",
-  "supportedFormats": "DWG R13–2018、DXF、DGN V7 および V8、PDF",
+  "supportedFormats": "DWG R13–2018、DXF、DGN V7 および V8、STEP、PDF",
   "recentFiles": "最近使用したファイル",
   "clearRecent": "クリア",
   "removeFromList": "一覧から削除",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "{name} を読み込めませんでした。移動または削除された可能性があります。",
   "partsUnreadable": "{count, plural, other{この図面の一部を読み込めませんでした（エラー {count} 件）。図面情報を参照してください。}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "DWG、DXF、DGN、PDF ファイルではありません",
+  "notADrawing": "DWG、DXF、DGN、STEP、PDF ファイルではありません",
   "couldNotRead": "{name} を読み込めませんでした: {error}",
   "opening": "{name} を開いています…",
-  "dropToOpen": "DWG、DXF、DGN、PDF ファイルをドロップして開く",
+  "dropToOpen": "DWG、DXF、DGN、STEP、PDF ファイルをドロップして開く",
   "info": "情報",
   "dismiss": "閉じる",
   "repeatCommand": "{command} を繰り返す",
@@ -694,5 +694,7 @@
   "solidSlantDirection": "傾斜の方向",
   "solidSmooth": "滑らかな側面",
   "solidSquareStart": "下端を直角に",
-  "solidSquareEnd": "上端を直角に"
+  "solidSquareEnd": "上端を直角に",
+  "stepAdd": "STEP ファイルを追加",
+  "stepFileType": "STEP ファイル"
 }
