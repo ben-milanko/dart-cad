@@ -1873,6 +1873,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveCopies => 'حفظ نسخ';
 
   @override
+  String get saveChangesTitle => 'هل تريد حفظ التغييرات؟';
+
+  @override
+  String get dontSave => 'عدم الحفظ';
+
+  @override
+  String get saveAll => 'حفظ الكل';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

@@ -1840,6 +1840,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveCopies => 'Save copies';
 
   @override
+  String get saveChangesTitle => 'Save changes?';
+
+  @override
+  String get dontSave => 'Don\'t save';
+
+  @override
+  String get saveAll => 'Save all';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -4229,6 +4238,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get saveCopies => 'Save copies';
 
   @override
+  String get saveChangesTitle => 'Save changes?';
+
+  @override
+  String get dontSave => 'Don\'t save';
+
+  @override
+  String get saveAll => 'Save all';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -6616,6 +6634,15 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get saveCopies => 'Save copies';
+
+  @override
+  String get saveChangesTitle => 'Save changes?';
+
+  @override
+  String get dontSave => 'Don\'t save';
+
+  @override
+  String get saveAll => 'Save all';
 
   @override
   String discardMany(int count) {

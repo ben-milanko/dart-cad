@@ -1803,6 +1803,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveCopies => 'コピーを保存';
 
   @override
+  String get saveChangesTitle => '変更を保存しますか?';
+
+  @override
+  String get dontSave => '保存しない';
+
+  @override
+  String get saveAll => 'すべて保存';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

@@ -1869,6 +1869,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveCopies => 'Сохранить копии';
 
   @override
+  String get saveChangesTitle => 'Сохранить изменения?';
+
+  @override
+  String get dontSave => 'Не сохранять';
+
+  @override
+  String get saveAll => 'Сохранить все';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
