@@ -7,6 +7,7 @@ import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
 import 'src/file_access.dart';
+import 'src/notices.dart';
 import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
@@ -112,6 +113,7 @@ class _DartCadAppState extends State<DartCadApp> {
           // Passed as `locale` (not only read in a resolution callback), so
           // WidgetsApp re-resolves as soon as the choice changes.
           locale: _language.locale,
+          builder: (context, child) => NoticeScope(child: child!),
           home: ViewerPage(
             recents: widget.recents,
             language: _language,

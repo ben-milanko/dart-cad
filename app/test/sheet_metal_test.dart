@@ -10,6 +10,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
@@ -1834,6 +1835,7 @@ void main() {
       setWindow(t, const Size(1280, 800));
       await t.pumpWidget(
         MaterialApp(
+          builder: (context, child) => NoticeScope(child: child!),
           home: SheetMetalPage(
             model: m,
             name: 'bracket',
@@ -1959,10 +1961,12 @@ void main() {
       expect(m.dirty, isTrue);
       target = '${dir.path}/bracket';
       await menu(t, 'Save to a part file…');
-      expect(m.dirty, isFalse);
+      await waitUntil(t, () => !m.dirty);
       expect(find.textContaining('bracket.dcpart'), findsOneWidget);
       await menu(t, 'Export folded part (STL)…');
-      final stl = File('${dir.path}/bracket.stl').readAsBytesSync();
+      final file = File('${dir.path}/bracket.stl');
+      await waitUntil(t, () => file.existsSync() && file.lengthSync() > 0);
+      final stl = file.readAsBytesSync();
       expect(stl.length, greaterThan(84));
       target = '${dir.path}/flat.dxf';
       await menu(t, 'Make lasercut file…');
