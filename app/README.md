@@ -220,14 +220,22 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   whatever the thickness, until that is switched off. Both stay in the list. It follows the face when the solid under it
   changes, and dimensions from the face's edges keep their size. When the face
   is gone, it stays where it was and the panel says so.
-- Leaving the page puts the solids in the drawing as one part (see below).
+- Solids are changed where they stand in the drawing, in the 3D view: the panel
+  has the list and the sizes, each change is one step to undo in the drawing,
+  and there is nothing to save apart. Escape lets go of what is picked and then
+  ends it, as Finish and any command that works on the drawing do. A
+  double-click on another part goes on with that one. The menu beside Finish
+  has the files and the workshop drawing. Several solids made together are one
+  part (see below).
+- Small windows and DGN drawings have a page for them instead. Leaving that puts
+  the solids in the drawing, where it can hold them.
 
 ## Parts in the drawing
 
 A part made with the solid or the sheet metal tools is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Double-click one, or select it and type `SM` or `3D`, to change it: every copy
-follows. Sheet metal parts are changed where they stand (see below). A sheet metal part made in nanoCAD works too: `SM` opens it
+follows. Both are changed where they stand. A sheet metal part made in nanoCAD works too: `SM` opens it
 with its thickness, bends and holes, found from its shape, under the names and
 in the order of nanoCAD's own history, and once you change it, it takes the
 place of the nanoCAD part. Steps that are only part of the outline, such as
@@ -392,8 +400,8 @@ writing in it, as a cutter may cut whatever is drawn.
 
 ## Workshop drawings
 
-Make workshop drawing, in the File menu of the sheet metal and solids pages,
-adds a layout with the part's front, top, right and isometric views, and a
+Make workshop drawing, on the ribbon for sheet metal and in the menu beside
+Finish for solids, adds a layout with the part's front, top, right and isometric views, and a
 section if you want one. Overall sizes, the sizes and positions of holes and
 bend radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title

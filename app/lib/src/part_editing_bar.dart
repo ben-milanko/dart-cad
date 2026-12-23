@@ -8,15 +8,24 @@ import 'part_sketch.dart';
 import 'part_widgets.dart';
 import 'sheet_metal_panel.dart';
 import 'sketch_widgets.dart';
+import 'solid_editing.dart';
 
 /// Shown over the bottom of the 3D view while a part is changed or sketched
 /// there: its name, how far it is folded, and a button that ends it. Above
 /// that what the tool waits for, or why the last change was refused.
 class PartEditingBar extends StatelessWidget {
-  const PartEditingBar({super.key, required this.editing, this.onDone});
+  const PartEditingBar({
+    super.key,
+    required this.editing,
+    this.solids,
+    this.onDone,
+  });
 
   final PartEditing editing;
   PartSketching get _sketching => editing.sketching;
+
+  /// Those that the sketch can be for instead.
+  final SolidEditing? solids;
 
   /// Called once the work has ended.
   final VoidCallback? onDone;
@@ -38,6 +47,11 @@ class PartEditingBar extends StatelessWidget {
     final sketch = _sketching.sketch;
     if (m == null && sketch == null) return const SizedBox.shrink();
     final l = appL10n(context);
+    final name = switch ((part, solids?.part)) {
+      (final part?, _) => partName(m!.source.name, part),
+      (_, final part?) => partName(solids!.model!.source.name, part),
+      _ => null,
+    };
     final theme = Theme.of(context);
     final dense = CadDensity.of(context).dense;
     final error = sketch != null
@@ -98,9 +112,7 @@ class PartEditingBar extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        m == null || part == null
-                            ? l.sheetNewPart
-                            : l.partEditing(partName(m.source.name, part)),
+                        name == null ? l.sheetNewPart : l.partEditing(name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
