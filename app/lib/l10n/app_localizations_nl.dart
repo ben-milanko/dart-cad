@@ -1748,4 +1748,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Uitschakelen';
+
+  @override
+  String get solidFaceAdd => 'Toevoegen op vlak';
+
+  @override
+  String get solidFaceCut => 'Uit vlak snijden';
+
+  @override
+  String get solidPickFace => 'Klik op een plat vlak om erop te schetsen.';
+
+  @override
+  String get solidFaceGone =>
+      'Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.';
+
+  @override
+  String get solidSketchHint => 'Teken een of meer gesloten contouren.';
 }

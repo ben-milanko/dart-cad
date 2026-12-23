@@ -1746,4 +1746,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'बंद करें';
+
+  @override
+  String get solidFaceAdd => 'फलक पर जोड़ें';
+
+  @override
+  String get solidFaceCut => 'फलक से काटें';
+
+  @override
+  String get solidPickFace => 'स्केच बनाने के लिए किसी समतल फलक पर क्लिक करें।';
+
+  @override
+  String get solidFaceGone =>
+      'जिस फलक पर यह स्केच था वह अब नहीं है, इसलिए यह अपनी जगह पर ही रहेगा।';
+
+  @override
+  String get solidSketchHint => 'एक या अधिक बंद रूपरेखाएँ बनाएँ।';
 }

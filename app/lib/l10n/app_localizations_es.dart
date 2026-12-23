@@ -1753,4 +1753,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Desactivar';
+
+  @override
+  String get solidFaceAdd => 'Añadir en la cara';
+
+  @override
+  String get solidFaceCut => 'Cortar desde la cara';
+
+  @override
+  String get solidPickFace =>
+      'Haz clic en una cara plana para dibujar un croquis en ella.';
+
+  @override
+  String get solidFaceGone =>
+      'La cara en la que se dibujó esto ya no existe, así que se queda donde estaba.';
+
+  @override
+  String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
 }

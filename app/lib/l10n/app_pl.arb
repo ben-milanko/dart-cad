@@ -480,5 +480,10 @@
   "styleSketchy": "Szkicowy",
   "styleNeedsViewport": "Najpierw wybierz rzutnię.",
   "editPart": "Edytuj część",
-  "turnOffLayer": "Wyłącz"
+  "turnOffLayer": "Wyłącz",
+  "solidFaceAdd": "Dodaj na ścianie",
+  "solidFaceCut": "Wytnij ze ściany",
+  "solidPickFace": "Kliknij płaską ścianę, aby na niej szkicować.",
+  "solidFaceGone": "Ściana, na której to naszkicowano, już nie istnieje, więc element zostaje na swoim miejscu.",
+  "solidSketchHint": "Narysuj jeden lub więcej zamkniętych konturów."
 }

@@ -1775,4 +1775,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'إيقاف';
+
+  @override
+  String get solidFaceAdd => 'إضافة على الوجه';
+
+  @override
+  String get solidFaceCut => 'قص من الوجه';
+
+  @override
+  String get solidPickFace => 'انقر على وجه مستوٍ للرسم عليه.';
+
+  @override
+  String get solidFaceGone =>
+      'الوجه الذي رُسم عليه هذا لم يعد موجودًا، لذا يبقى في مكانه.';
+
+  @override
+  String get solidSketchHint => 'ارسم محيطًا مغلقًا واحدًا أو أكثر.';
 }

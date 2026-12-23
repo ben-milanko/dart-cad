@@ -480,5 +480,10 @@
   "styleSketchy": "スケッチ",
   "styleNeedsViewport": "先にビューポートを選択してください。",
   "editPart": "部品を編集",
-  "turnOffLayer": "非表示"
+  "turnOffLayer": "非表示",
+  "solidFaceAdd": "面に追加",
+  "solidFaceCut": "面から切り取り",
+  "solidPickFace": "平らな面をクリックすると、その上にスケッチできます。",
+  "solidFaceGone": "スケッチした面がなくなったため、元の位置のままです。",
+  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。"
 }

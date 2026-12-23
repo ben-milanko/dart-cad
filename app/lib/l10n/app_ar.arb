@@ -480,5 +480,10 @@
   "styleSketchy": "رسم يدوي",
   "styleNeedsViewport": "حدد إطار عرض أولاً.",
   "editPart": "تحرير القطعة",
-  "turnOffLayer": "إيقاف"
+  "turnOffLayer": "إيقاف",
+  "solidFaceAdd": "إضافة على الوجه",
+  "solidFaceCut": "قص من الوجه",
+  "solidPickFace": "انقر على وجه مستوٍ للرسم عليه.",
+  "solidFaceGone": "الوجه الذي رُسم عليه هذا لم يعد موجودًا، لذا يبقى في مكانه.",
+  "solidSketchHint": "ارسم محيطًا مغلقًا واحدًا أو أكثر."
 }

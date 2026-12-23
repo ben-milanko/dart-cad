@@ -480,5 +480,10 @@
   "styleSketchy": "Schetsmatig",
   "styleNeedsViewport": "Selecteer eerst een viewport.",
   "editPart": "Onderdeel bewerken",
-  "turnOffLayer": "Uitschakelen"
+  "turnOffLayer": "Uitschakelen",
+  "solidFaceAdd": "Toevoegen op vlak",
+  "solidFaceCut": "Uit vlak snijden",
+  "solidPickFace": "Klik op een plat vlak om erop te schetsen.",
+  "solidFaceGone": "Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.",
+  "solidSketchHint": "Teken een of meer gesloten contouren."
 }

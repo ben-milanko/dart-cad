@@ -480,5 +480,10 @@
   "styleSketchy": "手繪",
   "styleNeedsViewport": "請先選取一個視埠。",
   "editPart": "編輯零件",
-  "turnOffLayer": "關閉"
+  "turnOffLayer": "關閉",
+  "solidFaceAdd": "在面上新增",
+  "solidFaceCut": "從面上切除",
+  "solidPickFace": "按一下平面即可在其上繪製草圖。",
+  "solidFaceGone": "繪製此草圖的面已不存在，因此它保持在原來的位置。",
+  "solidSketchHint": "繪製一個或多個封閉輪廓。"
 }

@@ -1701,6 +1701,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get turnOffLayer => '关闭';
+
+  @override
+  String get solidFaceAdd => '在面上添加';
+
+  @override
+  String get solidFaceCut => '从面上切除';
+
+  @override
+  String get solidPickFace => '单击一个平面以在其上绘制草图。';
+
+  @override
+  String get solidFaceGone => '绘制此草图的面已不存在，因此它保持在原来的位置。';
+
+  @override
+  String get solidSketchHint => '绘制一个或多个闭合轮廓。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3396,4 +3411,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get turnOffLayer => '關閉';
+
+  @override
+  String get solidFaceAdd => '在面上新增';
+
+  @override
+  String get solidFaceCut => '從面上切除';
+
+  @override
+  String get solidPickFace => '按一下平面即可在其上繪製草圖。';
+
+  @override
+  String get solidFaceGone => '繪製此草圖的面已不存在，因此它保持在原來的位置。';
+
+  @override
+  String get solidSketchHint => '繪製一個或多個封閉輪廓。';
 }

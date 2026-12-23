@@ -480,5 +480,10 @@
   "styleSketchy": "Skizzenhaft",
   "styleNeedsViewport": "Wählen Sie zuerst ein Ansichtsfenster aus.",
   "editPart": "Teil bearbeiten",
-  "turnOffLayer": "Ausschalten"
+  "turnOffLayer": "Ausschalten",
+  "solidFaceAdd": "Auf Fläche hinzufügen",
+  "solidFaceCut": "Aus Fläche ausschneiden",
+  "solidPickFace": "Klicken Sie auf eine ebene Fläche, um darauf zu skizzieren.",
+  "solidFaceGone": "Die Fläche, auf der dies skizziert wurde, gibt es nicht mehr. Es bleibt daher, wo es war.",
+  "solidSketchHint": "Zeichnen Sie einen oder mehrere geschlossene Umrisse."
 }

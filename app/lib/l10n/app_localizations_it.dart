@@ -1751,4 +1751,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Disattiva';
+
+  @override
+  String get solidFaceAdd => 'Aggiungi sulla faccia';
+
+  @override
+  String get solidFaceCut => 'Taglia dalla faccia';
+
+  @override
+  String get solidPickFace =>
+      'Fai clic su una faccia piana per disegnarvi uno schizzo.';
+
+  @override
+  String get solidFaceGone =>
+      'La faccia su cui era disegnato non esiste più, quindi resta dov\'era.';
+
+  @override
+  String get solidSketchHint => 'Disegna uno o più contorni chiusi.';
 }
