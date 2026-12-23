@@ -2707,4 +2707,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get threadNone => 'Ninguna';
+
+  @override
+  String get solidPulled => 'Cara extraída';
+
+  @override
+  String get solidPushed => 'Cara empujada';
 }

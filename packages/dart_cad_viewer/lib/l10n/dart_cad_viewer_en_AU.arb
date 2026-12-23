@@ -838,5 +838,13 @@
   "keywordReload": "Reload",
   "keywordDetach": "Detach",
   "keywordBind": "Bind",
-  "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out."
+  "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out.",
+  "commandPull": "Push and pull",
+  "helpPull": "Pull a flat face of a solid out, or push it in",
+  "promptPullFace": "Select a flat face of a solid",
+  "promptPullDistance": "Specify how far to pull the face out, below zero to push it in",
+  "notePullFlat": "Only the flat faces of solids can be pulled.",
+  "notePullSheet": "Faces of sheet metal parts can't be pulled. Change the lengths of their flanges instead.",
+  "notePullLinked": "That part belongs to another file. Change it there.",
+  "notePullNone": "There is no solid at that point."
 }

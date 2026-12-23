@@ -2987,4 +2987,33 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse.';
+
+  @override
+  String get commandPull => 'Spingi e tira';
+
+  @override
+  String get helpPull =>
+      'Tira fuori una faccia piana di un solido o spingila dentro';
+
+  @override
+  String get promptPullFace => 'Seleziona una faccia piana di un solido';
+
+  @override
+  String get promptPullDistance =>
+      'Specifica di quanto tirare la faccia, sotto zero per spingerla';
+
+  @override
+  String get notePullFlat =>
+      'Si possono tirare solo le facce piane dei solidi.';
+
+  @override
+  String get notePullSheet =>
+      'Le facce delle parti in lamiera non si possono tirare. Modifica invece la lunghezza delle flange.';
+
+  @override
+  String get notePullLinked =>
+      'Questa parte appartiene a un altro file. Modificala lì.';
+
+  @override
+  String get notePullNone => 'In quel punto non c’è nessun solido.';
 }

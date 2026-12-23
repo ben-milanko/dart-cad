@@ -838,5 +838,13 @@
   "keywordReload": "Recargar",
   "keywordDetach": "Desenlazar",
   "keywordBind": "Unir",
-  "noteSheetJoinAlone": "Los sólidos se unen a una sola pieza de chapa cada vez. Las demás piezas se dejaron fuera."
+  "noteSheetJoinAlone": "Los sólidos se unen a una sola pieza de chapa cada vez. Las demás piezas se dejaron fuera.",
+  "commandPull": "Empujar y tirar",
+  "helpPull": "Tirar de una cara plana de un sólido hacia fuera o empujarla hacia dentro",
+  "promptPullFace": "Seleccione una cara plana de un sólido",
+  "promptPullDistance": "Indique cuánto tirar de la cara, por debajo de cero para empujarla",
+  "notePullFlat": "Solo se puede tirar de las caras planas de los sólidos.",
+  "notePullSheet": "No se puede tirar de las caras de las piezas de chapa. Cambie la longitud de sus pestañas.",
+  "notePullLinked": "Esa pieza pertenece a otro archivo. Cámbiela allí.",
+  "notePullNone": "No hay ningún sólido en ese punto."
 }

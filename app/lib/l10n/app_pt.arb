@@ -758,5 +758,7 @@
   "threadRemove": "Remover rosca",
   "sheetBody": "Sólido unido {number}",
   "threadNone": "Nenhuma",
-  "devTools": "Ferramentas do desenvolvedor"
+  "devTools": "Ferramentas do desenvolvedor",
+  "solidPulled": "Face puxada",
+  "solidPushed": "Face empurrada"
 }

@@ -2694,4 +2694,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get threadNone => 'कोई नहीं';
+
+  @override
+  String get solidPulled => 'खींचा गया फलक';
+
+  @override
+  String get solidPushed => 'धकेला गया फलक';
 }

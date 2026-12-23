@@ -2729,4 +2729,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get threadNone => 'Немає';
+
+  @override
+  String get solidPulled => 'Витягнута грань';
+
+  @override
+  String get solidPushed => 'Вдавлена грань';
 }

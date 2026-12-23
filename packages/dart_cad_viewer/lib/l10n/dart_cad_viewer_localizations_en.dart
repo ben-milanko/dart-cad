@@ -2946,6 +2946,33 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Solids are joined to one sheet metal part at a time. The other parts were left out.';
+
+  @override
+  String get commandPull => 'Push and pull';
+
+  @override
+  String get helpPull => 'Pull a flat face of a solid out, or push it in';
+
+  @override
+  String get promptPullFace => 'Select a flat face of a solid';
+
+  @override
+  String get promptPullDistance =>
+      'Specify how far to pull the face out, below zero to push it in';
+
+  @override
+  String get notePullFlat => 'Only the flat faces of solids can be pulled.';
+
+  @override
+  String get notePullSheet =>
+      'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.';
+
+  @override
+  String get notePullLinked =>
+      'That part belongs to another file. Change it there.';
+
+  @override
+  String get notePullNone => 'There is no solid at that point.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5886,6 +5913,33 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetJoinAlone =>
       'Solids are joined to one sheet metal part at a time. The other parts were left out.';
+
+  @override
+  String get commandPull => 'Push and pull';
+
+  @override
+  String get helpPull => 'Pull a flat face of a solid out, or push it in';
+
+  @override
+  String get promptPullFace => 'Select a flat face of a solid';
+
+  @override
+  String get promptPullDistance =>
+      'Specify how far to pull the face out, below zero to push it in';
+
+  @override
+  String get notePullFlat => 'Only the flat faces of solids can be pulled.';
+
+  @override
+  String get notePullSheet =>
+      'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.';
+
+  @override
+  String get notePullLinked =>
+      'That part belongs to another file. Change it there.';
+
+  @override
+  String get notePullNone => 'There is no solid at that point.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8826,4 +8880,31 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetJoinAlone =>
       'Solids are joined to one sheet metal part at a time. The other parts were left out.';
+
+  @override
+  String get commandPull => 'Push and pull';
+
+  @override
+  String get helpPull => 'Pull a flat face of a solid out, or push it in';
+
+  @override
+  String get promptPullFace => 'Select a flat face of a solid';
+
+  @override
+  String get promptPullDistance =>
+      'Specify how far to pull the face out, below zero to push it in';
+
+  @override
+  String get notePullFlat => 'Only the flat faces of solids can be pulled.';
+
+  @override
+  String get notePullSheet =>
+      'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.';
+
+  @override
+  String get notePullLinked =>
+      'That part belongs to another file. Change it there.';
+
+  @override
+  String get notePullNone => 'There is no solid at that point.';
 }

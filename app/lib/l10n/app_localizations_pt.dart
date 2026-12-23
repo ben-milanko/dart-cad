@@ -2709,4 +2709,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get threadNone => 'Nenhuma';
+
+  @override
+  String get solidPulled => 'Face puxada';
+
+  @override
+  String get solidPushed => 'Face empurrada';
 }

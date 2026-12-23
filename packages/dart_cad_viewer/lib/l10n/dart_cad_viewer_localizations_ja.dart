@@ -2806,4 +2806,28 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetJoinAlone => 'ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。';
+
+  @override
+  String get commandPull => '押し出しと引き出し';
+
+  @override
+  String get helpPull => 'ソリッドの平らな面を引き出す、または押し込む';
+
+  @override
+  String get promptPullFace => 'ソリッドの平らな面を選択';
+
+  @override
+  String get promptPullDistance => '面を引き出す距離を指定(負の値で押し込み)';
+
+  @override
+  String get notePullFlat => '引き出せるのはソリッドの平らな面だけです。';
+
+  @override
+  String get notePullSheet => '板金部品の面は引き出せません。代わりにフランジの長さを変更してください。';
+
+  @override
+  String get notePullLinked => 'その部品は別のファイルのものです。そちらで変更してください。';
+
+  @override
+  String get notePullNone => 'その点にソリッドはありません。';
 }

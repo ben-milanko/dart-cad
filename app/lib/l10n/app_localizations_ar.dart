@@ -2730,4 +2730,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get threadNone => 'بدون';
+
+  @override
+  String get solidPulled => 'وجه مسحوب';
+
+  @override
+  String get solidPushed => 'وجه مدفوع';
 }

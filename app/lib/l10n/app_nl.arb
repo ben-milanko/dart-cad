@@ -758,5 +758,7 @@
   "threadRemove": "Schroefdraad verwijderen",
   "sheetBody": "Verbonden volume {number}",
   "threadNone": "Geen",
-  "devTools": "Hulpprogramma’s voor ontwikkelaars"
+  "devTools": "Hulpprogramma’s voor ontwikkelaars",
+  "solidPulled": "Uitgetrokken vlak",
+  "solidPushed": "Ingeduwd vlak"
 }

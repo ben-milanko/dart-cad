@@ -2808,4 +2808,28 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       '솔리드는 한 번에 하나의 판금 부품에만 결합됩니다. 다른 부품은 제외되었습니다.';
+
+  @override
+  String get commandPull => '밀고 당기기';
+
+  @override
+  String get helpPull => '솔리드의 평평한 면을 당겨 내거나 밀어 넣기';
+
+  @override
+  String get promptPullFace => '솔리드의 평평한 면 선택';
+
+  @override
+  String get promptPullDistance => '면을 당길 거리 지정, 밀어 넣으려면 0보다 작은 값';
+
+  @override
+  String get notePullFlat => '솔리드의 평평한 면만 당길 수 있습니다.';
+
+  @override
+  String get notePullSheet => '판금 부품의 면은 당길 수 없습니다. 대신 플랜지 길이를 변경하세요.';
+
+  @override
+  String get notePullLinked => '이 부품은 다른 파일에 있습니다. 그 파일에서 변경하세요.';
+
+  @override
+  String get notePullNone => '그 점에는 솔리드가 없습니다.';
 }
