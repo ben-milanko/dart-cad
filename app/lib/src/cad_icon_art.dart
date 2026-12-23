@@ -605,6 +605,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           ..line([23, 20, 23, 25], _soft)
           ..cube(23, 9.5, 3.5, 3);
       }
+    case CadGlyph.alignViewports:
+      p
+        ..shape([3, 8, 13, 8, 13, 24, 3, 24], _blue)
+        ..shape([19, 5, 29, 5, 29, 21, 19, 21], _soft)
+        ..line([1, 16, 31, 16])
+        ..node(8, 16)
+        ..node(24, 16);
     case CadGlyph.viewportSettings:
       p
         ..fill([4, 5, 28, 5, 28, 19, 4, 19], _blue, 0.25)

@@ -250,6 +250,44 @@ class FourViewportsCommand extends CadCommand {
   String? readout(Offset cursor) => _boxReadout(c, _first, cursor);
 }
 
+/// VPALIGN: viewports whose model is put in line with that of another, at its
+/// scale.
+class AlignViewportCommand extends CadCommand {
+  AlignViewportCommand(super.c);
+
+  CadViewport? _to;
+
+  @override
+  String get name => 'VPALIGN';
+
+  @override
+  String get prompt =>
+      _to == null ? s.promptAlignViewportTo : s.promptAlignViewport;
+
+  @override
+  void started() {
+    if (c.layout != null && c.activeViewport == null) return;
+    c.note(s.noteViewportOnLayout);
+    finish();
+  }
+
+  @override
+  void point(Offset p) {
+    final e = c.entityAt(p);
+    final v = e is CadViewport ? e : c.viewportOn(p);
+    final to = _to;
+    if (v == null || identical(v, to)) return;
+    if (to == null) {
+      _to = v;
+      return;
+    }
+    if (v.locked) return c.note(s.noteViewportLocked);
+    final next = alignViewport(v, to);
+    if (next == null) return c.note(s.noteViewportsNotInLine);
+    c.changeViewport(v, next, label: s.commandAlignViewport);
+  }
+}
+
 /// VPCLIP: a viewport cut to a closed object or a polygon, or back to a
 /// rectangle. What it shows stays where it was.
 class ViewportClipCommand extends _WindowCommand {

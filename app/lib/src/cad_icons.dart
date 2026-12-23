@@ -100,6 +100,7 @@ enum CadGlyph {
   clipViewport,
   viewportPanel,
   fourViews,
+  alignViewports,
   viewportSettings,
   modelSpace,
   paperSpace,
