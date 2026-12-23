@@ -626,5 +626,6 @@
   "keywordZaxis": "Ось Z",
   "keywordFree": "Свободно",
   "keywordView": "Вид",
-  "keywordPolar": "Круговой"
+  "keywordPolar": "Круговой",
+  "noteSheetMetalSize": "Детали из листового металла не масштабируются: измените их размеры"
 }

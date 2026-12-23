@@ -2159,4 +2159,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'ध्रुवीय';
+
+  @override
+  String get noteSheetMetalSize =>
+      'शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें';
 }

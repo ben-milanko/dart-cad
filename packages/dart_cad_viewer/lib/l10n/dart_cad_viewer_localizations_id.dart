@@ -2166,4 +2166,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polar';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
 }

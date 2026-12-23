@@ -2200,4 +2200,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polare';
+
+  @override
+  String get noteSheetMetalSize =>
+      'I pezzi in lamiera non vengono scalati: modificarne invece le misure';
 }

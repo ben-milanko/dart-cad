@@ -626,5 +626,6 @@
   "keywordZaxis": "Z-as",
   "keywordFree": "Vrij",
   "keywordView": "Aanzicht",
-  "keywordPolar": "Polair"
+  "keywordPolar": "Polair",
+  "noteSheetMetalSize": "Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten"
 }

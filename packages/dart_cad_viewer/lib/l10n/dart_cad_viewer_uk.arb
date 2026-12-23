@@ -626,5 +626,6 @@
   "keywordZaxis": "Вісь Z",
   "keywordFree": "Вільно",
   "keywordView": "Вигляд",
-  "keywordPolar": "Круговий"
+  "keywordPolar": "Круговий",
+  "noteSheetMetalSize": "Деталі з листового металу не масштабуються: змініть їхні розміри"
 }

@@ -626,5 +626,6 @@
   "keywordZaxis": "Z ekseni",
   "keywordFree": "Serbest",
   "keywordView": "Görünüm",
-  "keywordPolar": "Kutupsal"
+  "keywordPolar": "Kutupsal",
+  "noteSheetMetalSize": "Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin"
 }

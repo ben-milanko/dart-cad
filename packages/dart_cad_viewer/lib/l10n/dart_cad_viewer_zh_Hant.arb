@@ -626,5 +626,6 @@
   "keywordZaxis": "Z 軸",
   "keywordFree": "自由",
   "keywordView": "視圖",
-  "keywordPolar": "環形"
+  "keywordPolar": "環形",
+  "noteSheetMetalSize": "鈑金零件不會縮放：請改為修改其尺寸"
 }

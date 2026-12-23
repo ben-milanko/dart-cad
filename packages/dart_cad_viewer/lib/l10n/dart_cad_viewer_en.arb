@@ -2821,5 +2821,9 @@
   "keywordPolar": "Polar",
   "@keywordPolar": {
     "description": "Command option (3DARRAY): copies round an axis."
+  },
+  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
+  "@noteSheetMetalSize": {
+    "description": "Said when sheet metal parts were asked to be scaled, which would change their thickness."
   }
 }

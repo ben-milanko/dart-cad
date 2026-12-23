@@ -626,5 +626,6 @@
   "keywordZaxis": "Axe Z",
   "keywordFree": "Libre",
   "keywordView": "Vue",
-  "keywordPolar": "Polaire"
+  "keywordPolar": "Polaire",
+  "noteSheetMetalSize": "Les pièces de tôlerie ne sont pas mises à l'échelle : modifiez plutôt leurs cotes"
 }

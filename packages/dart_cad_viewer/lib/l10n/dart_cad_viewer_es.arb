@@ -626,5 +626,6 @@
   "keywordZaxis": "Eje Z",
   "keywordFree": "Libre",
   "keywordView": "Vista",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "noteSheetMetalSize": "Las piezas de chapa no se escalan: cambie sus medidas"
 }

@@ -2077,6 +2077,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => '环形';
+
+  @override
+  String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4148,4 +4151,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordPolar => '環形';
+
+  @override
+  String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
 }

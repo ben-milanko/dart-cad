@@ -2183,4 +2183,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polar';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße';
 }

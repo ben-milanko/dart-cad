@@ -626,5 +626,6 @@
   "keywordZaxis": "แกน Z",
   "keywordFree": "อิสระ",
   "keywordView": "มุมมอง",
-  "keywordPolar": "เชิงขั้ว"
+  "keywordPolar": "เชิงขั้ว",
+  "noteSheetMetalSize": "ชิ้นงานโลหะแผ่นจะไม่ถูกปรับขนาด: ให้แก้ไขขนาดของชิ้นงานแทน"
 }
