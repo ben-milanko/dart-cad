@@ -137,12 +137,14 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene? _scene;
   CadDisplayList? _list;
 
+  final _keeper = CadSceneKeeper();
+
   /// Everything in model space. Made when first asked for, and again after
   /// the drawing has changed.
   CadScene get scene {
     if (_scene case final s?) return s;
     _list = drawing.displayList;
-    return _scene = CadScene.of(
+    return _scene = _keeper.of(
       drawing.drawing,
       hidden: drawing.hiddenObjects,
       standIn: _standIn,
