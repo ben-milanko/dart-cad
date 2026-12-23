@@ -2434,48 +2434,48 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Trục đo tây bắc';
 
   @override
-  String get commandScanFit => 'Fit part to scan';
+  String get commandScanFit => 'Khớp chi tiết với bản quét';
 
   @override
   String get helpScanFit =>
-      'Fit an editable sheet metal part to a 3D scan of one';
+      'Khớp một chi tiết kim loại tấm chỉnh sửa được với bản quét 3D của nó';
 
   @override
-  String get commandScanCompare => 'Compare scan with parts';
+  String get commandScanCompare => 'So sánh bản quét với chi tiết';
 
   @override
   String get helpScanCompare =>
-      'Show in color how far a 3D scan is from the parts';
+      'Hiển thị bằng màu bản quét 3D cách các chi tiết bao xa';
 
   @override
-  String get keywordRound => 'Round';
+  String get keywordRound => 'Làm tròn';
 
   @override
-  String get keywordOtherside => 'Otherside';
+  String get keywordOtherside => 'Mặt kia';
 
   @override
   String promptScanFit(String size) {
-    return 'Press Enter to fit a sheet metal part to the scan, with sizes rounded to $size';
+    return 'Nhấn Enter để khớp chi tiết kim loại tấm với bản quét, kích thước làm tròn đến $size';
   }
 
   @override
   String promptScanFitPick(String size) {
-    return 'Click the scan to fit a sheet metal part to, with sizes rounded to $size';
+    return 'Nhấp vào bản quét cần khớp chi tiết kim loại tấm, kích thước làm tròn đến $size';
   }
 
   @override
   String get promptScanFitRound =>
-      'Type what to round sizes to, or 0 to keep them as measured';
+      'Nhập mức làm tròn kích thước, hoặc 0 để giữ nguyên như đã đo';
 
   @override
   String get promptScanFitThickness =>
-      'Type how thick the sheet is, or press Enter to measure it';
+      'Nhập độ dày của tấm, hoặc nhấn Enter để đo';
 
   @override
-  String get promptScanFitting => 'Finding flat sides, bends and holes…';
+  String get promptScanFitting => 'Đang tìm các mặt phẳng, chỗ uốn và lỗ…';
 
   @override
-  String get promptScanComparing => 'Measuring from the scan to the parts…';
+  String get promptScanComparing => 'Đang đo từ bản quét đến các chi tiết…';
 
   @override
   String noteScanFitted(
@@ -2484,108 +2484,68 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
     int bends,
     int holes,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick (measured $measured), $_temp0, $_temp1';
+    return 'Tấm dày $thickness (đo được $measured), chỗ uốn: $bends, lỗ: $holes';
   }
 
   @override
   String noteScanFittedGiven(String thickness, int bends, int holes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick, $_temp0, $_temp1';
+    return 'Tấm dày $thickness, chỗ uốn: $bends, lỗ: $holes';
   }
 
   @override
   String noteScanDiffers(String half, String most) {
-    return 'Half of the scan is within $half of the part, 95% within $most';
+    return 'Một nửa bản quét cách chi tiết không quá $half, 95% không quá $most';
   }
 
   @override
   String get noteScanUnproven =>
-      'Not proven on real scans yet. Check sizes on the real part before you make anything.';
+      'Chưa được kiểm chứng trên bản quét thật. Hãy kiểm tra kích thước trên chi tiết thật trước khi chế tạo.';
 
   @override
   String get noteScanSideUnknown =>
-      'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.';
+      'Bản quét không cho biết vật liệu nằm ở phía nào. Nếu sai, hãy hoàn tác và dùng “Mặt kia”.';
 
   @override
-  String get noteScanOtherSideOn =>
-      'Material goes on the other side of the scan';
+  String get noteScanOtherSideOn => 'Vật liệu nằm ở phía bên kia của bản quét';
 
   @override
   String get noteScanOtherSideOff =>
-      'Material goes on the likely side of the scan';
+      'Vật liệu nằm ở phía có khả năng nhất của bản quét';
 
   @override
   String noteScanLeftOut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count flat pieces were',
-      one: '1 flat piece was',
-    );
-    return '$_temp0 left out, as no bend was found to join';
+    return 'Số mảnh phẳng bị bỏ qua vì không tìm thấy chỗ uốn nối chúng: $count';
   }
 
   @override
   String noteScanGaps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gaps in the scan were',
-      one: '1 gap in the scan was',
-    );
-    return '$_temp0 filled. Check that none is a hole.';
+    return 'Số chỗ thiếu trong bản quét đã được lấp: $count. Hãy kiểm tra không có chỗ nào là lỗ.';
   }
 
   @override
   String get noteScanFewEdges =>
-      'The edges of the sheet are hardly in the scan, so its outline is less certain';
+      'Các cạnh của tấm hầu như không có trong bản quét, nên đường bao kém chắc chắn hơn';
 
   @override
   String get noteScanOneSide =>
-      'Only one side of the sheet is in the scan, so its thickness can\'t be measured';
+      'Chỉ một mặt của tấm có trong bản quét, nên không đo được độ dày';
 
   @override
-  String get noteScanNoSheet => 'No flat sheet found in the scan';
+  String get noteScanNoSheet => 'Không tìm thấy tấm phẳng nào trong bản quét';
 
   @override
-  String get noteScanNoFit => 'No sheet metal part fits the scan';
+  String get noteScanNoFit =>
+      'Không có chi tiết kim loại tấm nào khớp với bản quét';
 
   @override
-  String get noteScanNoPart => 'No part is near the scan';
+  String get noteScanNoPart => 'Không có chi tiết nào gần bản quét';
 
   @override
-  String get scanLegendInside => 'Inside';
+  String get scanLegendInside => 'Bên trong';
 
   @override
-  String get scanLegendOutside => 'Outside';
+  String get scanLegendOutside => 'Bên ngoài';
 
   @override
-  String get scanLegendFar => 'Gray isn\'t near a part';
+  String get scanLegendFar => 'Màu xám là không gần chi tiết nào';
 }

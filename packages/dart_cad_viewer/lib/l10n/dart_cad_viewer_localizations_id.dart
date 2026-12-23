@@ -2446,48 +2446,48 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Isometrik barat laut';
 
   @override
-  String get commandScanFit => 'Fit part to scan';
+  String get commandScanFit => 'Paskan komponen ke pindaian';
 
   @override
   String get helpScanFit =>
-      'Fit an editable sheet metal part to a 3D scan of one';
+      'Paskan komponen pelat logam yang dapat diedit ke pindaian 3D-nya';
 
   @override
-  String get commandScanCompare => 'Compare scan with parts';
+  String get commandScanCompare => 'Bandingkan pindaian dengan komponen';
 
   @override
   String get helpScanCompare =>
-      'Show in color how far a 3D scan is from the parts';
+      'Tampilkan dengan warna seberapa jauh pindaian 3D dari komponen';
 
   @override
-  String get keywordRound => 'Round';
+  String get keywordRound => 'Bulatkan';
 
   @override
-  String get keywordOtherside => 'Otherside';
+  String get keywordOtherside => 'Sisi lain';
 
   @override
   String promptScanFit(String size) {
-    return 'Press Enter to fit a sheet metal part to the scan, with sizes rounded to $size';
+    return 'Tekan Enter untuk memaskan komponen pelat logam ke pindaian, dengan ukuran dibulatkan ke $size';
   }
 
   @override
   String promptScanFitPick(String size) {
-    return 'Click the scan to fit a sheet metal part to, with sizes rounded to $size';
+    return 'Klik pindaian yang akan dipaskan dengan komponen pelat logam, dengan ukuran dibulatkan ke $size';
   }
 
   @override
   String get promptScanFitRound =>
-      'Type what to round sizes to, or 0 to keep them as measured';
+      'Ketik pembulatan ukuran, atau 0 untuk membiarkannya seperti terukur';
 
   @override
   String get promptScanFitThickness =>
-      'Type how thick the sheet is, or press Enter to measure it';
+      'Ketik tebal pelat, atau tekan Enter untuk mengukurnya';
 
   @override
-  String get promptScanFitting => 'Finding flat sides, bends and holes…';
+  String get promptScanFitting => 'Mencari sisi datar, tekukan, dan lubang…';
 
   @override
-  String get promptScanComparing => 'Measuring from the scan to the parts…';
+  String get promptScanComparing => 'Mengukur jarak pindaian ke komponen…';
 
   @override
   String noteScanFitted(
@@ -2496,108 +2496,68 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
     int bends,
     int holes,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick (measured $measured), $_temp0, $_temp1';
+    return 'Pelat setebal $thickness (terukur $measured), tekukan: $bends, lubang: $holes';
   }
 
   @override
   String noteScanFittedGiven(String thickness, int bends, int holes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick, $_temp0, $_temp1';
+    return 'Pelat setebal $thickness, tekukan: $bends, lubang: $holes';
   }
 
   @override
   String noteScanDiffers(String half, String most) {
-    return 'Half of the scan is within $half of the part, 95% within $most';
+    return 'Separuh pindaian berada dalam $half dari komponen, 95% dalam $most';
   }
 
   @override
   String get noteScanUnproven =>
-      'Not proven on real scans yet. Check sizes on the real part before you make anything.';
+      'Belum terbukti pada pindaian nyata. Periksa ukuran pada komponen asli sebelum membuat apa pun.';
 
   @override
   String get noteScanSideUnknown =>
-      'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.';
+      'Pindaian tidak menunjukkan di sisi mana materialnya. Jika salah, urungkan dan gunakan “Sisi lain”.';
 
   @override
-  String get noteScanOtherSideOn =>
-      'Material goes on the other side of the scan';
+  String get noteScanOtherSideOn => 'Material berada di sisi lain pindaian';
 
   @override
   String get noteScanOtherSideOff =>
-      'Material goes on the likely side of the scan';
+      'Material berada di sisi pindaian yang paling mungkin';
 
   @override
   String noteScanLeftOut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count flat pieces were',
-      one: '1 flat piece was',
-    );
-    return '$_temp0 left out, as no bend was found to join';
+    return 'Potongan datar yang dilewati karena tekukan penyambung tidak ditemukan: $count';
   }
 
   @override
   String noteScanGaps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gaps in the scan were',
-      one: '1 gap in the scan was',
-    );
-    return '$_temp0 filled. Check that none is a hole.';
+    return 'Celah pindaian yang diisi: $count. Pastikan tidak ada yang merupakan lubang.';
   }
 
   @override
   String get noteScanFewEdges =>
-      'The edges of the sheet are hardly in the scan, so its outline is less certain';
+      'Tepi pelat hampir tidak ada di pindaian, jadi garis luarnya kurang pasti';
 
   @override
   String get noteScanOneSide =>
-      'Only one side of the sheet is in the scan, so its thickness can\'t be measured';
+      'Hanya satu sisi pelat yang ada di pindaian, jadi tebalnya tidak dapat diukur';
 
   @override
-  String get noteScanNoSheet => 'No flat sheet found in the scan';
+  String get noteScanNoSheet => 'Tidak ada pelat datar di pindaian';
 
   @override
-  String get noteScanNoFit => 'No sheet metal part fits the scan';
+  String get noteScanNoFit =>
+      'Tidak ada komponen pelat logam yang cocok dengan pindaian';
 
   @override
-  String get noteScanNoPart => 'No part is near the scan';
+  String get noteScanNoPart => 'Tidak ada komponen di dekat pindaian';
 
   @override
-  String get scanLegendInside => 'Inside';
+  String get scanLegendInside => 'Di dalam';
 
   @override
-  String get scanLegendOutside => 'Outside';
+  String get scanLegendOutside => 'Di luar';
 
   @override
-  String get scanLegendFar => 'Gray isn\'t near a part';
+  String get scanLegendFar => 'Abu-abu tidak dekat dengan komponen';
 }

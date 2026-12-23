@@ -2438,48 +2438,48 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get keywordNwIso => 'उत्तर-पश्चिम आइसोमेट्रिक';
 
   @override
-  String get commandScanFit => 'Fit part to scan';
+  String get commandScanFit => 'पार्ट को स्कैन से मिलाएँ';
 
   @override
   String get helpScanFit =>
-      'Fit an editable sheet metal part to a 3D scan of one';
+      'संपादन योग्य शीट मेटल पार्ट को उसके 3D स्कैन से मिलाएँ';
 
   @override
-  String get commandScanCompare => 'Compare scan with parts';
+  String get commandScanCompare => 'स्कैन की पार्ट से तुलना करें';
 
   @override
   String get helpScanCompare =>
-      'Show in color how far a 3D scan is from the parts';
+      'रंगों से दिखाएँ कि 3D स्कैन पार्ट से कितना दूर है';
 
   @override
-  String get keywordRound => 'Round';
+  String get keywordRound => 'पूर्णांकित';
 
   @override
-  String get keywordOtherside => 'Otherside';
+  String get keywordOtherside => 'दूसरी ओर';
 
   @override
   String promptScanFit(String size) {
-    return 'Press Enter to fit a sheet metal part to the scan, with sizes rounded to $size';
+    return 'स्कैन से शीट मेटल पार्ट मिलाने के लिए Enter दबाएँ, माप $size तक पूर्णांकित होंगे';
   }
 
   @override
   String promptScanFitPick(String size) {
-    return 'Click the scan to fit a sheet metal part to, with sizes rounded to $size';
+    return 'जिस स्कैन से शीट मेटल पार्ट मिलाना है उस पर क्लिक करें, माप $size तक पूर्णांकित होंगे';
   }
 
   @override
   String get promptScanFitRound =>
-      'Type what to round sizes to, or 0 to keep them as measured';
+      'लिखें कि माप किस तक पूर्णांकित हों, या मापे अनुसार रखने के लिए 0';
 
   @override
   String get promptScanFitThickness =>
-      'Type how thick the sheet is, or press Enter to measure it';
+      'शीट की मोटाई लिखें, या मापने के लिए Enter दबाएँ';
 
   @override
-  String get promptScanFitting => 'Finding flat sides, bends and holes…';
+  String get promptScanFitting => 'समतल सतहें, मोड़ और छेद खोजे जा रहे हैं…';
 
   @override
-  String get promptScanComparing => 'Measuring from the scan to the parts…';
+  String get promptScanComparing => 'स्कैन से पार्ट तक की दूरी मापी जा रही है…';
 
   @override
   String noteScanFitted(
@@ -2488,108 +2488,66 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
     int bends,
     int holes,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick (measured $measured), $_temp0, $_temp1';
+    return 'शीट मेटल $thickness मोटी (मापी गई $measured), मोड़: $bends, छेद: $holes';
   }
 
   @override
   String noteScanFittedGiven(String thickness, int bends, int holes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick, $_temp0, $_temp1';
+    return 'शीट मेटल $thickness मोटी, मोड़: $bends, छेद: $holes';
   }
 
   @override
   String noteScanDiffers(String half, String most) {
-    return 'Half of the scan is within $half of the part, 95% within $most';
+    return 'स्कैन का आधा भाग पार्ट से $half के भीतर है, 95% $most के भीतर';
   }
 
   @override
   String get noteScanUnproven =>
-      'Not proven on real scans yet. Check sizes on the real part before you make anything.';
+      'असली स्कैन पर अभी सिद्ध नहीं हुआ है। कुछ बनाने से पहले असली पार्ट पर माप जाँचें।';
 
   @override
   String get noteScanSideUnknown =>
-      'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.';
+      'स्कैन नहीं दिखाता कि सामग्री किस ओर है। गलत हो तो पूर्ववत करें और “दूसरी ओर” का उपयोग करें।';
 
   @override
-  String get noteScanOtherSideOn =>
-      'Material goes on the other side of the scan';
+  String get noteScanOtherSideOn => 'सामग्री स्कैन की दूसरी ओर रखी जाएगी';
 
   @override
-  String get noteScanOtherSideOff =>
-      'Material goes on the likely side of the scan';
+  String get noteScanOtherSideOff => 'सामग्री स्कैन की संभावित ओर रखी जाएगी';
 
   @override
   String noteScanLeftOut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count flat pieces were',
-      one: '1 flat piece was',
-    );
-    return '$_temp0 left out, as no bend was found to join';
+    return 'जोड़ने वाला मोड़ न मिलने से छोड़े गए समतल टुकड़े: $count';
   }
 
   @override
   String noteScanGaps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gaps in the scan were',
-      one: '1 gap in the scan was',
-    );
-    return '$_temp0 filled. Check that none is a hole.';
+    return 'स्कैन में भरी गई खाली जगहें: $count। जाँचें कि कोई छेद न हो।';
   }
 
   @override
   String get noteScanFewEdges =>
-      'The edges of the sheet are hardly in the scan, so its outline is less certain';
+      'शीट के किनारे स्कैन में लगभग नहीं हैं, इसलिए उसकी रूपरेखा कम निश्चित है';
 
   @override
   String get noteScanOneSide =>
-      'Only one side of the sheet is in the scan, so its thickness can\'t be measured';
+      'स्कैन में शीट की केवल एक ओर है, इसलिए उसकी मोटाई नहीं मापी जा सकती';
 
   @override
-  String get noteScanNoSheet => 'No flat sheet found in the scan';
+  String get noteScanNoSheet => 'स्कैन में कोई समतल शीट नहीं मिली';
 
   @override
-  String get noteScanNoFit => 'No sheet metal part fits the scan';
+  String get noteScanNoFit => 'कोई शीट मेटल पार्ट स्कैन से मेल नहीं खाता';
 
   @override
-  String get noteScanNoPart => 'No part is near the scan';
+  String get noteScanNoPart => 'स्कैन के पास कोई पार्ट नहीं है';
 
   @override
-  String get scanLegendInside => 'Inside';
+  String get scanLegendInside => 'अंदर';
 
   @override
-  String get scanLegendOutside => 'Outside';
+  String get scanLegendOutside => 'बाहर';
 
   @override
-  String get scanLegendFar => 'Gray isn\'t near a part';
+  String get scanLegendFar => 'धूसर किसी पार्ट के पास नहीं है';
 }

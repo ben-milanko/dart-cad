@@ -2443,48 +2443,49 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get keywordNwIso => 'ПнЗх ізометрія';
 
   @override
-  String get commandScanFit => 'Fit part to scan';
+  String get commandScanFit => 'Підігнати деталь до скану';
 
   @override
   String get helpScanFit =>
-      'Fit an editable sheet metal part to a 3D scan of one';
+      'Підігнати редаговану листову деталь до її 3D-скану';
 
   @override
-  String get commandScanCompare => 'Compare scan with parts';
+  String get commandScanCompare => 'Порівняти скан з деталями';
 
   @override
   String get helpScanCompare =>
-      'Show in color how far a 3D scan is from the parts';
+      'Показати кольором, наскільки 3D-скан віддалений від деталей';
 
   @override
-  String get keywordRound => 'Round';
+  String get keywordRound => 'Округлити';
 
   @override
-  String get keywordOtherside => 'Otherside';
+  String get keywordOtherside => 'Інший бік';
 
   @override
   String promptScanFit(String size) {
-    return 'Press Enter to fit a sheet metal part to the scan, with sizes rounded to $size';
+    return 'Натисніть Enter, щоб підігнати листову деталь до скану, розміри округлюються до $size';
   }
 
   @override
   String promptScanFitPick(String size) {
-    return 'Click the scan to fit a sheet metal part to, with sizes rounded to $size';
+    return 'Клацніть скан, до якого підігнати листову деталь, розміри округлюються до $size';
   }
 
   @override
   String get promptScanFitRound =>
-      'Type what to round sizes to, or 0 to keep them as measured';
+      'Введіть, до чого округлювати розміри, або 0, щоб залишити їх виміряними';
 
   @override
   String get promptScanFitThickness =>
-      'Type how thick the sheet is, or press Enter to measure it';
+      'Введіть товщину листа або натисніть Enter, щоб виміряти її';
 
   @override
-  String get promptScanFitting => 'Finding flat sides, bends and holes…';
+  String get promptScanFitting => 'Пошук плоских сторін, згинів і отворів…';
 
   @override
-  String get promptScanComparing => 'Measuring from the scan to the parts…';
+  String get promptScanComparing =>
+      'Вимірювання відстані від скану до деталей…';
 
   @override
   String noteScanFitted(
@@ -2493,108 +2494,66 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
     int bends,
     int holes,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick (measured $measured), $_temp0, $_temp1';
+    return 'Лист завтовшки $thickness (виміряно $measured), згинів: $bends, отворів: $holes';
   }
 
   @override
   String noteScanFittedGiven(String thickness, int bends, int holes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick, $_temp0, $_temp1';
+    return 'Лист завтовшки $thickness, згинів: $bends, отворів: $holes';
   }
 
   @override
   String noteScanDiffers(String half, String most) {
-    return 'Half of the scan is within $half of the part, 95% within $most';
+    return 'Половина скану в межах $half від деталі, 95% у межах $most';
   }
 
   @override
   String get noteScanUnproven =>
-      'Not proven on real scans yet. Check sizes on the real part before you make anything.';
+      'Ще не перевірено на справжніх сканах. Перевірте розміри на справжній деталі, перш ніж щось виготовляти.';
 
   @override
   String get noteScanSideUnknown =>
-      'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.';
+      'Скан не показує, з якого боку матеріал. Якщо неправильно, скасуйте й використайте «Інший бік».';
 
   @override
-  String get noteScanOtherSideOn =>
-      'Material goes on the other side of the scan';
+  String get noteScanOtherSideOn => 'Матеріал буде з іншого боку скану';
 
   @override
-  String get noteScanOtherSideOff =>
-      'Material goes on the likely side of the scan';
+  String get noteScanOtherSideOff => 'Матеріал буде з імовірного боку скану';
 
   @override
   String noteScanLeftOut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count flat pieces were',
-      one: '1 flat piece was',
-    );
-    return '$_temp0 left out, as no bend was found to join';
+    return 'Пропущено плоских шматків, для яких не знайдено з\'єднувального згину: $count';
   }
 
   @override
   String noteScanGaps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gaps in the scan were',
-      one: '1 gap in the scan was',
-    );
-    return '$_temp0 filled. Check that none is a hole.';
+    return 'Заповнено прогалин у скані: $count. Перевірте, що серед них немає отворів.';
   }
 
   @override
   String get noteScanFewEdges =>
-      'The edges of the sheet are hardly in the scan, so its outline is less certain';
+      'Країв листа майже немає в скані, тому його контур менш певний';
 
   @override
   String get noteScanOneSide =>
-      'Only one side of the sheet is in the scan, so its thickness can\'t be measured';
+      'У скані лише один бік листа, тому товщину неможливо виміряти';
 
   @override
-  String get noteScanNoSheet => 'No flat sheet found in the scan';
+  String get noteScanNoSheet => 'Плоского листа в скані не знайдено';
 
   @override
-  String get noteScanNoFit => 'No sheet metal part fits the scan';
+  String get noteScanNoFit => 'Жодна листова деталь не підходить до скану';
 
   @override
-  String get noteScanNoPart => 'No part is near the scan';
+  String get noteScanNoPart => 'Поруч зі сканом немає деталей';
 
   @override
-  String get scanLegendInside => 'Inside';
+  String get scanLegendInside => 'Усередині';
 
   @override
-  String get scanLegendOutside => 'Outside';
+  String get scanLegendOutside => 'Зовні';
 
   @override
-  String get scanLegendFar => 'Gray isn\'t near a part';
+  String get scanLegendFar => 'Сіре не поруч із деталлю';
 }

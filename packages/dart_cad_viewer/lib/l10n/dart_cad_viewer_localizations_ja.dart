@@ -2349,48 +2349,44 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordNwIso => '北西等角図';
 
   @override
-  String get commandScanFit => 'Fit part to scan';
+  String get commandScanFit => '部品をスキャンに合わせる';
 
   @override
-  String get helpScanFit =>
-      'Fit an editable sheet metal part to a 3D scan of one';
+  String get helpScanFit => '編集できる板金部品をその3Dスキャンに合わせる';
 
   @override
-  String get commandScanCompare => 'Compare scan with parts';
+  String get commandScanCompare => 'スキャンを部品と比較';
 
   @override
-  String get helpScanCompare =>
-      'Show in color how far a 3D scan is from the parts';
+  String get helpScanCompare => '3Dスキャンが部品からどれだけ離れているかを色で表示';
 
   @override
-  String get keywordRound => 'Round';
+  String get keywordRound => '丸め';
 
   @override
-  String get keywordOtherside => 'Otherside';
+  String get keywordOtherside => '反対側';
 
   @override
   String promptScanFit(String size) {
-    return 'Press Enter to fit a sheet metal part to the scan, with sizes rounded to $size';
+    return 'Enterキーを押すと、寸法を$sizeに丸めて板金部品をスキャンに合わせます';
   }
 
   @override
   String promptScanFitPick(String size) {
-    return 'Click the scan to fit a sheet metal part to, with sizes rounded to $size';
+    return '板金部品を合わせるスキャンをクリックしてください。寸法は$sizeに丸めます';
   }
 
   @override
-  String get promptScanFitRound =>
-      'Type what to round sizes to, or 0 to keep them as measured';
+  String get promptScanFitRound => '寸法を丸める単位を入力してください。0なら測定値のままにします';
 
   @override
-  String get promptScanFitThickness =>
-      'Type how thick the sheet is, or press Enter to measure it';
+  String get promptScanFitThickness => '板の厚さを入力するか、Enterキーを押して測定してください';
 
   @override
-  String get promptScanFitting => 'Finding flat sides, bends and holes…';
+  String get promptScanFitting => '平らな面、曲げ、穴を探しています…';
 
   @override
-  String get promptScanComparing => 'Measuring from the scan to the parts…';
+  String get promptScanComparing => 'スキャンから部品までを測定しています…';
 
   @override
   String noteScanFitted(
@@ -2399,108 +2395,63 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
     int bends,
     int holes,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick (measured $measured), $_temp0, $_temp1';
+    return '板厚$thickness（測定値$measured）、曲げ：$bends、穴：$holes';
   }
 
   @override
   String noteScanFittedGiven(String thickness, int bends, int holes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      bends,
-      locale: localeName,
-      other: '$bends bends',
-      one: '1 bend',
-      zero: 'no bends',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      holes,
-      locale: localeName,
-      other: '$holes holes',
-      one: '1 hole',
-      zero: 'no holes',
-    );
-    return 'Sheet metal $thickness thick, $_temp0, $_temp1';
+    return '板厚$thickness、曲げ：$bends、穴：$holes';
   }
 
   @override
   String noteScanDiffers(String half, String most) {
-    return 'Half of the scan is within $half of the part, 95% within $most';
+    return 'スキャンの半分は部品から$half以内、95%は$most以内です';
   }
 
   @override
-  String get noteScanUnproven =>
-      'Not proven on real scans yet. Check sizes on the real part before you make anything.';
+  String get noteScanUnproven => '実際のスキャンではまだ実証されていません。何かを作る前に実物の寸法を確認してください。';
 
   @override
   String get noteScanSideUnknown =>
-      'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.';
+      'スキャンからは材料がどちら側にあるかわかりません。違う場合は元に戻して「反対側」を使ってください。';
 
   @override
-  String get noteScanOtherSideOn =>
-      'Material goes on the other side of the scan';
+  String get noteScanOtherSideOn => '材料をスキャンの反対側に置きます';
 
   @override
-  String get noteScanOtherSideOff =>
-      'Material goes on the likely side of the scan';
+  String get noteScanOtherSideOff => '材料をスキャンの可能性の高い側に置きます';
 
   @override
   String noteScanLeftOut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count flat pieces were',
-      one: '1 flat piece was',
-    );
-    return '$_temp0 left out, as no bend was found to join';
+    return 'つながる曲げが見つからず除外した平らな部分：$count';
   }
 
   @override
   String noteScanGaps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gaps in the scan were',
-      one: '1 gap in the scan was',
-    );
-    return '$_temp0 filled. Check that none is a hole.';
+    return '埋めたスキャンの欠け：$count。穴が含まれていないか確認してください。';
   }
 
   @override
-  String get noteScanFewEdges =>
-      'The edges of the sheet are hardly in the scan, so its outline is less certain';
+  String get noteScanFewEdges => '板の縁がスキャンにほとんどないため、輪郭の確かさは低くなります';
 
   @override
-  String get noteScanOneSide =>
-      'Only one side of the sheet is in the scan, so its thickness can\'t be measured';
+  String get noteScanOneSide => 'スキャンに板の片面しかないため、厚さを測定できません';
 
   @override
-  String get noteScanNoSheet => 'No flat sheet found in the scan';
+  String get noteScanNoSheet => 'スキャンに平らな板が見つかりません';
 
   @override
-  String get noteScanNoFit => 'No sheet metal part fits the scan';
+  String get noteScanNoFit => 'スキャンに合う板金部品がありません';
 
   @override
-  String get noteScanNoPart => 'No part is near the scan';
+  String get noteScanNoPart => 'スキャンの近くに部品がありません';
 
   @override
-  String get scanLegendInside => 'Inside';
+  String get scanLegendInside => '内側';
 
   @override
-  String get scanLegendOutside => 'Outside';
+  String get scanLegendOutside => '外側';
 
   @override
-  String get scanLegendFar => 'Gray isn\'t near a part';
+  String get scanLegendFar => '灰色は部品の近くにありません';
 }
