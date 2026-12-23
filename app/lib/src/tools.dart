@@ -206,6 +206,9 @@ final _all = <AppTool>[
     alias: 'PTD',
     label: (l) => l.paperTitle,
   ),
+  AppTool('SCANATTACH', CadGlyph.scan, label: (l) => l.scanAdd),
+  const AppTool('SCANALIGN', CadGlyph.scanAlign),
+  const AppTool('SCANSLICE', CadGlyph.scanSlice),
   AppTool('_fonts', CadGlyph.fonts, label: (l) => l.addShxFonts),
 
   // Layers and selection.
@@ -248,6 +251,7 @@ final _all = <AppTool>[
   AppTool('AREA', CadGlyph.area, alias: 'AA', label: (l) => l.propArea),
   AppTool('LIST', CadGlyph.list, alias: 'LI', label: (l) => l.toolList),
   AppTool('ID', CadGlyph.id, label: (l) => l.toolCoordinates),
+  AppTool('CAL', CadGlyph.calculator, label: (l) => l.toolCalculator),
   AppTool(
     '_find',
     CadGlyph.find,

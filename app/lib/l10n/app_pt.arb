@@ -588,6 +588,7 @@
   "toolCopyClip": "Copiar para a área de transferência",
   "toolList": "Lista",
   "toolCoordinates": "Coordenadas",
+  "toolCalculator": "Calculadora",
   "toolFind": "Localizar",
   "toolNewLayout": "Novo layout",
   "toolModelSpace": "Modelo na janela",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Nenhuma peça ou etapa corresponde.",
   "historyEditPart": "Editar peça",
   "historyHide": "Ocultar",
-  "historyShow": "Mostrar"
+  "historyShow": "Mostrar",
+  "scanAdd": "Adicionar digitalização 3D",
+  "scanFileType": "Digitalizações 3D",
+  "ribbonScans": "Digitalizações 3D"
 }

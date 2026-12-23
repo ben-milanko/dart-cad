@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
+import 'curve.dart';
 import 'frame.dart';
+import 'loft_sides.dart';
 import 'outline.dart';
 import 'profile.dart';
 import 'solid.dart';
@@ -19,7 +22,16 @@ typedef LoftSection = ({Loop outline, double height});
 /// the same size and middle. Where one outline has more of them, the sides
 /// of the other are divided; a circle is divided evenly. For a duct,
 /// subtract the loft of its inside.
-Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
+///
+/// A [smooth] one runs through all of them in one sweep instead, without
+/// edges at those in the middle. With [upright] it starts, or ends, straight
+/// up from the first or last outline. Neither can have a tip.
+Solid loft(
+  List<LoftSection> sections, {
+  bool smooth = false,
+  (bool, bool) upright = (false, false),
+  Frame3 frame = Frame3.world,
+}) {
   if (sections.length < 2) {
     throw const SolidException('A loft needs two outlines or more.');
   }
@@ -31,15 +43,15 @@ Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
       );
     }
   }
-  if (sections.any((s) => hasSplines(s.outline))) {
-    throw const SolidException(
-      'A loft can\'t have free curves in its outlines yet.',
-    );
-  }
   final last = sections.length - 1;
   bool isTip(int i) => (i == 0 || i == last) && sections[i].outline.length == 1;
   if (last == 1 && isTip(0) && isTip(1)) {
     throw const SolidException('A loft needs an outline between its points.');
+  }
+  // From two outlines there is only one way straight on.
+  final free = smooth && (last > 1 || upright.$1 || upright.$2);
+  if (free && (isTip(0) || isTip(last))) {
+    throw const SolidException('A smooth loft can\'t come to a tip.');
   }
   final loops = _matched([
     for (final (i, s) in sections.indexed)
@@ -80,7 +92,21 @@ Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
         ],
   ];
   final faces = <SolidFace>[];
-  for (var i = 0; i < last; i++) {
+  if (free) {
+    faces.addAll(
+      _freeSides(
+        frame,
+        loops,
+        [for (final s in sections) s.height],
+        upright,
+        rings.first,
+        rings.last,
+        corners.first,
+        corners.last,
+      ),
+    );
+  }
+  for (var i = 0; i < (free ? 0 : last); i++) {
     final base = Frame3(
       frame.at(0, 0, sections[i].height),
       frame.x,
@@ -91,14 +117,35 @@ Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
     final sides = [
       for (var k = 0; k < n; k++) (_side(loops[i], k), _side(loops[i + 1], k)),
     ];
-    _checkBetween(sides);
+    if (hasSplines(loops[i]) || hasSplines(loops[i + 1])) {
+      _checkFree(loops[i], loops[i + 1]);
+    } else {
+      _checkBetween(sides);
+    }
     final rails = [
       for (var k = 0; k < n; k++)
         SolidEdge.line(corners[i][k], corners[i + 1][k]),
     ];
     for (var k = 0; k < n; k++) {
       final (low, high) = sides[k];
-      final (surface, reversed) = _between(base, height, low, high);
+      final a = loops[i][k], b = loops[i + 1][k];
+      if (a is SplineVertex || b is SplineVertex) {
+        if (isTip(i) || isTip(i + 1)) throw _noTip;
+      }
+      final (surface, reversed) = a is SplineVertex || b is SplineVertex
+          ? (
+              surfaceThrough(
+                base,
+                [
+                  sideCurve(a, loops[i][(k + 1) % n]),
+                  sideCurve(b, loops[i + 1][(k + 1) % n]),
+                ],
+                [0, height],
+                smooth: false,
+              ),
+              false,
+            )
+          : _between(base, height, low, high);
       faces.add(
         SolidFace(surface, [
           [
@@ -157,6 +204,90 @@ const _tangled = SolidException(
   'The sides of the loft would run into each other. An outline in between '
   'may help.',
 );
+
+const _noTip = SolidException(
+  'A loft can only come to a tip from straight sides, or from arcs whose '
+  'centre it is above.',
+);
+
+/// The sides that run smoothly through all of [loops], from the edges [low]
+/// between the corners [from] up to the edges [high] between [to].
+List<SolidFace> _freeSides(
+  Frame3 frame,
+  List<Loop> loops,
+  List<double> heights,
+  (bool, bool) upright,
+  List<SolidEdge> low,
+  List<SolidEdge> high,
+  List<SolidVertex> from,
+  List<SolidVertex> to,
+) {
+  final n = low.length;
+  final surfaces = [
+    for (var k = 0; k < n; k++)
+      surfaceThrough(
+        frame,
+        [for (final l in loops) sideCurve(l[k], l[(k + 1) % n])],
+        heights,
+        upright: upright,
+      ),
+  ];
+  // Levels on the way may not cross themselves.
+  for (var i = 0; i + 1 < heights.length; i++) {
+    for (var j = 0; j < 12; j++) {
+      final v = heights[i] + (heights[i + 1] - heights[i]) * j / 12;
+      _checkLevel([
+        for (final s in surfaces)
+          for (var t = 0.0; t < 1; t += s.degreeU == 1 ? 1 : 0.0625)
+            if (frame.local(s.at(t, v).p) case final p) CadVec3(p.x, p.y),
+      ]);
+    }
+  }
+  final rails = [
+    for (final (k, s) in surfaces.indexed)
+      () {
+        final c = BSpline(
+          s.degreeV,
+          s.knotsV,
+          s.poles.first,
+        ).between(from[k].point, to[k].point);
+        return c.isStraight(1e-12 * c.length)
+            ? SolidEdge.line(from[k], to[k])
+            : SolidEdge(SplineCurve(c), c.from, c.to, from[k], to[k]);
+      }(),
+  ];
+  return [
+    for (final (k, s) in surfaces.indexed)
+      SolidFace(_flat(s) ?? s, [
+        [
+          EdgeUse(low[k]),
+          EdgeUse(rails[(k + 1) % n]),
+          EdgeUse(high[k], reversed: true),
+          EdgeUse(rails[k], reversed: true),
+        ],
+      ]),
+  ];
+}
+
+/// The plane that [s] is in, if it is flat.
+PlaneSurface? _flat(SplineSurface s) {
+  if (s.degreeU > 1) return null;
+  final [a, b] = s.poles;
+  final d = b.first - a.first, e = b.last - a.last;
+  final x = (d.length > e.length ? d : e).normalized();
+  final z = x.cross(a.last - a.first).normalized();
+  final size = (b.last - a.first).length + d.length;
+  if ([...a, ...b].any((p) => (p - a.first).dot(z).abs() > 1e-10 * size)) {
+    return null;
+  }
+  return PlaneSurface(Frame3(a.first, x, z.cross(x), z));
+}
+
+/// Throws when [level], a section on the way, folds back or crosses itself.
+void _checkLevel(List<CadVec3> level) {
+  final outline = [for (final p in level) CadPolylineVertex(p.x, p.y)];
+  if (loopsCross(outline) || loopArea(outline) <= 0) throw _tangled;
+}
 
 LoftSide _side(Loop l, int k) {
   final a = l[k], b = l[(k + 1) % l.length];
@@ -233,10 +364,7 @@ LoftSide _side(Loop l, int k) {
     }
   }
   if (a == 0 || b == 0) {
-    throw const SolidException(
-      'A loft can only come to a tip from straight sides, or from arcs whose '
-      'centre it is above.',
-    );
+    throw _noTip;
   }
   return (LoftSurface(base, height, low, high), false);
 }
@@ -270,6 +398,26 @@ void _checkBetween(List<(LoftSide, LoftSide)> sides) {
       }
     }
     if (loopsCross(outline) || loopArea(outline) <= 0) throw _tangled;
+  }
+}
+
+/// As [_checkBetween] for outlines with free curves in them.
+void _checkFree(Loop low, Loop high) {
+  final n = low.length;
+  final sides = [
+    for (var k = 0; k < n; k++)
+      (
+        sideCurve(low[k], low[(k + 1) % n]),
+        sideCurve(high[k], high[(k + 1) % n]),
+      ),
+  ];
+  CadVec3 at(BSpline c, double t) => c.at(c.from + (c.to - c.from) * t).$1;
+  for (var i = 1; i < 16; i++) {
+    _checkLevel([
+      for (final (a, b) in sides)
+        for (var t = 0.0; t < 1; t += 0.0625)
+          at(a, t) + (at(b, t) - at(a, t)) * (i / 16),
+    ]);
   }
 }
 
@@ -375,6 +523,14 @@ Loop _divided(Loop l, List<List<double>> fractions) => [
     ...() {
       final a = l[i], b = l[(i + 1) % l.length];
       final stops = [0.0, ...fractions[i], 1.0];
+      if (a is SplineVertex) {
+        final c = a.curve;
+        double at(double f) => f == 1 ? c.to : c.from + (c.to - c.from) * f;
+        return [
+          for (var k = 0; k + 1 < stops.length; k++)
+            SplineVertex(c.part(at(stops[k]), at(stops[k + 1]))),
+        ];
+      }
       final arc = a.bulge == 0 ? null : OutlineArc(a, b);
       return [
         for (var k = 0; k + 1 < stops.length; k++)
@@ -463,6 +619,7 @@ List<List<double>> _gaps(Loop many, List<int> to) {
   final m = many.length;
   double length(int i) {
     final a = many[i % m], b = many[(i + 1) % m];
+    if (a is SplineVertex) return a.curve.length;
     if (a.bulge == 0) return CadVec3(b.x - a.x, b.y - a.y).length;
     final arc = OutlineArc(a, b);
     return arc.radius * arc.sweep.abs();

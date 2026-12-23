@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:cad_edit/cad_edit.dart' show CadOsnapMode;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -218,5 +219,36 @@ void main() {
     expect(m.dz, closeTo(-30, 1e-6));
     expect(m.distance, closeTo(math.sqrt(6400 + 900), 1e-6));
     expect(m.gap, isNull);
+  });
+
+  testWidgets('new lines start on what was scanned', (t) async {
+    final (c, scene) = await _show(t, _scanned());
+    final on = scene.project(_now(c, const CadVec3(2500, 4000, 1200)));
+    c
+      ..osnapOn = true
+      ..runCommand('LINE')
+      ..hover(on);
+    final p = c.pointer.value!;
+    expect(p.snapMode, CadOsnapMode.nearest);
+    // On the wall, though that is upright.
+    (double, double) of(CadPointer p) {
+      final back = placeOfInsert(
+        c.entities.whereType<CadInsert>().single,
+        CadVec3.zero,
+      )!.inverse.movePoint(CadVec3(p.snap!.dx, p.snap!.dy, p.height));
+      final r = _stood.inverse.movePoint(back);
+      return (r.y, r.z);
+    }
+
+    final (y, z) = of(p);
+    expect(y, closeTo(4000, 1.5));
+    expect(z, closeTo(1200, 80));
+
+    // With snaps off it only says how high.
+    c
+      ..osnapOn = false
+      ..hover(on);
+    expect(c.pointer.value!.snap, isNull);
+    expect(c.pointer.value!.height, closeTo(p.height, 1));
   });
 }

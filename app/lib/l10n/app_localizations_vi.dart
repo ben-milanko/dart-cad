@@ -2115,6 +2115,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get toolCoordinates => 'Tọa độ';
 
   @override
+  String get toolCalculator => 'Máy tính';
+
+  @override
   String get toolFind => 'Tìm';
 
   @override
@@ -2353,4 +2356,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get historyShow => 'Hiện';
+
+  @override
+  String get scanAdd => 'Thêm bản quét 3D';
+
+  @override
+  String get scanFileType => 'Bản quét 3D';
+
+  @override
+  String get ribbonScans => 'Bản quét 3D';
 }

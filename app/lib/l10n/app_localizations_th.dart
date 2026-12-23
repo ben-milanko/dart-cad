@@ -2101,6 +2101,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toolCoordinates => 'พิกัด';
 
   @override
+  String get toolCalculator => 'เครื่องคิดเลข';
+
+  @override
   String get toolFind => 'ค้นหา';
 
   @override
@@ -2338,4 +2341,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get historyShow => 'แสดง';
+
+  @override
+  String get scanAdd => 'เพิ่มสแกน 3 มิติ';
+
+  @override
+  String get scanFileType => 'สแกน 3 มิติ';
+
+  @override
+  String get ribbonScans => 'สแกน 3 มิติ';
 }
