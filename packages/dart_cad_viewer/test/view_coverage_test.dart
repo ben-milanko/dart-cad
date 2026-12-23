@@ -309,9 +309,9 @@ void main() {
     expect(c.orthoOn, isTrue);
     await t.sendKeyEvent(LogicalKeyboardKey.f10);
     expect(c.polarOn, isTrue);
-    await t.sendKeyEvent(LogicalKeyboardKey.f7);
     expect(c.gridOn, isTrue);
-    await t.pump(); // grid paints
+    await t.sendKeyEvent(LogicalKeyboardKey.f7);
+    expect(c.gridOn, isFalse);
     await t.sendKeyEvent(LogicalKeyboardKey.f9);
     expect(c.gridSnapOn, isTrue);
 
