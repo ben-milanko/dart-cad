@@ -233,6 +233,7 @@ class CadPartView extends StatefulWidget {
     this.focusNode,
     this.autofocus = true,
     this.onTap,
+    this.onContextMenu,
   });
 
   final CadPartController controller;
@@ -246,6 +247,10 @@ class CadPartView extends StatefulWidget {
   /// Called with where a click was, after it has picked an edge or cleared
   /// the selection. Not called for one that picked a line.
   final ValueChanged<Offset>? onTap;
+
+  /// Called with where a right-click was, in the view and on screen, after
+  /// it has selected an edge it was on.
+  final void Function(Offset local, Offset global)? onContextMenu;
 
   @override
   State<CadPartView> createState() => _CadPartViewState();
@@ -461,6 +466,14 @@ class _CadPartViewState extends State<CadPartView> {
                     }
                     _c.selected = _c.edgeAt(d.localPosition, reach: reach);
                     widget.onTap?.call(d.localPosition);
+                  },
+                  onSecondaryTapUp: (d) {
+                    final edge = _c.edgeAt(d.localPosition);
+                    if (edge != null) _c.selected = edge;
+                    widget.onContextMenu?.call(
+                      d.localPosition,
+                      d.globalPosition,
+                    );
                   },
                   onDoubleTap: _c.fit,
                   child: RawGestureDetector(

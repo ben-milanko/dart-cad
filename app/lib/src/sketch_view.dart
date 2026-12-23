@@ -38,6 +38,7 @@ class SketchView extends StatefulWidget {
     required this.format,
     this.ground = const [],
     this.focusNode,
+    this.onContextMenu,
   });
 
   final SketchModel model;
@@ -48,6 +49,10 @@ class SketchView extends StatefulWidget {
   /// Lines drawn behind the sketch.
   final List<List<(double, double)>> ground;
   final FocusNode? focusNode;
+
+  /// Right-click, with where it was on screen. When selecting, what it is
+  /// on has been selected by then.
+  final ValueChanged<Offset>? onContextMenu;
 
   @override
   State<SketchView> createState() => SketchViewState();
@@ -224,6 +229,16 @@ class SketchViewState extends State<SketchView> {
     _m.tap(x, y, reach);
   }
 
+  void _secondaryTap(TapUpDetails d) {
+    if (_m.tool == SketchTool.select) {
+      final (x, y) = toSketch(d.localPosition);
+      final hit = _textAt(d.localPosition) ?? _m.hit(x, y, _reach(d.kind));
+      // One of several selected keeps them all.
+      if (hit == null || !_m.selected.contains(hit)) _m.select(hit);
+    }
+    widget.onContextMenu?.call(d.globalPosition);
+  }
+
   void _scaleStart(ScaleStartDetails d) {
     _lastFocal = d.pointerCount > 1 ? d.localFocalPoint : _down;
     _lastScale = 1;
@@ -319,7 +334,12 @@ class SketchViewState extends State<SketchView> {
                     TapGestureRecognizer:
                         GestureRecognizerFactoryWithHandlers<
                           TapGestureRecognizer
-                        >(TapGestureRecognizer.new, (r) => r.onTapUp = _tap),
+                        >(
+                          TapGestureRecognizer.new,
+                          (r) => r
+                            ..onTapUp = _tap
+                            ..onSecondaryTapUp = _secondaryTap,
+                        ),
                     ScaleGestureRecognizer:
                         GestureRecognizerFactoryWithHandlers<
                           ScaleGestureRecognizer

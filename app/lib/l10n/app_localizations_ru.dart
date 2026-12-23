@@ -685,6 +685,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
 
   @override
+  String get editNeedsText => 'Сначала выберите текст.';
+
+  @override
   String get cut => 'Вырезать';
 
   @override
@@ -1788,6 +1791,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Панель листового металла';
+
+  @override
+  String get snapNextPoint => 'Привязка для следующей точки';
+
+  @override
+  String get copyHistory => 'Копировать историю';
 
   @override
   String get solidFaceAdd => 'Добавить на грань';

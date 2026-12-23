@@ -672,6 +672,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -1763,6 +1766,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetToolbar => 'Sheet metal toolbar';
 
   @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
   String get solidFaceAdd => 'Add on face';
 
   @override
@@ -2444,6 +2453,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
+
+  @override
+  String get editNeedsText => 'Select a text first.';
 
   @override
   String get cut => 'Cut';
@@ -3535,6 +3547,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
 
   @override
   String get solidFaceAdd => 'Add on face';
@@ -4220,6 +4238,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -5309,6 +5330,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
 
   @override
   String get solidFaceAdd => 'Add on face';

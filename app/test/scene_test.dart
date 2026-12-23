@@ -68,7 +68,7 @@ void main() {
     await _orbit(t, const Offset(30, -60));
     expect(_turned, findsOne);
     // The plan is out of sight once the turned view has a picture.
-    expect(_plan, findsNothing);
+    expect(c.lens, isNotNull);
     final scene = _scene(t);
     expect(scene.camera.pitch, lessThan(1.2));
     expect(scene.camera.scale, 3);
@@ -159,18 +159,32 @@ void main() {
     await settle(t);
     expect(_plan, findsOne);
 
-    // Commands that pick points work in plan.
+    // Commands that pick points work while turned, and so does turning
+    // while they run.
     expect(c.runCommand('3DO'), isTrue);
     await _draw(t);
     expect(_turned, findsOne);
     c.runCommand('LINE');
     await settle(t);
-    expect(_plan, findsOne);
-    expect(c.command, isNotNull);
-    // While one runs, turning would be in its way.
-    await _orbit(t, const Offset(0, -60));
+    expect(_turned, findsOne);
+    final corner = t.getTopLeft(_turned);
+    await t.tapAt(corner + _scene(t).project(const CadVec3(100, 50)));
+    await settle(t);
+    expect(c.command!.base, const Offset(100, 50));
+    await _orbit(t, const Offset(40, 10));
+    expect(c.command!.base, const Offset(100, 50));
+    await t.tapAt(corner + _scene(t).project(CadVec3.zero));
+    await settle(t);
+    c.cancel();
+    final made = c.entities.last as CadLine;
+    expect(made.start, const CadVec3(100, 50));
+    expect(made.end, CadVec3.zero);
+    // Measuring is in the plan.
+    c.runCommand('DIST');
+    await settle(t);
     expect(_turned, findsNothing);
-    expect(c.command, isNotNull);
+    c.cancel();
+    c.tool = c.defaultTool;
 
     c.runCommand('ORBIT');
     await _draw(t);

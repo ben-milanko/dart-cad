@@ -662,6 +662,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attributesNeedBlock => '请先选择带有属性的块。';
 
   @override
+  String get editNeedsText => '请先选择文字。';
+
+  @override
   String get cut => '剪切';
 
   @override
@@ -1721,6 +1724,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetToolbar => '钣金工具栏';
 
   @override
+  String get snapNextPoint => '下一点的捕捉';
+
+  @override
+  String get copyHistory => '复制历史记录';
+
+  @override
   String get solidFaceAdd => '在面上添加';
 
   @override
@@ -2391,6 +2400,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';
+
+  @override
+  String get editNeedsText => '請先選取文字。';
 
   @override
   String get cut => '剪下';
@@ -3450,6 +3462,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetToolbar => '鈑金工具列';
+
+  @override
+  String get snapNextPoint => '下一點的鎖點';
+
+  @override
+  String get copyHistory => '複製歷史記錄';
 
   @override
   String get solidFaceAdd => '在面上新增';

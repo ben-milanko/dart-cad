@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/properties_panel.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -127,11 +129,14 @@ Future<void> _blur(WidgetTester t, String label, String v) async {
 Future<void> _pick(WidgetTester t, String label, String item) async {
   final dd = find.descendant(
     of: find.ancestor(of: find.text(label), matching: find.byType(Row)).first,
-    matching: find.byWidgetPredicate((w) => w is DropdownButton),
+    matching: find.byWidgetPredicate((w) => w is FilterDropdown),
   );
   await t.tap(dd);
   await t.pumpAndSettle();
-  await t.tap(find.text(item).last);
+  // Long lists only build what is in sight.
+  await t.enterText(_field(label), item);
+  await t.pumpAndSettle();
+  await t.sendKeyEvent(LogicalKeyboardKey.enter);
   await t.pumpAndSettle();
 }
 
@@ -598,12 +603,17 @@ void main() {
     expect(find.text('A, b'), findsOneWidget);
     // 20 mm of paper to a metre.
     expect(find.text('1:50'), findsOneWidget);
+    await t.tap(find.byTooltip('Scale'));
+    await t.pumpAndSettle();
     await _submit(t, 'Scale', '1/100');
     expect(now().scale, closeTo(10, 1e-9));
     expect(c.session.undoLabel, 'Scale');
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Scale'));
+    await t.pumpAndSettle();
     await _submit(t, 'Scale', 'big');
     expect(now().scale, closeTo(10, 1e-9));
-    await t.tap(find.byTooltip('Scale'));
+    await t.enterText(_field('Scale'), '1:2');
     await t.pumpAndSettle();
     await t.tap(find.text('1:20'));
     await t.pumpAndSettle();

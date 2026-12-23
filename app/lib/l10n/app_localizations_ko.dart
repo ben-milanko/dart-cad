@@ -664,6 +664,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override
+  String get editNeedsText => '먼저 문자를 선택하세요.';
+
+  @override
   String get cut => '잘라내기';
 
   @override
@@ -1725,6 +1728,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetToolbar => '판금 도구 모음';
+
+  @override
+  String get snapNextPoint => '다음 점의 스냅';
+
+  @override
+  String get copyHistory => '기록 복사';
 
   @override
   String get solidFaceAdd => '면에 추가';

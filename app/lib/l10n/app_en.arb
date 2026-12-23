@@ -867,6 +867,10 @@
   "@attributesNeedBlock": {
     "description": "Message when the ATTEDIT command runs and no block with attributes is selected."
   },
+  "editNeedsText": "Select a text first.",
+  "@editNeedsText": {
+    "description": "Message when the DDEDIT command runs and no text is selected."
+  },
   "cut": "Cut",
   "@cut": {
     "description": "Context menu item that moves the selection to the clipboard, and the Undo label for it."
@@ -2279,6 +2283,14 @@
   "sheetToolbar": "Sheet metal toolbar",
   "@sheetToolbar": {
     "description": "3D menu item that shows or hides the strip of sheet metal tools."
+  },
+  "snapNextPoint": "Snap for next point",
+  "@snapNextPoint": {
+    "description": "Menu during a command: a submenu of object snaps, used for the next point only."
+  },
+  "copyHistory": "Copy history",
+  "@copyHistory": {
+    "description": "Command line menu: copies the lines of the command history as text."
   },
   "solidFaceAdd": "Add on face",
   "@solidFaceAdd": {

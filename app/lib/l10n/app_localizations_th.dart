@@ -664,6 +664,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override
+  String get editNeedsText => 'เลือกข้อความก่อน';
+
+  @override
   String get cut => 'ตัด';
 
   @override
@@ -1735,6 +1738,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
+
+  @override
+  String get snapNextPoint => 'สแนปสำหรับจุดถัดไป';
+
+  @override
+  String get copyHistory => 'คัดลอกประวัติ';
 
   @override
   String get solidFaceAdd => 'เพิ่มบนผิวหน้า';

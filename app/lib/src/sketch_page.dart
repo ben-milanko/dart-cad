@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
 import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_view.dart';
@@ -40,6 +41,7 @@ class SketchPage extends StatefulWidget {
 
 class _SketchPageState extends State<SketchPage> {
   final _view = GlobalKey<SketchViewState>();
+  final _menu = GlobalKey<CadContextMenuState>();
   final _focus = FocusNode();
   SketchModel get _m => widget.model;
 
@@ -73,6 +75,57 @@ class _SketchPageState extends State<SketchPage> {
   void _tool(SketchTool t) {
     _m.tool = t;
     _focus.requestFocus();
+  }
+
+  static List<(SketchTool, IconData, String)> _tools(
+    AppLocalizations l,
+    DartCadViewerLocalizations cad,
+  ) => [
+    (SketchTool.select, Icons.near_me_outlined, l.toolSelect),
+    (SketchTool.line, Icons.show_chart, cad.commandLine),
+    (SketchTool.rectangle, Icons.rectangle_outlined, cad.commandRectangle),
+    (SketchTool.circle, Icons.circle_outlined, cad.commandCircle),
+    (SketchTool.arc, Icons.architecture, cad.commandArc),
+    (SketchTool.fillet, Icons.rounded_corner, cad.commandFillet),
+    (SketchTool.trim, Icons.content_cut, cad.commandTrim),
+    (SketchTool.dimension, Icons.straighten, cad.commandDimension),
+  ];
+
+  /// What a right-click offers: what can hold between what is selected, or
+  /// the tools when nothing is.
+  List<Widget> _items() {
+    final l = appL10n(context);
+    final curves = _m.selected.where(_m.sketch.hasCurve);
+    return [
+      if (_m.selected.isNotEmpty) ...[
+        for (final rule in SketchRule.values)
+          if (!rule.isDimension && _m.canConstrain(rule))
+            CadMenuItem(_ruleName(rule), () => _m.constrain(rule)),
+        if (curves.isNotEmpty)
+          CadMenuItem(
+            l.sketchConstruction,
+            _m.toggleConstruction,
+            icon: curves.every((i) => _m.sketch.curve(i).construction)
+                ? Icons.check
+                : null,
+          ),
+        CadMenuItem(
+          l.sheetDeleteForm,
+          _m.deleteSelected,
+          icon: Icons.delete_outline,
+        ),
+      ] else
+        for (final (tool, icon, label) in _tools(l, cadL10n(context)))
+          CadMenuItem(label, () => _tool(tool), icon: icon),
+      const CadMenuDivider(),
+      CadMenuItem(l.undo, _m.canUndo ? _m.undo : null, icon: Icons.undo),
+      CadMenuItem(l.redo, _m.canRedo ? _m.redo : null, icon: Icons.redo),
+      CadMenuItem(
+        l.zoomExtents,
+        () => _view.currentState?.fit(),
+        icon: Icons.fit_screen_outlined,
+      ),
+    ];
   }
 
   @override
@@ -120,6 +173,7 @@ class _SketchPageState extends State<SketchPage> {
             format: format,
             ground: widget.ground,
             focusNode: _focus,
+            onContextMenu: (at) => _menu.currentState?.open(at, _items()),
           ),
         ),
         PositionedDirectional(
@@ -130,20 +184,7 @@ class _SketchPageState extends State<SketchPage> {
             spacing: 4,
             runSpacing: 4,
             children: [
-              for (final (tool, icon, label) in [
-                (SketchTool.select, Icons.near_me_outlined, l.toolSelect),
-                (SketchTool.line, Icons.show_chart, cad.commandLine),
-                (
-                  SketchTool.rectangle,
-                  Icons.rectangle_outlined,
-                  cad.commandRectangle,
-                ),
-                (SketchTool.circle, Icons.circle_outlined, cad.commandCircle),
-                (SketchTool.arc, Icons.architecture, cad.commandArc),
-                (SketchTool.fillet, Icons.rounded_corner, cad.commandFillet),
-                (SketchTool.trim, Icons.content_cut, cad.commandTrim),
-                (SketchTool.dimension, Icons.straighten, cad.commandDimension),
-              ])
+              for (final (tool, icon, label) in _tools(l, cad))
                 IconButton.filledTonal(
                   tooltip: label,
                   isSelected: _m.tool == tool,
@@ -170,6 +211,9 @@ class _SketchPageState extends State<SketchPage> {
               ),
             ),
           ),
+        ),
+        Positioned.fill(
+          child: CadContextMenu(key: _menu, child: const SizedBox.expand()),
         ),
       ],
     );
@@ -244,7 +288,10 @@ class _SketchPageState extends State<SketchPage> {
                     else
                       const Divider(height: 1),
                     if (wide)
-                      SizedBox(width: 320, child: _panel(context))
+                      SizedBox(
+                        width: CadDensity.of(context).dense ? 270 : 320,
+                        child: _panel(context),
+                      )
                     else
                       Expanded(flex: 2, child: _panel(context)),
                   ],
@@ -321,7 +368,7 @@ class _SketchPageState extends State<SketchPage> {
             ),
           PanelHeader(l.sketchConstraints),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: picked.isEmpty
                 ? Text(
                     l.sketchPickFirst,

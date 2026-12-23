@@ -674,6 +674,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecione primeiro um bloco que tenha atributos.';
 
   @override
+  String get editNeedsText => 'Selecione primeiro um texto.';
+
+  @override
   String get cut => 'Recortar';
 
   @override
@@ -1774,6 +1777,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get snapNextPoint => 'Snap para o próximo ponto';
+
+  @override
+  String get copyHistory => 'Copiar histórico';
 
   @override
   String get solidFaceAdd => 'Adicionar na face';

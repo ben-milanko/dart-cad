@@ -1166,6 +1166,12 @@ abstract class AppLocalizations {
   /// **'Select a block that has attributes first.'**
   String get attributesNeedBlock;
 
+  /// Message when the DDEDIT command runs and no text is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a text first.'**
+  String get editNeedsText;
+
   /// Context menu item that moves the selection to the clipboard, and the Undo label for it.
   ///
   /// In en, this message translates to:
@@ -3055,6 +3061,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal toolbar'**
   String get sheetToolbar;
+
+  /// Menu during a command: a submenu of object snaps, used for the next point only.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap for next point'**
+  String get snapNextPoint;
+
+  /// Command line menu: copies the lines of the command history as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy history'**
+  String get copyHistory;
 
   /// Button on the solids page: sketch on the clicked flat face and add what is drawn to the solid
   ///
