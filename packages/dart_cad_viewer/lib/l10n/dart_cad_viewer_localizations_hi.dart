@@ -618,6 +618,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get promptTextRotation => 'टेक्स्ट का घूर्णन कोण निर्दिष्ट करें <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'टेक्स्ट शैली का नाम दर्ज करें <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name नाम की कोई टेक्स्ट शैली नहीं है';
+  }
+
+  @override
   String get promptEnterText => 'टेक्स्ट दर्ज करें';
 
   @override
@@ -2903,4 +2913,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'मिलाएँ';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'ठोस एक बार में एक ही शीट मेटल पार्ट से जोड़े जाते हैं। बाकी पार्ट छोड़ दिए गए।';
 }

@@ -1189,6 +1189,54 @@ void main() {
     expect(after.width, bead.width);
   });
 
+  testWidgets('a solid joined to sheet metal is a step', (t) async {
+    final part = _bracket().build().part;
+    final joined = SheetHistory.of(
+      part.copyWith(
+        bodies: [
+          part.bodyFrom(
+            const SolidFeature(
+              kind: SolidKind.cylinder,
+              sizes: {SolidSize.radius: 4, SolidSize.height: 15},
+              position: CadVec3(60, 30, 2),
+            ),
+          ),
+        ],
+      ),
+    );
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [PartSource.sheetHistory(joined).block('B')!],
+        entities: [_place('B')],
+      ),
+    );
+    await _open(t, 'B');
+    expect(find.text('Cylinder'), findsOneWidget);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(t.getCenter(find.text('Joined solid 1')));
+    await settle(t);
+    final lit = c.highlight.value!;
+    expect(lit.lines, isNotEmpty);
+    expect(lit.triangles, isNotEmpty);
+    for (final p in lit.triangles) {
+      expect(p.x, inInclusiveRange(55.9, 64.1));
+      expect(p.z, inInclusiveRange(1.9, 17.1));
+    }
+    await _open(t, 'Joined solid 1');
+    await _type(t, 'Height', '20');
+    SheetBody body() => _historyOf(c).build().part.bodies.single;
+    expect(body().solid.numbers['height'], 20);
+    expect(body().at.x, closeTo(60, 4));
+
+    final m = SheetMetalModel.of(joined)..step = joined.steps.last;
+    m.updateSolid(body().solid);
+    expect(m.error, isNull);
+    expect(m.part.bodies.single.solid.numbers['height'], 20);
+  });
+
   testWidgets('a stiffener has its sizes', (t) async {
     final m = SheetMetalModel.of(
       SheetHistory.of(

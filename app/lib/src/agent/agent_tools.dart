@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_l10n.dart';
+import '../devtools.dart';
 import '../notices.dart';
 import '../parts.dart';
 import '../tools.dart';
@@ -243,6 +245,29 @@ class AgentTools {
       },
     ),
     _tool(
+      'get_devtools',
+      'See speed and log',
+      'What the developer tools (F12) show, for finding faults and what is '
+          'slow: frame times, memory, how long the parts of the viewer take, '
+          'facts on the drawing and the app, and the log with errors, '
+          'commands and slow work. Give find to search the log.',
+      _getDevTools,
+      readOnly: true,
+      inputs: {
+        'find': {
+          'type': 'string',
+          'description': 'Words that the lines of the log must have.',
+        },
+        'errors_only': {'type': 'boolean'},
+        'lines': {
+          'type': 'integer',
+          'minimum': 0,
+          'maximum': 1000,
+          'description': 'How many lines at most, the newest. 100 if left out.',
+        },
+      },
+    ),
+    _tool(
       'list_controls',
       'List what is on screen',
       'The buttons, fields, switches, menu items and texts on screen, with '
@@ -469,6 +494,13 @@ class AgentTools {
     required: required,
     readOnly: readOnly,
     call: (given) {
+      if (!readOnly) {
+        final what = '$given';
+        DevTools.instance.add(
+          'Agent: $name '
+          '${what.length > 200 ? '${what.substring(0, 200)}…' : what}',
+        );
+      }
       Future<AgentAnswer> answer() async {
         try {
           return await run(given);
@@ -592,6 +624,25 @@ class AgentTools {
             line,
         ],
       },
+      ..._besides,
+    });
+  }
+
+  Future<AgentAnswer> _getDevTools(Map<String, dynamic> inputs) async {
+    final w = _window, tools = DevTools.instance;
+    final found = tools.find(
+      inputs['find'] as String? ?? '',
+      errorsOnly: inputs['errors_only'] == true,
+    );
+    final most = (inputs['lines'] as num?)?.toInt() ?? 100;
+    return AgentAnswer({
+      for (final MapEntry(key: heading, value: facts)
+          in tools.facts(w.context, w.shownTab).entries)
+        heading: {for (final f in facts) f.label: f.value},
+      'log_lines_found': found.length,
+      'log': [
+        for (final l in found.skip(math.max(0, found.length - most))) '$l',
+      ],
       ..._besides,
     });
   }

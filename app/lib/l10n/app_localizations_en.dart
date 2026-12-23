@@ -246,7 +246,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAsDgn => 'Save as DGN…';
 
   @override
-  String get addShxFonts => 'Add SHX fonts…';
+  String get addShxFonts => 'Add fonts…';
 
   @override
   String shxFontsAdded(int count) {
@@ -257,14 +257,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX fonts added',
-      one: '1 SHX font added',
+      other: '$countString fonts added',
+      one: '1 font added',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'None of those files is an SHX font';
+  String get noShxFonts => 'None of those files is a font';
 
   @override
   String get language => 'Language';
@@ -617,9 +617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get propPosition => 'Position';
-
-  @override
-  String get propStyle => 'Style';
 
   @override
   String get propName => 'Name';
@@ -1087,6 +1084,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get textStyles => 'Text styles';
+
+  @override
+  String get textStyle => 'Text style';
+
+  @override
+  String get textStyleEdit => 'Edit text styles';
+
+  @override
+  String get propFont => 'Font';
+
+  @override
+  String get fontDefault => 'Default font';
+
+  @override
+  String get fontsOfComputer => 'Use this computer’s fonts…';
+
+  @override
+  String get fontBold => 'Bold';
+
+  @override
+  String get fontItalic => 'Italic';
+
+  @override
+  String get textFixedHeight => 'Fixed height (0: ask)';
+
+  @override
+  String get textWidthFactor => 'Width factor';
+
+  @override
+  String get textSlant => 'Slant (°)';
 
   @override
   String get dimStyles => 'Dimension styles';
@@ -2647,6 +2677,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get threadRemove => 'Remove thread';
+
+  @override
+  String get devTools => 'Developer tools';
+
+  @override
+  String sheetBody(int number) {
+    return 'Joined solid $number';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2887,7 +2925,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get saveAsDgn => 'Save as DGN…';
 
   @override
-  String get addShxFonts => 'Add SHX fonts…';
+  String get addShxFonts => 'Add fonts…';
 
   @override
   String shxFontsAdded(int count) {
@@ -2898,14 +2936,14 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX fonts added',
-      one: '1 SHX font added',
+      other: '$countString fonts added',
+      one: '1 font added',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'None of those files is an SHX font';
+  String get noShxFonts => 'None of those files is a font';
 
   @override
   String get language => 'Language';
@@ -3258,9 +3296,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get propPosition => 'Position';
-
-  @override
-  String get propStyle => 'Style';
 
   @override
   String get propName => 'Name';
@@ -3728,6 +3763,39 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get textStyles => 'Text styles';
+
+  @override
+  String get textStyle => 'Text style';
+
+  @override
+  String get textStyleEdit => 'Edit text styles';
+
+  @override
+  String get propFont => 'Font';
+
+  @override
+  String get fontDefault => 'Default font';
+
+  @override
+  String get fontsOfComputer => 'Use this computer’s fonts…';
+
+  @override
+  String get fontBold => 'Bold';
+
+  @override
+  String get fontItalic => 'Italic';
+
+  @override
+  String get textFixedHeight => 'Fixed height (0: ask)';
+
+  @override
+  String get textWidthFactor => 'Width factor';
+
+  @override
+  String get textSlant => 'Slant (°)';
 
   @override
   String get dimStyles => 'Dimension styles';
@@ -5288,6 +5356,14 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get threadRemove => 'Remove thread';
+
+  @override
+  String get devTools => 'Developer tools';
+
+  @override
+  String sheetBody(int number) {
+    return 'Joined solid $number';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5528,7 +5604,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get saveAsDgn => 'Save as DGN…';
 
   @override
-  String get addShxFonts => 'Add SHX fonts…';
+  String get addShxFonts => 'Add fonts…';
 
   @override
   String shxFontsAdded(int count) {
@@ -5539,14 +5615,14 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX fonts added',
-      one: '1 SHX font added',
+      other: '$countString fonts added',
+      one: '1 font added',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'None of those files is an SHX font';
+  String get noShxFonts => 'None of those files is a font';
 
   @override
   String get language => 'Language';
@@ -5899,9 +5975,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get propPosition => 'Position';
-
-  @override
-  String get propStyle => 'Style';
 
   @override
   String get propName => 'Name';
@@ -6369,6 +6442,39 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get textStyles => 'Text styles';
+
+  @override
+  String get textStyle => 'Text style';
+
+  @override
+  String get textStyleEdit => 'Edit text styles';
+
+  @override
+  String get propFont => 'Font';
+
+  @override
+  String get fontDefault => 'Default font';
+
+  @override
+  String get fontsOfComputer => 'Use this computer’s fonts…';
+
+  @override
+  String get fontBold => 'Bold';
+
+  @override
+  String get fontItalic => 'Italic';
+
+  @override
+  String get textFixedHeight => 'Fixed height (0: ask)';
+
+  @override
+  String get textWidthFactor => 'Width factor';
+
+  @override
+  String get textSlant => 'Slant (°)';
 
   @override
   String get dimStyles => 'Dimension styles';
@@ -7929,4 +8035,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get threadRemove => 'Remove thread';
+
+  @override
+  String get devTools => 'Developer tools';
+
+  @override
+  String sheetBody(int number) {
+    return 'Joined solid $number';
+  }
 }

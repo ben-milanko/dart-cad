@@ -88,12 +88,12 @@ void main() {
     Future<void> add() async {
       await t.tap(find.byTooltip('File'));
       await settle(t);
-      await t.tap(find.text('Add SHX fonts…'));
+      await t.tap(find.text('Add fonts…'));
       await drain(t);
     }
 
     await add();
-    expect(find.text('None of those files is an SHX font'), findsOneWidget);
+    expect(find.text('None of those files is a font'), findsOneWidget);
     pick = [];
     await add();
     pick = [font.path, other.path];
@@ -101,6 +101,6 @@ void main() {
     await waitUntil(t, () => c.drawing.fonts.isNotEmpty);
     expect(c.drawing.fonts.keys, ['romans.shx']);
     expect(File('${dir.path}/fonts/romans.shx').existsSync(), isTrue);
-    await waitFor(t, find.text('1 SHX font added'));
+    await waitFor(t, find.text('1 font added'));
   });
 }

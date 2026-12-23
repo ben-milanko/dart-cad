@@ -248,7 +248,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveAsDgn => 'Als DGN speichern…';
 
   @override
-  String get addShxFonts => 'SHX-Schriften hinzufügen…';
+  String get addShxFonts => 'Schriften hinzufügen…';
 
   @override
   String shxFontsAdded(int count) {
@@ -259,14 +259,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX-Schriften hinzugefügt',
-      one: '1 SHX-Schrift hinzugefügt',
+      other: '$countString Schriften hinzugefügt',
+      one: '1 Schrift hinzugefügt',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Keine dieser Dateien ist eine SHX-Schrift';
+  String get noShxFonts => 'Keine dieser Dateien ist eine Schrift';
 
   @override
   String get language => 'Sprache';
@@ -620,9 +620,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get propPosition => 'Position';
-
-  @override
-  String get propStyle => 'Stil';
 
   @override
   String get propName => 'Name';
@@ -1093,6 +1090,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Zurück zum Blatt';
+
+  @override
+  String get textStyles => 'Textstile';
+
+  @override
+  String get textStyle => 'Textstil';
+
+  @override
+  String get textStyleEdit => 'Textstile bearbeiten';
+
+  @override
+  String get propFont => 'Schrift';
+
+  @override
+  String get fontDefault => 'Standardschrift';
+
+  @override
+  String get fontsOfComputer => 'Schriften dieses Computers verwenden…';
+
+  @override
+  String get fontBold => 'Fett';
+
+  @override
+  String get fontItalic => 'Kursiv';
+
+  @override
+  String get textFixedHeight => 'Feste Höhe (0: fragen)';
+
+  @override
+  String get textWidthFactor => 'Breitenfaktor';
+
+  @override
+  String get textSlant => 'Neigung (°)';
 
   @override
   String get dimStyles => 'Bemaßungsstile';
@@ -2666,4 +2696,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get threadRemove => 'Gewinde entfernen';
+
+  @override
+  String get devTools => 'Entwicklertools';
+
+  @override
+  String sheetBody(int number) {
+    return 'Verbundener Körper $number';
+  }
 }

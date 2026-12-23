@@ -624,6 +624,16 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
       'Especifique o ângulo de rotação do texto <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Digite o nome do estilo de texto <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Não há estilo de texto chamado $name';
+  }
+
+  @override
   String get promptEnterText => 'Digite o texto';
 
   @override
@@ -2968,4 +2978,8 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Vincular';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Os sólidos são unidos a uma peça de chapa de cada vez. As outras peças ficaram de fora.';
 }

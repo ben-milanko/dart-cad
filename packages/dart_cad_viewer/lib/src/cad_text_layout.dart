@@ -107,9 +107,20 @@ class CadTextLayout {
 
   static bool? _hasNarrow;
 
-  /// Whether the platform has Arial Narrow or its twin. A missing family
-  /// is laid out in the default font, which is wider.
-  static bool _narrowAvailable(CadFont font) => _hasNarrow ??= () {
+  /// Whether the platform has Arial Narrow or its twin.
+  static bool _narrowAvailable(CadFont font) =>
+      _hasNarrow ??= hasFontFamily(font.family!, font.fallback);
+
+  /// Measures again, as there are more fonts now.
+  static void forgetFonts() {
+    _hasNarrow = null;
+    _Builder._metrics.clear();
+  }
+
+  /// Whether text in [family] or one of [fallback] is drawn in it. A missing
+  /// family is laid out in the default font, so one as wide as that counts as
+  /// missing too.
+  static bool hasFontFamily(String family, [List<String> fallback = const []]) {
     double width(String family, List<String> fallback) {
       final p = TextPainter(
         text: TextSpan(
@@ -128,8 +139,8 @@ class CadTextLayout {
     }
 
     const missing = 'dart_cad no such font';
-    return width(font.family!, font.fallback) != width(missing, const []);
-  }();
+    return width(family, fallback) != width(missing, const []);
+  }
 }
 
 /// A text painter at its place, with the boxes standing in its line.

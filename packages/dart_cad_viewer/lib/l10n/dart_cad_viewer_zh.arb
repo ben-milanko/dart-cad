@@ -193,6 +193,8 @@
   "promptTextStart": "指定文字的起点",
   "promptTextHeight": "指定高度 <{height}>",
   "promptTextRotation": "指定文字的旋转角度 <0>",
+  "promptTextStyle": "输入文字样式名 <{name}>",
+  "noteNoTextStyle": "没有名为 {name} 的文字样式",
   "promptEnterText": "输入文字",
   "promptAttributeTag": "输入属性标记（名称，不含空格）",
   "promptAttributeQuestion": "输入插入块时的提问，无提问则按 Enter",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "尚未读取 {name} 的文件。",
   "keywordReload": "重新加载",
   "keywordDetach": "拆离",
-  "keywordBind": "绑定"
+  "keywordBind": "绑定",
+  "noteSheetJoinAlone": "实体一次只能与一个钣金件合并。其他零件已忽略。"
 }

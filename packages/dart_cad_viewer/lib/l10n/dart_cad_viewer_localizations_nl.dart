@@ -620,6 +620,16 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Geef rotatiehoek van tekst op <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Voer naam van tekststijl in <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Er is geen tekststijl met de naam $name';
+  }
+
+  @override
   String get promptEnterText => 'Voer tekst in';
 
   @override
@@ -2952,4 +2962,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Inbinden';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten.';
 }

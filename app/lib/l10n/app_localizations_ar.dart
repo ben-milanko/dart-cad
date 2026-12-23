@@ -251,7 +251,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveAsDgn => 'حفظ بتنسيق DGN…';
 
   @override
-  String get addShxFonts => 'إضافة خطوط SHX…';
+  String get addShxFonts => 'إضافة خطوط…';
 
   @override
   String shxFontsAdded(int count) {
@@ -262,18 +262,18 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تمت إضافة $countString خط SHX',
-      many: 'تمت إضافة $countString خط SHX',
-      few: 'تمت إضافة $countString خطوط SHX',
-      two: 'تمت إضافة خطي SHX',
-      one: 'تمت إضافة خط SHX واحد',
-      zero: 'لم تتم إضافة أي خط SHX',
+      other: 'تمت إضافة $countString خط',
+      many: 'تمت إضافة $countString خط',
+      few: 'تمت إضافة $countString خطوط',
+      two: 'تمت إضافة خطين',
+      one: 'تمت إضافة خط واحد',
+      zero: 'لم تتم إضافة أي خط',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'لا يوجد خط SHX بين هذه الملفات';
+  String get noShxFonts => 'لا يوجد خط بين هذه الملفات';
 
   @override
   String get language => 'اللغة';
@@ -633,9 +633,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get propPosition => 'الموضع';
-
-  @override
-  String get propStyle => 'النمط';
 
   @override
   String get propName => 'الاسم';
@@ -1103,6 +1100,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'العودة إلى الورقة';
+
+  @override
+  String get textStyles => 'أنماط النص';
+
+  @override
+  String get textStyle => 'نمط النص';
+
+  @override
+  String get textStyleEdit => 'تعديل أنماط النص';
+
+  @override
+  String get propFont => 'الخط';
+
+  @override
+  String get fontDefault => 'الخط الافتراضي';
+
+  @override
+  String get fontsOfComputer => 'استخدام خطوط هذا الكمبيوتر…';
+
+  @override
+  String get fontBold => 'غامق';
+
+  @override
+  String get fontItalic => 'مائل';
+
+  @override
+  String get textFixedHeight => 'ارتفاع ثابت (0: السؤال)';
+
+  @override
+  String get textWidthFactor => 'عامل العرض';
+
+  @override
+  String get textSlant => 'الميل (°)';
 
   @override
   String get dimStyles => 'أنماط الأبعاد';
@@ -2689,4 +2719,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get threadRemove => 'إزالة السن اللولبي';
+
+  @override
+  String get devTools => 'أدوات المطوّر';
+
+  @override
+  String sheetBody(int number) {
+    return 'مجسم مدمج $number';
+  }
 }

@@ -193,6 +193,8 @@
   "promptTextStart": "Spécifiez le point de départ du texte",
   "promptTextHeight": "Spécifiez la hauteur <{height}>",
   "promptTextRotation": "Spécifiez l'angle de rotation du texte <0>",
+  "promptTextStyle": "Entrez le nom du style de texte <{name}>",
+  "noteNoTextStyle": "Aucun style de texte ne s’appelle {name}",
   "promptEnterText": "Entrez le texte",
   "promptAttributeTag": "Entrez l'étiquette de l'attribut (son nom, sans espaces)",
   "promptAttributeQuestion": "Entrez la question à poser à l'insertion du bloc, ou appuyez sur Enter pour aucune",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "Le fichier de {name} n’a pas été lu.",
   "keywordReload": "Recharger",
   "keywordDetach": "Détacher",
-  "keywordBind": "Lier"
+  "keywordBind": "Lier",
+  "noteSheetJoinAlone": "Les solides sont joints à une seule pièce de tôlerie à la fois. Les autres pièces ont été laissées de côté."
 }

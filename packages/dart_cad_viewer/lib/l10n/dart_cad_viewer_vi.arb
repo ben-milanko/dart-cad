@@ -193,6 +193,8 @@
   "promptTextStart": "Chỉ định điểm bắt đầu văn bản",
   "promptTextHeight": "Chỉ định chiều cao <{height}>",
   "promptTextRotation": "Chỉ định góc xoay văn bản <0>",
+  "promptTextStyle": "Nhập tên kiểu chữ <{name}>",
+  "noteNoTextStyle": "Không có kiểu chữ nào tên là {name}",
   "promptEnterText": "Nhập văn bản",
   "promptAttributeTag": "Nhập thẻ của thuộc tính (tên, không có dấu cách)",
   "promptAttributeQuestion": "Nhập câu hỏi khi chèn khối, hoặc nhấn Enter nếu không có",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "Chưa đọc tệp của {name}.",
   "keywordReload": "Tải lại",
   "keywordDetach": "Tháo",
-  "keywordBind": "Nhập"
+  "keywordBind": "Nhập",
+  "noteSheetJoinAlone": "Mỗi lần chỉ ghép khối đặc vào một chi tiết kim loại tấm. Các chi tiết khác đã được bỏ qua."
 }

@@ -247,7 +247,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saveAsDgn => 'Salva come DGN…';
 
   @override
-  String get addShxFonts => 'Aggiungi font SHX…';
+  String get addShxFonts => 'Aggiungi font…';
 
   @override
   String shxFontsAdded(int count) {
@@ -258,14 +258,14 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString font SHX aggiunti',
-      one: '1 font SHX aggiunto',
+      other: '$countString font aggiunti',
+      one: '1 font aggiunto',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Nessuno di questi file è un font SHX';
+  String get noShxFonts => 'Nessuno di questi file è un font';
 
   @override
   String get language => 'Lingua';
@@ -618,9 +618,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get propPosition => 'Posizione';
-
-  @override
-  String get propStyle => 'Stile';
 
   @override
   String get propName => 'Nome';
@@ -1089,6 +1086,39 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Torna al foglio';
+
+  @override
+  String get textStyles => 'Stili di testo';
+
+  @override
+  String get textStyle => 'Stile di testo';
+
+  @override
+  String get textStyleEdit => 'Modifica stili di testo';
+
+  @override
+  String get propFont => 'Font';
+
+  @override
+  String get fontDefault => 'Font predefinito';
+
+  @override
+  String get fontsOfComputer => 'Usa i font di questo computer…';
+
+  @override
+  String get fontBold => 'Grassetto';
+
+  @override
+  String get fontItalic => 'Corsivo';
+
+  @override
+  String get textFixedHeight => 'Altezza fissa (0: chiedi)';
+
+  @override
+  String get textWidthFactor => 'Fattore di larghezza';
+
+  @override
+  String get textSlant => 'Inclinazione (°)';
 
   @override
   String get dimStyles => 'Stili di quota';
@@ -2661,4 +2691,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get threadRemove => 'Rimuovi filettatura';
+
+  @override
+  String get devTools => 'Strumenti per sviluppatori';
+
+  @override
+  String sheetBody(int number) {
+    return 'Solido unito $number';
+  }
 }

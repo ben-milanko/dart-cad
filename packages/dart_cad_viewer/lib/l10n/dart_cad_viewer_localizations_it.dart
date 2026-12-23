@@ -624,6 +624,16 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Specificare angolo di rotazione del testo <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Immettere il nome dello stile di testo <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Non esiste uno stile di testo chiamato $name';
+  }
+
+  @override
   String get promptEnterText => 'Immettere testo';
 
   @override
@@ -2973,4 +2983,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Unisci';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse.';
 }

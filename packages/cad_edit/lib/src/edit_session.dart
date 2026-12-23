@@ -1320,6 +1320,37 @@ class CadEditSession {
     );
   }
 
+  /// Defines [styles], or puts them in place of those of the same names. Text
+  /// in them follows, but what a text sets for itself (its width and slant)
+  /// stays.
+  void setTextStyles(
+    Iterable<CadTextStyle> styles, {
+    String label = 'Text style',
+  }) {
+    if (styles.isEmpty) return;
+    lastFollowed = const {};
+    final before = Map.of(drawing.textStyles), after = Map.of(before);
+    for (final s in styles) {
+      final key = after.keys
+          .where((k) => k.toUpperCase() == s.name.toUpperCase())
+          .firstOrNull;
+      after[key ?? s.name] = key == null ? s : s.copyWith(name: key);
+    }
+    void table(Map<String, CadTextStyle> styles) => drawing.textStyles
+      ..clear()
+      ..addAll(styles);
+    const change = CadLayerChange();
+    _push(
+      _Step.layers(
+        label,
+        () => table(after),
+        () => table(before),
+        change,
+        change,
+      ),
+    );
+  }
+
   /// Takes definitions nothing uses out of the drawing (see
   /// [unusedDefinitions]).
   void removeDefinitions(CadDefinitions unused, {String label = 'Purge'}) {

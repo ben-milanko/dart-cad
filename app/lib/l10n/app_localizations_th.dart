@@ -243,7 +243,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get saveAsDgn => 'บันทึกเป็น DGN…';
 
   @override
-  String get addShxFonts => 'เพิ่มฟอนต์ SHX…';
+  String get addShxFonts => 'เพิ่มฟอนต์…';
 
   @override
   String shxFontsAdded(int count) {
@@ -254,13 +254,13 @@ class AppLocalizationsTh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'เพิ่มฟอนต์ SHX $countString รายการแล้ว',
+      other: 'เพิ่มฟอนต์ $countString รายการแล้ว',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'ไม่มีไฟล์ใดเป็นฟอนต์ SHX';
+  String get noShxFonts => 'ไม่มีไฟล์ใดเป็นฟอนต์';
 
   @override
   String get language => 'ภาษา';
@@ -610,9 +610,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get propPosition => 'ตำแหน่ง';
-
-  @override
-  String get propStyle => 'สไตล์';
 
   @override
   String get propName => 'ชื่อ';
@@ -1079,6 +1076,39 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewportLeave => 'กลับไปที่แผ่นงาน';
+
+  @override
+  String get textStyles => 'สไตล์ข้อความ';
+
+  @override
+  String get textStyle => 'สไตล์ข้อความ';
+
+  @override
+  String get textStyleEdit => 'แก้ไขสไตล์ข้อความ';
+
+  @override
+  String get propFont => 'ฟอนต์';
+
+  @override
+  String get fontDefault => 'ฟอนต์เริ่มต้น';
+
+  @override
+  String get fontsOfComputer => 'ใช้ฟอนต์ของคอมพิวเตอร์นี้…';
+
+  @override
+  String get fontBold => 'ตัวหนา';
+
+  @override
+  String get fontItalic => 'ตัวเอียง';
+
+  @override
+  String get textFixedHeight => 'ความสูงคงที่ (0: ถาม)';
+
+  @override
+  String get textWidthFactor => 'ตัวคูณความกว้าง';
+
+  @override
+  String get textSlant => 'ความเอียง (°)';
 
   @override
   String get dimStyles => 'สไตล์มิติ';
@@ -2614,4 +2644,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get threadRemove => 'ลบเกลียว';
+
+  @override
+  String get devTools => 'เครื่องมือสำหรับนักพัฒนา';
+
+  @override
+  String sheetBody(int number) {
+    return 'ของแข็งที่เชื่อม $number';
+  }
 }

@@ -104,6 +104,8 @@ only as an external oracle in tests.
   spec and the ISFF (DGN V7) notes.
 - Oracles (external, black-box only): `dwgread -O JSON` (LibreDWG) and
   `ogrinfo -al` (GDAL). Compare entity by entity, don't read their code.
+- Speed of the 3D view on a real machine: `flutter run --release -d macos
+  -t tool/view_speed.dart` in `app` prints frames a second and times.
 - `packages/cad_dwg/tool/`: `probe.dart` (summary + diagnostics),
   `sweep.dart <dir>` (whole-corpus health), `dump.dart` (JSON lines for
   oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
