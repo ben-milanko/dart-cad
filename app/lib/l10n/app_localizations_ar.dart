@@ -33,7 +33,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8 وSTEP وPDF';
+  String get supportedFormats =>
+      'DWG R13–2018 وDXF وDGN V7 وV8 وSTEP وSAT وPDF';
 
   @override
   String get recentFiles => 'الأخيرة';
@@ -160,7 +161,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN أو STEP أو PDF';
+  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN أو STEP أو SAT أو PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -173,7 +174,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN أو STEP أو PDF لفتحه';
+  String get dropToOpen =>
+      'أفلت ملف DWG أو DXF أو DGN أو STEP أو SAT أو PDF لفتحه';
 
   @override
   String get info => 'معلومات';
@@ -2598,10 +2600,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get solidSquareEnd => 'متعامد عند الأعلى';
 
   @override
-  String get stepAdd => 'إضافة ملف STEP';
+  String get stepAdd => 'إضافة ملف STEP/SAT';
 
   @override
-  String get stepFileType => 'ملفات STEP';
+  String get stepFileType => 'ملفات STEP/SAT';
 
   @override
   String get blockNameTaken => 'توجد كتلة بهذا الاسم بالفعل.';
