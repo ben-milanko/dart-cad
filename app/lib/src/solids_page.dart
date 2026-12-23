@@ -29,6 +29,8 @@ String _kindName(BuildContext context, SolidKind kind) {
     SolidKind.torus => l.solidTorus,
     SolidKind.extrusion => l.solidExtrusion,
     SolidKind.revolution => l.solidRevolution,
+    SolidKind.sweep => cadL10n(context).commandSweep,
+    SolidKind.loft => cadL10n(context).commandLoft,
     SolidKind.union => l.solidUnion,
     SolidKind.subtraction => l.solidSubtraction,
     SolidKind.intersection => l.solidIntersection,
@@ -492,15 +494,23 @@ class _Panel extends StatelessWidget {
               SolidSize.tube => l.solidTubeRadius,
               SolidSize.angle => l.propAngle,
               SolidSize.distance => cadL10n(context).keywordDistance,
+              SolidSize.taper => cadL10n(context).keywordTaper,
             },
-            size == SolidSize.angle ? v / degree : v,
+            size.isAngle ? v / degree : v,
             (v) => s.copyWith(
-              sizes: {
-                ...s.sizes,
-                size: size == SolidSize.angle ? v * degree : v,
-              },
+              sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
             ),
           ),
+      // The first outline of a loft is at the bottom.
+      for (final (i, section) in s.sections.indexed.skip(1))
+        field(
+          '${l.propHeight} ${i + 1}',
+          section.height,
+          (v) => s.copyWith(
+            sections: [...s.sections]
+              ..[i] = (outline: section.outline, height: v),
+          ),
+        ),
       field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
       field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
       field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),

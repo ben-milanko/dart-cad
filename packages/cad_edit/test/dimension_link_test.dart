@@ -312,4 +312,12 @@ void main() {
     );
     expect(c.shown, '70');
   });
+
+  test('the end of a wall comes before the middle of another', () {
+    const wall = CadLine(_p, start: CadVec3(50, 0), end: CadVec3(50, 50));
+    // Both points are on the box, one halfway along its side.
+    final d = attachDimension(_across(p2: const CadVec3(50, 0)), [wall, _box]);
+    expect(d.links[0]!.object, same(_box));
+    expect(d.links[1]!.object, same(wall));
+  });
 }

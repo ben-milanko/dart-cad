@@ -1528,6 +1528,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get viewPerspective => 'Perspectief';
 
   @override
+  String get sketchHintNew =>
+      'Teken een gesloten omtrek voor een plaat, of het open zijaanzicht van een onderdeel om het uit te vouwen.';
+
+  @override
+  String get sheetProfile => 'Profiel';
+
+  @override
+  String get sheetEditProfile => 'Profiel bewerken';
+
+  @override
+  String get sheetProfileFlip => 'Plaat aan de andere kant van de lijn';
+
+  @override
+  String get sheetProfileDrives =>
+      'Het profiel bepaalt de lengte en de buiging.';
+
+  @override
   String get visualStyle => 'Visuele stijl';
 
   @override

@@ -9,6 +9,10 @@ sealed class CadColor {
   static const byLayer = CadByLayer._();
   static const byBlock = CadByBlock._();
 
+  /// The colour of the paper, whatever that is: what has it hides what lies
+  /// under it.
+  static const background = CadBackgroundColor._();
+
   /// The colour's RGB as 0xRRGGBB, or null for a logical colour.
   int? get rgb;
 }
@@ -55,11 +59,22 @@ class CadTrueColor extends CadColor {
   final int rgb;
 
   @override
-  bool operator ==(Object other) => other is CadTrueColor && other.rgb == rgb;
+  bool operator ==(Object other) =>
+      other is CadTrueColor &&
+      other.rgb == rgb &&
+      other is CadBackgroundColor == this is CadBackgroundColor;
   @override
   int get hashCode => rgb;
   @override
   String toString() => 'RGB(0x${rgb.toRadixString(16).padLeft(6, '0')})';
+}
+
+/// See [CadColor.background]. White for all that knows only real colours.
+class CadBackgroundColor extends CadTrueColor {
+  const CadBackgroundColor._() : super(0xFFFFFF);
+
+  @override
+  String toString() => 'Background';
 }
 
 /// Maps an AutoCAD Color Index to 0xRRGGBB.

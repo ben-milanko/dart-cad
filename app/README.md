@@ -150,9 +150,21 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
   open Solids from the 3D button (`3D`). Each new solid is placed beside the
   others.
-- Select closed outlines and type `EXTRUDE` (`EXT`) or `REVOLVE` (`REV`).
-  Outlines inside another are holes. A single line selected with them is the
-  axis to revolve about; without one it is the outlines' left side.
+- Or make a solid from closed outlines, right in the drawing. Outlines inside
+  another are holes, each outline makes a part of its own, and what was drawn
+  stays:
+  - `EXTRUDE` (`EXT`) raises them. Taper leans the sides inwards, or outwards
+    with a negative angle.
+  - `REVOLVE` (`REV`) turns them about an axis, given by two points or by a
+    line (Object).
+  - `SWEEP` takes them along a line, arc, circle or polyline, upright and with
+    their middle on the path, or with another point (Base).
+  - `LOFT` goes from one outline to the next, picked from the bottom up. In a
+    flat drawing it asks how far apart they are. Point ends it in a tip.
+
+  Select the part and type `3D` to change its sizes. In a
+  DGN drawing, which can't hold parts, select the outlines first and `EXTRUDE`
+  and `REVOLVE` open the page.
 - Click a solid in the view or in the list to change its sizes, position and
   rotation, or to delete it. The panel shows its volume.
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
@@ -183,6 +195,11 @@ Select a closed outline (closed shapes inside it become holes) and choose
 Sheet metal from the 3D button in the toolbar, or type `SM`. The page that opens turns the
 outline into a folded part:
 
+- With nothing selected, `SM` opens an empty sketch. Finish a closed outline for
+  a plate, or the open side view of a part to fold it: each line becomes a flat
+  piece, the longest one the base, and each corner a bend. Edit profile changes
+  the side view later, along with the width and the side of the line the sheet
+  is on. In a sketch, Trim cuts a line, arc or circle back to what crosses it.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.

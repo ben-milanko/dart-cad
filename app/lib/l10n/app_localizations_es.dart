@@ -1527,6 +1527,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get viewPerspective => 'Perspectiva';
 
   @override
+  String get sketchHintNew =>
+      'Dibuje un contorno cerrado para una placa, o la vista lateral abierta de una pieza para plegarla.';
+
+  @override
+  String get sheetProfile => 'Perfil';
+
+  @override
+  String get sheetEditProfile => 'Editar perfil';
+
+  @override
+  String get sheetProfileFlip => 'Chapa al otro lado de la línea';
+
+  @override
+  String get sheetProfileDrives =>
+      'El perfil determina su longitud y su pliegue.';
+
+  @override
   String get visualStyle => 'Estilo visual';
 
   @override
