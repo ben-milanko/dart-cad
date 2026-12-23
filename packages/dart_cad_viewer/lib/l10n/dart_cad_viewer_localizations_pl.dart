@@ -1959,10 +1959,6 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Wybierz ścieżkę przeciągnięcia';
 
   @override
-  String get notePathUnsupported =>
-      'Ścieżką może być linia, łuk, okrąg lub polilinia 2D.';
-
-  @override
   String get promptLoftSection =>
       'Wybierz zamknięte kontury od dołu do góry (Enter kończy)';
 
@@ -2211,4 +2207,55 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
+
+  @override
+  String get commandHelix => 'Helisa';
+
+  @override
+  String get helpHelix =>
+      'Narysuj helisę, aby przeciągnąć po niej sprężynę lub gwint';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Podaj górny promień <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Podaj górną średnicę <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Podaj wysokość helisy <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Podaj liczbę zwojów <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Podaj wysokość każdego zwoju <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Helisa może mieć do 500 zwojów.';
+
+  @override
+  String get keywordTurns => 'Zwoje';
+
+  @override
+  String get keywordPitch => 'Skok';
+
+  @override
+  String get keywordLeftHand => 'Lewoskrętna';
+
+  @override
+  String get keywordRightHand => 'Prawoskrętna';
+
+  @override
+  String get notePathUnsupported =>
+      'Ścieżką może być linia, krzywa, helisa lub polilinia 2D. Polilinie 3D i linie pochyłe jeszcze nie działają.';
 }

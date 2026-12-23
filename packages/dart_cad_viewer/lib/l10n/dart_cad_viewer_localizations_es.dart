@@ -1981,10 +1981,6 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Designe la trayectoria de barrido';
 
   @override
-  String get notePathUnsupported =>
-      'Una trayectoria puede ser una línea, un arco, un círculo o una polilínea 2D.';
-
-  @override
   String get promptLoftSection =>
       'Designe contornos cerrados de abajo arriba (Intro al terminar)';
 
@@ -2247,4 +2243,55 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Las piezas de chapa no se escalan: cambie sus medidas';
+
+  @override
+  String get commandHelix => 'Hélice';
+
+  @override
+  String get helpHelix =>
+      'Dibujar una hélice para barrer un muelle o una rosca a lo largo de ella';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Precise el radio superior <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Precise el diámetro superior <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Precise la altura de la hélice <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Precise el número de vueltas <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Precise la altura de cada vuelta <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Una hélice puede tener hasta 500 vueltas.';
+
+  @override
+  String get keywordTurns => 'Vueltas';
+
+  @override
+  String get keywordPitch => 'Paso';
+
+  @override
+  String get keywordLeftHand => 'A izquierdas';
+
+  @override
+  String get keywordRightHand => 'A derechas';
+
+  @override
+  String get notePathUnsupported =>
+      'Una trayectoria puede ser una línea, una curva, una hélice o una polilínea 2D. Las polilíneas 3D y las líneas inclinadas aún no funcionan.';
 }

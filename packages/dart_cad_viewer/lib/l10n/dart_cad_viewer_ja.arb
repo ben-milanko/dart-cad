@@ -567,7 +567,6 @@
   "promptAxisObject": "軸にする線分を選択",
   "promptRevolveAngle": "回転体の角度を指定 <{angle}>",
   "promptSweepPath": "スイープのパスを選択",
-  "notePathUnsupported": "パスには線分、円弧、円、2D ポリラインを使用できます。",
   "promptLoftSection": "閉じた輪郭を下から順に選択（終わったら Enter）",
   "promptLoftTip": "ソリッドが終わる点を指定",
   "promptLoftHeight": "前の輪郭から輪郭 {number} までの高さを指定 <{distance}>",
@@ -639,5 +638,18 @@
   "keywordThickness": "厚さ",
   "noteScanNothingCut": "そこに線は見つかりません。別の高さか場所を試してください。",
   "noteScanCut": "画層 Scan slice に輪郭を{count}個作図しました",
-  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください"
+  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください",
+  "commandHelix": "らせん",
+  "helpHelix": "ばねやねじ山をスイープするためのらせんを作図します",
+  "promptHelixTopRadius": "上端の半径を指定 <{radius}>",
+  "promptHelixTopDiameter": "上端の直径を指定 <{diameter}>",
+  "promptHelixHeight": "らせんの高さを指定 <{height}>",
+  "promptHelixTurns": "巻き数を指定 <{turns}>",
+  "promptHelixPitch": "1 巻きの高さを指定 <{pitch}>",
+  "noteHelixTurns": "らせんは 500 巻きまでです。",
+  "keywordTurns": "巻き数",
+  "keywordPitch": "ピッチ",
+  "keywordLeftHand": "左巻き",
+  "keywordRightHand": "右巻き",
+  "notePathUnsupported": "パスには線分、曲線、らせん、2D ポリラインを使用できます。3D ポリラインと傾いた線分はまだ使用できません。"
 }

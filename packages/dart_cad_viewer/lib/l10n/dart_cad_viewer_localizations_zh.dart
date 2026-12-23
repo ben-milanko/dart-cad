@@ -1887,9 +1887,6 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptSweepPath => '选择扫掠路径';
 
   @override
-  String get notePathUnsupported => '路径可以是直线、圆弧、圆或二维多段线。';
-
-  @override
   String get promptLoftSection => '从下到上选择闭合轮廓（完成后按 Enter）';
 
   @override
@@ -2118,6 +2115,55 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
+
+  @override
+  String get commandHelix => '螺旋';
+
+  @override
+  String get helpHelix => '绘制螺旋线,以便沿其扫掠弹簧或螺纹';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '指定顶部半径 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '指定顶部直径 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '指定螺旋高度 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '指定圈数 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '指定每圈高度 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '螺旋最多可有 500 圈。';
+
+  @override
+  String get keywordTurns => '圈数';
+
+  @override
+  String get keywordPitch => '螺距';
+
+  @override
+  String get keywordLeftHand => '左旋';
+
+  @override
+  String get keywordRightHand => '右旋';
+
+  @override
+  String get notePathUnsupported => '路径可以是直线、曲线、螺旋或二维多段线。三维多段线和倾斜的直线暂不支持。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3999,9 +4045,6 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptSweepPath => '選取掃掠路徑';
 
   @override
-  String get notePathUnsupported => '路徑可以是線、弧、圓或 2D 聚合線。';
-
-  @override
   String get promptLoftSection => '由下往上選取封閉輪廓（完成後按 Enter）';
 
   @override
@@ -4230,4 +4273,53 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
+
+  @override
+  String get commandHelix => '螺旋';
+
+  @override
+  String get helpHelix => '繪製螺旋線,以便沿其掃掠彈簧或螺紋';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '指定頂部半徑 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '指定頂部直徑 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '指定螺旋高度 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '指定圈數 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '指定每圈高度 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '螺旋最多可有 500 圈。';
+
+  @override
+  String get keywordTurns => '圈數';
+
+  @override
+  String get keywordPitch => '螺距';
+
+  @override
+  String get keywordLeftHand => '左旋';
+
+  @override
+  String get keywordRightHand => '右旋';
+
+  @override
+  String get notePathUnsupported => '路徑可以是線、曲線、螺旋或 2D 聚合線。3D 聚合線和傾斜的線尚不支援。';
 }

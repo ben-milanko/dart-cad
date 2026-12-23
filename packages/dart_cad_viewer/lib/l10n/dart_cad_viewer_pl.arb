@@ -567,7 +567,6 @@
   "promptAxisObject": "Wybierz linię jako oś",
   "promptRevolveAngle": "Określ kąt obrotu bryły <{angle}>",
   "promptSweepPath": "Wybierz ścieżkę przeciągnięcia",
-  "notePathUnsupported": "Ścieżką może być linia, łuk, okrąg lub polilinia 2D.",
   "promptLoftSection": "Wybierz zamknięte kontury od dołu do góry (Enter kończy)",
   "promptLoftTip": "Określ punkt, w którym kończy się bryła",
   "promptLoftHeight": "Określ wysokość konturu {number} nad poprzednim <{distance}>",
@@ -639,5 +638,18 @@
   "keywordThickness": "Grubość",
   "noteScanNothingCut": "Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.",
   "noteScanCut": "Obrysy narysowane na warstwie Scan slice: {count}",
-  "noteSheetMetalSize": "Części z blachy nie są skalowane: zmień zamiast tego ich wymiary"
+  "noteSheetMetalSize": "Części z blachy nie są skalowane: zmień zamiast tego ich wymiary",
+  "commandHelix": "Helisa",
+  "helpHelix": "Narysuj helisę, aby przeciągnąć po niej sprężynę lub gwint",
+  "promptHelixTopRadius": "Podaj górny promień <{radius}>",
+  "promptHelixTopDiameter": "Podaj górną średnicę <{diameter}>",
+  "promptHelixHeight": "Podaj wysokość helisy <{height}>",
+  "promptHelixTurns": "Podaj liczbę zwojów <{turns}>",
+  "promptHelixPitch": "Podaj wysokość każdego zwoju <{pitch}>",
+  "noteHelixTurns": "Helisa może mieć do 500 zwojów.",
+  "keywordTurns": "Zwoje",
+  "keywordPitch": "Skok",
+  "keywordLeftHand": "Lewoskrętna",
+  "keywordRightHand": "Prawoskrętna",
+  "notePathUnsupported": "Ścieżką może być linia, krzywa, helisa lub polilinia 2D. Polilinie 3D i linie pochyłe jeszcze nie działają."
 }

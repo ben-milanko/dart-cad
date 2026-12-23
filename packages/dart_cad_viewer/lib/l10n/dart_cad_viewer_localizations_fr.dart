@@ -1994,10 +1994,6 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Choisissez la trajectoire de balayage';
 
   @override
-  String get notePathUnsupported =>
-      'Une trajectoire peut être une ligne, un arc, un cercle ou une polyligne 2D.';
-
-  @override
   String get promptLoftSection =>
       'Choisissez des contours fermés de bas en haut (Entrée pour terminer)';
 
@@ -2262,4 +2258,55 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
+
+  @override
+  String get commandHelix => 'Hélice';
+
+  @override
+  String get helpHelix =>
+      'Dessiner une hélice, pour y balayer un ressort ou un filetage';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Spécifiez le rayon supérieur <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Spécifiez le diamètre supérieur <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Spécifiez la hauteur de l’hélice <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Spécifiez le nombre de tours <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Spécifiez la hauteur de chaque tour <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Une hélice peut avoir jusqu’à 500 tours.';
+
+  @override
+  String get keywordTurns => 'Tours';
+
+  @override
+  String get keywordPitch => 'Pas';
+
+  @override
+  String get keywordLeftHand => 'À gauche';
+
+  @override
+  String get keywordRightHand => 'À droite';
+
+  @override
+  String get notePathUnsupported =>
+      'Une trajectoire peut être une ligne, une courbe, une hélice ou une polyligne 2D. Les polylignes 3D et les lignes inclinées ne fonctionnent pas encore.';
 }
