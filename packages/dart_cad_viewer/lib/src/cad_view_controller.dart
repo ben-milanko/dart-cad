@@ -4441,6 +4441,9 @@ class CadViewController extends ChangeNotifier {
   /// Radius FILLET uses (0 for a sharp corner).
   double filletRadius = 0;
 
+  /// The walls that SHELL made last, or null before the first.
+  double? shellThickness;
+
   /// Distances CHAMFER uses along the first and second line (0 and 0 for
   /// a sharp corner).
   (double, double) chamferDistances = (0, 0);

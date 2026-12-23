@@ -852,5 +852,12 @@
   "promptCutFace": "Click a face to cut along, or the inside of a hole to cut through its middle",
   "promptCutAt": "Click or type where to cut",
   "noteCutNothing": "There is nothing in 3D to cut open.",
-  "keywordFlip": "Flip"
+  "keywordFlip": "Flip",
+  "commandShell": "Hollow out",
+  "helpShell": "Hollow a solid out, with some of its faces left open",
+  "promptShellFaces": "Click the faces of a solid to leave open",
+  "promptShellWall": "Click more faces to leave open, or type how thick the walls are, below zero for walls outside <{thickness}>",
+  "noteShellOther": "All of the faces have to be on one solid.",
+  "noteShellSheet": "Sheet metal parts can't be hollowed out.",
+  "keywordClosed": "Closed"
 }

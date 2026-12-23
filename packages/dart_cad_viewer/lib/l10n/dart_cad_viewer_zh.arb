@@ -852,5 +852,12 @@
   "promptCutFace": "单击一个面以沿其剖开,或单击孔的内壁以从其中心剖开",
   "promptCutAt": "单击或输入剖切位置",
   "noteCutNothing": "三维中没有可剖开的内容。",
-  "keywordFlip": "翻转"
+  "keywordFlip": "翻转",
+  "commandShell": "抽壳",
+  "helpShell": "将实体抽空,并保留某些面敞开",
+  "promptShellFaces": "单击实体上要敞开的面",
+  "promptShellWall": "单击更多要敞开的面,或输入壁厚,小于零则壁在外侧 <{thickness}>",
+  "noteShellOther": "所有面必须属于同一个实体。",
+  "noteShellSheet": "钣金零件不能抽壳。",
+  "keywordClosed": "封闭"
 }

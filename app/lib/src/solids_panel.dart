@@ -31,6 +31,7 @@ CadGlyph _kindGlyph(SolidKind kind) => switch (kind) {
   SolidKind.fillet => CadGlyph.filletEdge,
   SolidKind.chamfer => CadGlyph.chamferEdge,
   SolidKind.thread => CadGlyph.thread,
+  SolidKind.shell => CadGlyph.shell,
 };
 
 /// What to call a solid of this [kind].
@@ -53,6 +54,7 @@ String solidKindName(BuildContext context, SolidKind kind) {
     SolidKind.fillet => cadL10n(context).commandFillet,
     SolidKind.chamfer => cadL10n(context).commandChamfer,
     SolidKind.thread => l.toolThread,
+    SolidKind.shell => cadL10n(context).commandShell,
   };
 }
 
@@ -91,6 +93,7 @@ List<Widget> solidFields(
           SolidSize.distance => cadL10n(context).keywordDistance,
           SolidSize.secondDistance => l.chamferSecond,
           SolidSize.taper => cadL10n(context).keywordTaper,
+          SolidSize.thickness => l.sheetThickness,
         }, size.name),
     if (s.kind == SolidKind.extrusion && !s.through) ...[
       number(l.solidSlant, 'slant'),
@@ -153,6 +156,7 @@ List<Widget> chamferItems(
 /// What to call taking apart what is of this [kind].
 String _separateLabel(AppLocalizations l, SolidKind kind) => switch (kind) {
   SolidKind.thread => l.threadRemove,
+  SolidKind.shell => l.shellRemove,
   _ when kind.isBlend => l.solidRestoreEdges,
   _ => l.solidSeparate,
 };
@@ -295,6 +299,7 @@ class SolidsPanel extends StatelessWidget {
     required this.onEditSketch,
     required this.onSketchOnFace,
     this.onPull,
+    this.onShell,
   });
 
   final SolidModel m;
@@ -314,6 +319,10 @@ class SolidsPanel extends StatelessWidget {
   /// Pulls the picked face out, or pushes it in. Null where that can't be
   /// done.
   final VoidCallback? onPull;
+
+  /// Hollows the solid out, with the picked face open. Null where that can't
+  /// be done.
+  final VoidCallback? onShell;
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +535,11 @@ class SolidsPanel extends StatelessWidget {
             OutlinedButton(
               onPressed: sketch == null ? null : pull,
               child: Text(cadL10n(context).commandPull),
+            ),
+          if (onShell case final shell?)
+            OutlinedButton(
+              onPressed: shell,
+              child: Text(cadL10n(context).commandShell),
             ),
           if (sketch == null)
             Text(l.solidPickFace, style: theme.textTheme.bodySmall),

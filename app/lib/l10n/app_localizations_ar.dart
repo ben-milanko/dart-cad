@@ -2739,4 +2739,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cutViewOff => 'إيقاف القص';
+
+  @override
+  String get shellRemove => 'ملؤه من جديد';
 }

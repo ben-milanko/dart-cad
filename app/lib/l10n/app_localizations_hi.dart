@@ -2703,4 +2703,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cutViewOff => 'काटना बंद करें';
+
+  @override
+  String get shellRemove => 'फिर से भरें';
 }

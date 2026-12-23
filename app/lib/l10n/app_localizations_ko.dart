@@ -2644,4 +2644,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cutViewOff => '단면 보기 끄기';
+
+  @override
+  String get shellRemove => '다시 채우기';
 }

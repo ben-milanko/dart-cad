@@ -4705,6 +4705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop cutting open'**
   String get cutViewOff;
+
+  /// Button and menu item: makes a solid that was hollowed out full again.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill it again'**
+  String get shellRemove;
 }
 
 class _AppLocalizationsDelegate

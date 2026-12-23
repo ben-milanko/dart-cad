@@ -852,5 +852,12 @@
   "promptCutFace": "Klik op een vlak om daarlangs te snijden, of in een gat om door het midden te snijden",
   "promptCutAt": "Klik of typ waar er gesneden wordt",
   "noteCutNothing": "Er is niets in 3D om open te snijden.",
-  "keywordFlip": "Omkeren"
+  "keywordFlip": "Omkeren",
+  "commandShell": "Uithollen",
+  "helpShell": "Een solid uithollen, met enkele vlakken open",
+  "promptShellFaces": "Klik op de vlakken van een solid die open blijven",
+  "promptShellWall": "Klik op meer open vlakken, of typ de wanddikte, onder nul voor wanden aan de buitenkant <{thickness}>",
+  "noteShellOther": "Alle vlakken moeten bij één solid horen.",
+  "noteShellSheet": "Plaatwerkonderdelen kunnen niet worden uitgehold.",
+  "keywordClosed": "Gesloten"
 }

@@ -3036,4 +3036,30 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Inverti';
+
+  @override
+  String get commandShell => 'Svuota';
+
+  @override
+  String get helpShell => 'Svuota un solido lasciando aperte alcune facce';
+
+  @override
+  String get promptShellFaces =>
+      'Fai clic sulle facce di un solido da lasciare aperte';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Fai clic su altre facce da lasciare aperte, o digita lo spessore delle pareti, sotto zero per pareti esterne <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Tutte le facce devono essere dello stesso solido.';
+
+  @override
+  String get noteShellSheet =>
+      'Le parti in lamiera non possono essere svuotate.';
+
+  @override
+  String get keywordClosed => 'Chiuso';
 }

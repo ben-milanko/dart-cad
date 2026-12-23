@@ -207,7 +207,15 @@ List<_Step> _stepsOf(
             for (final e in f.edges)
               by == null
                   ? e
-                  : EdgeMark(by.movePoint(e.middle), e.index, e.count),
+                  : EdgeMark(
+                      by.movePoint(e.middle),
+                      e.index,
+                      e.count,
+                      switch (e.side) {
+                        final d? => by.moveVector(d),
+                        null => null,
+                      },
+                    ),
           ],
         ),
         null,
@@ -291,7 +299,7 @@ SolidFeature _join(List<_Step> steps) {
             ? null
             : [
                 for (final e in s.feature.edges)
-                  EdgeMark(e.middle, e.index, -1),
+                  EdgeMark(e.middle, e.index, -1, e.side),
               ],
       );
       parts = {};

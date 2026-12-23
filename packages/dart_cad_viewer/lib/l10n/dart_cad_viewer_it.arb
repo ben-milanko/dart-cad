@@ -852,5 +852,12 @@
   "promptCutFace": "Fai clic su una faccia per tagliare lungo di essa, o dentro un foro per tagliarlo a metà",
   "promptCutAt": "Fai clic o digita dove tagliare",
   "noteCutNothing": "Non c’è nulla in 3D da tagliare.",
-  "keywordFlip": "Inverti"
+  "keywordFlip": "Inverti",
+  "commandShell": "Svuota",
+  "helpShell": "Svuota un solido lasciando aperte alcune facce",
+  "promptShellFaces": "Fai clic sulle facce di un solido da lasciare aperte",
+  "promptShellWall": "Fai clic su altre facce da lasciare aperte, o digita lo spessore delle pareti, sotto zero per pareti esterne <{thickness}>",
+  "noteShellOther": "Tutte le facce devono essere dello stesso solido.",
+  "noteShellSheet": "Le parti in lamiera non possono essere svuotate.",
+  "keywordClosed": "Chiuso"
 }

@@ -852,5 +852,12 @@
   "promptCutFace": "Boyunca kesmek için bir yüze, ortasından kesmek için bir deliğin içine tıklayın",
   "promptCutAt": "Kesilecek yeri tıklayın veya yazın",
   "noteCutNothing": "3D’de kesilecek bir şey yok.",
-  "keywordFlip": "Ters çevir"
+  "keywordFlip": "Ters çevir",
+  "commandShell": "İçini boşalt",
+  "helpShell": "Bazı yüzleri açık bırakarak bir katının içini boşaltır",
+  "promptShellFaces": "Bir katının açık kalacak yüzlerine tıklayın",
+  "promptShellWall": "Açık kalacak başka yüzlere tıklayın veya duvar kalınlığını yazın; dışarıdaki duvarlar için sıfırın altında <{thickness}>",
+  "noteShellOther": "Tüm yüzler aynı katıda olmalı.",
+  "noteShellSheet": "Sac parçaların içi boşaltılamaz.",
+  "keywordClosed": "Kapalı"
 }

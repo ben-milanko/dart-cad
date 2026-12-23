@@ -852,5 +852,12 @@
   "promptCutFace": "Clique numa face para cortar ao longo dela, ou dentro de um furo para cortar pelo meio",
   "promptCutAt": "Clique ou digite onde cortar",
   "noteCutNothing": "Não há nada em 3D para cortar.",
-  "keywordFlip": "Inverter"
+  "keywordFlip": "Inverter",
+  "commandShell": "Esvaziar",
+  "helpShell": "Esvaziar um sólido, deixando algumas faces abertas",
+  "promptShellFaces": "Clique nas faces de um sólido que ficam abertas",
+  "promptShellWall": "Clique em mais faces abertas ou digite a espessura das paredes, abaixo de zero para paredes por fora <{thickness}>",
+  "noteShellOther": "Todas as faces têm de ser do mesmo sólido.",
+  "noteShellSheet": "Peças de chapa não podem ser esvaziadas.",
+  "keywordClosed": "Fechado"
 }

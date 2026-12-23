@@ -761,5 +761,6 @@
   "devTools": "Strumenti per sviluppatori",
   "solidPulled": "Faccia tirata",
   "solidPushed": "Faccia spinta",
-  "cutViewOff": "Non tagliare più"
+  "cutViewOff": "Non tagliare più",
+  "shellRemove": "Riempi di nuovo"
 }

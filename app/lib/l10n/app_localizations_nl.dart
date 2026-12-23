@@ -2704,4 +2704,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Niet meer opensnijden';
+
+  @override
+  String get shellRemove => 'Weer opvullen';
 }

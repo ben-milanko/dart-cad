@@ -761,5 +761,6 @@
   "devTools": "Alat pengembang",
   "solidPulled": "Muka ditarik",
   "solidPushed": "Muka didorong",
-  "cutViewOff": "Berhenti memotong"
+  "cutViewOff": "Berhenti memotong",
+  "shellRemove": "Isi kembali"
 }

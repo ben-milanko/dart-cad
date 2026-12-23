@@ -852,5 +852,12 @@
   "promptCutFace": "자를 면을 클릭하거나, 구멍 안쪽을 클릭해 그 중심으로 자르기",
   "promptCutAt": "자를 위치를 클릭하거나 입력",
   "noteCutNothing": "3D에 자를 것이 없습니다.",
-  "keywordFlip": "뒤집기"
+  "keywordFlip": "뒤집기",
+  "commandShell": "쉘",
+  "helpShell": "일부 면을 열어 둔 채 솔리드 속을 비우기",
+  "promptShellFaces": "열어 둘 솔리드 면을 클릭",
+  "promptShellWall": "열어 둘 면을 더 클릭하거나 벽 두께를 입력(바깥쪽 벽은 0보다 작게) <{thickness}>",
+  "noteShellOther": "모든 면이 한 솔리드에 있어야 합니다.",
+  "noteShellSheet": "판금 부품은 속을 비울 수 없습니다.",
+  "keywordClosed": "닫힘"
 }

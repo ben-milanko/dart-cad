@@ -168,6 +168,28 @@ void main() {
     expect(_inDrawing(c).single.volume, closeTo(50 * 40 * 28, 1e-6));
   });
 
+  testWidgets('a solid is hollowed out, and gets thicker walls', (t) async {
+    final c = await _open(t);
+    await _click(t, _at(t, const CadVec3(30, 20, 20)));
+    await _makeTall(t);
+    await t.tap(find.text('Hollow out'));
+    await settle(t);
+    expect(c.command!.prompt, startsWith('Click more faces'));
+    c.commandInput('2');
+    await settle(t);
+    await _draw(t);
+    expect(_inDrawing(c).single.volume, closeTo(48000 - 56 * 36 * 18, 2));
+    // It goes on, with the step there.
+    expect(_editing(t).isOpen, isTrue);
+    _editing(t).model!.selected = [0];
+    await settle(t);
+    await _enter(t, 'Thickness', '4');
+    expect(_inDrawing(c).single.volume, closeTo(48000 - 52 * 32 * 16, 2));
+    await t.tap(find.text('Fill it again'));
+    await settle(t);
+    expect(_inDrawing(c).single.kind, SolidKind.box);
+  });
+
   testWidgets('edges are picked and rounded', (t) async {
     final c = await _open(t);
     await _click(t, _at(t, const CadVec3(30, 20, 20)));

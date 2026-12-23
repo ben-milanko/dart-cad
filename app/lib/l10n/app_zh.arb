@@ -761,5 +761,6 @@
   "devTools": "开发者工具",
   "solidPulled": "拉出的面",
   "solidPushed": "推入的面",
-  "cutViewOff": "停止剖开"
+  "cutViewOff": "停止剖开",
+  "shellRemove": "重新填实"
 }

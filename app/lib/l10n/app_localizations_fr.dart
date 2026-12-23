@@ -2719,4 +2719,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Ne plus couper';
+
+  @override
+  String get shellRemove => 'Remplir à nouveau';
 }

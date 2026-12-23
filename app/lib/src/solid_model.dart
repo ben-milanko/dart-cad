@@ -461,6 +461,7 @@ class SolidModel extends ChangeNotifier with NamedSizes {
                 SolidSize.radius => 20 * mm,
                 SolidSize.diameter => 6 * mm,
                 SolidSize.pitch => 1 * mm,
+                SolidSize.thickness => 2 * mm,
                 SolidSize.topRadius || SolidSize.taper => 0,
                 SolidSize.tube ||
                 SolidSize.distance ||

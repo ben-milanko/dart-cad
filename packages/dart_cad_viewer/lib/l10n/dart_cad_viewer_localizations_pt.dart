@@ -3030,4 +3030,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Inverter';
+
+  @override
+  String get commandShell => 'Esvaziar';
+
+  @override
+  String get helpShell => 'Esvaziar um sólido, deixando algumas faces abertas';
+
+  @override
+  String get promptShellFaces =>
+      'Clique nas faces de um sólido que ficam abertas';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Clique em mais faces abertas ou digite a espessura das paredes, abaixo de zero para paredes por fora <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Todas as faces têm de ser do mesmo sólido.';
+
+  @override
+  String get noteShellSheet => 'Peças de chapa não podem ser esvaziadas.';
+
+  @override
+  String get keywordClosed => 'Fechado';
 }

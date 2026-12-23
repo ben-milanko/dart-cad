@@ -2738,4 +2738,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Прибрати розріз';
+
+  @override
+  String get shellRemove => 'Знову заповнити';
 }

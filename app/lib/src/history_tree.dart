@@ -1326,7 +1326,10 @@ class _HistoryTreeState extends State<HistoryTree> {
             SolidKind.union => Icons.add_circle_outline,
             SolidKind.subtraction => Icons.remove_circle_outline,
             SolidKind.intersection => Icons.join_inner,
-            _ when _isBlend(step) => Icons.rounded_corner,
+            _ when _isBlend(step) =>
+              step.feature.kind == SolidKind.shell
+                  ? Icons.check_box_outline_blank
+                  : Icons.rounded_corner,
             _ => Icons.view_in_ar,
           },
           detail: switch (step.combined) {
@@ -1363,7 +1366,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     ];
   }
 
-  /// Whether [s] rounds or cuts edges of what came before.
+  /// Whether [s] rounds or cuts edges of what came before, or hollows it out.
   static bool _isBlend(SolidStep s) =>
       s.combined == null && s.feature.kind.isBlend;
 

@@ -2701,4 +2701,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Kesmeyi kapat';
+
+  @override
+  String get shellRemove => 'Yeniden doldur';
 }

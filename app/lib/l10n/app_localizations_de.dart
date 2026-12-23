@@ -2716,4 +2716,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Nicht mehr aufschneiden';
+
+  @override
+  String get shellRemove => 'Wieder füllen';
 }
