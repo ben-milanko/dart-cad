@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
+import 'src/open_session.dart';
 import 'src/recent_files.dart';
 import 'src/viewer_page.dart';
 
@@ -13,8 +14,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final recents = await RecentFiles.load();
   final language = await AppLanguage.load();
+  final session = await OpenSession.load();
   runApp(
-    DartCadApp(recents: recents, language: language, startupFile: _startupFile),
+    DartCadApp(
+      recents: recents,
+      language: language,
+      session: session,
+      startupFile: _startupFile,
+    ),
   );
 }
 
@@ -23,6 +30,7 @@ class DartCadApp extends StatefulWidget {
     super.key,
     required this.recents,
     this.language,
+    this.session,
     this.startupFile,
   });
 
@@ -30,6 +38,9 @@ class DartCadApp extends StatefulWidget {
 
   /// The chosen UI language; an unsaved system-default choice when null.
   final AppLanguage? language;
+
+  /// The files open in the last run; none are remembered when null.
+  final OpenSession? session;
   final String? startupFile;
 
   @override
@@ -75,6 +86,7 @@ class _DartCadAppState extends State<DartCadApp> {
         home: ViewerPage(
           recents: widget.recents,
           language: _language,
+          session: widget.session,
           startupFile: widget.startupFile,
         ),
       ),

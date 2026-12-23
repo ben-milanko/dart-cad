@@ -24,6 +24,8 @@ dependencies:
   # Its strings, for the print preview.
   dart_pdf_editor: ^16.6.0
   dart_pdf_printing: ^0.14.0
+  # The browser-style tabs of DartPDF.
+  dart_pdf_tabs: ^0.1.1
   desktop_drop: ^0.8.4
   file_selector: ^1.1.0
   # Localized message formatting (ICU plurals/select, NumberFormat) and the
