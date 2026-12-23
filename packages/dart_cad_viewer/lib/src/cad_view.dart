@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_ghost.dart';
 import 'cad_commands.dart' show GripCommand;
 import 'cad_l10n.dart';
 import 'cad_painter.dart';
@@ -129,7 +130,11 @@ class _Recording {
   /// The point of the drawing at the picture's origin.
   Offset origin = Offset.zero;
 
-  void dispose() => picture?.dispose();
+  void dispose() {
+    picture?.dispose();
+    picture = null;
+    _key = null;
+  }
 }
 
 class _CadViewState extends State<CadView> {
@@ -204,6 +209,7 @@ class _CadViewState extends State<CadView> {
     _content.dispose();
     _sheet.dispose();
     _selPicture?.dispose();
+    _ghost.dispose();
     _box.dispose();
     super.dispose();
   }
@@ -217,14 +223,25 @@ class _CadViewState extends State<CadView> {
   Color get _desk =>
       _c.darkBackground ? const Color(0xFF131519) : const Color(0xFFDFE2E6);
 
+  final _ghost = _Recording();
+
+  /// Records what the command has following the pointer.
+  void _ensureGhost() {
+    final ghost = _c.command?.ghost;
+    if (ghost == null || _c.lens != null) return _ghost.dispose();
+    _record(_ghost, ghost.flat, _c.scale, all: true);
+  }
+
   /// The picture of [list] in [into], for showing at [scale], and at
   /// [viewScale] on top when it is seen through a viewport of the sheet.
-  /// True when it was recorded anew.
+  /// With [all], layers that are off show too. True when it was recorded
+  /// anew.
   bool _record(
     _Recording into,
     CadDisplayList list,
     double scale, {
     double viewScale = 1,
+    bool all = false,
   }) {
     // Recorded per power-of-two zoom step: weighted lines never drop below
     // a pixel, and text too small or too large to draw is left out.
@@ -241,7 +258,7 @@ class _CadViewState extends State<CadView> {
     into.picture = CadPictureRecorder(
       displayList: list,
       origin: into.origin,
-      isLayerVisible: _c.isLayerVisible,
+      isLayerVisible: all ? (_) => true : _c.isLayerVisible,
       foreground: _c.darkBackground
           ? const Color(0xFFFFFFFF)
           : const Color(0xFF000000),
@@ -587,6 +604,7 @@ class _CadViewState extends State<CadView> {
           // Turned in space, what is under this shows the drawing.
           final turned = _c.lens != null;
           if (!turned) _ensurePictures();
+          _ensureGhost();
           return MouseRegion(
             cursor: _cursor,
             onEnter: (_) => _mouseInside = true,
@@ -691,6 +709,7 @@ class _CadViewState extends State<CadView> {
                           accent: widget.accentColor,
                           dark: _c.darkBackground,
                           selection: _selPicture,
+                          ghost: _ghost,
                           origin: _origin,
                           crosshair: () =>
                               (_mouseInside || _fingerOffset != Offset.zero) &&
@@ -751,10 +770,18 @@ class _OverlayPainter extends CustomPainter {
     required this.accent,
     required this.dark,
     required this.selection,
+    required this.ghost,
     required this.origin,
     required this.crosshair,
     this.textDirection = TextDirection.ltr,
-  }) : super(repaint: Listenable.merge([controller, controller.pointer, box]));
+  }) : super(
+         repaint: Listenable.merge([
+           controller,
+           controller.pointer,
+           box,
+           controller.command?.ghost,
+         ]),
+       );
 
   /// Direction of the labels' text. Only the text is shaped by it: the
   /// labels stay where the cursor geometry puts them in every language.
@@ -766,6 +793,9 @@ class _OverlayPainter extends CustomPainter {
   final Color accent;
   final bool dark;
   final ui.Picture? selection;
+
+  /// What follows the pointer, for the plan.
+  final _Recording ghost;
   final Offset origin;
   final bool Function() crosshair;
 
@@ -986,6 +1016,17 @@ class _OverlayPainter extends CustomPainter {
     }
     final cmd = c.command;
     if (cmd == null || cmd.selecting) return;
+    if (cmd.ghost case final g?) {
+      final by = cmd.ghostMatrix(at, pointer.height);
+      if (c.lens case final lens?) {
+        lens.paintGhost(canvas, g, by);
+      } else if (ghost.picture case final picture?) {
+        canvas.saveLayer(Offset.zero & size, Paint()..color = ghostTint);
+        _viewTransform(canvas, size, c, ghost.origin, by);
+        canvas.drawPicture(picture);
+        canvas.restore();
+      }
+    }
     final m = cmd.previewMatrix(at);
     final sel = selection;
     if (c.lens case final lens? when m != null) {

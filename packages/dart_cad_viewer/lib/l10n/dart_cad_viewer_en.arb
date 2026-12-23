@@ -428,6 +428,50 @@
   "@commandMove": {
     "description": "Modify command display name."
   },
+  "commandCut": "Cut",
+  "@commandCut": {
+    "description": "Name of the CUTCLIP command and its Undo label."
+  },
+  "commandCopyBase": "Copy with base point",
+  "@commandCopyBase": {
+    "description": "Name of the COPYBASE command, in menus: copies the selection to the clipboard, held by a point chosen first."
+  },
+  "commandPaste": "Paste",
+  "@commandPaste": {
+    "description": "Name of the PASTECLIP command and its Undo label."
+  },
+  "commandPasteOriginal": "Paste to original coordinates",
+  "@commandPasteOriginal": {
+    "description": "Name of the PASTEORIG command, in menus: pastes at the coordinates copied from."
+  },
+  "keywordOriginal": "Original",
+  "@keywordOriginal": {
+    "description": "Option of PASTECLIP: paste at the coordinates copied from."
+  },
+  "noteClipboardEmpty": "Nothing has been copied",
+  "@noteClipboardEmpty": {
+    "description": "Note when PASTECLIP has nothing to paste."
+  },
+  "helpCopyclip": "Copy objects to the clipboard",
+  "@helpCopyclip": {
+    "description": "Command help (COPYCLIP)."
+  },
+  "helpCutclip": "Move objects to the clipboard",
+  "@helpCutclip": {
+    "description": "Command help (CUTCLIP)."
+  },
+  "helpCopybase": "Copy objects to the clipboard, held by a base point",
+  "@helpCopybase": {
+    "description": "Command help (COPYBASE)."
+  },
+  "helpPasteclip": "Paste what was copied, at the pointer",
+  "@helpPasteclip": {
+    "description": "Command help (PASTECLIP)."
+  },
+  "helpPasteorig": "Paste what was copied, where it was",
+  "@helpPasteorig": {
+    "description": "Command help (PASTEORIG)."
+  },
   "commandCopy": "Copy",
   "@commandCopy": {
     "description": "Modify command display name."

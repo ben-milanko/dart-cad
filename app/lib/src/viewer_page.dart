@@ -168,7 +168,7 @@ class _ViewerPageState extends State<ViewerPage> {
   final _drawingMenu = GlobalKey<CadContextMenuState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
-  CadClipboard? _clipboard;
+  final _clipboard = ValueNotifier<CadClipboard?>(null);
 
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
@@ -205,6 +205,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _strip.dispose();
     _canvasFocus.dispose();
     _pageFocus.dispose();
+    _clipboard.dispose();
     _sheetTools.dispose();
     super.dispose();
   }
@@ -607,6 +608,7 @@ class _ViewerPageState extends State<ViewerPage> {
           darkBackground: _lastDrawing?.controller?.darkBackground ?? true,
           strings: cadL10n(context),
         )
+        ..clipboard = _clipboard
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
           for (final t in SheetTool.values) t.command: () => _sheetTool(t),
@@ -1621,53 +1623,32 @@ class _ViewerPageState extends State<ViewerPage> {
   void _copy() {
     final c = _controller;
     if (c == null || c.selection.isEmpty) return;
-    _clipboard = CadClipboard(c.drawing, c.selection);
+    _clipboard.value = CadClipboard(c.drawing, c.selection);
   }
 
   void _cut() {
     final clip = _controller?.cut(label: _l.cut);
-    if (clip != null) _clipboard = clip;
+    if (clip != null) _clipboard.value = clip;
+  }
+
+  void _copyBase() {
+    _controller?.runCommand('COPYBASE');
+    _focusCanvas();
   }
 
   void _find() {
     _controller?.openFind();
   }
 
-  /// Pastes the clipboard so its extents' lower-left corner lands at the
-  /// cursor (or in place when the cursor isn't over the drawing, or that is
-  /// seen from its edge).
+  /// Has what was copied follow the pointer, to be placed by a click. [at]
+  /// is where on the drawing the pointer is, when it was over a menu.
   void _paste({Offset? at}) {
     final c = _controller;
-    final clip = _clipboard;
-    if (c == null || clip == null) return;
-    if (c.pointer.value case final p?) {
-      at ??= c.lens == null ? p.world : _onDrawing(c, p.screen);
-    }
-    var dx = 0.0, dy = 0.0;
-    if (at != null) {
-      var minX = double.infinity, minY = double.infinity;
-      for (final e in clip.entities) {
-        for (final g in gripsOf(e)) {
-          if (g.x < minX) minX = g.x;
-          if (g.y < minY) minY = g.y;
-        }
-      }
-      if (minX.isFinite) {
-        dx = at.dx - minX;
-        dy = at.dy - minY;
-      }
-    }
-    c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
+    if (c == null || !c.editable || _clipboard.value == null) return;
+    c.runCommand('PASTECLIP');
+    if (at != null) c.hover(at);
+    _focusCanvas();
   }
-
-  /// The point of the drawing under [screen], or null where the drawing is
-  /// seen from its edge.
-  static Offset? _onDrawing(CadViewController c, Offset? screen) =>
-      screen == null
-      ? null
-      : c.lens == null
-      ? c.toWorld(screen)
-      : c.lens!.onPlane(screen, 0);
 
   /// Offers a snap for the next point only.
   void _snapMenu(Offset global) {
@@ -1699,11 +1680,9 @@ class _ViewerPageState extends State<ViewerPage> {
   void _contextMenu(Offset global) {
     final c = _controller, scene = _scene;
     if (c == null) return;
-    // Paste goes where the menu was opened, not where its item was clicked.
+    // What is pasted shows where the menu was opened until the pointer moves.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
-    final at = canvas == null
-        ? null
-        : _onDrawing(c, canvas.globalToLocal(global));
+    final at = canvas?.globalToLocal(global);
     final compact = MediaQuery.sizeOf(context).width < _compactWidth;
     _drawingMenu.currentState?.open(
       global,
@@ -1711,9 +1690,10 @@ class _ViewerPageState extends State<ViewerPage> {
         context: context,
         controller: c,
         scene: scene,
-        canPaste: _clipboard != null,
+        canPaste: _clipboard.value != null,
         onCut: _cut,
         onCopy: _copy,
+        onCopyBase: _copyBase,
         onPaste: () => _paste(at: at),
         onZoomExtents: () => _zoomExtents(c),
         onChangeView: _changeView,
@@ -2563,6 +2543,10 @@ class _ViewerPageState extends State<ViewerPage> {
             _controller?.selectAll(),
         const _DrawingKey(LogicalKeyboardKey.keyC, meta: true): _copy,
         const _DrawingKey(LogicalKeyboardKey.keyC, control: true): _copy,
+        const _DrawingKey(LogicalKeyboardKey.keyC, meta: true, shift: true):
+            _copyBase,
+        const _DrawingKey(LogicalKeyboardKey.keyC, control: true, shift: true):
+            _copyBase,
         const _DrawingKey(LogicalKeyboardKey.keyX, meta: true): _cut,
         const _DrawingKey(LogicalKeyboardKey.keyX, control: true): _cut,
         const SingleActivator(LogicalKeyboardKey.keyF, meta: true): _find,

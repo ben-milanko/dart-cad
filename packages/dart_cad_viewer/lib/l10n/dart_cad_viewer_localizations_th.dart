@@ -333,6 +333,39 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandMove => 'ย้าย';
 
   @override
+  String get commandCut => 'ตัด';
+
+  @override
+  String get commandCopyBase => 'คัดลอกพร้อมจุดฐาน';
+
+  @override
+  String get commandPaste => 'วาง';
+
+  @override
+  String get commandPasteOriginal => 'วางที่พิกัดเดิม';
+
+  @override
+  String get keywordOriginal => 'ตำแหน่งเดิม';
+
+  @override
+  String get noteClipboardEmpty => 'ยังไม่ได้คัดลอกอะไร';
+
+  @override
+  String get helpCopyclip => 'คัดลอกวัตถุไปยังคลิปบอร์ด';
+
+  @override
+  String get helpCutclip => 'ย้ายวัตถุไปยังคลิปบอร์ด';
+
+  @override
+  String get helpCopybase => 'คัดลอกวัตถุไปยังคลิปบอร์ดพร้อมจุดฐาน';
+
+  @override
+  String get helpPasteclip => 'วางสิ่งที่คัดลอกไว้ที่ตัวชี้';
+
+  @override
+  String get helpPasteorig => 'วางสิ่งที่คัดลอกไว้ที่ตำแหน่งเดิม';
+
+  @override
   String get commandCopy => 'คัดลอก';
 
   @override

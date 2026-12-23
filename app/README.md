@@ -158,7 +158,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   contents. Double-click text to edit it. With nothing selected it sets
   the layer new objects go on.
 - **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **cut, copy
-  and paste** Cmd/Ctrl+X, C and V (pastes at the cursor). While a text
+  and paste** Cmd/Ctrl+X, C and V (what is
+  pasted follows the cursor until a click places it; a 3D part becomes a
+  part of its own), **copy with a base point** Cmd/Ctrl+Shift+C. While a text
   field has focus these keys edit its text instead.
 
 ## Solids

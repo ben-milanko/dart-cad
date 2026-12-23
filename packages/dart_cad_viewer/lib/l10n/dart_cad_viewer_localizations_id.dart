@@ -334,6 +334,39 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandMove => 'Pindah';
 
   @override
+  String get commandCut => 'Potong';
+
+  @override
+  String get commandCopyBase => 'Salin dengan titik dasar';
+
+  @override
+  String get commandPaste => 'Tempel';
+
+  @override
+  String get commandPasteOriginal => 'Tempel ke koordinat asli';
+
+  @override
+  String get keywordOriginal => 'Asli';
+
+  @override
+  String get noteClipboardEmpty => 'Belum ada yang disalin';
+
+  @override
+  String get helpCopyclip => 'Salin objek ke papan klip';
+
+  @override
+  String get helpCutclip => 'Pindahkan objek ke papan klip';
+
+  @override
+  String get helpCopybase => 'Salin objek ke papan klip dengan titik dasar';
+
+  @override
+  String get helpPasteclip => 'Tempel yang disalin di penunjuk';
+
+  @override
+  String get helpPasteorig => 'Tempel yang disalin di tempat asalnya';
+
+  @override
   String get commandCopy => 'Salin';
 
   @override

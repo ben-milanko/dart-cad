@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
@@ -121,6 +122,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   void _drawingChanged() {
+    if (!identical(_ghost, drawing.command?.ghost)) _dropGhost();
     // Editing and hiding objects make another display list.
     if (_scene != null && !identical(_list, drawing.displayList)) {
       _scene = null;
@@ -410,6 +412,157 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     return out;
   }
 
+  // --- what follows the pointer ---
+
+  CadGhost? _ghost;
+  CadSceneRenderer? _ghostRenderer;
+
+  /// The picture of [_ghost], what it was drawn for, where it was on the
+  /// screen then, and where its middle was.
+  ({ui.Image image, Object key, Rect area, Offset middle})? _ghostShown;
+
+  /// A picture of it is being made.
+  bool _ghostBusy = false;
+
+  /// Pixels of the screen for each of the view.
+  double _ratio = 1;
+
+  void _dropGhost() {
+    _ghostShown?.image.dispose();
+    _ghostShown = null;
+    _ghostRenderer = null;
+    _ghost = null;
+  }
+
+  @override
+  void paintGhost(Canvas canvas, CadGhost ghost, CadMatrix by) {
+    if (!identical(ghost, _ghost)) {
+      _dropGhost();
+      _ghost = ghost;
+      _ghostRenderer = CadSceneRenderer(ghost.scene);
+    }
+    final box = ghost.scene.box((_) => true);
+    if (box == null || _size.isEmpty) return;
+    final (low, high) = box;
+    final o = ghost.scene.origin;
+    Offset at(CadVec3 p) => project(by.map(o + p));
+    final middle = at((low + high) * 0.5);
+    final corners = [
+      for (final x in [low.x, high.x])
+        for (final y in [low.y, high.y])
+          for (final z in [low.z, high.z]) at(CadVec3(x, y, z)),
+    ];
+    var area = Rect.fromPoints(corners.first, corners.last);
+    for (final p in corners) {
+      area = area.expandToInclude(Rect.fromCircle(center: p, radius: 3));
+    }
+    final view = Offset.zero & _size;
+    if (_perspective || area.overlaps(view)) {
+      // In a parallel view moving it doesn't change how it looks, so one
+      // picture does unless most of it is outside.
+      final fits =
+          !_perspective &&
+          area.width <= _size.width * 2 &&
+          area.height <= _size.height * 2;
+      if (!fits) area = view;
+      final c = _camera;
+      final key = (
+        (c.rightAxis, c.upAxis, c.scale, _style, drawing.darkBackground),
+        (by.a, by.b, by.d, by.e),
+        fits ? null : (by.tx, by.ty, by.tz, c.target, _eye, _size),
+      );
+      if (!_ghostBusy && key != _ghostShown?.key) {
+        _drawGhost(ghost, by, key, area, middle, fits ? 4e6 : 1.5e6);
+      }
+    }
+    if (_ghostShown case final shown?) {
+      final im = shown.image;
+      canvas.drawImageRect(
+        im,
+        Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble()),
+        shown.area.shift(middle - shown.middle),
+        Paint()
+          ..color = ghostTint
+          ..filterQuality = FilterQuality.medium,
+      );
+    }
+    // Its texts, which aren't in the picture, as boxes.
+    if (ghost.scene.texts.isEmpty) return;
+    final lines = <double>[];
+    _edges(
+      ghost.scene,
+      [for (final i in ghost.scene.texts) ghost.scene.items[i]],
+      by,
+      (ax, ay, bx, by) => lines.addAll([ax, ay, bx, by]),
+    );
+    canvas.drawRawPoints(
+      ui.PointMode.lines,
+      Float32List.fromList(lines),
+      Paint()..color = _foreground,
+    );
+  }
+
+  /// Makes a picture of [area] of the screen with at most [most] pixels.
+  void _drawGhost(
+    CadGhost ghost,
+    CadMatrix by,
+    Object key,
+    Rect area,
+    Offset middle,
+    double most,
+  ) {
+    final k = math.min(
+      math.max(2.0, _ratio),
+      math.sqrt(most / (area.width * area.height)),
+    );
+    final w = math.max(1, (area.width * k).ceil());
+    final h = math.max(1, (area.height * k).ceil());
+    final o = ghost.scene.origin;
+    final eye = _eye;
+    final picture = _ghostRenderer!.render(
+      CadMatrix.translation(-area.left * k, -area.top * k) *
+          _viewOf(_camera, k, o) *
+          CadMatrix.translation(-o.x, -o.y, -o.z) *
+          by *
+          CadMatrix.translation(o.x, o.y, o.z),
+      w,
+      h,
+      style: _style,
+      eye: eye == null ? null : eye * k,
+      colors: CadSceneColors(
+        foreground: _foreground.toARGB32() & 0xFFFFFF,
+        background: _background.toARGB32() & 0xFFFFFF,
+      ),
+      lineWidth: math.max(1, k.round()),
+    );
+    _ghostBusy = true;
+    ui.decodeImageFromPixels(picture.pixels, w, h, ui.PixelFormat.rgba8888, (
+      image,
+    ) {
+      _ghostBusy = false;
+      if (identical(ghost, _ghost)) {
+        _ghostShown?.image.dispose();
+        _ghostShown = (
+          image: image,
+          key: key,
+          area: Rect.fromLTWH(area.left, area.top, w / k, h / k),
+          middle: middle,
+        );
+      } else {
+        image.dispose();
+      }
+      // The latest one may have been waiting for this.
+      _ghost?.changed();
+    });
+  }
+
+  Color get _background => drawing.darkBackground
+      ? const Color(0xFF1E2127)
+      : const Color(0xFFFFFFFF);
+  Color get _foreground => drawing.darkBackground
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFF000000);
+
   @override
   double heightOf(CadEntity e, double x, double y) {
     if (e is CadInsert) return e.position.z;
@@ -683,6 +836,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   @override
   void dispose() {
     drawing.removeListener(_drawingChanged);
+    _dropGhost();
     super.dispose();
   }
 }
@@ -979,10 +1133,8 @@ class _CadSceneViewState extends State<CadSceneView>
     setState(() {});
   }
 
-  Color get _background =>
-      _d.darkBackground ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF);
-  Color get _foreground =>
-      _d.darkBackground ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+  Color get _background => _c._background;
+  Color get _foreground => _c._foreground;
   static const _accent = Color(0xFF4FA3FF);
 
   /// Finds out what is visible and selected, if that may have changed.
@@ -1397,7 +1549,7 @@ class _CadSceneViewState extends State<CadSceneView>
 
   @override
   Widget build(BuildContext context) {
-    _ratio = MediaQuery.devicePixelRatioOf(context);
+    _ratio = _c._ratio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         _size = box.biggest;

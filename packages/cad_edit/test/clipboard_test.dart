@@ -165,6 +165,86 @@ void main() {
     expect(define.blocks, isEmpty);
   });
 
+  group('parts', () {
+    CadBlock part(String name, String id, [String data = '']) =>
+        CadBlock(name, entities: [line(p0)], source: '"$id" $data');
+    (List<CadEntity>, CadDefinitions) paste(CadDrawing from, CadDrawing to) =>
+        CadClipboard(from, from.modelSpace).pasteInto(to, designs: _Designs());
+    String nameOf(CadEntity e) => (e as CadInsert).block;
+
+    test('a copy becomes a part of its own, once for all its references', () {
+      final d = drawing(
+        [insert('PART1'), insert('part1'), insert('Tray')],
+        [part('PART1', 'a', 'x'), part('PART2', 'b'), part('Tray', 'c')],
+      );
+      final (es, define) = paste(d, d);
+      expect(es.map(nameOf), ['PART3', 'PART3', 'Tray_2']);
+      expect(
+        [for (final b in define.blocks) (b.name, b.source)],
+        [('PART3', '"new1" x'), ('Tray_2', '"new2" ')],
+      );
+      expect(define.blocks.first.entities, hasLength(1));
+    });
+
+    test('is the same part again once the original is gone', () {
+      final d = drawing([insert('PART1')], [part('PART1', 'a')]);
+      final clip = CadClipboard(d, d.modelSpace.toList());
+      d.modelSpace.clear();
+      final (es, define) = clip.pasteInto(d, designs: _Designs());
+      expect(nameOf(es.single), 'PART1');
+      expect(define.blocks, isEmpty);
+    });
+
+    test('comes along where another part has its name', () {
+      final from = drawing([insert('PART1')], [part('PART1', 'a')]);
+      final to = drawing([insert('PART1')], [part('PART1', 'b')]);
+      final (es, define) = paste(from, to);
+      expect(nameOf(es.single), 'PART2');
+      expect(define.blocks.single.source, '"a" ', reason: 'keeps its id');
+    });
+
+    test('with an id the drawing has gets another, also in what names it', () {
+      final from = drawing(
+        [insert('Rack')],
+        [
+          CadBlock('Rack', entities: [insert('PART1')], source: '"r" "a"'),
+          part('PART1', 'a', 'changed'),
+        ],
+      );
+      final to = drawing([insert('PART1')], [part('PART1', 'a')]);
+      final (es, define) = paste(from, to);
+      expect(nameOf(es.single), 'Rack');
+      final added = {for (final b in define.blocks) b.name: b};
+      expect(added['PART2']!.source, '"new1" changed');
+      expect(added['Rack']!.source, '"r" "new1"');
+      expect(nameOf(added['Rack']!.entities.single), 'PART2');
+    });
+
+    test('in a block is shared as the block is', () {
+      final d = drawing(
+        [insert('Rack')],
+        [
+          CadBlock('Rack', entities: [insert('PART1')]),
+          part('PART1', 'a'),
+        ],
+      );
+      final (es, define) = paste(d, d);
+      expect(nameOf(es.single), 'Rack');
+      expect(define.blocks, isEmpty);
+    });
+
+    test("another program's solid, with a name of its kind", () {
+      final d = drawing(
+        [insert('*U1')],
+        [CadBlock('*U1', readSurfaces: () => const [])],
+      );
+      final (es, define) = paste(d, d);
+      expect(nameOf(es.single), isNot('*U1'));
+      expect(nameOf(es.single), startsWith('*U'));
+      expect(define.blocks.single.hasSurfaces, isTrue);
+    });
+  });
+
   test('a block erased since the copy comes back', () {
     final d = drawing([insert('*D1')], [CadBlock('*D1')]);
     final clip = CadClipboard(d, d.modelSpace);
@@ -238,4 +318,25 @@ void main() {
     s.undo();
     expect(s.dirty, isFalse);
   });
+}
+
+/// Sources here are the id in quotes, and whatever else.
+class _Designs extends CadDesigns {
+  int _made = 0;
+
+  @override
+  bool isPart(CadBlock block) =>
+      block.hasSurfaces || block.source != null && block.name != 'Rack';
+
+  @override
+  String? idOf(String source) => source.split('"')[1];
+
+  @override
+  String newId() => 'new${++_made}';
+
+  @override
+  String withIds(String source, Map<String, String> ids) => ids.entries.fold(
+    source,
+    (s, id) => s.replaceAll('"${id.key}"', '"${id.value}"'),
+  );
 }
