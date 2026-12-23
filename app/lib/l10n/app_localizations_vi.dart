@@ -33,7 +33,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 và V8, STEP, SAT, PDF';
 
   @override
   String get recentFiles => 'Gần đây';
@@ -154,7 +155,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Không phải tệp DWG, DXF, DGN, STEP hoặc PDF';
+  String get notADrawing => 'Không phải tệp DWG, DXF, DGN, STEP, SAT hoặc PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -167,7 +168,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Thả tệp DWG, DXF, DGN, STEP hoặc PDF để mở';
+  String get dropToOpen => 'Thả tệp DWG, DXF, DGN, STEP, SAT hoặc PDF để mở';
 
   @override
   String get info => 'Thông tin';
@@ -2542,10 +2543,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get solidSquareEnd => 'Vuông góc ở đỉnh';
 
   @override
-  String get stepAdd => 'Thêm tệp STEP';
+  String get stepAdd => 'Thêm tệp STEP/SAT';
 
   @override
-  String get stepFileType => 'Tệp STEP';
+  String get stepFileType => 'Tệp STEP/SAT';
 
   @override
   String get blockNameTaken => 'Đã có khối mang tên đó.';

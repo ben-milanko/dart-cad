@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// Start screen hint on phones: the formats the app reads. Keep the format names.
   ///
   /// In en, this message translates to:
-  /// **'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF'**
+  /// **'DWG R13–2018, DXF, DGN V7 and V8, STEP, SAT, PDF'**
   String get supportedFormats;
 
   /// Heading of the recent files list.
@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// Reason a file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'Not a DWG, DXF, DGN, STEP or PDF file'**
+  /// **'Not a DWG, DXF, DGN, STEP, SAT or PDF file'**
   String get notADrawing;
 
   /// Error banner; error is a system message.
@@ -365,7 +365,7 @@ abstract class AppLocalizations {
   /// Shown while a file is dragged over the window.
   ///
   /// In en, this message translates to:
-  /// **'Drop a DWG, DXF, DGN, STEP or PDF file to open it'**
+  /// **'Drop a DWG, DXF, DGN, STEP, SAT or PDF file to open it'**
   String get dropToOpen;
 
   /// Button on the error banner: opens drawing info.
@@ -4460,16 +4460,16 @@ abstract class AppLocalizations {
   /// **'Square at the top'**
   String get solidSquareEnd;
 
-  /// Tool that adds the 3D parts in a STEP file to the open drawing, and the label of the undo step
+  /// Tool that adds the 3D parts in a STEP or SAT file to the open drawing, and the label of the undo step
   ///
   /// In en, this message translates to:
-  /// **'Add a STEP file'**
+  /// **'Add a STEP or SAT file'**
   String get stepAdd;
 
-  /// Names the file type in the open dialog for STEP files, a format for 3D parts
+  /// Names the file type in the open dialog for STEP and SAT files, two formats for 3D parts
   ///
   /// In en, this message translates to:
-  /// **'STEP files'**
+  /// **'STEP and SAT files'**
   String get stepFileType;
 
   /// Error when renaming a block with 3D parts in it from the parts list to the name of another block
