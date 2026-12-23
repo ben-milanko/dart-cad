@@ -2681,4 +2681,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get devTools => 'Geliştirici araçları';
+
+  @override
+  String sheetBody(int number) {
+    return 'Birleştirilmiş katı $number';
+  }
 }

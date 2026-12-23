@@ -755,5 +755,6 @@
   "threadPitch": "पिच",
   "threadWhole": "पूरी लंबाई",
   "threadRemove": "चूड़ी हटाएँ",
-  "devTools": "डेवलपर टूल"
+  "devTools": "डेवलपर टूल",
+  "sheetBody": "जुड़ा ठोस {number}"
 }

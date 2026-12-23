@@ -755,5 +755,6 @@
   "threadPitch": "ระยะพิตช์",
   "threadWhole": "ตลอดความยาว",
   "threadRemove": "ลบเกลียว",
-  "devTools": "เครื่องมือสำหรับนักพัฒนา"
+  "devTools": "เครื่องมือสำหรับนักพัฒนา",
+  "sheetBody": "ของแข็งที่เชื่อม {number}"
 }

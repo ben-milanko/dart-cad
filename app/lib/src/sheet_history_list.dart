@@ -270,6 +270,7 @@ abstract final class SheetStepLook {
     FormShape(form: SheetBead()) => Icons.water_outlined,
     FormShape() => Icons.album_outlined,
     CutShape() => Icons.content_cut,
+    BodyShape() => Icons.view_in_ar_outlined,
     UnfoldShape() => Icons.unfold_more,
     OtherShape() => Icons.extension_outlined,
   };
@@ -306,7 +307,10 @@ abstract final class SheetStepLook {
         '${number.format(length)} × ${number.format(width)}',
       FormShape(form: final SheetBead bead) =>
         '${number.format(bead.length)} × ${number.format(bead.width)}',
-      CutShape(:final cut) => solidKindName(context, cut.solid.kind),
+      CutShape(cut: SheetCut(:final solid)) ||
+      BodyShape(
+        body: SheetBody(:final solid),
+      ) => solidKindName(context, solid.kind),
       UnfoldShape() || OtherShape() => null,
     };
   }
@@ -332,6 +336,7 @@ String sheetStepName(
     FormShape(form: SheetBead()) => l.sheetBead(n),
     FormShape() => l.sheetStamp(n),
     CutShape() => l.sheetCut(n),
+    BodyShape() => l.sheetBody(n),
     UnfoldShape() => l.sheetFlat,
     OtherShape(:final type) => type,
   };

@@ -2942,6 +2942,10 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5878,6 +5882,10 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8814,4 +8822,8 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
 }

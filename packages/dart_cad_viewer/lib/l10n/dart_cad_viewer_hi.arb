@@ -837,5 +837,6 @@
   "noteXrefNotRead": "{name} की फ़ाइल पढ़ी नहीं गई है।",
   "keywordReload": "फिर से लोड करें",
   "keywordDetach": "अलग करें",
-  "keywordBind": "मिलाएँ"
+  "keywordBind": "मिलाएँ",
+  "noteSheetJoinAlone": "ठोस एक बार में एक ही शीट मेटल पार्ट से जोड़े जाते हैं। बाकी पार्ट छोड़ दिए गए।"
 }

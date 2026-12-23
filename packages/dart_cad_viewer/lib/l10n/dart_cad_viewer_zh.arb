@@ -837,5 +837,6 @@
   "noteXrefNotRead": "尚未读取 {name} 的文件。",
   "keywordReload": "重新加载",
   "keywordDetach": "拆离",
-  "keywordBind": "绑定"
+  "keywordBind": "绑定",
+  "noteSheetJoinAlone": "实体一次只能与一个钣金件合并。其他零件已忽略。"
 }

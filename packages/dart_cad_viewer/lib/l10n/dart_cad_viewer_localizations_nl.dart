@@ -2962,4 +2962,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Inbinden';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten.';
 }

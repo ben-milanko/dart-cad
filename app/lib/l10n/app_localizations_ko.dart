@@ -2624,4 +2624,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get devTools => '개발자 도구';
+
+  @override
+  String sheetBody(int number) {
+    return '결합된 솔리드 $number';
+  }
 }

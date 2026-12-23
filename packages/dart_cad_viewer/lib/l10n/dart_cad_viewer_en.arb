@@ -3848,5 +3848,9 @@
   "keywordBind": "Bind",
   "@keywordBind": {
     "description": "Command option: make an external reference a normal block of the drawing."
+  },
+  "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out.",
+  "@noteSheetJoinAlone": {
+    "description": "Note when more than one sheet metal part was picked to join solids to."
   }
 }

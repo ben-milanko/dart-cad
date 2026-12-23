@@ -2696,4 +2696,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get devTools => 'Entwicklertools';
+
+  @override
+  String sheetBody(int number) {
+    return 'Verbundener Körper $number';
+  }
 }

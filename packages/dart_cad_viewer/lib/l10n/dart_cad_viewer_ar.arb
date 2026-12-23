@@ -837,5 +837,6 @@
   "noteXrefNotRead": "لم يُقرأ ملف {name}.",
   "keywordReload": "إعادة التحميل",
   "keywordDetach": "فصل",
-  "keywordBind": "دمج"
+  "keywordBind": "دمج",
+  "noteSheetJoinAlone": "تُدمج المجسمات مع قطعة صفائح معدنية واحدة في كل مرة. تم استبعاد القطع الأخرى."
 }

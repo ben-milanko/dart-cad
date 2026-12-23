@@ -755,5 +755,6 @@
   "threadPitch": "Skok",
   "threadWhole": "Cała długość",
   "threadRemove": "Usuń gwint",
-  "devTools": "Narzędzia deweloperskie"
+  "devTools": "Narzędzia deweloperskie",
+  "sheetBody": "Dołączona bryła {number}"
 }

@@ -2684,4 +2684,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get devTools => 'Hulpprogramma’s voor ontwikkelaars';
+
+  @override
+  String sheetBody(int number) {
+    return 'Verbonden volume $number';
+  }
 }

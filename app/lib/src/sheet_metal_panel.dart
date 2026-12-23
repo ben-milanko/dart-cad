@@ -221,13 +221,14 @@ class SheetMetalPanel extends StatelessWidget {
                     size: name,
                   ),
               ],
-              CutShape(:final cut) => solidFields(
+              CutShape(cut: SheetCut(:final solid)) ||
+              BodyShape(body: SheetBody(:final solid)) => solidFields(
                 context,
-                cut.solid,
+                solid,
                 (label, name, value) => field(
                   label,
                   value,
-                  (v) => m.updateCut(cut.solid.withNumber(name, v)),
+                  (v) => m.updateSolid(solid.withNumber(name, v)),
                   key: step.id,
                   size: name,
                 ),

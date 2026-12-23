@@ -837,5 +837,6 @@
   "noteXrefNotRead": "Die Datei von {name} wurde nicht gelesen.",
   "keywordReload": "Neu laden",
   "keywordDetach": "Lösen",
-  "keywordBind": "Binden"
+  "keywordBind": "Binden",
+  "noteSheetJoinAlone": "Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen."
 }

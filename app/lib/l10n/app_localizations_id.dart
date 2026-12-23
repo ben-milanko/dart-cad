@@ -2672,4 +2672,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get devTools => 'Alat pengembang';
+
+  @override
+  String sheetBody(int number) {
+    return 'Solid gabungan $number';
+  }
 }

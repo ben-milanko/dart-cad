@@ -755,5 +755,6 @@
   "threadPitch": "螺距",
   "threadWhole": "全長",
   "threadRemove": "移除螺紋",
-  "devTools": "開發人員工具"
+  "devTools": "開發人員工具",
+  "sheetBody": "合併實體 {number}"
 }

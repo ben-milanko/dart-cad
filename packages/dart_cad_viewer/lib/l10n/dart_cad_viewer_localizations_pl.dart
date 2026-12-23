@@ -2931,4 +2931,8 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Zwiąż';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Bryły łączy się z jedną częścią blaszaną naraz. Pozostałe części pominięto.';
 }

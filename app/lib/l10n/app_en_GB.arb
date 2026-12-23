@@ -755,5 +755,6 @@
   "threadPitch": "Pitch",
   "threadWhole": "Whole length",
   "threadRemove": "Remove thread",
-  "devTools": "Developer tools"
+  "devTools": "Developer tools",
+  "sheetBody": "Joined solid {number}"
 }

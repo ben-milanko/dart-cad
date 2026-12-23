@@ -755,5 +755,6 @@
   "threadPitch": "الخطوة",
   "threadWhole": "الطول كاملاً",
   "threadRemove": "إزالة السن اللولبي",
-  "devTools": "أدوات المطوّر"
+  "devTools": "أدوات المطوّر",
+  "sheetBody": "مجسم مدمج {number}"
 }

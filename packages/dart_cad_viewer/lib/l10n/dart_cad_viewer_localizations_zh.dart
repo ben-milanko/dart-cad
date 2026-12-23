@@ -2797,6 +2797,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => '绑定';
+
+  @override
+  String get noteSheetJoinAlone => '实体一次只能与一个钣金件合并。其他零件已忽略。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5588,4 +5591,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordBind => '併入';
+
+  @override
+  String get noteSheetJoinAlone => '實體一次只能與一個鈑金件合併。其他零件已略過。';
 }

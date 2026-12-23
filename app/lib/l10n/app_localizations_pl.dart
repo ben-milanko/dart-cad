@@ -2713,4 +2713,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get devTools => 'Narzędzia deweloperskie';
+
+  @override
+  String sheetBody(int number) {
+    return 'Dołączona bryła $number';
+  }
 }
