@@ -66,10 +66,6 @@
       }
     }
   },
-  "discardBodyUntitled": "This drawing has changes that haven't been saved.",
-  "@discardBodyUntitled": {
-    "description": "Body of the unsaved changes dialog for a drawing with no name."
-  },
   "discard": "Discard",
   "@discard": {
     "description": "Button: drop unsaved changes."
@@ -298,10 +294,6 @@
   "layersTab": "Layers",
   "@layersTab": {
     "description": "Side panel tab and tooltip of the layers button on phones."
-  },
-  "closeDrawing": "Close drawing",
-  "@closeDrawing": {
-    "description": "Tooltip of the close button."
   },
   "zoomOut": "Zoom out (−)",
   "@zoomOut": {
@@ -2308,6 +2300,90 @@
   "@solidSketchHint": {
     "description": "Hint in the empty sketch that a solid is made from"
   },
+  "closeTab": "Close tab",
+  "@closeTab": {
+    "description": "Tooltip of a document tab's close button, and in the menu a right-click on the tab opens."
+  },
+  "closeOtherTabs": "Close other tabs",
+  "@closeOtherTabs": {
+    "description": "In the menu of a document tab: closes every tab but this one."
+  },
+  "closeTabsToRight": "Close tabs to the right",
+  "@closeTabsToRight": {
+    "description": "In the menu of a document tab: closes the tabs after this one."
+  },
+  "closeAllTabs": "Close all tabs",
+  "@closeAllTabs": {
+    "description": "In the menu of a document tab: closes every tab."
+  },
+  "sortTabsByName": "Sort tabs by name",
+  "@sortTabsByName": {
+    "description": "In the menu of a document tab: puts the tabs in order of file name."
+  },
+  "viewAllTabs": "View all tabs",
+  "@viewAllTabs": {
+    "description": "Tooltip of the button at the end of the tabs that shows them all with pictures."
+  },
+  "openTabs": "Open tabs",
+  "@openTabs": {
+    "description": "Tooltip of the button with the number of open tabs on phones."
+  },
+  "tabs": "Tabs",
+  "@tabs": {
+    "description": "Heading of the view of all open tabs."
+  },
+  "selectTabs": "Select tabs",
+  "@selectTabs": {
+    "description": "Tooltip in the view of all tabs: starts selecting several."
+  },
+  "searchTabs": "Search tabs",
+  "@searchTabs": {
+    "description": "Hint in the search field of the view of all tabs."
+  },
+  "clearTabSearch": "Clear search",
+  "@clearTabSearch": {
+    "description": "Tooltip of the button that clears that search field."
+  },
+  "noMatchingTabs": "No matching tabs",
+  "@noMatchingTabs": {
+    "description": "Shown when no tab matches the search."
+  },
+  "closeSelectedTabs": "Close selected",
+  "@closeSelectedTabs": {
+    "description": "Tooltip in the view of all tabs: closes the selected ones."
+  },
+  "tabsOpenCount": "{count} open",
+  "@tabsOpenCount": {
+    "description": "Below the view of all tabs: how many are open.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "saveCopies": "Save copies",
+  "@saveCopies": {
+    "description": "Tooltip in the view of all tabs: saves a copy of each selected document in a folder."
+  },
+  "discardMany": "{count, plural, =1{A document has unsaved changes.} other{{count} documents have unsaved changes.}}",
+  "@discardMany": {
+    "description": "Asked when closing several documents with unsaved changes at once.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "showInFolder": "Show in folder",
+  "@showInFolder": {
+    "description": "In the menu of a document tab: shows its file in Finder or the file manager."
+  },
+  "couldNotShowInFolder": "Could not show the file in its folder.",
+  "@couldNotShowInFolder": {
+    "description": "Shown when that failed."
+  },
   "sheetAddBend": "Add bend",
   "@sheetAddBend": {
     "description": "Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks."
@@ -2332,5 +2408,49 @@
   "partSaveFile": "Save to a part file…",
   "@partSaveFile": {
     "description": "Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing."
+  },
+  "dockLeft": "Dock left",
+  "@dockLeft": {
+    "description": "Menu item on a panel's title: docks it to the left side of the window."
+  },
+  "dockRight": "Dock right",
+  "@dockRight": {
+    "description": "Menu item on a panel's title: docks it to the right side of the window."
+  },
+  "dockTop": "Dock at top",
+  "@dockTop": {
+    "description": "Menu item on a panel's title: docks it along the top, below the toolbar."
+  },
+  "dockBottom": "Dock at bottom",
+  "@dockBottom": {
+    "description": "Menu item on a panel's title: docks it along the bottom of the window."
+  },
+  "dockFloat": "Float",
+  "@dockFloat": {
+    "description": "Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing."
+  },
+  "dockCollapse": "Collapse",
+  "@dockCollapse": {
+    "description": "Button and menu item: shrinks a panel to its title."
+  },
+  "dockExpand": "Expand",
+  "@dockExpand": {
+    "description": "Button and menu item: shows a panel again that was shrunk to its title."
+  },
+  "dockReset": "Reset panel layout",
+  "@dockReset": {
+    "description": "Menu item: puts every panel back where it was at first."
+  },
+  "panels": "Panels",
+  "@panels": {
+    "description": "Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide."
+  },
+  "commandLinePanel": "Command line",
+  "@commandLinePanel": {
+    "description": "Name of the panel where commands are typed."
+  },
+  "solidThroughAll": "Through all",
+  "@solidThroughAll": {
+    "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
   }
 }

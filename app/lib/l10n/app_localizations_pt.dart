@@ -59,10 +59,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Este desenho tem alterações que não foram salvas.';
-
-  @override
   String get discard => 'Descartar';
 
   @override
@@ -212,9 +208,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get layersTab => 'Camadas';
-
-  @override
-  String get closeDrawing => 'Fechar desenho';
 
   @override
   String get zoomOut => 'Reduzir zoom (−)';
@@ -1799,6 +1792,79 @@ class AppLocalizationsPt extends AppLocalizations {
   String get solidSketchHint => 'Desenhe um ou mais contornos fechados.';
 
   @override
+  String get closeTab => 'Fechar aba';
+
+  @override
+  String get closeOtherTabs => 'Fechar as outras';
+
+  @override
+  String get closeTabsToRight => 'Fechar abas à direita';
+
+  @override
+  String get closeAllTabs => 'Fechar tudo';
+
+  @override
+  String get sortTabsByName => 'Ordenar abas por nome';
+
+  @override
+  String get viewAllTabs => 'Ver todas as abas';
+
+  @override
+  String get openTabs => 'Abas abertas';
+
+  @override
+  String get tabs => 'Abas';
+
+  @override
+  String get selectTabs => 'Selecionar abas';
+
+  @override
+  String get searchTabs => 'Pesquisar abas';
+
+  @override
+  String get clearTabSearch => 'Limpar pesquisa';
+
+  @override
+  String get noMatchingTabs => 'Nenhuma aba correspondente';
+
+  @override
+  String get closeSelectedTabs => 'Fechar selecionadas';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString abertas';
+  }
+
+  @override
+  String get saveCopies => 'Salvar cópias';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documentos têm alterações não salvas.',
+      one: 'Um documento tem alterações não salvas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Mostrar na pasta';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Não foi possível mostrar o arquivo na pasta.';
+
+  @override
   String get sheetAddBend => 'Adicionar dobra';
 
   @override
@@ -1814,4 +1880,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Salvar em um arquivo de peça…';
+
+  @override
+  String get dockLeft => 'Encaixar à esquerda';
+
+  @override
+  String get dockRight => 'Encaixar à direita';
+
+  @override
+  String get dockTop => 'Encaixar na parte superior';
+
+  @override
+  String get dockBottom => 'Encaixar na parte inferior';
+
+  @override
+  String get dockFloat => 'Tornar flutuante';
+
+  @override
+  String get dockCollapse => 'Recolher';
+
+  @override
+  String get dockExpand => 'Expandir';
+
+  @override
+  String get dockReset => 'Redefinir layout dos painéis';
+
+  @override
+  String get panels => 'Painéis';
+
+  @override
+  String get commandLinePanel => 'Linha de comando';
+
+  @override
+  String get solidThroughAll => 'Através de tudo';
 }
