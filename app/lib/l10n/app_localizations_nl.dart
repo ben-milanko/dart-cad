@@ -2506,4 +2506,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP-bestanden';
+
+  @override
+  String get blockNameTaken => 'Er is al een blok met die naam.';
 }

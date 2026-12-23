@@ -701,5 +701,6 @@
   "solidSquareStart": "Square at the bottom",
   "solidSquareEnd": "Square at the top",
   "stepAdd": "Add a STEP file",
-  "stepFileType": "STEP files"
+  "stepFileType": "STEP files",
+  "blockNameTaken": "There is already a block with that name."
 }

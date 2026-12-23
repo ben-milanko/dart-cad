@@ -701,5 +701,6 @@
   "solidSquareStart": "ตั้งฉากที่ด้านล่าง",
   "solidSquareEnd": "ตั้งฉากที่ด้านบน",
   "stepAdd": "เพิ่มไฟล์ STEP",
-  "stepFileType": "ไฟล์ STEP"
+  "stepFileType": "ไฟล์ STEP",
+  "blockNameTaken": "มีบล็อกชื่อนี้อยู่แล้ว"
 }

@@ -701,5 +701,6 @@
   "solidSquareStart": "下端を直角に",
   "solidSquareEnd": "上端を直角に",
   "stepAdd": "STEP ファイルを追加",
-  "stepFileType": "STEP ファイル"
+  "stepFileType": "STEP ファイル",
+  "blockNameTaken": "その名前のブロックは既にあります。"
 }

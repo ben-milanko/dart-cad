@@ -3231,5 +3231,9 @@
   "stepFileType": "STEP files",
   "@stepFileType": {
     "description": "Names the file type in the open dialog for STEP files, a format for 3D parts"
+  },
+  "blockNameTaken": "There is already a block with that name.",
+  "@blockNameTaken": {
+    "description": "Error when renaming a block with 3D parts in it from the parts list to the name of another block"
   }
 }
