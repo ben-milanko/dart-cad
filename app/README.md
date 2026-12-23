@@ -6,10 +6,11 @@ Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 
 ## Parts from other programs
 
-STEP files (.step and .stp) open like a drawing, in the 3D view and in
-millimetres: each part is a block, and assemblies keep their structure, names
-and colours. Import > Add a STEP file (`STEPIMPORT`) puts them in the open
-drawing instead, in its units. Parts that are sheet metal can be changed
+STEP files (.step and .stp) and ACIS files (.sat, .sab, .smt and .smb) open
+like a drawing, in the 3D view and in millimetres: each part is a block, and
+assemblies keep their structure, names and colours. Import > Add a STEP or SAT
+file (`STEPIMPORT`, `ACISIN`) puts them in the open drawing instead, in its
+units. Parts that are sheet metal can be changed
 with a double-click. Of others there is only the shape. What can't be read
 is left out, and the command line says so.
 

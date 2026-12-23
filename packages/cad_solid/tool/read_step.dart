@@ -1,5 +1,6 @@
-// Prints what is read from STEP files: parts, size, volume, whether they are
-// closed, and what was left out. Usage: dart run tool/read_step.dart a.step...
+// Prints what is read from STEP and SAT files: parts, size, volume, whether
+// they are closed, and what was left out.
+// Usage: dart run tool/read_step.dart a.step b.sat...
 import 'dart:io';
 
 import 'package:cad_model/cad_model.dart';
@@ -8,7 +9,8 @@ import 'package:cad_solid/cad_solid.dart';
 void main(List<String> files) {
   for (final f in files) {
     final watch = Stopwatch()..start();
-    final d = readStep(File(f).readAsBytesSync());
+    final bytes = File(f).readAsBytesSync();
+    final d = isSat(bytes) ? readSat(bytes) : readStep(bytes);
     final read = watch.elapsedMilliseconds;
     stdout.writeln(
       '$f: ${d.blocks.length} blocks, ${d.modelSpace.length} placed, $read ms',

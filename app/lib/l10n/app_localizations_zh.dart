@@ -33,7 +33,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、SAT、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -151,7 +151,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF、DGN、STEP 或 PDF 文件';
+  String get notADrawing => '不是 DWG、DXF、DGN、STEP、SAT 或 PDF 文件';
 
   @override
   String couldNotRead(String name, String error) {
@@ -164,7 +164,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP 或 PDF 文件以打开';
+  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP、SAT 或 PDF 文件以打开';
 
   @override
   String get info => '信息';
@@ -2496,10 +2496,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get solidSquareEnd => '顶部垂直';
 
   @override
-  String get stepAdd => '添加 STEP 文件';
+  String get stepAdd => '添加 STEP/SAT 文件';
 
   @override
-  String get stepFileType => 'STEP 文件';
+  String get stepFileType => 'STEP/SAT 文件';
 
   @override
   String get blockNameTaken => '已有同名的块。';
@@ -2663,7 +2663,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、SAT、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -2781,7 +2781,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF、DGN、STEP 或 PDF 檔案';
+  String get notADrawing => '不是 DWG、DXF、DGN、STEP、SAT 或 PDF 檔案';
 
   @override
   String couldNotRead(String name, String error) {
@@ -2794,7 +2794,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP 或 PDF 檔案以開啟';
+  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP、SAT 或 PDF 檔案以開啟';
 
   @override
   String get info => '資訊';
@@ -5126,10 +5126,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get solidSquareEnd => '頂部垂直';
 
   @override
-  String get stepAdd => '加入 STEP 檔案';
+  String get stepAdd => '加入 STEP/SAT 檔案';
 
   @override
-  String get stepFileType => 'STEP 檔案';
+  String get stepFileType => 'STEP/SAT 檔案';
 
   @override
   String get blockNameTaken => '已有同名的圖塊。';
