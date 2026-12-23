@@ -661,5 +661,8 @@
   "historyNoMatch": "Geen onderdeel of stap komt overeen.",
   "historyEditPart": "Onderdeel bewerken",
   "historyHide": "Verbergen",
-  "historyShow": "Tonen"
+  "historyShow": "Tonen",
+  "scanAdd": "3D-scan toevoegen",
+  "scanFileType": "3D-scans",
+  "ribbonScans": "3D-scans"
 }

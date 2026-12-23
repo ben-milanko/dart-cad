@@ -2405,4 +2405,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyShow => 'Pokaż';
+
+  @override
+  String get scanAdd => 'Dodaj skan 3D';
+
+  @override
+  String get scanFileType => 'Skany 3D';
+
+  @override
+  String get ribbonScans => 'Skany 3D';
 }

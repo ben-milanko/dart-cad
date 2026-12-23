@@ -2312,6 +2312,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get historyShow => '显示';
+
+  @override
+  String get scanAdd => '添加三维扫描';
+
+  @override
+  String get scanFileType => '三维扫描';
+
+  @override
+  String get ribbonScans => '三维扫描';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4618,4 +4627,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get historyShow => '顯示';
+
+  @override
+  String get scanAdd => '加入 3D 掃描';
+
+  @override
+  String get scanFileType => '3D 掃描';
+
+  @override
+  String get ribbonScans => '3D 掃描';
 }

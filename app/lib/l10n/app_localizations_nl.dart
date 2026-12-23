@@ -2379,4 +2379,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get historyShow => 'Tonen';
+
+  @override
+  String get scanAdd => '3D-scan toevoegen';
+
+  @override
+  String get scanFileType => '3D-scans';
+
+  @override
+  String get ribbonScans => '3D-scans';
 }

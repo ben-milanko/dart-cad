@@ -922,6 +922,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       'NEWWINDOW': ?_openWindow,
       'NEWVIEW': _newView,
       for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
+      for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
       for (final n in ['PLOT', 'PRINT']) n: _print,
       for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
       for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
@@ -2532,10 +2533,10 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         final CadDrawing drawing;
         if (scanFormatOf(name) != null) {
           if (!mounted) return;
-          final scan = await openScanDrawing(context, name, bytes);
+          final scan = await askScan(context, name, bytes);
           if (!mounted || !_tabs.contains(tab)) return;
           if (scan == null) return _notOpened(tab);
-          drawing = scan;
+          drawing = scanDrawing(name, scan.$1, scan.$2);
         } else {
           drawing = await openCadDrawing(
             bytes,
@@ -2800,6 +2801,69 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     }
     if (file == null || !mounted) return;
     _addFiles([_pickedTab(file)..importInto = into]);
+  }
+
+  /// Adds a 3D scan to the open drawing.
+  Future<void> _addScan() async {
+    final c = _controller;
+    if (c == null) return;
+    final XFile? file;
+    try {
+      file = await openFile(
+        acceptedTypeGroups: [
+          XTypeGroup(
+            label: _l.scanFileType,
+            extensions: [
+              ...scanExtensions,
+              if (defaultTargetPlatform == TargetPlatform.linux)
+                for (final e in scanExtensions) e.toUpperCase(),
+            ],
+            uniformTypeIdentifiers: const ['public.data'],
+          ),
+        ],
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
+      return;
+    }
+    if (file == null) return;
+    final name = file.name;
+    final (CadScan, CadScanSetup)? read;
+    try {
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      read = await askScan(context, name, bytes);
+    } on CadOpenException catch (e) {
+      if (mounted) setState(() => _error = _l.openFailed(name, e.message));
+      return;
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotRead(name, '$e'));
+      return;
+    }
+    if (read == null || !mounted || _controller != c) return;
+    if (c.command != null) c.cancel();
+    c.space = const CadModelSpace();
+    final (insert, define) = scanInsert(
+      c.drawing,
+      name,
+      read.$1,
+      read.$2,
+      used: c.displayList.bounds,
+    );
+    c.session.change(
+      c.entities,
+      add: [insert],
+      define: define,
+      label: _l.scanAdd,
+    );
+    // To move it where it belongs.
+    c.select([insert]);
+    if (_scene == null) {
+      _openScene();
+    } else {
+      c.zoomExtents();
+    }
+    _focusCanvas();
   }
 
   /// Writes the pictures imported from PDFs beside a DXF at [path], which

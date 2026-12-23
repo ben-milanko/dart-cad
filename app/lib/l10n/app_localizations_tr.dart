@@ -2373,4 +2373,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get historyShow => 'Göster';
+
+  @override
+  String get scanAdd => '3B tarama ekle';
+
+  @override
+  String get scanFileType => '3B taramalar';
+
+  @override
+  String get ribbonScans => '3B taramalar';
 }

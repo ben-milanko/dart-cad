@@ -2341,4 +2341,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get historyShow => 'แสดง';
+
+  @override
+  String get scanAdd => 'เพิ่มสแกน 3 มิติ';
+
+  @override
+  String get scanFileType => 'สแกน 3 มิติ';
+
+  @override
+  String get ribbonScans => 'สแกน 3 มิติ';
 }

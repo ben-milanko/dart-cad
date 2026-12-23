@@ -661,5 +661,8 @@
   "historyNoMatch": "Tidak ada komponen atau langkah yang cocok.",
   "historyEditPart": "Edit komponen",
   "historyHide": "Sembunyikan",
-  "historyShow": "Tampilkan"
+  "historyShow": "Tampilkan",
+  "scanAdd": "Tambah pindaian 3D",
+  "scanFileType": "Pindaian 3D",
+  "ribbonScans": "Pindaian 3D"
 }

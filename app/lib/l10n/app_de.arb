@@ -661,5 +661,8 @@
   "historyNoMatch": "Kein Teil oder Schritt passt.",
   "historyEditPart": "Teil bearbeiten",
   "historyHide": "Ausblenden",
-  "historyShow": "Einblenden"
+  "historyShow": "Einblenden",
+  "scanAdd": "3D-Scan hinzufügen",
+  "scanFileType": "3D-Scans",
+  "ribbonScans": "3D-Scans"
 }

@@ -18,6 +18,7 @@ import 'cad_l10n.dart';
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
+import 'cad_scans.dart' show surfaceOf;
 import 'sums.dart';
 
 /// Which space of the drawing is shown.
@@ -1427,6 +1428,16 @@ class CadViewController extends ChangeNotifier {
             if (first) height = z;
           }
         }
+      }
+    } else if (hit?.item.primitive is CadScanSkin && first && !off) {
+      // On the surface, and not on the one point that is nearest.
+      final on = surfaceOf(hit!)?.$1 ?? hit.point;
+      if (only == null ? osnapOn : only == CadOsnapMode.nearest) {
+        (snap, mode) = (Offset(on.x, on.y), CadOsnapMode.nearest);
+        mark = lens.project(on);
+        height = on.z;
+      } else if (from == null) {
+        height = on.z;
       }
     } else if (hit?.normal case final n?
         when first && from == null && n.z.abs() > 0.999) {

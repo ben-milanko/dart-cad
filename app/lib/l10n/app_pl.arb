@@ -661,5 +661,8 @@
   "historyNoMatch": "Żadna część ani krok nie pasuje.",
   "historyEditPart": "Edytuj część",
   "historyHide": "Ukryj",
-  "historyShow": "Pokaż"
+  "historyShow": "Pokaż",
+  "scanAdd": "Dodaj skan 3D",
+  "scanFileType": "Skany 3D",
+  "ribbonScans": "Skany 3D"
 }

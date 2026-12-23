@@ -2384,4 +2384,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyShow => 'Mostra';
+
+  @override
+  String get scanAdd => 'Aggiungi una scansione 3D';
+
+  @override
+  String get scanFileType => 'Scansioni 3D';
+
+  @override
+  String get ribbonScans => 'Scansioni 3D';
 }

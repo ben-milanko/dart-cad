@@ -661,5 +661,8 @@
   "historyNoMatch": "لا توجد قطعة أو خطوة مطابقة.",
   "historyEditPart": "تعديل القطعة",
   "historyHide": "إخفاء",
-  "historyShow": "إظهار"
+  "historyShow": "إظهار",
+  "scanAdd": "إضافة مسح ثلاثي الأبعاد",
+  "scanFileType": "عمليات المسح ثلاثية الأبعاد",
+  "ribbonScans": "عمليات المسح ثلاثية الأبعاد"
 }

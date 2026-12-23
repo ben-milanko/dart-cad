@@ -661,5 +661,8 @@
   "historyNoMatch": "कोई पुर्ज़ा या चरण मेल नहीं खाता।",
   "historyEditPart": "पुर्ज़ा संपादित करें",
   "historyHide": "छिपाएँ",
-  "historyShow": "दिखाएँ"
+  "historyShow": "दिखाएँ",
+  "scanAdd": "3D स्कैन जोड़ें",
+  "scanFileType": "3D स्कैन",
+  "ribbonScans": "3D स्कैन"
 }

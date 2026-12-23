@@ -2373,6 +2373,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4740,6 +4749,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7107,4 +7125,13 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get historyShow => 'Show';
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
