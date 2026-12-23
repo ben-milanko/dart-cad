@@ -610,5 +610,9 @@
   "ribbonReset": "Standarda sıfırla",
   "theme": "Tema",
   "themeLight": "Açık",
-  "themeDark": "Koyu"
+  "themeDark": "Koyu",
+  "namedSizes": "Adlandırılmış ölçüler",
+  "namedSizesHint": "Bir ölçü sayı, ad veya width / 2 - 1.5 gibi bir formül olabilir. Burada değiştirin, onu kullanan her şey uyum sağlar.",
+  "namedSizesFormula": "Ölçü veya formül",
+  "namedSizesValue": "Değer"
 }

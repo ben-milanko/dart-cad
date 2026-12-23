@@ -610,5 +610,9 @@
   "ribbonReset": "Kembalikan ke standar",
   "theme": "Tema",
   "themeLight": "Terang",
-  "themeDark": "Gelap"
+  "themeDark": "Gelap",
+  "namedSizes": "Ukuran bernama",
+  "namedSizesHint": "Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.",
+  "namedSizesFormula": "Ukuran atau rumus",
+  "namedSizesValue": "Nilai"
 }

@@ -2145,6 +2145,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeDark => '深色';
+
+  @override
+  String get namedSizes => '命名尺寸';
+
+  @override
+  String get namedSizesHint =>
+      '尺寸可以是数字、名称或公式，例如 width / 2 - 1.5。在此处更改后，所有使用它的地方都会随之更改。';
+
+  @override
+  String get namedSizesFormula => '尺寸或公式';
+
+  @override
+  String get namedSizesValue => '值';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4284,4 +4297,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get themeDark => '深色';
+
+  @override
+  String get namedSizes => '命名尺寸';
+
+  @override
+  String get namedSizesHint =>
+      '尺寸可以是數字、名稱或公式，例如 width / 2 - 1.5。在此處變更後，所有使用它的地方都會隨之變更。';
+
+  @override
+  String get namedSizesFormula => '尺寸或公式';
+
+  @override
+  String get namedSizesValue => '值';
 }

@@ -2195,4 +2195,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get themeDark => 'Gelap';
+
+  @override
+  String get namedSizes => 'Ukuran bernama';
+
+  @override
+  String get namedSizesHint =>
+      'Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.';
+
+  @override
+  String get namedSizesFormula => 'Ukuran atau rumus';
+
+  @override
+  String get namedSizesValue => 'Nilai';
 }

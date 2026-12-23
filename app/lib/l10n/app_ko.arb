@@ -610,5 +610,9 @@
   "ribbonReset": "기본값으로 되돌리기",
   "theme": "테마",
   "themeLight": "밝게",
-  "themeDark": "어둡게"
+  "themeDark": "어둡게",
+  "namedSizes": "이름 있는 치수",
+  "namedSizesHint": "치수는 숫자, 이름 또는 width / 2 - 1.5 같은 수식일 수 있습니다. 여기서 바꾸면 이를 사용하는 모든 곳이 함께 바뀝니다.",
+  "namedSizesFormula": "치수 또는 수식",
+  "namedSizesValue": "값"
 }

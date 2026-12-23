@@ -610,5 +610,9 @@
   "ribbonReset": "標準に戻す",
   "theme": "テーマ",
   "themeLight": "ライト",
-  "themeDark": "ダーク"
+  "themeDark": "ダーク",
+  "namedSizes": "名前付き寸法",
+  "namedSizesHint": "寸法には数値、名前、または width / 2 - 1.5 のような式を使えます。ここで変更すると、使っている箇所すべてに反映されます。",
+  "namedSizesFormula": "寸法または式",
+  "namedSizesValue": "値"
 }
