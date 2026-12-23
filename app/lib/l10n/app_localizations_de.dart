@@ -31,7 +31,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 und V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 und V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Zuletzt verwendet';
@@ -153,7 +153,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Keine DWG-, DXF-, DGN- oder PDF-Datei';
+  String get notADrawing => 'Keine DWG-, DXF-, DGN-, STEP- oder PDF-Datei';
 
   @override
   String couldNotRead(String name, String error) {
@@ -167,7 +167,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'DWG-, DXF-, DGN- oder PDF-Datei zum Öffnen hier ablegen';
+      'DWG-, DXF-, DGN-, STEP- oder PDF-Datei zum Öffnen hier ablegen';
 
   @override
   String get info => 'Info';
@@ -912,6 +912,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Biegungsende';
+
+  @override
+  String get sheetMeasureInside => 'Innenflächen';
+
+  @override
+  String get sheetBendOffset => 'Versatz';
+
+  @override
+  String get sheetEdgeOptions => 'Kantenoptionen';
+
+  @override
+  String get sheetAddEdge => 'Weitere Kante biegen';
 
   @override
   String sheetHole(int number) {
@@ -2497,4 +2509,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'Oben rechtwinklig';
+
+  @override
+  String get stepAdd => 'STEP-Datei hinzufügen';
+
+  @override
+  String get stepFileType => 'STEP-Dateien';
 }
