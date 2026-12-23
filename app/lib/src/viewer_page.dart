@@ -1680,6 +1680,8 @@ class _ViewerPageState extends State<ViewerPage>
     if (editing.use(t)) return;
     final name = PartEditingBar.partName(m.source.name, editing.part!);
     switch (t) {
+      case SheetTool.sketch when !m.canSketch():
+        return;
       case SheetTool.sketch:
         return _sketchHere(editing);
       case SheetTool.flat:
