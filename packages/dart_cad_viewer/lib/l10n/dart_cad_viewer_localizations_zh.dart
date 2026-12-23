@@ -1960,41 +1960,38 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get noteSheetAlone => '钣金件一次只能切割一个。其他零件已略过。';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => '对齐扫描';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign => '将三维扫描调平、摆正并归零';
 
   @override
-  String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+  String get promptScanLevel => '单击要调平的地面或其他表面，或按 Enter 跳过';
 
   @override
-  String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+  String get promptScanSquare => '单击要与 X、Y 对正的墙或侧面，或按 Enter 跳过';
 
   @override
-  String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+  String get promptScanZero => '单击要放在 X 0, Y 0 的点，或按 Enter 结束';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => '正在查找地面和墙…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => '自动';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => '请在三维视图中单击三维扫描';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => '那里没有找到平面';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright => '那是水平面。请单击直立的物体。';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return '表面间距 $length';
   }
 }
 
@@ -3948,4 +3945,39 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetAlone => '鈑金件一次只能切割一個。其他零件已略過。';
+
+  @override
+  String get commandScanAlign => '對齊掃描';
+
+  @override
+  String get helpScanAlign => '將 3D 掃描調平、擺正並歸零';
+
+  @override
+  String get promptScanLevel => '按一下要調平的地面或其他表面，或按 Enter 略過';
+
+  @override
+  String get promptScanSquare => '按一下要與 X、Y 對正的牆或側面，或按 Enter 略過';
+
+  @override
+  String get promptScanZero => '按一下要放在 X 0, Y 0 的點，或按 Enter 結束';
+
+  @override
+  String get promptScanLooking => '正在尋找地面和牆…';
+
+  @override
+  String get keywordAutomatic => '自動';
+
+  @override
+  String get noteNeedsScan => '請在 3D 檢視中按一下 3D 掃描';
+
+  @override
+  String get noteScanNotFlat => '那裡找不到平面';
+
+  @override
+  String get noteScanNotUpright => '那是水平面。請按一下直立的物體。';
+
+  @override
+  String measureGap(String length) {
+    return '表面間距 $length';
+  }
 }

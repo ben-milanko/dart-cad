@@ -2067,40 +2067,43 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'La lamiera si taglia una parte alla volta. Le altre parti sono state escluse.';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'Allinea scansione';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign =>
+      'Mettere una scansione 3D in piano, in squadra e a zero';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'Fare clic sul pavimento o su un’altra superficie da mettere in piano, o premere Invio per saltare';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'Fare clic su una parete o un lato da mettere in squadra con X e Y, o premere Invio per saltare';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'Fare clic sul punto da portare a X 0, Y 0, o premere Invio per terminare';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'Ricerca del pavimento e delle pareti…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'Automatico';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'Fare clic su una scansione 3D, nella vista 3D';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat =>
+      'Nessuna superficie piana trovata in quel punto';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright =>
+      'Questa è orizzontale. Fare clic su qualcosa di verticale.';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'Tra le superfici $length';
   }
 }

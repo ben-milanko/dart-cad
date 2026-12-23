@@ -1963,40 +1963,37 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get noteSheetAlone => '板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'スキャンを整列';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign => '3Dスキャンを水平・直角にして原点に合わせる';
 
   @override
-  String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+  String get promptScanLevel => '水平にする床などの面をクリック、またはEnterでスキップ';
 
   @override
-  String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+  String get promptScanSquare => 'XとYに揃える壁や側面をクリック、またはEnterでスキップ';
 
   @override
-  String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+  String get promptScanZero => 'X 0, Y 0に置く点をクリック、またはEnterで終了';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => '床と壁を探しています…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => '自動';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => '3Dビューで3Dスキャンをクリックしてください';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'そこに平らな面は見つかりません';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright => 'それは水平な面です。垂直なものをクリックしてください。';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return '面の間隔 $length';
   }
 }

@@ -2063,40 +2063,42 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
       'A chapa é cortada uma peça de cada vez. As outras peças foram ignoradas.';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'Alinhar digitalização';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign =>
+      'Nivelar uma digitalização 3D, colocá-la em esquadro e no zero';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'Clique no piso ou em outra superfície para nivelar, ou pressione Enter para pular';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'Clique em uma parede ou lado para alinhar com X e Y, ou pressione Enter para pular';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'Clique no ponto que ficará em X 0, Y 0, ou pressione Enter para terminar';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'Procurando o piso e as paredes…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'Automático';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'Clique em uma digitalização 3D, na vista 3D';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'Nenhuma superfície plana encontrada ali';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright =>
+      'Isso é horizontal. Clique em algo vertical.';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'Entre superfícies $length';
   }
 }

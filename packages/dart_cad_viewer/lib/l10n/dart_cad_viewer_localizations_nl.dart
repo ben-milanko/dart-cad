@@ -2055,40 +2055,41 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
       'Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen.';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'Scan uitlijnen';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign => 'Een 3D-scan waterpas, haaks en op nul zetten';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'Klik op de vloer of een ander vlak om waterpas te zetten, of druk op Enter om over te slaan';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'Klik op een muur of zijkant om haaks op X en Y te zetten, of druk op Enter om over te slaan';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'Klik op het punt voor X 0, Y 0, of druk op Enter om te stoppen';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'Vloer en muren zoeken…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'Automatisch';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'Klik op een 3D-scan, in de 3D-weergave';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'Daar is geen vlak oppervlak gevonden';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright =>
+      'Dat ligt horizontaal. Klik op iets dat rechtop staat.';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'Tussen de vlakken $length';
   }
 }

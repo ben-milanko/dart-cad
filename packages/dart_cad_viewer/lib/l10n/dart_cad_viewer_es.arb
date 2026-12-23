@@ -587,5 +587,16 @@
   "showAllLayers": "Mostrar todas las capas",
   "hideAllLayers": "Ocultar todas las capas",
   "promptPartsToCutFrom": "Seleccione sólidos o una pieza de chapa de los que cortar (Intro al terminar)",
-  "noteSheetAlone": "La chapa se corta pieza a pieza. Las demás piezas se han omitido."
+  "noteSheetAlone": "La chapa se corta pieza a pieza. Las demás piezas se han omitido.",
+  "commandScanAlign": "Alinear escaneo",
+  "helpScanAlign": "Nivelar un escaneo 3D, ponerlo a escuadra y en el cero",
+  "promptScanLevel": "Haga clic en el suelo u otra superficie para nivelarla, o pulse Intro para omitir",
+  "promptScanSquare": "Haga clic en una pared o un lado para ponerlo a escuadra con X e Y, o pulse Intro para omitir",
+  "promptScanZero": "Haga clic en el punto que irá en X 0, Y 0, o pulse Intro para terminar",
+  "promptScanLooking": "Buscando el suelo y las paredes…",
+  "keywordAutomatic": "Automático",
+  "noteNeedsScan": "Haga clic en un escaneo 3D, en la vista 3D",
+  "noteScanNotFlat": "No se encontró ninguna superficie plana ahí",
+  "noteScanNotUpright": "Eso es horizontal. Haga clic en algo vertical.",
+  "measureGap": "Entre superficies {length}"
 }
