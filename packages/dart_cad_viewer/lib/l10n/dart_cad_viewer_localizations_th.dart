@@ -1822,4 +1822,83 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'ไม่มีวงกลมแบบนั้นที่สัมผัสวัตถุเหล่านี้';
+
+  @override
+  String get commandExtrude => 'ดันยืด';
+
+  @override
+  String get commandRevolve => 'หมุนรอบแกน';
+
+  @override
+  String get commandSweep => 'กวาดตามเส้นทาง';
+
+  @override
+  String get commandLoft => 'ลอฟต์';
+
+  @override
+  String get helpExtrude => 'สร้างรูปทรงตันโดยยกเส้นรอบรูปขึ้น';
+
+  @override
+  String get helpRevolve => 'สร้างรูปทรงตันโดยหมุนเส้นรอบรูปรอบแกน';
+
+  @override
+  String get helpSweep => 'สร้างรูปทรงตันโดยพาเส้นรอบรูปไปตามเส้นทาง';
+
+  @override
+  String get helpLoft => 'สร้างรูปทรงตันระหว่างเส้นรอบรูปที่อยู่ซ้อนกัน';
+
+  @override
+  String get keywordTaper => 'ความเรียว';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'ระบุความสูงของการดันยืด <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'ระบุมุมเรียว <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'ระบุจุดเริ่มต้นของแกน';
+
+  @override
+  String get promptAxisEnd => 'ระบุจุดสิ้นสุดของแกน';
+
+  @override
+  String get promptAxisObject => 'เลือกเส้นตรงเป็นแกน';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'ระบุมุมการหมุนรอบแกน <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'เลือกเส้นทางการกวาด';
+
+  @override
+  String get notePathUnsupported =>
+      'เส้นทางเป็นเส้นตรง ส่วนโค้ง วงกลม หรือโพลีไลน์ 2D ได้';
+
+  @override
+  String get promptLoftSection =>
+      'เลือกเส้นรอบรูปปิดจากล่างขึ้นบน (กด Enter เมื่อเสร็จ)';
+
+  @override
+  String get promptLoftTip => 'ระบุจุดที่รูปทรงตันสิ้นสุด';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'ระบุความสูงของเส้นรอบรูปที่ $number เหนืออันก่อนหน้า <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'ต้องมีเส้นรอบรูปปิด: วงกลม โพลีไลน์ปิด หรือเส้นตรงและส่วนโค้งที่ต่อกัน';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'สร้างรูปทรงตันไม่ได้: $reason';
+  }
 }

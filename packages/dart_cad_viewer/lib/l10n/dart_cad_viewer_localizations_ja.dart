@@ -1800,4 +1800,81 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'これらのオブジェクトに接する円はありません。';
+
+  @override
+  String get commandExtrude => '押し出し';
+
+  @override
+  String get commandRevolve => '回転体';
+
+  @override
+  String get commandSweep => 'スイープ';
+
+  @override
+  String get commandLoft => 'ロフト';
+
+  @override
+  String get helpExtrude => '輪郭を持ち上げてソリッドを作成';
+
+  @override
+  String get helpRevolve => '輪郭を軸の周りに回転してソリッドを作成';
+
+  @override
+  String get helpSweep => '輪郭をパスに沿って動かしてソリッドを作成';
+
+  @override
+  String get helpLoft => '上下に重なる輪郭の間にソリッドを作成';
+
+  @override
+  String get keywordTaper => 'テーパ';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return '押し出しの高さを指定 <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'テーパ角度を指定 <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => '軸の始点を指定';
+
+  @override
+  String get promptAxisEnd => '軸の終点を指定';
+
+  @override
+  String get promptAxisObject => '軸にする線分を選択';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return '回転体の角度を指定 <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'スイープのパスを選択';
+
+  @override
+  String get notePathUnsupported => 'パスには線分、円弧、円、2D ポリラインを使用できます。';
+
+  @override
+  String get promptLoftSection => '閉じた輪郭を下から順に選択（終わったら Enter）';
+
+  @override
+  String get promptLoftTip => 'ソリッドが終わる点を指定';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return '前の輪郭から輪郭 $number までの高さを指定 <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      '閉じた輪郭が必要です。円、閉じたポリライン、またはつながった線分と円弧を選択してください。';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'ソリッドを作成できません: $reason';
+  }
 }
