@@ -1,4 +1,5 @@
-// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWEDIT and FLATSHOT.
+// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWDETAIL, VIEWEDIT and
+// FLATSHOT.
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -262,6 +263,90 @@ void main() {
       _type(c, ['']);
       expect(c.command, isNull);
       expect(_views(c), hasLength(1));
+    });
+  });
+
+  group('VIEWDETAIL', () {
+    test('a circle on a view at a larger scale', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', 'O', 'T', 'S', '1:2', '0,-200', '']);
+      c.select([_views(c).single]);
+      _type(c, ['VIEWDETAIL']);
+      expect(c.commandPrompt, 'Specify center of the detail');
+      expect(c.commandInput('5'), isFalse);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      // The middle of the hole.
+      _type(c, ['-7.5,-200']);
+      expect(c.command!.preview(const Offset(-7.5, -190)), hasLength(1));
+      expect(c.command!.ghost, isNull);
+      expect(c.command!.readout(Offset.zero), isNull);
+      _type(c, ['4']);
+      expect(c.command!.base, isNull);
+      expect(c.command!.readout(Offset.zero), '1:1');
+      c.hover(c.toScreen(const Offset(100, -200)));
+      expect(c.command!.ghost!.entities, isNotEmpty);
+      _type(c, ['S', '', 'S', '5:1', '100,-200']);
+      expect(c.command, isNull);
+      final [_, detail, mark] = _views(c);
+      expect(detail.position, const CadVec3(100, -200));
+      expect(detail.scale.x, 5);
+      final v = _view(c, detail);
+      expect(
+        (v.look.origin - const CadVec3(15, 20, 15)).length,
+        lessThan(1e-9),
+      );
+      expect(v.detail, closeTo(8, 1e-9));
+      // Only the hole, and the circle round it.
+      expect(_size(c, detail), _is(80, 80));
+      expect(_on(c, detail, DrawingView.visibleLayer), 1);
+      expect(mark.position, const CadVec3(0, -200));
+      expect(mark.scale.x, 0.5);
+      // Letters are as high on both.
+      double letters(CadInsert i) =>
+          i.scale.x *
+          c.drawing.block(i.block)!.entities.whereType<CadText>().single.height;
+      expect(letters(mark), closeTo(letters(detail), 1e-9));
+      c.undo();
+      expect(_views(c), hasLength(1));
+    });
+
+    test('of a section on a sheet, and at another scale later', () {
+      final c = _ctl()..newLayout();
+      _type(c, ['VIEWBASE', 'O', 'T', 'S', '1:1', '100,100', '']);
+      c.select([_views(c).single]);
+      _type(c, ['VIEWSECTION', '50,100', '150,100', '100,40']);
+      final section = _views(c)[1];
+      c.select([section]);
+      _type(c, ['VIEWDETAIL', '100,40', '106,40', '200,40']);
+      final detail = _views(c)[3];
+      expect(detail.scale.x, closeTo(2 * section.scale.x, 1e-9));
+      final v = _view(c, detail);
+      expect(v.label, 'B');
+      expect(v.cut, hasLength(2));
+      expect(_on(c, detail, DrawingView.hatchLayer), greaterThan(0));
+      String title() => c.drawing
+          .block(detail.block)!
+          .entities
+          .whereType<CadText>()
+          .single
+          .text;
+      expect(title(), 'B (2:1)');
+      c.select([detail]);
+      _type(c, ['VIEWEDIT', 'S', '5:1', '']);
+      expect(title(), 'B (5:1)');
+    });
+
+    test('of a view that is clicked, or of none', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', '0,-200', '']);
+      c.clearSelection();
+      _type(c, ['VIEWDETAIL']);
+      expect(c.commandPrompt, 'Select a 2D view');
+      c.tapAt(c.toScreen(const Offset(-30, -200)));
+      _type(c, ['0,-200', '0,-200']);
+      expect(c.commandPrompt, 'Specify radius of the detail');
+      _type(c, ['']);
+      expect(c.command, isNull);
     });
   });
 
