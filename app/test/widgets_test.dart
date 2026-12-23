@@ -177,7 +177,7 @@ void main() {
   });
 
   testWidgets('main starts the app', (t) async {
-    await t.runAsync(app.main);
+    await t.runAsync(() => app.main([]));
     await t.pump();
     expect(find.text('Open drawing'), findsOneWidget);
   });
