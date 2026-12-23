@@ -2271,4 +2271,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newView => 'عرض جديد للرسم';
+
+  @override
+  String partEditing(String name) {
+    return 'تحرير $name';
+  }
 }

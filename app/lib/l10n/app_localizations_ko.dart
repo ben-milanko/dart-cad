@@ -2183,4 +2183,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get newView => '이 도면의 새 보기';
+
+  @override
+  String partEditing(String name) {
+    return '$name 편집 중';
+  }
 }

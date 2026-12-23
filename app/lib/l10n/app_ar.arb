@@ -619,5 +619,6 @@
   "sheetSectionV": "على شكل V",
   "moveToNewWindow": "نقل إلى نافذة جديدة",
   "newWindow": "نافذة جديدة",
-  "newView": "عرض جديد للرسم"
+  "newView": "عرض جديد للرسم",
+  "partEditing": "تحرير {name}"
 }

@@ -2245,4 +2245,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newView => 'Neue Ansicht der Zeichnung';
+
+  @override
+  String partEditing(String name) {
+    return '$name wird bearbeitet';
+  }
 }

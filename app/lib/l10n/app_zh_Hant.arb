@@ -619,5 +619,6 @@
   "sheetSectionV": "V 形",
   "moveToNewWindow": "移至新視窗",
   "newWindow": "新增視窗",
-  "newView": "此圖面的新檢視"
+  "newView": "此圖面的新檢視",
+  "partEditing": "正在編輯 {name}"
 }

@@ -619,5 +619,6 @@
   "sheetSectionV": "W kształcie V",
   "moveToNewWindow": "Przenieś do nowego okna",
   "newWindow": "Nowe okno",
-  "newView": "Nowy widok tego rysunku"
+  "newView": "Nowy widok tego rysunku",
+  "partEditing": "Edycja: {name}"
 }

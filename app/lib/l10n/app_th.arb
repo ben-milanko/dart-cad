@@ -619,5 +619,6 @@
   "sheetSectionV": "รูปตัว V",
   "moveToNewWindow": "ย้ายไปยังหน้าต่างใหม่",
   "newWindow": "หน้าต่างใหม่",
-  "newView": "มุมมองใหม่ของแบบนี้"
+  "newView": "มุมมองใหม่ของแบบนี้",
+  "partEditing": "กำลังแก้ไข {name}"
 }

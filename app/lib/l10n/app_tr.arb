@@ -619,5 +619,6 @@
   "sheetSectionV": "V biçimli",
   "moveToNewWindow": "Yeni pencereye taşı",
   "newWindow": "Yeni pencere",
-  "newView": "Bu çizimin yeni görünümü"
+  "newView": "Bu çizimin yeni görünümü",
+  "partEditing": "{name} düzenleniyor"
 }

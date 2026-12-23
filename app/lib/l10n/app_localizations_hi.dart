@@ -2232,4 +2232,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newView => 'इस ड्रॉइंग का नया दृश्य';
+
+  @override
+  String partEditing(String name) {
+    return '$name का संपादन';
+  }
 }

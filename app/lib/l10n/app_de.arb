@@ -619,5 +619,6 @@
   "sheetSectionV": "V-förmig",
   "moveToNewWindow": "In neues Fenster verschieben",
   "newWindow": "Neues Fenster",
-  "newView": "Neue Ansicht der Zeichnung"
+  "newView": "Neue Ansicht der Zeichnung",
+  "partEditing": "{name} wird bearbeitet"
 }

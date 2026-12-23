@@ -619,5 +619,6 @@
   "sheetSectionV": "V 字形",
   "moveToNewWindow": "新しいウィンドウに移動",
   "newWindow": "新しいウィンドウ",
-  "newView": "この図面の新しいビュー"
+  "newView": "この図面の新しいビュー",
+  "partEditing": "{name} を編集中"
 }
