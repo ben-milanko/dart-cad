@@ -626,5 +626,17 @@
   "keywordZaxis": "Z 軸",
   "keywordFree": "自由",
   "keywordView": "ビュー",
-  "keywordPolar": "円形状"
+  "keywordPolar": "円形状",
+  "commandScanSlice": "スキャンを切断",
+  "helpScanSlice": "3Dスキャンを切断して線、円弧、円にする",
+  "promptScanSlice": "切断する高さでスキャンをクリック、または高さを入力",
+  "promptScanSliceFrom": "垂直な切断面が通る点をクリック",
+  "promptScanSliceTo": "垂直な切断面の2点目をクリック",
+  "promptScanThickness": "使う点の層の厚さを入力、またはEnterで自動",
+  "promptScanCutting": "線と円弧を探しています…",
+  "keywordUpright": "垂直",
+  "keywordLevel": "水平",
+  "keywordThickness": "厚さ",
+  "noteScanNothingCut": "そこに線は見つかりません。別の高さか場所を試してください。",
+  "noteScanCut": "画層 Scan slice に輪郭を{count}個作図しました"
 }

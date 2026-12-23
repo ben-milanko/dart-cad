@@ -113,12 +113,16 @@ class CadPointer {
     this.mark,
     this.height = 0,
     this.spot,
+    this.aim,
     this.held,
     this.handle,
   });
 
   /// What a click measures, when measuring in space.
   final CadMeasureSpot? spot;
+
+  /// The point a click gives a command that picks surfaces.
+  final CadVec3? aim;
 
   /// The handle on the selection under the pointer.
   final CadHandle? handle;
@@ -2095,6 +2099,15 @@ class CadViewController extends ChangeNotifier {
         screen: screen,
         height: at?.z ?? 0,
         spot: spot,
+      );
+    }
+    if (lens != null && (_command?.picksSurface ?? false)) {
+      final at = lens.pick(screen, reach: pickRadius)?.point;
+      return CadPointer(
+        at == null ? toWorld(screen) : Offset(at.x, at.y),
+        screen: screen,
+        height: at?.z ?? 0,
+        aim: at,
       );
     }
     if (_wantsPoint) {

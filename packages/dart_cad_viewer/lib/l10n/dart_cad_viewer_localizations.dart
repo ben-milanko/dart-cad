@@ -3898,6 +3898,78 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Polar'**
   String get keywordPolar;
+
+  /// Undo label for SCANSLICE, which draws what a plane cuts a 3D scan in
+  ///
+  /// In en, this message translates to:
+  /// **'Slice scan'**
+  String get commandScanSlice;
+
+  /// Description of the SCANSLICE command in the command list
+  ///
+  /// In en, this message translates to:
+  /// **'Cut a 3D scan into lines, arcs and circles'**
+  String get helpScanSlice;
+
+  /// SCANSLICE prompt: a level cut
+  ///
+  /// In en, this message translates to:
+  /// **'Click the scan at the height to cut it, or type the height'**
+  String get promptScanSlice;
+
+  /// SCANSLICE prompt: first point of a vertical cut
+  ///
+  /// In en, this message translates to:
+  /// **'Click a point the upright cut goes through'**
+  String get promptScanSliceFrom;
+
+  /// SCANSLICE prompt: second point of a vertical cut
+  ///
+  /// In en, this message translates to:
+  /// **'Click a second point for the upright cut'**
+  String get promptScanSliceTo;
+
+  /// SCANSLICE prompt, for a scan made of points only
+  ///
+  /// In en, this message translates to:
+  /// **'Type how thick a slice of points to use, or press Enter for automatic'**
+  String get promptScanThickness;
+
+  /// SCANSLICE prompt while it works
+  ///
+  /// In en, this message translates to:
+  /// **'Finding lines and arcs…'**
+  String get promptScanCutting;
+
+  /// Command option label (SCANSLICE): a vertical cut. The English first letter U still selects it.
+  ///
+  /// In en, this message translates to:
+  /// **'Upright'**
+  String get keywordUpright;
+
+  /// Command option label (SCANSLICE): a horizontal cut. The English first letter L still selects it.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get keywordLevel;
+
+  /// Command option label (SCANSLICE): how thick a slice of points counts. The English first letter T still selects it.
+  ///
+  /// In en, this message translates to:
+  /// **'Thickness'**
+  String get keywordThickness;
+
+  /// Command line note after SCANSLICE found nothing to draw
+  ///
+  /// In en, this message translates to:
+  /// **'No lines found there. Try another height or place.'**
+  String get noteScanNothingCut;
+
+  /// Command line note after SCANSLICE. Scan slice is the name of a layer and stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice'**
+  String noteScanCut(int count);
 }
 
 class _DartCadViewerLocalizationsDelegate
