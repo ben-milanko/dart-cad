@@ -2203,4 +2203,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'Hình chữ V';
+
+  @override
+  String get moveToNewWindow => 'Chuyển sang cửa sổ mới';
+
+  @override
+  String get newWindow => 'Cửa sổ mới';
+
+  @override
+  String get newView => 'Khung nhìn mới của bản vẽ này';
 }

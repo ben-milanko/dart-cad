@@ -2235,4 +2235,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'Em V';
+
+  @override
+  String get moveToNewWindow => 'Mover para uma nova janela';
+
+  @override
+  String get newWindow => 'Nova janela';
+
+  @override
+  String get newView => 'Nova vista deste desenho';
 }

@@ -14,7 +14,6 @@ import 'package:dart_pdf_editor/dart_pdf_editor.dart'
     show PdfReader, PdfReaderFeatures;
 import 'package:dart_pdf_printing/dart_pdf_printing.dart';
 import 'package:dart_pdf_tabs/dart_pdf_tabs.dart';
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -38,6 +37,7 @@ import 'dock.dart';
 import 'dock_layout.dart';
 import 'document_tab.dart';
 import 'drawing_menu.dart';
+import 'file_drop.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
@@ -70,6 +70,7 @@ import 'text_prompt.dart';
 import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
+import 'windows.dart';
 import 'workshop_drawing.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
@@ -80,11 +81,31 @@ enum _OverwriteChoice { cancel, copy, overwrite }
 
 enum _TabAction {
   showInFolder,
+  newWindow,
   close,
   closeOthers,
   closeRight,
   closeAll,
   sortByName,
+  newView,
+}
+
+/// What the pages of all windows share.
+class SharedTools extends ChangeNotifier {
+  /// One, so that two saves of the same file can't mix.
+  final saver = SafeSaver();
+  final fonts = ShxFonts();
+
+  /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
+  final clipboard = ValueNotifier<CadClipboard?>(null);
+
+  /// The drawings that were read, for each to be open only once: a second tab
+  /// is another view of it.
+  final files = <OpenFile>{};
+
+  /// A file has got another name or number of views. Told a little later,
+  /// because a window may just be going away.
+  void changed() => scheduleMicrotask(notifyListeners);
 }
 
 class ViewerPage extends StatefulWidget {
@@ -93,6 +114,8 @@ class ViewerPage extends StatefulWidget {
     required this.recents,
     this.language,
     this.startupFile,
+    this.shared,
+    this.window,
     this.session,
   });
 
@@ -100,7 +123,7 @@ class ViewerPage extends StatefulWidget {
 
   /// The files of the last run, opened again, and where the open ones are
   /// remembered. Null does neither.
-  final OpenSession? session;
+  final SessionWindow? session;
 
   /// The UI language the File menu's Language submenu sets (hidden when
   /// null).
@@ -109,11 +132,16 @@ class ViewerPage extends StatefulWidget {
   /// Opened on launch (desktop development, `--dart-define=CAD_FILE=...`).
   final String? startupFile;
 
+  final SharedTools? shared;
+
+  /// The window this is in, where there can be several.
+  final AppWindow? window;
+
   @override
   State<ViewerPage> createState() => _ViewerPageState();
 }
 
-class _ViewerPageState extends State<ViewerPage> {
+class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   final _scaffold = GlobalKey<ScaffoldState>();
   late final _tabs = DocumentTabs<DocumentTab>()..addListener(_tabsChanged);
   final _strip = DocumentTabStripController(
@@ -128,7 +156,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// The tab on screen, and what is in it.
   DocumentTab? get _tab => _tabs.active;
   CadViewController? get _controller => _tab?.controller;
-  String? get _name => _tab?.title;
+  String? get _name => _tab?.file.title;
   SheetMetalModel? get _part => _tab?.part;
   set _part(SheetMetalModel? part) => _tab?.part = part;
   RecognizedPart? get _recognized => _tab?.recognized;
@@ -165,16 +193,13 @@ class _ViewerPageState extends State<ViewerPage> {
   bool _makingPdf = false;
   bool _dragging = false;
 
-  final _saver = SafeSaver();
-  final _fonts = ShxFonts();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
 
   /// Has the focus when no canvas can, for the shortcuts.
   final _pageFocus = FocusNode(debugLabel: 'page', skipTraversal: true);
   final _drawingMenu = GlobalKey<CadContextMenuState>();
 
-  /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
-  final _clipboard = ValueNotifier<CadClipboard?>(null);
+  late final _shared = widget.shared ?? SharedTools();
 
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
@@ -208,11 +233,14 @@ class _ViewerPageState extends State<ViewerPage> {
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
+    _shared.addListener(_filesChanged);
     _adding = true;
     final session = widget.session;
     for (final path in session?.paths ?? const <String>[]) {
       _tabs.add(_fileTab(path), restored: true);
     }
+    widget.window?.page = this;
+    if (widget.window?.first case final tab?) receive(tab);
     final shown = _tabs.tabs.indexWhere((t) => t.path == session?.active);
     if (shown >= 0) _tabs.activate(shown);
     final f = widget.startupFile;
@@ -226,8 +254,12 @@ class _ViewerPageState extends State<ViewerPage> {
 
   @override
   void dispose() {
+    if (widget.window?.page == this) widget.window!.page = null;
     _lifecycle.dispose();
     _removeUnloadGuard();
+    _shared
+      ..removeListener(_filesChanged)
+      ..changed();
     _tabs
       ..removeListener(_tabsChanged)
       ..dispose();
@@ -236,7 +268,6 @@ class _ViewerPageState extends State<ViewerPage> {
     _aids.dispose();
     _dock.dispose();
     _pageFocus.dispose();
-    _clipboard.dispose();
     super.dispose();
   }
 
@@ -259,8 +290,92 @@ class _ViewerPageState extends State<ViewerPage> {
     _remember();
   }
 
-  void _remember() =>
-      widget.session?.save([for (final t in _tabs.tabs) ?t.path], _tab?.path);
+  void _filesChanged() {
+    if (!mounted) return;
+    setState(() {});
+    _remember();
+  }
+
+  void _remember() {
+    widget.session?.save([for (final t in _tabs.tabs) ?t.path], _tab?.path);
+    widget.window?.title = _tab?.title ?? appL10n(context).appTitle;
+  }
+
+  /// Opens an empty window. Null where the app has only this one.
+  VoidCallback? get _openWindow => switch (widget.window) {
+    null => null,
+    final w => () => w.windows.open(),
+  };
+
+  /// Round the row of tabs.
+  final _row = GlobalKey();
+
+  @override
+  bool get isEmpty => _tabs.isEmpty;
+
+  @override
+  bool isOnly(DocumentTab tab) => _tabs.length == 1 && _tabs.contains(tab);
+
+  @override
+  int? slotAt(Offset point) {
+    final box = _row.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return null;
+    final at = box.globalToLocal(point);
+    if (!box.size.contains(at)) return null;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return _strip.insertionIndexAt(
+      rtl ? box.size.width - at.dx : at.dx,
+      _tabs.length,
+    );
+  }
+
+  bool _canMove(DocumentTab tab) =>
+      _tabs.contains(tab) && !tab.reading && tab.loading == null;
+
+  @override
+  bool release(DocumentTab tab) {
+    if (!_canMove(tab)) return false;
+    _keepPreview();
+    tab.scene?.drawing.removeListener(_leaveScene);
+    if (_lastDrawing == tab) _lastDrawing = null;
+    tab.handOver();
+    _tabs.remove([tab]);
+    return true;
+  }
+
+  @override
+  void receive(DocumentTab tab, [int? index]) {
+    if (tab.controller case final c?) _setCommands(c);
+    tab.scene?.drawing.addListener(_leaveScene);
+    _tabs.insert(index ?? _tabs.length, tab);
+  }
+
+  @override
+  void takeFocus() {
+    final focus = FocusManager.instance.primaryFocus?.context;
+    final here = focus != null && View.maybeOf(focus) == View.of(context);
+    if (!here && (ModalRoute.isCurrentOf(context) ?? true)) _focusTab();
+  }
+
+  @override
+  Future<bool> mayClose() => _confirmDiscard();
+
+  /// The mouse is dragging [tab]. True outside the row of tabs.
+  bool _dragTab(DocumentTab tab, Offset at, {required bool down}) {
+    final window = widget.window!;
+    final box = _row.currentContext?.findRenderObject() as RenderBox?;
+    final outside =
+        box != null &&
+        !(Offset.zero & box.size).inflate(12).contains(box.globalToLocal(at));
+    if (!outside || !_canMove(tab)) {
+      window.windows.dragEnded();
+    } else if (down) {
+      window.windows.drag(window, tab);
+    } else {
+      window.windows.drop(window, tab);
+    }
+    return outside;
+  }
 
   /// Keeps what is on screen as the picture of its tab.
   void _keepPreview() {
@@ -284,7 +399,8 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Gives the focus to what the tab on screen holds.
   void _focusTab() {
-    if (!mounted) return;
+    // Another window may have the keyboard by the time a file has opened.
+    if (!mounted || !(widget.window?.isActive ?? true)) return;
     (_controller == null ? _pageFocus : _canvasFocus).requestFocus();
   }
 
@@ -299,7 +415,9 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Desktop: the window is closing or the app is quitting.
   Future<AppExitResponse> _exitRequested() async =>
-      await _confirmDiscard() ? AppExitResponse.exit : AppExitResponse.cancel;
+      await _confirmDiscard(_lost(_tabs.tabs, quitting: true))
+      ? AppExitResponse.exit
+      : AppExitResponse.cancel;
 
   /// Android: the back button or gesture, held back by unsaved edits.
   Future<void> _backBlocked() async {
@@ -314,16 +432,35 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Asks before dropping unsaved edits. True to go ahead. False when
   /// already asking: closing the window again doesn't stack dialogs.
   Future<bool> _confirmDiscard([List<DocumentTab>? losing]) async {
-    final dirty = losing ?? _tabs.tabs.where((t) => t.isDirty).toList();
+    final dirty = losing ?? _lost(_tabs.tabs);
     if (dirty.isEmpty) return true;
     if (_confirming) return false;
     _confirming = true;
+    // Quitting asks in every window that has something to lose.
+    widget.window?.activate();
     try {
       return await _askDiscard(dirty);
     } finally {
       _confirming = false;
     }
   }
+
+  /// Which of [tabs] have edits that go when all of them close: not a drawing
+  /// that has another view, unless [quitting] closes that too.
+  static List<DocumentTab> _lost(
+    List<DocumentTab> tabs, {
+    bool quitting = false,
+  }) => [
+    for (final t in tabs)
+      if (t.partDirty ||
+          t.isDirty &&
+              // Asked about once.
+              (quitting
+                  ? t == t.file.views.first
+                  : t.file.views.every(tabs.contains) &&
+                        t == tabs.firstWhere((o) => o.file == t.file)))
+        t,
+  ];
 
   Future<bool> _askDiscard(List<DocumentTab> dirty) async {
     final ok = await showDialog<bool>(
@@ -334,7 +471,7 @@ class _ViewerPageState extends State<ViewerPage> {
           title: Text(l.discardTitle),
           content: Text(
             dirty.length == 1
-                ? l.discardBody(dirty.single.title)
+                ? l.discardBody(dirty.single.file.title)
                 : l.discardMany(dirty.length),
           ),
           actions: [
@@ -356,10 +493,11 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Closes [tabs], asking once if any has unsaved edits.
   Future<void> _closeTabs(List<DocumentTab> tabs) async {
     if (tabs.isEmpty) return;
-    if (!await _confirmDiscard(tabs.where((t) => t.isDirty).toList())) return;
+    if (!await _confirmDiscard(_lost(tabs))) return;
     if (!mounted) return;
     _strip.holdWidthForClose();
     _tabs.remove(tabs);
+    _shared.changed();
   }
 
   Future<void> _closeTab() async {
@@ -396,6 +534,18 @@ class _ViewerPageState extends State<ViewerPage> {
         item(_TabAction.showInFolder, l.showInFolder),
         const PopupMenuDivider(),
       ],
+      if (widget.window != null) ...[
+        item(
+          _TabAction.newWindow,
+          l.moveToNewWindow,
+          enabled: _tabs.length > 1 && _canMove(tab),
+        ),
+        const PopupMenuDivider(),
+      ],
+      if (tab.controller != null) ...[
+        item(_TabAction.newView, l.newView),
+        const PopupMenuDivider(),
+      ],
       item(_TabAction.close, l.closeTab),
       item(_TabAction.closeOthers, l.closeOtherTabs, enabled: _tabs.length > 1),
       item(
@@ -413,6 +563,10 @@ class _ViewerPageState extends State<ViewerPage> {
         if (!await showInFolder(tab.path!) && mounted) {
           _tell([_l.couldNotShowInFolder]);
         }
+      case _TabAction.newWindow:
+        widget.window!.windows.move(widget.window!, tab);
+      case _TabAction.newView:
+        _newView(tab);
       case _TabAction.close:
         await _closeTabs([tab]);
       case _TabAction.closeOthers:
@@ -535,8 +689,8 @@ class _ViewerPageState extends State<ViewerPage> {
             ? 'dgn'
             : 'dxf';
         name = extension == null
-            ? tab.title
-            : '${baseNameWithoutExtension(tab.title)}.$extension';
+            ? tab.file.title
+            : '${baseNameWithoutExtension(tab.file.title)}.$extension';
         final Uint8List bytes;
         if (asIs) {
           bytes = await File(path).readAsBytes();
@@ -560,7 +714,7 @@ class _ViewerPageState extends State<ViewerPage> {
           to = '$folder/$stem-$i$end';
         }
         taken.add(to.toLowerCase());
-        await _saver.write(to, bytes);
+        await _shared.saver.write(to, bytes);
         if (extension == 'dxf') await _saveNewImages(tab, to);
       }
       if (mounted) _tell([_l.saved(baseName(folder))]);
@@ -633,71 +787,80 @@ class _ViewerPageState extends State<ViewerPage> {
   AppLocalizations get _l => appL10n(context);
 
   /// A controller for [d] speaking the UI language.
-  CadViewController _controllerFor(CadDrawing d) =>
-      CadViewController(d, strings: cadL10n(context))
-        ..clipboard = _clipboard
-        ..hostCommands.addAll({
-          for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
-          for (final t in SheetTool.values) t.command: () => _sheetTool(t),
-          'SKETCH': _sketchNewPart,
-          for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
-          'LC': _lasercut,
-          // The edges are picked on the page.
-          for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
-            n: _openSolids,
-          for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
-          'PLAN': _closeScene,
-          for (final n in ['ASSEMBLY', '3DALIGN', '3DAL'])
-            n: () => _openAssembly(AssemblyMode.fit),
-          for (final n in ['3DMOVE', '3M'])
-            n: () => _openAssembly(AssemblyMode.drag),
-          for (final n in ['INTERFERE', 'INF'])
-            n: () => _openAssembly()?.checkClashes(),
-          for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
-            n: _chooseStyle,
-          for (final MapEntry(:key, value: style) in viewStyleCommands.entries)
-            key: () => _setStyle(style),
-          'PERSPECTIVE': () => _seeModel((s) => s.perspective = !s.perspective),
-          for (final (name, matrix) in [
-            ('TOP', CadSceneController.top),
-            ('BOTTOM', CadSceneController.bottom),
-            ('FRONT', CadSceneController.front),
-            ('BACK', CadSceneController.back),
-            ('LEFT', CadSceneController.left),
-            ('RIGHT', CadSceneController.right),
-            ('SWISO', CadSceneController.southWest),
-            ('SEISO', CadSceneController.southEast),
-            ('NEISO', CadSceneController.northEast),
-            ('NWISO', CadSceneController.northWest),
-          ])
-            name: () => _seeModel((s) => s.turnTo(matrix)),
-          for (final (kind, names) in [
-            (SolidKind.box, ['BOX']),
-            (SolidKind.wedge, ['WEDGE', 'WE']),
-            (SolidKind.cylinder, ['CYLINDER', 'CYL']),
-            (SolidKind.cone, ['CONE']),
-            (SolidKind.sphere, ['SPHERE']),
-            (SolidKind.torus, ['TORUS', 'TOR']),
-            // Where the drawing can't keep them the page can.
-            if (!keepsParts(d)) ...[
-              (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
-              (SolidKind.revolution, ['REVOLVE', 'REV']),
-              (SolidKind.union, ['UNION', 'UNI']),
-              (SolidKind.subtraction, ['SUBTRACT', 'SU']),
-              (SolidKind.intersection, ['INTERSECT', 'IN']),
-            ],
-          ])
-            for (final n in names) n: () => _openSolids(kind),
-          for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
-          for (final n in ['PLOT', 'PRINT']) n: _print,
-          for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
-          for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
-          // AutoCAD's names, old and new.
-          for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
-            name: _editAttributes,
-          for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
-        })
-        ..aids = _aids.saved;
+  CadViewController _controllerFor(CadDrawing d, [CadEditSession? session]) {
+    final c = CadViewController(d, strings: cadL10n(context), session: session)
+      ..clipboard = _shared.clipboard
+      ..aids = _aids.saved;
+    _setCommands(c);
+    return c;
+  }
+
+  /// Has [c] run on this page the commands that need one.
+  void _setCommands(CadViewController c) => c.hostCommands
+    ..clear()
+    ..addAll({
+      for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
+      for (final t in SheetTool.values) t.command: () => _sheetTool(t),
+      'SKETCH': _sketchNewPart,
+      for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
+      'LC': _lasercut,
+      // The edges are picked on the page.
+      for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
+        n: _openSolids,
+      for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
+      'PLAN': _closeScene,
+      for (final n in ['ASSEMBLY', '3DALIGN', '3DAL'])
+        n: () => _openAssembly(AssemblyMode.fit),
+      for (final n in ['3DMOVE', '3M'])
+        n: () => _openAssembly(AssemblyMode.drag),
+      for (final n in ['INTERFERE', 'INF'])
+        n: () => _openAssembly()?.checkClashes(),
+      for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
+        n: _chooseStyle,
+      for (final MapEntry(:key, value: style) in viewStyleCommands.entries)
+        key: () => _setStyle(style),
+      'PERSPECTIVE': () => _seeModel((s) => s.perspective = !s.perspective),
+      for (final (name, matrix) in [
+        ('TOP', CadSceneController.top),
+        ('BOTTOM', CadSceneController.bottom),
+        ('FRONT', CadSceneController.front),
+        ('BACK', CadSceneController.back),
+        ('LEFT', CadSceneController.left),
+        ('RIGHT', CadSceneController.right),
+        ('SWISO', CadSceneController.southWest),
+        ('SEISO', CadSceneController.southEast),
+        ('NEISO', CadSceneController.northEast),
+        ('NWISO', CadSceneController.northWest),
+      ])
+        name: () => _seeModel((s) => s.turnTo(matrix)),
+      for (final (kind, names) in [
+        (SolidKind.box, ['BOX']),
+        (SolidKind.wedge, ['WEDGE', 'WE']),
+        (SolidKind.cylinder, ['CYLINDER', 'CYL']),
+        (SolidKind.cone, ['CONE']),
+        (SolidKind.sphere, ['SPHERE']),
+        (SolidKind.torus, ['TORUS', 'TOR']),
+        // Where the drawing can't keep them the page can.
+        if (!keepsParts(c.drawing)) ...[
+          (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
+          (SolidKind.revolution, ['REVOLVE', 'REV']),
+          (SolidKind.union, ['UNION', 'UNI']),
+          (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+          (SolidKind.intersection, ['INTERSECT', 'IN']),
+        ],
+      ])
+        for (final n in names) n: () => _openSolids(kind),
+      'NEWWINDOW': ?_openWindow,
+      'NEWVIEW': _newView,
+      for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
+      for (final n in ['PLOT', 'PRINT']) n: _print,
+      for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
+      for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
+      // AutoCAD's names, old and new.
+      for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
+        name: _editAttributes,
+      for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
+    });
 
   /// What is only done in the plan: picking points, measuring, finding text,
   /// and anything on a sheet or in a block.
@@ -1388,7 +1551,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// A name no open drawing has.
   String _untitled() {
-    final titles = {for (final t in _tabs.tabs) t.title};
+    final titles = {for (final t in _tabs.tabs) t.file.title};
     var name = _l.untitled;
     for (var i = 2; titles.contains(name); i++) {
       name = '${_l.untitled} $i';
@@ -1564,7 +1727,7 @@ class _ViewerPageState extends State<ViewerPage> {
       final pdf = await _makePdf(c, choices);
       if (pdf == null) return;
       if (path != null) {
-        await _saver.write(path, pdf.bytes);
+        await _shared.saver.write(path, pdf.bytes);
       } else if (!await _handOver(pdf.bytes, name, 'application/pdf')) {
         return;
       }
@@ -1649,14 +1812,14 @@ class _ViewerPageState extends State<ViewerPage> {
     try {
       final revision = c.session.revision;
       final save = dgn ? _encodeDgn(c) : null;
-      final original = dgn ? tab.dgnPath : tab.lossyPath;
+      final original = dgn ? tab.file.dgnPath : tab.file.lossyPath;
       final replacing = original != null && _sameFile(path, original);
       final losses = save == null ? _dxfLosses(c.drawing) : _dgnLosses(save);
       final warning = losses.join('\n');
-      if (replacing && !(dgn && tab.dgnWarned == warning)) {
+      if (replacing && !(dgn && tab.file.dgnWarned == warning)) {
         final choice = await _confirmOverwrite(name, [
           ...losses,
-          if (dgn && tab.dgnWarned == null) _l.dgnCheckFile,
+          if (dgn && tab.file.dgnWarned == null) _l.dgnCheckFile,
         ]);
         if (!mounted || !_tabs.contains(tab)) return;
         switch (choice) {
@@ -1669,12 +1832,12 @@ class _ViewerPageState extends State<ViewerPage> {
           case _OverwriteChoice.overwrite:
         }
       }
-      await _saver.write(path, save?.bytes ?? _encodeDxf(tab));
+      await _shared.saver.write(path, save?.bytes ?? _encodeDxf(tab));
       if (replacing) {
         if (dgn) {
-          tab.dgnWarned = warning;
+          tab.file.dgnWarned = warning;
         } else {
-          tab.lossyPath = null;
+          tab.file.lossyPath = null;
         }
       }
       _saved(
@@ -1712,11 +1875,12 @@ class _ViewerPageState extends State<ViewerPage> {
         tab.controller!.session.markSaved(revision);
       }
       setState(() {
-        tab
+        tab.file
           ..title = name
           ..path = path ?? tab.path;
       });
       _remember();
+      _shared.changed();
     }
     _tell([
       _l.saved(name),
@@ -1740,12 +1904,12 @@ class _ViewerPageState extends State<ViewerPage> {
   void _copy() {
     final c = _controller;
     if (c == null || c.selection.isEmpty) return;
-    _clipboard.value = CadClipboard(c.drawing, c.selection);
+    _shared.clipboard.value = CadClipboard(c.drawing, c.selection);
   }
 
   void _cut() {
     final clip = _controller?.cut(label: _l.cut);
-    if (clip != null) _clipboard.value = clip;
+    if (clip != null) _shared.clipboard.value = clip;
   }
 
   void _copyBase() {
@@ -1761,7 +1925,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// is where on the drawing the pointer is, when it was over a menu.
   void _paste({Offset? at}) {
     final c = _controller;
-    if (c == null || !c.editable || _clipboard.value == null) return;
+    if (c == null || !c.editable || _shared.clipboard.value == null) return;
     c.runCommand('PASTECLIP');
     if (at != null) c.hover(at);
     _focusCanvas();
@@ -1807,7 +1971,7 @@ class _ViewerPageState extends State<ViewerPage> {
         context: context,
         controller: c,
         scene: scene,
-        canPaste: _clipboard.value != null,
+        canPaste: _shared.clipboard.value != null,
         onCut: _cut,
         onCopy: _copy,
         onCopyBase: _copyBase,
@@ -1958,7 +2122,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Before [path] is read: completes a save of it that was cut short.
   Future<void> _finishSave(String path) async {
-    if (_desktop) await _saver.finishInterrupted(path);
+    if (_desktop) await _shared.saver.finishInterrupted(path);
   }
 
   void _openPath(String path) => _addFiles([_fileTab(path)]);
@@ -1966,6 +2130,10 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Reads the file of [tab], which is on screen for the first time.
   Future<void> _read(DocumentTab tab) async {
     final name = tab.title, path = tab.path;
+    if (_openIn(path) case final file?) {
+      _show(tab, file);
+      return;
+    }
     setState(() => tab.reading = true);
     final Uint8List bytes;
     try {
@@ -1992,16 +2160,22 @@ class _ViewerPageState extends State<ViewerPage> {
         } else {
           drawing = await openCadDrawing(
             bytes,
-            loadReference: await _fonts.loader(
+            loadReference: await _shared.fonts.loader(
               path == null || kIsWeb ? null : siblingReader(path),
             ),
           );
         }
         if (!mounted || !_tabs.contains(tab)) return;
+        // Another window may have been quicker.
+        if (_openIn(path) case final file?) {
+          _show(tab, file);
+          return;
+        }
         final errors = drawing.diagnostics
             .where((d) => d.level == CadDiagnosticLevel.error)
             .length;
         tab.fill(_controllerFor(drawing));
+        _shared.files.add(tab.file);
         _openAsSaved(tab);
         if (errors > 0) tab.error = _l.partsUnreadable(errors);
       }
@@ -2040,6 +2214,60 @@ class _ViewerPageState extends State<ViewerPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
+  }
+
+  /// The drawing at [path], if a tab of any window has it.
+  OpenFile? _openIn(String? path) {
+    if (path == null) return null;
+    _shared.files.removeWhere((f) => f.views.isEmpty);
+    return _shared.files
+        .where((f) => _sameFile(f.path ?? '', path))
+        .where((f) => f.views.any((t) => t.controller != null))
+        .firstOrNull;
+  }
+
+  /// Shows in [tab], instead of reading its file, what others have of it.
+  void _show(DocumentTab tab, OpenFile file) {
+    final other = file.views.firstWhere((t) => t.controller != null);
+    tab
+      ..share(other, _viewOf(other.controller!))
+      ..read = null
+      ..reading = false
+      ..opener = null;
+    _shared.changed();
+    if (tab == _tab) {
+      _lastDrawing = tab;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
+    }
+    setState(() {});
+  }
+
+  /// Another view of the drawing of [c]: of its first sheet if that shows the
+  /// model, and of the model otherwise.
+  CadViewController _viewOf(CadViewController c) {
+    final next = _controllerFor(c.drawing, c.session);
+    final sheet = next.spaces.whereType<CadLayoutSpace>().firstOrNull;
+    return next
+      ..darkBackground = c.darkBackground
+      ..currentLayer = c.currentLayer
+      ..space = c.space is CadModelSpace && sheet != null
+          ? sheet
+          : const CadModelSpace();
+  }
+
+  /// NEWVIEW: another view of [tab]'s drawing, in a window of its own where
+  /// there can be several.
+  void _newView([DocumentTab? tab]) {
+    tab ??= _tab;
+    final c = tab?.controller;
+    if (tab == null || c == null) return;
+    final view = DocumentTab.view(tab, _viewOf(c));
+    if (widget.window case final window?) {
+      window.windows.open(view);
+    } else {
+      _tabs.insert(_tabs.indexOf(tab) + 1, view);
+    }
+    _shared.changed();
   }
 
   /// Takes away the tab of a file that couldn't be opened and says [why] where
@@ -2153,7 +2381,7 @@ class _ViewerPageState extends State<ViewerPage> {
     final c = target.controller!;
     final used = c.displayList.bounds;
     c.addImages(read.images);
-    target.newImages.addAll(read.images.keys);
+    target.file.newImages.addAll(read.images.keys);
     c.paste(
       CadClipboard(read, entities),
       open == null || used.isEmpty
@@ -2197,7 +2425,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Writes the pictures imported from PDFs beside a DXF at [path], which
   /// only names them. Returns the names of those that couldn't be.
   Future<List<String>> _saveNewImages(DocumentTab tab, String? path) async {
-    if (tab.newImages.isEmpty) return const [];
+    if (tab.file.newImages.isEmpty) return const [];
     final failed = <String>[];
     final d = tab.controller!.drawing;
     for (final image in [
@@ -2206,7 +2434,7 @@ class _ViewerPageState extends State<ViewerPage> {
     ].whereType<CadImage>()) {
       final file = image.path, key = file.toLowerCase();
       final bytes = d.images[key];
-      if (bytes == null || !tab.newImages.contains(key)) continue;
+      if (bytes == null || !tab.file.newImages.contains(key)) continue;
       if (failed.contains(file)) continue;
       if (path == null) {
         failed.add(file);
@@ -2248,8 +2476,8 @@ class _ViewerPageState extends State<ViewerPage> {
         // Moved, or no access: the others may do.
       }
     }
-    final count = await _fonts.add(files);
-    final find = await _fonts.loader();
+    final count = await _shared.fonts.add(files);
+    final find = await _shared.fonts.loader();
     if (!mounted) return;
     for (final t in _tabs.tabs) {
       t.controller?.addFonts(find);
@@ -2632,19 +2860,20 @@ class _ViewerPageState extends State<ViewerPage> {
             controller: c,
             actions: () => _ribbonActions(c),
             beforeRun: _focusCanvas,
-            listen: Listenable.merge([_scene, _dock, _clipboard]),
+            listen: Listenable.merge([_scene, _dock, _shared.clipboard]),
           ),
         Expanded(key: const ValueKey('page'), child: body),
       ],
     );
 
     if (!compact || kIsWeb) {
-      body = DropTarget(
-        onDragEntered: (_) => setState(() => _dragging = true),
-        onDragExited: (_) => setState(() => _dragging = false),
-        onDragDone: (details) {
+      body = FileDropTarget(
+        window: widget.window,
+        onEntered: () => setState(() => _dragging = true),
+        onExited: () => setState(() => _dragging = false),
+        onDropped: (files) {
           setState(() => _dragging = false);
-          _addFiles([for (final f in details.files) _pickedTab(f)]);
+          _addFiles([for (final f in files) _pickedTab(f)]);
         },
         child: body,
       );
@@ -2674,6 +2903,18 @@ class _ViewerPageState extends State<ViewerPage> {
         const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newDrawing,
         const SingleActivator(LogicalKeyboardKey.keyN, control: true):
             _newDrawing,
+        if (_openWindow case final open?) ...{
+          const SingleActivator(
+            LogicalKeyboardKey.keyN,
+            meta: true,
+            shift: true,
+          ): open,
+          const SingleActivator(
+            LogicalKeyboardKey.keyN,
+            control: true,
+            shift: true,
+          ): open,
+        },
         const SingleActivator(LogicalKeyboardKey.keyW, meta: true): _closeTab,
         const SingleActivator(LogicalKeyboardKey.keyW, control: true):
             _closeTab,
@@ -2741,6 +2982,7 @@ class _ViewerPageState extends State<ViewerPage> {
                 if (c != null && compact) ..._compactActions(c),
                 _FileMenu(
                   onNew: _newDrawing,
+                  onNewWindow: _openWindow,
                   onOpen: _pick,
                   onImportPdf: _pickPdf,
                   onSave: c == null ? null : _save,
@@ -2814,28 +3056,40 @@ class _ViewerPageState extends State<ViewerPage> {
                     ),
                   ),
                 ),
-                child: DocumentTabStrip<DocumentTab>(
-                  tabs: _tabs.tabs,
-                  activeIndex: _tabs.activeIndex,
-                  controller: _strip,
-                  labels: tabLabels(context),
-                  hidePdfExtension: false,
-                  titleOf: (t) => t.title,
-                  isDirtyOf: (t) => t.isDirty,
-                  listenableOf: (t) => t.controller,
-                  onActivate: _tabs.activate,
-                  onClose: (i) => _closeTabs([_tabs[i]]),
-                  onReorder: _tabs.reorder,
-                  onContextMenu: (i, at) => _tabMenu(_tabs[i], at),
-                  onAdd: _pick,
-                  onShowAll: () => _showTabs(compact: false),
-                  tabBuilder: (context, i, t, chrome) => HoverTab(
-                    tab: t,
-                    active: t == _tab,
-                    onClose: () => _closeTabs([t]),
-                    child: DocumentTabDragStartListener(
-                      index: i,
-                      child: chrome,
+                child: ListenableBuilder(
+                  listenable: widget.window?.windows ?? _strip,
+                  builder: (context, _) => DocumentTabStrip<DocumentTab>(
+                    key: _row,
+                    insertionIndex: switch (widget.window?.windows.target) {
+                      final t? when t.window == widget.window => t.slot,
+                      _ => null,
+                    },
+                    tabs: _tabs.tabs,
+                    activeIndex: _tabs.activeIndex,
+                    controller: _strip,
+                    labels: tabLabels(context),
+                    hidePdfExtension: false,
+                    titleOf: (t) => t.title,
+                    isDirtyOf: (t) => t.isDirty,
+                    listenableOf: (t) => t.controller,
+                    onActivate: _tabs.activate,
+                    onClose: (i) => _closeTabs([_tabs[i]]),
+                    onReorder: _tabs.reorder,
+                    onContextMenu: (i, at) => _tabMenu(_tabs[i], at),
+                    onAdd: _pick,
+                    onShowAll: () => _showTabs(compact: false),
+                    tabBuilder: (context, i, t, chrome) => HoverTab(
+                      tab: t,
+                      active: t == _tab,
+                      onClose: () => _closeTabs([t]),
+                      onDrag: widget.window == null
+                          ? null
+                          : (at, {required down}) =>
+                                _dragTab(t, at, down: down),
+                      child: DocumentTabDragStartListener(
+                        index: i,
+                        child: chrome,
+                      ),
                     ),
                   ),
                 ),
@@ -2984,10 +3238,10 @@ class _ViewerPageState extends State<ViewerPage> {
       '_selectAll': ToolAction(c.selectAll),
       '_cut': ToolAction(_cut, enabled: has),
       '_copy': ToolAction(_copy, enabled: has),
-      '_paste': ToolAction(_paste, enabled: _clipboard.value != null),
+      '_paste': ToolAction(_paste, enabled: _shared.clipboard.value != null),
       'PASTEORIG': ToolAction(
         () => c.runCommand('PASTEORIG'),
-        enabled: _clipboard.value != null,
+        enabled: _shared.clipboard.value != null,
       ),
       'UNISOLATEOBJECTS': ToolAction(
         () => c.runCommand('UNISOLATEOBJECTS'),
@@ -3177,6 +3431,7 @@ class _FileMenu extends StatelessWidget {
     required this.onOpen,
     required this.onImportPdf,
     required this.onAddFonts,
+    this.onNewWindow,
     this.onSave,
     this.onSaveDgn,
     this.onSaveDxf,
@@ -3187,6 +3442,9 @@ class _FileMenu extends StatelessWidget {
   });
   final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
+
+  /// Null where the app has one window.
+  final VoidCallback? onNewWindow;
 
   /// Null for a drawing that didn't come from a DGN.
   final VoidCallback? onSaveDgn;
@@ -3217,6 +3475,18 @@ class _FileMenu extends StatelessWidget {
           onPressed: onNew,
           child: Text(l.newDrawing),
         ),
+        if (onNewWindow != null)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.open_in_new, size: 18),
+            shortcut: SingleActivator(
+              LogicalKeyboardKey.keyN,
+              meta: mac,
+              control: !mac,
+              shift: true,
+            ),
+            onPressed: onNewWindow,
+            child: Text(l.newWindow),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.folder_open, size: 18),
           shortcut: SingleActivator(

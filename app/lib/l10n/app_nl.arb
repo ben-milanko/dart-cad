@@ -616,5 +616,8 @@
   "sheetSection": "Dwarsdoorsnede",
   "sheetSectionRound": "Rond",
   "sheetSectionFlat": "Vlakke bodem",
-  "sheetSectionV": "V-vormig"
+  "sheetSectionV": "V-vormig",
+  "moveToNewWindow": "Naar nieuw venster verplaatsen",
+  "newWindow": "Nieuw venster",
+  "newView": "Nieuwe weergave van deze tekening"
 }

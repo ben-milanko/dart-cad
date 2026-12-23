@@ -89,6 +89,7 @@ enum CadGlyph {
   info,
   // Layouts.
   newLayout,
+  newView,
   viewport,
   clipViewport,
   modelSpace,

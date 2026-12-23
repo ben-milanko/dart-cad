@@ -616,5 +616,8 @@
   "sheetSection": "अनुप्रस्थ काट",
   "sheetSectionRound": "गोल",
   "sheetSectionFlat": "सपाट तल",
-  "sheetSectionV": "V आकार"
+  "sheetSectionV": "V आकार",
+  "moveToNewWindow": "नई विंडो में ले जाएँ",
+  "newWindow": "नई विंडो",
+  "newView": "इस ड्रॉइंग का नया दृश्य"
 }

@@ -616,5 +616,8 @@
   "sheetSection": "단면",
   "sheetSectionRound": "둥근형",
   "sheetSectionFlat": "평평한 바닥",
-  "sheetSectionV": "V자형"
+  "sheetSectionV": "V자형",
+  "moveToNewWindow": "새 창으로 이동",
+  "newWindow": "새 창",
+  "newView": "이 도면의 새 보기"
 }

@@ -616,5 +616,8 @@
   "sheetSection": "Переріз",
   "sheetSectionRound": "Круглий",
   "sheetSectionFlat": "Плоске дно",
-  "sheetSectionV": "V-подібний"
+  "sheetSectionV": "V-подібний",
+  "moveToNewWindow": "Перемістити до нового вікна",
+  "newWindow": "Нове вікно",
+  "newView": "Новий вигляд цього креслення"
 }

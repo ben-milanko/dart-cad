@@ -616,5 +616,8 @@
   "sheetSection": "Sezione trasversale",
   "sheetSectionRound": "Tonda",
   "sheetSectionFlat": "Fondo piatto",
-  "sheetSectionV": "A V"
+  "sheetSectionV": "A V",
+  "moveToNewWindow": "Sposta in una nuova finestra",
+  "newWindow": "Nuova finestra",
+  "newView": "Nuova vista di questo disegno"
 }

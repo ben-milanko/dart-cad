@@ -2189,4 +2189,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'รูปตัว V';
+
+  @override
+  String get moveToNewWindow => 'ย้ายไปยังหน้าต่างใหม่';
+
+  @override
+  String get newWindow => 'หน้าต่างใหม่';
+
+  @override
+  String get newView => 'มุมมองใหม่ของแบบนี้';
 }

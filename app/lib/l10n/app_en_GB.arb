@@ -616,5 +616,8 @@
   "sheetSection": "Cross-section",
   "sheetSectionRound": "Round",
   "sheetSectionFlat": "Flat bottom",
-  "sheetSectionV": "V-shaped"
+  "sheetSectionV": "V-shaped",
+  "moveToNewWindow": "Move to new window",
+  "newWindow": "New window",
+  "newView": "New view of this drawing"
 }

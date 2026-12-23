@@ -2221,6 +2221,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V-shaped';
+
+  @override
+  String get moveToNewWindow => 'Move to new window';
+
+  @override
+  String get newWindow => 'New window';
+
+  @override
+  String get newView => 'New view of this drawing';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4436,6 +4445,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetSectionV => 'V-shaped';
+
+  @override
+  String get moveToNewWindow => 'Move to new window';
+
+  @override
+  String get newWindow => 'New window';
+
+  @override
+  String get newView => 'New view of this drawing';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6651,4 +6669,13 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetSectionV => 'V-shaped';
+
+  @override
+  String get moveToNewWindow => 'Move to new window';
+
+  @override
+  String get newWindow => 'New window';
+
+  @override
+  String get newView => 'New view of this drawing';
 }

@@ -2257,4 +2257,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V-подібний';
+
+  @override
+  String get moveToNewWindow => 'Перемістити до нового вікна';
+
+  @override
+  String get newWindow => 'Нове вікно';
+
+  @override
+  String get newView => 'Новий вигляд цього креслення';
 }
