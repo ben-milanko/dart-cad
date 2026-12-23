@@ -274,6 +274,15 @@ CadDrawing richDrawing() {
       viewDirection: CadVec3(1, 1, 1),
       twist: 0.3,
       frozenLayers: ['Hatch', 'Text'],
+      layerLooks: {
+        'Title': CadLayerLook(
+          color: CadIndexColor(251),
+          linetype: 'DASHED',
+          lineweight: 13,
+          opacity: 0xE5,
+        ),
+        'Hatch': CadLayerLook(color: CadTrueColor(0x102030)),
+      },
       style: CadViewStyle.shaded,
     ),
     const CadViewport(

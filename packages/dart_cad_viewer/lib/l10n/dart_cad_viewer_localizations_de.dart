@@ -2730,4 +2730,71 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Auf dem Layer $layer gibt es hier nichts zu zeigen oder auszuwählen.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Layer aktuell setzen';
+
+  @override
+  String get commandToCurrentLayer => 'Auf aktuellen Layer verschieben';
+
+  @override
+  String get commandThawLayers => 'Alle Layer tauen';
+
+  @override
+  String get commandTurnOnLayers => 'Alle Layer einschalten';
+
+  @override
+  String get promptLayerObject => 'Objekt auf dem Layer wählen';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Aktueller Layer: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'Der aktuelle Layer kann nicht gefroren werden';
+
+  @override
+  String get commandViewportLayers => 'Ansichtsfenster-Layer';
+
+  @override
+  String get helpVplayer =>
+      'Layer nur in einem Ansichtsfenster ausblenden oder umfärben';
+
+  @override
+  String get promptViewportLayers =>
+      'Objekt auf dem Layer anklicken oder Layernamen eingeben';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in diesem Ansichtsfenster';
+  }
+
+  @override
+  String get promptLayerColor => 'Farbnummer (1 bis 255) oder Rot,Grün,Blau';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Kein Layer heißt $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name ist keine Farbe';
+  }
+
+  @override
+  String get keywordReset => 'Zurücksetzen';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Nur in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Farbe in diesem Ansichtsfenster';
+
+  @override
+  String get colorAsLayer => 'Wie der Layer';
 }

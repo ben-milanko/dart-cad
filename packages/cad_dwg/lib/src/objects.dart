@@ -64,6 +64,7 @@ abstract final class DwgType {
   static const ltype = 0x39;
   static const lwpolyline = 0x4D;
   static const hatch = 0x4E;
+  static const xrecord = 0x4F;
   static const layout = 0x52;
   static const mlineStyle = 0x49;
 
@@ -228,6 +229,9 @@ class DwgObject {
     }
     return CadOpacity.opaque;
   }
+
+  /// The extension dictionary of an object that is no entity, 0 for none.
+  int dictionary = 0;
 
   bool get isEntity => _isEntity;
   bool _isEntity = false;
@@ -424,7 +428,7 @@ class DwgObjectReader {
       for (var i = 0; i < numReactors; i++) {
         obj.readHandle();
       }
-      if (!xdicMissing) obj.readHandle();
+      if (!xdicMissing) obj.dictionary = obj.readHandle();
       return (obj, null);
     }
     return (obj, _readEntityCommon(obj));

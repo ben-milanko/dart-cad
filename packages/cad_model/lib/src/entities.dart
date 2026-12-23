@@ -4,6 +4,7 @@ import 'color.dart';
 import 'view_style.dart';
 import 'dim_style.dart';
 import 'dimension_link.dart';
+import 'drawing.dart';
 import 'geometry.dart';
 
 /// Linetype reference on an entity: by layer, by block, or a named type.
@@ -509,6 +510,7 @@ class CadViewport extends CadEntity {
     this.style = CadViewStyle.wireframe,
     this.boundary,
     this.name = '',
+    this.layerLooks = const {},
   });
 
   /// Whether [e] is of a kind that can be the [boundary] of a viewport.
@@ -587,6 +589,10 @@ class CadViewport extends CadEntity {
   /// What the user calls it, to find it in a list; empty for nothing.
   final String name;
 
+  /// Layers this viewport alone shows in another colour, linetype, lineweight
+  /// or opacity, by their names.
+  final Map<String, CadLayerLook> layerLooks;
+
   /// This viewport cut to [shape], or to a rectangle for null. Its window
   /// stays as it is.
   CadViewport withBoundary(CadEntity? shape) => CadViewport(
@@ -605,6 +611,7 @@ class CadViewport extends CadEntity {
     style: style,
     boundary: shape,
     name: name,
+    layerLooks: layerLooks,
   );
 
   /// Paper units per model unit.

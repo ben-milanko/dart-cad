@@ -38,8 +38,8 @@ CadDrawing _drawing() => CadDrawing(
       ),
     'PAPER': CadBlock(
       'PAPER',
-      entities: const [
-        CadViewport(
+      entities: [
+        const CadViewport(
           CadEntityProps(),
           center: CadVec3(50, 50),
           width: 100,
@@ -47,7 +47,7 @@ CadDrawing _drawing() => CadDrawing(
           viewCenter: CadVec3(50, 50),
           viewHeight: 100,
         ),
-        CadViewport(
+        const CadViewport(
           CadEntityProps(),
           center: CadVec3(50, 50),
           width: 90,
@@ -318,6 +318,91 @@ void main() {
       expect(c.isLayerVisible('A'), isFalse);
       expect(c.isLayerVisible('B'), isTrue);
       expect(c.selection, isEmpty);
+    });
+  });
+
+  group('layer commands', () {
+    CadViewController ctl() {
+      final c = _ctl()..attachViewport(const Size(800, 800));
+      c.zoomExtents();
+      return c;
+    }
+
+    void click(CadViewController c, Offset world) => c.tapAt(c.toScreen(world));
+
+    test('LAYMCUR takes the layer of a clicked or selected object', () {
+      final c = ctl();
+      final e = c.entities.firstWhere((e) => e.props.layer == 'A') as CadLine;
+      final at = Offset(50, e.start.y);
+      c.setLayerLocked('A', true);
+      _type(c, 'LAYMCUR');
+      expect(c.command!.prompt, 'Select an object on the layer');
+      click(c, at);
+      expect(c.command, isNull);
+      expect(c.currentLayer, 'A');
+      expect(c.history.last, 'Current layer: A');
+      c.select([c.entities.firstWhere((e) => e.props.layer == 'B')]);
+      _type(c, 'LAYMCUR');
+      expect(c.currentLayer, 'B');
+    });
+
+    test('LAYLCK locks and LAYULK unlocks by a click', () {
+      final c = ctl();
+      final e = c.entities.firstWhere((e) => e.props.layer == 'A') as CadLine;
+      c.select([e]);
+      _type(c, 'LAYLCK');
+      expect(c.isLayerLocked('A'), isTrue);
+      expect(c.isLayerLocked('B'), isFalse);
+      expect(c.selection, isEmpty);
+      _type(c, 'LAYULK');
+      click(c, Offset(50, e.start.y));
+      expect(c.isLayerLocked('A'), isFalse);
+      c.undo();
+      expect(c.isLayerLocked('A'), isTrue);
+    });
+
+    test('LAYFRZ and LAYTHW, but not the current layer', () {
+      final c = ctl()..currentLayer = 'B';
+      c.select(c.entities);
+      _type(c, 'LAYFRZ');
+      expect(c.isLayerFrozen('A'), isTrue);
+      expect(c.isLayerFrozen('B'), isFalse);
+      expect(c.history.last, "The current layer can't be frozen");
+      // Turning all on doesn't thaw.
+      c.setLayersVisible(['B'], false);
+      _type(c, 'LAYON');
+      expect(c.isLayerVisible('B'), isTrue);
+      expect(c.isLayerFrozen('A'), isTrue);
+      _type(c, 'LAYTHW');
+      expect(c.isLayerFrozen('A'), isFalse);
+      _type(c, 'LAYTHW');
+      expect(c.history.last, 'No layers to bring back');
+      _type(c, 'LAYON');
+      expect(c.history.last, 'No layers to bring back');
+    });
+
+    test('LAYFRZ in a viewport freezes there only', () {
+      final c = ctl();
+      c.space = CadLayoutSpace(c.drawing.layouts.first);
+      _type(c, 'MS');
+      expect(c.activeViewport, isNotNull);
+      c.select([c.entities.firstWhere((e) => e.props.layer == 'A')]);
+      _type(c, 'LAYFRZ');
+      expect(c.isFrozenInViewport('A'), isTrue);
+      expect(c.isLayerFrozen('A'), isFalse);
+      c.undo();
+      expect(c.isFrozenInViewport('A'), isFalse);
+    });
+
+    test('LAYCUR moves objects to the current layer in one step', () {
+      final c = ctl()..currentLayer = 'C';
+      final n = c.entities.length;
+      c.select(c.entities);
+      _type(c, 'LAYCUR');
+      expect(c.entities.map((e) => e.props.layer), everyElement('C'));
+      expect(c.entities, hasLength(n));
+      c.undo();
+      expect(c.entities.any((e) => e.props.layer == 'A'), isTrue);
     });
   });
 
