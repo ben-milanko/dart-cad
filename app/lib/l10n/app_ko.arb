@@ -657,5 +657,12 @@
   "importCsv": "CSV 가져오기…",
   "exportCsv": "CSV 내보내기…",
   "sheetBendTableColumns": "첫 줄에 열 이름이 있어야 합니다: Thickness, Radius, Angle 및 K-factor, Allowance 또는 Deduction.",
-  "sheetBendTableLine": "{line}번째 줄은 굽힘이 아닙니다."
+  "sheetBendTableLine": "{line}번째 줄은 굽힘이 아닙니다.",
+  "history3d": "부품 및 기록",
+  "historyFilterHint": "부품 및 단계 필터",
+  "historyNone": "이 도면에는 3D 부품이 없습니다.",
+  "historyNoMatch": "일치하는 부품이나 단계가 없습니다.",
+  "historyEditPart": "부품 편집",
+  "historyHide": "숨기기",
+  "historyShow": "표시"
 }

@@ -344,6 +344,8 @@ final _all = <AppTool>[
   ),
   AppTool('_resetPanels', CadGlyph.resetPanels, label: (l) => l.dockReset),
 
+  AppTool('3DHISTORY', CadGlyph.historyTree, label: (l) => l.history3d),
+
   // Seen from, and drawn as.
   AppTool('3DORBIT', CadGlyph.orbit, alias: '3DO', label: (l) => l.view3d),
   AppTool('PLAN', CadGlyph.plan, label: (l) => l.backToPlan),

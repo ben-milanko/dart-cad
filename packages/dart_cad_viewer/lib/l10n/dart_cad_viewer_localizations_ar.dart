@@ -2167,4 +2167,8 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'عدد الحدود المرسومة على الطبقة Scan slice: $count';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'لا يتم تغيير مقياس قطع الصفائح المعدنية: غيّر أبعادها بدلاً من ذلك';
 }

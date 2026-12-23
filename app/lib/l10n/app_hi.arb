@@ -657,5 +657,12 @@
   "importCsv": "CSV आयात करें…",
   "exportCsv": "CSV निर्यात करें…",
   "sheetBendTableColumns": "पहली पंक्ति में कॉलम के नाम होने चाहिए: Thickness, Radius, Angle, और K-factor, Allowance या Deduction।",
-  "sheetBendTableLine": "पंक्ति {line} कोई मोड़ नहीं है।"
+  "sheetBendTableLine": "पंक्ति {line} कोई मोड़ नहीं है।",
+  "history3d": "पुर्ज़े और इतिहास",
+  "historyFilterHint": "पुर्ज़े और चरण फ़िल्टर करें",
+  "historyNone": "इस ड्रॉइंग में कोई 3D पुर्ज़ा नहीं है।",
+  "historyNoMatch": "कोई पुर्ज़ा या चरण मेल नहीं खाता।",
+  "historyEditPart": "पुर्ज़ा संपादित करें",
+  "historyHide": "छिपाएँ",
+  "historyShow": "दिखाएँ"
 }

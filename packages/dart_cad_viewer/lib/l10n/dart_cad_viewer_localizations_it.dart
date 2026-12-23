@@ -2250,4 +2250,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
     );
     return '$_temp0 sul layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'I pezzi in lamiera non vengono scalati: modificarne invece le misure';
 }

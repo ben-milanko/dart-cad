@@ -2368,4 +2368,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Regel $line is geen zetting.';
   }
+
+  @override
+  String get history3d => 'Onderdelen en geschiedenis';
+
+  @override
+  String get historyFilterHint => 'Onderdelen en stappen filteren';
+
+  @override
+  String get historyNone => 'Deze tekening heeft geen 3D-onderdelen.';
+
+  @override
+  String get historyNoMatch => 'Geen onderdeel of stap komt overeen.';
+
+  @override
+  String get historyEditPart => 'Onderdeel bewerken';
+
+  @override
+  String get historyHide => 'Verbergen';
+
+  @override
+  String get historyShow => 'Tonen';
 }

@@ -2396,4 +2396,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Строка $line не описывает сгиб.';
   }
+
+  @override
+  String get history3d => 'Детали и история';
+
+  @override
+  String get historyFilterHint => 'Фильтр деталей и шагов';
+
+  @override
+  String get historyNone => 'В этом чертеже нет 3D-деталей.';
+
+  @override
+  String get historyNoMatch => 'Нет подходящих деталей или шагов.';
+
+  @override
+  String get historyEditPart => 'Изменить деталь';
+
+  @override
+  String get historyHide => 'Скрыть';
+
+  @override
+  String get historyShow => 'Показать';
 }

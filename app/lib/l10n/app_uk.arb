@@ -657,5 +657,12 @@
   "importCsv": "Імпортувати CSV…",
   "exportCsv": "Експортувати CSV…",
   "sheetBendTableColumns": "Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.",
-  "sheetBendTableLine": "Рядок {line} не є згином."
+  "sheetBendTableLine": "Рядок {line} не є згином.",
+  "history3d": "Деталі та історія",
+  "historyFilterHint": "Фільтр деталей і кроків",
+  "historyNone": "У цьому кресленні немає 3D-деталей.",
+  "historyNoMatch": "Немає відповідних деталей чи кроків.",
+  "historyEditPart": "Редагувати деталь",
+  "historyHide": "Сховати",
+  "historyShow": "Показати"
 }

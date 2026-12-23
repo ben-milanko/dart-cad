@@ -146,7 +146,7 @@ void main() {
     await waitFor(t, find.textContaining('its edges are cut off'));
     expect(content(), isNot(contains('re W n')));
 
-    ScaffoldMessenger.of(t.element(find.byType(CadView))).clearSnackBars();
+    await t.tap(find.byTooltip('Dismiss'));
     await settle(t);
     expect(find.textContaining('out.pdf'), findsNothing);
     c.runCommand('EXPORTPDF');

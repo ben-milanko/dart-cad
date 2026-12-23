@@ -657,5 +657,12 @@
   "importCsv": "CSV içe aktar…",
   "exportCsv": "CSV dışa aktar…",
   "sheetBendTableColumns": "İlk satır sütunları adlandırmalıdır: Thickness, Radius, Angle ve K-factor, Allowance veya Deduction.",
-  "sheetBendTableLine": "{line}. satır bir büküm değil."
+  "sheetBendTableLine": "{line}. satır bir büküm değil.",
+  "history3d": "Parçalar ve geçmiş",
+  "historyFilterHint": "Parçaları ve adımları filtrele",
+  "historyNone": "Bu çizimde 3B parça yok.",
+  "historyNoMatch": "Eşleşen parça veya adım yok.",
+  "historyEditPart": "Parçayı düzenle",
+  "historyHide": "Gizle",
+  "historyShow": "Göster"
 }
