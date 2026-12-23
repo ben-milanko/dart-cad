@@ -126,6 +126,7 @@ enum CadGlyph {
   pan,
   zoomWindow,
   zoomExtents,
+  zoomSelection,
   zoomIn,
   zoomOut,
   lineweights,

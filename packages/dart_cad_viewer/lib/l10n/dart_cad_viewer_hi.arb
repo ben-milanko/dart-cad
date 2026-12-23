@@ -335,6 +335,8 @@
   "keywordAll": "सभी",
   "keywordLast": "अंतिम",
   "keywordPrevious": "पिछला",
+  "keywordExtents": "एक्सटेंट्स",
+  "promptZoom": "बॉक्स खींचें, या 2x जैसा स्केल लिखें",
   "keywordFence": "फ़ेंस",
   "keywordBase": "आधार",
   "keywordExit": "बाहर निकलें",

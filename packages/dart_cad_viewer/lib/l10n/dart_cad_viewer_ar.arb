@@ -335,6 +335,8 @@
   "keywordAll": "الكل",
   "keywordLast": "الأخير",
   "keywordPrevious": "السابق",
+  "keywordExtents": "الحدود",
+  "promptZoom": "اسحب مربعًا، أو اكتب مقياسًا مثل 2x",
   "keywordFence": "سياج",
   "keywordBase": "أساس",
   "keywordExit": "خروج",

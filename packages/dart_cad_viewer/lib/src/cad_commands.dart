@@ -2462,6 +2462,23 @@ class EraseCommand extends _SelectionCommand {
   }
 }
 
+/// ZOOM's Object option with nothing selected yet: asks for the objects.
+class ZoomObjectCommand extends _SelectionCommand {
+  ZoomObjectCommand(super.c);
+
+  @override
+  String get name => 'ZOOM';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    c.zoomToSelection();
+    finish();
+  }
+}
+
 class MoveCommand extends _SpaceCommand {
   MoveCommand(super.c, {this.copy = false, this.along = false});
 

@@ -1,5 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/command_line.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,6 +120,83 @@ void main() {
         c.zoomExtents();
         await _draw(t);
       }
+    });
+
+    testWidgets('ZOOM shows its options in $where', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      final c = await newDrawing(t);
+      c.runCommand('LINE');
+      for (final p in ['0,0', '100,0', '']) {
+        c.commandInput(p);
+      }
+      c.runCommand('LINE');
+      for (final p in ['0,50', '10,55', '']) {
+        c.commandInput(p);
+      }
+      final small = c.entities.last;
+      c.clearSelection();
+      await settle(t);
+      if (turned) c.runCommand('SWISO');
+      await _draw(t);
+      double scale() => turned
+          ? t
+                .widget<CadSceneView>(find.byType(CadSceneView))
+                .controller
+                .camera
+                .scale
+          : c.scale;
+      Finder option(String label) => find.widgetWithText(CommandOption, label);
+      Future<void> key(LogicalKeyboardKey k, [String? character]) async {
+        await t.sendKeyEvent(k, character: character);
+        await _draw(t);
+      }
+
+      c.zoomExtents();
+      await _draw(t);
+      final whole = scale();
+
+      // Before Enter, what can be typed in one go.
+      await key(LogicalKeyboardKey.keyZ, 'z');
+      expect(option('ZOOM (Z)'), findsOneWidget);
+      expect(option('Extents (ZE)'), findsOneWidget);
+      await key(LogicalKeyboardKey.keyE, 'e');
+      expect(option('Extents (ZE)'), findsOneWidget);
+      expect(option('Previous (ZP)'), findsNothing);
+      await key(LogicalKeyboardKey.escape);
+
+      // After it, the options.
+      await key(LogicalKeyboardKey.keyZ, 'z');
+      await key(LogicalKeyboardKey.enter);
+      expect(find.textContaining('ZOOM  Drag a box'), findsOneWidget);
+      expect(option('Extents'), findsOneWidget);
+      expect(option('Object'), findsOneWidget);
+      // E is no longer the start of ERASE.
+      await key(LogicalKeyboardKey.keyE, 'e');
+      expect(option('ERASE (E)'), findsNothing);
+      expect(option('Extents'), findsOneWidget);
+      await key(LogicalKeyboardKey.enter);
+      expect(option('Extents'), findsNothing);
+      expect(scale(), closeTo(whole, whole / 100));
+
+      // To the selection, and back.
+      c.select([small]);
+      await _draw(t);
+      await key(LogicalKeyboardKey.keyZ, 'z');
+      await key(LogicalKeyboardKey.enter);
+      await t.tap(option('Object'));
+      await _draw(t);
+      expect(scale(), greaterThan(whole * 3));
+      await key(LogicalKeyboardKey.keyZ, 'z');
+      await key(LogicalKeyboardKey.enter);
+      await t.tap(option('Previous'));
+      await _draw(t);
+      expect(scale(), closeTo(whole, whole / 100));
+
+      await ribbonTab(t, 'View');
+      await t.tap(find.textContaining(RegExp(r'^Zoom to\s+selection')).first);
+      await _draw(t);
+      expect(scale(), greaterThan(whole * 3));
+      debugDefaultTargetPlatformOverride = null;
     });
   }
 }

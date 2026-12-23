@@ -223,6 +223,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get zoomExtents => 'Zoom op alles';
 
   @override
+  String get zoomSelection => 'Zoom op selectie';
+
+  @override
   String get propertiesAndLayers => 'Eigenschappen en lagen';
 
   @override

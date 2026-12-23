@@ -2147,6 +2147,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Previous'**
   String get keywordPrevious;
 
+  /// Option of ZOOM: show the whole drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extents'**
+  String get keywordExtents;
+
+  /// Prompt of ZOOM. 2x is typed as it is, for twice as large.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a box, or type a scale such as 2x'**
+  String get promptZoom;
+
   /// Option while selecting objects: draw a line, and select what it crosses.
   ///
   /// In en, this message translates to:

@@ -335,6 +335,8 @@
   "keywordAll": "모두",
   "keywordLast": "최종",
   "keywordPrevious": "이전",
+  "keywordExtents": "범위",
+  "promptZoom": "상자를 끌거나 2x와 같은 축척을 입력",
   "keywordFence": "울타리",
   "keywordBase": "기준점",
   "keywordExit": "종료",

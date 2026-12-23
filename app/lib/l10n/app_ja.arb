@@ -54,6 +54,7 @@
   "zoomIn": "拡大（+）",
   "zoomExtentsHome": "オブジェクト範囲ズーム（Home）",
   "zoomExtents": "オブジェクト範囲ズーム",
+  "zoomSelection": "選択範囲にズーム",
   "propertiesAndLayers": "プロパティと画層",
   "fileMenu": "ファイル",
   "openFile": "開く…",

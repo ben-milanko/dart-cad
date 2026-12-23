@@ -227,6 +227,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get zoomExtents => 'تكبير إلى الحدود';
 
   @override
+  String get zoomSelection => 'تكبير إلى التحديد';
+
+  @override
   String get propertiesAndLayers => 'الخصائص والطبقات';
 
   @override
