@@ -2,17 +2,19 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'boolean.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'outline.dart';
+import 'plane_motion.dart';
 import 'profile.dart';
 import 'solid.dart';
 import 'solid_tidy.dart';
 import 'surface.dart';
 
-/// One stretch of the path of a sweep: a straight line or an arc of a
-/// circle, between two of the curve's parameters.
+/// One stretch of the path of a sweep: a straight line, an arc of a circle, a
+/// free curve or a helix, between two of the curve's parameters.
 typedef PathPiece = ({Curve3 curve, double from, double to});
 
 /// The path straight from point to point.
@@ -33,6 +35,10 @@ List<PathPiece> outlinePath(
   final out = <PathPiece>[];
   for (var i = 0; i + (closed ? 0 : 1) < outline.length; i++) {
     final a = outline[i], b = outline[(i + 1) % outline.length];
+    if (a is SplineVertex) {
+      out.addAll(splinePath(a.curve.map((p) => frame.at(p.x, p.y))));
+      continue;
+    }
     if (a.bulge == 0) {
       out.addAll(linePath([frame.at(a.x, a.y), frame.at(b.x, b.y)]));
       continue;
@@ -52,6 +58,16 @@ List<PathPiece> outlinePath(
   return out;
 }
 
+/// The path along [spline], which can go anywhere in space.
+List<PathPiece> splinePath(BSpline spline) => [
+  (curve: SplineCurve(spline), from: spline.from, to: spline.to),
+];
+
+/// The path along the whole of [helix].
+List<PathPiece> helixPath(HelixCurve helix) => [
+  (curve: helix, from: helix.spline.from, to: helix.spline.to),
+];
+
 /// The plane an outline is swept in at the start of [path]: its origin is
 /// on the path, Z runs along it, and X is as near [side] as it can be.
 Frame3 sweepFrame(List<PathPiece> path, [CadVec3? side]) {
@@ -65,9 +81,10 @@ Frame3 sweepFrame(List<PathPiece> path, [CadVec3? side]) {
 /// The solid swept by taking [outer], less its [holes], along [path].
 ///
 /// Outlines are drawn in the plane of [sweepFrame], with the path through
-/// the origin, and stay square to the path without twisting about it.
-/// Straight pieces can meet at an angle, where the sides are mitred; arcs
-/// have to run on smoothly. A path that ends where it begins gives a solid
+/// the origin, and stay square to the path without twisting about it. Along a
+/// helix they turn with it, so that they always look the same from its axis.
+/// Straight pieces can meet at an angle, where the sides are mitred; arcs and
+/// free curves have to run on smoothly. A path that ends where it begins gives a solid
 /// without ends.
 ///
 /// Throws a [SolidException] when the outline is too wide for a bend, or the
@@ -83,6 +100,8 @@ Solid sweep(
   if (result.problems().isNotEmpty) throw _itself;
   return result;
 }
+
+const _wide = SolidException('The outline is too wide for a bend in the path.');
 
 const _itself = SolidException('The sweep would run into itself.');
 
@@ -119,9 +138,23 @@ Solid sweepInPieces(
             )),
           );
         }
-      case EllipseCurve() || CrossingCurve() || SplineCurve():
+      case SplineCurve(:final spline):
+        for (final c in bendsOf(spline.part(p.from, p.to))) {
+          pieces.add(
+            _FreePiece((
+              curve: switch (p.curve) {
+                HelixCurve(:final axis) => HelixCurve(c, axis),
+                _ => SplineCurve(c),
+              },
+              from: c.from,
+              to: c.to,
+            )),
+          );
+        }
+      case EllipseCurve() || CrossingCurve():
         throw const SolidException(
-          'A path can only have straight lines and arcs of circles.',
+          'A path can only have straight lines, arcs of circles, free curves '
+          'and helixes.',
         );
     }
   }
@@ -178,9 +211,9 @@ Solid sweepInPieces(
     if (after == null) return _Cut(loops, before.last, null);
     final d = before.endDirection, e = after.startDirection;
     if ((d - e).length < 1e-6) return _Cut(loops, after.first, null);
-    if (before.axis != null || after.axis != null) {
+    if (before.curved || after.curved) {
       throw const SolidException(
-        'An arc of the path has to run on smoothly from what is next to it.',
+        'A curve in the path has to run on smoothly from what is next to it.',
       );
     }
     if ((d + e).length < 1e-3) {
@@ -194,6 +227,10 @@ Solid sweepInPieces(
     if (!closed) cut(pieces.length),
   ];
 
+  final reach = [
+    for (final v in flattenLoop(loops.first, tolerance: 1e-3 * extent))
+      CadVec3(v.x, v.y).length,
+  ].reduce(math.max);
   final sides = [
     for (final (i, p) in pieces.indexed)
       p.sides(loops, cuts[i], cuts[(i + 1) % cuts.length]),
@@ -210,11 +247,14 @@ Solid sweepInPieces(
         ),
       ]),
   ];
-  // Pieces next to each other are on either side of the cut between them.
-  for (var i = 0; i < bodies.length; i++) {
+  // Pieces next to each other are on either side of the cut between them. All
+  // turns of an even helix are alike, so that looking at the first will do.
+  final alike = path.length == 1 && _isEven(path.single.curve);
+  for (var i = 0; i < (alike ? 1 : bodies.length); i++) {
     for (var j = i + 2; j < bodies.length; j++) {
       if (closed && i == 0 && j == bodies.length - 1) continue;
       if (!bodies[i].bounds.touches(bodies[j].bounds, -near)) continue;
+      if (_apart(pieces[i], pieces[j], 2.01 * reach)) continue;
       if (!intersectSolids(bodies[i], bodies[j]).isEmpty) throw _itself;
     }
   }
@@ -228,6 +268,27 @@ Solid sweepInPieces(
       ]),
     ),
   ]);
+}
+
+/// Whether [c] is a helix that is as wide at the top as at the bottom.
+bool _isEven(Curve3 c) {
+  if (c is! HelixCurve) return false;
+  double wide(CadVec3 p) {
+    final l = c.axis.local(p);
+    return CadVec3(l.x, l.y).length;
+  }
+
+  final a = wide(c.spline.start), b = wide(c.spline.end);
+  return (a - b).abs() < 1e-9 * a;
+}
+
+/// Whether all of [a] is certainly more than [far] away from all of [b].
+bool _apart(_Piece a, _Piece b, double far) {
+  // Half the longest step is as far as any point can be from these.
+  final slack = (a.step + b.step) / 2;
+  return a.points.every(
+    (p) => b.points.every((q) => (p - q).length > far + slack),
+  );
 }
 
 /// [f] turned the short way that takes the direction [d] to [e].
@@ -344,6 +405,19 @@ class _Piece {
 
   Curve3 get curve => path.curve;
 
+  bool get curved => axis != null;
+
+  /// Points along it, and the longest way from one to the next.
+  late final List<CadVec3> points = [
+    for (var i = 0; i <= 64; i++)
+      curve.at(path.from + (path.to - path.from) * i / 64),
+  ];
+  late final double step = [
+    for (var i = 1; i < points.length; i++)
+      // Up to a quarter of a turn from end to end hardly adds to it.
+      1.1 * (points[i] - points[i - 1]).length,
+  ].reduce(math.max);
+
   late final CadVec3 start = curve.at(path.from), end = curve.at(path.to);
   late final CadVec3 startDirection = curve.derivative(path.from).normalized();
   late final CadVec3 endDirection = curve.derivative(path.to).normalized();
@@ -377,7 +451,7 @@ class _Piece {
       final length = (end - start).length;
       for (final v in flattenLoop(loops.first, tolerance: double.infinity)) {
         final a = _lead(from, v), b = _lead(to, v);
-        if (length + b - a <= 1e-6 * length) throw wide;
+        if (length + b - a <= 1e-6 * length) throw _wide;
       }
     }
     final c = k == null ? null : (curve as EllipseCurve).center;
@@ -397,7 +471,7 @@ class _Piece {
       } else {
         final r = away(path.from);
         for (final v in flattenLoop(loop, tolerance: double.infinity)) {
-          if (radius + (first.at(v.x, v.y) - start).dot(r) <= near) throw wide;
+          if (radius + (first.at(v.x, v.y) - start).dot(r) <= near) throw _wide;
         }
         turned = mapLoop(loop, (v) {
           final p = first.at(v.x, v.y) - c!;
@@ -492,3 +566,71 @@ class _Piece {
     );
   }
 }
+
+/// A piece of a path along a free curve, of about a quarter turn at most.
+class _FreePiece extends _Piece {
+  _FreePiece(super.path);
+
+  @override
+  bool get curved => true;
+
+  BSpline get spline => (curve as SplineCurve).spline;
+
+  /// Where the outline's plane goes.
+  late final PlaneMotion motion;
+
+  @override
+  Frame3 carry(Frame3 f) {
+    motion = PlaneMotion.along(spline, f, switch (curve) {
+      HelixCurve(:final axis) => axis,
+      _ => null,
+    });
+    return Frame3(end, motion.x.end, motion.y.end, endDirection);
+  }
+
+  @override
+  List<SolidFace> sides(List<Loop> loops, _Cut from, _Cut to) {
+    // Everywhere forwards, so that nothing folds over inside a bend.
+    final PlaneMotion(:origin, :x, :y) = motion;
+    final edge = flattenLoop(loops.first, tolerance: 1e-3 * _span(loops.first));
+    for (final t in origin.samples(origin.from, origin.to, least: 32)) {
+      final d = spline.at(t).$2.normalized();
+      final a = origin.at(t).$2.dot(d);
+      final b = x.at(t).$2.dot(d), c = y.at(t).$2.dot(d);
+      if (edge.any((v) => a + b * v.x + c * v.y < 0.01 * a)) throw _wide;
+    }
+    final out = <SolidFace>[];
+    for (final (l, loop) in loops.indexed) {
+      final n = loop.length;
+      final low = from.corners[l], high = to.corners[l];
+      final rails = [
+        for (final (i, v) in loop.indexed)
+          () {
+            final c = BSpline(origin.degree, origin.knots, [
+              for (final (j, o) in origin.poles.indexed)
+                o + x.poles[j] * v.x + y.poles[j] * v.y,
+            ]).between(low[i].point, high[i].point);
+            return SolidEdge(SplineCurve(c), c.from, c.to, low[i], high[i]);
+          }(),
+      ];
+      for (var i = 0; i < n; i++) {
+        final side = sideCurve(loop[i], loop[(i + 1) % n]);
+        out.add(
+          SolidFace(SplineSurface.swept(side, origin, x, y), [
+            [
+              EdgeUse(from.edges[l][i]),
+              EdgeUse(rails[(i + 1) % n]),
+              EdgeUse(to.edges[l][i], reversed: true),
+              EdgeUse(rails[i], reversed: true),
+            ],
+          ]),
+        );
+      }
+    }
+    return out;
+  }
+}
+
+double _span(Loop l) =>
+    [for (final v in l) CadVec3(v.x - l.first.x, v.y - l.first.y).length]
+        .reduce(math.max);
