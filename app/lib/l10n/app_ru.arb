@@ -480,5 +480,7 @@
   "styleSketchy": "Эскизный",
   "styleNeedsViewport": "Сначала выберите видовой экран.",
   "editPart": "Редактировать деталь",
-  "turnOffLayer": "Отключить"
+  "turnOffLayer": "Отключить",
+  "snapNextPoint": "Привязка для следующей точки",
+  "copyHistory": "Копировать историю"
 }

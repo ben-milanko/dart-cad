@@ -1950,4 +1950,10 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Solid tidak dapat dibuat: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Tampilkan semua lapisan';
+
+  @override
+  String get hideAllLayers => 'Sembunyikan semua lapisan';
 }

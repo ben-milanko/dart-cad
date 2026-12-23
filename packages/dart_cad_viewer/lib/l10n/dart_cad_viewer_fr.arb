@@ -561,5 +561,7 @@
   "promptLoftTip": "Spécifiez le point où se termine le solide",
   "promptLoftHeight": "Spécifiez la hauteur du contour {number} au-dessus du précédent <{distance}>",
   "noteNeedsOutline": "Il faut un contour fermé : un cercle, une polyligne fermée, ou des lignes et arcs qui se rejoignent.",
-  "noteSolidFailed": "Impossible de créer le solide : {reason}"
+  "noteSolidFailed": "Impossible de créer le solide : {reason}",
+  "showAllLayers": "Afficher tous les calques",
+  "hideAllLayers": "Masquer tous les calques"
 }

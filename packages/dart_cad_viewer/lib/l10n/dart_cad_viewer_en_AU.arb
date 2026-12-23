@@ -561,5 +561,7 @@
   "promptLoftTip": "Specify point where the solid ends",
   "promptLoftHeight": "Specify height of outline {number} above the one before <{distance}>",
   "noteNeedsOutline": "A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.",
-  "noteSolidFailed": "The solid can't be made: {reason}"
+  "noteSolidFailed": "The solid can't be made: {reason}",
+  "showAllLayers": "Show all layers",
+  "hideAllLayers": "Hide all layers"
 }

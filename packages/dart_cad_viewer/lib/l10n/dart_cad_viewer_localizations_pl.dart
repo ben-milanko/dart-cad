@@ -1949,4 +1949,10 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Nie można utworzyć bryły: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Pokaż wszystkie warstwy';
+
+  @override
+  String get hideAllLayers => 'Ukryj wszystkie warstwy';
 }

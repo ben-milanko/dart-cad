@@ -1775,4 +1775,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'إيقاف';
+
+  @override
+  String get snapNextPoint => 'التقاط للنقطة التالية';
+
+  @override
+  String get copyHistory => 'نسخ السجل';
 }

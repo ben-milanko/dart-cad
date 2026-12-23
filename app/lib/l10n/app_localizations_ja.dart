@@ -1705,4 +1705,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get turnOffLayer => '非表示';
+
+  @override
+  String get snapNextPoint => '次の点のスナップ';
+
+  @override
+  String get copyHistory => '履歴をコピー';
 }

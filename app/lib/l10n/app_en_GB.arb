@@ -480,5 +480,7 @@
   "styleSketchy": "Sketchy",
   "styleNeedsViewport": "Select a viewport first.",
   "editPart": "Edit part",
-  "turnOffLayer": "Turn off"
+  "turnOffLayer": "Turn off",
+  "snapNextPoint": "Snap for next point",
+  "copyHistory": "Copy history"
 }

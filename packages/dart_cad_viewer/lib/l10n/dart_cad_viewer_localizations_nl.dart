@@ -1963,4 +1963,10 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Het lichaam kan niet worden gemaakt: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Alle lagen tonen';
+
+  @override
+  String get hideAllLayers => 'Alle lagen verbergen';
 }

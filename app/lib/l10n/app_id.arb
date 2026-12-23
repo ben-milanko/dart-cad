@@ -480,5 +480,7 @@
   "styleSketchy": "Sketsa",
   "styleNeedsViewport": "Pilih viewport terlebih dahulu.",
   "editPart": "Edit komponen",
-  "turnOffLayer": "Matikan"
+  "turnOffLayer": "Matikan",
+  "snapNextPoint": "Snap untuk titik berikutnya",
+  "copyHistory": "Salin riwayat"
 }

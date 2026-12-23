@@ -1934,4 +1934,10 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Katı oluşturulamıyor: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Tüm katmanları göster';
+
+  @override
+  String get hideAllLayers => 'Tüm katmanları gizle';
 }

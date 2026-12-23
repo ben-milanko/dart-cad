@@ -1901,4 +1901,10 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'สร้างรูปทรงตันไม่ได้: $reason';
   }
+
+  @override
+  String get showAllLayers => 'แสดงเลเยอร์ทั้งหมด';
+
+  @override
+  String get hideAllLayers => 'ซ่อนเลเยอร์ทั้งหมด';
 }

@@ -480,5 +480,7 @@
   "styleSketchy": "रेखाचित्र",
   "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।",
   "editPart": "पुर्ज़ा संपादित करें",
-  "turnOffLayer": "बंद करें"
+  "turnOffLayer": "बंद करें",
+  "snapNextPoint": "अगले बिंदु के लिए स्नैप",
+  "copyHistory": "इतिहास कॉपी करें"
 }

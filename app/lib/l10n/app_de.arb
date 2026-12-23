@@ -480,5 +480,7 @@
   "styleSketchy": "Skizzenhaft",
   "styleNeedsViewport": "Wählen Sie zuerst ein Ansichtsfenster aus.",
   "editPart": "Teil bearbeiten",
-  "turnOffLayer": "Ausschalten"
+  "turnOffLayer": "Ausschalten",
+  "snapNextPoint": "Fang für nächsten Punkt",
+  "copyHistory": "Verlauf kopieren"
 }

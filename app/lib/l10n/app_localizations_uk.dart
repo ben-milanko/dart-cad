@@ -1772,4 +1772,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Вимкнути';
+
+  @override
+  String get snapNextPoint => 'Прив’язка для наступної точки';
+
+  @override
+  String get copyHistory => 'Копіювати історію';
 }

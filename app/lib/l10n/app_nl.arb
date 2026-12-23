@@ -480,5 +480,7 @@
   "styleSketchy": "Schetsmatig",
   "styleNeedsViewport": "Selecteer eerst een viewport.",
   "editPart": "Onderdeel bewerken",
-  "turnOffLayer": "Uitschakelen"
+  "turnOffLayer": "Uitschakelen",
+  "snapNextPoint": "Snap voor volgend punt",
+  "copyHistory": "Geschiedenis kopiëren"
 }

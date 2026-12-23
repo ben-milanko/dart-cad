@@ -1727,4 +1727,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Tắt';
+
+  @override
+  String get snapNextPoint => 'Bắt điểm cho điểm tiếp theo';
+
+  @override
+  String get copyHistory => 'Sao chép lịch sử';
 }

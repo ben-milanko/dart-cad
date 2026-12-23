@@ -561,5 +561,7 @@
   "promptLoftTip": "Punkt angeben, an dem der Körper spitz zuläuft",
   "promptLoftHeight": "Höhe von Kontur {number} über der vorherigen angeben <{distance}>",
   "noteNeedsOutline": "Eine geschlossene Kontur ist nötig: ein Kreis, eine geschlossene Polylinie oder Linien und Bögen, die sich treffen.",
-  "noteSolidFailed": "Der Volumenkörper lässt sich nicht erstellen: {reason}"
+  "noteSolidFailed": "Der Volumenkörper lässt sich nicht erstellen: {reason}",
+  "showAllLayers": "Alle Layer anzeigen",
+  "hideAllLayers": "Alle Layer ausblenden"
 }

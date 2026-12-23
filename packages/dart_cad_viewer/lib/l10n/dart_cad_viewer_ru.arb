@@ -561,5 +561,7 @@
   "promptLoftTip": "Точка, в которой заканчивается тело",
   "promptLoftHeight": "Высота контура {number} над предыдущим <{distance}>",
   "noteNeedsOutline": "Нужен замкнутый контур: круг, замкнутая полилиния либо соединяющиеся отрезки и дуги.",
-  "noteSolidFailed": "Не удаётся создать тело: {reason}"
+  "noteSolidFailed": "Не удаётся создать тело: {reason}",
+  "showAllLayers": "Показать все слои",
+  "hideAllLayers": "Скрыть все слои"
 }

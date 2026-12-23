@@ -1877,4 +1877,10 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'ソリッドを作成できません: $reason';
   }
+
+  @override
+  String get showAllLayers => 'すべての画層を表示';
+
+  @override
+  String get hideAllLayers => 'すべての画層を非表示';
 }

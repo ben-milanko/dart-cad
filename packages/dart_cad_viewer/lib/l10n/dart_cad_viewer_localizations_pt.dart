@@ -1971,4 +1971,10 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Não é possível criar o sólido: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Mostrar todas as camadas';
+
+  @override
+  String get hideAllLayers => 'Ocultar todas as camadas';
 }

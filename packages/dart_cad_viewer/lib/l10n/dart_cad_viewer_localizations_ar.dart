@@ -1913,4 +1913,10 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'لا يمكن إنشاء المجسم: $reason';
   }
+
+  @override
+  String get showAllLayers => 'إظهار كل الطبقات';
+
+  @override
+  String get hideAllLayers => 'إخفاء كل الطبقات';
 }

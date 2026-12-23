@@ -480,5 +480,7 @@
   "styleSketchy": "Schizzo",
   "styleNeedsViewport": "Selezionare prima una finestra.",
   "editPart": "Modifica parte",
-  "turnOffLayer": "Disattiva"
+  "turnOffLayer": "Disattiva",
+  "snapNextPoint": "Snap per il punto successivo",
+  "copyHistory": "Copia cronologia"
 }

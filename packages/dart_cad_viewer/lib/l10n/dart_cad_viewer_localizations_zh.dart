@@ -1874,6 +1874,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return '无法创建实体：$reason';
   }
+
+  @override
+  String get showAllLayers => '显示所有图层';
+
+  @override
+  String get hideAllLayers => '隐藏所有图层';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3742,4 +3748,10 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String noteSolidFailed(String reason) {
     return '無法建立實體：$reason';
   }
+
+  @override
+  String get showAllLayers => '顯示所有圖層';
+
+  @override
+  String get hideAllLayers => '隱藏所有圖層';
 }

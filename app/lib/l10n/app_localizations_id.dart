@@ -1736,4 +1736,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Matikan';
+
+  @override
+  String get snapNextPoint => 'Snap untuk titik berikutnya';
+
+  @override
+  String get copyHistory => 'Salin riwayat';
 }

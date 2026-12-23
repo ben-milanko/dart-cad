@@ -480,5 +480,7 @@
   "styleSketchy": "แบบร่าง",
   "styleNeedsViewport": "เลือกวิวพอร์ตก่อน",
   "editPart": "แก้ไขชิ้นงาน",
-  "turnOffLayer": "ปิด"
+  "turnOffLayer": "ปิด",
+  "snapNextPoint": "สแนปสำหรับจุดถัดไป",
+  "copyHistory": "คัดลอกประวัติ"
 }

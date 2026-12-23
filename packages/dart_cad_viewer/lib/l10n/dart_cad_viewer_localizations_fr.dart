@@ -1983,4 +1983,10 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Impossible de créer le solide : $reason';
   }
+
+  @override
+  String get showAllLayers => 'Afficher tous les calques';
+
+  @override
+  String get hideAllLayers => 'Masquer tous les calques';
 }

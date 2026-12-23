@@ -1767,4 +1767,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Wyłącz';
+
+  @override
+  String get snapNextPoint => 'Lokalizacja następnego punktu';
+
+  @override
+  String get copyHistory => 'Kopiuj historię';
 }

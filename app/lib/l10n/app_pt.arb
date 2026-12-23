@@ -480,5 +480,7 @@
   "styleSketchy": "Esboço",
   "styleNeedsViewport": "Selecione primeiro uma janela de visualização.",
   "editPart": "Editar peça",
-  "turnOffLayer": "Desativar"
+  "turnOffLayer": "Desativar",
+  "snapNextPoint": "Snap para o próximo ponto",
+  "copyHistory": "Copiar histórico"
 }

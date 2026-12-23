@@ -480,5 +480,7 @@
   "styleSketchy": "스케치",
   "styleNeedsViewport": "먼저 뷰포트를 선택하세요.",
   "editPart": "부품 편집",
-  "turnOffLayer": "끄기"
+  "turnOffLayer": "끄기",
+  "snapNextPoint": "다음 점의 스냅",
+  "copyHistory": "기록 복사"
 }

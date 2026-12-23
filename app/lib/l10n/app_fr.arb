@@ -480,5 +480,7 @@
   "styleSketchy": "Esquisse",
   "styleNeedsViewport": "Sélectionnez d'abord une fenêtre.",
   "editPart": "Modifier la pièce",
-  "turnOffLayer": "Désactiver"
+  "turnOffLayer": "Désactiver",
+  "snapNextPoint": "Accrochage pour le point suivant",
+  "copyHistory": "Copier l’historique"
 }
