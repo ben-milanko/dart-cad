@@ -228,6 +228,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get zoomExtents => 'Показать до границ';
 
   @override
+  String get zoomSelection => 'Показать выбранное';
+
+  @override
   String get propertiesAndLayers => 'Свойства и слои';
 
   @override

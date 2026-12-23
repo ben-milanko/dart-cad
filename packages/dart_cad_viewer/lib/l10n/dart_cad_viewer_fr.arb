@@ -335,6 +335,8 @@
   "keywordAll": "Tout",
   "keywordLast": "Dernier",
   "keywordPrevious": "Précédent",
+  "keywordExtents": "Etendu",
+  "promptZoom": "Tracez un cadre ou tapez une échelle, par exemple 2x",
   "keywordFence": "Trajet",
   "keywordBase": "Base",
   "keywordExit": "Quitter",

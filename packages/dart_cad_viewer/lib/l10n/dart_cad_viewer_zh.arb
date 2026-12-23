@@ -335,6 +335,8 @@
   "keywordAll": "全部",
   "keywordLast": "最后",
   "keywordPrevious": "上一个",
+  "keywordExtents": "范围",
+  "promptZoom": "拖出一个框，或输入比例，例如 2x",
   "keywordFence": "栏选",
   "keywordBase": "基点",
   "keywordExit": "退出",

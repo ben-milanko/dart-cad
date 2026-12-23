@@ -1158,6 +1158,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get keywordPrevious => 'पिछला';
 
   @override
+  String get keywordExtents => 'एक्सटेंट्स';
+
+  @override
+  String get promptZoom => 'बॉक्स खींचें, या 2x जैसा स्केल लिखें';
+
+  @override
   String get keywordFence => 'फ़ेंस';
 
   @override

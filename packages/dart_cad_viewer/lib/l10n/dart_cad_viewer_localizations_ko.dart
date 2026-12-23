@@ -1124,6 +1124,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get keywordPrevious => '이전';
 
   @override
+  String get keywordExtents => '범위';
+
+  @override
+  String get promptZoom => '상자를 끌거나 2x와 같은 축척을 입력';
+
+  @override
   String get keywordFence => '울타리';
 
   @override

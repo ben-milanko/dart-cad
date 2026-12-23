@@ -218,6 +218,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zoomExtents => '范围缩放';
 
   @override
+  String get zoomSelection => '缩放到所选对象';
+
+  @override
   String get propertiesAndLayers => '特性和图层';
 
   @override
@@ -2611,6 +2614,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get zoomExtents => '實際範圍縮放';
+
+  @override
+  String get zoomSelection => '縮放至所選物件';
 
   @override
   String get propertiesAndLayers => '性質和圖層';

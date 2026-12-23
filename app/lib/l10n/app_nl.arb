@@ -54,6 +54,7 @@
   "zoomIn": "Inzoomen (+)",
   "zoomExtentsHome": "Zoom op alles (Home)",
   "zoomExtents": "Zoom op alles",
+  "zoomSelection": "Zoom op selectie",
   "propertiesAndLayers": "Eigenschappen en lagen",
   "fileMenu": "Bestand",
   "openFile": "Openen…",

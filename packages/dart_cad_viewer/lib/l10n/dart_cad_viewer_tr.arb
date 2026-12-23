@@ -335,6 +335,8 @@
   "keywordAll": "Tümü",
   "keywordLast": "Son",
   "keywordPrevious": "Önceki",
+  "keywordExtents": "Kapsam",
+  "promptZoom": "Bir kutu sürükleyin veya 2x gibi bir ölçek yazın",
   "keywordFence": "Çit",
   "keywordBase": "Baz",
   "keywordExit": "Çıkış",

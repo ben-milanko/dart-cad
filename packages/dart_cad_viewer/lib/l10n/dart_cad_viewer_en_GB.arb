@@ -335,6 +335,8 @@
   "keywordAll": "All",
   "keywordLast": "Last",
   "keywordPrevious": "Previous",
+  "keywordExtents": "Extents",
+  "promptZoom": "Drag a box, or type a scale such as 2x",
   "keywordFence": "Fence",
   "keywordBase": "Base",
   "keywordExit": "Exit",

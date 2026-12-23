@@ -335,6 +335,8 @@
   "keywordAll": "Tất cả",
   "keywordLast": "Cuối cùng",
   "keywordPrevious": "Trước đó",
+  "keywordExtents": "Toàn bộ",
+  "promptZoom": "Kéo một khung, hoặc nhập tỷ lệ như 2x",
   "keywordFence": "Hàng rào",
   "keywordBase": "Cơ sở",
   "keywordExit": "Thoát",

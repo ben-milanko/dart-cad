@@ -458,6 +458,12 @@ abstract class AppLocalizations {
   /// **'Zoom extents'**
   String get zoomExtents;
 
+  /// Ribbon button and menu item: zooms to show the selected objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to selection'**
+  String get zoomSelection;
+
   /// Toolbar tooltip: shows or hides the side panel.
   ///
   /// In en, this message translates to:

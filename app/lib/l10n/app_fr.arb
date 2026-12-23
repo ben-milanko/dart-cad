@@ -54,6 +54,7 @@
   "zoomIn": "Zoom avant (+)",
   "zoomExtentsHome": "Zoom étendu (Home)",
   "zoomExtents": "Zoom étendu",
+  "zoomSelection": "Zoom sur la sélection",
   "propertiesAndLayers": "Propriétés et calques",
   "fileMenu": "Fichier",
   "openFile": "Ouvrir…",

@@ -1149,6 +1149,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get keywordPrevious => 'السابق';
 
   @override
+  String get keywordExtents => 'الحدود';
+
+  @override
+  String get promptZoom => 'اسحب مربعًا، أو اكتب مقياسًا مثل 2x';
+
+  @override
   String get keywordFence => 'سياج';
 
   @override

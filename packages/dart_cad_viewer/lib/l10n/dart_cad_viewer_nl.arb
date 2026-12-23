@@ -335,6 +335,8 @@
   "keywordAll": "Alles",
   "keywordLast": "Laatste",
   "keywordPrevious": "Vorige",
+  "keywordExtents": "Alles tonen",
+  "promptZoom": "Sleep een kader of typ een schaal, zoals 2x",
   "keywordFence": "Hek",
   "keywordBase": "Basis",
   "keywordExit": "Afsluiten",
