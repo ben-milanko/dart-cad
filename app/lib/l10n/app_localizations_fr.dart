@@ -675,6 +675,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sélectionnez d\'abord un bloc qui a des attributs.';
 
   @override
+  String get editNeedsText => 'Sélectionnez d\'abord un texte.';
+
+  @override
   String get cut => 'Couper';
 
   @override
@@ -1771,6 +1774,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetOtherStep => 'Non modifiable ici';
+
+  @override
+  String get snapNextPoint => 'Accrochage pour le point suivant';
+
+  @override
+  String get copyHistory => 'Copier l’historique';
+
+  @override
+  String get solidFaceAdd => 'Ajouter sur la face';
+
+  @override
+  String get solidFaceCut => 'Découper dans la face';
+
+  @override
+  String get solidPickFace =>
+      'Cliquez sur une face plane pour y dessiner une esquisse.';
+
+  @override
+  String get solidFaceGone =>
+      'La face sur laquelle ceci était esquissé n\'existe plus ; l\'élément reste donc où il était.';
+
+  @override
+  String get solidSketchHint => 'Dessinez un ou plusieurs contours fermés.';
 
   @override
   String get ribbonHome => 'Accueil';

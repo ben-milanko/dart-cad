@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
 import 'view_styles.dart';
 
 /// Asks before dropping an unsaved part. True to go ahead.
@@ -11,7 +12,7 @@ Future<bool> askDiscard(BuildContext context) async {
   final l = appL10n(context);
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => CadAlertDialog(
       title: Text(l.discardTitle),
       actions: [
         TextButton(
@@ -30,7 +31,7 @@ Future<bool> askDiscard(BuildContext context) async {
 
 /// The page around a 3D part: its view and standard directions, undo, a
 /// file menu, and a panel beside the view, or below it on a phone.
-class PartScaffold extends StatelessWidget {
+class PartScaffold extends StatefulWidget {
   const PartScaffold({
     super.key,
     required this.title,
@@ -45,6 +46,7 @@ class PartScaffold extends StatelessWidget {
     this.hint,
     this.footer,
     this.onTap,
+    this.contextItems,
   });
 
   final String title;
@@ -69,13 +71,58 @@ class PartScaffold extends StatelessWidget {
   /// See [CadPartView.onTap].
   final ValueChanged<Offset>? onTap;
 
+  /// What a right-click at a place in the view offers besides undo and the
+  /// standard views.
+  final List<Widget> Function(Offset at)? contextItems;
+
+  @override
+  State<PartScaffold> createState() => _PartScaffoldState();
+}
+
+class _PartScaffoldState extends State<PartScaffold> {
+  final _menu = GlobalKey<CadContextMenuState>();
+
+  static List<(String, OrbitCamera)> _views(AppLocalizations l) => [
+    (l.sheetView3d, const OrbitCamera()),
+    (l.sheetViewTop, OrbitCamera.top),
+    (l.sheetViewFront, OrbitCamera.front),
+    (l.sheetViewRight, OrbitCamera.right),
+  ];
+
+  void _open(Offset local, Offset global) {
+    final l = appL10n(context);
+    final view = widget.view;
+    final own = widget.contextItems?.call(local) ?? const [];
+    _menu.currentState?.open(global, [
+      ...own,
+      if (own.isNotEmpty) const CadMenuDivider(),
+      CadMenuItem(l.undo, widget.onUndo, icon: Icons.undo),
+      CadMenuItem(l.redo, widget.onRedo, icon: Icons.redo),
+      const CadMenuDivider(),
+      CadMenuItem(l.zoomExtents, view.fit, icon: Icons.fit_screen),
+      for (final (label, camera) in _views(l))
+        CadMenuItem(label, () => view.fit(camera)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final PartScaffold(
+      :title,
+      :view,
+      :onUndo,
+      :onRedo,
+      :onSave,
+      :menu,
+      :panel,
+      :footer,
+      :onTap,
+    ) = widget;
     final l = appL10n(context);
     final theme = Theme.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final dark = theme.brightness == Brightness.dark;
-    final message = this.message;
+    final message = widget.message;
 
     final stack = Stack(
       children: [
@@ -85,6 +132,7 @@ class PartScaffold extends StatelessWidget {
             background: theme.colorScheme.surfaceContainerLowest,
             edgeColor: dark ? const Color(0xFF0B1118) : const Color(0xFF1B2733),
             onTap: onTap,
+            onContextMenu: _open,
           ),
         ),
         PositionedDirectional(
@@ -94,12 +142,7 @@ class PartScaffold extends StatelessWidget {
           child: Wrap(
             spacing: 4,
             children: [
-              for (final (label, camera) in [
-                (l.sheetView3d, const OrbitCamera()),
-                (l.sheetViewTop, OrbitCamera.top),
-                (l.sheetViewFront, OrbitCamera.front),
-                (l.sheetViewRight, OrbitCamera.right),
-              ])
+              for (final (label, camera) in _views(l))
                 TextButton(
                   style: compactButton(context),
                   onPressed: () => view.fit(camera),
@@ -115,7 +158,7 @@ class PartScaffold extends StatelessWidget {
             ],
           ),
         ),
-        if (hint case final text?)
+        if (widget.hint case final text?)
           PositionedDirectional(
             top: 48,
             start: 16,
@@ -138,7 +181,10 @@ class PartScaffold extends StatelessWidget {
             ),
           ),
         if (footer != null)
-          PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer!),
+          PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer),
+        Positioned.fill(
+          child: CadContextMenu(key: _menu, child: const SizedBox.expand()),
+        ),
       ],
     );
 
@@ -186,7 +232,10 @@ class PartScaffold extends StatelessWidget {
         ),
         body: Column(
           children: [
-            if (toolbar case final tools?) ...[tools, const Divider(height: 1)],
+            if (widget.toolbar case final tools?) ...[
+              tools,
+              const Divider(height: 1),
+            ],
             if (message != null)
               Material(
                 color: theme.colorScheme.errorContainer,
@@ -213,7 +262,10 @@ class PartScaffold extends StatelessWidget {
                   else
                     const Divider(height: 1),
                   if (wide)
-                    SizedBox(width: 360, child: panel)
+                    SizedBox(
+                      width: CadDensity.of(context).dense ? 290 : 360,
+                      child: panel,
+                    )
                   else
                     Expanded(child: panel),
                 ],
@@ -224,6 +276,53 @@ class PartScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Around what is in a panel but isn't a [PanelRow] or a tile.
+EdgeInsets panelInsets(BuildContext context) {
+  final sizes = CadDensity.of(context);
+  return sizes.dense
+      ? EdgeInsets.fromLTRB(sizes.padding, 2, sizes.padding, 4)
+      : const EdgeInsets.fromLTRB(16, 4, 16, 8);
+}
+
+/// Something on or off: a tick box for a mouse, a switch for a finger.
+class OnOffTile extends StatelessWidget {
+  const OnOffTile({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.contentPadding,
+    this.dense,
+  });
+
+  final Widget title;
+  final Widget? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final EdgeInsetsGeometry? contentPadding;
+  final bool? dense;
+
+  @override
+  Widget build(BuildContext context) => CadDensity.of(context).dense
+      ? CheckboxListTile(
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: contentPadding,
+          title: title,
+          subtitle: subtitle,
+          value: value,
+          onChanged: onChanged == null ? null : (v) => onChanged!(v!),
+        )
+      : SwitchListTile(
+          dense: dense,
+          contentPadding: contentPadding,
+          title: title,
+          subtitle: subtitle,
+          value: value,
+          onChanged: onChanged,
+        );
 }
 
 /// An entry of [PartScaffold.menu].
@@ -250,7 +349,9 @@ class PanelHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    padding: CadDensity.of(context).dense
+        ? const EdgeInsets.fromLTRB(8, 8, 8, 2)
+        : const EdgeInsets.fromLTRB(16, 16, 16, 4),
     child: Text(text, style: Theme.of(context).textTheme.titleSmall),
   );
 }
@@ -264,7 +365,10 @@ class PanelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+    padding: EdgeInsets.symmetric(
+      horizontal: CadDensity.of(context).padding,
+      vertical: CadDensity.of(context).dense ? 1 : 2,
+    ),
     child: Row(
       children: [
         Expanded(flex: 5, child: Text(label)),

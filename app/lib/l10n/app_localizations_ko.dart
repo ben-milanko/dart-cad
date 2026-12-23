@@ -664,6 +664,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override
+  String get editNeedsText => '먼저 문자를 선택하세요.';
+
+  @override
   String get cut => '잘라내기';
 
   @override
@@ -1722,6 +1725,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetOtherStep => '여기서 변경할 수 없음';
+
+  @override
+  String get snapNextPoint => '다음 점의 스냅';
+
+  @override
+  String get copyHistory => '기록 복사';
+
+  @override
+  String get solidFaceAdd => '면에 추가';
+
+  @override
+  String get solidFaceCut => '면에서 잘라내기';
+
+  @override
+  String get solidPickFace => '평평한 면을 클릭하면 그 위에 스케치할 수 있습니다.';
+
+  @override
+  String get solidFaceGone => '스케치한 면이 없어져서 원래 위치에 그대로 있습니다.';
+
+  @override
+  String get solidSketchHint => '닫힌 윤곽선을 하나 이상 그리세요.';
 
   @override
   String get ribbonHome => '홈';

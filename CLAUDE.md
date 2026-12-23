@@ -36,6 +36,7 @@ native modelling library.)
   `CadDensity.of(context)` in `dart_cad_viewer`: dense for a mouse, roomy on
   phones and tablets. The app theme already applies them to Material's
   buttons, menus, fields and lists, so give those no sizes of their own.
+  Dropdowns are `FilterDropdown` and dialogs `CadAlertDialog`.
 - `dart:io` is not allowed anywhere in `lib/` (web support).
 - `cad_model` is format-neutral: no DWG handles or DGN element types leak
   into it. Keep format-specific data as an opaque extension on the entity

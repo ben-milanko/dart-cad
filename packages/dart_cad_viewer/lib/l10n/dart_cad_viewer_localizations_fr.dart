@@ -2025,4 +2025,14 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
     return 'Ignorés : $countString. Les pièces de tôlerie, les pièces inversées ou étirées et les autres objets ne peuvent pas être combinés.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Tournez un peu la vue : le plan de dessin est vu par la tranche';
+
+  @override
+  String get showAllLayers => 'Afficher tous les calques';
+
+  @override
+  String get hideAllLayers => 'Masquer tous les calques';
 }

@@ -36,14 +36,23 @@ class SketchView extends StatefulWidget {
     super.key,
     required this.model,
     required this.format,
+    this.ground = const [],
     this.focusNode,
+    this.onContextMenu,
   });
 
   final SketchModel model;
 
   /// The text of a dimension's size.
   final String Function(SketchConstraint) format;
+
+  /// Lines drawn behind the sketch.
+  final List<List<(double, double)>> ground;
   final FocusNode? focusNode;
+
+  /// Right-click, with where it was on screen. When selecting, what it is
+  /// on has been selected by then.
+  final ValueChanged<Offset>? onContextMenu;
 
   @override
   State<SketchView> createState() => SketchViewState();
@@ -77,7 +86,10 @@ class SketchViewState extends State<SketchView> {
   void _fit() {
     final b = _m.bounds;
     final least = 100 * _m.unitsPerMm;
-    final empty = _m.sketch.curves.isEmpty;
+    for (final (x, y) in widget.ground.expand((l) => l)) {
+      b.add(x, y);
+    }
+    final empty = _m.sketch.curves.isEmpty && widget.ground.isEmpty;
     final w = empty ? 2 * least : math.max(b.width, least / 1000);
     final h = empty ? 2 * least : math.max(b.height, least / 1000);
     _scale = math.max(
@@ -135,6 +147,16 @@ class SketchViewState extends State<SketchView> {
       return;
     }
     _m.tap(x, y, reach);
+  }
+
+  void _secondaryTap(TapUpDetails d) {
+    if (_m.tool == SketchTool.select) {
+      final (x, y) = toSketch(d.localPosition);
+      final hit = _textAt(d.localPosition) ?? _m.hit(x, y, _reach(d.kind));
+      // One of several selected keeps them all.
+      if (hit == null || !_m.selected.contains(hit)) _m.select(hit);
+    }
+    widget.onContextMenu?.call(d.globalPosition);
   }
 
   void _scaleStart(ScaleStartDetails d) {
@@ -231,7 +253,12 @@ class SketchViewState extends State<SketchView> {
                     TapGestureRecognizer:
                         GestureRecognizerFactoryWithHandlers<
                           TapGestureRecognizer
-                        >(TapGestureRecognizer.new, (r) => r.onTapUp = _tap),
+                        >(
+                          TapGestureRecognizer.new,
+                          (r) => r
+                            ..onTapUp = _tap
+                            ..onSecondaryTapUp = _secondaryTap,
+                        ),
                     ScaleGestureRecognizer:
                         GestureRecognizerFactoryWithHandlers<
                           ScaleGestureRecognizer
@@ -476,6 +503,16 @@ class _SketchPainter extends CustomPainter {
     canvas
       ..drawLine(Offset(0, o.dy), Offset(size.width, o.dy), axis)
       ..drawLine(Offset(o.dx, 0), Offset(o.dx, size.height), axis);
+
+    for (final line in view.widget.ground) {
+      canvas.drawPath(
+        Path()
+          ..addPolygon([for (final (x, y) in line) view.toScreen(x, y)], true),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = scheme.outline,
+      );
+    }
 
     int? near;
     SketchSnap? snap;

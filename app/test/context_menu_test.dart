@@ -1,6 +1,16 @@
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/l10n/app_l10n.dart';
+import 'package:dartcad/main.dart';
+import 'package:dartcad/src/command_line.dart';
 import 'package:dartcad/src/control_click.dart';
+import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/sketch_model.dart';
+import 'package:dartcad/src/sketch_page.dart';
+import 'package:dartcad/src/sketch_view.dart';
+import 'package:dartcad/src/solid_model.dart';
+import 'package:dartcad/src/solids_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -37,12 +47,28 @@ Future<void> _menu(WidgetTester t, Offset at) async {
 }
 
 Future<void> _pick(WidgetTester t, String item) async {
-  final items = find.byWidgetPredicate(
-    (w) => w is MenuItemButton || w is SubmenuButton,
-  );
-  await t.tap(find.descendant(of: items, matching: find.text(item)).last);
+  await t.tap(find.descendant(of: _items, matching: find.text(item)).last);
   await settle(t);
 }
+
+/// A right-click with the button held for [hold].
+Future<void> _hold(
+  WidgetTester t,
+  Offset at, [
+  Duration hold = const Duration(milliseconds: 400),
+]) async {
+  final g = await t.createGesture(
+    kind: PointerDeviceKind.mouse,
+    buttons: kSecondaryButton,
+  );
+  await g.down(at, timeStamp: const Duration(seconds: 1));
+  await g.up(timeStamp: const Duration(seconds: 1) + hold);
+  await settle(t);
+}
+
+final _items = find.byWidgetPredicate(
+  (w) => w is MenuItemButton || w is SubmenuButton,
+);
 
 void main() {
   testWidgets('a right-click selects what it is on', (t) async {
@@ -173,6 +199,191 @@ void main() {
     await _menu(t, t.getTopLeft(_turned) + const Offset(20, 300));
     await _pick(t, 'Back to plan');
     expect(_turned, findsNothing);
+  });
+
+  testWidgets('holding the right button in a command opens its menu', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    final at = onCanvas(t, c, const Offset(20, 20));
+    c.runCommand('PLINE');
+    c.commandInput('0,0');
+    c.commandInput('10,0');
+    c.commandInput('10,10');
+    await _hold(t, at);
+    await _pick(t, 'Close');
+    expect((c.entities.single as CadPolyline).closed, isTrue);
+    expect(c.command, isNull);
+
+    c.runCommand('LINE');
+    await _hold(t, at);
+    await _pick(t, 'Snap for next point');
+    await _pick(t, 'Midpoint');
+    await click(t, onCanvas(t, c, const Offset(5.5, 0)));
+    expect(c.command?.base, const Offset(5, 0));
+
+    await _hold(t, at);
+    await _pick(t, 'Pan');
+    expect(c.tool, CadTool.pan);
+    expect(c.command?.name, 'LINE');
+    await _hold(t, at);
+    await _pick(t, 'Cancel');
+    expect(c.command, isNull);
+    expect(c.tool, CadTool.select);
+
+    // A quick one is Enter, with no menu.
+    c.runCommand('LINE');
+    await _hold(t, at, const Duration(milliseconds: 80));
+    expect(c.command, isNull);
+    expect(_items, findsNothing);
+  });
+
+  testWidgets('a grip has a menu at once', (t) async {
+    final c = await newDrawing(t);
+    final e = line(0, 0, 100, 0);
+    c.addEntities([e]);
+    c.select([e]);
+    await settle(t);
+    final end = onCanvas(t, c, const Offset(100, 0));
+    await click(t, end);
+    expect(c.command, isA<GripCommand>());
+    await _menu(t, onCanvas(t, c, const Offset(80, 30)));
+    await _pick(t, 'Copy');
+    expect(c.command, isA<GripCommand>());
+    await _menu(t, onCanvas(t, c, const Offset(80, 30)));
+    await _pick(t, 'Rotate');
+    expect(c.command?.name, 'ROTATE');
+    expect(c.selection, [e]);
+  });
+
+  testWidgets('layers and the space below them', (t) async {
+    final c = await newDrawing(t);
+    c.addLayer('Walls');
+    await t.tap(find.text('Layers').last);
+    await settle(t);
+    await _menu(t, t.getCenter(find.text('Walls')));
+    await _pick(t, 'Make current');
+    expect(c.currentLayer, 'Walls');
+    final below =
+        t.getBottomLeft(find.byType(CadLayerList)) + const Offset(40, -40);
+    await _menu(t, below);
+    await _pick(t, 'Hide all layers');
+    expect(c.visibleLayerCount, 0);
+    await _menu(t, below);
+    await _pick(t, 'New layer');
+    expect(find.byType(AlertDialog), findsOne);
+  });
+
+  testWidgets('the command history is copied', (t) async {
+    final c = await newDrawing(t);
+    String? copied;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    c.runCommand('LINE');
+    c.cancel();
+    await settle(t);
+    final history = find.descendant(
+      of: find.byType(CommandLine),
+      matching: find.text(c.history.last),
+    );
+    await _menu(t, t.getCenter(history));
+    await _pick(t, 'Copy history');
+    expect(copied, c.history.join('\n'));
+    await _menu(t, t.getCenter(history));
+    await _pick(t, 'Repeat LINE');
+    expect(c.command?.name, 'LINE');
+  });
+
+  testWidgets('recent files', (t) async {
+    setWindow(t, const Size(1400, 900));
+    final recents = RecentFiles.memory(['/a/one.dxf', '/a/two.dxf']);
+    await t.pumpWidget(DartCadApp(recents: recents));
+    await settle(t);
+    await _menu(t, t.getCenter(find.text('one.dxf')));
+    await _pick(t, 'Remove from list');
+    expect(recents.paths, ['/a/two.dxf']);
+  });
+
+  testWidgets('solids, in the view and in the list', (t) async {
+    setWindow(t, const Size(1200, 900));
+    final m = SolidModel();
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: SolidsPage(
+          model: m,
+          name: 'x',
+          onOpen: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    await settle(t);
+    final view = find.byType(CadPartView);
+    await _menu(t, t.getCenter(view));
+    await _pick(t, 'Box');
+    expect(m.solids, hasLength(1));
+    m.selected = null;
+    await settle(t);
+    await _menu(t, t.getCenter(view));
+    expect(m.selected, [0]);
+    await _pick(t, 'Top');
+    expect(
+      t.widget<CadPartView>(view).controller.camera.pitch,
+      OrbitCamera.top.pitch,
+    );
+    m.add(SolidKind.sphere);
+    await settle(t);
+    await _menu(t, t.getCenter(find.text('Box 1')));
+    await _pick(t, 'Union');
+    expect(m.pending, SolidKind.union);
+    // Its numbers push the other out of the list.
+    m.selected = null;
+    await settle(t);
+    await _menu(t, t.getCenter(find.text('Sphere 2')));
+    await _pick(t, 'Delete solid');
+    expect(m.solids.single.kind, SolidKind.box);
+  });
+
+  testWidgets('a sketch', (t) async {
+    setWindow(t, const Size(1200, 900));
+    final m = SketchModel(Sketch.empty)..tool = SketchTool.line;
+    m
+      ..tap(0, 0, 1)
+      ..tap(60, 8, 1)
+      ..tool = SketchTool.select;
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: SketchPage(model: m, onFinish: (_) => null),
+      ),
+    );
+    await settle(t);
+    final view = find.byType(SketchView);
+    Offset at(double x, double y) =>
+        t.getTopLeft(view) + t.state<SketchViewState>(view).toScreen(x, y);
+    await _menu(t, at(30, 4));
+    expect(m.selected, hasLength(1));
+    await _pick(t, 'Horizontal');
+    expect(m.sketch.constraints, hasLength(1));
+    m.select(null);
+    await settle(t);
+    await _menu(t, at(30, 20));
+    await _pick(t, 'Circle');
+    expect(m.tool, SketchTool.circle);
   });
 
   testWidgets(

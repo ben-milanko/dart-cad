@@ -672,6 +672,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get attributesNeedBlock => 'Seleziona prima un blocco con attributi.';
 
   @override
+  String get editNeedsText => 'Seleziona prima un testo.';
+
+  @override
   String get cut => 'Taglia';
 
   @override
@@ -1765,6 +1768,29 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetOtherStep => 'Non modificabile qui';
+
+  @override
+  String get snapNextPoint => 'Snap per il punto successivo';
+
+  @override
+  String get copyHistory => 'Copia cronologia';
+
+  @override
+  String get solidFaceAdd => 'Aggiungi sulla faccia';
+
+  @override
+  String get solidFaceCut => 'Taglia dalla faccia';
+
+  @override
+  String get solidPickFace =>
+      'Fai clic su una faccia piana per disegnarvi uno schizzo.';
+
+  @override
+  String get solidFaceGone =>
+      'La faccia su cui era disegnato non esiste più, quindi resta dov\'era.';
+
+  @override
+  String get solidSketchHint => 'Disegna uno o più contorni chiusi.';
 
   @override
   String get ribbonHome => 'Home';

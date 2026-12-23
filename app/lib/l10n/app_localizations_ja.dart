@@ -664,6 +664,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
 
   @override
+  String get editNeedsText => '先に文字を選択してください。';
+
+  @override
   String get cut => '切り取り';
 
   @override
@@ -1720,6 +1723,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetOtherStep => 'ここでは変更できません';
+
+  @override
+  String get snapNextPoint => '次の点のスナップ';
+
+  @override
+  String get copyHistory => '履歴をコピー';
+
+  @override
+  String get solidFaceAdd => '面に追加';
+
+  @override
+  String get solidFaceCut => '面から切り取り';
+
+  @override
+  String get solidPickFace => '平らな面をクリックすると、その上にスケッチできます。';
+
+  @override
+  String get solidFaceGone => 'スケッチした面がなくなったため、元の位置のままです。';
+
+  @override
+  String get solidSketchHint => '閉じた輪郭を 1 つ以上描いてください。';
 
   @override
   String get ribbonHome => 'ホーム';

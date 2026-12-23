@@ -261,9 +261,10 @@ void main() {
         return null;
       },
     );
+    // Scrolled past, and so not built.
     await t.scrollUntilVisible(
       find.text('Parts list'),
-      -50,
+      -100,
       scrollable: find
           .descendant(
             of: find.byType(AssemblyPanel),
@@ -271,8 +272,7 @@ void main() {
           )
           .first,
     );
-    await t.ensureVisible(find.text('Parts list'));
-    await t.pump();
+    await settle(t);
     await t.tap(find.text('Parts list'));
     await settle(t);
     await t.tap(find.text('Copy as text'));
