@@ -653,5 +653,12 @@
   "importCsv": "استيراد CSV…",
   "exportCsv": "تصدير CSV…",
   "sheetBendTableColumns": "يجب أن يسمّي السطر الأول الأعمدة: Thickness وRadius وAngle وK-factor أو Allowance أو Deduction.",
-  "sheetBendTableLine": "السطر {line} ليس ثنية."
+  "sheetBendTableLine": "السطر {line} ليس ثنية.",
+  "history3d": "القطع والسجل",
+  "historyFilterHint": "تصفية القطع والخطوات",
+  "historyNone": "لا يحتوي هذا الرسم على قطع ثلاثية الأبعاد.",
+  "historyNoMatch": "لا توجد قطعة أو خطوة مطابقة.",
+  "historyEditPart": "تعديل القطعة",
+  "historyHide": "إخفاء",
+  "historyShow": "إظهار"
 }

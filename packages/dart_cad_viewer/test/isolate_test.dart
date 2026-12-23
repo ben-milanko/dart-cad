@@ -320,4 +320,45 @@ void main() {
       expect(c.selection, isEmpty);
     });
   });
+
+  test('shows single objects again', () {
+    final c = CadViewController(
+      CadDrawing(format: CadFormat.dxf)
+        ..modelSpace.addAll([
+          for (var i = 0; i < 3; i++)
+            CadLine(
+              const CadEntityProps(),
+              start: CadVec3(0, i * 1.0),
+              end: CadVec3(10, i * 1.0),
+            ),
+        ]),
+    );
+    addTearDown(c.dispose);
+    c
+      ..hideObjects(c.entities.take(2))
+      ..showObjects([c.entities[0]]);
+    expect(c.hiddenObjects, [c.entities[1]]);
+    c.undo();
+    expect(c.hiddenObjects, hasLength(2));
+  });
+
+  test('stays fitted when the view changes size, until it is moved', () {
+    final c = CadViewController(
+      CadDrawing(format: CadFormat.dxf)
+        ..modelSpace.add(
+          const CadLine(
+            CadEntityProps(),
+            start: CadVec3(0, 0),
+            end: CadVec3(100, 0),
+          ),
+        ),
+    )..attachViewport(const Size(1000, 500));
+    addTearDown(c.dispose);
+    c.attachViewport(const Size(500, 500));
+    expect(c.scale, closeTo(4.6, 1e-9));
+    c
+      ..panBy(const Offset(10, 0))
+      ..attachViewport(const Size(1000, 500));
+    expect(c.scale, closeTo(4.6, 1e-9));
+  });
 }

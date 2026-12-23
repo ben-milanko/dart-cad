@@ -815,6 +815,8 @@ class _OverlayPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
     final pointer = c.pointer.value;
+    // Not over the panels beside it.
+    canvas.clipRect(Offset.zero & size);
 
     if (c.editedBlock case final block?) {
       // Where the block's insertion point is.
@@ -832,6 +834,7 @@ class _OverlayPainter extends CustomPainter {
       canvas.clipRect(window);
     }
     if (c.finding) _found(canvas, size);
+    _outlines(canvas);
     // Under a window it would look selected.
     if (box.value == null) _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
@@ -859,6 +862,19 @@ class _OverlayPainter extends CustomPainter {
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
+
+  void _outlines(Canvas canvas) {
+    final c = controller;
+    if (c.outlines.isEmpty) return;
+    final path = Path();
+    for (final line in c.outlines) {
+      path.addPolygon([
+        for (final p in line)
+          c.lens?.project(p) ?? c.toScreen(Offset(p.x, p.y)),
+      ], false);
+    }
+    canvas.drawPath(path, _stroke(accent, 2.5));
+  }
 
   /// Draws primitives in screen space (small sets: hover, grip previews).
   void _objects(Canvas canvas, Iterable<CadEntity> es, Paint paint) {
