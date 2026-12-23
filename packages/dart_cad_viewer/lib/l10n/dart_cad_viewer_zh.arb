@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "这两个视图没有可对齐的共同方向。",
   "selectLayerObjects": "选择其中的对象",
   "zoomToLayer": "缩放到图层",
-  "noteNothingOnLayer": "图层 {layer} 上没有可在此显示或选择的内容。"
+  "noteNothingOnLayer": "图层 {layer} 上没有可在此显示或选择的内容。",
+  "commandLayerCurrent": "将图层置为当前",
+  "commandToCurrentLayer": "移到当前图层",
+  "commandThawLayers": "解冻所有图层",
+  "commandTurnOnLayers": "打开所有图层",
+  "promptLayerObject": "选择该图层上的对象",
+  "noteCurrentLayer": "当前图层：{name}",
+  "noteCurrentLayerNotFrozen": "无法冻结当前图层"
 }

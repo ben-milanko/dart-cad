@@ -3530,5 +3530,38 @@
         "type": "String"
       }
     }
+  },
+  "commandLayerCurrent": "Make layer current",
+  "@commandLayerCurrent": {
+    "description": "Tool that makes the layer of a clicked object the current one (AutoCAD: LAYMCUR)."
+  },
+  "commandToCurrentLayer": "Move to current layer",
+  "@commandToCurrentLayer": {
+    "description": "Tool that puts the picked objects on the current layer (AutoCAD: LAYCUR); also its Undo label."
+  },
+  "commandThawLayers": "Thaw all layers",
+  "@commandThawLayers": {
+    "description": "Tool that thaws every layer (AutoCAD: LAYTHW)."
+  },
+  "commandTurnOnLayers": "Turn on all layers",
+  "@commandTurnOnLayers": {
+    "description": "Tool that turns every layer on (AutoCAD: LAYON)."
+  },
+  "promptLayerObject": "Select an object on the layer",
+  "@promptLayerObject": {
+    "description": "Prompt of LAYMCUR and LAYULK: click any object on the layer meant."
+  },
+  "noteCurrentLayer": "Current layer: {name}",
+  "@noteCurrentLayer": {
+    "description": "Command line note: which layer is the current one now.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCurrentLayerNotFrozen": "The current layer can't be frozen",
+  "@noteCurrentLayerNotFrozen": {
+    "description": "Said by LAYFRZ when the current layer was among those picked."
   }
 }

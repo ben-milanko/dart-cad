@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.",
   "selectLayerObjects": "تحديد كائناتها",
   "zoomToLayer": "تكبير إلى الطبقة",
-  "noteNothingOnLayer": "لا يوجد على الطبقة {layer} ما يمكن عرضه أو تحديده هنا."
+  "noteNothingOnLayer": "لا يوجد على الطبقة {layer} ما يمكن عرضه أو تحديده هنا.",
+  "commandLayerCurrent": "جعل الطبقة حالية",
+  "commandToCurrentLayer": "نقل إلى الطبقة الحالية",
+  "commandThawLayers": "إلغاء تجميد كل الطبقات",
+  "commandTurnOnLayers": "تشغيل كل الطبقات",
+  "promptLayerObject": "حدد كائنًا على الطبقة",
+  "noteCurrentLayer": "الطبقة الحالية: {name}",
+  "noteCurrentLayerNotFrozen": "لا يمكن تجميد الطبقة الحالية"
 }

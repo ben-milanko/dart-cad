@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania.",
   "selectLayerObjects": "Zaznacz jej obiekty",
   "zoomToLayer": "Powiększ do warstwy",
-  "noteNothingOnLayer": "Na warstwie {layer} nie ma tu nic do pokazania ani zaznaczenia."
+  "noteNothingOnLayer": "Na warstwie {layer} nie ma tu nic do pokazania ani zaznaczenia.",
+  "commandLayerCurrent": "Ustaw warstwę jako bieżącą",
+  "commandToCurrentLayer": "Przenieś na bieżącą warstwę",
+  "commandThawLayers": "Odmroź wszystkie warstwy",
+  "commandTurnOnLayers": "Włącz wszystkie warstwy",
+  "promptLayerObject": "Wybierz obiekt na warstwie",
+  "noteCurrentLayer": "Bieżąca warstwa: {name}",
+  "noteCurrentLayerNotFrozen": "Bieżącej warstwy nie można zamrozić"
 }

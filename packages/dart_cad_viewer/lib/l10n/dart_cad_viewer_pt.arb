@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar.",
   "selectLayerObjects": "Selecionar seus objetos",
   "zoomToLayer": "Aplicar zoom à camada",
-  "noteNothingOnLayer": "Não há nada na camada {layer} para mostrar ou selecionar aqui."
+  "noteNothingOnLayer": "Não há nada na camada {layer} para mostrar ou selecionar aqui.",
+  "commandLayerCurrent": "Definir camada atual",
+  "commandToCurrentLayer": "Mover para a camada atual",
+  "commandThawLayers": "Descongelar todas as camadas",
+  "commandTurnOnLayers": "Ativar todas as camadas",
+  "promptLayerObject": "Selecione um objeto da camada",
+  "noteCurrentLayer": "Camada atual: {name}",
+  "noteCurrentLayerNotFrozen": "A camada atual não pode ser congelada"
 }

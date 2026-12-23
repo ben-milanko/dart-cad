@@ -2657,4 +2657,27 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'لا يوجد على الطبقة $layer ما يمكن عرضه أو تحديده هنا.';
   }
+
+  @override
+  String get commandLayerCurrent => 'جعل الطبقة حالية';
+
+  @override
+  String get commandToCurrentLayer => 'نقل إلى الطبقة الحالية';
+
+  @override
+  String get commandThawLayers => 'إلغاء تجميد كل الطبقات';
+
+  @override
+  String get commandTurnOnLayers => 'تشغيل كل الطبقات';
+
+  @override
+  String get promptLayerObject => 'حدد كائنًا على الطبقة';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'الطبقة الحالية: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'لا يمكن تجميد الطبقة الحالية';
 }

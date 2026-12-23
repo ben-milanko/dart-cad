@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。",
   "selectLayerObjects": "このレイヤーのオブジェクトを選択",
   "zoomToLayer": "レイヤーにズーム",
-  "noteNothingOnLayer": "レイヤー {layer} には、ここで表示または選択できるものがありません。"
+  "noteNothingOnLayer": "レイヤー {layer} には、ここで表示または選択できるものがありません。",
+  "commandLayerCurrent": "画層を現在に設定",
+  "commandToCurrentLayer": "現在の画層に移動",
+  "commandThawLayers": "すべての画層のフリーズを解除",
+  "commandTurnOnLayers": "すべての画層を表示にする",
+  "promptLayerObject": "画層上のオブジェクトを選択",
+  "noteCurrentLayer": "現在の画層: {name}",
+  "noteCurrentLayerNotFrozen": "現在の画層はフリーズできません"
 }

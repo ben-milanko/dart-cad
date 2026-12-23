@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Ці два вигляди не мають спільного напрямку для вирівнювання.",
   "selectLayerObjects": "Вибрати його об’єкти",
   "zoomToLayer": "Показати шар повністю",
-  "noteNothingOnLayer": "На шарі {layer} тут немає чого показати чи вибрати."
+  "noteNothingOnLayer": "На шарі {layer} тут немає чого показати чи вибрати.",
+  "commandLayerCurrent": "Зробити шар поточним",
+  "commandToCurrentLayer": "Перенести на поточний шар",
+  "commandThawLayers": "Розморозити всі шари",
+  "commandTurnOnLayers": "Увімкнути всі шари",
+  "promptLayerObject": "Виберіть об’єкт на шарі",
+  "noteCurrentLayer": "Поточний шар: {name}",
+  "noteCurrentLayerNotFrozen": "Поточний шар не можна заморозити"
 }

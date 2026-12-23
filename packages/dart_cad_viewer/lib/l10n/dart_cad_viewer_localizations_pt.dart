@@ -2743,4 +2743,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Não há nada na camada $layer para mostrar ou selecionar aqui.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Definir camada atual';
+
+  @override
+  String get commandToCurrentLayer => 'Mover para a camada atual';
+
+  @override
+  String get commandThawLayers => 'Descongelar todas as camadas';
+
+  @override
+  String get commandTurnOnLayers => 'Ativar todas as camadas';
+
+  @override
+  String get promptLayerObject => 'Selecione um objeto da camada';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Camada atual: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'A camada atual não pode ser congelada';
 }

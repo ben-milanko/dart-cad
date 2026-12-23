@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen.",
   "selectLayerObjects": "Objecten erop selecteren",
   "zoomToLayer": "Naar laag zoomen",
-  "noteNothingOnLayer": "Op laag {layer} is hier niets te tonen of te selecteren."
+  "noteNothingOnLayer": "Op laag {layer} is hier niets te tonen of te selecteren.",
+  "commandLayerCurrent": "Laag huidig maken",
+  "commandToCurrentLayer": "Naar huidige laag verplaatsen",
+  "commandThawLayers": "Alle lagen ontdooien",
+  "commandTurnOnLayers": "Alle lagen inschakelen",
+  "promptLayerObject": "Selecteer een object op de laag",
+  "noteCurrentLayer": "Huidige laag: {name}",
+  "noteCurrentLayerNotFrozen": "De huidige laag kan niet worden bevroren"
 }

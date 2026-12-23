@@ -2715,6 +2715,29 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Nothing on layer $layer to show or select here.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Make layer current';
+
+  @override
+  String get commandToCurrentLayer => 'Move to current layer';
+
+  @override
+  String get commandThawLayers => 'Thaw all layers';
+
+  @override
+  String get commandTurnOnLayers => 'Turn on all layers';
+
+  @override
+  String get promptLayerObject => 'Select an object on the layer';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Current layer: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'The current layer can\'t be frozen';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5424,6 +5447,29 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String noteNothingOnLayer(String layer) {
     return 'Nothing on layer $layer to show or select here.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Make layer current';
+
+  @override
+  String get commandToCurrentLayer => 'Move to current layer';
+
+  @override
+  String get commandThawLayers => 'Thaw all layers';
+
+  @override
+  String get commandTurnOnLayers => 'Turn on all layers';
+
+  @override
+  String get promptLayerObject => 'Select an object on the layer';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Current layer: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'The current layer can\'t be frozen';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8133,4 +8179,27 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String noteNothingOnLayer(String layer) {
     return 'Nothing on layer $layer to show or select here.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Make layer current';
+
+  @override
+  String get commandToCurrentLayer => 'Move to current layer';
+
+  @override
+  String get commandThawLayers => 'Thaw all layers';
+
+  @override
+  String get commandTurnOnLayers => 'Turn on all layers';
+
+  @override
+  String get promptLayerObject => 'Select an object on the layer';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Current layer: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'The current layer can\'t be frozen';
 }

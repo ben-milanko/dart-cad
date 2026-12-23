@@ -2583,4 +2583,27 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return '레이어 $layer에 여기서 표시하거나 선택할 것이 없습니다.';
   }
+
+  @override
+  String get commandLayerCurrent => '도면층을 현재로 설정';
+
+  @override
+  String get commandToCurrentLayer => '현재 도면층으로 이동';
+
+  @override
+  String get commandThawLayers => '모든 도면층 동결 해제';
+
+  @override
+  String get commandTurnOnLayers => '모든 도면층 켜기';
+
+  @override
+  String get promptLayerObject => '도면층에 있는 객체 선택';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return '현재 도면층: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => '현재 도면층은 동결할 수 없습니다';
 }

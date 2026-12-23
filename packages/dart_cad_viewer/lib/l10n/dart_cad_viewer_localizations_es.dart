@@ -2740,4 +2740,28 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'No hay nada en la capa $layer que mostrar o seleccionar aquí.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Establecer capa actual';
+
+  @override
+  String get commandToCurrentLayer => 'Mover a la capa actual';
+
+  @override
+  String get commandThawLayers => 'Reutilizar todas las capas';
+
+  @override
+  String get commandTurnOnLayers => 'Activar todas las capas';
+
+  @override
+  String get promptLayerObject => 'Designe un objeto de la capa';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Capa actual: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'La capa actual no se puede inutilizar';
 }

@@ -2686,4 +2686,27 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Không có gì trên lớp $layer để hiển thị hoặc chọn ở đây.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Đặt lớp làm hiện hành';
+
+  @override
+  String get commandToCurrentLayer => 'Chuyển sang lớp hiện hành';
+
+  @override
+  String get commandThawLayers => 'Bỏ đóng băng tất cả lớp';
+
+  @override
+  String get commandTurnOnLayers => 'Bật tất cả lớp';
+
+  @override
+  String get promptLayerObject => 'Chọn một đối tượng trên lớp';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Lớp hiện hành: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Không thể đóng băng lớp hiện hành';
 }

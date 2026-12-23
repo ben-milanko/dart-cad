@@ -333,7 +333,14 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'UNISOLATEOBJECTS' || 'UNISOLATE' => ShowHiddenCommand(c),
       'LAYISO' => LayerIsolateCommand(c),
       'LAYUNISO' => LayerRestoreCommand(c),
-      'LAYOFF' => LayerOffCommand(c),
+      'LAYOFF' => PickedLayersCommand(c, 'LAYOFF'),
+      'LAYFRZ' => PickedLayersCommand(c, 'LAYFRZ'),
+      'LAYLCK' => PickedLayersCommand(c, 'LAYLCK'),
+      'LAYCUR' => PickedLayersCommand(c, 'LAYCUR'),
+      'LAYMCUR' => LayerOfObjectCommand(c, 'LAYMCUR'),
+      'LAYULK' => LayerOfObjectCommand(c, 'LAYULK'),
+      'LAYON' => AllLayersCommand(c, 'LAYON'),
+      'LAYTHW' => AllLayersCommand(c, 'LAYTHW'),
       _ => null,
     };
 
@@ -455,6 +462,13 @@ const commandHelp = <(String, String, String)>[
   ('LAYISO', '', 'Show only the layers of the objects picked'),
   ('LAYUNISO', '', 'Bring back the layers LAYISO hid or locked'),
   ('LAYOFF', '', 'Turn off the layers of the objects picked'),
+  ('LAYON', '', 'Turn on all layers'),
+  ('LAYFRZ', '', 'Freeze layer'),
+  ('LAYTHW', '', 'Thaw all layers'),
+  ('LAYLCK', '', 'Lock layer'),
+  ('LAYULK', '', 'Unlock layer'),
+  ('LAYMCUR', '', 'Make layer current'),
+  ('LAYCUR', '', 'Move to current layer'),
 ];
 
 // --- drawing ---
@@ -4619,20 +4633,101 @@ class LayerRestoreCommand extends CadCommand {
   }
 }
 
-/// LAYOFF.
-class LayerOffCommand extends _SelectionCommand {
-  LayerOffCommand(super.c);
+/// The commands that do something to the layers of the objects picked:
+/// LAYOFF, LAYFRZ and LAYLCK, and LAYCUR, which moves the objects to the
+/// current layer.
+class PickedLayersCommand extends _SelectionCommand {
+  PickedLayersCommand(super.c, this.name);
 
   @override
-  String get name => 'LAYOFF';
+  final String name;
 
   @override
   String get selectedPrompt => '';
 
   @override
   void begin() {
-    final layers = {for (final e in c.selection) e.props.layer};
-    c.setLayersVisible(layers, false);
+    final picked = c.selection;
+    final layers = {for (final e in picked) e.props.layer};
+    switch (name) {
+      case 'LAYOFF':
+        c.setLayersVisible(layers, false);
+      case 'LAYFRZ':
+        if (!c.freezeLayers(layers)) c.note(s.noteCurrentLayerNotFrozen);
+      case 'LAYLCK':
+        c.lockLayers(layers);
+        c.clearSelection();
+      case 'LAYCUR':
+        final to = c.currentLayer;
+        c.session.change(
+          c.entities,
+          replace: {
+            for (final e in picked)
+              if (e.props.layer != to)
+                e: withProps(e, e.props.copyWith(layer: to)),
+          },
+          label: s.commandToCurrentLayer,
+        );
+        c.note(s.noteCurrentLayer(to));
+    }
+    finish();
+  }
+}
+
+/// LAYMCUR and LAYULK: a click on an object makes its layer the current one,
+/// or unlocks it. Anything seen can be clicked, on a locked layer too.
+class LayerOfObjectCommand extends CadCommand {
+  LayerOfObjectCommand(super.c, this.name);
+
+  @override
+  final String name;
+
+  @override
+  String get prompt => s.promptLayerObject;
+
+  @override
+  bool get picksObjects => true;
+
+  @override
+  void started() {
+    // What is selected isn't on a locked layer.
+    if (name == 'LAYMCUR' && c.selection.length == 1) {
+      _take(c.selection.single);
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    final e = c.visibleEntityAt(p);
+    if (e != null) _take(e);
+  }
+
+  void _take(CadEntity e) {
+    final layer = e.props.layer;
+    if (name == 'LAYMCUR') {
+      c.currentLayer = c.drawing.layer(layer)?.name ?? layer;
+      c.note(s.noteCurrentLayer(c.currentLayer));
+    } else if (c.isLayerLocked(layer)) {
+      c.setLayerLocked(layer, false);
+    }
+    finish();
+  }
+}
+
+/// LAYON and LAYTHW, which take every layer.
+class AllLayersCommand extends CadCommand {
+  AllLayersCommand(super.c, this.name);
+
+  @override
+  final String name;
+
+  @override
+  String get prompt => '';
+
+  @override
+  void started() {
+    final any = name == 'LAYON' ? c.turnOnAllLayers() : c.thawAllLayers();
+    if (!any) c.note(s.noteNoIsolatedLayers);
     finish();
   }
 }

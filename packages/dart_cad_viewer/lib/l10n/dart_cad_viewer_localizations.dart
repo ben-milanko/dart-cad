@@ -4785,6 +4785,48 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Nothing on layer {layer} to show or select here.'**
   String noteNothingOnLayer(String layer);
+
+  /// Tool that makes the layer of a clicked object the current one (AutoCAD: LAYMCUR).
+  ///
+  /// In en, this message translates to:
+  /// **'Make layer current'**
+  String get commandLayerCurrent;
+
+  /// Tool that puts the picked objects on the current layer (AutoCAD: LAYCUR); also its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to current layer'**
+  String get commandToCurrentLayer;
+
+  /// Tool that thaws every layer (AutoCAD: LAYTHW).
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw all layers'**
+  String get commandThawLayers;
+
+  /// Tool that turns every layer on (AutoCAD: LAYON).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on all layers'**
+  String get commandTurnOnLayers;
+
+  /// Prompt of LAYMCUR and LAYULK: click any object on the layer meant.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an object on the layer'**
+  String get promptLayerObject;
+
+  /// Command line note: which layer is the current one now.
+  ///
+  /// In en, this message translates to:
+  /// **'Current layer: {name}'**
+  String noteCurrentLayer(String name);
+
+  /// Said by LAYFRZ when the current layer was among those picked.
+  ///
+  /// In en, this message translates to:
+  /// **'The current layer can\'t be frozen'**
+  String get noteCurrentLayerNotFrozen;
 }
 
 class _DartCadViewerLocalizationsDelegate

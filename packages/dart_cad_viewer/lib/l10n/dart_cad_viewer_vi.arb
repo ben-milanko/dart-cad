@@ -773,5 +773,12 @@
   "noteViewportsNotInLine": "Hai hình chiếu này không có hướng chung để căn chỉnh.",
   "selectLayerObjects": "Chọn các đối tượng của lớp",
   "zoomToLayer": "Thu phóng đến lớp",
-  "noteNothingOnLayer": "Không có gì trên lớp {layer} để hiển thị hoặc chọn ở đây."
+  "noteNothingOnLayer": "Không có gì trên lớp {layer} để hiển thị hoặc chọn ở đây.",
+  "commandLayerCurrent": "Đặt lớp làm hiện hành",
+  "commandToCurrentLayer": "Chuyển sang lớp hiện hành",
+  "commandThawLayers": "Bỏ đóng băng tất cả lớp",
+  "commandTurnOnLayers": "Bật tất cả lớp",
+  "promptLayerObject": "Chọn một đối tượng trên lớp",
+  "noteCurrentLayer": "Lớp hiện hành: {name}",
+  "noteCurrentLayerNotFrozen": "Không thể đóng băng lớp hiện hành"
 }

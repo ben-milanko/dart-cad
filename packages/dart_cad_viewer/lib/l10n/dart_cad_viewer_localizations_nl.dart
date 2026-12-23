@@ -2727,4 +2727,28 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Op laag $layer is hier niets te tonen of te selecteren.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Laag huidig maken';
+
+  @override
+  String get commandToCurrentLayer => 'Naar huidige laag verplaatsen';
+
+  @override
+  String get commandThawLayers => 'Alle lagen ontdooien';
+
+  @override
+  String get commandTurnOnLayers => 'Alle lagen inschakelen';
+
+  @override
+  String get promptLayerObject => 'Selecteer een object op de laag';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Huidige laag: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'De huidige laag kan niet worden bevroren';
 }

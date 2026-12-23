@@ -2582,4 +2582,27 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'レイヤー $layer には、ここで表示または選択できるものがありません。';
   }
+
+  @override
+  String get commandLayerCurrent => '画層を現在に設定';
+
+  @override
+  String get commandToCurrentLayer => '現在の画層に移動';
+
+  @override
+  String get commandThawLayers => 'すべての画層のフリーズを解除';
+
+  @override
+  String get commandTurnOnLayers => 'すべての画層を表示にする';
+
+  @override
+  String get promptLayerObject => '画層上のオブジェクトを選択';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return '現在の画層: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => '現在の画層はフリーズできません';
 }

@@ -2747,4 +2747,28 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Qui non c’è nulla da mostrare o selezionare sul layer $layer.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Imposta layer corrente';
+
+  @override
+  String get commandToCurrentLayer => 'Sposta nel layer corrente';
+
+  @override
+  String get commandThawLayers => 'Scongela tutti i layer';
+
+  @override
+  String get commandTurnOnLayers => 'Attiva tutti i layer';
+
+  @override
+  String get promptLayerObject => 'Selezionare un oggetto sul layer';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Layer corrente: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'Il layer corrente non può essere congelato';
 }
