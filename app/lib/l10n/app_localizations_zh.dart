@@ -1492,6 +1492,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewPerspective => '透视';
+
+  @override
+  String get sketchHintNew => '为平板绘制封闭轮廓，或绘制零件的开放侧视图以折弯成形。';
+
+  @override
+  String get sheetProfile => '轮廓线';
+
+  @override
+  String get sheetEditProfile => '编辑轮廓线';
+
+  @override
+  String get sheetProfileFlip => '板材在线的另一侧';
+
+  @override
+  String get sheetProfileDrives => '其长度和折弯由轮廓线决定。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2978,4 +2993,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewPerspective => '透視';
+
+  @override
+  String get sketchHintNew => '為平板繪製封閉輪廓，或繪製零件的開放側視圖以折彎成形。';
+
+  @override
+  String get sheetProfile => '輪廓線';
+
+  @override
+  String get sheetEditProfile => '編輯輪廓線';
+
+  @override
+  String get sheetProfileFlip => '板材在線的另一側';
+
+  @override
+  String get sheetProfileDrives => '其長度和折彎由輪廓線決定。';
 }

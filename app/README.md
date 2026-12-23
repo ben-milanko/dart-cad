@@ -183,6 +183,11 @@ Select a closed outline (closed shapes inside it become holes) and choose
 Sheet metal from the 3D button in the toolbar, or type `SM`. The page that opens turns the
 outline into a folded part:
 
+- With nothing selected, `SM` opens an empty sketch. Finish a closed outline for
+  a plate, or the open side view of a part to fold it: each line becomes a flat
+  piece, the longest one the base, and each corner a bend. Edit profile changes
+  the side view later, along with the width and the side of the line the sheet
+  is on. In a sketch, Trim cuts a line, arc or circle back to what crosses it.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
