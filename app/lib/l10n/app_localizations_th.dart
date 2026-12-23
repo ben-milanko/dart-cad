@@ -2162,15 +2162,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get ribbonReset => 'คืนค่ามาตรฐาน';
 
   @override
-  String get namedSizes => 'ขนาดที่มีชื่อ';
+  String get theme => 'ธีม';
 
   @override
-  String get namedSizesHint =>
-      'ขนาดเป็นตัวเลข ชื่อ หรือสูตรก็ได้ เช่น width / 2 - 1.5 เปลี่ยนที่นี่แล้วทุกอย่างที่ใช้ขนาดนี้จะเปลี่ยนตาม';
+  String get themeLight => 'สว่าง';
 
   @override
-  String get namedSizesFormula => 'ขนาดหรือสูตร';
-
-  @override
-  String get namedSizesValue => 'ค่า';
+  String get themeDark => 'มืด';
 }

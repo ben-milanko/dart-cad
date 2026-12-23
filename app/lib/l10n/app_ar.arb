@@ -608,8 +608,7 @@
   "ribbonShowTab": "إظهار علامة التبويب هذه",
   "ribbonHideTab": "إخفاء علامة التبويب هذه",
   "ribbonReset": "إعادة إلى الوضع القياسي",
-  "namedSizes": "مقاسات مسمّاة",
-  "namedSizesHint": "يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.",
-  "namedSizesFormula": "المقاس أو الصيغة",
-  "namedSizesValue": "القيمة"
+  "theme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن"
 }

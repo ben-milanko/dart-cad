@@ -608,8 +608,7 @@
   "ribbonShowTab": "顯示此頁籤",
   "ribbonHideTab": "隱藏此頁籤",
   "ribbonReset": "還原為標準",
-  "namedSizes": "命名尺寸",
-  "namedSizesHint": "尺寸可以是數字、名稱或公式，例如 width / 2 - 1.5。在此處變更後，所有使用它的地方都會隨之變更。",
-  "namedSizesFormula": "尺寸或公式",
-  "namedSizesValue": "值"
+  "theme": "主題",
+  "themeLight": "淺色",
+  "themeDark": "深色"
 }

@@ -604,7 +604,7 @@ class DockGeometry {
     for (final MapEntry(key: side, value: r) in strips.entries) {
       if (rails.containsKey(side) && r.contains(p)) return DockAtSide(side);
     }
-    if (!bounds.contains(p)) return null;
+    // Past an edge, over the tools or the title bar, counts as at it.
     final near = {
       DockSide.start: p.dx - center.left,
       DockSide.end: center.right - p.dx,

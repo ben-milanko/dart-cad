@@ -42,6 +42,7 @@ class DockArea extends StatefulWidget {
     required this.panels,
     required this.child,
     this.barHeight,
+    this.sideWidth,
   });
 
   final DockLayout layout;
@@ -50,6 +51,9 @@ class DockArea extends StatefulWidget {
 
   /// Height of panels at the top and bottom, until it is changed.
   final double? barHeight;
+
+  /// Width of those at the sides, until it is changed.
+  final double? sideWidth;
 
   @override
   State<DockArea> createState() => _DockAreaState();
@@ -317,84 +321,82 @@ class _DockAreaState extends State<DockArea> {
   Widget build(BuildContext context) {
     final sizes = CadDensity.of(context);
     final dock = DockSizes(
-      side: sizes.dense ? 260 : 300,
+      side: widget.sideWidth ?? (sizes.dense ? 260 : 300),
       bar: widget.barHeight ?? 160,
       rail: sizes.row,
       minWidth: 140,
       minHeight: sizes.row * 2,
     );
-    return CadContextMenu(
-      key: _menu,
-      child: ListenableBuilder(
-        listenable: _layout,
-        builder: (context, _) => LayoutBuilder(
-          builder: (context, box) {
-            final g = _geometry = DockGeometry(
-              _layout,
-              _ids,
-              box.biggest,
-              dock,
-            );
-            final theme = Theme.of(context);
-            return Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
+    return ListenableBuilder(
+      listenable: _layout,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, box) {
+          final g = _geometry = DockGeometry(_layout, _ids, box.biggest, dock);
+          final theme = Theme.of(context);
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              _place(
+                g.center,
+                key: const ValueKey('center'),
+                KeyedSubtree(key: _center, child: widget.child),
+              ),
+              for (final MapEntry(key: side, value: groups) in g.rails.entries)
                 _place(
-                  g.center,
-                  key: const ValueKey('center'),
-                  KeyedSubtree(key: _center, child: widget.child),
+                  g.strips[side]!,
+                  key: ValueKey(side),
+                  _rail(side, groups),
                 ),
-                for (final MapEntry(key: side, value: groups)
-                    in g.rails.entries)
+              for (final MapEntry(key: group, value: r) in g.groups.entries)
+                _place(r, key: ObjectKey(group), _group(group, r)),
+              for (final r in g.lines)
+                _place(r, ColoredBox(color: theme.dividerColor)),
+              for (final (i, s) in g.splitters.indexed)
+                _place(
+                  s.movesSideways
+                      ? s.line.inflateXY(3, 0)
+                      : s.line.inflateXY(0, 3),
+                  key: ValueKey(('splitter', s.side, i)),
+                  _splitter(s),
+                ),
+              for (final MapEntry(key: group, value: r) in g.floats.entries)
+                _place(
+                  _carried(group)
+                      ? DockGeometry.clampFloat(_drag!.rect, box.biggest)
+                      : r,
+                  key: ObjectKey(group),
+                  _floating(group, r),
+                ),
+              if (_drag case final d?)
+                if (d.target case final target?
+                    when target is! DockFloat || !_carried(d.group))
                   _place(
-                    g.strips[side]!,
-                    key: ValueKey(side),
-                    _rail(side, groups),
-                  ),
-                for (final MapEntry(key: group, value: r) in g.groups.entries)
-                  _place(r, key: ObjectKey(group), _group(group, r)),
-                for (final r in g.lines)
-                  _place(r, ColoredBox(color: theme.dividerColor)),
-                for (final (i, s) in g.splitters.indexed)
-                  _place(
-                    s.movesSideways
-                        ? s.line.inflateXY(3, 0)
-                        : s.line.inflateXY(0, 3),
-                    key: ValueKey(('splitter', s.side, i)),
-                    _splitter(s),
-                  ),
-                for (final MapEntry(key: group, value: r) in g.floats.entries)
-                  _place(
-                    _carried(group)
-                        ? DockGeometry.clampFloat(_drag!.rect, box.biggest)
-                        : r,
-                    key: ObjectKey(group),
-                    _floating(group, r),
-                  ),
-                if (_drag case final d?)
-                  if (d.target case final target?
-                      when target is! DockFloat || !_carried(d.group))
-                    _place(
-                      g.preview(target),
-                      key: const ValueKey('preview'),
-                      IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary.withValues(
-                              alpha: 0.18,
-                            ),
-                            border: Border.all(
-                              color: theme.colorScheme.primary,
-                              width: 2,
-                            ),
+                    g.preview(target),
+                    key: const ValueKey('preview'),
+                    IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.18,
+                          ),
+                          border: Border.all(
+                            color: theme.colorScheme.primary,
+                            width: 2,
                           ),
                         ),
                       ),
                     ),
-              ],
-            );
-          },
-        ),
+                  ),
+              // Only where its menu is measured from.
+              Positioned.fill(
+                child: CadContextMenu(
+                  key: _menu,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -761,6 +763,51 @@ class _DockAreaState extends State<DockArea> {
       ),
     );
   }
+}
+
+/// Menu items that show and hide [panels], and put them all back.
+List<Widget> dockMenuItems(
+  BuildContext context,
+  DockLayout layout,
+  List<DockPanel> panels,
+) {
+  final l = appL10n(context);
+  final ids = {for (final p in panels) p.id};
+  return [
+    for (final p in panels)
+      CadMenuItem(
+        p.title,
+        () => !layout.isShown(p.id, ids)
+            ? layout.show(p.id)
+            : p.onClose != null
+            ? p.onClose!()
+            : layout.close(p.id),
+        icon: layout.isOpen(p.id) ? Icons.check : null,
+      ),
+    const CadMenuDivider(),
+    CadMenuItem(l.dockReset, layout.reset, icon: Icons.restart_alt),
+  ];
+}
+
+/// A button with [dockMenuItems].
+class DockMenuButton extends StatelessWidget {
+  const DockMenuButton({super.key, required this.layout, required this.panels});
+
+  final DockLayout layout;
+  final List<DockPanel> panels;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: layout,
+    builder: (context, _) => MenuAnchor(
+      menuChildren: dockMenuItems(context, layout, panels),
+      builder: (context, menu, _) => IconButton(
+        tooltip: appL10n(context).panels,
+        icon: const Icon(Icons.view_sidebar_outlined),
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+      ),
+    ),
+  );
 }
 
 extension on Rect {

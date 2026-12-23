@@ -2196,15 +2196,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ribbonReset => 'मानक पर रीसेट करें';
 
   @override
-  String get namedSizes => 'नाम वाले माप';
+  String get theme => 'थीम';
 
   @override
-  String get namedSizesHint =>
-      'माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।';
+  String get themeLight => 'हल्की';
 
   @override
-  String get namedSizesFormula => 'माप या सूत्र';
-
-  @override
-  String get namedSizesValue => 'मान';
+  String get themeDark => 'गहरी';
 }

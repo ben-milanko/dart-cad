@@ -2211,15 +2211,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ribbonReset => 'Rétablir le ruban standard';
 
   @override
-  String get namedSizes => 'Cotes nommées';
+  String get theme => 'Thème';
 
   @override
-  String get namedSizesHint =>
-      'Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.';
+  String get themeLight => 'Clair';
 
   @override
-  String get namedSizesFormula => 'Cote ou formule';
-
-  @override
-  String get namedSizesValue => 'Valeur';
+  String get themeDark => 'Sombre';
 }
