@@ -2540,4 +2540,15 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Getrapte doorsnede';
+
+  @override
+  String get selectLayerObjects => 'Objecten erop selecteren';
+
+  @override
+  String get zoomToLayer => 'Naar laag zoomen';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Op laag $layer is hier niets te tonen of te selecteren.';
+  }
 }

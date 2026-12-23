@@ -724,5 +724,8 @@
   "promptSectionPosition": "断面ビューの位置を指定",
   "keywordFullSection": "全断面",
   "keywordHalfSection": "片側断面",
-  "keywordSteppedSection": "階段断面"
+  "keywordSteppedSection": "階段断面",
+  "selectLayerObjects": "このレイヤーのオブジェクトを選択",
+  "zoomToLayer": "レイヤーにズーム",
+  "noteNothingOnLayer": "レイヤー {layer} には、ここで表示または選択できるものがありません。"
 }

@@ -724,5 +724,8 @@
   "promptSectionPosition": "Spécifiez la position de la vue en coupe",
   "keywordFullSection": "Coupe complète",
   "keywordHalfSection": "Demi-coupe",
-  "keywordSteppedSection": "Coupe brisée"
+  "keywordSteppedSection": "Coupe brisée",
+  "selectLayerObjects": "Sélectionner ses objets",
+  "zoomToLayer": "Zoomer sur le calque",
+  "noteNothingOnLayer": "Rien à afficher ou à sélectionner ici sur le calque {layer}."
 }

@@ -724,5 +724,8 @@
   "promptSectionPosition": "Określ położenie przekroju",
   "keywordFullSection": "Przekrój pełny",
   "keywordHalfSection": "Półprzekrój",
-  "keywordSteppedSection": "Przekrój stopniowy"
+  "keywordSteppedSection": "Przekrój stopniowy",
+  "selectLayerObjects": "Zaznacz jej obiekty",
+  "zoomToLayer": "Powiększ do warstwy",
+  "noteNothingOnLayer": "Na warstwie {layer} nie ma tu nic do pokazania ani zaznaczenia."
 }

@@ -724,5 +724,8 @@
   "promptSectionPosition": "Precise la posición de la vista en sección",
   "keywordFullSection": "Sección completa",
   "keywordHalfSection": "Media sección",
-  "keywordSteppedSection": "Sección escalonada"
+  "keywordSteppedSection": "Sección escalonada",
+  "selectLayerObjects": "Seleccionar sus objetos",
+  "zoomToLayer": "Ampliar a la capa",
+  "noteNothingOnLayer": "No hay nada en la capa {layer} que mostrar o seleccionar aquí."
 }

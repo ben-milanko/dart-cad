@@ -724,5 +724,8 @@
   "promptSectionPosition": "Geef de positie van de doorsnede op",
   "keywordFullSection": "Volledige doorsnede",
   "keywordHalfSection": "Halve doorsnede",
-  "keywordSteppedSection": "Getrapte doorsnede"
+  "keywordSteppedSection": "Getrapte doorsnede",
+  "selectLayerObjects": "Objecten erop selecteren",
+  "zoomToLayer": "Naar laag zoomen",
+  "noteNothingOnLayer": "Op laag {layer} is hier niets te tonen of te selecteren."
 }

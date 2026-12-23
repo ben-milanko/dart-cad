@@ -724,5 +724,8 @@
   "promptSectionPosition": "Specify position of the section view",
   "keywordFullSection": "Full section",
   "keywordHalfSection": "Half section",
-  "keywordSteppedSection": "Stepped section"
+  "keywordSteppedSection": "Stepped section",
+  "selectLayerObjects": "Select its objects",
+  "zoomToLayer": "Zoom to layer",
+  "noteNothingOnLayer": "Nothing on layer {layer} to show or select here."
 }

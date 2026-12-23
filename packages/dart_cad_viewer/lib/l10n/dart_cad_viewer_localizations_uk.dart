@@ -2515,4 +2515,15 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Ступінчастий розріз';
+
+  @override
+  String get selectLayerObjects => 'Вибрати його об’єкти';
+
+  @override
+  String get zoomToLayer => 'Показати шар повністю';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'На шарі $layer тут немає чого показати чи вибрати.';
+  }
 }

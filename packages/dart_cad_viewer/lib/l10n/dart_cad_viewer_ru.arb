@@ -724,5 +724,8 @@
   "promptSectionPosition": "Укажите положение разреза",
   "keywordFullSection": "Полный разрез",
   "keywordHalfSection": "Половинный разрез",
-  "keywordSteppedSection": "Ступенчатый разрез"
+  "keywordSteppedSection": "Ступенчатый разрез",
+  "selectLayerObjects": "Выбрать его объекты",
+  "zoomToLayer": "Показать слой целиком",
+  "noteNothingOnLayer": "На слое {layer} здесь нечего показать или выбрать."
 }

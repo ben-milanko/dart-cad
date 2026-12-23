@@ -724,5 +724,8 @@
   "promptSectionPosition": "Kesit görünüşünün konumunu belirtin",
   "keywordFullSection": "Tam kesit",
   "keywordHalfSection": "Yarım kesit",
-  "keywordSteppedSection": "Kademeli kesit"
+  "keywordSteppedSection": "Kademeli kesit",
+  "selectLayerObjects": "Nesnelerini seç",
+  "zoomToLayer": "Katmana yakınlaş",
+  "noteNothingOnLayer": "{layer} katmanında burada gösterilecek veya seçilecek bir şey yok."
 }

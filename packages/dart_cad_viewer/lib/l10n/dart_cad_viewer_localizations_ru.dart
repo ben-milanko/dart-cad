@@ -2515,4 +2515,15 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Ступенчатый разрез';
+
+  @override
+  String get selectLayerObjects => 'Выбрать его объекты';
+
+  @override
+  String get zoomToLayer => 'Показать слой целиком';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'На слое $layer здесь нечего показать или выбрать.';
+  }
 }

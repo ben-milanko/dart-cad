@@ -724,5 +724,8 @@
   "promptSectionPosition": "Chỉ định vị trí của hình cắt",
   "keywordFullSection": "Cắt toàn bộ",
   "keywordHalfSection": "Cắt một nửa",
-  "keywordSteppedSection": "Cắt bậc"
+  "keywordSteppedSection": "Cắt bậc",
+  "selectLayerObjects": "Chọn các đối tượng của lớp",
+  "zoomToLayer": "Thu phóng đến lớp",
+  "noteNothingOnLayer": "Không có gì trên lớp {layer} để hiển thị hoặc chọn ở đây."
 }

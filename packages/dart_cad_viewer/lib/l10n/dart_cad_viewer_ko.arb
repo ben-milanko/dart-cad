@@ -724,5 +724,8 @@
   "promptSectionPosition": "단면 뷰 위치 지정",
   "keywordFullSection": "온단면",
   "keywordHalfSection": "반단면",
-  "keywordSteppedSection": "계단 단면"
+  "keywordSteppedSection": "계단 단면",
+  "selectLayerObjects": "이 레이어의 객체 선택",
+  "zoomToLayer": "레이어로 확대",
+  "noteNothingOnLayer": "레이어 {layer}에 여기서 표시하거나 선택할 것이 없습니다."
 }

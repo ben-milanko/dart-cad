@@ -724,5 +724,8 @@
   "promptSectionPosition": "ระบุตำแหน่งของมุมมองตัด",
   "keywordFullSection": "ภาพตัดเต็ม",
   "keywordHalfSection": "ภาพตัดครึ่ง",
-  "keywordSteppedSection": "ภาพตัดเยื้อง"
+  "keywordSteppedSection": "ภาพตัดเยื้อง",
+  "selectLayerObjects": "เลือกวัตถุในเลเยอร์นี้",
+  "zoomToLayer": "ซูมไปที่เลเยอร์",
+  "noteNothingOnLayer": "ไม่มีสิ่งใดในเลเยอร์ {layer} ให้แสดงหรือเลือกที่นี่"
 }

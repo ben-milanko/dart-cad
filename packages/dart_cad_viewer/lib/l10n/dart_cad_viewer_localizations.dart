@@ -4486,6 +4486,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Stepped section'**
   String get keywordSteppedSection;
+
+  /// Layer menu: selects every object on the layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select its objects'**
+  String get selectLayerObjects;
+
+  /// Layer menu: zooms the drawing to show what is on the layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to layer'**
+  String get zoomToLayer;
+
+  /// Command history when objects of a layer are asked for and none can be shown or selected: it is empty, hidden or locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on layer {layer} to show or select here.'**
+  String noteNothingOnLayer(String layer);
 }
 
 class _DartCadViewerLocalizationsDelegate

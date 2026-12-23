@@ -2501,4 +2501,15 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Cắt bậc';
+
+  @override
+  String get selectLayerObjects => 'Chọn các đối tượng của lớp';
+
+  @override
+  String get zoomToLayer => 'Thu phóng đến lớp';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Không có gì trên lớp $layer để hiển thị hoặc chọn ở đây.';
+  }
 }

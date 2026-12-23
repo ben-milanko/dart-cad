@@ -3270,5 +3270,22 @@
   "keywordSteppedSection": "Stepped section",
   "@keywordSteppedSection": {
     "description": "Command option (VIEWSECTION): the cutting line has steps."
+  },
+  "selectLayerObjects": "Select its objects",
+  "@selectLayerObjects": {
+    "description": "Layer menu: selects every object on the layer."
+  },
+  "zoomToLayer": "Zoom to layer",
+  "@zoomToLayer": {
+    "description": "Layer menu: zooms the drawing to show what is on the layer."
+  },
+  "noteNothingOnLayer": "Nothing on layer {layer} to show or select here.",
+  "@noteNothingOnLayer": {
+    "description": "Command history when objects of a layer are asked for and none can be shown or selected: it is empty, hidden or locked.",
+    "placeholders": {
+      "layer": {
+        "type": "String"
+      }
+    }
   }
 }
