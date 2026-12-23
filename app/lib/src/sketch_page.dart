@@ -90,6 +90,7 @@ class _SketchPageState extends State<SketchPage> {
       SketchTool.circle => l.sketchHintCircle,
       SketchTool.arc => l.sketchHintArc,
       SketchTool.fillet => l.sketchHintFillet,
+      SketchTool.trim => l.sketchHintTrim,
       SketchTool.dimension => l.sketchHintDimension,
     };
 
@@ -122,6 +123,7 @@ class _SketchPageState extends State<SketchPage> {
                 (SketchTool.circle, Icons.circle_outlined, cad.commandCircle),
                 (SketchTool.arc, Icons.architecture, cad.commandArc),
                 (SketchTool.fillet, Icons.rounded_corner, cad.commandFillet),
+                (SketchTool.trim, Icons.content_cut, cad.commandTrim),
                 (SketchTool.dimension, Icons.straighten, cad.commandDimension),
               ])
                 IconButton.filledTonal(

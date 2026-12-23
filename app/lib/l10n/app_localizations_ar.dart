@@ -1461,4 +1461,79 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'ملاءمة الورق';
+
+  @override
+  String get pdfScaleHelp => 'للنموذج. تحتفظ التخطيطات بمقياسها.';
+
+  @override
+  String get pdfCutOff => 'الرسم أكبر من الورق بهذا المقياس، لذا قُصّت حوافه.';
+
+  @override
+  String get pdfArea => 'جزء من النموذج';
+
+  @override
+  String get pdfAreaAll => 'الكل';
+
+  @override
+  String get pdfAreaView => 'ما تعرضه النافذة';
+
+  @override
+  String get workshopDrawing => 'رسم الورشة';
+
+  @override
+  String get workshopDrawingMenu => 'إنشاء رسم الورشة…';
+
+  @override
+  String get workshopTitle => 'العنوان';
+
+  @override
+  String get workshopNumber => 'رقم الرسم';
+
+  @override
+  String get workshopRevision => 'المراجعة';
+
+  @override
+  String get workshopMaterial => 'المادة';
+
+  @override
+  String get workshopFinish => 'التشطيب';
+
+  @override
+  String get workshopDrawnBy => 'رسمه';
+
+  @override
+  String get workshopDate => 'التاريخ';
+
+  @override
+  String get workshopHidden => 'الخطوط المخفية';
+
+  @override
+  String get workshopTangent => 'خطوط بداية الثنيات';
+
+  @override
+  String get workshopSection => 'مسقط القطاع';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'قطاع $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'أيزومتري';
+
+  @override
+  String get workshopBend => 'الثنية';
+
+  @override
+  String get workshopSheet => 'اللوحة';
+
+  @override
+  String get sketchHintTrim =>
+      'انقر على الجزء المراد قصه من خط أو قوس أو دائرة.';
+
+  @override
+  String get viewPerspective => 'منظور';
 }

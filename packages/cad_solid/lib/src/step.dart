@@ -264,7 +264,59 @@ END-ISO-10303-21;
           'RATIONAL_B_SPLINE_SURFACE(((1.,1.),$w,(1.,1.))) '
           "REPRESENTATION_ITEM('') SURFACE() )",
         );
+      case final BendEndSurface b:
+        return _bendEnd(b);
     }
+  }
+
+  /// Arcs around the axis inside and outside with straight lines between.
+  /// Exact but for the flare, for which there are enough of them to come far
+  /// closer than the file claims.
+  String _bendEnd(BendEndSurface s) {
+    late int n;
+    late double w;
+    late List<double> climbs;
+    for (n = (s.angle * 3 / (2 * math.pi)).ceil(); ; n *= 2) {
+      final part = s.angle / n;
+      w = math.cos(part / 2);
+      double at(double k) => s.climb(part * k - s.angle / 2).$1;
+      climbs = [0];
+      for (var i = 0; i < n; i++) {
+        final a = at(i + 0.0), b = at(i + 1.0);
+        climbs.addAll([((1 + w) * 2 * at(i + 0.5) - a - b) / (2 * w), b]);
+      }
+      // A quarter of the way along the first arc, where only the flare is
+      // off.
+      final turn = math.atan2(
+        6 * math.sin(part / 2) + math.sin(part),
+        9 + 6 * w + math.cos(part),
+      );
+      final up = (6 * w * climbs[1] + climbs[2]) / (10 + 6 * w);
+      if ((up - at(turn / part)).abs() <= 1e-8 * s.outer || n >= 1024) break;
+    }
+    final poles = <String>[], weights = <String>[];
+    for (final (i, z) in climbs.indexed) {
+      final a = s.angle * i / (2 * n) - s.angle / 2;
+      final k = i.isOdd ? w : 1.0;
+      final ends = [
+        for (final r in [s.outer, s.inner])
+          _point(s.frame.at(r / k * math.cos(a), r / k * math.sin(a), z)),
+      ];
+      poles.add('(${ends.join(',')})');
+      weights.add('(${_number(k)},${_number(k)})');
+    }
+    final times = [for (var i = 0; i <= n; i++) i == 0 || i == n ? 3 : 2];
+    return _add(
+      '( BOUNDED_SURFACE() '
+      "B_SPLINE_SURFACE(2,1,(${poles.join(',')}),.UNSPECIFIED.,"
+      '.F.,.F.,.F.) '
+      'B_SPLINE_SURFACE_WITH_KNOTS((${times.join(',')}),(2,2),'
+      '(${[for (var i = 0; i <= n; i++) '$i.'].join(',')}),(0.,1.),'
+      '.UNSPECIFIED.) '
+      'GEOMETRIC_REPRESENTATION_ITEM() '
+      'RATIONAL_B_SPLINE_SURFACE((${weights.join(',')})) '
+      "REPRESENTATION_ITEM('') SURFACE() )",
+    );
   }
 
   String _placement(CadVec3 origin, CadVec3 z, CadVec3 x) {

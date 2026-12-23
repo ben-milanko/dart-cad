@@ -423,6 +423,120 @@ void main() {
       expect(arc(30).length, greaterThan(2));
     });
 
+    group('corners of wide polylines', () {
+      /// The fills over the corners of a polyline, after its bands.
+      List<List<double>> joints(
+        List<CadPolylineVertex> v, {
+        bool closed = false,
+        double width = 2,
+      }) {
+        final fills = _model([
+          CadPolyline(_p, constantWidth: width, vertices: v, closed: closed),
+        ]).cast<CadFill>();
+        final bands = [
+          for (var i = 0; i < (closed ? v.length : v.length - 1); i++)
+            if (v[i].x != v[(i + 1) % v.length].x ||
+                v[i].y != v[(i + 1) % v.length].y)
+              i,
+        ];
+        return [for (final f in fills.skip(bands.length)) f.rings.single];
+      }
+
+      Matcher has(double x, double y) => predicate<List<double>>((r) {
+        for (var i = 0; i < r.length; i += 2) {
+          if ((r[i] - x).abs() < 1e-5 && (r[i + 1] - y).abs() < 1e-5) {
+            return true;
+          }
+        }
+        return false;
+      }, 'has the corner $x,$y');
+
+      test('are filled to where the edges meet', () {
+        const v = [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 0), // twice
+          CadPolylineVertex(10, 10),
+          CadPolylineVertex(20, 10),
+        ];
+        final [left, right] = joints(v);
+        expect(left, has(11, -1));
+        expect(right, has(9, 11));
+        expect(left, hasLength(10));
+        const square = [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 10),
+          CadPolylineVertex(0, 10),
+        ];
+        final round = joints(square, closed: true);
+        expect(round, hasLength(4));
+        expect(round.first, has(-1, -1));
+      });
+
+      test('of two widths meet too, and sharp ones are cut straight', () {
+        final sharp = joints(const [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(0, 1),
+        ]).single;
+        expect(sharp, hasLength(8));
+        expect(sharp, has(10, -1));
+        final wider = joints(const [
+          CadPolylineVertex(0, 0, startWidth: 1, endWidth: 1),
+          CadPolylineVertex(10, 0, startWidth: 3, endWidth: 3),
+          CadPolylineVertex(10, 10),
+        ]).single;
+        expect(wider, hasLength(10));
+        expect(wider, has(11.5, -0.5));
+        // The edges meet before the corner.
+        final slight = joints(const [
+          CadPolylineVertex(0, 0, startWidth: 1, endWidth: 1),
+          CadPolylineVertex(10, 0, startWidth: 3, endWidth: 3),
+          CadPolylineVertex(20, 5),
+        ]).single;
+        expect(slight, hasLength(8));
+      });
+
+      test('where nothing is missing only hide the seam', () {
+        // Straight on, and an arc that carries on smoothly.
+        final patches = joints(const [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(5, 0),
+          CadPolylineVertex(10, 0, bulge: 0.41421356237),
+          CadPolylineVertex(15, 5),
+          CadPolylineVertex(15, 10),
+        ]);
+        expect(patches, hasLength(3));
+        for (final (i, (x, y)) in const [
+          (5.0, 1.0),
+          (10.0, -1.0),
+          (14.0, 5.0),
+        ].indexed) {
+          expect(patches[i], hasLength(8));
+          expect(patches[i], has(x, y));
+        }
+        // To a point.
+        expect(
+          joints(const [
+            CadPolylineVertex(0, 0, startWidth: 2),
+            CadPolylineVertex(10, 0, endWidth: 2),
+            CadPolylineVertex(10, 10),
+          ], width: 0),
+          isEmpty,
+        );
+        // Square to the start of an arc.
+        expect(
+          joints(const [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(10, 0, bulge: 1),
+            CadPolylineVertex(20, 0),
+          ]).single,
+          has(11, 1),
+        );
+      });
+    });
+
     test('a ring of two half circles is one fill without seams', () {
       List<CadFill> ring(double width, [double end = 0]) => _model([
         CadPolyline(
@@ -447,8 +561,8 @@ void main() {
       circle(inner, 3);
       // As wide as it is round: a disc.
       circle(ring(10).single.rings.single, 10);
-      // Tapered ones stay two bands.
-      expect(ring(4, 2), hasLength(2));
+      // Tapered ones stay two bands, with a patch over each seam.
+      expect(ring(4, 2), hasLength(4));
     });
   });
 

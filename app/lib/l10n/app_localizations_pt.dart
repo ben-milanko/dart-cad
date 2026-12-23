@@ -1449,4 +1449,81 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Ajustar ao papel';
+
+  @override
+  String get pdfScaleHelp =>
+      'Para o modelo. Os layouts mantêm a própria escala.';
+
+  @override
+  String get pdfCutOff =>
+      'Nesta escala o desenho é maior que o papel, então as bordas são cortadas.';
+
+  @override
+  String get pdfArea => 'Parte do modelo';
+
+  @override
+  String get pdfAreaAll => 'Tudo';
+
+  @override
+  String get pdfAreaView => 'O que a janela mostra';
+
+  @override
+  String get workshopDrawing => 'Desenho de fabricação';
+
+  @override
+  String get workshopDrawingMenu => 'Criar desenho de fabricação…';
+
+  @override
+  String get workshopTitle => 'Título';
+
+  @override
+  String get workshopNumber => 'Número do desenho';
+
+  @override
+  String get workshopRevision => 'Revisão';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Acabamento';
+
+  @override
+  String get workshopDrawnBy => 'Desenhado por';
+
+  @override
+  String get workshopDate => 'Data';
+
+  @override
+  String get workshopHidden => 'Linhas ocultas';
+
+  @override
+  String get workshopTangent => 'Linhas de início de dobra';
+
+  @override
+  String get workshopSection => 'Vista em corte';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Corte $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isométrica';
+
+  @override
+  String get workshopBend => 'Dobra';
+
+  @override
+  String get workshopSheet => 'Folha';
+
+  @override
+  String get sketchHintTrim =>
+      'Clique no trecho de uma linha, um arco ou um círculo que deseja cortar.';
+
+  @override
+  String get viewPerspective => 'Perspetiva';
 }
