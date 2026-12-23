@@ -587,5 +587,16 @@
   "showAllLayers": "Show all layers",
   "hideAllLayers": "Hide all layers",
   "promptPartsToCutFrom": "Select solids or a sheet metal part to cut from (Enter when done)",
-  "noteSheetAlone": "Sheet metal is cut one part at a time. The other parts were left out."
+  "noteSheetAlone": "Sheet metal is cut one part at a time. The other parts were left out.",
+  "commandScanAlign": "Line up scan",
+  "helpScanAlign": "Put a 3D scan level, square and at zero",
+  "promptScanLevel": "Click the floor or another surface to make level, or press Enter to skip",
+  "promptScanSquare": "Click a wall or side to set square to X and Y, or press Enter to skip",
+  "promptScanZero": "Click a point to put at X 0, Y 0, or press Enter to finish",
+  "promptScanLooking": "Looking for the floor and walls…",
+  "keywordAutomatic": "Automatic",
+  "noteNeedsScan": "Click a 3D scan, in the 3D view",
+  "noteScanNotFlat": "No flat surface found there",
+  "noteScanNotUpright": "That is level. Click something upright.",
+  "measureGap": "Between surfaces {length}"
 }

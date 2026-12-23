@@ -2026,40 +2026,42 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       'Kim loại tấm được cắt từng chi tiết một. Các chi tiết khác đã bị bỏ qua.';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'Căn chỉnh bản quét';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign =>
+      'Đặt bản quét 3D nằm ngang, vuông góc và tại gốc 0';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'Nhấp vào sàn hoặc mặt khác để đặt nằm ngang, hoặc nhấn Enter để bỏ qua';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'Nhấp vào tường hoặc cạnh bên để đặt vuông góc với X và Y, hoặc nhấn Enter để bỏ qua';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'Nhấp vào điểm sẽ đặt tại X 0, Y 0, hoặc nhấn Enter để kết thúc';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'Đang tìm sàn và tường…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'Tự động';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'Nhấp vào bản quét 3D, trong khung nhìn 3D';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'Không tìm thấy mặt phẳng ở đó';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright =>
+      'Mặt đó nằm ngang. Hãy nhấp vào thứ gì đó thẳng đứng.';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'Giữa hai mặt $length';
   }
 }

@@ -1992,40 +1992,41 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       'โลหะแผ่นตัดได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'จัดแนวสแกน';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign =>
+      'จัดสแกน 3 มิติให้ได้ระดับ ได้ฉาก และอยู่ที่ศูนย์';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'คลิกพื้นหรือผิวอื่นเพื่อปรับให้ได้ระดับ หรือกด Enter เพื่อข้าม';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'คลิกผนังหรือด้านข้างเพื่อให้ขนานกับ X และ Y หรือกด Enter เพื่อข้าม';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'คลิกจุดที่จะวางที่ X 0, Y 0 หรือกด Enter เพื่อจบ';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'กำลังหาพื้นและผนัง…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'อัตโนมัติ';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'คลิกสแกน 3 มิติในมุมมอง 3 มิติ';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'ไม่พบผิวเรียบตรงนั้น';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright => 'นั่นเป็นแนวนอน คลิกสิ่งที่ตั้งตรง';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'ระหว่างผิว $length';
   }
 }

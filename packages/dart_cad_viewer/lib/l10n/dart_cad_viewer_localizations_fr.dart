@@ -2075,40 +2075,42 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'La tôlerie se découpe une pièce à la fois. Les autres pièces ont été ignorées.';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'Aligner le scan';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign =>
+      'Mettre un scan 3D de niveau, d’équerre et à zéro';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'Cliquez sur le sol ou une autre surface à mettre de niveau, ou appuyez sur Entrée pour passer';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'Cliquez sur un mur ou un côté à mettre d’équerre avec X et Y, ou appuyez sur Entrée pour passer';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'Cliquez sur le point à placer en X 0, Y 0, ou appuyez sur Entrée pour terminer';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'Recherche du sol et des murs…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'Automatique';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'Cliquez sur un scan 3D, dans la vue 3D';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'Aucune surface plane trouvée à cet endroit';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright =>
+      'Cette surface est horizontale. Cliquez sur quelque chose de vertical.';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'Entre les surfaces $length';
   }
 }

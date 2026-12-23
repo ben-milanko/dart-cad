@@ -587,5 +587,16 @@
   "showAllLayers": "Alle Layer anzeigen",
   "hideAllLayers": "Alle Layer ausblenden",
   "promptPartsToCutFrom": "Volumenkörper oder ein Blechteil wählen, von dem abgezogen wird (Enter, wenn fertig)",
-  "noteSheetAlone": "Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen."
+  "noteSheetAlone": "Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen.",
+  "commandScanAlign": "Scan ausrichten",
+  "helpScanAlign": "Einen 3D-Scan waagerecht, rechtwinklig und auf null setzen",
+  "promptScanLevel": "Boden oder andere Fläche anklicken, die waagerecht werden soll, oder Eingabetaste zum Überspringen",
+  "promptScanSquare": "Wand oder Seite anklicken, die parallel zu X oder Y werden soll, oder Eingabetaste zum Überspringen",
+  "promptScanZero": "Punkt für X 0, Y 0 anklicken oder Eingabetaste zum Beenden",
+  "promptScanLooking": "Boden und Wände werden gesucht…",
+  "keywordAutomatic": "Automatisch",
+  "noteNeedsScan": "Klicken Sie in der 3D-Ansicht auf einen 3D-Scan",
+  "noteScanNotFlat": "Dort wurde keine ebene Fläche gefunden",
+  "noteScanNotUpright": "Das ist waagerecht. Klicken Sie auf etwas Senkrechtes.",
+  "measureGap": "Zwischen den Flächen {length}"
 }

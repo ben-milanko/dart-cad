@@ -587,5 +587,16 @@
   "showAllLayers": "Hiện tất cả lớp",
   "hideAllLayers": "Ẩn tất cả lớp",
   "promptPartsToCutFrom": "Chọn các khối đặc hoặc một chi tiết kim loại tấm để cắt (nhấn Enter khi xong)",
-  "noteSheetAlone": "Kim loại tấm được cắt từng chi tiết một. Các chi tiết khác đã bị bỏ qua."
+  "noteSheetAlone": "Kim loại tấm được cắt từng chi tiết một. Các chi tiết khác đã bị bỏ qua.",
+  "commandScanAlign": "Căn chỉnh bản quét",
+  "helpScanAlign": "Đặt bản quét 3D nằm ngang, vuông góc và tại gốc 0",
+  "promptScanLevel": "Nhấp vào sàn hoặc mặt khác để đặt nằm ngang, hoặc nhấn Enter để bỏ qua",
+  "promptScanSquare": "Nhấp vào tường hoặc cạnh bên để đặt vuông góc với X và Y, hoặc nhấn Enter để bỏ qua",
+  "promptScanZero": "Nhấp vào điểm sẽ đặt tại X 0, Y 0, hoặc nhấn Enter để kết thúc",
+  "promptScanLooking": "Đang tìm sàn và tường…",
+  "keywordAutomatic": "Tự động",
+  "noteNeedsScan": "Nhấp vào bản quét 3D, trong khung nhìn 3D",
+  "noteScanNotFlat": "Không tìm thấy mặt phẳng ở đó",
+  "noteScanNotUpright": "Mặt đó nằm ngang. Hãy nhấp vào thứ gì đó thẳng đứng.",
+  "measureGap": "Giữa hai mặt {length}"
 }

@@ -2057,40 +2057,42 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen.';
 
   @override
-  String get commandScanAlign => 'Line up scan';
+  String get commandScanAlign => 'Scan ausrichten';
 
   @override
-  String get helpScanAlign => 'Put a 3D scan level, square and at zero';
+  String get helpScanAlign =>
+      'Einen 3D-Scan waagerecht, rechtwinklig und auf null setzen';
 
   @override
   String get promptScanLevel =>
-      'Click the floor or another surface to make level, or press Enter to skip';
+      'Boden oder andere Fläche anklicken, die waagerecht werden soll, oder Eingabetaste zum Überspringen';
 
   @override
   String get promptScanSquare =>
-      'Click a wall or side to set square to X and Y, or press Enter to skip';
+      'Wand oder Seite anklicken, die parallel zu X oder Y werden soll, oder Eingabetaste zum Überspringen';
 
   @override
   String get promptScanZero =>
-      'Click a point to put at X 0, Y 0, or press Enter to finish';
+      'Punkt für X 0, Y 0 anklicken oder Eingabetaste zum Beenden';
 
   @override
-  String get promptScanLooking => 'Looking for the floor and walls…';
+  String get promptScanLooking => 'Boden und Wände werden gesucht…';
 
   @override
-  String get keywordAutomatic => 'Automatic';
+  String get keywordAutomatic => 'Automatisch';
 
   @override
-  String get noteNeedsScan => 'Click a 3D scan, in the 3D view';
+  String get noteNeedsScan => 'Klicken Sie in der 3D-Ansicht auf einen 3D-Scan';
 
   @override
-  String get noteScanNotFlat => 'No flat surface found there';
+  String get noteScanNotFlat => 'Dort wurde keine ebene Fläche gefunden';
 
   @override
-  String get noteScanNotUpright => 'That is level. Click something upright.';
+  String get noteScanNotUpright =>
+      'Das ist waagerecht. Klicken Sie auf etwas Senkrechtes.';
 
   @override
   String measureGap(String length) {
-    return 'Between surfaces $length';
+    return 'Zwischen den Flächen $length';
   }
 }
