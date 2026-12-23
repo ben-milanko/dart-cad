@@ -1533,4 +1533,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'انقر على الجزء المراد قصه من خط أو قوس أو دائرة.';
+
+  @override
+  String get viewPerspective => 'منظور';
 }

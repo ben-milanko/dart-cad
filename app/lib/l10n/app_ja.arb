@@ -425,5 +425,6 @@
   "workshopIsometric": "等角図",
   "workshopBend": "曲げ",
   "workshopSheet": "シート",
-  "sketchHintTrim": "線、円弧、または円の切り取る部分をクリックします。"
+  "sketchHintTrim": "線、円弧、または円の切り取る部分をクリックします。",
+  "viewPerspective": "透視投影"
 }

@@ -1502,4 +1502,7 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก';
+
+  @override
+  String get viewPerspective => 'เพอร์สเปกทีฟ';
 }

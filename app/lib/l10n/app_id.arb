@@ -425,5 +425,6 @@
   "workshopIsometric": "Isometrik",
   "workshopBend": "Tekukan",
   "workshopSheet": "Lembar",
-  "sketchHintTrim": "Klik bagian garis, busur, atau lingkaran yang akan dipotong."
+  "sketchHintTrim": "Klik bagian garis, busur, atau lingkaran yang akan dipotong.",
+  "viewPerspective": "Perspektif"
 }

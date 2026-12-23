@@ -44,3 +44,4 @@ export 'src/stl.dart';
 export 'src/surface.dart';
 export 'src/triangulate.dart';
 export 'src/workshop_sheet.dart';
+export 'src/workshop_update.dart';

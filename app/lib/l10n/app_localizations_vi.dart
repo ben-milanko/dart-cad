@@ -1508,4 +1508,7 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.';
+
+  @override
+  String get viewPerspective => 'Phối cảnh';
 }

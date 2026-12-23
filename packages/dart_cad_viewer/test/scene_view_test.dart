@@ -117,6 +117,7 @@ void main() {
   testWidgets('keys and the wheel', (t) async {
     final c = scene();
     await show(t, c);
+    c.fit();
     final fitted = c.camera.scale;
     for (final (key, check) in [
       (LogicalKeyboardKey.arrowLeft, () => c.camera.yaw),
@@ -228,6 +229,53 @@ void main() {
     c.tool = null;
     await t.pumpWidget(const SizedBox());
     expect(c.pick(Offset.zero), isNull);
+  });
+
+  testWidgets('perspective keeps texts, picks and the pivot in place', (
+    t,
+  ) async {
+    final c = scene()..perspective = true;
+    await show(t, c);
+    c.fit(CadSceneController.top);
+    await show(t, c);
+    expect(c.perspective, isTrue);
+    final box = t.getTopLeft(find.byType(CadSceneView));
+    // The text is right of the plates.
+    Offset? on;
+    for (var x = 399.0; x > 0 && on == null; x -= 2) {
+      for (var y = 1.0; y < 300 && on == null; y += 4) {
+        c.drawing.clearSelection();
+        await t.tapAt(box + Offset(x, y));
+        if (c.drawing.selection.contains(note)) on = Offset(x, y);
+      }
+    }
+    expect(on, isNotNull);
+    expect(on!.dx, greaterThan(200));
+    // The nearer plate is on top, where the pick says.
+    final hit = c.pick(center(t) - box - const Offset(80, 0))!;
+    expect(hit.item.source, high);
+    expect(hit.point.z, closeTo(50, 1e-9));
+  });
+
+  testWidgets('starts with the parts, not the drawing around them', (t) async {
+    final c = CadSceneController(
+      CadViewController(
+        CadDrawing(
+          modelSpace: [
+            low,
+            const CadLine(
+              CadEntityProps(),
+              start: CadVec3(-5000, 0),
+              end: CadVec3(5000, 0),
+            ),
+          ],
+        ),
+      ),
+    );
+    await show(t, c);
+    final near = c.camera.scale;
+    c.fit();
+    expect(c.camera.scale, lessThan(near / 10));
   });
 }
 

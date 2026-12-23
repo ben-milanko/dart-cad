@@ -425,5 +425,6 @@
   "workshopIsometric": "Izometria",
   "workshopBend": "Gięcie",
   "workshopSheet": "Arkusz",
-  "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia."
+  "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia.",
+  "viewPerspective": "Perspektywa"
 }
