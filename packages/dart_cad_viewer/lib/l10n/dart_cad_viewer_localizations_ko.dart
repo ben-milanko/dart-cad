@@ -2429,4 +2429,19 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => '중심선';
+
+  @override
+  String get commandViewDetail => '상세 뷰';
+
+  @override
+  String get helpViewDetail => '2D 뷰의 일부를 더 큰 축척으로 그리기';
+
+  @override
+  String get promptDetailCenter => '상세의 중심 지정';
+
+  @override
+  String get promptDetailRadius => '상세의 반지름 지정';
+
+  @override
+  String get promptDetailPosition => '상세 뷰 위치 지정';
 }

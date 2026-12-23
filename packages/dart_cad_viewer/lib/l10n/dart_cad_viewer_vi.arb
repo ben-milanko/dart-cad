@@ -730,5 +730,10 @@
   "noteNoViews": "Không có hình chiếu 2D nào của chi tiết 3D trong số này",
   "noteCenterLinesOn": "Sẽ hiển thị đường tâm",
   "noteCenterLinesOff": "Sẽ không hiển thị đường tâm",
-  "keywordCenterLines": "Đường tâm"
+  "keywordCenterLines": "Đường tâm",
+  "commandViewDetail": "Hình trích",
+  "helpViewDetail": "Vẽ một phần của hình chiếu 2D ở tỷ lệ lớn hơn",
+  "promptDetailCenter": "Chỉ định tâm của hình trích",
+  "promptDetailRadius": "Chỉ định bán kính của hình trích",
+  "promptDetailPosition": "Chỉ định vị trí của hình trích"
 }

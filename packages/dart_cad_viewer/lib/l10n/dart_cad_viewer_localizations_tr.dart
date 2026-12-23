@@ -2518,4 +2518,20 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Eksen çizgileri';
+
+  @override
+  String get commandViewDetail => 'Detay görünüşü';
+
+  @override
+  String get helpViewDetail =>
+      '2B görünüşün bir bölümünü daha büyük ölçekte çiz';
+
+  @override
+  String get promptDetailCenter => 'Detayın merkezini belirtin';
+
+  @override
+  String get promptDetailRadius => 'Detayın yarıçapını belirtin';
+
+  @override
+  String get promptDetailPosition => 'Detay görünüşünün konumunu belirtin';
 }

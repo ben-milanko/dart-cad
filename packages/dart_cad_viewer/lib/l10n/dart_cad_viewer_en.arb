@@ -3294,5 +3294,25 @@
   "keywordCenterLines": "Center lines",
   "@keywordCenterLines": {
     "description": "Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides."
+  },
+  "commandViewDetail": "Detail view",
+  "@commandViewDetail": {
+    "description": "Command name (VIEWDETAIL): a part of a 2D view drawn again at a larger scale."
+  },
+  "helpViewDetail": "Draw a part of a 2D view at a larger scale",
+  "@helpViewDetail": {
+    "description": "Command list: what VIEWDETAIL does."
+  },
+  "promptDetailCenter": "Specify center of the detail",
+  "@promptDetailCenter": {
+    "description": "Command prompt (VIEWDETAIL): the middle of the circle on the view."
+  },
+  "promptDetailRadius": "Specify radius of the detail",
+  "@promptDetailRadius": {
+    "description": "Command prompt (VIEWDETAIL)."
+  },
+  "promptDetailPosition": "Specify position of the detail view",
+  "@promptDetailPosition": {
+    "description": "Command prompt (VIEWDETAIL): where the larger view goes."
   }
 }

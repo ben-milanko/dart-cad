@@ -730,5 +730,10 @@
   "noteNoViews": "لا يوجد بين هذه العناصر مسقط ثنائي الأبعاد لأجزاء ثلاثية الأبعاد",
   "noteCenterLinesOn": "ستظهر خطوط المركز",
   "noteCenterLinesOff": "لن تظهر خطوط المركز",
-  "keywordCenterLines": "خطوط المركز"
+  "keywordCenterLines": "خطوط المركز",
+  "commandViewDetail": "مسقط تفصيلي",
+  "helpViewDetail": "رسم جزء من مسقط ثنائي الأبعاد بمقياس أكبر",
+  "promptDetailCenter": "حدد مركز التفصيل",
+  "promptDetailRadius": "حدد نصف قطر التفصيل",
+  "promptDetailPosition": "حدد موضع المسقط التفصيلي"
 }

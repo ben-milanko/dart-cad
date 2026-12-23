@@ -730,5 +730,10 @@
   "noteNoViews": "Wśród tych obiektów nie ma widoku 2D części 3D",
   "noteCenterLinesOn": "Osie będą widoczne",
   "noteCenterLinesOff": "Osie nie będą widoczne",
-  "keywordCenterLines": "Osie"
+  "keywordCenterLines": "Osie",
+  "commandViewDetail": "Widok szczegółu",
+  "helpViewDetail": "Narysuj część widoku 2D w większej skali",
+  "promptDetailCenter": "Określ środek szczegółu",
+  "promptDetailRadius": "Określ promień szczegółu",
+  "promptDetailPosition": "Określ położenie widoku szczegółu"
 }

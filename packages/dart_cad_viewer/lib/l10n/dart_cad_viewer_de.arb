@@ -730,5 +730,10 @@
   "noteNoViews": "Darunter ist keine 2D-Ansicht von 3D-Teilen",
   "noteCenterLinesOn": "Mittellinien werden angezeigt",
   "noteCenterLinesOff": "Mittellinien werden nicht angezeigt",
-  "keywordCenterLines": "Mittellinien"
+  "keywordCenterLines": "Mittellinien",
+  "commandViewDetail": "Detailansicht",
+  "helpViewDetail": "Einen Teil einer 2D-Ansicht in größerem Maßstab zeichnen",
+  "promptDetailCenter": "Mittelpunkt des Details angeben",
+  "promptDetailRadius": "Radius des Details angeben",
+  "promptDetailPosition": "Position der Detailansicht angeben"
 }

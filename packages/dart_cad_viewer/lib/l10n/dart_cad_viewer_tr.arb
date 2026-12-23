@@ -730,5 +730,10 @@
   "noteNoViews": "Bunların arasında 3B parçaların 2B görünüşü yok",
   "noteCenterLinesOn": "Eksen çizgileri gösterilecek",
   "noteCenterLinesOff": "Eksen çizgileri gösterilmeyecek",
-  "keywordCenterLines": "Eksen çizgileri"
+  "keywordCenterLines": "Eksen çizgileri",
+  "commandViewDetail": "Detay görünüşü",
+  "helpViewDetail": "2B görünüşün bir bölümünü daha büyük ölçekte çiz",
+  "promptDetailCenter": "Detayın merkezini belirtin",
+  "promptDetailRadius": "Detayın yarıçapını belirtin",
+  "promptDetailPosition": "Detay görünüşünün konumunu belirtin"
 }

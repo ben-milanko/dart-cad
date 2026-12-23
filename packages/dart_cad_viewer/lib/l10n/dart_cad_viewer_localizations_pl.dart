@@ -2537,4 +2537,19 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Osie';
+
+  @override
+  String get commandViewDetail => 'Widok szczegółu';
+
+  @override
+  String get helpViewDetail => 'Narysuj część widoku 2D w większej skali';
+
+  @override
+  String get promptDetailCenter => 'Określ środek szczegółu';
+
+  @override
+  String get promptDetailRadius => 'Określ promień szczegółu';
+
+  @override
+  String get promptDetailPosition => 'Określ położenie widoku szczegółu';
 }

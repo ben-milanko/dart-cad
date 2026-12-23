@@ -2532,4 +2532,20 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Garis sumbu';
+
+  @override
+  String get commandViewDetail => 'Tampak detail';
+
+  @override
+  String get helpViewDetail =>
+      'Gambar sebagian tampak 2D pada skala lebih besar';
+
+  @override
+  String get promptDetailCenter => 'Tentukan pusat detail';
+
+  @override
+  String get promptDetailRadius => 'Tentukan radius detail';
+
+  @override
+  String get promptDetailPosition => 'Tentukan posisi tampak detail';
 }

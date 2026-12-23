@@ -730,5 +730,10 @@
   "noteNoViews": "这些对象中没有三维零件的二维视图",
   "noteCenterLinesOn": "将显示中心线",
   "noteCenterLinesOff": "将不显示中心线",
-  "keywordCenterLines": "中心线"
+  "keywordCenterLines": "中心线",
+  "commandViewDetail": "局部放大图",
+  "helpViewDetail": "以更大比例绘制二维视图的一部分",
+  "promptDetailCenter": "指定局部放大区域的中心",
+  "promptDetailRadius": "指定局部放大区域的半径",
+  "promptDetailPosition": "指定局部放大图的位置"
 }

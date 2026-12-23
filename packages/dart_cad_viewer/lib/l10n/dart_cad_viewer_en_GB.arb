@@ -730,5 +730,10 @@
   "noteNoViews": "There is no 2D view of 3D parts among these",
   "noteCenterLinesOn": "Centre lines will show",
   "noteCenterLinesOff": "Centre lines won't show",
-  "keywordCenterLines": "Centre lines"
+  "keywordCenterLines": "Centre lines",
+  "commandViewDetail": "Detail view",
+  "helpViewDetail": "Draw a part of a 2D view at a larger scale",
+  "promptDetailCenter": "Specify centre of the detail",
+  "promptDetailRadius": "Specify radius of the detail",
+  "promptDetailPosition": "Specify position of the detail view"
 }

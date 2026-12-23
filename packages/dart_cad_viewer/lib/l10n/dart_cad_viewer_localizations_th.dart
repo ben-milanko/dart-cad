@@ -2472,4 +2472,20 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'เส้นศูนย์กลาง';
+
+  @override
+  String get commandViewDetail => 'มุมมองขยาย';
+
+  @override
+  String get helpViewDetail =>
+      'เขียนบางส่วนของมุมมอง 2D ด้วยมาตราส่วนที่ใหญ่ขึ้น';
+
+  @override
+  String get promptDetailCenter => 'ระบุจุดศูนย์กลางของส่วนขยาย';
+
+  @override
+  String get promptDetailRadius => 'ระบุรัศมีของส่วนขยาย';
+
+  @override
+  String get promptDetailPosition => 'ระบุตำแหน่งของมุมมองขยาย';
 }

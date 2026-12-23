@@ -730,5 +730,10 @@
   "noteNoViews": "Não há nenhuma vista 2D de peças 3D entre estes objetos",
   "noteCenterLinesOn": "As linhas de centro serão mostradas",
   "noteCenterLinesOff": "As linhas de centro não serão mostradas",
-  "keywordCenterLines": "Linhas de centro"
+  "keywordCenterLines": "Linhas de centro",
+  "commandViewDetail": "Vista de detalhe",
+  "helpViewDetail": "Desenhar parte de uma vista 2D em escala maior",
+  "promptDetailCenter": "Especifique o centro do detalhe",
+  "promptDetailRadius": "Especifique o raio do detalhe",
+  "promptDetailPosition": "Especifique a posição da vista de detalhe"
 }

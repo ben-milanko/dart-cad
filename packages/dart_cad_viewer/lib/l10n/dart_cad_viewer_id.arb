@@ -730,5 +730,10 @@
   "noteNoViews": "Tidak ada tampak 2D dari bagian 3D di antara objek ini",
   "noteCenterLinesOn": "Garis sumbu akan ditampilkan",
   "noteCenterLinesOff": "Garis sumbu tidak akan ditampilkan",
-  "keywordCenterLines": "Garis sumbu"
+  "keywordCenterLines": "Garis sumbu",
+  "commandViewDetail": "Tampak detail",
+  "helpViewDetail": "Gambar sebagian tampak 2D pada skala lebih besar",
+  "promptDetailCenter": "Tentukan pusat detail",
+  "promptDetailRadius": "Tentukan radius detail",
+  "promptDetailPosition": "Tentukan posisi tampak detail"
 }

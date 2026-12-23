@@ -730,5 +730,10 @@
   "noteNoViews": "Серед цих об’єктів немає 2D-вигляду 3D-деталей",
   "noteCenterLinesOn": "Осьові лінії буде показано",
   "noteCenterLinesOff": "Осьові лінії не буде показано",
-  "keywordCenterLines": "Осьові лінії"
+  "keywordCenterLines": "Осьові лінії",
+  "commandViewDetail": "Виносний елемент",
+  "helpViewDetail": "Накреслити частину 2D-вигляду в більшому масштабі",
+  "promptDetailCenter": "Укажіть центр виносного елемента",
+  "promptDetailRadius": "Укажіть радіус виносного елемента",
+  "promptDetailPosition": "Укажіть розташування виносного елемента"
 }

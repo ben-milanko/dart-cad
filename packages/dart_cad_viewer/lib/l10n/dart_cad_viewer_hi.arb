@@ -730,5 +730,10 @@
   "noteNoViews": "इनमें 3D पुर्ज़ों का कोई 2D दृश्य नहीं है",
   "noteCenterLinesOn": "केंद्र रेखाएँ दिखेंगी",
   "noteCenterLinesOff": "केंद्र रेखाएँ नहीं दिखेंगी",
-  "keywordCenterLines": "केंद्र रेखाएँ"
+  "keywordCenterLines": "केंद्र रेखाएँ",
+  "commandViewDetail": "विस्तृत दृश्य",
+  "helpViewDetail": "2D दृश्य का एक भाग बड़े स्केल पर बनाएँ",
+  "promptDetailCenter": "विवरण का केंद्र बताएँ",
+  "promptDetailRadius": "विवरण की त्रिज्या बताएँ",
+  "promptDetailPosition": "विस्तृत दृश्य की स्थिति बताएँ"
 }

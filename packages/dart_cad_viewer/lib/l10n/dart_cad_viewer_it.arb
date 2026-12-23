@@ -730,5 +730,10 @@
   "noteNoViews": "Tra questi oggetti non c’è alcuna vista 2D di parti 3D",
   "noteCenterLinesOn": "Gli assi saranno visibili",
   "noteCenterLinesOff": "Gli assi non saranno visibili",
-  "keywordCenterLines": "Assi"
+  "keywordCenterLines": "Assi",
+  "commandViewDetail": "Vista di dettaglio",
+  "helpViewDetail": "Disegna una parte di una vista 2D in scala maggiore",
+  "promptDetailCenter": "Specificare il centro del dettaglio",
+  "promptDetailRadius": "Specificare il raggio del dettaglio",
+  "promptDetailPosition": "Specificare la posizione della vista di dettaglio"
 }

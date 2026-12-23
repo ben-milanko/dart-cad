@@ -730,5 +730,10 @@
   "noteNoViews": "Hier zit geen 2D-aanzicht van 3D-onderdelen bij",
   "noteCenterLinesOn": "Hartlijnen worden getoond",
   "noteCenterLinesOff": "Hartlijnen worden niet getoond",
-  "keywordCenterLines": "Hartlijnen"
+  "keywordCenterLines": "Hartlijnen",
+  "commandViewDetail": "Detailaanzicht",
+  "helpViewDetail": "Een deel van een 2D-aanzicht op grotere schaal tekenen",
+  "promptDetailCenter": "Geef het middelpunt van het detail op",
+  "promptDetailRadius": "Geef de straal van het detail op",
+  "promptDetailPosition": "Geef de positie van het detailaanzicht op"
 }
