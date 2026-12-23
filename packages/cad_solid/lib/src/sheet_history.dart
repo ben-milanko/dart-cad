@@ -9,6 +9,7 @@ import 'profile.dart';
 import 'sheet_fold.dart';
 import 'sheet_form.dart';
 import 'sheet_metal.dart';
+import 'sheet_stiffener.dart';
 
 /// What a step of a [SheetHistory] makes.
 sealed class SheetShape {
@@ -40,6 +41,7 @@ class FlangeShape extends SheetShape {
         forms: const [],
         folds: const [],
         flanges: const [],
+        stiffeners: const [],
       );
 
   final SheetFlange flange;
@@ -69,9 +71,17 @@ class CutShape extends SheetShape {
 
 /// A bend across a piece. What is past it stays on the piece.
 class FoldShape extends SheetShape {
-  const FoldShape(this.fold);
+  /// Only [fold]'s own values count, not what is on it.
+  FoldShape(SheetFold fold) : fold = fold.copyWith(stiffeners: const []);
 
   final SheetFold fold;
+}
+
+/// A rib across the bend of a flange, or across a [FoldShape].
+class StiffenerShape extends SheetShape {
+  const StiffenerShape(this.stiffener);
+
+  final SheetStiffener stiffener;
 }
 
 /// Lays the whole part out flat, with every bend unbent.
@@ -114,7 +124,8 @@ class SheetStep {
   final int id;
   final SheetShape shape;
 
-  /// The base or flange it is on; null for the base itself.
+  /// The base or flange it is on, or for a stiffener the flange or bend; null
+  /// for the base itself.
   final int? on;
 
   /// As the user called it, or empty.
@@ -132,8 +143,15 @@ class SheetStep {
   /// step, so changing its [shape] drops them.
   final List<SheetSize> sizes;
 
-  /// Whether other steps can be on it.
+  /// Whether steps other than stiffeners can be on it.
   bool get isPiece => shape is BaseShape || shape is FlangeShape;
+
+  /// Whether a stiffener can be on it.
+  bool get isBend => switch (shape) {
+    FlangeShape(:final flange) => flange.jog == null,
+    FoldShape() => true,
+    _ => false,
+  };
 
   SheetStep copyWith({
     SheetShape? shape,
@@ -162,6 +180,10 @@ class SheetStep {
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
       CutShape(:final cut) => {'type': 'cut', 'item': cut.toJson()},
       FoldShape(:final fold) => {'type': 'fold', 'item': fold.toJson()},
+      StiffenerShape(:final stiffener) => {
+        'type': 'stiffener',
+        'item': stiffener.toJson(),
+      },
       UnfoldShape() => {'type': 'unfold'},
       OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
     },
@@ -188,6 +210,7 @@ class SheetStep {
         'form' => FormShape(SheetForm.fromJson(item)),
         'cut' => CutShape(SheetCut.fromJson(item)),
         'fold' => FoldShape(SheetFold.fromJson(item)),
+        'stiffener' => StiffenerShape(SheetStiffener.fromJson(item)),
         'unfold' => const UnfoldShape(),
         final type => OtherShape(type, data: item),
       },
@@ -209,6 +232,8 @@ class SheetStep {
 
 /// Where a step is in a built part: the piece it made or is on, and for a
 /// hole, stamp, louvre, bend across it or cut its place in the list of those.
+/// A stiffener has that of its flange or of the piece its bend is across, and
+/// its place among those of the bend.
 typedef SheetPlace = ({List<int> path, int? index});
 
 /// What is on a piece.
@@ -231,6 +256,7 @@ class SheetBuild {
     this.part,
     this.places,
     this.unfolds,
+    this._across,
     this.errors,
     this._kinds,
   );
@@ -239,6 +265,9 @@ class SheetBuild {
 
   /// The steps that are in the part, by [SheetStep.id].
   final Map<int, SheetPlace> places;
+
+  /// The bends across a piece, by step, with their place in the piece's list.
+  final Map<int, int> _across;
 
   /// The steps that laid the part out flat.
   final Set<int> unfolds;
@@ -355,6 +384,15 @@ class SheetBuild {
   }) {
     final place = places[step.id];
     if (place == null) return const [];
+    if (step.shape is StiffenerShape) {
+      return part.stiffenerOutline(
+        place.path,
+        place.index!,
+        across: _across[step.on],
+        fold: fold,
+        tolerance: tolerance,
+      );
+    }
     if (step.shape is CutShape) {
       return part.cutOutlines(place.index!, fold: fold, tolerance: tolerance);
     }
@@ -396,14 +434,17 @@ class SheetBuild {
 class SheetHistory {
   /// Throws a [FormatException] when a step is not on a piece before it.
   SheetHistory(List<SheetStep> steps) : steps = List.unmodifiable(steps) {
-    final pieces = <int>{}, ids = <int>{};
+    final pieces = <int>{}, bends = <int>{}, ids = <int>{};
+    bool fits(SheetStep s) =>
+        (s.shape is StiffenerShape ? bends : pieces).contains(s.on);
     for (final (i, s) in steps.indexed) {
       if ((i == 0) != (s.shape is BaseShape) ||
-          (i == 0 ? s.on != null || s.suppressed : !pieces.contains(s.on)) ||
+          (i == 0 ? s.on != null || s.suppressed : !fits(s)) ||
           !ids.add(s.id)) {
         throw const FormatException('The history of the part is damaged');
       }
       if (s.isPiece) pieces.add(s.id);
+      if (s.shape is FlangeShape || s.shape is FoldShape) bends.add(s.id);
     }
     if (steps.isEmpty) {
       throw const FormatException('The history of the part is empty');
@@ -422,12 +463,24 @@ class SheetHistory {
       for (final f in items.forms) {
         add(FormShape(f));
       }
+      // On the step just made. Gives its number.
+      int ribs(List<SheetStiffener> list) {
+        final bend = steps.last.id;
+        for (final s in list) {
+          steps.add(
+            SheetStep(id: steps.length, on: bend, shape: StiffenerShape(s)),
+          );
+        }
+        return bend;
+      }
+
       for (final f in items.folds) {
         add(FoldShape(f));
+        ribs(f.stiffeners);
       }
       for (final f in items.flanges) {
         add(FlangeShape(f));
-        fill(steps.last.id, _onFlange(f));
+        fill(ribs(f.stiffeners), _onFlange(f));
       }
     }
 
@@ -453,7 +506,10 @@ class SheetHistory {
           FormShape(:final form) => FormShape(form.turnedOver),
           FoldShape(:final fold) => FoldShape(fold.turnedOver),
           CutShape(:final cut) => CutShape(cut.mirrored(_base.thickness)),
-          HoleShape() || UnfoldShape() || OtherShape() => s.shape,
+          HoleShape() ||
+          StiffenerShape() ||
+          UnfoldShape() ||
+          OtherShape() => s.shape,
         },
         on: s.on,
         name: s.name,
@@ -506,6 +562,7 @@ class SheetHistory {
       made.part,
       made.places,
       made.unfolds,
+      made._across,
       errors,
       made._kinds,
     );
@@ -517,6 +574,18 @@ class SheetHistory {
       for (final s in steps)
         if (s.shape is UnfoldShape && use.contains(s.id)) s.id,
     };
+    List<SheetStiffener> ribs(int bend, List<int> path) {
+      final out = <SheetStiffener>[];
+      for (final s in steps) {
+        if (s.on != bend || !use.contains(s.id)) continue;
+        if (s.shape case StiffenerShape(:final stiffener)) {
+          places[s.id] = (path: path, index: out.length);
+          out.add(stiffener);
+        }
+      }
+      return out;
+    }
+
     _Items on(int piece, List<int> path) {
       final holes = <Loop>[], forms = <SheetForm>[];
       final folds = <SheetFold>[], flanges = <SheetFlange>[];
@@ -535,22 +604,33 @@ class SheetHistory {
               throw SheetMetalException('The edge it was on is gone');
             }
             places[s.id] = (path: path, index: folds.length);
-            folds.add(unfolds.isEmpty ? fold : fold.copyWith(unbent: true));
+            folds.add(
+              fold.copyWith(
+                unbent: unfolds.isEmpty ? null : true,
+                stiffeners: ribs(s.id, path),
+              ),
+            );
           case FlangeShape(:final flange):
             if (flange.edge < 0) {
               throw SheetMetalException('The edge it was on is gone');
             }
-            final own = on(s.id, [...path, flanges.length]);
+            final to = [...path, flanges.length];
+            final own = on(s.id, to);
             flanges.add(
               flange.copyWith(
                 holes: own.holes,
                 forms: own.forms,
                 folds: own.folds,
                 flanges: own.flanges,
+                stiffeners: ribs(s.id, to),
                 unbent: unfolds.isEmpty ? null : true,
               ),
             );
-          case BaseShape() || CutShape() || UnfoldShape() || OtherShape():
+          case BaseShape() ||
+              CutShape() ||
+              StiffenerShape() ||
+              UnfoldShape() ||
+              OtherShape():
         }
       }
       return (holes: holes, forms: forms, folds: folds, flanges: flanges);
@@ -577,10 +657,20 @@ class SheetHistory {
         ? whole.followProfile()
         : whole.followSketches();
     part.check(tolerance: tolerance);
-    return SheetBuild._(part, places, unfolds, const {}, {
-      for (final s in steps)
-        if (use.contains(s.id)) s.id: s.shape.runtimeType,
-    });
+    return SheetBuild._(
+      part,
+      places,
+      unfolds,
+      {
+        for (final s in steps)
+          if (s.shape is FoldShape) s.id: ?places[s.id]?.index,
+      },
+      const {},
+      {
+        for (final s in steps)
+          if (use.contains(s.id)) s.id: s.shape.runtimeType,
+      },
+    );
   }
 
   /// Whether the steps in [use] make all that [profile] draws.
@@ -615,6 +705,8 @@ class SheetHistory {
         FormShape() => 'form ${p.index}',
         CutShape() => 'cut ${p.index}',
         FoldShape() => 'fold ${p.index}',
+        StiffenerShape() =>
+          'rib ${before._across[step(id).on] ?? ''} ${p.index}',
         _ => '',
       };
       byPlace[(p.path.join('.'), kind)] = id;
@@ -667,28 +759,41 @@ class SheetHistory {
       }
       for (final (i, v) in old.indexed) {
         if (list.any((w) => identical(v, w))) continue;
-        gone.add(ids[i]);
+        gone.addAll(family(ids[i]));
         lost.add(now[ids[i]]!);
       }
     }
 
+    void ribs(int bend, List<SheetStiffener> list) => match<SheetStiffener>(
+      const [],
+      list,
+      const [],
+      bend,
+      StiffenerShape.new,
+    );
+
     // What is on a new flange. A jog takes what was beyond its edge along,
     // in the order it was in.
     void fill(int on, SheetFlange f) {
-      void add(SheetShape shape) {
+      // The number of the step, unless it was there before.
+      int? add(SheetShape shape) {
         final from = f.jog == null
             ? null
             : lost
                   .where((s) => s.shape.runtimeType == shape.runtimeType)
                   .firstOrNull;
         if (from == null) {
-          added.add(SheetStep(id: next++, on: on, shape: bent(shape)));
-        } else {
-          lost.remove(from);
-          gone.remove(from.id);
-          moved.add(from.id);
-          added.add(from.copyWith(on: on, shape: bent(shape, from.shape)));
+          added.add(SheetStep(id: next, on: on, shape: bent(shape)));
+          return next++;
         }
+        final all = family(from.id);
+        lost.remove(from);
+        gone.removeAll(all);
+        moved.addAll(all);
+        added
+          ..add(from.copyWith(on: on, shape: bent(shape, from.shape)))
+          ..addAll(steps.where((s) => s.on == from.id));
+        return null;
       }
 
       for (final h in f.holes) {
@@ -698,11 +803,12 @@ class SheetHistory {
         add(FormShape(g));
       }
       for (final g in f.folds) {
-        add(FoldShape(g));
+        if (add(FoldShape(g)) case final id?) ribs(id, g.stiffeners);
       }
       for (final g in f.flanges) {
         final id = next++;
         added.add(SheetStep(id: id, on: on, shape: bent(FlangeShape(g))));
+        ribs(id, g.stiffeners);
         fill(id, g);
       }
     }
@@ -715,7 +821,24 @@ class SheetHistory {
       ];
       match(old.holes, list.holes, ids('hole', old.holes), id, HoleShape.new);
       match(old.forms, list.forms, ids('form', old.forms), id, FormShape.new);
-      match(old.folds, list.folds, ids('fold', old.folds), id, FoldShape.new);
+      final folds = ids('fold', old.folds), fresh = next;
+      match(old.folds, list.folds, folds, id, FoldShape.new);
+      if (list.folds.length >= old.folds.length) {
+        for (final (i, f) in list.folds.indexed) {
+          if (i >= folds.length) {
+            ribs(fresh + i - folds.length, f.stiffeners);
+            continue;
+          }
+          final was = old.folds[i].stiffeners;
+          match(
+            was,
+            f.stiffeners,
+            ids('rib $i', was),
+            folds[i],
+            StiffenerShape.new,
+          );
+        }
+      }
       final removing = list.flanges.length < old.flanges.length;
       for (final (i, f) in old.flanges.indexed) {
         final to = [...path, i];
@@ -729,6 +852,16 @@ class SheetHistory {
           // Also when it only followed a profile or a sketch.
           set(flange, FlangeShape(now));
           if (identical(now, f)) continue;
+          match(
+            f.stiffeners,
+            now.stiffeners,
+            [
+              for (var k = 0; k < f.stiffeners.length; k++)
+                byPlace[(to.join('.'), 'rib  $k')]!,
+            ],
+            flange,
+            StiffenerShape.new,
+          );
           piece(to, _onFlange(f), _onFlange(now));
         }
       }
@@ -736,6 +869,7 @@ class SheetHistory {
       for (final f in list.flanges.skip(old.flanges.length)) {
         final step = SheetStep(id: next++, on: id, shape: bent(FlangeShape(f)));
         added.add(step);
+        ribs(step.id, f.stiffeners);
         fill(step.id, f);
       }
     }

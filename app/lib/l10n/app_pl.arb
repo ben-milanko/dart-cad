@@ -634,5 +634,9 @@
   "paperDiameter": "Średnica",
   "paperRadius": "Promień",
   "paperSizeHelp": "Kliknij linię i wpisz jej prawdziwą długość, aby ustalić skalę.",
-  "paperNoLines": "Nie znaleziono linii. Zmień ciemność krawędzi."
+  "paperNoLines": "Nie znaleziono linii. Zmień ciemność krawędzi.",
+  "sheetAddStiffener": "Usztywnienie",
+  "sheetStiffener": "Usztywnienie {number}",
+  "sheetAlongBend": "Odległość wzdłuż gięcia",
+  "sheetStiffenerLength": "Długość każdego boku"
 }

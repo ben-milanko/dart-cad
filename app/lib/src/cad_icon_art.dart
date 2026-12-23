@@ -1001,6 +1001,16 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([15, 15, 27, 21, 27, 9, 15, 3], IconInk.left)
         ..shape([15, 15, 27, 21, 27, 9, 15, 3], _blue);
       if (p.big) p.arrow(8, 17, 8, 5, _orange);
+    case CadGlyph.stiffener:
+      p
+        ..fill([3, 22, 15, 28, 27, 21, 15, 15], IconInk.top)
+        ..shape([3, 22, 15, 28, 27, 21, 15, 15])
+        ..fill([15, 15, 27, 21, 27, 9, 15, 3], IconInk.left)
+        ..shape([15, 15, 27, 21, 27, 9, 15, 3])
+        ..fill([19, 7, 23, 9, 14, 25, 10, 23], _blue)
+        ..fill([23, 9, 23, 19, 14, 25], IconInk.right)
+        ..shape([19, 7, 23, 9, 23, 19, 14, 25, 10, 23], _blue)
+        ..line([23, 9, 14, 25], _blue);
     case CadGlyph.hem:
       p
         ..line([3, 24, 22, 24], _ink, 3)

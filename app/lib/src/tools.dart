@@ -441,6 +441,7 @@ final _all = <AppTool>[
   AppTool('SMHEM', CadGlyph.hem, label: (l) => l.sheetAddHem),
   AppTool('SMJOG', CadGlyph.jog, label: (l) => l.sheetAddJog),
   AppTool('SMBEND', CadGlyph.bend, label: (l) => l.sheetAddBend),
+  AppTool('SMSTIFFENER', CadGlyph.stiffener, label: (l) => l.sheetAddStiffener),
   AppTool('SMCORNERS', CadGlyph.closeCorner, label: (l) => l.sheetCloseCorners),
   AppTool('SMHOLE', CadGlyph.holeRound, label: (l) => l.sheetRoundHole),
   AppTool(

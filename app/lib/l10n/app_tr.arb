@@ -634,5 +634,9 @@
   "paperDiameter": "Çap",
   "paperRadius": "Yarıçap",
   "paperSizeHelp": "Ölçeği belirlemek için bir çizgiye tıklayıp gerçek uzunluğunu girin.",
-  "paperNoLines": "Çizgi bulunamadı. Kenar koyuluğunu değiştirin."
+  "paperNoLines": "Çizgi bulunamadı. Kenar koyuluğunu değiştirin.",
+  "sheetAddStiffener": "Destek kaburgası",
+  "sheetStiffener": "Destek kaburgası {number}",
+  "sheetAlongBend": "Büküm boyunca mesafe",
+  "sheetStiffenerLength": "Her kenarın uzunluğu"
 }

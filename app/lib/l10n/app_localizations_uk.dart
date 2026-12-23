@@ -2317,4 +2317,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get paperNoLines => 'Ліній не знайдено. Змініть темність краю.';
+
+  @override
+  String get sheetAddStiffener => 'Ребро жорсткості';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Ребро жорсткості $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Відстань уздовж згину';
+
+  @override
+  String get sheetStiffenerLength => 'Довжина кожної сторони';
 }

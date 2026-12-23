@@ -464,7 +464,7 @@ void main() {
       );
       final history = SheetHistory([
         ...plate.steps,
-        const SheetStep(id: 1, on: 0, shape: FoldShape(across)),
+        SheetStep(id: 1, on: 0, shape: FoldShape(across)),
         const SheetStep(id: 2, on: 0, shape: UnfoldShape()),
       ]);
       double height(SheetHistory h) {

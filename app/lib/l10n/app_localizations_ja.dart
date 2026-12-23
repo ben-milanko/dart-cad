@@ -2229,4 +2229,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paperNoLines => '線が見つかりません。エッジの濃さを変えてみてください。';
+
+  @override
+  String get sheetAddStiffener => '補強リブ';
+
+  @override
+  String sheetStiffener(int number) {
+    return '補強リブ $number';
+  }
+
+  @override
+  String get sheetAlongBend => '曲げに沿った距離';
+
+  @override
+  String get sheetStiffenerLength => '各辺の長さ';
 }

@@ -3943,6 +3943,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No lines were found. Try the edge darkness.'**
   String get paperNoLines;
+
+  /// Sheet metal tool: presses a rib into the selected bend, from one side of it to the other, to keep it from opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stiffener'**
+  String get sheetAddStiffener;
+
+  /// List entry: a stiffener, a rib pressed into a bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Stiffener {number}'**
+  String sheetStiffener(int number);
+
+  /// Number field: where the middle of a stiffener is along its bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance along bend'**
+  String get sheetAlongBend;
+
+  /// Number field: how far a stiffener reaches along both sides of its bend, measured inside from the corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of each side'**
+  String get sheetStiffenerLength;
 }
 
 class _AppLocalizationsDelegate

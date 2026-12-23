@@ -634,5 +634,9 @@
   "paperDiameter": "Diamètre",
   "paperRadius": "Rayon",
   "paperSizeHelp": "Cliquez sur une ligne et entrez sa longueur réelle pour fixer l'échelle.",
-  "paperNoLines": "Aucune ligne trouvée. Modifiez la noirceur des bords."
+  "paperNoLines": "Aucune ligne trouvée. Modifiez la noirceur des bords.",
+  "sheetAddStiffener": "Raidisseur",
+  "sheetStiffener": "Raidisseur {number}",
+  "sheetAlongBend": "Distance le long du pli",
+  "sheetStiffenerLength": "Longueur de chaque côté"
 }

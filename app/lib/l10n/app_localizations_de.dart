@@ -2297,4 +2297,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get paperNoLines =>
       'Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit.';
+
+  @override
+  String get sheetAddStiffener => 'Versteifungsrippe';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Versteifungsrippe $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Abstand entlang der Biegung';
+
+  @override
+  String get sheetStiffenerLength => 'Schenkellänge';
 }

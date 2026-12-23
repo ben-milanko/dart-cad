@@ -2284,4 +2284,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get paperNoLines =>
       'कोई रेखा नहीं मिली। किनारे का गहरापन बदलकर देखें।';
+
+  @override
+  String get sheetAddStiffener => 'स्टिफ़नर';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'स्टिफ़नर $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'मोड़ के साथ दूरी';
+
+  @override
+  String get sheetStiffenerLength => 'हर तरफ़ की लंबाई';
 }
