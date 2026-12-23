@@ -151,7 +151,7 @@ extension on CadSceneRenderer {
       final part = math.min(share, math.max(4 * here * here, 1e-4));
       final n = ((c.end - c.start) * part).ceil();
       // Larger than that, as they are not in rows and leave gaps.
-      final wide = (here / math.sqrt(part) * 1.6).ceil();
+      final wide = (here / math.sqrt(part) * 2).ceil();
       final size = math.max(_line, math.min(12 * _line, wide));
       final shift = size / 2;
       final end = (c.start + n) * 3;
