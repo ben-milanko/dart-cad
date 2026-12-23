@@ -1166,12 +1166,12 @@ class _HistoryTreeState extends State<HistoryTree> {
             : const <FlangeOption>[];
         final sizes = [
           ...sheetSizes(l, m, run),
-          if (step.shape case CutShape(:final cut) when !all)
+          if (SheetMetalModel.solidOf(step.shape) case final solid? when !all)
             ..._solidSizes<SheetMetalModel>(
-              cut.solid,
+              solid,
               (m, name, v) {
                 m.step = m.history.step(step.id);
-                m.updateCut(cut.solid.withNumber(name, v));
+                m.updateSolid(solid.withNumber(name, v));
               },
               formulas: step.formulas,
               calculate: (m, name, typed) {
