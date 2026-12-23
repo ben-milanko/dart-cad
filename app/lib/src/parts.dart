@@ -65,9 +65,18 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
   );
   final part = found.part;
   if (part == null) throw SheetMetalException(found.problem!.reason);
+  final frame = found.frame!;
   return RecognizedPart(
     block,
-    PartSource.sheetMetal(part, units: d.units).copyWith(frame: found.frame),
+    PartSource.sheetHistory(
+      sheetHistoryFrom(
+        part,
+        frame,
+        block.history,
+        tolerance: 0.02 * unitsPerMm(d.units),
+      ),
+      units: d.units,
+    ).copyWith(frame: frame),
   );
 }
 

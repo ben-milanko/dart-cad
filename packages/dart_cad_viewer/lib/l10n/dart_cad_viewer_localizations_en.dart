@@ -1928,6 +1928,48 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'The solid can\'t be made: $reason';
   }
+
+  @override
+  String get commandUnion => 'Union';
+
+  @override
+  String get commandSubtract => 'Subtract';
+
+  @override
+  String get commandIntersect => 'Intersect';
+
+  @override
+  String get helpUnion => 'Join solids into one';
+
+  @override
+  String get helpSubtract => 'Cut solids away from others';
+
+  @override
+  String get helpIntersect => 'Keep only what solids have in common';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Select solids to combine (Enter when done)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Select solids to cut from (Enter when done)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Select solids to cut away (Enter when done)';
+
+  @override
+  String get noteNeedsSolids => 'Not enough solids were selected.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Left out: $countString. Sheet metal, mirrored or stretched parts and other objects can\'t be combined.';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3850,6 +3892,48 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String noteSolidFailed(String reason) {
     return 'The solid can\'t be made: $reason';
   }
+
+  @override
+  String get commandUnion => 'Union';
+
+  @override
+  String get commandSubtract => 'Subtract';
+
+  @override
+  String get commandIntersect => 'Intersect';
+
+  @override
+  String get helpUnion => 'Join solids into one';
+
+  @override
+  String get helpSubtract => 'Cut solids away from others';
+
+  @override
+  String get helpIntersect => 'Keep only what solids have in common';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Select solids to combine (Enter when done)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Select solids to cut from (Enter when done)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Select solids to cut away (Enter when done)';
+
+  @override
+  String get noteNeedsSolids => 'Not enough solids were selected.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Left out: $countString. Sheet metal, mirrored or stretched parts and other objects can\'t be combined.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5771,5 +5855,47 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String noteSolidFailed(String reason) {
     return 'The solid can\'t be made: $reason';
+  }
+
+  @override
+  String get commandUnion => 'Union';
+
+  @override
+  String get commandSubtract => 'Subtract';
+
+  @override
+  String get commandIntersect => 'Intersect';
+
+  @override
+  String get helpUnion => 'Join solids into one';
+
+  @override
+  String get helpSubtract => 'Cut solids away from others';
+
+  @override
+  String get helpIntersect => 'Keep only what solids have in common';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Select solids to combine (Enter when done)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Select solids to cut from (Enter when done)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Select solids to cut away (Enter when done)';
+
+  @override
+  String get noteNeedsSolids => 'Not enough solids were selected.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Left out: $countString. Sheet metal, mirrored or stretched parts and other objects can\'t be combined.';
   }
 }

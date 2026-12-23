@@ -561,5 +561,16 @@
   "promptLoftTip": "Chỉ định điểm kết thúc của khối",
   "promptLoftHeight": "Chỉ định chiều cao của đường bao {number} so với đường trước <{distance}>",
   "noteNeedsOutline": "Cần một đường bao kín: đường tròn, đa tuyến khép kín, hoặc các đường thẳng và cung nối nhau.",
-  "noteSolidFailed": "Không thể tạo khối đặc: {reason}"
+  "noteSolidFailed": "Không thể tạo khối đặc: {reason}",
+  "commandUnion": "Hợp",
+  "commandSubtract": "Trừ",
+  "commandIntersect": "Giao",
+  "helpUnion": "Nối các khối thành một",
+  "helpSubtract": "Trừ các khối khỏi khối khác",
+  "helpIntersect": "Chỉ giữ phần chung của các khối",
+  "promptSolidsToCombine": "Chọn các khối cần kết hợp (Enter khi xong)",
+  "promptSolidsToCutFrom": "Chọn các khối bị cắt (Enter khi xong)",
+  "promptSolidsToCutAway": "Chọn các khối cần trừ đi (Enter khi xong)",
+  "noteNeedsSolids": "Chưa chọn đủ khối.",
+  "noteNotSolids": "Đã bỏ qua: {count}. Không thể kết hợp chi tiết kim loại tấm, chi tiết bị lật gương hoặc kéo giãn và các đối tượng khác."
 }
