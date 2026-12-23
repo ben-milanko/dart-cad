@@ -13,6 +13,7 @@ import 'cad_document.dart';
 import 'cad_find.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
+import 'cad_ghost.dart';
 import 'cad_lens.dart';
 
 /// Which space of the drawing is shown.
@@ -1225,7 +1226,7 @@ class CadViewController extends ChangeNotifier {
   })
   _snapInSpace(CadLens lens, Offset screen) {
     final first = _basePoint == null;
-    var height = first ? 0.0 : _height;
+    var height = first ? _command?.restHeight ?? 0 : _height;
     final once = _snapOnce;
     final off = once != null && once.mode == null;
     final only = once?.mode;
@@ -2662,9 +2663,17 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Window (dragged left to right: wholly inside) or crossing (right to
-  /// left: touching) selection between two screen points.
-  void selectBox(Offset from, Offset to, {bool remove = false}) =>
-      _pickUp(selectionTo(to, from: from).hits, remove);
+  /// left: touching) selection between two screen points. [remove], for
+  /// Shift, takes the objects out of the selection. While turned in space
+  /// that is only when all of them are in it: otherwise it adds the rest.
+  void selectBox(Offset from, Offset to, {bool remove = false}) {
+    final hits = selectionTo(to, from: from).hits;
+    if (remove && (_lens != null || selection.isEmpty)) {
+      final chosen = Set<CadEntity>.identity()..addAll(selection);
+      remove = hits.every(chosen.contains);
+    }
+    _pickUp(hits, remove);
+  }
 
   /// Takes back what the first click of a double-click on nothing, or on a
   /// grip, began. False when a command is running.
@@ -3124,7 +3133,7 @@ class CadViewController extends ChangeNotifier {
   /// it. Blocks, layers and styles this drawing lacks come along.
   void paste(CadClipboard clip, CadMatrix m, {String? label}) {
     if (clip.entities.isEmpty) return;
-    final (es, define) = clip.pasteInto(drawing);
+    final (es, define) = clip.pasteInto(drawing, designs: partDesigns);
     if (wouldNest([...es, for (final b in define.blocks) ...b.entities])) {
       note(strings.noteBlockInItself(editedBlock!.name));
       return;
@@ -3196,6 +3205,11 @@ class CadViewController extends ChangeNotifier {
       label: label ?? strings.commandErase,
     );
   }
+
+  /// Where COPYCLIP and the like put objects, and PASTECLIP takes them from.
+  /// Give the controllers of several drawings the same one to copy between
+  /// them.
+  ValueNotifier<CadClipboard?> clipboard = ValueNotifier(null);
 
   /// Removes the selection and returns it for [paste], cancelling any
   /// command in progress. Null when nothing is selected.
@@ -3386,10 +3400,15 @@ class CadViewController extends ChangeNotifier {
       _measurement = null;
     }
     _command = cmd;
+    _height = cmd.restHeight ?? 0;
     lastCommand = cmd.name;
     _log(strings.historyCommand(cmd.name));
     cmd.started();
     _settle();
+    if (_command?.ghost != null) {
+      // Shown there at once, with a snap if there is one.
+      if (pointer.value case final p?) hover(p.screen ?? toScreen(p.world));
+    }
   }
 
   /// Commands the host app adds, by upper-case name or alias, for what it
@@ -3568,7 +3587,11 @@ class CadViewController extends ChangeNotifier {
     final p = parsePoint(t, cmd.lastPoint);
     if (p != null) {
       final z = t.split(',').elementAtOrNull(2);
-      if (z != null && double.parse(z) != 0) _log(strings.noteHeightIgnored);
+      if (cmd.restHeight case final rest?) {
+        _height = z == null ? rest : double.parse(z);
+      } else if (z != null && double.parse(z) != 0) {
+        _log(strings.noteHeightIgnored);
+      }
       cmd.point(p);
       _settle();
       return true;

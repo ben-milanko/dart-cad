@@ -22,6 +22,10 @@ List<(String, OrbitCamera)?> _views(AppLocalizations l) => [
   (l.viewNorthwest, CadSceneController.northWest),
 ];
 
+/// What looking from [view], one of the standard ones, is called.
+String viewName(AppLocalizations l, OrbitCamera view) =>
+    _views(l).nonNulls.firstWhere((v) => v.$2 == view).$1;
+
 /// Changes a view that is turned in space, first turning it if it isn't.
 typedef ChangeView = void Function(
   void Function(CadSceneController scene) change,
@@ -39,7 +43,7 @@ List<Widget> viewItems(
     else
       MenuItemButton(
         style: button,
-        onPressed: () => onChange((s) => s.fit(v.$2)),
+        onPressed: () => onChange((s) => s.turnTo(v.$2)),
         child: Text(v.$1),
       ),
 ];
@@ -128,52 +132,46 @@ class ViewBar extends StatelessWidget {
       listenable: Listenable.merge([scene]),
       builder: (context, _) {
         final style = scene?.style ?? CadViewStyle.wireframe;
-        return Material(
-          elevation: 1,
-          borderRadius: BorderRadius.circular(4),
-          clipBehavior: Clip.antiAlias,
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _Menu(
-                icon: Icons.view_in_ar,
-                label: viewName(),
-                tooltip: l.viewFrom,
-                onClose: onClose,
-                items: viewItems(l, onChange, button: compactButton(context)),
-              ),
-              ViewStyleMenu(
-                style: style,
-                menu: styleMenu,
-                onClose: onClose,
-                onChanged: (s) => onChange((c) => c.style = s),
-                more: [
-                  const Divider(height: 1),
-                  _perspectiveItem(
-                    l,
-                    scene,
-                    onChange,
-                    size: 14,
-                    button: compactButton(context),
-                  ),
-                ],
-              ),
-              if (scene != null) ...[
-                TextButton.icon(
-                  style: compactButton(context),
-                  icon: const Icon(Icons.handyman_outlined, size: 14),
-                  label: Text(l.assembly),
-                  onPressed: onAssembly,
-                ),
-                TextButton.icon(
-                  style: compactButton(context),
-                  icon: const Icon(Icons.close, size: 14),
-                  label: Text(l.backToPlan),
-                  onPressed: onPlan,
+        return FloatingBar(
+          children: [
+            _Menu(
+              icon: Icons.view_in_ar,
+              label: viewName(),
+              tooltip: l.viewFrom,
+              onClose: onClose,
+              items: viewItems(l, onChange, button: compactButton(context)),
+            ),
+            ViewStyleMenu(
+              style: style,
+              menu: styleMenu,
+              onClose: onClose,
+              onChanged: (s) => onChange((c) => c.style = s),
+              more: [
+                const Divider(height: 1),
+                _perspectiveItem(
+                  l,
+                  scene,
+                  onChange,
+                  size: 14,
+                  button: compactButton(context),
                 ),
               ],
+            ),
+            if (scene != null) ...[
+              TextButton.icon(
+                style: compactButton(context),
+                icon: const Icon(Icons.handyman_outlined, size: 14),
+                label: Text(l.assembly),
+                onPressed: onAssembly,
+              ),
+              TextButton.icon(
+                style: compactButton(context),
+                icon: const Icon(Icons.close, size: 14),
+                label: Text(l.backToPlan),
+                onPressed: onPlan,
+              ),
             ],
-          ),
+          ],
         );
       },
     );

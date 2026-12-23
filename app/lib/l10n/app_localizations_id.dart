@@ -772,6 +772,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Lubang terlalu dekat dengan tekukan sehingga akan berubah bentuk.';
 
   @override
+  String get sheetSquared =>
+      'Dinding komponen ini bertemu dengan potongan miring menembus tebal pelat. Di sini dipotong tegak lurus, selebar sisi dalamnya.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Tidak dapat dibuat: $reason';
   }
@@ -1891,4 +1895,150 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Tembus semua';
+
+  @override
+  String get assemblyFits => 'Pemasangan';
+
+  @override
+  String get assemblyRemoveFit => 'Lepas pemasangan';
+
+  @override
+  String get assemblyFixed => 'Tetap di tempat';
+
+  @override
+  String get photoTitle => 'Jiplak foto';
+
+  @override
+  String get photoSheet => 'Lembar penanda';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Cetak lembar penanda dengan ukuran penuh.';
+
+  @override
+  String get photoStepLay =>
+      'Letakkan komponen rata di antara kotak, dengan cahaya lembut dari segala arah. Bayangan tajam menggeser tepi.';
+
+  @override
+  String get photoStepTake =>
+      'Ambil foto dari atas, dengan semua kotak terlihat.';
+
+  @override
+  String get photoRulerAcross => 'Penggaris, mendatar';
+
+  @override
+  String get photoRulerDown => 'Penggaris, menurun';
+
+  @override
+  String get photoRulerHelp =>
+      'Printer jarang menjaga ukuran. Ukur dua garis yang tercetak dan masukkan angka pada penggaris.';
+
+  @override
+  String get photoEdge => 'Kegelapan tepi';
+
+  @override
+  String get photoRound => 'Bulatkan ukuran ke';
+
+  @override
+  String get photoLeaveOut => 'Klik lubang untuk mengabaikannya.';
+
+  @override
+  String get photoMakePart => 'Buat komponen pelat';
+
+  @override
+  String get photoPlace => 'Tambahkan ke gambar';
+
+  @override
+  String get photoUnreadable =>
+      'Gambar ini tidak dapat dibuka di sini. Coba JPEG atau PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Lembar penanda tidak ditemukan. Sedikitnya empat kotak harus tajam dan terlihat penuh.';
+
+  @override
+  String get photoNotFlat =>
+      'Kotak-kotaknya tidak sejajar. Ratakan lembar dan ambil foto lagi.';
+
+  @override
+  String get photoNoPart =>
+      'Tidak ada komponen di lembar. Coba ubah kegelapan tepi.';
+
+  @override
+  String get photoCutOff =>
+      'Komponen menutupi kotak. Gunakan lembar lebih besar atau pindahkan komponen ke tengah.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Potongan $number';
+  }
+
+  @override
+  String get scanOpen => 'Buka';
+
+  @override
+  String get scanUnits => 'Satuan dalam file';
+
+  @override
+  String get scanUp => 'Atas';
+
+  @override
+  String scanSize(String size) {
+    return 'Ukuran: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString segitiga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Titiknya terlalu banyak, jadi hanya 1 dari $countString yang ditampilkan.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Pindaian LAZ terkompresi tidak dapat dibuka. Ekspor sebagai LAS.';
+
+  @override
+  String get scanEmpty => 'Tidak ada titik di dalamnya.';
+
+  @override
+  String get scanUnreadable =>
+      'File rusak atau bukan jenis pindaian yang dikenal DartCAD.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Simpan pindaian ini di folder yang sama dengan gambar: $files';
+  }
 }

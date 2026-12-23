@@ -11,6 +11,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'dim_style_dialog.dart';
 import 'filter_dropdown.dart';
+import 'property_grid.dart';
 import 'text_prompt.dart';
 import 'view_styles.dart';
 
@@ -37,7 +38,7 @@ class PropertiesPanel extends StatelessWidget {
         if (sel.isEmpty) {
           children.addAll([
             _Header(l.noSelection, theme),
-            _Row(
+            PropertyRow(
               l.currentLayer,
               _LayerDropdown(
                 c: c,
@@ -45,7 +46,7 @@ class PropertiesPanel extends StatelessWidget {
                 onChanged: (l) => c.currentLayer = l,
               ),
             ),
-            if (c.editable) _Row(l.dimStyle, DimStyleRow(controller: c)),
+            if (c.editable) PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
             if (c.editable)
               Padding(
                 padding: EdgeInsets.all(sizes.padding),
@@ -91,14 +92,15 @@ class PropertiesPanel extends StatelessWidget {
                   style: theme.textTheme.bodySmall,
                 ),
               ),
-            _Section(l.sectionGeneral, theme),
-            ..._general(c, sel, l, s),
-            if (sel.every((e) => e is CadDimension))
-              _Row(
-                l.dimStyle,
-                DimStyleRow(controller: c, dimensions: sel.cast()),
-              ),
-            if (sel.length == 1) ..._geometry(c, sel.single, theme, l),
+            PropertySection(l.sectionGeneral, [
+              ..._general(c, sel, l, s),
+              if (sel.every((e) => e is CadDimension))
+                PropertyRow(
+                  l.dimStyle,
+                  DimStyleRow(controller: c, dimensions: sel.cast()),
+                ),
+            ]),
+            if (sel.length == 1) ..._geometry(c, sel.single, l),
           ]);
         }
         return ListView(
@@ -125,7 +127,7 @@ class PropertiesPanel extends StatelessWidget {
     final lw = _same(sel, (p) => p.lineweight);
     final lt = _same(sel, (p) => p.linetype.toString());
     return [
-      _Row(
+      PropertyRow(
         l.propLayer,
         _LayerDropdown(
           c: c,
@@ -136,7 +138,7 @@ class PropertiesPanel extends StatelessWidget {
           ),
         ),
       ),
-      _Row(
+      PropertyRow(
         l.propColor,
         _ColorDropdown(
           value: color,
@@ -146,7 +148,7 @@ class PropertiesPanel extends StatelessWidget {
           ),
         ),
       ),
-      _Row(
+      PropertyRow(
         l.propLinetype,
         FilterDropdown<String>(
           value: lt,
@@ -185,7 +187,7 @@ class PropertiesPanel extends StatelessWidget {
           },
         ),
       ),
-      _Row(
+      PropertyRow(
         l.propLineweight,
         FilterDropdown<int>(
           value: lw,
@@ -244,15 +246,10 @@ class PropertiesPanel extends StatelessWidget {
     _ => l.lineweightMm(formatDecimal(w / 100, 2, l.localeName)),
   };
 
-  List<Widget> _geometry(
-    CadViewController c,
-    CadEntity e,
-    ThemeData theme,
-    AppLocalizations l,
-  ) {
+  List<Widget> _geometry(CadViewController c, CadEntity e, AppLocalizations l) {
     String f(double v) => c.formatCoordinate(v);
     Widget num(String label, double v, CadEntity Function(double) apply) =>
-        _Row(
+        PropertyRow(
           label,
           _NumberField(
             value: v,
@@ -260,13 +257,14 @@ class PropertiesPanel extends StatelessWidget {
             onSubmit: (x) => c.replaceEntity(e, apply(x), label: label),
           ),
         );
-    Widget ro(String label, String v) => _Row(label, SelectableText(v));
+    Widget ro(String label, String v) =>
+        PropertyRow(label, SelectableText(v), fixed: true);
     double deg(double r) {
       final d = r * 180 / math.pi % 360;
       return d < 0 ? d + 360 : d;
     }
 
-    final out = <Widget>[_Section(l.sectionGeometry, theme)];
+    final out = <Widget>[], attributes = <Widget>[];
     switch (e) {
       case CadLine(:final start, :final end):
         final d = end - start;
@@ -365,9 +363,9 @@ class PropertiesPanel extends StatelessWidget {
             l.propVertices,
             NumberFormat.decimalPattern(l.localeName).format(n),
           ),
-          _Row(
+          PropertyRow(
             l.propClosed,
-            _OnOff(
+            OnOff(
               value: e.closed,
               onChanged: (v) => c.replaceEntity(
                 e,
@@ -403,16 +401,16 @@ class PropertiesPanel extends StatelessWidget {
           String label,
           bool value,
           CadEntity Function(bool) apply,
-        ) => _Row(
+        ) => PropertyRow(
           label,
-          _OnOff(
+          OnOff(
             value: value,
             onChanged: (v) => c.replaceEntity(e, apply(v), label: label),
           ),
         );
         out.addAll([
           if (e is CadAttributeDefinition) ...[
-            _Row(
+            PropertyRow(
               l.propTag,
               _TextField(
                 value: e.tag,
@@ -420,7 +418,7 @@ class PropertiesPanel extends StatelessWidget {
                     c.replaceEntity(e, _defined(e, tag: v), label: l.propTag),
               ),
             ),
-            _Row(
+            PropertyRow(
               l.propPrompt,
               _TextField(
                 value: e.prompt,
@@ -442,7 +440,7 @@ class PropertiesPanel extends StatelessWidget {
               (v) => copyDefinition(e, constant: v),
             ),
           ],
-          _Row(
+          PropertyRow(
             e is CadAttributeDefinition ? l.propDefault : l.propContents,
             _TextField(
               value: e.text,
@@ -461,7 +459,7 @@ class PropertiesPanel extends StatelessWidget {
         ]);
       case CadMText():
         out.addAll([
-          _Row(
+          PropertyRow(
             l.propContents,
             _TextField(
               value: e.text,
@@ -510,12 +508,13 @@ class PropertiesPanel extends StatelessWidget {
             ),
             ro(l.propRotation, c.formatAngle(deg(e.rotation), 2)),
           ],
-          if (e.attributes.isNotEmpty) _Section(l.sectionAttributes, theme),
+        ]);
+        attributes.addAll([
           for (final (i, a) in e.attributes.indexed)
             if (_isConstant(a))
               ro(_attributeName(a, l), a.text)
             else
-              _Row(
+              PropertyRow(
                 _attributeName(a, l),
                 _TextField(
                   value: a.text,
@@ -532,7 +531,7 @@ class PropertiesPanel extends StatelessWidget {
         ]);
       case CadDimension():
         out.addAll([
-          _Row(
+          PropertyRow(
             l.propContents,
             _TextField(
               // What was typed over the measurement, or the measurement.
@@ -556,9 +555,9 @@ class PropertiesPanel extends StatelessWidget {
         final full = layout == null ? 1.0 : fullSizeScale(c.drawing, layout);
         final b = viewportBounds(e);
         Widget toggle(String label, bool value, CadViewport Function(bool) f) =>
-            _Row(
+            PropertyRow(
               label,
-              _OnOff(
+              OnOff(
                 value: value,
                 onChanged: (v) => c.replaceEntity(e, f(v), label: label),
               ),
@@ -570,7 +569,7 @@ class PropertiesPanel extends StatelessWidget {
             ..add(b.minX + width, b.maxY - height),
         );
         out.addAll([
-          _Row(
+          PropertyRow(
             l.propScale,
             _PlotScaleField(
               scale: e.scale / full,
@@ -582,7 +581,7 @@ class PropertiesPanel extends StatelessWidget {
               ),
             ),
           ),
-          _Row(
+          PropertyRow(
             l.visualStyle,
             FilterDropdown<CadViewStyle>(
               value: e.style,
@@ -639,7 +638,11 @@ class PropertiesPanel extends StatelessWidget {
           ]);
         }
     }
-    return out;
+    return [
+      PropertySection(l.sectionGeometry, out),
+      if (attributes.isNotEmpty)
+        PropertySection(l.sectionAttributes, attributes),
+    ];
   }
 }
 
@@ -659,76 +662,6 @@ class _Header extends StatelessWidget {
         sizes.dense ? 4 : 6,
       ),
       child: Text(text, style: theme.textTheme.titleSmall),
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section(this.text, this.theme);
-  final String text;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    final sizes = CadDensity.of(context);
-    return Container(
-      margin: EdgeInsets.only(top: sizes.dense ? 2 : 8),
-      padding: EdgeInsets.symmetric(
-        horizontal: sizes.padding,
-        vertical: sizes.dense ? 2 : 6,
-      ),
-      color: theme.colorScheme.surfaceContainerHigh,
-      child: Text(
-        text,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.child);
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final sizes = CadDensity.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: sizes.padding,
-        vertical: sizes.dense ? 0 : 2,
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: sizes.dense ? 92 : 104,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.bodyMedium,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: sizes.dense ? sizes.row : 32,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: child,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -860,33 +793,6 @@ class _PlotScaleField extends StatelessWidget {
   }
 }
 
-/// A field without a box, that looks like the text it stands for.
-InputDecoration _plain(BuildContext context) => InputDecoration(
-  isDense: true,
-  border: InputBorder.none,
-  contentPadding: CadDensity.of(context).dense
-      ? const EdgeInsets.symmetric(vertical: 3)
-      : null,
-);
-
-/// On or off: a tick box for a mouse, a switch for a finger.
-class _OnOff extends StatelessWidget {
-  const _OnOff({required this.value, required this.onChanged});
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: CadDensity.of(context).dense
-        ? SizedBox.square(
-            dimension: CadDensity.of(context).row,
-            child: Checkbox(value: value, onChanged: (v) => onChanged(v!)),
-          )
-        : Switch(value: value, onChanged: onChanged),
-  );
-}
-
 /// A number that commits on Enter or when focus leaves.
 class _NumberField extends StatefulWidget {
   const _NumberField({
@@ -946,7 +852,7 @@ class _NumberFieldState extends State<_NumberField> {
     ),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.eE]'))],
     style: Theme.of(context).textTheme.bodyMedium,
-    decoration: _plain(context),
+    decoration: propertyField(context),
     onSubmitted: (_) => _commit(),
   );
 }
@@ -999,7 +905,7 @@ class _TextFieldState extends State<_TextField> {
     minLines: 1,
     maxLines: widget.multiline ? 4 : 1,
     style: Theme.of(context).textTheme.bodyMedium,
-    decoration: _plain(context),
+    decoration: propertyField(context),
     onSubmitted: (v) {
       if (v != widget.value) widget.onSubmit(v);
     },

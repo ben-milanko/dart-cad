@@ -422,8 +422,11 @@ class _FilterDropdownState<T> extends State<FilterDropdown<T>> {
             groupId: _group,
             child: Material(
               elevation: 6,
-              color: theme.colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(sizes.radius + 1),
+              color: theme.colorScheme.surfaceContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(sizes.radius),
+                side: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
               clipBehavior: Clip.antiAlias,
               child: _shown.isEmpty
                   ? Center(

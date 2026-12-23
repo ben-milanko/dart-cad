@@ -120,6 +120,18 @@ class CadSkin extends CadFill {
   final List<List<int>> faces;
 }
 
+/// A 3D scan, for a 3D view. Nothing in plan.
+class CadScanSkin extends CadFill {
+  CadScanSkin(String layer, int color, this.scan, this.matrix)
+    : super(layer, color, const []);
+
+  final CadScan scan;
+
+  /// From the points of [scan], as they are in its arrays, to the
+  /// coordinates of the drawing.
+  final CadMatrix matrix;
+}
+
 /// Sentinel colour for ACI 7 ("white on dark, black on light").
 const int foregroundColor = -1;
 

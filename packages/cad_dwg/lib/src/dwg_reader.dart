@@ -229,6 +229,10 @@ class DwgDrawingBuilder {
       _guard('BLOCK_HEADER', () => _readBlockHeader(h), h);
     }
 
+    for (final h in byType[DwgType.vport] ?? const <int>[]) {
+      _guard('VPORT', () => _readModelView(h, drawing), h);
+    }
+
     for (final h in byType[DwgType.ltypeControl] ?? const <int>[]) {
       _guard('LTYPE_CONTROL', () => _readLtypeOrder(h));
     }
@@ -635,18 +639,7 @@ class DwgDrawingBuilder {
       final o = open(handle)?.$1;
       if (o == null || o.typeName != 'VISUALSTYLE') return;
       o.readTV(); // description
-      // As in DXF group 70. The others are wireframes, or custom ones.
-      style = switch (o.data.readBL()) {
-        0 || 2 || 7 || 27 => CadViewStyle.shaded,
-        1 || 3 || 26 => CadViewStyle.shadedWithEdges,
-        6 => CadViewStyle.hidden,
-        8 => CadViewStyle.realistic,
-        9 => CadViewStyle.conceptual,
-        23 => CadViewStyle.shadesOfGray,
-        24 => CadViewStyle.sketchy,
-        25 => CadViewStyle.xRay,
-        _ => CadViewStyle.wireframe,
-      };
+      style = CadViewStyle.ofVisualStyle(o.data.readBL());
     }, handle);
     return style;
   }
@@ -788,6 +781,50 @@ class DwgDrawingBuilder {
     if (!o.version.isR2007Plus) o.data.readBS();
     o.data.readBit();
     return name;
+  }
+
+  /// How model space was last looked at: the record named *Active. With the
+  /// window split into tiles there is one for each, and the first will do.
+  void _readModelView(int handle, CadDrawing drawing) {
+    if (drawing.modelView != null) return;
+    final (o, _) = open(handle)!;
+    if (tableName(o).toUpperCase() != '*ACTIVE') return;
+    final r = o.data;
+    final height = r.readBD();
+    // The spec has the aspect ratio here. Real files have the width.
+    final width = r.readBD();
+    final center = r.read2RD();
+    final target = r.read3BD();
+    final direction = r.read3BD();
+    final twist = r.readBD();
+    r.readBD(); // lens length
+    r.readBD(); // front clip
+    r.readBD(); // back clip
+    final perspective = r.readBit();
+    r.readBit(); // front clip on
+    r.readBit(); // back clip on
+    r.readBit(); // front clip at the eye
+    var style = CadViewStyle.wireframe;
+    if (o.version.isR2000Plus) {
+      style = CadViewStyle.ofRenderMode(r.readRC());
+    }
+    if (o.version.isR2007Plus) {
+      o.readHandle(); // xref block
+      o.readHandle(); // background
+      final own = o.readHandle();
+      if (own != 0) style = viewStyle(own);
+    }
+    if (!(height > 0) || !height.isFinite || direction.length == 0) return;
+    drawing.modelView = CadModelView(
+      target: target,
+      direction: direction,
+      twist: twist,
+      center: center,
+      height: height,
+      aspect: width > 0 && width.isFinite ? width / height : 1.5,
+      style: style,
+      perspective: perspective,
+    );
   }
 
   void _readLayer(int handle, CadDrawing drawing) {
