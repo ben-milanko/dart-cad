@@ -153,6 +153,26 @@ class _Side {
     return edge + into * distance;
   }
 
+  /// Where the ray from [p] along [d], a unit vector, meets the face onwards
+  /// from the edge, or null when it doesn't.
+  CadVec3? struck(CadVec3 p, CadVec3 d) {
+    if (centre case final c?) {
+      final w = p - c, k = w.dot(d), h = k * k - w.dot(w) + radius * radius;
+      if (h < 0) return null;
+      for (final t in [-k - math.sqrt(h), -k + math.sqrt(h)]) {
+        final q = p + d * t;
+        if (t > 0 && (q - edge).dot(into) > 0) return q;
+      }
+      return null;
+    }
+    final det = d.x * into.y - d.y * into.x;
+    if (det.abs() < 1e-12) return null;
+    final w = edge - p;
+    final along = (w.x * d.y - w.y * d.x) / det;
+    final t = (w.x * into.y - w.y * into.x) / det;
+    return t > 0 && along > 0 ? edge + into * along : null;
+  }
+
   double bulgeTo(CadVec3 from, CadVec3 to) =>
       centre == null ? 0 : _bulge(centre!, from, to);
 }
@@ -164,6 +184,10 @@ double _bulge(CadVec3 c, CadVec3 from, CadVec3 to) {
 
 const _sectionTooLarge = SolidException(
   'That is too large for the faces next to the edge.',
+);
+
+const _tooSteep = SolidException(
+  'A cut at that angle does not reach the other face.',
 );
 
 /// What a blend looks like cut across its edge.
@@ -181,7 +205,8 @@ class BlendSection {
   );
 
   /// The section for [e] between two faces: rounded with [radius], or else
-  /// flat between [first] along the one and [second] along the other.
+  /// flat between [first] along the one and [second] along the other, or at
+  /// [angle] to the one.
   factory BlendSection.of(
     SolidEdge e,
     (SolidFace, EdgeUse) one,
@@ -189,6 +214,7 @@ class BlendSection {
     double? radius,
     double first = 0,
     double second = 0,
+    double? angle,
     required double tolerance,
   }) {
     const unhandled = SolidException(
@@ -243,7 +269,16 @@ class BlendSection {
     CadVec3? centre;
     if (radius == null) {
       ta = a.back(first);
-      tb = b.back(second);
+      if (angle == null) {
+        tb = b.back(second);
+      } else {
+        // From where it starts back to the edge, turned towards the other.
+        final u = (flat - ta).normalized();
+        final side = u.x * b.into.y - u.y * b.into.x < 0 ? -1.0 : 1.0;
+        final d =
+            u * math.cos(angle) + CadVec3(-u.y, u.x) * (side * math.sin(angle));
+        tb = b.struck(ta, d) ?? (throw _tooSteep);
+      }
     } else {
       final found = [
         for (final q in _meets(a, b, outer ? -radius : radius))
