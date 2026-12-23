@@ -76,7 +76,7 @@ class _TreeState {
     final d = c.drawing;
     final copies = <String, int>{};
     final holds = <String, bool>{};
-    bool isPart(CadBlock b) => b.hasSurfaces || _sourceOf(b) != null;
+    bool isPart(CadBlock b) => isForeignSolid(b) || _sourceOf(b) != null;
     bool hold(CadBlock b) =>
         holds[b.name] ??
         () {

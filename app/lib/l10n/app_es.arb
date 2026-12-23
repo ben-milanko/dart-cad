@@ -5,7 +5,7 @@
   "openDrawing": "Abrir dibujo",
   "newDrawing": "Nuevo dibujo",
   "dropHint": "o suelte un archivo aquí · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 y V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 y V8, STEP, PDF",
   "recentFiles": "Recientes",
   "clearRecent": "Borrar",
   "removeFromList": "Quitar de la lista",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "No se pudo leer {name}. Puede que se haya movido o eliminado.",
   "partsUnreadable": "{count, plural, =1{No se pudieron leer partes de este dibujo (1 error). Consulte la información del dibujo.} other{No se pudieron leer partes de este dibujo ({count} errores). Consulte la información del dibujo.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "No es un archivo DWG, DXF, DGN ni PDF",
+  "notADrawing": "No es un archivo DWG, DXF, DGN, STEP ni PDF",
   "couldNotRead": "No se pudo leer {name}: {error}",
   "opening": "Abriendo {name}…",
-  "dropToOpen": "Suelte un archivo DWG, DXF, DGN o PDF para abrirlo",
+  "dropToOpen": "Suelte un archivo DWG, DXF, DGN, STEP o PDF para abrirlo",
   "info": "Info.",
   "dismiss": "Cerrar",
   "repeatCommand": "Repetir {command}",
@@ -694,5 +694,7 @@
   "solidSlantDirection": "Dirección de inclinación",
   "solidSmooth": "Lados suaves",
   "solidSquareStart": "Perpendicular abajo",
-  "solidSquareEnd": "Perpendicular arriba"
+  "solidSquareEnd": "Perpendicular arriba",
+  "stepAdd": "Añadir un archivo STEP",
+  "stepFileType": "Archivos STEP"
 }
