@@ -1,0 +1,377 @@
+// What agents (MCP) can do in the app.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cad_dxf/cad_dxf.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/main.dart';
+import 'package:dartcad/src/agent/agent_access.dart';
+import 'package:dartcad/src/agent/agent_tools.dart';
+import 'package:dartcad/src/notices.dart';
+import 'package:dartcad/src/preferences.dart';
+import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/safe_save.dart';
+import 'package:dartcad/src/tools.dart';
+import 'package:dartcad/src/viewer_page.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+final _desktop = TargetPlatformVariant.only(.linux);
+
+/// The app with a new drawing, and an agent at it.
+class _Agent {
+  _Agent(this.t, this.access);
+  final WidgetTester t;
+  final AgentAccess access;
+
+  static Future<_Agent> start(
+    WidgetTester t, {
+    Preferences? preferences,
+  }) async {
+    setWindow(t, const Size(1400, 900));
+    final shared = SharedTools();
+    await t.pumpWidget(
+      DartCadApp(
+        recents: RecentFiles.memory(),
+        shared: shared,
+        preferences: preferences,
+      ),
+    );
+    return _Agent(t, shared.agents);
+  }
+
+  CadViewController get c => controllerOf(t);
+
+  /// Calls a tool, with the app going on meanwhile.
+  Future<AgentAnswer> answer(
+    String tool, [
+    Map<String, dynamic> inputs = const {},
+  ]) async {
+    AgentAnswer? answer;
+    access.tools.all
+        .singleWhere((x) => x.name == tool)
+        .call(inputs)
+        .then((a) => answer = a);
+    await waitUntil(t, () => answer != null);
+    // As it goes over the wire.
+    jsonEncode(answer!.json);
+    return answer!;
+  }
+
+  Future<Map<String, dynamic>> call(
+    String tool, [
+    Map<String, dynamic> inputs = const {},
+  ]) async {
+    final a = await answer(tool, inputs);
+    return jsonDecode(jsonEncode(a.json)) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> run(String command, [List<String>? inputs]) =>
+      call('run_command', {'command': command, 'inputs': ?inputs});
+}
+
+void main() {
+  testWidgets('draws, reads back, edits and undoes', (t) async {
+    final a = await _Agent.start(t);
+    expect((await a.run('LINE'))['error'], contains('_new'));
+    final opened = await a.run('_new');
+    expect(opened['now_on_screen'], 'Untitled');
+
+    final drawn = await a.run('LINE', ['0,0', '100,0', '@0,50', '']);
+    expect(drawn['finished'], true);
+    expect(drawn, isNot(contains('error')));
+    final [first, second] = drawn['added'] as List;
+    expect(first, containsPair('kind', 'line'));
+    expect(first, containsPair('length', 100));
+    expect(second, containsPair('end', [100, 50]));
+    expect(second, containsPair('bounds', [100, 0, 100, 50]));
+
+    // Keeps its id through an edit and through undo.
+    final id = second['id'];
+    await a.call('select_objects', {
+      'ids': [id],
+    });
+    final moved = await a.run('MOVE', ['0,0', '10,0']);
+    expect(moved, isNot(contains('added')));
+    expect(moved['changed'], [
+      allOf(containsPair('id', id), containsPair('end', [110, 50])),
+    ]);
+    final undone = await a.run('U');
+    expect(undone['changed'], [
+      allOf(containsPair('id', id), containsPair('end', [100, 50])),
+    ]);
+    final list = await a.call('list_objects', {'kind': 'line', 'limit': 1});
+    expect(list['count'], 2);
+    expect(list['next_offset'], 1);
+  });
+
+  testWidgets('reads notices', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    notify(t.element(find.byType(ViewerPage)), 'One font is missing');
+    await t.pump();
+    expect((await a.call('get_state'))['notices'], ['One font is missing']);
+    await t.pumpWidget(const SizedBox());
+  }, variant: _desktop);
+
+  testWidgets('goes on with a command, and says what it wants', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final asked = await a.run('CIRCLE', ['5,5']);
+    expect(asked['running'], containsPair('command', 'CIRCLE'));
+    expect(asked['running']['wants'], isNotEmpty);
+    expect(asked['running']['options'], isNotEmpty);
+
+    final wrong = await a.answer('run_command', {
+      'inputs': ['banana', '3'],
+    });
+    expect(wrong.isError, isTrue);
+    expect(wrong.json['error'], contains('banana'));
+    expect(wrong.json['at_input'], 1);
+    // It still runs.
+    final done = await a.call('run_command', {
+      'inputs': ['3'],
+    });
+    expect(done['added'], [containsPair('radius', 3)]);
+    expect((await a.call('run_command'))['error'], contains('No command'));
+
+    await a.run('LINE', ['0,0']);
+    expect((await a.call('cancel_command'))['cancelled'], 'LINE');
+    expect(a.c.command, isNull);
+    expect((await a.run('NONSENSE'))['error'], contains('NONSENSE'));
+    final long = await a.run('POINT', ['1,1', '2,2']);
+    expect(long['added'], isNotEmpty);
+  });
+
+  testWidgets('names objects to a command by id', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final box = await a.run('RECTANG', ['0,0', '40,20']);
+    final id = box['added'][0]['id'];
+    expect(box['added'][0], containsPair('area', 800));
+    final solid = await a.run('EXTRUDE', ['#$id', '', '5']);
+    expect(solid, isNot(contains('error')), reason: '$solid');
+    final part = (solid['added'] as List).singleWhere(
+      (e) => e['kind'] == 'insert',
+    );
+    expect(part['part'], containsPair('kind', 'solids'));
+    expect((await a.run('ERASE', ['#999']))['error'], contains('999'));
+
+    await a.call('cancel_command');
+    final far = await a.run('LINE', ['100,0', '100,50', '']);
+    final near = await a.run('LINE', ['90,25', '80,25', '']);
+    final trimmed = await a.run('EXTEND', ['#${near['added'][0]['id']}']);
+    expect(far['added'], hasLength(1));
+    expect(trimmed, isNot(contains('error')), reason: '$trimmed');
+  });
+
+  testWidgets('sees the drawing, its layers and what is open', (t) async {
+    final a = await _Agent.start(t);
+    expect((await a.call('get_state'))['tabs'], isEmpty);
+    await a.run('_new');
+    await a.run('CIRCLE', ['0,0', '10']);
+    final state = await a.call('get_state');
+    expect(state['tabs'], [
+      {
+        'number': 1,
+        'title': 'Untitled',
+        'on_screen': true,
+        'unsaved_changes': true,
+      },
+    ]);
+    expect(state['drawing'], containsPair('units', 'millimeters'));
+    expect(state['drawing'], containsPair('objects', 1));
+    expect(state['command_line'], isNotEmpty);
+    await a.run('SWISO');
+    expect((await a.call('get_state'))['view_3d'], isNotNull);
+    expect(
+      (await a.call('get_picture', {
+        'box': [0, 0, 1, 1],
+      }))['error'],
+      contains('plan'),
+    );
+    await a.run('PLAN');
+
+    final picture = await a.answer('get_picture', {
+      'box': [-10, -10, 10, 10],
+    });
+    expect(picture.picture!.sublist(1, 4), 'PNG'.codeUnits);
+    expect(
+      a.c.toWorld(a.c.viewportSize.center(Offset.zero)).distance,
+      lessThan(1e-6),
+    );
+
+    // A dialog is in the way until it is closed.
+    final dialog = await a.run('DIMSTYLE');
+    expect(dialog, contains('open_over_the_drawing'));
+    expect((await a.run('LINE'))['error'], contains('dialog'));
+    final window = await a.answer('get_picture', {'of': 'window'});
+    expect(window.json['width'], closeTo(1568, 1));
+
+    expect((await a.call('show_drawing', {'tab': 4}))['error'], isNotNull);
+  });
+
+  testWidgets('every command is there for agents', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final c = a.c;
+    final listed = (await a.call('list_commands'))['commands'] as List;
+    final names = {
+      for (final x in listed) ...[x['command'], x['short']],
+    };
+    expect(names, containsAll(tools.keys));
+    expect(names, containsAll(c.hostCommands.keys));
+    // What the command line knows is in a switch, so it is read from there.
+    final source = File('../packages/dart_cad_viewer/lib/src/cad_commands.dart')
+        .readAsStringSync();
+    final start = source.indexOf('CadCommand? commandFor(');
+    final known = RegExp(
+      r"'([A-Z0-9-]+)'",
+    ).allMatches(source.substring(start, source.indexOf('_ => null', start)));
+    expect(known.length, greaterThan(150));
+    // Other names of a command that is listed.
+    final kinds = {
+      for (final n in names.whereType<String>())
+        if (commandFor(n, c) case final cmd?) (cmd.runtimeType, cmd.name),
+    };
+    for (final m in known) {
+      final cmd = commandFor(m[1]!, c)!;
+      expect(
+        kinds,
+        contains((cmd.runtimeType, cmd.name)),
+        reason: '${m[1]} is in neither tools.dart nor commandHelp',
+      );
+    }
+    for (final x in listed) {
+      expect(x['name'], isNotEmpty);
+    }
+    final flange = await a.call('list_commands', {'find': 'flange'});
+    expect([
+      for (final x in flange['commands']) x['command'],
+    ], contains('SMFLANGE'));
+  });
+
+  testWidgets('every command of the ribbon runs for agents', (t) async {
+    // These would open a window of the system's.
+    const system = {
+      '_open', '_save', '_saveDxf', '_fonts', 'PDFIMPORT', 'PHOTOTRACE', //
+      'PAPERTRACE',
+    };
+    for (final command in tools.keys.where((k) => !system.contains(k))) {
+      final a = await _Agent.start(t, preferences: Preferences.memory());
+      await a.run('_new');
+      final answer = await a.run(command);
+      final error = answer['error'] as String?;
+      expect(
+        error,
+        anyOf(isNull, contains("can't be used now")),
+        reason: '$command: $answer',
+      );
+      await t.pumpWidget(const SizedBox());
+      await settle(t);
+      expect(t.takeException(), isNull, reason: command);
+    }
+  }, variant: _desktop);
+
+  group('files', () {
+    late Directory dir;
+    const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+    void folder(Future<Object?>? Function(MethodCall)? answer) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pathProvider, answer);
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('agent');
+      folder((_) async => dir.path);
+    });
+    tearDown(() {
+      folder(null);
+      SafeSaver.mayReplace = null;
+      dir.deleteSync(recursive: true);
+    });
+
+    testWidgets('asks the person before an agent replaces one', (t) async {
+      final path = '${dir.path}/a.dxf';
+      final original = encodeDxf(
+        CadDrawing(layers: {'0': const CadLayer('0')})
+          ..modelSpace.add(line(0, 0, 10, 0)),
+      );
+      File(path).writeAsBytesSync(original);
+      setWindow(t, const Size(1400, 900));
+      final shared = SharedTools();
+      final preferences = Preferences.memory({'agentAccess': true});
+      await t.pumpWidget(
+        DartCadApp(
+          recents: RecentFiles.memory(),
+          shared: shared,
+          preferences: preferences,
+          startupFile: path,
+        ),
+      );
+      await waitFor(t, find.byType(CadView));
+      await waitUntil(t, () => shared.agents.isRunning);
+      final a = _Agent(t, shared.agents);
+      await a.run('CIRCLE', ['0,0', '3']);
+      final saving = await a.run('_save');
+      expect(saving['waiting_for_the_person'], contains(path));
+      expect(File(path).readAsBytesSync(), original);
+      expect((await a.run('LINE'))['error'], isNotNull);
+
+      await t.tap(find.text('Cancel'));
+      await drain(t);
+      expect(File(path).readAsBytesSync(), original);
+      expect((await a.call('get_state'))['problem'], contains('a.dxf'));
+
+      await a.run('_save');
+      await t.tap(find.text('Overwrite'));
+      await drain(t);
+      expect(File(path).readAsBytesSync(), isNot(original));
+
+      // The person's own save isn't asked about.
+      final saved = File(path).readAsBytesSync();
+      await click(t, onCanvas(t, a.c, const Offset(50, 50)));
+      a.c.runCommand('CIRCLE');
+      a.c
+        ..commandInput('9,9')
+        ..commandInput('1');
+      await settle(t);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await drain(t);
+      expect(shared.agents.question, isNull);
+      expect(File(path).readAsBytesSync(), isNot(saved));
+      await t.runAsync(() => shared.agents.turn(false));
+      expect(SafeSaver.mayReplace, isNull);
+    }, variant: TargetPlatformVariant.only(.macOS));
+  });
+
+  testWidgets('is off until it is turned on', (t) async {
+    final a = await _Agent.start(t);
+    expect(a.access.isOn, isFalse);
+    expect(a.access.isRunning, isFalse);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('AI agents (MCP)'));
+    await settle(t);
+    expect(find.textContaining('claude mcp add'), findsNothing);
+    await t.runAsync(() => a.access.turn(true));
+    await settle(t);
+    expect(find.textContaining('claude mcp add'), findsOneWidget);
+    final key = a.access.key;
+    await t.tap(find.text('New key'));
+    await settle(t);
+    expect(a.access.key, isNot(key));
+    expect(find.textContaining(a.access.key), findsOneWidget);
+    await t.runAsync(() => a.access.turn(false));
+    await settle(t);
+    expect(find.textContaining('claude mcp add'), findsNothing);
+  }, variant: _desktop);
+
+  test('answers have pictures as bytes', () {
+    expect(AgentAnswer(const {}, picture: Uint8List(1)).isError, isFalse);
+  });
+}

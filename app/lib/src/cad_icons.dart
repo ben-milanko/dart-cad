@@ -98,6 +98,8 @@ enum CadGlyph {
   newView,
   viewport,
   clipViewport,
+  viewportPanel,
+  viewportSettings,
   modelSpace,
   paperSpace,
   pageSetup,
@@ -208,6 +210,9 @@ enum CadGlyph {
   lasercut,
   exportSheet,
   workshopDrawing,
+  viewBase,
+  viewProjected,
+  flatLines,
   exportStep,
   exportStl,
   // Sketches.

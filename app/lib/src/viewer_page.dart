@@ -25,6 +25,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'agent/agent_access.dart';
+import 'agent/agent_dialogs.dart';
 import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
@@ -88,6 +90,7 @@ import 'text_prompt.dart';
 import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
+import 'viewport_panel.dart';
 import 'windows.dart';
 import 'workshop_drawing.dart';
 
@@ -116,6 +119,9 @@ class SharedTools extends ChangeNotifier {
   /// One, so that two saves of the same file can't mix.
   final saver = SafeSaver();
   final fonts = ShxFonts();
+
+  /// The way in for agents, one for all windows.
+  final agents = AgentAccess();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   final clipboard = ValueNotifier<CadClipboard?>(null);
@@ -162,7 +168,8 @@ class ViewerPage extends StatefulWidget {
   State<ViewerPage> createState() => _ViewerPageState();
 }
 
-class _ViewerPageState extends State<ViewerPage> implements TabWindow {
+class _ViewerPageState extends State<ViewerPage>
+    implements TabWindow, AgentWindow {
   final _scaffold = GlobalKey<ScaffoldState>();
   late final _tabs = DocumentTabs<DocumentTab>()..addListener(_tabsChanged);
   final _strip = DocumentTabStripController(
@@ -261,7 +268,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers'],
+          ['properties', 'layers', 'viewports'],
         ],
         DockSide.bottom: [
           ['command'],
@@ -271,6 +278,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
     _shared.addListener(_filesChanged);
+    _shared.agents.add(this, _preferences);
     _adding = true;
     final session = widget.session;
     for (final path in session?.paths ?? const <String>[]) {
@@ -292,7 +300,8 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   @override
   void dispose() {
     if (widget.window?.page == this) widget.window!.page = null;
-    _watched?.removeListener(_partsChanged);
+    _shared.agents.remove(this);
+    _watched?.removeListener(_panelsChanged);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
@@ -309,6 +318,35 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     super.dispose();
   }
 
+  // ---- For agents
+
+  @override
+  bool get isFront => widget.window?.isActive ?? true;
+
+  @override
+  List<DocumentTab> get openTabs => _tabs.tabs;
+
+  @override
+  DocumentTab? get shownTab => _tab;
+
+  @override
+  void showTab(DocumentTab tab) => _tabs.activate(_tabs.indexOf(tab));
+
+  @override
+  Map<String, ToolAction> get toolActions => switch (_controller) {
+    final c? => _ribbonActions(c),
+    null => {'_new': ToolAction(_newDrawing), '_open': ToolAction(_pick)},
+  };
+
+  @override
+  bool get isBusy =>
+      _makingPdf || (_tab?.reading ?? false) || _tab?.loading != null;
+
+  @override
+  RenderRepaintBoundary? get drawingBoundary =>
+      (_tab?.pdf?.canvas ?? _canvas).currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+
   bool get _unsaved => _tabs.tabs.any((t) => t.isDirty);
 
   /// A tab was opened, closed, moved or shown.
@@ -323,29 +361,34 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     }
     if (tab?.controller != null) _lastDrawing = tab;
     _aids.controller = tab?.controller;
-    _watchParts();
+    _watchPanels();
     setState(() {});
     if (tab != null && tab.read != null && !tab.reading) _read(tab);
     _remember();
   }
 
-  /// The drawing on screen, and whether it had 3D parts.
+  /// The drawing on screen, and which panels it had: those for 3D parts, and
+  /// the one for viewports.
   CadViewController? _watched;
-  bool _hadParts = false;
+  (bool, bool) _had = (false, false);
 
-  void _watchParts() {
+  static (bool, bool) _has(CadViewController c) =>
+      (HistoryTree.hasParts(c), c.space is CadLayoutSpace);
+
+  void _watchPanels() {
     final c = _tab?.controller;
     if (c == _watched) return;
-    _watched?.removeListener(_partsChanged);
-    _watched = c?..addListener(_partsChanged);
-    _hadParts = c != null && HistoryTree.hasParts(c);
+    _watched?.removeListener(_panelsChanged);
+    _watched = c?..addListener(_panelsChanged);
+    _had = c == null ? (false, false) : _has(c);
   }
 
-  /// The panel for parts comes with the first and goes with the last.
-  void _partsChanged() {
-    final has = HistoryTree.hasParts(_watched!);
-    if (has == _hadParts || !mounted) return;
-    setState(() => _hadParts = has);
+  /// The panel for parts comes with the first and goes with the last, and
+  /// the one for viewports is only for layouts.
+  void _panelsChanged() {
+    final has = _has(_watched!);
+    if (has == _had || !mounted) return;
+    setState(() => _had = has);
   }
 
   void _filesChanged() {
@@ -985,6 +1028,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
       'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
       '3DHISTORY': _toggleParts,
+      'VIEWPORTS': () => _dock.show('viewports'),
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
       'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
@@ -1261,7 +1305,12 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       ..removeListener(_leaveScene)
       ..lens = null;
     setState(() => _tab!.scene = null);
-    if (scene.drawing.space is CadModelSpace) scene.showInPlan();
+    if (scene.drawing.space is CadModelSpace) {
+      scene.showInPlan();
+    } else {
+      // For viewports that are to show the same.
+      scene.drawing.drawing.modelView = scene.modelView;
+    }
     _focusCanvas();
   }
 
@@ -2643,6 +2692,12 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         title: _l.layersTab,
         builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
       ),
+      if (c.space is CadLayoutSpace)
+        DockPanel(
+          id: 'viewports',
+          title: _l.ribbonViewports,
+          builder: (_) => ViewportPanel(key: ObjectKey(c), controller: c),
+        ),
       if (_roomForParts && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
@@ -2864,7 +2919,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         }
       }
       _aids.controller = tab.controller;
-      _watchParts();
+      _watchPanels();
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
@@ -3235,6 +3290,20 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
     on: _dock.isOpen(id),
   );
+
+  /// Brings its panel to the front when it is behind another.
+  ToolAction _viewportsAction() {
+    const id = 'viewports';
+    final tab = _tab;
+    final shown =
+        tab != null &&
+        _dock.isShown(id, {for (final p in _panelsOf(tab)) p.id});
+    return ToolAction(
+      () => shown ? _dock.close(id) : _dock.show(id),
+      on: shown,
+      enabled: _controller?.space is CadLayoutSpace,
+    );
+  }
 
   /// Over the drawing, or over the page when there is none.
   Widget _notices() => ListenableBuilder(
@@ -3842,6 +3911,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     onPrint: c == null && _tab?.pdf == null ? null : _print,
     onFind: c == null ? null : _find,
     onAddFonts: _addFonts,
+    onAgents: AgentAccess.isSupported
+        ? () => showAgentDialog(context, _shared.agents)
+        : null,
     language: widget.language,
   );
 
@@ -4105,6 +4177,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
         enabled: HistoryTree.hasParts(c),
       ),
+      'VIEWPORTS': _viewportsAction(),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),
@@ -4303,6 +4376,7 @@ class _FileMenu extends StatelessWidget {
     this.onExportPdf,
     this.onPrint,
     this.onFind,
+    this.onAgents,
     this.language,
   });
 
@@ -4310,6 +4384,9 @@ class _FileMenu extends StatelessWidget {
   final bool named;
   final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
+
+  /// Null where agents can't connect.
+  final VoidCallback? onAgents;
 
   /// Null where the app has one window.
   final VoidCallback? onNewWindow;
@@ -4426,6 +4503,12 @@ class _FileMenu extends StatelessWidget {
           onPressed: onAddFonts,
           child: Text(l.addShxFonts),
         ),
+        if (onAgents != null)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.smart_toy_outlined, size: 18),
+            onPressed: onAgents,
+            child: Text(l.agents),
+          ),
         const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],

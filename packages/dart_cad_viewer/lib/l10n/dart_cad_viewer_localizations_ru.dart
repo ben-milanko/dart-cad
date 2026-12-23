@@ -2291,4 +2291,154 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
     return 'Деталей, потерявших стыковки: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Параметры видового экрана';
+
+  @override
+  String get helpVpset => 'Имя, масштаб, вид и блокировка видового экрана';
+
+  @override
+  String get promptViewportSetting => 'Что изменить';
+
+  @override
+  String get promptViewportName => 'Имя видового экрана';
+
+  @override
+  String get promptViewportScale => 'Масштаб, например 1:50';
+
+  @override
+  String get promptViewportView => 'Откуда смотреть';
+
+  @override
+  String get noteViewportLocked =>
+      'Видовой экран заблокирован. Разблокируйте его, чтобы изменить масштаб или вид.';
+
+  @override
+  String get keywordOn => 'Вкл';
+
+  @override
+  String get keywordUnlock => 'Разблокировать';
+
+  @override
+  String get viewCurrent => 'Текущий 3D-вид';
+
+  @override
+  String get viewTop => 'Сверху';
+
+  @override
+  String get viewBottom => 'Снизу';
+
+  @override
+  String get viewFront => 'Спереди';
+
+  @override
+  String get viewBack => 'Сзади';
+
+  @override
+  String get viewLeft => 'Слева';
+
+  @override
+  String get viewRight => 'Справа';
+
+  @override
+  String get viewSouthwest => 'ЮЗ изометрия';
+
+  @override
+  String get viewSoutheast => 'ЮВ изометрия';
+
+  @override
+  String get viewNortheast => 'СВ изометрия';
+
+  @override
+  String get viewNorthwest => 'СЗ изометрия';
+
+  @override
+  String get commandViewBase => '2D-вид';
+
+  @override
+  String get commandViewProj => 'Проекционный вид';
+
+  @override
+  String get commandFlatshot => 'Плоские линии';
+
+  @override
+  String get helpViewBase =>
+      'Начертить 3D-детали с одной стороны, затем соседние стороны';
+
+  @override
+  String get helpViewProj => 'Начертить соседние стороны 2D-вида';
+
+  @override
+  String get helpFlatshot =>
+      'Начертить 3D-детали так, как они видны сейчас, простыми линиями';
+
+  @override
+  String get promptSelectParts =>
+      'Выберите 3D-детали или нажмите Enter для всей модели';
+
+  @override
+  String get promptViewSide => 'Выберите сторону взгляда';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Укажите масштаб вида, например 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Выберите 2D-вид';
+
+  @override
+  String get promptViewPosition => 'Укажите положение вида';
+
+  @override
+  String get promptProjectedView =>
+      'Укажите положение проекционного вида или нажмите Enter для завершения';
+
+  @override
+  String get noteNoParts => 'Нет 3D-деталей для черчения';
+
+  @override
+  String get noteHiddenLinesOn => 'Невидимые линии будут показаны';
+
+  @override
+  String get noteHiddenLinesOff => 'Невидимые линии не будут показаны';
+
+  @override
+  String get noteTangentLinesOn => 'Касательные линии будут показаны';
+
+  @override
+  String get noteTangentLinesOff => 'Касательные линии не будут показаны';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text — не масштаб';
+  }
+
+  @override
+  String get keywordOrientation => 'Ориентация';
+
+  @override
+  String get keywordHidden => 'Невидимые линии';
+
+  @override
+  String get keywordTangent => 'Касательные линии';
+
+  @override
+  String get keywordThirdAngle => 'Метод третьего угла';
+
+  @override
+  String get keywordFirstAngle => 'Метод первого угла';
+
+  @override
+  String get keywordSwIso => 'ЮЗ изометрия';
+
+  @override
+  String get keywordSeIso => 'ЮВ изометрия';
+
+  @override
+  String get keywordNeIso => 'СВ изометрия';
+
+  @override
+  String get keywordNwIso => 'СЗ изометрия';
 }

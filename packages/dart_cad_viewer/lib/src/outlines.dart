@@ -1,41 +1,24 @@
-import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 
-/// The closed outlines drawn by [entities], loose lines and arcs that meet
-/// end to end included, and the lines left over.
+/// The closed outlines drawn by [entities], loose lines and curves that meet
+/// end to end included, and the lines left over. Without [curves], those that
+/// only have lines and arcs.
 ({List<Outline> outlines, List<CadLine> lines}) findOutlines(
-  Iterable<CadEntity> entities,
-) {
-  final loops = <Loop>[];
-  var open = <CadEntity>[];
-  for (final e in entities) {
-    final loop = loopFromEntity(e);
-    loop == null ? open.add(e) : loops.add(loop);
-  }
-  final spare = <CadEntity>[];
-  while (open.isNotEmpty) {
-    final joined = joinEntities(open);
-    if (joined == null) {
-      spare.add(open.first);
-      open = open.sublist(1);
-      continue;
-    }
-    final (line, used) = joined;
-    final loop = loopFromEntity(line);
-    loop == null ? spare.addAll(used) : loops.add(loop);
-    final gone = Set<CadEntity>.identity()..addAll(used);
-    open = [
-      for (final e in open)
-        if (!gone.contains(e)) e,
-    ];
-  }
+  Iterable<CadEntity> entities, {
+  bool curves = true,
+}) {
+  final (:loops, :spare) = outlinesOf([
+    for (final e in entities)
+      if (curves || e is! CadEllipse && e is! CadSpline) e,
+  ]);
   return (outlines: nestLoops(loops), lines: [...spare.whereType<CadLine>()]);
 }
 
-/// The largest closed outline drawn by [entities], or null.
+/// The largest closed outline drawn by [entities], or null. Sheet metal has
+/// only lines and arcs.
 Outline? partOutline(Iterable<CadEntity> entities) =>
-    findOutlines(entities).outlines.firstOrNull;
+    findOutlines(entities, curves: false).outlines.firstOrNull;
 
 /// The lower left corner of the box around [loops]' corners.
 CadVec3 lowerLeft(Iterable<Loop> loops) {

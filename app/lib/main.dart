@@ -113,7 +113,9 @@ class _DartCadAppState extends State<DartCadApp> {
           // Passed as `locale` (not only read in a resolution callback), so
           // WidgetsApp re-resolves as soon as the choice changes.
           locale: _language.locale,
-          builder: (context, child) => NoticeScope(child: child!),
+          // The boundary is for pictures of the window with its dialogs.
+          builder: (context, child) =>
+              NoticeScope(child: RepaintBoundary(child: child)),
           home: ViewerPage(
             recents: widget.recents,
             language: _language,

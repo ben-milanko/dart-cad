@@ -169,6 +169,83 @@ void main() {
     });
   });
 
+  group('outlines with curves', () {
+    const ellipse = CadEllipse(
+      _p,
+      center: CadVec3(50, 40, 3),
+      majorAxis: CadVec3(20, 0),
+      ratio: 0.5,
+    );
+
+    /// A half round lid: a line and a spline over it.
+    const lid = [
+      CadLine(_p, start: CadVec3(10, 0), end: CadVec3(50, 0)),
+      CadSpline(
+        _p,
+        degree: 3,
+        controlPoints: [
+          CadVec3(50, 0),
+          CadVec3(50, 20),
+          CadVec3(10, 20),
+          CadVec3(10, 0),
+        ],
+        knots: [0, 0, 0, 0, 1, 1, 1, 1],
+      ),
+    ];
+
+    test('EXTRUDE an ellipse with a hole, at its height', () {
+      final c = _ctl([
+        const CadLine(_p, start: CadVec3(0, 0, 9), end: CadVec3(5, 0, 9)),
+        ellipse,
+        const CadCircle(_p, center: CadVec3(50, 40, 3), radius: 5),
+      ]);
+      _type(c, ['EXT', 'ALL', '', '10']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [30, 30, 3], [70, 50, 13]);
+      final (f, _, _) = _last(c);
+      expect(f.volume, closeTo(math.pi * (200 - 25) * 10, 1e-6));
+    });
+
+    test('EXTRUDE lines and splines that meet', () {
+      final c = _ctl([...lid]);
+      _type(c, ['EXT', 'ALL', '', '4']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [10, 0, 0], [50, 15, 4]);
+    });
+
+    test('a taper is refused with the reason', () {
+      final c = _ctl([ellipse]);
+      _type(c, ['EXT', 'ALL', '', 'T', '5', '10']);
+      expect(c.history.last, startsWith("The solid can't be made"));
+      expect(c.entities, hasLength(1));
+    });
+
+    test('REVOLVE and SWEEP', () {
+      final c = _ctl([...lid]);
+      _type(c, ['REV', 'ALL', '', '0,0', '0,10', '']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [-50, 0, -50], [50, 15, 50]);
+
+      final d = _ctl([
+        ...lid,
+        const CadLine(_p, start: CadVec3(0, 100), end: CadVec3(0, 200)),
+      ]);
+      _type(d, ['SWEEP', '30,0', '30,15', '', '0,150']);
+      expect(d.command, isNull, reason: d.history.last);
+      _box(d, [-20, 100, -7.5], [20, 200, 7.5]);
+    });
+
+    test('LOFT from an ellipse to a circle', () {
+      final c = _ctl([
+        ellipse,
+        const CadCircle(_p, center: CadVec3(50, 40), radius: 5),
+      ]);
+      _type(c, ['LOFT', '70,40', '55,40', '', '30']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [30, 30, 3], [70, 50, 33]);
+    });
+  });
+
   group('SWEEP', () {
     test('takes the middle of the outline along a line, upright', () {
       final c = _ctl([
@@ -332,11 +409,11 @@ void main() {
       _click(c, 50, 70);
       expect(c.command!.preview(const Offset(50, 60)), hasLength(2));
       _click(c, 50, 60);
-      expect(c.command!.keywords, ['Turns', 'Pitch', 'Left']);
+      expect(c.command!.keywords, ['Turns', 'Pitch', 'Left-hand']);
       expect(c.command!.preview(Offset.zero).single, isA<CadSpline>());
       _click(c, 0, 0);
       _type(c, ['L']);
-      expect(c.command!.keywords.last, 'Right');
+      expect(c.command!.keywords.last, 'Right-hand');
       _type(c, ['P', '4']);
       expect(c.command!.prompt, 'Specify height of helix <12.00 mm>');
       expect(c.command!.value(4000), isFalse);

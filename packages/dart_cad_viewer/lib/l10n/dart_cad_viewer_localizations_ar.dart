@@ -2251,4 +2251,154 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
     return 'القطع التي فقدت تركيباتها: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'إعدادات إطار العرض';
+
+  @override
+  String get helpVpset => 'اسم إطار العرض ومقياسه ومنظره وقفله';
+
+  @override
+  String get promptViewportSetting => 'ما المراد تغييره';
+
+  @override
+  String get promptViewportName => 'اسم إطار العرض';
+
+  @override
+  String get promptViewportScale => 'المقياس، مثل 1:50';
+
+  @override
+  String get promptViewportView => 'جهة النظر';
+
+  @override
+  String get noteViewportLocked =>
+      'إطار العرض مقفل. ألغِ قفله لتغيير مقياسه أو منظره.';
+
+  @override
+  String get keywordOn => 'تشغيل';
+
+  @override
+  String get keywordUnlock => 'إلغاء القفل';
+
+  @override
+  String get viewCurrent => 'المنظر ثلاثي الأبعاد الحالي';
+
+  @override
+  String get viewTop => 'علوي';
+
+  @override
+  String get viewBottom => 'أسفل';
+
+  @override
+  String get viewFront => 'أمامي';
+
+  @override
+  String get viewBack => 'خلف';
+
+  @override
+  String get viewLeft => 'يسار';
+
+  @override
+  String get viewRight => 'أيمن';
+
+  @override
+  String get viewSouthwest => 'أيزومتري جنوبي غربي';
+
+  @override
+  String get viewSoutheast => 'أيزومتري جنوبي شرقي';
+
+  @override
+  String get viewNortheast => 'أيزومتري شمالي شرقي';
+
+  @override
+  String get viewNorthwest => 'أيزومتري شمالي غربي';
+
+  @override
+  String get commandViewBase => 'مسقط ثنائي الأبعاد';
+
+  @override
+  String get commandViewProj => 'مسقط جانبي';
+
+  @override
+  String get commandFlatshot => 'خطوط مسطحة';
+
+  @override
+  String get helpViewBase =>
+      'رسم القطع ثلاثية الأبعاد من جهة واحدة ثم الجهات المجاورة لها';
+
+  @override
+  String get helpViewProj => 'رسم الجهات المجاورة لمسقط ثنائي الأبعاد';
+
+  @override
+  String get helpFlatshot =>
+      'رسم القطع ثلاثية الأبعاد كما تظهر الآن كخطوط عادية';
+
+  @override
+  String get promptSelectParts =>
+      'حدد القطع ثلاثية الأبعاد، أو اضغط Enter للنموذج كله';
+
+  @override
+  String get promptViewSide => 'اختر الجهة التي تنظر إليها';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'حدد مقياس المسقط، مثل 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'حدد مسقطًا ثنائي الأبعاد';
+
+  @override
+  String get promptViewPosition => 'حدد موضع المسقط';
+
+  @override
+  String get promptProjectedView =>
+      'حدد موضع مسقط جانبي، أو اضغط Enter للإنهاء';
+
+  @override
+  String get noteNoParts => 'لا توجد قطع ثلاثية الأبعاد لرسمها';
+
+  @override
+  String get noteHiddenLinesOn => 'ستظهر الخطوط المخفية';
+
+  @override
+  String get noteHiddenLinesOff => 'لن تظهر الخطوط المخفية';
+
+  @override
+  String get noteTangentLinesOn => 'ستظهر خطوط التماس';
+
+  @override
+  String get noteTangentLinesOff => 'لن تظهر خطوط التماس';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text ليس مقياسًا';
+  }
+
+  @override
+  String get keywordOrientation => 'الاتجاه';
+
+  @override
+  String get keywordHidden => 'الخطوط المخفية';
+
+  @override
+  String get keywordTangent => 'خطوط التماس';
+
+  @override
+  String get keywordThirdAngle => 'الزاوية الثالثة';
+
+  @override
+  String get keywordFirstAngle => 'الزاوية الأولى';
+
+  @override
+  String get keywordSwIso => 'أيزومتري جنوبي غربي';
+
+  @override
+  String get keywordSeIso => 'أيزومتري جنوبي شرقي';
+
+  @override
+  String get keywordNeIso => 'أيزومتري شمالي شرقي';
+
+  @override
+  String get keywordNwIso => 'أيزومتري شمالي غربي';
 }

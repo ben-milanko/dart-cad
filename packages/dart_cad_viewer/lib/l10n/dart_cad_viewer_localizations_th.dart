@@ -2237,4 +2237,153 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
     return 'ชิ้นงานที่เสียการประกบ: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'การตั้งค่าวิวพอร์ต';
+
+  @override
+  String get helpVpset => 'ชื่อ มาตราส่วน มุมมอง และการล็อกของวิวพอร์ต';
+
+  @override
+  String get promptViewportSetting => 'สิ่งที่จะเปลี่ยน';
+
+  @override
+  String get promptViewportName => 'ชื่อวิวพอร์ต';
+
+  @override
+  String get promptViewportScale => 'มาตราส่วน เช่น 1:50';
+
+  @override
+  String get promptViewportView => 'มองจากทิศใด';
+
+  @override
+  String get noteViewportLocked =>
+      'วิวพอร์ตถูกล็อกอยู่ ปลดล็อกเพื่อเปลี่ยนมาตราส่วนหรือมุมมอง';
+
+  @override
+  String get keywordOn => 'เปิด';
+
+  @override
+  String get keywordUnlock => 'ปลดล็อก';
+
+  @override
+  String get viewCurrent => 'มุมมอง 3 มิติปัจจุบัน';
+
+  @override
+  String get viewTop => 'บน';
+
+  @override
+  String get viewBottom => 'ด้านล่าง';
+
+  @override
+  String get viewFront => 'หน้า';
+
+  @override
+  String get viewBack => 'ด้านหลัง';
+
+  @override
+  String get viewLeft => 'ด้านซ้าย';
+
+  @override
+  String get viewRight => 'ขวา';
+
+  @override
+  String get viewSouthwest => 'ไอโซเมตริกตะวันตกเฉียงใต้';
+
+  @override
+  String get viewSoutheast => 'ไอโซเมตริกตะวันออกเฉียงใต้';
+
+  @override
+  String get viewNortheast => 'ไอโซเมตริกตะวันออกเฉียงเหนือ';
+
+  @override
+  String get viewNorthwest => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
+
+  @override
+  String get commandViewBase => 'มุมมอง 2D';
+
+  @override
+  String get commandViewProj => 'มุมมองฉาย';
+
+  @override
+  String get commandFlatshot => 'เส้นแบน';
+
+  @override
+  String get helpViewBase =>
+      'เขียนชิ้นส่วน 3D จากด้านหนึ่ง แล้วเขียนด้านข้างเคียง';
+
+  @override
+  String get helpViewProj => 'เขียนด้านข้างเคียงของมุมมอง 2D';
+
+  @override
+  String get helpFlatshot => 'เขียนชิ้นส่วน 3D ตามที่เห็นตอนนี้เป็นเส้นธรรมดา';
+
+  @override
+  String get promptSelectParts =>
+      'เลือกชิ้นส่วน 3D หรือกด Enter เพื่อใช้ทั้งโมเดล';
+
+  @override
+  String get promptViewSide => 'เลือกด้านที่จะมอง';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'ระบุมาตราส่วนของมุมมอง เช่น 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'เลือกมุมมอง 2D';
+
+  @override
+  String get promptViewPosition => 'ระบุตำแหน่งของมุมมอง';
+
+  @override
+  String get promptProjectedView =>
+      'ระบุตำแหน่งของมุมมองฉาย หรือกด Enter เพื่อจบ';
+
+  @override
+  String get noteNoParts => 'ไม่มีชิ้นส่วน 3D ให้เขียน';
+
+  @override
+  String get noteHiddenLinesOn => 'จะแสดงเส้นที่ซ่อนอยู่';
+
+  @override
+  String get noteHiddenLinesOff => 'จะไม่แสดงเส้นที่ซ่อนอยู่';
+
+  @override
+  String get noteTangentLinesOn => 'จะแสดงเส้นสัมผัส';
+
+  @override
+  String get noteTangentLinesOff => 'จะไม่แสดงเส้นสัมผัส';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text ไม่ใช่มาตราส่วน';
+  }
+
+  @override
+  String get keywordOrientation => 'ทิศทาง';
+
+  @override
+  String get keywordHidden => 'เส้นที่ซ่อนอยู่';
+
+  @override
+  String get keywordTangent => 'เส้นสัมผัส';
+
+  @override
+  String get keywordThirdAngle => 'มุมที่สาม';
+
+  @override
+  String get keywordFirstAngle => 'มุมที่หนึ่ง';
+
+  @override
+  String get keywordSwIso => 'ไอโซเมตริกตะวันตกเฉียงใต้';
+
+  @override
+  String get keywordSeIso => 'ไอโซเมตริกตะวันออกเฉียงใต้';
+
+  @override
+  String get keywordNeIso => 'ไอโซเมตริกตะวันออกเฉียงเหนือ';
+
+  @override
+  String get keywordNwIso => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
 }

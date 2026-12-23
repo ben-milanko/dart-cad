@@ -13,7 +13,7 @@ import 'dim_style_dialog.dart';
 import 'filter_dropdown.dart';
 import 'property_grid.dart';
 import 'text_prompt.dart';
-import 'view_styles.dart';
+import 'viewport_panel.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
 /// (layer, colour, linetype, lineweight) and the geometry of a single
@@ -412,7 +412,7 @@ class PropertiesPanel extends StatelessWidget {
           if (e is CadAttributeDefinition) ...[
             PropertyRow(
               l.propTag,
-              _TextField(
+              PropertyTextField(
                 value: e.tag,
                 onSubmit: (v) =>
                     c.replaceEntity(e, _defined(e, tag: v), label: l.propTag),
@@ -420,7 +420,7 @@ class PropertiesPanel extends StatelessWidget {
             ),
             PropertyRow(
               l.propPrompt,
-              _TextField(
+              PropertyTextField(
                 value: e.prompt,
                 onSubmit: (v) => c.replaceEntity(
                   e,
@@ -442,7 +442,7 @@ class PropertiesPanel extends StatelessWidget {
           ],
           PropertyRow(
             e is CadAttributeDefinition ? l.propDefault : l.propContents,
-            _TextField(
+            PropertyTextField(
               value: e.text,
               onSubmit: (v) =>
                   c.replaceEntity(e, copyText(e, text: v), label: l.editText),
@@ -461,7 +461,7 @@ class PropertiesPanel extends StatelessWidget {
         out.addAll([
           PropertyRow(
             l.propContents,
-            _TextField(
+            PropertyTextField(
               value: e.text,
               multiline: true,
               onSubmit: (v) => c.replaceEntity(
@@ -516,7 +516,7 @@ class PropertiesPanel extends StatelessWidget {
             else
               PropertyRow(
                 _attributeName(a, l),
-                _TextField(
+                PropertyTextField(
                   value: a.text,
                   onSubmit: (v) => c.replaceEntity(
                     e,
@@ -533,7 +533,7 @@ class PropertiesPanel extends StatelessWidget {
         out.addAll([
           PropertyRow(
             l.propContents,
-            _TextField(
+            PropertyTextField(
               // What was typed over the measurement, or the measurement.
               value: e.text.isEmpty ? '<>' : e.text,
               onSubmit: (v) {
@@ -551,17 +551,7 @@ class PropertiesPanel extends StatelessWidget {
             ),
         ]);
       case CadViewport(:final center):
-        final layout = c.layout;
-        final full = layout == null ? 1.0 : fullSizeScale(c.drawing, layout);
         final b = viewportBounds(e);
-        Widget toggle(String label, bool value, CadViewport Function(bool) f) =>
-            PropertyRow(
-              label,
-              OnOff(
-                value: value,
-                onChanged: (v) => c.replaceEntity(e, f(v), label: label),
-              ),
-            );
         CadViewport sized(double width, double height) => resizeViewport(
           e,
           CadBounds()
@@ -569,35 +559,7 @@ class PropertiesPanel extends StatelessWidget {
             ..add(b.minX + width, b.maxY - height),
         );
         out.addAll([
-          PropertyRow(
-            l.propScale,
-            _PlotScaleField(
-              scale: e.scale / full,
-              locked: e.locked,
-              onSubmit: (v) => c.replaceEntity(
-                e,
-                scaleViewport(e, v * full),
-                label: l.propScale,
-              ),
-            ),
-          ),
-          PropertyRow(
-            l.visualStyle,
-            FilterDropdown<CadViewStyle>(
-              value: e.style,
-              choices: [
-                for (final s in viewStyles)
-                  DropdownChoice(s, viewStyleName(l, s)),
-              ],
-              onChanged: (s) => c.replaceEntity(
-                e,
-                copyViewport(e, style: s),
-                label: l.visualStyle,
-              ),
-            ),
-          ),
-          toggle(l.propViewLocked, e.locked, (v) => copyViewport(e, locked: v)),
-          toggle(l.propViewOn, e.on, (v) => copyViewport(e, on: v)),
+          ...viewportRows(l, c, e),
           num(
             l.propCenterX,
             center.x,
@@ -748,8 +710,9 @@ List<Widget> plotScaleItems(double scale, ValueChanged<double> onPick) => [
 ];
 
 /// The scale of a viewport: typed as `1:50`, or picked from the usual ones.
-class _PlotScaleField extends StatelessWidget {
-  const _PlotScaleField({
+class PlotScaleField extends StatelessWidget {
+  const PlotScaleField({
+    super.key,
     required this.scale,
     required this.locked,
     required this.onSubmit,
@@ -845,8 +808,10 @@ class _NumberFieldState extends State<_NumberField> {
   );
 }
 
-class _TextField extends StatefulWidget {
-  const _TextField({
+/// A text that commits on Enter or when focus leaves.
+class PropertyTextField extends StatefulWidget {
+  const PropertyTextField({
+    super.key,
     required this.value,
     required this.onSubmit,
     this.multiline = false,
@@ -856,10 +821,10 @@ class _TextField extends StatefulWidget {
   final ValueChanged<String> onSubmit;
 
   @override
-  State<_TextField> createState() => _TextFieldState();
+  State<PropertyTextField> createState() => _PropertyTextFieldState();
 }
 
-class _TextFieldState extends State<_TextField> {
+class _PropertyTextFieldState extends State<PropertyTextField> {
   late final _text = TextEditingController(text: widget.value);
   final _focus = FocusNode();
 
@@ -874,7 +839,7 @@ class _TextFieldState extends State<_TextField> {
   }
 
   @override
-  void didUpdateWidget(_TextField old) {
+  void didUpdateWidget(PropertyTextField old) {
     super.didUpdateWidget(old);
     if (!_focus.hasFocus) _text.text = widget.value;
   }

@@ -2294,4 +2294,154 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
     return 'Komponen yang kehilangan pemasangannya: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Pengaturan viewport';
+
+  @override
+  String get helpVpset => 'Nama, skala, tampilan, dan kunci viewport';
+
+  @override
+  String get promptViewportSetting => 'Apa yang diubah';
+
+  @override
+  String get promptViewportName => 'Nama viewport';
+
+  @override
+  String get promptViewportScale => 'Skala, misalnya 1:50';
+
+  @override
+  String get promptViewportView => 'Dilihat dari mana';
+
+  @override
+  String get noteViewportLocked =>
+      'Viewport terkunci. Buka kuncinya untuk mengubah skala atau tampilannya.';
+
+  @override
+  String get keywordOn => 'Aktif';
+
+  @override
+  String get keywordUnlock => 'Buka kunci';
+
+  @override
+  String get viewCurrent => 'Tampilan 3D saat ini';
+
+  @override
+  String get viewTop => 'Atas';
+
+  @override
+  String get viewBottom => 'Bawah';
+
+  @override
+  String get viewFront => 'Depan';
+
+  @override
+  String get viewBack => 'Belakang';
+
+  @override
+  String get viewLeft => 'Kiri';
+
+  @override
+  String get viewRight => 'Kanan';
+
+  @override
+  String get viewSouthwest => 'Isometrik barat daya';
+
+  @override
+  String get viewSoutheast => 'Isometrik tenggara';
+
+  @override
+  String get viewNortheast => 'Isometrik timur laut';
+
+  @override
+  String get viewNorthwest => 'Isometrik barat laut';
+
+  @override
+  String get commandViewBase => 'Tampak 2D';
+
+  @override
+  String get commandViewProj => 'Tampak proyeksi';
+
+  @override
+  String get commandFlatshot => 'Garis datar';
+
+  @override
+  String get helpViewBase =>
+      'Gambar bagian 3D dari satu sisi, lalu sisi di sebelahnya';
+
+  @override
+  String get helpViewProj => 'Gambar sisi di sebelah tampak 2D';
+
+  @override
+  String get helpFlatshot =>
+      'Gambar bagian 3D seperti terlihat sekarang, sebagai garis biasa';
+
+  @override
+  String get promptSelectParts =>
+      'Pilih bagian 3D, atau tekan Enter untuk seluruh model';
+
+  @override
+  String get promptViewSide => 'Pilih sisi yang dilihat';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Tentukan skala tampak, misalnya 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Pilih tampak 2D';
+
+  @override
+  String get promptViewPosition => 'Tentukan posisi tampak';
+
+  @override
+  String get promptProjectedView =>
+      'Tentukan posisi tampak proyeksi, atau tekan Enter untuk selesai';
+
+  @override
+  String get noteNoParts => 'Tidak ada bagian 3D untuk digambar';
+
+  @override
+  String get noteHiddenLinesOn => 'Garis tersembunyi akan ditampilkan';
+
+  @override
+  String get noteHiddenLinesOff => 'Garis tersembunyi tidak akan ditampilkan';
+
+  @override
+  String get noteTangentLinesOn => 'Garis singgung akan ditampilkan';
+
+  @override
+  String get noteTangentLinesOff => 'Garis singgung tidak akan ditampilkan';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text bukan skala';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientasi';
+
+  @override
+  String get keywordHidden => 'Garis tersembunyi';
+
+  @override
+  String get keywordTangent => 'Garis singgung';
+
+  @override
+  String get keywordThirdAngle => 'Sudut ketiga';
+
+  @override
+  String get keywordFirstAngle => 'Sudut pertama';
+
+  @override
+  String get keywordSwIso => 'Isometrik barat daya';
+
+  @override
+  String get keywordSeIso => 'Isometrik tenggara';
+
+  @override
+  String get keywordNeIso => 'Isometrik timur laut';
+
+  @override
+  String get keywordNwIso => 'Isometrik barat laut';
 }
