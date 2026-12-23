@@ -792,9 +792,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetPlaceFlat => '도면에 전개도 배치';
 
   @override
-  String get sheetExportFlat => '전개도 내보내기(DXF)…';
-
-  @override
   String get sheetExportStl => '접힌 부품 내보내기(STL)…';
 
   @override
@@ -1638,6 +1635,54 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get assemblyCopyList => '텍스트로 복사';
+
+  @override
+  String get lasercutMenu => '레이저 절단 파일 만들기…';
+
+  @override
+  String get lasercutFile => '레이저 절단 파일';
+
+  @override
+  String get lasercutQuantity => '수량';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '솔리드 $countString개는 판 하나를 굽힌 것이 아니어서 제외됩니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      '여기에는 절단할 판금 부품이 없습니다. 부품을 선택하거나 3D 부품이 있는 도면을 여세요.';
+
+  @override
+  String get visualStyle => '비주얼 스타일';
+
+  @override
+  String get styleRealistic => '사실적';
+
+  @override
+  String get styleConceptual => '개념';
+
+  @override
+  String get styleShadesOfGray => '회색 음영';
+
+  @override
+  String get styleXRay => 'X-레이';
+
+  @override
+  String get styleSketchy => '스케치';
+
+  @override
+  String get styleNeedsViewport => '먼저 뷰포트를 선택하세요.';
 
   @override
   String get sheetNewPart => '새 부품';

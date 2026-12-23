@@ -1,4 +1,5 @@
 import 'color.dart';
+import 'view_style.dart';
 import 'dim_style.dart';
 import 'dimension_link.dart';
 import 'geometry.dart';
@@ -487,10 +488,6 @@ class CadInsert extends CadEntity {
   /// clipped reference or xref); only the block content inside it draws.
   final List<CadVec3> clip;
 }
-
-/// How a viewport shows parts: see-through, as just the edges that nothing
-/// covers, or with their faces coloured in.
-enum CadViewStyle { wireframe, hidden, shaded, shadedWithEdges }
 
 /// A paper-space window onto model space.
 class CadViewport extends CadEntity {

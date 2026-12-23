@@ -802,9 +802,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetPlaceFlat => 'Tempatkan pola bentangan di gambar';
 
   @override
-  String get sheetExportFlat => 'Ekspor pola bentangan (DXF)…';
-
-  @override
   String get sheetExportStl => 'Ekspor komponen terlipat (STL)…';
 
   @override
@@ -1666,6 +1663,55 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Salin sebagai teks';
+
+  @override
+  String get lasercutMenu => 'Buat file potong laser…';
+
+  @override
+  String get lasercutFile => 'File potong laser';
+
+  @override
+  String get lasercutQuantity => 'Jumlah';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString benda padat dilewati: tidak ditekuk dari satu pelat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Tidak ada komponen pelat logam untuk dipotong di sini. Pilih salah satu, atau buka gambar yang berisi komponen 3D.';
+
+  @override
+  String get visualStyle => 'Gaya visual';
+
+  @override
+  String get styleRealistic => 'Realistis';
+
+  @override
+  String get styleConceptual => 'Konseptual';
+
+  @override
+  String get styleShadesOfGray => 'Nuansa abu-abu';
+
+  @override
+  String get styleXRay => 'Sinar-X';
+
+  @override
+  String get styleSketchy => 'Sketsa';
+
+  @override
+  String get styleNeedsViewport => 'Pilih viewport terlebih dahulu.';
 
   @override
   String get sheetNewPart => 'Bagian baru';

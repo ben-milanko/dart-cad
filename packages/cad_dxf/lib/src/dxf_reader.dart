@@ -38,6 +38,9 @@ class _Rec {
   /// The opacity of a layer, which has no group of its own but is xdata.
   int layerOpacity = CadOpacity.opaque;
 
+  /// The style of a viewport, where its render mode can't tell.
+  CadViewStyle? viewStyle;
+
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
@@ -428,7 +431,7 @@ class _DxfReader {
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
-    var transparency = false;
+    var transparency = false, ownStyle = false;
     List<DxfTag>? embedded, acad;
     for (final t in tags) {
       if (t.code == 1001) {
@@ -436,6 +439,8 @@ class _DxfReader {
         acad = t.value.trim().toUpperCase() == 'ACAD' ? r.acadXdata = [] : null;
         if (acad != null) continue;
         transparency = t.value.trim().toUpperCase() == 'ACCMTRANSPARENCY';
+        ownStyle = t.value.trim().toUpperCase() == viewStyleApp;
+        if (ownStyle) continue;
         // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
         // put there.
         if (!transparency && !t.value.trim().toUpperCase().startsWith('ACAD')) {
@@ -444,6 +449,9 @@ class _DxfReader {
       }
       if (xdata) {
         acad?.add(t);
+        if (ownStyle && t.code == 1000) {
+          r.viewStyle = CadViewStyle.values.asNameMap()[t.value.trim()];
+        }
         if (transparency && t.code == 1071) {
           final own = _opacityFrom(toInt(t.value, 0));
           if (own >= 0) r.layerOpacity = own;
@@ -1625,6 +1633,7 @@ class _DxfReader {
       ],
       on: r.i(90) & 0x20000 == 0,
       locked: r.i(90) & 0x4000 != 0,
+      style: r.viewStyle ?? viewStyleOfMode(r.i(281)),
     );
     // Cut to the shape of another object.
     if (r.i(90) & 0x10000 != 0) {

@@ -26,6 +26,7 @@ import 'assembly_panel.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
+import 'lasercut.dart';
 import 'layout_menu.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
@@ -47,6 +48,7 @@ import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
+import 'view_styles.dart';
 import 'workshop_drawing.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
@@ -314,8 +316,9 @@ class _ViewerPageState extends State<ViewerPage> {
         )
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
-          for (final t in SheetTool.values) t.command: () => _sheetMetal(t),
+          for (final t in SheetTool.values) t.command: () => _sheetTool(t),
           'SKETCH': _sketchNewPart,
+          'LC': _lasercut,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
@@ -327,6 +330,24 @@ class _ViewerPageState extends State<ViewerPage> {
             n: () => _openAssembly(AssemblyMode.drag),
           for (final n in ['INTERFERE', 'INF'])
             n: () => _openAssembly()?.checkClashes(),
+          for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
+            n: _chooseStyle,
+          for (final MapEntry(:key, value: style) in viewStyleCommands.entries)
+            key: () => _setStyle(style),
+          'PERSPECTIVE': () => _seeModel((s) => s.perspective = !s.perspective),
+          for (final (name, matrix) in [
+            ('TOP', CadSceneController.top),
+            ('BOTTOM', CadSceneController.bottom),
+            ('FRONT', CadSceneController.front),
+            ('BACK', CadSceneController.back),
+            ('LEFT', CadSceneController.left),
+            ('RIGHT', CadSceneController.right),
+            ('SWISO', CadSceneController.southWest),
+            ('SEISO', CadSceneController.southEast),
+            ('NEISO', CadSceneController.northEast),
+            ('NWISO', CadSceneController.northWest),
+          ])
+            name: () => _seeModel((s) => s.fit(matrix)),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -448,6 +469,55 @@ class _ViewerPageState extends State<ViewerPage> {
     setState(() => _assembly = null);
     m.dispose();
     _focusCanvas();
+  }
+
+  final _styleMenu = MenuController();
+
+  /// VSCURRENT: the list of styles, for model space or for viewports.
+  Future<void> _chooseStyle() async {
+    final c = _controller;
+    if (c == null) return;
+    if (c.space is CadModelSpace) {
+      // Once the command has ended, which hides the bar while it runs.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_needsPlan(c)) _styleMenu.open();
+      });
+      WidgetsBinding.instance.scheduleFrame();
+      return;
+    }
+    if (c.viewportsToStyle.isEmpty) return c.note(_l.styleNeedsViewport);
+    final style = await showDialog<CadViewStyle>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(_l.visualStyle),
+        children: [
+          for (final s in viewStyles)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, s),
+              child: Text(viewStyleName(_l, s)),
+            ),
+        ],
+      ),
+    );
+    if (style != null && mounted && c == _controller) _setStyle(style);
+  }
+
+  /// Shows model space, or viewports of the sheet, in [style].
+  void _setStyle(CadViewStyle style) {
+    final c = _controller;
+    if (c == null) return;
+    if (c.space is CadModelSpace) return _changeView((s) => s.style = style);
+    if (c.viewportsToStyle.isEmpty) return c.note(_l.styleNeedsViewport);
+    c.setViewportStyle(style, label: _l.visualStyle);
+    _focusCanvas();
+  }
+
+  /// [_changeView] of model space, from a sheet too.
+  void _seeModel(void Function(CadSceneController scene) change) {
+    final c = _controller;
+    if (c == null) return;
+    if (c.space is! CadModelSpace) c.space = const CadModelSpace();
+    _changeView(change);
   }
 
   void _backIfPlan() {
@@ -628,6 +698,40 @@ class _ViewerPageState extends State<ViewerPage> {
     if (drawn == null || !mounted || _controller != c) return;
     _part = drawn;
     await _showSheetMetal(c, null);
+  }
+
+  /// Lasercut files are made from the drawing, which can hold many parts. The
+  /// other tools open one part.
+  Future<void> _sheetTool(SheetTool t) =>
+      t == SheetTool.lasercut ? _lasercut() : _sheetMetal(t);
+
+  /// Makes the files for a laser cutter from the selected sheet metal parts,
+  /// or from all of them when none is selected.
+  Future<void> _lasercut() async {
+    final c = _controller;
+    if (c == null) return;
+    final d = c.drawing;
+    final chosen = lasercutParts(d, c.selection);
+    final (:parts, :leftOut) = chosen.parts.isEmpty && chosen.leftOut == 0
+        ? lasercutParts(d, d.modelSpace)
+        : chosen;
+    if (parts.isEmpty) {
+      _tell([_l.lasercutNone, if (leftOut > 0) _l.lasercutLeftOut(leftOut)]);
+      return;
+    }
+    final name = baseNameWithoutExtension(_name ?? _l.untitled);
+    try {
+      final saved = await makeLasercut(
+        context,
+        parts: parts,
+        leftOut: leftOut,
+        drawing: name,
+      );
+      if (saved != null && mounted) _tell([_l.saved(saved)]);
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+    }
+    _focusCanvas();
   }
 
   Future<void> _showSheetMetal(CadViewController c, SheetTool? tool) async {
@@ -1654,7 +1758,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                 ValueListenableBuilder(
                                   valueListenable: _sheetTools,
                                   builder: (context, shown, _) => shown
-                                      ? SheetToolbar(onTool: _sheetMetal)
+                                      ? SheetToolbar(onTool: _sheetTool)
                                       : const SizedBox.shrink(),
                                 ),
                               Expanded(
@@ -1721,6 +1825,8 @@ class _ViewerPageState extends State<ViewerPage> {
                                                     scene: _scene,
                                                     onChange: _changeView,
                                                     onPlan: _closeScene,
+                                                    styleMenu: _styleMenu,
+                                                    onClose: _focusCanvas,
                                                     onAssembly: () =>
                                                         _assembly == null
                                                         ? _openAssembly()
@@ -2057,6 +2163,11 @@ class _ViewerPageState extends State<ViewerPage> {
           onPressed: () => setState(_sheetTools.toggle),
           child: Text(_l.sheetToolbar),
         ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.content_cut, size: 18),
+        onPressed: _lasercut,
+        child: Text('${_l.lasercutMenu} (LC)'),
+      ),
     ],
     builder: (context, menu, _) => IconButton(
       tooltip: '3D',
