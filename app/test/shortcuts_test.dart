@@ -55,7 +55,8 @@ void main() {
     for (final tip in [
       'Undo (⌘Z)',
       'Redo (⇧⌘Z)',
-      'Find text (⌘F)',
+      'Find (⌘F)',
+      'Paste (⌘V)',
       'Drawing info (⌘I)',
       'Properties and layers (⌘L)',
     ]) {
