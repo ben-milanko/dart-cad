@@ -28,22 +28,46 @@ class ScenePart {
   String? get name => insert.block.startsWith('*') ? null : insert.block;
 }
 
-/// Two places on parts brought together.
-class _Join {
-  _Join(this.moving, this.a, this.to, this.b);
+/// [e] of [d], which is at [from], at [to].
+CadInsert moveInsert(CadDrawing d, CadInsert e, Frame3 from, Frame3 to) {
+  final base = d.block(e.block)?.basePoint ?? CadVec3.zero;
+  final next = insertAt(e.props, e.block, to, base);
+  final by = to.moveFrame(from.inverse);
+  return CadInsert(
+    e.props,
+    block: e.block,
+    position: next.position,
+    rotation: next.rotation,
+    normal: next.normal,
+    attributes: [
+      for (final a in e.attributes) transformEntity(a, _matrix(by)) as CadText,
+    ],
+  );
+}
 
-  /// Which parts, by the numbers [AssemblyModel] gives them.
-  final int moving, to;
-  final MateAnchor a, b;
-  double distance = 0;
+CadMatrix _matrix(Frame3 f) => CadMatrix(
+  f.x.x,
+  f.y.x,
+  f.z.x,
+  f.origin.x,
+  f.x.y,
+  f.y.y,
+  f.z.y,
+  f.origin.y,
+  f.x.z,
+  f.y.z,
+  f.z.z,
+  f.origin.z,
+);
 
-  /// Which way round the two are, once Flip has settled it.
-  bool? aligned;
+/// Two parts fitted together.
+class PartFit {
+  const PartFit(this.mate, this.a, this.b);
 
-  /// Which way round they are now.
-  bool isAligned = false;
+  final Mate mate;
 
-  bool get isFaces => a.kind == AnchorKind.plane && b.kind == AnchorKind.plane;
+  /// The part that was moved to [b].
+  final ScenePart a, b;
 }
 
 /// What the pointer does in the 3D view.
@@ -61,7 +85,15 @@ class AssemblyModel extends ChangeNotifier {
   final CadSceneController scene;
 
   /// Names for the Undo button.
-  final ({String move, String turn, String copy, String fit}) labels;
+  final ({
+    String move,
+    String turn,
+    String copy,
+    String fit,
+    String removeFit,
+    String fixed,
+  })
+  labels;
 
   CadViewController get _drawing => scene.drawing;
 
@@ -106,80 +138,85 @@ class AssemblyModel extends ChangeNotifier {
     if (_content != _drawing.contentVersion) {
       _content = _drawing.contentVersion;
       _parts = null;
+      _kept = null;
+      _fits = null;
       _stopChecking();
       _clashes = null;
       _unsure = 0;
-      if (!_committing) _forget();
+      _first = null;
+      _refused = false;
     }
     notifyListeners();
   }
 
   // ---- Moving
 
-  bool _committing = false;
+  /// The parts that are fitted together or fixed, as the drawing keeps them.
+  DrawingAssembly get _assembly =>
+      _kept ??= DrawingAssembly.of(_drawing.drawing);
+  DrawingAssembly? _kept;
 
-  /// Puts parts elsewhere, as one edit, and keeps them selected.
-  void _put(Map<ScenePart, Frame3> places, String label) {
-    final selection = _drawing.selection;
-    final swap = Map<CadEntity, CadEntity>.identity();
-    for (final MapEntry(key: part, value: place) in places.entries) {
-      swap[part.insert] = _moved(part.insert, part.place, place);
+  /// Moves [moved] by [motion] as one edit, with those that are fitted to
+  /// them, and keeps them selected. Nothing moves when their fits don't
+  /// allow it.
+  void _put(List<ScenePart> moved, Frame3 motion, String label) {
+    final kept = _assembly;
+    final ids = {for (final p in moved) ?kept.idOf(p.insert)};
+    final s = kept.assembly.carry(ids, motion);
+    _refused = !s.solved;
+    if (_refused) {
+      notifyListeners();
+      return;
     }
-    _commit(() {
-      _drawing.session.change(
-        _drawing.drawing.modelSpace,
-        replace: swap,
-        label: label,
-      );
-      _drawing.select([for (final e in selection) swap[e] ?? e]);
-    });
-    for (final MapEntry(:key, :value) in _known.entries.toList()) {
-      if (swap[value] case final CadInsert e) _known[key] = e;
-    }
-    notifyListeners();
-  }
-
-  void _commit(VoidCallback act) {
-    _committing = true;
-    try {
-      act();
-    } finally {
-      _committing = false;
-    }
-  }
-
-  /// [e], which is at [from], at [to].
-  CadInsert _moved(CadInsert e, Frame3 from, Frame3 to) {
-    final base = _drawing.drawing.block(e.block)?.basePoint ?? CadVec3.zero;
-    final next = insertAt(e.props, e.block, to, base);
-    final by = to.moveFrame(from.inverse);
-    return CadInsert(
-      e.props,
-      block: e.block,
-      position: next.position,
-      rotation: next.rotation,
-      normal: next.normal,
-      attributes: [
-        for (final a in e.attributes)
-          transformEntity(a, _matrix(by)) as CadText,
-      ],
+    _write(
+      kept.withAssembly(s.assembly),
+      label,
+      loose: {
+        for (final p in moved)
+          if (kept.idOf(p.insert) == null) p: motion.moveFrame(p.place),
+      },
     );
   }
 
-  static CadMatrix _matrix(Frame3 f) => CadMatrix(
-    f.x.x,
-    f.y.x,
-    f.z.x,
-    f.origin.x,
-    f.x.y,
-    f.y.y,
-    f.z.y,
-    f.origin.y,
-    f.x.z,
-    f.y.z,
-    f.z.z,
-    f.origin.z,
-  );
+  /// Makes the drawing agree with [next], as one edit.
+  void _write(
+    DrawingAssembly next,
+    String label, {
+    Map<ScenePart, Frame3> loose = const {},
+  }) {
+    final d = _drawing.drawing;
+    final selection = [..._drawing.selection];
+    final swap = Map<CadEntity, CadEntity>.identity();
+    for (final MapEntry(key: part, value: place) in loose.entries) {
+      swap[part.insert] = moveInsert(d, part.insert, part.place, place);
+    }
+    for (final p in next.assembly.parts) {
+      final insert = next.inserts[p.id]!;
+      final from = placeOfInsert(insert, d.block(insert.block)!.basePoint)!;
+      final off =
+          (from.origin - p.place.origin).length +
+          (from.x - p.place.x).length +
+          (from.z - p.place.z).length;
+      // Read back from the insert, a place is off by a rounding error.
+      if (off > 1e-9 * (1 + p.place.origin.length)) {
+        swap[insert] = moveInsert(d, insert, from, p.place);
+      }
+    }
+    final block = next.withInserts(swap).block(d);
+    if (swap.isEmpty) {
+      if (block == null) return;
+      _drawing.session.redefine([block], label: label);
+      _drawing.select(selection);
+      return;
+    }
+    _drawing.session.change(
+      d.modelSpace,
+      replace: swap,
+      blocks: [?block],
+      label: label,
+    );
+    _drawing.select([for (final e in selection) swap[e] ?? e]);
+  }
 
   static Frame3 _shift(CadVec3 by) =>
       Frame3(by, Frame3.world.x, Frame3.world.y, Frame3.world.z);
@@ -187,17 +224,14 @@ class AssemblyModel extends ChangeNotifier {
   /// Moves the selected parts.
   void move(CadVec3 by) {
     if (selected.isEmpty || by.length == 0) return;
-    _put({
-      for (final p in selected) p: _shift(by).moveFrame(p.place),
-    }, labels.move);
+    _put(selected, _shift(by), labels.move);
   }
 
   /// Turns the selected parts by [angle] radians about the middle of them.
   void turn(CadVec3 axis, double angle) {
     final chosen = selected;
     if (chosen.isEmpty || angle == 0) return;
-    final motion = turnAbout(_middle(chosen), axis, angle);
-    _put({for (final p in chosen) p: motion.moveFrame(p.place)}, labels.turn);
+    _put(chosen, turnAbout(_middle(chosen), axis, angle), labels.turn);
   }
 
   static Box3 _box(Iterable<ScenePart> parts) {
@@ -226,7 +260,8 @@ class AssemblyModel extends ChangeNotifier {
       add: [
         for (var i = 1; i <= n; i++)
           for (final p in chosen)
-            _moved(
+            moveInsert(
+              _drawing.drawing,
               p.insert,
               p.place,
               _shift(step * i.toDouble()).moveFrame(p.place),
@@ -243,7 +278,8 @@ class AssemblyModel extends ChangeNotifier {
   set mode(AssemblyMode m) {
     if (m == _mode) return;
     _mode = m;
-    _forget();
+    _first = null;
+    _refused = false;
     scene
       ..marks = const []
       ..tool = switch (m) {
@@ -344,64 +380,83 @@ class AssemblyModel extends ChangeNotifier {
 
   // ---- Fitting parts together
 
-  /// Parts by a number that stays when they move.
-  final _known = <int, CadInsert>{};
-  final _joins = <_Join>[];
-  var _nextKnown = 1;
-
   (ScenePart, PartFeature)? _first;
 
   /// The part being fitted, once a place on it has been picked.
   ScenePart? get fitting => _first?.$1;
 
-  /// Whether the last fit can still be changed.
-  bool get canAdjust => _joins.isNotEmpty;
+  /// Which parts are fitted together, and how.
+  List<PartFit> get fits => _fits ??= () {
+    final byId = {for (final p in parts) ?_assembly.idOf(p.insert): p};
+    return [
+      for (final m in _assembly.assembly.mates)
+        // Parts on a hidden layer aren't among them.
+        if (byId[m.a.part] case final a?)
+          if (byId[m.b.part] case final b?) PartFit(m, a, b),
+    ];
+  }();
+  List<PartFit>? _fits;
 
-  /// How far apart the last fit keeps the two.
-  double get distance => _joins.lastOrNull?.distance ?? 0;
+  /// The fit that [distance] and [flip] change: the last one made or
+  /// chosen.
+  PartFit? get current => fits.where((f) => f.mate.id == _current).firstOrNull;
+  int? _current;
+  set current(PartFit? f) {
+    _current = f?.mate.id;
+    if (f != null) _drawing.select([f.a.insert, f.b.insert]);
+    notifyListeners();
+  }
+
+  /// How far apart the current fit keeps the two.
+  double get distance => current?.mate.value ?? 0;
   set distance(double d) {
-    final j = _joins.lastOrNull;
-    if (j == null || d == j.distance) return;
-    final before = j.distance;
-    j.distance = d;
-    if (!_fit()) j.distance = before;
-    notifyListeners();
+    final m = current?.mate;
+    if (m == null || d == m.value) return;
+    _fit(_assembly.assembly.replaceMate(m.copyWith(value: d)), m.id);
   }
 
-  /// Turns the part that was fitted last the other way round.
+  /// Turns the part of the current fit the other way round.
   void flip() {
-    final j = _joins.lastOrNull;
-    if (j == null) return;
-    final before = j.aligned;
-    j.aligned = !j.isAligned;
-    if (!_fit()) j.aligned = before;
-    notifyListeners();
+    final m = current?.mate;
+    if (m == null) return;
+    _fit(_assembly.assembly.replaceMate(m.copyWith(aligned: !m.aligned)), m.id);
   }
 
-  /// Whether the last fit was impossible together with those before it.
+  /// Lets go of two parts, which stay where they are.
+  void removeFit(PartFit f) => _write(
+    _assembly.withAssembly(_assembly.assembly.removeMate(f.mate.id)),
+    labels.removeFit,
+  );
+
+  bool isFixed(ScenePart p) => switch (_assembly.idOf(p.insert)) {
+    null => false,
+    final id => _assembly.assembly.part(id)!.held,
+  };
+
+  /// Whether every selected part stays where it is when others are fitted
+  /// to it or moved.
+  bool get fixed => selected.isNotEmpty && selected.every(isFixed);
+  set fixed(bool held) {
+    var next = _assembly;
+    for (final p in selected) {
+      final (more, id) = next.having(_drawing.drawing, p.insert);
+      final part = more.assembly.part(id)!;
+      next = more.withAssembly(
+        more.assembly.replace(part.copyWith(held: held)),
+      );
+    }
+    _write(next, labels.fixed);
+  }
+
+  /// Whether what was last tried isn't possible with the fits there are.
   bool get refused => _refused;
   bool _refused = false;
-
-  void _forget() {
-    _joins.clear();
-    _known.clear();
-    _first = null;
-    _refused = false;
-  }
 
   /// Back to picking the first place.
   void _letGo() {
     _first = null;
     scene.marks = const [];
     notifyListeners();
-  }
-
-  int _numberOf(ScenePart p) {
-    for (final MapEntry(:key, :value) in _known.entries) {
-      if (identical(value, p.insert)) return key;
-    }
-    _known[_nextKnown] = p.insert;
-    return _nextKnown++;
   }
 
   void _pick(Offset at) {
@@ -419,79 +474,60 @@ class AssemblyModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final moving = _numberOf(first.$1);
-    // Fitting another part starts afresh; the same one keeps what it has.
-    _joins.removeWhere((j) => j.moving != moving);
-    final join = _Join(
-      moving,
-      first.$2.anchor,
-      _numberOf(part),
-      feature.anchor,
+    final d = _drawing.drawing;
+    final (one, moving) = _assembly.having(d, first.$1.insert);
+    final (both, to) = one.having(d, part.insert);
+    final id = both.assembly.nextId;
+    _fit(
+      both.assembly.addMate(
+        MateKind.touch,
+        MateEnd(moving, first.$2.anchor),
+        MateEnd(to, feature.anchor),
+      ),
+      id,
+      parts: both,
+      isNew: true,
     );
-    _joins.add(join);
-    if (!_fit()) _joins.removeLast();
     _letGo();
   }
 
-  /// Moves the part so that all its joins hold. False, and nothing moves,
-  /// when they can't.
-  bool _fit() {
-    final moving = _joins.last.moving;
-    ScenePart? known(int n) => _known[n] == null ? null : partOf(_known[n]!);
-    final part = known(moving);
-    if (part == null) return false;
-    var a = const Assembly().add(
-      block: 'moving',
-      place: part.place,
-      held: false,
-    );
-    final ids = {moving: a.parts.first.id};
-    for (final j in _joins) {
-      final to = known(j.to);
-      if (to == null) return false;
-      if (!ids.containsKey(j.to)) {
-        ids[j.to] = a.nextId;
-        a = a.add(block: 'other', place: to.place, held: true);
-      }
-      a = a.addMate(
-        MateKind.touch,
-        MateEnd(ids[moving]!, j.a),
-        MateEnd(ids[j.to]!, j.b),
-        value: j.distance,
-        aligned: j.aligned,
-      );
-    }
-    // In the order of the joins. Those that Flip hasn't settled may go
-    // either way round if the parts don't fit otherwise, holes before faces.
-    final mates = a.mates;
+  /// Makes [wanted] true by moving the part of the mate with this [id], and
+  /// others only if that isn't enough. Nothing moves when it can't be.
+  void _fit(
+    Assembly wanted,
+    int id, {
+    DrawingAssembly? parts,
+    bool isNew = false,
+  }) {
+    final mate = wanted.mates.firstWhere((m) => m.id == id);
+    bool held(MateEnd e) => wanted.part(e.part)!.held;
+    final moving = held(mate.a) && !held(mate.b) ? mate.b.part : mate.a.part;
+    // A shaft in its hole may go in either way round if the parts don't fit
+    // otherwise, and so may a new fit.
     final free = [
-      for (final faces in [false, true])
-        for (final (i, j) in _joins.indexed)
-          if (j.aligned == null && j.isFaces == faces) mates[i],
+      for (final m in wanted.mates)
+        if (m.id != id &&
+            (m.a.part == moving || m.b.part == moving) &&
+            m.a.anchor.kind == AnchorKind.axis &&
+            m.b.anchor.kind == AnchorKind.axis)
+          m,
+      if (isNew) mate,
     ].take(5).toList();
-    AssemblySolution? solution;
     for (var turned = 0; turned < 1 << free.length; turned++) {
-      var tried = a;
+      var tried = wanted;
       for (final (k, m) in free.indexed) {
         if (turned >> k & 1 == 1) {
           tried = tried.replaceMate(m.copyWith(aligned: !m.aligned));
         }
       }
-      final s = tried.solve(moving: {ids[moving]!});
-      if (s.solved) {
-        solution = s;
-        break;
-      }
+      final s = tried.solveMoving({moving});
+      if (!s.solved) continue;
+      _current = id;
+      _write((parts ?? _assembly).withAssembly(s.assembly), labels.fit);
+      return;
     }
-    final s = solution;
-    _refused = s == null;
-    if (s == null) return false;
-    for (final (i, j) in _joins.indexed) {
-      j.isAligned = s.assembly.mates[i].aligned;
-    }
-    final place = s.assembly.part(ids[moving]!)!.place;
-    if (!identical(place, part.place)) _put({part: place}, labels.fit);
-    return true;
+    _refused = true;
+    notifyListeners();
   }
 
   // ---- Clashes
@@ -710,8 +746,11 @@ class _DragTool extends CadSceneTool {
   @override
   void dragEnd() {
     if (_by.length == 0) return;
-    model._put({
-      for (final p in _parts) p: AssemblyModel._shift(_by).moveFrame(p.place),
-    }, model.labels.move);
+    model._put(_parts, AssemblyModel._shift(_by), model.labels.move);
+    if (model.refused) {
+      for (final p in _places) {
+        model.scene.movePlace(p, null);
+      }
+    }
   }
 }

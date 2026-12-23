@@ -842,6 +842,11 @@ class _CadSceneViewState extends State<CadSceneView> {
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent e) {
+    // Shortcuts such as Undo belong to whoever is around this.
+    final keys = HardwareKeyboard.instance;
+    if (keys.isMetaPressed || keys.isControlPressed || keys.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
     if (widget.keyInterceptor?.call(e) ?? false) {
       return KeyEventResult.handled;
     }
