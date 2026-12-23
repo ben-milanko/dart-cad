@@ -31,8 +31,8 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'command_line.dart';
-import 'command_sheet.dart';
 import 'command_menu.dart';
+import 'command_sheet.dart';
 import 'corner_bar.dart';
 import 'dim_style_dialog.dart';
 import 'dock.dart';
@@ -40,14 +40,18 @@ import 'dock_layout.dart';
 import 'document_tab.dart';
 import 'drawing_menu.dart';
 import 'file_drop.dart';
+import 'history_tree.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
+import 'notices.dart';
 import 'open_session.dart';
 import 'paper_page.dart';
 import 'paper_trace.dart';
 import 'part_editing.dart';
 import 'part_editing_bar.dart';
+import 'part_sketch.dart';
+import 'part_sketch_view.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -179,9 +183,19 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// For changing parts of the drawing on screen in the 3D view.
   PartEditing? get _editing {
-    final tab = _tab, c = tab?.controller;
-    return c == null ? null : tab!.editing ??= _editingFor(c);
+    final tab = _tab, sketching = _sketching;
+    return sketching == null ? null : tab!.editing ??= _editingFor(sketching);
   }
+
+  /// For drawing sketches over that view.
+  PartSketching? get _sketching {
+    final tab = _tab, c = tab?.controller;
+    return c == null ? null : tab!.sketching ??= PartSketching(c);
+  }
+
+  /// Ends the sketch that is open, if any, for something else. False when it
+  /// says why it has to stay.
+  bool _leaveSketch() => _sketching?.leave() ?? true;
 
   /// The tab that [_canvas] was last built for.
   DocumentTab? _shown;
@@ -275,6 +289,7 @@ class _ViewerPageState extends State<ViewerPage>
   void dispose() {
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
+    _watched?.removeListener(_partsChanged);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
@@ -334,9 +349,29 @@ class _ViewerPageState extends State<ViewerPage>
     }
     if (tab?.controller != null) _lastDrawing = tab;
     _aids.controller = tab?.controller;
+    _watchParts();
     setState(() {});
     if (tab != null && tab.read != null && !tab.reading) _read(tab);
     _remember();
+  }
+
+  /// The drawing on screen, and whether it had 3D parts.
+  CadViewController? _watched;
+  bool _hadParts = false;
+
+  void _watchParts() {
+    final c = _tab?.controller;
+    if (c == _watched) return;
+    _watched?.removeListener(_partsChanged);
+    _watched = c?..addListener(_partsChanged);
+    _hadParts = c != null && HistoryTree.hasParts(c);
+  }
+
+  /// The panel for parts comes with the first and goes with the last.
+  void _partsChanged() {
+    final has = HistoryTree.hasParts(_watched!);
+    if (has == _hadParts || !mounted) return;
+    setState(() => _hadParts = has);
   }
 
   void _filesChanged() {
@@ -384,6 +419,13 @@ class _ViewerPageState extends State<ViewerPage>
   @override
   bool release(DocumentTab tab) {
     if (!_canMove(tab)) return false;
+    // What is being drawn isn't in the drawing yet, which says why.
+    if (!(tab.sketching?.leave() ?? true)) return false;
+    // It works in this window; the drawing has all it did.
+    tab.editing
+      ?..close()
+      ..dispose();
+    tab.editing = null;
     _keepPreview();
     tab.scene?.drawing.removeListener(_leaveScene);
     if (_lastDrawing == tab) _lastDrawing = null;
@@ -609,9 +651,7 @@ class _ViewerPageState extends State<ViewerPage>
     if (action == null || !mounted || !_tabs.contains(tab)) return;
     switch (action) {
       case _TabAction.showInFolder:
-        if (!await showInFolder(tab.path!) && mounted) {
-          _tell([_l.couldNotShowInFolder]);
-        }
+        await _showInFolder(tab.path!);
       case _TabAction.newWindow:
         widget.window!.windows.move(widget.window!, tab);
       case _TabAction.newView:
@@ -835,18 +875,22 @@ class _ViewerPageState extends State<ViewerPage>
 
   AppLocalizations get _l => appL10n(context);
 
-  PartEditing _editingFor(CadViewController c) => PartEditing(
-    c,
-    turn: () {
-      final wasPlan = _scene == null;
-      if (c != _controller || !mounted) return null;
-      _closeAssembly();
-      if (c.space is! CadModelSpace) c.space = const CadModelSpace();
-      final scene = _turnPlan();
-      return scene == null ? null : (scene, wasPlan: wasPlan);
-    },
+  PartEditing _editingFor(PartSketching sketching) => PartEditing(
+    sketching,
+    turn: () => _turnForPart(sketching.drawing),
     label: () => _l.sheetMetal,
   );
+
+  /// Shows the 3D view of [c] to work on a part in, and whether it was the
+  /// plan before.
+  (CadSceneController, {bool wasPlan})? _turnForPart(CadViewController c) {
+    final wasPlan = _scene == null;
+    if (c != _controller || !mounted) return null;
+    _closeAssembly();
+    if (c.space is! CadModelSpace) c.space = const CadModelSpace();
+    final scene = _turnPlan();
+    return scene == null ? null : (scene, wasPlan: wasPlan);
+  }
 
   /// A controller for [d] speaking the UI language.
   CadViewController _controllerFor(CadDrawing d, [CadEditSession? session]) {
@@ -867,6 +911,7 @@ class _ViewerPageState extends State<ViewerPage>
       for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
       for (final n in ['PAPERTRACE', 'PTD']) n: _tracePaper,
       'LC': _lasercut,
+      '3DHISTORY': _toggleParts,
       // The edges are picked on the page.
       for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
         n: _openSolids,
@@ -1032,6 +1077,7 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// Opens the panel, turning the plan first if need be.
   AssemblyModel? _openAssembly([AssemblyMode? mode]) {
+    if (!_leaveSketch()) return null;
     _editing?.close();
     final fromPlan = _scene == null;
     _openScene();
@@ -1118,6 +1164,7 @@ class _ViewerPageState extends State<ViewerPage>
     // These work on the turned view, from the top too.
     if (scene == null || !scene.isPlan || _assembly != null) return;
     if (_editing?.isOpen ?? false) return;
+    if (_sketching?.sketch != null) return;
     // The plan can't show one.
     if (scene.showsScan) return;
     if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
@@ -1132,6 +1179,7 @@ class _ViewerPageState extends State<ViewerPage>
   void _closeScene() {
     final scene = _scene;
     if (scene == null) return;
+    if (!_leaveSketch()) return;
     _closeAssembly();
     _editing?.close();
     scene.drawing
@@ -1146,7 +1194,13 @@ class _ViewerPageState extends State<ViewerPage>
   /// is over at once, such as hiding what is selected.
   void _leaveScene() => scheduleMicrotask(() {
     final c = _controller;
-    if (mounted && c != null && _needsPlan(c)) _closeScene();
+    if (!mounted || c == null || !_needsPlan(c)) return;
+    if (_leaveSketch()) {
+      _closeScene();
+    } else {
+      // The sketch says what is wrong with it.
+      c.space = const CadModelSpace();
+    }
   });
 
   void _editDimStyles() {
@@ -1162,9 +1216,7 @@ class _ViewerPageState extends State<ViewerPage>
         .where((e) => e.attributes.isNotEmpty)
         .firstOrNull;
     if (block == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.attributesNeedBlock)));
+      _say(_l.attributesNeedBlock);
       return;
     }
     editAttributesDialog(context, c, block);
@@ -1184,9 +1236,7 @@ class _ViewerPageState extends State<ViewerPage>
         )
         .firstOrNull;
     if (text == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.editNeedsText)));
+      _say(_l.editNeedsText);
       return;
     }
     editEntityDialog(context, c, text);
@@ -1236,28 +1286,28 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// Opens the page for the selected part, if there is one, with [tool].
   /// With [recognize] also for another program's solid that is a sheet metal
-  /// part.
+  /// part. Or for the part that [of] places.
   Future<bool> _openPart(
     CadViewController c, {
     SheetTool? tool,
     bool recognize = false,
+    CadInsert? of,
   }) async {
-    var part = partIn(c.drawing, c.selection);
+    final chosen = of == null ? c.selection : [of];
+    var part = partIn(c.drawing, chosen);
     try {
       if (part == null && recognize) {
-        final found = recognizePart(c.drawing, c.selection);
+        final found = recognizePart(c.drawing, chosen);
         if (found != null) _recognized = found;
         part = found?.part;
         if (found != null && found.squared) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(_l.sheetSquared)));
+          notify(context, _l.sheetSquared);
         }
       }
       if (part == null) return false;
       if (part.kind == PartSource.sheetMetalKind) {
         _useSheetMetal(part);
-        final picked = _selectedPart(c);
+        final picked = of ?? _selectedPart(c);
         c.clearSelection();
         await _showSheetMetal(c, tool, picked);
       } else if (part.kind == PartSource.solidsKind && tool == null) {
@@ -1268,11 +1318,34 @@ class _ViewerPageState extends State<ViewerPage>
       }
     } catch (e) {
       if (!mounted) return true;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.sheetCantMake('$e'))));
+      notify(context, _l.sheetCantMake('$e'), kind: NoticeKind.problem);
     }
     return true;
+  }
+
+  /// Works on the part that the last of [path] places, inside of the others,
+  /// at its step with the id [step].
+  Future<void> _editFromTree(
+    CadViewController c,
+    List<CadInsert> path,
+    int? step,
+  ) async {
+    final inside = path.sublist(0, path.length - 1);
+    var here = false;
+    try {
+      here =
+          !_compact &&
+          await _editing!.open(path.last, step: step, inside: inside);
+    } catch (_) {
+      // Told below.
+    }
+    if (!mounted || _controller != c) return;
+    if (!here) {
+      await _openPart(c, of: path.last, recognize: true);
+      return;
+    }
+    _showProperties();
+    _focusCanvas();
   }
 
   /// Opens the sheet metal page on the selected part or outline, or on the
@@ -1292,15 +1365,10 @@ class _ViewerPageState extends State<ViewerPage>
     } else if (await _openPart(c, tool: tool, recognize: true) || !mounted) {
       return;
     }
-    void needsOutline(String text) => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
     if (c.selection.isEmpty) {
       if (_part == null) {
         // Nothing to start from: draw it.
-        final drawn = await _sketchPart(c.drawing.units);
-        if (drawn == null || !mounted || _controller != c) return;
-        _part = drawn;
+        return _sketchPart(c, tool: tool);
       }
       // Undo or another edit may have changed it in the drawing.
       if (partWithId(c.drawing, _part!.source.id) case final now?) {
@@ -1314,11 +1382,11 @@ class _ViewerPageState extends State<ViewerPage>
       try {
         next = SheetMetalModel.fromEntities(c.selection, c.drawing.units);
       } on SheetMetalException catch (e) {
-        needsOutline(_l.sheetCantMake(e.message));
+        _say(_l.sheetCantMake(e.message));
         return;
       }
       if (next == null) {
-        needsOutline(_l.sheetNeedsOutline);
+        _say(_l.sheetNeedsOutline);
         return;
       }
       if (_part?.dirty ?? false) {
@@ -1341,10 +1409,7 @@ class _ViewerPageState extends State<ViewerPage>
       if (!await _confirmDiscard([_tab!])) return;
       if (!mounted || _controller != c) return;
     }
-    final drawn = await _sketchPart(c.drawing.units);
-    if (drawn == null || !mounted || _controller != c) return;
-    _part = drawn;
-    await _showSheetMetal(c, null);
+    await _sketchPart(c);
   }
 
   /// Traces a flat part from a photo, for a new sheet metal part or as lines
@@ -1378,14 +1443,11 @@ class _ViewerPageState extends State<ViewerPage>
       if (!await _confirmDiscard([_tab!])) return;
       if (!mounted || _controller != c) return;
     }
-    final drawn = await _sketchPart(
-      units,
+    await _sketchPart(
+      c,
       from: Sketch.fromLoops(traced.loops).scaled(unitsPerMm(units)),
       thickness: traced.thickness,
     );
-    if (drawn == null || !mounted || _controller != c) return;
-    _part = drawn;
-    await _showSheetMetal(c, null);
   }
 
   /// Traces a drawing on paper from a photo or scan, into this one.
@@ -1430,10 +1492,26 @@ class _ViewerPageState extends State<ViewerPage>
   /// other tools open one part.
   Future<void> _sheetTool(SheetTool t) async {
     if (_editing case final editing? when editing.isOpen) {
+      if (!_leaveSketch()) return;
       if (t != SheetTool.newPart) return _useHere(editing, t);
       editing.close();
     }
     return t == SheetTool.lasercut ? _lasercut() : _sheetMetal(t);
+  }
+
+  /// Draws the sketch of the piece over the 3D view, or on its own page when
+  /// that would show it out of shape.
+  Future<void> _sketchHere(PartEditing editing) async {
+    if (editing.startSketch()) return;
+    await editSheetSketch(context, editing.model!);
+    _focusCanvas();
+  }
+
+  /// Draws the line the part is folded along in the same way.
+  Future<void> _profileHere(PartEditing editing) async {
+    if (editing.startProfile()) return;
+    await editSheetProfile(context, editing.model!);
+    _focusCanvas();
   }
 
   /// Uses [t] on the part being changed in the 3D view.
@@ -1443,7 +1521,7 @@ class _ViewerPageState extends State<ViewerPage>
     final name = PartEditingBar.partName(m.source.name, editing.part!);
     switch (t) {
       case SheetTool.sketch:
-        await editSheetSketch(context, m);
+        return _sketchHere(editing);
       case SheetTool.flat:
         _placeFlat(c, m.flat);
       case SheetTool.drawing:
@@ -1505,7 +1583,12 @@ class _ViewerPageState extends State<ViewerPage>
         ? lasercutParts(d, d.modelSpace)
         : chosen;
     if (parts.isEmpty) {
-      _tell([_l.lasercutNone, if (leftOut > 0) _l.lasercutLeftOut(leftOut)]);
+      _say(
+        [
+          _l.lasercutNone,
+          if (leftOut > 0) _l.lasercutLeftOut(leftOut),
+        ].join(' '),
+      );
       return;
     }
     final name = baseNameWithoutExtension(_name ?? _l.untitled);
@@ -1591,40 +1674,110 @@ class _ViewerPageState extends State<ViewerPage>
     _focusCanvas();
   }
 
-  /// A new part from a sketch drawn from nothing, or [from] one, or null.
-  /// [thickness] is in millimetres.
-  Future<SheetMetalModel?> _sketchPart(
-    CadUnits units, {
+  /// Makes a new part from a sketch drawn from nothing, or [from] one, and
+  /// goes on to change it, with [tool]. [thickness] is in millimetres.
+  Future<void> _sketchPart(
+    CadViewController c, {
     Sketch? from,
     double thickness = 2,
+    SheetTool? tool,
   }) async {
-    SheetMetalModel? made;
+    final units = c.drawing.units;
     final model = SketchModel(
       from ?? Sketch.empty,
       unitsPerMm: unitsPerMm(units),
     )..tool = from == null ? SketchTool.rectangle : SketchTool.select;
+    SheetMetalModel? made;
+    String? make() {
+      try {
+        made = SheetMetalModel.fromSketch(
+          model.sketch,
+          units,
+          thickness: thickness,
+          parameters: model.parameters,
+        );
+        return null;
+      } on SheetMetalException catch (e) {
+        return e.message;
+      }
+    }
+
+    // As for changing a part.
+    if (keepsParts(c.drawing) &&
+        MediaQuery.sizeOf(context).width >= _compactWidth &&
+        _sketchPartHere(c, model, make, () => made!, tool)) {
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SketchPage(
           model: model,
           startHint: _l.sketchHintNew,
-          onFinish: (s) {
-            try {
-              made = SheetMetalModel.fromSketch(
-                s,
-                units,
-                thickness: thickness,
-                parameters: model.parameters,
-              );
-              return null;
-            } on SheetMetalException catch (e) {
-              return e.message;
-            }
-          },
+          onFinish: (_) => make(),
         ),
       ),
     );
-    return made;
+    if (made == null || !mounted || _controller != c) return;
+    _part = made;
+    await _showSheetMetal(c, tool);
+  }
+
+  /// Has [model] drawn in the 3D view beside what there is, where the part
+  /// stays. [make] turns it into [made], or says why it can't. False when
+  /// that view can't be shown.
+  bool _sketchPartHere(
+    CadViewController c,
+    SketchModel model,
+    String? Function() make,
+    SheetMetalModel Function() made,
+    SheetTool? tool,
+  ) {
+    _editing!.close();
+    c.clearSelection();
+    final view = _turnForPart(c);
+    if (view == null) return false;
+    final (scene, :wasPlan) = view;
+    final used = c.displayList.bounds;
+    final at = used.isEmpty
+        ? CadVec3.zero
+        : CadVec3(used.maxX + 100 * model.unitsPerMm, used.minY);
+    final started = _sketching!.start(
+      model,
+      scene: scene,
+      place: (x, y) => at + CadVec3(x, y),
+      startHint: _l.sketchHintNew,
+      onFinish: () {
+        final why = make();
+        if (why != null) return why;
+        final m = _part = made();
+        _recognized = null;
+        // Now, so that whatever ended the sketch finds it there.
+        try {
+          keepPart(c, m.source, label: _l.sheetMetal, at: at);
+        } catch (e) {
+          _part = null;
+          return '$e';
+        }
+        m.markSaved(m.history);
+        return null;
+      },
+      onEnd: (used) => scheduleMicrotask(() async {
+        if (!mounted || _controller != c || _sketching!.sketch != null) return;
+        // Something else was begun, or closed the view.
+        if (c.command != null || _scene != scene) return;
+        if (used) {
+          await _editHere(c, null, null);
+          if (!mounted || _controller != c || !_editing!.isOpen) return;
+          if (wasPlan) _editing!.showWhole();
+          if (tool != null) await _sheetTool(tool);
+        } else if (wasPlan) {
+          _closeScene();
+        }
+      }),
+    );
+    if (!started && wasPlan) _closeScene();
+    if (started) _showProperties();
+    return started;
   }
 
   /// Opens the page of solids, or the one for the selected part. Adds a
@@ -1637,9 +1790,7 @@ class _ViewerPageState extends State<ViewerPage>
     if (kind == null && await _openPart(c) || !mounted) return;
     final sketch = SolidSketch.from(c.selection);
     if (sketch == null && (kind?.hasOutline ?? false)) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.solidNeedsOutline)));
+      _say(_l.solidNeedsOutline);
       return;
     }
     if (partIn(c.drawing, c.selection) case final part?
@@ -1805,6 +1956,8 @@ class _ViewerPageState extends State<ViewerPage>
   /// Saves over the open file when it is on disk in a format that can be
   /// written, else asks where.
   Future<void> _save() async {
+    // What is being drawn is saved too, unless the part can't have it.
+    if (!_leaveSketch()) return;
     final tab = _tab;
     final path = tab?.path;
     if (tab?.controller == null) return;
@@ -1934,7 +2087,7 @@ class _ViewerPageState extends State<ViewerPage>
       } else if (!await _handOver(pdf.bytes, name, 'application/pdf')) {
         return;
       }
-      if (mounted) _tell([_l.saved(name), ..._leftOut(pdf)]);
+      if (mounted) _tell([_l.saved(name), ..._leftOut(pdf)], path: path);
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
@@ -1999,12 +2152,35 @@ class _ViewerPageState extends State<ViewerPage>
       ),
   ];
 
-  void _tell(List<String> lines) => ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(lines.join('\n')),
-      duration: Duration(seconds: lines.length > 1 ? 10 : 2),
-    ),
+  /// Tells that something is done, and in further [lines] what to know about
+  /// it, which stays until it is dismissed. [path] is the file it made.
+  void _tell(List<String> lines, {String? path}) => notify(
+    context,
+    lines.join('\n'),
+    kind: lines.length > 1 ? NoticeKind.problem : NoticeKind.done,
+    action: path == null || !_desktop
+        ? null
+        : (_l.showInFolder, () => _showInFolder(path)),
   );
+
+  Future<void> _showInFolder(String path) async {
+    if (!await showInFolder(path) && mounted) {
+      notify(context, _l.couldNotShowInFolder, kind: NoticeKind.problem);
+    }
+  }
+
+  /// What a command needs or found: on the command line, or in a notice
+  /// where that can't be seen.
+  void _say(String text) {
+    final tab = _tab, c = _controller;
+    if (tab == null || c == null) return notify(context, text);
+    final panels = _compact ? const <DockPanel>[] : _panelsOf(tab);
+    if (_dock.isShown('command', {for (final p in panels) p.id})) {
+      c.note(text);
+    } else {
+      notify(context, text);
+    }
+  }
 
   /// Writes the drawing in the format of [path]'s extension.
   Future<void> _writeTo(DocumentTab tab, String path) async {
@@ -2091,15 +2267,17 @@ class _ViewerPageState extends State<ViewerPage>
       if (lostImages.isNotEmpty)
         _l.picturesNotSaved(lostImages.take(5).join(', ')),
       if (scans.isNotEmpty) _l.scanKeepBeside(scans.take(5).join(', ')),
-    ]);
+    ], path: path);
   }
 
   void _undo() {
+    if (_sketching?.sketch case final sketch?) return sketch.model.undo();
     final c = _controller;
     if (c != null && c.undo()) _focusCanvas();
   }
 
   void _redo() {
+    if (_sketching?.sketch case final sketch?) return sketch.model.redo();
     final c = _controller;
     if (c != null && c.redo()) _focusCanvas();
   }
@@ -2219,8 +2397,8 @@ class _ViewerPageState extends State<ViewerPage>
         builder: (_) => PartEditingPanel(
           key: ObjectKey(c),
           editing: _editing!,
-          onSketch: () => editSheetSketch(context, _editing!.model!),
-          onProfile: () => editSheetProfile(context, _editing!.model!),
+          onSketch: () => _sketchHere(_editing!),
+          onProfile: () => _profileHere(_editing!),
           properties: PropertiesPanel(controller: c),
         ),
       ),
@@ -2229,6 +2407,17 @@ class _ViewerPageState extends State<ViewerPage>
         title: _l.layersTab,
         builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
       ),
+      if (_roomForParts && HistoryTree.hasParts(c))
+        DockPanel(
+          id: 'history',
+          title: _l.history3d,
+          builder: (_) => HistoryTree(
+            key: ObjectKey(c),
+            controller: c,
+            editing: _editing,
+            onEdit: (path, step) => _editFromTree(c, path, step),
+          ),
+        ),
       if (tab.assembly case final assembly?)
         DockPanel(
           id: 'assembly',
@@ -2438,6 +2627,7 @@ class _ViewerPageState extends State<ViewerPage>
         }
       }
       _aids.controller = tab.controller;
+      _watchParts();
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
@@ -2591,7 +2781,7 @@ class _ViewerPageState extends State<ViewerPage>
     final entities = read.modelSpace;
     if (entities.isEmpty) {
       setState(() => tab.error = error);
-      _tell([_l.importPdfNothing(name)]);
+      notify(context, _l.importPdfNothing(name));
       return;
     }
     final DocumentTab target;
@@ -2709,10 +2899,10 @@ class _ViewerPageState extends State<ViewerPage>
     for (final t in _tabs.tabs) {
       t.controller?.addFonts(find);
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(count == 0 ? _l.noShxFonts : _l.shxFontsAdded(count)),
-      ),
+    notify(
+      context,
+      count == 0 ? _l.noShxFonts : _l.shxFontsAdded(count),
+      kind: count == 0 ? NoticeKind.info : NoticeKind.done,
     );
   }
 
@@ -2728,10 +2918,46 @@ class _ViewerPageState extends State<ViewerPage>
   /// What the button for panels shows and hides together, the first in front.
   static const _sidePanels = {'layers', 'properties'};
 
+  /// Whether the tree of parts was asked for in a narrow window, where it
+  /// would leave little of the drawing beside the other panels.
+  bool _partsAsked = false;
+  bool get _roomForParts =>
+      _partsAsked || MediaQuery.sizeOf(context).width >= 1000;
+
+  void _toggleParts() {
+    if (_roomForParts) return _panelAction('history').run();
+    setState(() => _partsAsked = true);
+    _dock.show('history');
+  }
+
   ToolAction _panelAction(String id) => ToolAction(
     () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
     on: _dock.isOpen(id),
   );
+
+  /// Over the drawing, or over the page when there is none.
+  Widget _notices() => ListenableBuilder(
+    listenable: Listenable.merge([_editing, _preferences]),
+    builder: (context, _) {
+      final c = _controller;
+      final bar = _compact ? null : _preferences.get<String>(_viewBarKey);
+      return NoticeLayer(
+        problem: _error,
+        onDismiss: () => setState(() => _error = null),
+        action: c != null && problemCount(c.drawing) > 0
+            ? (_l.info, _info)
+            : null,
+        // Clear of what else can be at the bottom.
+        lift: _editing?.isOpen ?? false
+            ? 48
+            : c != null && (bar == 'bottomEnd' || bar == 'bottomCenter')
+            ? 36
+            : 0,
+      );
+    },
+  );
+
+  static const _viewBarKey = 'viewBar';
 
   bool get _compact => MediaQuery.sizeOf(context).width < _compactWidth;
 
@@ -2878,9 +3104,16 @@ class _ViewerPageState extends State<ViewerPage>
                                                 ),
                                                 Positioned.fill(
                                                   child: ListenableBuilder(
-                                                    listenable: c,
+                                                    listenable:
+                                                        Listenable.merge([
+                                                          c,
+                                                          _sketching,
+                                                        ]),
                                                     builder: (context, _) =>
                                                         _needsPlan(c) ||
+                                                            _sketching
+                                                                    ?.sketch !=
+                                                                null ||
                                                             c.tool ==
                                                                 CadTool
                                                                     .measure ||
@@ -2893,7 +3126,7 @@ class _ViewerPageState extends State<ViewerPage>
                                                         ? const SizedBox.shrink()
                                                         : CornerBar(
                                                             preferenceKey:
-                                                                'viewBar',
+                                                                _viewBarKey,
                                                             movable: !compact,
                                                             child: ViewBar(
                                                               scene: _scene,
@@ -2918,9 +3151,16 @@ class _ViewerPageState extends State<ViewerPage>
                                                   left: 6,
                                                   bottom: 6,
                                                   child: ListenableBuilder(
-                                                    listenable: c,
+                                                    listenable:
+                                                        Listenable.merge([
+                                                          c,
+                                                          _sketching,
+                                                        ]),
                                                     builder: (context, _) =>
                                                         _needsPlan(c) ||
+                                                            _sketching
+                                                                    ?.sketch !=
+                                                                null ||
                                                             // Out of the way of measuring the plan.
                                                             _scene == null &&
                                                                 c.tool ==
@@ -2983,6 +3223,13 @@ class _ViewerPageState extends State<ViewerPage>
                                                     ],
                                                   ),
                                                 ),
+                                                if (_sketching
+                                                    case final sketching?)
+                                                  Positioned.fill(
+                                                    child: PartSketchView(
+                                                      sketching: sketching,
+                                                    ),
+                                                  ),
                                                 if (_editing
                                                     case final editing?)
                                                   Positioned(
@@ -2996,6 +3243,9 @@ class _ViewerPageState extends State<ViewerPage>
                                                       ),
                                                     ),
                                                   ),
+                                                Positioned.fill(
+                                                  child: _notices(),
+                                                ),
                                                 // Only where its menu is measured from.
                                                 Positioned.fill(
                                                   child: CadContextMenu(
@@ -3021,45 +3271,7 @@ class _ViewerPageState extends State<ViewerPage>
             if (c != null && !compact) _StatusBar(controller: c),
           ],
         ),
-        if (_error != null)
-          Positioned(
-            left: 16,
-            right: 16,
-            top: 16,
-            child: Material(
-              elevation: 3,
-              borderRadius: BorderRadius.circular(12),
-              color: theme.colorScheme.errorContainer,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      color: theme.colorScheme.onErrorContainer,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
-                      ),
-                    ),
-                    if (c != null && problemCount(c.drawing) > 0)
-                      TextButton(onPressed: _info, child: Text(l.info)),
-                    IconButton(
-                      tooltip: l.dismiss,
-                      icon: const Icon(Icons.close),
-                      color: theme.colorScheme.onErrorContainer,
-                      onPressed: () => setState(() => _error = null),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        if (c == null) Positioned.fill(child: _notices()),
         if (loading != null || _makingPdf)
           Positioned.fill(
             child: ColoredBox(
@@ -3229,7 +3441,12 @@ class _ViewerPageState extends State<ViewerPage>
               title: _Title(name: _name, controller: c),
               actions: [
                 if (c != null && c.editable)
-                  _UndoRedo(controller: c, onUndo: _undo, onRedo: _redo),
+                  _UndoRedo(
+                    controller: c,
+                    sketching: _sketching!,
+                    onUndo: _undo,
+                    onRedo: _redo,
+                  ),
                 if (tab?.pdf != null) ..._pdfActions(tab!, compact: compact),
                 if (c != null && !compact) ..._wideActions(c),
                 if (c != null && compact) ..._compactActions(c),
@@ -3446,7 +3663,9 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// Of what is on screen, the plan or the 3D view.
   void _zoom(CadViewController c, double factor) {
-    if (_scene case final scene?) {
+    if (_sketching?.sketch?.view.currentState case final sketch?) {
+      sketch.zoom(factor);
+    } else if (_scene case final scene?) {
       scene.camera = scene.camera.zoom(factor);
     } else {
       c.zoomBy(factor);
@@ -3454,7 +3673,10 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   void _zoomExtents(CadViewController c) =>
-      _scene != null ? _scene!.fit() : c.zoomExtents();
+      switch (_sketching?.sketch?.view.currentState) {
+        final sketch? => sketch.fit(),
+        null => _scene != null ? _scene!.fit() : c.zoomExtents(),
+      };
 
   /// The ribbon's buttons that aren't commands: the window does them, and a
   /// running command goes on.
@@ -3529,6 +3751,11 @@ class _ViewerPageState extends State<ViewerPage>
       ),
       '_properties': _panelAction('properties'),
       '_layers': _panelAction('layers'),
+      '3DHISTORY': ToolAction(
+        _toggleParts,
+        on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
+        enabled: HistoryTree.hasParts(c),
+      ),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),
@@ -3645,42 +3872,66 @@ class _Title extends StatelessWidget {
 class _UndoRedo extends StatelessWidget {
   const _UndoRedo({
     required this.controller,
+    required this.sketching,
     required this.onUndo,
     required this.onRedo,
   });
   final CadViewController controller;
+
+  /// A sketch that is open has its own.
+  final PartSketching sketching;
   final VoidCallback onUndo, onRedo;
 
   @override
-  Widget build(BuildContext context) {
-    final s = controller.session;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([controller, sketching]),
+    builder: (context, _) {
+      final s = controller.session;
+      return switch (sketching.sketch?.model) {
+        final m? => ListenableBuilder(
+          listenable: m,
+          builder: (context, _) => _buttons(context, m.canUndo, m.canRedo),
+        ),
+        null => _buttons(
+          context,
+          controller.canUndo,
+          s.canRedo,
+          undoLabel: controller.undoLabel ?? '',
+          redoLabel: s.redoLabel ?? '',
+        ),
+      };
+    },
+  );
+
+  Widget _buttons(
+    BuildContext context,
+    bool canUndo,
+    bool canRedo, {
+    String? undoLabel,
+    String? redoLabel,
+  }) {
     final l = appL10n(context);
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: tipWithShortcut(
-              controller.canUndo
-                  ? l.undoNamed(controller.undoLabel ?? '')
-                  : l.undo,
-              LogicalKeyboardKey.keyZ,
-            ),
-            icon: const Icon(Icons.undo),
-            onPressed: controller.canUndo ? onUndo : null,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: tipWithShortcut(
+            canUndo && undoLabel != null ? l.undoNamed(undoLabel) : l.undo,
+            LogicalKeyboardKey.keyZ,
           ),
-          IconButton(
-            tooltip: tipWithShortcut(
-              s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
-              LogicalKeyboardKey.keyZ,
-              shift: true,
-            ),
-            icon: const Icon(Icons.redo),
-            onPressed: s.canRedo ? onRedo : null,
+          icon: const Icon(Icons.undo),
+          onPressed: canUndo ? onUndo : null,
+        ),
+        IconButton(
+          tooltip: tipWithShortcut(
+            canRedo && redoLabel != null ? l.redoNamed(redoLabel) : l.redo,
+            LogicalKeyboardKey.keyZ,
+            shift: true,
           ),
-        ],
-      ),
+          icon: const Icon(Icons.redo),
+          onPressed: canRedo ? onRedo : null,
+        ),
+      ],
     );
   }
 }

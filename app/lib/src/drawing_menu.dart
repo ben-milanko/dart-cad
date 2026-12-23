@@ -97,7 +97,14 @@ class DrawingMenu {
       _again(),
       if (selected) _edit(),
       _clipboard(selected),
-      if (selected) ...[_change(), _choose()] else ...[_space(), _view()],
+      if (selected) ...[
+        _change(),
+        _choose(),
+        [_zoom()],
+      ] else ...[
+        _space(),
+        _view(),
+      ],
       _end(selected),
     ];
     final out = <Widget>[];
@@ -305,12 +312,14 @@ class DrawingMenu {
     ];
   }
 
+  Widget _zoom() => _item(
+    _l.zoomExtents,
+    onZoomExtents,
+    icon: tools['_zoomExtents']?.iconWidget(),
+  );
+
   List<Widget> _view() => [
-    _item(
-      _l.zoomExtents,
-      onZoomExtents,
-      icon: const Icon(Icons.fit_screen, size: 16),
-    ),
+    _zoom(),
     if (scene == null)
       _item(
         _l.toolPan,

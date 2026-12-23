@@ -33,12 +33,20 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
   /// Groups that show their steps, by [SheetStep.group].
   final _open = <int>{};
 
+  /// The step that was selected when this was last built.
+  int? _shown;
+
   @override
   Widget build(BuildContext context) {
     final l = appL10n(context);
     final theme = Theme.of(context);
     final steps = m.history.steps;
     final end = m.end;
+    if (_shown != m.step.id) {
+      _shown = m.step.id;
+      // One picked in the view is to be seen, with its sizes.
+      if (!m.wholeGroup) _open.addAll([?m.step.group]);
+    }
     final runs = [
       for (var i = 0; i < steps.length;)
         () {
@@ -114,10 +122,10 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     final group = of > 1;
     final run = group ? m.history.run(step.id) : [step];
     final problem = run.map((s) => m.problems[s.id]).nonNulls.firstOrNull;
-    final sizes = group ? null : _sizes(context, l, step.shape);
+    final sizes = group ? null : SheetStepLook.sizes(context, m, step.shape);
     final shown = run.any((s) => m.contains(s) || s.shape is OtherShape);
     final open = _open.contains(step.group);
-    final name = _stepName(l, m, step, inside: inside);
+    final name = sheetStepName(l, m, step, inside: inside);
     void select() => group ? m.selectGroup(step) : m.step = step;
     return CadContextMenu(
       items: () {
@@ -139,7 +147,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
         leading: problem == null
             ? Opacity(
                 opacity: shown ? 1 : 0.4,
-                child: Icon(_icon(step.shape), size: 16),
+                child: Icon(SheetStepLook.icon(step.shape), size: 16),
               )
             : Icon(
                 Icons.error_outline,
@@ -236,8 +244,23 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       ),
     );
   }
+}
 
-  static IconData _icon(SheetShape shape) => switch (shape) {
+/// How the steps of a part look, here and in the tree of the drawing.
+abstract final class SheetStepLook {
+  /// A name as people write it: nanoCAD has some steps under the names of
+  /// its code, such as "McRectangularPatternFeature (3)".
+  static String plain(String name) {
+    final code = RegExp(r'^Mc([A-Z]\w*?)Feature\b').firstMatch(name);
+    if (code == null) return name;
+    final words = code[1]!.replaceAllMapped(
+      RegExp('(?<=[a-z])[A-Z]'),
+      (m) => ' ${m[0]!.toLowerCase()}',
+    );
+    return '$words${name.substring(code.end)}';
+  }
+
+  static IconData icon(SheetShape shape) => switch (shape) {
     BaseShape() => Icons.crop_landscape,
     FlangeShape(flange: SheetFlange(jog: _?)) => Icons.stairs_outlined,
     FlangeShape() => Icons.turn_left,
@@ -252,7 +275,13 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     OtherShape() => Icons.extension_outlined,
   };
 
-  String? _sizes(BuildContext context, AppLocalizations l, SheetShape shape) {
+  /// The sizes that tell it from others, or null.
+  static String? sizes(
+    BuildContext context,
+    SheetMetalModel m,
+    SheetShape shape,
+  ) {
+    final l = appL10n(context);
     final number = NumberFormat.decimalPatternDigits(
       locale: l.localeName,
       decimalDigits: m.units == CadUnits.inches ? 4 : 2,
@@ -285,13 +314,13 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
 }
 
 /// What to call [step] of [m]; [inside] its group, not by the group's name.
-String _stepName(
+String sheetStepName(
   AppLocalizations l,
   SheetMetalModel m,
   SheetStep step, {
   bool inside = false,
 }) {
-  if (step.name.isNotEmpty && !inside) return step.name;
+  if (step.name.isNotEmpty && !inside) return SheetStepLook.plain(step.name);
   final n = m.numberOf(step);
   return switch (step.shape) {
     BaseShape() => l.sheetBase,
@@ -319,7 +348,7 @@ List<Widget> sheetStepItems(
   bool inside = false,
 }) {
   final l = appL10n(context);
-  final name = _stepName(l, m, step, inside: inside);
+  final name = sheetStepName(l, m, step, inside: inside);
   final run = all ? m.history.run(step.id) : [step];
   final suppressed = run.every((s) => s.suppressed);
   final last = m.history.indexOf(run.last.id) + 1;

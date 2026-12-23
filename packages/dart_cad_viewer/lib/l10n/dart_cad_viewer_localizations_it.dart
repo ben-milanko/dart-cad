@@ -2200,4 +2200,58 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polare';
+
+  @override
+  String get commandScanSlice => 'Taglia scansione';
+
+  @override
+  String get helpScanSlice =>
+      'Tagliare una scansione 3D in linee, archi e cerchi';
+
+  @override
+  String get promptScanSlice =>
+      'Fare clic sulla scansione all’altezza del taglio, o digitare l’altezza';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Fare clic su un punto per cui passa il taglio verticale';
+
+  @override
+  String get promptScanSliceTo =>
+      'Fare clic su un secondo punto per il taglio verticale';
+
+  @override
+  String get promptScanThickness =>
+      'Digitare lo spessore della fetta di punti, o premere Invio per automatico';
+
+  @override
+  String get promptScanCutting => 'Ricerca di linee e archi…';
+
+  @override
+  String get keywordUpright => 'Verticale';
+
+  @override
+  String get keywordLevel => 'Orizzontale';
+
+  @override
+  String get keywordThickness => 'Spessore';
+
+  @override
+  String get noteScanNothingCut =>
+      'Nessuna linea trovata in quel punto. Provare un’altra altezza o posizione.';
+
+  @override
+  String noteScanCut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contorni disegnati',
+      one: '1 contorno disegnato',
+    );
+    return '$_temp0 sul layer Scan slice';
+  }
+
+  @override
+  String get noteSheetMetalSize =>
+      'I pezzi in lamiera non vengono scalati: modificarne invece le misure';
 }

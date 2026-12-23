@@ -8,6 +8,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../notices.dart';
 import '../tools.dart';
 import 'agent_access.dart';
 import 'agent_objects.dart';
@@ -316,6 +317,10 @@ class AgentTools {
         'open_over_the_drawing':
             'A dialog or page is open. See it with get_picture of the window.',
       'problem': ?w?.shownTab?.error,
+      if (w != null && w.mounted)
+        if (NoticeScope.maybeOf(w.context)?.notices case final shown?
+            when shown.isNotEmpty)
+          'notices': [for (final n in shown) n.text],
     };
   }
 

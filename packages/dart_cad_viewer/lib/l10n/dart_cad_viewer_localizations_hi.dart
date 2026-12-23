@@ -2159,4 +2159,49 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'ध्रुवीय';
+
+  @override
+  String get commandScanSlice => 'स्कैन काटें';
+
+  @override
+  String get helpScanSlice => '3D स्कैन को रेखाओं, चापों और वृत्तों में काटें';
+
+  @override
+  String get promptScanSlice =>
+      'जिस ऊँचाई पर काटना है वहाँ स्कैन क्लिक करें, या ऊँचाई टाइप करें';
+
+  @override
+  String get promptScanSliceFrom => 'वह बिंदु क्लिक करें जिससे खड़ा कट गुज़रे';
+
+  @override
+  String get promptScanSliceTo => 'खड़े कट के लिए दूसरा बिंदु क्लिक करें';
+
+  @override
+  String get promptScanThickness =>
+      'बिंदुओं की परत की मोटाई टाइप करें, या स्वचालित के लिए Enter दबाएँ';
+
+  @override
+  String get promptScanCutting => 'रेखाएँ और चाप खोजे जा रहे हैं…';
+
+  @override
+  String get keywordUpright => 'खड़ा';
+
+  @override
+  String get keywordLevel => 'समतल';
+
+  @override
+  String get keywordThickness => 'मोटाई';
+
+  @override
+  String get noteScanNothingCut =>
+      'वहाँ कोई रेखा नहीं मिली। कोई और ऊँचाई या जगह आज़माएँ।';
+
+  @override
+  String noteScanCut(int count) {
+    return 'लेयर Scan slice पर $count रूपरेखाएँ बनाई गईं';
+  }
+
+  @override
+  String get noteSheetMetalSize =>
+      'शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें';
 }

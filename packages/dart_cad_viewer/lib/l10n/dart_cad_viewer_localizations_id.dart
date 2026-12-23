@@ -2166,4 +2166,50 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polar';
+
+  @override
+  String get commandScanSlice => 'Iris pindaian';
+
+  @override
+  String get helpScanSlice =>
+      'Iris pindaian 3D menjadi garis, busur, dan lingkaran';
+
+  @override
+  String get promptScanSlice =>
+      'Klik pindaian pada ketinggian yang akan diiris, atau ketik ketinggiannya';
+
+  @override
+  String get promptScanSliceFrom => 'Klik titik yang dilalui irisan tegak';
+
+  @override
+  String get promptScanSliceTo => 'Klik titik kedua untuk irisan tegak';
+
+  @override
+  String get promptScanThickness =>
+      'Ketik tebal lapisan titik, atau tekan Enter untuk otomatis';
+
+  @override
+  String get promptScanCutting => 'Mencari garis dan busur…';
+
+  @override
+  String get keywordUpright => 'Tegak';
+
+  @override
+  String get keywordLevel => 'Mendatar';
+
+  @override
+  String get keywordThickness => 'Tebal';
+
+  @override
+  String get noteScanNothingCut =>
+      'Tidak ada garis di sana. Coba ketinggian atau tempat lain.';
+
+  @override
+  String noteScanCut(int count) {
+    return '$count garis tepi digambar di layer Scan slice';
+  }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
 }

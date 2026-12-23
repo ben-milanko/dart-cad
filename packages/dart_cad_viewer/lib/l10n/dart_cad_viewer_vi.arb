@@ -626,5 +626,18 @@
   "keywordZaxis": "Trục Z",
   "keywordFree": "Tự do",
   "keywordView": "Khung nhìn",
-  "keywordPolar": "Cực"
+  "keywordPolar": "Cực",
+  "commandScanSlice": "Cắt bản quét",
+  "helpScanSlice": "Cắt bản quét 3D thành đường thẳng, cung và đường tròn",
+  "promptScanSlice": "Nhấp vào bản quét tại độ cao cần cắt, hoặc nhập độ cao",
+  "promptScanSliceFrom": "Nhấp vào điểm mà mặt cắt đứng đi qua",
+  "promptScanSliceTo": "Nhấp vào điểm thứ hai của mặt cắt đứng",
+  "promptScanThickness": "Nhập độ dày của lớp điểm, hoặc nhấn Enter để tự động",
+  "promptScanCutting": "Đang tìm đường thẳng và cung…",
+  "keywordUpright": "Đứng",
+  "keywordLevel": "Ngang",
+  "keywordThickness": "Độ dày",
+  "noteScanNothingCut": "Không tìm thấy đường nào ở đó. Hãy thử độ cao hoặc chỗ khác.",
+  "noteScanCut": "Đã vẽ {count} đường bao trên lớp Scan slice",
+  "noteSheetMetalSize": "Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng"
 }

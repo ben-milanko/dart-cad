@@ -3,11 +3,12 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
+import 'part_sketch.dart';
 import 'parts.dart';
 import 'sheet_metal_model.dart';
+import 'sheet_part_dialogs.dart';
 import 'sheet_tool_actions.dart';
 import 'sheet_toolbar.dart';
 
@@ -15,9 +16,14 @@ import 'sheet_toolbar.dart';
 /// others: its edges and faces are picked in the 3D view, and every change
 /// goes into the drawing at once, as one step to undo there.
 class PartEditing extends ChangeNotifier {
-  PartEditing(this.drawing, {required this.turn, required this.label});
+  PartEditing(this.sketching, {required this.turn, required this.label}) {
+    sketching.addListener(_sketchChanged);
+  }
 
-  final CadViewController drawing;
+  CadViewController get drawing => sketching.drawing;
+
+  /// Where the part's sketches are drawn.
+  final PartSketching sketching;
 
   /// Shows model space in the 3D view, if it isn't yet, and gives that, with
   /// whether it was the plan before. Null when it can't be shown now.
@@ -72,6 +78,8 @@ class PartEditing extends ChangeNotifier {
       return true;
     }
     final model = SheetMetalModel.from(source);
+    // What is wrong with the sketch shows on it.
+    if (!sketching.leave()) return true;
     close();
     if (drawing.command != null) drawing.cancel();
     drawing.clearSelection();
@@ -100,9 +108,15 @@ class PartEditing extends ChangeNotifier {
     drawing.addListener(_drawingChanged);
     scene.tool = _EditTool(this);
     _show();
-    if (wasPlan) scene.fitTo(_place!, CadSceneController.southWest);
+    if (wasPlan) showWhole();
     notifyListeners();
     return true;
+  }
+
+  /// Shows the part from a corner, filling the view.
+  void showWhole() {
+    if (_scene == null || _place == null) return;
+    _scene!.fitTo(_place!, CadSceneController.southWest);
   }
 
   static void _choose(SheetMetalModel m, int? step) {
@@ -110,10 +124,15 @@ class PartEditing extends ChangeNotifier {
     m.step = m.history.step(step);
   }
 
-  /// Ends the work. The drawing has every change already.
+  /// Ends the work. The drawing has every change already, and gets the sketch
+  /// too if the part can have it: see [PartSketching.leave] to ask that
+  /// first.
   void close() {
     final scene = _scene, model = _model;
     if (scene == null || model == null) return;
+    if (!sketching.leave()) sketching.cancel();
+    // The part may have gone with that.
+    if (_model != model) return;
     model.removeListener(_modelChanged);
     drawing.removeListener(_drawingChanged);
     _forget();
@@ -134,15 +153,84 @@ class PartEditing extends ChangeNotifier {
     _edge = _over = null;
     _edges = null;
     _placeIn = null;
-    _lastTap = null;
   }
 
   @override
   void dispose() {
+    sketching.removeListener(_sketchChanged);
     _model?.removeListener(_modelChanged);
     drawing.removeListener(_drawingChanged);
     _forget();
     super.dispose();
+  }
+
+  // ---- Its sketches
+
+  /// Whether a sketch is drawn over the view, so that the part waits.
+  bool get _sketched => sketching.sketch != null;
+
+  void _sketchChanged() {
+    if (_model == null) return;
+    // It gave way to a command.
+    if (!_sketched && drawing.command != null) return close();
+    if (_place != null) _show();
+    notifyListeners();
+  }
+
+  /// Opens the sketch of the selected piece over the 3D view, looking
+  /// straight at it. False when it has to be drawn elsewhere.
+  bool startSketch() {
+    final m = _model;
+    if (m == null) return false;
+    final path = m.selected;
+    return _startSketch(m.sketch, (part) => part.frameAt(path), (
+      sketch,
+      names,
+    ) {
+      final step = m.step;
+      m.selected = path;
+      if (m.applySketch(sketch, parameters: names)) return null;
+      final why = m.error;
+      // Which also lets go of the error.
+      m.step = step;
+      return why;
+    });
+  }
+
+  /// Opens the line that the part is folded along in the same way, looking
+  /// at the side of the part.
+  bool startProfile() {
+    final m = _model;
+    if (m == null || m.part.profile == null) return false;
+    return _startSketch(m.part.profile!.sketch, (part) => part.profileFrame, (
+      sketch,
+      names,
+    ) {
+      final step = m.step;
+      if (m.applyProfile(sketch, parameters: names)) return null;
+      final why = m.error;
+      m.step = step;
+      return why;
+    });
+  }
+
+  bool _startSketch(
+    Sketch sketch,
+    Frame3 Function(SheetMetalPart) frameOf,
+    String? Function(Sketch, Parameters) use,
+  ) {
+    final m = _model!;
+    if (_place == null) return false;
+    if (m.fold != 1) m.fold = 1;
+    final frame = frameOf(m.part), model = sheetSketchModel(m, sketch);
+    _tool = null;
+    _edge = _over = null;
+    return sketching.start(
+      model,
+      scene: _scene!,
+      place: (x, y) => _inDrawing(frame.at(x, y)),
+      onFinish: () => use(model.sketch, model.parameters),
+    );
   }
 
   // ---- Keeping the part in the drawing
@@ -150,8 +238,11 @@ class PartEditing extends ChangeNotifier {
   void _modelChanged() {
     final m = _model!;
     if (_keeping) return;
-    if ((m.history, m.end) != _keptAs) _keep(m);
+    final changed = (m.history, m.end) != _keptAs;
+    if (changed) _keep(m);
     if (_model != m) return;
+    // Its piece may be another now, or gone.
+    if (changed && !sketching.finishing) sketching.cancel();
     if (_place == null && !_findAgain()) return close();
     _edges = null;
     // Its edges have other numbers now, or are gone.
@@ -197,9 +288,11 @@ class PartEditing extends ChangeNotifier {
   /// Follows what undo, redo and other edits made of the part.
   void _drawingChanged() {
     if (_keeping) return;
-    // Selecting objects is going back to work on the drawing.
+    // Selecting objects is going back to work on the drawing, but not while
+    // sketching, which deals with that itself.
     if (drawing.command != null || drawing.selection.isNotEmpty) {
-      return close();
+      if (!_sketched) close();
+      return;
     }
     if (_content == drawing.contentVersion) return;
     _content = drawing.contentVersion;
@@ -210,6 +303,8 @@ class PartEditing extends ChangeNotifier {
       final now = _sourceNow();
       if (now == null) return close();
       _kept = text;
+      // It was of the part as it had been.
+      sketching.cancel();
       _keeping = true;
       m.adopt(now);
       _keeping = false;
@@ -306,13 +401,20 @@ class PartEditing extends ChangeNotifier {
     final quiet = drawing.darkBackground ? 0x5B626E : 0xC6CBD3;
     for (final i in scene.scene.items) {
       final p = i.place;
-      if (p != null && !p.isIn(_place!)) others[p] = quiet;
+      // Behind a sketch the part itself steps back too.
+      if (p != null && (_sketched || !p.isIn(_place!))) {
+        others[p] = quiet;
+      }
     }
     scene.tints = others;
     _mark();
   }
 
   void _mark() {
+    if (_sketched) {
+      _scene!.marks = const [];
+      return;
+    }
     CadSceneMark lines(List<CadVec3> ends, int width) => CadSceneMark(
       lines: ends,
       color: _marked,
@@ -433,19 +535,9 @@ class PartEditing extends ChangeNotifier {
     _mark();
   }
 
-  (Offset, DateTime)? _lastTap;
-
   void _tap(Offset at) {
     final m = _model!;
     if (_place == null) return;
-    final now = DateTime.now();
-    final again = switch (_lastTap) {
-      (final from, final since) =>
-        now.difference(since) < kDoubleTapTimeout &&
-            (from - at).distance < kDoubleTapSlop,
-      null => false,
-    };
-    _lastTap = again ? null : (at, now);
     final edge = _edgeAt(at, _reach);
     if (_tool case final tool?) {
       if (edge != null) _useOn(tool, edge);
@@ -462,11 +554,13 @@ class PartEditing extends ChangeNotifier {
       if (m.stepNear(_inPart(hit!.point)) case final step?) m.step = step;
       return;
     }
-    if (again && place != null) {
-      _openOther(place.path);
-      return;
-    }
     m.step = m.history.steps.first;
+  }
+
+  void _doubleTap(Offset at) {
+    if (_place == null || _tool != null || _edge != null) return;
+    final place = _scene!.pick(at)?.place;
+    if (place != null && !_isOnPart(place)) _openOther(place.path);
   }
 
   /// Picks the edge at [at], or else the step there, for a menu about it. A
@@ -502,7 +596,7 @@ class PartEditing extends ChangeNotifier {
   /// selected step. True when [e] was for this.
   bool handleKey(KeyEvent e) {
     final m = _model;
-    if (m == null || e is KeyUpEvent) return false;
+    if (m == null || _sketched || e is KeyUpEvent) return false;
     final key = e.logicalKey;
     if (key == LogicalKeyboardKey.escape) {
       if (_tool != null) {
@@ -533,6 +627,9 @@ class _EditTool extends CadSceneTool {
 
   @override
   void tap(Offset at) => editing._tap(at);
+
+  @override
+  void doubleTap(Offset at) => editing._doubleTap(at);
 
   @override
   void hover(Offset? at) => editing._hover(at);

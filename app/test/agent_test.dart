@@ -8,6 +8,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/agent/agent_access.dart';
 import 'package:dartcad/src/agent/agent_tools.dart';
+import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/safe_save.dart';
@@ -107,6 +108,15 @@ void main() {
     expect(list['count'], 2);
     expect(list['next_offset'], 1);
   });
+
+  testWidgets('reads notices', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    notify(t.element(find.byType(ViewerPage)), 'One font is missing');
+    await t.pump();
+    expect((await a.call('get_state'))['notices'], ['One font is missing']);
+    await t.pumpWidget(const SizedBox());
+  }, variant: _desktop);
 
   testWidgets('goes on with a command, and says what it wants', (t) async {
     final a = await _Agent.start(t);

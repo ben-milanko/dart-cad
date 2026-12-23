@@ -626,5 +626,18 @@
   "keywordZaxis": "Sumbu Z",
   "keywordFree": "Bebas",
   "keywordView": "Tampilan",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "commandScanSlice": "Iris pindaian",
+  "helpScanSlice": "Iris pindaian 3D menjadi garis, busur, dan lingkaran",
+  "promptScanSlice": "Klik pindaian pada ketinggian yang akan diiris, atau ketik ketinggiannya",
+  "promptScanSliceFrom": "Klik titik yang dilalui irisan tegak",
+  "promptScanSliceTo": "Klik titik kedua untuk irisan tegak",
+  "promptScanThickness": "Ketik tebal lapisan titik, atau tekan Enter untuk otomatis",
+  "promptScanCutting": "Mencari garis dan busur…",
+  "keywordUpright": "Tegak",
+  "keywordLevel": "Mendatar",
+  "keywordThickness": "Tebal",
+  "noteScanNothingCut": "Tidak ada garis di sana. Coba ketinggian atau tempat lain.",
+  "noteScanCut": "{count} garis tepi digambar di layer Scan slice",
+  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja"
 }
