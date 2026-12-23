@@ -4636,7 +4636,7 @@ class GripCommand extends CadCommand {
 
   CadEntity _moved(Offset p) {
     final to = _at + (p - _base);
-    return moveGrip(entity, grip, to.dx, to.dy);
+    return c.withGripAt(entity, grip, to);
   }
 
   void _apply(CadEntity e) {
@@ -4677,7 +4677,7 @@ class GripCommand extends CadCommand {
     final d = _at - center;
     if (v <= 0 || d.distance == 0) return false;
     final to = center + d / d.distance * v;
-    _apply(moveGrip(entity, grip, to.dx, to.dy));
+    _apply(c.withGripAt(entity, grip, to));
     return true;
   }
 
