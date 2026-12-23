@@ -653,5 +653,6 @@
   "importCsv": "Importer un CSV…",
   "exportCsv": "Exporter en CSV…",
   "sheetBendTableColumns": "La première ligne doit nommer les colonnes : Thickness, Radius, Angle et K-factor, Allowance ou Deduction.",
-  "sheetBendTableLine": "La ligne {line} n'est pas un pli."
+  "sheetBendTableLine": "La ligne {line} n'est pas un pli.",
+  "ribbonViews2d": "Vues 2D"
 }

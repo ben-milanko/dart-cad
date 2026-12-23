@@ -2094,6 +2094,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ribbonNavigate => 'Gezin';
 
   @override
+  String get ribbonViews2d => '2B görünüşler';
+
+  @override
   String get ribbonViewports => 'Görünüm pencereleri';
 
   @override

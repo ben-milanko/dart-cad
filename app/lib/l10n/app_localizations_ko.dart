@@ -2048,6 +2048,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ribbonNavigate => '탐색';
 
   @override
+  String get ribbonViews2d => '2D 뷰';
+
+  @override
   String get ribbonViewports => '뷰포트';
 
   @override

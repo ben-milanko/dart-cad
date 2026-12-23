@@ -653,5 +653,6 @@
   "importCsv": "Nhập CSV…",
   "exportCsv": "Xuất CSV…",
   "sheetBendTableColumns": "Dòng đầu phải nêu tên các cột: Thickness, Radius, Angle và K-factor, Allowance hoặc Deduction.",
-  "sheetBendTableLine": "Dòng {line} không phải là đường gấp."
+  "sheetBendTableLine": "Dòng {line} không phải là đường gấp.",
+  "ribbonViews2d": "Hình chiếu 2D"
 }

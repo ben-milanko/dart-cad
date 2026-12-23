@@ -653,5 +653,6 @@
   "importCsv": "استيراد CSV…",
   "exportCsv": "تصدير CSV…",
   "sheetBendTableColumns": "يجب أن يسمّي السطر الأول الأعمدة: Thickness وRadius وAngle وK-factor أو Allowance أو Deduction.",
-  "sheetBendTableLine": "السطر {line} ليس ثنية."
+  "sheetBendTableLine": "السطر {line} ليس ثنية.",
+  "ribbonViews2d": "مساقط ثنائية الأبعاد"
 }

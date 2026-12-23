@@ -2684,6 +2684,10 @@
   "@ribbonNavigate": {
     "description": "Ribbon group with zoom, pan and orbit."
   },
+  "ribbonViews2d": "2D views",
+  "@ribbonViews2d": {
+    "description": "Ribbon group with the tools that draw 3D parts as 2D views."
+  },
   "ribbonViewports": "Viewports",
   "@ribbonViewports": {
     "description": "Ribbon group with the tools for viewports on a layout."

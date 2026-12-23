@@ -2096,6 +2096,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ribbonNavigate => 'नेविगेट';
 
   @override
+  String get ribbonViews2d => '2D दृश्य';
+
+  @override
   String get ribbonViewports => 'व्यूपोर्ट';
 
   @override

@@ -2130,6 +2130,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ribbonNavigate => 'Навігація';
 
   @override
+  String get ribbonViews2d => '2D-вигляди';
+
+  @override
   String get ribbonViewports => 'Видові екрани';
 
   @override

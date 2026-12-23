@@ -2046,6 +2046,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ribbonNavigate => 'ナビゲーション';
 
   @override
+  String get ribbonViews2d => '2D ビュー';
+
+  @override
   String get ribbonViewports => 'ビューポート';
 
   @override

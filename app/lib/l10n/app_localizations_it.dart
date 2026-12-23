@@ -2104,6 +2104,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ribbonNavigate => 'Naviga';
 
   @override
+  String get ribbonViews2d => 'Viste 2D';
+
+  @override
   String get ribbonViewports => 'Finestre';
 
   @override

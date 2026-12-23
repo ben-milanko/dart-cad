@@ -653,5 +653,6 @@
   "importCsv": "Importar CSV…",
   "exportCsv": "Exportar CSV…",
   "sheetBendTableColumns": "A primeira linha deve nomear as colunas: Thickness, Radius, Angle e K-factor, Allowance ou Deduction.",
-  "sheetBendTableLine": "A linha {line} não é uma dobra."
+  "sheetBendTableLine": "A linha {line} não é uma dobra.",
+  "ribbonViews2d": "Vistas 2D"
 }

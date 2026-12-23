@@ -2088,6 +2088,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get ribbonNavigate => 'Navigasi';
 
   @override
+  String get ribbonViews2d => 'Tampak 2D';
+
+  @override
   String get ribbonViewports => 'Viewport';
 
   @override
