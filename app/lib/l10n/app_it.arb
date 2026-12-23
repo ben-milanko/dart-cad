@@ -634,5 +634,11 @@
   "paperDiameter": "Diametro",
   "paperRadius": "Raggio",
   "paperSizeHelp": "Fai clic su una linea e inserisci la sua lunghezza reale per impostare la scala.",
-  "paperNoLines": "Nessuna linea trovata. Prova a cambiare l'oscurità del bordo."
+  "paperNoLines": "Nessuna linea trovata. Prova a cambiare l'oscurità del bordo.",
+  "sheetAddStiffener": "Irrigidimento",
+  "sheetStiffener": "Irrigidimento {number}",
+  "sheetAlongBend": "Distanza lungo la piega",
+  "sheetStiffenerLength": "Lunghezza di ogni lato",
+  "ribbonModify3d": "Modifica in 3D",
+  "ribbonRotateAxis": "Ruota attorno a una retta"
 }

@@ -2101,4 +2101,99 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Entre superfícies $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Mover objetos em qualquer direção, também para cima e para baixo';
+
+  @override
+  String get helpRotate3d =>
+      'Rotacionar objetos em torno de um eixo que passa por um ponto';
+
+  @override
+  String get helpRotateAxis =>
+      'Rotacionar objetos em torno de qualquer reta no espaço';
+
+  @override
+  String get helpScale3d =>
+      'Dimensionar objetos em relação a um ponto no espaço';
+
+  @override
+  String get helpMirror3d => 'Espelhar objetos em qualquer plano';
+
+  @override
+  String get helpArray3d =>
+      'Copiar objetos em linhas, colunas e níveis, ou em torno de um eixo';
+
+  @override
+  String get promptAxisThrough => 'Especifique um ponto no eixo';
+
+  @override
+  String get promptAxisCurve => 'Selecione uma linha, círculo ou arco';
+
+  @override
+  String get promptAxisDirection => 'Especifique a direção do eixo';
+
+  @override
+  String get promptAngleOrStart =>
+      'Especifique o ângulo de rotação ou o ponto inicial';
+
+  @override
+  String get promptPlaneFirst =>
+      'Especifique o primeiro ponto do plano de espelhamento';
+
+  @override
+  String get promptPlaneSecond =>
+      'Especifique o segundo ponto do plano de espelhamento';
+
+  @override
+  String get promptPlaneThird =>
+      'Especifique o terceiro ponto do plano de espelhamento';
+
+  @override
+  String get promptPlaneThrough => 'Especifique um ponto no plano';
+
+  @override
+  String get promptPlaneFacing =>
+      'Especifique um ponto para o qual o plano está voltado';
+
+  @override
+  String get promptPlaneObject =>
+      'Selecione um círculo, arco, polilinha plana ou face';
+
+  @override
+  String get promptArrayType => 'Especifique o tipo de matriz';
+
+  @override
+  String get promptArrayLevels => 'Digite o número de níveis <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Especifique a distância entre níveis';
+
+  @override
+  String get promptArrayTurn => 'Rotacionar as cópias?';
+
+  @override
+  String get noteNoAxis => 'Esse objeto não tem eixo';
+
+  @override
+  String get noteNoPlane => 'Esse objeto não é plano';
+
+  @override
+  String get keywordXaxis => 'Eixo X';
+
+  @override
+  String get keywordYaxis => 'Eixo Y';
+
+  @override
+  String get keywordZaxis => 'Eixo Z';
+
+  @override
+  String get keywordFree => 'Livre';
+
+  @override
+  String get keywordView => 'Vista';
+
+  @override
+  String get keywordPolar => 'Polar';
 }

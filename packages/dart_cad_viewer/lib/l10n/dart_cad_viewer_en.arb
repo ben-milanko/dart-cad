@@ -2709,5 +2709,117 @@
         "type": "String"
       }
     }
+  },
+  "helpMove3d": "Move objects in any direction, up and down too",
+  "@helpMove3d": {
+    "description": "Help for 3DMOVE."
+  },
+  "helpRotate3d": "Rotate objects about an axis through a point",
+  "@helpRotate3d": {
+    "description": "Help for 3DROTATE."
+  },
+  "helpRotateAxis": "Rotate objects about any line in space",
+  "@helpRotateAxis": {
+    "description": "Help for ROTATE3D."
+  },
+  "helpScale3d": "Scale objects about a point in space",
+  "@helpScale3d": {
+    "description": "Help for 3DSCALE."
+  },
+  "helpMirror3d": "Mirror objects in any plane",
+  "@helpMirror3d": {
+    "description": "Help for MIRROR3D."
+  },
+  "helpArray3d": "Copy objects in rows, columns and levels, or around an axis",
+  "@helpArray3d": {
+    "description": "Help for 3DARRAY."
+  },
+  "promptAxisThrough": "Specify a point on the axis",
+  "@promptAxisThrough": {
+    "description": "Command prompt (ROTATE3D), after choosing which way the axis goes."
+  },
+  "promptAxisCurve": "Select a line, circle or arc",
+  "@promptAxisCurve": {
+    "description": "Command prompt (ROTATE3D): the object to take the axis from."
+  },
+  "promptAxisDirection": "Specify the direction of the axis",
+  "@promptAxisDirection": {
+    "description": "Command prompt (3DROTATE), after the base point: a point the axis goes to, or X, Y or Z."
+  },
+  "promptAngleOrStart": "Specify rotation angle or start point",
+  "@promptAngleOrStart": {
+    "description": "Command prompt (3DROTATE): a typed angle, or the first of two points round the axis."
+  },
+  "promptPlaneFirst": "Specify first point on the mirror plane",
+  "@promptPlaneFirst": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneSecond": "Specify second point on the mirror plane",
+  "@promptPlaneSecond": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneThird": "Specify third point on the mirror plane",
+  "@promptPlaneThird": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneThrough": "Specify a point on the plane",
+  "@promptPlaneThrough": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneFacing": "Specify a point the plane faces",
+  "@promptPlaneFacing": {
+    "description": "Command prompt (MIRROR3D): the line to it is square to the plane."
+  },
+  "promptPlaneObject": "Select a circle, arc, flat polyline or face",
+  "@promptPlaneObject": {
+    "description": "Command prompt (MIRROR3D): the object to take the plane from."
+  },
+  "promptArrayType": "Specify the type of array",
+  "@promptArrayType": {
+    "description": "Command prompt (3DARRAY): Rectangular or Polar."
+  },
+  "promptArrayLevels": "Enter number of levels <1>",
+  "@promptArrayLevels": {
+    "description": "Command prompt (3DARRAY): how many times upwards; Enter gives 1."
+  },
+  "promptArrayLevelGap": "Specify the distance between levels",
+  "@promptArrayLevelGap": {
+    "description": "Command prompt (3DARRAY)."
+  },
+  "promptArrayTurn": "Rotate the copies?",
+  "@promptArrayTurn": {
+    "description": "Command prompt (3DARRAY): whether copies round an axis turn with it. Yes or No."
+  },
+  "noteNoAxis": "That has no axis",
+  "@noteNoAxis": {
+    "description": "Said when the object clicked can't give an axis (ROTATE3D)."
+  },
+  "noteNoPlane": "That isn't flat",
+  "@noteNoPlane": {
+    "description": "Said when the object clicked can't give a plane (MIRROR3D)."
+  },
+  "keywordXaxis": "X axis",
+  "@keywordXaxis": {
+    "description": "Command option: along the X axis."
+  },
+  "keywordYaxis": "Y axis",
+  "@keywordYaxis": {
+    "description": "Command option: along the Y axis."
+  },
+  "keywordZaxis": "Z axis",
+  "@keywordZaxis": {
+    "description": "Command option: along the Z axis, up and down."
+  },
+  "keywordFree": "Free",
+  "@keywordFree": {
+    "description": "Command option (3DMOVE): no longer kept to an axis."
+  },
+  "keywordView": "View",
+  "@keywordView": {
+    "description": "Command option: square to the screen, as the drawing is seen now."
+  },
+  "keywordPolar": "Polar",
+  "@keywordPolar": {
+    "description": "Command option (3DARRAY): copies round an axis."
   }
 }

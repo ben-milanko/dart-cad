@@ -2320,4 +2320,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paperNoLines => 'لم يُعثر على خطوط. جرّب تغيير قتامة الحافة.';
+
+  @override
+  String get sheetAddStiffener => 'ضلع تقوية';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'ضلع تقوية $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'المسافة على طول الثنية';
+
+  @override
+  String get sheetStiffenerLength => 'طول كل جانب';
+
+  @override
+  String get ribbonModify3d => 'تعديل ثلاثي الأبعاد';
+
+  @override
+  String get ribbonRotateAxis => 'تدوير حول خط';
 }

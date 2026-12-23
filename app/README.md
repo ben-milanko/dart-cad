@@ -235,14 +235,34 @@ unfolded opens flat with all its bends; leave out its Flatten step to fold it.
 Other programs show the block's faces. DXF files keep the design with them; DGN files can't, so
 there a part is saved to a file of its own.
 
+## Moving and turning in space
+
+In the 3D view the selection has handles: arrows move it along an axis, squares
+between them in a plane, arcs turn it and the square on its own scales it. Drag
+one, or click it and type how far, the angle or the factor.
+
+The commands work on any object, over the plan or with the drawing turned. Points snap
+at their own height, and typed ones can have a height: `10,20,5`, or `@0,0,5`
+for straight up.
+
+- `3DMOVE` moves; choose X, Y or Z to keep to an axis, then click or type how
+  far. `MOVE` and `COPY` also go up and down between points they snap to.
+- `3DROTATE` turns about an axis through a point, `ROTATE3D` about any line: two
+  points, X, Y or Z, the view, or a line, circle or arc.
+- `3DSCALE` scales evenly about a point.
+- `MIRROR3D` mirrors in a plane: three points, XY, YZ or ZX, the view, or
+  something flat.
+- `3DARRAY` copies in rows, columns and levels, or round an axis.
+- `ALIGN` puts up to three points of an object onto three others.
+
 ## Assemblies
 
 Assembly, over the 3D view, opens a panel for putting the 3D parts of a drawing
 together. It works on any solid part placed in model space, also those made in
 nanoCAD.
 
-- Drag (`3DMOVE`) slides a part along the face it is taken by.
-- Fit (`3DALIGN`) brings two parts together: click a face, hole or edge on the
+- Drag slides a part along the face it is taken by.
+- Fit (`ASSEMBLY`) brings two parts together: click a face, hole or edge on the
   part to move, then where it goes on another.
 - Fits stay in the drawing. Moving a part takes what is fitted to it along, and
   so does changing its shape. The list under Fits shows them: click one to

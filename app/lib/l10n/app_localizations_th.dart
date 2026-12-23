@@ -2249,4 +2249,24 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get paperNoLines => 'ไม่พบเส้น ลองปรับความเข้มของขอบ';
+
+  @override
+  String get sheetAddStiffener => 'ครีบเสริมแรง';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'ครีบเสริมแรง $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'ระยะตามแนวพับ';
+
+  @override
+  String get sheetStiffenerLength => 'ความยาวแต่ละด้าน';
+
+  @override
+  String get ribbonModify3d => 'แก้ไขแบบ 3 มิติ';
+
+  @override
+  String get ribbonRotateAxis => 'หมุนรอบเส้นตรง';
 }

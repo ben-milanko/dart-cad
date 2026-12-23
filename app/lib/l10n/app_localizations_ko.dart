@@ -2230,4 +2230,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paperNoLines => '선을 찾지 못했습니다. 가장자리 어둡기를 바꿔 보세요.';
+
+  @override
+  String get sheetAddStiffener => '보강 리브';
+
+  @override
+  String sheetStiffener(int number) {
+    return '보강 리브 $number';
+  }
+
+  @override
+  String get sheetAlongBend => '굽힘을 따른 거리';
+
+  @override
+  String get sheetStiffenerLength => '각 변의 길이';
+
+  @override
+  String get ribbonModify3d => '3D 수정';
+
+  @override
+  String get ribbonRotateAxis => '선을 축으로 회전';
 }

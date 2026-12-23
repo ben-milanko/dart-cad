@@ -2933,5 +2933,34 @@
   "paperNoLines": "No lines were found. Try the edge darkness.",
   "@paperNoLines": {
     "description": "Message when no lines are found"
+  },
+  "sheetAddStiffener": "Stiffener",
+  "@sheetAddStiffener": {
+    "description": "Sheet metal tool: presses a rib into the selected bend, from one side of it to the other, to keep it from opening."
+  },
+  "sheetStiffener": "Stiffener {number}",
+  "@sheetStiffener": {
+    "description": "List entry: a stiffener, a rib pressed into a bend.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAlongBend": "Distance along bend",
+  "@sheetAlongBend": {
+    "description": "Number field: where the middle of a stiffener is along its bend."
+  },
+  "sheetStiffenerLength": "Length of each side",
+  "@sheetStiffenerLength": {
+    "description": "Number field: how far a stiffener reaches along both sides of its bend, measured inside from the corner."
+  },
+  "ribbonModify3d": "Modify in 3D",
+  "@ribbonModify3d": {
+    "description": "Ribbon group that moves, turns, scales, mirrors and copies objects in space."
+  },
+  "ribbonRotateAxis": "Rotate about line",
+  "@ribbonRotateAxis": {
+    "description": "Ribbon button (ROTATE3D): turns objects about any line in space."
   }
 }

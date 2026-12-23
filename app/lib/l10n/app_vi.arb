@@ -634,5 +634,11 @@
   "paperDiameter": "Đường kính",
   "paperRadius": "Bán kính",
   "paperSizeHelp": "Nhấp vào một đường và nhập chiều dài thật để đặt tỷ lệ.",
-  "paperNoLines": "Không tìm thấy đường nào. Hãy đổi độ tối của cạnh."
+  "paperNoLines": "Không tìm thấy đường nào. Hãy đổi độ tối của cạnh.",
+  "sheetAddStiffener": "Gân tăng cứng",
+  "sheetStiffener": "Gân tăng cứng {number}",
+  "sheetAlongBend": "Khoảng cách dọc đường gấp",
+  "sheetStiffenerLength": "Chiều dài mỗi cạnh",
+  "ribbonModify3d": "Sửa đổi 3D",
+  "ribbonRotateAxis": "Xoay quanh đường thẳng"
 }

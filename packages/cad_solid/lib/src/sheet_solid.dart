@@ -53,7 +53,12 @@ Solid solidOfSheetMetal(SheetMetalPart part) {
       }
       pieces.add(out);
     }
-    if (cut == null) return _joined(pieces, part);
+    if (cut == null) {
+      return cutSheetSolid(
+        part,
+        ribSheetSolid(part, folded, _joined(pieces, part)),
+      );
+    }
     cuts.add(cut);
   }
 }
@@ -82,7 +87,7 @@ Solid _joined(List<Solid> pieces, SheetMetalPart part) {
     }
   }
   if (pieces.length > 1 && selfCrossing(out) != null) throw _runInto;
-  return cutSheetSolid(part, out);
+  return out;
 }
 
 /// The end of a bend, where the piece beyond starts. Lists have the

@@ -84,7 +84,7 @@ List<CadEntity>? transformAffine(CadEntity e, CadMatrix m) {
         CadSpline() ||
         CadMText() ||
         CadViewport():
-      return [transformEntity(e, m)];
+      return [transformEntity(e, m, textUp: true)];
   }
 }
 
@@ -271,7 +271,7 @@ List<CadEntity> _polyline(CadPolyline e, CadMatrix m) {
 
 CadText _text(CadText t, CadMatrix m) {
   // Takes care of the position, direction and staying readable.
-  final placed = transformEntity(t, m) as CadText;
+  final placed = transformEntity(t, m, textUp: true) as CadText;
   final o = m * CadMatrix.ocs(t.normal);
   final c = math.cos(t.rotation), s = math.sin(t.rotation);
   final along = o.mapVector(CadVec3(c, s)), up = o.mapVector(CadVec3(-s, c));

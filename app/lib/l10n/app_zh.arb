@@ -634,5 +634,11 @@
   "paperDiameter": "直径",
   "paperRadius": "半径",
   "paperSizeHelp": "单击一条线并输入其真实长度以设定比例。",
-  "paperNoLines": "未找到线条。请尝试调整边缘深浅。"
+  "paperNoLines": "未找到线条。请尝试调整边缘深浅。",
+  "sheetAddStiffener": "加强筋",
+  "sheetStiffener": "加强筋 {number}",
+  "sheetAlongBend": "沿折弯的距离",
+  "sheetStiffenerLength": "每侧长度",
+  "ribbonModify3d": "三维修改",
+  "ribbonRotateAxis": "绕直线旋转"
 }

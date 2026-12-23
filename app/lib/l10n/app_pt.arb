@@ -634,5 +634,11 @@
   "paperDiameter": "Diâmetro",
   "paperRadius": "Raio",
   "paperSizeHelp": "Clique em uma linha e digite o comprimento real para definir a escala.",
-  "paperNoLines": "Nenhuma linha foi encontrada. Tente mudar a escuridão da borda."
+  "paperNoLines": "Nenhuma linha foi encontrada. Tente mudar a escuridão da borda.",
+  "sheetAddStiffener": "Reforço",
+  "sheetStiffener": "Reforço {number}",
+  "sheetAlongBend": "Distância ao longo da dobra",
+  "sheetStiffenerLength": "Comprimento de cada lado",
+  "ribbonModify3d": "Modificar em 3D",
+  "ribbonRotateAxis": "Rotacionar em torno de reta"
 }

@@ -5,9 +5,9 @@ import 'package:cad_model/cad_model.dart';
 
 import 'viewport.dart';
 
-/// Transforms for the edit commands. All are similarity transforms in the
-/// XY plane (translation, rotation, uniform scale, mirror), which is what
-/// keeps circles circular and lets every entity type follow exactly.
+/// Transforms for the edit commands. All are similarity transforms
+/// (translation, rotation, uniform scale, mirror), which is what keeps
+/// circles circular and lets every entity type follow exactly.
 abstract final class CadTransforms {
   static CadMatrix move(double dx, double dy) => CadMatrix.translation(dx, dy);
 
@@ -31,7 +31,72 @@ abstract final class CadTransforms {
         CadMatrix(c, s, 0, 0, s, -c, 0, 0, 0, 0, 1, 0) *
         CadMatrix.translation(-x0, -y0);
   }
+
+  /// Rotation by [radians] about the line through [at] along [axis],
+  /// anticlockwise seen from where [axis] points.
+  static CadMatrix turn(CadVec3 at, CadVec3 axis, double radians) {
+    final u = axis.normalized();
+    final c = math.cos(radians), s = math.sin(radians), k = 1 - c;
+    return about(
+      at,
+      CadMatrix(
+        c + u.x * u.x * k,
+        u.x * u.y * k - u.z * s,
+        u.x * u.z * k + u.y * s,
+        0,
+        u.y * u.x * k + u.z * s,
+        c + u.y * u.y * k,
+        u.y * u.z * k - u.x * s,
+        0,
+        u.z * u.x * k - u.y * s,
+        u.z * u.y * k + u.x * s,
+        c + u.z * u.z * k,
+        0,
+      ),
+    );
+  }
+
+  /// Uniform scale by [factor] about [at].
+  static CadMatrix resize(CadVec3 at, double factor) =>
+      about(at, CadMatrix.scale(factor, factor, factor));
+
+  /// Reflection in the plane through [at] with the normal [normal].
+  static CadMatrix reflect(CadVec3 at, CadVec3 normal) {
+    final n = normal.normalized();
+    return about(
+      at,
+      CadMatrix(
+        1 - 2 * n.x * n.x,
+        -2 * n.x * n.y,
+        -2 * n.x * n.z,
+        0,
+        -2 * n.y * n.x,
+        1 - 2 * n.y * n.y,
+        -2 * n.y * n.z,
+        0,
+        -2 * n.z * n.x,
+        -2 * n.z * n.y,
+        1 - 2 * n.z * n.z,
+        0,
+      ),
+    );
+  }
+
+  /// [m] with [at] in the place of the origin.
+  static CadMatrix about(CadVec3 at, CadMatrix m) =>
+      CadMatrix.translation(at.x, at.y, at.z) *
+      m *
+      CadMatrix.translation(-at.x, -at.y, -at.z);
 }
+
+/// Whether [m] keeps level things level and the right way up.
+bool _level(CadMatrix m) =>
+    m.c == 0 && m.f == 0 && m.g == 0 && m.h == 0 && m.i > 0;
+
+/// How much [m] scales, and whether it mirrors.
+({double s, bool mirror}) _size(CadMatrix m) => _level(m)
+    ? (s: m.planarScale, mirror: m.mirrors)
+    : (s: m.spatialScale, mirror: m.determinant < 0);
 
 /// The 2D linear part of [m] as scale, rotation and whether it mirrors:
 /// `L = s · R(theta) · (mirror ? diag(1, -1) : I)`.
@@ -47,13 +112,25 @@ abstract final class CadTransforms {
 CadMatrix _transpose(CadMatrix r) =>
     CadMatrix(r.a, r.d, r.g, 0, r.b, r.e, r.h, 0, r.c, r.f, r.i, 0);
 
+/// The side that something written on a plane facing [normal] is read from
+/// once [m] is applied, and whether it reads as before from there. Mirrored
+/// in its own plane it is read from the other side than its plane faces then.
+///
+/// With [up] never from below.
+(CadVec3, bool) _facing(CadMatrix m, CadVec3 normal, bool up) {
+  final n = m.mapVector(normal).normalized();
+  if (up && n.z < 0 && normal.z > 0) return (n * -1, m.determinant < 0);
+  if (m.determinant < 0 && n.dot(normal) < 0) return (n * -1, true);
+  return (_level(m) && normal.isUnitZ ? normal : n, false);
+}
+
 /// [m] expressed in the OCS of [normal] (before) and of the transformed
-/// normal (after), so OCS coordinates can be mapped directly.
-(CadMatrix, CadVec3) _ocsMatrix(CadMatrix m, CadVec3 normal) {
-  if (normal.isUnitZ && m.c == 0 && m.f == 0 && m.g == 0 && m.h == 0) {
+/// normal (after), or of [to], so OCS coordinates can be mapped directly.
+(CadMatrix, CadVec3) _ocsMatrix(CadMatrix m, CadVec3 normal, [CadVec3? to]) {
+  if (normal.isUnitZ && _level(m)) {
     return (m, normal);
   }
-  var n2 = m.mapVector(normal).normalized();
+  var n2 = to ?? m.mapVector(normal).normalized();
   if ((n2.x).abs() < 1e-12 && n2.y.abs() < 1e-12 && n2.z > 0) {
     n2 = CadVec3.unitZ;
   }
@@ -99,10 +176,11 @@ CadPolylineVertex _vertex(
   endWidth: v.endWidth * s,
 );
 
-/// [e] with [m] applied. [m] must be a similarity transform in the XY plane
-/// (see [CadTransforms]); text and MTEXT stay readable when mirrored, as
+/// [e] with [m] applied. [m] must be a similarity transform (see
+/// [CadTransforms]). With [textUp], text that would face down is written to
+/// be read from above instead. Text and MTEXT stay readable when mirrored, as
 /// AutoCAD does with MIRRTEXT off.
-CadEntity transformEntity(CadEntity e, CadMatrix m) {
+CadEntity transformEntity(CadEntity e, CadMatrix m, {bool textUp = false}) {
   final p = e.props;
   switch (e) {
     case CadLine(:final start, :final end):
@@ -155,7 +233,7 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
       :final endParam,
       :final normal,
     ):
-      final mirror = _decompose(m).mirror;
+      final mirror = _size(m).mirror;
       return CadEllipse(
         p,
         center: m.map(center),
@@ -224,31 +302,29 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         closed: e.closed,
       );
     case CadText():
-      return _text(e, m);
+      return _text(e, m, up: textUp);
     case CadMText():
-      final d = _decompose(m);
-      final x0 = _angleOf(e.xAxis);
-      final x1 = _angleOf(m.mapVector(e.xAxis));
+      final (:s, :mirror) = _size(m);
+      final (normal, reads) = _facing(m, e.normal, textUp);
+      // Seen from the other side it is mirrored too.
+      final turned = normal.dot(m.mapVector(e.normal)) < 0;
+      var x = m.mapVector(e.xAxis).normalized();
       var attachment = e.attachment;
-      var dir = x1;
-      if (d.mirror) {
-        final (r, reversed) = _readable(x1, x0);
-        dir = r;
-        if (reversed) {
-          final col = (attachment - 1) % 3;
-          attachment = attachment - col + (2 - col);
-        }
+      if (mirror != turned && !reads && x.dot(e.xAxis) < 0) {
+        x = x * -1;
+        final col = (attachment - 1) % 3;
+        attachment = attachment - col + (2 - col);
       }
       return CadMText(
         p,
         text: e.text,
         position: m.map(e.position),
-        height: e.height * d.s,
-        xAxis: CadVec3(math.cos(dir), math.sin(dir)),
-        width: e.width * d.s,
+        height: e.height * s,
+        xAxis: x,
+        width: e.width * s,
         attachment: attachment,
         style: e.style,
-        normal: e.normal,
+        normal: normal,
       );
     case CadInsert():
       final (mo, n) = _ocsMatrix(m, e.normal);
@@ -266,7 +342,7 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         rows: e.rows,
         columnSpacing: e.columnSpacing * d.s,
         rowSpacing: e.rowSpacing * (d.mirror ? -d.s : d.s),
-        attributes: [for (final a in e.attributes) _text(a, m)],
+        attributes: [for (final a in e.attributes) _text(a, m, up: textUp)],
         normal: n,
         clip: [for (final c in e.clip) mo.map(c)],
       );
@@ -321,7 +397,7 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         vertices: [for (final v in e.vertices) m.map(v)],
         normal: m.mapVector(e.normal).normalized(),
         horizontal: m.mapVector(e.horizontal).normalized(),
-        arrowSize: e.arrowSize * m.planarScale,
+        arrowSize: e.arrowSize * _size(m).s,
       );
     case CadImage():
       return _image(
@@ -345,11 +421,11 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         frame: e.frame,
       );
     case CadMLine():
-      final s = m.planarScale;
+      final (:s, :mirror) = _size(m);
       return copyMLine(
         e,
         // Mirrored, the elements are on the other side of the path.
-        scale: e.scale * (_decompose(m).mirror ? -s : s),
+        scale: e.scale * (mirror ? -s : s),
         normal: m.mapVector(e.normal).normalized(),
         vertices: [
           for (final v in e.vertices)
@@ -373,23 +449,21 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         ],
       );
     case CadTolerance():
-      final s = m.planarScale;
-      final d = _decompose(m);
+      final (:s, :mirror) = _size(m);
       var x = m.mapVector(e.xAxis).normalized();
       var position = m.map(e.position);
-      if (d.mirror) {
-        final (_, reversed) = _readable(_angleOf(x), _angleOf(e.xAxis));
-        if (reversed) {
-          // Reads the other way, so it starts from what was its far end.
-          position = position + x * (e.frameWidth * s);
-          x = x * -1;
-        }
+      final (normal, reads) = _facing(m, e.normal, textUp);
+      if (mirror && !reads && x.dot(e.xAxis) < 0) {
+        // Reads the other way, so it starts from what was its far end.
+        position = position + x * (e.frameWidth * s);
+        x = x * -1;
       }
       return _tolerance(
         e,
         p,
         position: position,
         xAxis: x,
+        normal: normal,
         textHeight: e.textHeight * s,
         gap: e.gap * s,
       );
@@ -454,6 +528,7 @@ CadTolerance _tolerance(
   CadEntityProps p, {
   CadVec3? position,
   CadVec3? xAxis,
+  CadVec3? normal,
   double? textHeight,
   double? gap,
   String? textStyle,
@@ -462,7 +537,7 @@ CadTolerance _tolerance(
   text: e.text,
   position: position ?? e.position,
   xAxis: xAxis ?? e.xAxis,
-  normal: e.normal,
+  normal: normal ?? e.normal,
   style: e.style,
   textHeight: textHeight ?? e.textHeight,
   gap: gap ?? e.gap,
@@ -501,8 +576,8 @@ CadImage _image(
   frame: e.frame,
 );
 
-CadText _text(CadText t, CadMatrix m) {
-  final (mo, n) = _ocsMatrix(m, t.normal);
+CadText _text(CadText t, CadMatrix m, {bool up = false}) {
+  final (mo, n) = _ocsMatrix(m, t.normal, _facing(m, t.normal, up).$1);
   final d = _decompose(mo);
   final dir = CadVec3(math.cos(t.rotation), math.sin(t.rotation));
   final mapped = _angleOf(mo.mapVector(dir));
@@ -511,9 +586,9 @@ CadText _text(CadText t, CadMatrix m) {
   var position = mo.map(t.position);
   var align = t.alignPoint == null ? null : mo.map(t.alignPoint!);
   if (d.mirror) {
-    final (r, reversed) = _readable(mapped, t.rotation);
-    rotation = r;
-    if (reversed) {
+    final before = CadMatrix.ocs(t.normal).mapVector(dir);
+    if (before.dot(m.mapVector(before)) < 0) {
+      rotation = _norm(mapped + math.pi);
       switch (h) {
         case CadTextHAlign.left:
           // Anchor the end that sat at the insertion point.

@@ -2092,4 +2092,94 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Tussen de vlakken $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Objecten in elke richting verplaatsen, ook omhoog en omlaag';
+
+  @override
+  String get helpRotate3d => 'Objecten roteren om een as door een punt';
+
+  @override
+  String get helpRotateAxis =>
+      'Objecten roteren om een willekeurige lijn in de ruimte';
+
+  @override
+  String get helpScale3d =>
+      'Objecten schalen ten opzichte van een punt in de ruimte';
+
+  @override
+  String get helpMirror3d => 'Objecten spiegelen in een willekeurig vlak';
+
+  @override
+  String get helpArray3d =>
+      'Objecten kopiëren in rijen, kolommen en niveaus, of rond een as';
+
+  @override
+  String get promptAxisThrough => 'Geef een punt op de as op';
+
+  @override
+  String get promptAxisCurve => 'Selecteer een lijn, cirkel of boog';
+
+  @override
+  String get promptAxisDirection => 'Geef de richting van de as op';
+
+  @override
+  String get promptAngleOrStart => 'Geef rotatiehoek of beginpunt op';
+
+  @override
+  String get promptPlaneFirst => 'Geef eerste punt op het spiegelvlak op';
+
+  @override
+  String get promptPlaneSecond => 'Geef tweede punt op het spiegelvlak op';
+
+  @override
+  String get promptPlaneThird => 'Geef derde punt op het spiegelvlak op';
+
+  @override
+  String get promptPlaneThrough => 'Geef een punt op het vlak op';
+
+  @override
+  String get promptPlaneFacing =>
+      'Geef een punt op waar het vlak naartoe wijst';
+
+  @override
+  String get promptPlaneObject =>
+      'Selecteer een cirkel, boog, vlakke polylijn of vlak';
+
+  @override
+  String get promptArrayType => 'Geef het type reeks op';
+
+  @override
+  String get promptArrayLevels => 'Voer aantal niveaus in <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Geef de afstand tussen niveaus op';
+
+  @override
+  String get promptArrayTurn => 'Kopieën meedraaien?';
+
+  @override
+  String get noteNoAxis => 'Dat heeft geen as';
+
+  @override
+  String get noteNoPlane => 'Dat is niet vlak';
+
+  @override
+  String get keywordXaxis => 'X-as';
+
+  @override
+  String get keywordYaxis => 'Y-as';
+
+  @override
+  String get keywordZaxis => 'Z-as';
+
+  @override
+  String get keywordFree => 'Vrij';
+
+  @override
+  String get keywordView => 'Aanzicht';
+
+  @override
+  String get keywordPolar => 'Polair';
 }

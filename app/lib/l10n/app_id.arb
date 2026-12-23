@@ -634,5 +634,11 @@
   "paperDiameter": "Diameter",
   "paperRadius": "Radius",
   "paperSizeHelp": "Klik sebuah garis dan masukkan panjang sebenarnya untuk menentukan skala.",
-  "paperNoLines": "Tidak ada garis yang ditemukan. Coba ubah kegelapan tepi."
+  "paperNoLines": "Tidak ada garis yang ditemukan. Coba ubah kegelapan tepi.",
+  "sheetAddStiffener": "Penguat",
+  "sheetStiffener": "Penguat {number}",
+  "sheetAlongBend": "Jarak sepanjang tekukan",
+  "sheetStiffenerLength": "Panjang tiap sisi",
+  "ribbonModify3d": "Ubah dalam 3D",
+  "ribbonRotateAxis": "Putar terhadap garis"
 }
