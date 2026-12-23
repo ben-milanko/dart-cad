@@ -264,6 +264,45 @@ void main() {
     expect(row.toSet().length, greaterThan(10));
   });
 
+  test('parts look like what they are made of, in the realistic style', () {
+    final d = CadDrawing(
+      blocks: {'A': _plate('A', 60, 0)},
+      modelSpace: const [CadInsert(_red, block: 'A', position: CadVec3.zero)],
+    );
+    final s = CadScene.of(d);
+    int at(
+      CadMaterial? m, {
+      CadViewStyle style = CadViewStyle.realistic,
+      bool selected = false,
+      int? tint,
+    }) => _rgb(
+      CadSceneRenderer(s).render(
+        _above(s),
+        100,
+        100,
+        style: style,
+        materials: [for (final _ in s.items) m],
+        selected: selected ? (Uint8List(8)..fillRange(0, 8, 255)) : null,
+        tints: tint == null
+            ? null
+            : (Int32List(s.items.length)..fillRange(0, s.items.length, tint)),
+      ),
+      30,
+      70,
+    );
+    const blue = CadMaterial(color: 0x0000FF);
+    expect(at(null) >> 16, greaterThan(at(null) & 255));
+    expect(at(blue) >> 16, lessThan(at(blue) & 255));
+    // Without a colour it is its own, thrown back otherwise.
+    const matte = CadMaterial(finish: CadFinish.matte);
+    expect(at(matte), isNot(at(null)));
+    // Not in other styles, nor on what is selected or marked.
+    const shaded = CadViewStyle.shaded;
+    expect(at(blue, style: shaded), at(null, style: shaded));
+    expect(at(blue, selected: true), at(null, selected: true));
+    expect(at(blue, tint: 0x00FF00), at(null, tint: 0x00FF00));
+  });
+
   test('areas have holes, lie at their height and let through', () {
     List<CadPolylineVertex> square(double a, double b) => [
       CadPolylineVertex(a, a),

@@ -179,7 +179,11 @@ void main() {
         double? eye,
         bool select = false,
         List<CadSceneMark> marks = const [],
+        CadMaterial? material,
       }) async {
+        final materials = material == null
+            ? null
+            : [for (final _ in scene.items) material];
         final a = plain.render(
           _view(scene, 2),
           _w * 2,
@@ -188,6 +192,7 @@ void main() {
           eye: eye == null ? null : eye * 2,
           selected: select ? selected : null,
           marks: marks,
+          materials: materials,
           lineWidth: 2,
         );
         final small = CadSceneRenderer.halved(a.pixels, _w, _h);
@@ -197,11 +202,12 @@ void main() {
             view: _view(scene, 1),
             width: _w,
             height: _h,
-            look: select,
+            look: (select, material),
             style: style,
             eye: eye,
             selected: select ? selected : null,
             marks: marks,
+            materials: materials,
           ),
         );
         final b = (await image.toByteData())!;
@@ -209,6 +215,7 @@ void main() {
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
           File(
             '$dir/${style.name}${eye == null ? '' : '-eye'}'
+            '${material == null ? '' : '-${material.finish.name}'}'
             '${select ? '-selected' : ''}${marks.isEmpty ? '' : '-marks'}.png',
           ).writeAsBytesSync(png!.buffer.asUint8List());
         }
@@ -231,6 +238,18 @@ void main() {
           lessThan(most),
           reason: '${style.name} in perspective',
         );
+      }
+      for (final finish in CadFinish.values) {
+        for (final color in [null, 0xC9A84A]) {
+          expect(
+            await compare(
+              CadViewStyle.realistic,
+              material: CadMaterial(color: color, finish: finish),
+            ),
+            lessThan(0.7),
+            reason: finish.name,
+          );
+        }
       }
       const style = CadViewStyle.shadedWithEdges;
       expect(await compare(style, select: true), lessThan(0.7));

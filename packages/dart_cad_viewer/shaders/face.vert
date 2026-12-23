@@ -20,11 +20,15 @@ in vec3 normal;
 in vec3 flat_normal;
 // How much further back than others it goes.
 in float back;
-// 0xRRGGBB as a number, and how solid; 0 to leave it out.
+// 0xRRGGBB as a number, then how solid; 0 to leave it out. To that is added
+// twice the number of the CadFinish.
 in vec2 paint;
 
 out vec4 v_color;
 out float v_light;
+// How bright its shine is, where that starts, how much darker it gets away
+// from the light, and how much of its own colour the shine has.
+out vec4 v_finish;
 // What the fragment shader needs of the frame comes from here, so that they
 // don't share a uniform.
 out vec4 v_paper;
@@ -32,7 +36,15 @@ out vec4 v_paper;
 void main() {
   v_paper = frame.paper;
   bool glass = frame.depth.w > 0.5;
-  if (paint.y <= 0.0 || glass != (paint.y < 0.999)) {
+  float finish = floor(paint.y / 2.0);
+  float solid = paint.y - 2.0 * finish;
+  // As CadFinish has them.
+  v_finish = finish < 0.5   ? vec4(110.0 / 255.0, 0.72, 0.0, 0.0)
+             : finish < 1.5 ? vec4(0.04, 0.6, 0.0, 0.0)
+             : finish < 2.5 ? vec4(0.7, 0.88, 0.0, 0.0)
+             : finish < 3.5 ? vec4(0.5, 0.5, 0.3, 0.4)
+                            : vec4(1.0, 0.78, 0.7, 0.4);
+  if (solid <= 0.0 || glass != (solid < 0.999)) {
     gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
     v_color = vec4(0.0);
     v_light = 0.0;
@@ -60,5 +72,5 @@ void main() {
   v_color = vec4(floor(paint.x / 65536.0), floor(mod(paint.x / 256.0, 256.0)),
                  mod(paint.x, 256.0), 0.0) /
             255.0;
-  v_color.a = paint.y;
+  v_color.a = solid;
 }

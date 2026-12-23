@@ -630,7 +630,18 @@ class _Shape {
         final alpha = style.isLit
             ? (p.opacity * 256 * style.faceOpacity) ~/ CadOpacity.opaque
             : 256;
-        fill(faces, f0 * 3, f1 * 3, color(true), alpha / 256);
+        final own = !chosen && (tints == null || tints[i] < 0);
+        final m = own && style.hasMaterials
+            ? shot.materials?.elementAt(i)
+            : null;
+        // The finish is in front of how solid it is, see face.vert.
+        fill(
+          faces,
+          f0 * 3,
+          f1 * 3,
+          m?.color ?? color(true),
+          alpha / 256 + 2 * (m?.finish ?? CadFinish.plain).index,
+        );
         if (alpha < 256) {
           for (var t = f0; t < f1; t++) {
             glass.add(t);
