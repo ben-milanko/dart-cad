@@ -59,9 +59,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => '此图形有尚未保存的更改。';
-
-  @override
   String get discard => '放弃';
 
   @override
@@ -207,9 +204,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get layersTab => '图层';
-
-  @override
-  String get closeDrawing => '关闭图形';
 
   @override
   String get zoomOut => '缩小（−）';
@@ -1695,6 +1689,78 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => '请先选择一个视口。';
+
+  @override
+  String get closeTab => '关闭标签页';
+
+  @override
+  String get closeOtherTabs => '关闭其他';
+
+  @override
+  String get closeTabsToRight => '关闭右侧标签页';
+
+  @override
+  String get closeAllTabs => '全部关闭';
+
+  @override
+  String get sortTabsByName => '按名称排序标签页';
+
+  @override
+  String get viewAllTabs => '查看所有标签页';
+
+  @override
+  String get openTabs => '打开的标签页';
+
+  @override
+  String get tabs => '标签页';
+
+  @override
+  String get selectTabs => '选择标签页';
+
+  @override
+  String get searchTabs => '搜索标签页';
+
+  @override
+  String get clearTabSearch => '清除搜索';
+
+  @override
+  String get noMatchingTabs => '没有匹配的标签页';
+
+  @override
+  String get closeSelectedTabs => '关闭所选';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString 个已打开';
+  }
+
+  @override
+  String get saveCopies => '保存副本';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个文档有未保存的更改。',
+      one: '一个文档有未保存的更改。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => '在文件夹中显示';
+
+  @override
+  String get couldNotShowInFolder => '无法在文件夹中显示该文件。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1746,9 +1812,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String discardBody(String name) {
     return '$name 有尚未儲存的變更。';
   }
-
-  @override
-  String get discardBodyUntitled => '此圖面有尚未儲存的變更。';
 
   @override
   String get discard => '捨棄';
@@ -1896,9 +1959,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get layersTab => '圖層';
-
-  @override
-  String get closeDrawing => '關閉圖面';
 
   @override
   String get zoomOut => '縮小（−）';
@@ -3384,4 +3444,76 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get styleNeedsViewport => '請先選取一個視埠。';
+
+  @override
+  String get closeTab => '關閉分頁';
+
+  @override
+  String get closeOtherTabs => '關閉其他';
+
+  @override
+  String get closeTabsToRight => '關閉右側分頁';
+
+  @override
+  String get closeAllTabs => '全部關閉';
+
+  @override
+  String get sortTabsByName => '依名稱排序分頁';
+
+  @override
+  String get viewAllTabs => '檢視所有分頁';
+
+  @override
+  String get openTabs => '開啟的分頁';
+
+  @override
+  String get tabs => '分頁';
+
+  @override
+  String get selectTabs => '選取分頁';
+
+  @override
+  String get searchTabs => '搜尋分頁';
+
+  @override
+  String get clearTabSearch => '清除搜尋';
+
+  @override
+  String get noMatchingTabs => '沒有相符的分頁';
+
+  @override
+  String get closeSelectedTabs => '關閉所選';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已開啟 $countString 個';
+  }
+
+  @override
+  String get saveCopies => '儲存副本';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $countString 份文件有未儲存的變更。',
+      one: '有一份文件有未儲存的變更。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => '在資料夾中顯示';
+
+  @override
+  String get couldNotShowInFolder => '無法在資料夾中顯示該檔案。';
 }

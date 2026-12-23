@@ -60,10 +60,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Diese Zeichnung enthält nicht gespeicherte Änderungen.';
-
-  @override
   String get discard => 'Verwerfen';
 
   @override
@@ -214,9 +210,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get layersTab => 'Layer';
-
-  @override
-  String get closeDrawing => 'Zeichnung schließen';
 
   @override
   String get zoomOut => 'Verkleinern (−)';
@@ -1748,4 +1741,77 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Wählen Sie zuerst ein Ansichtsfenster aus.';
+
+  @override
+  String get closeTab => 'Tab schließen';
+
+  @override
+  String get closeOtherTabs => 'Andere schließen';
+
+  @override
+  String get closeTabsToRight => 'Tabs rechts schließen';
+
+  @override
+  String get closeAllTabs => 'Alle schließen';
+
+  @override
+  String get sortTabsByName => 'Tabs nach Name sortieren';
+
+  @override
+  String get viewAllTabs => 'Alle Tabs anzeigen';
+
+  @override
+  String get openTabs => 'Offene Tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Tabs auswählen';
+
+  @override
+  String get searchTabs => 'Tabs durchsuchen';
+
+  @override
+  String get clearTabSearch => 'Suche löschen';
+
+  @override
+  String get noMatchingTabs => 'Keine passenden Tabs';
+
+  @override
+  String get closeSelectedTabs => 'Auswahl schließen';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString offen';
+  }
+
+  @override
+  String get saveCopies => 'Kopien speichern';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Dokumente haben nicht gespeicherte Änderungen.',
+      one: 'Ein Dokument hat nicht gespeicherte Änderungen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Im Ordner anzeigen';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Die Datei konnte nicht in ihrem Ordner angezeigt werden.';
 }
