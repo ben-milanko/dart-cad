@@ -187,6 +187,7 @@ enum CadGlyph {
   // Sketches.
   sketch,
   coincident,
+  midpoint,
   horizontal,
   vertical,
   parallel,

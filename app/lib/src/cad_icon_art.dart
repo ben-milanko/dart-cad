@@ -1091,6 +1091,12 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([4, 27, 16, 16, 28, 27])
         ..circle(16, 16, 4.5, _orange)
         ..disc(16, 16, 2, _orange);
+    case CadGlyph.midpoint:
+      p
+        ..line([3, 21, 29, 21], _blue, 3)
+        ..line([3, 16, 3, 26], _soft)
+        ..line([29, 16, 29, 26], _soft)
+        ..fill([16, 8, 23, 21, 9, 21], _orange);
     case CadGlyph.horizontal:
       p
         ..line([4, 11, 28, 11], _blue, 3)

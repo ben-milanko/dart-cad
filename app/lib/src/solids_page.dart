@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'cad_icons.dart';
 import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
@@ -19,6 +20,24 @@ import 'workshop_drawing.dart';
 
 /// Extension of a saved set of solids.
 const solidsExtension = 'dcsolid';
+
+CadGlyph _kindGlyph(SolidKind kind) => switch (kind) {
+  SolidKind.box => CadGlyph.box,
+  SolidKind.wedge => CadGlyph.wedge,
+  SolidKind.cylinder => CadGlyph.cylinder,
+  SolidKind.cone => CadGlyph.cone,
+  SolidKind.sphere => CadGlyph.sphere,
+  SolidKind.torus => CadGlyph.torus,
+  SolidKind.extrusion => CadGlyph.extrude,
+  SolidKind.revolution => CadGlyph.revolve,
+  SolidKind.sweep => CadGlyph.sweep,
+  SolidKind.loft => CadGlyph.loft,
+  SolidKind.union => CadGlyph.union,
+  SolidKind.subtraction => CadGlyph.subtract,
+  SolidKind.intersection => CadGlyph.intersect,
+  SolidKind.fillet => CadGlyph.filletEdge,
+  SolidKind.chamfer => CadGlyph.chamferEdge,
+};
 
 String _kindName(BuildContext context, SolidKind kind) {
   final l = appL10n(context);
@@ -408,7 +427,11 @@ List<Widget> _solidItems(
     return [
       for (final kind in SolidKind.values)
         if (!kind.hasOutline && !kind.hasParts)
-          CadMenuItem(_kindName(context, kind), () => m.add(kind)),
+          CadMenuItem(
+            _kindName(context, kind),
+            () => m.add(kind),
+            leading: CadIcon(_kindGlyph(kind)),
+          ),
     ];
   }
   final whole = path.length == 1;
@@ -421,11 +444,16 @@ List<Widget> _solidItems(
         CadMenuItem(
           _kindName(context, kind),
           view.picked.isEmpty ? null : () => m.blend(kind, view.picked),
+          leading: CadIcon(_kindGlyph(kind)),
         ),
     if (whole && m.solids.length > 1)
       for (final kind in SolidKind.values)
         if (kind.operation != null)
-          CadMenuItem(_kindName(context, kind), () => m.pending = kind),
+          CadMenuItem(
+            _kindName(context, kind),
+            () => m.pending = kind,
+            leading: CadIcon(_kindGlyph(kind)),
+          ),
     if (m.canSeparate)
       CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
     CadMenuItem(l.solidDelete, m.deleteSelected, icon: Icons.delete_outline),
@@ -475,11 +503,16 @@ class _Panel extends StatelessWidget {
               children: [
                 for (final kind in SolidKind.values)
                   if (!kind.hasOutline && !kind.hasParts)
-                    OutlinedButton(
+                    OutlinedButton.icon(
                       onPressed: () => m.add(kind),
-                      child: Text(_kindName(context, kind)),
+                      icon: CadIcon(_kindGlyph(kind)),
+                      label: Text(_kindName(context, kind)),
                     ),
-                OutlinedButton(onPressed: onNewSketch, child: Text(l.sketch)),
+                OutlinedButton.icon(
+                  onPressed: onNewSketch,
+                  icon: const CadIcon(CadGlyph.sketch),
+                  label: Text(l.sketch),
+                ),
                 if (sketch != null) ...[
                   FilledButton(
                     onPressed: () => m.extrude(sketch),
@@ -579,11 +612,12 @@ class _Panel extends StatelessWidget {
         runSpacing: 8,
         children: [
           for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
-            OutlinedButton(
+            OutlinedButton.icon(
               onPressed: view.picked.isEmpty
                   ? null
                   : () => m.blend(kind, view.picked),
-              child: Text(_kindName(context, kind)),
+              icon: CadIcon(_kindGlyph(kind)),
+              label: Text(_kindName(context, kind)),
             ),
           if (view.picked.isEmpty)
             Text(
@@ -636,6 +670,8 @@ class _Panel extends StatelessWidget {
           for (final kind in SolidKind.values)
             if (kind.operation != null)
               ChoiceChip(
+                avatar: CadIcon(_kindGlyph(kind)),
+                showCheckmark: false,
                 label: Text(_kindName(context, kind)),
                 selected: m.pending == kind,
                 onSelected: (on) => m.pending = on ? kind : null,
