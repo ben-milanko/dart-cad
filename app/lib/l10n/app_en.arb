@@ -2311,5 +2311,45 @@
   "solidSketchHint": "Draw one or more closed outlines.",
   "@solidSketchHint": {
     "description": "Hint in the empty sketch that a solid is made from"
+  },
+  "dockLeft": "Dock left",
+  "@dockLeft": {
+    "description": "Menu item on a panel's title: docks it to the left side of the window."
+  },
+  "dockRight": "Dock right",
+  "@dockRight": {
+    "description": "Menu item on a panel's title: docks it to the right side of the window."
+  },
+  "dockTop": "Dock at top",
+  "@dockTop": {
+    "description": "Menu item on a panel's title: docks it along the top, below the toolbar."
+  },
+  "dockBottom": "Dock at bottom",
+  "@dockBottom": {
+    "description": "Menu item on a panel's title: docks it along the bottom of the window."
+  },
+  "dockFloat": "Float",
+  "@dockFloat": {
+    "description": "Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing."
+  },
+  "dockCollapse": "Collapse",
+  "@dockCollapse": {
+    "description": "Button and menu item: shrinks a panel to its title."
+  },
+  "dockExpand": "Expand",
+  "@dockExpand": {
+    "description": "Button and menu item: shows a panel again that was shrunk to its title."
+  },
+  "dockReset": "Reset panel layout",
+  "@dockReset": {
+    "description": "Menu item: puts every panel back where it was at first."
+  },
+  "panels": "Panels",
+  "@panels": {
+    "description": "Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide."
+  },
+  "commandLinePanel": "Command line",
+  "@commandLinePanel": {
+    "description": "Name of the panel where commands are typed."
   }
 }

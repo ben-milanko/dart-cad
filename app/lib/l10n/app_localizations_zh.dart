@@ -1743,6 +1743,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidSketchHint => '绘制一个或多个闭合轮廓。';
+
+  @override
+  String get dockLeft => '停靠到左侧';
+
+  @override
+  String get dockRight => '停靠到右侧';
+
+  @override
+  String get dockTop => '停靠到顶部';
+
+  @override
+  String get dockBottom => '停靠到底部';
+
+  @override
+  String get dockFloat => '浮动';
+
+  @override
+  String get dockCollapse => '折叠';
+
+  @override
+  String get dockExpand => '展开';
+
+  @override
+  String get dockReset => '重置面板布局';
+
+  @override
+  String get panels => '面板';
+
+  @override
+  String get commandLinePanel => '命令行';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3480,4 +3510,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSketchHint => '繪製一個或多個封閉輪廓。';
+
+  @override
+  String get dockLeft => '停駐在左側';
+
+  @override
+  String get dockRight => '停駐在右側';
+
+  @override
+  String get dockTop => '停駐在頂端';
+
+  @override
+  String get dockBottom => '停駐在底部';
+
+  @override
+  String get dockFloat => '浮動';
+
+  @override
+  String get dockCollapse => '收合';
+
+  @override
+  String get dockExpand => '展開';
+
+  @override
+  String get dockReset => '重設面板配置';
+
+  @override
+  String get panels => '面板';
+
+  @override
+  String get commandLinePanel => '指令行';
 }

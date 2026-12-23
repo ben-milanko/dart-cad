@@ -1794,4 +1794,34 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Disegna uno o più contorni chiusi.';
+
+  @override
+  String get dockLeft => 'Ancora a sinistra';
+
+  @override
+  String get dockRight => 'Ancora a destra';
+
+  @override
+  String get dockTop => 'Ancora in alto';
+
+  @override
+  String get dockBottom => 'Ancora in basso';
+
+  @override
+  String get dockFloat => 'Rendi mobile';
+
+  @override
+  String get dockCollapse => 'Comprimi';
+
+  @override
+  String get dockExpand => 'Espandi';
+
+  @override
+  String get dockReset => 'Ripristina disposizione pannelli';
+
+  @override
+  String get panels => 'Pannelli';
+
+  @override
+  String get commandLinePanel => 'Riga di comando';
 }

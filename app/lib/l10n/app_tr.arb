@@ -494,5 +494,15 @@
   "solidFaceCut": "Yüzeyden kes",
   "solidPickFace": "Üzerine eskiz çizmek için düz bir yüzeye tıklayın.",
   "solidFaceGone": "Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.",
-  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin."
+  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin.",
+  "dockLeft": "Sola sabitle",
+  "dockRight": "Sağa sabitle",
+  "dockTop": "Üste sabitle",
+  "dockBottom": "Alta sabitle",
+  "dockFloat": "Kayan yap",
+  "dockCollapse": "Daralt",
+  "dockExpand": "Genişlet",
+  "dockReset": "Panel düzenini sıfırla",
+  "panels": "Paneller",
+  "commandLinePanel": "Komut satırı"
 }

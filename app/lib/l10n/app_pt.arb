@@ -494,5 +494,15 @@
   "solidFaceCut": "Cortar da face",
   "solidPickFace": "Clique em uma face plana para esboçar nela.",
   "solidFaceGone": "A face em que isto foi esboçado não existe mais, por isso fica onde estava.",
-  "solidSketchHint": "Desenhe um ou mais contornos fechados."
+  "solidSketchHint": "Desenhe um ou mais contornos fechados.",
+  "dockLeft": "Encaixar à esquerda",
+  "dockRight": "Encaixar à direita",
+  "dockTop": "Encaixar na parte superior",
+  "dockBottom": "Encaixar na parte inferior",
+  "dockFloat": "Tornar flutuante",
+  "dockCollapse": "Recolher",
+  "dockExpand": "Expandir",
+  "dockReset": "Redefinir layout dos painéis",
+  "panels": "Painéis",
+  "commandLinePanel": "Linha de comando"
 }

@@ -1749,4 +1749,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidSketchHint => '닫힌 윤곽선을 하나 이상 그리세요.';
+
+  @override
+  String get dockLeft => '왼쪽에 고정';
+
+  @override
+  String get dockRight => '오른쪽에 고정';
+
+  @override
+  String get dockTop => '위쪽에 고정';
+
+  @override
+  String get dockBottom => '아래쪽에 고정';
+
+  @override
+  String get dockFloat => '부동';
+
+  @override
+  String get dockCollapse => '접기';
+
+  @override
+  String get dockExpand => '펼치기';
+
+  @override
+  String get dockReset => '패널 배치 재설정';
+
+  @override
+  String get panels => '패널';
+
+  @override
+  String get commandLinePanel => '명령행';
 }
