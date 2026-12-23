@@ -34,7 +34,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get supportedFormats =>
-      'DWG R13–2018, DXF, DGN V7 i V8, STEP, SAT, PDF';
+      'DWG R13–2018, DXF, DGN V7 i V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Ostatnie';
@@ -160,7 +160,8 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'To nie jest plik DWG, DXF, DGN, STEP, SAT ani PDF';
+  String get notADrawing =>
+      'To nie jest plik DWG, DXF, DGN, STEP, IGES, SAT ani PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -174,7 +175,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Upuść plik DWG, DXF, DGN, STEP, SAT lub PDF, aby go otworzyć';
+      'Upuść plik DWG, DXF, DGN, STEP, IGES, SAT lub PDF, aby go otworzyć';
 
   @override
   String get info => 'Info';
@@ -2593,10 +2594,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get solidSquareEnd => 'Prostopadle na górze';
 
   @override
-  String get stepAdd => 'Dodaj plik STEP/SAT';
+  String get stepAdd => 'Dodaj plik STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'Pliki STEP/SAT';
+  String get stepFileType => 'Pliki STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Istnieje już blok o tej nazwie.';

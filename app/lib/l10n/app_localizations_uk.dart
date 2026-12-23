@@ -34,7 +34,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get supportedFormats =>
-      'DWG R13–2018, DXF, DGN V7 і V8, STEP, SAT, PDF';
+      'DWG R13–2018, DXF, DGN V7 і V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Нещодавні';
@@ -161,7 +161,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Це не файл DWG, DXF, DGN, STEP, SAT або PDF';
+  String get notADrawing => 'Це не файл DWG, DXF, DGN, STEP, IGES, SAT або PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -175,7 +175,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Перетягніть файл DWG, DXF, DGN, STEP, SAT або PDF, щоб відкрити його';
+      'Перетягніть файл DWG, DXF, DGN, STEP, IGES, SAT або PDF, щоб відкрити його';
 
   @override
   String get info => 'Відомості';
@@ -2598,10 +2598,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get solidSquareEnd => 'Перпендикулярно вгорі';
 
   @override
-  String get stepAdd => 'Додати файл STEP/SAT';
+  String get stepAdd => 'Додати файл STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'Файли STEP/SAT';
+  String get stepFileType => 'Файли STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Блок із такою назвою вже є.';
