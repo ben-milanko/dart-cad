@@ -141,6 +141,7 @@ void expectEntity(CadEntity a, CadEntity b) {
       expect(a.twist, angle(b.twist));
       expect(a.frozenLayers, b.frozenLayers);
       expect(a.on, b.on);
+      expect(a.style, b.style);
       expect(a.boundary == null, b.boundary == null);
       if (b.boundary case final shape?) expectEntity(a.boundary!, shape);
     case (CadHatch a, CadHatch b):

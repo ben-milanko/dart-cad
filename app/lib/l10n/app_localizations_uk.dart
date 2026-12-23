@@ -827,9 +827,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sheetPlaceFlat => 'Вставити розгортку в креслення';
 
   @override
-  String get sheetExportFlat => 'Експорт розгортки (DXF)…';
-
-  @override
   String get sheetExportStl => 'Експорт зігнутої деталі (STL)…';
 
   @override
@@ -1718,4 +1715,55 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Копіювати як текст';
+
+  @override
+  String get lasercutMenu => 'Створити файл лазерного різання…';
+
+  @override
+  String get lasercutFile => 'Файл лазерного різання';
+
+  @override
+  String get lasercutQuantity => 'Кількість';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Пропущено $countString тіла: вони не зігнуті з одного листа.',
+      many: 'Пропущено $countString тіл: вони не зігнуті з одного листа.',
+      few: 'Пропущено $countString тіла: вони не зігнуті з одного листа.',
+      one: 'Пропущено $countString тіло: воно не зігнуте з одного листа.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Тут немає деталі з листового металу для різання. Виберіть деталь або відкрийте креслення, у якому є 3D-деталь.';
+
+  @override
+  String get visualStyle => 'Візуальний стиль';
+
+  @override
+  String get styleRealistic => 'Реалістичний';
+
+  @override
+  String get styleConceptual => 'Концептуальний';
+
+  @override
+  String get styleShadesOfGray => 'Відтінки сірого';
+
+  @override
+  String get styleXRay => 'Рентген';
+
+  @override
+  String get styleSketchy => 'Ескізний';
+
+  @override
+  String get styleNeedsViewport => 'Спершу виберіть видовий екран.';
 }

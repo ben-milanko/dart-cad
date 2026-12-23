@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -12,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'lasercut.dart';
 import 'part_widgets.dart';
 import 'sheet_metal_model.dart';
 import 'sketch_model.dart';
@@ -150,15 +150,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     part: true,
   );
 
-  Future<void> _exportFlat() => _export(
-    () => exportFile(
+  Future<void> _lasercut() => _export(
+    () => makeLasercut(
       context,
-      encodeDxf(
-        _m.flat.toDrawing(units: _m.units, unitsPerMm: unitsPerMm(_m.units)),
-      ),
-      name: '${widget.name}-flat.dxf',
-      label: _l.dxfFileType,
-      mimeType: 'image/vnd.dxf',
+      parts: [LasercutPart(_m.flat, scale: 1 / unitsPerMm(_m.units))],
+      drawing: widget.name,
     ),
   );
 
@@ -276,7 +272,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         const Divider(height: 1),
         PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
-        PartMenuItem(Icons.crop_square, l.sheetExportFlat, _exportFlat),
+        PartMenuItem(Icons.content_cut, l.lasercutMenu, _lasercut),
         PartMenuItem(Icons.view_in_ar, l.sheetExportStl, _exportStl),
       ],
       footer: Row(
@@ -525,12 +521,7 @@ class _Panel extends StatelessWidget {
                 Icons.warning_amber,
                 color: theme.colorScheme.error,
               ),
-              title: Text(switch (p) {
-                FlatPatternProblem.overlap => l.sheetProblemOverlap,
-                FlatPatternProblem.holeOutside => l.sheetProblemHoleOutside,
-                FlatPatternProblem.holeNearBend => l.sheetProblemHoleNearBend,
-                FlatPatternProblem.formNoRoom => l.sheetProblemFormNoRoom,
-              }),
+              title: Text(flatProblemText(l, p)),
             ),
           if (flat.bends.isNotEmpty) ...[
             header(l.sheetBendTable),

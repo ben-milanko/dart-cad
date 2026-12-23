@@ -811,9 +811,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
-  String get sheetExportFlat => 'Export flat pattern (DXF)…';
-
-  @override
   String get sheetExportStl => 'Export folded part (STL)…';
 
   @override
@@ -1248,7 +1245,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get styleWireframe => 'Wireframe';
 
   @override
-  String get styleHidden => 'Hidden line';
+  String get styleHidden => 'Hidden';
 
   @override
   String get styleShaded => 'Shaded';
@@ -1690,6 +1687,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Copy as text';
+
+  @override
+  String get lasercutMenu => 'Make lasercut file…';
+
+  @override
+  String get lasercutFile => 'Lasercut file';
+
+  @override
+  String get lasercutQuantity => 'Quantity';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString solids are left out: they aren\'t bent from one sheet.',
+      one: '1 solid is left out: it isn\'t bent from one sheet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.';
+
+  @override
+  String get visualStyle => 'Visual style';
+
+  @override
+  String get styleRealistic => 'Realistic';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Shades of gray';
+
+  @override
+  String get styleXRay => 'X-ray';
+
+  @override
+  String get styleSketchy => 'Sketchy';
+
+  @override
+  String get styleNeedsViewport => 'Select a viewport first.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2495,9 +2542,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
-  String get sheetExportFlat => 'Export flat pattern (DXF)…';
-
-  @override
   String get sheetExportStl => 'Export folded part (STL)…';
 
   @override
@@ -2932,7 +2976,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get styleWireframe => 'Wireframe';
 
   @override
-  String get styleHidden => 'Hidden line';
+  String get styleHidden => 'Hidden';
 
   @override
   String get styleShaded => 'Shaded';
@@ -3374,6 +3418,56 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get assemblyCopyList => 'Copy as text';
+
+  @override
+  String get lasercutMenu => 'Make lasercut file…';
+
+  @override
+  String get lasercutFile => 'Lasercut file';
+
+  @override
+  String get lasercutQuantity => 'Quantity';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString solids are left out: they aren\'t bent from one sheet.',
+      one: '1 solid is left out: it isn\'t bent from one sheet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.';
+
+  @override
+  String get visualStyle => 'Visual style';
+
+  @override
+  String get styleRealistic => 'Realistic';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Shades of grey';
+
+  @override
+  String get styleXRay => 'X-ray';
+
+  @override
+  String get styleSketchy => 'Sketchy';
+
+  @override
+  String get styleNeedsViewport => 'Select a viewport first.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4179,9 +4273,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
-  String get sheetExportFlat => 'Export flat pattern (DXF)…';
-
-  @override
   String get sheetExportStl => 'Export folded part (STL)…';
 
   @override
@@ -4616,7 +4707,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get styleWireframe => 'Wireframe';
 
   @override
-  String get styleHidden => 'Hidden line';
+  String get styleHidden => 'Hidden';
 
   @override
   String get styleShaded => 'Shaded';
@@ -5058,4 +5149,54 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get assemblyCopyList => 'Copy as text';
+
+  @override
+  String get lasercutMenu => 'Make lasercut file…';
+
+  @override
+  String get lasercutFile => 'Lasercut file';
+
+  @override
+  String get lasercutQuantity => 'Quantity';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString solids are left out: they aren\'t bent from one sheet.',
+      one: '1 solid is left out: it isn\'t bent from one sheet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.';
+
+  @override
+  String get visualStyle => 'Visual style';
+
+  @override
+  String get styleRealistic => 'Realistic';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Shades of grey';
+
+  @override
+  String get styleXRay => 'X-ray';
+
+  @override
+  String get styleSketchy => 'Sketchy';
+
+  @override
+  String get styleNeedsViewport => 'Select a viewport first.';
 }

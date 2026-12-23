@@ -215,7 +215,6 @@
   "sheetOpenPart": "開啟零件…",
   "sheetSavePart": "儲存零件…",
   "sheetPlaceFlat": "將展開圖放入圖面",
-  "sheetExportFlat": "匯出展開圖 (DXF)…",
   "sheetExportStl": "匯出折彎零件 (STL)…",
   "sheetPartFileType": "鈑金零件",
   "exportPdf": "匯出為 PDF…",
@@ -467,5 +466,17 @@
   "assemblyName": "名稱",
   "assemblyQuantity": "數量",
   "assemblySize": "外形尺寸",
-  "assemblyCopyList": "複製為文字"
+  "assemblyCopyList": "複製為文字",
+  "lasercutMenu": "建立雷射切割檔案…",
+  "lasercutFile": "雷射切割檔案",
+  "lasercutQuantity": "數量",
+  "lasercutLeftOut": "{count, plural, other{已略過 {count} 個實體：它們不是由一張板折彎而成的。}}",
+  "lasercutNone": "這裡沒有可切割的鈑金零件。請選取一個零件，或開啟包含 3D 零件的圖面。",
+  "visualStyle": "視覺型式",
+  "styleRealistic": "擬真",
+  "styleConceptual": "概念",
+  "styleShadesOfGray": "灰階",
+  "styleXRay": "X 射線",
+  "styleSketchy": "手繪",
+  "styleNeedsViewport": "請先選取一個視埠。"
 }
