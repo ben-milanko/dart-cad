@@ -150,6 +150,45 @@ void main() {
     expect(c.scene.items.map((i) => i.source).toSet(), {high, note});
   });
 
+  testWidgets('shortcuts are left to the page around it', (t) async {
+    final c = scene();
+    final typed = <String?>[];
+    await t.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(),
+          child: CadSceneView(
+            controller: c,
+            keyInterceptor: (e) {
+              if (e is KeyDownEvent) typed.add(e.character);
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    for (final hold in [
+      LogicalKeyboardKey.metaLeft,
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.altLeft,
+    ]) {
+      await t.sendKeyDownEvent(hold);
+      typed.clear();
+      expect(
+        await t.sendKeyDownEvent(LogicalKeyboardKey.keyZ, character: 'z'),
+        isFalse,
+      );
+      await t.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
+      await t.sendKeyUpEvent(hold);
+      expect(typed, isEmpty);
+    }
+    await t.sendKeyEvent(LogicalKeyboardKey.keyZ, character: 'z');
+    expect(typed, ['z']);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('every style draws, on either background', (t) async {
     final c = scene();
     for (final s in CadViewStyle.values) {

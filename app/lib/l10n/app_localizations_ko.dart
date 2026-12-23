@@ -59,9 +59,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => '이 도면에 저장하지 않은 변경 내용이 있습니다.';
-
-  @override
   String get discard => '버리기';
 
   @override
@@ -208,9 +205,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get layersTab => '도면층';
-
-  @override
-  String get closeDrawing => '도면 닫기';
 
   @override
   String get zoomOut => '축소 (−)';
@@ -1749,6 +1743,78 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidSketchHint => '닫힌 윤곽선을 하나 이상 그리세요.';
+
+  @override
+  String get closeTab => '탭 닫기';
+
+  @override
+  String get closeOtherTabs => '다른 탭 닫기';
+
+  @override
+  String get closeTabsToRight => '오른쪽 탭 닫기';
+
+  @override
+  String get closeAllTabs => '모두 닫기';
+
+  @override
+  String get sortTabsByName => '이름순으로 탭 정렬';
+
+  @override
+  String get viewAllTabs => '모든 탭 보기';
+
+  @override
+  String get openTabs => '열린 탭';
+
+  @override
+  String get tabs => '탭';
+
+  @override
+  String get selectTabs => '탭 선택';
+
+  @override
+  String get searchTabs => '탭 검색';
+
+  @override
+  String get clearTabSearch => '검색어 지우기';
+
+  @override
+  String get noMatchingTabs => '일치하는 탭이 없습니다';
+
+  @override
+  String get closeSelectedTabs => '선택한 탭 닫기';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString개 열림';
+  }
+
+  @override
+  String get saveCopies => '사본 저장';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString개 문서에 저장되지 않은 변경 사항이 있습니다.',
+      one: '한 문서에 저장되지 않은 변경 사항이 있습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => '폴더에서 보기';
+
+  @override
+  String get couldNotShowInFolder => '폴더에서 파일을 표시할 수 없습니다.';
 
   @override
   String get photoTitle => '사진 따라 그리기';

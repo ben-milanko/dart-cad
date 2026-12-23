@@ -59,9 +59,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'Bản vẽ này có thay đổi chưa được lưu.';
-
-  @override
   String get discard => 'Bỏ';
 
   @override
@@ -210,9 +207,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get layersTab => 'Lớp';
-
-  @override
-  String get closeDrawing => 'Đóng bản vẽ';
 
   @override
   String get zoomOut => 'Thu nhỏ (−)';
@@ -1770,6 +1764,78 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
+
+  @override
+  String get closeTab => 'Đóng thẻ';
+
+  @override
+  String get closeOtherTabs => 'Đóng các thẻ khác';
+
+  @override
+  String get closeTabsToRight => 'Đóng các thẻ bên phải';
+
+  @override
+  String get closeAllTabs => 'Đóng tất cả';
+
+  @override
+  String get sortTabsByName => 'Sắp xếp tab theo tên';
+
+  @override
+  String get viewAllTabs => 'Xem tất cả các thẻ';
+
+  @override
+  String get openTabs => 'Các thẻ đang mở';
+
+  @override
+  String get tabs => 'Thẻ';
+
+  @override
+  String get selectTabs => 'Chọn thẻ';
+
+  @override
+  String get searchTabs => 'Tìm kiếm thẻ';
+
+  @override
+  String get clearTabSearch => 'Xóa tìm kiếm';
+
+  @override
+  String get noMatchingTabs => 'Không có thẻ phù hợp';
+
+  @override
+  String get closeSelectedTabs => 'Đóng mục đã chọn';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString đang mở';
+  }
+
+  @override
+  String get saveCopies => 'Lưu bản sao';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tài liệu có các thay đổi chưa lưu.',
+      one: 'Một tài liệu có các thay đổi chưa lưu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Hiển thị trong thư mục';
+
+  @override
+  String get couldNotShowInFolder => 'Không thể hiển thị tệp trong thư mục.';
 
   @override
   String get photoTitle => 'Vẽ theo ảnh';

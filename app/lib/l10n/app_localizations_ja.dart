@@ -59,9 +59,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'この図面には保存されていない変更があります。';
-
-  @override
   String get discard => '破棄';
 
   @override
@@ -208,9 +205,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get layersTab => '画層';
-
-  @override
-  String get closeDrawing => '図面を閉じる';
 
   @override
   String get zoomOut => '縮小（−）';
@@ -1747,6 +1741,78 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidSketchHint => '閉じた輪郭を 1 つ以上描いてください。';
+
+  @override
+  String get closeTab => 'タブを閉じる';
+
+  @override
+  String get closeOtherTabs => '他を閉じる';
+
+  @override
+  String get closeTabsToRight => '右側のタブを閉じる';
+
+  @override
+  String get closeAllTabs => 'すべて閉じる';
+
+  @override
+  String get sortTabsByName => 'タブを名前順に並べ替え';
+
+  @override
+  String get viewAllTabs => 'すべてのタブを表示';
+
+  @override
+  String get openTabs => '開いているタブ';
+
+  @override
+  String get tabs => 'タブ';
+
+  @override
+  String get selectTabs => 'タブを選択';
+
+  @override
+  String get searchTabs => 'タブを検索';
+
+  @override
+  String get clearTabSearch => '検索をクリア';
+
+  @override
+  String get noMatchingTabs => '一致するタブはありません';
+
+  @override
+  String get closeSelectedTabs => '選択したタブを閉じる';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString 件開いています';
+  }
+
+  @override
+  String get saveCopies => 'コピーを保存';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件のドキュメントに未保存の変更があります。',
+      one: 'ドキュメントに未保存の変更があります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'フォルダーに表示';
+
+  @override
+  String get couldNotShowInFolder => 'ファイルをフォルダーに表示できませんでした。';
 
   @override
   String get photoTitle => '写真をトレース';

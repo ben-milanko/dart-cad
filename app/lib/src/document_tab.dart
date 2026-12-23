@@ -1,0 +1,143 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:cad_dgn/cad_dgn.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_pdf_editor/dart_pdf_editor.dart' show PdfViewerController;
+import 'package:dart_pdf_tabs/dart_pdf_tabs.dart';
+import 'package:flutter/widgets.dart';
+import 'package:pdf_document/pdf_document.dart' show PdfDocument;
+
+import 'assembly_model.dart';
+import 'command_line.dart';
+import 'parts.dart';
+import 'sheet_metal_model.dart';
+import 'solid_model.dart';
+
+/// A PDF open in a tab, to read, print and import from.
+class OpenPdf {
+  OpenPdf(this.document, this.bytes);
+
+  final PdfDocument document;
+  final Uint8List bytes;
+
+  /// Where it is being read.
+  final viewer = PdfViewerController();
+
+  /// Round what shows it, to keep a picture of it.
+  final canvas = GlobalKey();
+}
+
+/// One open document and all that belongs to it, so that switching tabs
+/// loses nothing: a drawing ([controller]), a PDF ([pdf]), or a file that is
+/// read once its tab is first shown.
+class DocumentTab with DocumentTabEntry {
+  /// A file, to be got with [read] when it is first shown.
+  DocumentTab.file(
+    this.title, {
+    required Future<Uint8List> Function() this.read,
+    this.path,
+    this.opener,
+  });
+
+  DocumentTab.drawing(this.title, CadViewController this.controller);
+
+  @override
+  String title;
+
+  /// Where the document lives on disk (desktop/mobile), if anywhere.
+  String? path;
+
+  /// Gets the file's bytes. Null once it has been read.
+  Future<Uint8List> Function()? read;
+
+  /// The tab to go back to when the file can't be opened.
+  DocumentTab? opener;
+
+  /// The file is being read.
+  bool reading = false;
+
+  /// Name of what is being loaded into the tab, over what it shows.
+  String? loading;
+
+  /// What went wrong, shown until it is dismissed.
+  String? error;
+
+  CadViewController? controller;
+  OpenPdf? pdf;
+
+  /// The drawing this PDF was opened to import into.
+  DocumentTab? importInto;
+
+  /// The opened DXF, while it still holds more than the drawing read from
+  /// it, so that writing over it would lose something.
+  String? lossyPath;
+
+  /// The opened DGN, when it can be saved as DGN, and what the user has
+  /// been told about writing over it.
+  String? dgnPath;
+  String? dgnWarned;
+
+  /// Files of pictures imported from PDFs, by lower-case name, which have to
+  /// be saved with the drawing.
+  final newImages = <String>{};
+
+  /// The sheet metal part and the solids last worked on, to come back to.
+  SheetMetalModel? part;
+
+  /// The solid of another program that [part] was recognized in.
+  RecognizedPart? recognized;
+  SolidModel? solids;
+
+  /// Model space turned in space, while that is shown over the plan.
+  CadSceneController? scene;
+
+  /// The last one of this drawing, to be turned again without gathering
+  /// everything again.
+  CadSceneController? lastScene;
+
+  /// For putting parts together, while the panel for that is open.
+  AssemblyModel? assembly;
+
+  final commandLine = GlobalKey<CommandLineState>();
+
+  /// What the tab showed when it was last left.
+  ui.Image? get preview => _preview;
+  ui.Image? _preview;
+  set preview(ui.Image? image) {
+    _preview?.dispose();
+    _preview = image;
+  }
+
+  @override
+  bool get isPlaceholder => read != null;
+
+  bool get isDirty =>
+      (controller?.session.dirty ?? false) ||
+      (part?.dirty ?? false) ||
+      (solids?.dirty ?? false);
+
+  /// Shows [next], read from [path] if from anywhere.
+  void fill(CadViewController next) {
+    final d = next.drawing;
+    final lossy =
+        d.format == CadFormat.dxf &&
+        (d.omitted.isNotEmpty || d.simplified.isNotEmpty || damaged(d));
+    controller = next;
+    lossyPath = lossy ? path : null;
+    dgnPath = canEncodeDgn(d) ? path : null;
+  }
+
+  static bool damaged(CadDrawing d) =>
+      d.diagnostics.any((x) => x.level != CadDiagnosticLevel.info);
+
+  @override
+  void dispose() {
+    preview = null;
+    assembly?.dispose();
+    lastScene?.dispose();
+    controller?.dispose();
+    pdf?.viewer.dispose();
+  }
+}
