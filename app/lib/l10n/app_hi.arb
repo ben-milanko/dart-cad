@@ -608,6 +608,9 @@
   "ribbonShowTab": "यह टैब दिखाएँ",
   "ribbonHideTab": "यह टैब छिपाएँ",
   "ribbonReset": "मानक पर रीसेट करें",
+  "theme": "थीम",
+  "themeLight": "हल्की",
+  "themeDark": "गहरी",
   "moveToNewWindow": "नई विंडो में ले जाएँ",
   "newWindow": "नई विंडो",
   "newView": "इस ड्रॉइंग का नया दृश्य"

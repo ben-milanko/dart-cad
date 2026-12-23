@@ -2209,6 +2209,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ribbonReset => 'Auf Standard zurücksetzen';
 
   @override
+  String get theme => 'Design';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
   String get moveToNewWindow => 'In neues Fenster verschieben';
 
   @override

@@ -1,9 +1,11 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'cad_icons.dart';
+import 'shortcuts.dart';
 
 /// A tool as menus, the ribbon and the command sheet show it.
 ///
@@ -12,10 +14,20 @@ import 'cad_icons.dart';
 /// with an underscore are buttons of the window rather than commands: see
 /// [ToolAction].
 class AppTool {
-  const AppTool(this.command, this.glyph, {this.alias = '', this.label});
+  const AppTool(
+    this.command,
+    this.glyph, {
+    this.alias = '',
+    this.label,
+    this.shortcut,
+  });
 
   final String command, alias;
   final CadGlyph glyph;
+
+  /// The key that does the same with Cmd or Ctrl. Only shown: the page listens
+  /// for it.
+  final LogicalKeyboardKey? shortcut;
 
   /// Null for the command's own name in the viewer's strings.
   final String Function(AppLocalizations l)? label;
@@ -30,9 +42,10 @@ class AppTool {
           .replaceFirst(RegExp(r'\s*[(（][^()（）]*[)）]$'), '')
           .replaceFirst(RegExp(r'\s*(…|\.\.\.)$'), '');
 
-  /// The name with the short command that does the same.
+  /// The name with the key or the short command that does the same.
   String tooltipIn(BuildContext context) {
     final full = _fullLabel(context);
+    if (shortcut case final key?) return tipWithShortcut(labelIn(context), key);
     return alias.isEmpty || full != labelIn(context) ? full : '$full ($alias)';
   }
 
@@ -191,18 +204,48 @@ final _all = <AppTool>[
   const AppTool('ISOLATEOBJECTS', CadGlyph.isolate, alias: 'ISOLATE'),
   const AppTool('HIDEOBJECTS', CadGlyph.hide),
   const AppTool('UNISOLATEOBJECTS', CadGlyph.show, alias: 'UNISOLATE'),
-  AppTool('_selectAll', CadGlyph.selectAll, label: (l) => l.selectAll),
-  AppTool('_cut', CadGlyph.cut, label: (l) => l.cut),
-  AppTool('_copy', CadGlyph.copy, label: (l) => l.toolCopyClip),
-  AppTool('_paste', CadGlyph.paste, label: (l) => l.undoPaste),
+  AppTool(
+    '_selectAll',
+    CadGlyph.selectAll,
+    label: (l) => l.selectAll,
+    shortcut: LogicalKeyboardKey.keyA,
+  ),
+  AppTool(
+    '_cut',
+    CadGlyph.cut,
+    label: (l) => l.cut,
+    shortcut: LogicalKeyboardKey.keyX,
+  ),
+  AppTool(
+    '_copy',
+    CadGlyph.copy,
+    label: (l) => l.toolCopyClip,
+    shortcut: LogicalKeyboardKey.keyC,
+  ),
+  AppTool(
+    '_paste',
+    CadGlyph.paste,
+    label: (l) => l.undoPaste,
+    shortcut: LogicalKeyboardKey.keyV,
+  ),
 
   // Inquiry.
   AppTool('_measure', CadGlyph.measure, label: (l) => l.toolMeasure),
   AppTool('AREA', CadGlyph.area, alias: 'AA', label: (l) => l.propArea),
   AppTool('LIST', CadGlyph.list, alias: 'LI', label: (l) => l.toolList),
   AppTool('ID', CadGlyph.id, label: (l) => l.toolCoordinates),
-  AppTool('_find', CadGlyph.find, label: (l) => l.toolFind),
-  AppTool('_info', CadGlyph.info, label: (l) => l.drawingInfo),
+  AppTool(
+    '_find',
+    CadGlyph.find,
+    label: (l) => l.toolFind,
+    shortcut: LogicalKeyboardKey.keyF,
+  ),
+  AppTool(
+    '_info',
+    CadGlyph.info,
+    label: (l) => l.drawingInfo,
+    shortcut: LogicalKeyboardKey.keyI,
+  ),
 
   // Layouts.
   AppTool('_newLayout', CadGlyph.newLayout, label: (l) => l.toolNewLayout),
@@ -223,12 +266,32 @@ final _all = <AppTool>[
   ),
 
   // Files.
-  AppTool('_new', CadGlyph.newFile, label: (l) => l.newDrawing),
-  AppTool('_open', CadGlyph.open, label: (l) => l.openFile),
-  AppTool('_save', CadGlyph.save, label: (l) => l.save),
+  AppTool(
+    '_new',
+    CadGlyph.newFile,
+    label: (l) => l.newDrawing,
+    shortcut: LogicalKeyboardKey.keyN,
+  ),
+  AppTool(
+    '_open',
+    CadGlyph.open,
+    label: (l) => l.openFile,
+    shortcut: LogicalKeyboardKey.keyO,
+  ),
+  AppTool(
+    '_save',
+    CadGlyph.save,
+    label: (l) => l.save,
+    shortcut: LogicalKeyboardKey.keyS,
+  ),
   AppTool('_saveDxf', CadGlyph.saveAs, label: (l) => l.saveAsDxf),
   AppTool('EXPORTPDF', CadGlyph.exportPdf, label: (l) => l.exportPdf),
-  AppTool('PLOT', CadGlyph.print, label: (l) => l.print),
+  AppTool(
+    'PLOT',
+    CadGlyph.print,
+    label: (l) => l.print,
+    shortcut: LogicalKeyboardKey.keyP,
+  ),
 
   // Getting around, and what is shown.
   AppTool('_select', CadGlyph.select, label: (l) => l.toolSelect),
@@ -247,7 +310,20 @@ final _all = <AppTool>[
     label: (l) => l.showLineweights,
   ),
   AppTool('_dark', CadGlyph.darkBackground, label: (l) => l.darkBackground),
-  AppTool('_panel', CadGlyph.sidePanel, label: (l) => l.propertiesAndLayers),
+  AppTool(
+    '_panel',
+    CadGlyph.sidePanel,
+    label: (l) => l.propertiesAndLayers,
+    shortcut: LogicalKeyboardKey.keyL,
+  ),
+  AppTool('_properties', CadGlyph.properties, label: (l) => l.propertiesTab),
+  AppTool('_layers', CadGlyph.layerPanel, label: (l) => l.layersTab),
+  AppTool(
+    '_commandLine',
+    CadGlyph.commandLine,
+    label: (l) => l.commandLinePanel,
+  ),
+  AppTool('_resetPanels', CadGlyph.resetPanels, label: (l) => l.dockReset),
 
   // Seen from, and drawn as.
   AppTool('3DORBIT', CadGlyph.orbit, alias: '3DO', label: (l) => l.view3d),

@@ -608,6 +608,9 @@
   "ribbonShowTab": "إظهار علامة التبويب هذه",
   "ribbonHideTab": "إخفاء علامة التبويب هذه",
   "ribbonReset": "إعادة إلى الوضع القياسي",
+  "theme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
   "moveToNewWindow": "نقل إلى نافذة جديدة",
   "newWindow": "نافذة جديدة",
   "newView": "عرض جديد للرسم"

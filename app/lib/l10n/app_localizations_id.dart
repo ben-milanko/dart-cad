@@ -2188,6 +2188,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get ribbonReset => 'Kembalikan ke standar';
 
   @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
   String get moveToNewWindow => 'Pindahkan ke jendela baru';
 
   @override

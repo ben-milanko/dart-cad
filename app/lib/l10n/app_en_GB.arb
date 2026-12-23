@@ -608,6 +608,9 @@
   "ribbonShowTab": "Show this tab",
   "ribbonHideTab": "Hide this tab",
   "ribbonReset": "Reset to standard",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
   "moveToNewWindow": "Move to new window",
   "newWindow": "New window",
   "newView": "New view of this drawing"

@@ -2147,6 +2147,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ribbonReset => '기본값으로 되돌리기';
 
   @override
+  String get theme => '테마';
+
+  @override
+  String get themeLight => '밝게';
+
+  @override
+  String get themeDark => '어둡게';
+
+  @override
   String get moveToNewWindow => '새 창으로 이동';
 
   @override

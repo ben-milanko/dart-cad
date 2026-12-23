@@ -608,6 +608,9 @@
   "ribbonShowTab": "Показать эту вкладку",
   "ribbonHideTab": "Скрыть эту вкладку",
   "ribbonReset": "Вернуть стандартную",
+  "theme": "Тема",
+  "themeLight": "Светлая",
+  "themeDark": "Тёмная",
   "moveToNewWindow": "Переместить в новое окно",
   "newWindow": "Новое окно",
   "newView": "Новый вид этого чертежа"

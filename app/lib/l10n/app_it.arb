@@ -608,6 +608,9 @@
   "ribbonShowTab": "Mostra questa scheda",
   "ribbonHideTab": "Nascondi questa scheda",
   "ribbonReset": "Ripristina standard",
+  "theme": "Tema",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro",
   "moveToNewWindow": "Sposta in una nuova finestra",
   "newWindow": "Nuova finestra",
   "newView": "Nuova vista di questo disegno"

@@ -2199,6 +2199,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ribbonReset => 'Standaard herstellen';
 
   @override
+  String get theme => 'Thema';
+
+  @override
+  String get themeLight => 'Licht';
+
+  @override
+  String get themeDark => 'Donker';
+
+  @override
   String get moveToNewWindow => 'Naar nieuw venster verplaatsen';
 
   @override

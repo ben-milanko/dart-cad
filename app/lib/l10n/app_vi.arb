@@ -608,6 +608,9 @@
   "ribbonShowTab": "Hiện thẻ này",
   "ribbonHideTab": "Ẩn thẻ này",
   "ribbonReset": "Đặt lại mặc định",
+  "theme": "Giao diện",
+  "themeLight": "Sáng",
+  "themeDark": "Tối",
   "moveToNewWindow": "Chuyển sang cửa sổ mới",
   "newWindow": "Cửa sổ mới",
   "newView": "Khung nhìn mới của bản vẽ này"

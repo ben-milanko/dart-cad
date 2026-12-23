@@ -608,6 +608,9 @@
   "ribbonShowTab": "แสดงแท็บนี้",
   "ribbonHideTab": "ซ่อนแท็บนี้",
   "ribbonReset": "คืนค่ามาตรฐาน",
+  "theme": "ธีม",
+  "themeLight": "สว่าง",
+  "themeDark": "มืด",
   "moveToNewWindow": "ย้ายไปยังหน้าต่างใหม่",
   "newWindow": "หน้าต่างใหม่",
   "newView": "มุมมองใหม่ของแบบนี้"

@@ -608,6 +608,9 @@
   "ribbonShowTab": "Pokaż tę kartę",
   "ribbonHideTab": "Ukryj tę kartę",
   "ribbonReset": "Przywróć standardową",
+  "theme": "Motyw",
+  "themeLight": "Jasny",
+  "themeDark": "Ciemny",
   "moveToNewWindow": "Przenieś do nowego okna",
   "newWindow": "Nowe okno",
   "newView": "Nowy widok tego rysunku"

@@ -2194,6 +2194,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ribbonReset => 'Standarda sıfırla';
 
   @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
   String get moveToNewWindow => 'Yeni pencereye taşı';
 
   @override
