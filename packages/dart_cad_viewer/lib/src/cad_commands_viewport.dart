@@ -528,3 +528,151 @@ class ViewportSetCommand extends CadCommand {
     if (_only) finish();
   }
 }
+
+/// VPLAYER: layers that one viewport alone hides, or shows in another colour.
+class ViewportLayerCommand extends CadCommand {
+  ViewportLayerCommand(super.c);
+
+  CadViewport? _viewport;
+
+  /// The layers to change; empty while asking for them.
+  List<String> _layers = const [];
+  bool _color = false;
+
+  @override
+  String get name => 'VPLAYER';
+
+  @override
+  void started() {
+    if (c.layout == null) {
+      c.note(s.noteViewportOnLayout);
+      finish();
+      return;
+    }
+    final all = c.viewports;
+    _viewport = c.layersViewport ?? (all.length == 1 ? all.single : null);
+  }
+
+  @override
+  String get prompt => _viewport == null
+      ? s.promptViewport
+      : _layers.isEmpty
+      ? s.promptViewportLayers
+      : _color
+      ? s.promptLayerColor
+      : s.promptViewportLayer(_layers.join(', '));
+
+  @override
+  bool get picksInside => _viewport == null;
+
+  @override
+  void point(Offset p) {
+    final v = _viewport;
+    if (v == null) {
+      // One that is off has only its edge.
+      final e = c.entityAt(p);
+      _viewport = e is CadViewport ? e : c.viewportOn(p);
+    } else if (_layers.isEmpty) {
+      _layers = [?c.layerIn(v, p)];
+    }
+  }
+
+  @override
+  bool get acceptsText => _viewport != null && (_layers.isEmpty || _color);
+
+  @override
+  List<String> get keywords => _layers.isEmpty || _color
+      ? const []
+      : const ['Freeze', 'Thaw', 'Color', 'Reset'];
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'C':
+        _color = true;
+      case 'R':
+        _change((v, l) => withLayerLook(freezeIn(v, l, false), l, null));
+      default:
+        _change((v, l) => freezeIn(v, l, k == 'F'));
+    }
+    return true;
+  }
+
+  @override
+  void text(String t) {
+    if (t.trim().isEmpty) return enter();
+    if (_color) {
+      final color = parseColor(t);
+      if (color == null) return c.note(s.noteNoSuchColor(t.trim()));
+      return _change(
+        (v, l) => withLayerLook(
+          v,
+          l,
+          (layerLookIn(v, l) ?? const CadLayerLook()).copyWith(color: color),
+        ),
+      );
+    }
+    _layers = _named(t);
+    if (_layers.isEmpty) c.note(s.noteNoSuchLayer(t.trim()));
+  }
+
+  /// The layers [t] names: one or more with commas between, where * stands
+  /// for anything.
+  List<String> _named(String t) {
+    final names = [
+      for (final part in t.split(','))
+        if (part.trim().isNotEmpty)
+          RegExp(
+            '^${part.trim().split('*').map(RegExp.escape).join('.*')}\$',
+            caseSensitive: false,
+          ),
+    ];
+    return [
+      for (final l in c.listedLayers)
+        if (names.any((n) => n.hasMatch(l))) l,
+    ];
+  }
+
+  void _change(CadViewport Function(CadViewport v, String layer) change) {
+    final v = _viewport!;
+    final next = _layers.fold(v, change);
+    c.changeViewport(v, next, label: s.commandViewportLayers);
+    _viewport = next;
+    _layers = const [];
+    _color = false;
+  }
+
+  @override
+  void enter() {
+    if (_layers.isEmpty) return finish();
+    _layers = const [];
+    _color = false;
+  }
+}
+
+const _colorNames = [
+  'red',
+  'yellow',
+  'green',
+  'cyan',
+  'blue',
+  'magenta',
+  'white',
+];
+
+/// The colour [t] says: a number from 1 to 255, red, green and blue as
+/// 255,128,0, or the English name of one of the first seven. Null for
+/// anything else.
+CadColor? parseColor(String t) {
+  final text = t.trim().toLowerCase();
+  final named = _colorNames.indexOf(text);
+  if (named >= 0) return CadIndexColor(named + 1);
+  final parts = [for (final p in text.split(',')) int.tryParse(p.trim())];
+  if (parts case [final n?] when n >= 1 && n <= 255) return CadIndexColor(n);
+  if (parts case [final r?, final g?, final b?]
+      when [r, g, b].every((v) => v >= 0 && v <= 255)) {
+    return CadTrueColor(r << 16 | g << 8 | b);
+  }
+  return null;
+}

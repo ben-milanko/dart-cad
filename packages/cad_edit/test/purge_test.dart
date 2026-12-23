@@ -28,6 +28,7 @@ CadDrawing drawing() {
           viewCenter: CadVec3.zero,
           viewHeight: 1,
           frozenLayers: const ['Frozen'],
+          layerLooks: const {'Recolored': CadLayerLook(linetype: 'InView')},
         ),
       ],
     ),

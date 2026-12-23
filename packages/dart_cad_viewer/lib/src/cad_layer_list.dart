@@ -1,6 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_context_menu.dart';
 import 'cad_density.dart';
 import 'cad_dialog.dart';
@@ -112,6 +113,37 @@ class _CadLayerListState extends State<CadLayerList> {
                 ],
               ),
             ),
+            if (_viewportName(c, s) case final name? when sizes.dense)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: sizes.padding),
+                // The buttons it is about are in this colour too.
+                child: Row(
+                  children: [
+                    for (final icon in [
+                      Icons.wb_sunny_outlined,
+                      Icons.palette_outlined,
+                    ])
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 4),
+                        child: Icon(
+                          icon,
+                          size: 14,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    Expanded(
+                      child: Text(
+                        s.onlyInViewport(name),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (all.length > 8)
               Padding(
                 padding: sizes.dense
@@ -180,6 +212,15 @@ class _CadLayerListState extends State<CadLayerList> {
       },
     );
   }
+}
+
+/// What to call the viewport whose own layers can be changed; null for none.
+String? _viewportName(CadViewController c, DartCadViewerLocalizations s) {
+  final v = c.layersViewport;
+  if (v == null || !c.editable) return null;
+  if (v.name.isNotEmpty) return v.name;
+  final i = c.viewports.indexWhere((e) => identical(e, v));
+  return '${s.entityViewport} ${i + 1}';
 }
 
 Future<void> _newLayer(BuildContext context, CadViewController c) =>
@@ -310,7 +351,6 @@ class _LayerRowState extends State<_LayerRow> {
   List<Widget> _items(BuildContext context) {
     final c = widget.controller;
     final name = widget.name;
-    final theme = Theme.of(context);
     final s = cadL10n(context);
     final find = [
       if (c.editable)
@@ -364,7 +404,7 @@ class _LayerRowState extends State<_LayerRow> {
             : () => c.setLayerFrozen(name, !frozen),
         child: Text(frozen ? s.thawLayer : s.freezeLayer),
       ),
-      if (c.activeViewport != null)
+      if (c.layersViewport != null) ...[
         MenuItemButton(
           leadingIcon: Icon(
             hidden ? Icons.wb_sunny_outlined : Icons.ac_unit,
@@ -373,19 +413,18 @@ class _LayerRowState extends State<_LayerRow> {
           onPressed: () => c.setFrozenInViewport(name, !hidden),
           child: Text(hidden ? s.thawInViewport : s.freezeInViewport),
         ),
+        SubmenuButton(
+          leadingIcon: const Icon(Icons.palette_outlined, size: 18),
+          menuChildren: _viewportColors(context, c, name),
+          child: Text(s.colorInViewport),
+        ),
+      ],
       SubmenuButton(
         leadingIcon: const Icon(Icons.palette_outlined, size: 18),
         menuChildren: [
           for (final aci in _layerColors)
             MenuItemButton(
-              leadingIcon: Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: Color(0xFF000000 | CadIndexColor(aci).rgb),
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-              ),
+              leadingIcon: _Swatch(CadIndexColor(aci)),
               onPressed: () => c.setLayerColor(name, CadIndexColor(aci)),
               child: Text(colorLabel(CadIndexColor(aci), s)!),
             ),
@@ -543,6 +582,8 @@ class _LayerRowState extends State<_LayerRow> {
                         onTap: () => c.setLayerLocked(name, !locked),
                       ),
                     ],
+                    if (c.editable && c.layersViewport != null)
+                      ..._inViewport(context, c, name, live: _hover),
                     const SizedBox(width: 4),
                   ] else
                     Checkbox(
@@ -550,15 +591,7 @@ class _LayerRowState extends State<_LayerRow> {
                       onChanged: (v) => c.setLayerVisible(name, v ?? true),
                       visualDensity: VisualDensity.compact,
                     ),
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: layer?.uiColor ?? const Color(0xFFFFFFFF),
-                      borderRadius: BorderRadius.circular(2),
-                      border: Border.all(color: theme.colorScheme.outline),
-                    ),
-                  ),
+                  _Swatch(layer?.color ?? const CadIndexColor(7)),
                   SizedBox(width: sizes.dense ? 6 : 10),
                   Expanded(
                     // Makes the layer current, as in AutoCAD. Only here, as
@@ -647,6 +680,97 @@ class _LayerRowState extends State<_LayerRow> {
       ),
     );
   }
+}
+
+/// The buttons for what [name] is in one viewport only.
+List<Widget> _inViewport(
+  BuildContext context,
+  CadViewController c,
+  String name, {
+  required bool live,
+}) {
+  final s = cadL10n(context);
+  final color = Theme.of(context).colorScheme.primary;
+  final hidden = c.isFrozenInViewport(name);
+  final own = c.lookInViewport(name)?.color;
+  return [
+    _State(
+      live: live,
+      icon: hidden ? Icons.ac_unit : Icons.wb_sunny_outlined,
+      tooltip: hidden ? s.thawInViewport : s.freezeInViewport,
+      on: hidden,
+      color: color,
+      onTap: () => c.setFrozenInViewport(name, !hidden),
+    ),
+    MenuAnchor(
+      menuChildren: _viewportColors(context, c, name),
+      builder: (context, menu, _) => own == null
+          ? _State(
+              live: live,
+              icon: Icons.palette_outlined,
+              tooltip: s.colorInViewport,
+              on: false,
+              color: color,
+              onTap: menu.open,
+            )
+          : Tooltip(
+              message: s.colorInViewport,
+              child: InkWell(
+                canRequestFocus: false,
+                onTap: menu.open,
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: Center(child: _Swatch(own, border: color)),
+                ),
+              ),
+            ),
+    ),
+  ];
+}
+
+/// The colours [name] can have in one viewport only.
+List<Widget> _viewportColors(
+  BuildContext context,
+  CadViewController c,
+  String name,
+) {
+  final s = cadL10n(context);
+  final look = c.lookInViewport(name) ?? const CadLayerLook();
+  return [
+    MenuItemButton(
+      onPressed: look.color == null
+          ? null
+          : () => c.setLookInViewport(name, look.withColor(null)),
+      child: Text(s.colorAsLayer),
+    ),
+    for (final aci in _layerColors)
+      MenuItemButton(
+        leadingIcon: _Swatch(CadIndexColor(aci)),
+        onPressed: () =>
+            c.setLookInViewport(name, look.withColor(CadIndexColor(aci))),
+        child: Text(colorLabel(CadIndexColor(aci), s)!),
+      ),
+  ];
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.color, {this.border});
+
+  final CadColor color;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 12,
+    height: 12,
+    decoration: BoxDecoration(
+      color: Color(0xFF000000 | (color.rgb ?? 0xFFFFFF)),
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(
+        color: border ?? Theme.of(context).colorScheme.outline,
+      ),
+    ),
+  );
 }
 
 /// One state of a layer as a small button: bright when it is [on].

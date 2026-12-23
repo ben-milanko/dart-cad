@@ -52,6 +52,10 @@ CadDrawing _drawing() => CadDrawing(
           viewCenter: CadVec3.zero,
           viewHeight: 10,
           frozenLayers: const ['walls', 'Empty'],
+          layerLooks: const {
+            'WALLS': CadLayerLook(color: CadIndexColor(1)),
+            'Empty': CadLayerLook(lineweight: 5),
+          },
         ),
       ],
     ),
@@ -67,7 +71,7 @@ List<String> _names(CadDrawing d) => [
   ])
     for (final e in list) ...[
       ...layersOf(e),
-      if (e is CadViewport) ...e.frozenLayers,
+      if (e is CadViewport) ...[...e.frozenLayers, ...e.layerLooks.keys],
     ],
   for (final b in d.blocks.values)
     for (final a in b.attributeDefinitions) a.props.layer,

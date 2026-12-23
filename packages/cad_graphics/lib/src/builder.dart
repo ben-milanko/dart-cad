@@ -93,7 +93,9 @@ class CadDisplayListBuilder {
     this.hidden = const {},
     this.spatial = false,
     List<String> frozenLayers = const [],
-  }) : _frozenHere = {for (final l in frozenLayers) l.toUpperCase()};
+    Map<String, CadLayerLook> layerLooks = const {},
+  }) : _frozenHere = {for (final l in frozenLayers) l.toUpperCase()},
+       _looksHere = _keyed(layerLooks);
 
   final CadDrawing drawing;
 
@@ -114,6 +116,14 @@ class CadDisplayListBuilder {
   /// Layers left out, with everything in the blocks placed on them: those a
   /// viewport freezes, when model space is built as seen through it.
   final Set<String> _frozenHere;
+
+  /// How layers show instead of as they say, by upper-case names: likewise.
+  final Map<String, CadLayerLook> _looksHere;
+
+  static Map<String, CadLayerLook> _keyed(Map<String, CadLayerLook> looks) => {
+    for (final MapEntry(:key, :value) in looks.entries)
+      key.toUpperCase(): value,
+  };
 
   final _out = <CadPrimitive>[];
   final _layers = <String>{};
@@ -161,6 +171,16 @@ class CadDisplayListBuilder {
 
   /// Layers frozen in the viewport being drawn.
   late Set<String> _frozen = _frozenHere;
+
+  /// How that viewport shows layers.
+  late Map<String, CadLayerLook> _looks = _looksHere;
+
+  CadLayer? _layer(String name) {
+    final l = drawing.layer(name);
+    if (_looks.isEmpty) return l;
+    final look = _looks[name.toUpperCase()];
+    return look == null ? l : look.of(l ?? CadLayer(name));
+  }
 
   CadDisplayList _build(
     List<CadEntity> entities, {
@@ -238,6 +258,7 @@ class CadDisplayListBuilder {
     if (planViewportCache &&
         vp.viewDirection.isUnitZ &&
         vp.frozenLayers.isEmpty &&
+        vp.layerLooks.isEmpty &&
         !_hasSurfaces(vp)) {
       // A plan view: model space drawn once, then mapped by the 2D view
       // transform (sheets often show the same model through many
@@ -260,6 +281,7 @@ class CadDisplayListBuilder {
     _behind.clear();
     _masks.clear();
     _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
+    _looks = _keyed(vp.layerLooks);
     final shader = _hasSurfaces(vp) ? CadShader(vp.style) : null;
     _shader = shader;
     final ctx = _Ctx(m);
@@ -269,6 +291,7 @@ class CadDisplayListBuilder {
     }
     _shader = null;
     _frozen = _frozenHere;
+    _looks = _looksHere;
     // Notes and flat drawing stay readable on top of the parts.
     final window = _around(vp.center, vp.width, vp.height);
     final children = [
@@ -485,7 +508,7 @@ class CadDisplayListBuilder {
   };
 
   int _layerColor(String layer) {
-    final l = drawing.layer(layer);
+    final l = _layer(layer);
     if (l == null) return foregroundColor;
     final c = l.color;
     if (c is CadIndexColor && c.index == 7) return foregroundColor;
@@ -496,8 +519,7 @@ class CadDisplayListBuilder {
   int _opacityOf(CadEntityProps p, String layer, _Ctx ctx) =>
       switch (p.opacity) {
         CadOpacity.byBlock => ctx.opacity,
-        CadOpacity.byLayer =>
-          drawing.layer(layer)?.opacity ?? CadOpacity.opaque,
+        CadOpacity.byLayer => _layer(layer)?.opacity ?? CadOpacity.opaque,
         final own => own,
       };
 
@@ -510,7 +532,7 @@ class CadDisplayListBuilder {
     final lw = e.props.lineweight;
     if (lw == CadLineweight.byBlock) return ctx.lineweight;
     if (lw == CadLineweight.byLayer) {
-      return drawing.layer(layer)?.lineweight ?? CadLineweight.byDefault;
+      return _layer(layer)?.lineweight ?? CadLineweight.byDefault;
     }
     return lw;
   }
@@ -527,7 +549,7 @@ class CadDisplayListBuilder {
   String? _linetypeOf(CadEntity e, String layer, _Ctx ctx) {
     final ref = e.props.linetype;
     if (ref.isByBlock) return ctx.linetype;
-    return ref.isByLayer ? drawing.layer(layer)?.linetype : ref.name;
+    return ref.isByLayer ? _layer(layer)?.linetype : ref.name;
   }
 
   List<double>? _patternOf(CadEntity e, String? name) {

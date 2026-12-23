@@ -690,6 +690,7 @@ class DwgEntityDecoder {
       viewDirection: direction.length == 0 ? CadVec3.unitZ : direction,
       twist: twist,
       frozenLayers: frozenLayers,
+      layerLooks: b.layerLooks[o.handle] ?? const {},
       on: status & 0x20000 == 0,
       locked: status & 0x4000 != 0,
       style: style,
