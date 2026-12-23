@@ -739,5 +739,10 @@
   "chamferTwo": "Два расстояния",
   "chamferAngle": "Расстояние и угол",
   "chamferSwap": "Поменять стороны",
-  "chamferSecond": "Второе расстояние"
+  "chamferSecond": "Второе расстояние",
+  "toolThread": "Резьба",
+  "threadSize": "Размер резьбы",
+  "threadPitch": "Шаг",
+  "threadWhole": "По всей длине",
+  "threadRemove": "Убрать резьбу"
 }

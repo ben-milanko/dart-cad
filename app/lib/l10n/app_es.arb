@@ -739,5 +739,10 @@
   "chamferTwo": "Dos distancias",
   "chamferAngle": "Distancia y ángulo",
   "chamferSwap": "Intercambiar lados",
-  "chamferSecond": "Segunda distancia"
+  "chamferSecond": "Segunda distancia",
+  "toolThread": "Rosca",
+  "threadSize": "Tamaño de rosca",
+  "threadPitch": "Paso",
+  "threadWhole": "Toda la longitud",
+  "threadRemove": "Quitar rosca"
 }

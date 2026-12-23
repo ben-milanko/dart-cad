@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show File;
+import 'dart:io' show File, PathNotFoundException;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,7 +13,7 @@ class OpenSession {
 
   static const _key = 'openWindows';
 
-  /// Loads the windows without the files that can no longer be read.
+  /// Loads the windows without the files that are gone.
   static Future<OpenSession> load([FileAccess? access]) async {
     if (kIsWeb) return OpenSession._(null);
     try {
@@ -40,7 +40,7 @@ class OpenSession {
         moved = moved || !listEquals(found, files);
         final paths = [
           for (final p in found.toSet())
-            if (await _readable(p)) p,
+            if (await _isThere(p)) p,
         ];
         if (paths.isEmpty && all.length > 1) continue;
         session.windows.add(
@@ -61,13 +61,22 @@ class OpenSession {
     }
   }
 
-  static Future<bool> _readable(String path) async {
+  /// How long a launch waits for a file, on a server say.
+  static const _patience = Duration(seconds: 3);
+
+  /// Only a file that is surely gone is left out. One that can't be read just
+  /// now (a server or cloud folder that isn't up yet, or access not given)
+  /// keeps its tab, or it would be forgotten for good.
+  static Future<bool> _isThere(String path) async {
     try {
-      await (await File(path).open()).close();
-      return true;
-    } catch (_) {
+      final file = await File(path).open().timeout(_patience);
+      await file.close();
+    } on PathNotFoundException {
       return false;
+    } catch (_) {
+      // Its tab says what is wrong once it is shown.
     }
+    return true;
   }
 
   final SharedPreferencesAsync? _prefs;

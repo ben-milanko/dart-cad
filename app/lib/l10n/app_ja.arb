@@ -739,5 +739,10 @@
   "chamferTwo": "2 つの距離",
   "chamferAngle": "距離と角度",
   "chamferSwap": "側を入れ替え",
-  "chamferSecond": "2 番目の距離"
+  "chamferSecond": "2 番目の距離",
+  "toolThread": "ねじ",
+  "threadSize": "ねじサイズ",
+  "threadPitch": "ピッチ",
+  "threadWhole": "全長",
+  "threadRemove": "ねじを削除"
 }

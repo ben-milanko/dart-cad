@@ -2629,6 +2629,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Second distance';
+
+  @override
+  String get toolThread => 'Thread';
+
+  @override
+  String get threadSize => 'Thread size';
+
+  @override
+  String get threadPitch => 'Pitch';
+
+  @override
+  String get threadWhole => 'Whole length';
+
+  @override
+  String get threadRemove => 'Remove thread';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5252,6 +5267,21 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get chamferSecond => 'Second distance';
+
+  @override
+  String get toolThread => 'Thread';
+
+  @override
+  String get threadSize => 'Thread size';
+
+  @override
+  String get threadPitch => 'Pitch';
+
+  @override
+  String get threadWhole => 'Whole length';
+
+  @override
+  String get threadRemove => 'Remove thread';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7875,4 +7905,19 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get chamferSecond => 'Second distance';
+
+  @override
+  String get toolThread => 'Thread';
+
+  @override
+  String get threadSize => 'Thread size';
+
+  @override
+  String get threadPitch => 'Pitch';
+
+  @override
+  String get threadWhole => 'Whole length';
+
+  @override
+  String get threadRemove => 'Remove thread';
 }

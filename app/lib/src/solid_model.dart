@@ -173,12 +173,29 @@ class SolidModel extends ChangeNotifier with NamedSizes {
   ];
 
   /// Rounds the [edges] numbered [picked], or cuts them off when [kind] says
-  /// so, by 2 mm to start with.
+  /// so, by 2 mm to start with. Or puts threads on from there, of the metric
+  /// size that fits best.
   void blend(SolidKind kind, Set<int> picked) {
     final path = _selected, all = edges;
     if (path == null || picked.isEmpty) return;
     _grow(path.single, (part) {
       final solid = part.build();
+      if (kind == SolidKind.thread) {
+        final mm = unitsPerMm(units);
+        final f = SolidFeature(
+          kind: kind,
+          sizes: const {},
+          parts: [part],
+          edges: [for (final i in picked) EdgeMark.of(solid, all[i])],
+        );
+        final fits = f.threadSizes(mm);
+        if (fits.isEmpty) {
+          throw const SolidException(
+            'No metric thread fits a hole or a bar of this diameter.',
+          );
+        }
+        return f.withThreadSize(fits.first, mm);
+      }
       return SolidFeature(
         kind: kind,
         sizes: {for (final s in kind.sizes) s: 2 * unitsPerMm(units)},
@@ -442,6 +459,8 @@ class SolidModel extends ChangeNotifier with NamedSizes {
                 SolidSize.length => 60 * mm,
                 SolidSize.width || SolidSize.height => 40 * mm,
                 SolidSize.radius => 20 * mm,
+                SolidSize.diameter => 6 * mm,
+                SolidSize.pitch => 1 * mm,
                 SolidSize.topRadius || SolidSize.taper => 0,
                 SolidSize.tube ||
                 SolidSize.distance ||
@@ -826,10 +845,14 @@ class SolidModel extends ChangeNotifier with NamedSizes {
       return CadHighlight(
         triangles: [
           for (final (i, p) in mesh.triangles.indexed)
-            if (made?.contains(mesh.faces[i ~/ 3]) ?? true)
+            if (f.kind != SolidKind.thread &&
+                (made?.contains(mesh.faces[i ~/ 3]) ?? true))
               around.movePoint(mesh.points[p]),
         ],
         lines: [
+          if (blend && f.kind == SolidKind.thread)
+            for (final line in f.threads)
+              [for (final p in line) around.movePoint(p)],
           if (built != null)
             for (final e in built.edges)
               if (!built.seams.contains(e))

@@ -1,5 +1,6 @@
 import 'dart:async' show scheduleMicrotask, unawaited;
-import 'dart:io' show File, FileSystemEntity, FileSystemException;
+import 'dart:io'
+    show File, FileSystemEntity, FileSystemException, PathNotFoundException;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dgn/cad_dgn.dart';
@@ -297,7 +298,7 @@ class _ViewerPageState extends State<ViewerPage>
     _adding = true;
     final session = widget.session;
     for (final path in session?.paths ?? const <String>[]) {
-      _tabs.add(_fileTab(path), restored: true);
+      _tabs.add(_fileTab(path, fromLastRun: true), restored: true);
     }
     widget.window?.page = this;
     if (widget.window?.first case final tab?) receive(tab);
@@ -1055,6 +1056,7 @@ class _ViewerPageState extends State<ViewerPage>
         for (final n in ['SOLIDS', '3D']) n: _openSolids,
         'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
         'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
+        'THREAD': () => _blendEdges(SolidKind.thread),
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
@@ -2918,14 +2920,17 @@ class _ViewerPageState extends State<ViewerPage>
           },
         );
 
-  DocumentTab _fileTab(String path) => DocumentTab.file(
-    baseName(path),
-    path: path,
-    read: () async {
-      await _finishSave(path);
-      return File(path).readAsBytes();
-    },
-  );
+  DocumentTab _fileTab(String path, {bool fromLastRun = false}) =>
+      DocumentTab.file(
+        baseName(path),
+        path: path,
+        fromLastRun: fromLastRun,
+        read: () async {
+          if (fromLastRun) await widget.recents.restore(path);
+          await _finishSave(path);
+          return File(path).readAsBytes();
+        },
+      );
 
   /// Opens each of [files] in a tab, or shows the one it is open in already,
   /// and ends at the last. The others are read when they are first shown.
@@ -2970,11 +2975,25 @@ class _ViewerPageState extends State<ViewerPage>
       _show(tab, file);
       return;
     }
-    setState(() => tab.reading = true);
+    setState(() {
+      tab
+        ..reading = true
+        ..error = null;
+    });
     final Uint8List bytes;
     try {
       bytes = await tab.read!();
     } catch (e) {
+      if (tab.fromLastRun && e is! PathNotFoundException) {
+        // Showing it again tries again, now or on the next launch.
+        if (!mounted || !_tabs.contains(tab)) return;
+        setState(() {
+          tab
+            ..reading = false
+            ..error = _l.couldNotRead(name, '$e');
+        });
+        return;
+      }
       if (path != null) widget.recents.remove(path);
       if (mounted) _notOpened(tab, _l.couldNotReadMoved(name));
       return;

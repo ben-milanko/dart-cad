@@ -30,6 +30,7 @@ CadGlyph _kindGlyph(SolidKind kind) => switch (kind) {
   SolidKind.intersection => CadGlyph.intersect,
   SolidKind.fillet => CadGlyph.filletEdge,
   SolidKind.chamfer => CadGlyph.chamferEdge,
+  SolidKind.thread => CadGlyph.thread,
 };
 
 /// What to call a solid of this [kind].
@@ -51,6 +52,7 @@ String solidKindName(BuildContext context, SolidKind kind) {
     SolidKind.intersection => l.solidIntersection,
     SolidKind.fillet => cadL10n(context).commandFillet,
     SolidKind.chamfer => cadL10n(context).commandChamfer,
+    SolidKind.thread => l.toolThread,
   };
 }
 
@@ -69,6 +71,8 @@ List<Widget> solidFields(
     for (final size in SolidSize.values)
       if (s.sizes.containsKey(size) && !(s.through && size == SolidSize.height))
         number(switch (size) {
+          SolidSize.diameter => l.propDiameter,
+          SolidSize.pitch => l.threadPitch,
           SolidSize.length => l.propLength,
           SolidSize.width => l.sheetWidth,
           SolidSize.height => l.propHeight,
@@ -138,6 +142,52 @@ List<Widget> chamferItems(
   ];
 }
 
+/// What to call taking apart what is of this [kind].
+String _separateLabel(AppLocalizations l, SolidKind kind) => switch (kind) {
+  SolidKind.thread => l.threadRemove,
+  _ when kind.isBlend => l.solidRestoreEdges,
+  _ => l.solidSeparate,
+};
+
+/// The metric sizes that the thread [s] can have, or none where its part
+/// can't be made.
+List<ThreadSize> _threadSizes(SolidFeature s, double mm) {
+  try {
+    return s.threadSizes(mm);
+  } on SolidException {
+    return const [];
+  }
+}
+
+/// This long to start with, for a thread that doesn't go all the way.
+SolidFeature _withLength(SolidFeature s, bool whole) =>
+    s.withThreadLength(whole ? null : 2 * s.sizes[SolidSize.diameter]!);
+
+/// What a menu offers for the thread [s], done with [change]. [mm] is a
+/// millimetre in its units.
+List<Widget> threadItems(
+  BuildContext context,
+  SolidFeature s,
+  double mm,
+  void Function(SolidFeature Function(SolidFeature)) change,
+) {
+  final now = s.threadSize(mm), whole = s.extra == null;
+  return [
+    for (final size in _threadSizes(s, mm))
+      CadMenuItem(
+        size.name,
+        () => change((s) => s.withThreadSize(size, mm)),
+        icon: size == now ? Icons.check : null,
+      ),
+    CadMenuItem(
+      appL10n(context).threadWhole,
+      () => change((s) => _withLength(s, !whole)),
+      icon: whole ? Icons.check : null,
+    ),
+    const CadMenuDivider(),
+  ];
+}
+
 /// The edges of the selected solid that are picked, and what tells when
 /// others are.
 typedef EdgePicks = ({Listenable changes, Set<int> Function() picked});
@@ -171,14 +221,19 @@ List<Widget> solidContextItems(
   }
   final whole = path.length == 1;
   final on = m.at(path);
-  final blend = m.canSeparate && on.kind.isBlend;
   final history = m.solids[path.first].history;
   final step = history.indexWhere((s) => listEquals(s.path, path.sublist(1)));
   final rolled = m.rolled?.$1 == path.first;
   return [
     if (on.kind == SolidKind.chamfer) ...chamferItems(context, on, m.update),
+    if (on.kind == SolidKind.thread)
+      ...threadItems(context, on, unitsPerMm(m.units), m.update),
     if (whole)
-      for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+      for (final kind in const [
+        SolidKind.fillet,
+        SolidKind.chamfer,
+        SolidKind.thread,
+      ])
         CadMenuItem(
           solidKindName(context, kind),
           edges.picked().isEmpty ? null : () => m.blend(kind, edges.picked()),
@@ -192,8 +247,7 @@ List<Widget> solidContextItems(
             () => m.pending = kind,
             leading: CadIcon(_kindGlyph(kind)),
           ),
-    if (m.canSeparate)
-      CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
+    if (m.canSeparate) CadMenuItem(_separateLabel(l, on.kind), m.separate),
     CadMenuItem(l.sheetRename, () async {
       final name = solidRowName(context, m, path);
       final typed = await promptText(
@@ -415,7 +469,11 @@ class SolidsPanel extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+          for (final kind in const [
+            SolidKind.fillet,
+            SolidKind.chamfer,
+            SolidKind.thread,
+          ])
             OutlinedButton.icon(
               onPressed: edges.picked().isEmpty
                   ? null
@@ -483,11 +541,7 @@ class SolidsPanel extends StatelessWidget {
         if (m.canSeparate)
           OutlinedButton(
             onPressed: m.separate,
-            child: Text(
-              s.kind.isBlend
-                  ? appL10n(context).solidRestoreEdges
-                  : appL10n(context).solidSeparate,
-            ),
+            child: Text(_separateLabel(appL10n(context), s.kind)),
           ),
         if (m.pending case final kind?)
           Text(
@@ -517,10 +571,27 @@ class SolidsPanel extends StatelessWidget {
     Widget choice(String label, bool on, SolidFeature Function(bool) make) =>
         PanelToggle(label, on, (v) => m.update((_) => make(v)));
     final l = appL10n(context);
+    final mm = unitsPerMm(m.units);
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
         choice(l.solidThroughAll, s.through, (v) => s.copyWith(through: v)),
+      if (s.kind == SolidKind.thread) ...[
+        PanelRow(
+          l.threadSize,
+          FilterDropdown<ThreadSize?>(
+            key: ValueKey('thread ${path.join('.')}'),
+            value: s.threadSize(mm),
+            hint: '',
+            choices: [
+              for (final size in _threadSizes(s, mm))
+                DropdownChoice(size, size.name),
+            ],
+            onChanged: (size) => m.update((s) => s.withThreadSize(size!, mm)),
+          ),
+        ),
+        choice(l.threadWhole, s.extra == null, (v) => _withLength(s, v)),
+      ],
       if (s.kind == SolidKind.chamfer)
         PanelRow(
           l.chamferBy,
