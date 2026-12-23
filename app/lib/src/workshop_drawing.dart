@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import 'filter_dropdown.dart';
 import 'pdf_export.dart';
+import 'preferences.dart';
 
 /// What a workshop drawing shows and says besides the part.
 class WorkshopOptions {
@@ -40,7 +41,34 @@ class WorkshopPart {
 }
 
 /// What was typed last, for the next drawing: most of it stays the same.
-WorkshopOptions _last = const WorkshopOptions();
+WorkshopOptions _last(Preferences p) {
+  const first = WorkshopOptions();
+  final json = p.getJson(_lastKey);
+  if (json is! Map) return first;
+  String text(String key) => switch (json[key]) {
+    final String s => s,
+    _ => '',
+  };
+  bool on(String key, bool first) => switch (json[key]) {
+    final bool b => b,
+    _ => first,
+  };
+  final paper = text('paper');
+  return WorkshopOptions(
+    block: TitleBlock(
+      material: text('material'),
+      finish: text('finish'),
+      drawnBy: text('drawnBy'),
+    ),
+    paper: pdfPapers.containsKey(paper) ? paper : first.paper,
+    hidden: on('hidden', first.hidden),
+    tangent: on('tangent', first.tangent),
+    section: on('section', first.section),
+    dimensions: on('dimensions', first.dimensions),
+  );
+}
+
+const _lastKey = 'workshopDrawing';
 
 /// Asks what to put on a workshop drawing of a part called [name]. Null
 /// when cancelled.
@@ -52,7 +80,18 @@ Future<WorkshopOptions?> askWorkshopDrawing(
     context: context,
     builder: (context) => _WorkshopDialog(name: name),
   );
-  if (options != null) _last = options;
+  if (options != null && context.mounted) {
+    Preferences.of(context).setJson(_lastKey, {
+      'material': options.block.material,
+      'finish': options.block.finish,
+      'drawnBy': options.block.drawnBy,
+      'paper': options.paper,
+      'hidden': options.hidden,
+      'tangent': options.tangent,
+      'section': options.section,
+      'dimensions': options.dimensions,
+    });
+  }
   return options;
 }
 
@@ -66,17 +105,18 @@ class _WorkshopDialog extends StatefulWidget {
 }
 
 class _WorkshopDialogState extends State<_WorkshopDialog> {
+  late final _before = _last(Preferences.of(context));
   late final _title = TextEditingController(text: widget.name);
   final _number = TextEditingController();
   final _revision = TextEditingController();
-  final _material = TextEditingController(text: _last.block.material);
-  final _finish = TextEditingController(text: _last.block.finish);
-  final _drawnBy = TextEditingController(text: _last.block.drawnBy);
+  late final _material = TextEditingController(text: _before.block.material);
+  late final _finish = TextEditingController(text: _before.block.finish);
+  late final _drawnBy = TextEditingController(text: _before.block.drawnBy);
   final _date = TextEditingController();
 
-  String _paper = _last.paper;
-  bool _hidden = _last.hidden, _tangent = _last.tangent;
-  bool _section = _last.section, _dimensions = _last.dimensions;
+  late String _paper = _before.paper;
+  late bool _hidden = _before.hidden, _tangent = _before.tangent;
+  late bool _section = _before.section, _dimensions = _before.dimensions;
 
   @override
   void didChangeDependencies() {
