@@ -60,6 +60,11 @@ class CadModelEdit {
       remove.contains(e) ||
       _changes(drawing, e.block);
 
+  /// Whether [e] shows something of another shape afterwards, or is gone. One
+  /// that only moved is the same.
+  bool reshapes(CadDrawing drawing, CadInsert e) =>
+      remove.contains(e) || _changes(drawing, e.block);
+
   bool _changes(CadDrawing drawing, String name) {
     final key = name.toUpperCase();
     if (_touched[key] case final known?) return known;
@@ -124,7 +129,8 @@ CadScene sceneOfParts(CadDrawing drawing) => _sceneOf(drawing, [
 /// [edit] is that of the model. [replace] has what else the edit changes on
 /// the sheet: viewports, and dimensions that follow other objects. Those in
 /// [skip] stay as the edit has them. [parts] is asked for the 3D parts as
-/// they were (see [sceneOfParts]) if there are dimensions to look at.
+/// they were (see [sceneOfParts]) if there are dimensions to look at. Those
+/// that turn out to be on none of them go into [unplaced].
 Map<CadEntity, CadDimension> followParts(
   CadDrawing drawing,
   List<CadEntity> sheet, {
@@ -133,6 +139,7 @@ Map<CadEntity, CadDimension> followParts(
   Map<CadEntity, CadEntity> replace = const {},
   bool Function(CadEntity e)? skip,
   CadPointFollower follow = followInBlock,
+  Set<CadEntity>? unplaced,
 }) {
   final out = Map<CadEntity, CadDimension>.identity();
   final model = edit ?? CadModelEdit();
@@ -167,7 +174,7 @@ Map<CadEntity, CadDimension> followParts(
   final f = _Follower(drawing, model, follow, touched, [
     parts(),
     if (other.isNotEmpty) _sceneOf(drawing, other),
-  ]);
+  ], unplaced ?? {});
   if (f.scenes.every((s) => s.items.isEmpty)) return out;
   final seen = [for (final (v, next) in views) _View(f, v, next)];
   for (final (e, free) in dims) {
@@ -405,7 +412,14 @@ class _Circle {
 }
 
 class _Follower {
-  _Follower(this.drawing, this.edit, this.follow, this.touched, this.scenes);
+  _Follower(
+    this.drawing,
+    this.edit,
+    this.follow,
+    this.touched,
+    this.scenes,
+    this.unplaced,
+  );
 
   final CadDrawing drawing;
   final CadModelEdit edit;
@@ -416,6 +430,9 @@ class _Follower {
 
   /// What there was.
   final List<CadScene> scenes;
+
+  /// Gets the dimensions that are on nothing.
+  final Set<CadEntity> unplaced;
 
   /// What the edit puts in place of [touched], and adds.
   late final CadScene _made = _sceneOf(drawing, [
@@ -525,7 +542,10 @@ class _Follower {
     ];
     if (touched.isEmpty && over.isNotEmpty && !over.first.changes) return null;
     final radial = _isRadial(e);
-    if (radial && free.length < 2) return null;
+    if (radial && free.length < 2) {
+      unplaced.add(e);
+      return null;
+    }
     final points = [for (final i in free) e.points[i]];
     List<_Hit?> seenIn(_View v) => radial
         ? v.round(e)
@@ -551,7 +571,10 @@ class _Follower {
         (view, hits) = (v, h);
         break;
       }
-      if (view == null) return null;
+      if (view == null) {
+        unplaced.add(e);
+        return null;
+      }
     }
 
     final found = hits.nonNulls.isNotEmpty;
@@ -565,7 +588,10 @@ class _Follower {
     }
     // One end went and it can't be told what the other was on.
     if (moved && hits.contains(null)) lost = true;
-    if (!found && !(lost = _changesUnder(view, points))) return null;
+    if (!found && !(lost = _changesUnder(view, points))) {
+      unplaced.add(e);
+      return null;
+    }
     if (!lost && !moved && !view.changes) return null;
 
     final now = view.now;
