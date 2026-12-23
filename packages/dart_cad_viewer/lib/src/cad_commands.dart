@@ -3606,15 +3606,18 @@ class DimensionCommand extends CadCommand {
     return (b.dx - a.dx).abs() >= (b.dy - a.dy).abs() ? 0 : math.pi / 2;
   }
 
-  CadDimension? _dimension(Offset at) => newLinearDimension(
-    c.newProps,
-    p1: _v(_p1!),
-    p2: _v(_p2!),
-    at: _v(at),
-    direction: _direction(at),
-    textHeight: _look.textHeight,
-    style: _style,
-  );
+  ({CadDimension dimension, bool isTrue})? _dimension(Offset at) {
+    final d = newLinearDimension(
+      c.newProps,
+      p1: _v(_p1!),
+      p2: _v(_p2!),
+      at: _v(at),
+      direction: _direction(at),
+      textHeight: _look.textHeight,
+      style: _style,
+    );
+    return d == null ? null : c.trueLength(d, _look.style);
+  }
 
   @override
   void point(Offset p) {
@@ -3624,7 +3627,8 @@ class DimensionCommand extends CadCommand {
       if (p != _p1) _p2 = p;
     } else {
       if (_dimension(p) case final e?) {
-        _look.add(c, e);
+        _look.add(c, e.dimension);
+        if (!e.isTrue) c.note(s.noteDimAtAngle);
       }
       finish();
     }
@@ -3636,7 +3640,7 @@ class DimensionCommand extends CadCommand {
     if (_p2 == null) {
       return [CadLine(c.newProps, start: _v(_p1!), end: _v(cursor))];
     }
-    return [?_dimension(cursor)];
+    return [?_dimension(cursor)?.dimension];
   }
 
   @override
@@ -4069,14 +4073,12 @@ class NextDimensionCommand extends CadCommand {
     }
     // It can go from one viewport to another, or off them.
     final own = c.drawing.dimStyle(next.style.name) ?? const CadDimStyle('');
-    final style = c.dimensionStyleFor(
-      next.style.withValues({
-        CadDimVar.lengthFactor: own.number(CadDimVar.lengthFactor),
-      }),
-      next.points[0],
-      next.points[1],
-    );
-    return next.copyWith(style: style).redrawn();
+    final base = next.style.withValues({
+      CadDimVar.lengthFactor: own.number(CadDimVar.lengthFactor),
+    });
+    final style = c.dimensionStyleFor(base, next.points[0], next.points[1]);
+    final drawn = next.copyWith(style: style).redrawn();
+    return drawn == null ? null : c.trueLength(drawn, base).dimension;
   }
 
   @override

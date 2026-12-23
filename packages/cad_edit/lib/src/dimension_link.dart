@@ -27,17 +27,24 @@ bool _radial(CadDimension d) =>
 /// so that it follows them. Where several do, as at a corner, an end comes
 /// before the middle of something, then one that has more of its points, then
 /// the one drawn last. With [along],
-/// lying anywhere on an object is enough.
+/// lying anywhere on an object is enough. With [through], [d] is on a sheet
+/// and the objects are what that viewport shows of the model there.
 CadDimension attachDimension(
   CadDimension d,
   List<CadEntity> objects, {
   bool along = false,
+  CadViewport? through,
 }) {
   final found = <Map<int, CadDimensionLink>>[];
   for (final e in objects.reversed) {
     final links = {
       for (final i in linkablePoints(d))
-        i: ?CadDimensionLink.find(e, d.points[i], along: along || _radial(d)),
+        i: ?CadDimensionLink.find(
+          e,
+          d.points[i],
+          along: along || _radial(d),
+          through: through,
+        ),
     };
     if (links.isNotEmpty) found.add(links);
   }
@@ -76,17 +83,15 @@ CadDimension attachThroughViewport(
   CadViewport v,
   List<CadEntity> objects,
 ) {
-  if (_radial(d) || !v.isPlan || !d.normal.isUnitZ) return d;
+  if (_radial(d) || !d.normal.isUnitZ) return d;
   final seen = attachDimension(
-    d.copyWith(points: [for (final p in d.points) v.toModel(p)]),
+    d.copyWith(links: const []),
     objects,
+    through: v,
   ).links;
   if (seen.isEmpty) return d;
   return d.copyWith(
-    links: [
-      for (final (i, l) in seen.indexed)
-        d.links.elementAtOrNull(i) ?? l?.through(v),
-    ],
+    links: [for (final (i, l) in seen.indexed) d.links.elementAtOrNull(i) ?? l],
   );
 }
 
@@ -119,9 +124,10 @@ CadDimension relinkDimension(
 CadDimensionLink? _linkAt(CadEntity e, CadDimensionLink l, CadVec3 p) =>
     CadDimensionLink.find(
       e,
-      l.viewport?.toModel(p) ?? p,
+      p,
       along: l.at == CadLinkPoint.along,
-    )?.through(l.viewport);
+      through: l.viewport,
+    );
 
 /// What an edit does to the dimensions of [list] that are attached to
 /// objects it changes, or that it moves off them: replacements by identity,
@@ -191,7 +197,7 @@ Map<CadEntity, CadDimension> followObjects(
         now = _same(d.points[i], at) ? l : null;
       } else if (l.viewport case final v?) {
         final view = remove.contains(v) ? null : replace[v] ?? v;
-        if (view is CadViewport && view.isPlan) {
+        if (view is CadViewport && view.height > 0 && view.viewHeight > 0) {
           final shown = l.through(null), there = shown.point!;
           now = (edited(l.object) ? follow(shown, there, there) : shown)
               ?.through(view);
@@ -203,15 +209,33 @@ Map<CadEntity, CadDimension> followObjects(
       links[i] = now;
       points[i] = now?.point ?? points[i];
     }
-    var rescaled = 1.0;
     if (reviewed case (final v, final view)?) {
-      rescaled = v.scale / view.scale;
       for (final i in linkablePoints(d)) {
         // One that was put somewhere in the view stays there in the model.
         if (was.links[i] == null && _same(d.points[i], was.points[i])) {
           points[i] = view.toSheet(v.toModel(points[i]));
         }
       }
+    }
+    final still = [
+      for (var i = 0; i < points.length; i++) _same(points[i], d.points[i]),
+    ];
+    var rescaled = 1.0;
+    final (from, to) =
+        reviewed ??
+        switch (was.links.nonNulls.first.viewport) {
+          final v? => (v, v),
+          null => (null, null),
+        };
+    if (from != null && to != null) {
+      final before = _lengthPerSheet(was, from);
+      final after = _lengthPerSheet(
+        d.copyWith(points: points, links: links),
+        to,
+      );
+      rescaled = before == null || after == null
+          ? from.scale / to.scale
+          : after / before;
     }
     final linked = d.copyWith(
       links: links.any((l) => l != null) ? links : const [],
@@ -223,12 +247,44 @@ Map<CadEntity, CadDimension> followObjects(
                   d.style.number(CadDimVar.lengthFactor) * rescaled,
             }),
     );
-    final still = [
-      for (var i = 0; i < points.length; i++) _same(points[i], d.points[i]),
-    ];
     out[d] = still.every((s) => s) ? linked : _withPoints(linked, points);
   }
   return out;
+}
+
+/// What of the model one unit of [d]'s length on the sheet stands for, seen
+/// through [v]. A view from a corner shortens each direction differently, so
+/// there it takes both ends. Null when they aren't known.
+double? _lengthPerSheet(CadDimension d, CadViewport v) {
+  if (!v.isPictorial) return 1 / v.scale;
+  CadVec3? end(int i) => d.links[i]?.through(null).point;
+  final a = end(0), b = end(1), drawn = d.measurement;
+  if (a == null || b == null || drawn == null || !_isLength(d)) return null;
+  final real = (b - a).length;
+  return drawn > 1e-9 && real > 0 ? real / drawn : null;
+}
+
+bool _isLength(CadDimension d) =>
+    d.kind == CadDimensionKind.linear || d.kind == CadDimensionKind.aligned;
+
+/// [d], a length on a sheet from one point of the model to another, showing
+/// how far apart those are there. [factor] is the style's own length factor.
+CadDimension showingLength(
+  CadDimension d,
+  CadVec3 from,
+  CadVec3 to, {
+  double factor = 1,
+}) {
+  final drawn = d.measurement, length = (to - from).length;
+  if (!_isLength(d) || drawn == null || drawn < 1e-9 || length == 0) return d;
+  return d
+          .copyWith(
+            style: d.style.withValues({
+              CadDimVar.lengthFactor: factor * length / drawn,
+            }),
+          )
+          .redrawn() ??
+      d;
 }
 
 bool _same(CadVec3 a, CadVec3 b) =>

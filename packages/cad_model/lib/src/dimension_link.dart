@@ -84,34 +84,42 @@ class CadDimensionLink {
   /// The link to the point of [e] that is at [p], in WCS. Points that are
   /// just somewhere [along] a curve count only when asked for, except the
   /// quadrants of a circle. [within] is how far off it may be, if more than
-  /// rounding.
+  /// rounding. With [through], [p] is where the point shows on the sheet.
   static CadDimensionLink? find(
     CadEntity e,
     CadVec3 p, {
     bool along = false,
     double within = 0,
+    CadViewport? through,
   }) {
     final near = math.max(within, tolerance(p));
+    bool isAt(CadVec3? q) =>
+        q != null &&
+        (through == null
+            ? (q - p).length <= near
+            : (through.toSheet(q) - CadVec3(p.x, p.y)).length <= near);
     for (final (i, piece) in _pieces(e).indexed) {
       for (final at in CadLinkPoint.values) {
-        if (at == CadLinkPoint.along) continue;
-        final q = piece.point(at, 0);
-        if (q != null && (q - p).length <= near) {
-          return CadDimensionLink(e, at, segment: i);
+        if (at != CadLinkPoint.along && isAt(piece.point(at, 0))) {
+          return CadDimensionLink(e, at, segment: i, viewport: through);
         }
       }
     }
     for (final (i, piece) in _pieces(e).indexed) {
-      final t = piece.paramOf(p);
-      if (t == null) continue;
-      if (!along) {
-        final quarter = t / (math.pi / 2);
-        if (e is! CadCircle || (quarter - quarter.round()).abs() > 1e-6) {
-          continue;
+      for (final t in [
+        if (along) ?piece.paramOf(p, through),
+        if (e is CadCircle)
+          for (var k = -1; k < 3; k++) k * math.pi / 2,
+      ]) {
+        if (isAt(piece.point(CadLinkPoint.along, t))) {
+          return CadDimensionLink(
+            e,
+            CadLinkPoint.along,
+            segment: i,
+            param: t,
+            viewport: through,
+          );
         }
-      }
-      if ((piece.point(CadLinkPoint.along, t)! - p).length <= near) {
-        return CadDimensionLink(e, CadLinkPoint.along, segment: i, param: t);
       }
     }
     return null;
@@ -216,8 +224,9 @@ sealed class _Piece {
   const _Piece();
   CadVec3? point(CadLinkPoint at, double param);
 
-  /// The parameter of the place on this nearest to [p].
-  double? paramOf(CadVec3 p) => null;
+  /// The parameter of the place on this nearest to [p], or that shows
+  /// nearest to it on the sheet of [view].
+  double? paramOf(CadVec3 p, CadViewport? view) => null;
 }
 
 class _Spot extends _Piece {
@@ -243,9 +252,10 @@ class _Straight extends _Piece {
   };
 
   @override
-  double? paramOf(CadVec3 p) {
-    final d = b - a, l = d.dot(d);
-    return l == 0 ? null : ((p - a).dot(d) / l).clamp(0.0, 1.0);
+  double? paramOf(CadVec3 p, CadViewport? view) {
+    final from = view?.toSheet(a) ?? a;
+    final d = (view?.toSheet(b) ?? b) - from, l = d.dot(d);
+    return l == 0 ? null : ((p - from).dot(d) / l).clamp(0.0, 1.0);
   }
 }
 
@@ -285,8 +295,17 @@ class _Round extends _Piece {
   }
 
   @override
-  double? paramOf(CadVec3 p) {
-    final q = wcsToOcs(normal, p) - center;
+  double? paramOf(CadVec3 p, CadViewport? view) {
+    var at = p;
+    if (view != null) {
+      // Along the line of sight, to the plane this lies in.
+      final (_, _, sight) = view.axes;
+      final (_, _, n) = ocsAxes(normal);
+      final q = view.toModel(p), slant = sight.dot(n);
+      if (slant.abs() < 1e-9) return null;
+      at = q + sight * ((ocsToWcs(normal, center) - q).dot(n) / slant);
+    }
+    final q = wcsToOcs(normal, at) - center;
     return math.atan2(q.y, q.x);
   }
 }
