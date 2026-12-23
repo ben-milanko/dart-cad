@@ -150,6 +150,7 @@ class CadClipboard {
           readSurfaces: block.readSurfaces,
           readHistory: block.readHistory,
           source: block.source,
+          scan: block.scan,
         ),
       );
       return as;
