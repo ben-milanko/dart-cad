@@ -26,6 +26,7 @@ const _startupFile = String.fromEnvironment('CAD_FILE');
 /// [args] are the files to open, as Windows and Linux pass them for a drawing
 /// that was double-clicked.
 Future<void> main(List<String> args) async {
+  AppWindows.enable();
   DartCadBinding.ensureInitialized();
   DevTools.instance.install();
   // The browser's own menu would cover the app's.
