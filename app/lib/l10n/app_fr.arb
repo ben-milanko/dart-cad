@@ -521,5 +521,18 @@
   "toolFilletEdge": "Raccorder l’arête",
   "toolChamferEdge": "Chanfreiner l’arête",
   "ribbonBends": "Plis",
-  "ribbonCutouts": "Trous et emboutis"
+  "ribbonCutouts": "Trous et emboutis",
+  "ribbonCustomize": "Personnaliser le ruban",
+  "ribbonCustomizeHint": "Faites glisser les outils et les sections où vous voulez, ou double-cliquez sur un outil pour l’ajouter.",
+  "ribbonFindTool": "Rechercher un outil",
+  "ribbonAdd": "Ajouter au ruban",
+  "ribbonRemove": "Retirer du ruban",
+  "ribbonLarge": "Grand bouton",
+  "ribbonMoveUp": "Monter",
+  "ribbonMoveDown": "Descendre",
+  "ribbonNewTab": "Nouvel onglet",
+  "ribbonNewGroup": "Nouvelle section",
+  "ribbonShowTab": "Afficher cet onglet",
+  "ribbonHideTab": "Masquer cet onglet",
+  "ribbonReset": "Rétablir le ruban standard"
 }

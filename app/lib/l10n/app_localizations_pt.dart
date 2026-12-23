@@ -1879,4 +1879,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Furos e estampos';
+
+  @override
+  String get ribbonCustomize => 'Personalizar a faixa de opções';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Arraste ferramentas e seções para onde quiser ou clique duas vezes em uma ferramenta para adicioná-la.';
+
+  @override
+  String get ribbonFindTool => 'Localizar uma ferramenta';
+
+  @override
+  String get ribbonAdd => 'Adicionar à faixa de opções';
+
+  @override
+  String get ribbonRemove => 'Remover da faixa de opções';
+
+  @override
+  String get ribbonLarge => 'Botão grande';
+
+  @override
+  String get ribbonMoveUp => 'Mover para cima';
+
+  @override
+  String get ribbonMoveDown => 'Mover para baixo';
+
+  @override
+  String get ribbonNewTab => 'Nova guia';
+
+  @override
+  String get ribbonNewGroup => 'Nova seção';
+
+  @override
+  String get ribbonShowTab => 'Mostrar esta guia';
+
+  @override
+  String get ribbonHideTab => 'Ocultar esta guia';
+
+  @override
+  String get ribbonReset => 'Restaurar o padrão';
 }

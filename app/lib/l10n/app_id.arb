@@ -521,5 +521,18 @@
   "toolFilletEdge": "Fillet tepi",
   "toolChamferEdge": "Chamfer tepi",
   "ribbonBends": "Tekukan",
-  "ribbonCutouts": "Lubang dan cetakan"
+  "ribbonCutouts": "Lubang dan cetakan",
+  "ribbonCustomize": "Sesuaikan pita",
+  "ribbonCustomizeHint": "Seret alat dan bagian ke tempat yang diinginkan, atau klik dua kali alat untuk menambahkannya.",
+  "ribbonFindTool": "Cari alat",
+  "ribbonAdd": "Tambahkan ke pita",
+  "ribbonRemove": "Hapus dari pita",
+  "ribbonLarge": "Tombol besar",
+  "ribbonMoveUp": "Pindah ke atas",
+  "ribbonMoveDown": "Pindah ke bawah",
+  "ribbonNewTab": "Tab baru",
+  "ribbonNewGroup": "Bagian baru",
+  "ribbonShowTab": "Tampilkan tab ini",
+  "ribbonHideTab": "Sembunyikan tab ini",
+  "ribbonReset": "Kembalikan ke standar"
 }

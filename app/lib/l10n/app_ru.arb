@@ -521,5 +521,18 @@
   "toolFilletEdge": "Скруглить кромку",
   "toolChamferEdge": "Фаска на кромке",
   "ribbonBends": "Сгибы",
-  "ribbonCutouts": "Отверстия и штамповка"
+  "ribbonCutouts": "Отверстия и штамповка",
+  "ribbonCustomize": "Настроить ленту",
+  "ribbonCustomizeHint": "Перетащите инструменты и разделы в нужное место или дважды щёлкните инструмент, чтобы добавить его.",
+  "ribbonFindTool": "Найти инструмент",
+  "ribbonAdd": "Добавить на ленту",
+  "ribbonRemove": "Убрать с ленты",
+  "ribbonLarge": "Большая кнопка",
+  "ribbonMoveUp": "Вверх",
+  "ribbonMoveDown": "Вниз",
+  "ribbonNewTab": "Новая вкладка",
+  "ribbonNewGroup": "Новый раздел",
+  "ribbonShowTab": "Показать эту вкладку",
+  "ribbonHideTab": "Скрыть эту вкладку",
+  "ribbonReset": "Вернуть стандартную"
 }

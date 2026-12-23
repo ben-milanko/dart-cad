@@ -521,5 +521,18 @@
   "toolFilletEdge": "Zaokrąglij krawędź",
   "toolChamferEdge": "Fazuj krawędź",
   "ribbonBends": "Gięcia",
-  "ribbonCutouts": "Otwory i przetłoczenia"
+  "ribbonCutouts": "Otwory i przetłoczenia",
+  "ribbonCustomize": "Dostosuj wstążkę",
+  "ribbonCustomizeHint": "Przeciągnij narzędzia i sekcje w wybrane miejsce lub kliknij narzędzie dwukrotnie, aby je dodać.",
+  "ribbonFindTool": "Znajdź narzędzie",
+  "ribbonAdd": "Dodaj do wstążki",
+  "ribbonRemove": "Usuń ze wstążki",
+  "ribbonLarge": "Duży przycisk",
+  "ribbonMoveUp": "W górę",
+  "ribbonMoveDown": "W dół",
+  "ribbonNewTab": "Nowa karta",
+  "ribbonNewGroup": "Nowa sekcja",
+  "ribbonShowTab": "Pokaż tę kartę",
+  "ribbonHideTab": "Ukryj tę kartę",
+  "ribbonReset": "Przywróć standardową"
 }

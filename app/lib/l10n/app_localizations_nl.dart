@@ -1870,4 +1870,44 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Gaten en persvormen';
+
+  @override
+  String get ribbonCustomize => 'Lint aanpassen';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Sleep gereedschappen en secties naar de gewenste plek, of dubbelklik op een gereedschap om het toe te voegen.';
+
+  @override
+  String get ribbonFindTool => 'Gereedschap zoeken';
+
+  @override
+  String get ribbonAdd => 'Aan lint toevoegen';
+
+  @override
+  String get ribbonRemove => 'Van lint verwijderen';
+
+  @override
+  String get ribbonLarge => 'Grote knop';
+
+  @override
+  String get ribbonMoveUp => 'Omhoog';
+
+  @override
+  String get ribbonMoveDown => 'Omlaag';
+
+  @override
+  String get ribbonNewTab => 'Nieuw tabblad';
+
+  @override
+  String get ribbonNewGroup => 'Nieuwe sectie';
+
+  @override
+  String get ribbonShowTab => 'Dit tabblad tonen';
+
+  @override
+  String get ribbonHideTab => 'Dit tabblad verbergen';
+
+  @override
+  String get ribbonReset => 'Standaard herstellen';
 }

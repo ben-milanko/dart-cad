@@ -1828,4 +1828,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ribbonCutouts => '穴とエンボス';
+
+  @override
+  String get ribbonCustomize => 'リボンをカスタマイズ';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'ツールやセクションを好きな場所にドラッグします。ツールはダブルクリックでも追加できます。';
+
+  @override
+  String get ribbonFindTool => 'ツールを検索';
+
+  @override
+  String get ribbonAdd => 'リボンに追加';
+
+  @override
+  String get ribbonRemove => 'リボンから削除';
+
+  @override
+  String get ribbonLarge => '大きいボタン';
+
+  @override
+  String get ribbonMoveUp => '上へ移動';
+
+  @override
+  String get ribbonMoveDown => '下へ移動';
+
+  @override
+  String get ribbonNewTab => '新しいタブ';
+
+  @override
+  String get ribbonNewGroup => '新しいセクション';
+
+  @override
+  String get ribbonShowTab => 'このタブを表示';
+
+  @override
+  String get ribbonHideTab => 'このタブを非表示';
+
+  @override
+  String get ribbonReset => '標準に戻す';
 }

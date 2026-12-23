@@ -521,5 +521,18 @@
   "toolFilletEdge": "Kenarı yuvarla",
   "toolChamferEdge": "Kenara pah kır",
   "ribbonBends": "Bükümler",
-  "ribbonCutouts": "Delikler ve kabartmalar"
+  "ribbonCutouts": "Delikler ve kabartmalar",
+  "ribbonCustomize": "Şeridi özelleştir",
+  "ribbonCustomizeHint": "Araçları ve bölümleri istediğiniz yere sürükleyin veya eklemek için bir araca çift tıklayın.",
+  "ribbonFindTool": "Araç bul",
+  "ribbonAdd": "Şeride ekle",
+  "ribbonRemove": "Şeritten kaldır",
+  "ribbonLarge": "Büyük düğme",
+  "ribbonMoveUp": "Yukarı taşı",
+  "ribbonMoveDown": "Aşağı taşı",
+  "ribbonNewTab": "Yeni sekme",
+  "ribbonNewGroup": "Yeni bölüm",
+  "ribbonShowTab": "Bu sekmeyi göster",
+  "ribbonHideTab": "Bu sekmeyi gizle",
+  "ribbonReset": "Standarda sıfırla"
 }

@@ -521,5 +521,18 @@
   "toolFilletEdge": "Заокруглити кромку",
   "toolChamferEdge": "Фаска на кромці",
   "ribbonBends": "Згини",
-  "ribbonCutouts": "Отвори та штампування"
+  "ribbonCutouts": "Отвори та штампування",
+  "ribbonCustomize": "Налаштувати стрічку",
+  "ribbonCustomizeHint": "Перетягніть інструменти та розділи в потрібне місце або двічі клацніть інструмент, щоб додати його.",
+  "ribbonFindTool": "Знайти інструмент",
+  "ribbonAdd": "Додати на стрічку",
+  "ribbonRemove": "Прибрати зі стрічки",
+  "ribbonLarge": "Велика кнопка",
+  "ribbonMoveUp": "Угору",
+  "ribbonMoveDown": "Униз",
+  "ribbonNewTab": "Нова вкладка",
+  "ribbonNewGroup": "Новий розділ",
+  "ribbonShowTab": "Показати цю вкладку",
+  "ribbonHideTab": "Приховати цю вкладку",
+  "ribbonReset": "Повернути стандартну"
 }

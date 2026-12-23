@@ -1859,4 +1859,44 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Lubang dan cetakan';
+
+  @override
+  String get ribbonCustomize => 'Sesuaikan pita';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Seret alat dan bagian ke tempat yang diinginkan, atau klik dua kali alat untuk menambahkannya.';
+
+  @override
+  String get ribbonFindTool => 'Cari alat';
+
+  @override
+  String get ribbonAdd => 'Tambahkan ke pita';
+
+  @override
+  String get ribbonRemove => 'Hapus dari pita';
+
+  @override
+  String get ribbonLarge => 'Tombol besar';
+
+  @override
+  String get ribbonMoveUp => 'Pindah ke atas';
+
+  @override
+  String get ribbonMoveDown => 'Pindah ke bawah';
+
+  @override
+  String get ribbonNewTab => 'Tab baru';
+
+  @override
+  String get ribbonNewGroup => 'Bagian baru';
+
+  @override
+  String get ribbonShowTab => 'Tampilkan tab ini';
+
+  @override
+  String get ribbonHideTab => 'Sembunyikan tab ini';
+
+  @override
+  String get ribbonReset => 'Kembalikan ke standar';
 }

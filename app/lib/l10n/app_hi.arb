@@ -521,5 +521,18 @@
   "toolFilletEdge": "किनारा गोल करें",
   "toolChamferEdge": "किनारा चैम्फर करें",
   "ribbonBends": "बेंड",
-  "ribbonCutouts": "छेद और स्टैम्प"
+  "ribbonCutouts": "छेद और स्टैम्प",
+  "ribbonCustomize": "रिबन कस्टमाइज़ करें",
+  "ribbonCustomizeHint": "टूल और सेक्शन को जहाँ चाहें खींचें, या टूल जोड़ने के लिए उस पर डबल-क्लिक करें।",
+  "ribbonFindTool": "टूल खोजें",
+  "ribbonAdd": "रिबन में जोड़ें",
+  "ribbonRemove": "रिबन से हटाएँ",
+  "ribbonLarge": "बड़ा बटन",
+  "ribbonMoveUp": "ऊपर ले जाएँ",
+  "ribbonMoveDown": "नीचे ले जाएँ",
+  "ribbonNewTab": "नया टैब",
+  "ribbonNewGroup": "नया सेक्शन",
+  "ribbonShowTab": "यह टैब दिखाएँ",
+  "ribbonHideTab": "यह टैब छिपाएँ",
+  "ribbonReset": "मानक पर रीसेट करें"
 }

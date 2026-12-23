@@ -1873,4 +1873,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Fori e imbutiture';
+
+  @override
+  String get ribbonCustomize => 'Personalizza la barra multifunzione';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Trascina strumenti e sezioni dove vuoi, o fai doppio clic su uno strumento per aggiungerlo.';
+
+  @override
+  String get ribbonFindTool => 'Trova uno strumento';
+
+  @override
+  String get ribbonAdd => 'Aggiungi alla barra multifunzione';
+
+  @override
+  String get ribbonRemove => 'Rimuovi dalla barra multifunzione';
+
+  @override
+  String get ribbonLarge => 'Pulsante grande';
+
+  @override
+  String get ribbonMoveUp => 'Sposta su';
+
+  @override
+  String get ribbonMoveDown => 'Sposta giù';
+
+  @override
+  String get ribbonNewTab => 'Nuova scheda';
+
+  @override
+  String get ribbonNewGroup => 'Nuova sezione';
+
+  @override
+  String get ribbonShowTab => 'Mostra questa scheda';
+
+  @override
+  String get ribbonHideTab => 'Nascondi questa scheda';
+
+  @override
+  String get ribbonReset => 'Ripristina standard';
 }

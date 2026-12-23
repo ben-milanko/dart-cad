@@ -3265,6 +3265,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Holes and stamps'**
   String get ribbonCutouts;
+
+  /// Title of the dialog that arranges the ribbon, and the button and menu item that open it.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize the ribbon'**
+  String get ribbonCustomize;
+
+  /// Line at the top of the dialog that arranges the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag tools and sections where you want them, or double-click a tool to add it.'**
+  String get ribbonCustomizeHint;
+
+  /// Hint in the field that filters the list of all tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tool'**
+  String get ribbonFindTool;
+
+  /// Button: put the chosen tool on the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the ribbon'**
+  String get ribbonAdd;
+
+  /// Take a button, section or tab off the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the ribbon'**
+  String get ribbonRemove;
+
+  /// Shows a ribbon button with a large icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Large button'**
+  String get ribbonLarge;
+
+  /// Moves a tab, section or button one place up in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get ribbonMoveUp;
+
+  /// Moves a tab, section or button one place down in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get ribbonMoveDown;
+
+  /// Button that adds a ribbon tab, and the name the tab starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get ribbonNewTab;
+
+  /// Button that adds a named group of tools to a ribbon tab, and the name it starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'New section'**
+  String get ribbonNewGroup;
+
+  /// Tick box beside a ribbon tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this tab'**
+  String get ribbonShowTab;
+
+  /// Right-click menu of a ribbon tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this tab'**
+  String get ribbonHideTab;
+
+  /// Puts back the ribbon as it was before any change by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to standard'**
+  String get ribbonReset;
 }
 
 class _AppLocalizationsDelegate

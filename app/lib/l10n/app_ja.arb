@@ -521,5 +521,18 @@
   "toolFilletEdge": "エッジをフィレット",
   "toolChamferEdge": "エッジを面取り",
   "ribbonBends": "曲げ",
-  "ribbonCutouts": "穴とエンボス"
+  "ribbonCutouts": "穴とエンボス",
+  "ribbonCustomize": "リボンをカスタマイズ",
+  "ribbonCustomizeHint": "ツールやセクションを好きな場所にドラッグします。ツールはダブルクリックでも追加できます。",
+  "ribbonFindTool": "ツールを検索",
+  "ribbonAdd": "リボンに追加",
+  "ribbonRemove": "リボンから削除",
+  "ribbonLarge": "大きいボタン",
+  "ribbonMoveUp": "上へ移動",
+  "ribbonMoveDown": "下へ移動",
+  "ribbonNewTab": "新しいタブ",
+  "ribbonNewGroup": "新しいセクション",
+  "ribbonShowTab": "このタブを表示",
+  "ribbonHideTab": "このタブを非表示",
+  "ribbonReset": "標準に戻す"
 }

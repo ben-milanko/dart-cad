@@ -1898,4 +1898,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'الثقوب والكبس';
+
+  @override
+  String get ribbonCustomize => 'تخصيص الشريط';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'اسحب الأدوات والأقسام إلى حيث تريد، أو انقر نقرًا مزدوجًا على أداة لإضافتها.';
+
+  @override
+  String get ribbonFindTool => 'البحث عن أداة';
+
+  @override
+  String get ribbonAdd => 'إضافة إلى الشريط';
+
+  @override
+  String get ribbonRemove => 'إزالة من الشريط';
+
+  @override
+  String get ribbonLarge => 'زر كبير';
+
+  @override
+  String get ribbonMoveUp => 'تحريك لأعلى';
+
+  @override
+  String get ribbonMoveDown => 'تحريك لأسفل';
+
+  @override
+  String get ribbonNewTab => 'علامة تبويب جديدة';
+
+  @override
+  String get ribbonNewGroup => 'قسم جديد';
+
+  @override
+  String get ribbonShowTab => 'إظهار علامة التبويب هذه';
+
+  @override
+  String get ribbonHideTab => 'إخفاء علامة التبويب هذه';
+
+  @override
+  String get ribbonReset => 'إعادة إلى الوضع القياسي';
 }

@@ -1824,6 +1824,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ribbonCutouts => '孔和冲压';
+
+  @override
+  String get ribbonCustomize => '自定义功能区';
+
+  @override
+  String get ribbonCustomizeHint => '将工具和分组拖到所需位置，或双击工具以添加。';
+
+  @override
+  String get ribbonFindTool => '查找工具';
+
+  @override
+  String get ribbonAdd => '添加到功能区';
+
+  @override
+  String get ribbonRemove => '从功能区移除';
+
+  @override
+  String get ribbonLarge => '大按钮';
+
+  @override
+  String get ribbonMoveUp => '上移';
+
+  @override
+  String get ribbonMoveDown => '下移';
+
+  @override
+  String get ribbonNewTab => '新选项卡';
+
+  @override
+  String get ribbonNewGroup => '新分组';
+
+  @override
+  String get ribbonShowTab => '显示此选项卡';
+
+  @override
+  String get ribbonHideTab => '隐藏此选项卡';
+
+  @override
+  String get ribbonReset => '恢复标准设置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3642,4 +3681,43 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ribbonCutouts => '孔與沖壓';
+
+  @override
+  String get ribbonCustomize => '自訂功能區';
+
+  @override
+  String get ribbonCustomizeHint => '將工具和區段拖到所需位置，或按兩下工具以加入。';
+
+  @override
+  String get ribbonFindTool => '尋找工具';
+
+  @override
+  String get ribbonAdd => '加入功能區';
+
+  @override
+  String get ribbonRemove => '從功能區移除';
+
+  @override
+  String get ribbonLarge => '大按鈕';
+
+  @override
+  String get ribbonMoveUp => '上移';
+
+  @override
+  String get ribbonMoveDown => '下移';
+
+  @override
+  String get ribbonNewTab => '新頁籤';
+
+  @override
+  String get ribbonNewGroup => '新區段';
+
+  @override
+  String get ribbonShowTab => '顯示此頁籤';
+
+  @override
+  String get ribbonHideTab => '隱藏此頁籤';
+
+  @override
+  String get ribbonReset => '還原為標準';
 }
