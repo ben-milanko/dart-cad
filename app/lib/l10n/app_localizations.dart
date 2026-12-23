@@ -3103,6 +3103,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw one or more closed outlines.'**
   String get solidSketchHint;
+
+  /// Title of the page that turns a photo of a flat part into outlines, its menu item, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Trace a photo'**
+  String get photoTitle;
+
+  /// Heading over the paper size and print button of the sheet with printed squares that parts are photographed on; also its file name
+  ///
+  /// In en, this message translates to:
+  /// **'Marker sheet'**
+  String get photoSheet;
+
+  /// Heading over the button that opens the photo; also names the file type in the open dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoFile;
+
+  /// First step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Print the marker sheet at full size.'**
+  String get photoStepPrint;
+
+  /// Second step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.'**
+  String get photoStepLay;
+
+  /// Third step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Take the photo from above, with all the squares in it.'**
+  String get photoStepTake;
+
+  /// Label of a length: what a ruler reads along the line printed across the marker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler, across'**
+  String get photoRulerAcross;
+
+  /// Label of a length: what a ruler reads along the line printed down the marker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler, down'**
+  String get photoRulerDown;
+
+  /// Under the two ruler lengths
+  ///
+  /// In en, this message translates to:
+  /// **'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.'**
+  String get photoRulerHelp;
+
+  /// Label of a slider: how dark something in the photo must be to count as part
+  ///
+  /// In en, this message translates to:
+  /// **'Edge darkness'**
+  String get photoEdge;
+
+  /// Label of a dropdown: sizes become multiples of this
+  ///
+  /// In en, this message translates to:
+  /// **'Round sizes to'**
+  String get photoRound;
+
+  /// Under the list of sizes
+  ///
+  /// In en, this message translates to:
+  /// **'Click a hole to leave it out.'**
+  String get photoLeaveOut;
+
+  /// Button: starts a sheet metal part from the traced outline
+  ///
+  /// In en, this message translates to:
+  /// **'Make sheet metal part'**
+  String get photoMakePart;
+
+  /// Button: adds the traced outline to the drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Add to drawing'**
+  String get photoPlace;
+
+  /// Message when the picture file can't be decoded
+  ///
+  /// In en, this message translates to:
+  /// **'This picture can\'t be opened here. Try a JPEG or PNG.'**
+  String get photoUnreadable;
+
+  /// Message when the marker sheet isn't found in the photo
+  ///
+  /// In en, this message translates to:
+  /// **'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.'**
+  String get photoNoSheet;
+
+  /// Message when the printed squares don't line up
+  ///
+  /// In en, this message translates to:
+  /// **'The squares don\'t line up. Lay the sheet flat and take the photo again.'**
+  String get photoNotFlat;
+
+  /// Message when nothing lies on the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No part was found on the sheet. Try the edge darkness.'**
+  String get photoNoPart;
+
+  /// Message when the part isn't wholly inside the printed squares
+  ///
+  /// In en, this message translates to:
+  /// **'The part runs over the squares. Use a larger sheet, or move the part to the middle.'**
+  String get photoCutOff;
 }
 
 class _AppLocalizationsDelegate

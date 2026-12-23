@@ -1760,4 +1760,65 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'วาดเส้นรอบรูปปิดหนึ่งเส้นขึ้นไป';
+
+  @override
+  String get photoTitle => 'ลอกแบบจากภาพถ่าย';
+
+  @override
+  String get photoSheet => 'แผ่นเครื่องหมาย';
+
+  @override
+  String get photoFile => 'ภาพถ่าย';
+
+  @override
+  String get photoStepPrint => 'พิมพ์แผ่นเครื่องหมายขนาดเต็ม';
+
+  @override
+  String get photoStepLay =>
+      'วางชิ้นงานให้ราบระหว่างสี่เหลี่ยม ใช้แสงนุ่มจากทุกด้าน เงาแข็งทำให้ขอบเลื่อน';
+
+  @override
+  String get photoStepTake => 'ถ่ายจากด้านบนให้เห็นสี่เหลี่ยมทุกอัน';
+
+  @override
+  String get photoRulerAcross => 'ไม้บรรทัด แนวนอน';
+
+  @override
+  String get photoRulerDown => 'ไม้บรรทัด แนวตั้ง';
+
+  @override
+  String get photoRulerHelp =>
+      'เครื่องพิมพ์มักไม่รักษาขนาด วัดเส้นที่พิมพ์ทั้งสองแล้วป้อนค่าที่อ่านได้';
+
+  @override
+  String get photoEdge => 'ความเข้มของขอบ';
+
+  @override
+  String get photoRound => 'ปัดขนาดเป็น';
+
+  @override
+  String get photoLeaveOut => 'คลิกรูเพื่อไม่รวมรูนั้น';
+
+  @override
+  String get photoMakePart => 'สร้างชิ้นงานโลหะแผ่น';
+
+  @override
+  String get photoPlace => 'เพิ่มลงในแบบ';
+
+  @override
+  String get photoUnreadable => 'เปิดภาพนี้ที่นี่ไม่ได้ ลองใช้ JPEG หรือ PNG';
+
+  @override
+  String get photoNoSheet =>
+      'ไม่พบแผ่นเครื่องหมาย ต้องเห็นสี่เหลี่ยมคมชัดและเต็มอันอย่างน้อยสี่อัน';
+
+  @override
+  String get photoNotFlat => 'สี่เหลี่ยมไม่ตรงแนวกัน วางแผ่นให้ราบแล้วถ่ายใหม่';
+
+  @override
+  String get photoNoPart => 'ไม่พบชิ้นงานบนแผ่น ลองปรับความเข้มของขอบ';
+
+  @override
+  String get photoCutOff =>
+      'ชิ้นงานทับสี่เหลี่ยม ใช้แผ่นที่ใหญ่ขึ้นหรือเลื่อนชิ้นงานมาตรงกลาง';
 }

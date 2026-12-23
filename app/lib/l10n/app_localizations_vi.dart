@@ -1770,4 +1770,68 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
+
+  @override
+  String get photoTitle => 'Vẽ theo ảnh';
+
+  @override
+  String get photoSheet => 'Tờ đánh dấu';
+
+  @override
+  String get photoFile => 'Ảnh';
+
+  @override
+  String get photoStepPrint => 'In tờ đánh dấu ở đúng kích thước.';
+
+  @override
+  String get photoStepLay =>
+      'Đặt chi tiết nằm phẳng giữa các ô vuông, dưới ánh sáng dịu từ mọi phía. Bóng gắt làm lệch cạnh.';
+
+  @override
+  String get photoStepTake => 'Chụp từ trên xuống, thấy đủ mọi ô vuông.';
+
+  @override
+  String get photoRulerAcross => 'Thước, ngang';
+
+  @override
+  String get photoRulerDown => 'Thước, dọc';
+
+  @override
+  String get photoRulerHelp =>
+      'Máy in hiếm khi giữ đúng kích thước. Đo hai đường đã in rồi nhập số trên thước.';
+
+  @override
+  String get photoEdge => 'Độ tối của cạnh';
+
+  @override
+  String get photoRound => 'Làm tròn kích thước đến';
+
+  @override
+  String get photoLeaveOut => 'Nhấp vào một lỗ để bỏ qua nó.';
+
+  @override
+  String get photoMakePart => 'Tạo chi tiết tấm kim loại';
+
+  @override
+  String get photoPlace => 'Thêm vào bản vẽ';
+
+  @override
+  String get photoUnreadable =>
+      'Không mở được ảnh này ở đây. Hãy thử JPEG hoặc PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Không tìm thấy tờ đánh dấu. Ít nhất bốn ô vuông phải rõ nét và thấy trọn vẹn.';
+
+  @override
+  String get photoNotFlat =>
+      'Các ô vuông không khớp nhau. Trải phẳng tờ giấy rồi chụp lại.';
+
+  @override
+  String get photoNoPart =>
+      'Không tìm thấy chi tiết trên tờ giấy. Hãy đổi độ tối của cạnh.';
+
+  @override
+  String get photoCutOff =>
+      'Chi tiết đè lên các ô vuông. Dùng tờ lớn hơn hoặc dời chi tiết vào giữa.';
 }

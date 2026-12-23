@@ -1796,4 +1796,69 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
+
+  @override
+  String get photoTitle => 'Calcar una foto';
+
+  @override
+  String get photoSheet => 'Hoja de marcas';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Imprima la hoja de marcas a tamaño real.';
+
+  @override
+  String get photoStepLay =>
+      'Coloque la pieza plana entre los cuadrados, con luz suave de todos lados. Las sombras duras desplazan los bordes.';
+
+  @override
+  String get photoStepTake =>
+      'Tome la foto desde arriba, con todos los cuadrados a la vista.';
+
+  @override
+  String get photoRulerAcross => 'Regla, ancho';
+
+  @override
+  String get photoRulerDown => 'Regla, alto';
+
+  @override
+  String get photoRulerHelp =>
+      'Las impresoras rara vez respetan el tamaño. Mida las dos líneas impresas e introduzca lo que marca la regla.';
+
+  @override
+  String get photoEdge => 'Oscuridad del borde';
+
+  @override
+  String get photoRound => 'Redondear medidas a';
+
+  @override
+  String get photoLeaveOut => 'Haga clic en un agujero para omitirlo.';
+
+  @override
+  String get photoMakePart => 'Crear pieza de chapa';
+
+  @override
+  String get photoPlace => 'Añadir al dibujo';
+
+  @override
+  String get photoUnreadable =>
+      'Esta imagen no se puede abrir aquí. Pruebe con JPEG o PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'No se encontró la hoja de marcas. Al menos cuatro cuadrados deben verse nítidos y completos.';
+
+  @override
+  String get photoNotFlat =>
+      'Los cuadrados no se alinean. Ponga la hoja plana y repita la foto.';
+
+  @override
+  String get photoNoPart =>
+      'No se encontró ninguna pieza en la hoja. Pruebe a cambiar la oscuridad del borde.';
+
+  @override
+  String get photoCutOff =>
+      'La pieza tapa los cuadrados. Use una hoja mayor o centre la pieza.';
 }

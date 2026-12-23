@@ -1786,6 +1786,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get photoTitle => 'Trace a photo';
+
+  @override
+  String get photoSheet => 'Marker sheet';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint => 'Print the marker sheet at full size.';
+
+  @override
+  String get photoStepLay =>
+      'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.';
+
+  @override
+  String get photoStepTake =>
+      'Take the photo from above, with all the squares in it.';
+
+  @override
+  String get photoRulerAcross => 'Ruler, across';
+
+  @override
+  String get photoRulerDown => 'Ruler, down';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.';
+
+  @override
+  String get photoEdge => 'Edge darkness';
+
+  @override
+  String get photoRound => 'Round sizes to';
+
+  @override
+  String get photoLeaveOut => 'Click a hole to leave it out.';
+
+  @override
+  String get photoMakePart => 'Make sheet metal part';
+
+  @override
+  String get photoPlace => 'Add to drawing';
+
+  @override
+  String get photoUnreadable =>
+      'This picture can\'t be opened here. Try a JPEG or PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.';
+
+  @override
+  String get photoNotFlat =>
+      'The squares don\'t line up. Lay the sheet flat and take the photo again.';
+
+  @override
+  String get photoNoPart =>
+      'No part was found on the sheet. Try the edge darkness.';
+
+  @override
+  String get photoCutOff =>
+      'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3566,6 +3631,71 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get photoTitle => 'Trace a photo';
+
+  @override
+  String get photoSheet => 'Marker sheet';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint => 'Print the marker sheet at full size.';
+
+  @override
+  String get photoStepLay =>
+      'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.';
+
+  @override
+  String get photoStepTake =>
+      'Take the photo from above, with all the squares in it.';
+
+  @override
+  String get photoRulerAcross => 'Ruler, across';
+
+  @override
+  String get photoRulerDown => 'Ruler, down';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.';
+
+  @override
+  String get photoEdge => 'Edge darkness';
+
+  @override
+  String get photoRound => 'Round sizes to';
+
+  @override
+  String get photoLeaveOut => 'Click a hole to leave it out.';
+
+  @override
+  String get photoMakePart => 'Make sheet metal part';
+
+  @override
+  String get photoPlace => 'Add to drawing';
+
+  @override
+  String get photoUnreadable =>
+      'This picture can\'t be opened here. Try a JPEG or PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.';
+
+  @override
+  String get photoNotFlat =>
+      'The squares don\'t line up. Lay the sheet flat and take the photo again.';
+
+  @override
+  String get photoNoPart =>
+      'No part was found on the sheet. Try the edge darkness.';
+
+  @override
+  String get photoCutOff =>
+      'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5346,4 +5476,69 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get photoTitle => 'Trace a photo';
+
+  @override
+  String get photoSheet => 'Marker sheet';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint => 'Print the marker sheet at full size.';
+
+  @override
+  String get photoStepLay =>
+      'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.';
+
+  @override
+  String get photoStepTake =>
+      'Take the photo from above, with all the squares in it.';
+
+  @override
+  String get photoRulerAcross => 'Ruler, across';
+
+  @override
+  String get photoRulerDown => 'Ruler, down';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.';
+
+  @override
+  String get photoEdge => 'Edge darkness';
+
+  @override
+  String get photoRound => 'Round sizes to';
+
+  @override
+  String get photoLeaveOut => 'Click a hole to leave it out.';
+
+  @override
+  String get photoMakePart => 'Make sheet metal part';
+
+  @override
+  String get photoPlace => 'Add to drawing';
+
+  @override
+  String get photoUnreadable =>
+      'This picture can\'t be opened here. Try a JPEG or PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.';
+
+  @override
+  String get photoNotFlat =>
+      'The squares don\'t line up. Lay the sheet flat and take the photo again.';
+
+  @override
+  String get photoNoPart =>
+      'No part was found on the sheet. Try the edge darkness.';
+
+  @override
+  String get photoCutOff =>
+      'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
 }

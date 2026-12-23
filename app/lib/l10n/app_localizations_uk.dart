@@ -1816,4 +1816,70 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Намалюйте один або кілька замкнених контурів.';
+
+  @override
+  String get photoTitle => 'Обвести фото';
+
+  @override
+  String get photoSheet => 'Аркуш із мітками';
+
+  @override
+  String get photoFile => 'Фото';
+
+  @override
+  String get photoStepPrint =>
+      'Надрукуйте аркуш із мітками в натуральну величину.';
+
+  @override
+  String get photoStepLay =>
+      'Покладіть деталь пласко між квадратами за м\'якого світла з усіх боків. Різкі тіні зсувають краї.';
+
+  @override
+  String get photoStepTake =>
+      'Зніміть зверху так, щоб було видно всі квадрати.';
+
+  @override
+  String get photoRulerAcross => 'Лінійка, впоперек';
+
+  @override
+  String get photoRulerDown => 'Лінійка, уздовж';
+
+  @override
+  String get photoRulerHelp =>
+      'Принтери рідко точно дотримуються розміру. Виміряйте дві надруковані лінії та введіть покази лінійки.';
+
+  @override
+  String get photoEdge => 'Темність краю';
+
+  @override
+  String get photoRound => 'Округлювати розміри до';
+
+  @override
+  String get photoLeaveOut => 'Клацніть отвір, щоб вилучити його.';
+
+  @override
+  String get photoMakePart => 'Створити деталь із листа';
+
+  @override
+  String get photoPlace => 'Додати до креслення';
+
+  @override
+  String get photoUnreadable =>
+      'Це зображення не можна відкрити тут. Спробуйте JPEG або PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Аркуш із мітками не знайдено. Щонайменше чотири квадрати мають бути чіткими й видимими повністю.';
+
+  @override
+  String get photoNotFlat =>
+      'Квадрати не збігаються. Покладіть аркуш рівно й зніміть ще раз.';
+
+  @override
+  String get photoNoPart =>
+      'На аркуші не знайдено деталі. Змініть темність краю.';
+
+  @override
+  String get photoCutOff =>
+      'Деталь заходить на квадрати. Візьміть більший аркуш або посуньте деталь до середини.';
 }
