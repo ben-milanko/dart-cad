@@ -16,7 +16,7 @@ import 'named_sizes.dart';
 import 'part_widgets.dart';
 import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
-import 'solids_page.dart';
+import 'solids_panel.dart';
 
 /// Makes a row for a number: its label, value, what to do with a new one, and
 /// which of [sizesOf] a formula typed there is for.
