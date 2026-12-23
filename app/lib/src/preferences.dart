@@ -41,6 +41,13 @@ class Preferences extends ChangeNotifier {
   final SharedPreferencesAsync? _store;
   final Map<String, Object> _values;
 
+  final _keys = <String, _KeyChanges>{};
+
+  /// Tells of changes to the value at [key] and no other. Much is saved as
+  /// one works, such as which panel is in front, so what builds widgets
+  /// listens to this and not to all of the preferences.
+  Listenable changesOf(String key) => _keys[key] ??= _KeyChanges();
+
   /// Writes happen in the order they are asked for.
   Future<void> _writes = Future.value();
 
@@ -91,6 +98,7 @@ class Preferences extends ChangeNotifier {
     } else {
       _values[key] = value;
     }
+    _keys[key]?.tell();
     notifyListeners();
     final store = _store;
     if (store == null) return;
@@ -111,6 +119,10 @@ class Preferences extends ChangeNotifier {
 
   void setJson(String key, Object? value) =>
       set(key, value == null ? null : jsonEncode(value));
+}
+
+class _KeyChanges extends ChangeNotifier {
+  void tell() => notifyListeners();
 }
 
 /// Whether the interface is light or dark, a ThemeMode; like the device's
@@ -138,7 +150,7 @@ class PreferencesScope extends InheritedWidget {
 /// once for all drawings and windows, as in AutoCAD.
 class SharedAids {
   SharedAids(this.preferences) {
-    preferences.addListener(_load);
+    preferences.changesOf(_key).addListener(_load);
   }
 
   static const _key = 'drawingAids';
@@ -174,7 +186,7 @@ class SharedAids {
   }
 
   void dispose() {
-    preferences.removeListener(_load);
+    preferences.changesOf(_key).removeListener(_load);
     _controller?.removeListener(_save);
   }
 }

@@ -75,7 +75,7 @@ class _CornerBarState extends State<CornerBar> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _preferences,
+    listenable: _preferences.changesOf(widget.preferenceKey),
     builder: (context, child) {
       final scheme = Theme.of(context).colorScheme;
       final sizes = CadDensity.of(context);
