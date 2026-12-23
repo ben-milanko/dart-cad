@@ -59,6 +59,19 @@ void main() {
     expect(reach, closeTo(30 + 10 + 2, 1e-6));
   });
 
+  test('a cross where only a part of the hole is seen', () {
+    final lid = _piece(PartSource.solids([_box(30, 60, 5, const [])])).moved(
+      const Frame3(
+        CadVec3(0, 0, 10),
+        CadVec3(1, 0),
+        CadVec3(0, 1),
+        CadVec3.unitZ,
+      ),
+    );
+    final seen = lines([plate, lid], ViewDirection.top, hidden: false);
+    expect(seen, hasLength(10));
+  });
+
   test('axes from the side, for what is drawn', () {
     final front = lines([plate], ViewDirection.front);
     // The two small holes are behind each other.
