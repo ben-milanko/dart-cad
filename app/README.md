@@ -177,6 +177,22 @@ it, it takes the place of the nanoCAD part. Other programs show the block's face
 design with them; DGN files can't, so there a part is saved to a file of its
 own.
 
+## Assemblies
+
+Assembly, over the 3D view, opens a panel for putting the 3D parts of a drawing
+together. It works on any solid part placed in model space, also those made in
+nanoCAD.
+
+- Drag (`3DMOVE`) slides a part along the face it is taken by.
+- Fit (`3DALIGN`) brings two parts together: click a face, hole or edge on the
+  part to move, then where it goes on another. Further fits of the same part
+  keep the ones before. Flip turns it round, and Distance between holds it off.
+  Fits aren't kept once the panel closes or another part is fitted.
+- Move, turn and copy the selected parts by typed amounts.
+- Check for clashes (`INTERFERE`) lists the parts that overlap by more than
+  0.1 mm. Parts that only touch don't count.
+- Parts list counts parts of the same shape, and copies the table as text.
+
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose
