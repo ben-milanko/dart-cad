@@ -676,5 +676,14 @@
   "keywordSwIso": "दक्षिण-पश्चिम आइसोमेट्रिक",
   "keywordSeIso": "दक्षिण-पूर्व आइसोमेट्रिक",
   "keywordNeIso": "उत्तर-पूर्व आइसोमेट्रिक",
-  "keywordNwIso": "उत्तर-पश्चिम आइसोमेट्रिक"
+  "keywordNwIso": "उत्तर-पश्चिम आइसोमेट्रिक",
+  "commandViewSection": "काट दृश्य",
+  "helpViewSection": "2D दृश्य पर बनी रेखा से पुर्ज़ों को काटें",
+  "promptSectionStart": "काट रेखा का आरंभ बताएँ",
+  "promptSectionNext": "काट रेखा का अगला बिंदु बताएँ",
+  "promptSectionMiddle": "बताएँ कि काट पुर्ज़ों के बीच में कहाँ रुके",
+  "promptSectionPosition": "काट दृश्य की स्थिति बताएँ",
+  "keywordFullSection": "पूर्ण काट",
+  "keywordHalfSection": "अर्ध काट",
+  "keywordSteppedSection": "सीढ़ीदार काट"
 }

@@ -676,5 +676,14 @@
   "keywordSwIso": "ЮЗ изометрия",
   "keywordSeIso": "ЮВ изометрия",
   "keywordNeIso": "СВ изометрия",
-  "keywordNwIso": "СЗ изометрия"
+  "keywordNwIso": "СЗ изометрия",
+  "commandViewSection": "Разрез",
+  "helpViewSection": "Разрезать детали по линии на 2D-виде",
+  "promptSectionStart": "Укажите начало линии разреза",
+  "promptSectionNext": "Укажите следующую точку линии разреза",
+  "promptSectionMiddle": "Укажите, где разрез заканчивается в середине деталей",
+  "promptSectionPosition": "Укажите положение разреза",
+  "keywordFullSection": "Полный разрез",
+  "keywordHalfSection": "Половинный разрез",
+  "keywordSteppedSection": "Ступенчатый разрез"
 }

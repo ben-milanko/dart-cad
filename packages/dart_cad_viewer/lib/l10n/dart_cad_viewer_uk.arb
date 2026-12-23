@@ -676,5 +676,14 @@
   "keywordSwIso": "ПдЗх ізометрія",
   "keywordSeIso": "ПдСх ізометрія",
   "keywordNeIso": "ПнСх ізометрія",
-  "keywordNwIso": "ПнЗх ізометрія"
+  "keywordNwIso": "ПнЗх ізометрія",
+  "commandViewSection": "Розріз",
+  "helpViewSection": "Розрізати деталі по лінії на 2D-вигляді",
+  "promptSectionStart": "Укажіть початок лінії розрізу",
+  "promptSectionNext": "Укажіть наступну точку лінії розрізу",
+  "promptSectionMiddle": "Укажіть, де розріз закінчується посередині деталей",
+  "promptSectionPosition": "Укажіть розташування розрізу",
+  "keywordFullSection": "Повний розріз",
+  "keywordHalfSection": "Половинний розріз",
+  "keywordSteppedSection": "Ступінчастий розріз"
 }

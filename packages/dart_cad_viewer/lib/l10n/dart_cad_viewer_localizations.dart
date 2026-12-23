@@ -4198,6 +4198,60 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'NW isometric'**
   String get keywordNwIso;
+
+  /// Name of the VIEWSECTION command: 3D parts cut along a line and drawn as a 2D view.
+  ///
+  /// In en, this message translates to:
+  /// **'Section view'**
+  String get commandViewSection;
+
+  /// Command list: what VIEWSECTION does.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the parts along a line on a 2D view'**
+  String get helpViewSection;
+
+  /// Command prompt (VIEWSECTION).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start of the cutting line'**
+  String get promptSectionStart;
+
+  /// Command prompt (VIEWSECTION).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next point of the cutting line'**
+  String get promptSectionNext;
+
+  /// Command prompt (VIEWSECTION), for a half section.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the cut ends, in the middle of the parts'**
+  String get promptSectionMiddle;
+
+  /// Command prompt (VIEWSECTION): the side it is placed on is the side it looks from.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify position of the section view'**
+  String get promptSectionPosition;
+
+  /// Command option (VIEWSECTION): the cut goes right through.
+  ///
+  /// In en, this message translates to:
+  /// **'Full section'**
+  String get keywordFullSection;
+
+  /// Command option (VIEWSECTION): the cut goes as far as the middle.
+  ///
+  /// In en, this message translates to:
+  /// **'Half section'**
+  String get keywordHalfSection;
+
+  /// Command option (VIEWSECTION): the cutting line has steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stepped section'**
+  String get keywordSteppedSection;
 }
 
 class _DartCadViewerLocalizationsDelegate

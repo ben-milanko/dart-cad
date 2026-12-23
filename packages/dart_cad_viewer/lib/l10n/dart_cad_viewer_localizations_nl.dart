@@ -2356,4 +2356,33 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isometrisch noordwest';
+
+  @override
+  String get commandViewSection => 'Doorsnede';
+
+  @override
+  String get helpViewSection =>
+      'De onderdelen snijden langs een lijn op een 2D-aanzicht';
+
+  @override
+  String get promptSectionStart => 'Geef het begin van de snijlijn op';
+
+  @override
+  String get promptSectionNext => 'Geef het volgende punt van de snijlijn op';
+
+  @override
+  String get promptSectionMiddle =>
+      'Geef op waar de snede eindigt, midden in de onderdelen';
+
+  @override
+  String get promptSectionPosition => 'Geef de positie van de doorsnede op';
+
+  @override
+  String get keywordFullSection => 'Volledige doorsnede';
+
+  @override
+  String get keywordHalfSection => 'Halve doorsnede';
+
+  @override
+  String get keywordSteppedSection => 'Getrapte doorsnede';
 }

@@ -2237,4 +2237,31 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => '北西等角図';
+
+  @override
+  String get commandViewSection => '断面ビュー';
+
+  @override
+  String get helpViewSection => '2D ビュー上の線に沿ってパーツを切断';
+
+  @override
+  String get promptSectionStart => '切断線の始点を指定';
+
+  @override
+  String get promptSectionNext => '切断線の次の点を指定';
+
+  @override
+  String get promptSectionMiddle => '切断が終わる位置（パーツの中央）を指定';
+
+  @override
+  String get promptSectionPosition => '断面ビューの位置を指定';
+
+  @override
+  String get keywordFullSection => '全断面';
+
+  @override
+  String get keywordHalfSection => '片側断面';
+
+  @override
+  String get keywordSteppedSection => '階段断面';
 }

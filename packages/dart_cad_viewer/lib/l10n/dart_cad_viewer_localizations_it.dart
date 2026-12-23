@@ -2373,4 +2373,35 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isometrica nord-ovest';
+
+  @override
+  String get commandViewSection => 'Vista in sezione';
+
+  @override
+  String get helpViewSection =>
+      'Taglia le parti lungo una linea su una vista 2D';
+
+  @override
+  String get promptSectionStart => 'Specificare l’inizio della linea di taglio';
+
+  @override
+  String get promptSectionNext =>
+      'Specificare il punto successivo della linea di taglio';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specificare dove finisce il taglio, al centro delle parti';
+
+  @override
+  String get promptSectionPosition =>
+      'Specificare la posizione della vista in sezione';
+
+  @override
+  String get keywordFullSection => 'Sezione completa';
+
+  @override
+  String get keywordHalfSection => 'Semisezione';
+
+  @override
+  String get keywordSteppedSection => 'Sezione a gradini';
 }

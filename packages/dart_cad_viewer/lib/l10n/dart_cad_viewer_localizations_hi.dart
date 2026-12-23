@@ -2323,4 +2323,32 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'उत्तर-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get commandViewSection => 'काट दृश्य';
+
+  @override
+  String get helpViewSection => '2D दृश्य पर बनी रेखा से पुर्ज़ों को काटें';
+
+  @override
+  String get promptSectionStart => 'काट रेखा का आरंभ बताएँ';
+
+  @override
+  String get promptSectionNext => 'काट रेखा का अगला बिंदु बताएँ';
+
+  @override
+  String get promptSectionMiddle =>
+      'बताएँ कि काट पुर्ज़ों के बीच में कहाँ रुके';
+
+  @override
+  String get promptSectionPosition => 'काट दृश्य की स्थिति बताएँ';
+
+  @override
+  String get keywordFullSection => 'पूर्ण काट';
+
+  @override
+  String get keywordHalfSection => 'अर्ध काट';
+
+  @override
+  String get keywordSteppedSection => 'सीढ़ीदार काट';
 }

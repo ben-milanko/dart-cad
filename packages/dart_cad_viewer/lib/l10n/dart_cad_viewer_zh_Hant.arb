@@ -676,5 +676,14 @@
   "keywordSwIso": "西南等角",
   "keywordSeIso": "東南等角",
   "keywordNeIso": "東北等角",
-  "keywordNwIso": "西北等角"
+  "keywordNwIso": "西北等角",
+  "commandViewSection": "剖視圖",
+  "helpViewSection": "沿 2D 視圖上的線剖切零件",
+  "promptSectionStart": "指定剖切線的起點",
+  "promptSectionNext": "指定剖切線的下一點",
+  "promptSectionMiddle": "指定剖切在零件中部的終點",
+  "promptSectionPosition": "指定剖視圖的位置",
+  "keywordFullSection": "全剖",
+  "keywordHalfSection": "半剖",
+  "keywordSteppedSection": "階梯剖"
 }

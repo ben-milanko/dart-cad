@@ -3036,5 +3036,41 @@
   "keywordNwIso": "NW isometric",
   "@keywordNwIso": {
     "description": "Command option: a part seen from above and the north-west."
+  },
+  "commandViewSection": "Section view",
+  "@commandViewSection": {
+    "description": "Name of the VIEWSECTION command: 3D parts cut along a line and drawn as a 2D view."
+  },
+  "helpViewSection": "Cut the parts along a line on a 2D view",
+  "@helpViewSection": {
+    "description": "Command list: what VIEWSECTION does."
+  },
+  "promptSectionStart": "Specify start of the cutting line",
+  "@promptSectionStart": {
+    "description": "Command prompt (VIEWSECTION)."
+  },
+  "promptSectionNext": "Specify next point of the cutting line",
+  "@promptSectionNext": {
+    "description": "Command prompt (VIEWSECTION)."
+  },
+  "promptSectionMiddle": "Specify where the cut ends, in the middle of the parts",
+  "@promptSectionMiddle": {
+    "description": "Command prompt (VIEWSECTION), for a half section."
+  },
+  "promptSectionPosition": "Specify position of the section view",
+  "@promptSectionPosition": {
+    "description": "Command prompt (VIEWSECTION): the side it is placed on is the side it looks from."
+  },
+  "keywordFullSection": "Full section",
+  "@keywordFullSection": {
+    "description": "Command option (VIEWSECTION): the cut goes right through."
+  },
+  "keywordHalfSection": "Half section",
+  "@keywordHalfSection": {
+    "description": "Command option (VIEWSECTION): the cut goes as far as the middle."
+  },
+  "keywordSteppedSection": "Stepped section",
+  "@keywordSteppedSection": {
+    "description": "Command option (VIEWSECTION): the cutting line has steps."
   }
 }
