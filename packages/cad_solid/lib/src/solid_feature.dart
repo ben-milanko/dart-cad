@@ -4,13 +4,16 @@ import 'package:cad_model/cad_model.dart';
 
 import 'blend.dart';
 import 'boolean.dart';
+import 'curve.dart';
 import 'frame.dart';
 import 'profile.dart';
+import 'sketch.dart';
 import 'solid.dart';
 import 'solid_build.dart';
 import 'solid_loft.dart';
 import 'solid_mesh.dart';
 import 'solid_sweep.dart';
+import 'surface.dart';
 
 /// A number that sets the size of a [SolidFeature].
 enum SolidSize {
@@ -111,6 +114,56 @@ class EdgeMark {
   }
 }
 
+/// The flat face a sketch is on, in a way that finds it again after the solid
+/// it belongs to has changed.
+class FaceMark {
+  const FaceMark(
+    this.part,
+    this.index,
+    this.count,
+    this.place, {
+    this.lost = false,
+  });
+
+  /// Which of [SolidFeature.parts] the face belongs to, one before the part
+  /// that is sketched on it.
+  final int part;
+
+  /// Its number among the part's faces, and how many there were.
+  final int index, count;
+
+  /// The sketch's axes in those of the face.
+  final Frame3 place;
+
+  /// Whether the face is gone. The sketch then stays where it was.
+  final bool lost;
+
+  FaceMark _as({int? part, bool? lost}) =>
+      FaceMark(part ?? this.part, index, count, place, lost: lost ?? this.lost);
+
+  Map<String, Object?> _toJson() => {
+    'part': part,
+    'index': index,
+    'count': count,
+    'place': [
+      for (final v in [place.origin, place.x, place.z]) ...[v.x, v.y, v.z],
+    ],
+    if (lost) 'lost': true,
+  };
+
+  factory FaceMark._fromJson(Map<String, Object?> m) {
+    final n = [for (final v in m['place'] as List) (v as num).toDouble()];
+    CadVec3 at(int i) => CadVec3(n[i], n[i + 1], n[i + 2]);
+    return FaceMark(
+      (m['part'] as num).toInt(),
+      (m['index'] as num).toInt(),
+      (m['count'] as num).toInt(),
+      frameAt(at(0), at(6), at(3)),
+      lost: m['lost'] == true,
+    );
+  }
+}
+
 /// A solid described by its sizes and place, so that either can be changed
 /// later. Immutable; [build] makes the solid.
 class SolidFeature {
@@ -119,6 +172,9 @@ class SolidFeature {
     required this.sizes,
     this.outline = const [],
     this.holes = const [],
+    this.others = const [],
+    this.sketch,
+    this.face,
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
     this.path = const [],
     this.pathClosed = false,
@@ -139,6 +195,17 @@ class SolidFeature {
   /// and the path through zero.
   final Loop outline;
   final List<Loop> holes;
+
+  /// More outlines, apart from the first, of an extrusion or a revolution.
+  final List<Outline> others;
+
+  /// What the outlines of an extrusion or a revolution were drawn as, solved,
+  /// if they were. Change it with [withSketch].
+  final Sketch? sketch;
+
+  /// The face it is sketched on, in a combination. [followFaces] keeps
+  /// [position] and [rotation] on it.
+  final FaceMark? face;
 
   /// Two points on the line a revolution turns about.
   final (CadVec3, CadVec3) axis;
@@ -239,22 +306,26 @@ class SolidFeature {
         size(SolidSize.tube),
         frame: frame,
       ),
-      SolidKind.extrusion => extrude(
-        outline,
-        size(SolidSize.height),
-        holes: holes,
-        taper: size(SolidSize.taper),
-        frame: frame,
+      SolidKind.extrusion => _each(
+        (o) => extrude(
+          o.outline,
+          size(SolidSize.height),
+          holes: o.holes,
+          taper: size(SolidSize.taper),
+          frame: frame,
+        ),
       ),
       SolidKind.sweep => _sweep(),
       SolidKind.loft => loft(sections, frame: frame),
-      SolidKind.revolution => revolve(
-        outline,
-        holes: holes,
-        axisFrom: axis.$1,
-        axisTo: axis.$2,
-        angle: size(SolidSize.angle),
-        frame: frame,
+      SolidKind.revolution => _each(
+        (o) => revolve(
+          o.outline,
+          holes: o.holes,
+          axisFrom: axis.$1,
+          axisTo: axis.$2,
+          angle: size(SolidSize.angle),
+          frame: frame,
+        ),
       ),
       SolidKind.union ||
       SolidKind.subtraction ||
@@ -270,6 +341,14 @@ class SolidFeature {
       }(),
     };
   }
+
+  /// All of the outlines.
+  List<Outline> get outlines => [(outline: outline, holes: holes), ...others];
+
+  /// What [make] makes of each outline, as one.
+  Solid _each(Solid Function(Outline) make) => outlines
+      .map(make)
+      .reduce((a, b) => combineSolids(a, b, SolidOperation.union));
 
   Solid _sweep() {
     final own = frame;
@@ -287,10 +366,12 @@ class SolidFeature {
       for (final p in parts)
         () {
           final f = own.moveFrame(p.frame);
-          return p.copyWith(
-            position: f.origin,
-            rotation: rotation == CadVec3.zero ? p.rotation : _turns(f),
-          );
+          return p
+              .copyWith(
+                position: f.origin,
+                rotation: rotation == CadVec3.zero ? p.rotation : _turns(f),
+              )
+              ._on(null);
         }(),
     ];
   }
@@ -304,6 +385,333 @@ class SolidFeature {
     }
     return CadVec3(math.atan2(f.y.z, f.z.z), y, math.atan2(f.x.y, f.x.x));
   }
+
+  SolidFeature _on(FaceMark? face) => _with(sketch: sketch, face: face);
+
+  SolidFeature _with({
+    List<Outline>? outlines,
+    (CadVec3, CadVec3)? axis,
+    required Sketch? sketch,
+    required FaceMark? face,
+    CadVec3? position,
+    CadVec3? rotation,
+  }) => SolidFeature(
+    kind: kind,
+    sizes: sizes,
+    outline: outlines == null ? outline : outlines.first.outline,
+    holes: outlines == null ? holes : outlines.first.holes,
+    others: outlines == null ? others : outlines.sublist(1),
+    sketch: sketch,
+    face: face,
+    axis: axis ?? this.axis,
+    path: path,
+    pathClosed: pathClosed,
+    sections: sections,
+    position: position ?? this.position,
+    rotation: rotation ?? this.rotation,
+    parts: parts,
+    edges: edges,
+  );
+
+  /// Whether it is made from outlines that can be edited as a sketch.
+  bool get canSketch =>
+      kind == SolidKind.extrusion || kind == SolidKind.revolution;
+
+  /// Its sketch, made from the outlines if there was none. The line that a
+  /// revolution turns about is construction.
+  Sketch get drawing {
+    if (sketch case final s?) return s;
+    var s = Sketch.fromLoops([
+      for (final o in outlines) ...[o.outline, ...o.holes],
+    ]);
+    if (kind != SolidKind.revolution) return s;
+    final (from, to) = axis;
+    final along = CadVec3(to.x - from.x, to.y - from.y).normalized();
+    // Past the outlines at both ends.
+    var lo = double.infinity, hi = double.negativeInfinity;
+    for (final o in outlines) {
+      for (final v in flattenLoop(o.outline)) {
+        final t = (v.x - from.x) * along.x + (v.y - from.y) * along.y;
+        lo = math.min(lo, t);
+        hi = math.max(hi, t);
+      }
+    }
+    final past = (hi - lo) / 10;
+    final int a, b, line;
+    (s, a) = s.addPoint(
+      from.x + along.x * (lo - past),
+      from.y + along.y * (lo - past),
+    );
+    (s, b) = s.addPoint(
+      from.x + along.x * (hi + past),
+      from.y + along.y * (hi + past),
+    );
+    (s, line) = s.addLine(a, b, construction: true);
+    if (along.x.abs() < 1e-9) {
+      (s, _) = s.constrain(SketchRule.vertical, [line])!;
+    } else if (along.y.abs() < 1e-9) {
+      (s, _) = s.constrain(SketchRule.horizontal, [line])!;
+    }
+    if ((from.x * along.y - from.y * along.x).abs() < 1e-9) {
+      (s, _) = s.constrain(SketchRule.coincident, [Sketch.origin, line])!;
+    }
+    return s;
+  }
+
+  /// This made from the outlines of [drawn], and turned about its first
+  /// construction line if it is a revolution. Throws a [SolidException] when
+  /// there are none.
+  SolidFeature withSketch(Sketch drawn) {
+    final List<Outline> outlines;
+    try {
+      outlines = nestLoops([for (final l in drawn.loops()) l.loop]);
+    } on SketchException catch (e) {
+      throw SolidException(e.message);
+    }
+    if (outlines.isEmpty) {
+      throw const SolidException('The sketch has no closed outline');
+    }
+    final flat = [for (final o in outlines) flattenLoop(o.outline)];
+    for (var i = 0; i < flat.length; i++) {
+      for (var j = i + 1; j < flat.length; j++) {
+        if (loopsCross(flat[i], flat[j])) {
+          throw const SolidException('Two outlines cross.');
+        }
+      }
+    }
+    (CadVec3, CadVec3)? about;
+    if (kind == SolidKind.revolution) {
+      final line = drawn.curves
+          .whereType<SketchLine>()
+          .where((l) => l.construction && !drawn.frameLines.contains(l.id))
+          .firstOrNull;
+      if (line == null) {
+        throw const SolidException(
+          'The sketch needs a construction line to turn about',
+        );
+      }
+      final a = drawn.point(line.start), b = drawn.point(line.end);
+      about = (CadVec3(a.x, a.y), CadVec3(b.x, b.y));
+    }
+    return _with(outlines: outlines, axis: about, sketch: drawn, face: face);
+  }
+
+  /// Where a sketch on flat face number [face] of [build] goes, its X axis
+  /// level, and an empty one to start from with the face as its frame. Null
+  /// for a face that isn't flat.
+  ///
+  /// The sketch's origin is in the lower left corner, or the middle of a
+  /// round face, which gives no frame.
+  ({Frame3 frame, Sketch sketch})? sketchOn(int face) {
+    final f = build().faces[face];
+    if (f.surface is! PlaneSurface) return null;
+    final z = f.normal(CadVec3.zero);
+    var frame = frameAt(
+      f.uses.first.at(0),
+      z,
+      z.x.abs() + z.y.abs() < 1e-9 ? Frame3.world.x : Frame3.world.z.cross(z),
+    );
+    final curves = [for (final u in f.loops.first) u.edge.curve];
+    if (curves.first case EllipseCurve(isCircle: true, :final center)
+        when curves.every(
+          (c) => c is EllipseCurve && (c.center - center).length < 1e-9,
+        )) {
+      frame = Frame3(center, frame.x, frame.y, frame.z);
+    } else {
+      final low = [for (final l in f.loops.first) frame.local(l.at(0))];
+      frame = Frame3(
+        frame.at(
+          low.map((p) => p.x).reduce(math.min),
+          low.map((p) => p.y).reduce(math.min),
+        ),
+        frame.x,
+        frame.y,
+        frame.z,
+      );
+    }
+    return (frame: frame, sketch: Sketch.empty.withFrame(_outlineOf(f, frame)));
+  }
+
+  /// The outline of [f] in [frame], or nothing where that is round all the
+  /// way, or curved in a way that a sketch can't draw.
+  static Loop _outlineOf(SolidFace f, Frame3 frame) {
+    final out = <CadPolylineVertex>[];
+    for (final u in f.loops.first) {
+      final p = frame.local(u.at(0));
+      var bulge = 0.0;
+      switch (u.edge.curve) {
+        case LineCurve():
+          break;
+        case EllipseCurve(isCircle: true, :final x, :final y):
+          final turn = (u.edge.to - u.edge.from) * (u.reversed ? -1 : 1);
+          bulge = math.tan(turn / 4) * x.cross(y).dot(frame.z).sign;
+        default:
+          return const [];
+      }
+      out.add(CadPolylineVertex(p.x, p.y, bulge: bulge));
+    }
+    return out.every((v) => v.bulge != 0) ? const [] : out;
+  }
+
+  /// This with what [drawn] on its face number [face] adds to it, or with
+  /// [cut] takes from it, [height] up or down. Both are as [sketchOn] gave
+  /// them, with outlines added.
+  SolidFeature withSketchOn(
+    int face,
+    Frame3 frame,
+    Sketch drawn, {
+    required double height,
+    bool cut = false,
+  }) {
+    final how = cut ? SolidKind.subtraction : SolidKind.union;
+    // Several of them make one list, not a nest.
+    final into =
+        kind == how && position == CadVec3.zero && rotation == CadVec3.zero
+        ? _ownerOf(face)
+        : null;
+    final (part, own) = into ?? (0, face);
+    final before = into == null ? [this] : parts;
+    final faces = before[part].build().faces;
+    return SolidFeature(
+      kind: how,
+      sizes: const {},
+      parts: [
+        ...before,
+        SolidFeature(
+          kind: SolidKind.extrusion,
+          sizes: {SolidSize.height: cut ? -height : height, SolidSize.taper: 0},
+          position: frame.origin,
+          rotation: _turns(frame),
+          face: FaceMark(
+            part,
+            own,
+            faces.length,
+            faces[own].surface.frame.inverse.moveFrame(frame),
+          ),
+        ).withSketch(drawn),
+      ],
+    );
+  }
+
+  /// The part that face number [face] of this combination comes from, and
+  /// its number there.
+  (int, int)? _ownerOf(int face) {
+    final f = build().faces[face];
+    final near = 1e-7 * build().bounds.diagonal;
+    final spots = [
+      for (final u in f.uses) ...[u.at(0), u.at(0.5)],
+    ];
+    (int, int)? best;
+    var most = 0;
+    for (final (i, p) in parts.indexed) {
+      for (final (j, own) in p.build().faces.indexed) {
+        if (own.surface is! PlaneSurface ||
+            own.normal(CadVec3.zero).dot(f.normal(CadVec3.zero)).abs() <
+                1 - 1e-9) {
+          continue;
+        }
+        final on = spots
+            .where((s) => own.locate(s, near) != Containment.outside)
+            .length;
+        if (on > most) (best, most) = ((i, j), on);
+      }
+    }
+    return best;
+  }
+
+  /// This with every sketch in it moved to where the face it is on is now,
+  /// and solved again for the face's new outline. Call it after any change to
+  /// what the faces belong to. A face that is gone is marked as
+  /// [FaceMark.lost]. Throws a [SolidException] when a sketch's sizes can't
+  /// be met any more.
+  SolidFeature followFaces() {
+    if (parts.isEmpty) return this;
+    final next = <SolidFeature>[];
+    var same = true;
+    for (final p in parts) {
+      var f = p.followFaces();
+      if (f.face case final mark?) f = f._followed(next, mark);
+      same = same && identical(f, p);
+      next.add(f);
+    }
+    return same ? this : copyWith(parts: next);
+  }
+
+  SolidFeature _followed(List<SolidFeature> before, FaceMark mark) {
+    final last = frame;
+    SolidFeature lost() => mark.lost ? this : _on(mark._as(lost: true));
+    if (mark.part < 0 || mark.part >= before.length) return lost();
+    final faces = before[mark.part].build().faces;
+    bool flat(int i) => i < faces.length && faces[i].surface is PlaneSurface;
+    bool stays(SolidFace f) =>
+        f.surface is PlaneSurface &&
+        f.surface.frame.z.dot(last.z).abs() > 1 - 1e-9 &&
+        f.surface.distance(last.origin).abs() < 1e-7;
+    // The ends of an extrusion come first, however many sides it has.
+    final known =
+        faces.length == mark.count ||
+        before[mark.part].kind == SolidKind.extrusion && mark.index < 2;
+    var at = mark;
+    if (!known || !flat(mark.index)) {
+      // With another number of faces it is the one in the old place.
+      final i = faces.indexWhere(stays);
+      if (i < 0) return lost();
+      at = FaceMark(
+        mark.part,
+        i,
+        faces.length,
+        faces[i].surface.frame.inverse.moveFrame(last),
+      );
+    } else if (faces.length != mark.count) {
+      at = FaceMark(mark.part, mark.index, faces.length, mark.place);
+    }
+    final face = faces[at.index];
+    var now = face.surface.frame.moveFrame(at.place);
+    double off(CadVec3 a, CadVec3 b) => (a - b).length;
+    final moved =
+        off(now.origin, last.origin) > 1e-9 ||
+        off(now.x, last.x) > 1e-12 ||
+        off(now.z, last.z) > 1e-12;
+    if (!moved) now = last;
+    var f = this;
+    if (moved || mark.lost || !identical(at, mark)) {
+      f = f._with(
+        sketch: sketch,
+        face: at._as(lost: false),
+        position: now.origin,
+        rotation: moved ? _turns(now) : null,
+      );
+    }
+    final drawn = sketch!, outline = _outlineOf(face, now);
+    final frameStays =
+        outline.length == drawn.frame.length &&
+        outline.indexed.every((e) {
+          final p = drawn.point(drawn.frame[e.$1]);
+          return (p.x - e.$2.x).abs() < 1e-9 && (p.y - e.$2.y).abs() < 1e-9;
+        });
+    if (frameStays) return f;
+    final solved = drawn.withFrame(outline).solve();
+    if (!solved.solved) {
+      throw const SolidException(
+        'The sizes in the sketch on a face can\'t all be met',
+      );
+    }
+    return f.withSketch(solved.sketch);
+  }
+
+  /// This combination without part number [part]. What was sketched on that
+  /// loses its face.
+  SolidFeature withoutPart(int part) => copyWith(
+    parts: [
+      for (final (i, p) in parts.indexed)
+        if (i != part)
+          switch (p.face) {
+            final m? when m.part == part => p._on(m._as(part: -1, lost: true)),
+            final m? when m.part > part => p._on(m._as(part: m.part - 1)),
+            _ => p,
+          },
+    ],
+  );
 
   /// Whether [volume] is calculated exactly, or measured on a fine mesh, a
   /// few parts in 100,000 off, as it is for one made from others.
@@ -321,9 +729,11 @@ class SolidFeature {
     final l = size(SolidSize.length), w = size(SolidSize.width);
     final h = size(SolidSize.height), r = size(SolidSize.radius);
 
-    /// [of] the outline less the holes, whichever way round they are drawn.
-    double net(double Function(Loop) of) =>
-        holes.fold(of(outline).abs(), (sum, h) => sum - of(h).abs());
+    /// [of] the outlines less the holes, whichever way round they are drawn.
+    double net(double Function(Loop) of) => [
+      for (final o in outlines)
+        o.holes.fold(of(o.outline).abs(), (sum, h) => sum - of(h).abs()),
+    ].reduce((a, b) => a + b);
     switch (kind) {
       case _ when !isVolumeExact:
         return (_measured[this] ??= () {
@@ -383,6 +793,9 @@ class SolidFeature {
     sizes: sizes ?? this.sizes,
     outline: outline,
     holes: holes,
+    others: others,
+    sketch: sketch,
+    face: face,
     axis: axis,
     path: path,
     pathClosed: pathClosed,
@@ -405,7 +818,16 @@ class SolidFeature {
     else if (kind.hasOutline) ...{
       'outline': loopToJson(outline),
       'holes': [for (final h in holes) loopToJson(h)],
+      if (others.isNotEmpty)
+        'others': [
+          for (final o in others)
+            [
+              for (final l in [o.outline, ...o.holes]) loopToJson(l),
+            ],
+        ],
+      if (sketch case final s?) 'sketch': s.toJson(),
     },
+    if (face case final f?) 'face': f._toJson(),
     if (kind == SolidKind.revolution)
       'axis': [axis.$1.x, axis.$1.y, axis.$2.x, axis.$2.y],
     if (kind == SolidKind.sweep) ...{
@@ -446,6 +868,20 @@ class SolidFeature {
           if (hasOne)
             for (final h in m['holes'] as List) loopFromJson(h),
         ],
+        others: [
+          if (hasOne)
+            for (final o in (m['others'] as List? ?? const []).cast<List>())
+              (
+                outline: loopFromJson(o.first),
+                holes: [for (final h in o.skip(1)) loopFromJson(h)],
+              ),
+        ],
+        sketch: hasOne && m['sketch'] != null
+            ? Sketch.fromJson(m['sketch'])
+            : null,
+        face: m['face'] == null || m['sketch'] == null
+            ? null
+            : FaceMark._fromJson(m['face']! as Map<String, Object?>),
         path: kind == SolidKind.sweep ? loopFromJson(m['path']) : const [],
         pathClosed: kind == SolidKind.sweep && m['pathClosed'] as bool,
         sections: [
@@ -475,6 +911,8 @@ class SolidFeature {
         ],
       );
     } on TypeError {
+      throw const FormatException('The solid is damaged');
+    } on StateError {
       throw const FormatException('The solid is damaged');
     } on ArgumentError {
       // An unknown name, or a list that is too short.
