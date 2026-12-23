@@ -2736,4 +2736,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidPushed => 'وجه مدفوع';
+
+  @override
+  String get cutViewOff => 'إيقاف القص';
 }

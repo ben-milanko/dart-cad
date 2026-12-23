@@ -760,5 +760,6 @@
   "sheetBody": "Joined solid {number}",
   "threadNone": "None",
   "solidPulled": "Pulled face",
-  "solidPushed": "Pushed face"
+  "solidPushed": "Pushed face",
+  "cutViewOff": "Stop cutting open"
 }

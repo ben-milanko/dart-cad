@@ -846,5 +846,11 @@
   "notePullFlat": "Solo se puede tirar de las caras planas de los sólidos.",
   "notePullSheet": "No se puede tirar de las caras de las piezas de chapa. Cambie la longitud de sus pestañas.",
   "notePullLinked": "Esa pieza pertenece a otro archivo. Cámbiela allí.",
-  "notePullNone": "No hay ningún sólido en ese punto."
+  "notePullNone": "No hay ningún sólido en ese punto.",
+  "commandCutView": "Vista cortada",
+  "helpCutView": "Cortar la vista 3D con un plano para ver el interior",
+  "promptCutFace": "Haga clic en una cara para cortar a lo largo de ella, o dentro de un agujero para cortar por su centro",
+  "promptCutAt": "Haga clic o escriba dónde cortar",
+  "noteCutNothing": "No hay nada en 3D que cortar.",
+  "keywordFlip": "Invertir"
 }

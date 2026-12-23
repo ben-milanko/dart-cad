@@ -2708,4 +2708,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidPushed => 'Faccia spinta';
+
+  @override
+  String get cutViewOff => 'Non tagliare più';
 }

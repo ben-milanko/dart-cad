@@ -846,5 +846,11 @@
   "notePullFlat": "Seules les faces planes des solides peuvent être tirées.",
   "notePullSheet": "Les faces des pièces de tôlerie ne peuvent pas être tirées. Modifiez plutôt la longueur de leurs plis.",
   "notePullLinked": "Cette pièce appartient à un autre fichier. Modifiez-la là-bas.",
-  "notePullNone": "Il n’y a pas de solide à ce point."
+  "notePullNone": "Il n’y a pas de solide à ce point.",
+  "commandCutView": "Vue coupée",
+  "helpCutView": "Couper la vue 3D par un plan pour voir à l’intérieur",
+  "promptCutFace": "Cliquez sur une face pour couper le long de celle-ci, ou dans un trou pour couper par son milieu",
+  "promptCutAt": "Cliquez ou saisissez où couper",
+  "noteCutNothing": "Il n’y a rien à couper en 3D.",
+  "keywordFlip": "Inverser"
 }

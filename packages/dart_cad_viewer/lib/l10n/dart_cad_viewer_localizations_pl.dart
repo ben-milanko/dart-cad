@@ -2961,4 +2961,24 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'W tym punkcie nie ma bryły.';
+
+  @override
+  String get commandCutView => 'Przekrój widoku';
+
+  @override
+  String get helpCutView =>
+      'Przetnij widok 3D płaszczyzną, aby zajrzeć do środka';
+
+  @override
+  String get promptCutFace =>
+      'Kliknij ścianę, aby ciąć wzdłuż niej, lub wnętrze otworu, aby ciąć przez jego środek';
+
+  @override
+  String get promptCutAt => 'Kliknij lub wpisz, gdzie ciąć';
+
+  @override
+  String get noteCutNothing => 'W 3D nie ma nic do przecięcia.';
+
+  @override
+  String get keywordFlip => 'Odwróć';
 }

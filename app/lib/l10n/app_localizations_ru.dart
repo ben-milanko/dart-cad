@@ -2733,4 +2733,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidPushed => 'Вдавленная грань';
+
+  @override
+  String get cutViewOff => 'Убрать разрез';
 }

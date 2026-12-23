@@ -2700,4 +2700,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidPushed => 'धकेला गया फलक';
+
+  @override
+  String get cutViewOff => 'काटना बंद करें';
 }

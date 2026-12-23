@@ -3016,4 +3016,24 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'In quel punto non c’è nessun solido.';
+
+  @override
+  String get commandCutView => 'Vista tagliata';
+
+  @override
+  String get helpCutView =>
+      'Taglia la vista 3D con un piano per guardare all’interno';
+
+  @override
+  String get promptCutFace =>
+      'Fai clic su una faccia per tagliare lungo di essa, o dentro un foro per tagliarlo a metà';
+
+  @override
+  String get promptCutAt => 'Fai clic o digita dove tagliare';
+
+  @override
+  String get noteCutNothing => 'Non c’è nulla in 3D da tagliare.';
+
+  @override
+  String get keywordFlip => 'Inverti';
 }

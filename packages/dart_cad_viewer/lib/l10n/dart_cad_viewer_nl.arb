@@ -846,5 +846,11 @@
   "notePullFlat": "Alleen platte vlakken van volumes kunnen worden getrokken.",
   "notePullSheet": "Vlakken van plaatwerkdelen kunnen niet worden getrokken. Wijzig in plaats daarvan de lengte van de flenzen.",
   "notePullLinked": "Dat deel hoort bij een ander bestand. Wijzig het daar.",
-  "notePullNone": "Op dat punt is geen volume."
+  "notePullNone": "Op dat punt is geen volume.",
+  "commandCutView": "Opensnijden",
+  "helpCutView": "De 3D-weergave met een vlak opensnijden om erin te kijken",
+  "promptCutFace": "Klik op een vlak om daarlangs te snijden, of in een gat om door het midden te snijden",
+  "promptCutAt": "Klik of typ waar er gesneden wordt",
+  "noteCutNothing": "Er is niets in 3D om open te snijden.",
+  "keywordFlip": "Omkeren"
 }

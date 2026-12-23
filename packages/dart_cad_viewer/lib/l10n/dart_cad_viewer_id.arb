@@ -846,5 +846,11 @@
   "notePullFlat": "Hanya muka datar solid yang dapat ditarik.",
   "notePullSheet": "Muka komponen pelat logam tidak dapat ditarik. Ubah panjang flensanya saja.",
   "notePullLinked": "Komponen itu milik berkas lain. Ubah di sana.",
-  "notePullNone": "Tidak ada solid di titik itu."
+  "notePullNone": "Tidak ada solid di titik itu.",
+  "commandCutView": "Tampilan terpotong",
+  "helpCutView": "Potong tampilan 3D dengan bidang untuk melihat ke dalam",
+  "promptCutFace": "Klik muka untuk memotong sepanjang muka itu, atau bagian dalam lubang untuk memotong lewat tengahnya",
+  "promptCutAt": "Klik atau ketik tempat memotong",
+  "noteCutNothing": "Tidak ada yang bisa dipotong dalam 3D.",
+  "keywordFlip": "Balik"
 }
