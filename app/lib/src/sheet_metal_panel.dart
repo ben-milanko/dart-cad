@@ -968,3 +968,17 @@ class SheetMetalPanel extends StatelessWidget {
     return (CadVec3(b.minX, b.minY), CadVec3(b.maxX, b.maxY));
   }
 }
+
+/// How far [model] is folded in the view, from flat to folded.
+class FoldSlider extends StatelessWidget {
+  const FoldSlider(this.model, {super.key});
+
+  final SheetMetalModel model;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: model.folding,
+    builder: (context, fold, _) =>
+        Slider(value: fold, onChanged: (v) => model.fold = v),
+  );
+}
