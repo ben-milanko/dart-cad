@@ -294,6 +294,8 @@ the menu for panels on View.
 - Right-click a step to rename, suppress or delete it, or to roll the part back
   to it; a line marks the last step that is left. Right-click a part to
   edit, rename, hide or delete it. The eye hides a part too.
+- Solids list what was added, taken away and rounded, one step after another,
+  and take the same changes. Position, below the steps, is where the whole is.
 - Every change can be undone like any other. One that can't be made says why
   and leaves the part as it was.
 - Sheet metal parts made in nanoCAD work the same. The first change makes them
