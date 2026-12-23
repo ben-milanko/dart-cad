@@ -888,5 +888,17 @@
   "finishMatte": "Matt",
   "finishGlossy": "Glänzend",
   "finishBrushed": "Gebürstet",
-  "finishPolished": "Poliert"
+  "finishPolished": "Poliert",
+  "commandLight": "Licht",
+  "helpLight": "Festlegen, woher das Licht in der 3D-Ansicht kommt",
+  "promptLight": "Klicken, woher das Licht kommt",
+  "promptLightSide": "Eingeben, wie weit es von rechts kommt, in Grad, unter null für links <{angle}>",
+  "promptLightPlan": "Richtung im Grundriss eingeben, in Grad von X <{angle}>",
+  "promptLightUp": "Eingeben, wie weit es von oben kommt, in Grad <{angle}>",
+  "promptLightBrightness": "Helligkeit in Prozent eingeben <{percent}>",
+  "noteLightNoView": "Zuerst die Zeichnung in 3D drehen.",
+  "noteLightBrightness": "Die Helligkeit muss zwischen 20 und 300 Prozent liegen.",
+  "keywordBrightness": "Helligkeit",
+  "keywordViewer": "Betrachter",
+  "keywordModel": "Modell"
 }

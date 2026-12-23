@@ -3102,4 +3102,49 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Полірована';
+
+  @override
+  String get commandLight => 'Світло';
+
+  @override
+  String get helpLight => 'Вибрати, звідки падає світло у 3D-вигляді';
+
+  @override
+  String get promptLight => 'Клацніть, звідки падає світло';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Введіть, наскільки воно падає справа, у градусах, менше нуля для лівого боку <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Введіть напрямок на плані, у градусах від X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Введіть, наскільки воно падає згори, у градусах <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Введіть яскравість у відсотках <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Спочатку поверніть креслення у 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'Яскравість має бути від 20 до 300 відсотків.';
+
+  @override
+  String get keywordBrightness => 'Яскравість';
+
+  @override
+  String get keywordViewer => 'Спостерігач';
+
+  @override
+  String get keywordModel => 'Модель';
 }

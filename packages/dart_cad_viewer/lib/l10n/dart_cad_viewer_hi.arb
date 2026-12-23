@@ -888,5 +888,17 @@
   "finishMatte": "मैट",
   "finishGlossy": "चमकदार",
   "finishBrushed": "ब्रश किया हुआ",
-  "finishPolished": "पॉलिश किया हुआ"
+  "finishPolished": "पॉलिश किया हुआ",
+  "commandLight": "रोशनी",
+  "helpLight": "चुनें कि 3D दृश्य में रोशनी कहाँ से आए",
+  "promptLight": "क्लिक करें कि रोशनी कहाँ से आए",
+  "promptLightSide": "लिखें कि वह दाईं ओर से कितने अंश पर आए, बाईं ओर के लिए शून्य से कम <{angle}>",
+  "promptLightPlan": "प्लान में उसकी दिशा लिखें, X से अंशों में <{angle}>",
+  "promptLightUp": "लिखें कि वह ऊपर से कितने अंश पर आए <{angle}>",
+  "promptLightBrightness": "चमक प्रतिशत में लिखें <{percent}>",
+  "noteLightNoView": "पहले ड्रॉइंग को 3D में घुमाएँ।",
+  "noteLightBrightness": "चमक 20 से 300 प्रतिशत के बीच होनी चाहिए।",
+  "keywordBrightness": "चमक",
+  "keywordViewer": "दर्शक",
+  "keywordModel": "मॉडल"
 }

@@ -888,5 +888,17 @@
   "finishMatte": "Mat",
   "finishGlossy": "Brillant",
   "finishBrushed": "Brossé",
-  "finishPolished": "Poli"
+  "finishPolished": "Poli",
+  "commandLight": "Lumière",
+  "helpLight": "Choisir d’où vient la lumière dans la vue 3D",
+  "promptLight": "Cliquez d’où vient la lumière",
+  "promptLightSide": "Tapez de combien elle vient de la droite, en degrés, négatif pour la gauche <{angle}>",
+  "promptLightPlan": "Tapez sa direction dans le plan, en degrés depuis X <{angle}>",
+  "promptLightUp": "Tapez de combien elle vient d’en haut, en degrés <{angle}>",
+  "promptLightBrightness": "Tapez sa luminosité, en pour cent <{percent}>",
+  "noteLightNoView": "Tournez d’abord le dessin en 3D.",
+  "noteLightBrightness": "La luminosité doit être comprise entre 20 et 300 pour cent.",
+  "keywordBrightness": "Luminosité",
+  "keywordViewer": "Observateur",
+  "keywordModel": "Modèle"
 }

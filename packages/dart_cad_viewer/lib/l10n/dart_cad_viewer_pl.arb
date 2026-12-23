@@ -888,5 +888,17 @@
   "finishMatte": "Matowe",
   "finishGlossy": "Błyszczące",
   "finishBrushed": "Szczotkowane",
-  "finishPolished": "Polerowane"
+  "finishPolished": "Polerowane",
+  "commandLight": "Światło",
+  "helpLight": "Wybierz, skąd pada światło w widoku 3D",
+  "promptLight": "Kliknij, skąd pada światło",
+  "promptLightSide": "Wpisz, jak daleko pada z prawej, w stopniach, poniżej zera dla lewej <{angle}>",
+  "promptLightPlan": "Wpisz kierunek na rzucie, w stopniach od X <{angle}>",
+  "promptLightUp": "Wpisz, jak wysoko pada z góry, w stopniach <{angle}>",
+  "promptLightBrightness": "Wpisz jasność w procentach <{percent}>",
+  "noteLightNoView": "Najpierw obróć rysunek w 3D.",
+  "noteLightBrightness": "Jasność musi wynosić od 20 do 300 procent.",
+  "keywordBrightness": "Jasność",
+  "keywordViewer": "Obserwator",
+  "keywordModel": "Model"
 }

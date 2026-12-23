@@ -888,5 +888,17 @@
   "finishMatte": "Mate",
   "finishGlossy": "Brillante",
   "finishBrushed": "Cepillado",
-  "finishPolished": "Pulido"
+  "finishPolished": "Pulido",
+  "commandLight": "Luz",
+  "helpLight": "Elegir de dónde viene la luz en la vista 3D",
+  "promptLight": "Haga clic de dónde viene la luz",
+  "promptLightSide": "Escriba cuánto viene de la derecha, en grados, negativo para la izquierda <{angle}>",
+  "promptLightPlan": "Escriba su dirección en planta, en grados desde X <{angle}>",
+  "promptLightUp": "Escriba cuánto viene de arriba, en grados <{angle}>",
+  "promptLightBrightness": "Escriba el brillo en tanto por ciento <{percent}>",
+  "noteLightNoView": "Primero gire el dibujo en 3D.",
+  "noteLightBrightness": "El brillo debe estar entre el 20 y el 300 por ciento.",
+  "keywordBrightness": "Brillo",
+  "keywordViewer": "Observador",
+  "keywordModel": "Modelo"
 }

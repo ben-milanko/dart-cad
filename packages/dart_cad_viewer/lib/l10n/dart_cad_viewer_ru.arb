@@ -888,5 +888,17 @@
   "finishMatte": "Матовая",
   "finishGlossy": "Глянцевая",
   "finishBrushed": "Шлифованная",
-  "finishPolished": "Полированная"
+  "finishPolished": "Полированная",
+  "commandLight": "Свет",
+  "helpLight": "Выбрать, откуда падает свет в 3D-виде",
+  "promptLight": "Щёлкните, откуда падает свет",
+  "promptLightSide": "Введите, насколько он падает справа, в градусах, меньше нуля для левой стороны <{angle}>",
+  "promptLightPlan": "Введите направление на плане, в градусах от X <{angle}>",
+  "promptLightUp": "Введите, насколько он падает сверху, в градусах <{angle}>",
+  "promptLightBrightness": "Введите яркость в процентах <{percent}>",
+  "noteLightNoView": "Сначала поверните чертёж в 3D.",
+  "noteLightBrightness": "Яркость должна быть от 20 до 300 процентов.",
+  "keywordBrightness": "Яркость",
+  "keywordViewer": "Наблюдатель",
+  "keywordModel": "Модель"
 }

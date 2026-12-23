@@ -888,5 +888,17 @@
   "finishMatte": "哑光",
   "finishGlossy": "光亮",
   "finishBrushed": "拉丝",
-  "finishPolished": "抛光"
+  "finishPolished": "抛光",
+  "commandLight": "光照",
+  "helpLight": "选择三维视图中光线的来向",
+  "promptLight": "单击光线的来向",
+  "promptLightSide": "输入光线从右侧来的角度（度），左侧小于零 <{angle}>",
+  "promptLightPlan": "输入光线在平面图中的方向，从 X 轴起的度数 <{angle}>",
+  "promptLightUp": "输入光线从上方来的角度（度） <{angle}>",
+  "promptLightBrightness": "输入亮度百分比 <{percent}>",
+  "noteLightNoView": "请先在三维中旋转图形。",
+  "noteLightBrightness": "亮度必须在 20% 到 300% 之间。",
+  "keywordBrightness": "亮度",
+  "keywordViewer": "观察者",
+  "keywordModel": "模型"
 }

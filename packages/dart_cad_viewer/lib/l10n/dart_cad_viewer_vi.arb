@@ -888,5 +888,17 @@
   "finishMatte": "Mờ",
   "finishGlossy": "Bóng",
   "finishBrushed": "Chải xước",
-  "finishPolished": "Đánh bóng"
+  "finishPolished": "Đánh bóng",
+  "commandLight": "Ánh sáng",
+  "helpLight": "Chọn hướng ánh sáng trong khung nhìn 3D",
+  "promptLight": "Nhấp vào nơi ánh sáng chiếu tới",
+  "promptLightSide": "Nhập góc từ bên phải, theo độ, âm cho bên trái <{angle}>",
+  "promptLightPlan": "Nhập hướng trên mặt bằng, theo độ tính từ X <{angle}>",
+  "promptLightUp": "Nhập góc từ phía trên, theo độ <{angle}>",
+  "promptLightBrightness": "Nhập độ sáng theo phần trăm <{percent}>",
+  "noteLightNoView": "Hãy xoay bản vẽ trong 3D trước.",
+  "noteLightBrightness": "Độ sáng phải từ 20 đến 300 phần trăm.",
+  "keywordBrightness": "Độ sáng",
+  "keywordViewer": "Người xem",
+  "keywordModel": "Mô hình"
 }

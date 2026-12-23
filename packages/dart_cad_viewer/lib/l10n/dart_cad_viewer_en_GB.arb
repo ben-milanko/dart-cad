@@ -888,5 +888,17 @@
   "finishMatte": "Matte",
   "finishGlossy": "Glossy",
   "finishBrushed": "Brushed",
-  "finishPolished": "Polished"
+  "finishPolished": "Polished",
+  "commandLight": "Light",
+  "helpLight": "Choose where the light in the 3D view comes from",
+  "promptLight": "Click where the light comes from",
+  "promptLightSide": "Type how far it comes from the right, in degrees, below zero for the left <{angle}>",
+  "promptLightPlan": "Type its direction in the plan, in degrees from X <{angle}>",
+  "promptLightUp": "Type how far it comes from above, in degrees <{angle}>",
+  "promptLightBrightness": "Type how bright it is, in percent <{percent}>",
+  "noteLightNoView": "Turn the drawing in 3D first.",
+  "noteLightBrightness": "The brightness has to be from 20 to 300 percent.",
+  "keywordBrightness": "Brightness",
+  "keywordViewer": "Viewer",
+  "keywordModel": "Model"
 }
