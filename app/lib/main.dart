@@ -1,3 +1,4 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart' show CadView;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'src/notices.dart';
 import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
+import 'src/system_fonts.dart';
 import 'src/viewer_page.dart';
 import 'src/windows.dart';
 
@@ -38,6 +40,7 @@ Future<void> main(List<String> args) async {
     session.paths,
     DrawingLinks.allowed(preferences),
   ]);
+  if (kIsWeb) CadView.defaultFontFamily = SystemFonts.standIn;
   final shared = SharedTools();
   final first = session.windows.firstOrNull ?? session.add();
   Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(

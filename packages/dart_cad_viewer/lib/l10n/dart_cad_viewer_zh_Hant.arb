@@ -193,6 +193,8 @@
   "promptTextStart": "指定文字的起點",
   "promptTextHeight": "指定高度 <{height}>",
   "promptTextRotation": "指定文字的旋轉角度 <0>",
+  "promptTextStyle": "輸入文字型式名稱 <{name}>",
+  "noteNoTextStyle": "沒有名為 {name} 的文字型式",
   "promptEnterText": "輸入文字",
   "promptAttributeTag": "輸入屬性標籤（名稱，不含空格）",
   "promptAttributeQuestion": "輸入插入圖塊時的提問，無提問則按 Enter",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "尚未讀取 {name} 的檔案。",
   "keywordReload": "重新載入",
   "keywordDetach": "拆離",
-  "keywordBind": "併入"
+  "keywordBind": "併入",
+  "noteSheetJoinAlone": "實體一次只能與一個鈑金件合併。其他零件已略過。"
 }

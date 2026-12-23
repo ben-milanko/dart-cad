@@ -22,12 +22,21 @@ to reopen). On desktop, xrefs and images (DWG and DXF) and DGN reference
 attachments are read from the drawing's folder, and so are the SHX fonts
 its text styles name.
 
-SHX fonts from elsewhere are added with Add SHX fonts in the File menu: pick
-the .shx files, all at once if you like. The app keeps its own copies (in a
+Fonts from elsewhere are added with Add fonts in the File menu: pick
+.shx, .ttf, .otf or .ttc files, all at once if you like. The app keeps its own copies (in a
 browser, until the page closes) and uses them for every drawing. Text whose
 SHX font is missing is drawn in one of DartCAD's own stroked fonts, which
 resemble the usual ones (txt, simplex, romans, isocp and so on); text in
 letters these lack, such as Cyrillic, is drawn in an ordinary font.
+
+Text can be put in any font of the computer, in the added ones and in the
+stroked CAD fonts: with Font in the Properties palette, for the selected text
+or for new text, or with `STYLE` (`ST`), which edits the drawing's text styles.
+`TEXT` and `MTEXT` have a Style option. A text names a style and not a font,
+so a font no style has makes a new one. The web version brings the Liberation
+fonts, which are as wide as Arial, Times New Roman and Courier New; Chrome and
+Edge can also offer the computer's fonts, once you allow it. A DGN can only
+keep the fonts it has, and saving one says so.
 
 Save (Cmd/Ctrl+S) writes back over a DXF or DGN V8 file you opened, first
 listing anything that would be lost or simplified; anything else, and
@@ -95,7 +104,7 @@ or comes out at the scale you give, all of it or only what the window shows.
 preview with the printer's own options.
 
 Text uses the drawing's fonts when the device has them, and other fonts of the
-device for characters those lack. Browsers don't give access to fonts, so on
+device for characters those lack. That isn't done in a browser yet, so on
 the web only Western European, Greek and common symbols come out. Arabic,
 Hebrew and Indic text isn't supported yet, and shows as `?` with a message
 saying so.
@@ -524,3 +533,14 @@ fvm flutter test
 ```
 
 `CAD_FILE` opens a drawing on launch (desktop).
+
+On macOS these builds are called DartCAD Dev and have settings of their own, so
+that Finder keeps opening drawings in the installed app. To build the app that
+is to be installed:
+
+```sh
+FLUTTER_XCODE_DARTCAD_BUILD=install fvm flutter build macos --release
+codesign -v --deep --strict build/macos/Build/Products/Release/DartCAD.app
+```
+
+Copy it out of there: the next DartCAD Dev build removes it.

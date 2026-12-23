@@ -61,3 +61,12 @@ https://pypi.org/project/Hershey-Fonts/.
   working at the U.S. National Bureau of Standards. The format of the font
   data in the distribution was originally created by James Hurt, Cognition,
   Inc., 900 Technology Park Drive, Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
+
+The web version of the app includes the Liberation fonts, version 2, in
+app/web/fonts, unchanged and under the SIL Open Font License 1.1, which is
+in app/web/fonts/OFL.txt.
+
+  Digitized data copyright (c) 2010 Google Corporation
+  with Reserved Font Arimo, Tinos and Cousine.
+  Copyright (c) 2012 Red Hat, Inc.
+  with Reserved Font Name Liberation.

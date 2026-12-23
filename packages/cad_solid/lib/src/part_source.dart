@@ -277,8 +277,10 @@ class PartSource {
 
   /// Its shape in the block, in [units], or null when it isn't a part
   /// itself.
-  TriMesh? mesh() {
-    final m = _mesh();
+  TriMesh? mesh() => _placed(sheetMetal);
+
+  TriMesh? _placed(SheetMetalPart? part) {
+    final m = _mesh(part);
     return m == null || identical(frame, Frame3.world)
         ? m
         : TriMesh(
@@ -290,9 +292,9 @@ class PartSource {
           );
   }
 
-  TriMesh? _mesh() {
+  TriMesh? _mesh(SheetMetalPart? part) {
     final fine = 0.02 * unitsPerMm(units);
-    if (sheetMetal case final part?) return part.mesh(tolerance: 2.5 * fine);
+    if (part != null) return part.mesh(tolerance: 2.5 * fine);
     if (solids case final all?) {
       return TriMesh.joined([
         for (final s in shown(all, rolled))
@@ -303,7 +305,11 @@ class PartSource {
   }
 
   /// The threads on its solids, as lines in the block.
-  List<List<CadVec3>> get threads => [
+  List<List<CadVec3>> get threads => _threads(sheetMetal);
+
+  List<List<CadVec3>> _threads(SheetMetalPart? part) => [
+    for (final line in part?.threads ?? const <List<CadVec3>>[])
+      [for (final p in line) frame.movePoint(p)],
     for (final s in shown(solids ?? const [], rolled))
       for (final line in s.threads) [for (final p in line) frame.movePoint(p)],
   ];
@@ -332,7 +338,7 @@ class PartSource {
     CadEntityProps props = const CadEntityProps(),
     CadVec3 basePoint = CadVec3.zero,
   }) {
-    final m = mesh();
+    final part = sheetMetal, m = _placed(part);
     return m == null
         ? null
         : CadBlock(
@@ -340,7 +346,7 @@ class PartSource {
             basePoint: basePoint,
             entities: [
               ...meshFaces(m, props),
-              for (final line in threads)
+              for (final line in _threads(part))
                 CadPolyline(
                   props,
                   is3d: true,

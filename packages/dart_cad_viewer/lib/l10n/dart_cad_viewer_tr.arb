@@ -193,6 +193,8 @@
   "promptTextStart": "Metnin başlangıç noktasını belirtin",
   "promptTextHeight": "Yüksekliği belirtin <{height}>",
   "promptTextRotation": "Metnin döndürme açısını belirtin <0>",
+  "promptTextStyle": "Yazı stili adını girin <{name}>",
+  "noteNoTextStyle": "{name} adında bir yazı stili yok",
   "promptEnterText": "Metni girin",
   "promptAttributeTag": "Niteliğin etiketini girin (boşluksuz adı)",
   "promptAttributeQuestion": "Blok eklenirken sorulacak soruyu girin ya da soru yoksa Enter'a basın",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "{name} dosyası okunmadı.",
   "keywordReload": "Yeniden yükle",
   "keywordDetach": "Ayır",
-  "keywordBind": "Bağla"
+  "keywordBind": "Bağla",
+  "noteSheetJoinAlone": "Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı."
 }

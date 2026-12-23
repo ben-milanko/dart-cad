@@ -177,6 +177,7 @@ final _all = <AppTool>[
     alias: 'DBA',
     label: (l) => l.toolDimBaseline,
   ),
+  AppTool('STYLE', CadGlyph.textStyle, alias: 'ST', label: (l) => l.textStyles),
   AppTool('DIMSTYLE', CadGlyph.dimStyle, alias: 'D', label: (l) => l.dimStyles),
 
   // Blocks, and what is brought in.

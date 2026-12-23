@@ -755,9 +755,9 @@ void main() {
       expect(c.entities, hasLength(4));
       expect(part().cuts, isEmpty);
 
-      // It can't cut others, or be joined to them.
+      // It can't cut others, or be what they have in common.
       c.select([a, plate]);
-      _type(c, ['UNI']);
+      _type(c, ['IN']);
       expect(c.history.last, 'Not enough solids were selected.');
       c.cancel();
 
@@ -775,6 +775,43 @@ void main() {
       _type(c, ['']);
       expect(c.history.last, startsWith("The solid can't be made: The cut"));
       expect(c.entities, hasLength(4));
+    });
+
+    test('solids are joined to a sheet metal part', () {
+      final c = boxes();
+      CadBlock sheet(String name, double y) => PartSource.sheetMetal(
+        SheetMetalPart(outline: rectangleLoop(-10, y, 200, 100), thickness: 2),
+      ).block(name)!;
+      c.session.change(
+        c.entities,
+        add: const [
+          CadInsert(_p, block: 'S', position: CadVec3(0, 0, -2)),
+          CadInsert(_p, block: 'T', position: CadVec3(0, 0, 90)),
+        ],
+        blocks: [sheet('S', -10), sheet('T', 500)],
+      );
+      final [a, b, far, plate, other] = c.entities;
+      SheetMetalPart part() =>
+          partsOf(c.drawing).firstWhere((p) => p.$1.name == 'S').$2.sheetMetal!;
+
+      // Whatever was picked first.
+      c.select([a, far, plate, other]);
+      _type(c, ['UNION']);
+      expect(c.history.last, startsWith('Solids are joined to one'));
+      expect(c.command, isNull);
+      expect(c.entities, [b, plate, other]);
+      expect(part().bodies, hasLength(2));
+      expect(part().flatPattern().holes, isEmpty);
+      c.undo();
+      expect(c.entities, hasLength(5));
+      expect(part().bodies, isEmpty);
+
+      c.clearSelection();
+      c.select([a, other]);
+      _type(c, ['UNION']);
+      expect(c.history.last, contains("doesn't touch"));
+      expect(c.entities, hasLength(5));
+      expect(c.command!.selecting, isTrue);
     });
   });
 

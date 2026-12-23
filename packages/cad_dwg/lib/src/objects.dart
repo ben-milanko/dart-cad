@@ -217,6 +217,32 @@ class DwgObject {
     return const {};
   }
 
+  /// The family of a text style's TrueType font and which face of it, from
+  /// AutoCAD's extended data: a string, then a number with flags.
+  ({String family, bool bold, bool italic})? get typeface {
+    for (final (start, length) in _eed) {
+      final r = BitReader(
+        data.bytes,
+        bitPosition: start,
+        bitLimit: start + length,
+      );
+      try {
+        final family = _eedString(r, version);
+        if (family == null || family.isEmpty) continue;
+        if (r.bitsRemaining != 40 || r.readRC() != 71) continue;
+        final flags = r.readRL();
+        return (
+          family: family,
+          bold: flags & 0x2000000 != 0,
+          italic: flags & 0x1000000 != 0,
+        );
+      } on DwgFormatException {
+        continue;
+      }
+    }
+    return null;
+  }
+
   /// The opacity of a layer, which is stored as extended data that holds a
   /// single number and no name of what it is.
   int get layerOpacity {
@@ -536,21 +562,26 @@ int opacityFrom(int v) => switch (v >> 24 & 0xFF) {
   _ => CadOpacity.byLayer,
 };
 
-/// Reads extended data (spec chapter 28) as `DSTYLE { code value ... }`,
-/// or returns null when it is something else.
-Map<int, num>? _dimOverrides(BitReader r, DwgVersion version) {
-  final name = StringBuffer();
+/// The next value of extended data when it is a string, else null.
+String? _eedString(BitReader r, DwgVersion version) {
+  final out = StringBuffer();
   if (r.readRC() != 0) return null;
   if (version.isR2007Plus) {
     for (var n = r.readRS(); n > 0; n--) {
-      name.writeCharCode(r.readRS() & 0xFFFF);
+      out.writeCharCode(r.readRS() & 0xFFFF);
     }
   } else {
     final n = r.readRC();
     r.readRS(); // code page
-    name.write(String.fromCharCodes(r.readBytes(n)));
+    out.write(String.fromCharCodes(r.readBytes(n)));
   }
-  if (name.toString().toUpperCase() != 'DSTYLE') return null;
+  return '$out';
+}
+
+/// Reads extended data (spec chapter 28) as `DSTYLE { code value ... }`,
+/// or returns null when it is something else.
+Map<int, num>? _dimOverrides(BitReader r, DwgVersion version) {
+  if (_eedString(r, version)?.toUpperCase() != 'DSTYLE') return null;
   final out = <int, num>{};
   int? code;
   while (r.bitsRemaining >= 16) {

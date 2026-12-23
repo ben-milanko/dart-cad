@@ -248,7 +248,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveAsDgn => 'Zapisz jako DGN…';
 
   @override
-  String get addShxFonts => 'Dodaj czcionki SHX…';
+  String get addShxFonts => 'Dodaj czcionki…';
 
   @override
   String shxFontsAdded(int count) {
@@ -259,16 +259,16 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Dodano $countString czcionki SHX',
-      many: 'Dodano $countString czcionek SHX',
-      few: 'Dodano $countString czcionki SHX',
-      one: 'Dodano $countString czcionkę SHX',
+      other: 'Dodano $countString czcionki',
+      many: 'Dodano $countString czcionek',
+      few: 'Dodano $countString czcionki',
+      one: 'Dodano $countString czcionkę',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Żaden z tych plików nie jest czcionką SHX';
+  String get noShxFonts => 'Żaden z tych plików nie jest czcionką';
 
   @override
   String get language => 'Język';
@@ -626,9 +626,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get propPosition => 'Położenie';
-
-  @override
-  String get propStyle => 'Styl';
 
   @override
   String get propName => 'Nazwa';
@@ -1097,6 +1094,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Wróć do arkusza';
+
+  @override
+  String get textStyles => 'Style tekstu';
+
+  @override
+  String get textStyle => 'Styl tekstu';
+
+  @override
+  String get textStyleEdit => 'Edytuj style tekstu';
+
+  @override
+  String get propFont => 'Czcionka';
+
+  @override
+  String get fontDefault => 'Czcionka domyślna';
+
+  @override
+  String get fontsOfComputer => 'Użyj czcionek tego komputera…';
+
+  @override
+  String get fontBold => 'Pogrubienie';
+
+  @override
+  String get fontItalic => 'Kursywa';
+
+  @override
+  String get textFixedHeight => 'Stała wysokość (0: pytaj)';
+
+  @override
+  String get textWidthFactor => 'Współczynnik szerokości';
+
+  @override
+  String get textSlant => 'Pochylenie (°)';
 
   @override
   String get dimStyles => 'Style wymiarów';
@@ -2683,4 +2713,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get devTools => 'Narzędzia deweloperskie';
+
+  @override
+  String sheetBody(int number) {
+    return 'Dołączona bryła $number';
+  }
 }

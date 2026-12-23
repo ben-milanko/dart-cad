@@ -196,15 +196,7 @@ class _Attach {
       if (!shown(s.name)) continue;
       host.textStyles.putIfAbsent(
         name,
-        () => CadTextStyle(
-          name,
-          font: s.font,
-          bigFont: s.bigFont,
-          height: s.height,
-          widthFactor: s.widthFactor,
-          oblique: s.oblique,
-          fromXref: true,
-        ),
+        () => s.copyWith(name: name, fromXref: true),
       );
     }
     for (final l in from.layers.values) {
