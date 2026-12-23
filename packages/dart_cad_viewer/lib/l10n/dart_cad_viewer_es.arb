@@ -561,5 +561,16 @@
   "promptLoftTip": "Precise el punto donde termina el sólido",
   "promptLoftHeight": "Precise la altura del contorno {number} sobre el anterior <{distance}>",
   "noteNeedsOutline": "Se necesita un contorno cerrado: un círculo, una polilínea cerrada, o líneas y arcos que se unan.",
-  "noteSolidFailed": "No se puede crear el sólido: {reason}"
+  "noteSolidFailed": "No se puede crear el sólido: {reason}",
+  "commandUnion": "Unión",
+  "commandSubtract": "Diferencia",
+  "commandIntersect": "Intersección",
+  "helpUnion": "Unir sólidos en uno",
+  "helpSubtract": "Restar sólidos de otros",
+  "helpIntersect": "Conservar solo lo que los sólidos tienen en común",
+  "promptSolidsToCombine": "Designe los sólidos que desea combinar (Intro al terminar)",
+  "promptSolidsToCutFrom": "Designe los sólidos de los que restar (Intro al terminar)",
+  "promptSolidsToCutAway": "Designe los sólidos que se van a restar (Intro al terminar)",
+  "noteNeedsSolids": "No se han designado suficientes sólidos.",
+  "noteNotSolids": "Omitidos: {count}. No se pueden combinar piezas de chapa, piezas reflejadas o estiradas ni otros objetos."
 }
