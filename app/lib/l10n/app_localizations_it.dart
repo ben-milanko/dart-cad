@@ -2362,11 +2362,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'Aggiungi una scansione 3D';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => 'Scansioni 3D';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => 'Scansioni 3D';
 }

@@ -653,5 +653,8 @@
   "importCsv": "Імпортувати CSV…",
   "exportCsv": "Експортувати CSV…",
   "sheetBendTableColumns": "Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.",
-  "sheetBendTableLine": "Рядок {line} не є згином."
+  "sheetBendTableLine": "Рядок {line} не є згином.",
+  "scanAdd": "Додати 3D-скан",
+  "scanFileType": "3D-скани",
+  "ribbonScans": "3D-скани"
 }

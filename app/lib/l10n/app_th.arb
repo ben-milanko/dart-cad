@@ -653,5 +653,8 @@
   "importCsv": "นำเข้า CSV…",
   "exportCsv": "ส่งออก CSV…",
   "sheetBendTableColumns": "บรรทัดแรกต้องระบุชื่อคอลัมน์: Thickness, Radius, Angle และ K-factor, Allowance หรือ Deduction",
-  "sheetBendTableLine": "บรรทัดที่ {line} ไม่ใช่รอยพับ"
+  "sheetBendTableLine": "บรรทัดที่ {line} ไม่ใช่รอยพับ",
+  "scanAdd": "เพิ่มสแกน 3 มิติ",
+  "scanFileType": "สแกน 3 มิติ",
+  "ribbonScans": "สแกน 3 มิติ"
 }

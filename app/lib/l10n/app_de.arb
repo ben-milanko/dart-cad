@@ -653,5 +653,8 @@
   "importCsv": "CSV importieren…",
   "exportCsv": "CSV exportieren…",
   "sheetBendTableColumns": "Die erste Zeile muss die Spalten benennen: Thickness, Radius, Angle und K-factor, Allowance oder Deduction.",
-  "sheetBendTableLine": "Zeile {line} ist keine Biegung."
+  "sheetBendTableLine": "Zeile {line} ist keine Biegung.",
+  "scanAdd": "3D-Scan hinzufügen",
+  "scanFileType": "3D-Scans",
+  "ribbonScans": "3D-Scans"
 }

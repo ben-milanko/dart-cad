@@ -653,5 +653,8 @@
   "importCsv": "CSV आयात करें…",
   "exportCsv": "CSV निर्यात करें…",
   "sheetBendTableColumns": "पहली पंक्ति में कॉलम के नाम होने चाहिए: Thickness, Radius, Angle, और K-factor, Allowance या Deduction।",
-  "sheetBendTableLine": "पंक्ति {line} कोई मोड़ नहीं है।"
+  "sheetBendTableLine": "पंक्ति {line} कोई मोड़ नहीं है।",
+  "scanAdd": "3D स्कैन जोड़ें",
+  "scanFileType": "3D स्कैन",
+  "ribbonScans": "3D स्कैन"
 }

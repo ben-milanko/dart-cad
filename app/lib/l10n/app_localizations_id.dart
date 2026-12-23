@@ -2346,11 +2346,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'Tambah pindaian 3D';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => 'Pindaian 3D';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => 'Pindaian 3D';
 }

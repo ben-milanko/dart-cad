@@ -2390,11 +2390,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'إضافة مسح ثلاثي الأبعاد';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => 'عمليات المسح ثلاثية الأبعاد';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => 'عمليات المسح ثلاثية الأبعاد';
 }

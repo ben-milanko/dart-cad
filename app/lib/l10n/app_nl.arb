@@ -653,5 +653,8 @@
   "importCsv": "CSV importeren…",
   "exportCsv": "CSV exporteren…",
   "sheetBendTableColumns": "De eerste regel moet de kolommen noemen: Thickness, Radius, Angle en K-factor, Allowance of Deduction.",
-  "sheetBendTableLine": "Regel {line} is geen zetting."
+  "sheetBendTableLine": "Regel {line} is geen zetting.",
+  "scanAdd": "3D-scan toevoegen",
+  "scanFileType": "3D-scans",
+  "ribbonScans": "3D-scans"
 }

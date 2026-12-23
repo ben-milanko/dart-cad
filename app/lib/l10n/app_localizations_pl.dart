@@ -2383,11 +2383,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'Dodaj skan 3D';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => 'Skany 3D';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => 'Skany 3D';
 }

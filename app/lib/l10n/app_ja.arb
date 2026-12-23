@@ -653,5 +653,8 @@
   "importCsv": "CSV を読み込む…",
   "exportCsv": "CSV を書き出す…",
   "sheetBendTableColumns": "1 行目には列名が必要です: Thickness、Radius、Angle と、K-factor、Allowance、Deduction のいずれか。",
-  "sheetBendTableLine": "{line} 行目は曲げではありません。"
+  "sheetBendTableLine": "{line} 行目は曲げではありません。",
+  "scanAdd": "3Dスキャンを追加",
+  "scanFileType": "3Dスキャン",
+  "ribbonScans": "3Dスキャン"
 }

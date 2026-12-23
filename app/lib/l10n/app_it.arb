@@ -653,5 +653,8 @@
   "importCsv": "Importa CSV…",
   "exportCsv": "Esporta CSV…",
   "sheetBendTableColumns": "La prima riga deve indicare le colonne: Thickness, Radius, Angle e K-factor, Allowance o Deduction.",
-  "sheetBendTableLine": "La riga {line} non è una piega."
+  "sheetBendTableLine": "La riga {line} non è una piega.",
+  "scanAdd": "Aggiungi una scansione 3D",
+  "scanFileType": "Scansioni 3D",
+  "ribbonScans": "Scansioni 3D"
 }

@@ -653,5 +653,8 @@
   "importCsv": "Impor CSV…",
   "exportCsv": "Ekspor CSV…",
   "sheetBendTableColumns": "Baris pertama harus menyebut kolom: Thickness, Radius, Angle, dan K-factor, Allowance, atau Deduction.",
-  "sheetBendTableLine": "Baris {line} bukan tekukan."
+  "sheetBendTableLine": "Baris {line} bukan tekukan.",
+  "scanAdd": "Tambah pindaian 3D",
+  "scanFileType": "Pindaian 3D",
+  "ribbonScans": "Pindaian 3D"
 }

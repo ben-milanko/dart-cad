@@ -2290,13 +2290,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => '添加三维扫描';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => '三维扫描';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => '三维扫描';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4579,4 +4579,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String sheetBendTableLine(int line) {
     return '第 $line 行不是折彎。';
   }
+
+  @override
+  String get scanAdd => '加入 3D 掃描';
+
+  @override
+  String get scanFileType => '3D 掃描';
+
+  @override
+  String get ribbonScans => '3D 掃描';
 }

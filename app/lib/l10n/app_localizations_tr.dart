@@ -2351,11 +2351,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => '3B tarama ekle';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => '3B taramalar';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => '3B taramalar';
 }
