@@ -333,7 +333,13 @@ class _GpuSceneDrawer implements SceneDrawer {
       return;
     }
     if (surface == null) {
-      _surface = _context.createImageSurface(width, height);
+      // Not the default one: on Macs with a wide colour display that is one
+      // that Flutter GPU has no name for and refuses.
+      _surface = _context.createImageSurface(
+        width,
+        height,
+        format: gpu.PixelFormat.r8g8b8a8UNormInt,
+      );
     } else {
       surface.resize(width, height);
     }
