@@ -18,8 +18,9 @@ class PartSize<M> {
 
   final String label;
 
-  /// Lengths in drawing units, angles in degrees.
-  final double value;
+  /// Lengths in drawing units, angles in degrees. Null where what it is for
+  /// has different ones.
+  final double? value;
 
   /// Gives it another value in a model of the part.
   final void Function(M, double) set;
@@ -48,7 +49,7 @@ List<PartSize<SheetMetalModel>> sheetSizes(
   }
 
   return [
-    for (final (name, label) in _names(l, first.shape, part))
+    for (final (name, label) in _names(l, first.shape))
       if (value(all.first, name) case final v?)
         if (all.every((sizes) {
           final other = value(sizes, name);
@@ -58,7 +59,7 @@ List<PartSize<SheetMetalModel>> sheetSizes(
             label,
             v,
             (m, v) {
-              _select(m, run);
+              selectRun(m, run);
               SheetShape set(SheetShape s) => sizesOf(s)[name]!.apply(v);
               run.length > 1 ? m.updateGroup(set) : m.reshape(set);
             },
@@ -66,25 +67,23 @@ List<PartSize<SheetMetalModel>> sheetSizes(
                 ? first.formulas[name]
                 : null,
             setFormula: (m, typed) {
-              _select(m, run);
+              selectRun(m, run);
               m.setFormula(name, typed);
             },
           ),
   ];
 }
 
-void _select(SheetMetalModel m, List<SheetStep> run) {
+/// Selects what the steps [run] have in common in [m]: the one step, or their
+/// group.
+void selectRun(SheetMetalModel m, List<SheetStep> run) {
   final step = m.history.step(run.first.id);
   run.length > 1 ? m.selectGroup(step) : m.step = step;
 }
 
 /// The sizes to show of [shape], by their names in [sizesOf], and what to
 /// call them.
-List<(String, String)> _names(
-  AppLocalizations l,
-  SheetShape shape,
-  SheetMetalPart part,
-) {
+List<(String, String)> _names(AppLocalizations l, SheetShape shape) {
   // Where a hole or a stamp is and how large.
   List<(String, String)> outline(Loop loop) => [
     ('x', 'X'),
@@ -98,19 +97,6 @@ List<(String, String)> _names(
       ('radius', l.sheetBendRadius),
       ('kFactor', l.sheetKFactor),
       ('width', l.sheetWidth),
-    ],
-    // Its insets and so on only when it has any: they are given on its own
-    // panel.
-    FlangeShape(:final flange) => [
-      ('jog', l.propHeight),
-      ('length', l.propLength),
-      ('angle', l.propAngle),
-      // Its profile says the rest.
-      if (flange.line == null || part.profile?.rounds(flange.line!) != true)
-        ('radius', l.propRadius),
-      if (flange.startInset != 0) ('startInset', l.sheetStartInset),
-      if (flange.endInset != 0) ('endInset', l.sheetEndInset),
-      if (flange.cornerRadius != 0) ('cornerRadius', l.sheetCornerRadius),
     ],
     HoleShape(outline: final loop) => outline(loop),
     FoldShape() => [
@@ -146,7 +132,8 @@ List<(String, String)> _names(
       ('width', l.sheetWidth),
       ('length', l.sheetStiffenerLength),
     ],
-    CutShape() || UnfoldShape() || OtherShape() => const [],
+    // Flanges have options, see `flangeOptions`.
+    FlangeShape() || CutShape() || UnfoldShape() || OtherShape() => const [],
   };
 }
 

@@ -7,6 +7,7 @@ import 'part_editing.dart';
 import 'part_sketch.dart';
 import 'part_widgets.dart';
 import 'sheet_metal_panel.dart';
+import 'sheet_toolbar.dart';
 import 'sketch_widgets.dart';
 import 'solid_editing.dart';
 
@@ -200,6 +201,8 @@ class PartEditingPanel extends StatelessWidget {
           (final sketch?, _) => SketchPanel(sketch.model),
           (_, final m?) => SheetMetalPanel(
             m,
+            addingEdge: editing.tool == SheetTool.addEdge,
+            onAddEdge: () => editing.use(SheetTool.addEdge),
             onSketch: onSketch,
             onProfile: onProfile,
           ),
