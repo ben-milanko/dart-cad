@@ -72,12 +72,17 @@ class HoverTab extends StatefulWidget {
     required this.tab,
     required this.active,
     required this.onClose,
+    this.onDrag,
     required this.child,
   });
 
   final DocumentTab tab;
   final bool active;
   final VoidCallback onClose;
+
+  /// It is being dragged by the mouse, and dropped when [down] is false.
+  /// True when that is outside the row, which is not for the row to handle.
+  final bool Function(Offset at, {required bool down})? onDrag;
   final Widget child;
 
   @override
@@ -93,7 +98,7 @@ class _HoverTabState extends State<HoverTab> {
   // Not an OverlayPortal or a Tooltip: the tab is in a reorderable list,
   // which moves it while it lays out.
   OverlayEntry? _card;
-  bool _middle = false;
+  bool _middle = false, _drag = false;
 
   void _show() {
     final overlay = Overlay.of(context, rootOverlay: true);
@@ -146,11 +151,22 @@ class _HoverTabState extends State<HoverTab> {
       onPointerDown: (e) {
         _hide();
         _middle = e.buttons == kMiddleMouseButton;
+        _drag =
+            e.buttons == kPrimaryMouseButton &&
+            e.kind == PointerDeviceKind.mouse;
       },
+      onPointerMove: (e) {
+        if (_drag) widget.onDrag?.call(e.position, down: true);
+      },
+      onPointerCancel: (_) => _drag = false,
       onPointerUp: (e) {
         final box = context.findRenderObject()! as RenderBox;
         if (_middle && box.size.contains(e.localPosition)) widget.onClose();
         _middle = false;
+        if (_drag && (widget.onDrag?.call(e.position, down: false) ?? false)) {
+          SliverReorderableList.maybeOf(context)?.cancelReorder();
+        }
+        _drag = false;
       },
       child: widget.child,
     ),

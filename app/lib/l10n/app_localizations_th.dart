@@ -2191,15 +2191,62 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetSectionV => 'รูปตัว V';
 
   @override
-  String get namedSizes => 'ขนาดที่มีชื่อ';
+  String get moveToNewWindow => 'ย้ายไปยังหน้าต่างใหม่';
 
   @override
-  String get namedSizesHint =>
-      'ขนาดเป็นตัวเลข ชื่อ หรือสูตรก็ได้ เช่น width / 2 - 1.5 เปลี่ยนที่นี่แล้วทุกอย่างที่ใช้ขนาดนี้จะเปลี่ยนตาม';
+  String get newWindow => 'หน้าต่างใหม่';
 
   @override
-  String get namedSizesFormula => 'ขนาดหรือสูตร';
+  String get newView => 'มุมมองใหม่ของแบบนี้';
 
   @override
-  String get namedSizesValue => 'ค่า';
+  String partEditing(String name) {
+    return 'กำลังแก้ไข $name';
+  }
+
+  @override
+  String get paperTitle => 'ลอกแบบจากกระดาษ';
+
+  @override
+  String get paperStepTake =>
+      'เปิดภาพสแกน หรือภาพถ่ายจากด้านบนที่เห็นมุมกระดาษครบทั้งสี่มุม';
+
+  @override
+  String get paperStepSize =>
+      'เลือกขนาดกระดาษ หรือป้อนความยาวจริงของเส้นหนึ่งเส้น';
+
+  @override
+  String get paperOther => 'อื่นๆ';
+
+  @override
+  String get paperCorners => 'ย้ายมุม';
+
+  @override
+  String get paperUseCorners => 'ใช้มุมเหล่านี้';
+
+  @override
+  String get paperCornersHelp =>
+      'ลากจุดจับแต่ละจุดไปใกล้มุมกระดาษ แล้วจุดจับจะเข้าไปชิดขอบกระดาษ';
+
+  @override
+  String get paperSmooth => 'ทำเส้นที่สั่นให้เรียบ';
+
+  @override
+  String get paperLetters => 'เก็บตัวอักษร';
+
+  @override
+  String get paperLength => 'ความยาว';
+
+  @override
+  String get paperDiameter => 'เส้นผ่านศูนย์กลาง';
+
+  @override
+  String get paperRadius => 'รัศมี';
+
+  @override
+  String get paperSizeHelp =>
+      'คลิกเส้นหนึ่งแล้วป้อนความยาวจริงเพื่อกำหนดมาตราส่วน';
+
+  @override
+  String get paperNoLines => 'ไม่พบเส้น ลองปรับความเข้มของขอบ';
 }

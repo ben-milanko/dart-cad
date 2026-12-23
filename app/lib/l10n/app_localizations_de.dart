@@ -2238,15 +2238,63 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetSectionV => 'V-förmig';
 
   @override
-  String get namedSizes => 'Benannte Maße';
+  String get moveToNewWindow => 'In neues Fenster verschieben';
 
   @override
-  String get namedSizesHint =>
-      'Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.';
+  String get newWindow => 'Neues Fenster';
 
   @override
-  String get namedSizesFormula => 'Maß oder Formel';
+  String get newView => 'Neue Ansicht der Zeichnung';
 
   @override
-  String get namedSizesValue => 'Wert';
+  String partEditing(String name) {
+    return '$name wird bearbeitet';
+  }
+
+  @override
+  String get paperTitle => 'Zeichnung nachzeichnen';
+
+  @override
+  String get paperStepTake =>
+      'Öffnen Sie einen Scan oder ein Foto von oben, auf dem alle vier Ecken des Papiers zu sehen sind.';
+
+  @override
+  String get paperStepSize =>
+      'Wählen Sie die Papiergröße oder geben Sie die wahre Länge einer Linie ein.';
+
+  @override
+  String get paperOther => 'Andere';
+
+  @override
+  String get paperCorners => 'Ecken verschieben';
+
+  @override
+  String get paperUseCorners => 'Diese Ecken verwenden';
+
+  @override
+  String get paperCornersHelp =>
+      'Ziehen Sie jeden Griff in die Nähe einer Papierecke. Er springt dann an den Papierrand.';
+
+  @override
+  String get paperSmooth => 'Wacklige Linien glätten';
+
+  @override
+  String get paperLetters => 'Buchstaben behalten';
+
+  @override
+  String get paperLength => 'Länge';
+
+  @override
+  String get paperDiameter => 'Durchmesser';
+
+  @override
+  String get paperRadius => 'Radius';
+
+  @override
+  String get paperSizeHelp =>
+      'Klicken Sie auf eine Linie und geben Sie ihre wahre Länge ein, um den Maßstab festzulegen.';
+
+  @override
+  String get paperNoLines =>
+      'Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit.';
 }

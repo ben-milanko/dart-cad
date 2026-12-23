@@ -2257,15 +2257,62 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetSectionV => 'V-образное';
 
   @override
-  String get namedSizes => 'Именованные размеры';
+  String get moveToNewWindow => 'Переместить в новое окно';
 
   @override
-  String get namedSizesHint =>
-      'Размер может быть числом, именем или формулой, например width / 2 - 1.5. Измените его здесь, и всё, что его использует, изменится следом.';
+  String get newWindow => 'Новое окно';
 
   @override
-  String get namedSizesFormula => 'Размер или формула';
+  String get newView => 'Новый вид этого чертежа';
 
   @override
-  String get namedSizesValue => 'Значение';
+  String partEditing(String name) {
+    return 'Редактирование: $name';
+  }
+
+  @override
+  String get paperTitle => 'Обвести чертёж';
+
+  @override
+  String get paperStepTake =>
+      'Откройте скан или фото, снятое сверху, где видны все четыре угла листа.';
+
+  @override
+  String get paperStepSize =>
+      'Выберите размер бумаги или введите истинную длину одной линии.';
+
+  @override
+  String get paperOther => 'Другой';
+
+  @override
+  String get paperCorners => 'Сдвинуть углы';
+
+  @override
+  String get paperUseCorners => 'Использовать эти углы';
+
+  @override
+  String get paperCornersHelp =>
+      'Перетащите каждый маркер к углу листа. Затем он встанет точно на край.';
+
+  @override
+  String get paperSmooth => 'Сглаживать неровные линии';
+
+  @override
+  String get paperLetters => 'Сохранить буквы';
+
+  @override
+  String get paperLength => 'Длина';
+
+  @override
+  String get paperDiameter => 'Диаметр';
+
+  @override
+  String get paperRadius => 'Радиус';
+
+  @override
+  String get paperSizeHelp =>
+      'Щёлкните линию и введите её истинную длину, чтобы задать масштаб.';
+
+  @override
+  String get paperNoLines => 'Линии не найдены. Измените темноту края.';
 }
