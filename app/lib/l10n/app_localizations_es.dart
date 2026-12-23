@@ -1770,4 +1770,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get sheetAddBend => 'Añadir pliegue';
+
+  @override
+  String sheetBend(int number) {
+    return 'Pliegue $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distancia a la arista';
 }

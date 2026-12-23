@@ -486,5 +486,8 @@
   "sheetPutBack": "取消抑制",
   "sheetFeatureMenu": "選項",
   "sheetOtherStep": "無法在此變更",
-  "sheetToolbar": "鈑金工具列"
+  "sheetToolbar": "鈑金工具列",
+  "sheetAddBend": "新增折彎",
+  "sheetBend": "折彎 {number}",
+  "sheetFromEdge": "到邊的距離"
 }

@@ -486,5 +486,8 @@
   "sheetPutBack": "Unterdrückung aufheben",
   "sheetFeatureMenu": "Optionen",
   "sheetOtherStep": "Kann hier nicht geändert werden",
-  "sheetToolbar": "Blech-Werkzeugleiste"
+  "sheetToolbar": "Blech-Werkzeugleiste",
+  "sheetAddBend": "Biegung hinzufügen",
+  "sheetBend": "Biegung {number}",
+  "sheetFromEdge": "Abstand von der Kante"
 }

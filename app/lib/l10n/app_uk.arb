@@ -486,5 +486,8 @@
   "sheetPutBack": "Повернути",
   "sheetFeatureMenu": "Параметри",
   "sheetOtherStep": "Тут змінити не можна",
-  "sheetToolbar": "Панель листового металу"
+  "sheetToolbar": "Панель листового металу",
+  "sheetAddBend": "Додати згин",
+  "sheetBend": "Згин {number}",
+  "sheetFromEdge": "Відстань від ребра"
 }

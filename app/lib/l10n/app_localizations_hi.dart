@@ -1763,4 +1763,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'शीट मेटल टूलबार';
+
+  @override
+  String get sheetAddBend => 'मोड़ जोड़ें';
+
+  @override
+  String sheetBend(int number) {
+    return 'मोड़ $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'किनारे से दूरी';
 }

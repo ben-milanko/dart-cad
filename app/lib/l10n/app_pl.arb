@@ -486,5 +486,8 @@
   "sheetPutBack": "Przywróć",
   "sheetFeatureMenu": "Opcje",
   "sheetOtherStep": "Nie można tu zmienić",
-  "sheetToolbar": "Pasek narzędzi blach"
+  "sheetToolbar": "Pasek narzędzi blach",
+  "sheetAddBend": "Dodaj gięcie",
+  "sheetBend": "Gięcie {number}",
+  "sheetFromEdge": "Odległość od krawędzi"
 }

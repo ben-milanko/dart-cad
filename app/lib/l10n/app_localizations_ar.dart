@@ -1793,4 +1793,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
+
+  @override
+  String get sheetAddBend => 'إضافة ثنية';
+
+  @override
+  String sheetBend(int number) {
+    return 'ثنية $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'المسافة من الحافة';
 }

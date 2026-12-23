@@ -486,5 +486,8 @@
   "sheetPutBack": "Вернуть",
   "sheetFeatureMenu": "Параметры",
   "sheetOtherStep": "Здесь изменить нельзя",
-  "sheetToolbar": "Панель листового металла"
+  "sheetToolbar": "Панель листового металла",
+  "sheetAddBend": "Добавить сгиб",
+  "sheetBend": "Сгиб {number}",
+  "sheetFromEdge": "Расстояние от ребра"
 }

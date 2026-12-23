@@ -1774,4 +1774,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barre d\'outils de tôlerie';
+
+  @override
+  String get sheetAddBend => 'Ajouter un pli';
+
+  @override
+  String sheetBend(int number) {
+    return 'Pli $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance à l\'arête';
 }

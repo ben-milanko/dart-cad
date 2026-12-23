@@ -1723,4 +1723,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetToolbar => '板金ツールバー';
+
+  @override
+  String get sheetAddBend => '曲げを追加';
+
+  @override
+  String sheetBend(int number) {
+    return '曲げ $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'エッジからの距離';
 }

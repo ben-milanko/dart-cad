@@ -1754,4 +1754,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Bilah alat pelat logam';
+
+  @override
+  String get sheetAddBend => 'Tambah tekukan';
+
+  @override
+  String sheetBend(int number) {
+    return 'Tekukan $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Jarak dari tepi';
 }

@@ -486,5 +486,8 @@
   "sheetPutBack": "Aktifkan kembali",
   "sheetFeatureMenu": "Opsi",
   "sheetOtherStep": "Tidak dapat diubah di sini",
-  "sheetToolbar": "Bilah alat pelat logam"
+  "sheetToolbar": "Bilah alat pelat logam",
+  "sheetAddBend": "Tambah tekukan",
+  "sheetBend": "Tekukan {number}",
+  "sheetFromEdge": "Jarak dari tepi"
 }

@@ -486,5 +486,8 @@
   "sheetPutBack": "Annulla soppressione",
   "sheetFeatureMenu": "Opzioni",
   "sheetOtherStep": "Non modificabile qui",
-  "sheetToolbar": "Barra della lamiera"
+  "sheetToolbar": "Barra della lamiera",
+  "sheetAddBend": "Aggiungi piega",
+  "sheetBend": "Piega {number}",
+  "sheetFromEdge": "Distanza dallo spigolo"
 }

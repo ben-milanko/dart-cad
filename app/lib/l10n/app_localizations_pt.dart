@@ -1774,4 +1774,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get sheetAddBend => 'Adicionar dobra';
+
+  @override
+  String sheetBend(int number) {
+    return 'Dobra $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distância da aresta';
 }
