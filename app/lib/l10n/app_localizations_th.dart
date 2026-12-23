@@ -2189,4 +2189,18 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'รูปตัว V';
+
+  @override
+  String get sheetAddStiffener => 'ครีบเสริมแรง';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'ครีบเสริมแรง $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'ระยะตามแนวพับ';
+
+  @override
+  String get sheetStiffenerLength => 'ความยาวแต่ละด้าน';
 }

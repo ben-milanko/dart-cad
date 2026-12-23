@@ -616,5 +616,9 @@
   "sheetSection": "Kesit",
   "sheetSectionRound": "Yuvarlak",
   "sheetSectionFlat": "Düz taban",
-  "sheetSectionV": "V biçimli"
+  "sheetSectionV": "V biçimli",
+  "sheetAddStiffener": "Destek kaburgası",
+  "sheetStiffener": "Destek kaburgası {number}",
+  "sheetAlongBend": "Büküm boyunca mesafe",
+  "sheetStiffenerLength": "Her kenarın uzunluğu"
 }

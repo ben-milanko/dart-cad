@@ -2231,4 +2231,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'A V';
+
+  @override
+  String get sheetAddStiffener => 'Irrigidimento';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Irrigidimento $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distanza lungo la piega';
+
+  @override
+  String get sheetStiffenerLength => 'Lunghezza di ogni lato';
 }

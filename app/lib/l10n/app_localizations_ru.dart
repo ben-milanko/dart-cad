@@ -2255,4 +2255,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V-образное';
+
+  @override
+  String get sheetAddStiffener => 'Ребро жёсткости';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Ребро жёсткости $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Расстояние вдоль сгиба';
+
+  @override
+  String get sheetStiffenerLength => 'Длина каждой стороны';
 }

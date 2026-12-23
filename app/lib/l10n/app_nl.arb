@@ -616,5 +616,9 @@
   "sheetSection": "Dwarsdoorsnede",
   "sheetSectionRound": "Rond",
   "sheetSectionFlat": "Vlakke bodem",
-  "sheetSectionV": "V-vormig"
+  "sheetSectionV": "V-vormig",
+  "sheetAddStiffener": "Verstijving",
+  "sheetStiffener": "Verstijving {number}",
+  "sheetAlongBend": "Afstand langs de zetting",
+  "sheetStiffenerLength": "Lengte van elke zijde"
 }

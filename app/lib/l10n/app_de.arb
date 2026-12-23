@@ -616,5 +616,9 @@
   "sheetSection": "Querschnitt",
   "sheetSectionRound": "Rund",
   "sheetSectionFlat": "Flacher Boden",
-  "sheetSectionV": "V-förmig"
+  "sheetSectionV": "V-förmig",
+  "sheetAddStiffener": "Versteifungsrippe",
+  "sheetStiffener": "Versteifungsrippe {number}",
+  "sheetAlongBend": "Abstand entlang der Biegung",
+  "sheetStiffenerLength": "Schenkellänge"
 }

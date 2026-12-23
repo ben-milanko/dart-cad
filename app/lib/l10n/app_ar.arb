@@ -616,5 +616,9 @@
   "sheetSection": "المقطع العرضي",
   "sheetSectionRound": "دائري",
   "sheetSectionFlat": "قاع مسطح",
-  "sheetSectionV": "على شكل V"
+  "sheetSectionV": "على شكل V",
+  "sheetAddStiffener": "ضلع تقوية",
+  "sheetStiffener": "ضلع تقوية {number}",
+  "sheetAlongBend": "المسافة على طول الثنية",
+  "sheetStiffenerLength": "طول كل جانب"
 }

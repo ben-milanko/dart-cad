@@ -2856,5 +2856,26 @@
   "sheetSectionV": "V-shaped",
   "@sheetSectionV": {
     "description": "Choice for the cross-section of a bead: two walls that meet in a bend, like the letter V."
+  },
+  "sheetAddStiffener": "Stiffener",
+  "@sheetAddStiffener": {
+    "description": "Sheet metal tool: presses a rib into the selected bend, from one side of it to the other, to keep it from opening."
+  },
+  "sheetStiffener": "Stiffener {number}",
+  "@sheetStiffener": {
+    "description": "List entry: a stiffener, a rib pressed into a bend.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAlongBend": "Distance along bend",
+  "@sheetAlongBend": {
+    "description": "Number field: where the middle of a stiffener is along its bend."
+  },
+  "sheetStiffenerLength": "Length of each side",
+  "@sheetStiffenerLength": {
+    "description": "Number field: how far a stiffener reaches along both sides of its bend, measured inside from the corner."
   }
 }

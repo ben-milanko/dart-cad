@@ -616,5 +616,9 @@
   "sheetSection": "Mặt cắt ngang",
   "sheetSectionRound": "Tròn",
   "sheetSectionFlat": "Đáy phẳng",
-  "sheetSectionV": "Hình chữ V"
+  "sheetSectionV": "Hình chữ V",
+  "sheetAddStiffener": "Gân tăng cứng",
+  "sheetStiffener": "Gân tăng cứng {number}",
+  "sheetAlongBend": "Khoảng cách dọc đường gấp",
+  "sheetStiffenerLength": "Chiều dài mỗi cạnh"
 }

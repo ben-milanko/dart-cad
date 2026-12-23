@@ -2203,4 +2203,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'Hình chữ V';
+
+  @override
+  String get sheetAddStiffener => 'Gân tăng cứng';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Gân tăng cứng $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Khoảng cách dọc đường gấp';
+
+  @override
+  String get sheetStiffenerLength => 'Chiều dài mỗi cạnh';
 }

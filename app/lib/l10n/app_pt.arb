@@ -616,5 +616,9 @@
   "sheetSection": "Seção transversal",
   "sheetSectionRound": "Redonda",
   "sheetSectionFlat": "Fundo plano",
-  "sheetSectionV": "Em V"
+  "sheetSectionV": "Em V",
+  "sheetAddStiffener": "Reforço",
+  "sheetStiffener": "Reforço {number}",
+  "sheetAlongBend": "Distância ao longo da dobra",
+  "sheetStiffenerLength": "Comprimento de cada lado"
 }

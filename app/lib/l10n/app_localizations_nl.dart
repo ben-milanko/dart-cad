@@ -2226,4 +2226,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V-vormig';
+
+  @override
+  String get sheetAddStiffener => 'Verstijving';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Verstijving $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Afstand langs de zetting';
+
+  @override
+  String get sheetStiffenerLength => 'Lengte van elke zijde';
 }

@@ -616,5 +616,9 @@
   "sheetSection": "Cross-section",
   "sheetSectionRound": "Round",
   "sheetSectionFlat": "Flat bottom",
-  "sheetSectionV": "V-shaped"
+  "sheetSectionV": "V-shaped",
+  "sheetAddStiffener": "Stiffener",
+  "sheetStiffener": "Stiffener {number}",
+  "sheetAlongBend": "Distance along bend",
+  "sheetStiffenerLength": "Length of each side"
 }

@@ -616,5 +616,9 @@
   "sheetSection": "Переріз",
   "sheetSectionRound": "Круглий",
   "sheetSectionFlat": "Плоске дно",
-  "sheetSectionV": "V-подібний"
+  "sheetSectionV": "V-подібний",
+  "sheetAddStiffener": "Ребро жорсткості",
+  "sheetStiffener": "Ребро жорсткості {number}",
+  "sheetAlongBend": "Відстань уздовж згину",
+  "sheetStiffenerLength": "Довжина кожної сторони"
 }

@@ -616,5 +616,9 @@
   "sheetSection": "Przekrój poprzeczny",
   "sheetSectionRound": "Okrągły",
   "sheetSectionFlat": "Płaskie dno",
-  "sheetSectionV": "W kształcie V"
+  "sheetSectionV": "W kształcie V",
+  "sheetAddStiffener": "Usztywnienie",
+  "sheetStiffener": "Usztywnienie {number}",
+  "sheetAlongBend": "Odległość wzdłuż gięcia",
+  "sheetStiffenerLength": "Długość każdego boku"
 }

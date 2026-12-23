@@ -2238,4 +2238,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'En V';
+
+  @override
+  String get sheetAddStiffener => 'Raidisseur';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Raidisseur $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance le long du pli';
+
+  @override
+  String get sheetStiffenerLength => 'Longueur de chaque côté';
 }
