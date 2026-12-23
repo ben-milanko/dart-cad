@@ -28,6 +28,7 @@ import '../l10n/app_localizations.dart';
 import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
+import 'background_dialog.dart';
 import 'command_line.dart';
 import 'command_menu.dart';
 import 'command_sheet.dart';
@@ -903,6 +904,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       for (final n in ['PLOT', 'PRINT']) n: _print,
       for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
       for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
+      'BACKGROUND': _editBackgrounds,
       // AutoCAD's names, old and new.
       for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
         name: _editAttributes,
@@ -1146,6 +1148,10 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
+  }
+
+  void _editBackgrounds() {
+    if (_controller case final c?) backgroundDialog(context, c);
   }
 
   /// Edits the attributes of the selected block.
@@ -2552,7 +2558,8 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final next = _controllerFor(c.drawing, c.session);
     final sheet = next.spaces.whereType<CadLayoutSpace>().firstOrNull;
     return next
-      ..darkBackground = c.darkBackground
+      ..modelColor = c.modelColor
+      ..sheetColor = c.sheetColor
       ..currentLayer = c.currentLayer
       ..space = c.space is CadModelSpace && sheet != null
           ? sheet
@@ -4155,6 +4162,10 @@ class _DisplayMenu extends StatelessWidget {
             value: c.darkBackground,
             onChanged: (v) => c.darkBackground = v ?? true,
             child: Text(l.darkBackground),
+          ),
+          MenuItemButton(
+            onPressed: () => backgroundDialog(context, c),
+            child: Text(l.backgroundColors),
           ),
         ],
         builder: (context, menu, _) => IconButton(

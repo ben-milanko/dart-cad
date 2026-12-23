@@ -251,3 +251,20 @@ class OnOff extends StatelessWidget {
     );
   }
 }
+
+/// A small square of the colour [rgb], empty when it is null.
+class ColorSwatchBox extends StatelessWidget {
+  const ColorSwatchBox(this.rgb, {super.key});
+  final int? rgb;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 12,
+    height: 12,
+    decoration: BoxDecoration(
+      color: rgb == null ? null : Color(0xFF000000 | rgb!),
+      border: Border.all(color: Theme.of(context).colorScheme.outline),
+      borderRadius: BorderRadius.circular(2),
+    ),
+  );
+}
