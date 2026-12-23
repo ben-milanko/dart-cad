@@ -203,6 +203,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('REVOLVE'),
       _large('SWEEP'),
       _large('LOFT'),
+      ..._small('HELIX'),
     ]),
     RibbonGroup(
       '3d.combine',

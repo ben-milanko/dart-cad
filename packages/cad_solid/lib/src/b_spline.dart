@@ -480,7 +480,13 @@ class BSpline {
   }
 
   /// Integrates [f] of the point and the derivative along it.
-  double sum(double Function(CadVec3 p, CadVec3 v) f) {
+  double sum(double Function(CadVec3 p, CadVec3 v) f) => over((t) {
+    final (p, v, _) = at(t);
+    return f(p, v);
+  });
+
+  /// Integrates [f] of the parameter from end to end.
+  double over(double Function(double t) f) {
     var out = 0.0;
     const pieces = 4;
     for (var i = 0; i + 1 < stops.length; i++) {
@@ -488,8 +494,7 @@ class BSpline {
       for (var k = 0; k < pieces; k++) {
         final m = stops[i] + h * (k + 0.5);
         for (final (x, w) in _gauss) {
-          final (p, v, _) = at(m + x * h / 2);
-          out += f(p, v) * w * h / 2;
+          out += f(m + x * h / 2) * w * h / 2;
         }
       }
     }
