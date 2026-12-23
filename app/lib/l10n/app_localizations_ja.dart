@@ -33,7 +33,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8、STEP、SAT、PDF';
+  String get supportedFormats =>
+      'DWG R13–2018、DXF、DGN V7 および V8、STEP、IGES、SAT、PDF';
 
   @override
   String get recentFiles => '最近使用したファイル';
@@ -152,7 +153,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG、DXF、DGN、STEP、SAT、PDF ファイルではありません';
+  String get notADrawing => 'DWG、DXF、DGN、STEP、IGES、SAT、PDF ファイルではありません';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +166,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG、DXF、DGN、STEP、SAT、PDF ファイルをドロップして開く';
+  String get dropToOpen => 'DWG、DXF、DGN、STEP、IGES、SAT、PDF ファイルをドロップして開く';
 
   @override
   String get info => '情報';
@@ -2505,10 +2506,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get solidSquareEnd => '上端を直角に';
 
   @override
-  String get stepAdd => 'STEP/SAT ファイルを追加';
+  String get stepAdd => 'STEP/IGES/SAT ファイルを追加';
 
   @override
-  String get stepFileType => 'STEP/SAT ファイル';
+  String get stepFileType => 'STEP/IGES/SAT ファイル';
 
   @override
   String get blockNameTaken => 'その名前のブロックは既にあります。';
