@@ -63,6 +63,20 @@ void main() {
       expect(ms, [a, a2, e]);
     });
 
+    test('adding behind something', () {
+      final d = line(1, 1, 2, 2), e = line(5, 5, 6, 6);
+      final b2 = line(9, 9, 8, 8);
+      s.change(ms, remove: [a], replace: {b: b2}, add: [d, e], behind: [c, b]);
+      expect(ms, [d, e, b2, c]);
+      s.undo();
+      expect(ms, [a, b, c]);
+      s.redo();
+      expect(ms, [d, e, b2, c]);
+      // What isn't there has nothing behind it.
+      s.change(ms, add: [a], behind: [b]);
+      expect(ms, [d, e, b2, c, a]);
+    });
+
     test('removing first and last, undone in any order', () {
       s.change(ms, remove: [a, c]);
       expect(ms, [b]);
