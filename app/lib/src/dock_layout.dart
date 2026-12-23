@@ -90,6 +90,7 @@ class DockLayout extends ChangeNotifier {
   /// [toJson] to start with instead of the saved one.
   DockLayout({
     required this.defaults,
+    this.closedAtFirst = const {},
     this.preferences,
     this.key = 'dock',
     Object? json,
@@ -98,6 +99,9 @@ class DockLayout extends ChangeNotifier {
   }
 
   final Map<DockSide, List<List<String>>> defaults;
+
+  /// Those of [defaults] that are closed until they are asked for.
+  final Set<String> closedAtFirst;
   final Preferences? preferences;
 
   /// Where in [preferences] it is saved.
@@ -130,7 +134,7 @@ class DockLayout extends ChangeNotifier {
         ]),
     };
     _floating = [];
-    _closed = {};
+    _closed = {...closedAtFirst};
   }
 
   /// Saves and shows what was changed in the groups and strips.
@@ -347,7 +351,10 @@ class DockLayout extends ChangeNotifier {
     };
     _floating = groups(json['floating'], floating: true);
     final closed = json['closed'];
-    _closed = {if (closed is List) ...closed.whereType<String>()};
+    _closed = {
+      if (closed is List) ...closed.whereType<String>(),
+      ...closedAtFirst.difference(seen),
+    };
 
     for (final MapEntry(key: side, value: groups) in defaults.entries) {
       for (final ids in groups) {

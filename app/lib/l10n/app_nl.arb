@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Binnenvlakken",
   "sheetBendOffset": "Verschuiving",
   "sheetEdgeOptions": "Randopties",
+  "sheetRadiusType": "Soort radius",
+  "sheetRadiusInside": "Binnen",
+  "sheetRadiusOutside": "Buiten",
+  "sheetAngleType": "Soort hoek",
+  "sheetAngleBend": "Buighoek",
+  "sheetAngleIncluded": "Ingesloten hoek",
+  "sheetBendTangent": "Rakend aan buiging",
+  "sheetStartExtension": "Verlenging begin",
+  "sheetEndExtension": "Verlenging eind",
+  "sheetAsPart": "Zoals het onderdeel",
   "sheetAddEdge": "Nog een rand buigen",
   "sheetHole": "Gat {number}",
   "sheetRoundHole": "Rond gat",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Haaks aan de onderkant",
   "solidSquareEnd": "Haaks aan de bovenkant",
   "stepAdd": "STEP-bestand toevoegen",
-  "stepFileType": "STEP-bestanden"
+  "stepFileType": "STEP-bestanden",
+  "blockNameTaken": "Er is al een blok met die naam.",
+  "blocksFilter": "Blok zoeken",
+  "blocksNoMatch": "Geen blok komt overeen.",
+  "blockOptions": "Blokopties",
+  "blockPlaced": "{count, plural, =0{Niet gebruikt in de tekening} one{Eén keer geplaatst in de tekening} other{{count} keer geplaatst in de tekening}}"
 }

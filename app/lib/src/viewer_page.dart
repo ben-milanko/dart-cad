@@ -33,6 +33,7 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'background_dialog.dart';
+import 'block_panel.dart';
 import 'cad_icons.dart';
 import 'command_line.dart';
 import 'command_menu.dart';
@@ -272,12 +273,13 @@ class _ViewerPageState extends State<ViewerPage>
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers', 'viewports'],
+          ['properties', 'layers', 'viewports', 'blocks'],
         ],
         DockSide.bottom: [
           ['command'],
         ],
       },
+      closedAtFirst: const {'blocks'},
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
@@ -1035,6 +1037,7 @@ class _ViewerPageState extends State<ViewerPage>
       'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
       '3DHISTORY': _toggleParts,
       'VIEWPORTS': () => _dock.show('viewports'),
+      'BLOCKS': () => _dock.show('blocks'),
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
       'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
@@ -1058,7 +1061,7 @@ class _ViewerPageState extends State<ViewerPage>
         ('NEISO', CadSceneController.northEast),
         ('NWISO', CadSceneController.northWest),
       ])
-        name: () => _seeModel((s) => s.turnTo(matrix)),
+        name: () => _lookFrom(matrix, (s) => s.turnTo(matrix)),
       for (final (kind, names) in [
         (SolidKind.box, ['BOX']),
         (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -1282,6 +1285,17 @@ class _ViewerPageState extends State<ViewerPage>
     if (c == null) return;
     if (c.space is! CadModelSpace) c.space = const CadModelSpace();
     _changeView(change);
+  }
+
+  /// Shows the model from [view]: in the viewport being worked in, or else
+  /// with [change] of the view of the whole model.
+  void _lookFrom(
+    OrbitCamera view,
+    void Function(CadSceneController scene) change,
+  ) {
+    final c = _controller;
+    if (c?.activeViewport != null) return c!.turnViewportTo(view);
+    _seeModel(change);
   }
 
   void _backIfPlan() {
@@ -2745,6 +2759,11 @@ class _ViewerPageState extends State<ViewerPage>
           title: _l.ribbonViewports,
           builder: (_) => ViewportPanel(key: ObjectKey(c), controller: c),
         ),
+      DockPanel(
+        id: 'blocks',
+        title: _l.infoBlocks,
+        builder: (_) => BlockPanel(key: ObjectKey(c), controller: c),
+      ),
       if (_roomForParts && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
@@ -3436,8 +3455,7 @@ class _ViewerPageState extends State<ViewerPage>
   );
 
   /// Brings its panel to the front when it is behind another.
-  ToolAction _viewportsAction() {
-    const id = 'viewports';
+  ToolAction _frontAction(String id, {bool enabled = true}) {
     final tab = _tab;
     final shown =
         tab != null &&
@@ -3445,13 +3463,16 @@ class _ViewerPageState extends State<ViewerPage>
     return ToolAction(
       () => shown ? _dock.close(id) : _dock.show(id),
       on: shown,
-      enabled: _controller?.space is CadLayoutSpace,
+      enabled: enabled,
     );
   }
 
   /// Over the drawing, or over the page when there is none.
   Widget _notices() => ListenableBuilder(
-    listenable: Listenable.merge([_editing, _preferences]),
+    listenable: Listenable.merge([
+      _editing,
+      _preferences.changesOf(_viewBarKey),
+    ]),
     builder: (context, _) {
       final c = _controller;
       final bar = _compact ? null : _preferences.get<String>(_viewBarKey);
@@ -3600,6 +3621,7 @@ class _ViewerPageState extends State<ViewerPage>
                                                           child: child,
                                                         ),
                                                     child: CadOrbitArea(
+                                                      drawing: c,
                                                       turn: _turnPlan,
                                                       onTurned: _turned,
                                                       child: CadView(
@@ -3868,33 +3890,35 @@ class _ViewerPageState extends State<ViewerPage>
     body = Column(
       children: [
         if (c != null && ribbon)
-          Ribbon(
-            controller: c,
-            actions: () => _ribbonActions(c),
-            beforeRun: _focusCanvas,
-            listen: Listenable.merge([
-              _scene?.settings,
-              _dock,
-              _shared.clipboard,
-            ]),
-            start: [
-              const SizedBox(width: 4),
-              _fileMenu(c),
-              const SizedBox(width: 4),
-              IconButton(
-                tooltip: tipWithShortcut(l.save, LogicalKeyboardKey.keyS),
-                icon: CadIcon(tools['_save']!.glyph),
-                onPressed: _save,
-              ),
-              _UndoRedo(
-                controller: c,
-                sketching: _sketching!,
-                onUndo: _undo,
-                onRedo: _redo,
-              ),
-              const SizedBox(width: 8),
-            ],
-            end: _wideActions(c),
+          RepaintBoundary(
+            child: Ribbon(
+              controller: c,
+              actions: () => _ribbonActions(c),
+              beforeRun: _focusCanvas,
+              listen: Listenable.merge([
+                _scene?.settings,
+                _dock,
+                _shared.clipboard,
+              ]),
+              start: [
+                const SizedBox(width: 4),
+                _fileMenu(c),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: tipWithShortcut(l.save, LogicalKeyboardKey.keyS),
+                  icon: CadIcon(tools['_save']!.glyph),
+                  onPressed: _save,
+                ),
+                _UndoRedo(
+                  controller: c,
+                  sketching: _sketching!,
+                  onUndo: _undo,
+                  onRedo: _redo,
+                ),
+                const SizedBox(width: 8),
+              ],
+              end: _wideActions(c),
+            ),
           ),
         Expanded(key: const ValueKey('page'), child: body),
       ],
@@ -4309,12 +4333,12 @@ class _ViewerPageState extends State<ViewerPage>
       on: c.tool == t && (t != CadTool.select || c.command == null),
     );
     ToolAction from(OrbitCamera view) => ToolAction(
-      () => _seeModel((s) => s.fit(view)),
-      on:
-          inModel &&
-          (scene == null
-              ? view == CadSceneController.top
-              : scene.looksFrom(view)),
+      () => _lookFrom(view, (s) => s.fit(view)),
+      on: inModel
+          ? (scene == null
+                ? view == CadSceneController.top
+                : scene.looksFrom(view))
+          : c.viewportLooksFrom(view),
       enabled: free,
     );
     ToolAction style(CadViewStyle v) => ToolAction(
@@ -4375,7 +4399,11 @@ class _ViewerPageState extends State<ViewerPage>
         on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
         enabled: HistoryTree.hasParts(c),
       ),
-      'VIEWPORTS': _viewportsAction(),
+      'VIEWPORTS': _frontAction(
+        'viewports',
+        enabled: _controller?.space is CadLayoutSpace,
+      ),
+      'BLOCKS': _frontAction('blocks'),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),
@@ -4736,7 +4764,7 @@ class _ThemeMenu extends StatelessWidget {
     final l = appL10n(context);
     final preferences = Preferences.of(context);
     return ListenableBuilder(
-      listenable: preferences,
+      listenable: preferences.changesOf(themeModeKey),
       builder: (context, _) {
         final now =
             preferences.getEnum(themeModeKey, ThemeMode.values) ??

@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Innenflächen",
   "sheetBendOffset": "Versatz",
   "sheetEdgeOptions": "Kantenoptionen",
+  "sheetRadiusType": "Radiusart",
+  "sheetRadiusInside": "Innen",
+  "sheetRadiusOutside": "Außen",
+  "sheetAngleType": "Winkelart",
+  "sheetAngleBend": "Biegewinkel",
+  "sheetAngleIncluded": "Öffnungswinkel",
+  "sheetBendTangent": "Tangential zur Biegung",
+  "sheetStartExtension": "Verlängerung am Anfang",
+  "sheetEndExtension": "Verlängerung am Ende",
+  "sheetAsPart": "Wie das Teil",
   "sheetAddEdge": "Weitere Kante biegen",
   "sheetHole": "Loch {number}",
   "sheetRoundHole": "Rundes Loch",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Unten rechtwinklig",
   "solidSquareEnd": "Oben rechtwinklig",
   "stepAdd": "STEP-Datei hinzufügen",
-  "stepFileType": "STEP-Dateien"
+  "stepFileType": "STEP-Dateien",
+  "blockNameTaken": "Es gibt bereits einen Block mit diesem Namen.",
+  "blocksFilter": "Block suchen",
+  "blocksNoMatch": "Kein Block passt.",
+  "blockOptions": "Blockoptionen",
+  "blockPlaced": "{count, plural, =0{In der Zeichnung nicht verwendet} one{Einmal in der Zeichnung platziert} other{{count}-mal in der Zeichnung platziert}}"
 }

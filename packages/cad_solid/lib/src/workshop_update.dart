@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'drawing_view.dart';
 import 'flat_pattern.dart';
+import 'follow_edges.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'openings.dart';
@@ -218,9 +219,11 @@ class _Shape {
     this.bounds,
     this.points,
     this.circles,
-    this.form, [
+    this.form, {
     this.cuts = const [],
-  ]);
+    this.edges = const [],
+    this.corners = const {},
+  });
 
   factory _Shape.view(
     TriMesh mesh,
@@ -232,6 +235,7 @@ class _Shape {
     CadVec3 flat(CadVec3 p) => CadVec3(p.dot(f.x), p.dot(f.y));
     final bounds = viewBounds(mesh, edges, f, rounds: rounds);
     final points = <CadVec3>[], circles = <(CadVec3, double)>[];
+    final corners = <int, CadVec3>{};
     final form = StringBuffer();
     for (final e in edges) {
       form.write('${e.runtimeType} ');
@@ -248,16 +252,25 @@ class _Shape {
         }
         if (full) continue;
       }
-      points
-        ..add(flat(e.points.first))
-        ..add(flat(e.points.last));
+      for (final p in [e.points.first, e.points.last]) {
+        corners[points.length] = p;
+        points.add(flat(p));
+      }
     }
     final cuts = openings(mesh, f);
     for (final b in cuts) {
       points.add(CadVec3(b.minX + b.width / 2, b.minY + b.height / 2));
     }
     form.write(cuts.length);
-    return _Shape._(bounds, points, circles, '$form', cuts);
+    return _Shape._(
+      bounds,
+      points,
+      circles,
+      '$form',
+      cuts: cuts,
+      edges: edges,
+      corners: corners,
+    );
   }
 
   static const _sides = [(1, 0), (0, 1), (-1, 0), (0, -1)];
@@ -292,6 +305,11 @@ class _Shape {
 
   final CadBounds bounds;
   final List<CadVec3> points;
+
+  /// The edges of the part, and which of [points] are ends of those, on the
+  /// part.
+  final List<PartEdge> edges;
+  final Map<int, CadVec3> corners;
 
   /// Centres and radii.
   final List<(CadVec3, double)> circles;
@@ -376,7 +394,7 @@ class _Move {
     final same = from.form == to.form;
     for (final (i, p) in from.points.indexed) {
       if (same) {
-        _points.add((p, to.points[i]));
+        _points.add((p, _corner(i) ?? to.points[i]));
       } else if (to.points.any((q) => (q - p).length < near)) {
         _points.add((p, p));
       }
@@ -397,6 +415,24 @@ class _Move {
   final double near;
   final _points = <(CadVec3, CadVec3)>[];
   final _circles = <((CadVec3, double), (CadVec3, double))>[];
+
+  /// Edges between the same two faces, as those round a sheet are, change
+  /// order when one moves past another. Their ends can be told apart by what
+  /// is round them.
+  late final _follower = EdgeFollower(from.edges, to.edges);
+
+  /// Where the one of the points of the old shape with this number is now,
+  /// null when that isn't the end of an edge or can't be told.
+  CadVec3? _corner(int i) {
+    final p = from.corners[i];
+    final now = p == null ? null : _follower.follow(p);
+    return now == null
+        ? null
+        : to.corners.entries
+              .where((e) => (e.value - now).length < near)
+              .map((e) => to.points[e.key])
+              .firstOrNull;
+  }
 
   /// [e] in its new place, or null when that is where it was.
   CadEntity? call(CadEntity e) {

@@ -194,6 +194,16 @@ List<FlangeOption> flangeOptions(
     depth: depth ?? f.relief.depth,
   );
   const degree = math.pi / 180;
+  double inside(SheetFlange f) => f.insideRadius(part.thickness) ?? part.radius;
+  // The K-factor that a flange bends by without one of its own.
+  double usual(SheetFlange f) {
+    if (part.rule case KFactorRule(:final k)) return k;
+    final r = inside(f), t = part.thickness;
+    final flat = part.rule.allowance(angle: f.angle, radius: r, thickness: t);
+    final k = (flat / f.angle - r) / t;
+    return (k.clamp(0, 1) * 1000).round() / 1000;
+  }
+
   // Degrees to radians, for an angle that narrows or widens a flange.
   double miter(double degrees) {
     if (!(degrees.abs() < 90)) {
@@ -235,18 +245,39 @@ List<FlangeOption> flangeOptions(
       number(
         l.propAngle,
         'angle',
-        (f) => f.angle / degree,
-        (f, v) => f.copyWith(angle: v * degree),
+        (f) => f.shownAngle / degree,
+        (f, v) => f.withShownAngle(v * degree),
         main: true,
       ),
+    if (!driven && !jog)
+      choice(l.sheetAngleType, (f) => f.angleIncluded, {
+        false: l.sheetAngleBend,
+        true: l.sheetAngleIncluded,
+      }, (f, v) => f.copyWith(angleIncluded: v)),
     // Its profile says the rest.
-    if (line == null || part.profile?.rounds(line) != true)
+    if (line == null || part.profile?.rounds(line) != true) ...[
       number(
         l.propRadius,
         'radius',
-        (f) => f.radius ?? part.radius,
+        (f) => inside(f) + (f.radiusOutside ? part.thickness : 0),
         (f, v) => f.copyWith(radius: v),
         main: true,
+      ),
+      choice(l.sheetRadiusType, (f) => f.radiusOutside, {
+        false: l.sheetRadiusInside,
+        true: l.sheetRadiusOutside,
+      }, (f, v) => f.measuredOutside(v, part.thickness)),
+    ],
+    choice(l.sheetBendRule, (f) => f.kFactor != null, {
+      false: l.sheetAsPart,
+      true: l.sheetKFactor,
+    }, (f, v) => f.copyWith(kFactor: () => v ? f.kFactor ?? usual(f) : null)),
+    if (flanges.any((f) => f.kFactor != null))
+      number(
+        l.sheetKFactor,
+        'kFactor',
+        (f) => f.kFactor ?? usual(f),
+        (f, v) => f.copyWith(kFactor: () => v),
       ),
     if (!driven)
       choice(l.sheetDirection, (f) => f.down, {
@@ -269,6 +300,7 @@ List<FlangeOption> flangeOptions(
         FlangePosition.bendOutside: l.sheetBendOutside,
         FlangePosition.materialOutside: l.sheetMaterialOutside,
         FlangePosition.materialInside: l.sheetMaterialInside,
+        FlangePosition.tangent: l.sheetBendTangent,
       }, (f, v) => f.copyWith(position: v)),
       number(
         l.sheetBendOffset,
@@ -291,7 +323,7 @@ List<FlangeOption> flangeOptions(
     ),
     // Within a group each corner is at the end of one of them.
     if (!many) ...corner(first: false),
-    if (!jog && !shaped && !closed(first: false))
+    if (!jog && !shaped && !closed(first: false)) ...[
       number(
         l.sheetStartMiter,
         'startMiter',
@@ -299,8 +331,16 @@ List<FlangeOption> flangeOptions(
         (f, v) => f.copyWith(startMiter: miter(v)),
         of: plain,
       ),
+      number(
+        l.sheetStartExtension,
+        'startExtension',
+        (f) => f.startExtension,
+        (f, v) => f.copyWith(startExtension: v),
+        of: plain,
+      ),
+    ],
     ...corner(first: true),
-    if (!jog && !shaped && !closed(first: true))
+    if (!jog && !shaped && !closed(first: true)) ...[
       number(
         l.sheetEndMiter,
         'endMiter',
@@ -308,6 +348,14 @@ List<FlangeOption> flangeOptions(
         (f, v) => f.copyWith(endMiter: miter(v)),
         of: plain,
       ),
+      number(
+        l.sheetEndExtension,
+        'endExtension',
+        (f) => f.endExtension,
+        (f, v) => f.copyWith(endExtension: v),
+        of: plain,
+      ),
+    ],
     if (!shaped)
       number(
         l.sheetCornerRadius,
@@ -331,7 +379,7 @@ List<FlangeOption> flangeOptions(
       number(
         l.sheetReliefDepth,
         'reliefDepth',
-        (f) => f.relief.depth ?? part.thickness + (f.radius ?? part.radius),
+        (f) => f.relief.depth ?? part.thickness + inside(f),
         (f, v) => f.copyWith(relief: relief(f, depth: v)),
       ),
     ],

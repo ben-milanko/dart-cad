@@ -29,6 +29,7 @@ dependencies:
   cad_scan: ^0.0.1
   cad_solid: ^0.0.1
   cad_trace: ^0.0.1
+  clock: ^1.1.2
   # ICU message formatting (plurals/select) and NumberFormat for the
   # shipped localizations; see lib/l10n/ and doc/i18n.md.
   intl: ^0.20.2

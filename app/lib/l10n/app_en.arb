@@ -1201,6 +1201,46 @@
   "@sheetEdgeOptions": {
     "description": "Row in the tree of parts that opens to the less common settings of a flange: where its length is measured from, its position, insets, corners and relief."
   },
+  "sheetRadiusType": "Radius type",
+  "@sheetRadiusType": {
+    "description": "Choice: which face the bend radius of a flange is that of."
+  },
+  "sheetRadiusInside": "Inside",
+  "@sheetRadiusInside": {
+    "description": "Bend radius of the inside face."
+  },
+  "sheetRadiusOutside": "Outside",
+  "@sheetRadiusOutside": {
+    "description": "Bend radius of the outside face."
+  },
+  "sheetAngleType": "Angle type",
+  "@sheetAngleType": {
+    "description": "Choice: which angle the angle of a flange is."
+  },
+  "sheetAngleBend": "Bend",
+  "@sheetAngleBend": {
+    "description": "How far the sheet turns at the bend."
+  },
+  "sheetAngleIncluded": "Included",
+  "@sheetAngleIncluded": {
+    "description": "The angle between the plate and the flange: 180 degrees less the bend angle."
+  },
+  "sheetBendTangent": "Tangent",
+  "@sheetBendTangent": {
+    "description": "Flange position: the outside of the bend is tangent to a plane square to the plate at the edge, so that the bend is all inside the edge."
+  },
+  "sheetStartExtension": "Start extension",
+  "@sheetStartExtension": {
+    "description": "Number field: how much wider than its bend the flange is at its start."
+  },
+  "sheetEndExtension": "End extension",
+  "@sheetEndExtension": {
+    "description": "Number field: how much wider than its bend the flange is at its end."
+  },
+  "sheetAsPart": "As the part",
+  "@sheetAsPart": {
+    "description": "Choice under Unfold by: the bend uses the rule of the whole part and has none of its own."
+  },
   "sheetAddEdge": "Bend another edge",
   "@sheetAddEdge": {
     "description": "Sheet metal tool and button: the selected flange also bends the edges clicked next, with the same sizes."
@@ -3231,5 +3271,30 @@
   "stepFileType": "STEP files",
   "@stepFileType": {
     "description": "Names the file type in the open dialog for STEP files, a format for 3D parts"
+  },
+  "blockNameTaken": "There is already a block with that name.",
+  "@blockNameTaken": {
+    "description": "Error when renaming a block with 3D parts in it from the parts list to the name of another block"
+  },
+  "blocksFilter": "Find a block",
+  "@blocksFilter": {
+    "description": "Hint of the field that filters the list of blocks."
+  },
+  "blocksNoMatch": "No block matches.",
+  "@blocksNoMatch": {
+    "description": "Shown in the Blocks panel when nothing fits what was typed in the filter."
+  },
+  "blockOptions": "Block options",
+  "@blockOptions": {
+    "description": "Tooltip of the button at the end of a row in the Blocks panel that opens its menu."
+  },
+  "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}",
+  "@blockPlaced": {
+    "description": "Tooltip of the number beside a block in the Blocks panel: how many copies of it the whole drawing has, also inside other blocks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

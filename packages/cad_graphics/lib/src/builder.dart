@@ -285,10 +285,12 @@ class CadDisplayListBuilder {
     final shader = _hasSurfaces(vp) ? CadShader(vp.style) : null;
     _shader = shader;
     final ctx = _Ctx(m);
-    for (final e in drawing.modelSpace) {
-      if (hidden.contains(e)) continue;
-      _entity(e, ctx);
-    }
+    _withFaces(() {
+      for (final e in drawing.modelSpace) {
+        if (hidden.contains(e)) continue;
+        _entity(e, ctx);
+      }
+    });
     _shader = null;
     _frozen = _frozenHere;
     _looks = _looksHere;
@@ -342,9 +344,11 @@ class CadDisplayListBuilder {
   bool _hasSurfaces(CadViewport vp) =>
       vp.style != CadViewStyle.wireframe && _surfacesExist;
 
-  late final bool _surfacesExist = drawing.blocks.values.any(
-    (b) => b.hasSurfaces,
-  );
+  late final bool _surfacesExist =
+      drawing.modelSpace.any((e) => e is CadFace) ||
+      drawing.blocks.values.any((b) => b.hasSurfaces || _hasFaces(b));
+
+  static bool _hasFaces(CadBlock b) => b.entities.any((e) => e is CadFace);
 
   /// Takes the parts of the viewport being drawn, when it covers what is
   /// behind them.
@@ -352,6 +356,30 @@ class CadDisplayListBuilder {
 
   /// Whether what is being drawn is the edges of a part for [_shader].
   bool _partEdges = false;
+
+  /// The faces for [_shader] met so far in the block being drawn, by layer
+  /// and colour. Together they are one surface, so that no seams show.
+  Map<(String, int), (List<CadVec3>, List<List<int>>)> _faces = {};
+
+  /// Has [draw] draw, and gives the faces in that to [_shader].
+  void _withFaces(void Function() draw) {
+    final shader = _shader;
+    if (shader == null) return draw();
+    final saved = _faces;
+    _faces = {};
+    draw();
+    for (final MapEntry(key: (layer, color), value: (points, faces))
+        in _faces.entries) {
+      shader.addSurface(
+        layer,
+        color,
+        points,
+        faces,
+        frozenBy: List.of(_frozenInserts),
+      );
+    }
+    _faces = saved;
+  }
 
   /// Frozen layers of the block references being drawn.
   final _frozenInserts = <String>[];
@@ -1213,12 +1241,24 @@ class CadDisplayListBuilder {
             ..add([n, n + 1, n + 2])
             ..add([n, n + 2, n + 3]);
         }
+        final ofPart = _partEdges;
+        if (_shader != null) {
+          _layers.add(layer);
+          final (points, faces) = _faces[(layer, color)] ??= ([], []);
+          final n = points.length;
+          points.addAll([for (final c in corners) m.map(c)]);
+          faces
+            ..add([n, n + 1, n + 2])
+            ..add([n, n + 2, n + 3]);
+          _partEdges = true;
+        }
         for (var i = 0; i < 4; i++) {
           if (hiddenEdges & (1 << i) != 0) continue;
           final a = corners[i], b = corners[(i + 1) % 4];
           if (a == b) continue;
           _stroke(layer, color, lw, [a, b], m);
         }
+        _partEdges = ofPart;
         if (spatial) _ofPart = false;
       case CadSpline():
         _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
@@ -2065,7 +2105,7 @@ class CadDisplayListBuilder {
         );
         first ??= child.place;
         final out0 = _out.length, behind0 = _behind.length;
-        final ofPart = _ofPart;
+        final ofPart = _ofPart, partEdges = _partEdges;
         if (spatial && block.hasSurfaces) {
           for (final s in block.surfaces) {
             final l = s.props.layer == '0' ? layer : s.props.layer;
@@ -2086,6 +2126,8 @@ class CadDisplayListBuilder {
             _surface(s, child);
           }
           _partEdges = true;
+        } else if (_shader != null && _hasFaces(block)) {
+          _partEdges = true;
         }
         final scan = spatial ? block.scan : null;
         if (scan != null) {
@@ -2100,11 +2142,13 @@ class CadDisplayListBuilder {
             )..opacity = child.opacity,
           );
         } else {
-          for (final e in block.entities) {
-            _entity(e, child);
-          }
+          _withFaces(() {
+            for (final e in block.entities) {
+              _entity(e, child);
+            }
+          });
         }
-        _partEdges = false;
+        _partEdges = partEdges;
         _ofPart = ofPart;
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
         // What nested references draw has its own by now.

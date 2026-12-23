@@ -380,9 +380,12 @@ What the tools do:
 - The ribbon's Sheet metal tab has every tool, and so has the toolbar of the
   page. Each is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`,
   `SMEXPORT` and so on).
-- A flange's options are where its length is measured from, its direction,
-  position and offset, insets, corners, miters and bend relief. A step that
-  bends several edges, such as nanoCAD's Bend by edge, has them for all of its
+- A flange's options are where its length is measured from, whether its angle is
+  the bend angle or the one between the faces, whether its radius is the inside
+  or the outside one, a K-factor of its own, its direction, position and offset,
+  insets, extensions, corners, miters and bend relief. A negative inset takes
+  the bend past the end of the edge; an extension makes only the flange beyond
+  the bend wider. A step that bends several edges, such as nanoCAD's Bend by edge, has them for all of its
   edges at once; an option they differ in shows `*VARIES*`. In the tree of parts
   and history they are under Edge options. Bend another edge (`SMADDEDGE`) has
   the selected flange bend each edge clicked next with the same options.

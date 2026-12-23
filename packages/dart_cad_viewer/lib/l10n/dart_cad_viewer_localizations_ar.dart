@@ -2723,4 +2723,72 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'مثل الطبقة';
+
+  @override
+  String get undoRenameBlock => 'إعادة تسمية الكتلة';
+
+  @override
+  String get undoDeleteBlock => 'حذف الكتلة';
+
+  @override
+  String get selectBlockCopies => 'تحديد نسخها';
+
+  @override
+  String get zoomToBlockCopies => 'التكبير إلى نسخها';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'لا توجد هنا نسخة من الكتلة \"$name\" لعرضها أو تحديدها.';
+  }
+
+  @override
+  String get commandViewDetail => 'مسقط تفصيلي';
+
+  @override
+  String get helpViewDetail => 'رسم جزء من مسقط ثنائي الأبعاد بمقياس أكبر';
+
+  @override
+  String get promptDetailCenter => 'حدد مركز التفصيل';
+
+  @override
+  String get promptDetailRadius => 'حدد نصف قطر التفصيل';
+
+  @override
+  String get promptDetailPosition => 'حدد موضع المسقط التفصيلي';
+
+  @override
+  String get commandViewBreak => 'قطع المسقط';
+
+  @override
+  String get helpViewBreak => 'حذف وسط مسقط ثنائي الأبعاد طويل';
+
+  @override
+  String get promptBreakStart => 'حدد بداية القطع';
+
+  @override
+  String get promptBreakEnd => 'حدد نهاية القطع';
+
+  @override
+  String get noteBreakTooShort => 'القطع أقصر من أن يحذف شيئًا';
+
+  @override
+  String get keywordRestoreView => 'استعادة';
+
+  @override
+  String get commandViewUpdate => 'تحديث المساقط';
+
+  @override
+  String get helpViewUpdate =>
+      'إعادة رسم المساقط ثنائية الأبعاد بعد تغيير الأجزاء';
+
+  @override
+  String get promptUpdateViews =>
+      'حدد المساقط ثنائية الأبعاد، أو اضغط Enter لتحديدها كلها';
+
+  @override
+  String get noteViewsUpdated => 'المساقط محدّثة';
+
+  @override
+  String get noteViewsKept =>
+      'تُركت مساقط الأجزاء المحذوفة كما كانت. والمساقط الأخرى محدّثة.';
 }

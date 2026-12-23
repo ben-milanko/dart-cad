@@ -455,6 +455,75 @@ class CadViewController extends ChangeNotifier {
     return true;
   }
 
+  /// Gives the block [from] another name, everywhere it is used. False when
+  /// [to] can't be a block's name (see [blockNameOf]) or another has it, or
+  /// when the block isn't this drawing's to change.
+  bool renameBlock(String from, String to) {
+    final block = drawing.block(from), name = blockNameOf(to);
+    if (!editable || !insertableBlocks(drawing).contains(block)) return false;
+    if (name == null) return false;
+    final same = drawing.block(name);
+    if (same != null && !identical(same, block)) return false;
+    session.renameBlock(
+      block!.name,
+      name,
+      also: designsNaming(drawing, block.name, name),
+      label: strings.undoRenameBlock,
+    );
+    return true;
+  }
+
+  /// Whether [deleteBlock] would: only when nothing refers to it.
+  bool canDeleteBlock(String name) {
+    final block = drawing.block(name);
+    return editable &&
+        insertableBlocks(drawing).contains(block) &&
+        !blockReferences(drawing).containsKey(name.toUpperCase()) &&
+        unusedDefinitions(
+          drawing,
+          kinds: const {CadDefinitionKind.blocks},
+        ).blocks.contains(block);
+  }
+
+  bool deleteBlock(String name) {
+    if (!canDeleteBlock(name)) return false;
+    session.removeDefinitions(
+      CadDefinitions(blocks: [drawing.block(name)!]),
+      label: strings.undoDeleteBlock,
+    );
+    return true;
+  }
+
+  /// What is in the space shown that shows the block [name]: its references,
+  /// or else what has one inside.
+  List<CadEntity> _placesOfBlock(String name) {
+    final showing = blocksShowing(drawing, name), key = name.toUpperCase();
+    final all = [
+      for (final e in entities)
+        if (e is CadInsert && showing.contains(e.block.toUpperCase())) e,
+    ];
+    final own = [
+      for (final e in all)
+        if (e.block.toUpperCase() == key) e,
+    ];
+    return own.isEmpty ? all : own;
+  }
+
+  /// Selects the references of the block [name] that are here, or else what
+  /// has one inside.
+  void selectBlock(String name) {
+    final on = _placesOfBlock(name).where(isSelectable).toList();
+    select(on);
+    if (on.isEmpty) note(strings.noteBlockNotHere(name));
+  }
+
+  /// Zooms to what [selectBlock] selects.
+  void zoomToBlock(String name) {
+    if (!zoomToObjects(_placesOfBlock(name))) {
+      note(strings.noteBlockNotHere(name));
+    }
+  }
+
   /// Leaves the block being edited for what was shown before it, as it was.
   void closeBlock() {
     if (_space is! CadBlockSpace) return;
@@ -478,7 +547,7 @@ class CadViewController extends ChangeNotifier {
       _fitPending = false;
       _center = center;
       _scale = scale;
-      if (inside != null && _openable.contains(inside)) {
+      if (inside != null && _showing.contains(inside)) {
         enterViewport(inside);
       }
       notifyListeners();
@@ -552,8 +621,118 @@ class CadViewController extends ChangeNotifier {
             .skip(1)
             .where((v) => showsModel(v) && !_hidden.contains(v));
 
-  /// Those of [_showing] that can be worked in.
-  Iterable<CadViewport> get _openable => _showing.where(isPlanViewport);
+  /// Whether what the viewport being worked in shows is seen from another
+  /// side than the top, for which the view needs a [lens].
+  bool get isViewportTilted {
+    final v = _inside;
+    return v != null && !v.viewDirection.isUnitZ;
+  }
+
+  /// How the viewport being worked in shows the model, for a camera of the
+  /// whole view: what it has in the viewport is where the sheet has it.
+  OrbitCamera? get viewportCamera {
+    final v = _inside;
+    if (v == null) return null;
+    final (right, up, back) = v.axes;
+    final x = (_center.dx - v.center.x) / v.scale + v.viewCenter.x;
+    final y = (_center.dy - v.center.y) / v.scale + v.viewCenter.y;
+    return OrbitCamera.facing(right: right, back: back).copyWith(
+      target: v.viewTarget + right * x + up * y,
+      scale: _scale * v.scale,
+    );
+  }
+
+  /// Has the viewport being worked in show the model as [camera] does; see
+  /// [viewportCamera]. Not while it is locked.
+  void aimViewport(OrbitCamera camera) {
+    final v = _inside;
+    if (v == null || v.locked) return;
+    final (back, twist) = _aim(v, camera);
+    final turned = scaleViewport(
+      copyViewport(v, viewDirection: back, twist: twist),
+      camera.scale / _scale,
+    );
+    final (across, up, _) = turned.axes;
+    final d = camera.target - v.viewTarget;
+    _look(
+      copyViewport(
+        turned,
+        viewCenter: CadVec3(
+          d.dot(across) - (_center.dx - v.center.x) / turned.scale,
+          d.dot(up) - (_center.dy - v.center.y) / turned.scale,
+        ),
+      ),
+    );
+  }
+
+  /// How a viewport looks as [camera] does: from where, and turned by what.
+  static (CadVec3, double) _aim(CadViewport v, OrbitCamera camera) {
+    var back = camera.backAxis;
+    final right = camera.rightAxis;
+    if ((back - CadVec3.unitZ).length < 1e-9) back = CadVec3.unitZ;
+    final (x, y, _) = copyViewport(v, viewDirection: back, twist: 0).axes;
+    final twist = math.atan2(-right.dot(y), right.dot(x));
+    return (back, twist.abs() < 1e-9 ? 0 : twist);
+  }
+
+  /// Whether the viewport being worked in looks the way [camera] does.
+  bool viewportLooksFrom(OrbitCamera camera) => switch (viewportCamera) {
+    final now? =>
+      (now.backAxis - camera.backAxis).length < 1e-6 &&
+          (now.rightAxis - camera.rightAxis).length < 1e-6,
+    null => false,
+  };
+
+  /// Turns the viewport being worked in to look the way [camera] does, at the
+  /// scale it has. Not while it is locked.
+  void turnViewportTo(OrbitCamera camera) {
+    final v = _inside;
+    if (v == null) return;
+    if (v.locked) return note(strings.noteViewportLocked);
+    final (back, twist) = _aim(v, camera);
+    changeViewport(v, turnViewport(v, back, twist: twist, model: _modelBox));
+  }
+
+  /// Has it look straight down when it all but does.
+  void straightenViewport() {
+    final v = _inside;
+    if (v == null || v.viewDirection.isUnitZ) return;
+    if ((v.viewDirection.normalized() - CadVec3.unitZ).length > 0.05) return;
+    final (right, _, _) = v.axes;
+    // North up too, when that is nearly so.
+    final angle = math.atan2(right.y, right.x);
+    aimViewport(
+      viewportCamera!.copyWith(
+        yaw: -math.pi / 2,
+        pitch: math.pi / 2,
+        roll: angle.abs() < 0.05 ? 0 : -angle,
+      ),
+    );
+  }
+
+  /// Whether [lens] shows a picture of the viewport being worked in, so that
+  /// the sheet is to leave it out.
+  bool get viewportPictured => _pictured;
+  bool _pictured = false;
+  set viewportPictured(bool on) {
+    if (on == _pictured) return;
+    _pictured = on;
+    if (_inside != null) _rebuildSheet();
+    notifyListeners();
+  }
+
+  /// Shows the viewport being worked in without [lens] again. Tells no one,
+  /// as the view that made it may be going away.
+  void dropViewportLens(CadLens lens) {
+    if (!identical(lens, _lens)) return;
+    _lens = null;
+    if (!_pictured) return;
+    _pictured = false;
+    if (_inside != null) _rebuildSheet();
+  }
+
+  /// Moves and zooms the view when that isn't up to the sheet.
+  CadLens? get _mover => _inside == null ? _lens : null;
 
   /// The viewports of the current layout, without the first, which is the
   /// sheet itself.
@@ -632,7 +811,7 @@ class CadViewController extends ChangeNotifier {
   /// The viewport shown at [screen] that can be worked in, topmost first.
   CadViewport? viewportAt(Offset screen) {
     final p = _toSheet(screen);
-    return _openable.where((v) => _windowHolds(v, p)).lastOrNull;
+    return _showing.where((v) => _windowHolds(v, p)).lastOrNull;
   }
 
   static bool _windowHolds(CadViewport v, Offset p) =>
@@ -667,6 +846,7 @@ class CadViewController extends ChangeNotifier {
     _selection = [];
     _views.clear();
     _inside = v;
+    _pictured = false;
     _rebuild();
     notifyListeners();
   }
@@ -812,7 +992,7 @@ class CadViewController extends ChangeNotifier {
       final i = change.removed.indexWhere((e) => identical(e, v));
       if (i >= 0) next = change.added[i];
     }
-    if (next is! CadViewport || !isPlanViewport(next)) {
+    if (next is! CadViewport || !showsModel(next)) {
       _inside = null;
       _selection = [];
       _gripDrag = null;
@@ -822,6 +1002,10 @@ class CadViewController extends ChangeNotifier {
       return false;
     }
     _inside = next;
+    if (next.viewDirection.isUnitZ != v.viewDirection.isUnitZ) {
+      _pictured = false;
+      _rebuildSheet();
+    }
     if (!identical(next.frozenLayers, v.frozenLayers) ||
         !identical(next.layerLooks, v.layerLooks) ||
         change!.added.any((e) => !identical(e, next) && !_seesModel(e))) {
@@ -1005,10 +1189,9 @@ class CadViewController extends ChangeNotifier {
   List<String> get listedLayers {
     if (!editable) return layers;
     final names = <String>{..._displayList.layers};
+    final known = {for (final n in names) n.toUpperCase()};
     for (final l in drawing.layers.values) {
-      if (!names.any((n) => n.toUpperCase() == l.name.toUpperCase())) {
-        names.add(l.name);
-      }
+      if (known.add(l.name.toUpperCase())) names.add(l.name);
     }
     return names.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
@@ -1395,7 +1578,7 @@ class CadViewController extends ChangeNotifier {
     final v = _inside!;
     _sheetList = CadDisplayListBuilder(drawing, hidden: _hidden).buildLayout(
       layout!,
-      except: v,
+      except: isViewportTilted && !_pictured ? null : v,
       model: v.frozenLayers.isEmpty && v.layerLooks.isEmpty
           ? _displayList
           : null,
@@ -1847,10 +2030,12 @@ class CadViewController extends ChangeNotifier {
   /// locked.
   void zoomExtents() {
     _keepView();
-    if (_lens case final lens?) return lens.zoomExtents();
+    if (_mover case final lens?) return lens.zoomExtents();
     final v = _inside;
     if (v == null || v.locked) {
       _fitNow(_sheetBounds());
+    } else if (isViewportTilted) {
+      if (viewportFitted(v) case final next?) _look(next);
     } else {
       final model = _visibleBounds();
       if (!model.isEmpty) _fitInside(v, _onSheetIn(v, model), _margin);
@@ -1881,20 +2066,33 @@ class CadViewController extends ChangeNotifier {
   /// of them shows.
   bool zoomToObjects(Iterable<CadEntity> es) {
     if (_viewport.isEmpty) return false;
-    if (_lens case final lens?) {
+    if (_mover case final lens?) {
       if (lens.boxOf(es) == null) return false;
       _keepView();
       lens.zoomTo(es);
       return true;
     }
+    final v = _inside;
     var b = CadBounds();
-    for (final e in es) {
-      if (_pick.boundsOf(e) case final of?) b.addBounds(of);
+    if (isViewportTilted) {
+      if (_lens?.boxOf(es) case CadBox(:final low, :final high)?) {
+        for (final x in [low.x, high.x]) {
+          for (final y in [low.y, high.y]) {
+            for (final z in [low.z, high.z]) {
+              final at = v!.toSheet(CadVec3(x, y, z));
+              b.add(at.x, at.y);
+            }
+          }
+        }
+      }
+    } else {
+      for (final e in es) {
+        if (_pick.boundsOf(e) case final of?) b.addBounds(of);
+      }
+      if (v != null && !b.isEmpty) b = _onSheetIn(v, b);
     }
     if (b.isEmpty) return false;
     _keepView();
-    final v = _inside;
-    if (v != null) b = _onSheetIn(v, b);
     final within = v != null && !v.locked;
     if (b.width == 0 && b.height == 0) {
       // No size to go by: as much round it as shows now.
@@ -1922,7 +2120,7 @@ class CadViewController extends ChangeNotifier {
 
   void _keepView() {
     if (_viewport.isEmpty) return;
-    final camera = _lens?.camera;
+    final camera = _mover?.camera;
     if (_views.lastOrNull
         case (final space, final center, final scale, final v, final seen)
         when space == _space &&
@@ -1941,6 +2139,7 @@ class CadViewController extends ChangeNotifier {
       a != null &&
           b != null &&
           a.viewCenter == b.viewCenter &&
+          a.viewDirection == b.viewDirection &&
           a.viewHeight == b.viewHeight;
 
   bool _isOfThisView(
@@ -1948,7 +2147,7 @@ class CadViewController extends ChangeNotifier {
   ) =>
       e.$1 == _space &&
       (e.$4 == null) == (_inside == null) &&
-      (e.$5 == null) == (_lens == null);
+      (e.$5 == null) == (_mover == null);
 
   /// Goes back to the view before the last zoom to the extents, to a window,
   /// to the selection or by a typed scale. False when there was none.
@@ -1965,7 +2164,14 @@ class CadViewController extends ChangeNotifier {
     _scale = scale;
     if (v != null && was != null && !v.locked && !_sameView(was, v)) {
       _look(
-        copyViewport(v, viewCenter: was.viewCenter, viewHeight: was.viewHeight),
+        copyViewport(
+          v,
+          viewCenter: was.viewCenter,
+          viewHeight: was.viewHeight,
+          viewTarget: was.viewTarget,
+          viewDirection: was.viewDirection,
+          twist: was.twist,
+        ),
       );
     }
     notifyListeners();
@@ -2005,7 +2211,7 @@ class CadViewController extends ChangeNotifier {
   void zoomToRect(Rect rect) {
     if (rect.width < 4 || rect.height < 4 || _viewport.isEmpty) return;
     _keepView();
-    if (_lens case final lens?) return lens.zoomToRect(rect);
+    if (_mover case final lens?) return lens.zoomToRect(rect);
     final a = _toSheet(rect.topLeft), b = _toSheet(rect.bottomRight);
     final box = CadBounds()
       ..add(a.dx, a.dy)
@@ -2084,7 +2290,7 @@ class CadViewController extends ChangeNotifier {
   /// Pans by a screen-space delta. [at] is where the drag began: inside the
   /// viewport being worked in it moves what that shows.
   void panBy(Offset delta, {Offset? at}) {
-    if (_lens case final lens?) return lens.panBy(delta);
+    if (_mover case final lens?) return lens.panBy(delta);
     final dx = delta.dx / _scale, dy = -delta.dy / _scale;
     if (_viewAt(at) case final v?) {
       _look(panViewport(v, dx, dy));
@@ -2105,7 +2311,7 @@ class CadViewController extends ChangeNotifier {
 
   /// Zooms by [factor] keeping the point under [focus] fixed.
   void zoomAt(Offset focus, double factor) {
-    if (_lens case final lens?) return lens.zoomAt(focus, factor);
+    if (_mover case final lens?) return lens.zoomAt(focus, factor);
     final before = _toSheet(focus);
     if (_viewAt(focus) case final v?) {
       final to = (v.scale * factor).clamp(1e-12, 1e12);
@@ -2891,6 +3097,9 @@ class CadViewController extends ChangeNotifier {
   void _follow() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
+    if (session.lastLayerChange?.renamedBlock case (final from, final to)) {
+      _followBlockName(from, to);
+    }
     if (_space is CadBlockSpace && editedBlock == null) {
       // Undo took away the block being edited.
       closeBlock();
@@ -2948,6 +3157,16 @@ class CadViewController extends ChangeNotifier {
       _log(strings.noteDimsLost(session.lastLost));
     }
     notifyListeners();
+  }
+
+  /// Keeps a block open, and what was open before it, under its new name.
+  void _followBlockName(String from, String to) {
+    final old = CadBlockSpace(from), now = CadBlockSpace(to);
+    if (_space == old) _space = now;
+    for (final (i, (space, inside, center, scale)) in _outside.indexed) {
+      if (space == old) _outside[i] = (now, inside, center, scale);
+    }
+    if (lastInserted?.toUpperCase() == from.toUpperCase()) lastInserted = to;
   }
 
   /// Lets go of what a layer change has locked or hidden, so that nothing
@@ -3024,7 +3243,7 @@ class CadViewController extends ChangeNotifier {
     );
     // Other viewports show the model too, and dimensions measure it.
     if (_inside != null &&
-        (_openable.length > 1 || _sheetEntities.any(_seesModel))) {
+        (_showing.length > 1 || _sheetEntities.any(_seesModel))) {
       _rebuildSheet();
     }
     _listChanged();
@@ -4790,7 +5009,7 @@ class CadViewController extends ChangeNotifier {
         _cancelCommand();
         _log(strings.historyCommand('MSPACE'));
         lastCommand = n;
-        final v = _openable.lastOrNull;
+        final v = _showing.lastOrNull;
         if (_inside == null && v != null) enterViewport(v);
         if (_inside == null) _log(strings.noteNoViewport);
         notifyListeners();

@@ -39,31 +39,6 @@ CadPolyline _plate({double x = 0, double y = 0}) =>
 SheetMetalModel _model() =>
     SheetMetalModel.fromEntities([_plate()], CadUnits.millimeters)!;
 
-/// The faces of [part] as another program's solid has them, flat or round
-/// ones by themselves, moved to [at].
-List<CadSurface> _solid(SheetMetalPart part, Frame3 at) {
-  final mesh = part.mesh(tolerance: 0.05);
-  final faces = <Object, List<List<int>>>{};
-  final last = <int, CadVec3>{};
-  for (var i = 0; i < mesh.triangleCount; i++) {
-    final t = mesh.triangles.sublist(i * 3, i * 3 + 3);
-    final [a, b, c] = [for (final k in t) mesh.points[k]];
-    final n = (b - a).cross(c - a).normalized();
-    final face = mesh.faces[i];
-    // The walls round a flat piece are one face there.
-    final turns = (last[face] ?? n).dot(n) < 0.5;
-    final key = turns || faces[(face, null)] == null && last[face] != null
-        ? (face, '${n.x.round()} ${n.y.round()} ${n.z.round()}')
-        : (face, null);
-    (faces[key] ??= []).add(t);
-    last[face] ??= n;
-  }
-  final points = [for (final p in mesh.points) at.movePoint(p)];
-  return [
-    for (final f in faces.values) CadSurface(_props, points: points, faces: f),
-  ];
-}
-
 /// A page takes longer to slide away than [settle] waits.
 Future<void> leave(WidgetTester t) async {
   await settle(t);
@@ -82,6 +57,9 @@ Future<void> feature(WidgetTester t, String name, String action) async {
 
 /// Parts have a page of their own where there is no room beside the view.
 const _phone = Size(700, 2400);
+
+/// Room for all options of a flange, and what comes after them.
+final _tall = Size(_phone.width, _phone.height + 400);
 
 void main() {
   void mock(MethodChannel ch, Object? Function(MethodCall) reply) {
@@ -1091,7 +1069,7 @@ void main() {
   });
 
   testWidgets('from outline to flat pattern in the drawing', (t) async {
-    final c = await newDrawing(t, size: _phone);
+    final c = await newDrawing(t, size: _tall);
     // With nothing selected it is drawn first; leaving that makes nothing.
     c.runCommand('SM');
     await leave(t);
@@ -1381,7 +1359,7 @@ void main() {
   });
 
   testWidgets('flanges and round holes of one step', (t) async {
-    final c = await newDrawing(t, size: _phone);
+    final c = await newDrawing(t, size: _tall);
     final base = SheetMetalPart(
       outline: rectangleLoop(0, 0, 100, 60),
       thickness: 2,
@@ -1449,7 +1427,7 @@ void main() {
         CadLine(_props, start: CadVec3(x, 20, 2), end: CadVec3(x + 10, 20, 2));
     final solid = CadBlock(
       '*U1',
-      readSurfaces: () => _solid(part, Frame3.world),
+      readSurfaces: () => surfacesLike(part, Frame3.world),
       readHistory: () => [
         const CadFeature(name: 'Sheet metal', kind: CadFeatureKind.sheet),
         CadFeature(
@@ -1544,7 +1522,7 @@ void main() {
     final solid = CadBlock(
       '*U1',
       entities: [line(0, 0, 1, 0, 'STEEL')],
-      readSurfaces: () => _solid(part, at),
+      readSurfaces: () => surfacesLike(part, at),
     );
     final lump = CadBlock(
       '*U2',

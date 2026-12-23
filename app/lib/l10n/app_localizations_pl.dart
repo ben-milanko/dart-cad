@@ -932,6 +932,36 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetEdgeOptions => 'Opcje krawędzi';
 
   @override
+  String get sheetRadiusType => 'Rodzaj promienia';
+
+  @override
+  String get sheetRadiusInside => 'Wewnętrzny';
+
+  @override
+  String get sheetRadiusOutside => 'Zewnętrzny';
+
+  @override
+  String get sheetAngleType => 'Rodzaj kąta';
+
+  @override
+  String get sheetAngleBend => 'Kąt gięcia';
+
+  @override
+  String get sheetAngleIncluded => 'Kąt między ściankami';
+
+  @override
+  String get sheetBendTangent => 'Stycznie do gięcia';
+
+  @override
+  String get sheetStartExtension => 'Przedłużenie początku';
+
+  @override
+  String get sheetEndExtension => 'Przedłużenie końca';
+
+  @override
+  String get sheetAsPart => 'Jak część';
+
+  @override
   String get sheetAddEdge => 'Zegnij kolejną krawędź';
 
   @override
@@ -2533,4 +2563,30 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stepFileType => 'Pliki STEP';
+
+  @override
+  String get blockNameTaken => 'Istnieje już blok o tej nazwie.';
+
+  @override
+  String get blocksFilter => 'Znajdź blok';
+
+  @override
+  String get blocksNoMatch => 'Żaden blok nie pasuje.';
+
+  @override
+  String get blockOptions => 'Opcje bloku';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wstawiony $count razy na rysunku',
+      many: 'Wstawiony $count razy na rysunku',
+      few: 'Wstawiony $count razy na rysunku',
+      one: 'Wstawiony raz na rysunku',
+      zero: 'Nieużywany na rysunku',
+    );
+    return '$_temp0';
+  }
 }

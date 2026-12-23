@@ -922,6 +922,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetEdgeOptions => 'Opzioni del bordo';
 
   @override
+  String get sheetRadiusType => 'Tipo di raggio';
+
+  @override
+  String get sheetRadiusInside => 'Interno';
+
+  @override
+  String get sheetRadiusOutside => 'Esterno';
+
+  @override
+  String get sheetAngleType => 'Tipo di angolo';
+
+  @override
+  String get sheetAngleBend => 'Angolo di piega';
+
+  @override
+  String get sheetAngleIncluded => 'Angolo compreso';
+
+  @override
+  String get sheetBendTangent => 'Tangente alla piega';
+
+  @override
+  String get sheetStartExtension => 'Estensione iniziale';
+
+  @override
+  String get sheetEndExtension => 'Estensione finale';
+
+  @override
+  String get sheetAsPart => 'Come la parte';
+
+  @override
   String get sheetAddEdge => 'Piega un altro bordo';
 
   @override
@@ -2514,4 +2544,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get stepFileType => 'File STEP';
+
+  @override
+  String get blockNameTaken => 'Esiste già un blocco con quel nome.';
+
+  @override
+  String get blocksFilter => 'Trova un blocco';
+
+  @override
+  String get blocksNoMatch => 'Nessun blocco corrisponde.';
+
+  @override
+  String get blockOptions => 'Opzioni del blocco';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inserito $count volte nel disegno',
+      one: 'Inserito una volta nel disegno',
+      zero: 'Non usato nel disegno',
+    );
+    return '$_temp0';
+  }
 }

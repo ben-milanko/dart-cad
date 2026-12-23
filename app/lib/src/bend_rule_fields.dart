@@ -146,13 +146,15 @@ class BendRuleFields extends StatelessWidget {
     );
   }
 
-  /// Whether [bend] has a flat length of its own, from another program.
+  /// Whether [bend] has a flat length or a K-factor of its own.
   bool _given(FlatBend bend) => switch (bend.fold) {
     final i? =>
       (bend.path.isEmpty ? part.folds : part.flangeAt(bend.path).folds)[i]
               .allowance !=
           null,
-    null => part.flangeAt(bend.path).allowance != null,
+    null => switch (part.flangeAt(bend.path)) {
+      final f => f.allowance != null || f.kFactor != null,
+    },
   };
 
   bool _covers(BendTableRule rule, FlatBend b) =>
