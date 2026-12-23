@@ -525,6 +525,20 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..circle(11, 21, 5, _orange)
         ..line([19, 5, 27, 13], _blue)
         ..line([27, 5, 19, 13], _blue);
+    case CadGlyph.calculator:
+      p
+        ..shape([6, 3, 26, 3, 26, 29, 6, 29])
+        ..fill([10, 7, 22, 7, 22, 12, 10, 12], _blue);
+      for (final y in p.small ? [18.0, 25.0] : [17.0, 21.0, 25.0]) {
+        for (final x in p.small ? [12.0, 20.0] : [11.5, 16.0, 20.5]) {
+          p.disc(
+            x,
+            y,
+            p.small ? 2.2 : 1.5,
+            x > 20 || p.small && x > 16 ? _orange : _ink,
+          );
+        }
+      }
     case CadGlyph.info:
       p
         ..circle(16, 16, 12, _blue)

@@ -43,6 +43,39 @@ String fieldText(WidgetTester t) => t
     .text;
 
 void main() {
+  testWidgets('a sum typed on the drawing, alone and within a command', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    Future<void> keys(String s) async {
+      for (final ch in s.split('')) {
+        await t.sendKeyEvent(
+          // Which key it is doesn't matter for what isn't a letter.
+          RegExp('[a-z]').hasMatch(ch)
+              ? LogicalKeyboardKey(ch.codeUnitAt(0))
+              : _keys[ch] ?? LogicalKeyboardKey.digit1,
+          character: ch,
+        );
+      }
+      await t.pump();
+    }
+
+    await keys('cal (1 + 2)*4');
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect(find.text('(1 + 2)*4 = 12'), findsOneWidget);
+
+    await keys('c 0,0 ');
+    expect(find.text('Diameter'), findsOneWidget);
+    // The calculator takes spaces, and has none of the circle's options.
+    await keys("'cal 10 / 4");
+    expect(fieldText(t), '10 / 4');
+    expect(find.text('Diameter'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect((c.entities.last as CadCircle).radius, 2.5);
+  });
+
   testWidgets('typing on the drawing lands in the command line', (t) async {
     final c = await newDrawing(t);
     expect(find.text('Type a command'), findsOneWidget);
