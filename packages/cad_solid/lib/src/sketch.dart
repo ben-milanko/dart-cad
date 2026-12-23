@@ -424,6 +424,16 @@ class Sketch {
         );
   }
 
+  /// With lines round the [frame], on its own corners, which make it an
+  /// outline to go on from.
+  Sketch withFrameOutline() {
+    var s = this;
+    for (var i = 0; i < frame.length; i++) {
+      (s, _) = s.addLine(frame[i], frame[(i + 1) % frame.length]);
+    }
+    return s;
+  }
+
   /// Each `add` returns the new sketch and the id of what was added.
   (Sketch, int) addPoint(double x, double y) => (
     _with(
@@ -732,7 +742,7 @@ class Sketch {
   (Sketch, int) fillet(int point, double radius) {
     final lines = [
       for (final c in _curves.values)
-        if (c.ends.contains(point)) c,
+        if (c.ends.contains(point) && !frameLines.contains(c.id)) c,
     ];
     if (lines.length != 2 || lines.any((c) => c is! SketchLine)) {
       throw const SketchException('Only a corner of two lines can be rounded');
@@ -781,7 +791,7 @@ class Sketch {
               k.of.length == 1 &&
               (k.of[0] == a.id || k.of[0] == b.id)),
     );
-    if (used || point == origin) {
+    if (used || point == origin || frame.contains(point)) {
       final kept = {...s._constraints};
       for (final k in s._constraints.values) {
         if (k.rule != SketchRule.distance || k.of.length != 1) continue;
