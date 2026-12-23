@@ -15,6 +15,7 @@ import 'part_editing.dart';
 import 'part_sketch.dart';
 import 'parts.dart';
 import 'sheet_metal_model.dart';
+import 'solid_editing.dart';
 import 'solid_model.dart';
 
 /// A PDF open in a tab, to read, print and import from.
@@ -134,6 +135,9 @@ class DocumentTab with DocumentTabEntry {
   /// For changing a part in the 3D view, once that has been wanted.
   PartEditing? editing;
 
+  /// The same for solids.
+  SolidEditing? solidEditing;
+
   /// For drawing its sketches there, likewise.
   PartSketching? sketching;
 
@@ -202,6 +206,7 @@ class DocumentTab with DocumentTabEntry {
     preview = null;
     assembly?.dispose();
     editing?.dispose();
+    solidEditing?.dispose();
     sketching?.dispose();
     lastScene?.dispose();
     controller?.dispose();
