@@ -302,8 +302,8 @@ class SolidModel extends ChangeNotifier {
   }
 
   /// Adds what [drawn] on face [face] of solid number [solid] makes, 10 mm
-  /// up, or with [cut] takes it away, 10 mm deep, and selects it. False when
-  /// that can't be done, see [error].
+  /// up, or with [cut] takes it away, right through, and selects it. False
+  /// when that can't be done, see [error].
   bool addOnFace(
     int solid,
     int face,
@@ -320,6 +320,7 @@ class SolidModel extends ChangeNotifier {
           drawn,
           height: 10 * unitsPerMm(units),
           cut: cut,
+          through: cut,
         );
         path.last = whole.parts.length - 1;
         return [whole];

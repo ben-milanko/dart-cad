@@ -72,6 +72,41 @@ class SketchViewState extends State<SketchView> {
   (double, double) toSketch(Offset p) =>
       ((p.dx - _origin.dx) / _scale, (_origin.dy - p.dy) / _scale);
 
+  /// The sketch shown, and whether all of it was in view.
+  late Sketch _shown = _m.sketch;
+  bool _whole = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _m.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _m.removeListener(_changed);
+    super.dispose();
+  }
+
+  bool get _inView {
+    final b = _m.bounds;
+    if (b.isEmpty || _scale == 0) return false;
+    final view = (Offset.zero & _size).inflate(1);
+    return view.contains(toScreen(b.minX, b.minY)) &&
+        view.contains(toScreen(b.maxX, b.maxY));
+  }
+
+  /// Keeps in view what a new size makes larger.
+  void _changed() {
+    if (identical(_shown, _m.sketch)) {
+      _whole = _inView;
+      return;
+    }
+    _shown = _m.sketch;
+    if (_whole && !_dragging && !_inView) fit();
+    _whole = _inView;
+  }
+
   double _reach(PointerDeviceKind? kind) =>
       (kind == PointerDeviceKind.touch ? 22 : 10) / _scale;
 
@@ -94,12 +129,14 @@ class SketchViewState extends State<SketchView> {
     final cx = empty ? 0.0 : (b.minX + b.maxX) / 2;
     final cy = empty ? 0.0 : (b.minY + b.maxY) / 2;
     _origin = _size.center(Offset(-cx * _scale, cy * _scale));
+    _whole = _inView;
   }
 
   void _zoom(double by, Offset at) {
     final next = (_scale * by).clamp(1e-6, 1e9);
     _origin = at + (_origin - at) * (next / _scale);
     _scale = next;
+    _whole = _inView;
   }
 
   /// The dimension whose text is at [at].
@@ -111,6 +148,49 @@ class SketchViewState extends State<SketchView> {
     }
     return null;
   }
+
+  /// The signs of constraints that aren't dimensions, and where each is.
+  Iterable<(SketchConstraint, Offset)> _marks() sync* {
+    final s = _m.sketch;
+    final row = <int, int>{};
+    for (final c in s.constraints) {
+      if (c.rule.isDimension) continue;
+      for (final i in c.of) {
+        // A point on a curve is marked at the point alone.
+        if (s.hasCurve(i) && c.of.any(s.hasPoint)) continue;
+        final Offset at;
+        if (s.hasPoint(i)) {
+          at = toScreen(s.point(i).x, s.point(i).y);
+        } else {
+          final (x, y) = switch (s.curve(i)) {
+            SketchLine(:final start, :final end) => (
+              (s.point(start).x + s.point(end).x) / 2,
+              (s.point(start).y + s.point(end).y) / 2,
+            ),
+            final SketchRound r => () {
+              final o = s.point(r.center);
+              var a = math.pi / 4;
+              if (r is SketchArc) {
+                final p = s.point(r.start);
+                a = math.atan2(p.y - o.y, p.x - o.x) + s.sweepOf(r.id) / 2;
+              }
+              final d = s.radiusOf(r.id);
+              return (o.x + d * math.cos(a), o.y + d * math.sin(a));
+            }(),
+          };
+          at = toScreen(x, y);
+        }
+        final n = row.update(i, (n) => n + 1, ifAbsent: () => 0);
+        yield (c, at + Offset(12 + 16.0 * n, -12));
+      }
+    }
+  }
+
+  /// The constraint whose sign is at [at].
+  int? _markAt(Offset at) => _marks()
+      .where((m) => (m.$2 - at).distance < 9)
+      .map((m) => m.$1.id)
+      .lastOrNull;
 
   Rect _textBox(SketchConstraint c, Offset at) => Rect.fromCenter(
     center: at,
@@ -130,7 +210,7 @@ class SketchViewState extends State<SketchView> {
         HardwareKeyboard.instance.isMetaPressed ||
         d.kind == PointerDeviceKind.touch;
     if (_m.tool == SketchTool.select) {
-      final text = _textAt(d.localPosition);
+      final text = _textAt(d.localPosition) ?? _markAt(d.localPosition);
       if (text != null) {
         _m.select(text);
         return;
@@ -169,6 +249,7 @@ class SketchViewState extends State<SketchView> {
     }
     setState(() {
       _origin += delta;
+      _whole = _inView;
       if (d.scale > 0 && d.scale != _lastScale) {
         _zoom(d.scale / _lastScale, d.localFocalPoint);
         _lastScale = d.scale;
@@ -503,7 +584,8 @@ class _SketchPainter extends CustomPainter {
       if (m.tool == SketchTool.select ||
           m.tool == SketchTool.dimension ||
           m.tool == SketchTool.fillet) {
-        near = m.hit(x, y, reach);
+        near = m.tool == SketchTool.select ? view._markAt(h) : null;
+        near ??= m.hit(x, y, reach);
       } else if (m.tool == SketchTool.trim) {
         final id = m.trimAt(x, y, reach);
         if (id != null) cut = s.trimPath(id, x, y);
@@ -578,7 +660,7 @@ class _SketchPainter extends CustomPainter {
               : scheme.onSurface,
       );
     }
-    _marks(canvas, s, m);
+    _marks(canvas, m, near);
     for (final c in s.constraints) {
       if (c.rule.isDimension) {
         _dimension(canvas, s, c, m.selected.contains(c.id));
@@ -605,45 +687,16 @@ class _SketchPainter extends CustomPainter {
   }
 
   /// The signs of constraints, beside the first thing each is about.
-  void _marks(Canvas canvas, Sketch s, SketchModel m) {
-    final row = <int, int>{};
-    for (final c in s.constraints) {
-      if (c.rule.isDimension) continue;
-      for (final i in c.of) {
-        // A point on a curve is marked at the point alone.
-        if (s.hasCurve(i) && c.of.any(s.hasPoint)) continue;
-        final Offset at;
-        if (s.hasPoint(i)) {
-          at = view.toScreen(s.point(i).x, s.point(i).y);
-        } else {
-          final (x, y) = switch (s.curve(i)) {
-            SketchLine(:final start, :final end) => (
-              (s.point(start).x + s.point(end).x) / 2,
-              (s.point(start).y + s.point(end).y) / 2,
-            ),
-            final SketchRound r => () {
-              final o = s.point(r.center);
-              var a = math.pi / 4;
-              if (r is SketchArc) {
-                final p = s.point(r.start);
-                a = math.atan2(p.y - o.y, p.x - o.x) + s.sweepOf(r.id) / 2;
-              }
-              final d = s.radiusOf(r.id);
-              return (o.x + d * math.cos(a), o.y + d * math.sin(a));
-            }(),
-          };
-          at = view.toScreen(x, y);
-        }
-        final n = row.update(i, (n) => n + 1, ifAbsent: () => 0);
-        _text(
-          canvas,
-          sketchGlyph(c.rule),
-          at + Offset(12 + 16.0 * n, -12),
-          m.selected.contains(c.id) ? _accent : scheme.tertiary,
-          size: 11,
-          behind: scheme.surfaceContainerHigh,
-        );
-      }
+  void _marks(Canvas canvas, SketchModel m, int? near) {
+    for (final (c, at) in view._marks()) {
+      _text(
+        canvas,
+        sketchGlyph(c.rule),
+        at,
+        m.selected.contains(c.id) || near == c.id ? _accent : scheme.tertiary,
+        size: 11,
+        behind: scheme.surfaceContainerHigh,
+      );
     }
   }
 

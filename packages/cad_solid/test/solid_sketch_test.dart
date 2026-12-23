@@ -369,6 +369,35 @@ void main() {
       expect(many.scaled(2).volume, closeTo(many.volume * 8, 1e-6));
     });
 
+    test('cuts right through, whatever the thickness', () {
+      final b = box(30, 20, 10);
+      final top = faceTowards(b, up);
+      final (:frame, :sketch) = b.sketchOn(top)!;
+      var f = b
+          .withSketchOn(
+            top,
+            frame,
+            hole(sketch, 10, 5, 3),
+            height: 1,
+            cut: true,
+            through: true,
+          )
+          .followFaces();
+      expect(f.volume, closeTo(6000 - 90 * pi, 1));
+      expect(f.followFaces(), same(f));
+      f = again(changed(f, 0, (p) => resized(p, SolidSize.height, 35)));
+      expect(f.volume, closeTo(21000 - 315 * pi, 3));
+      expect(f.scaled(2).followFaces().parts.last.through, isTrue);
+      expect(f.separate().last.through, isFalse);
+      f = f.copyWith(
+        parts: [
+          f.parts.first,
+          resized(f.parts.last.copyWith(through: false), SolidSize.height, -4),
+        ],
+      );
+      expect(f.followFaces().volume, closeTo(21000 - 36 * pi, 1));
+    });
+
     test('refuses a size that would break the sketch', () {
       final b = box(30, 20, 10);
       final top = faceTowards(b, up);

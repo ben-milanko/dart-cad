@@ -626,8 +626,17 @@ class _Panel extends StatelessWidget {
     const degree = math.pi / 180;
     final p = s.position, r = s.rotation;
     return [
+      if (s.face != null &&
+          m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
+        SwitchListTile(
+          dense: true,
+          title: Text(l.solidThroughAll),
+          value: s.through,
+          onChanged: (v) => m.update((_) => s.copyWith(through: v)),
+        ),
       for (final size in SolidSize.values)
-        if (s.sizes[size] case final v?)
+        if (s.sizes[size] case final v?
+            when !(s.through && size == SolidSize.height))
           field(
             switch (size) {
               SolidSize.length => l.propLength,
