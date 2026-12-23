@@ -323,7 +323,7 @@
   "sheetOpenBottom": "底部开口",
   "sheetMakeStamp": "转换为冲压",
   "sheetDeleteForm": "删除",
-  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。",
+  "sheetProblemFormNoRoom": "冲压、百叶窗或压筋离边缘、折弯、孔或另一个特征太近。",
   "paperPortrait": "纵向",
   "paperLandscape": "横向",
   "solidUnion": "并集",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "新分组",
   "ribbonShowTab": "显示此选项卡",
   "ribbonHideTab": "隐藏此选项卡",
-  "ribbonReset": "恢复标准设置"
+  "ribbonReset": "恢复标准设置",
+  "sheetAddBead": "压筋",
+  "sheetBead": "压筋 {number}",
+  "sheetSection": "横截面",
+  "sheetSectionRound": "圆形",
+  "sheetSectionFlat": "平底",
+  "sheetSectionV": "V 形"
 }

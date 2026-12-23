@@ -1146,7 +1146,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
+      '스탬프, 루버 또는 비드가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
 
   @override
   String get paperPortrait => '세로';
@@ -2145,4 +2145,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ribbonReset => '기본값으로 되돌리기';
+
+  @override
+  String get sheetAddBead => '비드';
+
+  @override
+  String sheetBead(int number) {
+    return '비드 $number';
+  }
+
+  @override
+  String get sheetSection => '단면';
+
+  @override
+  String get sheetSectionRound => '둥근형';
+
+  @override
+  String get sheetSectionFlat => '평평한 바닥';
+
+  @override
+  String get sheetSectionV => 'V자형';
 }

@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Fundo aberto",
   "sheetMakeStamp": "Transformar em estampo",
   "sheetDeleteForm": "Excluir",
-  "sheetProblemFormNoRoom": "Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.",
+  "sheetProblemFormNoRoom": "Um estampo, uma veneziana ou uma nervura está perto demais de uma borda, uma dobra, um furo ou outro elemento.",
   "paperPortrait": "Retrato",
   "paperLandscape": "Paisagem",
   "solidUnion": "União",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "Nova seção",
   "ribbonShowTab": "Mostrar esta guia",
   "ribbonHideTab": "Ocultar esta guia",
-  "ribbonReset": "Restaurar o padrão"
+  "ribbonReset": "Restaurar o padrão",
+  "sheetAddBead": "Nervura",
+  "sheetBead": "Nervura {number}",
+  "sheetSection": "Seção transversal",
+  "sheetSectionRound": "Redonda",
+  "sheetSectionFlat": "Fundo plano",
+  "sheetSectionV": "Em V"
 }

@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Boden offen",
   "sheetMakeStamp": "In Prägung umwandeln",
   "sheetDeleteForm": "Löschen",
-  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
+  "sheetProblemFormNoRoom": "Eine Prägung, ein Lüftungsschlitz oder eine Sicke ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
   "paperPortrait": "Hochformat",
   "paperLandscape": "Querformat",
   "solidUnion": "Vereinigung",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "Neuer Abschnitt",
   "ribbonShowTab": "Diese Registerkarte anzeigen",
   "ribbonHideTab": "Diese Registerkarte ausblenden",
-  "ribbonReset": "Auf Standard zurücksetzen"
+  "ribbonReset": "Auf Standard zurücksetzen",
+  "sheetAddBead": "Sicke",
+  "sheetBead": "Sicke {number}",
+  "sheetSection": "Querschnitt",
+  "sheetSectionRound": "Rund",
+  "sheetSectionFlat": "Flacher Boden",
+  "sheetSectionV": "V-förmig"
 }
