@@ -86,6 +86,14 @@ Future<void> _enter(WidgetTester t, String label, String value) async {
   await _draw(t);
 }
 
+/// Room for all of the panel.
+Future<void> _makeTall(WidgetTester t) async {
+  final size = t.view.physicalSize;
+  t.view.physicalSize = Size(size.width, 2 * size.height);
+  await settle(t);
+  await _draw(t);
+}
+
 void main() {
   testWidgets('solids are changed where they stand', (t) async {
     final c = await _open(t);
@@ -155,6 +163,7 @@ void main() {
     c.runCommand('CHAMFEREDGE');
     await settle(t);
     await _draw(t);
+    await _makeTall(t);
     SolidFeature chamfer() => _inDrawing(c).single;
     expect(chamfer().sizes, {SolidSize.distance: 2});
     expect(find.text('Second distance'), findsNothing);
@@ -197,12 +206,7 @@ void main() {
       sizes: {SolidSize.radius: 10, SolidSize.height: 30},
     );
     final c = await _open(t, [bar]);
-    // Room for all of the panel.
-    t.view.physicalSize = Size(
-      t.view.physicalSize.width,
-      2 * t.view.physicalSize.height,
-    );
-    await settle(t);
+    await _makeTall(t);
     SolidFeature first() => _inDrawing(c).single;
 
     final m = _editing(t).model!..selected = [0];
