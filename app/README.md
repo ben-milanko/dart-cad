@@ -39,6 +39,22 @@ can be written (the macOS sandbox, read-only folders), the new version is
 kept in the app's folder until it is in place, and opening the drawing again
 finishes the save.
 
+## Tabs
+
+Every file opens in a tab of its own, drawings and PDFs side by side, each
+with its own undo, view and running command. Opening or dropping several
+files gives each a tab. A dot marks unsaved changes, and closing asks about
+them once.
+
+- Ctrl+Tab and Ctrl+Shift+Tab (or Ctrl+PageDown and PageUp) step through
+  them; Cmd/Ctrl+W or a middle click closes one.
+- Drag a tab to move it. Resting on one shows a picture of it.
+- Right-click a tab to close the others or those to its right, sort by name,
+  or show the file in its folder.
+- The button at the end of the row shows them all, to search, select, close
+  or save copies of. On phones the button at the top left does.
+- On desktop, the files open last time open again.
+
 ## PDFs
 
 Opening a PDF (or dropping one on the window) shows it, with search,
