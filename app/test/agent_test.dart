@@ -14,6 +14,7 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/safe_save.dart';
 import 'package:dartcad/src/tools.dart';
 import 'package:dartcad/src/viewer_page.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -277,6 +278,104 @@ void main() {
     }
   }, variant: _desktop);
 
+  group('screen', () {
+    List<Map<String, dynamic>> controls(Map<String, dynamic> answer) => [
+      for (final c
+          in (answer['controls'] ?? answer['new_on_screen'] ?? const [])
+              as List)
+        c as Map<String, dynamic>,
+    ];
+
+    testWidgets('changes a property in the panel', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      await a.run('CIRCLE', ['0,0', '10']);
+      await a.call('select_objects', {
+        'ids': [1],
+      });
+      final [radius] = controls(
+        await a.call('list_controls', {'find': 'radius'}),
+      );
+      expect(radius, containsPair('kind', 'field'));
+      expect(radius, containsPair('value', '10'));
+      final set = await a.call('use_control', {
+        'control': 'Radius',
+        'value': '25',
+        'enter': true,
+      });
+      expect(set, isNot(contains('error')));
+      expect(set['changed'], [containsPair('radius', 25)]);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('opens a dialog, fills it in and closes it', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final opened = await a.run('DIMSTYLE');
+      expect(opened['open_over_the_drawing'], isNotNull);
+      expect((await a.run('LINE'))['error'], contains('use_control'));
+      final there = controls(await a.call('list_controls'));
+      expect(there.map((c) => c['label']), contains('Cancel'));
+      final shut = await a.call('use_control', {'control': 'Cancel'});
+      expect(shut, isNot(contains('open_over_the_drawing')));
+      expect(shut['gone_from_screen'], greaterThan(3));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('draws with the pointer, and undoes with a key', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      await a.run('CIRCLE');
+      await a.call('use_pointer', {
+        'at': [600, 500],
+      });
+      final drawn = await a.call('use_pointer', {
+        'at': [700, 500],
+      });
+      expect(drawn['added'], [containsPair('kind', 'circle')]);
+      final keys = await a.call('press_key', {'key': 'ctrl+z'});
+      expect(keys['removed'], hasLength(1));
+      expect(
+        (await a.answer('press_key', {'key': 'ctrl+nothing'})).isError,
+        true,
+      );
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets("can't answer for the person", (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      await a.run('CIRCLE', ['0,0', '10']);
+      final asked = await a.call('press_key', {'key': 'ctrl+w'});
+      expect(asked['waiting_for_the_person'], contains('discard'));
+      final there = controls(await a.call('list_controls'));
+      final discard = there.firstWhere((c) => c['label'] == "Don't save");
+      for (final (tool, inputs) in [
+        ('use_control', {'control': discard['id']}),
+        (
+          'use_pointer',
+          {
+            'at': [
+              ((discard['box'][0] as int) + (discard['box'][2] as int)) / 2,
+              ((discard['box'][1] as int) + (discard['box'][3] as int)) / 2,
+            ],
+          },
+        ),
+        ('press_key', {'key': 'enter'}),
+        ('run_command', {'command': '_new'}),
+      ]) {
+        final no = await a.answer(tool, inputs);
+        expect(no.isError, true, reason: tool);
+        expect(no.json['error'], contains('only they can'), reason: tool);
+      }
+      expect(find.text("Don't save"), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect((await a.call('get_state'))['drawing']['objects'], 1);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+  });
+
   group('files', () {
     late Directory dir;
     const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
@@ -347,6 +446,65 @@ void main() {
       await t.runAsync(() => shared.agents.turn(false));
       expect(SafeSaver.mayReplace, isNull);
     }, variant: TargetPlatformVariant.only(.macOS));
+
+    testWidgets('opens and saves by path', (t) async {
+      final path = '${dir.path}/a.dxf', copy = '${dir.path}/b';
+      File(path).writeAsBytesSync(
+        encodeDxf(
+          CadDrawing(layers: {'0': const CadLayer('0')})
+            ..modelSpace.add(line(0, 0, 10, 0)),
+        ),
+      );
+      final system = FileSelectorPlatform.instance;
+      final a = await _Agent.start(
+        t,
+        preferences: Preferences.memory({'agentAccess': true}),
+      );
+      await waitUntil(t, () => a.access.isRunning);
+      Future<AgentAnswer> choose(List<String> paths) =>
+          a.answer('choose_file', {'paths': paths});
+
+      expect((await choose([path])).json['error'], contains('No file'));
+      final asked = await a.run('_open');
+      expect(asked['wants_file'], containsPair('for', 'files to open'));
+      expect((await a.run('_new'))['error'], contains('choose_file'));
+      for (final (wrong, why) in [
+        ('a.dxf', 'full path'),
+        ('${dir.path}/none.dxf', 'no file'),
+        (Platform.resolvedExecutable, 'isn\'t one of'),
+      ]) {
+        final no = await choose([wrong]);
+        expect(no.json['error'], contains(why));
+      }
+      final opened = await choose([path]);
+      expect(opened.json['now_on_screen'], contains('a'));
+      expect((await a.call('get_state'))['drawing']['objects'], 1);
+
+      // Nothing there yet, so nobody is asked.
+      final saving = await a.run('_saveDxf');
+      expect(saving['wants_file'], containsPair('for', 'the file to save as'));
+      final saved = await choose([copy]);
+      expect(saved.json, isNot(contains('waiting_for_the_person')));
+      expect(saved.json['notices'], contains(contains('b.dxf')));
+      await drain(t);
+      expect(File('$copy.dxf').existsSync(), isTrue);
+
+      final before = File(path).readAsBytesSync();
+      await a.run('_saveDxf');
+      final again = await choose([path]);
+      expect(again.json['waiting_for_the_person'], contains(path));
+      await t.tap(find.text('Cancel'));
+      await drain(t);
+      expect(File(path).readAsBytesSync(), before);
+
+      // No paths is Cancel.
+      await a.run('_open');
+      expect((await choose([])).json, isNot(contains('wants_file')));
+
+      await t.runAsync(() => a.access.turn(false));
+      expect(FileSelectorPlatform.instance, system);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
   });
 
   testWidgets('is off until it is turned on', (t) async {

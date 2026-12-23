@@ -457,7 +457,10 @@ desktop only.
   by typing, and gets back what was added, changed or refused. It can read the
   objects of the drawing with their sizes, and look at the drawing or the whole
   window.
+- It can also use dialogs, panels, menus and pages, and click and drag in the
+  view. Questions such as whether to discard changes are left to you.
 - What it does shows in the window as it happens, and is undone as usual.
+- It opens, saves and exports files by their path, in place of the file dialog.
 - It is off until you turn it on, takes connections from this computer only,
   and needs the key in that command. New key shuts out whoever had the old one.
 - Before an agent replaces a file, the app asks you. An agent can't answer that.
