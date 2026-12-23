@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'frame.dart';
 import 'surface.dart';
 
@@ -115,6 +116,25 @@ class EllipseCurve extends Curve3 {
       EllipseCurve(m.movePoint(center), m.moveVector(x), m.moveVector(y), a, b);
 }
 
+/// A free curve.
+class SplineCurve extends Curve3 {
+  const SplineCurve(this.spline);
+
+  final BSpline spline;
+
+  @override
+  CadVec3 at(double t) => spline.at(t).$1;
+
+  @override
+  CadVec3 derivative(double t) => spline.at(t).$2;
+
+  @override
+  double nearest(CadVec3 p) => spline.nearest(p);
+
+  @override
+  SplineCurve moved(Frame3 m) => SplineCurve(spline.map(m.movePoint));
+}
+
 /// Where two surfaces cross, when that is no line, circle or ellipse.
 ///
 /// Holds points along the curve; the ones between are found on demand by
@@ -165,8 +185,12 @@ class CrossingCurve extends Curve3 {
   double get length => _params.last;
 
   /// A cone has no normal at its tip.
-  static bool _atTip(Surface s, CadVec3 p) =>
-      s is ConeSurface && (p - s.tip).length < 1e-9 * (s.radius + p.length);
+  static bool _atTip(Surface s, CadVec3 p) => switch (s.tip) {
+    null => false,
+    final tip =>
+      (p - tip).length <
+          1e-9 * ((s is ConeSurface ? s.radius : 0) + p.length + tip.length),
+  };
 
   @override
   double? get period => closed ? length : null;

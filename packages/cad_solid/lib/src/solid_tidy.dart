@@ -67,8 +67,8 @@ SolidFace? _join(SolidFace f, SolidFace g, double tolerance) {
   if (s is SphereSurface && s.frame.z.cross(t.frame.z).length > 1e-9) {
     return null;
   }
-  // These only reach as far as the loft or bend they were made for.
-  if ((s is LoftSurface || s is BendEndSurface) && !identical(s, t)) {
+  // These only reach as far as the side or bend they were made for.
+  if (s is! PlaneSurface && s is! RevolvedSurface && !identical(s, t)) {
     return null;
   }
   // The same way out?
@@ -232,7 +232,9 @@ SolidEdge? _joinTwo(SolidEdge e, SolidEdge g, SolidVertex v, double tolerance) {
   if (far == near) return null;
   final c = e.curve;
   if (c.runtimeType != g.curve.runtimeType) return null;
-  if (c is CrossingCurve && !identical(c, g.curve)) return null;
+  if ((c is CrossingCurve || c is SplineCurve) && !identical(c, g.curve)) {
+    return null;
+  }
   for (final k in [0.0, 0.25, 0.5, 0.75, 1.0]) {
     final p = g.at(k);
     if ((c.at(c.nearest(p)) - p).length > tolerance) return null;
