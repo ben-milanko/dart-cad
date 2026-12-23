@@ -71,7 +71,8 @@ class PlacedSolids {
   final Frame3 _place;
   final double _scale;
 
-  /// [solids] in the own coordinates of [other].
+  /// [solids] in the own coordinates of [other]. Formulas go when they are
+  /// scaled.
   List<SolidFeature> seenFrom(PlacedSolids other) {
     if (identical(this, other)) return solids;
     final way = other._place.inverse.moveFrame(_place);
@@ -100,13 +101,26 @@ PartSource combineParts(
       ? all.single
       : SolidFeature(kind: kind, sizes: const {}, parts: all);
 
+  // Names that mean something else in the first part go from the others.
+  var names = first.source.parameters;
+  final seen = <PlacedSolids, List<SolidFeature>>{};
+  for (final p in [...parts, ...tools]) {
+    final solids = p.seenFrom(first);
+    final used = solids.any((s) => s.allFormulas.isNotEmpty);
+    final both = used ? names.joined(p.source.parameters) : names;
+    seen[p] = both == null
+        ? [for (final s in solids) s.withoutFormulas()]
+        : solids;
+    names = both ?? names;
+  }
+
   List<SolidFeature> all(List<PlacedSolids> parts) => [
-    for (final p in parts) ...p.seenFrom(first),
+    for (final p in parts) ...seen[p]!,
   ];
 
   final whole = switch (kind) {
     SolidKind.intersection => joined(kind, [
-      for (final p in parts) joined(SolidKind.union, p.seenFrom(first)),
+      for (final p in parts) joined(SolidKind.union, seen[p]!),
     ]),
     SolidKind.subtraction => joined(kind, [
       joined(SolidKind.union, all(parts)),
@@ -115,7 +129,7 @@ PartSource combineParts(
     _ => joined(SolidKind.union, all(parts)),
   };
   final old = first.source;
-  final made = PartSource.solids([whole], units: old.units);
+  final made = PartSource.solids([whole], units: old.units, parameters: names);
   return PartSource(
     id: separate ? made.id : old.id,
     kind: made.kind,

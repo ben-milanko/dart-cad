@@ -42,6 +42,15 @@ class FoldProfile {
       if (c is SketchLine) c.id,
   };
 
+  /// This with other values in its sketch, the lines being the same.
+  FoldProfile withSketch(Sketch sketch) => FoldProfile(
+    sketch: sketch,
+    width: width,
+    base: base,
+    length: length,
+    flip: flip,
+  );
+
   Map<String, Object?> toJson() => {
     'sketch': sketch.toJson(),
     'width': width,
