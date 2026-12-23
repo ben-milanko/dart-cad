@@ -7,6 +7,7 @@ import 'package:cad_model/cad_model.dart';
 import 'dxf_common.dart';
 import 'dxf_data.dart';
 import 'insert_clip.dart';
+import 'kept_solid.dart';
 import 'sheet_views.dart';
 import 'dxf_tags.dart';
 
@@ -140,14 +141,16 @@ class _BlockOut {
       xref = false,
       overlay = false,
       xrefPath = '',
-      source = null;
+      source = null,
+      solid = null;
   _BlockOut.of(this.name, CadBlock b)
     : entities = b.isXref ? const [] : b.entities,
       base = b.basePoint,
       xref = b.isXref,
       overlay = b.isOverlay,
       xrefPath = b.xrefPath,
-      source = b.source;
+      source = b.source,
+      solid = b.hasSurfaces && !b.isXref ? b : null;
 
   final String name;
   final List<CadEntity> entities;
@@ -158,6 +161,9 @@ class _BlockOut {
   /// See [CadBlock.source], and the handle of the dictionary that holds it.
   final String? source;
   int sourceDict = 0;
+
+  /// This block, when it is another program's solid.
+  final CadBlock? solid;
 
   int record = 0, begin = 0, end = 0, layout = 0;
   bool paper = false;
@@ -1004,7 +1010,7 @@ class _DxfWriter {
     final br = t['BLOCK_RECORD']!;
     _table(o, 'BLOCK_RECORD', br, all.length, () {
       for (final b in all) {
-        if (b.source != null) b.sourceDict = _alloc();
+        if (b.source != null || b.solid != null) b.sourceDict = _alloc();
         _record(
           o,
           'BLOCK_RECORD',
@@ -2216,20 +2222,29 @@ class _DxfWriter {
       _dimensionLink(o, d, link, handle, own, links);
     }
     for (final b in _userBlocks) {
-      final source = b.source;
-      if (source == null) continue;
-      final record = _alloc();
-      dict(b.sourceDict, b.record, {blockSourceKey: record}, owns: true);
-      o
-        ..raw(0, 'XRECORD')
-        ..h(5, record)
-        ..h(330, b.sourceDict)
-        ..raw(100, 'AcDbXrecord')
-        ..i(280, 1);
       // As base 64, so that no program changes its spaces or letters.
-      final text = base64.encode(utf8.encode(source));
-      for (var i = 0; i < text.length; i += 240) {
-        o.raw(1, text.substring(i, math.min(i + 240, text.length)));
+      final kept = {
+        if (b.source case final source?)
+          blockSourceKey: (_alloc(), utf8.encode(source)),
+        if (b.solid case final solid?)
+          blockSolidKey: (_alloc(), writeKeptSolid(solid)),
+      };
+      if (kept.isEmpty) continue;
+      dict(b.sourceDict, b.record, {
+        for (final MapEntry(:key, value: (record, _)) in kept.entries)
+          key: record,
+      }, owns: true);
+      for (final (record, bytes) in kept.values) {
+        o
+          ..raw(0, 'XRECORD')
+          ..h(5, record)
+          ..h(330, b.sourceDict)
+          ..raw(100, 'AcDbXrecord')
+          ..i(280, 1);
+        final text = base64.encode(bytes);
+        for (var i = 0; i < text.length; i += 240) {
+          o.raw(1, text.substring(i, math.min(i + 240, text.length)));
+        }
       }
     }
 
