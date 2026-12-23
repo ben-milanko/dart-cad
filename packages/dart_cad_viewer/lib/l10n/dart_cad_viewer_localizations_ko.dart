@@ -2261,4 +2261,89 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get viewNorthwest => '북서 등각투영';
+
+  @override
+  String get commandViewBase => '2D 뷰';
+
+  @override
+  String get commandViewProj => '투영 뷰';
+
+  @override
+  String get commandFlatshot => '평면 선';
+
+  @override
+  String get helpViewBase => '3D 부품을 한쪽에서 그린 다음 옆면을 그리기';
+
+  @override
+  String get helpViewProj => '2D 뷰의 옆면 그리기';
+
+  @override
+  String get helpFlatshot => '3D 부품을 지금 보이는 대로 단순한 선으로 그리기';
+
+  @override
+  String get promptSelectParts => '3D 부품을 선택하거나 Enter를 눌러 전체 모델 선택';
+
+  @override
+  String get promptViewSide => '바라볼 면 선택';
+
+  @override
+  String promptViewScale(String scale) {
+    return '뷰 축척 지정(예: 1:10) <$scale>';
+  }
+
+  @override
+  String get promptSelectView => '2D 뷰 선택';
+
+  @override
+  String get promptViewPosition => '뷰 위치 지정';
+
+  @override
+  String get promptProjectedView => '투영 뷰 위치를 지정하거나 Enter를 눌러 마침';
+
+  @override
+  String get noteNoParts => '그릴 3D 부품이 없습니다';
+
+  @override
+  String get noteHiddenLinesOn => '숨은선을 표시합니다';
+
+  @override
+  String get noteHiddenLinesOff => '숨은선을 표시하지 않습니다';
+
+  @override
+  String get noteTangentLinesOn => '접선을 표시합니다';
+
+  @override
+  String get noteTangentLinesOff => '접선을 표시하지 않습니다';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text은(는) 축척이 아닙니다';
+  }
+
+  @override
+  String get keywordOrientation => '방향';
+
+  @override
+  String get keywordHidden => '숨은선';
+
+  @override
+  String get keywordTangent => '접선';
+
+  @override
+  String get keywordThirdAngle => '제3각법';
+
+  @override
+  String get keywordFirstAngle => '제1각법';
+
+  @override
+  String get keywordSwIso => '남서 등각투영';
+
+  @override
+  String get keywordSeIso => '남동 등각투영';
+
+  @override
+  String get keywordNeIso => '북동 등각투영';
+
+  @override
+  String get keywordNwIso => '북서 등각투영';
 }

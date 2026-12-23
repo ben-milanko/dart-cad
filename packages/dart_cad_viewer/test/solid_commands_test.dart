@@ -332,11 +332,11 @@ void main() {
       _click(c, 50, 70);
       expect(c.command!.preview(const Offset(50, 60)), hasLength(2));
       _click(c, 50, 60);
-      expect(c.command!.keywords, ['Turns', 'Pitch', 'Left']);
+      expect(c.command!.keywords, ['Turns', 'Pitch', 'Left-hand']);
       expect(c.command!.preview(Offset.zero).single, isA<CadSpline>());
       _click(c, 0, 0);
       _type(c, ['L']);
-      expect(c.command!.keywords.last, 'Right');
+      expect(c.command!.keywords.last, 'Right-hand');
       _type(c, ['P', '4']);
       expect(c.command!.prompt, 'Specify height of helix <12.00 mm>');
       expect(c.command!.value(4000), isFalse);

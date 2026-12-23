@@ -688,5 +688,6 @@
   "viewportsNoMatch": "لا يوجد إطار عرض مطابق.",
   "viewportsOnLayout": "افتح تخطيطًا لعرض إطارات العرض فيه.",
   "viewportShowAll": "إظهار النموذج كاملًا",
-  "viewportWorkInside": "العمل في الداخل"
+  "viewportWorkInside": "العمل في الداخل",
+  "ribbonViews2d": "مساقط ثنائية الأبعاد"
 }

@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Tidak ada viewport yang cocok.",
   "viewportsOnLayout": "Buka tata letak untuk melihat viewportnya.",
   "viewportShowAll": "Tampilkan seluruh model",
-  "viewportWorkInside": "Bekerja di dalamnya"
+  "viewportWorkInside": "Bekerja di dalamnya",
+  "ribbonViews2d": "Tampak 2D"
 }

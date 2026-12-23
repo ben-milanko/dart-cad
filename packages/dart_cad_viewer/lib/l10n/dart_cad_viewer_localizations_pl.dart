@@ -2354,4 +2354,93 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get viewNorthwest => 'Izometria płn.-zach.';
+
+  @override
+  String get commandViewBase => 'Widok 2D';
+
+  @override
+  String get commandViewProj => 'Widok rzutowany';
+
+  @override
+  String get commandFlatshot => 'Płaskie linie';
+
+  @override
+  String get helpViewBase =>
+      'Narysuj części 3D z jednej strony, a potem strony obok';
+
+  @override
+  String get helpViewProj => 'Narysuj strony obok widoku 2D';
+
+  @override
+  String get helpFlatshot =>
+      'Narysuj części 3D tak, jak je teraz widać, zwykłymi liniami';
+
+  @override
+  String get promptSelectParts =>
+      'Wybierz części 3D lub naciśnij Enter, aby użyć całego modelu';
+
+  @override
+  String get promptViewSide => 'Wybierz stronę, na którą patrzysz';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Określ skalę widoku, na przykład 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Wybierz widok 2D';
+
+  @override
+  String get promptViewPosition => 'Określ położenie widoku';
+
+  @override
+  String get promptProjectedView =>
+      'Określ położenie widoku rzutowanego lub naciśnij Enter, aby zakończyć';
+
+  @override
+  String get noteNoParts => 'Nie ma części 3D do narysowania';
+
+  @override
+  String get noteHiddenLinesOn => 'Linie niewidoczne będą pokazane';
+
+  @override
+  String get noteHiddenLinesOff => 'Linie niewidoczne nie będą pokazane';
+
+  @override
+  String get noteTangentLinesOn => 'Linie styczne będą pokazane';
+
+  @override
+  String get noteTangentLinesOff => 'Linie styczne nie będą pokazane';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text nie jest skalą';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientacja';
+
+  @override
+  String get keywordHidden => 'Linie niewidoczne';
+
+  @override
+  String get keywordTangent => 'Linie styczne';
+
+  @override
+  String get keywordThirdAngle => 'Metoda amerykańska';
+
+  @override
+  String get keywordFirstAngle => 'Metoda europejska';
+
+  @override
+  String get keywordSwIso => 'Izometria płd.-zach.';
+
+  @override
+  String get keywordSeIso => 'Izometria płd.-wsch.';
+
+  @override
+  String get keywordNeIso => 'Izometria płn.-wsch.';
+
+  @override
+  String get keywordNwIso => 'Izometria płn.-zach.';
 }

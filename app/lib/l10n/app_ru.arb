@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Нет подходящих видовых экранов.",
   "viewportsOnLayout": "Откройте лист, чтобы увидеть его видовые экраны.",
   "viewportShowAll": "Показать всю модель",
-  "viewportWorkInside": "Работать внутри"
+  "viewportWorkInside": "Работать внутри",
+  "ribbonViews2d": "2D-виды"
 }

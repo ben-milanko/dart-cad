@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Kein passendes Ansichtsfenster.",
   "viewportsOnLayout": "Öffnen Sie ein Layout, um seine Ansichtsfenster zu sehen.",
   "viewportShowAll": "Ganzes Modell zeigen",
-  "viewportWorkInside": "Darin arbeiten"
+  "viewportWorkInside": "Darin arbeiten",
+  "ribbonViews2d": "2D-Ansichten"
 }

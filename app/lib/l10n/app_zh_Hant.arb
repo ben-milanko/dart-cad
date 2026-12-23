@@ -688,5 +688,6 @@
   "viewportsNoMatch": "沒有符合的視埠。",
   "viewportsOnLayout": "開啟配置以檢視其視埠。",
   "viewportShowAll": "顯示整個模型",
-  "viewportWorkInside": "在其中工作"
+  "viewportWorkInside": "在其中工作",
+  "ribbonViews2d": "2D 視圖"
 }

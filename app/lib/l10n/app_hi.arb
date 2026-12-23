@@ -688,5 +688,6 @@
   "viewportsNoMatch": "कोई व्यूपोर्ट मेल नहीं खाता।",
   "viewportsOnLayout": "व्यूपोर्ट देखने के लिए कोई लेआउट खोलें।",
   "viewportShowAll": "पूरा मॉडल दिखाएँ",
-  "viewportWorkInside": "अंदर काम करें"
+  "viewportWorkInside": "अंदर काम करें",
+  "ribbonViews2d": "2D दृश्य"
 }

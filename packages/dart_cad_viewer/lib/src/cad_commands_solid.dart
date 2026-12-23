@@ -405,7 +405,11 @@ class HelixCommand extends CadCommand with _MakesSolids {
   List<String> get keywords => switch (_ask) {
     _HelixAsk.radius ||
     _HelixAsk.topRadius => [if (!_diameter) 'Diameter' else 'Radius'],
-    _HelixAsk.height => ['Turns', 'Pitch', _leftHand ? 'Right' : 'Left'],
+    _HelixAsk.height => [
+      'Turns',
+      'Pitch',
+      _leftHand ? 'Right-hand' : 'Left-hand',
+    ],
     _ => const [],
   };
 

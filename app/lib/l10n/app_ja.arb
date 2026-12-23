@@ -688,5 +688,6 @@
   "viewportsNoMatch": "一致するビューポートはありません。",
   "viewportsOnLayout": "レイアウトを開くとビューポートが表示されます。",
   "viewportShowAll": "モデル全体を表示",
-  "viewportWorkInside": "中で作業"
+  "viewportWorkInside": "中で作業",
+  "ribbonViews2d": "2D ビュー"
 }

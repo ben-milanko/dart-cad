@@ -1,0 +1,476 @@
+// 2D views of 3D parts: VIEWBASE, VIEWPROJ and FLATSHOT.
+part of 'cad_commands.dart';
+
+/// Which way a view placed beside another one looks.
+enum _Beside { right, left, above, below, corner }
+
+/// VIEWBASE draws parts from one side, then the sides next to that as the
+/// pointer moves round it, each in line with the first. VIEWPROJ does the
+/// second half for a view that is there already. FLATSHOT leaves lines that
+/// no longer know the parts, seen as they are on the screen.
+class ModelViewCommand extends _SelectionCommand {
+  ModelViewCommand.base(super.c) : name = 'VIEWBASE' {
+    // The parts are in the model, out of reach from a sheet.
+    if (c.layout != null && c.activeViewport == null) _selecting = false;
+  }
+
+  ModelViewCommand.flat(super.c) : name = 'FLATSHOT' {
+    if (c.layout != null && c.activeViewport == null) _selecting = false;
+  }
+
+  ModelViewCommand.beside(super.c) : name = 'VIEWPROJ' {
+    _selecting = false;
+  }
+
+  @override
+  final String name;
+
+  bool get _flat => name == 'FLATSHOT';
+
+  /// The parts to draw, and what a view remembers of them; none of those
+  /// for the whole model.
+  List<ModelPiece> _pieces = const [];
+  List<ViewedPart> _shows = const [];
+  Set<String> _uses = const {};
+  CadVec3 _center = CadVec3.zero;
+
+  Frame3 _look = ViewDirection.front.frame;
+  bool _tangent = true;
+
+  /// Null for only where the view looks straight at the sides: from a corner
+  /// they are in the way.
+  bool? _hidden;
+
+  /// Of the drawing it is on, to one of the model.
+  double _scale = 1;
+
+  /// The view the others are placed round, once it is there.
+  Offset? _at;
+  int _placed = 0;
+
+  bool _askSide = false, _askScale = false;
+
+  bool get _onSheet => c.layout != null && c.activeViewport == null;
+
+  double get _fullSize => _onSheet ? fullSizeScale(c.drawing, c.layout!) : 1;
+
+  static const _sides = {
+    'Current': null,
+    'Front': ViewDirection.front,
+    'BAck': ViewDirection.back,
+    'Left': ViewDirection.left,
+    'Right': ViewDirection.right,
+    'Top': ViewDirection.top,
+    'BOttom': ViewDirection.bottom,
+    'SWiso': ViewDirection.isoSouthWest,
+    'SEiso': ViewDirection.isoSouthEast,
+    'NEiso': ViewDirection.isoNorthEast,
+    'NWiso': ViewDirection.isoNorthWest,
+  };
+
+  bool get _picking => name == 'VIEWPROJ' && _at == null;
+
+  @override
+  bool get picksObjects => _picking;
+
+  @override
+  bool canPick(CadEntity e) => !_picking || _viewOf(e) != null;
+
+  @override
+  bool get acceptsText => _askScale;
+
+  @override
+  Offset? get base => _at;
+
+  @override
+  String get prompt => _selecting
+      ? c.selectionPrompt ?? s.promptSelectParts
+      : _askSide
+      ? s.promptViewSide
+      : _askScale
+      ? s.promptViewScale(formatPlotScale(_scale / _fullSize))
+      : _picking
+      ? s.promptSelectView
+      : _at == null
+      ? s.promptViewPosition
+      : s.promptProjectedView;
+
+  @override
+  String get selectedPrompt => prompt;
+
+  @override
+  List<String> get keywords => _askSide
+      ? [..._sides.keys]
+      : _selecting || _askScale || _picking
+      ? const []
+      : [
+          if (_at == null) ...['Orientation', 'Scale'],
+          'Hidden',
+          'Tangent',
+          if (_at != null) c.thirdAngle ? 'FirstAngle' : 'Third',
+          if (_placed > 0) 'Undo',
+        ];
+
+  @override
+  void started() {
+    if (_picking) {
+      final views = [...c.selection.where((e) => _viewOf(e) != null)];
+      if (views.length == 1) _beside(views.single);
+    } else {
+      super.started();
+    }
+  }
+
+  @override
+  void enter() {
+    if (_askSide || _askScale) {
+      _askSide = _askScale = false;
+    } else if (_selecting && c.selection.isEmpty) {
+      _selecting = false;
+      begin();
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
+  void begin() {
+    final d = c.drawing;
+    var shown = shownModel(d);
+    if (!_onSheet && c.selection.isNotEmpty) {
+      shown = [
+        for (final e in c.selection)
+          if (e is CadInsert && modelPieces([e], d.block).isNotEmpty) e,
+      ];
+      _shows = [for (final e in shown) ViewedPart.of(e as CadInsert)];
+    }
+    _pieces = modelPieces(shown, d.block);
+    if (_pieces.isEmpty) {
+      c.note(s.noteNoParts);
+      if (_onSheet || c.selection.isEmpty) {
+        finish();
+      } else {
+        c.clearSelection();
+        _selecting = true;
+      }
+      return;
+    }
+    c.clearSelection();
+    _uses = designsIn(shown, d.block);
+    final (lo, hi) = piecesBox(_pieces, Frame3.world);
+    _center = (lo + hi) * 0.5;
+    if (_flat) _look = _current;
+    _scale = _onSheet ? _fitting() * _fullSize : 1;
+  }
+
+  /// The largest usual scale at which a view takes up less than about a third
+  /// of the paper.
+  double _fitting() {
+    final sheet = c.paper?.sheet;
+    if (sheet == null) return 1;
+    final (lo, hi) = piecesBox(_pieces, _look);
+    final size = hi - lo;
+    return plotScales.firstWhere(
+      (v) =>
+          v <= 1 &&
+          size.x * v * _fullSize <= sheet.width * 0.35 &&
+          size.y * v * _fullSize <= sheet.height * 0.35,
+      orElse: () => plotScales.last,
+    );
+  }
+
+  /// As the drawing is seen now; from above in the plan.
+  Frame3 get _current {
+    final lens = c.lens;
+    if (lens == null) return ViewDirection.top.frame;
+    final middle = c.viewportSize.center(Offset.zero);
+    final z = lens.towardsViewer;
+    final x = lens.facing(middle + const Offset(100, 0)) - lens.facing(middle);
+    return frameAt(CadVec3.zero, z, x);
+  }
+
+  /// The view [e] shows, its parts, or null when it is something else.
+  ModelView? _viewOf(CadEntity e) => e is CadInsert && e.scale.x > 0
+      ? ModelView.decode(c.drawing.block(e.block)?.source)
+      : null;
+
+  void _beside(CadEntity e) {
+    final view = _viewOf(e);
+    final shown = view?.of(shownModel(c.drawing));
+    if (view == null || shown == null) {
+      c.note(s.noteNoParts);
+      return;
+    }
+    _pieces = modelPieces(shown, c.drawing.block);
+    _shows = view.shows;
+    _uses = designsIn(shown, c.drawing.block);
+    _look = view.look;
+    _center = view.look.origin;
+    _hidden = view.hidden ? null : false;
+    _tangent = view.tangent;
+    _scale = (e as CadInsert).scale.x;
+    _at = Offset(e.position.x, e.position.y);
+    c.clearSelection();
+  }
+
+  @override
+  bool keyword(String k) {
+    if (_askSide) {
+      final side = _sides.keys.where((n) => keyFor(n) == k).firstOrNull;
+      if (side == null) return false;
+      _look = _sides[side]?.frame ?? _current;
+      _askSide = false;
+      return true;
+    }
+    if (!keywords.any((n) => keyFor(n) == k)) return false;
+    switch (k) {
+      case 'O':
+        _askSide = true;
+      case 'S':
+        _askScale = true;
+      case 'H':
+        final on = _hidden = !_hides(_look);
+        c.note(on ? s.noteHiddenLinesOn : s.noteHiddenLinesOff);
+      case 'T':
+        _tangent = !_tangent;
+        c.note(_tangent ? s.noteTangentLinesOn : s.noteTangentLinesOff);
+      case 'F' || 'TH':
+        c.thirdAngle = !c.thirdAngle;
+      case 'U':
+        c.session.undo();
+        if (--_placed == 0 && name == 'VIEWBASE') _at = null;
+    }
+    return true;
+  }
+
+  @override
+  String keyFor(String name) => name == 'Third' ? 'TH' : super.keyFor(name);
+
+  @override
+  void text(String t) {
+    _askScale = false;
+    if (t.trim().isEmpty) return;
+    final v = parsePlotScale(t);
+    v == null ? c.note(s.noteNotAScale(t.trim())) : _scale = v * _fullSize;
+  }
+
+  /// A bare number is no distance here: views go where they are put.
+  @override
+  bool value(double v) => false;
+
+  // What of a view it is, and where, with the pointer at [p].
+
+  static _Beside _besideAt(Offset d) {
+    // Straight across or up, within an eighth of a turn.
+    const slope = 0.4142;
+    if (d.dy.abs() < slope * d.dx.abs()) {
+      return d.dx > 0 ? .right : .left;
+    }
+    if (d.dx.abs() < slope * d.dy.abs()) {
+      return d.dy > 0 ? .above : .below;
+    }
+    return .corner;
+  }
+
+  /// The view at [p], and where it goes to be in line with the first.
+  (Frame3, Offset) _viewAt(Offset p) {
+    final from = _at;
+    if (from == null) return (_look, p);
+    final d = p - from;
+    final f = _look, side = _besideAt(d);
+    // In the third angle a view shows the side it is on, in the first the
+    // one across.
+    final sign = c.thirdAngle ? 1.0 : -1.0;
+    return switch (side) {
+      .right || .left => () {
+        final z = f.x * (sign * d.dx.sign);
+        return (
+          Frame3(CadVec3.zero, f.y.cross(z), f.y, z),
+          Offset(p.dx, from.dy),
+        );
+      }(),
+      .above || .below => () {
+        final z = f.y * (sign * d.dy.sign);
+        return (
+          Frame3(CadVec3.zero, f.x, z.cross(f.x), z),
+          Offset(from.dx, p.dy),
+        );
+      }(),
+      .corner => () {
+        final z = (f.x * (sign * d.dx.sign) + f.y * (sign * d.dy.sign) + f.z)
+            .normalized();
+        final x = f.y.cross(z).normalized();
+        return (Frame3(CadVec3.zero, x, z.cross(x), z), p);
+      }(),
+    };
+  }
+
+  bool _hides(Frame3 look) =>
+      _hidden ?? [look.z.x, look.z.y, look.z.z].any((n) => n.abs() > 1 - 1e-9);
+
+  ModelView _view(Frame3 look) => ModelView(
+    look: Frame3(_center, look.x, look.y, look.z),
+    shows: _shows,
+    hidden: _hides(look),
+    tangent: _tangent,
+    dashes: _onSheet ? 1 : _dashes,
+  );
+
+  /// In the model nothing says how small a view will be on paper, so dashes
+  /// are as long as they have to be for a sheet it about fills.
+  late final double _dashes = () {
+    final (lo, hi) = piecesBox(_pieces, Frame3.world);
+    final size = (hi - lo).length / unitsPerMm(c.drawing.units);
+    return 1 /
+        plotScales.firstWhere(
+          (v) => v <= 1 && size * v <= 250,
+          orElse: () => plotScales.last,
+        );
+  }();
+
+  final _drawn = <(Object, bool?, bool), List<CadEntity>>{};
+
+  static Object _keyOf(Frame3 f) => [
+    for (final v in [f.x, f.y]) ...[v.x, v.y, v.z],
+  ].map((n) => (n * 1e6).round()).join(' ');
+
+  List<CadEntity> _draw(Frame3 look) =>
+      _drawn[(_keyOf(look), _hidden, _tangent)] ??= _view(look).draw(_pieces);
+
+  // The preview.
+
+  final _ghosts = <(Object, bool?, bool), CadGhost>{};
+
+  /// More triangles than can be drawn while the pointer moves.
+  static const _many = 40000;
+
+  /// The view, or only the long edges when there is a lot of it.
+  CadGhost _ghostOf(Frame3 look) =>
+      _ghosts[(_keyOf(look), _hidden, _tangent)] ??= () {
+        final all = _pieces.fold(0, (n, p) => n + p.mesh.triangleCount);
+        final known = _drawn[(_keyOf(look), _hidden, _tangent)];
+        return CadGhost(
+          _withStyles(c.drawing),
+          known ?? (all > _many ? _sketch(look) : _draw(look)),
+        );
+      }();
+
+  List<CadEntity> _sketch(Frame3 look) {
+    final f = Frame3(_center, look.x, look.y, look.z);
+    final (lo, hi) = piecesBox(_pieces, f);
+    final least = 0.04 * (hi - lo).length;
+    return [
+      for (final p in _pieces)
+        for (final e in p.edges)
+          if (e is StraightEdge && !e.tangent)
+            if ((f.local(e.start), f.local(e.end)) case (final a, final b)
+                when Offset(a.x - b.x, a.y - b.y).distance > least)
+              CadLine(
+                const CadEntityProps(layer: DrawingView.visibleLayer),
+                start: CadVec3(a.x, a.y),
+                end: CadVec3(b.x, b.y),
+              ),
+    ];
+  }
+
+  @override
+  CadGhost? get ghost {
+    final p = c.pointer.value?.point;
+    if (_selecting || _picking || _pieces.isEmpty || p == null) return null;
+    return _ghostOf(_viewAt(p).$1);
+  }
+
+  @override
+  CadMatrix ghostMatrix(Offset cursor, double height) {
+    final at = _viewAt(cursor).$2;
+    return CadMatrix.translation(at.dx, at.dy) *
+        CadMatrix.scale(_scale, _scale, _scale);
+  }
+
+  static CadDefinitions _styles(CadDrawing d, double perMm) {
+    bool lacks(Iterable<String> names, String name) =>
+        !names.any((n) => n.toUpperCase() == name.toUpperCase());
+    final dashes = DrawingView.dashes(perMm);
+    return CadDefinitions(
+      layers: [
+        for (final l in DrawingView.layers)
+          if (lacks(d.layers.keys, l.name)) l,
+      ],
+      linetypes: [if (lacks(d.linetypes.keys, dashes.name)) dashes],
+    );
+  }
+
+  double get _perMm =>
+      (_onSheet ? c.layout!.unitsPerMm : null) ?? unitsPerMm(c.drawing.units);
+
+  CadDrawing _withStyles(CadDrawing d) {
+    final more = _styles(d, _perMm);
+    return CadDrawing(
+      format: d.format,
+      units: d.units,
+      modelUnitsPerMm: d.modelUnitsPerMm,
+      linetypeScale: d.linetypeScale,
+      layers: {...d.layers, for (final l in more.layers) l.name: l},
+      linetypes: {...d.linetypes, for (final l in more.linetypes) l.name: l},
+    );
+  }
+
+  @override
+  void point(Offset p) {
+    if (_askSide) return;
+    if (_picking) {
+      final e = c.entityAt(p);
+      if (e != null) _beside(e);
+      return;
+    }
+    final (look, at) = _viewAt(p);
+    if (_at != null && (p - _at!).distance == 0) return;
+    final d = c.drawing;
+    final define = _styles(d, _perMm);
+    final lines = _draw(look);
+    final label = commandLabel(name, s);
+    if (_flat) {
+      final m =
+          CadMatrix.translation(at.dx, at.dy) *
+          CadMatrix.scale(_scale, _scale, _scale);
+      c.session.change(
+        c.entities,
+        add: [for (final e in lines) transformEntity(e, m)],
+        define: define,
+        label: label,
+      );
+      finish();
+      return;
+    }
+    var i = 1;
+    while (d.block('VIEW$i') != null) {
+      i++;
+    }
+    c.session.change(
+      c.entities,
+      add: [
+        CadInsert(
+          c.newProps,
+          block: 'VIEW$i',
+          position: CadVec3(at.dx, at.dy),
+          scale: CadVec3(_scale, _scale, _scale),
+        ),
+      ],
+      blocks: [
+        CadBlock(
+          'VIEW$i',
+          entities: lines,
+          source: _view(look).source(d.units, uses: [..._uses]).encode(),
+        ),
+      ],
+      define: define,
+      label: label,
+    );
+    _placed++;
+    _at ??= at;
+  }
+
+  @override
+  String? readout(Offset cursor) =>
+      _at == null ? null : formatPlotScale(_scale / _fullSize);
+}

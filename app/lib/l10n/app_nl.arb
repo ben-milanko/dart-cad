@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Geen viewport komt overeen.",
   "viewportsOnLayout": "Open een lay-out om de viewports te zien.",
   "viewportShowAll": "Hele model tonen",
-  "viewportWorkInside": "Erin werken"
+  "viewportWorkInside": "Erin werken",
+  "ribbonViews2d": "2D-aanzichten"
 }

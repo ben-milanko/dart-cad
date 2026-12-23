@@ -221,6 +221,10 @@ final List<RibbonTab> ribbonTabs = [
       (l) => l.assembly,
       _small('ASSEMBLY ASSEMBLYMOVE INTERFERE'),
     ),
+    RibbonGroup('3d.views', (l) => l.ribbonViews2d, [
+      _large('VIEWBASE'),
+      ..._small('VIEWPROJ FLATSHOT'),
+    ]),
     RibbonGroup('3d.scan', (l) => l.ribbonScans, [
       _large('SCANATTACH'),
       _large('SCANALIGN'),
@@ -313,6 +317,10 @@ final List<RibbonTab> ribbonTabs = [
       _large('MVIEW'),
       _large('VIEWPORTS'),
       ..._small('VPSET VPCLIP MSPACE PSPACE'),
+    ]),
+    RibbonGroup('layout.views', (l) => l.ribbonViews2d, [
+      _large('VIEWBASE'),
+      _large('VIEWPROJ'),
     ]),
     RibbonGroup('layout.print', (l) => l.printTitle, [
       _large('PLOT'),

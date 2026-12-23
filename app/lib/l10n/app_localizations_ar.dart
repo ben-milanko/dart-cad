@@ -2157,6 +2157,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ribbonNavigate => 'تنقل';
 
   @override
+  String get ribbonViews2d => 'مساقط ثنائية الأبعاد';
+
+  @override
   String get ribbonViewports => 'إطارات العرض';
 
   @override
