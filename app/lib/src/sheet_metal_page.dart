@@ -9,11 +9,14 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'lasercut.dart';
 import 'part_widgets.dart';
+import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
+import 'sheet_toolbar.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'workshop_drawing.dart';
@@ -31,6 +34,7 @@ class SheetMetalPage extends StatefulWidget {
     required this.onOpen,
     required this.onPlace,
     required this.onDraw,
+    this.tool,
   });
 
   final SheetMetalModel model;
@@ -46,6 +50,9 @@ class SheetMetalPage extends StatefulWidget {
 
   /// Puts a workshop drawing of the part on a new layout.
   final void Function(WorkshopPart, WorkshopOptions) onDraw;
+
+  /// The tool to start with.
+  final SheetTool? tool;
 
   @override
   State<SheetMetalPage> createState() => _SheetMetalPageState();
@@ -69,6 +76,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   void initState() {
     super.initState();
     _attach();
+    if (widget.tool case final tool?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _use(tool);
+      });
+    }
   }
 
   void _attach() {
@@ -76,6 +88,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     _shownFold = _m.fold;
     _m.addListener(_changed);
     _view.addListener(_picked);
+    _highlight();
   }
 
   void _detach() {
@@ -95,7 +108,86 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       _shownFold = _m.fold;
       _view.show(_m.mesh(), edges: _m.edges());
     }
+    _highlight();
     setState(() {});
+  }
+
+  void _highlight() => _view.highlight = _m.outlineOfStep();
+
+  /// The tool that waits for a click on an edge.
+  SheetTool? _tool;
+
+  void _use(SheetTool tool) {
+    if (tool.onEdge) {
+      if (_view.selected case final e?) {
+        _useOn(tool, e);
+      } else {
+        setState(() => _tool = _tool == tool ? null : tool);
+      }
+      return;
+    }
+    setState(() => _tool = null);
+    switch (tool) {
+      case SheetTool.sketch:
+        _editSketch();
+      case SheetTool.corners:
+        _m.closeCorners();
+      case SheetTool.roundHole:
+        _m.addHole(round: true);
+      case SheetTool.rectangularHole:
+        _m.addHole(round: false);
+      case SheetTool.roundStamp:
+        _m.addStamp(round: true);
+      case SheetTool.rectangularStamp:
+        _m.addStamp(round: false);
+      case SheetTool.louvre:
+        _m.addLouvre();
+      case SheetTool.flat:
+        _place();
+      case SheetTool.drawing:
+        _draw();
+      case SheetTool.lasercut:
+        _lasercut();
+      case SheetTool.export:
+        _askExport();
+      // The main window starts one, before this page.
+      case SheetTool.newPart:
+      case SheetTool.flange || SheetTool.hem || SheetTool.jog:
+    }
+  }
+
+  void _useOn(SheetTool tool, SheetEdge e) {
+    _tool = null;
+    switch (tool) {
+      case SheetTool.hem:
+        _m.addHem(e.path, e.edge);
+      case SheetTool.jog:
+        _m.addJog(e.path, e.edge);
+      default:
+        _m.addFlange(e.path, e.edge);
+    }
+    _view.selected = null;
+  }
+
+  Future<void> _askExport() async {
+    final export = await showDialog<VoidCallback>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(_l.sheetExport),
+        children: [
+          for (final (label, run) in [
+            (_l.lasercutMenu, _lasercut),
+            (_l.solidExportStep, _exportStep),
+            (_l.sheetExportStl, _exportStl),
+          ])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, run),
+              child: Text(label),
+            ),
+        ],
+      ),
+    );
+    if (mounted) export?.call();
   }
 
   SheetEdge? _lastPicked;
@@ -105,7 +197,9 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     final e = _view.selected;
     if (e == _lastPicked) return;
     _lastPicked = e;
-    if (e != null) {
+    if (_tool case final tool? when e != null) {
+      _useOn(tool, e);
+    } else if (e != null) {
       // The flange the edge is on, or else the one growing from it.
       final on = e.path.isNotEmpty
           ? e.path
@@ -119,7 +213,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     Future<String?> Function() save, {
     bool part = false,
   }) async {
-    final saving = _m.part;
+    final saving = _m.history;
     setState(() => _problem = null);
     try {
       final name = await save();
@@ -168,6 +262,16 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     ),
   );
 
+  Future<void> _exportStep() => _export(
+    () => exportFile(
+      context,
+      _m.encodeStepFile(widget.name),
+      name: '${widget.name}.step',
+      label: 'STEP',
+      mimeType: 'model/step',
+    ),
+  );
+
   Future<void> _openPart() async {
     if (_m.dirty && !await askDiscard(context) || !mounted) return;
     setState(() => _problem = null);
@@ -207,6 +311,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   /// Edits the sketch of the selected piece on a page of its own.
   Future<void> _editSketch() async {
     final path = _m.selected;
+    final step = _m.step;
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -220,7 +325,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       ),
     );
     // A refusal was shown there.
-    if (mounted && _m.error != null) _m.selected = path;
+    if (mounted && _m.error != null) _m.step = step;
   }
 
   Future<void> _editProfile() => Navigator.push(
@@ -273,8 +378,22 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
         PartMenuItem(Icons.content_cut, l.lasercutMenu, _lasercut),
+        PartMenuItem(Icons.category_outlined, l.solidExportStep, _exportStep),
         PartMenuItem(Icons.view_in_ar, l.sheetExportStl, _exportStl),
       ],
+      toolbar: SheetToolbar(
+        tools: [
+          for (final t in SheetTool.values)
+            if (t != SheetTool.newPart) t,
+        ],
+        active: _tool,
+        disabled: {
+          if (_m.part.corners.every((c) => c.joint.style != CornerStyle.open))
+            SheetTool.corners,
+        },
+        onTool: _use,
+      ),
+      hint: _tool == null ? null : l.sheetClickEdge,
       footer: Row(
         children: [
           Text(l.sheetFlat),
@@ -284,17 +403,16 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
           Text(l.sheetFolded),
         ],
       ),
-      panel: _Panel(_m, _view, _editSketch, _editProfile),
+      panel: _Panel(_m, _editSketch, _editProfile),
     );
   }
 }
 
 /// The part's numbers.
 class _Panel extends StatelessWidget {
-  const _Panel(this.m, this.view, this.onSketch, this.onProfile);
+  const _Panel(this.m, this.onSketch, this.onProfile);
 
   final SheetMetalModel m;
-  final CadPartController view;
   final VoidCallback onSketch, onProfile;
 
   @override
@@ -302,9 +420,6 @@ class _Panel extends StatelessWidget {
     final l = appL10n(context);
     final theme = Theme.of(context);
     final part = m.part;
-    final edge = view.selected;
-    final path = m.selected;
-    final flanges = m.flanges;
     final flat = m.flat;
     final corners = part.corners;
     final number = NumberFormat.decimalPatternDigits(
@@ -350,7 +465,7 @@ class _Panel extends StatelessWidget {
           if (part.profile case final p?) ...[
             header(l.sheetProfile),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: panelInsets(context),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
@@ -366,147 +481,32 @@ class _Panel extends StatelessWidget {
               (v) => m.change((part) => part.withProfile(width: v)),
               key: 'profile',
             ),
-            SwitchListTile(
+            OnOffTile(
               dense: true,
               title: Text(l.sheetProfileFlip),
               value: p.flip,
               onChanged: (v) => m.change((part) => part.withProfile(flip: v)),
             ),
           ],
-          header(l.sheetFlanges),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: edge == null
-                ? Text(
-                    l.sheetPickEdge,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  )
-                : Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () {
-                          m.addFlange(edge.path, edge.edge);
-                          view.selected = null;
-                        },
-                        icon: const Icon(Icons.add),
-                        label: Text(l.sheetAddFlange),
-                      ),
-                      OutlinedButton(
-                        onPressed: () {
-                          m.addHem(edge.path, edge.edge);
-                          view.selected = null;
-                        },
-                        child: Text(l.sheetAddHem),
-                      ),
-                      OutlinedButton(
-                        onPressed: () {
-                          m.addJog(edge.path, edge.edge);
-                          view.selected = null;
-                        },
-                        child: Text(l.sheetAddJog),
-                      ),
-                    ],
-                  ),
-          ),
-          if (corners.any((c) => c.joint.style == CornerStyle.open))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton(
-                  onPressed: m.closeCorners,
-                  child: Text(l.sheetCloseCorners),
-                ),
-              ),
-            ),
-          if (flanges.isNotEmpty)
-            ListTile(
-              dense: true,
-              selected: path.isEmpty,
-              title: Text(l.sheetBase),
-              onTap: () => m.selected = const [],
-            ),
-          for (final (i, (p, f)) in flanges.indexed) ...[
-            ListTile(
-              key: ValueKey('flange $i'),
-              dense: true,
-              contentPadding: EdgeInsetsDirectional.only(
-                start: 16.0 * p.length,
-                end: 16,
-              ),
-              selected: _same(p, path),
-              title: Text(
-                f.jog == null ? l.sheetFlange(i + 1) : l.sheetJog(i + 1),
-              ),
-              subtitle: Text(
-                '${deg(f.angle)} · ${number.format(f.jog ?? f.length)}',
-              ),
-              trailing: _same(p, path)
-                  ? IconButton(
-                      tooltip: l.sheetDeleteFlange,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: m.deleteSelected,
-                    )
-                  : null,
-              onTap: () => m.selected = p,
-            ),
-            if (_same(p, path)) ..._flange(context, corners, field, row),
-          ],
-          header(l.sheetHoles),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: onSketch,
-                  icon: const Icon(Icons.draw_outlined, size: 18),
-                  label: Text(l.sketchEdit),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => m.addHole(round: true),
-                  icon: const Icon(Icons.circle_outlined, size: 18),
-                  label: Text(l.sheetRoundHole),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => m.addHole(round: false),
-                  icon: const Icon(Icons.rectangle_outlined, size: 18),
-                  label: Text(l.sheetRectangularHole),
-                ),
+          header(l.sheetHistory),
+          SheetHistoryList(
+            m,
+            details: (step) => switch (step.shape) {
+              _ when m.wholeGroup => _group(l, step, number, field, row),
+              BaseShape() => [_sketchButton(context, l)],
+              FlangeShape(:final flange) => [
+                ..._flange(context, flange, corners, field, row),
+                if (m.contains(step)) _sketchButton(context, l),
               ],
-            ),
+              HoleShape(:final outline) => _hole(
+                context,
+                HoleSize.of(outline),
+                field,
+              ),
+              FormShape(:final form) => _form(context, form, field, row),
+              UnfoldShape() || OtherShape() => _named(step, number, row),
+            },
           ),
-          for (final (i, h) in m.holes.indexed)
-            ..._hole(context, i, HoleSize.of(h), number, field),
-          header(l.sheetForms),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton(
-                  onPressed: () => m.addStamp(round: true),
-                  child: Text(l.sheetRoundStamp),
-                ),
-                OutlinedButton(
-                  onPressed: () => m.addStamp(round: false),
-                  child: Text(l.sheetRectangularStamp),
-                ),
-                OutlinedButton(
-                  onPressed: m.addLouvre,
-                  child: Text(l.sheetAddLouvre),
-                ),
-              ],
-            ),
-          ),
-          for (final (i, g) in m.forms.indexed)
-            ..._form(context, i, g, number, field, row),
           header(l.sheetFlatPattern),
           row(
             l.sheetFlatSize,
@@ -545,11 +545,7 @@ class _Panel extends StatelessWidget {
                   for (final b in flat.bends)
                     DataRow(
                       cells: [
-                        DataCell(
-                          Text(
-                            '${1 + flanges.indexWhere((f) => _same(f.$1, b.path))}',
-                          ),
-                        ),
+                        DataCell(Text('${m.numberOf(m.stepAt(b.path))}')),
                         DataCell(
                           Text(
                             '${deg(b.angle)} ${b.down ? l.sheetDown : l.sheetUp}',
@@ -576,81 +572,167 @@ class _Panel extends StatelessWidget {
     );
   }
 
-  List<Widget> _hole(
-    BuildContext context,
-    int i,
-    HoleSize h,
+  /// The sizes another program gave a step, to read.
+  static List<Widget> _named(
+    SheetStep step,
     NumberFormat number,
-    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
-  ) {
-    final l = appL10n(context);
-    final on = m.selectedHole == i;
-    final key = ('hole', m.selected.join('.'), i);
-    return [
-      ListTile(
-        key: ValueKey('hole $i'),
-        dense: true,
-        selected: on,
-        title: Text(l.sheetHole(i + 1)),
-        subtitle: Text(
-          h.round
-              ? '⌀${number.format(h.width)}'
-              : '${number.format(h.width)} × ${number.format(h.height)}',
-        ),
-        trailing: on
-            ? IconButton(
-                tooltip: l.sheetDeleteHole,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: m.deleteHole,
-              )
-            : null,
-        onTap: () => m.selectedHole = i,
+    Widget Function(String, Widget) row,
+  ) => [
+    for (final s in step.sizes)
+      row(
+        s.name,
+        Text(switch (s.expression) {
+          null => number.format(s.value),
+          final e => '${number.format(s.value)} ($e)',
+        }),
       ),
-      if (on) ...[
-        field('X', h.x, (v) => m.updateHole(x: v), key: key),
-        field('Y', h.y, (v) => m.updateHole(y: v), key: key),
-        if (h.round)
-          field(
-            l.propDiameter,
-            h.width,
-            (v) => m.updateHole(width: v),
-            key: key,
-          )
-        else if (h.resizable) ...[
-          field(l.sheetWidth, h.width, (v) => m.updateHole(width: v), key: key),
-          field(
-            l.propHeight,
-            h.height,
-            (v) => m.updateHole(height: v),
-            key: key,
-          ),
-        ],
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton(
-              onPressed: m.stampHole,
-              child: Text(l.sheetMakeStamp),
-            ),
-          ),
-        ),
-      ],
-    ];
-  }
+  ];
 
-  /// A stamp or louvre in the list, with its numbers when it is selected.
-  List<Widget> _form(
-    BuildContext context,
-    int i,
-    SheetForm form,
+  /// The sizes that everything in the selected group has in common, to change
+  /// all of them at once, and those that came with [step] to read.
+  List<Widget> _group(
+    AppLocalizations l,
+    SheetStep step,
     NumberFormat format,
     Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
     Widget Function(String, Widget) row,
   ) {
+    final given = _named(step, format, row);
+    final shapes = [for (final s in m.history.run(step.id)) s.shape];
+    final fields = <Widget>[];
+    void number<T>(
+      String label,
+      Iterable<T> all,
+      double Function(T) value,
+      SheetShape Function(SheetShape, double) apply,
+    ) {
+      final v = value(all.first);
+      if (all.any((a) => (value(a) - v).abs() > 1e-6 * (1 + v.abs()))) return;
+      fields.add(
+        field(
+          label,
+          v,
+          (v) => m.updateGroup((s) => apply(s, v)),
+          key: 'group ${step.id}',
+        ),
+      );
+    }
+
+    if (shapes.every((s) => s is FlangeShape)) {
+      final flanges = [for (final s in shapes.cast<FlangeShape>()) s.flange];
+      if (flanges.any((f) => f.jog != null || f.line != null)) return given;
+      SheetShape Function(SheetShape, double) flange(
+        SheetFlange Function(SheetFlange, double) apply,
+      ) =>
+          (s, v) => FlangeShape(apply((s as FlangeShape).flange, v));
+      if (flanges.every((f) => f.measure == flanges.first.measure)) {
+        number(
+          l.propLength,
+          flanges,
+          (f) => f.length,
+          flange((f, v) => f.withLength(v)),
+        );
+      }
+      number(
+        l.propAngle,
+        flanges,
+        (f) => f.angle * 180 / math.pi,
+        flange((f, v) => f.copyWith(angle: v * math.pi / 180)),
+      );
+      number(
+        l.propRadius,
+        flanges,
+        (f) => f.radius ?? m.part.radius,
+        flange((f, v) => f.copyWith(radius: v)),
+      );
+      // They have the same names as those that can be changed.
+      return fields.isEmpty ? given : fields;
+    } else if (shapes.every((s) => s is HoleShape)) {
+      final sizes = [
+        for (final s in shapes.cast<HoleShape>()) HoleSize.of(s.outline),
+      ];
+      SheetShape hole(SheetShape s, {double? width, double? height}) {
+        final outline = (s as HoleShape).outline;
+        return HoleShape(
+          HoleSize.of(outline).apply(outline, width: width, height: height),
+        );
+      }
+
+      if (sizes.every((s) => s.round)) {
+        number(
+          l.propDiameter,
+          sizes,
+          (s) => s.width,
+          (s, v) => hole(s, width: v),
+        );
+      } else if (sizes.every((s) => s.resizable && !s.round)) {
+        number(
+          l.sheetWidth,
+          sizes,
+          (s) => s.width,
+          (s, v) => hole(s, width: v),
+        );
+        number(
+          l.propHeight,
+          sizes,
+          (s) => s.height,
+          (s, v) => hole(s, height: v),
+        );
+      }
+    }
+    return [...fields, ...given];
+  }
+
+  Widget _sketchButton(BuildContext context, AppLocalizations l) => Padding(
+    padding: panelInsets(context),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        onPressed: onSketch,
+        icon: const Icon(Icons.draw_outlined, size: 18),
+        label: Text(l.sketchEdit),
+      ),
+    ),
+  );
+
+  List<Widget> _hole(
+    BuildContext context,
+    HoleSize h,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+  ) {
     final l = appL10n(context);
-    final on = m.selectedForm == i;
-    final key = ('form', m.selected.join('.'), i);
+    final key = m.step.id;
+    return [
+      field('X', h.x, (v) => m.updateHole(x: v), key: key),
+      field('Y', h.y, (v) => m.updateHole(y: v), key: key),
+      if (h.round)
+        field(l.propDiameter, h.width, (v) => m.updateHole(width: v), key: key)
+      else if (h.resizable) ...[
+        field(l.sheetWidth, h.width, (v) => m.updateHole(width: v), key: key),
+        field(l.propHeight, h.height, (v) => m.updateHole(height: v), key: key),
+      ],
+      Padding(
+        padding: panelInsets(context),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            onPressed: m.stampHole,
+            child: Text(l.sheetMakeStamp),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  /// The numbers of a stamp or louvre.
+  List<Widget> _form(
+    BuildContext context,
+    SheetForm form,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    Widget Function(String, Widget) row,
+  ) {
+    final l = appL10n(context);
+    final key = m.step.id;
     Widget number(
       String label,
       double value,
@@ -663,130 +745,106 @@ class _Panel extends StatelessWidget {
     };
     final radius = form.radius ?? m.part.radius;
     return [
-      ListTile(
-        key: ValueKey('form $i'),
-        dense: true,
-        selected: on,
-        title: Text(size == null ? l.sheetLouvre(i + 1) : l.sheetStamp(i + 1)),
-        subtitle: Text(switch (form) {
-          SheetLouvre(:final length, :final width) =>
-            '${format.format(length)} × ${format.format(width)}',
-          _ when size!.round => '⌀${format.format(size.width)}',
-          _ => '${format.format(size.width)} × ${format.format(size.height)}',
-        }),
-        trailing: on
-            ? IconButton(
-                tooltip: l.sheetDeleteForm,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: m.deleteForm,
+      ...switch (form) {
+        SheetStamp() => [
+          for (final (label, value, apply) in [
+            ('X', size!.x, (double v) => size.apply(form.outline, x: v)),
+            ('Y', size.y, (double v) => size.apply(form.outline, y: v)),
+            if (size.round)
+              (
+                l.propDiameter,
+                size.width,
+                (double v) => size.apply(form.outline, width: v),
               )
-            : null,
-        onTap: () => m.selectedForm = i,
-      ),
-      if (on) ...[
-        ...switch (form) {
-          SheetStamp() => [
-            for (final (label, value, apply) in [
-              ('X', size!.x, (double v) => size.apply(form.outline, x: v)),
-              ('Y', size.y, (double v) => size.apply(form.outline, y: v)),
-              if (size.round)
-                (
-                  l.propDiameter,
-                  size.width,
-                  (double v) => size.apply(form.outline, width: v),
-                )
-              else if (size.resizable) ...[
-                (
-                  l.sheetWidth,
-                  size.width,
-                  (double v) => size.apply(form.outline, width: v),
-                ),
-                (
-                  l.propHeight,
-                  size.height,
-                  (double v) => size.apply(form.outline, height: v),
-                ),
-              ],
-            ])
-              number(label, value, (v) => form.copyWith(outline: apply(v))),
-            number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
-            number(
-              l.propAngle,
-              form.angle / degree,
-              (v) => form.copyWith(angle: v * degree),
-            ),
-            number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
-            if (!size.round)
-              number(
-                l.sheetCornerRadius,
-                form.cornerRadius,
-                (v) => form.copyWith(cornerRadius: v),
+            else if (size.resizable) ...[
+              (
+                l.sheetWidth,
+                size.width,
+                (double v) => size.apply(form.outline, width: v),
               ),
-          ],
-          SheetLouvre() => [
-            number('X', form.x, (v) => form.copyWith(x: v)),
-            number('Y', form.y, (v) => form.copyWith(y: v)),
-            number(
-              l.propRotation,
-              form.rotation / degree,
-              (v) => form.copyWith(rotation: v * degree),
-            ),
-            number(l.propLength, form.length, (v) => form.copyWith(length: v)),
-            number(l.sheetWidth, form.width, (v) => form.copyWith(width: v)),
-            number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
-            number(
-              l.propAngle,
-              form.angle / degree,
-              (v) => form.copyWith(angle: v * degree),
-            ),
-            number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+              (
+                l.propHeight,
+                size.height,
+                (double v) => size.apply(form.outline, height: v),
+              ),
+            ],
+          ])
+            number(label, value, (v) => form.copyWith(outline: apply(v))),
+          number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+          number(
+            l.propAngle,
+            form.angle / degree,
+            (v) => form.copyWith(angle: v * degree),
+          ),
+          number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+          if (!size.round)
             number(
               l.sheetCornerRadius,
               form.cornerRadius,
               (v) => form.copyWith(cornerRadius: v),
             ),
+        ],
+        SheetLouvre() => [
+          number('X', form.x, (v) => form.copyWith(x: v)),
+          number('Y', form.y, (v) => form.copyWith(y: v)),
+          number(
+            l.propRotation,
+            form.rotation / degree,
+            (v) => form.copyWith(rotation: v * degree),
+          ),
+          number(l.propLength, form.length, (v) => form.copyWith(length: v)),
+          number(l.sheetWidth, form.width, (v) => form.copyWith(width: v)),
+          number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+          number(
+            l.propAngle,
+            form.angle / degree,
+            (v) => form.copyWith(angle: v * degree),
+          ),
+          number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+          number(
+            l.sheetCornerRadius,
+            form.cornerRadius,
+            (v) => form.copyWith(cornerRadius: v),
+          ),
+        ],
+      },
+      row(
+        l.sheetDirection,
+        FilterDropdown<bool>(
+          value: form.down,
+          choices: [
+            DropdownChoice(false, l.sheetUp),
+            DropdownChoice(true, l.sheetDown),
           ],
-        },
-        row(
-          l.sheetDirection,
-          DropdownButton<bool>(
-            isExpanded: true,
-            isDense: true,
-            underline: const SizedBox.shrink(),
-            value: form.down,
-            items: [
-              DropdownMenuItem(value: false, child: Text(l.sheetUp)),
-              DropdownMenuItem(value: true, child: Text(l.sheetDown)),
-            ],
-            onChanged: (v) => m.updateForm(
-              (_) => switch (form) {
-                SheetStamp() => form.copyWith(down: v),
-                SheetLouvre() => form.copyWith(down: v),
-              },
-            ),
+          onChanged: (v) => m.updateForm(
+            (_) => switch (form) {
+              SheetStamp() => form.copyWith(down: v),
+              SheetLouvre() => form.copyWith(down: v),
+            },
           ),
         ),
-        if (form is SheetStamp)
-          SwitchListTile(
-            dense: true,
-            title: Text(l.sheetOpenBottom),
-            value: form.open,
-            onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
-          ),
-      ],
+      ),
+      if (form is SheetStamp)
+        SwitchListTile(
+          dense: true,
+          title: Text(l.sheetOpenBottom),
+          value: form.open,
+          onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
+        ),
     ];
   }
 
   List<Widget> _flange(
     BuildContext context,
+    SheetFlange f,
     List<SheetCorner> corners,
     Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
     Widget Function(String, Widget) row,
   ) {
     final l = appL10n(context);
+    // Empty while it isn't in the part, and so in no corner.
     final path = m.selected;
-    final f = m.part.flangeAt(path);
-    final key = path.join('.');
+    final key = m.step.id;
     Widget number(
       String label,
       double value,
@@ -800,21 +858,13 @@ class _Panel extends StatelessWidget {
       ValueChanged<T> set,
     ) => row(
       label,
-      DropdownButton<T>(
-        isExpanded: true,
-        isDense: true,
-        underline: const SizedBox.shrink(),
+      FilterDropdown<T>(
         value: value,
-        items: [
+        choices: [
           for (final MapEntry(key: v, value: text) in options.entries)
-            DropdownMenuItem(
-              value: v,
-              child: Text(text, overflow: TextOverflow.ellipsis),
-            ),
+            DropdownChoice(v, text),
         ],
-        onChanged: (v) {
-          if (v != null) set(v);
-        },
+        onChanged: set,
       ),
     );
     Widget choice<T>(
@@ -859,7 +909,7 @@ class _Panel extends StatelessWidget {
     return [
       if (driven)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          padding: panelInsets(context),
           child: Text(
             l.sheetProfileDrives,
             style: Theme.of(context).textTheme.bodySmall,
@@ -964,7 +1014,7 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ],
-      SwitchListTile(
+      OnOffTile(
         dense: true,
         title: Text(l.sheetUnbend),
         value: f.unbent,

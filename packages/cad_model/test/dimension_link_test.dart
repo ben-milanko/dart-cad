@@ -204,4 +204,26 @@ void main() {
       expect(CadDimensionLink(circle, at).point, isNull);
     }
   });
+
+  test('through a viewport the point is on the sheet', () {
+    const v = CadViewport(
+      _p,
+      center: CadVec3(150, 100),
+      width: 200,
+      height: 100,
+      viewCenter: CadVec3(20, 0),
+      viewTarget: CadVec3(5, 5),
+      viewHeight: 200,
+      twist: 0.3,
+    );
+    const line = CadLine(_p, start: CadVec3(1, 2), end: CadVec3(30, 4));
+    const inModel = CadDimensionLink(line, CadLinkPoint.end);
+    final link = inModel.through(v);
+    expect(link.viewport, same(v));
+    final p = link.point!, back = v.toModel(p);
+    expect(back, _near(30, 4));
+    expect((p - v.toSheet(line.start)).length, closeTo(29.07 / 2, 0.01));
+    expect(link.through(null).point, _near(30, 4));
+    expect(v.isPlan, isTrue);
+  });
 }

@@ -562,5 +562,18 @@
   "promptLoftHeight": "حدد ارتفاع المحيط {number} فوق السابق <{distance}>",
   "noteNeedsOutline": "يلزم محيط مغلق: دائرة أو خط متعدد مغلق أو خطوط وأقواس متصلة.",
   "noteSolidFailed": "لا يمكن إنشاء المجسم: {reason}",
-  "noteSeenFromEdge": "أدر العرض قليلاً: مستوى الرسم يظهر من حافته"
+  "commandUnion": "اتحاد",
+  "commandSubtract": "طرح",
+  "commandIntersect": "تقاطع",
+  "helpUnion": "دمج المجسمات في مجسم واحد",
+  "helpSubtract": "طرح مجسمات من أخرى",
+  "helpIntersect": "الإبقاء على الجزء المشترك بين المجسمات فقط",
+  "promptSolidsToCombine": "حدد المجسمات المراد دمجها (Enter عند الانتهاء)",
+  "promptSolidsToCutFrom": "حدد المجسمات المراد الطرح منها (Enter عند الانتهاء)",
+  "promptSolidsToCutAway": "حدد المجسمات المراد طرحها (Enter عند الانتهاء)",
+  "noteNeedsSolids": "لم يتم تحديد عدد كافٍ من المجسمات.",
+  "noteNotSolids": "تم استبعاد: {count}. لا يمكن دمج قطع الصفائح المعدنية أو القطع المعكوسة أو الممدودة أو الكائنات الأخرى.",
+  "noteSeenFromEdge": "أدر العرض قليلاً: مستوى الرسم يظهر من حافته",
+  "showAllLayers": "إظهار كل الطبقات",
+  "hideAllLayers": "إخفاء كل الطبقات"
 }

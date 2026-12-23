@@ -1952,6 +1952,54 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'Gabungan';
+
+  @override
+  String get commandSubtract => 'Pengurangan';
+
+  @override
+  String get commandIntersect => 'Irisan';
+
+  @override
+  String get helpUnion => 'Gabungkan benda padat menjadi satu';
+
+  @override
+  String get helpSubtract => 'Kurangkan benda padat dari yang lain';
+
+  @override
+  String get helpIntersect => 'Sisakan hanya bagian bersama benda padat';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Pilih benda padat yang akan digabungkan (Enter jika selesai)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Pilih benda padat yang akan dipotong (Enter jika selesai)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Pilih benda padat yang akan dikurangkan (Enter jika selesai)';
+
+  @override
+  String get noteNeedsSolids => 'Benda padat yang dipilih tidak cukup.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dilewati: $countString. Part pelat logam, part yang dicerminkan atau diregangkan, dan objek lain tidak dapat digabungkan.';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'Putar tampilan sedikit: bidang gambar terlihat dari tepinya';
+
+  @override
+  String get showAllLayers => 'Tampilkan semua lapisan';
+
+  @override
+  String get hideAllLayers => 'Sembunyikan semua lapisan';
 }

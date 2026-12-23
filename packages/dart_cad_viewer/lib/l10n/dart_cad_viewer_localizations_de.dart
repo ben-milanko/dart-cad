@@ -1967,6 +1967,54 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'Vereinigung';
+
+  @override
+  String get commandSubtract => 'Differenz';
+
+  @override
+  String get commandIntersect => 'Schnittmenge';
+
+  @override
+  String get helpUnion => 'Volumenkörper zu einem verbinden';
+
+  @override
+  String get helpSubtract => 'Volumenkörper von anderen abziehen';
+
+  @override
+  String get helpIntersect => 'Nur behalten, was Volumenkörper gemeinsam haben';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Zu kombinierende Volumenkörper wählen (Eingabe zum Beenden)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Volumenkörper wählen, von denen abgezogen wird (Eingabe zum Beenden)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Abzuziehende Volumenkörper wählen (Eingabe zum Beenden)';
+
+  @override
+  String get noteNeedsSolids => 'Es wurden nicht genug Volumenkörper gewählt.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Ausgelassen: $countString. Blechteile, gespiegelte oder verzerrte Teile und andere Objekte lassen sich nicht kombinieren.';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'Drehen Sie die Ansicht etwas: Die Zeichenebene ist nur von der Kante zu sehen';
+
+  @override
+  String get showAllLayers => 'Alle Layer anzeigen';
+
+  @override
+  String get hideAllLayers => 'Alle Layer ausblenden';
 }

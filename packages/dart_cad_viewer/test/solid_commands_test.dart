@@ -284,4 +284,147 @@ void main() {
       expect(c.entities, hasLength(1));
     });
   });
+
+  group('UNION, SUBTRACT and INTERSECT', () {
+    /// Boxes 10 high, each a part. The first two overlap by half.
+    CadViewController boxes() {
+      final c = _ctl([
+        _square(0, 0, 40),
+        _square(20, 0, 40),
+        _square(65, 0, 10),
+      ]);
+      for (var i = 0; i < 3; i++) {
+        _type(c, ['EXT']);
+        c.select([c.entities[i]]);
+        _type(c, ['', '10']);
+        expect(c.entities.last, isA<CadInsert>());
+      }
+      c.select(c.entities.take(3).toList());
+      c.eraseSelection();
+      return c;
+    }
+
+    double volume(CadViewController c, int i) => PartSource.decode(
+      c.drawing.block((c.entities[i] as CadInsert).block)!.source,
+    )!.solids!.single.volume;
+
+    test('a union takes the place of the first', () {
+      final c = boxes();
+      final first = c.entities.first as CadInsert;
+      final id = partsOf(c.drawing).first.$2.id;
+      _type(c, ['UNI']);
+      expect(c.command!.prompt, startsWith('Select solids to combine'));
+      _type(c, ['ALL', '']);
+      expect(c.command, isNull);
+      expect(c.entities, [same(first)]);
+      expect(c.selection, isEmpty);
+      expect(partsOf(c.drawing).first.$2.id, id);
+      expect(volume(c, 0), closeTo(24000 + 1000, 1));
+      c.undo();
+      expect(c.entities, hasLength(3));
+      expect(volume(c, 0), closeTo(16000, 1e-6));
+      c.redo();
+      expect(c.entities, hasLength(1));
+    });
+
+    test('a subtraction asks twice', () {
+      final c = boxes();
+      final [a, b, _] = c.entities;
+      _type(c, ['SU']);
+      expect(c.command!.prompt, startsWith('Select solids to cut from'));
+      c.select([a]);
+      _type(c, ['']);
+      expect(c.command!.prompt, startsWith('Select solids to cut away'));
+      expect(c.selection, isEmpty);
+      c.select([a]); // what is cut can't be the tool too
+      _type(c, ['']);
+      expect(c.history.last, 'Not enough solids were selected.');
+      c.select([a, b]);
+      _type(c, ['']);
+      expect(c.command, isNull);
+      expect(c.entities, hasLength(2));
+      expect(volume(c, 0), closeTo(8000, 1));
+    });
+
+    test('clicks pick the parts, not the outlines on their edges', () {
+      final c = _ctl([_square(0, 0, 40), _square(40, 0, 40)]);
+      _type(c, ['EXT', 'ALL', '', '10']);
+      expect(c.entities, hasLength(4));
+      _type(c, ['UNI']);
+      _click(c, 0, 20);
+      _click(c, 80, 20);
+      expect(c.selection, everyElement(isA<CadInsert>()));
+      _type(c, ['']);
+      expect(c.entities, hasLength(3));
+    });
+
+    test('an intersection, and one that leaves nothing', () {
+      final c = boxes();
+      final [a, b, far] = c.entities;
+      c.select([a, far]);
+      _type(c, ['IN']);
+      expect(c.history.last, startsWith("The solid can't be made"));
+      expect(c.entities, hasLength(3));
+      expect(c.command!.selecting, isTrue);
+      c.select([a, b]);
+      _type(c, ['']);
+      expect(c.entities, hasLength(2));
+      expect(volume(c, 0), closeTo(8000, 1));
+    });
+
+    test('a part that is placed twice stays where it is not picked', () {
+      final c = boxes();
+      final [a as CadInsert, b, _] = c.entities;
+      final copy = CadInsert(
+        a.props,
+        block: a.block,
+        position: const CadVec3(0, 500),
+      );
+      c.addEntities([copy]);
+      c.select([a, b]);
+      _type(c, ['UNION']);
+      final made = c.entities.first as CadInsert;
+      expect(made.block, isNot(a.block));
+      expect(volume(c, 0), closeTo(24000, 1));
+      expect(volume(c, 2), closeTo(16000, 1e-6));
+      final ids = {
+        for (final i in [made, copy])
+          PartSource.decode(c.drawing.block(i.block)!.source)!.id,
+      };
+      expect(ids, hasLength(2));
+    });
+
+    test('the solids of a single part', () {
+      final c = _ctl([]);
+      SolidFeature box(double x) => SolidFeature(
+        kind: SolidKind.box,
+        sizes: const {
+          SolidSize.length: 10,
+          SolidSize.width: 10,
+          SolidSize.height: 10,
+        },
+        position: CadVec3(x, 0),
+      );
+      final part = PartSource.solids([box(0), box(5)]).block('P')!;
+      c.session.change(
+        c.entities,
+        add: const [
+          CadInsert(_p, block: 'P', position: CadVec3.zero),
+          CadLine(_p, start: CadVec3.zero, end: CadVec3(1, 1)),
+        ],
+        blocks: [part],
+      );
+      c.selectAll();
+      _type(c, ['UNI']);
+      expect(c.history.last, startsWith('Left out: 1. Sheet metal'));
+      expect(c.command, isNull);
+      expect(c.entities, hasLength(2));
+      expect(volume(c, 0), closeTo(1500, 0.1));
+      _type(c, ['UNI', 'ALL', '']);
+      expect(c.history.last, 'Not enough solids were selected.');
+      c.clearSelection();
+      _type(c, ['']);
+      expect(c.command, isNull);
+    });
+  });
 }

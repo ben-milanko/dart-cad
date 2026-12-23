@@ -664,6 +664,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override
+  String get editNeedsText => '먼저 문자를 선택하세요.';
+
+  @override
   String get cut => '잘라내기';
 
   @override
@@ -685,12 +688,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetKFactor => 'K 계수';
 
   @override
-  String get sheetFlanges => '플랜지';
-
-  @override
-  String get sheetPickEdge => '부품의 모서리를 클릭하여 플랜지를 추가하세요.';
-
-  @override
   String get sheetAddFlange => '플랜지 추가';
 
   @override
@@ -701,9 +698,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
     return '플랜지 $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => '플랜지 삭제';
 
   @override
   String get sheetDirection => '방향';
@@ -897,9 +891,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetMeasureTangent => '굽힘 끝';
 
   @override
-  String get sheetHoles => '구멍';
-
-  @override
   String sheetHole(int number) {
     return '구멍 $number';
   }
@@ -909,9 +900,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => '직사각형 구멍';
-
-  @override
-  String get sheetDeleteHole => '구멍 삭제';
 
   @override
   String get sheetWidth => '너비';
@@ -1129,9 +1117,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetJogAdds => '부품에 더하기';
-
-  @override
-  String get sheetForms => '스탬프와 루버';
 
   @override
   String get sheetRoundStamp => '원형 스탬프';
@@ -1707,4 +1692,61 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get turnOffLayer => '끄기';
+
+  @override
+  String get sheetNewPart => '새 부품';
+
+  @override
+  String get sheetHistory => '기록';
+
+  @override
+  String get sheetExport => '내보내기';
+
+  @override
+  String get sheetClickEdge => '부품의 모서리를 클릭하세요.';
+
+  @override
+  String get sheetRename => '이름 바꾸기';
+
+  @override
+  String get sheetRollBack => '여기까지 되돌리기';
+
+  @override
+  String get sheetShowWhole => '전체 부품 표시';
+
+  @override
+  String get sheetLeaveOut => '억제';
+
+  @override
+  String get sheetPutBack => '억제 해제';
+
+  @override
+  String get sheetFeatureMenu => '옵션';
+
+  @override
+  String get sheetOtherStep => '여기서 변경할 수 없음';
+
+  @override
+  String get sheetToolbar => '판금 도구 모음';
+
+  @override
+  String get snapNextPoint => '다음 점의 스냅';
+
+  @override
+  String get copyHistory => '기록 복사';
+
+  @override
+  String get solidFaceAdd => '면에 추가';
+
+  @override
+  String get solidFaceCut => '면에서 잘라내기';
+
+  @override
+  String get solidPickFace => '평평한 면을 클릭하면 그 위에 스케치할 수 있습니다.';
+
+  @override
+  String get solidFaceGone => '스케치한 면이 없어져서 원래 위치에 그대로 있습니다.';
+
+  @override
+  String get solidSketchHint => '닫힌 윤곽선을 하나 이상 그리세요.';
 }

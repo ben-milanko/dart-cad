@@ -5,6 +5,7 @@ export 'l10n/dart_cad_viewer_localizations.dart';
 export 'src/cad_commands.dart';
 export 'src/cad_context_menu.dart';
 export 'src/cad_density.dart';
+export 'src/cad_dialog.dart';
 export 'src/cad_document.dart';
 export 'src/cad_find.dart';
 export 'src/cad_find_bar.dart';

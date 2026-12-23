@@ -1936,6 +1936,54 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'Birleşim';
+
+  @override
+  String get commandSubtract => 'Çıkarma';
+
+  @override
+  String get commandIntersect => 'Kesişim';
+
+  @override
+  String get helpUnion => 'Katıları tek katıda birleştirir';
+
+  @override
+  String get helpSubtract => 'Katıları başka katılardan çıkarır';
+
+  @override
+  String get helpIntersect => 'Yalnızca katıların ortak kısmını bırakır';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Birleştirilecek katıları seçin (bitince Enter)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'İçinden çıkarılacak katıları seçin (bitince Enter)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Çıkarılacak katıları seçin (bitince Enter)';
+
+  @override
+  String get noteNeedsSolids => 'Yeterli sayıda katı seçilmedi.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dışarıda bırakılan: $countString. Sac parçalar, aynalanmış veya esnetilmiş parçalar ve diğer nesneler birleştirilemez.';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor';
+
+  @override
+  String get showAllLayers => 'Tüm katmanları göster';
+
+  @override
+  String get hideAllLayers => 'Tüm katmanları gizle';
 }

@@ -1965,6 +1965,54 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'Vereniging';
+
+  @override
+  String get commandSubtract => 'Aftrekking';
+
+  @override
+  String get commandIntersect => 'Doorsnede';
+
+  @override
+  String get helpUnion => 'Solids tot één samenvoegen';
+
+  @override
+  String get helpSubtract => 'Solids van andere aftrekken';
+
+  @override
+  String get helpIntersect => 'Alleen behouden wat solids gemeen hebben';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Selecteer de solids om te combineren (Enter als u klaar bent)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Selecteer de solids waarvan wordt afgetrokken (Enter als u klaar bent)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Selecteer de solids die worden afgetrokken (Enter als u klaar bent)';
+
+  @override
+  String get noteNeedsSolids => 'Er zijn niet genoeg solids geselecteerd.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Overgeslagen: $countString. Plaatwerk, gespiegelde of uitgerekte onderdelen en andere objecten kunnen niet worden gecombineerd.';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'Draai de weergave iets: het tekenvlak is vanaf de rand te zien';
+
+  @override
+  String get showAllLayers => 'Alle lagen tonen';
+
+  @override
+  String get hideAllLayers => 'Alle lagen verbergen';
 }

@@ -1,0 +1,390 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:cad_solid/cad_solid.dart';
+import 'package:test/test.dart';
+
+SheetMetalPart plate() => SheetMetalPart(
+  outline: rectangleLoop(0, 0, 100, 60),
+  thickness: 2,
+  rule: const KFactorRule(0.4),
+);
+
+String text(SheetMetalPart p) => jsonEncode(p.toJson());
+
+const louvre = SheetLouvre(
+  x: 55,
+  y: 25,
+  length: 40,
+  width: 16,
+  depth: 5,
+  angle: math.pi / 3,
+);
+
+void main() {
+  /// Applies [change] to what [h] makes, checking that the history then
+  /// makes the changed part.
+  SheetHistory edit(
+    SheetHistory h,
+    SheetMetalPart Function(SheetMetalPart) change, {
+    int? count,
+  }) {
+    final before = h.build(count: count);
+    final after = change(before.part);
+    final next = h.edited(before, after, count: count);
+    final added = next.steps.length - h.steps.length;
+    expect(
+      text(next.build(count: count == null ? null : count + added).part),
+      text(after),
+    );
+    return next;
+  }
+
+  final hole = circleLoop(20, 20, 5);
+  const wall = SheetFlange(edge: 1, length: 30);
+
+  /// Base 0, wall 1, hole 2, a lip 3 on the wall, a hole 4 in the wall.
+  SheetHistory bracket() {
+    var h = SheetHistory.of(plate());
+    h = edit(h, (p) => p.addFlange(wall));
+    h = edit(h, (p) => p.addHole(hole));
+    h = edit(
+      h,
+      (p) => p.addFlange(const SheetFlange(edge: 2, length: 15), parent: [0]),
+    );
+    return edit(h, (p) => p.addHole(circleLoop(30, 12, 3), parent: [0]));
+  }
+
+  List<int> ids(SheetHistory h) => [for (final s in h.steps) s.id];
+
+  test('lists a part\'s features, and makes it again', () {
+    final part = bracket().build().part.addForm(louvre);
+    final h = SheetHistory.of(part);
+    expect(
+      [for (final s in h.steps) s.shape.runtimeType],
+      [BaseShape, HoleShape, FormShape, FlangeShape, HoleShape, FlangeShape],
+    );
+    expect([for (final s in h.steps) s.on], [null, 0, 0, 0, 3, 3]);
+    final b = h.build();
+    expect(text(b.part), text(part));
+    expect(b.errors, isEmpty);
+    expect(b.places[5]!.path, [0, 0]);
+    expect(b.places[2], (path: b.places[0]!.path, index: 0));
+    expect(b.pieceAt([0, 0]), 5);
+  });
+
+  test('knows where each feature is', () {
+    final h = bracket();
+    final b = h.build();
+    final [under, over] = b.outline(h.step(2));
+    expect(under.first, under.last);
+    expect(under.every((p) => p.z == 0), isTrue);
+    expect(over.every((p) => p.z == 2), isTrue);
+    // The wall stands at the end of the plate, and lies flat unfolded.
+    expect(b.outline(h.step(4)).first.first.z, greaterThan(10));
+    expect(b.outline(h.step(4), fold: 0).first.first.z, closeTo(0, 1e-9));
+    expect(b.outline(h.step(1)).first, hasLength(5));
+    expect(h.suppress(2, true).build().outline(h.step(2)), isEmpty);
+    final louvred = SheetHistory.of(plate().addForm(louvre));
+    expect(louvred.build().outline(louvred.steps.last), hasLength(2));
+  });
+
+  test('puts what is done to the part in order', () {
+    var h = bracket();
+    expect(ids(h), [0, 1, 2, 3, 4]);
+    expect([for (final s in h.steps) s.on], [null, 0, 0, 1, 1]);
+    // In place.
+    h = edit(h, (p) => p.copyWith(thickness: 1.5));
+    h = edit(h, (p) => p.updateFlange([0, 0], (f) => f.copyWith(length: 20)));
+    h = edit(h, (p) => p.copyWith(holes: [circleLoop(20, 20, 6)]));
+    expect(ids(h), [0, 1, 2, 3, 4]);
+    expect((h.step(3).shape as FlangeShape).flange.length, 20);
+    // Removing.
+    expect(ids(edit(h, (p) => p.copyWith(holes: const []))), [0, 1, 3, 4]);
+    expect(ids(edit(h, (p) => p.removeFlange([0]))), [0, 2]);
+    // One of several, with the others still told apart.
+    h = edit(h, (p) => p.addFlange(const SheetFlange(edge: 3, length: 25)));
+    h = edit(h, (p) => p.removeFlange([0]));
+    expect(ids(h), [0, 2, 5]);
+    // A flange that comes with more on it.
+    h = edit(
+      h,
+      (p) => p.addFlange(
+        SheetFlange(
+          edge: 1,
+          length: 60,
+          holes: [circleLoop(15, 15, 4)],
+          forms: const [louvre],
+          flanges: const [SheetFlange(edge: 2, length: 15)],
+        ),
+      ),
+    );
+    expect([for (final s in h.steps.skip(3)) s.on], [0, 6, 6, 6]);
+  });
+
+  test('a jog takes the steps beyond it along', () {
+    var h = SheetHistory.of(plate());
+    h = edit(h, (p) => p.addHole(circleLoop(90, 30, 3)));
+    h = h.rename(1, ' Cable ');
+    h = edit(h, (p) => p.addHole(hole));
+    h = edit(
+      h,
+      (p) => p.addJog(
+        const SheetFlange(
+          edge: 1,
+          length: 20,
+          jog: 10,
+          position: FlangePosition.materialInside,
+        ),
+      ),
+    );
+    expect(ids(h), [0, 2, 3, 1]);
+    expect(h.steps.last.on, 3);
+    expect(h.steps.last.name, 'Cable');
+  });
+
+  test('leaves out and puts back', () {
+    var h = bracket();
+    final whole = text(h.build().part);
+    h = h.suppress(1, true);
+    final b = h.build();
+    expect(b.part.flanges, isEmpty);
+    expect(b.part.holes, hasLength(1));
+    expect(b.places.keys, unorderedEquals([0, 2]));
+    expect(b.errors, isEmpty);
+    // Still there after an edit.
+    h = edit(h, (p) => p.addHole(circleLoop(50, 40, 4)));
+    expect(ids(h), [0, 1, 2, 3, 4, 5]);
+    h = h.remove(5).suppress(1, false);
+    expect(text(h.build().part), whole);
+  });
+
+  test('goes back to an earlier step, and on from there', () {
+    var h = bracket();
+    expect(h.build(count: 1).part.flanges, isEmpty);
+    expect(h.build(count: 2).part.holes, isEmpty);
+    h = edit(h, (p) => p.addHole(circleLoop(80, 20, 4)), count: 2);
+    expect(ids(h), [0, 1, 5, 2, 3, 4]);
+    expect(h.build().part.holes, hasLength(2));
+  });
+
+  test('moves a step no further than it can go', () {
+    final h = bracket();
+    expect(h.range(0), (0, 0));
+    expect(h.range(1), (1, 2));
+    expect(h.range(2), (1, 4));
+    expect(h.range(3), (2, 4));
+    expect(ids(h.move(3, 0)), [0, 1, 3, 2, 4]);
+    expect(ids(h.move(1, 9)), [0, 2, 1, 3, 4]);
+    expect(ids(h.move(2, 4)), [0, 1, 3, 4, 2]);
+    expect(ids(h.move(0, 3)), ids(h));
+    expect(h.family(1), {1, 3, 4});
+    expect(ids(h.remove(1)), [0, 2]);
+  });
+
+  test('says which steps no longer fit, and makes the rest', () {
+    var h = bracket();
+    // Too short for its bend.
+    h = h.reshape(1, FlangeShape(wall.copyWith(length: 1)));
+    var b = h.build();
+    expect(b.errors.keys, [1]);
+    expect(b.errors[1], isNotEmpty);
+    expect(b.places.keys, unorderedEquals([0, 2]));
+    // An edge that isn't there.
+    h = h.reshape(1, FlangeShape(wall.copyWith(edge: -1)));
+    b = h.build();
+    expect(b.errors[1], 'The edge it was on is gone');
+    h = h.reshape(1, FlangeShape(wall));
+    expect(h.build().errors, isEmpty);
+    // Nothing to stand on.
+    h = h.reshape(0, BaseShape(plate().copyWith(rule: const KFactorRule(-50))));
+    b = h.build();
+    expect(b.errors.keys, contains(1));
+  });
+
+  test('keeps flanges on their lines when the base is drawn again', () {
+    var h = SheetHistory.of(plate());
+    h = edit(h, (p) => p.withSketch(p.sketchAt(const [])));
+    h = edit(h, (p) => p.addFlange(wall));
+    h = edit(h, (p) => p.addFlange(const SheetFlange(edge: 3, length: 30)));
+    h = h.suppress(1, true);
+    final before = h.build().part.sketch!;
+    final base = before.loops().first.curves;
+    // Cut the corner between edges 0 and 1, so that the edges after it get
+    // other numbers.
+    final corner = (before.curve(base[0]) as SketchLine).end;
+    final (after, _) = before.fillet(corner, 5);
+    h = edit(h, (p) => p.withSketch(after));
+    final lines = after.loops().first.curves;
+    expect(
+      (h.step(1).shape as FlangeShape).flange.edge,
+      lines.indexOf(base[1]),
+    );
+    expect(h.suppress(1, false).build().errors, isEmpty);
+    // A line that is gone.
+    final odd = h.reshape(1, FlangeShape(wall.copyWith(edge: 99)));
+    final again = edit(odd, (p) => p.withSketch(before));
+    expect((again.step(1).shape as FlangeShape).flange.edge, -1);
+  });
+
+  test('a profile drives the steps that come from it', () {
+    var s = Sketch.empty;
+    final points = <int>[], lines = <int>[];
+    for (final (x, y) in [
+      (0.0, 40.0),
+      (0.0, 0.0),
+      (100.0, 0.0),
+      (100.0, 30.0),
+      (120.0, 30.0),
+    ]) {
+      final int p;
+      (s, p) = s.addPoint(x, y);
+      points.add(p);
+    }
+    for (var i = 1; i < points.length; i++) {
+      final int l;
+      (s, l) = s.addLine(points[i - 1], points[i]);
+      lines.add(l);
+    }
+    final folded = foldSheet(s, width: 60, thickness: 2);
+    var h = SheetHistory.of(folded);
+    SheetFlange made(SheetHistory h, int id) =>
+        (h.step(id).shape as FlangeShape).flange;
+    expect(h.steps, hasLength(4));
+    expect(text(h.build().part), text(folded));
+
+    // A thicker sheet leaves less of the lines between its bends.
+    final length = made(h, 1).length;
+    h = edit(h, (p) => p.copyWith(thickness: 3).followProfile());
+    expect(h.build().part.profile!.lines, lines.toSet());
+    expect(made(h, 1).length, isNot(length));
+
+    // One left out doesn't lose its line.
+    final whole = text(h.build().part);
+    final left = h.steps.lastWhere((s) => s.shape is FlangeShape).id;
+    h = h.suppress(left, true);
+    expect(h.build().part.flanges, isNotEmpty);
+    expect(h.build().part.profile!.lines, hasLength(4));
+    final out = h.build();
+    expect(
+      () => h.edited(out, out.part.withProfile(width: 80)),
+      throwsA(isA<SheetMetalException>()),
+    );
+    h = edit(h, (p) => p.addHole(circleLoop(50, 30, 4)));
+    h = h.remove(h.steps.last.id).suppress(left, false);
+    expect(text(h.build().part), whole);
+
+    // One deleted does, also with another left out.
+    final other = h.steps.firstWhere(
+      (s) => s.id != left && h.family(s.id).length == 1,
+    );
+    h = h.suppress(other.id, true).remove(left);
+    expect(h.build().errors, isEmpty);
+    h = h.suppress(other.id, false);
+    final b = h.build();
+    expect(b.part.profile!.lines, hasLength(h.steps.length));
+    expect(b.errors, isEmpty);
+    // Flanges that aren't from the profile leave it alone.
+    h = edit(h, (p) => p.addFlange(const SheetFlange(edge: 0, length: 20)));
+    h = h.remove(h.steps.last.id);
+    expect(h.build().part.profile!.lines, hasLength(h.steps.length));
+
+    // Nor does a base that no longer suits the profile stop a deletion.
+    final base = (h.steps.first.shape as BaseShape).part;
+    h = h.reshape(0, BaseShape(base.copyWith(outline: circleLoop(50, 30, 20))));
+    final last = h.steps.lastWhere((s) => s.shape is FlangeShape).id;
+    expect(ids(h.remove(last)), isNot(contains(last)));
+  });
+
+  test('steps in a group go together', () {
+    var h = SheetHistory.of(plate());
+    SheetStep dot(int id, double x) => SheetStep(
+      id: id,
+      on: 0,
+      group: 7,
+      name: 'Vents',
+      shape: HoleShape(circleLoop(x, 40, 3)),
+      sizes: [if (id == 1) const SheetSize('Pitch', 10)],
+    );
+    h = SheetHistory([
+      ...h.steps,
+      dot(1, 20),
+      dot(2, 30),
+      dot(3, 40),
+      SheetStep(id: 4, on: 0, shape: FlangeShape(wall)),
+    ]);
+    expect([for (final s in h.run(2)) s.id], [1, 2, 3]);
+    expect([for (final s in h.run(4)) s.id], [4]);
+    expect(h.range(2), (1, 2));
+    expect(ids(h.move(3, 9)), [0, 4, 1, 2, 3]);
+    expect(ids(h.move(4, 0)), [0, 4, 1, 2, 3]);
+    expect(h.rename(2, 'Slots').run(1).every((s) => s.name == 'Slots'), isTrue);
+    expect(h.suppress(1, true).build().part.holes, hasLength(2));
+    expect(h.suppress(1, true, all: true).build().part.holes, isEmpty);
+    expect(ids(h.remove(2)), [0, 1, 3, 4]);
+    expect(ids(h.remove(2, all: true)), [0, 4]);
+    final back = SheetHistory.fromJson(jsonDecode(jsonEncode(h.toJson())));
+    expect(back.run(1), hasLength(3));
+    expect(back.step(1).sizes.single.name, 'Pitch');
+  });
+
+  test('is saved and read back', () {
+    var h = bracket().rename(1, 'Wall').suppress(2, true);
+    h = edit(h, (p) => p.addForm(louvre));
+    h = SheetHistory([
+      ...h.steps,
+      const SheetStep(
+        id: 9,
+        on: 1,
+        name: 'Stiffener 1',
+        shape: OtherShape('stiffener', data: {'a': 1}),
+        sizes: [
+          SheetSize('Length', 20, expression: 'L/2'),
+          SheetSize('Angle', math.pi),
+        ],
+      ),
+    ]);
+    final json = jsonEncode(h.toJson());
+    final back = SheetHistory.fromJson(jsonDecode(json));
+    expect(jsonEncode(back.toJson()), json);
+    expect(back.steps.last.sizes.first.expression, 'L/2');
+    expect(back.steps.last.isPiece, isFalse);
+    expect(text(back.build().part), text(h.build().part));
+    // Sizes describe what came in, so they go when it changes.
+    expect(back.reshape(9, const HoleShape([])).steps.last.sizes, isEmpty);
+    expect(back.rename(9, 'x').steps.last.sizes, hasLength(2));
+
+    // In a drawing, beside one without a history.
+    expect(PartSource.sheetHistory(h).id, hasLength(32));
+    final source = PartSource.sheetHistory(h, id: 'a');
+    final read = PartSource.decode(source.encode())!;
+    expect(text(read.sheetMetal!), text(h.build().part));
+    expect(read.sheetHistory!.step(1).name, 'Wall');
+    final plain = PartSource.sheetMetal(h.build().part);
+    expect(text(plain.sheetMetal!), text(h.build().part));
+    expect(PartSource.solids(const []).sheetHistory, isNull);
+  });
+
+  test('refuses a damaged history', () {
+    final good = bracket().toJson();
+    Map<String, Object?> broken(void Function(List<Object?>) f) {
+      final m = jsonDecode(jsonEncode(good)) as Map<String, Object?>;
+      f(m['steps'] as List);
+      return m;
+    }
+
+    for (final f in <void Function(List<Object?>)>[
+      (s) => s.clear(),
+      (s) => s.removeAt(0),
+      (s) => s.removeAt(1),
+      (s) => (s[2] as Map)['id'] = 1,
+      (s) => (s[2] as Map)['on'] = 2,
+      (s) => (s[2] as Map)['item'] = 4,
+      (s) => ((s[1] as Map)['item'] as Map)['position'] = 'nowhere',
+      (s) => (s[0] as Map)['suppressed'] = true,
+    ]) {
+      expect(() => SheetHistory.fromJson(broken(f)), throwsFormatException);
+    }
+    expect(() => SheetHistory.fromJson(3), throwsFormatException);
+  });
+}

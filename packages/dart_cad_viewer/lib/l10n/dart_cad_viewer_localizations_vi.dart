@@ -1937,6 +1937,53 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'Hợp';
+
+  @override
+  String get commandSubtract => 'Trừ';
+
+  @override
+  String get commandIntersect => 'Giao';
+
+  @override
+  String get helpUnion => 'Nối các khối thành một';
+
+  @override
+  String get helpSubtract => 'Trừ các khối khỏi khối khác';
+
+  @override
+  String get helpIntersect => 'Chỉ giữ phần chung của các khối';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Chọn các khối cần kết hợp (Enter khi xong)';
+
+  @override
+  String get promptSolidsToCutFrom => 'Chọn các khối bị cắt (Enter khi xong)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Chọn các khối cần trừ đi (Enter khi xong)';
+
+  @override
+  String get noteNeedsSolids => 'Chưa chọn đủ khối.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Đã bỏ qua: $countString. Không thể kết hợp chi tiết kim loại tấm, chi tiết bị lật gương hoặc kéo giãn và các đối tượng khác.';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'Hãy xoay khung nhìn một chút: mặt phẳng vẽ đang được nhìn từ cạnh';
+
+  @override
+  String get showAllLayers => 'Hiện tất cả lớp';
+
+  @override
+  String get hideAllLayers => 'Ẩn tất cả lớp';
 }

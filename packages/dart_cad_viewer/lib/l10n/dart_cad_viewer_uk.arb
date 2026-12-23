@@ -562,5 +562,18 @@
   "promptLoftHeight": "Висота контуру {number} над попереднім <{distance}>",
   "noteNeedsOutline": "Потрібен замкнений контур: коло, замкнена полілінія або відрізки й дуги, що з’єднуються.",
   "noteSolidFailed": "Не вдається створити тіло: {reason}",
-  "noteSeenFromEdge": "Трохи поверніть вид: площину креслення видно з ребра"
+  "commandUnion": "Об’єднання",
+  "commandSubtract": "Віднімання",
+  "commandIntersect": "Перетин",
+  "helpUnion": "З’єднати тіла в одне",
+  "helpSubtract": "Відняти тіла від інших",
+  "helpIntersect": "Залишити лише спільну частину тіл",
+  "promptSolidsToCombine": "Виберіть тіла для поєднання (Enter для завершення)",
+  "promptSolidsToCutFrom": "Виберіть тіла, від яких відняти (Enter для завершення)",
+  "promptSolidsToCutAway": "Виберіть тіла, які відняти (Enter для завершення)",
+  "noteNeedsSolids": "Вибрано замало тіл.",
+  "noteNotSolids": "Пропущено: {count}. Деталі з листового металу, віддзеркалені чи розтягнуті деталі та інші об’єкти не можна поєднувати.",
+  "noteSeenFromEdge": "Трохи поверніть вид: площину креслення видно з ребра",
+  "showAllLayers": "Показати всі шари",
+  "hideAllLayers": "Приховати всі шари"
 }

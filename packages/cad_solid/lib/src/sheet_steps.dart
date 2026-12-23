@@ -4,8 +4,10 @@ import 'package:cad_model/cad_model.dart';
 
 import 'frame.dart';
 import 'profile.dart';
+import 'sheet_history.dart';
 import 'sheet_metal.dart';
 import 'sheet_recognize.dart';
+import 'sheet_trace.dart';
 
 /// What one step of another program's history gave a part found by
 /// [recognizeSheetMetal].
@@ -43,6 +45,14 @@ List<SheetStepMatch> matchSheetHistory(
   double tolerance = 0.02,
 }) {
   final t = part.thickness;
+  final flat = _isFlat(part);
+  final traced = traceBends(
+    part,
+    frame,
+    history,
+    flat: flat,
+    tolerance: tolerance,
+  );
   final cells = _Cells(tolerance);
   final bends = <_Bend>[];
   final holes = <_Hole>[];
@@ -78,24 +88,27 @@ List<SheetStepMatch> matchSheetHistory(
     }
   }
 
-  visit(part.folded(), const []);
+  // The history has an unfolded part as it was before that.
+  visit((flat ? _bentUp(part) : part).folded(), const []);
 
   final flangesOf = [for (final _ in history) <List<int>>[]];
   final holesOf = [for (final _ in history) <(List<int>, int)>[]];
   // The surest signs first, for every step, so that no step takes what
   // belongs to a later one.
-  for (final made in <bool Function(CadFeature step, _Bend bend)>[
-    (step, bend) => step.edges.any((e) => bend.endsWith(e, tolerance)),
+  for (final made in <bool Function(int i, CadFeature step, _Bend bend)>[
+    (_, step, bend) => step.edges.any((e) => bend.endsWith(e, tolerance)),
+    (i, _, bend) =>
+        traced?.bends[i]?.any((b) => _samePath(b.path, bend.path)) ?? false,
     // Closing a corner changes every edge of a bend.
-    (step, bend) =>
+    (_, step, bend) =>
         _same(step.size('Radius'), bend.radius, tolerance) &&
         _same(step.size('Length'), bend.reach, tolerance),
-    (step, bend) => step.edges.any((e) => bend.runsAlong(e, tolerance)),
+    (_, step, bend) => step.edges.any((e) => bend.runsAlong(e, tolerance)),
   ]) {
     for (final (i, step) in history.indexed) {
       if (step.kind != CadFeatureKind.bend) continue;
       bends.removeWhere((bend) {
-        final hit = made(step, bend);
+        final hit = made(i, step, bend);
         if (hit) flangesOf[i].add(bend.path);
         return hit;
       });
@@ -176,8 +189,196 @@ List<SheetStepMatch> matchSheetHistory(
   ];
 }
 
+bool _isFlat(SheetMetalPart part) =>
+    part.flanges.isNotEmpty && part.flanges.every((f) => f.unbent);
+
+/// [part] with none of its flanges unbent.
+SheetMetalPart _bentUp(SheetMetalPart part) {
+  List<SheetFlange> bent(List<SheetFlange> flanges) => [
+    for (final f in flanges)
+      f.copyWith(unbent: false, flanges: bent(f.flanges)),
+  ];
+  return part.copyWith(flanges: bent(part.flanges));
+}
+
+/// The history of [part] with the steps of [history] in their order, by their
+/// names and sizes. See [matchSheetHistory].
+///
+/// A step that unfolds the part is an [UnfoldShape], suppressed when the part
+/// is folded.
+///
+/// Steps that made nothing that can be told apart are kept as an
+/// [OtherShape]. A flange or hole that no step made follows by itself, with
+/// no name. A step comes later than in [history] when the piece it is on
+/// does, which can happen as [part] may start from another piece.
+SheetHistory sheetHistoryFrom(
+  SheetMetalPart part,
+  Frame3 frame,
+  List<CadFeature> history, {
+  double tolerance = 0.02,
+}) {
+  final unfolds =
+      _isFlat(part) && history.any((f) => f.kind == CadFeatureKind.flatten);
+  final plain = SheetHistory.of(unfolds ? _bentUp(part) : part);
+  final base = plain.steps.first.id;
+  final places = plain.build().places;
+  final left = {for (final s in plain.steps.skip(1)) s.id: s};
+  final flanges = {
+    for (final MapEntry(key: id, value: p) in places.entries)
+      if (p.index == null) p.path.join('.'): id,
+  };
+  final holes = {
+    for (final MapEntry(key: id, value: p) in places.entries)
+      if (left[id]?.shape is HoleShape) (p.path.join('.'), p.index): id,
+  };
+
+  final sheet = history
+      .where((f) => f.kind == CadFeatureKind.sheet)
+      .firstOrNull;
+  final waiting = <_Unit>[];
+  for (final m in matchSheetHistory(
+    part,
+    frame,
+    history,
+    tolerance: tolerance,
+  )) {
+    final feature = m.feature;
+    if (feature == null || identical(feature, sheet)) continue;
+    waiting.add(
+      _Unit(feature, [
+        // Pieces before what is on them.
+        for (final id in [
+          for (final path in m.flanges) flanges[path.join('.')]!,
+          for (final (path, i) in m.holes) holes[(path.join('.'), i)]!,
+        ]..sort())
+          left.remove(id)!,
+      ]),
+    );
+  }
+  waiting.addAll([
+    for (final s in left.values) _Unit(null, [s]),
+  ]);
+
+  final steps = <SheetStep>[
+    SheetStep(
+      id: base,
+      shape: plain.steps.first.shape,
+      name: sheet?.name ?? '',
+      sizes: _sizes(sheet),
+    ),
+  ];
+  final made = {base};
+  var next = plain.steps.length;
+  void add(_Unit unit, List<SheetStep> shapes, {bool sizes = true}) {
+    final feature = unit.feature;
+    for (final (i, s) in shapes.indexed) {
+      steps.add(
+        SheetStep(
+          id: s.id,
+          shape: _asTyped(s.shape, feature?.size('Length'), part, tolerance),
+          on: s.on,
+          name: feature?.name ?? '',
+          group: shapes.length > 1 ? shapes.first.id : null,
+          sizes: i == 0 && sizes ? _sizes(feature) : const [],
+        ),
+      );
+      made.add(s.id);
+    }
+  }
+
+  while (waiting.isNotEmpty) {
+    final ready = waiting.indexWhere((u) => u.fits(made).length == u.count);
+    if (ready >= 0) {
+      final unit = waiting.removeAt(ready);
+      if (unit.count > 0) {
+        add(unit, unit.shapes, sizes: !unit.begun);
+      } else if (unit.feature case final feature?) {
+        final unfold =
+            feature.kind == CadFeatureKind.flatten && part.flanges.isNotEmpty;
+        steps.add(
+          SheetStep(
+            id: next++,
+            shape: unfold ? const UnfoldShape() : OtherShape(feature.kind.name),
+            suppressed: unfold && !unfolds,
+            on: base,
+            name: feature.name,
+            sizes: _sizes(feature),
+          ),
+        );
+      }
+    } else {
+      // Two steps each have something on a piece of the other: one of them
+      // has to be in two parts.
+      final unit = waiting.firstWhere((u) => u.fits(made).isNotEmpty);
+      final some = unit.fits(made);
+      add(unit, some, sizes: !unit.begun);
+      unit
+        ..begun = true
+        ..shapes.removeWhere(some.contains);
+    }
+  }
+  return SheetHistory(steps);
+}
+
+/// [shape], measured to the end of the bend if that makes its length the
+/// [typed] one.
+SheetShape _asTyped(
+  SheetShape shape,
+  double? typed,
+  SheetMetalPart part,
+  double tolerance,
+) {
+  if (shape case FlangeShape(:final flange)
+      when flange.outline == null && flange.measure == FlangeLength.outside) {
+    // Up to where the outside faces meet, or to the outermost point.
+    final reach = flange.angle > math.pi / 2 ? 1 : math.tan(flange.angle / 2);
+    final radius = flange.radius ?? part.radius;
+    final flat = flange.length - (radius + part.thickness) * reach;
+    if (_same(typed, flat, tolerance)) {
+      return FlangeShape(
+        flange.copyWith(measure: FlangeLength.tangent, length: typed),
+      );
+    }
+  }
+  return shape;
+}
+
+List<SheetSize> _sizes(CadFeature? feature) => [
+  for (final s in feature?.sizes ?? const <CadFeatureSize>[])
+    SheetSize(
+      s.name,
+      s.value,
+      expression: s.expression.isEmpty ? null : s.expression,
+    ),
+];
+
+/// What one step made, until it is in the history.
+class _Unit {
+  _Unit(this.feature, this.shapes);
+
+  final CadFeature? feature;
+  final List<SheetStep> shapes;
+
+  /// Whether some of what it made is in the history already.
+  bool begun = false;
+
+  int get count => shapes.length;
+
+  /// Those of [shapes] that can follow the pieces in [made].
+  List<SheetStep> fits(Set<int> made) {
+    final pieces = {...made};
+    return [
+      for (final s in shapes)
+        if (pieces.contains(s.on) && pieces.add(s.id)) s,
+    ];
+  }
+}
+
 bool _same(double? a, double b, double tolerance) =>
     a != null && (a - b).abs() <= tolerance;
+
+bool _samePath(List<int> a, List<int> b) =>
+    a.length == b.length && a.indexed.every((e) => b[e.$1] == e.$2);
 
 bool _onLine(CadVec3 p, CadLine line, double tolerance) {
   final along = line.end - line.start;

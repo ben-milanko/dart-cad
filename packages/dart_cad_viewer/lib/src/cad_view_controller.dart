@@ -555,9 +555,17 @@ class CadViewController extends ChangeNotifier {
       return false;
     }
     _inside = next;
-    return change!.added.length == 1 &&
-        identical(next.frozenLayers, v.frozenLayers);
+    if (!identical(next.frozenLayers, v.frozenLayers) ||
+        change!.added.any((e) => !identical(e, next) && !_seesModel(e))) {
+      return false;
+    }
+    if (change.added.length > 1) _rebuildSheet();
+    return true;
   }
+
+  /// Whether [e] is a dimension on a sheet that follows the model.
+  static bool _seesModel(CadEntity e) =>
+      e is CadDimension && e.links.any((l) => l?.viewport != null);
 
   /// Shows [target] with its point [at] under [screen], and selects what is
   /// there.
@@ -749,10 +757,12 @@ class CadViewController extends ChangeNotifier {
   /// own layer isn't locked. A block reference goes by the layer it is on,
   /// not by those of the objects in the block.
   bool isSelectable(CadEntity e) =>
-      _unlocked(e) && _pick.shows(e, isLayerVisible);
+      _isPickable(e) && _pick.shows(e, isLayerVisible);
 
-  bool _unlocked(CadEntity e) =>
-      !isLayerLocked(e.props.layer) && !_hidden.contains(e);
+  bool _isPickable(CadEntity e) =>
+      !isLayerLocked(e.props.layer) &&
+      !_hidden.contains(e) &&
+      (_command?.canPick(e) ?? true);
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
@@ -2202,8 +2212,11 @@ class CadViewController extends ChangeNotifier {
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );
-    // Other viewports show the model too.
-    if (_inside != null && _openable.length > 1) _rebuildSheet();
+    // Other viewports show the model too, and dimensions measure it.
+    if (_inside != null &&
+        (_openable.length > 1 || _sheetEntities.any(_seesModel))) {
+      _rebuildSheet();
+    }
     _listChanged();
     return true;
   }
@@ -2323,7 +2336,7 @@ class CadViewController extends ChangeNotifier {
   double pickRadius = 5;
 
   /// The top-level entity at [world] that can be selected, if any.
-  CadEntity? entityAt(Offset world) => _entityAt(world, _unlocked);
+  CadEntity? entityAt(Offset world) => _entityAt(world, _isPickable);
 
   /// [entityAt] for a point of the view, also while it is turned in space.
   CadEntity? entityOnScreen(Offset screen) =>
@@ -2368,7 +2381,7 @@ class CadViewController extends ChangeNotifier {
         b.dy,
         crossing: crossing,
         include: isLayerVisible,
-        where: _unlocked,
+        where: _isPickable,
       );
 
   List<CadEntity> _selection = [];
@@ -2387,7 +2400,7 @@ class CadViewController extends ChangeNotifier {
     final seen = Set<CadEntity>.identity()..addAll(next);
     for (final e in es) {
       // What draws nothing can't be hidden (a layout's own viewport).
-      final ok = _pick.boundsOf(e) == null ? _unlocked(e) : isSelectable(e);
+      final ok = _pick.boundsOf(e) == null ? _isPickable(e) : isSelectable(e);
       if (ok && seen.add(e)) next.add(e);
     }
     _selection = next;
@@ -2519,7 +2532,7 @@ class CadViewController extends ChangeNotifier {
           crossing: crossing,
           open: !box && !placingPolygon,
         ))
-          if (_unlocked(e)) e,
+          if (_isPickable(e)) e,
       ];
     } else if (from != null) {
       hits = inWindow(toWorld(from), toWorld(to));
@@ -2558,7 +2571,7 @@ class CadViewController extends ChangeNotifier {
       ],
       crossing: crossing,
       include: isLayerVisible,
-      where: _unlocked,
+      where: _isPickable,
     );
   }
 
@@ -2573,12 +2586,12 @@ class CadViewController extends ChangeNotifier {
   List<CadEntity> _onPath(List<Offset> path) {
     final pts = [for (final p in path) (p.dx, p.dy)];
     return _picking == _Pick.fence
-        ? _pick.selectFence(pts, include: isLayerVisible, where: _unlocked)
+        ? _pick.selectFence(pts, include: isLayerVisible, where: _isPickable)
         : _pick.selectPolygon(
             pts,
             crossing: _picking == _Pick.crossingPolygon,
             include: isLayerVisible,
-            where: _unlocked,
+            where: _isPickable,
           );
   }
 
@@ -2741,7 +2754,7 @@ class CadViewController extends ChangeNotifier {
             crossing: _picking != _Pick.windowPolygon,
             open: _picking == _Pick.fence,
           ))
-            if (_unlocked(e)) e,
+            if (_isPickable(e)) e,
         ], false);
         return;
       }
@@ -2851,18 +2864,7 @@ class CadViewController extends ChangeNotifier {
   /// size of the model when both are seen in a viewport and aren't on
   /// objects of the sheet.
   CadDimStyle dimensionStyleFor(CadDimStyle style, CadVec3 a, CadVec3 b) {
-    if (!_onSheet) return style;
-    bool inside(CadViewport v, CadVec3 p) {
-      final r = CadDimensionLink.tolerance(p);
-      return [
-        for (final x in [p.x - r, p.x + r])
-          for (final y in [p.y - r, p.y + r]) viewportHolds(v, x, y),
-      ].every((held) => held);
-    }
-
-    final v = _openable
-        .where((v) => v.scale > 0 && inside(v, a) && inside(v, b))
-        .lastOrNull;
+    final v = _viewportBehind([a, b]);
     if (v == null) return style;
     final onSheet = attachDimension(
       CadDimension(
@@ -2877,6 +2879,41 @@ class CadViewController extends ChangeNotifier {
     return style.withValues({
       CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor) / v.scale,
     });
+  }
+
+  /// The viewport of the sheet that shows all of [points], topmost first.
+  CadViewport? _viewportBehind(Iterable<CadVec3> points) {
+    if (!_onSheet) return null;
+    bool inside(CadViewport v, CadVec3 p) {
+      final r = CadDimensionLink.tolerance(p);
+      return [
+        for (final x in [p.x - r, p.x + r])
+          for (final y in [p.y - r, p.y + r]) viewportHolds(v, x, y),
+      ].every((held) => held);
+    }
+
+    return _openable.where((v) => points.every((p) => inside(v, p))).lastOrNull;
+  }
+
+  /// [e], a new dimension of this space, attached to what it measures, on a
+  /// sheet also to the objects that a viewport shows there.
+  CadDimension attached(CadDimension e) {
+    final d = attachDimension(e, objectsAt(e.points));
+    final measured = linkablePoints(d);
+    if (e.kind == CadDimensionKind.ordinate ||
+        d.links.isNotEmpty && measured.every((i) => d.links[i] != null)) {
+      return d;
+    }
+    final v = _viewportBehind([for (final i in measured) d.points[i]]);
+    if (v == null) return d;
+    final frozen = {for (final l in v.frozenLayers) l.toUpperCase()};
+    return attachThroughViewport(d, v, [
+      for (final o in drawing.modelSpace)
+        if (isLayerVisible(o.props.layer) &&
+            !frozen.contains(o.props.layer.toUpperCase()) &&
+            !_hidden.contains(o))
+          o,
+    ]);
   }
 
   String? _dimStyle;
