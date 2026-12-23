@@ -2008,6 +2008,9 @@ class _ViewerPageState extends State<ViewerPage> {
         const _DrawingKey(LogicalKeyboardKey.keyZ, control: true): _undo,
         const _DrawingKey(LogicalKeyboardKey.keyZ, meta: true, shift: true):
             _redo,
+        const _DrawingKey(LogicalKeyboardKey.keyZ, control: true, shift: true):
+            _redo,
+        const _DrawingKey(LogicalKeyboardKey.keyY, meta: true): _redo,
         const _DrawingKey(LogicalKeyboardKey.keyY, control: true): _redo,
         const _DrawingKey(LogicalKeyboardKey.keyA, meta: true): () =>
             _controller?.selectAll(),
