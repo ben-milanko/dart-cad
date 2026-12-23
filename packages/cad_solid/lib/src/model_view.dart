@@ -120,13 +120,16 @@ List<ModelPiece> _facePieces(List<CadEntity> entities) {
   return mesh.triangleCount == 0 ? const [] : [ModelPiece(mesh)];
 }
 
+/// The layers of [d] that don't show, in upper case.
+Set<String> hiddenLayers(CadDrawing d) => {
+  for (final l in d.layers.values)
+    if (!l.visible || l.frozen) l.name.toUpperCase(),
+};
+
 /// What a view of all of [d] shows: what is in its model space, less what is
-/// hidden or on layers that are.
-List<CadEntity> shownModel(CadDrawing d) {
-  final layers = {
-    for (final l in d.layers.values)
-      if (!l.visible || l.frozen) l.name.toUpperCase(),
-  };
+/// hidden or on layers that are; [layers] says which in place of the drawing.
+List<CadEntity> shownModel(CadDrawing d, {Set<String>? layers}) {
+  layers ??= hiddenLayers(d);
   return [
     for (final e in d.modelSpace)
       if (e.props.visible && !layers.contains(e.props.layer.toUpperCase())) e,
