@@ -675,8 +675,12 @@ class _SceneBuilder {
       same[i] = seen.putIfAbsent(p.points[i], () => i);
     }
     final weighted = <CadVec3>[], unit = <CadVec3>[];
+    // Sides of triangles that aren't to look smooth, as two of [same].
+    final sharp = <int>{};
+    final hidden = p.hiddenEdges, count = p.points.length;
+    int side(int a, int b) => a < b ? a * count + b : b * count + a;
     final around = List.generate(p.points.length, (_) => const <int>[]);
-    for (final f in p.faces) {
+    for (final (at, f) in p.faces.indexed) {
       if (f.any((i) => i < 0 || i >= p.points.length)) continue;
       for (var k = 1; k + 1 < f.length; k++) {
         final a = p.points[f[0]], b = p.points[f[k]], c = p.points[f[k + 1]];
@@ -692,22 +696,52 @@ class _SceneBuilder {
           if (around[s].isEmpty) around[s] = [];
           around[s].add(weighted.length);
         }
+        if (hidden != null) {
+          for (final j in [if (k == 1) 0, k, if (k + 2 == f.length) k + 1]) {
+            if (hidden[at] >> j & 1 != 0) continue;
+            sharp.add(side(same[f[j]], same[f[(j + 1) % f.length]]));
+          }
+        }
         weighted.add(n);
         unit.add(n * (1 / l));
       }
     }
+    // Those of [all], the triangles around the corner [s], that [from] goes
+    // over into without crossing a sharp side.
+    List<int> joined(int from, int s, List<int> all) {
+      if (sharp.isEmpty) return all;
+      final out = [from];
+      for (var i = 0; i < out.length; i++) {
+        for (var k = 0; k < 3; k++) {
+          final o = same[_faces[face0 + out[i] * 3 + k] - base];
+          if (o == s || sharp.contains(side(s, o))) continue;
+          for (final t in all) {
+            if (out.contains(t)) continue;
+            for (var j = 0; j < 3; j++) {
+              if (same[_faces[face0 + t * 3 + j] - base] == o) {
+                out.add(t);
+                break;
+              }
+            }
+          }
+        }
+      }
+      return out;
+    }
+
     for (var i = face0; i < _faces.length; i++) {
-      final own = unit[(i - face0) ~/ 3];
+      final from = (i - face0) ~/ 3, own = unit[from];
+      final s = same[_faces[i] - base];
       var x = 0.0, y = 0.0, z = 0.0;
-      for (final t in around[same[_faces[i] - base]]) {
+      for (final t in joined(from, s, around[s])) {
         final d = unit[t].dot(own);
         // Files don't always go round every face the same way.
         if (d.abs() < _smooth) continue;
         final w = weighted[t];
-        final s = d < 0 ? -1.0 : 1.0;
-        x += w.x * s;
-        y += w.y * s;
-        z += w.z * s;
+        final way = d < 0 ? -1.0 : 1.0;
+        x += w.x * way;
+        y += w.y * way;
+        z += w.z * way;
       }
       final l = math.sqrt(x * x + y * y + z * z);
       _normals
