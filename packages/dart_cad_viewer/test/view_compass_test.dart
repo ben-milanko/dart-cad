@@ -64,8 +64,18 @@ void main() {
     return pressed.single;
   }
 
-  Future<String> ring(WidgetTester t, double right, double up) =>
-      press(t, Offset(right, -up) / math.sqrt(right * right + up * up) * 41);
+  /// On the ring, which is [open] times as high as it is wide.
+  Future<String> ring(
+    WidgetTester t,
+    double right,
+    double up, [
+    double open = 1,
+  ]) {
+    final l = math.sqrt(right * right + up * up) / 41;
+    return press(t, Offset(right / l, -up / l * open));
+  }
+
+  const home = Offset(-38.5, -38.5);
 
   CadSceneController look(OrbitCamera from) =>
       CadSceneController(CadViewController(CadDrawing(modelSpace: [])))
@@ -73,7 +83,8 @@ void main() {
 
   testWidgets('over the plan', (t) async {
     await show(t, null);
-    expect(await press(t, Offset.zero), 'plan');
+    expect(await press(t, home), 'plan');
+    expect(await press(t, Offset.zero), 'top');
     expect(await press(t, const Offset(27, 0)), 'right');
     expect(await press(t, const Offset(-27, 0)), 'left');
     expect(await press(t, const Offset(0, -27)), 'back');
@@ -92,19 +103,23 @@ void main() {
   testWidgets('turned', (t) async {
     // The far corner is at the top of the ring, the near one at the bottom.
     await show(t, look(CadSceneController.southWest));
-    expect(await ring(t, 0, 1), 'NE');
-    expect(await ring(t, 0, -1), 'SW');
-    expect(await ring(t, 1, 0), 'SE');
-    expect(await ring(t, -1, 0), 'NW');
-    expect(await press(t, const Offset(0, -22)), 'top');
-    expect(await press(t, const Offset(0, 22)), 'bottom');
+    // It is tilted as the ground is.
+    final open = 1 / math.sqrt(3);
+    expect(await ring(t, 0.5, 1, open), 'NE');
+    expect(await ring(t, 0.3, -1, open), 'SW');
+    expect(await ring(t, 1, 0, open), 'SE');
+    expect(await ring(t, -1, 0, open), 'NW');
+    expect(await press(t, const Offset(0, -24)), 'top');
+    expect(await press(t, const Offset(0, 20)), 'bottom');
+    expect(await press(t, home), 'plan');
 
     await show(t, look(CadSceneController.front));
     expect(await press(t, const Offset(27, 0)), 'right');
     expect(await press(t, const Offset(0, -27)), 'top');
-    expect(await press(t, Offset.zero), 'plan');
-    expect(await ring(t, 1, 1), 'NE');
-    expect(await ring(t, 1, -1), 'SE');
+    expect(await press(t, Offset.zero), 'front');
+    // From the side it stays open enough to be pressed.
+    expect(await ring(t, 1, 1, 0.3), 'NE');
+    expect(await ring(t, 1, -1, 0.3), 'SE');
 
     // From below, north is down.
     await show(t, look(CadSceneController.bottom));

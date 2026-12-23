@@ -422,14 +422,14 @@ void main() {
     expect(await done, isFalse);
     expect(scene.camera.pitch, closeTo(0.6155, 1e-3));
 
-    // The middle leads back to the plan, though parts are shaded.
-    await t.tapAt(at(0, 0));
+    // The button beside it leads back to the plan, though parts are shaded.
+    await t.tapAt(at(-38.5, -38.5));
     await _draw(t);
     await settle(t);
     expect(_turned, findsNothing);
     // There it shows everything.
     c.lookAt(const Offset(1000, 1000), 30);
-    await t.tapAt(at(0, 0));
+    await t.tapAt(at(-38.5, -38.5));
     await settle(t);
     expect(c.center.dx, closeTo(50, 1));
   });
