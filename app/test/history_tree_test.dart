@@ -448,6 +448,200 @@ void main() {
     expect(edited?.position.x, 300);
   });
 
+  group('pointing at a row lights up', () {
+    late TestGesture mouse;
+
+    Future<CadHighlight?> over(
+      WidgetTester t,
+      CadViewController c,
+      String row,
+    ) async {
+      await mouse.moveTo(t.getCenter(find.text(row).first));
+      await settle(t);
+      return c.highlight.value;
+    }
+
+    (CadVec3, CadVec3) box(Iterable<CadVec3> points) => (
+      points.reduce(
+        (a, b) =>
+            CadVec3(math.min(a.x, b.x), math.min(a.y, b.y), math.min(a.z, b.z)),
+      ),
+      points.reduce(
+        (a, b) =>
+            CadVec3(math.max(a.x, b.x), math.max(a.y, b.y), math.max(a.z, b.z)),
+      ),
+    );
+
+    Future<void> hover(WidgetTester t) async {
+      mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(900, 700));
+      addTearDown(mouse.removePointer);
+    }
+
+    testWidgets('the part, or the step', (t) async {
+      final c = await _show(
+        t,
+        _drawing(
+          blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+          entities: [_place('B', 1000)],
+        ),
+      );
+      await hover(t);
+      final whole = await over(t, c, 'B');
+      var (low, high) = box(whole!.triangles);
+      expect(low.x, closeTo(1000, 0.1));
+      expect(high.z, closeTo(25, 2.1));
+      expect(whole.lines, isNotEmpty);
+      // Nothing is chosen by it.
+      expect(c.selection, isEmpty);
+      expect(c.outlines, isEmpty);
+
+      await _open(t, 'B');
+      final hole = await over(t, c, 'Hole 1');
+      expect(hole!.areas, hasLength(2));
+      (low, high) = box(hole.areas.expand((a) => a));
+      expect(low.x, closeTo(1025, 0.1));
+      expect(high.x, closeTo(1035, 0.1));
+      // Its sides too, and nothing of the plate.
+      (low, high) = box(hole.triangles);
+      expect(low.x, closeTo(1025, 0.1));
+      expect(high.x, closeTo(1035, 0.1));
+
+      final wall = await over(t, c, 'Flange 1');
+      (low, high) = box(wall!.triangles);
+      expect(low.x, greaterThan(1090));
+      expect(high.z, greaterThan(20));
+      final plate = await over(t, c, 'Base');
+      (low, high) = box(plate!.triangles);
+      expect(low.x, closeTo(1000, 0.1));
+      expect(high.z, closeTo(2, 0.1));
+
+      // A size is of its step.
+      await _open(t, 'Flange 1');
+      final size = await over(t, c, 'Length');
+      expect(size!.triangles, hasLength(wall.triangles.length));
+
+      // A part that is hidden isn't there, and lights up when it is back.
+      c.hideObjects(c.drawing.modelSpace);
+      await settle(t);
+      expect(c.highlight.value, isNull);
+      c.showObjects(c.drawing.modelSpace);
+      await settle(t);
+      expect(c.highlight.value, isNotNull);
+
+      await mouse.moveTo(const Offset(900, 700));
+      await settle(t);
+      expect(c.highlight.value, isNull);
+
+      // The list closed under the mouse.
+      await over(t, c, 'B');
+      expect(c.highlight.value, isNotNull);
+      await t.pumpWidget(const SizedBox());
+      expect(c.highlight.value, isNull);
+    });
+
+    testWidgets('all steps of a group, or one, as they change', (t) async {
+      final h = _bracket();
+      final base = h.steps.first.id;
+      SheetStep hole(int id, double x) => SheetStep(
+        id: id,
+        on: base,
+        group: 7,
+        shape: HoleShape([
+          CadPolylineVertex(x - 2, 10, bulge: 1),
+          CadPolylineVertex(x + 2, 10, bulge: 1),
+        ]),
+      );
+      final c = await _show(
+        t,
+        _drawing(
+          blocks: [
+            PartSource.sheetHistory(
+              SheetHistory([...h.steps, hole(50, 50), hole(51, 70)]),
+            ).block('B')!,
+          ],
+          entities: [_place('B')],
+        ),
+      );
+      await hover(t);
+      await _open(t, 'B');
+      final row = find
+          .textContaining('Hole')
+          .evaluate()
+          .map((e) => (e.widget as Text).data!);
+      final all = row.last;
+      expect((await over(t, c, all))!.areas, hasLength(4));
+      await _open(t, all);
+      final one = find
+          .textContaining('Hole')
+          .evaluate()
+          .map((e) => (e.widget as Text).data!);
+      expect((await over(t, c, one.last))!.areas, hasLength(2));
+      // Gone with its row.
+      await _menu(t, one.last, 'Suppress');
+      expect(c.highlight.value, isNull);
+    });
+
+    testWidgets('steps of solids, and blocks with parts', (t) async {
+      const solid = SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          SolidSize.length: 40,
+          SolidSize.width: 30,
+          SolidSize.height: 10,
+        },
+      );
+      final built = solid.build();
+      final c = await _show(
+        t,
+        _drawing(
+          blocks: [
+            PartSource.solids([
+              SolidFeature(
+                kind: SolidKind.subtraction,
+                sizes: const {},
+                parts: [
+                  SolidFeature(
+                    kind: SolidKind.fillet,
+                    sizes: const {SolidSize.radius: 2},
+                    parts: const [solid],
+                    edges: [EdgeMark.of(built, built.edges.first)],
+                  ),
+                  const SolidFeature(
+                    kind: SolidKind.cylinder,
+                    sizes: {SolidSize.radius: 3, SolidSize.height: 20},
+                    position: CadVec3(30, 15, -5),
+                  ),
+                ],
+              ),
+            ]).block('S')!,
+            PartSource.sheetHistory(_bracket()).block('B')!,
+            CadBlock('RACK', entities: [_place('B'), _place('B', 300)]),
+          ],
+          entities: [_place('S'), _place('RACK', 1000)],
+        ),
+      );
+      await hover(t);
+      await _open(t, 'S');
+      final cut = await over(t, c, 'Cylinder 3');
+      var (low, high) = box(cut!.triangles);
+      expect(low.x, closeTo(27, 0.1));
+      expect(high.x, closeTo(33, 0.1));
+      final round = await over(t, c, 'Fillet 2');
+      (low, high) = box(round!.triangles);
+      final size = high - low;
+      expect(
+        [size.x, size.y, size.z].where((d) => d < 2.1),
+        hasLength(2),
+        reason: 'only the rounded edge',
+      );
+      final rack = await over(t, c, 'RACK');
+      (low, high) = box(rack!.triangles);
+      expect(low.x, closeTo(1000, 0.1));
+      expect(high.x, greaterThan(1390));
+    });
+  });
+
   testWidgets('choosing goes both ways', (t) async {
     final c = await _show(t, one());
     await _open(t, 'B');
@@ -575,6 +769,16 @@ void main() {
     expect(kept()[1].history.last.suppressed, isTrue);
     await t.tap(row('Box 1'));
     await settle(t);
+    expect(editing.model!.selected, [0]);
+
+    // Pointing at another lights that up, and the one selected stays so.
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: t.getCenter(row('Box 2')));
+    addTearDown(mouse.removePointer);
+    await settle(t);
+    final lit = c.highlight.value!.triangles;
+    expect(lit.map((p) => p.x).reduce(math.min), closeTo(50, 0.1));
+    expect(editing.isOpen, isTrue);
     expect(editing.model!.selected, [0]);
   });
 
