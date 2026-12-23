@@ -10,6 +10,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
@@ -1834,6 +1835,7 @@ void main() {
       setWindow(t, const Size(1280, 800));
       await t.pumpWidget(
         MaterialApp(
+          builder: (context, child) => NoticeScope(child: child!),
           home: SheetMetalPage(
             model: m,
             name: 'bracket',
