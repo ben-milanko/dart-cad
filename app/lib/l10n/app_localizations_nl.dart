@@ -1526,6 +1526,158 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het profiel bepaalt de lengte en de buiging.';
 
   @override
+  String get assembly => 'Samenstelling';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Onderdeel $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Deze tekening bevat geen 3D-onderdelen.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count onderdelen',
+      one: '1 onderdeel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Selecteren';
+
+  @override
+  String get assemblyDrag => 'Slepen';
+
+  @override
+  String get assemblyFit => 'Passen';
+
+  @override
+  String get assemblySelectHint =>
+      'Klik op onderdelen om ze te selecteren. Houd Shift ingedrukt om er meer toe te voegen.';
+
+  @override
+  String get assemblyDragHint =>
+      'Sleep een onderdeel om het te verschuiven langs het vlak waaraan u het vastpakt.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Klik op een vlak, gat of rand van het onderdeel dat moet bewegen.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Klik op de plek op een ander onderdeel waar het heen moet. $part wordt verplaatst.';
+  }
+
+  @override
+  String get assemblyRefused => 'Dat kan niet samen met de eerdere passingen.';
+
+  @override
+  String get assemblyDistance => 'Afstand ertussen';
+
+  @override
+  String get assemblyFlip => 'Omdraaien';
+
+  @override
+  String get assemblyNoneSelected => 'Geen onderdelen geselecteerd';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count onderdelen geselecteerd',
+      one: '1 onderdeel geselecteerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Verplaatsen';
+
+  @override
+  String get assemblyAngle => 'Hoek';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Draaien om $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Draaien';
+
+  @override
+  String get assemblyCopies => 'Kopieën op een rij';
+
+  @override
+  String get assemblyCount => 'Aantal kopieën';
+
+  @override
+  String get assemblySpacing => 'Tussenafstand';
+
+  @override
+  String get assemblyCopy => 'Kopiëren';
+
+  @override
+  String get assemblyCheck => 'Controleren';
+
+  @override
+  String get assemblyClashes => 'Op botsingen controleren';
+
+  @override
+  String get assemblyNoClash => 'Geen onderdelen overlappen elkaar.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paren onderdelen overlappen',
+      one: '1 paar onderdelen overlapt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count onderdelen hebben gaten in het oppervlak, dus daarvoor is de controle niet zeker.',
+      one: '1 onderdeel heeft gaten in het oppervlak, dus daarvoor is de controle niet zeker.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Minstens $depth diep';
+  }
+
+  @override
+  String get assemblyPartsList => 'Stuklijst';
+
+  @override
+  String get assemblyItem => 'Pos.';
+
+  @override
+  String get assemblyName => 'Naam';
+
+  @override
+  String get assemblyQuantity => 'Aantal';
+
+  @override
+  String get assemblySize => 'Buitenmaten';
+
+  @override
+  String get assemblyCopyList => 'Als tekst kopiëren';
+
+  @override
   String get sheetNewPart => 'Nieuw onderdeel';
 
   @override
