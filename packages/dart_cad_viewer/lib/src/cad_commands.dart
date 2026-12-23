@@ -32,6 +32,7 @@ part 'cad_commands_solid.dart';
 part 'cad_commands_space.dart';
 part 'cad_commands_view.dart';
 part 'cad_commands_viewport.dart';
+part 'cad_commands_xref.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
 
@@ -234,6 +235,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
       'B' || 'BLOCK' || 'BMAKE' => BlockCommand(c),
+      '-XREF' || '-XR' => XrefCommand(c),
       'I' || 'INSERT' || 'DDINSERT' => InsertCommand(c),
       'BE' || 'BEDIT' => BlockEditCommand(c),
       'BC' || 'BCLOSE' => BlockCloseCommand(c),
@@ -369,6 +371,7 @@ const commandHelp = <(String, String, String)>[
   ('DONUT', 'DO', 'Filled ring or disc'),
   ('BLOCK', 'B', 'Make a block of objects, to insert again and again'),
   ('INSERT', 'I', 'Insert a block'),
+  ('-XREF', '-XR', 'Reload, detach or bind a reference by its name'),
   ('BEDIT', 'BE', 'Change a block everywhere it is placed'),
   ('BCLOSE', 'BC', 'Leave the block being edited'),
   ('ATTSYNC', '', 'Give placed blocks the attributes their block has now'),

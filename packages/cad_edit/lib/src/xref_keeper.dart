@@ -17,6 +17,7 @@ class XrefContents {
     this.images = const {},
     this.fonts = const {},
     this.diagnostics = const [],
+    this.files = const {},
   });
 
   final List<CadEntity> entities;
@@ -31,6 +32,41 @@ class XrefContents {
 
   /// What is wrong with it, or missing.
   final List<CadDiagnostic> diagnostics;
+
+  /// The files it was read from, as [CadXrefFiles.locate] gives them: its own
+  /// first, then those that one references. Empty when that isn't known.
+  final Set<String> files;
+
+  XrefContents copyWith({
+    Map<String, Uint8List>? images,
+    Map<String, Uint8List>? fonts,
+  }) => XrefContents(
+    entities,
+    define,
+    units: units,
+    images: images ?? this.images,
+    fonts: fonts ?? this.fonts,
+    diagnostics: diagnostics,
+    files: files,
+  );
+}
+
+/// [files], remembering which were asked for.
+class _Noted extends CadXrefFiles {
+  _Noted(this.files);
+
+  final CadXrefFiles files;
+  final found = <String>{};
+
+  @override
+  String? locate(String path, String? from) {
+    final file = files.locate(path, from);
+    if (file != null) found.add(file);
+    return file;
+  }
+
+  @override
+  CadDrawing? read(String file) => files.read(file);
 }
 
 /// The names in a drawing that decide what is called what when a file is
@@ -65,7 +101,8 @@ class XrefHost {
         own.name: own,
       },
     );
-    final from = attachXrefFiles(scratch, files)[own.name];
+    final noted = _Noted(files);
+    final from = attachXrefFiles(scratch, noted)[own.name];
     problems?.addAll(scratch.diagnostics);
     if (from == null) return null;
     return XrefContents(
@@ -81,6 +118,7 @@ class XrefHost {
       ),
       units: from.units,
       diagnostics: scratch.diagnostics,
+      files: noted.found,
     );
   }
 }
@@ -309,6 +347,27 @@ class XrefKeeper {
     );
     _contents[_keyOf(next)] = contents;
     _session.redefine([next], label: label);
+  }
+
+  /// Saves the xrefs that [paths] has by name with those paths, for the same
+  /// files, as one step.
+  void movePaths(Map<String, String> paths, {String label = 'Reference path'}) {
+    final next = <CadBlock>[];
+    for (final MapEntry(key: name, value: path) in paths.entries) {
+      final b = _drawing.block(name);
+      if (b == null || !b.isXref || b.fromXref || b.xrefPath == path) continue;
+      final moved = CadBlock(
+        b.name,
+        basePoint: b.basePoint,
+        entities: b.entities,
+        isXref: true,
+        isOverlay: b.isOverlay,
+        xrefPath: path,
+      );
+      if (contentsOf(b) case final found?) _contents[_keyOf(moved)] = found;
+      next.add(moved);
+    }
+    _session.redefine(next, label: label);
   }
 
   /// What [drawing] itself says about the layers and so on of the xref
