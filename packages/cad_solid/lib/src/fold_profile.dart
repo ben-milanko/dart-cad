@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 
 import 'bend_rule.dart';
+import 'frame.dart';
 import 'profile.dart';
 import 'sheet_metal.dart';
 import 'sketch.dart';
@@ -257,6 +258,44 @@ extension ProfiledPart on SheetMetalPart {
     return withProfile(sketch: gone.isEmpty ? null : p.sketch.remove(gone));
   }
 
+  /// Where the [profile] is in space: the plane it is drawn in, at the near
+  /// side of the base, with Z towards who looks at it.
+  Frame3 get profileFrame {
+    final p = profile!;
+    final run = _Run(p.sketch, p.base), line = run.lines[run.base];
+    final (dx, dy) = _along(p.sketch, line, run.forward);
+    final l = run.lengths[run.base];
+    // The base starts where the bend before it ends.
+    var before = 0.0;
+    final bend = run.base - 1;
+    if (bend >= 0 && run.radii[bend] == null) {
+      final f = _driven(flanges)[run.lines[bend].id];
+      final outside = run.turns[bend] > 0 != p.flip;
+      before =
+          ((f?.radius ?? radius) + (outside ? thickness : 0)) *
+          math.tan(run.turns[bend].abs() / 2);
+    }
+    final b = CadBounds();
+    for (final v in outline) {
+      b.add(v.x, v.y);
+    }
+    // In the page: along the base, and up from its underside.
+    final along = CadVec3(dx / l, -dy / l), up = CadVec3(dy / l, dx / l);
+    final at = p.sketch.point(run.forward ? line.start : line.end);
+    CadVec3 turned(CadVec3 v) => CadVec3(v.x, 0, v.y);
+    final start = CadVec3(b.minX - before, b.minY, p.flip ? thickness : 0);
+    return this
+        .frameAt(const [])
+        .moveFrame(
+          Frame3(
+            start - turned(along) * at.x - turned(up) * at.y,
+            turned(along),
+            turned(up),
+            const CadVec3(0, -1, 0),
+          ),
+        );
+  }
+
   /// The base made longer and wider, by moving the half of it that is
   /// further along.
   SheetMetalPart _resized(double dx, double dy) {
@@ -384,7 +423,8 @@ class _Run {
         'The line that the base comes from can\'t be removed',
       );
     }
-    if (!chain[at].$2) {
+    forward = chain[at].$2;
+    if (!forward) {
       chain = [for (final (c, forward) in chain.reversed) (c, !forward)];
     }
     if (chain.first.$1 is! SketchLine || chain.last.$1 is! SketchLine) {
@@ -453,6 +493,9 @@ class _Run {
 
   final lines = <SketchLine>[];
   final lengths = <double>[];
+
+  /// Whether the base's line is drawn the way the run goes.
+  late final bool forward;
 
   /// Which of [lines] the base is.
   int base = 0;

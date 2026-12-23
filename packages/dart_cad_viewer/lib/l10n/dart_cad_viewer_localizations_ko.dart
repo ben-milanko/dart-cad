@@ -2079,4 +2079,42 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => '원형';
+
+  @override
+  String get commandScanSlice => '스캔 자르기';
+
+  @override
+  String get helpScanSlice => '3D 스캔을 선, 호, 원으로 자르기';
+
+  @override
+  String get promptScanSlice => '자를 높이에서 스캔을 클릭하거나 높이를 입력하세요';
+
+  @override
+  String get promptScanSliceFrom => '수직 절단이 지나갈 점을 클릭하세요';
+
+  @override
+  String get promptScanSliceTo => '수직 절단의 두 번째 점을 클릭하세요';
+
+  @override
+  String get promptScanThickness => '사용할 점 층의 두께를 입력하거나 Enter를 눌러 자동으로 설정하세요';
+
+  @override
+  String get promptScanCutting => '선과 호를 찾는 중…';
+
+  @override
+  String get keywordUpright => '수직';
+
+  @override
+  String get keywordLevel => '수평';
+
+  @override
+  String get keywordThickness => '두께';
+
+  @override
+  String get noteScanNothingCut => '그곳에서 선을 찾을 수 없습니다. 다른 높이나 위치를 시도하세요.';
+
+  @override
+  String noteScanCut(int count) {
+    return '도면층 Scan slice에 윤곽선 $count개를 그렸습니다';
+  }
 }

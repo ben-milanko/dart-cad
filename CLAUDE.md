@@ -28,8 +28,9 @@ each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
 `cad_graphics` only, and so does `cad_pdf`, plus the `pdf_document`,
 `pdf_graphics` and `pdf_cos` packages from dart-pdf; `cad_solid`, the 3D parts, depends on
 `cad_model` only, is used by `dart_cad_viewer`, and is written without any
-native modelling library; `cad_trace`, photos of flat parts into outlines,
-depends on `cad_model` only; `cad_scan`, which reads 3D scan files and finds what is flat in them, depends
+native modelling library; `cad_trace`, photos of flat parts and loose
+points into lines and arcs, depends on `cad_model` only and is used by
+`dart_cad_viewer`; `cad_scan`, which reads 3D scan files and finds what is flat in them, depends
 on `cad_model` only and is used by `dart_cad_viewer`.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.

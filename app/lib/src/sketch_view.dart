@@ -39,6 +39,7 @@ class SketchView extends StatefulWidget {
     this.ground = const [],
     this.focusNode,
     this.onContextMenu,
+    this.onLook,
   });
 
   final SketchModel model;
@@ -53,6 +54,10 @@ class SketchView extends StatefulWidget {
   /// Right-click, with where it was on screen. When selecting, what it is
   /// on has been selected by then.
   final ValueChanged<Offset>? onContextMenu;
+
+  /// Lets something else show behind the sketch, by being told what is seen:
+  /// the pixels a unit takes, and what is in the middle.
+  final void Function(double scale, double x, double y)? onLook;
 
   @override
   State<SketchView> createState() => SketchViewState();
@@ -116,7 +121,21 @@ class SketchViewState extends State<SketchView> {
       (kind == PointerDeviceKind.touch ? 22 : 10) / _scale;
 
   /// Shows everything, or 100 mm where there is nothing yet.
-  void fit() => setState(_fit);
+  void fit() {
+    setState(_fit);
+    _look();
+  }
+
+  /// Zooms about the middle.
+  void zoom(double by) {
+    setState(() => _zoom(by, _size.center(Offset.zero)));
+    _look();
+  }
+
+  void _look() {
+    final (x, y) = toSketch(_size.center(Offset.zero));
+    widget.onLook?.call(_scale, x, y);
+  }
 
   void _fit() {
     final b = _m.bounds;
@@ -270,6 +289,7 @@ class SketchViewState extends State<SketchView> {
         _lastScale = d.scale;
       }
     });
+    _look();
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent e) {
@@ -298,6 +318,9 @@ class SketchViewState extends State<SketchView> {
           _origin += (box.biggest - _size as Offset) / 2;
           _size = box.biggest;
           if (first && !_size.isEmpty) _fit();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _scale > 0) _look();
+          });
         }
         return Focus(
           focusNode: widget.focusNode,
@@ -318,15 +341,17 @@ class SketchViewState extends State<SketchView> {
                 },
                 onPointerSignal: (e) {
                   if (e is! PointerScrollEvent) return;
-                  GestureBinding.instance.pointerSignalResolver.register(
-                    e,
-                    (_) => setState(
+                  GestureBinding.instance.pointerSignalResolver.register(e, (
+                    _,
+                  ) {
+                    setState(
                       () => _zoom(
                         math.exp(-e.scrollDelta.dy / 400),
                         e.localPosition,
                       ),
-                    ),
-                  );
+                    );
+                    _look();
+                  });
                 },
                 child: RawGestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -574,10 +599,12 @@ class _SketchPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final m = view._m;
     final s = m.sketch;
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = scheme.surfaceContainerLowest,
-    );
+    if (view.widget.onLook == null) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = scheme.surfaceContainerLowest,
+      );
+    }
     Offset at(int p) => view.toScreen(s.point(p).x, s.point(p).y);
     final o = view.toScreen(0, 0);
     final axis = Paint()..color = scheme.outlineVariant;

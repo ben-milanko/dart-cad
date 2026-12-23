@@ -127,6 +127,9 @@ extension on CadSceneRenderer {
     final p = scan.points;
     final scale = math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
     final apart = scan.spacing * scale;
+    // Lines drawn on what was scanned lie in among its points: they go in
+    // front of them.
+    final back = 2 * apart;
     final total = cells.fold(0, (n, c) => n + c.end - c.start);
     final share = total <= most ? 1.0 : most / total;
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
@@ -167,6 +170,7 @@ extension on CadSceneRenderer {
           sy = my + (sy - my) * k;
           sz *= k;
         }
+        sz -= back;
         sx -= shift;
         sy -= shift;
         if (sx <= -size || sy <= -size || sx >= w || sy >= h) continue;
