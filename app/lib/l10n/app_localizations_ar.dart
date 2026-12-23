@@ -1552,4 +1552,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'يحدد المقطع طولها وثنيتها.';
+
+  @override
+  String get editPart => 'تحرير القطعة';
+
+  @override
+  String get turnOffLayer => 'إيقاف';
 }

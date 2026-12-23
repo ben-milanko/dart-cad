@@ -1544,4 +1544,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Le profil fixe sa longueur et son pli.';
+
+  @override
+  String get editPart => 'Modifier la pièce';
+
+  @override
+  String get turnOffLayer => 'Désactiver';
 }

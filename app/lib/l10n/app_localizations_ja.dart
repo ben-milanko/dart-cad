@@ -1510,4 +1510,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => '長さと曲げはプロファイルで決まります。';
+
+  @override
+  String get editPart => '部品を編集';
+
+  @override
+  String get turnOffLayer => '非表示';
 }

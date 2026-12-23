@@ -1521,4 +1521,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'โพรไฟล์กำหนดความยาวและการพับ';
+
+  @override
+  String get editPart => 'แก้ไขชิ้นงาน';
+
+  @override
+  String get turnOffLayer => 'ปิด';
 }

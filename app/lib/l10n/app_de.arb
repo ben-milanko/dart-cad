@@ -431,5 +431,7 @@
   "sheetProfile": "Profil",
   "sheetEditProfile": "Profil bearbeiten",
   "sheetProfileFlip": "Blech auf der anderen Seite der Linie",
-  "sheetProfileDrives": "Das Profil bestimmt Länge und Biegung."
+  "sheetProfileDrives": "Das Profil bestimmt Länge und Biegung.",
+  "editPart": "Teil bearbeiten",
+  "turnOffLayer": "Ausschalten"
 }

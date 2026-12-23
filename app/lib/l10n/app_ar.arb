@@ -431,5 +431,7 @@
   "sheetProfile": "المقطع",
   "sheetEditProfile": "تحرير المقطع",
   "sheetProfileFlip": "الصفيحة على الجانب الآخر من الخط",
-  "sheetProfileDrives": "يحدد المقطع طولها وثنيتها."
+  "sheetProfileDrives": "يحدد المقطع طولها وثنيتها.",
+  "editPart": "تحرير القطعة",
+  "turnOffLayer": "إيقاف"
 }

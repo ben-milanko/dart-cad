@@ -2725,6 +2725,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The profile sets its length and bend.'**
   String get sheetProfileDrives;
+
+  /// Right-click menu on a 3D part: opens the page to change it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit part'**
+  String get editPart;
+
+  /// Right-click menu, under Layer: hides the layers of the selected objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOffLayer;
 }
 
 class _AppLocalizationsDelegate

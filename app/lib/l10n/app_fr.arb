@@ -431,5 +431,7 @@
   "sheetProfile": "Profil",
   "sheetEditProfile": "Modifier le profil",
   "sheetProfileFlip": "Tôle de l'autre côté de la ligne",
-  "sheetProfileDrives": "Le profil fixe sa longueur et son pli."
+  "sheetProfileDrives": "Le profil fixe sa longueur et son pli.",
+  "editPart": "Modifier la pièce",
+  "turnOffLayer": "Désactiver"
 }

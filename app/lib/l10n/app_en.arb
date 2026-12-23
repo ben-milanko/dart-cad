@@ -2013,5 +2013,13 @@
   "sheetProfileDrives": "The profile sets its length and bend.",
   "@sheetProfileDrives": {
     "description": "Shown for a flange whose sizes come from the part's profile"
+  },
+  "editPart": "Edit part",
+  "@editPart": {
+    "description": "Right-click menu on a 3D part: opens the page to change it."
+  },
+  "turnOffLayer": "Turn off",
+  "@turnOffLayer": {
+    "description": "Right-click menu, under Layer: hides the layers of the selected objects."
   }
 }

@@ -1543,4 +1543,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sheetProfileDrives =>
       'O perfil define seu comprimento e sua dobra.';
+
+  @override
+  String get editPart => 'Editar peça';
+
+  @override
+  String get turnOffLayer => 'Desativar';
 }

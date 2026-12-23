@@ -1527,4 +1527,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Biên dạng quyết định chiều dài và góc gấp.';
+
+  @override
+  String get editPart => 'Sửa chi tiết';
+
+  @override
+  String get turnOffLayer => 'Tắt';
 }

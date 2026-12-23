@@ -431,5 +431,7 @@
   "sheetProfile": "Profile",
   "sheetEditProfile": "Edit profile",
   "sheetProfileFlip": "Sheet on the other side of the line",
-  "sheetProfileDrives": "The profile sets its length and bend."
+  "sheetProfileDrives": "The profile sets its length and bend.",
+  "editPart": "Edit part",
+  "turnOffLayer": "Turn off"
 }

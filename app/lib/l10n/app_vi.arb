@@ -431,5 +431,7 @@
   "sheetProfile": "Biên dạng",
   "sheetEditProfile": "Sửa biên dạng",
   "sheetProfileFlip": "Tấm ở phía bên kia đường",
-  "sheetProfileDrives": "Biên dạng quyết định chiều dài và góc gấp."
+  "sheetProfileDrives": "Biên dạng quyết định chiều dài và góc gấp.",
+  "editPart": "Sửa chi tiết",
+  "turnOffLayer": "Tắt"
 }

@@ -431,5 +431,7 @@
   "sheetProfile": "प्रोफ़ाइल",
   "sheetEditProfile": "प्रोफ़ाइल संपादित करें",
   "sheetProfileFlip": "शीट रेखा के दूसरी ओर",
-  "sheetProfileDrives": "इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।"
+  "sheetProfileDrives": "इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।",
+  "editPart": "पुर्ज़ा संपादित करें",
+  "turnOffLayer": "बंद करें"
 }

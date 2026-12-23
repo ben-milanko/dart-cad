@@ -431,5 +431,7 @@
   "sheetProfile": "Perfil",
   "sheetEditProfile": "Editar perfil",
   "sheetProfileFlip": "Chapa al otro lado de la línea",
-  "sheetProfileDrives": "El perfil determina su longitud y su pliegue."
+  "sheetProfileDrives": "El perfil determina su longitud y su pliegue.",
+  "editPart": "Editar pieza",
+  "turnOffLayer": "Desactivar"
 }

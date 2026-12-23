@@ -1512,4 +1512,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => '길이와 굽힘은 프로파일이 정합니다.';
+
+  @override
+  String get editPart => '부품 편집';
+
+  @override
+  String get turnOffLayer => '끄기';
 }

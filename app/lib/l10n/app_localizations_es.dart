@@ -1542,4 +1542,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sheetProfileDrives =>
       'El perfil determina su longitud y su pliegue.';
+
+  @override
+  String get editPart => 'Editar pieza';
+
+  @override
+  String get turnOffLayer => 'Desactivar';
 }
