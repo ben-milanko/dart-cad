@@ -211,7 +211,6 @@
   "sheetViewFront": "Trước",
   "sheetViewRight": "Phải",
   "sheetOpenPart": "Mở chi tiết…",
-  "sheetSavePart": "Lưu chi tiết…",
   "sheetPlaceFlat": "Đặt hình trải phẳng vào bản vẽ",
   "sheetExportStl": "Xuất chi tiết đã gấp (STL)…",
   "sheetPartFileType": "Chi tiết kim loại tấm",
@@ -278,7 +277,6 @@
   "solidVolume": "Thể tích",
   "solidDelete": "Xóa khối",
   "solidOpen": "Mở khối đặc…",
-  "solidSave": "Lưu khối đặc…",
   "solidExportStep": "Xuất STEP…",
   "solidExportStl": "Xuất STL…",
   "solidNeedsOutline": "Trước tiên hãy chọn một đường bao kín.",
@@ -497,5 +495,7 @@
   "solidSketchHint": "Vẽ một hoặc nhiều đường bao kín.",
   "sheetAddBend": "Thêm nếp uốn",
   "sheetBend": "Nếp uốn {number}",
-  "sheetFromEdge": "Khoảng cách từ cạnh"
+  "sheetFromEdge": "Khoảng cách từ cạnh",
+  "partFinishTip": "Đưa chi tiết vào bản vẽ và quay lại",
+  "partSaveFile": "Lưu vào tệp chi tiết…"
 }

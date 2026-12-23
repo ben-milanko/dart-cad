@@ -805,9 +805,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetOpenPart => 'Teil öffnen…';
 
   @override
-  String get sheetSavePart => 'Teil speichern…';
-
-  @override
   String get sheetPlaceFlat => 'Abwicklung in Zeichnung einfügen';
 
   @override
@@ -1015,9 +1012,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidOpen => 'Volumenkörper öffnen…';
-
-  @override
-  String get solidSave => 'Volumenkörper speichern…';
 
   @override
   String get solidExportStep => 'STEP exportieren…';
@@ -1809,4 +1803,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Abstand von der Kante';
+
+  @override
+  String get partFinishTip =>
+      'Teil in die Zeichnung übernehmen und zurückgehen';
+
+  @override
+  String get partSaveFile => 'In einer Teiledatei speichern…';
 }

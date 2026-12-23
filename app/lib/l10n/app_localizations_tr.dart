@@ -800,9 +800,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetOpenPart => 'Parça aç…';
 
   @override
-  String get sheetSavePart => 'Parçayı kaydet…';
-
-  @override
   String get sheetPlaceFlat => 'Açınımı çizime yerleştir';
 
   @override
@@ -1010,9 +1007,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidOpen => 'Katıları aç…';
-
-  @override
-  String get solidSave => 'Katıları kaydet…';
 
   @override
   String get solidExportStep => 'STEP dışa aktar…';
@@ -1797,4 +1791,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Kenardan uzaklık';
+
+  @override
+  String get partFinishTip => 'Parçayı çizime koy ve geri dön';
+
+  @override
+  String get partSaveFile => 'Parça dosyasına kaydet…';
 }

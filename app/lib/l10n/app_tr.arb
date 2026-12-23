@@ -211,7 +211,6 @@
   "sheetViewFront": "Ön",
   "sheetViewRight": "Sağ",
   "sheetOpenPart": "Parça aç…",
-  "sheetSavePart": "Parçayı kaydet…",
   "sheetPlaceFlat": "Açınımı çizime yerleştir",
   "sheetExportStl": "Bükülmüş parçayı dışa aktar (STL)…",
   "sheetPartFileType": "Sac metal parçalar",
@@ -278,7 +277,6 @@
   "solidVolume": "Hacim",
   "solidDelete": "Katıyı sil",
   "solidOpen": "Katıları aç…",
-  "solidSave": "Katıları kaydet…",
   "solidExportStep": "STEP dışa aktar…",
   "solidExportStl": "STL dışa aktar…",
   "solidNeedsOutline": "Önce kapalı bir kontur seçin.",
@@ -497,5 +495,7 @@
   "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin.",
   "sheetAddBend": "Büküm ekle",
   "sheetBend": "Büküm {number}",
-  "sheetFromEdge": "Kenardan uzaklık"
+  "sheetFromEdge": "Kenardan uzaklık",
+  "partFinishTip": "Parçayı çizime koy ve geri dön",
+  "partSaveFile": "Parça dosyasına kaydet…"
 }

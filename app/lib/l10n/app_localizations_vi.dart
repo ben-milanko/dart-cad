@@ -794,9 +794,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetOpenPart => 'Mở chi tiết…';
 
   @override
-  String get sheetSavePart => 'Lưu chi tiết…';
-
-  @override
   String get sheetPlaceFlat => 'Đặt hình trải phẳng vào bản vẽ';
 
   @override
@@ -1004,9 +1001,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidOpen => 'Mở khối đặc…';
-
-  @override
-  String get solidSave => 'Lưu khối đặc…';
 
   @override
   String get solidExportStep => 'Xuất STEP…';
@@ -1781,4 +1775,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Khoảng cách từ cạnh';
+
+  @override
+  String get partFinishTip => 'Đưa chi tiết vào bản vẽ và quay lại';
+
+  @override
+  String get partSaveFile => 'Lưu vào tệp chi tiết…';
 }

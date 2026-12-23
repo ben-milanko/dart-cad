@@ -211,7 +211,6 @@
   "sheetViewFront": "Front",
   "sheetViewRight": "Right",
   "sheetOpenPart": "Open part…",
-  "sheetSavePart": "Save part…",
   "sheetPlaceFlat": "Place flat pattern in drawing",
   "sheetExportStl": "Export folded part (STL)…",
   "sheetPartFileType": "Sheet metal parts",
@@ -278,7 +277,6 @@
   "solidVolume": "Volume",
   "solidDelete": "Delete solid",
   "solidOpen": "Open solids…",
-  "solidSave": "Save solids…",
   "solidExportStep": "Export STEP…",
   "solidExportStl": "Export STL…",
   "solidNeedsOutline": "Select a closed outline first.",
@@ -497,5 +495,7 @@
   "solidSketchHint": "Draw one or more closed outlines.",
   "sheetAddBend": "Add bend",
   "sheetBend": "Bend {number}",
-  "sheetFromEdge": "Distance from edge"
+  "sheetFromEdge": "Distance from edge",
+  "partFinishTip": "Put the part in the drawing and go back",
+  "partSaveFile": "Save to a part file…"
 }
