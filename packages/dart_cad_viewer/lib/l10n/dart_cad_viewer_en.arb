@@ -2821,5 +2821,58 @@
   "keywordPolar": "Polar",
   "@keywordPolar": {
     "description": "Command option (3DARRAY): copies round an axis."
+  },
+  "commandScanSlice": "Slice scan",
+  "@commandScanSlice": {
+    "description": "Undo label for SCANSLICE, which draws what a plane cuts a 3D scan in"
+  },
+  "helpScanSlice": "Cut a 3D scan into lines, arcs and circles",
+  "@helpScanSlice": {
+    "description": "Description of the SCANSLICE command in the command list"
+  },
+  "promptScanSlice": "Click the scan at the height to cut it, or type the height",
+  "@promptScanSlice": {
+    "description": "SCANSLICE prompt: a level cut"
+  },
+  "promptScanSliceFrom": "Click a point the upright cut goes through",
+  "@promptScanSliceFrom": {
+    "description": "SCANSLICE prompt: first point of a vertical cut"
+  },
+  "promptScanSliceTo": "Click a second point for the upright cut",
+  "@promptScanSliceTo": {
+    "description": "SCANSLICE prompt: second point of a vertical cut"
+  },
+  "promptScanThickness": "Type how thick a slice of points to use, or press Enter for automatic",
+  "@promptScanThickness": {
+    "description": "SCANSLICE prompt, for a scan made of points only"
+  },
+  "promptScanCutting": "Finding lines and arcs…",
+  "@promptScanCutting": {
+    "description": "SCANSLICE prompt while it works"
+  },
+  "keywordUpright": "Upright",
+  "@keywordUpright": {
+    "description": "Command option label (SCANSLICE): a vertical cut. The English first letter U still selects it."
+  },
+  "keywordLevel": "Level",
+  "@keywordLevel": {
+    "description": "Command option label (SCANSLICE): a horizontal cut. The English first letter L still selects it."
+  },
+  "keywordThickness": "Thickness",
+  "@keywordThickness": {
+    "description": "Command option label (SCANSLICE): how thick a slice of points counts. The English first letter T still selects it."
+  },
+  "noteScanNothingCut": "No lines found there. Try another height or place.",
+  "@noteScanNothingCut": {
+    "description": "Command line note after SCANSLICE found nothing to draw"
+  },
+  "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice",
+  "@noteScanCut": {
+    "description": "Command line note after SCANSLICE. Scan slice is the name of a layer and stays English.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

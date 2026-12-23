@@ -626,5 +626,17 @@
   "keywordZaxis": "Z अक्ष",
   "keywordFree": "मुक्त",
   "keywordView": "दृश्य",
-  "keywordPolar": "ध्रुवीय"
+  "keywordPolar": "ध्रुवीय",
+  "commandScanSlice": "स्कैन काटें",
+  "helpScanSlice": "3D स्कैन को रेखाओं, चापों और वृत्तों में काटें",
+  "promptScanSlice": "जिस ऊँचाई पर काटना है वहाँ स्कैन क्लिक करें, या ऊँचाई टाइप करें",
+  "promptScanSliceFrom": "वह बिंदु क्लिक करें जिससे खड़ा कट गुज़रे",
+  "promptScanSliceTo": "खड़े कट के लिए दूसरा बिंदु क्लिक करें",
+  "promptScanThickness": "बिंदुओं की परत की मोटाई टाइप करें, या स्वचालित के लिए Enter दबाएँ",
+  "promptScanCutting": "रेखाएँ और चाप खोजे जा रहे हैं…",
+  "keywordUpright": "खड़ा",
+  "keywordLevel": "समतल",
+  "keywordThickness": "मोटाई",
+  "noteScanNothingCut": "वहाँ कोई रेखा नहीं मिली। कोई और ऊँचाई या जगह आज़माएँ।",
+  "noteScanCut": "लेयर Scan slice पर {count} रूपरेखाएँ बनाई गईं"
 }

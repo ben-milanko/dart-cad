@@ -8,6 +8,7 @@ export 'src/paper.dart' show findPaper, snapToPaper, straighten;
 export 'src/photo.dart' show Photo, focalLength35;
 export 'src/outline_fit.dart'
     show FittedOutline, FittedPart, OutlineFitOptions, fitOutlines;
+export 'src/run_fit.dart' show FittedRun, RunFitOptions, fitRuns;
 export 'src/solve.dart' show Pt;
 export 'src/stroke_trace.dart'
     show Stroke, StrokeOptions, StrokeTrace, traceStrokes;

@@ -26,7 +26,7 @@ abstract interface class TabWindow {
   bool isOnly(DocumentTab tab);
 
   /// Lets go of [tab], for another window to show. False when it can't: it
-  /// is still being opened, or was closed.
+  /// is still being opened, has a sketch that can't be finished, or was closed.
   bool release(DocumentTab tab);
 
   /// Shows a tab another window let go of, at [index] or after the others.

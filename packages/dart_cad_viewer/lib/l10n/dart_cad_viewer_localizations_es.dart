@@ -2193,4 +2193,54 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polar';
+
+  @override
+  String get commandScanSlice => 'Cortar escaneo';
+
+  @override
+  String get helpScanSlice =>
+      'Cortar un escaneo 3D en líneas, arcos y círculos';
+
+  @override
+  String get promptScanSlice =>
+      'Haga clic en el escaneo a la altura del corte, o escriba la altura';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Haga clic en un punto por el que pase el corte vertical';
+
+  @override
+  String get promptScanSliceTo =>
+      'Haga clic en un segundo punto para el corte vertical';
+
+  @override
+  String get promptScanThickness =>
+      'Escriba el grosor de la capa de puntos, o pulse Intro para automático';
+
+  @override
+  String get promptScanCutting => 'Buscando líneas y arcos…';
+
+  @override
+  String get keywordUpright => 'Vertical';
+
+  @override
+  String get keywordLevel => 'Horizontal';
+
+  @override
+  String get keywordThickness => 'Grosor';
+
+  @override
+  String get noteScanNothingCut =>
+      'No se encontraron líneas ahí. Pruebe con otra altura o lugar.';
+
+  @override
+  String noteScanCut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contornos dibujados',
+      one: '1 contorno dibujado',
+    );
+    return '$_temp0 en la capa Scan slice';
+  }
 }

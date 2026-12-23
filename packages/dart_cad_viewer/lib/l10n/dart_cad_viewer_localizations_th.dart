@@ -2114,4 +2114,43 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'เชิงขั้ว';
+
+  @override
+  String get commandScanSlice => 'ตัดสแกน';
+
+  @override
+  String get helpScanSlice => 'ตัดสแกน 3 มิติเป็นเส้น ส่วนโค้ง และวงกลม';
+
+  @override
+  String get promptScanSlice => 'คลิกสแกนที่ความสูงที่จะตัด หรือพิมพ์ความสูง';
+
+  @override
+  String get promptScanSliceFrom => 'คลิกจุดที่แนวตัดตั้งผ่าน';
+
+  @override
+  String get promptScanSliceTo => 'คลิกจุดที่สองของแนวตัดตั้ง';
+
+  @override
+  String get promptScanThickness =>
+      'พิมพ์ความหนาของชั้นจุด หรือกด Enter เพื่อใช้ค่าอัตโนมัติ';
+
+  @override
+  String get promptScanCutting => 'กำลังหาเส้นและส่วนโค้ง…';
+
+  @override
+  String get keywordUpright => 'แนวตั้ง';
+
+  @override
+  String get keywordLevel => 'แนวราบ';
+
+  @override
+  String get keywordThickness => 'ความหนา';
+
+  @override
+  String get noteScanNothingCut => 'ไม่พบเส้นตรงนั้น ลองความสูงหรือตำแหน่งอื่น';
+
+  @override
+  String noteScanCut(int count) {
+    return 'วาดเส้นขอบ $count เส้นบนเลเยอร์ Scan slice';
+  }
 }
