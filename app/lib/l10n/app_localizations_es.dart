@@ -1770,4 +1770,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get assemblyFits => 'Encajes';
+
+  @override
+  String get assemblyRemoveFit => 'Quitar encaje';
+
+  @override
+  String get assemblyFixed => 'Fija en su sitio';
 }

@@ -486,5 +486,8 @@
   "sheetPutBack": "Przywróć",
   "sheetFeatureMenu": "Opcje",
   "sheetOtherStep": "Nie można tu zmienić",
-  "sheetToolbar": "Pasek narzędzi blach"
+  "sheetToolbar": "Pasek narzędzi blach",
+  "assemblyFits": "Dopasowania",
+  "assemblyRemoveFit": "Usuń dopasowanie",
+  "assemblyFixed": "Unieruchomione"
 }

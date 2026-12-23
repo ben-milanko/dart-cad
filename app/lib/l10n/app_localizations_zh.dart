@@ -1719,6 +1719,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetToolbar => '钣金工具栏';
+
+  @override
+  String get assemblyFits => '配合';
+
+  @override
+  String get assemblyRemoveFit => '删除配合';
+
+  @override
+  String get assemblyFixed => '固定位置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3432,4 +3441,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetToolbar => '鈑金工具列';
+
+  @override
+  String get assemblyFits => '配合';
+
+  @override
+  String get assemblyRemoveFit => '移除配合';
+
+  @override
+  String get assemblyFixed => '固定位置';
 }

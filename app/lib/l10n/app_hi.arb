@@ -486,5 +486,8 @@
   "sheetPutBack": "फिर से शामिल करें",
   "sheetFeatureMenu": "विकल्प",
   "sheetOtherStep": "यहाँ नहीं बदला जा सकता",
-  "sheetToolbar": "शीट मेटल टूलबार"
+  "sheetToolbar": "शीट मेटल टूलबार",
+  "assemblyFits": "बैठाए गए पुर्ज़े",
+  "assemblyRemoveFit": "जोड़ हटाएँ",
+  "assemblyFixed": "अपनी जगह स्थिर"
 }

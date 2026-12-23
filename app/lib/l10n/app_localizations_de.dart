@@ -1771,4 +1771,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Blech-Werkzeugleiste';
+
+  @override
+  String get assemblyFits => 'Anfügungen';
+
+  @override
+  String get assemblyRemoveFit => 'Anfügung lösen';
+
+  @override
+  String get assemblyFixed => 'Fixiert';
 }

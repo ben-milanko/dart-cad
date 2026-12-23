@@ -486,5 +486,8 @@
   "sheetPutBack": "억제 해제",
   "sheetFeatureMenu": "옵션",
   "sheetOtherStep": "여기서 변경할 수 없음",
-  "sheetToolbar": "판금 도구 모음"
+  "sheetToolbar": "판금 도구 모음",
+  "assemblyFits": "맞춤",
+  "assemblyRemoveFit": "맞춤 제거",
+  "assemblyFixed": "제자리에 고정"
 }

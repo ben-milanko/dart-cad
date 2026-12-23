@@ -2279,5 +2279,17 @@
   "sheetToolbar": "Sheet metal toolbar",
   "@sheetToolbar": {
     "description": "3D menu item that shows or hides the strip of sheet metal tools."
+  },
+  "assemblyFits": "Fits",
+  "@assemblyFits": {
+    "description": "Assembly panel: heading over the list of parts that are fitted together."
+  },
+  "assemblyRemoveFit": "Remove fit",
+  "@assemblyRemoveFit": {
+    "description": "Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are."
+  },
+  "assemblyFixed": "Fixed in place",
+  "@assemblyFixed": {
+    "description": "Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved."
   }
 }

@@ -1760,4 +1760,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Sac metal araç çubuğu';
+
+  @override
+  String get assemblyFits => 'Oturtmalar';
+
+  @override
+  String get assemblyRemoveFit => 'Oturtmayı kaldır';
+
+  @override
+  String get assemblyFixed => 'Yerinde sabit';
 }

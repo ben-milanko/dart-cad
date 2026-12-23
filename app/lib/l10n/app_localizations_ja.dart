@@ -1723,4 +1723,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetToolbar => '板金ツールバー';
+
+  @override
+  String get assemblyFits => 'はめ合わせ';
+
+  @override
+  String get assemblyRemoveFit => 'はめ合わせを解除';
+
+  @override
+  String get assemblyFixed => '位置を固定';
 }

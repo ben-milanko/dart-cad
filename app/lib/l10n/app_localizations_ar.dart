@@ -1793,4 +1793,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
+
+  @override
+  String get assemblyFits => 'التركيبات';
+
+  @override
+  String get assemblyRemoveFit => 'إزالة التركيب';
+
+  @override
+  String get assemblyFixed => 'مثبتة في مكانها';
 }

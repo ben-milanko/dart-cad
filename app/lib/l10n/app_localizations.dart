@@ -3055,6 +3055,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal toolbar'**
   String get sheetToolbar;
+
+  /// Assembly panel: heading over the list of parts that are fitted together.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits'**
+  String get assemblyFits;
+
+  /// Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove fit'**
+  String get assemblyRemoveFit;
+
+  /// Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed in place'**
+  String get assemblyFixed;
 }
 
 class _AppLocalizationsDelegate

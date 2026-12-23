@@ -486,5 +486,8 @@
   "sheetPutBack": "Geri getir",
   "sheetFeatureMenu": "Seçenekler",
   "sheetOtherStep": "Burada değiştirilemez",
-  "sheetToolbar": "Sac metal araç çubuğu"
+  "sheetToolbar": "Sac metal araç çubuğu",
+  "assemblyFits": "Oturtmalar",
+  "assemblyRemoveFit": "Oturtmayı kaldır",
+  "assemblyFixed": "Yerinde sabit"
 }

@@ -1788,4 +1788,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Панель листового металла';
+
+  @override
+  String get assemblyFits => 'Стыковки';
+
+  @override
+  String get assemblyRemoveFit => 'Убрать стыковку';
+
+  @override
+  String get assemblyFixed => 'Закреплено на месте';
 }

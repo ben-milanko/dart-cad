@@ -1763,4 +1763,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'शीट मेटल टूलबार';
+
+  @override
+  String get assemblyFits => 'बैठाए गए पुर्ज़े';
+
+  @override
+  String get assemblyRemoveFit => 'जोड़ हटाएँ';
+
+  @override
+  String get assemblyFixed => 'अपनी जगह स्थिर';
 }

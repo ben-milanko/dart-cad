@@ -1725,4 +1725,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetToolbar => '판금 도구 모음';
+
+  @override
+  String get assemblyFits => '맞춤';
+
+  @override
+  String get assemblyRemoveFit => '맞춤 제거';
+
+  @override
+  String get assemblyFixed => '제자리에 고정';
 }

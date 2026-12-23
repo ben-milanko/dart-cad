@@ -1774,4 +1774,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barre d\'outils de tôlerie';
+
+  @override
+  String get assemblyFits => 'Ajustements';
+
+  @override
+  String get assemblyRemoveFit => 'Supprimer l’ajustement';
+
+  @override
+  String get assemblyFixed => 'Fixe';
 }

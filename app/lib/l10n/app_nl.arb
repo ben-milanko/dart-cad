@@ -486,5 +486,8 @@
   "sheetPutBack": "Onderdrukking opheffen",
   "sheetFeatureMenu": "Opties",
   "sheetOtherStep": "Kan hier niet worden gewijzigd",
-  "sheetToolbar": "Werkbalk plaatwerk"
+  "sheetToolbar": "Werkbalk plaatwerk",
+  "assemblyFits": "Passingen",
+  "assemblyRemoveFit": "Passing verwijderen",
+  "assemblyFixed": "Vastgezet"
 }

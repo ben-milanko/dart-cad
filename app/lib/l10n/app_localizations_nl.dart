@@ -1765,4 +1765,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Werkbalk plaatwerk';
+
+  @override
+  String get assemblyFits => 'Passingen';
+
+  @override
+  String get assemblyRemoveFit => 'Passing verwijderen';
+
+  @override
+  String get assemblyFixed => 'Vastgezet';
 }
