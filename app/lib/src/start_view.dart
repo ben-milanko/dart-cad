@@ -1,3 +1,4 @@
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -159,7 +160,9 @@ class StartView extends StatelessWidget {
                                     .last) {
                                   'dgn' => Icons.map_outlined,
                                   'pdf' => Icons.picture_as_pdf_outlined,
-                                  'step' || 'stp' => Icons.view_in_ar,
+                                  final e
+                                      when solidFileExtensions.contains(e) =>
+                                    Icons.view_in_ar,
                                   _ => Icons.description_outlined,
                                 }),
                                 title: Text(

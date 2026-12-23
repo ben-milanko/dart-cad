@@ -1162,7 +1162,8 @@ class _ViewerPageState extends State<ViewerPage>
         'NEWWINDOW': ?_openWindow,
         'NEWVIEW': _newView,
         for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
-        for (final n in ['STEPIMPORT', 'STEPIN']) n: _addStep,
+        for (final n in ['STEPIMPORT', 'STEPIN', 'ACISIN', 'SATIMPORT'])
+          n: _addSolidFile,
         for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
         for (final n in ['PLOT', 'PRINT']) n: _print,
         for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
@@ -3084,7 +3085,7 @@ class _ViewerPageState extends State<ViewerPage>
   Future<void> _pick() async {
     final extensions = [
       ...['dwg', 'dxf', 'dgn', 'pdf'],
-      ..._stepExtensions,
+      ...solidFileExtensions,
       ...scanExtensions,
     ];
     final group = XTypeGroup(
@@ -3211,7 +3212,7 @@ class _ViewerPageState extends State<ViewerPage>
     }
     final bool solid;
     try {
-      solid = isStep(bytes);
+      solid = isSolidFile(bytes);
       if (isPdf(bytes)) {
         final document = PdfDocument.open(bytes);
         if (document.pageCount == 0) throw const FormatException('no pages');
@@ -3220,7 +3221,7 @@ class _ViewerPageState extends State<ViewerPage>
       } else {
         final CadDrawing drawing;
         if (solid) {
-          drawing = await openStep(bytes, name: _stemOf(name));
+          drawing = await openSolidFile(bytes, name: _stemOf(name));
         } else if (scanFormatOf(name) != null) {
           if (!mounted) return;
           final scan = await askScan(context, name, bytes);
@@ -3506,22 +3507,20 @@ class _ViewerPageState extends State<ViewerPage>
     _addFiles([_pickedTab(file)..importInto = into]);
   }
 
-  static const _stepExtensions = ['step', 'stp'];
-
   static String _stemOf(String name) {
     final dot = name.lastIndexOf('.');
     return dot > 0 ? name.substring(0, dot) : name;
   }
 
-  /// Tells what of a STEP file isn't in [read].
+  /// Tells what of a 3D file isn't in [read].
   void _sayLeftOut(CadDrawing read) {
     for (final d in read.diagnostics) {
       if (d.level == CadDiagnosticLevel.warning) _say(d.message);
     }
   }
 
-  /// Adds the parts in STEP files to the open drawing.
-  Future<void> _addStep() async {
+  /// Adds the parts in STEP and SAT files to the open drawing.
+  Future<void> _addSolidFile() async {
     final c = _controller;
     if (c == null) return;
     final List<XFile> files;
@@ -3531,9 +3530,9 @@ class _ViewerPageState extends State<ViewerPage>
           XTypeGroup(
             label: _l.stepFileType,
             extensions: [
-              ..._stepExtensions,
+              ...solidFileExtensions,
               if (defaultTargetPlatform == TargetPlatform.linux)
-                for (final e in _stepExtensions) e.toUpperCase(),
+                for (final e in solidFileExtensions) e.toUpperCase(),
             ],
             uniformTypeIdentifiers: const ['public.data'],
           ),
@@ -3548,7 +3547,7 @@ class _ViewerPageState extends State<ViewerPage>
       final CadDrawing read;
       try {
         final bytes = await file.readAsBytes();
-        read = await openStep(
+        read = await openSolidFile(
           bytes,
           name: _stemOf(name),
           units: c.drawing.units,

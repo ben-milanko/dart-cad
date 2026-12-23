@@ -61,6 +61,21 @@ void main() {
     expect(() => readSat(Uint8List(5)), throwsFormatException);
   });
 
+  test('and STEP files are read by what is in them', () {
+    final s = boxSolid(1, 2, 3);
+    for (final (bytes, from) in [
+      ((SatText()..solid(s)).text(), 'sat'),
+      (utf8.encode(encodeStep([(name: 'P', solid: s)])), 'step'),
+    ]) {
+      expect(isSolidFile(bytes), isTrue);
+      final d = readSolidFile(bytes, name: 'P', units: CadUnits.centimeters);
+      expectVolume(d, 6e-3);
+      expect(PartSource.decode(d.blocks['P']!.source)!.data['from'], from);
+    }
+    expect(isSolidFile(Uint8List(9)), isFalse);
+    expect(() => readSolidFile(Uint8List(9)), throwsFormatException);
+  });
+
   group('round faces', () {
     /// A cylinder of radius 5 and height 10, by two rings without a seam.
     SatText pipe({double ratio = 1, double sine = 0, List<Object>? range}) {
