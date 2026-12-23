@@ -2040,6 +2040,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4074,6 +4083,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6108,4 +6126,13 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonReset => 'Reset to standard';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

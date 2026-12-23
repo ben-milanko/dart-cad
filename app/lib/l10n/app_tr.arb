@@ -572,5 +572,8 @@
   "ribbonNewGroup": "Yeni bölüm",
   "ribbonShowTab": "Bu sekmeyi göster",
   "ribbonHideTab": "Bu sekmeyi gizle",
-  "ribbonReset": "Standarda sıfırla"
+  "ribbonReset": "Standarda sıfırla",
+  "theme": "Tema",
+  "themeLight": "Açık",
+  "themeDark": "Koyu"
 }

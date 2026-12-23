@@ -572,5 +572,8 @@
   "ribbonNewGroup": "Bagian baru",
   "ribbonShowTab": "Tampilkan tab ini",
   "ribbonHideTab": "Sembunyikan tab ini",
-  "ribbonReset": "Kembalikan ke standar"
+  "ribbonReset": "Kembalikan ke standar",
+  "theme": "Tema",
+  "themeLight": "Terang",
+  "themeDark": "Gelap"
 }

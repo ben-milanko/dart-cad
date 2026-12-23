@@ -2071,4 +2071,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Повернути стандартну';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get themeLight => 'Світла';
+
+  @override
+  String get themeDark => 'Темна';
 }

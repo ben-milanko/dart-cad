@@ -2054,4 +2054,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Restaurar o padrão';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
 }

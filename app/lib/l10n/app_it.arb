@@ -572,5 +572,8 @@
   "ribbonNewGroup": "Nuova sezione",
   "ribbonShowTab": "Mostra questa scheda",
   "ribbonHideTab": "Nascondi questa scheda",
-  "ribbonReset": "Ripristina standard"
+  "ribbonReset": "Ripristina standard",
+  "theme": "Tema",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro"
 }

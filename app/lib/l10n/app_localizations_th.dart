@@ -2015,4 +2015,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ribbonReset => 'คืนค่ามาตรฐาน';
+
+  @override
+  String get theme => 'ธีม';
+
+  @override
+  String get themeLight => 'สว่าง';
+
+  @override
+  String get themeDark => 'มืด';
 }

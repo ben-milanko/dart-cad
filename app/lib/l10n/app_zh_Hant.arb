@@ -572,5 +572,8 @@
   "ribbonNewGroup": "新區段",
   "ribbonShowTab": "顯示此頁籤",
   "ribbonHideTab": "隱藏此頁籤",
-  "ribbonReset": "還原為標準"
+  "ribbonReset": "還原為標準",
+  "theme": "主題",
+  "themeLight": "淺色",
+  "themeDark": "深色"
 }

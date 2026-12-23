@@ -2002,4 +2002,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ribbonReset => '標準に戻す';
+
+  @override
+  String get theme => 'テーマ';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
 }

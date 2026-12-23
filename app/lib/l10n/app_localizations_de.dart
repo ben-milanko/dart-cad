@@ -2054,4 +2054,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Auf Standard zurücksetzen';
+
+  @override
+  String get theme => 'Design';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
 }
