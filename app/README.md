@@ -306,6 +306,11 @@ it, among the other parts:
   it. Finish, or Escape with nothing selected, ends the work on the part.
 - A tool that goes on an edge, such as Flange, takes the selected edge or the
   next one clicked. Delete removes the selected feature.
+- Sketches open in the same view, which turns square to the piece, with the part
+  grey behind them. A new part is drawn beside what there is, and stays there.
+  The commands that draw, trim, fillet and dimension are the sketch's tools
+  meanwhile, and undo is its own. Finish, saving, or any other command puts it in
+  the part as one step to undo; Cancel drops it.
 - In a DGN drawing, which can't keep parts, and in a narrow window, a page of its
   own opens instead, with the same tools.
 
