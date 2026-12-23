@@ -2260,4 +2260,67 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Esta vista está inclinada, então a medida é a da folha. Escolha os dois pontos em arestas do modelo para obter a medida real.';
+
+  @override
+  String get commandViewportSettings =>
+      'Configurações da janela de visualização';
+
+  @override
+  String get helpVpset =>
+      'Nome, escala, vista e bloqueio de uma janela de visualização';
+
+  @override
+  String get promptViewportSetting => 'O que alterar';
+
+  @override
+  String get promptViewportName => 'Nome da janela de visualização';
+
+  @override
+  String get promptViewportScale => 'Escala, por exemplo 1:50';
+
+  @override
+  String get promptViewportView => 'De onde olhar';
+
+  @override
+  String get noteViewportLocked =>
+      'A janela de visualização está bloqueada. Desbloqueie-a para mudar a escala ou a vista.';
+
+  @override
+  String get keywordOn => 'Ligar';
+
+  @override
+  String get keywordUnlock => 'Desbloquear';
+
+  @override
+  String get viewCurrent => 'Vista 3D atual';
+
+  @override
+  String get viewTop => 'Superior';
+
+  @override
+  String get viewBottom => 'Inferior';
+
+  @override
+  String get viewFront => 'Frontal';
+
+  @override
+  String get viewBack => 'Posterior';
+
+  @override
+  String get viewLeft => 'Esquerda';
+
+  @override
+  String get viewRight => 'Direita';
+
+  @override
+  String get viewSouthwest => 'Isométrica sudoeste';
+
+  @override
+  String get viewSoutheast => 'Isométrica sudeste';
+
+  @override
+  String get viewNortheast => 'Isométrica nordeste';
+
+  @override
+  String get viewNorthwest => 'Isométrica noroeste';
 }

@@ -2222,4 +2222,65 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
+
+  @override
+  String get commandViewportSettings => 'Pengaturan viewport';
+
+  @override
+  String get helpVpset => 'Nama, skala, tampilan, dan kunci viewport';
+
+  @override
+  String get promptViewportSetting => 'Apa yang diubah';
+
+  @override
+  String get promptViewportName => 'Nama viewport';
+
+  @override
+  String get promptViewportScale => 'Skala, misalnya 1:50';
+
+  @override
+  String get promptViewportView => 'Dilihat dari mana';
+
+  @override
+  String get noteViewportLocked =>
+      'Viewport terkunci. Buka kuncinya untuk mengubah skala atau tampilannya.';
+
+  @override
+  String get keywordOn => 'Aktif';
+
+  @override
+  String get keywordUnlock => 'Buka kunci';
+
+  @override
+  String get viewCurrent => 'Tampilan 3D saat ini';
+
+  @override
+  String get viewTop => 'Atas';
+
+  @override
+  String get viewBottom => 'Bawah';
+
+  @override
+  String get viewFront => 'Depan';
+
+  @override
+  String get viewBack => 'Belakang';
+
+  @override
+  String get viewLeft => 'Kiri';
+
+  @override
+  String get viewRight => 'Kanan';
+
+  @override
+  String get viewSouthwest => 'Isometrik barat daya';
+
+  @override
+  String get viewSoutheast => 'Isometrik tenggara';
+
+  @override
+  String get viewNortheast => 'Isometrik timur laut';
+
+  @override
+  String get viewNorthwest => 'Isometrik barat laut';
 }

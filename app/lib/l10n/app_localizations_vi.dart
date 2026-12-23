@@ -2365,4 +2365,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Bản quét 3D';
+
+  @override
+  String get viewportOtherView => 'Hướng nhìn khác';
+
+  @override
+  String get viewportCurrentView => 'Hướng nhìn 3D hiện tại';
+
+  @override
+  String get viewportsFilter => 'Tìm khung nhìn';
+
+  @override
+  String get viewportsNone => 'Bố cục này chưa có khung nhìn nào.';
+
+  @override
+  String get viewportsNoMatch => 'Không có khung nhìn nào khớp.';
+
+  @override
+  String get viewportsOnLayout => 'Mở một bố cục để xem các khung nhìn của nó.';
+
+  @override
+  String get viewportShowAll => 'Hiện toàn bộ mô hình';
+
+  @override
+  String get viewportWorkInside => 'Làm việc bên trong';
 }

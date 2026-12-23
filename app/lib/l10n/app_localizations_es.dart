@@ -2395,4 +2395,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Escaneos 3D';
+
+  @override
+  String get viewportOtherView => 'Otra vista';
+
+  @override
+  String get viewportCurrentView => 'Vista 3D actual';
+
+  @override
+  String get viewportsFilter => 'Buscar una ventana gráfica';
+
+  @override
+  String get viewportsNone =>
+      'Esta presentación aún no tiene ventanas gráficas.';
+
+  @override
+  String get viewportsNoMatch => 'Ninguna ventana gráfica coincide.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Abra una presentación para ver sus ventanas gráficas.';
+
+  @override
+  String get viewportShowAll => 'Mostrar todo el modelo';
+
+  @override
+  String get viewportWorkInside => 'Trabajar dentro';
 }

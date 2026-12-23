@@ -2130,4 +2130,64 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       '이 뷰는 기울어져 있어 치수가 시트 위의 길이입니다. 실제 치수를 얻으려면 두 점을 모두 모델의 모서리에서 선택하세요.';
+
+  @override
+  String get commandViewportSettings => '뷰포트 설정';
+
+  @override
+  String get helpVpset => '뷰포트의 이름, 축척, 뷰, 잠금';
+
+  @override
+  String get promptViewportSetting => '변경할 항목';
+
+  @override
+  String get promptViewportName => '뷰포트 이름';
+
+  @override
+  String get promptViewportScale => '축척(예: 1:50)';
+
+  @override
+  String get promptViewportView => '보는 방향';
+
+  @override
+  String get noteViewportLocked => '뷰포트가 잠겨 있습니다. 축척이나 뷰를 바꾸려면 잠금을 해제하세요.';
+
+  @override
+  String get keywordOn => '켜기';
+
+  @override
+  String get keywordUnlock => '잠금 해제';
+
+  @override
+  String get viewCurrent => '현재 3D 뷰';
+
+  @override
+  String get viewTop => '평면';
+
+  @override
+  String get viewBottom => '맨 아래';
+
+  @override
+  String get viewFront => '정면';
+
+  @override
+  String get viewBack => '뒤';
+
+  @override
+  String get viewLeft => '왼쪽';
+
+  @override
+  String get viewRight => '우측면';
+
+  @override
+  String get viewSouthwest => '남서 등각투영';
+
+  @override
+  String get viewSoutheast => '남동 등각투영';
+
+  @override
+  String get viewNortheast => '북동 등각투영';
+
+  @override
+  String get viewNorthwest => '북서 등각투영';
 }

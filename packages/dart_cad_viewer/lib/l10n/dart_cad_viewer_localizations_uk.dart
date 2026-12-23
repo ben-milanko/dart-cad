@@ -2219,4 +2219,65 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Цей вигляд похилий, тому вказано розмір на аркуші. Щоб отримати справжній розмір, вкажіть обидві точки на ребрах моделі.';
+
+  @override
+  String get commandViewportSettings => 'Параметри видового екрана';
+
+  @override
+  String get helpVpset => 'Назва, масштаб, вигляд і блокування видового екрана';
+
+  @override
+  String get promptViewportSetting => 'Що змінити';
+
+  @override
+  String get promptViewportName => 'Назва видового екрана';
+
+  @override
+  String get promptViewportScale => 'Масштаб, наприклад 1:50';
+
+  @override
+  String get promptViewportView => 'Звідки дивитися';
+
+  @override
+  String get noteViewportLocked =>
+      'Видовий екран заблоковано. Розблокуйте його, щоб змінити масштаб або вигляд.';
+
+  @override
+  String get keywordOn => 'Увімк';
+
+  @override
+  String get keywordUnlock => 'Розблокувати';
+
+  @override
+  String get viewCurrent => 'Поточний 3D-вигляд';
+
+  @override
+  String get viewTop => 'Зверху';
+
+  @override
+  String get viewBottom => 'Знизу';
+
+  @override
+  String get viewFront => 'Спереду';
+
+  @override
+  String get viewBack => 'Ззаду';
+
+  @override
+  String get viewLeft => 'Зліва';
+
+  @override
+  String get viewRight => 'Справа';
+
+  @override
+  String get viewSouthwest => 'ПдЗх ізометрія';
+
+  @override
+  String get viewSoutheast => 'ПдСх ізометрія';
+
+  @override
+  String get viewNortheast => 'ПнСх ізометрія';
+
+  @override
+  String get viewNorthwest => 'ПнЗх ізометрія';
 }

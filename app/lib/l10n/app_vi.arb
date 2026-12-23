@@ -664,5 +664,13 @@
   "historyShow": "Hiện",
   "scanAdd": "Thêm bản quét 3D",
   "scanFileType": "Bản quét 3D",
-  "ribbonScans": "Bản quét 3D"
+  "ribbonScans": "Bản quét 3D",
+  "viewportOtherView": "Hướng nhìn khác",
+  "viewportCurrentView": "Hướng nhìn 3D hiện tại",
+  "viewportsFilter": "Tìm khung nhìn",
+  "viewportsNone": "Bố cục này chưa có khung nhìn nào.",
+  "viewportsNoMatch": "Không có khung nhìn nào khớp.",
+  "viewportsOnLayout": "Mở một bố cục để xem các khung nhìn của nó.",
+  "viewportShowAll": "Hiện toàn bộ mô hình",
+  "viewportWorkInside": "Làm việc bên trong"
 }

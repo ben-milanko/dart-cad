@@ -2127,6 +2127,66 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
+
+  @override
+  String get commandViewportSettings => '视口设置';
+
+  @override
+  String get helpVpset => '视口的名称、比例、视图和锁定';
+
+  @override
+  String get promptViewportSetting => '要更改的内容';
+
+  @override
+  String get promptViewportName => '视口名称';
+
+  @override
+  String get promptViewportScale => '比例，例如 1:50';
+
+  @override
+  String get promptViewportView => '从哪个方向查看';
+
+  @override
+  String get noteViewportLocked => '视口已锁定。请解锁后再更改比例或视图。';
+
+  @override
+  String get keywordOn => '开';
+
+  @override
+  String get keywordUnlock => '解锁';
+
+  @override
+  String get viewCurrent => '当前三维视图';
+
+  @override
+  String get viewTop => '俯视';
+
+  @override
+  String get viewBottom => '仰视';
+
+  @override
+  String get viewFront => '主视';
+
+  @override
+  String get viewBack => '后视';
+
+  @override
+  String get viewLeft => '左视';
+
+  @override
+  String get viewRight => '右视';
+
+  @override
+  String get viewSouthwest => '西南等轴测';
+
+  @override
+  String get viewSoutheast => '东南等轴测';
+
+  @override
+  String get viewNortheast => '东北等轴测';
+
+  @override
+  String get viewNorthwest => '西北等轴测';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4248,4 +4308,64 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';
+
+  @override
+  String get commandViewportSettings => '視埠設定';
+
+  @override
+  String get helpVpset => '視埠的名稱、比例、視圖和鎖定';
+
+  @override
+  String get promptViewportSetting => '要變更的內容';
+
+  @override
+  String get promptViewportName => '視埠名稱';
+
+  @override
+  String get promptViewportScale => '比例，例如 1:50';
+
+  @override
+  String get promptViewportView => '從哪個方向檢視';
+
+  @override
+  String get noteViewportLocked => '視埠已鎖定。請解鎖後再變更比例或視圖。';
+
+  @override
+  String get keywordOn => '開';
+
+  @override
+  String get keywordUnlock => '解鎖';
+
+  @override
+  String get viewCurrent => '目前的 3D 視圖';
+
+  @override
+  String get viewTop => '上視';
+
+  @override
+  String get viewBottom => '仰視';
+
+  @override
+  String get viewFront => '前視';
+
+  @override
+  String get viewBack => '後視';
+
+  @override
+  String get viewLeft => '左視';
+
+  @override
+  String get viewRight => '右視';
+
+  @override
+  String get viewSouthwest => '西南等角';
+
+  @override
+  String get viewSoutheast => '東南等角';
+
+  @override
+  String get viewNortheast => '東北等角';
+
+  @override
+  String get viewNorthwest => '西北等角';
 }

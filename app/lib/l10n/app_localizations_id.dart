@@ -2377,4 +2377,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Pindaian 3D';
+
+  @override
+  String get viewportOtherView => 'Tampilan lain';
+
+  @override
+  String get viewportCurrentView => 'Tampilan 3D saat ini';
+
+  @override
+  String get viewportsFilter => 'Cari viewport';
+
+  @override
+  String get viewportsNone => 'Tata letak ini belum memiliki viewport.';
+
+  @override
+  String get viewportsNoMatch => 'Tidak ada viewport yang cocok.';
+
+  @override
+  String get viewportsOnLayout => 'Buka tata letak untuk melihat viewportnya.';
+
+  @override
+  String get viewportShowAll => 'Tampilkan seluruh model';
+
+  @override
+  String get viewportWorkInside => 'Bekerja di dalamnya';
 }

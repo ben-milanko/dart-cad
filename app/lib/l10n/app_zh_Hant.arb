@@ -664,5 +664,13 @@
   "historyShow": "顯示",
   "scanAdd": "加入 3D 掃描",
   "scanFileType": "3D 掃描",
-  "ribbonScans": "3D 掃描"
+  "ribbonScans": "3D 掃描",
+  "viewportOtherView": "其他視圖",
+  "viewportCurrentView": "目前的 3D 視圖",
+  "viewportsFilter": "尋找視埠",
+  "viewportsNone": "此配置還沒有視埠。",
+  "viewportsNoMatch": "沒有符合的視埠。",
+  "viewportsOnLayout": "開啟配置以檢視其視埠。",
+  "viewportShowAll": "顯示整個模型",
+  "viewportWorkInside": "在其中工作"
 }

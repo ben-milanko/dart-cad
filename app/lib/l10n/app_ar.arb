@@ -664,5 +664,13 @@
   "historyShow": "إظهار",
   "scanAdd": "إضافة مسح ثلاثي الأبعاد",
   "scanFileType": "عمليات المسح ثلاثية الأبعاد",
-  "ribbonScans": "عمليات المسح ثلاثية الأبعاد"
+  "ribbonScans": "عمليات المسح ثلاثية الأبعاد",
+  "viewportOtherView": "منظر آخر",
+  "viewportCurrentView": "المنظر ثلاثي الأبعاد الحالي",
+  "viewportsFilter": "ابحث عن إطار عرض",
+  "viewportsNone": "لا توجد إطارات عرض في هذا التخطيط بعد.",
+  "viewportsNoMatch": "لا يوجد إطار عرض مطابق.",
+  "viewportsOnLayout": "افتح تخطيطًا لعرض إطارات العرض فيه.",
+  "viewportShowAll": "إظهار النموذج كاملًا",
+  "viewportWorkInside": "العمل في الداخل"
 }

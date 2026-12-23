@@ -2416,4 +2416,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-сканы';
+
+  @override
+  String get viewportOtherView => 'Другой вид';
+
+  @override
+  String get viewportCurrentView => 'Текущий 3D-вид';
+
+  @override
+  String get viewportsFilter => 'Найти видовой экран';
+
+  @override
+  String get viewportsNone => 'На этом листе пока нет видовых экранов.';
+
+  @override
+  String get viewportsNoMatch => 'Нет подходящих видовых экранов.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Откройте лист, чтобы увидеть его видовые экраны.';
+
+  @override
+  String get viewportShowAll => 'Показать всю модель';
+
+  @override
+  String get viewportWorkInside => 'Работать внутри';
 }

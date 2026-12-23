@@ -2350,4 +2350,28 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ribbonScans => 'สแกน 3 มิติ';
+
+  @override
+  String get viewportOtherView => 'มุมมองอื่น';
+
+  @override
+  String get viewportCurrentView => 'มุมมอง 3 มิติปัจจุบัน';
+
+  @override
+  String get viewportsFilter => 'ค้นหาวิวพอร์ต';
+
+  @override
+  String get viewportsNone => 'เลย์เอาต์นี้ยังไม่มีวิวพอร์ต';
+
+  @override
+  String get viewportsNoMatch => 'ไม่มีวิวพอร์ตที่ตรงกัน';
+
+  @override
+  String get viewportsOnLayout => 'เปิดเลย์เอาต์เพื่อดูวิวพอร์ต';
+
+  @override
+  String get viewportShowAll => 'แสดงโมเดลทั้งหมด';
+
+  @override
+  String get viewportWorkInside => 'ทำงานภายใน';
 }

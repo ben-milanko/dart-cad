@@ -2181,4 +2181,65 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'هذا المنظر مائل، لذا فالقياس هو قياس الورقة. اختر النقطتين على حواف النموذج للحصول على القياس الحقيقي.';
+
+  @override
+  String get commandViewportSettings => 'إعدادات إطار العرض';
+
+  @override
+  String get helpVpset => 'اسم إطار العرض ومقياسه ومنظره وقفله';
+
+  @override
+  String get promptViewportSetting => 'ما المراد تغييره';
+
+  @override
+  String get promptViewportName => 'اسم إطار العرض';
+
+  @override
+  String get promptViewportScale => 'المقياس، مثل 1:50';
+
+  @override
+  String get promptViewportView => 'جهة النظر';
+
+  @override
+  String get noteViewportLocked =>
+      'إطار العرض مقفل. ألغِ قفله لتغيير مقياسه أو منظره.';
+
+  @override
+  String get keywordOn => 'تشغيل';
+
+  @override
+  String get keywordUnlock => 'إلغاء القفل';
+
+  @override
+  String get viewCurrent => 'المنظر ثلاثي الأبعاد الحالي';
+
+  @override
+  String get viewTop => 'علوي';
+
+  @override
+  String get viewBottom => 'أسفل';
+
+  @override
+  String get viewFront => 'أمامي';
+
+  @override
+  String get viewBack => 'خلف';
+
+  @override
+  String get viewLeft => 'يسار';
+
+  @override
+  String get viewRight => 'أيمن';
+
+  @override
+  String get viewSouthwest => 'أيزومتري جنوبي غربي';
+
+  @override
+  String get viewSoutheast => 'أيزومتري جنوبي شرقي';
+
+  @override
+  String get viewNortheast => 'أيزومتري شمالي شرقي';
+
+  @override
+  String get viewNorthwest => 'أيزومتري شمالي غربي';
 }

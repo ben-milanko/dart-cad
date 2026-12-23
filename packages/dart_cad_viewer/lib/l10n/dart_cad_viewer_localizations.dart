@@ -3994,6 +3994,126 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.'**
   String get noteDimAtAngle;
+
+  /// Name of the VPSET command, which changes the name, scale, view and lock of a viewport, and of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport settings'**
+  String get commandViewportSettings;
+
+  /// Command help: VPSET.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, scale, view and lock of a viewport'**
+  String get helpVpset;
+
+  /// VPSET: choose which setting of the viewport to change.
+  ///
+  /// In en, this message translates to:
+  /// **'What to change'**
+  String get promptViewportSetting;
+
+  /// VPSET: type a name for the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the viewport'**
+  String get promptViewportName;
+
+  /// VPSET: type the scale of the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale, such as 1:50'**
+  String get promptViewportScale;
+
+  /// VPSET: choose the side the viewport shows the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to look from'**
+  String get promptViewportView;
+
+  /// Command history when VPSET is to change what a locked viewport shows.
+  ///
+  /// In en, this message translates to:
+  /// **'The viewport is locked. Unlock it to change its scale or view.'**
+  String get noteViewportLocked;
+
+  /// Option of VPSET: shows the model in the viewport again. Typed as ON.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get keywordOn;
+
+  /// Option of VPSET: lets the view in the viewport change again. Typed as U.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get keywordUnlock;
+
+  /// Option of VPSET: the view that model space was last turned to. Typed as C.
+  ///
+  /// In en, this message translates to:
+  /// **'Current 3D view'**
+  String get viewCurrent;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get viewTop;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get viewBottom;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get viewFront;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get viewBack;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get viewLeft;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get viewRight;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Southwest isometric'**
+  String get viewSouthwest;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Southeast isometric'**
+  String get viewSoutheast;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Northeast isometric'**
+  String get viewNortheast;
+
+  /// Option of VPSET: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Northwest isometric'**
+  String get viewNorthwest;
 }
 
 class _DartCadViewerLocalizationsDelegate

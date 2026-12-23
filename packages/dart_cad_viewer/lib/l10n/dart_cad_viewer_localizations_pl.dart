@@ -2221,4 +2221,65 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.';
+
+  @override
+  String get commandViewportSettings => 'Ustawienia rzutni';
+
+  @override
+  String get helpVpset => 'Nazwa, skala, widok i blokada rzutni';
+
+  @override
+  String get promptViewportSetting => 'Co zmienić';
+
+  @override
+  String get promptViewportName => 'Nazwa rzutni';
+
+  @override
+  String get promptViewportScale => 'Skala, na przykład 1:50';
+
+  @override
+  String get promptViewportView => 'Skąd patrzeć';
+
+  @override
+  String get noteViewportLocked =>
+      'Rzutnia jest zablokowana. Odblokuj ją, aby zmienić skalę lub widok.';
+
+  @override
+  String get keywordOn => 'Włącz';
+
+  @override
+  String get keywordUnlock => 'Odblokuj';
+
+  @override
+  String get viewCurrent => 'Bieżący widok 3D';
+
+  @override
+  String get viewTop => 'Góra';
+
+  @override
+  String get viewBottom => 'Dół';
+
+  @override
+  String get viewFront => 'Przód';
+
+  @override
+  String get viewBack => 'Tył';
+
+  @override
+  String get viewLeft => 'Lewa';
+
+  @override
+  String get viewRight => 'Prawo';
+
+  @override
+  String get viewSouthwest => 'Izometria płd.-zach.';
+
+  @override
+  String get viewSoutheast => 'Izometria płd.-wsch.';
+
+  @override
+  String get viewNortheast => 'Izometria płn.-wsch.';
+
+  @override
+  String get viewNorthwest => 'Izometria płn.-zach.';
 }
