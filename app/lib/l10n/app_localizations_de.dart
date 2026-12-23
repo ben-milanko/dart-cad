@@ -1839,6 +1839,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveCopies => 'Kopien speichern';
 
   @override
+  String get saveChangesTitle => 'Änderungen speichern?';
+
+  @override
+  String get dontSave => 'Nicht speichern';
+
+  @override
+  String get saveAll => 'Alle speichern';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

@@ -1812,6 +1812,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveCopies => 'Lưu bản sao';
 
   @override
+  String get saveChangesTitle => 'Lưu thay đổi?';
+
+  @override
+  String get dontSave => 'Không lưu';
+
+  @override
+  String get saveAll => 'Lưu tất cả';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

@@ -1827,6 +1827,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveCopies => 'Kopyaları kaydet';
 
   @override
+  String get saveChangesTitle => 'Değişiklikler kaydedilsin mi?';
+
+  @override
+  String get dontSave => 'Kaydetme';
+
+  @override
+  String get saveAll => 'Tümünü kaydet';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

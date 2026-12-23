@@ -1784,6 +1784,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveCopies => '保存副本';
 
   @override
+  String get saveChangesTitle => '是否保存更改?';
+
+  @override
+  String get dontSave => '不保存';
+
+  @override
+  String get saveAll => '全部保存';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -4085,6 +4094,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get saveCopies => '儲存副本';
+
+  @override
+  String get saveChangesTitle => '是否儲存變更?';
+
+  @override
+  String get dontSave => '不儲存';
+
+  @override
+  String get saveAll => '全部儲存';
 
   @override
   String discardMany(int count) {

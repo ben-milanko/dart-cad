@@ -2362,6 +2362,18 @@
   "@saveCopies": {
     "description": "Tooltip in the view of all tabs: saves a copy of each selected document in a folder."
   },
+  "saveChangesTitle": "Save changes?",
+  "@saveChangesTitle": {
+    "description": "Title of the dialog about unsaved changes, on closing a document, a window or the app."
+  },
+  "dontSave": "Don't save",
+  "@dontSave": {
+    "description": "Button: close without saving the changes."
+  },
+  "saveAll": "Save all",
+  "@saveAll": {
+    "description": "Button: save every document with unsaved changes, then close."
+  },
   "discardMany": "{count, plural, =1{A document has unsaved changes.} other{{count} documents have unsaved changes.}}",
   "@discardMany": {
     "description": "Asked when closing several documents with unsaved changes at once.",
