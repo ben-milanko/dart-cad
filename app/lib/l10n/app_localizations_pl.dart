@@ -25,6 +25,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get newDrawing => 'Nowy rysunek';
 
   @override
+  String get sampleModel => 'Model przykładowy';
+
+  @override
   String dropHint(String shortcut) {
     return 'lub upuść tu plik · $shortcut';
   }

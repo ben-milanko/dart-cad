@@ -4,6 +4,7 @@
   "appTagline": "Просмотр и редактирование чертежей DWG, DXF и DGN",
   "openDrawing": "Открыть чертёж",
   "newDrawing": "Новый чертёж",
+  "sampleModel": "Пример модели",
   "dropHint": "или перетащите файл сюда · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 и V8, STEP, PDF",
   "recentFiles": "Недавние",

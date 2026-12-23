@@ -25,6 +25,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get newDrawing => 'Bản vẽ mới';
 
   @override
+  String get sampleModel => 'Mô hình mẫu';
+
+  @override
   String dropHint(String shortcut) {
     return 'hoặc thả tệp vào đây · $shortcut';
   }
