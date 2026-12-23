@@ -3024,4 +3024,49 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'ขัดเงา';
+
+  @override
+  String get commandLight => 'แสง';
+
+  @override
+  String get helpLight => 'เลือกว่าแสงในมุมมอง 3D มาจากทางใด';
+
+  @override
+  String get promptLight => 'คลิกตำแหน่งที่แสงส่องมา';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'พิมพ์มุมที่แสงมาจากทางขวาเป็นองศา ต่ำกว่าศูนย์สำหรับทางซ้าย <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'พิมพ์ทิศทางในแปลนเป็นองศาจาก X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'พิมพ์มุมที่แสงมาจากด้านบนเป็นองศา <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'พิมพ์ความสว่างเป็นเปอร์เซ็นต์ <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'หมุนแบบใน 3D ก่อน';
+
+  @override
+  String get noteLightBrightness =>
+      'ความสว่างต้องอยู่ระหว่าง 20 ถึง 300 เปอร์เซ็นต์';
+
+  @override
+  String get keywordBrightness => 'ความสว่าง';
+
+  @override
+  String get keywordViewer => 'ผู้ดู';
+
+  @override
+  String get keywordModel => 'โมเดล';
 }

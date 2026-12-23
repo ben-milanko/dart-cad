@@ -11,6 +11,8 @@ uniform Frame {
   vec4 depth;
   // The colour of the background, and how to light faces.
   vec4 paper;
+  // What each part of a direction adds to the light, and what there is anyway.
+  vec4 light;
 }
 frame;
 
@@ -68,7 +70,7 @@ void main() {
   vec3 s = normalize(mat3(frame.view) * normal);
   s.y = -s.y;
   if (s.z < 0.0) s = -s;
-  v_light = clamp(0.523 - 0.139 * s.x + 0.170 * s.y + 0.396 * s.z, 0.25, 1.0);
+  v_light = clamp(frame.light.w + dot(frame.light.xyz, s), 0.25, 1.0);
   v_color = vec4(floor(paint.x / 65536.0), floor(mod(paint.x / 256.0, 256.0)),
                  mod(paint.x, 256.0), 0.0) /
             255.0;

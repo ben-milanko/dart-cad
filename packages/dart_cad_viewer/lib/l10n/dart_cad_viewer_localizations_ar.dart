@@ -3050,4 +3050,48 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'مصقول كالمرآة';
+
+  @override
+  String get commandLight => 'الإضاءة';
+
+  @override
+  String get helpLight => 'اختيار مصدر الضوء في العرض ثلاثي الأبعاد';
+
+  @override
+  String get promptLight => 'انقر حيث يأتي الضوء';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'اكتب مقدار مجيئه من اليمين بالدرجات، وأقل من صفر لليسار <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'اكتب اتجاهه في المسقط بالدرجات من X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'اكتب مقدار مجيئه من الأعلى بالدرجات <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'اكتب السطوع بالنسبة المئوية <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'أدر الرسم في العرض ثلاثي الأبعاد أولاً.';
+
+  @override
+  String get noteLightBrightness => 'يجب أن يكون السطوع بين 20 و300 بالمئة.';
+
+  @override
+  String get keywordBrightness => 'السطوع';
+
+  @override
+  String get keywordViewer => 'المشاهد';
+
+  @override
+  String get keywordModel => 'النموذج';
 }

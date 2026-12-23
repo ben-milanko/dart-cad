@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'display_list.dart';
+import 'light.dart';
 import 'scene.dart';
-import 'shade.dart';
 import 'transform.dart';
 
 part 'scan_render.dart';
@@ -374,7 +374,7 @@ class CadSceneRenderer {
   /// [visible] and [selected] say so for each item of the scene; null means
   /// all of them, and none. [tints] gives some a colour other than their
   /// own, 0xRRGGBB, or -1. [materials] are what they are made of, for a
-  /// [style] that shows it. Lines are [lineWidth] pixels wide. [marks] go on
+  /// [style] that shows it, in this [light]. Lines are [lineWidth] pixels wide. [marks] go on
   /// top, and can't be picked.
   ///
   /// With an [eye] the picture is in perspective: seen from straight before
@@ -397,6 +397,7 @@ class CadSceneRenderer {
     Uint8List? selected,
     Int32List? tints,
     List<CadMaterial?>? materials,
+    CadLight light = CadLight.usual,
     int lineWidth = 1,
     List<CadSceneMark> marks = const [],
     double? eye,
@@ -413,6 +414,7 @@ class CadSceneRenderer {
     _depth.fillRange(0, n, double.negativeInfinity);
     _out = Uint32List(n);
     _m = _fixed = view;
+    _lamp = light.seenBy(view);
     _w = width;
     _h = height;
     _eye = eye ?? 0;
@@ -547,6 +549,7 @@ class CadSceneRenderer {
 
   /// What [CadViewStyle.lit] makes of a colour from dark to light, as
   /// pixels.
+  CadSeenLight _lamp = CadSeenLight.usual;
   final _tones = <(int, CadFinish), Uint32List>{};
 
   /// The corners of a scan's triangles on the picture, and their light.
@@ -833,14 +836,13 @@ class CadSceneRenderer {
     final xa = m.a * k, xb = m.b * k, xc = m.c * k;
     final ya = -m.d * k, yb = -m.e * k, yc = -m.f * k;
     final za = m.g * k, zb = m.h * k, zc = m.i * k;
+    final lamp = _lamp;
     double light(int i) {
       final x = n[i], y = n[i + 1], z = n[i + 2];
       final vx = xa * x + xb * y + xc * z;
       final vy = ya * x + yb * y + yc * z;
       final vz = za * x + zb * y + zc * z;
-      return vz < 0
-          ? faceBrightness(-vx, -vy, -vz)
-          : faceBrightness(vx, vy, vz);
+      return vz < 0 ? lamp.on(-vx, -vy, -vz) : lamp.on(vx, vy, vz);
     }
 
     final tones = _tonesFor(color, finish);

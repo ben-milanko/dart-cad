@@ -2966,4 +2966,48 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => '연마';
+
+  @override
+  String get commandLight => '조명';
+
+  @override
+  String get helpLight => '3D 뷰에서 빛이 오는 방향 선택';
+
+  @override
+  String get promptLight => '빛이 오는 곳을 클릭';
+
+  @override
+  String promptLightSide(String angle) {
+    return '오른쪽에서 오는 각도를 도로 입력, 왼쪽은 0 미만 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '평면에서의 방향을 X 기준 도로 입력 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '위에서 오는 각도를 도로 입력 <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '밝기를 퍼센트로 입력 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '먼저 도면을 3D로 돌리세요.';
+
+  @override
+  String get noteLightBrightness => '밝기는 20에서 300퍼센트 사이여야 합니다.';
+
+  @override
+  String get keywordBrightness => '밝기';
+
+  @override
+  String get keywordViewer => '보는 사람';
+
+  @override
+  String get keywordModel => '모델';
 }

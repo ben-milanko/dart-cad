@@ -2964,4 +2964,48 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => '鏡面';
+
+  @override
+  String get commandLight => '光源';
+
+  @override
+  String get helpLight => '3D ビューの光の向きを選ぶ';
+
+  @override
+  String get promptLight => '光が来る方向をクリック';
+
+  @override
+  String promptLightSide(String angle) {
+    return '右からの角度を度で入力、左は 0 未満 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '平面図での向きを X からの度で入力 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '上からの角度を度で入力 <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '明るさをパーセントで入力 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '先に図面を 3D で回転してください。';
+
+  @override
+  String get noteLightBrightness => '明るさは 20 から 300 パーセントにしてください。';
+
+  @override
+  String get keywordBrightness => '明るさ';
+
+  @override
+  String get keywordViewer => '視点';
+
+  @override
+  String get keywordModel => 'モデル';
 }

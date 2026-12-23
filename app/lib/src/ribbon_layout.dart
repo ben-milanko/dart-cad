@@ -301,7 +301,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('VSSHADED'),
       _large('VSSHADEDEDGES'),
       _large('3DCLIP'),
-      ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY'),
+      ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY LIGHT'),
     ]),
     RibbonGroup('view.display', (l) => l.displayMenu, [
       ..._small('_lineweights _dark BACKGROUND NEWVIEW'),

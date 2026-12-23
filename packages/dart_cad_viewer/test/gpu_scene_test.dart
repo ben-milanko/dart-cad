@@ -180,6 +180,7 @@ void main() {
         bool select = false,
         List<CadSceneMark> marks = const [],
         CadMaterial? material,
+        CadLight light = CadLight.usual,
       }) async {
         final materials = material == null
             ? null
@@ -193,6 +194,7 @@ void main() {
           selected: select ? selected : null,
           marks: marks,
           materials: materials,
+          light: light,
           lineWidth: 2,
         );
         final small = CadSceneRenderer.halved(a.pixels, _w, _h);
@@ -208,6 +210,7 @@ void main() {
             selected: select ? selected : null,
             marks: marks,
             materials: materials,
+            light: light,
           ),
         );
         final b = (await image.toByteData())!;
@@ -216,6 +219,7 @@ void main() {
           File(
             '$dir/${style.name}${eye == null ? '' : '-eye'}'
             '${material == null ? '' : '-${material.finish.name}'}'
+            '${light == CadLight.usual ? '' : '-light-${light.withModel}'}'
             '${select ? '-selected' : ''}${marks.isEmpty ? '' : '-marks'}.png',
           ).writeAsBytesSync(png!.buffer.asUint8List());
         }
@@ -248,6 +252,22 @@ void main() {
             ),
             lessThan(0.7),
             reason: finish.name,
+          );
+        }
+      }
+      for (final withModel in [false, true]) {
+        for (final style in [CadViewStyle.realistic, CadViewStyle.shaded]) {
+          expect(
+            await compare(
+              style,
+              light: CadLight(
+                from: CadLight.towards(100, 10, withModel: withModel),
+                brightness: 1.2,
+                withModel: withModel,
+              ),
+            ),
+            lessThan(0.7),
+            reason: '${style.name}, light with the model: $withModel',
           );
         }
       }

@@ -888,5 +888,17 @@
   "finishMatte": "Opaco",
   "finishGlossy": "Lucido",
   "finishBrushed": "Spazzolato",
-  "finishPolished": "Lucidato a specchio"
+  "finishPolished": "Lucidato a specchio",
+  "commandLight": "Luce",
+  "helpLight": "Scegli da dove viene la luce nella vista 3D",
+  "promptLight": "Fai clic da dove viene la luce",
+  "promptLightSide": "Digita quanto viene da destra, in gradi, negativo per la sinistra <{angle}>",
+  "promptLightPlan": "Digita la direzione in pianta, in gradi da X <{angle}>",
+  "promptLightUp": "Digita quanto viene dall’alto, in gradi <{angle}>",
+  "promptLightBrightness": "Digita la luminosità in percentuale <{percent}>",
+  "noteLightNoView": "Prima ruota il disegno in 3D.",
+  "noteLightBrightness": "La luminosità deve essere tra il 20 e il 300 per cento.",
+  "keywordBrightness": "Luminosità",
+  "keywordViewer": "Osservatore",
+  "keywordModel": "Modello"
 }

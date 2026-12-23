@@ -3080,4 +3080,48 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Đánh bóng';
+
+  @override
+  String get commandLight => 'Ánh sáng';
+
+  @override
+  String get helpLight => 'Chọn hướng ánh sáng trong khung nhìn 3D';
+
+  @override
+  String get promptLight => 'Nhấp vào nơi ánh sáng chiếu tới';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Nhập góc từ bên phải, theo độ, âm cho bên trái <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Nhập hướng trên mặt bằng, theo độ tính từ X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Nhập góc từ phía trên, theo độ <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Nhập độ sáng theo phần trăm <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Hãy xoay bản vẽ trong 3D trước.';
+
+  @override
+  String get noteLightBrightness => 'Độ sáng phải từ 20 đến 300 phần trăm.';
+
+  @override
+  String get keywordBrightness => 'Độ sáng';
+
+  @override
+  String get keywordViewer => 'Người xem';
+
+  @override
+  String get keywordModel => 'Mô hình';
 }

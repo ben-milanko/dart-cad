@@ -27,6 +27,7 @@ import 'view_dimensions.dart';
 part 'cad_commands_cut.dart';
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
+part 'cad_commands_light.dart';
 part 'cad_commands_material.dart';
 part 'cad_commands_paste.dart';
 part 'cad_commands_scan.dart';
@@ -326,6 +327,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'SHELL' || 'HOLLOW' => ShellCommand(c),
       'MATERIAL' || 'MATERIALS' || 'MAT' || 'RMAT' => MaterialCommand(c),
       '3DCLIP' || 'DVIEW' || 'SECTIONPLANE' => CutViewCommand(c),
+      'LIGHT' || 'LIGHTS' || 'DISTANTLIGHT' => LightCommand(c),
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
@@ -476,6 +478,7 @@ const commandHelp = <(String, String, String)>[
   ('SHELL', 'HOLLOW', 'Hollow a solid out, with some of its faces left open'),
   ('MATERIAL', 'MAT', 'Say what parts are made of, for their looks and weight'),
   ('3DCLIP', 'DVIEW', 'Cut the 3D view open with a plane, to look inside'),
+  ('LIGHT', 'LIGHTS', 'Choose where the light in the 3D view comes from'),
   ('UNION', 'UNI', 'Join solids into one'),
   ('SUBTRACT', 'SU', 'Cut solids away from others'),
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),

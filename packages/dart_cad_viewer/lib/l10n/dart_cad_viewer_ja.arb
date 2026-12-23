@@ -888,5 +888,17 @@
   "finishMatte": "つや消し",
   "finishGlossy": "光沢",
   "finishBrushed": "ヘアライン",
-  "finishPolished": "鏡面"
+  "finishPolished": "鏡面",
+  "commandLight": "光源",
+  "helpLight": "3D ビューの光の向きを選ぶ",
+  "promptLight": "光が来る方向をクリック",
+  "promptLightSide": "右からの角度を度で入力、左は 0 未満 <{angle}>",
+  "promptLightPlan": "平面図での向きを X からの度で入力 <{angle}>",
+  "promptLightUp": "上からの角度を度で入力 <{angle}>",
+  "promptLightBrightness": "明るさをパーセントで入力 <{percent}>",
+  "noteLightNoView": "先に図面を 3D で回転してください。",
+  "noteLightBrightness": "明るさは 20 から 300 パーセントにしてください。",
+  "keywordBrightness": "明るさ",
+  "keywordViewer": "視点",
+  "keywordModel": "モデル"
 }

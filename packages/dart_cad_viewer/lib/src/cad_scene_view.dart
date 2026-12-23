@@ -93,6 +93,16 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   @override
+  CadLight get light => _light;
+  CadLight _light = CadLight.usual;
+  @override
+  set light(CadLight l) {
+    if (l == _light) return;
+    _light = l;
+    notifyListeners();
+  }
+
+  @override
   CadBox? get modelBox {
     bool isPart(CadSceneItem i) =>
         (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
@@ -757,6 +767,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       w,
       h,
       style: _style,
+      light: _light,
       eye: eye == null ? null : eye * k,
       colors: CadSceneColors(
         foreground: _foreground.toARGB32() & 0xFFFFFF,
@@ -1391,6 +1402,7 @@ typedef _Shot = ({
   OrbitCamera camera,
   Size size,
   CadViewStyle style,
+  CadLight light,
   double? eye,
   double ratio,
   bool smooth,
@@ -1653,6 +1665,7 @@ class _CadSceneViewState extends State<CadSceneView>
     camera: camera ?? _c.camera,
     size: _size,
     style: _c.style,
+    light: _c.light,
     eye: _c._eye,
     ratio: ratio,
     smooth: smooth,
@@ -1707,6 +1720,7 @@ class _CadSceneViewState extends State<CadSceneView>
         selected: selected,
         tints: tints,
         materials: _materialsOf(scene),
+        light: shot.light,
         look: (_look, _tintsLook),
         marks: marks,
         lineWidth: math.max(1, _ratio.round()),
@@ -1843,6 +1857,7 @@ class _CadSceneViewState extends State<CadSceneView>
         selected: plain.selected,
         tints: plain.tints,
         materials: plain.materials,
+        light: shot.light,
         marks: _marksOf(shot),
         lineWidth: math.max(1, fine.round()),
         mostOfScans: _moving ? _scanShare : 4000000,
@@ -2111,6 +2126,7 @@ class _CadSceneViewState extends State<CadSceneView>
       selected: plain.selected,
       tints: plain.tints,
       materials: plain.materials,
+      light: shot.light,
       marks: marks,
       lineWidth: math.max(1, k.round()),
     );

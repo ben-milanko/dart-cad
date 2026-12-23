@@ -3149,4 +3149,49 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Polido';
+
+  @override
+  String get commandLight => 'Luz';
+
+  @override
+  String get helpLight => 'Escolher de onde vem a luz na vista 3D';
+
+  @override
+  String get promptLight => 'Clique de onde vem a luz';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Digite quanto vem da direita, em graus, negativo para a esquerda <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Digite a direção em planta, em graus a partir de X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Digite quanto vem de cima, em graus <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Digite o brilho em percentagem <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Primeiro gire o desenho em 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'O brilho tem de estar entre 20 e 300 por cento.';
+
+  @override
+  String get keywordBrightness => 'Brilho';
+
+  @override
+  String get keywordViewer => 'Observador';
+
+  @override
+  String get keywordModel => 'Modelo';
 }

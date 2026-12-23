@@ -4,13 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'display_list.dart';
-
-/// How brightly a face shows that points in the direction (x, y, z), a unit
-/// vector with x to the right, y up and z towards the viewer. Fitted to the
-/// four shades of a box in a sheet that nanoCAD plotted: its light comes
-/// from the upper left and moves with the view.
-double faceBrightness(double x, double y, double z) =>
-    (0.523 - 0.139 * x + 0.170 * y + 0.396 * z).clamp(0.25, 1.0);
+import 'light.dart';
 
 /// Draws parts seen along -Z with what is behind other faces covered, as
 /// flat fills and lines from back to front.
