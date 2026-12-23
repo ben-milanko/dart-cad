@@ -2581,4 +2581,53 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Konturen sind die Außenseite';
+
+  @override
+  String get linksTitle => 'Externe Referenzen';
+
+  @override
+  String get linksReload => 'Alle neu laden';
+
+  @override
+  String get linkOpen => 'Datei öffnen';
+
+  @override
+  String get linkFind => 'Datei suchen…';
+
+  @override
+  String get linkBind => 'In diese Zeichnung übernehmen';
+
+  @override
+  String get linkChanged => 'Datei hat sich geändert';
+
+  @override
+  String get linkMissing => 'Datei nicht gefunden';
+
+  @override
+  String get linkOutside =>
+      'In einem noch nicht geöffneten Ordner: „Datei suchen“ verwenden';
+
+  @override
+  String get linkUnreadable => 'Datei ist nicht lesbar';
+
+  @override
+  String linksChanged(String names) {
+    return 'Geänderte Dateien: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Neu geladen: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Referenzierte Dateien nicht geladen: $names';
+  }
+
+  @override
+  String get linksShow => 'Anzeigen';
+
+  @override
+  String get linkSelf => 'Eine Zeichnung kann sich nicht selbst zeigen.';
 }

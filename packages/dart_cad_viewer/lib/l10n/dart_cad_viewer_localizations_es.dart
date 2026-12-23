@@ -2924,4 +2924,43 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Ambos contornos deben ser cerrados, o ambos abiertos.';
+
+  @override
+  String get commandXattach => 'Enlazar dibujo';
+
+  @override
+  String get commandXref => 'Referencia externa';
+
+  @override
+  String get helpXref => 'Recargar, desenlazar o unir una referencia externa';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Precise dónde va $name';
+  }
+
+  @override
+  String get promptXrefName => 'Indique el nombre de la referencia';
+
+  @override
+  String promptXrefAction(String name) {
+    return '¿Qué hacer con $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Este dibujo no muestra otros archivos.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'No se ha leído el archivo de $name.';
+  }
+
+  @override
+  String get keywordReload => 'Recargar';
+
+  @override
+  String get keywordDetach => 'Desenlazar';
+
+  @override
+  String get keywordBind => 'Unir';
 }

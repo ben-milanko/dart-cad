@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{도면에서 사용되지 않음} other{도면에 {count}번 배치됨}}",
   "sheetShellStep": "호에서 굽힘당 각도 (°)",
   "sheetShellSeam": "이음매 방향 (°)",
-  "sheetShellOutside": "윤곽이 판의 바깥쪽"
+  "sheetShellOutside": "윤곽이 판의 바깥쪽",
+  "linksTitle": "외부 참조",
+  "linksReload": "모두 다시 로드",
+  "linkOpen": "파일 열기",
+  "linkFind": "파일 찾기…",
+  "linkBind": "이 도면에 포함",
+  "linkChanged": "파일이 변경됨",
+  "linkMissing": "파일을 찾을 수 없음",
+  "linkOutside": "아직 열지 않은 폴더에 있음: 파일 찾기를 사용하세요",
+  "linkUnreadable": "파일을 읽을 수 없음",
+  "linksChanged": "변경된 파일: {names}",
+  "linksReloaded": "다시 로드됨: {names}",
+  "linksNotFound": "로드되지 않은 참조 파일: {names}",
+  "linksShow": "표시",
+  "linkSelf": "도면은 자기 자신을 참조할 수 없습니다."
 }

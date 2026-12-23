@@ -414,6 +414,20 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..circle(10, 21, 3, _blue)
         ..line([17, 12, 25, 12], _blue)
         ..line([17, 21, 25, 21], _blue);
+    case CadGlyph.linkFile:
+      p
+        ..shape([6, 3, 17, 3, 23, 9, 23, 20, 6, 20], _soft)
+        ..line([17, 3, 17, 9, 23, 9], _soft);
+      _chain(p, 25);
+    case CadGlyph.linkPanel:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)
+        ..line([16, 11, 25, 11], _blue)
+        ..line([16, 21, 25, 21], _blue)
+        ..circle(8, 11, 2.5, _blue)
+        ..circle(11, 11, 2.5, _blue)
+        ..circle(8, 21, 2.5, _blue)
+        ..circle(11, 21, 2.5, _blue);
     case CadGlyph.editBlock:
       p
         ..shape([3, 11, 15, 11, 15, 23, 3, 23], _blue)
@@ -1558,6 +1572,11 @@ void _dimension(IconPen p, double x0, double x1, {double y = 13}) {
 void _pencil(IconPen p) => p
   ..fill([26, 13, 31, 18, 20, 29, 14, 30, 15, 24], _orange)
   ..line([24, 15, 29, 20], _ink, 1.5);
+
+/// Two links of a chain in the bottom right corner: it stays tied to a file.
+void _chain(IconPen p, double y) => p
+  ..circle(18, y, 4, _orange)
+  ..circle(25, y, 4, _orange);
 
 void _tag(IconPen p, {double top = 7, double bottom = 25}) {
   final m = (top + bottom) / 2;

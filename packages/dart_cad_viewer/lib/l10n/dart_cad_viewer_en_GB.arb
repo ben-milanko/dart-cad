@@ -824,5 +824,16 @@
   "promptRuledThickness": "Specify sheet thickness <{distance}>",
   "promptRuledRadius": "Specify inside bend radius <{distance}>",
   "noteRuledOutline": "Pick a circle, an arc or a polyline without free curves.",
-  "noteRuledMixed": "Both outlines have to be closed, or both open."
+  "noteRuledMixed": "Both outlines have to be closed, or both open.",
+  "commandXattach": "Attach drawing",
+  "commandXref": "External reference",
+  "helpXref": "Reload, detach or bind an external reference",
+  "promptXrefPlace": "Specify where {name} goes",
+  "promptXrefName": "Enter the name of the reference",
+  "promptXrefAction": "What to do with {name}?",
+  "noteNoXrefs": "This drawing shows no other files.",
+  "noteXrefNotRead": "The file of {name} has not been read.",
+  "keywordReload": "Reload",
+  "keywordDetach": "Detach",
+  "keywordBind": "Bind"
 }

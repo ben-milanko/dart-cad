@@ -2928,4 +2928,44 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Os dois contornos devem ser fechados, ou os dois abertos.';
+
+  @override
+  String get commandXattach => 'Anexar desenho';
+
+  @override
+  String get commandXref => 'Referência externa';
+
+  @override
+  String get helpXref =>
+      'Recarregar, desanexar ou vincular uma referência externa';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Especifique onde fica $name';
+  }
+
+  @override
+  String get promptXrefName => 'Digite o nome da referência';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'O que fazer com $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Este desenho não mostra outros arquivos.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'O arquivo de $name não foi lido.';
+  }
+
+  @override
+  String get keywordReload => 'Recarregar';
+
+  @override
+  String get keywordDetach => 'Desanexar';
+
+  @override
+  String get keywordBind => 'Vincular';
 }

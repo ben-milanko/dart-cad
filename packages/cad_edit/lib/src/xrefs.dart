@@ -20,6 +20,38 @@ List<String> xrefFiles(CadDrawing drawing) {
   return [...files.values];
 }
 
+/// Finds and reads the files that xrefs stand for.
+abstract class CadXrefFiles {
+  const CadXrefFiles();
+
+  /// Which file an xref means that is saved with [path] in the file [from],
+  /// or in the host when that is null: something that is the same for the
+  /// same file however it is written. Null when there is none.
+  String? locate(String path, String? from);
+
+  /// Reads the file that [locate] found. Null when it isn't there after all;
+  /// throws when it can't be read.
+  CadDrawing? read(String file);
+}
+
+/// Knows files by their names alone, in any folder.
+class _ByName extends CadXrefFiles {
+  _ByName(this.load);
+
+  final CadDrawing? Function(String file) load;
+  final _names = <String, String>{};
+
+  @override
+  String? locate(String path, String? from) {
+    final file = xrefFileName(path);
+    if (file.isEmpty) return null;
+    return _names.putIfAbsent(file.toLowerCase(), () => file);
+  }
+
+  @override
+  CadDrawing? read(String file) => load(file);
+}
+
 /// Fills the xref blocks of [host] with the drawings they stand for, and
 /// those drawings' own xrefs. [load] reads a file by name: it returns null
 /// when there is no such file, and may throw when it can't be read. Either
@@ -31,33 +63,49 @@ List<String> xrefFiles(CadDrawing drawing) {
 /// the other types), so that it isn't saved with [host]. What [host] itself
 /// says about a layer such as `SITE|WALLS` wins.
 void attachXrefs(CadDrawing host, CadDrawing? Function(String file) load) =>
-    _Attach(host, load).run();
+    attachXrefFiles(host, _ByName(load));
+
+/// [attachXrefs] with files that are told apart by more than their names.
+/// Returns the xrefs of [host] itself that were filled, by name, with the
+/// drawing each shows.
+Map<String, CadDrawing> attachXrefFiles(CadDrawing host, CadXrefFiles files) {
+  final run = _Attach(host, files)..run();
+  return run.filled;
+}
 
 class _Attach {
-  _Attach(this.host, this.load);
+  _Attach(this.host, this.files);
 
   final CadDrawing host;
-  final CadDrawing? Function(String file) load;
+  final CadXrefFiles files;
 
-  final _files = <String, CadDrawing?>{};
+  final _read = <String, CadDrawing?>{};
   final _missing = <String>{};
+  final filled = <String, CadDrawing>{};
 
-  /// Xrefs to fill, with the files they are nested in.
-  final _pending = <(CadBlock, Set<String>)>[];
+  /// Xrefs to fill, with the files they are nested in, the innermost last.
+  final _pending = <(CadBlock, List<String>)>[];
 
   void run() {
     _pending.addAll([
       for (final b in host.blocks.values)
-        if (b.isXref) (b, const {}),
+        if (b.isXref) (b, const []),
     ]);
     while (_pending.isNotEmpty) {
       final (block, within) = _pending.removeLast();
-      final file = xrefFileName(block.xrefPath);
-      final key = file.toLowerCase();
+      final name = xrefFileName(block.xrefPath);
+      if (name.isEmpty) continue;
+      final file = files.locate(block.xrefPath, within.lastOrNull);
+      if (file == null) {
+        _missing.add(name);
+        continue;
+      }
       // A file that references itself, directly or not, is drawn once.
-      if (file.isEmpty || within.contains(key)) continue;
-      final drawing = _files.putIfAbsent(key, () => _read(file));
-      if (drawing != null) _fill(block, drawing, {...within, key});
+      if (within.contains(file)) continue;
+      final drawing = _read.putIfAbsent(file, () => _load(file, name));
+      if (drawing == null) continue;
+      _fill(block, drawing, [...within, file]);
+      if (within.isEmpty) filled[block.name] = drawing;
     }
     if (_missing.isEmpty) return;
     host.diagnostics.add(
@@ -69,13 +117,13 @@ class _Attach {
     );
   }
 
-  CadDrawing? _read(String file) {
+  CadDrawing? _load(String file, String name) {
     try {
-      final d = load(file);
-      if (d == null) _missing.add(file);
+      final d = files.read(file);
+      if (d == null) _missing.add(name);
       for (final x in d?.diagnostics ?? const <CadDiagnostic>[]) {
         if (x.level == CadDiagnosticLevel.info) continue;
-        host.diagnostics.add(CadDiagnostic(x.level, '$file: ${x.message}'));
+        host.diagnostics.add(CadDiagnostic(x.level, '$name: ${x.message}'));
       }
       return d;
     } catch (e) {
@@ -83,14 +131,14 @@ class _Attach {
       host.diagnostics.add(
         CadDiagnostic(
           CadDiagnosticLevel.warning,
-          'reference $file not drawn: $e',
+          'reference $name not drawn: $e',
         ),
       );
       return null;
     }
   }
 
-  void _fill(CadBlock xref, CadDrawing from, Set<String> within) {
+  void _fill(CadBlock xref, CadDrawing from, List<String> within) {
     // An xref nested in this one keeps its name, as in AutoCAD, and shares
     // the block with an xref of that name in the host.
     String nested(String name) {
@@ -292,3 +340,11 @@ CadEntity _renamed(
     _ => withProps(e, p),
   };
 }
+
+/// [e] with every layer, linetype, style and block it uses called what
+/// [rename] makes of its name, or [block] for a block's.
+CadEntity withNames(
+  CadEntity e,
+  String Function(String name) rename, {
+  String Function(String name)? block,
+}) => _renamed(e, rename, rename, rename, block ?? rename);

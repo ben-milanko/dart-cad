@@ -2754,4 +2754,43 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => '輪郭は両方とも閉じているか、両方とも開いている必要があります。';
+
+  @override
+  String get commandXattach => '図面をアタッチ';
+
+  @override
+  String get commandXref => '外部参照';
+
+  @override
+  String get helpXref => '外部参照を再読み込み、アタッチ解除、またはバインド';
+
+  @override
+  String promptXrefPlace(String name) {
+    return '$name の配置位置を指定';
+  }
+
+  @override
+  String get promptXrefName => '参照の名前を入力';
+
+  @override
+  String promptXrefAction(String name) {
+    return '$name をどうしますか?';
+  }
+
+  @override
+  String get noteNoXrefs => 'この図面は他のファイルを参照していません。';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return '$name のファイルは読み込まれていません。';
+  }
+
+  @override
+  String get keywordReload => '再読み込み';
+
+  @override
+  String get keywordDetach => 'アタッチ解除';
+
+  @override
+  String get keywordBind => 'バインド';
 }

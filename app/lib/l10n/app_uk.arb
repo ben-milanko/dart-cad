@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Не використовується в кресленні} one{Вставлено в креслення {count} раз} few{Вставлено в креслення {count} рази} many{Вставлено в креслення {count} разів} other{Вставлено в креслення {count} раза}}",
   "sheetShellStep": "Кут одного згину на дугах (°)",
   "sheetShellSeam": "Напрямок стику (°)",
-  "sheetShellOutside": "Контури — зовнішня сторона"
+  "sheetShellOutside": "Контури — зовнішня сторона",
+  "linksTitle": "Зовнішні посилання",
+  "linksReload": "Оновити всі",
+  "linkOpen": "Відкрити файл",
+  "linkFind": "Знайти файл…",
+  "linkBind": "Впровадити в це креслення",
+  "linkChanged": "Файл змінився",
+  "linkMissing": "Файл не знайдено",
+  "linkOutside": "У папці, яку ще не відкривали: скористайтеся «Знайти файл»",
+  "linkUnreadable": "Файл не читається",
+  "linksChanged": "Змінилися файли: {names}",
+  "linksReloaded": "Оновлено: {names}",
+  "linksNotFound": "Не завантажено файли посилань: {names}",
+  "linksShow": "Показати",
+  "linkSelf": "Креслення не може посилатися саме на себе."
 }

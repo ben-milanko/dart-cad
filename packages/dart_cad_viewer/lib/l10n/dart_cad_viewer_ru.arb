@@ -824,5 +824,16 @@
   "promptRuledThickness": "Толщина листа <{distance}>",
   "promptRuledRadius": "Внутренний радиус сгиба <{distance}>",
   "noteRuledOutline": "Укажите окружность, дугу или полилинию без свободных кривых.",
-  "noteRuledMixed": "Оба контура должны быть замкнутыми или оба разомкнутыми."
+  "noteRuledMixed": "Оба контура должны быть замкнутыми или оба разомкнутыми.",
+  "commandXattach": "Вставить чертёж ссылкой",
+  "commandXref": "Внешняя ссылка",
+  "helpXref": "Обновить, удалить или внедрить внешнюю ссылку",
+  "promptXrefPlace": "Укажите место для {name}",
+  "promptXrefName": "Введите имя ссылки",
+  "promptXrefAction": "Что сделать с {name}?",
+  "noteNoXrefs": "В этом чертеже нет ссылок на другие файлы.",
+  "noteXrefNotRead": "Файл {name} не прочитан.",
+  "keywordReload": "Обновить",
+  "keywordDetach": "Удалить ссылку",
+  "keywordBind": "Внедрить"
 }
