@@ -7,6 +7,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show Frame3, OrbitCamera;
 
 import 'cad_ghost.dart';
+import 'cad_highlight.dart';
 
 extension FrameMatrix on Frame3 {
   /// What takes the world's axes to these.
@@ -107,6 +108,10 @@ abstract interface class CadLens implements Listenable {
 
   /// The edges of [es] on the screen, two ends each, as if moved by [by].
   Float32List edgesOf(Iterable<CadEntity> es, [CadMatrix? by]);
+
+  /// The edges of all that [match] accepts, on hidden layers too. Boxes in
+  /// their place when there are too many to draw at once.
+  Float32List edgesMatching(CadMatch match);
 
   /// The edges of [es] that aren't in the drawing (yet).
   Float32List edgesOfNew(List<CadEntity> es);

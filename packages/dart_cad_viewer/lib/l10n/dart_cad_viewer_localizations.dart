@@ -4768,6 +4768,24 @@ abstract class DartCadViewerLocalizations {
   /// **'These two views have no direction in common to line up.'**
   String get noteViewportsNotInLine;
 
+  /// Layer menu: selects every object on the layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select its objects'**
+  String get selectLayerObjects;
+
+  /// Layer menu: zooms the drawing to show what is on the layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to layer'**
+  String get zoomToLayer;
+
+  /// Command history when objects of a layer are asked for and none can be shown or selected: it is empty, hidden or locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on layer {layer} to show or select here.'**
+  String noteNothingOnLayer(String layer);
+
   /// Command name (VIEWDETAIL): a part of a 2D view drawn again at a larger scale.
   ///
   /// In en, this message translates to:

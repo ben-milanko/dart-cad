@@ -2689,6 +2689,17 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
       'Ці два вигляди не мають спільного напрямку для вирівнювання.';
 
   @override
+  String get selectLayerObjects => 'Вибрати його об’єкти';
+
+  @override
+  String get zoomToLayer => 'Показати шар повністю';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'На шарі $layer тут немає чого показати чи вибрати.';
+  }
+
+  @override
   String get commandViewDetail => 'Виносний елемент';
 
   @override

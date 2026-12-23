@@ -5,6 +5,7 @@ import 'package:dart_pdf_tabs/dart_pdf_tabs.dart'
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/document_tab.dart';
 import 'package:dartcad/src/preferences.dart';
+import 'package:dartcad/src/property_grid.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:flutter/gestures.dart';
@@ -131,3 +132,9 @@ Future<void> click(
   await g.up();
   await t.pump(const Duration(milliseconds: 500));
 }
+
+/// The [T] in the row called [label] of a panel or a dialog.
+Finder inRow<T extends Widget>(String label) => find.descendant(
+  of: find.widgetWithText(PropertyRow, label),
+  matching: find.byType(T),
+);

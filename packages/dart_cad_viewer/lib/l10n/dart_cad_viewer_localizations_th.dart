@@ -2625,6 +2625,17 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       'สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว';
 
   @override
+  String get selectLayerObjects => 'เลือกวัตถุในเลเยอร์นี้';
+
+  @override
+  String get zoomToLayer => 'ซูมไปที่เลเยอร์';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'ไม่มีสิ่งใดในเลเยอร์ $layer ให้แสดงหรือเลือกที่นี่';
+  }
+
+  @override
   String get commandViewDetail => 'มุมมองขยาย';
 
   @override

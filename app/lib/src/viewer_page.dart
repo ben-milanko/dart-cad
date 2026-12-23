@@ -47,6 +47,7 @@ import 'export_file.dart';
 import 'file_drop.dart';
 import 'history_tree.dart';
 import 'info_dialog.dart';
+import 'inset_border.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
 import 'notices.dart';
@@ -57,7 +58,7 @@ import 'part_editing.dart';
 import 'part_editing_bar.dart';
 import 'part_sketch.dart';
 import 'part_sketch_view.dart';
-import 'part_widgets.dart' show askDiscard;
+import 'part_widgets.dart' show askChoice, askDiscard;
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -1257,18 +1258,10 @@ class _ViewerPageState extends State<ViewerPage>
       return;
     }
     if (c.viewportsToStyle.isEmpty) return c.note(_l.styleNeedsViewport);
-    final style = await showDialog<CadViewStyle>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(_l.visualStyle),
-        children: [
-          for (final s in viewStyles)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, s),
-              child: Text(viewStyleName(_l, s)),
-            ),
-        ],
-      ),
+    final style = await askChoice(
+      context,
+      title: _l.visualStyle,
+      choices: [for (final s in viewStyles) (viewStyleName(_l, s), s)],
     );
     if (style != null && mounted && c == _controller) _setStyle(style);
   }
@@ -5388,36 +5381,41 @@ class _Toggle extends StatelessWidget {
     final sizes = CadDensity.of(context);
     return Tooltip(
       message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        onSecondaryTapUp: onMenu == null
-            ? null
-            : (d) => onMenu!(d.globalPosition),
-        onLongPress: onMenu == null
-            ? null
-            : () {
-                final box = context.findRenderObject()! as RenderBox;
-                onMenu!(box.localToGlobal(Offset.zero));
-              },
-        borderRadius: BorderRadius.circular(sizes.radius),
-        child: Container(
-          margin: EdgeInsets.symmetric(
-            horizontal: 1,
-            vertical: sizes.dense ? 2 : 4,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? theme.colorScheme.primaryContainer : null,
-            borderRadius: BorderRadius.circular(sizes.radius),
-          ),
-          child: Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: on
-                  ? theme.colorScheme.onPrimaryContainer
-                  : theme.colorScheme.onSurfaceVariant,
-              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: sizes.dense ? 1 : 3),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Ink(
+            decoration: ShapeDecoration(
+              color: on ? theme.colorScheme.primaryContainer : null,
+              shape: const InsetBorder(),
+            ),
+            child: InkWell(
+              customBorder: const InsetBorder(),
+              onTap: onTap,
+              onSecondaryTapUp: onMenu == null
+                  ? null
+                  : (d) => onMenu!(d.globalPosition),
+              onLongPress: onMenu == null
+                  ? null
+                  : () {
+                      final box = context.findRenderObject()! as RenderBox;
+                      onMenu!(box.localToGlobal(Offset.zero));
+                    },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: Center(
+                  child: Text(
+                    label,
+                    // Not bold when on, which would move those beside it.
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: on
+                          ? theme.colorScheme.onPrimaryContainer
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -5586,6 +5584,8 @@ class _KeepInViewState extends State<_KeepInView> {
 /// One space of the drawing. A layout has a menu, on right-click or a long
 /// press, and by the arrow once it is open.
 class _SpaceTab extends StatelessWidget {
+  static final _tabTwice = SecondClick();
+
   const _SpaceTab({required this.controller, required this.space});
   final CadViewController controller;
   final CadSpace space;
@@ -5600,18 +5600,31 @@ class _SpaceTab extends StatelessWidget {
         : theme.colorScheme.onSurfaceVariant;
     final sizes = CadDensity.of(context);
     final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
+    final side = sizes.dense ? 9.0 : 12.0;
+    final arrow = sizes.icon.clamp(14, 18).toDouble();
     return MenuAnchor(
       menuChildren: layout == null ? [] : layoutMenuItems(context, c, layout),
       builder: (context, menu, _) {
         void toggle() => menu.isOpen ? menu.close() : menu.open();
         final open = layout == null ? null : toggle;
         return InkWell(
-          onTap: () => c.space = space,
+          onTap: () {
+            // As in AutoCAD. The first click has opened it.
+            if (_tabTwice((c, space)) && layout != null) {
+              renameLayoutDialog(context, c, layout);
+            } else {
+              c.space = space;
+            }
+          },
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
             height: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 9 : 12),
+            padding: EdgeInsetsDirectional.only(
+              start: side,
+              // Room for the arrow, so that nothing moves when it comes.
+              end: layout == null ? side : 2,
+            ),
             // A line above the one that is open, whose sheet is above it.
             decoration: BoxDecoration(
               color: current ? theme.colorScheme.surfaceContainerLowest : null,
@@ -5629,19 +5642,18 @@ class _SpaceTab extends StatelessWidget {
               children: [
                 Text(
                   spaceLabel(space, cadL10n(context)),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: color,
-                    fontWeight: current ? FontWeight.w600 : null,
-                  ),
+                  style: theme.textTheme.labelMedium?.copyWith(color: color),
                 ),
-                if (current && layout != null)
+                if (!current && layout != null)
+                  SizedBox(width: arrow)
+                else if (layout != null)
                   InkWell(
                     onTap: open,
                     child: Tooltip(
                       message: cadL10n(context).layoutMenu,
                       child: Icon(
                         Icons.arrow_drop_down,
-                        size: sizes.icon.clamp(14, 18),
+                        size: arrow,
                         color: color,
                       ),
                     ),

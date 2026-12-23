@@ -1,6 +1,8 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cut_text.dart';
+
 /// Marks the label of a [PropertyRow] among what is read out, for agents to
 /// tell which value is whose.
 const propertyLabel = 'propertyLabel';
@@ -42,10 +44,9 @@ class _PropertyRowState extends State<PropertyRow> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final sizes = CadDensity.of(context);
-    Widget label = Text(
+    Widget label = CutText(
       widget.label,
       maxLines: 2,
-      overflow: TextOverflow.ellipsis,
       style: theme.textTheme.bodySmall?.copyWith(
         color: scheme.onSurfaceVariant,
       ),

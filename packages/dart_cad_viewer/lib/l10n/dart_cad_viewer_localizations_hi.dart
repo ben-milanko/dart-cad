@@ -2678,6 +2678,17 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       'इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।';
 
   @override
+  String get selectLayerObjects => 'इसके ऑब्जेक्ट चुनें';
+
+  @override
+  String get zoomToLayer => 'लेयर पर ज़ूम करें';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'लेयर $layer पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।';
+  }
+
+  @override
   String get commandViewDetail => 'विस्तृत दृश्य';
 
   @override

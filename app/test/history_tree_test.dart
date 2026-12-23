@@ -140,6 +140,36 @@ void main() {
     entities: [_place('B')],
   );
 
+  testWidgets('a part is selected at once, and opens on a double click', (
+    t,
+  ) async {
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+        entities: [_place('B')],
+      ),
+    );
+    int rows() => find.byType(InkWell).evaluate().length;
+    final closed = rows();
+    await t.tap(find.text('B'));
+    // Without waiting to see if another click comes.
+    await t.pump();
+    expect(c.selection, hasLength(1));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tap(find.text('B'));
+    await t.pump();
+    expect(rows(), greaterThan(closed));
+    // Two clicks far apart open nothing and close nothing.
+    final open = rows();
+    for (var i = 0; i < 2; i++) {
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(find.text('B'));
+      await t.pump();
+    }
+    expect(rows(), open);
+  });
+
   testWidgets('lists the parts, their steps and the sizes of those', (t) async {
     final c = await _show(t, one());
     expect(HistoryTree.hasParts(c), isTrue);
