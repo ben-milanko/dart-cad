@@ -281,6 +281,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get darkBackground => '暗い背景';
 
   @override
+  String get backgroundColors => '背景色';
+
+  @override
+  String get colorTypedHint =>
+      '色を選ぶか、#F5F0E1 や 245,240,225 のように入力します。図面と印刷は変わりません。';
+
+  @override
+  String get colorBlack => '黒';
+
+  @override
+  String get colorCream => 'クリーム';
+
+  @override
   String get displayMenu => '表示';
 
   @override

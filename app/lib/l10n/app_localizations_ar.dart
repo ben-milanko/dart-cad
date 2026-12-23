@@ -294,6 +294,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get darkBackground => 'خلفية داكنة';
 
   @override
+  String get backgroundColors => 'ألوان الخلفية';
+
+  @override
+  String get colorTypedHint =>
+      'اختر لونًا أو اكتب لونًا مثل ‎#F5F0E1 أو 245,240,225. لا تتغير الرسومات ولا المطبوعات.';
+
+  @override
+  String get colorBlack => 'أسود';
+
+  @override
+  String get colorCream => 'كريمي';
+
+  @override
   String get displayMenu => 'العرض';
 
   @override

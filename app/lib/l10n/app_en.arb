@@ -385,6 +385,22 @@
   "@darkBackground": {
     "description": "Display menu item."
   },
+  "backgroundColors": "Background colors",
+  "@backgroundColors": {
+    "description": "Tool, display menu item and dialog title: what the model and the sheets are drawn on."
+  },
+  "colorTypedHint": "Pick a color, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don't change.",
+  "@colorTypedHint": {
+    "description": "Below the fields of the background colors dialog. Keep the two examples as they are."
+  },
+  "colorBlack": "Black",
+  "@colorBlack": {
+    "description": "Choice of background color."
+  },
+  "colorCream": "Cream",
+  "@colorCream": {
+    "description": "Choice of background color, a yellowish white."
+  },
   "displayMenu": "Display",
   "@displayMenu": {
     "description": "Tooltip of the display menu button."

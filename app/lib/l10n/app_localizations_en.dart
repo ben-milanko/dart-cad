@@ -285,6 +285,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get darkBackground => 'Dark background';
 
   @override
+  String get backgroundColors => 'Background colors';
+
+  @override
+  String get colorTypedHint =>
+      'Pick a color, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCream => 'Cream';
+
+  @override
   String get displayMenu => 'Display';
 
   @override
@@ -2661,6 +2674,19 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get darkBackground => 'Dark background';
 
   @override
+  String get backgroundColors => 'Background colours';
+
+  @override
+  String get colorTypedHint =>
+      'Pick a colour, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCream => 'Cream';
+
+  @override
   String get displayMenu => 'Display';
 
   @override
@@ -5035,6 +5061,19 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get darkBackground => 'Dark background';
+
+  @override
+  String get backgroundColors => 'Background colours';
+
+  @override
+  String get colorTypedHint =>
+      'Pick a colour, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCream => 'Cream';
 
   @override
   String get displayMenu => 'Display';

@@ -329,6 +329,11 @@ final _all = <AppTool>[
   ),
   AppTool('_dark', CadGlyph.darkBackground, label: (l) => l.darkBackground),
   AppTool(
+    'BACKGROUND',
+    CadGlyph.backgroundColors,
+    label: (l) => l.backgroundColors,
+  ),
+  AppTool(
     '_panel',
     CadGlyph.sidePanel,
     label: (l) => l.propertiesAndLayers,

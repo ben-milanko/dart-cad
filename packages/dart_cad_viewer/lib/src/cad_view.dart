@@ -112,8 +112,12 @@ class CadView extends StatefulWidget {
   State<CadView> createState() => _CadViewState();
 }
 
-/// Highlight colours, after AutoCAD's.
-const _selectionColor = Color(0xFF4FA3FF);
+/// Highlight colours, after AutoCAD's. On white those that glow on a dark
+/// screen would hardly show.
+Color _selectionOn(bool dark) =>
+    dark ? const Color(0xFF4FA3FF) : const Color(0xFF1A73E8);
+Color _snapOn(bool dark) =>
+    dark ? const Color(0xFF2EE65C) : const Color(0xFF0B8A34);
 
 /// Text that matches a search.
 const _foundColor = Color(0xFFFFA000);
@@ -146,7 +150,7 @@ class _CadViewState extends State<CadView> {
   Offset get _origin => _content.origin;
 
   ui.Picture? _selPicture;
-  (int, int, int)? _selKey;
+  (int, int, bool, int)? _selKey;
 
   Offset _lastFocal = Offset.zero;
   double _lastScale = 1;
@@ -266,12 +270,16 @@ class _CadViewState extends State<CadView> {
     });
   }
 
-  Color get _background =>
-      _c.darkBackground ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF);
+  Color get _background => Color(0xFF000000 | _c.background);
 
   /// What the paper of a layout lies on.
   Color get _desk =>
-      _c.darkBackground ? const Color(0xFF131519) : const Color(0xFFDFE2E6);
+      _c.darkBackground ? const Color(0xFF131519) : const Color(0xFFC3C7CD);
+
+  /// The accent, deep enough for thin lines to show on white.
+  Color get _accent => _c.darkBackground
+      ? widget.accentColor
+      : Color.lerp(widget.accentColor, const Color(0xFF000000), 0.3)!;
 
   final _ghost = _Recording();
 
@@ -296,7 +304,7 @@ class _CadViewState extends State<CadView> {
     // Recorded per power-of-two zoom step: weighted lines never drop below
     // a pixel, and text too small or too large to draw is left out.
     final zoom = scale > 0 ? (math.log(scale) / math.ln2).floor() : null;
-    final key = (_c, _c.contentVersion, list, zoom, viewScale);
+    final key = (_c, _c.contentVersion, list, zoom, viewScale, _c.background);
     if (into._key == key) return false;
     into.dispose();
     final b = list.robustBounds();
@@ -352,7 +360,12 @@ class _CadViewState extends State<CadView> {
     if (sel.isEmpty) return null;
     // Re-recorded per zoom step so the highlight stays ~2px wide.
     final zoom = _c.scale > 0 ? (math.log(_c.scale) / math.ln2 * 2).round() : 0;
-    final key = (_c.selectionVersion, _c.contentVersion, zoom);
+    final key = (
+      _c.selectionVersion,
+      _c.contentVersion,
+      _c.darkBackground,
+      zoom,
+    );
     if (_selPicture != null && _selKey == key) return _selPicture;
     _selPicture?.dispose();
     final pick = _c.pickIndex;
@@ -361,8 +374,8 @@ class _CadViewState extends State<CadView> {
       displayList: CadDisplayList(prims, layers: const []),
       origin: _origin,
       isLayerVisible: _c.isLayerVisible,
-      foreground: _selectionColor,
-      colorOverride: _selectionColor,
+      foreground: _selectionOn(_c.darkBackground),
+      colorOverride: _selectionOn(_c.darkBackground),
       showLineweights: false,
       hairlineWidth: _c.scale > 0 ? 2 / _c.scale : 0,
     ).record();
@@ -760,7 +773,7 @@ class _CadViewState extends State<CadView> {
                           controller: _c,
                           box: _box,
                           boxIsSelection: () => _drag == _Drag.selectBox,
-                          accent: widget.accentColor,
+                          accent: _accent,
                           dark: _c.darkBackground,
                           selection: _selPicture,
                           ghost: _ghost,
@@ -849,6 +862,9 @@ class _OverlayPainter extends CustomPainter {
   final Color accent;
   final bool dark;
   final ui.Picture? selection;
+
+  Color get _selectionColor => _selectionOn(dark);
+  Color get _snapColor => _snapOn(dark);
 
   /// What follows the pointer, for the plan.
   final _Recording ghost;
@@ -1264,7 +1280,7 @@ class _OverlayPainter extends CustomPainter {
     if (snap == null) return;
     final c = controller;
     final p = pointer.mark ?? c.toScreen(snap);
-    final paint = _stroke(const Color(0xFF2EE65C), 2);
+    final paint = _stroke(_snapColor, 2);
     const r = 6.0;
     switch (pointer.snapMode) {
       case CadOsnapMode.endpoint || null:
@@ -1350,7 +1366,7 @@ class _OverlayPainter extends CustomPainter {
         null,
         p + const Offset(12, -16),
         osnapLabel(mode, controller.strings),
-        const Color(0xFF2EE65C),
+        _snapColor,
         left: true,
       );
     }
@@ -1376,7 +1392,7 @@ class _OverlayPainter extends CustomPainter {
           c.strings.localeName,
         ),
       ),
-      const Color(0xFF2EE65C),
+      _snapColor,
       left: true,
     );
   }
@@ -1394,14 +1410,14 @@ class _OverlayPainter extends CustomPainter {
         ..moveTo(s0.dx, s0.dy)
         ..lineTo(s1.dx, s1.dy);
     }
-    canvas.drawPath(path, _stroke(const Color(0xFF2EE65C)));
+    canvas.drawPath(path, _stroke(_snapColor));
   }
 
   /// Object snap tracking: a cross on every point tracked from, and the
   /// lines the pointer is on.
   void _tracks(Canvas canvas, Size size, CadPointer? pointer) {
     final c = controller;
-    final paint = _stroke(const Color(0xFF2EE65C), 1.5);
+    final paint = _stroke(_snapColor, 1.5);
     for (final t in c.trackPoints) {
       final p = c.toScreen(t);
       canvas
@@ -1429,7 +1445,7 @@ class _OverlayPainter extends CustomPainter {
       size,
       at + const Offset(12, -16),
       '${c.formatLength((pointer.point - from).distance)} < $angle°',
-      const Color(0xFF2EE65C),
+      _snapColor,
       left: true,
     );
   }
@@ -1728,6 +1744,11 @@ class _Painter extends CustomPainter {
     );
     final sheet = rect(paper.sheet);
     final view = Offset.zero & size;
+    if (!sheet.overlaps(view.inflate(4))) return;
+    canvas.drawRect(
+      sheet.shift(const Offset(3, 3)).intersect(view.inflate(4)),
+      Paint()..color = const Color(0x40000000),
+    );
     // Zoomed in, the sheet is far bigger than the view.
     canvas.drawRect(
       sheet.intersect(view.inflate(1)),
