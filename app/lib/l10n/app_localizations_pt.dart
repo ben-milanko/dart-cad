@@ -2235,4 +2235,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'Em V';
+
+  @override
+  String get sheetAddStiffener => 'Reforço';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Reforço $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distância ao longo da dobra';
+
+  @override
+  String get sheetStiffenerLength => 'Comprimento de cada lado';
 }

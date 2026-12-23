@@ -616,5 +616,9 @@
   "sheetSection": "Section",
   "sheetSectionRound": "Ronde",
   "sheetSectionFlat": "Fond plat",
-  "sheetSectionV": "En V"
+  "sheetSectionV": "En V",
+  "sheetAddStiffener": "Raidisseur",
+  "sheetStiffener": "Raidisseur {number}",
+  "sheetAlongBend": "Distance le long du pli",
+  "sheetStiffenerLength": "Longueur de chaque côté"
 }

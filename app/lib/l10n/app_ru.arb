@@ -616,5 +616,9 @@
   "sheetSection": "Поперечное сечение",
   "sheetSectionRound": "Круглое",
   "sheetSectionFlat": "Плоское дно",
-  "sheetSectionV": "V-образное"
+  "sheetSectionV": "V-образное",
+  "sheetAddStiffener": "Ребро жёсткости",
+  "sheetStiffener": "Ребро жёсткости {number}",
+  "sheetAlongBend": "Расстояние вдоль сгиба",
+  "sheetStiffenerLength": "Длина каждой стороны"
 }

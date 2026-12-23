@@ -2262,4 +2262,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'على شكل V';
+
+  @override
+  String get sheetAddStiffener => 'ضلع تقوية';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'ضلع تقوية $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'المسافة على طول الثنية';
+
+  @override
+  String get sheetStiffenerLength => 'طول كل جانب';
 }

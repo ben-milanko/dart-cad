@@ -2221,4 +2221,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V biçimli';
+
+  @override
+  String get sheetAddStiffener => 'Destek kaburgası';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Destek kaburgası $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Büküm boyunca mesafe';
+
+  @override
+  String get sheetStiffenerLength => 'Her kenarın uzunluğu';
 }

@@ -2174,4 +2174,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V자형';
+
+  @override
+  String get sheetAddStiffener => '보강 리브';
+
+  @override
+  String sheetStiffener(int number) {
+    return '보강 리브 $number';
+  }
+
+  @override
+  String get sheetAlongBend => '굽힘을 따른 거리';
+
+  @override
+  String get sheetStiffenerLength => '각 변의 길이';
 }

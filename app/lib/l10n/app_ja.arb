@@ -616,5 +616,9 @@
   "sheetSection": "断面形状",
   "sheetSectionRound": "丸形",
   "sheetSectionFlat": "平底",
-  "sheetSectionV": "V 字形"
+  "sheetSectionV": "V 字形",
+  "sheetAddStiffener": "補強リブ",
+  "sheetStiffener": "補強リブ {number}",
+  "sheetAlongBend": "曲げに沿った距離",
+  "sheetStiffenerLength": "各辺の長さ"
 }

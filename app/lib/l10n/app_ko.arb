@@ -616,5 +616,9 @@
   "sheetSection": "단면",
   "sheetSectionRound": "둥근형",
   "sheetSectionFlat": "평평한 바닥",
-  "sheetSectionV": "V자형"
+  "sheetSectionV": "V자형",
+  "sheetAddStiffener": "보강 리브",
+  "sheetStiffener": "보강 리브 {number}",
+  "sheetAlongBend": "굽힘을 따른 거리",
+  "sheetStiffenerLength": "각 변의 길이"
 }

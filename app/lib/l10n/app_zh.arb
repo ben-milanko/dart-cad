@@ -616,5 +616,9 @@
   "sheetSection": "横截面",
   "sheetSectionRound": "圆形",
   "sheetSectionFlat": "平底",
-  "sheetSectionV": "V 形"
+  "sheetSectionV": "V 形",
+  "sheetAddStiffener": "加强筋",
+  "sheetStiffener": "加强筋 {number}",
+  "sheetAlongBend": "沿折弯的距离",
+  "sheetStiffenerLength": "每侧长度"
 }

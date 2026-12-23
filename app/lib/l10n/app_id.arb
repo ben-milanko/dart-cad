@@ -616,5 +616,9 @@
   "sheetSection": "Penampang",
   "sheetSectionRound": "Bulat",
   "sheetSectionFlat": "Dasar rata",
-  "sheetSectionV": "Bentuk V"
+  "sheetSectionV": "Bentuk V",
+  "sheetAddStiffener": "Penguat",
+  "sheetStiffener": "Penguat {number}",
+  "sheetAlongBend": "Jarak sepanjang tekukan",
+  "sheetStiffenerLength": "Panjang tiap sisi"
 }

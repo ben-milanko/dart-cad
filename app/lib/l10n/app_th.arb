@@ -616,5 +616,9 @@
   "sheetSection": "หน้าตัด",
   "sheetSectionRound": "โค้งมน",
   "sheetSectionFlat": "ก้นแบน",
-  "sheetSectionV": "รูปตัว V"
+  "sheetSectionV": "รูปตัว V",
+  "sheetAddStiffener": "ครีบเสริมแรง",
+  "sheetStiffener": "ครีบเสริมแรง {number}",
+  "sheetAlongBend": "ระยะตามแนวพับ",
+  "sheetStiffenerLength": "ความยาวแต่ละด้าน"
 }

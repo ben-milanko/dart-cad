@@ -616,5 +616,9 @@
   "sheetSection": "अनुप्रस्थ काट",
   "sheetSectionRound": "गोल",
   "sheetSectionFlat": "सपाट तल",
-  "sheetSectionV": "V आकार"
+  "sheetSectionV": "V आकार",
+  "sheetAddStiffener": "स्टिफ़नर",
+  "sheetStiffener": "स्टिफ़नर {number}",
+  "sheetAlongBend": "मोड़ के साथ दूरी",
+  "sheetStiffenerLength": "हर तरफ़ की लंबाई"
 }

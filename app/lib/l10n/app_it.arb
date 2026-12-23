@@ -616,5 +616,9 @@
   "sheetSection": "Sezione trasversale",
   "sheetSectionRound": "Tonda",
   "sheetSectionFlat": "Fondo piatto",
-  "sheetSectionV": "A V"
+  "sheetSectionV": "A V",
+  "sheetAddStiffener": "Irrigidimento",
+  "sheetStiffener": "Irrigidimento {number}",
+  "sheetAlongBend": "Distanza lungo la piega",
+  "sheetStiffenerLength": "Lunghezza di ogni lato"
 }

@@ -2223,4 +2223,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V आकार';
+
+  @override
+  String get sheetAddStiffener => 'स्टिफ़नर';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'स्टिफ़नर $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'मोड़ के साथ दूरी';
+
+  @override
+  String get sheetStiffenerLength => 'हर तरफ़ की लंबाई';
 }

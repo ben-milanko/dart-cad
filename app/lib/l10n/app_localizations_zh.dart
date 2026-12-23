@@ -2165,6 +2165,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V 形';
+
+  @override
+  String get sheetAddStiffener => '加强筋';
+
+  @override
+  String sheetStiffener(int number) {
+    return '加强筋 $number';
+  }
+
+  @override
+  String get sheetAlongBend => '沿折弯的距离';
+
+  @override
+  String get sheetStiffenerLength => '每侧长度';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4324,4 +4338,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetSectionV => 'V 形';
+
+  @override
+  String get sheetAddStiffener => '加強筋';
+
+  @override
+  String sheetStiffener(int number) {
+    return '加強筋 $number';
+  }
+
+  @override
+  String get sheetAlongBend => '沿折彎的距離';
+
+  @override
+  String get sheetStiffenerLength => '每側長度';
 }
