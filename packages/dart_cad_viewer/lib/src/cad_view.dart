@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_diagnostics.dart';
 import 'cad_ghost.dart';
 import 'cad_commands.dart' show GripCommand;
 import 'cad_highlight.dart';
@@ -393,37 +394,40 @@ class _CadViewState extends State<CadView> {
         list.unitsPerMm;
     final pixelsPerUnit = zoom == null ? null : math.pow(2, zoom) * viewScale;
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
-    into.picture = into._pieces.record(
-      list.primitives,
-      look: (
-        _c,
-        into.origin,
-        foreground,
-        _background,
-        _c.showLineweights,
-        unitsPerMm,
-        pixelsPerUnit,
-        ratio,
-        Object.hashAll(_c.images.values),
-        all
-            ? null
-            : Object.hashAll([
-                for (final l in {...list.layers, ..._c.drawing.layers.keys})
-                  if (!_c.isLayerVisible(l)) l,
-              ]),
+    into.picture = CadDiagnostics.time(
+      '2D picture',
+      () => into._pieces.record(
+        list.primitives,
+        look: (
+          _c,
+          into.origin,
+          foreground,
+          _background,
+          _c.showLineweights,
+          unitsPerMm,
+          pixelsPerUnit,
+          ratio,
+          Object.hashAll(_c.images.values),
+          all
+              ? null
+              : Object.hashAll([
+                  for (final l in {...list.layers, ..._c.drawing.layers.keys})
+                    if (!_c.isLayerVisible(l)) l,
+                ]),
+        ),
+        draw: (some) => CadPictureRecorder(
+          displayList: CadDisplayList(some, layers: const []),
+          origin: into.origin,
+          isLayerVisible: all ? (_) => true : _c.isLayerVisible,
+          foreground: foreground,
+          background: _background,
+          showLineweights: _c.showLineweights,
+          unitsPerMm: unitsPerMm,
+          pixelsPerUnit: pixelsPerUnit,
+          images: _c.images,
+          devicePixelRatio: ratio,
+        ).record(),
       ),
-      draw: (some) => CadPictureRecorder(
-        displayList: CadDisplayList(some, layers: const []),
-        origin: into.origin,
-        isLayerVisible: all ? (_) => true : _c.isLayerVisible,
-        foreground: foreground,
-        background: _background,
-        showLineweights: _c.showLineweights,
-        unitsPerMm: unitsPerMm,
-        pixelsPerUnit: pixelsPerUnit,
-        images: _c.images,
-        devicePixelRatio: ratio,
-      ).record(),
     );
     return true;
   }

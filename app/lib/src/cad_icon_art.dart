@@ -414,6 +414,12 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..circle(10, 21, 3, _blue)
         ..line([17, 12, 25, 12], _blue)
         ..line([17, 21, 25, 21], _blue);
+    case CadGlyph.devTools:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)
+        ..fill([7, 18, 11, 18, 11, 24, 7, 24], _blue)
+        ..fill([14, 14, 18, 14, 18, 24, 14, 24], _blue)
+        ..fill([21, 9, 25, 9, 25, 24, 21, 24], _orange);
     case CadGlyph.linkFile:
       p
         ..shape([6, 3, 17, 3, 23, 9, 23, 20, 6, 20], _soft)

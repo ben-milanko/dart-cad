@@ -42,6 +42,8 @@ import 'corner_bar.dart';
 import 'dim_style_dialog.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
+import 'devtools.dart';
+import 'devtools_panel.dart';
 import 'document_tab.dart';
 import 'drawing_links.dart';
 import 'drawing_menu.dart';
@@ -239,6 +241,7 @@ class _ViewerPageState extends State<ViewerPage>
   String? _pageError;
   String? get _error => _tab == null ? _pageError : _tab!.error;
   set _error(String? error) {
+    if (error != null) DevTools.instance.add(error, isError: true);
     if (_tab case final tab?) {
       tab.error = error;
     } else {
@@ -281,16 +284,17 @@ class _ViewerPageState extends State<ViewerPage>
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers', 'viewports', 'blocks', 'links'],
+          ['properties', 'layers', 'viewports', 'blocks', 'links', 'devtools'],
         ],
         DockSide.bottom: [
           ['command'],
         ],
       },
-      closedAtFirst: const {'blocks', 'links'},
+      closedAtFirst: const {'blocks', 'links', 'devtools'},
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
+    HardwareKeyboard.instance.addHandler(_devToolsKey);
     _shared.addListener(_filesChanged);
     _shared.agents.add(this, _preferences);
     OpenedFiles.add(this);
@@ -315,6 +319,7 @@ class _ViewerPageState extends State<ViewerPage>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_devToolsKey);
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
     OpenedFiles.remove(this);
@@ -1058,6 +1063,7 @@ class _ViewerPageState extends State<ViewerPage>
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
+        'DEVTOOLS': () => _dock.show('devtools'),
         if (keepsParts(c.drawing)) ...{
           for (final n in ['XATTACH', 'XA', 'ATTACH']) n: _attachLinks,
           for (final n in ['XREF', 'XR', 'EXTERNALREFERENCES'])
@@ -2838,6 +2844,11 @@ class _ViewerPageState extends State<ViewerPage>
           builder: (_) => AssemblyPanel(model: assembly),
         ),
       DockPanel(
+        id: 'devtools',
+        title: _l.devTools,
+        builder: (_) => DevToolsPanel(tab: tab),
+      ),
+      DockPanel(
         id: 'command',
         title: _l.commandLinePanel,
         builder: (_) => CommandLine(
@@ -2849,6 +2860,82 @@ class _ViewerPageState extends State<ViewerPage>
       ),
     ];
   }
+
+  /// F12, wherever the focus is.
+  bool _devToolsKey(KeyEvent e) {
+    if (e is! KeyDownEvent ||
+        e.logicalKey != LogicalKeyboardKey.f12 ||
+        !isFront ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return false;
+    }
+    _toggleDevTools();
+    return true;
+  }
+
+  void _toggleDevTools() {
+    final tab = _tab;
+    final docked = tab?.controller != null && !_compact;
+    final shown = docked
+        ? _dock.isShown('devtools', {for (final p in _panelsOf(tab!)) p.id})
+        : _dock.isOpen('devtools');
+    shown ? _dock.close('devtools') : _dock.show('devtools');
+  }
+
+  /// The developer tools where there are no docks for them: beside the start
+  /// page or a PDF, or below anything on a small screen.
+  Widget _withDevTools(Widget page, {required bool docked}) =>
+      ListenableBuilder(
+        listenable: _dock,
+        child: page,
+        builder: (context, page) {
+          final open = !docked && _dock.isOpen('devtools');
+          final theme = Theme.of(context);
+          return Flex(
+            direction: _compact ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(key: const ValueKey('beside'), child: page!),
+              if (open)
+                SizedBox(
+                  width: _compact ? null : 320,
+                  height: _compact
+                      ? MediaQuery.sizeOf(context).height * 0.45
+                      : null,
+                  child: Material(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 8,
+                                ),
+                                child: Text(
+                                  _l.devTools,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: _l.close,
+                              icon: const Icon(Icons.close),
+                              onPressed: () => _dock.close('devtools'),
+                            ),
+                          ],
+                        ),
+                        Expanded(child: DevToolsPanel(tab: _tab)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
 
   /// F2: room for more of the history, or as little as at first again.
   void _toggleHistory() {
@@ -2971,10 +3058,13 @@ class _ViewerPageState extends State<ViewerPage>
       return;
     }
     setState(() => tab.reading = true);
+    final clock = Stopwatch()..start();
+    final log = DevTools.instance;
     final Uint8List bytes;
     try {
       bytes = await tab.read!();
-    } catch (e) {
+    } catch (e, stack) {
+      log.addError(e, stack, 'reading $name');
       if (path != null) widget.recents.remove(path);
       if (mounted) _notOpened(tab, _l.couldNotReadMoved(name));
       return;
@@ -3034,10 +3124,15 @@ class _ViewerPageState extends State<ViewerPage>
         );
       }
       return;
-    } catch (e) {
+    } catch (e, stack) {
+      log.addError(e, stack, 'opening $name');
       if (mounted) _notOpened(tab, _l.couldNotRead(name, '$e'));
       return;
     }
+    log.add(
+      'Opened $name, ${(bytes.length / 1024).ceil()} KB, '
+      'in ${clock.elapsedMilliseconds} ms',
+    );
     tab
       ..read = null
       ..reading = false
@@ -4176,7 +4271,10 @@ class _ViewerPageState extends State<ViewerPage>
               end: _wideActions(c),
             ),
           ),
-        Expanded(key: const ValueKey('page'), child: body),
+        Expanded(
+          key: const ValueKey('page'),
+          child: _withDevTools(body, docked: c != null && !compact),
+        ),
       ],
     );
 
@@ -4386,6 +4484,7 @@ class _ViewerPageState extends State<ViewerPage>
     onAgents: AgentAccess.isSupported
         ? () => showAgentDialog(context, _shared.agents)
         : null,
+    onDevTools: _toggleDevTools,
     language: widget.language,
   );
 
@@ -4660,6 +4759,7 @@ class _ViewerPageState extends State<ViewerPage>
         enabled: _controller?.space is CadLayoutSpace,
       ),
       'BLOCKS': _frontAction('blocks'),
+      'DEVTOOLS': _frontAction('devtools'),
       'XREF': _frontAction('links', enabled: keepsParts(c.drawing)),
       'XATTACH': ToolAction(
         _attachLinks,
@@ -4864,12 +4964,13 @@ class _FileMenu extends StatelessWidget {
     this.onPrint,
     this.onFind,
     this.onAgents,
+    required this.onDevTools,
     this.language,
   });
 
   /// Shows its name, as the first tab of a ribbon does.
   final bool named;
-  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
+  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts, onDevTools;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
 
   /// Null where agents can't connect.
@@ -4996,6 +5097,12 @@ class _FileMenu extends StatelessWidget {
             onPressed: onAgents,
             child: Text(l.agents),
           ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.speed, size: 18),
+          shortcut: const SingleActivator(LogicalKeyboardKey.f12),
+          onPressed: onDevTools,
+          child: Text(l.devTools),
+        ),
         const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],
