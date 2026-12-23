@@ -15,6 +15,8 @@ import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
+import 'gpu/scene_drawer.dart';
+import 'gpu/scene_gpu.dart';
 import 'orbit_marks.dart';
 
 /// Model space of a drawing in 3D: from where and how it is seen. The
@@ -1162,7 +1164,16 @@ class _CadSceneViewState extends State<CadSceneView>
   CadViewController get _d => _c.drawing;
 
   CadSceneRenderer? _renderer;
+
+  /// What the renderer last drew of the whole view; null when the graphics
+  /// card does that.
   CadSceneImage? _picture;
+
+  /// Draws on the graphics card; null when there is no way to, or not yet.
+  SceneDrawer? _gpu;
+
+  /// The last scene and whether the graphics card can draw it.
+  (CadScene, bool)? _gpuDraws;
   ui.Image? _image;
   bool _ready = false;
 
@@ -1196,6 +1207,9 @@ class _CadSceneViewState extends State<CadSceneView>
       ..addListener(_changed)
       .._picker = _pick
       .._entityPicker = _entityAt;
+    openSceneGpu().then((open) {
+      if (mounted && open != null) setState(() => _gpu = open());
+    });
   }
 
   @override
@@ -1223,6 +1237,7 @@ class _CadSceneViewState extends State<CadSceneView>
     _settle?.cancel();
     _ticker.dispose();
     _image?.dispose();
+    _gpu?.dispose();
     _dropTexts();
     super.dispose();
   }
@@ -1305,25 +1320,145 @@ class _CadSceneViewState extends State<CadSceneView>
     }
   }
 
+  /// The present view.
+  _Shot _shotNow(double ratio, bool smooth, {bool marks = true}) => (
+    scene: _c.scene,
+    camera: _c.camera,
+    style: _c.style,
+    eye: _c._eye,
+    ratio: ratio,
+    smooth: smooth,
+    look: _look,
+    moves: _c.scene.moves,
+    marks: marks ? _c._shown : 0,
+    centre: marks ? _c.orbitCentre : null,
+  );
+
+  List<CadSceneMark> _marksOf(_Shot shot) => [
+    ..._c.marks,
+    if (shot.centre case final at?)
+      ...orbitMarks(at, shot.camera, eye: shot.eye),
+  ];
+
+  CadSceneColors get _colors => CadSceneColors(
+    foreground: _foreground.toARGB32() & 0xFFFFFF,
+    background: _background.toARGB32() & 0xFFFFFF,
+    selected: _accent.toARGB32() & 0xFFFFFF,
+  );
+
+  /// Whether the graphics card draws the scene.
+  bool get _onGpu {
+    if (_gpu == null) return false;
+    final scene = _c.scene;
+    if (_gpuDraws?.$1 != scene) _gpuDraws = (scene, SceneShot.canDraw(scene));
+    return _gpuDraws!.$2;
+  }
+
+  /// Draws the present view on the graphics card, unless it is on screen.
+  void _drawOnGpu() {
+    final shot = _shotNow(_ratio, false);
+    if (shot != _shown) {
+      final ui.Image image;
+      try {
+        image = _gpu!.draw(
+          SceneShot(
+            scene: shot.scene,
+            view: _c._view(shot.camera, _ratio),
+            width: math.max(1, (_size.width * _ratio).round()),
+            height: math.max(1, (_size.height * _ratio).round()),
+            style: shot.style,
+            eye: shot.eye == null ? null : shot.eye! * _ratio,
+            colors: _colors,
+            visible: _visible,
+            selected: _selected,
+            tints: _tinted(),
+            look: (_look, _tintsLook),
+            marks: _marksOf(shot),
+            lineWidth: math.max(1, _ratio.round()),
+          ),
+        );
+      } catch (e) {
+        debugPrint('3D view: the graphics card gave up ($e)');
+        _gpu = null;
+        _draw();
+        return;
+      }
+      _image?.dispose();
+      _image = image;
+      _picture = null;
+      _shown = shot;
+      if (!_ready) {
+        _ready = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          widget.onReady?.call();
+          _glide();
+        });
+      }
+    }
+    if (!_moving) _findCovered(shot);
+  }
+
+  /// The texts behind something, and what for. Only the plain renderer can
+  /// tell, so while the view moves it stays as it was.
+  Set<int> _covered = const {};
+  _Shot? _coveredFor;
+
+  void _findCovered(_Shot shot) {
+    final scene = shot.scene;
+    if (scene.texts.isEmpty || !_c.hasParts) return;
+    final last = _coveredFor;
+    if (last != null &&
+        last.scene == scene &&
+        last.camera == shot.camera &&
+        last.style == shot.style &&
+        last.eye == shot.eye &&
+        last.look == shot.look &&
+        last.moves == shot.moves) {
+      return;
+    }
+    _coveredFor = shot;
+    _covered = {};
+    if (shot.style == CadViewStyle.wireframe) return;
+    // The renderer has one picture at a time.
+    _patch = null;
+    // Half the pixels each way are enough.
+    const k = 0.5;
+    final picture = _renderer!.render(
+      _c._view(shot.camera, k),
+      math.max(1, (_size.width * k).round()),
+      math.max(1, (_size.height * k).round()),
+      style: CadViewStyle.hidden,
+      eye: shot.eye == null ? null : shot.eye! * k,
+      visible: _visible,
+    );
+    for (final i in scene.texts) {
+      if (_visible[i] == 0) continue;
+      final item = scene.items[i];
+      final b = (item.primitive as CadTextRun).bounds;
+      final at = _onScreen(
+        shot.camera,
+        shot.eye,
+        item,
+      ).at((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+      final z = picture.depthAt((at.x * k).floor(), (at.y * k).floor()) / k;
+      if (z > at.z + 4) _covered.add(i);
+    }
+  }
+
   /// Starts drawing the present view unless it is on screen or under way.
   void _draw() {
-    if (_drawing != null || _size.isEmpty) return;
+    if (_size.isEmpty) return;
     _lookAgain();
+    if (_onGpu) {
+      _drawOnGpu();
+      return;
+    }
+    if (_drawing != null) return;
     final ratio = _moving ? math.min(_coarse, _ratio) : _ratio;
     // Without enough pixels for smooth edges, twice as many and an average.
     final smooth = !_moving && ratio < 2;
-    final _Shot shot = (
-      scene: _c.scene,
-      camera: _c.camera,
-      style: _c.style,
-      eye: _c._eye,
-      ratio: ratio,
-      smooth: smooth,
-      look: _look,
-      moves: _c.scene.moves,
-      marks: _c._shown,
-      centre: _c.orbitCentre,
-    );
+    final shot = _shotNow(ratio, smooth);
     if (shot == _shown) return;
     _drawing = shot;
     final fine = smooth ? ratio * 2 : ratio;
@@ -1337,19 +1472,11 @@ class _CadSceneViewState extends State<CadSceneView>
       h * k,
       style: shot.style,
       eye: shot.eye == null ? null : shot.eye! * fine,
-      colors: CadSceneColors(
-        foreground: _foreground.toARGB32() & 0xFFFFFF,
-        background: _background.toARGB32() & 0xFFFFFF,
-        selected: _accent.toARGB32() & 0xFFFFFF,
-      ),
+      colors: _colors,
       visible: _visible,
       selected: _selected,
       tints: _tinted(),
-      marks: [
-        ..._c.marks,
-        if (shot.centre case final at?)
-          ...orbitMarks(at, shot.camera, eye: shot.eye),
-      ],
+      marks: _marksOf(shot),
       lineWidth: math.max(1, fine.round()),
       mostOfScans: _moving ? _scanShare : 4000000,
     );
@@ -1371,7 +1498,8 @@ class _CadSceneViewState extends State<CadSceneView>
       ui.PixelFormat.rgba8888,
       (image) {
         _drawing = null;
-        if (!mounted) {
+        // The graphics card may have taken over since.
+        if (!mounted || _picture == null) {
           image.dispose();
           return;
         }
@@ -1389,10 +1517,26 @@ class _CadSceneViewState extends State<CadSceneView>
     );
   }
 
-  /// [CadSceneController.tints] by item.
+  /// [CadSceneController.tints] by item, and what that was made from.
+  Int32List? _tints;
+  (CadScene, Map<CadPlace, int>)? _tintsOf;
+
+  /// Goes up when [_tints] changes.
+  int _tintsLook = 0;
+
   Int32List? _tinted() {
-    if (_c.tints.isEmpty) return null;
-    final items = _c.scene.items;
+    final scene = _c.scene;
+    if (_tintsOf case (final of, final tints)
+        when of == scene && identical(tints, _c.tints)) {
+      return _tints;
+    }
+    _tintsOf = (scene, _c.tints);
+    _tintsLook++;
+    return _tints = _c.tints.isEmpty ? null : _tintItems(scene);
+  }
+
+  Int32List _tintItems(CadScene scene) {
+    final items = scene.items;
     final out = Int32List(items.length);
     for (var i = 0; i < items.length; i++) {
       out[i] = -1;
@@ -1408,9 +1552,65 @@ class _CadSceneViewState extends State<CadSceneView>
   }
 
   CadSceneHit? _pick(Offset at, double reach, bool lines) {
-    final k = _fine;
-    return _picture?.pick(at.dx * k, at.dy * k, reach: reach * k, lines: lines);
+    final seen = _seenAt(at, reach);
+    if (seen == null) return null;
+    final (:picture, :k, :x, :y) = seen;
+    return picture.pick(x, y, reach: reach * k, lines: lines);
   }
+
+  /// A picture that can tell what is within [reach] of [at], with that many
+  /// pixels to one of the view, and where on it that is.
+  ({CadSceneImage picture, double k, double x, double y})? _seenAt(
+    Offset at,
+    double reach,
+  ) {
+    if (!_onGpu) {
+      final picture = _picture;
+      if (picture == null) return null;
+      final k = _fine;
+      return (picture: picture, k: k, x: at.dx * k, y: at.dy * k);
+    }
+    if (_size.isEmpty) return null;
+    // The graphics card doesn't tell, so the renderer draws just this place,
+    // and some way around it for where the pointer goes next.
+    _lookAgain();
+    final k = _ratio < 2 ? _ratio * 2 : _ratio;
+    final shot = _shotNow(k, false, marks: false);
+    final need = Rect.fromCircle(center: at, radius: reach + 1);
+    var patch = _patch;
+    if (patch == null ||
+        patch.shot != shot ||
+        !patch.area.contains(need.topLeft) ||
+        !patch.area.contains(need.bottomRight)) {
+      final half = ((reach + 24) * k).ceilToDouble();
+      final left = (at.dx * k).floorToDouble() - half;
+      final top = (at.dy * k).floorToDouble() - half;
+      final wide = 2 * half.toInt() + 1;
+      patch = _patch = (
+        shot: shot,
+        area: Rect.fromLTWH(left / k, top / k, wide / k, wide / k),
+        picture: _renderer!.render(
+          CadMatrix.translation(-left, -top) * _c._view(shot.camera, k),
+          wide,
+          wide,
+          style: shot.style,
+          eye: shot.eye == null ? null : shot.eye! * k,
+          middle: (_size.width * k / 2 - left, _size.height * k / 2 - top),
+          visible: _visible,
+          selected: _selected,
+          lineWidth: math.max(1, k.round()),
+        ),
+      );
+    }
+    return (
+      picture: patch.picture,
+      k: k,
+      x: (at.dx - patch.area.left) * k,
+      y: (at.dy - patch.area.top) * k,
+    );
+  }
+
+  ({_Shot shot, Rect area, CadSceneImage picture})? _patch;
 
   /// Pixels of [_picture] per pixel of the view.
   double get _fine {
@@ -1420,10 +1620,10 @@ class _CadSceneViewState extends State<CadSceneView>
 
   /// The object seen at [at], within [reach] pixels.
   CadEntity? _entityAt(Offset at, double reach) {
-    final picture = _picture;
-    if (picture == null) return null;
-    final k = _fine;
-    final hit = picture.itemAt(at.dx * k, at.dy * k, reach: reach * k);
+    final seen = _seenAt(at, reach);
+    if (seen == null) return null;
+    final (:picture, :k, :x, :y) = seen;
+    final hit = picture.itemAt(x, y, reach: reach * k);
     if (hit != null) return _c.scene.items[hit].source;
     // Text isn't in the picture.
     for (final i in _c.scene.texts.reversed) {
@@ -1555,12 +1755,12 @@ class _CadSceneViewState extends State<CadSceneView>
 
   /// The point in space of the face seen at [at], or null.
   CadVec3? _pointAt(Offset at) {
-    final picture = _picture;
-    if (picture == null) return null;
-    final k = _fine;
-    return picture.pointAt((at.dx * k).floor(), (at.dy * k).floor()) ??
+    final seen = _seenAt(at, 0);
+    if (seen == null) return null;
+    final (:picture, k: _, :x, :y) = seen;
+    return picture.pointAt(x.floor(), y.floor()) ??
         // See-through faces have no depth.
-        picture.pick(at.dx * k, at.dy * k)?.point;
+        picture.pick(x, y)?.point;
   }
 
   void _scaleEnd(ScaleEndDetails d) {
@@ -1692,6 +1892,7 @@ class _CadSceneViewState extends State<CadSceneView>
         final z = picture.depthAt((at.x * k).floor(), (at.y * k).floor()) / k;
         if (z > at.z + 2) continue;
       }
+      if (picture == null && _covered.contains(i)) continue;
       final text = _texts[i] ??= CadPictureRecorder(
         displayList: CadDisplayList([run], layers: const []),
         origin: Offset(run.x, run.y),
