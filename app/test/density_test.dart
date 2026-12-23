@@ -44,11 +44,11 @@ void main() {
     expect(_rowStep(t), sizes.row);
     expect(t.getSize(find.byType(AppBar)).height, sizes.topBar);
     expect(
-      t.getSize(find.widgetWithIcon(IconButton, Icons.fit_screen)),
+      t.getSize(find.widgetWithIcon(IconButton, Icons.undo)),
       Size.square(sizes.button),
     );
     expect(t.getSize(find.byType(SegmentedButton<int>)).height, sizes.button);
-    await t.tap(find.text('Layers'));
+    await t.tap(find.text('Layers').last);
     await settle(t);
     expect(
       t.getSize(find.byType(Checkbox).first).height,

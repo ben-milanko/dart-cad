@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('properties open from the menu', (t) async {
     final c = await newDrawing(t);
-    await t.tap(find.text('Layers'));
+    await t.tap(find.text('Layers').last);
     await settle(t);
     expect(find.text('Filter layers'), findsNothing);
     expect(find.byType(CadLayerList), findsOne);

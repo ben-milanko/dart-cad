@@ -669,6 +669,7 @@ void main() {
     SheetMetalPage page() =>
         t.widget<SheetMetalPage>(find.byType(SheetMetalPage));
     c.addEntities([_plate()], select: true);
+    await ribbonTab(t, 'Sheet metal');
     await t.tap(find.text('New part'));
     await leave(t);
     final first = page().model;
@@ -690,7 +691,7 @@ void main() {
     expect(partsOf(c.drawing).single.$2.sheetMetal!.holes, hasLength(1));
 
     // Lasercut files come from the drawing, without opening the part.
-    await t.tap(find.text('Lasercut file'));
+    await t.tap(find.byTooltip(RegExp('^Lasercut file')));
     await settle(t);
     expect(find.byType(SheetMetalPage), findsNothing);
     expect(find.text('Quantity'), findsOneWidget);
@@ -703,13 +704,6 @@ void main() {
     expect(find.byType(SketchPage), findsOneWidget);
     await t.pageBack();
     await leave(t);
-
-    // It can be hidden.
-    await t.tap(find.byTooltip('3D'));
-    await settle(t);
-    await t.tap(find.text('Sheet metal toolbar'));
-    await settle(t);
-    expect(find.byType(SheetToolbar), findsNothing);
   });
 
   testWidgets('a part drawn from nothing', (t) async {
@@ -759,9 +753,8 @@ void main() {
     expect(find.byType(SketchPage), findsNothing);
     expect(find.byType(SheetMetalPage), findsNothing);
     c.addEntities([line(0, 0, 10, 0)], select: true);
-    await t.tap(find.byTooltip('3D'));
-    await settle(t);
-    await t.tap(find.text('Sheet metal (SM)'));
+    await ribbonTab(t, 'Sheet metal');
+    await t.tap(find.byTooltip('Sheet metal (SM)'));
     await settle(t);
     expect(find.textContaining('Select a closed outline'), findsOneWidget);
     expect(find.byType(SheetMetalPage), findsNothing);
