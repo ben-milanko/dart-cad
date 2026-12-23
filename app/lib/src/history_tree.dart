@@ -27,7 +27,8 @@ import 'sheet_metal_model.dart';
 import 'sheet_toolbar.dart';
 import 'solid_model.dart';
 import 'solid_editing.dart';
-import 'solids_panel.dart' show chamferItems, solidFields, solidKindName;
+import 'solids_panel.dart'
+    show chamferItems, solidFields, solidKindName, threadItems;
 import 'text_prompt.dart';
 
 /// The 3D parts of a drawing and how each was made: its steps, and under
@@ -922,6 +923,13 @@ class _HistoryTreeState extends State<HistoryTree> {
           step.feature,
           (change) => edit((m) => m.update(change)),
         ),
+      if (step.feature.kind == SolidKind.thread)
+        ...threadItems(
+          context,
+          step.feature,
+          unitsPerMm(m.units),
+          (change) => edit((m) => m.update(change)),
+        ),
       CadMenuItem(
         l.sheetRename,
         () => _rename(node),
@@ -1323,6 +1331,8 @@ class _HistoryTreeState extends State<HistoryTree> {
           },
           detail: switch (step.combined) {
             final how? => solidKindName(context, how),
+            null when step.feature.kind == SolidKind.thread =>
+              step.feature.threadSize(unitsPerMm(m.units))?.name,
             null => null,
           },
           problem: step.problem,
