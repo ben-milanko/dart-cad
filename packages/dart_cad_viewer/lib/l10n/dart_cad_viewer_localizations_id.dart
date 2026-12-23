@@ -2039,4 +2039,42 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Pelat logam dipotong satu komponen setiap kali. Komponen lain dilewati.';
+
+  @override
+  String get commandScanAlign => 'Luruskan pindaian';
+
+  @override
+  String get helpScanAlign => 'Buat pindaian 3D datar, siku, dan di titik nol';
+
+  @override
+  String get promptScanLevel =>
+      'Klik lantai atau permukaan lain untuk didatarkan, atau tekan Enter untuk melewati';
+
+  @override
+  String get promptScanSquare =>
+      'Klik dinding atau sisi untuk disejajarkan dengan X dan Y, atau tekan Enter untuk melewati';
+
+  @override
+  String get promptScanZero =>
+      'Klik titik yang akan diletakkan di X 0, Y 0, atau tekan Enter untuk selesai';
+
+  @override
+  String get promptScanLooking => 'Mencari lantai dan dinding…';
+
+  @override
+  String get keywordAutomatic => 'Otomatis';
+
+  @override
+  String get noteNeedsScan => 'Klik pindaian 3D, di tampilan 3D';
+
+  @override
+  String get noteScanNotFlat => 'Tidak ada permukaan datar di sana';
+
+  @override
+  String get noteScanNotUpright => 'Itu mendatar. Klik sesuatu yang tegak.';
+
+  @override
+  String measureGap(String length) {
+    return 'Antar permukaan $length';
+  }
 }

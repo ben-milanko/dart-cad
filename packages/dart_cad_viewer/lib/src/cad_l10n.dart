@@ -86,6 +86,7 @@ String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
 String commandLabel(String command, DartCadViewerLocalizations s) =>
     switch (command) {
       'LINE' => s.commandLine,
+      'SCANALIGN' => s.commandScanAlign,
       'PLINE' => s.commandPolyline,
       'CIRCLE' => s.commandCircle,
       'ARC' => s.commandArc,
@@ -240,6 +241,7 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'REDO' => s.helpRedo,
       'ZOOM' => s.helpZoom,
       'DIST' => s.helpDist,
+      'SCANALIGN' => s.helpScanAlign,
       'AREA' => s.helpArea,
       'MSPACE' => s.helpMspace,
       'PSPACE' => s.helpPspace,
@@ -259,6 +261,7 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
 String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
     switch (keyword) {
       'Close' => s.keywordClose,
+      'Automatic' => s.keywordAutomatic,
       'Undo' => s.keywordUndo,
       'Original' => s.keywordOriginal,
       'Block' => s.commandBlock,

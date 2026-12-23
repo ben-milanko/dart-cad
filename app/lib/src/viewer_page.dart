@@ -888,10 +888,10 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
     });
 
-  /// What is only done in the plan: picking points, measuring, finding text,
-  /// and anything on a sheet or in a block.
+  /// What is only done in the plan: finding text, and anything on a sheet or
+  /// in a block.
   bool _needsPlan(CadViewController c) =>
-      c.finding || c.space is! CadModelSpace || c.tool == CadTool.measure;
+      c.finding || c.space is! CadModelSpace;
 
   /// The view of [tab] in space, drawn at first as the last one was.
   CadSceneController _sceneOf(DocumentTab tab, CadViewController c) =>
@@ -909,7 +909,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final tab = _tab!;
     final scene = _sceneOf(tab, c);
     scene.lookAsPlan();
-    if (c.command == null) c.tool = c.defaultTool;
+    if (c.command == null && c.tool != CadTool.measure) {
+      c.tool = c.defaultTool;
+    }
     setState(() {
       tab.scene = scene;
     });
@@ -2839,6 +2841,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                         _needsPlan(c) ||
                                                             c.tool ==
                                                                 CadTool
+                                                                    .measure ||
+                                                            c.tool ==
+                                                                CadTool
                                                                     .zoomWindow ||
                                                             compact &&
                                                                 c.command !=
@@ -2874,6 +2879,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                     listenable: c,
                                                     builder: (context, _) =>
                                                         _needsPlan(c) ||
+                                                            // Out of the way of measuring the plan.
+                                                            _scene == null &&
+                                                                c.tool ==
+                                                                    CadTool
+                                                                        .measure ||
                                                             compact &&
                                                                 c.command !=
                                                                     null
@@ -4111,10 +4121,12 @@ class _ToolHint extends StatelessWidget {
           CadTool.pan || CadTool.select => null,
           CadTool.zoomWindow => l.hintDragZoomBox,
           CadTool.measure when m != null =>
-            '${c.formatMeasurement(m.distance)}   '
-                'Δx ${c.formatMeasurement(m.dx)}   '
-                'Δy ${c.formatMeasurement(m.dy)}   '
-                '${c.formatAngle(m.angleDegrees)}',
+            c.lens != null
+                ? c.measurementText(m)
+                : '${c.formatMeasurement(m.distance)}   '
+                      'Δx ${c.formatMeasurement(m.dx)}   '
+                      'Δy ${c.formatMeasurement(m.dy)}   '
+                      '${c.formatAngle(m.angleDegrees)}',
           CadTool.measure when c.measureFrom != null =>
             touch ? l.hintMeasureSecondTap : l.hintMeasureSecondClick,
           CadTool.measure =>
