@@ -3403,5 +3403,25 @@
   "chamferSecond": "Second distance",
   "@chamferSecond": {
     "description": "Size of a chamfer: how far it is cut back along the second face."
+  },
+  "toolThread": "Thread",
+  "@toolThread": {
+    "description": "Tool that puts a screw thread on a hole or a round bar of a solid, and the name of that step in the history (AutoCAD: none, nanoCAD: 3D Thread)."
+  },
+  "threadSize": "Thread size",
+  "@threadSize": {
+    "description": "Label of a choice in a panel: which standard screw thread, such as M6 or M10x1."
+  },
+  "threadPitch": "Pitch",
+  "@threadPitch": {
+    "description": "Size of a screw thread: from one turn to the next."
+  },
+  "threadWhole": "Whole length",
+  "@threadWhole": {
+    "description": "Setting of a screw thread: whether it goes all the way along the hole or bar."
+  },
+  "threadRemove": "Remove thread",
+  "@threadRemove": {
+    "description": "Button and menu item: takes the screw thread off a solid."
   }
 }

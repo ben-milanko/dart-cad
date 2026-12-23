@@ -739,5 +739,10 @@
   "chamferTwo": "Deux distances",
   "chamferAngle": "Distance et angle",
   "chamferSwap": "Inverser les côtés",
-  "chamferSecond": "Deuxième distance"
+  "chamferSecond": "Deuxième distance",
+  "toolThread": "Filetage",
+  "threadSize": "Taille du filetage",
+  "threadPitch": "Pas",
+  "threadWhole": "Toute la longueur",
+  "threadRemove": "Supprimer le filetage"
 }

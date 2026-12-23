@@ -2565,6 +2565,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chamferSecond => '第二距离';
+
+  @override
+  String get toolThread => '螺纹';
+
+  @override
+  String get threadSize => '螺纹规格';
+
+  @override
+  String get threadPitch => '螺距';
+
+  @override
+  String get threadWhole => '全长';
+
+  @override
+  String get threadRemove => '移除螺纹';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5124,4 +5139,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get chamferSecond => '第二距離';
+
+  @override
+  String get toolThread => '螺紋';
+
+  @override
+  String get threadSize => '螺紋規格';
+
+  @override
+  String get threadPitch => '螺距';
+
+  @override
+  String get threadWhole => '全長';
+
+  @override
+  String get threadRemove => '移除螺紋';
 }

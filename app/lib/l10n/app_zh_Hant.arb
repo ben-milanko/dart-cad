@@ -739,5 +739,10 @@
   "chamferTwo": "兩個距離",
   "chamferAngle": "距離與角度",
   "chamferSwap": "交換兩側",
-  "chamferSecond": "第二距離"
+  "chamferSecond": "第二距離",
+  "toolThread": "螺紋",
+  "threadSize": "螺紋規格",
+  "threadPitch": "螺距",
+  "threadWhole": "全長",
+  "threadRemove": "移除螺紋"
 }

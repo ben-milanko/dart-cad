@@ -2574,4 +2574,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chamferSecond => '2 番目の距離';
+
+  @override
+  String get toolThread => 'ねじ';
+
+  @override
+  String get threadSize => 'ねじサイズ';
+
+  @override
+  String get threadPitch => 'ピッチ';
+
+  @override
+  String get threadWhole => '全長';
+
+  @override
+  String get threadRemove => 'ねじを削除';
 }

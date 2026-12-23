@@ -739,5 +739,10 @@
   "chamferTwo": "Zwei Abstände",
   "chamferAngle": "Abstand und Winkel",
   "chamferSwap": "Seiten tauschen",
-  "chamferSecond": "Zweiter Abstand"
+  "chamferSecond": "Zweiter Abstand",
+  "toolThread": "Gewinde",
+  "threadSize": "Gewindegröße",
+  "threadPitch": "Steigung",
+  "threadWhole": "Ganze Länge",
+  "threadRemove": "Gewinde entfernen"
 }

@@ -2671,4 +2671,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chamferSecond => 'المسافة الثانية';
+
+  @override
+  String get toolThread => 'سن لولبي';
+
+  @override
+  String get threadSize => 'مقاس السن';
+
+  @override
+  String get threadPitch => 'الخطوة';
+
+  @override
+  String get threadWhole => 'الطول كاملاً';
+
+  @override
+  String get threadRemove => 'إزالة السن اللولبي';
 }

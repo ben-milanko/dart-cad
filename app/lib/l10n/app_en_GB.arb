@@ -739,5 +739,10 @@
   "chamferTwo": "Two distances",
   "chamferAngle": "Distance and angle",
   "chamferSwap": "Swap sides",
-  "chamferSecond": "Second distance"
+  "chamferSecond": "Second distance",
+  "toolThread": "Thread",
+  "threadSize": "Thread size",
+  "threadPitch": "Pitch",
+  "threadWhole": "Whole length",
+  "threadRemove": "Remove thread"
 }

@@ -2633,4 +2633,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chamferSecond => 'İkinci mesafe';
+
+  @override
+  String get toolThread => 'Diş';
+
+  @override
+  String get threadSize => 'Diş ölçüsü';
+
+  @override
+  String get threadPitch => 'Hatve';
+
+  @override
+  String get threadWhole => 'Tüm uzunluk';
+
+  @override
+  String get threadRemove => 'Dişi kaldır';
 }

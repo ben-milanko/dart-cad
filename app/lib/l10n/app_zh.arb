@@ -739,5 +739,10 @@
   "chamferTwo": "两个距离",
   "chamferAngle": "距离和角度",
   "chamferSwap": "交换两侧",
-  "chamferSecond": "第二距离"
+  "chamferSecond": "第二距离",
+  "toolThread": "螺纹",
+  "threadSize": "螺纹规格",
+  "threadPitch": "螺距",
+  "threadWhole": "全长",
+  "threadRemove": "移除螺纹"
 }

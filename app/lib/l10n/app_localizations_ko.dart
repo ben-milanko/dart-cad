@@ -2576,4 +2576,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chamferSecond => '두 번째 거리';
+
+  @override
+  String get toolThread => '나사산';
+
+  @override
+  String get threadSize => '나사 크기';
+
+  @override
+  String get threadPitch => '피치';
+
+  @override
+  String get threadWhole => '전체 길이';
+
+  @override
+  String get threadRemove => '나사산 제거';
 }
