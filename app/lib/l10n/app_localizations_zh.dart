@@ -30,7 +30,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、PDF';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -148,7 +148,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF、DGN 或 PDF 文件';
+  String get notADrawing => '不是 DWG、DXF、DGN、STEP 或 PDF 文件';
 
   @override
   String couldNotRead(String name, String error) {
@@ -161,7 +161,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF、DGN 或 PDF 文件以打开';
+  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP 或 PDF 文件以打开';
 
   @override
   String get info => '信息';
@@ -897,6 +897,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => '折弯末端';
+
+  @override
+  String get sheetMeasureInside => '内侧面';
+
+  @override
+  String get sheetBendOffset => '偏移';
+
+  @override
+  String get sheetEdgeOptions => '边选项';
+
+  @override
+  String get sheetAddEdge => '再折弯一条边';
 
   @override
   String sheetHole(int number) {
@@ -2419,6 +2431,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidSquareEnd => '顶部垂直';
+
+  @override
+  String get stepAdd => '添加 STEP 文件';
+
+  @override
+  String get stepFileType => 'STEP 文件';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2443,7 +2461,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、PDF';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -2561,7 +2579,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF、DGN 或 PDF 檔案';
+  String get notADrawing => '不是 DWG、DXF、DGN、STEP 或 PDF 檔案';
 
   @override
   String couldNotRead(String name, String error) {
@@ -2574,7 +2592,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF、DGN 或 PDF 檔案以開啟';
+  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP 或 PDF 檔案以開啟';
 
   @override
   String get info => '資訊';
@@ -3310,6 +3328,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetMeasureTangent => '折彎末端';
+
+  @override
+  String get sheetMeasureInside => '內側面';
+
+  @override
+  String get sheetBendOffset => '偏移';
+
+  @override
+  String get sheetEdgeOptions => '邊選項';
+
+  @override
+  String get sheetAddEdge => '再折彎一條邊';
 
   @override
   String sheetHole(int number) {
@@ -4832,4 +4862,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSquareEnd => '頂部垂直';
+
+  @override
+  String get stepAdd => '加入 STEP 檔案';
+
+  @override
+  String get stepFileType => 'STEP 檔案';
 }

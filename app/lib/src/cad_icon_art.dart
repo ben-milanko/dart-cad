@@ -1115,6 +1115,15 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([15, 15, 27, 21, 27, 9, 15, 3], IconInk.left)
         ..shape([15, 15, 27, 21, 27, 9, 15, 3], _blue);
       if (p.big) p.arrow(8, 17, 8, 5, _orange);
+    case CadGlyph.addEdge:
+      p
+        ..fill([3, 17, 15, 23, 27, 16, 15, 10], IconInk.top)
+        ..shape([3, 17, 15, 23, 27, 16, 15, 10])
+        ..fill([15, 10, 27, 16, 27, 8, 15, 2], IconInk.left)
+        ..shape([15, 10, 27, 16, 27, 8, 15, 2], _blue)
+        ..line([3, 17, 15, 23], _orange, 3)
+        ..line([24, 22, 24, 30], _orange, 2.5)
+        ..line([20, 26, 28, 26], _orange, 2.5);
     case CadGlyph.stiffener:
       p
         ..fill([3, 22, 15, 28, 27, 21, 15, 15], IconInk.top)
@@ -1314,6 +1323,10 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..cube(16, 9, 7, 6)
         ..arrow(16, 17, 16, 23, _orange)
         ..line([4, 28, 28, 28], _blue, 3);
+    case CadGlyph.importStep:
+      p
+        ..cube(12, 15, 9, 10)
+        ..arrow(31, 27, 17, 27, _blue);
     case CadGlyph.exportStep:
       p
         ..cube(12, 15, 9, 10)

@@ -30,7 +30,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 และ V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 และ V8, STEP, PDF';
 
   @override
   String get recentFiles => 'ล่าสุด';
@@ -149,7 +149,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ไม่ใช่ไฟล์ DWG, DXF, DGN หรือ PDF';
+  String get notADrawing => 'ไม่ใช่ไฟล์ DWG, DXF, DGN, STEP หรือ PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -162,7 +162,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'วางไฟล์ DWG, DXF, DGN หรือ PDF เพื่อเปิด';
+  String get dropToOpen => 'วางไฟล์ DWG, DXF, DGN, STEP หรือ PDF เพื่อเปิด';
 
   @override
   String get info => 'ข้อมูล';
@@ -901,6 +901,18 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'ปลายรอยพับ';
+
+  @override
+  String get sheetMeasureInside => 'ผิวด้านใน';
+
+  @override
+  String get sheetBendOffset => 'ระยะเยื้อง';
+
+  @override
+  String get sheetEdgeOptions => 'ตัวเลือกขอบ';
+
+  @override
+  String get sheetAddEdge => 'พับขอบอื่นเพิ่ม';
 
   @override
   String sheetHole(int number) {
@@ -2450,4 +2462,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'ตั้งฉากที่ด้านบน';
+
+  @override
+  String get stepAdd => 'เพิ่มไฟล์ STEP';
+
+  @override
+  String get stepFileType => 'ไฟล์ STEP';
 }

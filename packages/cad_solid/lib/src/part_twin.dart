@@ -1,5 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 
+import 'foreign_solid.dart';
 import 'frame.dart';
 import 'part_source.dart';
 import 'sheet_metal.dart';
@@ -12,7 +13,7 @@ import 'sheet_steps.dart';
 /// has another shape.
 (PartSource, {bool squared}) recognizeBlock(CadBlock block, CadUnits units) {
   final found = recognizeSheetMetal(
-    block.surfaces,
+    surfacesOf(block),
     tolerance: 0.01 * unitsPerMm(units),
     history: block.history,
   );
@@ -27,7 +28,7 @@ import 'sheet_steps.dart';
       tolerance: 0.02 * unitsPerMm(units),
     ),
     units: units,
-  ).copyWith(frame: frame);
+  ).copyWith(frame: frame, name: PartSource.decode(block.source)?.name);
   return (source, squared: found.squared);
 }
 

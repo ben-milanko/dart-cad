@@ -4,6 +4,15 @@ The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
 (R12–2018) and MicroStation DGN (V7 and V8) drawings, and imports PDFs, on macOS, Windows,
 Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 
+## Parts from other programs
+
+STEP files (.step and .stp) open like a drawing, in the 3D view and in
+millimetres: each part is a block, and assemblies keep their structure, names
+and colours. Import > Add a STEP file (`STEPIMPORT`) puts them in the open
+drawing instead, in its units. Parts that are sheet metal can be changed
+with a double-click. Of others there is only the shape. What can't be read
+is left out, and the command line says so.
+
 ## Opening and saving
 
 Open a drawing with the button, Cmd/Ctrl+O, or by dropping a file on the
@@ -371,6 +380,12 @@ What the tools do:
 - The ribbon's Sheet metal tab has every tool, and so has the toolbar of the
   page. Each is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`,
   `SMEXPORT` and so on).
+- A flange's options are where its length is measured from, its direction,
+  position and offset, insets, corners, miters and bend relief. A step that
+  bends several edges, such as nanoCAD's Bend by edge, has them for all of its
+  edges at once; an option they differ in shows `*VARIES*`. In the tree of parts
+  and history they are under Edge options. Bend another edge (`SMADDEDGE`) has
+  the selected flange bend each edge clicked next with the same options.
 - History lists the features in the order they were made. Select one to
   highlight it and change its sizes; drag it to reorder; its menu renames,
   suppresses, deletes or rolls the part back to it. A feature that no longer
@@ -464,6 +479,8 @@ desktop only.
 - It can also use dialogs, panels, menus and pages, and click and drag in the
   view. Questions such as whether to discard changes are left to you.
 - What it does shows in the window as it happens, and is undone as usual.
+- It can read a 3D part as steps with their sizes and named sizes, and change
+  them. A step that would no longer fit is refused.
 - It opens, saves and exports files by their path, in place of the file dialog.
 - It is off until you turn it on, takes connections from this computer only,
   and needs the key in that command. New key shuts out whoever had the old one.

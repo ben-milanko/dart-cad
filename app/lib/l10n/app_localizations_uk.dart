@@ -30,7 +30,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 і V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 і V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Нещодавні';
@@ -157,7 +157,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Це не файл DWG, DXF, DGN або PDF';
+  String get notADrawing => 'Це не файл DWG, DXF, DGN, STEP або PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -171,7 +171,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Перетягніть файл DWG, DXF, DGN або PDF, щоб відкрити його';
+      'Перетягніть файл DWG, DXF, DGN, STEP або PDF, щоб відкрити його';
 
   @override
   String get info => 'Відомості';
@@ -926,6 +926,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Кінець згину';
+
+  @override
+  String get sheetMeasureInside => 'Внутрішні грані';
+
+  @override
+  String get sheetBendOffset => 'Зміщення';
+
+  @override
+  String get sheetEdgeOptions => 'Параметри ребра';
+
+  @override
+  String get sheetAddEdge => 'Зігнути ще одне ребро';
 
   @override
   String sheetHole(int number) {
@@ -2520,4 +2532,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'Перпендикулярно вгорі';
+
+  @override
+  String get stepAdd => 'Додати файл STEP';
+
+  @override
+  String get stepFileType => 'Файли STEP';
 }

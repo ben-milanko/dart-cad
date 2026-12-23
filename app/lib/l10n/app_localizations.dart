@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// Start screen hint on phones: the formats the app reads. Keep the format names.
   ///
   /// In en, this message translates to:
-  /// **'DWG R13–2018, DXF, DGN V7 and V8, PDF'**
+  /// **'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF'**
   String get supportedFormats;
 
   /// Heading of the recent files list.
@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// Reason a file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'Not a DWG, DXF, DGN or PDF file'**
+  /// **'Not a DWG, DXF, DGN, STEP or PDF file'**
   String get notADrawing;
 
   /// Error banner; error is a system message.
@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// Shown while a file is dragged over the window.
   ///
   /// In en, this message translates to:
-  /// **'Drop a DWG, DXF, DGN or PDF file to open it'**
+  /// **'Drop a DWG, DXF, DGN, STEP or PDF file to open it'**
   String get dropToOpen;
 
   /// Button on the error banner: opens drawing info.
@@ -1609,6 +1609,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End of bend'**
   String get sheetMeasureTangent;
+
+  /// Length measured from where the inside faces of the plate and the flange would meet.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside faces'**
+  String get sheetMeasureInside;
+
+  /// Number field: how much further out, or in when negative, the bend is than its position puts it.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset'**
+  String get sheetBendOffset;
+
+  /// Row in the tree of parts that opens to the less common settings of a flange: where its length is measured from, its position, insets, corners and relief.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge options'**
+  String get sheetEdgeOptions;
+
+  /// Sheet metal tool and button: the selected flange also bends the edges clicked next, with the same sizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend another edge'**
+  String get sheetAddEdge;
 
   /// List entry: a hole in a sheet metal piece.
   ///
@@ -4309,6 +4333,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Square at the top'**
   String get solidSquareEnd;
+
+  /// Tool that adds the 3D parts in a STEP file to the open drawing, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Add a STEP file'**
+  String get stepAdd;
+
+  /// Names the file type in the open dialog for STEP files, a format for 3D parts
+  ///
+  /// In en, this message translates to:
+  /// **'STEP files'**
+  String get stepFileType;
 }
 
 class _AppLocalizationsDelegate

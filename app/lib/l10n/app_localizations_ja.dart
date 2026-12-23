@@ -30,7 +30,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8、PDF';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8、STEP、PDF';
 
   @override
   String get recentFiles => '最近使用したファイル';
@@ -149,7 +149,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG、DXF、DGN、PDF ファイルではありません';
+  String get notADrawing => 'DWG、DXF、DGN、STEP、PDF ファイルではありません';
 
   @override
   String couldNotRead(String name, String error) {
@@ -162,7 +162,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG、DXF、DGN、PDF ファイルをドロップして開く';
+  String get dropToOpen => 'DWG、DXF、DGN、STEP、PDF ファイルをドロップして開く';
 
   @override
   String get info => '情報';
@@ -900,6 +900,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => '曲げの終わり';
+
+  @override
+  String get sheetMeasureInside => '内側の面';
+
+  @override
+  String get sheetBendOffset => 'オフセット';
+
+  @override
+  String get sheetEdgeOptions => 'エッジのオプション';
+
+  @override
+  String get sheetAddEdge => '別のエッジも曲げる';
 
   @override
   String sheetHole(int number) {
@@ -2428,4 +2440,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidSquareEnd => '上端を直角に';
+
+  @override
+  String get stepAdd => 'STEP ファイルを追加';
+
+  @override
+  String get stepFileType => 'STEP ファイル';
 }

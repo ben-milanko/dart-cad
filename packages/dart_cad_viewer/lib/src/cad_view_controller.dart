@@ -4163,7 +4163,7 @@ class CadViewController extends ChangeNotifier {
     (PartTwin, CadBlock)? make(CadBlock b) {
       try {
         var part = PartSource.decode(b.source);
-        if (mirrors && b.source == null && b.hasSurfaces) {
+        if (mirrors && isForeignSolid(b)) {
           // One with its corners changed wouldn't be the same part.
           final (found, :squared) = recognizeBlock(b, d.units);
           if (!squared) part = found;

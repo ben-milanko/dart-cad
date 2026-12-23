@@ -30,7 +30,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Gần đây';
@@ -151,7 +151,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Không phải tệp DWG, DXF, DGN hoặc PDF';
+  String get notADrawing => 'Không phải tệp DWG, DXF, DGN, STEP hoặc PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -164,7 +164,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Thả tệp DWG, DXF, DGN hoặc PDF để mở';
+  String get dropToOpen => 'Thả tệp DWG, DXF, DGN, STEP hoặc PDF để mở';
 
   @override
   String get info => 'Thông tin';
@@ -905,6 +905,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Cuối đoạn uốn';
+
+  @override
+  String get sheetMeasureInside => 'Mặt trong';
+
+  @override
+  String get sheetBendOffset => 'Độ dịch';
+
+  @override
+  String get sheetEdgeOptions => 'Tùy chọn cạnh';
+
+  @override
+  String get sheetAddEdge => 'Uốn thêm cạnh khác';
 
   @override
   String sheetHole(int number) {
@@ -2465,4 +2477,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'Vuông góc ở đỉnh';
+
+  @override
+  String get stepAdd => 'Thêm tệp STEP';
+
+  @override
+  String get stepFileType => 'Tệp STEP';
 }
