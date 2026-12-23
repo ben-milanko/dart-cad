@@ -1,3 +1,4 @@
+import 'dart:async' show scheduleMicrotask;
 import 'dart:io' show File, FileSystemEntity, FileSystemException;
 import 'dart:ui' show AppExitResponse;
 
@@ -23,6 +24,7 @@ import '../l10n/app_localizations.dart';
 import 'app_language.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
+import 'drawing_menu.dart';
 import 'info_dialog.dart';
 import 'layout_menu.dart';
 import 'parts.dart';
@@ -107,6 +109,7 @@ class _ViewerPageState extends State<ViewerPage> {
   final _fonts = ShxFonts();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
   final _commandLine = GlobalKey<CommandLineState>();
+  final _drawingMenu = GlobalKey<CadContextMenuState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   CadClipboard? _clipboard;
@@ -420,10 +423,12 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  void _leaveScene() {
+  /// Gives way to the plan for what needs that, but not for a command that
+  /// is over at once, such as hiding what is selected.
+  void _leaveScene() => scheduleMicrotask(() {
     final c = _controller;
-    if (c != null && _needsPlan(c)) _closeScene();
-  }
+    if (mounted && c != null && _needsPlan(c)) _closeScene();
+  });
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
@@ -1011,12 +1016,13 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Pastes the clipboard so its extents' lower-left corner lands at the
-  /// cursor (or in place when the cursor isn't over the drawing).
+  /// cursor (or in place when the cursor isn't over the drawing, or that is
+  /// turned in space).
   void _paste({Offset? at}) {
     final c = _controller;
     final clip = _clipboard;
     if (c == null || clip == null) return;
-    at ??= c.pointer.value?.world;
+    if (_scene == null) at ??= c.pointer.value?.world;
     var dx = 0.0, dy = 0.0;
     if (at != null) {
       var minX = double.infinity, minY = double.infinity;
@@ -1051,104 +1057,41 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  Future<void> _contextMenu(Offset global) async {
-    final c = _controller;
+  /// Opens the menu for the selection or the drawing, in the plan or the
+  /// turned view.
+  void _contextMenu(Offset global) {
+    final c = _controller, scene = _scene;
     if (c == null) return;
-    final has = c.selection.isNotEmpty;
-    final last = c.lastCommand;
-    final l = _l;
-    final undoLabel = c.undoLabel;
     // Paste goes where the menu was opened, not where its item was clicked.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
-    final at = canvas == null ? null : c.toWorld(canvas.globalToLocal(global));
-    // Only a mouse opens this, so its rows can be low, for more to fit.
-    PopupMenuItem<String> item({
-      required String value,
-      required Widget child,
-      bool enabled = true,
-    }) =>
-        PopupMenuItem(value: value, enabled: enabled, height: 32, child: child);
-    final pick = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        global.dx,
-        global.dy,
-        global.dx,
-        global.dy,
-      ),
-      items: [
-        if (last != null) item(value: last, child: Text(l.repeatCommand(last))),
-        item(
-          value: 'U',
-          enabled: c.canUndo,
-          child: Text(undoLabel == null ? l.undo : l.undoNamed(undoLabel)),
-        ),
-        if (has) ...[
-          const PopupMenuDivider(),
-          for (final command in const [
-            'SELECTSIMILAR',
-            'ISOLATEOBJECTS',
-            'HIDEOBJECTS',
-          ])
-            item(
-              value: command,
-              child: Text(commandLabel(command, cadL10n(context))),
-            ),
-          const PopupMenuDivider(),
-          for (final it in modifyItems.where((it) => it.inContextMenu))
-            item(
-              value: it.command,
-              child: Row(
-                children: [
-                  it.iconWidget(18),
-                  const SizedBox(width: 12),
-                  Text(it.labelIn(context)),
-                ],
-              ),
-            ),
-          if (c.selection.length == 1 && c.canEditBlock(c.selection.single))
-            PopupMenuItem(
-              value: 'BEDIT',
-              child: Row(
-                children: [
-                  const Icon(Icons.edit_note, size: 18),
-                  const SizedBox(width: 12),
-                  Text(commandLabel('BEDIT', cadL10n(context))),
-                ],
-              ),
-            ),
-          const PopupMenuDivider(),
-          item(value: '_cut', child: Text(l.cut)),
-          if (_clipboard != null)
-            item(value: '_paste', child: Text(l.undoPaste)),
-          item(value: '_deselect', child: Text(l.deselectAll)),
-        ] else ...[
-          if (_clipboard != null)
-            item(value: '_paste', child: Text(l.undoPaste)),
-          item(value: '_all', child: Text(l.selectAll)),
-        ],
-        if (c.hiddenCount > 0)
-          item(
-            value: 'UNISOLATEOBJECTS',
-            child: Text(cadL10n(context).commandShowHidden),
-          ),
-      ],
+    final at = canvas == null || scene != null
+        ? null
+        : c.toWorld(canvas.globalToLocal(global));
+    final compact = MediaQuery.sizeOf(context).width < _compactWidth;
+    _drawingMenu.currentState?.open(
+      global,
+      DrawingMenu(
+        context: context,
+        controller: c,
+        scene: scene,
+        canPaste: _clipboard != null,
+        onCut: _cut,
+        onCopy: _copy,
+        onPaste: () => _paste(at: at),
+        onZoomExtents: () => _zoomExtents(c),
+        onChangeView: _changeView,
+        onPlan: _closeScene,
+        onInfo: _info,
+        onProperties: compact ? null : _showProperties,
+        onDone: _focusCanvas,
+      ).items(),
     );
-    if (pick == null) return;
-    switch (pick) {
-      case '_cut':
-        _cut();
-      case '_paste':
-        _paste(at: at);
-      case '_deselect':
-        c.clearSelection();
-      case '_all':
-        c.selectAll();
-      default:
-        c.runCommand(pick);
-    }
-    _focusCanvas();
   }
+
+  void _showProperties() => setState(() {
+    _showLayers = true;
+    _panelTab = 0;
+  });
 
   Future<void> _pick() async {
     if (!await _confirmDiscard()) return;
@@ -1581,6 +1524,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                             () => _sceneReady = true,
                                           ),
                                           onTurned: _turned,
+                                          onContextMenu: _contextMenu,
                                         ),
                                       ),
                                     PositionedDirectional(
@@ -1620,6 +1564,13 @@ class _ViewerPageState extends State<ViewerPage> {
                                           ],
                                         ),
                                       ),
+                                    // Only where its menu is measured from.
+                                    Positioned.fill(
+                                      child: CadContextMenu(
+                                        key: _drawingMenu,
+                                        child: const SizedBox.expand(),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),

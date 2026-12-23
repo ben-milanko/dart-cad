@@ -81,7 +81,8 @@ class CadView extends StatefulWidget {
   /// consume it (a command line editing its text in place).
   final bool Function(KeyEvent event)? keyInterceptor;
 
-  /// Right-click with no command running, at a global position.
+  /// Right-click with no command running, at a global position. What is
+  /// there has been selected by then.
   final ValueChanged<Offset>? onContextMenu;
 
   /// Shift and right-click while a command waits for a point: the place to
@@ -420,6 +421,9 @@ class _CadViewState extends State<CadView> {
       _c.enter();
     } else if (widget.onContextMenu != null) {
       _c.undoFirstClick();
+      if (_c.tool == CadTool.select || _c.tool == CadTool.pan) {
+        _c.selectForMenu(_c.entityAt(_c.toWorld(d.localPosition)));
+      }
       widget.onContextMenu!(d.globalPosition);
     } else {
       _c.enter();

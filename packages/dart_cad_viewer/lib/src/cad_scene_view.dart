@@ -344,7 +344,12 @@ class CadSceneView extends StatefulWidget {
     this.keyInterceptor,
     this.onReady,
     this.onTurned,
+    this.onContextMenu,
   });
+
+  /// Right-click, at a global position. What is there has been selected by
+  /// then.
+  final ValueChanged<Offset>? onContextMenu;
 
   /// The first picture is there; until then this is clear, for the plan to
   /// show through.
@@ -751,6 +756,11 @@ class _CadSceneViewState extends State<CadSceneView> {
     }
   }
 
+  void _secondaryTap(TapUpDetails d) {
+    if (_c.tool == null) _d.selectForMenu(_entityAt(d.localPosition, 5));
+    widget.onContextMenu?.call(d.globalPosition);
+  }
+
   Offset _lastFocal = Offset.zero;
   double _lastScale = 1;
   int _buttons = 0;
@@ -957,6 +967,9 @@ class _CadSceneViewState extends State<CadSceneView> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: _tap,
+                  onSecondaryTapUp: widget.onContextMenu == null
+                      ? null
+                      : _secondaryTap,
                   child: RawGestureDetector(
                     gestures: {
                       // The plain detector only listens to the main button.
