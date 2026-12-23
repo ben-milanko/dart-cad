@@ -355,8 +355,51 @@ void main() {
     });
   });
 
+  test('what is at a point, and where the steps are', () {
+    SolidFeature box(double x, double size) => SolidFeature(
+      kind: SolidKind.box,
+      sizes: {
+        SolidSize.length: size,
+        SolidSize.width: size,
+        SolidSize.height: size,
+      },
+      position: CadVec3(x, 0),
+    );
+    final m = SolidModel.from(
+      PartSource.solids([
+        box(0, 10),
+        SolidFeature(
+          kind: SolidKind.union,
+          sizes: const {},
+          parts: [box(0, 10), box(5, 10)],
+          position: const CadVec3(100, 0),
+        ),
+      ]),
+    );
+    final (solid, face) = m.faceNear(const CadVec3(107, 5, 10.01))!;
+    expect(solid, 1);
+    expect(m.trianglesOf(solid, face).map((p) => p.z), everyElement(10));
+    expect(m.faceNear(const CadVec3(-1, 5, 5))!.$1, 0);
+    expect(SolidModel().faceNear(CadVec3.zero), isNull);
+
+    // Parts are in the place that the whole gives them.
+    expect(m.frameAt([1, 1]).origin, const CadVec3(105, 0));
+    final xs = m.linesAt([1, 1]).expand((l) => l).map((p) => p.x);
+    expect(xs.reduce(math.min), closeTo(105, 1e-9));
+    expect(xs.reduce(math.max), closeTo(115, 1e-9));
+
+    // After an edit in the drawing what is selected stays if it can.
+    m.selected = [1, 1];
+    m.adopt(m.source);
+    expect(m.selected, [1, 1]);
+    expect(m.dirty, isFalse);
+    m.adopt(m.source.copyWith(data: PartSource.solids([box(0, 5)]).data));
+    expect(m.selected, isNull);
+    expect(m.solids, hasLength(1));
+  });
+
   testWidgets('commands, the menu and the page', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1600));
+    final c = await newDrawing(t, size: const Size(700, 4000));
     c.runCommand('BOX');
     await _leave(t);
     expect(find.byType(SolidsPage), findsOneWidget);
@@ -430,15 +473,14 @@ void main() {
 
     // They are in the drawing now, and there to come back to.
     c.clearSelection();
-    await ribbonTab(t, '3D');
-    await t.tap(find.byTooltip('Solids (3D)'));
+    c.runCommand('SOLIDS');
     await _leave(t);
     expect(find.text('Box 1'), findsOneWidget);
     expect(find.text('Extrude outline'), findsNothing);
   });
 
   testWidgets('solids made in the drawing are changed on the page', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1600));
+    final c = await newDrawing(t, size: const Size(700, 4000));
     void type(List<String> inputs) {
       for (final i in inputs) {
         expect(c.commandInput(i), isTrue, reason: i);
@@ -481,7 +523,7 @@ void main() {
   });
 
   testWidgets('sketches change solids and are drawn on their faces', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1600));
+    final c = await newDrawing(t, size: const Size(700, 4000));
     c.runCommand('SOLIDS');
     await _leave(t);
     Offset at(double x, double y) =>
@@ -599,7 +641,7 @@ void main() {
   });
 
   testWidgets('union, subtract and intersect on the page', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1600));
+    final c = await newDrawing(t, size: const Size(700, 4000));
     c.runCommand('BOX');
     await _leave(t);
     expect(find.text('Subtraction'), findsNothing);
@@ -679,7 +721,7 @@ void main() {
   ) async {
     // All of it fits, as scrolling closes menus.
     t.view.devicePixelRatio = 1;
-    t.view.physicalSize = const Size(1400, 1600);
+    t.view.physicalSize = const Size(700, 4000);
     addTearDown(t.view.reset);
     final m = SolidModel()..add(SolidKind.box);
     await t.pumpWidget(
@@ -728,7 +770,7 @@ void main() {
   });
 
   testWidgets('fillet and chamfer edges picked in the view', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1600));
+    final c = await newDrawing(t, size: const Size(700, 4000));
     c.runCommand('BOX');
     await _leave(t);
     final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;

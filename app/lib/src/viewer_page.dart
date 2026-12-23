@@ -71,7 +71,11 @@ import 'sibling_files.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'solid_model.dart';
+import 'solid_editing.dart';
+import 'solid_editing_bar.dart';
+import 'solid_files.dart';
 import 'solids_page.dart';
+import 'solids_panel.dart';
 import 'start_view.dart';
 import 'tab_widgets.dart';
 import 'text_prompt.dart';
@@ -817,9 +821,27 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   AppLocalizations get _l => appL10n(context);
 
+  SolidEditing? get _solidEditing {
+    final tab = _tab, sketching = _sketching;
+    return sketching == null
+        ? null
+        : tab!.solidEditing ??= SolidEditing(
+            sketching,
+            turn: () {
+              _editing?.close();
+              return _turnForPart(sketching.drawing);
+            },
+            label: () => _l.solids,
+            onOther: _goOnWith,
+          );
+  }
+
   PartEditing _editingFor(PartSketching sketching) => PartEditing(
     sketching,
-    turn: () => _turnForPart(sketching.drawing),
+    turn: () {
+      _solidEditing?.close();
+      return _turnForPart(sketching.drawing);
+    },
     label: () => _l.sheetMetal,
   );
 
@@ -853,9 +875,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
       for (final n in ['PAPERTRACE', 'PTD']) n: _tracePaper,
       'LC': _lasercut,
-      // The edges are picked on the page.
-      for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
-        n: _openSolids,
+      for (final n in ['SOLIDS', '3D']) n: _openSolids,
+      'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
+      'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
       'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
@@ -1020,6 +1042,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   AssemblyModel? _openAssembly([AssemblyMode? mode]) {
     if (!_leaveSketch()) return null;
     _editing?.close();
+    _solidEditing?.close();
     final fromPlan = _scene == null;
     _openScene();
     final scene = _scene;
@@ -1105,6 +1128,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     // These work on the turned view, from the top too.
     if (scene == null || !scene.isPlan || _assembly != null) return;
     if (_editing?.isOpen ?? false) return;
+    if (_solidEditing?.isOpen ?? false) return;
     if (_sketching?.sketch != null) return;
     // The plan can't show one.
     if (scene.showsScan) return;
@@ -1123,6 +1147,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     if (!_leaveSketch()) return;
     _closeAssembly();
     _editing?.close();
+    _solidEditing?.close();
     scene.drawing
       ..removeListener(_leaveScene)
       ..lens = null;
@@ -1256,8 +1281,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         c.clearSelection();
         await _showSheetMetal(c, tool, picked);
       } else if (part.kind == PartSource.solidsKind && tool == null) {
+        final picked = _selectedPart(c);
         _useSolids(part);
-        await _showSolids(c, null);
+        await _showSolids(c, null, picked: picked);
       } else {
         return false;
       }
@@ -1707,7 +1733,13 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   Future<void> _openSolids([SolidKind? kind]) async {
     final c = _controller;
     if (c == null) return;
+    if (_solidEditing case final editing? when editing.isOpen) {
+      if (kind != null) editing.model!.add(kind);
+      _focusCanvas();
+      return;
+    }
     if (kind == null && await _openPart(c) || !mounted) return;
+    final picked = _selectedPart(c);
     final sketch = SolidSketch.from(c.selection);
     if (sketch == null && (kind?.hasOutline ?? false)) {
       ScaffoldMessenger.of(context)
@@ -1725,22 +1757,130 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       _solids = null;
     }
     final m = _solids ??= SolidModel(units: c.drawing.units);
-    switch (kind) {
-      case null:
-        break;
-      case SolidKind.extrusion:
-        m.extrude(sketch!);
-      case SolidKind.revolution:
-        m.revolve(sketch!);
-      case SolidKind.union || SolidKind.subtraction || SolidKind.intersection:
-        m.pending = kind;
-      default:
-        m.add(kind);
+    void change() {
+      switch (kind) {
+        case null:
+          break;
+        case SolidKind.extrusion:
+          m.extrude(sketch!);
+        case SolidKind.revolution:
+          m.revolve(sketch!);
+        case SolidKind.union || SolidKind.subtraction || SolidKind.intersection:
+          m.pending = kind;
+        default:
+          m.add(kind);
+      }
     }
-    await _showSolids(c, sketch);
+
+    await _showSolids(c, sketch, picked: picked, change: change);
   }
 
-  Future<void> _showSolids(CadViewController c, SolidSketch? sketch) async {
+  /// Rounds the edges that are picked, or cuts them off. Opens the solids to
+  /// pick some when none are being changed.
+  Future<void> _blendEdges(SolidKind kind) async {
+    final editing = _solidEditing;
+    if (editing == null || !editing.isOpen) return _openSolids();
+    editing.model!.blend(kind, editing.edges.picked());
+    _focusCanvas();
+  }
+
+  /// Goes on with another part, shown by the last of [path], which is inside
+  /// of the others. Anything else is left alone.
+  Future<void> _goOnWith(List<CadInsert> path) async {
+    final c = _controller!;
+    final part = path.last, inside = path.sublist(0, path.length - 1);
+    try {
+      final source = partIn(c.drawing, [part]);
+      if (source?.kind == PartSource.solidsKind) {
+        _useSolids(source!);
+        _solidEditing!.open(_solids!, part: part, inside: inside);
+      } else {
+        await _editing!.open(part, inside: inside);
+      }
+    } on SheetMetalException {
+      // Some other solid.
+    } on SolidException {
+      // Damaged: opening it on its own says so.
+    } on FormatException {
+      // Likewise.
+    }
+  }
+
+  /// Changes [_solids] in the 3D view, in the reference [picked] or else in
+  /// the first that shows them. False when the view can't show them.
+  bool _solidsHere(
+    CadViewController c,
+    SolidSketch? sketch,
+    CadInsert? picked,
+    VoidCallback? change,
+  ) {
+    final m = _solids!, id = m.source.id;
+    bool shows(CadEntity e) => partIn(c.drawing, [e])?.id == id;
+    final part = picked != null && shows(picked)
+        ? picked
+        : c.drawing.modelSpace.whereType<CadInsert>().where(shows).firstOrNull;
+    if (part == null && partWithId(c.drawing, id) != null) return false;
+    if (!_solidEditing!.open(m, part: part, sketch: sketch)) return false;
+    change?.call();
+    _showProperties();
+    _focusCanvas();
+    return true;
+  }
+
+  /// What the menu has while solids are changed in the 3D view.
+  List<Widget> _solidMenu(SolidModel m) {
+    final editing = _solidEditing!, c = editing.drawing;
+    final name = m.source.name.isEmpty
+        ? baseNameWithoutExtension(_name ?? _l.untitled)
+        : m.source.name;
+    return solidFileItems(
+      context,
+      m,
+      onOpen: () async {
+        try {
+          final next = await pickSolids(context);
+          if (next == null || !mounted || _controller != c) return;
+          editing.close();
+          _solids = next;
+          await _showSolids(c, null);
+        } on SolidFileException catch (e) {
+          _tell([e.message]);
+        }
+      },
+      onExport: (file) async {
+        try {
+          final saved = await exportSolids(context, m, file, name: name);
+          if (saved != null && mounted) _tell([_l.saved(saved)]);
+        } catch (e) {
+          if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+        }
+      },
+      onDraw: () async {
+        final options = await askWorkshopDrawing(context, name: name);
+        if (options == null || !mounted || _controller != c) return;
+        final part = WorkshopPart(m.mesh, m.units, rounds: m.source.rounds);
+        final id = m.source.id;
+        editing.close();
+        addWorkshopDrawing(context, c, part, options, follow: id);
+        _focusCanvas();
+      },
+    );
+  }
+
+  /// Changes [_solids], with [change] to start with: in the 3D view, or on a
+  /// page of their own where that or the drawing can't have them.
+  Future<void> _showSolids(
+    CadViewController c,
+    SolidSketch? sketch, {
+    CadInsert? picked,
+    VoidCallback? change,
+  }) async {
+    if (keepsParts(c.drawing) &&
+        MediaQuery.sizeOf(context).width >= _compactWidth &&
+        _solidsHere(c, sketch, picked, change)) {
+      return;
+    }
+    change?.call();
     c.clearSelection();
     (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
@@ -2261,6 +2401,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       ]);
       return;
     }
+    if (_solidEditing case final editing? when editing.isOpen && at != null) {
+      editing.pickForMenu(at);
+      _drawingMenu.currentState?.open(global, [
+        ...solidContextItems(context, editing.model!, editing.edges),
+        const CadMenuDivider(),
+        CadMenuItem(_l.sketchFinish, () {
+          editing.close();
+          _focusCanvas();
+        }),
+      ]);
+      return;
+    }
     final compact = MediaQuery.sizeOf(context).width < _compactWidth;
     _drawingMenu.currentState?.open(
       global,
@@ -2298,7 +2450,10 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           editing: _editing!,
           onSketch: () => _sketchHere(_editing!),
           onProfile: () => _profileHere(_editing!),
-          properties: PropertiesPanel(controller: c),
+          properties: SolidEditingPanel(
+            editing: _solidEditing!,
+            otherwise: PropertiesPanel(controller: c),
+          ),
         ),
       ),
       DockPanel(
@@ -2909,7 +3064,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                               false) ||
                                                           _editing!.handleKey(
                                                             e,
-                                                          ),
+                                                          ) ||
+                                                          _solidEditing!
+                                                              .handleKey(e),
                                                       onReady: () =>
                                                           _sceneShown(scene),
                                                       onTurned: _turned,
@@ -3081,6 +3238,20 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                       sketching: sketching,
                                                     ),
                                                   ),
+                                                if (_solidEditing
+                                                    case final editing?)
+                                                  Positioned(
+                                                    left: 12,
+                                                    right: 12,
+                                                    bottom: 12,
+                                                    child: Center(
+                                                      child: SolidEditingBar(
+                                                        editing: editing,
+                                                        menu: _solidMenu,
+                                                        onDone: _focusCanvas,
+                                                      ),
+                                                    ),
+                                                  ),
                                                 if (_editing
                                                     case final editing?)
                                                   Positioned(
@@ -3090,6 +3261,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                     child: Center(
                                                       child: PartEditingBar(
                                                         editing: editing,
+                                                        solids: _solidEditing,
                                                         onDone: _focusCanvas,
                                                       ),
                                                     ),

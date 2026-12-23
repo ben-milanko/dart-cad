@@ -1,0 +1,492 @@
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
+import 'cad_icons.dart';
+import 'named_sizes.dart';
+import 'part_widgets.dart';
+import 'solid_model.dart';
+import 'text_prompt.dart';
+
+CadGlyph _kindGlyph(SolidKind kind) => switch (kind) {
+  SolidKind.box => CadGlyph.box,
+  SolidKind.wedge => CadGlyph.wedge,
+  SolidKind.cylinder => CadGlyph.cylinder,
+  SolidKind.cone => CadGlyph.cone,
+  SolidKind.sphere => CadGlyph.sphere,
+  SolidKind.torus => CadGlyph.torus,
+  SolidKind.extrusion => CadGlyph.extrude,
+  SolidKind.revolution => CadGlyph.revolve,
+  SolidKind.sweep => CadGlyph.sweep,
+  SolidKind.loft => CadGlyph.loft,
+  SolidKind.union => CadGlyph.union,
+  SolidKind.subtraction => CadGlyph.subtract,
+  SolidKind.intersection => CadGlyph.intersect,
+  SolidKind.fillet => CadGlyph.filletEdge,
+  SolidKind.chamfer => CadGlyph.chamferEdge,
+};
+
+/// What to call a solid of this [kind].
+String solidKindName(BuildContext context, SolidKind kind) {
+  final l = appL10n(context);
+  return switch (kind) {
+    SolidKind.box => l.solidBox,
+    SolidKind.wedge => l.solidWedge,
+    SolidKind.cylinder => l.solidCylinder,
+    SolidKind.cone => l.solidCone,
+    SolidKind.sphere => l.solidSphere,
+    SolidKind.torus => l.solidTorus,
+    SolidKind.extrusion => l.solidExtrusion,
+    SolidKind.revolution => l.solidRevolution,
+    SolidKind.sweep => cadL10n(context).commandSweep,
+    SolidKind.loft => cadL10n(context).commandLoft,
+    SolidKind.union => l.solidUnion,
+    SolidKind.subtraction => l.solidSubtraction,
+    SolidKind.intersection => l.solidIntersection,
+    SolidKind.fillet => cadL10n(context).commandFillet,
+    SolidKind.chamfer => cadL10n(context).commandChamfer,
+  };
+}
+
+/// The sizes and the place of [s] to change, each made by [field] from what it
+/// is called on the page and among the [SolidFeature.numbers], and its value.
+List<Widget> solidFields(
+  BuildContext context,
+  SolidFeature s,
+  Widget Function(String label, String name, double value) field,
+) {
+  final l = appL10n(context);
+  final numbers = s.numbers;
+  Widget number(String label, String name) =>
+      field(label, name, numbers[name]!);
+  return [
+    for (final size in SolidSize.values)
+      if (s.sizes.containsKey(size) && !(s.through && size == SolidSize.height))
+        number(switch (size) {
+          SolidSize.length => l.propLength,
+          SolidSize.width => l.sheetWidth,
+          SolidSize.height => l.propHeight,
+          SolidSize.radius => l.propRadius,
+          SolidSize.topRadius => l.solidTopRadius,
+          SolidSize.tube => l.solidTubeRadius,
+          SolidSize.angle => l.propAngle,
+          SolidSize.distance => cadL10n(context).keywordDistance,
+          SolidSize.taper => cadL10n(context).keywordTaper,
+        }, size.name),
+    // The first outline of a loft is at the bottom.
+    for (var i = 1; i < s.sections.length; i++)
+      number('${l.propHeight} ${i + 1}', 'section$i'),
+    // The face it is sketched on says where it is.
+    if (s.face?.lost ?? true) ...[
+      number('X', 'x'),
+      number('Y', 'y'),
+      number('Z', 'z'),
+      number('${l.propRotation} X', 'rotationX'),
+      number('${l.propRotation} Y', 'rotationY'),
+      number('${l.propRotation} Z', 'rotationZ'),
+    ],
+  ];
+}
+
+/// The edges of the selected solid that are picked, and what tells when
+/// others are.
+typedef EdgePicks = ({Listenable changes, Set<int> Function() picked});
+
+/// The name of what is at [path], or its kind and place in the whole list.
+String solidRowName(BuildContext context, SolidModel m, List<int> path) {
+  final i = m.rows.indexWhere((r) => listEquals(r.$1, path));
+  final s = m.rows[i].$2;
+  return s.name.isEmpty ? '${solidKindName(context, s.kind)} ${i + 1}' : s.name;
+}
+
+/// What can be done to the selected solid, or what can be added when there
+/// is none.
+List<Widget> solidContextItems(
+  BuildContext context,
+  SolidModel m,
+  EdgePicks edges,
+) {
+  final l = appL10n(context);
+  final path = m.selected;
+  if (path == null) {
+    return [
+      for (final kind in SolidKind.values)
+        if (!kind.hasOutline && !kind.hasParts)
+          CadMenuItem(
+            solidKindName(context, kind),
+            () => m.add(kind),
+            leading: CadIcon(_kindGlyph(kind)),
+          ),
+    ];
+  }
+  final whole = path.length == 1;
+  final on = m.at(path);
+  final blend = m.canSeparate && on.kind.isBlend;
+  final history = m.solids[path.first].history;
+  final step = history.indexWhere((s) => listEquals(s.path, path.sublist(1)));
+  final rolled = m.rolled?.$1 == path.first;
+  return [
+    if (whole)
+      for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+        CadMenuItem(
+          solidKindName(context, kind),
+          edges.picked().isEmpty ? null : () => m.blend(kind, edges.picked()),
+          leading: CadIcon(_kindGlyph(kind)),
+        ),
+    if (whole && m.solids.length > 1)
+      for (final kind in SolidKind.values)
+        if (kind.operation != null)
+          CadMenuItem(
+            solidKindName(context, kind),
+            () => m.pending = kind,
+            leading: CadIcon(_kindGlyph(kind)),
+          ),
+    if (m.canSeparate)
+      CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
+    CadMenuItem(l.sheetRename, () async {
+      final name = solidRowName(context, m, path);
+      final typed = await promptText(
+        context,
+        title: l.sheetRename,
+        initial: name,
+      );
+      if (typed != null && typed != name) m.rename(path, typed);
+    }),
+    if (whole || on.kind.isBlend || path.last > 0)
+      CadMenuItem(
+        on.suppressed ? l.sheetPutBack : l.sheetLeaveOut,
+        () => m.suppress(path, !on.suppressed),
+      ),
+    if (step >= 0 && history.length > 1)
+      CadMenuItem(
+        l.sheetRollBack,
+        step + 1 == (rolled ? m.rolled!.$2 : history.length)
+            ? null
+            : () => m.rollBack(path.first, step + 1),
+      ),
+    if (rolled)
+      CadMenuItem(l.sheetShowWhole, () => m.rollBack(path.first, null)),
+    CadMenuItem(l.solidDelete, m.deleteSelected, icon: Icons.delete_outline),
+  ];
+}
+
+/// The solids' numbers.
+class SolidsPanel extends StatelessWidget {
+  const SolidsPanel(
+    this.m, {
+    super.key,
+    required this.edges,
+    this.sketch,
+    this.adds = true,
+    required this.onNewSketch,
+    required this.onEditSketch,
+    required this.onSketchOnFace,
+  });
+
+  final SolidModel m;
+  final EdgePicks edges;
+
+  /// What was selected in the drawing, if it can be extruded.
+  final SolidSketch? sketch;
+
+  /// Whether it has what can be added.
+  final bool adds;
+  final VoidCallback onNewSketch, onEditSketch;
+
+  /// Adds to the picked face, or cuts from it when told so. Null when none
+  /// is picked.
+  final ValueChanged<bool>? onSketchOnFace;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final theme = Theme.of(context);
+    final sketch = this.sketch;
+    final number = NumberFormat.decimalPatternDigits(
+      locale: l.localeName,
+      decimalDigits: m.units == CadUnits.inches ? 4 : 2,
+    );
+    final rolledOff = {
+      if (m.rolled case (final solid, final count)?)
+        for (final s in m.solids[solid].history.skip(count))
+          [solid, ...s.path].join('.'),
+    };
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          NamedSizesButton(m),
+          if (adds) ...[
+            PanelHeader(l.solidAdd),
+            Padding(
+              padding: panelInsets(context),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final kind in SolidKind.values)
+                    if (!kind.hasOutline && !kind.hasParts)
+                      OutlinedButton.icon(
+                        onPressed: () => m.add(kind),
+                        icon: CadIcon(_kindGlyph(kind)),
+                        label: Text(solidKindName(context, kind)),
+                      ),
+                  OutlinedButton.icon(
+                    onPressed: onNewSketch,
+                    icon: const CadIcon(CadGlyph.sketch),
+                    label: Text(l.sketch),
+                  ),
+                  if (sketch != null) ...[
+                    FilledButton(
+                      onPressed: () => m.extrude(sketch),
+                      child: Text(l.solidExtrude),
+                    ),
+                    FilledButton(
+                      onPressed: () => m.revolve(sketch),
+                      child: Text(l.solidRevolve),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (sketch == null)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: CadDensity.of(context).padding,
+                ),
+                child: Text(
+                  l.solidOutlineHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+          ],
+          if (m.solids.isNotEmpty) PanelHeader(l.solids),
+          for (final (i, (path, s)) in m.rows.indexed) ...[
+            CadContextMenu(
+              key: ValueKey('solid $i'),
+              items: () {
+                if (!listEquals(path, m.selected)) m.selected = path;
+                return solidContextItems(context, m, edges);
+              },
+              child: ListTile(
+                dense: true,
+                contentPadding: EdgeInsetsDirectional.only(
+                  start: 16.0 * path.length,
+                  end: 16,
+                ),
+                selected: listEquals(path, m.selected),
+                title: Text(
+                  solidRowName(context, m, path),
+                  style: TextStyle(
+                    color: s.isOut || rolledOff.contains(path.join('.'))
+                        ? theme.disabledColor
+                        : null,
+                    decoration: s.suppressed
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
+                subtitle: switch (s.problem) {
+                  final why? => Text(
+                    why,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  null => null,
+                },
+                trailing: listEquals(path, m.selected)
+                    ? IconButton(
+                        tooltip: l.solidDelete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: m.deleteSelected,
+                      )
+                    : null,
+                onTap: () => m.pending != null && path.length == 1
+                    ? m.combineWith(path.single)
+                    : m.selected = path,
+              ),
+            ),
+            if (listEquals(path, m.selected)) ...[
+              if (path.length == 1 && m.solids.length > 1 || m.canSeparate)
+                _combine(context, theme, path, s),
+              if (path.length == 1 && m.pending == null) ...[
+                _edges(context, theme),
+                _faces(context, theme),
+              ],
+              if (s.canSketch)
+                Padding(
+                  padding: panelInsets(context),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton(
+                      onPressed: onEditSketch,
+                      child: Text(l.sketchEdit),
+                    ),
+                  ),
+                ),
+              if (s.face?.lost ?? false)
+                Padding(
+                  padding: panelInsets(context),
+                  child: Text(
+                    l.solidFaceGone,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+              ..._solid(context, path, s, number),
+            ],
+          ],
+          if (m.rolled case (final solid, _)?)
+            Padding(
+              padding: panelInsets(context),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.tonal(
+                  onPressed: () => m.rollBack(solid, null),
+                  child: Text(l.sheetShowWhole),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Buttons to round the picked edges or cut them off.
+  Widget _edges(BuildContext context, ThemeData theme) => Padding(
+    padding: panelInsets(context),
+    child: ListenableBuilder(
+      listenable: edges.changes,
+      builder: (context, _) => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+            OutlinedButton.icon(
+              onPressed: edges.picked().isEmpty
+                  ? null
+                  : () => m.blend(kind, edges.picked()),
+              icon: CadIcon(_kindGlyph(kind)),
+              label: Text(solidKindName(context, kind)),
+            ),
+          if (edges.picked().isEmpty)
+            Text(
+              appL10n(context).solidPickEdges,
+              style: theme.textTheme.bodySmall,
+            ),
+        ],
+      ),
+    ),
+  );
+
+  /// Buttons to sketch on the picked face.
+  Widget _faces(BuildContext context, ThemeData theme) {
+    final l = appL10n(context);
+    final sketch = onSketchOnFace;
+    return Padding(
+      padding: panelInsets(context),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (cut, label) in [
+            (false, l.solidFaceAdd),
+            (true, l.solidFaceCut),
+          ])
+            OutlinedButton(
+              onPressed: sketch == null ? null : () => sketch(cut),
+              child: Text(label),
+            ),
+          if (sketch == null)
+            Text(l.solidPickFace, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  /// Buttons to combine [s] with another solid, or to take it apart.
+  Widget _combine(
+    BuildContext context,
+    ThemeData theme,
+    List<int> path,
+    SolidFeature s,
+  ) => Padding(
+    padding: panelInsets(context),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (path.length == 1 && m.solids.length > 1)
+          for (final kind in SolidKind.values)
+            if (kind.operation != null)
+              ChoiceChip(
+                avatar: CadIcon(_kindGlyph(kind)),
+                showCheckmark: false,
+                label: Text(solidKindName(context, kind)),
+                selected: m.pending == kind,
+                onSelected: (on) => m.pending = on ? kind : null,
+              ),
+        if (m.canSeparate)
+          OutlinedButton(
+            onPressed: m.separate,
+            child: Text(
+              s.kind.isBlend
+                  ? appL10n(context).solidRestoreEdges
+                  : appL10n(context).solidSeparate,
+            ),
+          ),
+        if (m.pending case final kind?)
+          Text(
+            kind == SolidKind.subtraction
+                ? appL10n(context).solidPickTool
+                : appL10n(context).solidPickOther,
+            style: theme.textTheme.bodySmall,
+          ),
+      ],
+    ),
+  );
+
+  List<Widget> _solid(
+    BuildContext context,
+    List<int> path,
+    SolidFeature s,
+    NumberFormat number,
+  ) {
+    Widget field(String label, String name, double value) => PanelNumber(
+      label,
+      value,
+      (v) => m.update((s) => s.withNumber(name, v)),
+      key: ValueKey((label, path.join('.'), s.kind)),
+      formula: s.formulas[name],
+      onFormula: (typed) => m.setFormula(name, typed),
+    );
+    final l = appL10n(context);
+    return [
+      if (s.face != null &&
+          m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
+        PanelToggle(
+          l.solidThroughAll,
+          s.through,
+          (v) => m.update((_) => s.copyWith(through: v)),
+        ),
+      ...solidFields(context, s, field),
+      if (!s.isOut)
+        PanelRow(
+          l.solidVolume,
+          Text(
+            s.isVolumeExact
+                ? number.format(s.volume)
+                // As many digits as are right.
+                : '≈ ${NumberFormat('#,##0.####', l.localeName).format(double.parse(s.volume.toStringAsPrecision(4)))}',
+          ),
+        ),
+    ];
+  }
+}
