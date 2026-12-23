@@ -1,4 +1,4 @@
-// VIEWBASE, VIEWPROJ, VIEWSECTION and FLATSHOT.
+// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWEDIT and FLATSHOT.
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -262,6 +262,92 @@ void main() {
       _type(c, ['']);
       expect(c.command, isNull);
       expect(_views(c), hasLength(1));
+    });
+  });
+
+  group('VIEWEDIT', () {
+    test('changes the lines of several views', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', '0,-200', '0,-100', '']);
+      final [front, top] = _views(c);
+      c.select(c.entities);
+      _type(c, ['VIEWEDIT']);
+      // Only the views among what was selected.
+      expect(c.selection, hasLength(2));
+      _type(c, ['H']);
+      expect(_on(c, front, DrawingView.hiddenLayer), 0);
+      expect(c.drawing.layers.keys, isNot(contains(centerLayer)));
+      _type(c, ['C']);
+      expect(_on(c, top, centerLayer), greaterThan(0));
+      // The hole can't be seen from the front without hidden lines.
+      expect(_on(c, front, centerLayer), 0);
+      _type(c, ['H', 'T', '']);
+      expect(_on(c, front, centerLayer), 1);
+      expect(_view(c, front).tangent, isFalse);
+      expect(c.command, isNull);
+      expect(c.drawing.layers.keys, contains(centerLayer));
+      expect(c.drawing.linetypes.keys, contains('CENTER'));
+      // A view beside it has them too.
+      c.select([front]);
+      _type(c, ['VIEWPROJ', '150,-200', '']);
+      expect(_view(c, _views(c).last).centers, isTrue);
+      for (var i = 0; i < 5; i++) {
+        c.undo();
+      }
+      expect(_on(c, front, DrawingView.hiddenLayer), 2);
+    });
+
+    test('changes the scale, and that of a cutting line', () {
+      final c = _ctl()..newLayout();
+      _type(c, ['VIEWBASE', 'O', 'T', 'S', '1:1', '100,100', '']);
+      c.select([_views(c).single]);
+      _type(c, ['VIEWSECTION', '50,100', '150,100', '100,40']);
+      final [top, section, line] = _views(c);
+      double letters(CadInsert i) =>
+          i.scale.x *
+          c.drawing.block(i.block)!.entities.whereType<CadText>().first.height;
+      final high = letters(line);
+      expect(letters(section), closeTo(high, 1e-9));
+      final hatch = _view(c, section).hatch;
+
+      c.select([top]);
+      _type(c, ['VIEWEDIT', 'S']);
+      expect(c.commandPrompt, contains('<1:1>'));
+      _type(c, ['', 'S', 'big', 'S', '1:2', '']);
+      expect(_views(c)[0].scale.x, closeTo(top.scale.x / 2, 1e-9));
+      expect(_views(c)[0].position, top.position);
+      expect(_views(c)[1].scale.x, section.scale.x);
+      expect(_views(c)[2].scale.x, closeTo(line.scale.x / 2, 1e-9));
+      expect(letters(_views(c)[2]), closeTo(high, 1e-9));
+
+      c.select([section]);
+      _type(c, ['VIEWEDIT', 'S', '1:5', '']);
+      expect(letters(_views(c)[1]), closeTo(high, 1e-9));
+      expect(_view(c, section).hatch, closeTo(5 * hatch, 1e-9));
+      expect(letters(_views(c)[2]), closeTo(high, 1e-9));
+    });
+
+    test('of nothing, or of parts that are gone', () {
+      final c = _ctl();
+      c.select([c.entities.first]);
+      _type(c, ['VIEWBASE', '0,-200', '']);
+      c.select([c.entities[1]]);
+      _type(c, ['VIEWEDIT']);
+      expect(c.commandPrompt, 'Select 2D views');
+      expect(c.command!.keywords, isEmpty);
+      c.select([_views(c).single]);
+      _type(c, ['', '']);
+      expect(c.command, isNull);
+
+      c.select([c.entities.first, c.entities[2]]);
+      c.eraseSelection();
+      final was = c.drawing.block('VIEW1');
+      c.select([_views(c).single]);
+      _type(c, ['VIEWEDIT', 'C']);
+      expect(c.drawing.block('VIEW1'), same(was));
+      c.eraseSelection();
+      _type(c, ['H']);
+      expect(c.command, isNull);
     });
   });
 

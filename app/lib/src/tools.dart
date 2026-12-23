@@ -271,6 +271,7 @@ final _all = <AppTool>[
   const AppTool('VIEWBASE', CadGlyph.viewBase),
   const AppTool('VIEWPROJ', CadGlyph.viewProjected),
   const AppTool('VIEWSECTION', CadGlyph.viewSection),
+  const AppTool('VIEWEDIT', CadGlyph.viewEdit),
   const AppTool('FLATSHOT', CadGlyph.flatLines, alias: 'FSHOT'),
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
   const AppTool('VPCLIP', CadGlyph.clipViewport),
@@ -505,7 +506,9 @@ final drawItems = _named(
 );
 
 /// Commands for layouts only.
-final layoutItems = _named('MVIEW VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION');
+final layoutItems = _named(
+  'MVIEW VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION VIEWEDIT',
+);
 
 final modifyItems = _named(
   'MOVE COPY ROTATE SCALE MIRROR OFFSET STRETCH TRIM EXTEND FILLET CHAMFER '
