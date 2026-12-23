@@ -68,7 +68,7 @@ class CadShader {
           _Style(
             surface,
             layer,
-            style == CadViewStyle.hidden ? backgroundColor : _lit(color, light),
+            style.isBlank ? backgroundColor : _lit(color, light),
             0,
             frozenBy,
           ),
@@ -77,12 +77,11 @@ class CadShader {
     }
   }
 
-  static int _lit(int color, double light) {
+  int _lit(int color, double light) {
     // The foreground is white on a dark screen and black on paper, and
     // neither shades: a light grey does for both.
     final rgb = color < 0 || color > 0xFFFFFF ? 0xC0C0C0 : color;
-    int part(int shift) => (((rgb >> shift) & 0xFF) * light).round();
-    return part(16) << 16 | part(8) << 8 | part(0);
+    return style.lit(rgb, light);
   }
 
   /// Adds the line through [points].
@@ -93,7 +92,7 @@ class CadShader {
     List<CadVec3> points, {
     List<String> frozenBy = const [],
   }) {
-    if (style == CadViewStyle.shaded) return;
+    if (!style.hasEdges) return;
     points.forEach(_grow);
     final s = _Style(null, layer, color, lineweight, frozenBy);
     for (var i = 0; i + 1 < points.length; i++) {
@@ -106,7 +105,7 @@ class CadShader {
 
   /// Everything added, back to front.
   List<CadPrimitive> build() {
-    final out = _Out();
+    final out = _Out((style.faceOpacity * CadOpacity.opaque).round());
     if (isEmpty) return out.list;
     final size = math.max(
       math.max(_bounds.width, _bounds.height),
@@ -295,6 +294,10 @@ class _Edge {
 
 /// Gathers neighbours in the order that look the same into one primitive.
 class _Out {
+  _Out(this.opacity);
+
+  /// Of the faces.
+  final int opacity;
   final list = <CadPrimitive>[];
 
   void faces(List<_Face> faces) {
@@ -316,7 +319,11 @@ class _Out {
         }
         rings.add(xy);
       }
-      list.add(CadFill(s.layer, s.color, rings)..frozenBy = s.frozenBy);
+      list.add(
+        CadFill(s.layer, s.color, rings)
+          ..frozenBy = s.frozenBy
+          ..opacity = opacity,
+      );
     }
   }
 

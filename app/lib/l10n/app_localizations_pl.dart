@@ -821,9 +821,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetPlaceFlat => 'Wstaw rozwinięcie do rysunku';
 
   @override
-  String get sheetExportFlat => 'Eksportuj rozwinięcie (DXF)…';
-
-  @override
   String get sheetExportStl => 'Eksportuj zagiętą część (STL)…';
 
   @override
@@ -1713,4 +1710,55 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Kopiuj jako tekst';
+
+  @override
+  String get lasercutMenu => 'Utwórz plik do cięcia laserem…';
+
+  @override
+  String get lasercutFile => 'Plik do cięcia laserem';
+
+  @override
+  String get lasercutQuantity => 'Ilość';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pominięto $countString bryły: nie są wygięte z jednego arkusza.',
+      many: 'Pominięto $countString brył: nie są wygięte z jednego arkusza.',
+      few: 'Pominięto $countString bryły: nie są wygięte z jednego arkusza.',
+      one: 'Pominięto 1 bryłę: nie jest wygięta z jednego arkusza.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Nie ma tu części z blachy do wycięcia. Zaznacz część lub otwórz rysunek, który zawiera część 3D.';
+
+  @override
+  String get visualStyle => 'Styl wizualny';
+
+  @override
+  String get styleRealistic => 'Realistyczny';
+
+  @override
+  String get styleConceptual => 'Koncepcyjny';
+
+  @override
+  String get styleShadesOfGray => 'Odcienie szarości';
+
+  @override
+  String get styleXRay => 'Rentgen';
+
+  @override
+  String get styleSketchy => 'Szkicowy';
+
+  @override
+  String get styleNeedsViewport => 'Najpierw wybierz rzutnię.';
 }

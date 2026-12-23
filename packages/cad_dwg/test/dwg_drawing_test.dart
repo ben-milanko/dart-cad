@@ -1075,7 +1075,7 @@ void main() {
       });
 
       test('$v: say how they show parts', () {
-        const types = [0, 1, 4, 6, 26, 27];
+        const types = [0, 1, 4, 6, 26, 27, 8, 9, 23, 24, 25];
         final b = sheet(v, [
           for (var i = 0; i < types.length; i++) 0x70 + i,
           0, // none
@@ -1099,6 +1099,11 @@ void main() {
             CadViewStyle.hidden,
             CadViewStyle.shadedWithEdges,
             CadViewStyle.shaded,
+            CadViewStyle.realistic,
+            CadViewStyle.conceptual,
+            CadViewStyle.shadesOfGray,
+            CadViewStyle.sketchy,
+            CadViewStyle.xRay,
             CadViewStyle.wireframe,
             CadViewStyle.wireframe,
             CadViewStyle.wireframe,

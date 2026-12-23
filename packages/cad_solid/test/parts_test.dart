@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:test/test.dart';
@@ -249,30 +248,5 @@ void main() {
         );
       }
     });
-  });
-
-  test('a flat pattern survives a DXF round trip', () {
-    final flat = SheetMetalPart(
-      outline: rectangleLoop(0, 0, 100, 60),
-      thickness: 2,
-      holes: [circleLoop(50, 30, 10)],
-      flanges: [
-        const SheetFlange(edge: 1, length: 30),
-        const SheetFlange(edge: 3, length: 30, down: true),
-      ],
-    ).flatPattern();
-    final back = readDxf(encodeDxf(flat.toDrawing()));
-    expect(back.units, CadUnits.millimeters);
-    final outline = loopFromEntity(back.modelSpace.first)!;
-    expect(loopArea(outline), closeTo(loopArea(flat.outline), 1e-6));
-    final hole = loopFromEntity(back.modelSpace[1])!;
-    expect(loopArea(hole).abs(), closeTo(100 * math.pi, 1e-6));
-    expect(back.layer('BEND_UP')!.linetype.toUpperCase(), 'DASHED');
-    expect(back.modelSpace.map((e) => e.props.layer), [
-      'OUTLINE',
-      'HOLES',
-      'BEND_UP',
-      'BEND_DOWN',
-    ]);
   });
 }
