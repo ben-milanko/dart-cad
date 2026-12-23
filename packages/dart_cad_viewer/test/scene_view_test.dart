@@ -100,7 +100,11 @@ void main() {
     final g = await t.startGesture(start + Offset(at.x, at.y));
     await g.moveBy(const Offset(40, 0));
     await g.moveBy(const Offset(40, 20));
+    // It is marked meanwhile.
+    expect((c.orbitCentre! - middle).length, lessThan(1.5));
+    await t.pump();
     await g.up();
+    expect(c.orbitCentre, isNull);
     expect(c.camera.yaw, isNot(before.yaw));
     expect((on(middle) - at).length, lessThan(1.5));
 
@@ -108,6 +112,7 @@ void main() {
     final m = await t.startGesture(center(t), buttons: kMiddleMouseButton);
     await m.moveBy(const Offset(40, 0));
     await m.moveBy(const Offset(40, 0));
+    expect(c.orbitCentre, isNull);
     await m.up();
     expect(c.camera.yaw, turned.yaw);
     expect(c.camera.target, isNot(turned.target));

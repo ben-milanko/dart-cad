@@ -42,7 +42,9 @@ Future<void> _orbit(WidgetTester t, Offset by) async {
     await mouse.moveBy(by / 10);
     await t.pump();
   }
+  expect(_scene(t).orbitCentre, isNotNull);
   await mouse.up();
+  if (_turned.evaluate().isNotEmpty) expect(_scene(t).orbitCentre, isNull);
   await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
   await _draw(t);
 }

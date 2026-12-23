@@ -517,8 +517,22 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
   /// Turns as if dragging by [dx], [dy] pixels, about [about], which stays
   /// where it is on the screen, or the middle of the view.
-  void turn(double dx, double dy, {CadVec3? about}) =>
-      camera = _turned(_camera, dx, dy, about);
+  void turn(double dx, double dy, {CadVec3? about}) {
+    _orbitCentre = about ?? _camera.target;
+    camera = _turned(_camera, dx, dy, about);
+  }
+
+  /// What the drawing is being turned about, marked in the view until
+  /// [stopTurning]. Null when it isn't being turned.
+  CadVec3? get orbitCentre => _orbitCentre;
+  CadVec3? _orbitCentre;
+
+  @override
+  void stopTurning() {
+    if (_orbitCentre == null) return;
+    _orbitCentre = null;
+    notifyListeners();
+  }
 
   static OrbitCamera _turned(OrbitCamera c, double dx, double dy, CadVec3? p) {
     final next = c.orbit(dx, dy);
@@ -747,6 +761,7 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
 
   void _end() {
     final turned = _turning != null;
+    _turning?.stopTurning();
     _from = null;
     _turning = null;
     if (turned) widget.onTurned();
@@ -1136,6 +1151,7 @@ class _CadSceneViewState extends State<CadSceneView> {
   }
 
   void _scaleEnd(ScaleEndDetails d) {
+    _c.stopTurning();
     if (_dragging == null) widget.onTurned?.call();
     _dragging?.dragEnd();
     _dragging = null;
@@ -1161,7 +1177,9 @@ class _CadSceneViewState extends State<CadSceneView> {
       camera = camera.zoom(d.scale / _lastScale, at.dx, at.dy);
       _lastScale = d.scale;
     }
-    _c.camera = camera;
+    _c
+      .._orbitCentre = pan ? null : _pivot ?? camera.target
+      ..camera = camera;
   }
 
   void _signal(PointerSignalEvent e) {
@@ -1184,13 +1202,21 @@ class _CadSceneViewState extends State<CadSceneView> {
     final k = e.logicalKey;
     _pivot = null;
     if (k == LogicalKeyboardKey.arrowLeft) {
-      _c.turn(-15, 0);
+      _c
+        ..turn(-15, 0)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.arrowRight) {
-      _c.turn(15, 0);
+      _c
+        ..turn(15, 0)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.arrowUp) {
-      _c.turn(0, -15);
+      _c
+        ..turn(0, -15)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.arrowDown) {
-      _c.turn(0, 15);
+      _c
+        ..turn(0, 15)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.equal ||
         k == LogicalKeyboardKey.add ||
         k == LogicalKeyboardKey.numpadAdd) {
@@ -1332,6 +1358,10 @@ class _CadSceneViewState extends State<CadSceneView> {
                           foreground: _foreground,
                           camera: (_shown?.camera ?? _c.camera),
                           texts: _paintTexts,
+                          centre: switch (_c.orbitCentre) {
+                            final p? => _c.project(p),
+                            null => null,
+                          },
                         ),
                       ),
                     ),
@@ -1353,7 +1383,11 @@ class _ScenePainter extends CustomPainter {
     required this.foreground,
     required this.camera,
     required this.texts,
+    this.centre,
   });
+
+  /// Where what the view is turning about is.
+  final Offset? centre;
 
   final ui.Image? image;
   final Color background, foreground;
@@ -1373,7 +1407,25 @@ class _ScenePainter extends CustomPainter {
         Paint()..filterQuality = FilterQuality.medium,
       );
     texts(canvas);
+    if (centre case final at?) _orbitMark(canvas, at);
     _axes(canvas, Offset(44, size.height - 44));
+  }
+
+  /// A ring round the point the view turns about, with an edge that shows on
+  /// anything.
+  void _orbitMark(Canvas canvas, Offset at) {
+    for (final (color, more) in [
+      (background, 2.0),
+      (const Color(0xFFFFB020), 0.0),
+    ]) {
+      final line = Paint()
+        ..color = color
+        ..strokeWidth = 2 + more
+        ..style = PaintingStyle.stroke;
+      canvas
+        ..drawCircle(at, 9, line)
+        ..drawCircle(at, 2.5 + more / 2, Paint()..color = color);
+    }
   }
 
   /// Which way the drawing's axes point, in a corner.
