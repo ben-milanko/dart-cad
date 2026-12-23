@@ -660,5 +660,14 @@
   "historyNoMatch": "لا توجد قطعة أو خطوة مطابقة.",
   "historyEditPart": "تعديل القطعة",
   "historyHide": "إخفاء",
-  "historyShow": "إظهار"
+  "historyShow": "إظهار",
+  "agents": "وكلاء الذكاء الاصطناعي (MCP)",
+  "agentsAllow": "السماح للوكلاء على هذا الكمبيوتر باستخدام DartCAD",
+  "agentsAbout": "لا يمكن الاتصال إلا للبرامج الموجودة على هذا الكمبيوتر التي لديها المفتاح. يسألك DartCAD قبل أن يستبدل وكيل ملفًا.",
+  "agentsConnect": "لتوصيل Claude Code، شغّل هذا الأمر مرة واحدة في الطرفية:",
+  "agentsCopy": "نسخ الأمر",
+  "agentsNewKey": "مفتاح جديد",
+  "agentsFailed": "لا يمكن للوكلاء الاتصال: {error}",
+  "agentsReplaceTitle": "هل تسمح للوكيل باستبدال هذا الملف؟",
+  "agentsReplaceBody": "يريد وكيل الحفظ فوق {path}. سيُفقد المحتوى الحالي للملف."
 }

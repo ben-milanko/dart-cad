@@ -660,5 +660,14 @@
   "historyNoMatch": "Kein Teil oder Schritt passt.",
   "historyEditPart": "Teil bearbeiten",
   "historyHide": "Ausblenden",
-  "historyShow": "Einblenden"
+  "historyShow": "Einblenden",
+  "agents": "KI-Agenten (MCP)",
+  "agentsAllow": "Agenten auf diesem Computer dürfen DartCAD verwenden",
+  "agentsAbout": "Nur Programme auf diesem Computer, die den Schlüssel haben, können sich verbinden. DartCAD fragt Sie, bevor ein Agent eine Datei ersetzt.",
+  "agentsConnect": "Um Claude Code zu verbinden, führen Sie dies einmal in einem Terminal aus:",
+  "agentsCopy": "Befehl kopieren",
+  "agentsNewKey": "Neuer Schlüssel",
+  "agentsFailed": "Agenten können sich nicht verbinden: {error}",
+  "agentsReplaceTitle": "Darf der Agent diese Datei ersetzen?",
+  "agentsReplaceBody": "Ein Agent möchte {path} überschreiben. Der jetzige Inhalt der Datei ginge verloren."
 }

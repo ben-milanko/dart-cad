@@ -2402,4 +2402,37 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyShow => 'Pokaż';
+
+  @override
+  String get agents => 'Agenci AI (MCP)';
+
+  @override
+  String get agentsAllow => 'Pozwól agentom na tym komputerze używać DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Połączyć mogą się tylko programy na tym komputerze, które mają klucz. DartCAD pyta, zanim agent zastąpi plik.';
+
+  @override
+  String get agentsConnect =>
+      'Aby połączyć Claude Code, uruchom to raz w terminalu:';
+
+  @override
+  String get agentsCopy => 'Kopiuj polecenie';
+
+  @override
+  String get agentsNewKey => 'Nowy klucz';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agenci nie mogą się połączyć: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Pozwolić agentowi zastąpić ten plik?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Agent chce zapisać plik $path, zastępując istniejący. Jego obecna zawartość zostanie utracona.';
+  }
 }

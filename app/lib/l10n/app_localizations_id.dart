@@ -2365,4 +2365,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyShow => 'Tampilkan';
+
+  @override
+  String get agents => 'Agen AI (MCP)';
+
+  @override
+  String get agentsAllow => 'Izinkan agen di komputer ini memakai DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Hanya program di komputer ini yang memiliki kunci yang dapat terhubung. DartCAD bertanya kepada Anda sebelum agen mengganti file.';
+
+  @override
+  String get agentsConnect =>
+      'Untuk menghubungkan Claude Code, jalankan ini sekali di terminal:';
+
+  @override
+  String get agentsCopy => 'Salin perintah';
+
+  @override
+  String get agentsNewKey => 'Kunci baru';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agen tidak dapat terhubung: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Izinkan agen mengganti file ini?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Agen ingin menimpa $path. Isi file saat ini akan hilang.';
+  }
 }

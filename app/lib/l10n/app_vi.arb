@@ -660,5 +660,14 @@
   "historyNoMatch": "Không có chi tiết hoặc bước nào khớp.",
   "historyEditPart": "Sửa chi tiết",
   "historyHide": "Ẩn",
-  "historyShow": "Hiện"
+  "historyShow": "Hiện",
+  "agents": "Tác nhân AI (MCP)",
+  "agentsAllow": "Cho phép tác nhân trên máy tính này dùng DartCAD",
+  "agentsAbout": "Chỉ các chương trình trên máy tính này có khóa mới kết nối được. DartCAD hỏi bạn trước khi tác nhân thay thế một tệp.",
+  "agentsConnect": "Để kết nối Claude Code, hãy chạy lệnh này một lần trong terminal:",
+  "agentsCopy": "Sao chép lệnh",
+  "agentsNewKey": "Khóa mới",
+  "agentsFailed": "Tác nhân không thể kết nối: {error}",
+  "agentsReplaceTitle": "Cho phép tác nhân thay thế tệp này?",
+  "agentsReplaceBody": "Một tác nhân muốn lưu đè lên {path}. Nội dung hiện tại của tệp sẽ bị mất."
 }

@@ -660,5 +660,14 @@
   "historyNoMatch": "Nenhuma peça ou etapa corresponde.",
   "historyEditPart": "Editar peça",
   "historyHide": "Ocultar",
-  "historyShow": "Mostrar"
+  "historyShow": "Mostrar",
+  "agents": "Agentes de IA (MCP)",
+  "agentsAllow": "Permitir que agentes neste computador usem o DartCAD",
+  "agentsAbout": "Só podem se conectar programas deste computador que tenham a chave. O DartCAD pergunta a você antes que um agente substitua um arquivo.",
+  "agentsConnect": "Para conectar o Claude Code, execute isto uma vez em um terminal:",
+  "agentsCopy": "Copiar comando",
+  "agentsNewKey": "Nova chave",
+  "agentsFailed": "Os agentes não conseguem se conectar: {error}",
+  "agentsReplaceTitle": "Permitir que o agente substitua este arquivo?",
+  "agentsReplaceBody": "Um agente quer salvar por cima de {path}. O conteúdo atual do arquivo seria perdido."
 }

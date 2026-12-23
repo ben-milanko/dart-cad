@@ -660,5 +660,14 @@
   "historyNoMatch": "一致する部品や手順はありません。",
   "historyEditPart": "部品を編集",
   "historyHide": "非表示",
-  "historyShow": "表示"
+  "historyShow": "表示",
+  "agents": "AI エージェント (MCP)",
+  "agentsAllow": "このコンピューターのエージェントに DartCAD の使用を許可",
+  "agentsAbout": "接続できるのは、このコンピューター上のキーを持つプログラムだけです。エージェントがファイルを置き換える前に DartCAD が確認します。",
+  "agentsConnect": "Claude Code を接続するには、ターミナルでこれを一度実行します:",
+  "agentsCopy": "コマンドをコピー",
+  "agentsNewKey": "新しいキー",
+  "agentsFailed": "エージェントが接続できません: {error}",
+  "agentsReplaceTitle": "エージェントにこのファイルの置き換えを許可しますか?",
+  "agentsReplaceBody": "エージェントが {path} に上書き保存しようとしています。ファイルの現在の内容は失われます。"
 }

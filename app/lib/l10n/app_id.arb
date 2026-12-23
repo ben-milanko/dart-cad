@@ -660,5 +660,14 @@
   "historyNoMatch": "Tidak ada komponen atau langkah yang cocok.",
   "historyEditPart": "Edit komponen",
   "historyHide": "Sembunyikan",
-  "historyShow": "Tampilkan"
+  "historyShow": "Tampilkan",
+  "agents": "Agen AI (MCP)",
+  "agentsAllow": "Izinkan agen di komputer ini memakai DartCAD",
+  "agentsAbout": "Hanya program di komputer ini yang memiliki kunci yang dapat terhubung. DartCAD bertanya kepada Anda sebelum agen mengganti file.",
+  "agentsConnect": "Untuk menghubungkan Claude Code, jalankan ini sekali di terminal:",
+  "agentsCopy": "Salin perintah",
+  "agentsNewKey": "Kunci baru",
+  "agentsFailed": "Agen tidak dapat terhubung: {error}",
+  "agentsReplaceTitle": "Izinkan agen mengganti file ini?",
+  "agentsReplaceBody": "Agen ingin menimpa {path}. Isi file saat ini akan hilang."
 }

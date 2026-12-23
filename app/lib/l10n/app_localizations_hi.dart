@@ -2373,4 +2373,38 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get historyShow => 'दिखाएँ';
+
+  @override
+  String get agents => 'AI एजेंट (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'इस कंप्यूटर के एजेंटों को DartCAD इस्तेमाल करने दें';
+
+  @override
+  String get agentsAbout =>
+      'केवल इस कंप्यूटर के वे प्रोग्राम जुड़ सकते हैं जिनके पास कुंजी है। किसी एजेंट के फ़ाइल बदलने से पहले DartCAD आपसे पूछता है।';
+
+  @override
+  String get agentsConnect =>
+      'Claude Code जोड़ने के लिए, इसे टर्मिनल में एक बार चलाएँ:';
+
+  @override
+  String get agentsCopy => 'कमांड कॉपी करें';
+
+  @override
+  String get agentsNewKey => 'नई कुंजी';
+
+  @override
+  String agentsFailed(String error) {
+    return 'एजेंट नहीं जुड़ सकते: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'एजेंट को यह फ़ाइल बदलने दें?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'एक एजेंट $path के ऊपर सहेजना चाहता है। फ़ाइल की मौजूदा सामग्री मिट जाएगी।';
+  }
 }
