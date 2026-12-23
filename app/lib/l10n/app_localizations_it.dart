@@ -1524,4 +1524,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Prospettiva';
+
+  @override
+  String get sketchHintNew =>
+      'Disegna un contorno chiuso per una piastra, o la vista laterale aperta di un pezzo da piegare.';
+
+  @override
+  String get sheetProfile => 'Profilo';
+
+  @override
+  String get sheetEditProfile => 'Modifica profilo';
+
+  @override
+  String get sheetProfileFlip => 'Lamiera dall\'altro lato della linea';
+
+  @override
+  String get sheetProfileDrives => 'Il profilo ne determina lunghezza e piega.';
 }

@@ -1495,4 +1495,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewPerspective => '透視投影';
+
+  @override
+  String get sketchHintNew => '板にする閉じた輪郭、または曲げて部品にする開いた側面形状を描きます。';
+
+  @override
+  String get sheetProfile => 'プロファイル';
+
+  @override
+  String get sheetEditProfile => 'プロファイルを編集';
+
+  @override
+  String get sheetProfileFlip => '板を線の反対側に置く';
+
+  @override
+  String get sheetProfileDrives => '長さと曲げはプロファイルで決まります。';
 }
