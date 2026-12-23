@@ -1871,6 +1871,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get saveCopies => 'Зберегти копії';
 
   @override
+  String get saveChangesTitle => 'Зберегти зміни?';
+
+  @override
+  String get dontSave => 'Не зберігати';
+
+  @override
+  String get saveAll => 'Зберегти все';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

@@ -1835,6 +1835,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveCopies => 'Simpan salinan';
 
   @override
+  String get saveChangesTitle => 'Simpan perubahan?';
+
+  @override
+  String get dontSave => 'Jangan simpan';
+
+  @override
+  String get saveAll => 'Simpan semua';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

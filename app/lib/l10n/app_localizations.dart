@@ -3194,6 +3194,24 @@ abstract class AppLocalizations {
   /// **'Save copies'**
   String get saveCopies;
 
+  /// Title of the dialog about unsaved changes, on closing a document, a window or the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes?'**
+  String get saveChangesTitle;
+
+  /// Button: close without saving the changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get dontSave;
+
+  /// Button: save every document with unsaved changes, then close.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all'**
+  String get saveAll;
+
   /// Asked when closing several documents with unsaved changes at once.
   ///
   /// In en, this message translates to:
