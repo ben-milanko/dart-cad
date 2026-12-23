@@ -146,10 +146,15 @@ void main() {
       );
       m.step = m.history.steps[1];
       await settle(t);
-      await _enter(t, _field('Length'), 'wall = 60 / 2');
+      await _enter(
+        t,
+        _field('Length'),
+        'wall = 60 / 2 + 0 + 0 + 0 + 0 + 0 + 0',
+      );
       expect(length(m, 0), 30);
       // Its value is there, and the formula while typing.
       expect(_text(t, _field('Length')), '30');
+      expect(t.widget<TextField>(_field('Length')).scrollController!.offset, 0);
       expect(find.byTooltip('wall'), findsOneWidget);
       await t.tap(_field('Length'));
       await t.pump();

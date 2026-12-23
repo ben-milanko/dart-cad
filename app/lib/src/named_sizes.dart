@@ -134,7 +134,7 @@ class _NamedSizesDialogState extends State<NamedSizesDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l.namedSizesHint, style: theme.textTheme.bodySmall),
-              gap,
+              SizedBox(height: CadDensity.of(context).gap),
               row(
                 head(l.propName),
                 head(l.namedSizesFormula),
