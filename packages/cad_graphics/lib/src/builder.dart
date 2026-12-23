@@ -27,6 +27,7 @@ class _Ctx {
     this.depth = 0,
     this.place,
     this.skins,
+    this.knownEdges = false,
   });
 
   final CadMatrix m;
@@ -37,6 +38,10 @@ class _Ctx {
   /// The faces drawn one by one in this block so far, by layer, colour and
   /// opacity: together they are the skin of a part, which can be smooth.
   final Map<(String, int, int), CadSkin>? skins;
+
+  /// Whether the faces here hide just those edges that aren't sharp. Other
+  /// programs hide more or less than that.
+  final bool knownEdges;
 
   /// Layer that layer-"0" entities inside the block take on.
   final String? layer;
@@ -1273,7 +1278,15 @@ class CadDisplayListBuilder {
           final key = (layer, color, _opacityOf(e.props, layer, ctx));
           var skin = ctx.skins?[key];
           if (skin == null) {
-            _out.add(skin = CadSkin(layer, color, [], []));
+            _out.add(
+              skin = CadSkin(
+                layer,
+                color,
+                [],
+                [],
+                hiddenEdges: ctx.knownEdges ? [] : null,
+              ),
+            );
             ctx.skins?[key] = skin;
           }
           final n = skin.points.length;
@@ -1282,6 +1295,24 @@ class CadDisplayListBuilder {
           skin.faces
             ..add([n, n + 1, n + 2])
             ..add([n, n + 2, n + 3]);
+          if (skin.hiddenEdges case final hidden?) {
+            int side(int i) => hiddenEdges >> i & 1;
+            // The line across is a side where the other half has no size.
+            final [a, b, c, d] = corners;
+            final first = c == d
+                ? side(3)
+                : d == a
+                ? side(2)
+                : 1;
+            final second = a == b
+                ? side(1)
+                : b == c
+                ? side(0)
+                : 1;
+            hidden
+              ..add(side(0) | side(1) << 1 | first << 2)
+              ..add(second | side(2) << 1 | side(3) << 2);
+          }
         }
         final ofPart = _partEdges;
         if (_shader != null) {
@@ -2144,6 +2175,7 @@ class CadDisplayListBuilder {
               ? CadPlace(ins, m, parent: ctx.place, row: r, column: c)
               : null,
           skins: spatial ? {} : null,
+          knownEdges: block.source != null,
         );
         first ??= child.place;
         final out0 = _out.length, behind0 = _behind.length;
