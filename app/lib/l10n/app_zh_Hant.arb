@@ -762,5 +762,7 @@
   "solidPulled": "拉出的面",
   "solidPushed": "推入的面",
   "cutViewOff": "停止剖開",
-  "shellRemove": "重新填實"
+  "shellRemove": "重新填實",
+  "propDensity": "密度 (g/cm³)",
+  "propWeight": "重量 (kg)"
 }

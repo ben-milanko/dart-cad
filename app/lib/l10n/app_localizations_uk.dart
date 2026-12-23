@@ -2742,4 +2742,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get shellRemove => 'Знову заповнити';
+
+  @override
+  String get propDensity => 'Густина (г/см³)';
+
+  @override
+  String get propWeight => 'Маса (кг)';
 }

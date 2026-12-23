@@ -2873,4 +2873,97 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => '닫힘';
+
+  @override
+  String get commandMaterial => '재질';
+
+  @override
+  String get helpMaterial => '부품의 재질을 지정해 모양과 무게에 사용';
+
+  @override
+  String get promptMaterialParts => '부품 선택';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '재질 선택, 현재 $material';
+  }
+
+  @override
+  String get promptMaterial => '재질 선택';
+
+  @override
+  String get promptMaterialName => '재질 이름 입력';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '밀도를 g/cm³로 입력 <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '표면 광택 선택';
+
+  @override
+  String get noteMaterialNone => '재질을 지정할 수 있는 부품이 없습니다.';
+
+  @override
+  String get noteMaterialDensity => '밀도는 0보다 커야 합니다.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '무게: $mass kg';
+  }
+
+  @override
+  String get keywordOther => '기타';
+
+  @override
+  String get keywordNone => '없음';
+
+  @override
+  String get keywordFinish => '마감';
+
+  @override
+  String get materialSteel => '강철';
+
+  @override
+  String get materialStainless => '스테인리스강';
+
+  @override
+  String get materialGalvanized => '아연도금강';
+
+  @override
+  String get materialPainted => '도장 강철';
+
+  @override
+  String get materialAluminum => '알루미늄';
+
+  @override
+  String get materialBrass => '황동';
+
+  @override
+  String get materialCopper => '구리';
+
+  @override
+  String get materialPlastic => '플라스틱';
+
+  @override
+  String get materialRubber => '고무';
+
+  @override
+  String get materialWood => '목재';
+
+  @override
+  String get finishPlain => '기본';
+
+  @override
+  String get finishMatte => '무광';
+
+  @override
+  String get finishGlossy => '유광';
+
+  @override
+  String get finishBrushed => '브러시';
+
+  @override
+  String get finishPolished => '연마';
 }

@@ -2741,4 +2741,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shellRemove => 'Снова заполнить';
+
+  @override
+  String get propDensity => 'Плотность (г/см³)';
+
+  @override
+  String get propWeight => 'Масса (кг)';
 }

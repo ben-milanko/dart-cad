@@ -3040,4 +3040,99 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Gesloten';
+
+  @override
+  String get commandMaterial => 'Materiaal';
+
+  @override
+  String get helpMaterial =>
+      'Aangeven waarvan onderdelen gemaakt zijn, voor uiterlijk en gewicht';
+
+  @override
+  String get promptMaterialParts => 'Selecteer onderdelen';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Kies een materiaal, nu $material';
+  }
+
+  @override
+  String get promptMaterial => 'Kies een materiaal';
+
+  @override
+  String get promptMaterialName => 'Typ de naam van het materiaal';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Typ de dichtheid in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Kies hoe het oppervlak glanst';
+
+  @override
+  String get noteMaterialNone =>
+      'Geen van deze is een onderdeel dat een materiaal kan hebben.';
+
+  @override
+  String get noteMaterialDensity => 'Een dichtheid moet boven nul liggen.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Gewicht: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Ander';
+
+  @override
+  String get keywordNone => 'Geen';
+
+  @override
+  String get keywordFinish => 'Afwerking';
+
+  @override
+  String get materialSteel => 'Staal';
+
+  @override
+  String get materialStainless => 'Roestvast staal';
+
+  @override
+  String get materialGalvanized => 'Verzinkt staal';
+
+  @override
+  String get materialPainted => 'Gelakt staal';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Messing';
+
+  @override
+  String get materialCopper => 'Koper';
+
+  @override
+  String get materialPlastic => 'Kunststof';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Hout';
+
+  @override
+  String get finishPlain => 'Gewoon';
+
+  @override
+  String get finishMatte => 'Mat';
+
+  @override
+  String get finishGlossy => 'Glanzend';
+
+  @override
+  String get finishBrushed => 'Geborsteld';
+
+  @override
+  String get finishPolished => 'Gepolijst';
 }

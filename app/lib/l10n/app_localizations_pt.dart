@@ -2723,4 +2723,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shellRemove => 'Preencher de novo';
+
+  @override
+  String get propDensity => 'Densidade (g/cm³)';
+
+  @override
+  String get propWeight => 'Peso (kg)';
 }

@@ -2985,4 +2985,99 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Kín';
+
+  @override
+  String get commandMaterial => 'Vật liệu';
+
+  @override
+  String get helpMaterial =>
+      'Cho biết chi tiết làm bằng gì, để hiển thị và tính khối lượng';
+
+  @override
+  String get promptMaterialParts => 'Chọn chi tiết';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Chọn vật liệu, hiện tại $material';
+  }
+
+  @override
+  String get promptMaterial => 'Chọn vật liệu';
+
+  @override
+  String get promptMaterialName => 'Nhập tên vật liệu';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Nhập khối lượng riêng theo g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Chọn độ bóng của bề mặt';
+
+  @override
+  String get noteMaterialNone =>
+      'Không có đối tượng nào là chi tiết có thể gán vật liệu.';
+
+  @override
+  String get noteMaterialDensity => 'Khối lượng riêng phải lớn hơn không.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Khối lượng: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Khác';
+
+  @override
+  String get keywordNone => 'Không có';
+
+  @override
+  String get keywordFinish => 'Bề mặt';
+
+  @override
+  String get materialSteel => 'Thép';
+
+  @override
+  String get materialStainless => 'Thép không gỉ';
+
+  @override
+  String get materialGalvanized => 'Thép mạ kẽm';
+
+  @override
+  String get materialPainted => 'Thép sơn';
+
+  @override
+  String get materialAluminum => 'Nhôm';
+
+  @override
+  String get materialBrass => 'Đồng thau';
+
+  @override
+  String get materialCopper => 'Đồng';
+
+  @override
+  String get materialPlastic => 'Nhựa';
+
+  @override
+  String get materialRubber => 'Cao su';
+
+  @override
+  String get materialWood => 'Gỗ';
+
+  @override
+  String get finishPlain => 'Thường';
+
+  @override
+  String get finishMatte => 'Mờ';
+
+  @override
+  String get finishGlossy => 'Bóng';
+
+  @override
+  String get finishBrushed => 'Chải xước';
+
+  @override
+  String get finishPolished => 'Đánh bóng';
 }

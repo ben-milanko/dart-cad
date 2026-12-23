@@ -2931,4 +2931,97 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'ปิด';
+
+  @override
+  String get commandMaterial => 'วัสดุ';
+
+  @override
+  String get helpMaterial => 'ระบุวัสดุของชิ้นส่วน เพื่อรูปลักษณ์และน้ำหนัก';
+
+  @override
+  String get promptMaterialParts => 'เลือกชิ้นส่วน';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'เลือกวัสดุ ตอนนี้คือ $material';
+  }
+
+  @override
+  String get promptMaterial => 'เลือกวัสดุ';
+
+  @override
+  String get promptMaterialName => 'พิมพ์ชื่อวัสดุ';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'พิมพ์ความหนาแน่นเป็น g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'เลือกความเงาของพื้นผิว';
+
+  @override
+  String get noteMaterialNone => 'ไม่มีชิ้นส่วนใดที่กำหนดวัสดุได้';
+
+  @override
+  String get noteMaterialDensity => 'ความหนาแน่นต้องมากกว่าศูนย์';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'น้ำหนัก: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'อื่นๆ';
+
+  @override
+  String get keywordNone => 'ไม่มี';
+
+  @override
+  String get keywordFinish => 'พื้นผิว';
+
+  @override
+  String get materialSteel => 'เหล็กกล้า';
+
+  @override
+  String get materialStainless => 'สเตนเลส';
+
+  @override
+  String get materialGalvanized => 'เหล็กชุบสังกะสี';
+
+  @override
+  String get materialPainted => 'เหล็กพ่นสี';
+
+  @override
+  String get materialAluminum => 'อะลูมิเนียม';
+
+  @override
+  String get materialBrass => 'ทองเหลือง';
+
+  @override
+  String get materialCopper => 'ทองแดง';
+
+  @override
+  String get materialPlastic => 'พลาสติก';
+
+  @override
+  String get materialRubber => 'ยาง';
+
+  @override
+  String get materialWood => 'ไม้';
+
+  @override
+  String get finishPlain => 'ธรรมดา';
+
+  @override
+  String get finishMatte => 'ด้าน';
+
+  @override
+  String get finishGlossy => 'เงา';
+
+  @override
+  String get finishBrushed => 'ขัดลาย';
+
+  @override
+  String get finishPolished => 'ขัดเงา';
 }

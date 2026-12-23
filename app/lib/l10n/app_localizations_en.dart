@@ -2702,6 +2702,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellRemove => 'Fill it again';
+
+  @override
+  String get propDensity => 'Density (g/cm³)';
+
+  @override
+  String get propWeight => 'Weight (kg)';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5398,6 +5404,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get shellRemove => 'Fill it again';
+
+  @override
+  String get propDensity => 'Density (g/cm³)';
+
+  @override
+  String get propWeight => 'Weight (kg)';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8094,4 +8106,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get shellRemove => 'Fill it again';
+
+  @override
+  String get propDensity => 'Density (g/cm³)';
+
+  @override
+  String get propWeight => 'Weight (kg)';
 }

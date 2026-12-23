@@ -2706,4 +2706,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shellRemove => 'Yeniden doldur';
+
+  @override
+  String get propDensity => 'Yoğunluk (g/cm³)';
+
+  @override
+  String get propWeight => 'Ağırlık (kg)';
 }

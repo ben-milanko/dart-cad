@@ -3062,4 +3062,99 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Chiuso';
+
+  @override
+  String get commandMaterial => 'Materiale';
+
+  @override
+  String get helpMaterial =>
+      'Indica di cosa sono fatte le parti, per aspetto e peso';
+
+  @override
+  String get promptMaterialParts => 'Seleziona le parti';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Scegli un materiale, ora $material';
+  }
+
+  @override
+  String get promptMaterial => 'Scegli un materiale';
+
+  @override
+  String get promptMaterialName => 'Digita il nome del materiale';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Digita la densità in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Scegli la lucentezza della superficie';
+
+  @override
+  String get noteMaterialNone =>
+      'Nessuno di questi è una parte che può avere un materiale.';
+
+  @override
+  String get noteMaterialDensity => 'La densità deve essere maggiore di zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Peso: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Altro';
+
+  @override
+  String get keywordNone => 'Nessuno';
+
+  @override
+  String get keywordFinish => 'Finitura';
+
+  @override
+  String get materialSteel => 'Acciaio';
+
+  @override
+  String get materialStainless => 'Acciaio inox';
+
+  @override
+  String get materialGalvanized => 'Acciaio zincato';
+
+  @override
+  String get materialPainted => 'Acciaio verniciato';
+
+  @override
+  String get materialAluminum => 'Alluminio';
+
+  @override
+  String get materialBrass => 'Ottone';
+
+  @override
+  String get materialCopper => 'Rame';
+
+  @override
+  String get materialPlastic => 'Plastica';
+
+  @override
+  String get materialRubber => 'Gomma';
+
+  @override
+  String get materialWood => 'Legno';
+
+  @override
+  String get finishPlain => 'Semplice';
+
+  @override
+  String get finishMatte => 'Opaco';
+
+  @override
+  String get finishGlossy => 'Lucido';
+
+  @override
+  String get finishBrushed => 'Spazzolato';
+
+  @override
+  String get finishPolished => 'Lucidato a specchio';
 }

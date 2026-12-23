@@ -762,5 +762,7 @@
   "solidPulled": "引き出した面",
   "solidPushed": "押し込んだ面",
   "cutViewOff": "断面表示を終了",
-  "shellRemove": "中空を元に戻す"
+  "shellRemove": "中空を元に戻す",
+  "propDensity": "密度 (g/cm³)",
+  "propWeight": "重さ (kg)"
 }

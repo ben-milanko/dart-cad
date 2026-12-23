@@ -3503,5 +3503,13 @@
   "shellRemove": "Fill it again",
   "@shellRemove": {
     "description": "Button and menu item: makes a solid that was hollowed out full again."
+  },
+  "propDensity": "Density (g/cm³)",
+  "@propDensity": {
+    "description": "Row in the properties panel for parts."
+  },
+  "propWeight": "Weight (kg)",
+  "@propWeight": {
+    "description": "Row in the properties panel for parts."
   }
 }

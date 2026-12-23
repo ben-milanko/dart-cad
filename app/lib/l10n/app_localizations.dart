@@ -4711,6 +4711,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill it again'**
   String get shellRemove;
+
+  /// Row in the properties panel for parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Density (g/cm³)'**
+  String get propDensity;
+
+  /// Row in the properties panel for parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get propWeight;
 }
 
 class _AppLocalizationsDelegate
