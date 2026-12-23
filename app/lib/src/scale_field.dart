@@ -51,6 +51,11 @@ class ScaleField extends StatelessWidget {
         helperMaxLines: 3,
         suffixIcon: PopupMenuButton<int>(
           tooltip: l.importPdfScale,
+          padding: EdgeInsets.zero,
+          // No taller than the field.
+          style: IconButton.styleFrom(
+            minimumSize: Size.square(CadDensity.of(context).field),
+          ),
           icon: const Icon(Icons.arrow_drop_down),
           itemBuilder: (context) => [
             if (emptyLabel case final label?)

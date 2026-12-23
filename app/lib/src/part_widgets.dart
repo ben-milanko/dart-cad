@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'property_grid.dart';
 import 'view_styles.dart';
 
 /// Asks before dropping an unsaved part. True to go ahead.
@@ -139,23 +140,25 @@ class _PartScaffoldState extends State<PartScaffold> {
           top: 8,
           start: 8,
           end: 8,
-          child: Wrap(
-            spacing: 4,
-            children: [
-              for (final (label, camera) in _views(l))
-                TextButton(
-                  style: compactButton(context),
-                  onPressed: () => view.fit(camera),
-                  child: Text(label),
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: FloatingBar(
+              children: [
+                for (final (label, camera) in _views(l))
+                  TextButton(
+                    style: compactButton(context),
+                    onPressed: () => view.fit(camera),
+                    child: Text(label),
+                  ),
+                ListenableBuilder(
+                  listenable: view,
+                  builder: (context, _) => ViewStyleMenu(
+                    style: view.style,
+                    onChanged: (s) => view.style = s,
+                  ),
                 ),
-              ListenableBuilder(
-                listenable: view,
-                builder: (context, _) => ViewStyleMenu(
-                  style: view.style,
-                  onChanged: (s) => view.style = s,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         if (widget.hint case final text?)
@@ -282,7 +285,7 @@ class _PartScaffoldState extends State<PartScaffold> {
 EdgeInsets panelInsets(BuildContext context) {
   final sizes = CadDensity.of(context);
   return sizes.dense
-      ? EdgeInsets.fromLTRB(sizes.padding, 2, sizes.padding, 4)
+      ? EdgeInsets.fromLTRB(sizes.padding, 6, sizes.padding, 8)
       : const EdgeInsets.fromLTRB(16, 4, 16, 8);
 }
 
@@ -348,12 +351,12 @@ class PanelHeader extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: CadDensity.of(context).dense
-        ? const EdgeInsets.fromLTRB(8, 8, 8, 2)
-        : const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
+  Widget build(BuildContext context) => CadDensity.of(context).dense
+      ? PropertyHeading(text)
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+        );
 }
 
 /// A label with a value or control beside it.
@@ -364,18 +367,23 @@ class PanelRow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: CadDensity.of(context).padding,
-      vertical: CadDensity.of(context).dense ? 1 : 2,
-    ),
-    child: Row(
-      children: [
-        Expanded(flex: 5, child: Text(label)),
-        const SizedBox(width: 8),
-        Expanded(flex: 4, child: child),
-      ],
-    ),
+  Widget build(BuildContext context) => PropertyRow(label, child, share: 5 / 9);
+}
+
+/// A setting that is on or off, changed by a click anywhere on its label too.
+class PanelToggle extends StatelessWidget {
+  const PanelToggle(this.label, this.value, this.onChanged, {super.key});
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => PropertyRow(
+    label,
+    OnOff(value: value, onChanged: onChanged),
+    share: 5 / 9,
+    onLabelTap: () => onChanged(!value),
   );
 }
 
@@ -404,6 +412,7 @@ class PanelNumber extends StatelessWidget {
       value: value,
       onSubmit: onSubmit,
       autofocus: autofocus,
+      boxed: false,
     ),
   );
 }
@@ -416,11 +425,15 @@ class NumberField extends StatefulWidget {
     required this.value,
     required this.onSubmit,
     this.autofocus = false,
+    this.boxed = true,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
+
+  /// Whether it draws a box, where no [PropertyRow] does.
+  final bool boxed;
 
   /// Takes the focus when it appears, with the number selected.
   final bool autofocus;
@@ -488,7 +501,10 @@ class _NumberFieldState extends State<NumberField> {
     textDirection: TextDirection.ltr,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
-    decoration: const InputDecoration(isDense: true),
+    style: Theme.of(context).textTheme.bodyMedium,
+    decoration: !widget.boxed && CadDensity.of(context).dense
+        ? propertyField(context)
+        : const InputDecoration(isDense: true),
     onSubmitted: (_) => _commit(),
   );
 }

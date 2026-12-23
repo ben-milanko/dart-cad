@@ -385,7 +385,7 @@ class _Pair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: CadDensity.of(context).dense ? 6 : 12),
+    padding: const EdgeInsets.only(top: 12),
     child: Row(
       children: [
         Expanded(child: first),
