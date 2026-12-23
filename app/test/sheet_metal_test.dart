@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -456,6 +457,18 @@ void main() {
       }
       expect(order(m), [0, 1, 2, 3]);
       expect(m.part.flangeAt(const [0, 0]).length, 20);
+    });
+
+    test('goes to other programs as an exact solid, in millimetres', () {
+      final m = SheetMetalModel.fromEntities([_plate()], CadUnits.inches)!
+        ..addFlange(const [], 1);
+      final step = utf8.decode(m.encodeStepFile('tray'));
+      expect(step, startsWith('ISO-10303-21;'));
+      expect(step, contains("'tray'"));
+      expect(step, contains('MANIFOLD_SOLID_BREP'));
+      // The two sides of the bend.
+      expect('CYLINDRICAL_SURFACE'.allMatches(step), hasLength(2));
+      expect(step, contains('2540.'));
     });
 
     test('rolls back, and adds there', () {
