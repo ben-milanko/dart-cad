@@ -697,13 +697,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetKFactor => 'Facteur K';
 
   @override
-  String get sheetFlanges => 'Plis tombés';
-
-  @override
-  String get sheetPickEdge =>
-      'Cliquez sur une arête de la pièce pour ajouter un pli tombé.';
-
-  @override
   String get sheetAddFlange => 'Ajouter un pli tombé';
 
   @override
@@ -714,9 +707,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
     return 'Pli tombé $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Supprimer le pli tombé';
 
   @override
   String get sheetDirection => 'Direction';
@@ -915,9 +905,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetMeasureTangent => 'Fin du pli';
 
   @override
-  String get sheetHoles => 'Trous';
-
-  @override
   String sheetHole(int number) {
     return 'Trou $number';
   }
@@ -927,9 +914,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Trou rectangulaire';
-
-  @override
-  String get sheetDeleteHole => 'Supprimer le trou';
 
   @override
   String get sheetWidth => 'Largeur';
@@ -1147,9 +1131,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Agrandit la pièce';
-
-  @override
-  String get sheetForms => 'Emboutis et persiennes';
 
   @override
   String get sheetRoundStamp => 'Embouti rond';
@@ -1544,4 +1525,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Le profil fixe sa longueur et son pli.';
+
+  @override
+  String get sheetNewPart => 'Nouvelle pièce';
+
+  @override
+  String get sheetHistory => 'Historique';
+
+  @override
+  String get sheetExport => 'Exporter';
+
+  @override
+  String get sheetClickEdge => 'Cliquez sur une arête de la pièce.';
+
+  @override
+  String get sheetRename => 'Renommer';
+
+  @override
+  String get sheetRollBack => 'Revenir jusqu\'ici';
+
+  @override
+  String get sheetShowWhole => 'Afficher la pièce entière';
+
+  @override
+  String get sheetLeaveOut => 'Supprimer temporairement';
+
+  @override
+  String get sheetPutBack => 'Rétablir';
+
+  @override
+  String get sheetFeatureMenu => 'Options';
+
+  @override
+  String get sheetOtherStep => 'Non modifiable ici';
+
+  @override
+  String get sheetToolbar => 'Barre d\'outils de tôlerie';
 }

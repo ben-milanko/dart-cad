@@ -695,13 +695,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetKFactor => 'K faktörü';
 
   @override
-  String get sheetFlanges => 'Flanşlar';
-
-  @override
-  String get sheetPickEdge =>
-      'Flanş eklemek için parçanın bir kenarına tıklayın.';
-
-  @override
   String get sheetAddFlange => 'Flanş ekle';
 
   @override
@@ -712,9 +705,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
     return 'Flanş $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Flanşı sil';
 
   @override
   String get sheetDirection => 'Yön';
@@ -912,9 +902,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetMeasureTangent => 'Büküm sonu';
 
   @override
-  String get sheetHoles => 'Delikler';
-
-  @override
   String sheetHole(int number) {
     return 'Delik $number';
   }
@@ -924,9 +911,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Dikdörtgen delik';
-
-  @override
-  String get sheetDeleteHole => 'Deliği sil';
 
   @override
   String get sheetWidth => 'Genişlik';
@@ -1144,9 +1128,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Parçaya eklenir';
-
-  @override
-  String get sheetForms => 'Kabartmalar ve panjurlar';
 
   @override
   String get sheetRoundStamp => 'Yuvarlak kabartma';
@@ -1538,4 +1519,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Uzunluğunu ve bükümünü profil belirler.';
+
+  @override
+  String get sheetNewPart => 'Yeni parça';
+
+  @override
+  String get sheetHistory => 'Geçmiş';
+
+  @override
+  String get sheetExport => 'Dışa aktar';
+
+  @override
+  String get sheetClickEdge => 'Parçanın bir kenarına tıklayın.';
+
+  @override
+  String get sheetRename => 'Yeniden adlandır';
+
+  @override
+  String get sheetRollBack => 'Buraya kadar geri al';
+
+  @override
+  String get sheetShowWhole => 'Parçanın tamamını göster';
+
+  @override
+  String get sheetLeaveOut => 'Gizle';
+
+  @override
+  String get sheetPutBack => 'Geri getir';
+
+  @override
+  String get sheetFeatureMenu => 'Seçenekler';
+
+  @override
+  String get sheetOtherStep => 'Burada değiştirilemez';
+
+  @override
+  String get sheetToolbar => 'Sac metal araç çubuğu';
 }

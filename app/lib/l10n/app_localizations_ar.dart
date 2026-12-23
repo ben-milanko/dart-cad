@@ -709,12 +709,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetKFactor => 'معامل K';
 
   @override
-  String get sheetFlanges => 'الحواف المثنية';
-
-  @override
-  String get sheetPickEdge => 'انقر على حافة القطعة لإضافة حافة مثنية.';
-
-  @override
   String get sheetAddFlange => 'إضافة حافة مثنية';
 
   @override
@@ -725,9 +719,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
     return 'حافة مثنية $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'حذف الحافة المثنية';
 
   @override
   String get sheetDirection => 'الاتجاه';
@@ -925,9 +916,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetMeasureTangent => 'نهاية الثني';
 
   @override
-  String get sheetHoles => 'الثقوب';
-
-  @override
   String sheetHole(int number) {
     return 'ثقب $number';
   }
@@ -937,9 +925,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'ثقب مستطيل';
-
-  @override
-  String get sheetDeleteHole => 'حذف الثقب';
 
   @override
   String get sheetWidth => 'العرض';
@@ -1157,9 +1142,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'تُضاف إلى القطعة';
-
-  @override
-  String get sheetForms => 'الكبس وفتحات التهوية';
 
   @override
   String get sheetRoundStamp => 'كبس دائري';
@@ -1552,4 +1534,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'يحدد المقطع طولها وثنيتها.';
+
+  @override
+  String get sheetNewPart => 'قطعة جديدة';
+
+  @override
+  String get sheetHistory => 'السجل';
+
+  @override
+  String get sheetExport => 'تصدير';
+
+  @override
+  String get sheetClickEdge => 'انقر على حافة من حواف القطعة.';
+
+  @override
+  String get sheetRename => 'إعادة التسمية';
+
+  @override
+  String get sheetRollBack => 'الرجوع إلى هنا';
+
+  @override
+  String get sheetShowWhole => 'إظهار القطعة كاملة';
+
+  @override
+  String get sheetLeaveOut => 'تعطيل';
+
+  @override
+  String get sheetPutBack => 'إعادة التفعيل';
+
+  @override
+  String get sheetFeatureMenu => 'خيارات';
+
+  @override
+  String get sheetOtherStep => 'لا يمكن تغييره هنا';
+
+  @override
+  String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
 }
