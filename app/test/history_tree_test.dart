@@ -6,6 +6,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/src/history_tree.dart';
+import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -375,5 +376,34 @@ void main() {
         for (final p in l) p.z,
     ];
     expect(xs.reduce(math.max), greaterThan(20));
+  });
+
+  testWidgets('is in the main window while there are parts', (t) async {
+    final c = await newDrawing(t);
+    expect(find.byType(HistoryTree), findsNothing);
+    c.session.change(
+      c.entities,
+      add: [_place('B')],
+      blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+    );
+    await settle(t);
+    expect(find.text('Parts and history'), findsOneWidget);
+    await _menu(t, 'B', 'Edit part');
+    expect(find.byType(SheetMetalPage), findsOneWidget);
+    await t.tap(find.text('Finish'));
+    await settle(t);
+    await t.tap(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text('Parts and history'),
+              matching: find.byType(Row),
+            ),
+            matching: find.byTooltip('Close'),
+          )
+          .first,
+    );
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
   });
 }

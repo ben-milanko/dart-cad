@@ -237,6 +237,26 @@ nanoCAD.
   0.1 mm. Parts that only touch don't count.
 - Parts list counts parts of the same shape, and copies the table as text.
 
+## Parts and history
+
+A drawing with 3D parts has a tree of them on the left: every part, the steps it
+was made in, and under those their sketches and sizes. A block with parts in
+it, such as an assembly, has them under it. `3DHISTORY` hides the tree and
+shows it again, and so does the 3D menu.
+
+- The field at the top finds parts, steps and sizes by name.
+- Choosing a row selects the part and outlines what the step made. Clicking a
+  part in the drawing chooses it in the tree, or the step that was clicked
+  where the part is open.
+- Type a size to change it. Drag a step to put it earlier or later.
+- Right-click a step to rename, suppress or delete it, or to roll the part back
+  to it; a line marks the last step that is left. Right-click a part to
+  edit, rename, hide or delete it. The eye hides a part too.
+- Every change can be undone like any other. One that can't be made says why
+  and leaves the part as it was.
+- Sheet metal parts made in nanoCAD work the same. The first change makes them
+  parts of DartCAD. Its other solids list their steps to read only.
+
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose
