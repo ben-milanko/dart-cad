@@ -733,5 +733,6 @@
   "linksReloaded": "Wczytano ponownie: {names}",
   "linksNotFound": "Niewczytane pliki odnośników: {names}",
   "linksShow": "Pokaż",
-  "linkSelf": "Rysunek nie może pokazywać sam siebie."
+  "linkSelf": "Rysunek nie może pokazywać sam siebie.",
+  "devTools": "Narzędzia deweloperskie"
 }

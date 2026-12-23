@@ -2617,4 +2617,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get linkSelf => 'ड्रॉइंग स्वयं को नहीं दिखा सकती।';
+
+  @override
+  String get devTools => 'डेवलपर टूल';
 }

@@ -733,5 +733,6 @@
   "linksReloaded": "再読み込みしました: {names}",
   "linksNotFound": "読み込めなかった参照ファイル: {names}",
   "linksShow": "表示",
-  "linkSelf": "図面自身は参照できません。"
+  "linkSelf": "図面自身は参照できません。",
+  "devTools": "開発者ツール"
 }

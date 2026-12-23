@@ -733,5 +733,6 @@
   "linksReloaded": "Recarregado: {names}",
   "linksNotFound": "Arquivos referenciados não carregados: {names}",
   "linksShow": "Mostrar",
-  "linkSelf": "Um desenho não pode mostrar a si mesmo."
+  "linkSelf": "Um desenho não pode mostrar a si mesmo.",
+  "devTools": "Ferramentas do desenvolvedor"
 }

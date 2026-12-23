@@ -733,5 +733,6 @@
   "linksReloaded": "أُعيد تحميل: {names}",
   "linksNotFound": "ملفات مراجع لم تُحمّل: {names}",
   "linksShow": "إظهار",
-  "linkSelf": "لا يمكن للرسم أن يعرض نفسه."
+  "linkSelf": "لا يمكن للرسم أن يعرض نفسه.",
+  "devTools": "أدوات المطوّر"
 }

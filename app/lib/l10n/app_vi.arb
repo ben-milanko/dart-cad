@@ -733,5 +733,6 @@
   "linksReloaded": "Đã tải lại: {names}",
   "linksNotFound": "Tệp tham chiếu chưa tải: {names}",
   "linksShow": "Hiện",
-  "linkSelf": "Bản vẽ không thể hiển thị chính nó."
+  "linkSelf": "Bản vẽ không thể hiển thị chính nó.",
+  "devTools": "Công cụ cho nhà phát triển"
 }
