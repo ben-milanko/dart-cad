@@ -59,9 +59,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'У цьому кресленні є незбережені зміни.';
-
-  @override
   String get discard => 'Не зберігати';
 
   @override
@@ -217,9 +214,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get layersTab => 'Шари';
-
-  @override
-  String get closeDrawing => 'Закрити креслення';
 
   @override
   String get zoomOut => 'Зменшити (−)';
@@ -1816,6 +1810,78 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Намалюйте один або кілька замкнених контурів.';
+
+  @override
+  String get closeTab => 'Закрити вкладку';
+
+  @override
+  String get closeOtherTabs => 'Закрити інші';
+
+  @override
+  String get closeTabsToRight => 'Закрити вкладки праворуч';
+
+  @override
+  String get closeAllTabs => 'Закрити всі';
+
+  @override
+  String get sortTabsByName => 'Сортувати вкладки за назвою';
+
+  @override
+  String get viewAllTabs => 'Переглянути всі вкладки';
+
+  @override
+  String get openTabs => 'Відкриті вкладки';
+
+  @override
+  String get tabs => 'Вкладки';
+
+  @override
+  String get selectTabs => 'Вибрати вкладки';
+
+  @override
+  String get searchTabs => 'Пошук вкладок';
+
+  @override
+  String get clearTabSearch => 'Очистити пошук';
+
+  @override
+  String get noMatchingTabs => 'Немає відповідних вкладок';
+
+  @override
+  String get closeSelectedTabs => 'Закрити вибрані';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString відкрито';
+  }
+
+  @override
+  String get saveCopies => 'Зберегти копії';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'У $countString документах є незбережені зміни.',
+      one: 'У $countString документі є незбережені зміни.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Показати в папці';
+
+  @override
+  String get couldNotShowInFolder => 'Не вдалося показати файл у папці.';
 
   @override
   String get photoTitle => 'Обвести фото';

@@ -149,7 +149,7 @@ void main() {
     final sketch = t.widget<SketchPage>(find.byType(SketchPage)).model.sketch;
     // The one round hole, and the bracket's own sides and slot.
     expect(sketch.curves, hasLength(1 + 7 + 4 + 4));
-    await t.tap(find.text('Done'));
+    await t.tap(find.text('Finish'));
     await settle(t);
     await settle(t);
     final part = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;

@@ -59,10 +59,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'इस ड्रॉइंग में ऐसे बदलाव हैं जो सहेजे नहीं गए हैं।';
-
-  @override
   String get discard => 'छोड़ें';
 
   @override
@@ -213,9 +209,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get layersTab => 'लेयर';
-
-  @override
-  String get closeDrawing => 'ड्रॉइंग बंद करें';
 
   @override
   String get zoomOut => 'ज़ूम आउट (−)';
@@ -1788,6 +1781,79 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'एक या अधिक बंद रूपरेखाएँ बनाएँ।';
+
+  @override
+  String get closeTab => 'टैब बंद करें';
+
+  @override
+  String get closeOtherTabs => 'अन्य बंद करें';
+
+  @override
+  String get closeTabsToRight => 'दाईं ओर के टैब बंद करें';
+
+  @override
+  String get closeAllTabs => 'सभी बंद करें';
+
+  @override
+  String get sortTabsByName => 'टैब को नाम से क्रमबद्ध करें';
+
+  @override
+  String get viewAllTabs => 'सभी टैब देखें';
+
+  @override
+  String get openTabs => 'खुले टैब';
+
+  @override
+  String get tabs => 'टैब';
+
+  @override
+  String get selectTabs => 'टैब चुनें';
+
+  @override
+  String get searchTabs => 'टैब खोजें';
+
+  @override
+  String get clearTabSearch => 'खोज साफ़ करें';
+
+  @override
+  String get noMatchingTabs => 'कोई मेल खाता टैब नहीं';
+
+  @override
+  String get closeSelectedTabs => 'चयनित बंद करें';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString खुले';
+  }
+
+  @override
+  String get saveCopies => 'प्रतियाँ सहेजें';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString दस्तावेज़ों में असहेजे बदलाव हैं।',
+      one: 'एक दस्तावेज़ में असहेजे बदलाव हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'फ़ोल्डर में दिखाएँ';
+
+  @override
+  String get couldNotShowInFolder =>
+      'फ़ाइल को उसके फ़ोल्डर में नहीं दिखाया जा सका।';
 
   @override
   String get photoTitle => 'फ़ोटो से रेखांकन';

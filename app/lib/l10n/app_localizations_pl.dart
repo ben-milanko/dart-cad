@@ -59,9 +59,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'Ten rysunek ma niezapisane zmiany.';
-
-  @override
   String get discard => 'Odrzuć';
 
   @override
@@ -215,9 +212,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get layersTab => 'Warstwy';
-
-  @override
-  String get closeDrawing => 'Zamknij rysunek';
 
   @override
   String get zoomOut => 'Pomniejsz (−)';
@@ -1811,6 +1805,80 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Narysuj jeden lub więcej zamkniętych konturów.';
+
+  @override
+  String get closeTab => 'Zamknij kartę';
+
+  @override
+  String get closeOtherTabs => 'Zamknij pozostałe';
+
+  @override
+  String get closeTabsToRight => 'Zamknij karty po prawej';
+
+  @override
+  String get closeAllTabs => 'Zamknij wszystkie';
+
+  @override
+  String get sortTabsByName => 'Sortuj karty według nazwy';
+
+  @override
+  String get viewAllTabs => 'Wyświetl wszystkie karty';
+
+  @override
+  String get openTabs => 'Otwarte karty';
+
+  @override
+  String get tabs => 'Karty';
+
+  @override
+  String get selectTabs => 'Zaznacz karty';
+
+  @override
+  String get searchTabs => 'Szukaj kart';
+
+  @override
+  String get clearTabSearch => 'Wyczyść wyszukiwanie';
+
+  @override
+  String get noMatchingTabs => 'Brak pasujących kart';
+
+  @override
+  String get closeSelectedTabs => 'Zamknij zaznaczone';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Otwarte: $countString';
+  }
+
+  @override
+  String get saveCopies => 'Zapisz kopie';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dokumentów ma niezapisane zmiany.',
+      many: '$countString dokumentów ma niezapisane zmiany.',
+      few: '$countString dokumenty mają niezapisane zmiany.',
+      one: 'Dokument ma niezapisane zmiany.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Pokaż w folderze';
+
+  @override
+  String get couldNotShowInFolder => 'Nie można pokazać pliku w folderze.';
 
   @override
   String get photoTitle => 'Odrysuj zdjęcie';
