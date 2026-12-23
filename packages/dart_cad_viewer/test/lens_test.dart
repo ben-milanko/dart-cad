@@ -269,7 +269,12 @@ void main() {
     await _show(t);
     final pitch = scene.camera.pitch;
     // One finger turns.
-    await t.dragFrom(const Offset(400, 300), const Offset(0, 60));
+    final finger = await t.startGesture(const Offset(400, 300));
+    await finger.moveBy(const Offset(0, 30));
+    await finger.moveBy(const Offset(0, 30));
+    expect(scene.orbitCentre, isNotNull);
+    await finger.up();
+    expect(scene.orbitCentre, isNull);
     await t.pump(const Duration(milliseconds: 400));
     expect(scene.camera.pitch, isNot(pitch));
     // The middle button pans, with Shift it turns.
@@ -319,7 +324,7 @@ void main() {
     await drag(end + by, end - by);
     expect(c.selection, [flat]);
     // From an object, and from the grip on its corner: it adds.
-    await drag(_at(80, 20, 30), _at(20, 80, 30) + by);
+    await drag(_at(50, 50, 30), _at(-40, 60, 0));
     expect(c.selection, unorderedEquals([flat, low, high]));
     // All in it are selected already, so they are taken out.
     await drag(end + by, end - by);

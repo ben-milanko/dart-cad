@@ -541,6 +541,7 @@ class _CadViewState extends State<CadView> {
   void _onScaleEnd(ScaleEndDetails d) {
     if (_turnedFrom != null) {
       _turnedFrom = null;
+      _c.lens?.stopTurning();
       widget.onTurned?.call();
     }
     final box = _box.value;
