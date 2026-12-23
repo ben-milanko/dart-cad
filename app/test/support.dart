@@ -2,6 +2,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_pdf_tabs/dart_pdf_tabs.dart' show MiddleEllipsisText;
 import 'package:dartcad/main.dart';
+import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:flutter/gestures.dart';
@@ -20,9 +21,15 @@ Future<CadViewController> newDrawing(
   WidgetTester t, {
   Size size = const Size(1400, 900),
   RecentFiles? recents,
+  Preferences? preferences,
 }) async {
   setWindow(t, size);
-  await t.pumpWidget(DartCadApp(recents: recents ?? RecentFiles.memory()));
+  await t.pumpWidget(
+    DartCadApp(
+      recents: recents ?? RecentFiles.memory(),
+      preferences: preferences,
+    ),
+  );
   await t.tap(find.text('New drawing'));
   await settle(t);
   return controllerOf(t);

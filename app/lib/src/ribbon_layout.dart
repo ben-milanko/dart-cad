@@ -263,11 +263,13 @@ final List<RibbonTab> ribbonTabs = [
       _large('VSSHADEDEDGES'),
       ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY'),
     ]),
-    RibbonGroup(
-      'view.display',
-      (l) => l.displayMenu,
-      _small('_lineweights _dark _panel'),
-    ),
+    RibbonGroup('view.display', (l) => l.displayMenu, [
+      ..._small('_lineweights _dark'),
+      const RibbonItem(
+        '_panel',
+        more: ['_properties', '_layers', '_commandLine', '_resetPanels'],
+      ),
+    ]),
   ]),
   RibbonTab('output', (l) => l.ribbonOutput, [
     RibbonGroup('output.print', (l) => l.printTitle, [

@@ -607,5 +607,8 @@
   "ribbonNewGroup": "Neuer Abschnitt",
   "ribbonShowTab": "Diese Registerkarte anzeigen",
   "ribbonHideTab": "Diese Registerkarte ausblenden",
-  "ribbonReset": "Auf Standard zurücksetzen"
+  "ribbonReset": "Auf Standard zurücksetzen",
+  "theme": "Design",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel"
 }

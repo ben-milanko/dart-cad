@@ -2226,4 +2226,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Вернуть стандартную';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
 }

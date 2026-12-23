@@ -315,6 +315,14 @@ final _all = <AppTool>[
     label: (l) => l.propertiesAndLayers,
     shortcut: LogicalKeyboardKey.keyL,
   ),
+  AppTool('_properties', CadGlyph.properties, label: (l) => l.propertiesTab),
+  AppTool('_layers', CadGlyph.layerPanel, label: (l) => l.layersTab),
+  AppTool(
+    '_commandLine',
+    CadGlyph.commandLine,
+    label: (l) => l.commandLinePanel,
+  ),
+  AppTool('_resetPanels', CadGlyph.resetPanels, label: (l) => l.dockReset),
 
   // Seen from, and drawn as.
   AppTool('3DORBIT', CadGlyph.orbit, alias: '3DO', label: (l) => l.view3d),

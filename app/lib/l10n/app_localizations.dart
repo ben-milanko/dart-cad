@@ -3781,6 +3781,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset to standard'**
   String get ribbonReset;
+
+  /// Submenu of the File menu: whether the interface is light or dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// Choice in the Theme menu: a light interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Choice in the Theme menu: a dark interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 }
 
 class _AppLocalizationsDelegate

@@ -607,5 +607,8 @@
   "ribbonNewGroup": "Nieuwe sectie",
   "ribbonShowTab": "Dit tabblad tonen",
   "ribbonHideTab": "Dit tabblad verbergen",
-  "ribbonReset": "Standaard herstellen"
+  "ribbonReset": "Standaard herstellen",
+  "theme": "Thema",
+  "themeLight": "Licht",
+  "themeDark": "Donker"
 }
