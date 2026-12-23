@@ -143,6 +143,15 @@ class _Part {
 
   bool get isRead => _designs[block] != null;
 
+  static final _meshes = Expando<TriMesh>();
+
+  /// All of it, in the coordinates of its block.
+  TriMesh mesh(CadDrawing d) {
+    // Blocks inside of it can change while it stays the same.
+    if (parts.isNotEmpty) return meshOfBlock(block, d.block);
+    return _meshes[block] ??= meshOfBlock(block, d.block);
+  }
+
   _Design design(CadDrawing d) => _designs[block] ??= _Design.of(d, path.last);
 
   /// From its block to the drawing.
@@ -308,6 +317,8 @@ class _HistoryTreeState extends State<HistoryTree> {
     if (identical(old.controller, c)) return;
     old.controller.removeListener(_changed);
     _TreeState.of(old.controller).filter.removeListener(_filtered);
+    old.controller.highlight.value = null;
+    _over = null;
     c.addListener(_changed);
     _state.filter.addListener(_filtered);
     _problem = null;
@@ -320,6 +331,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     widget.editing?.removeListener(_editingChanged);
     widget.solids?.removeListener(_editingChanged);
     _state.filter.removeListener(_filtered);
+    c.highlight.value = null;
     _scroll.dispose();
     super.dispose();
   }
@@ -347,6 +359,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     } else if (edited) {
       _outline();
     }
+    if (_over != null) _light();
   }
 
   /// Whether what is chosen here is in what is selected.
@@ -365,8 +378,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
   }
 
-  _Part? get _chosenPart {
-    final key = _state.chosen;
+  _Part? get _chosenPart => _partOf(_state.chosen);
+
+  /// The part that the row [key] is of or under.
+  _Part? _partOf(String? key) {
     if (key == null) return null;
     return _all()
         .where((p) => key == p.key || key.startsWith('${p.key}:'))
@@ -528,6 +543,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       _follow(key);
     }
     _outline();
+    if (_over != null) _light();
     setState(() {});
   }
 
@@ -536,6 +552,68 @@ class _HistoryTreeState extends State<HistoryTree> {
     if ('${_state.chosen}:'.startsWith('$key:')) return;
     _state.chosen = key;
     _reveal();
+  }
+
+  // --- what is pointed at ---
+
+  /// The row under the mouse, by [_Node.key].
+  String? _over;
+
+  void _point(String? key) {
+    if (key == _over) return;
+    _over = key;
+    _light();
+  }
+
+  void _light() {
+    final part = _over == null ? null : _partOf(_over);
+    final what = part == null || _isHidden(part) ? null : _lit(part, _over!);
+    c.highlight.value = what == null || what.isEmpty ? null : what;
+  }
+
+  /// What the row [key] of [part] is about: its step, or all of the part.
+  CadHighlight _lit(_Part part, String key) {
+    final matrix = part.matrix(c.drawing);
+    if (key != part.key) {
+      if (_stepOf(part, key) case final node?) {
+        final design = part.design(c.drawing);
+        final CadHighlight own;
+        final Frame3 frame;
+        if (node.solid case final at?) {
+          final m = _editedSolids(part) ?? design.solids!;
+          own = m.highlightOf(at.solid, at.step);
+          frame = m.source.frame;
+        } else {
+          final m = _edited(part) ?? design.sheet!;
+          own = m.highlightOf(node.run);
+          frame = m.source.frame;
+        }
+        CadVec3 at(CadVec3 p) => matrix.map(frame.movePoint(p));
+        List<List<CadVec3>> all(List<List<CadVec3>> rows) => [
+          for (final row in rows) [for (final p in row) at(p)],
+        ];
+        return CadHighlight(
+          triangles: [for (final p in own.triangles) at(p)],
+          areas: all(own.areas),
+          lines: all(own.lines),
+        );
+      }
+    }
+    final TriMesh mesh;
+    final m = _edited(part);
+    if (m != null && m.fold != 1) {
+      // Shown unfolded, which the drawing knows nothing of.
+      mesh = m.mesh().moved(m.source.frame);
+    } else {
+      mesh = part.mesh(c.drawing);
+    }
+    final points = [for (final p in mesh.points) matrix.map(p)];
+    return CadHighlight(
+      triangles: [for (final i in mesh.triangles) points[i]],
+      lines: [
+        for (final (a, b) in mesh.creases()) [points[a], points[b]],
+      ],
+    );
   }
 
   // --- from here to the drawing ---
@@ -577,7 +655,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
     final List<List<CadVec3>> lines;
     if (node.solid case final at?) {
-      lines = _linesOf(design.solids!, at);
+      lines = design.solids!.highlightOf(at.solid, at.step).lines;
     } else {
       final m = design.sheet!;
       _select(m, node);
@@ -590,33 +668,17 @@ class _HistoryTreeState extends State<HistoryTree> {
     ];
   }
 
-  /// The edges of what a step of a solid adds or takes away, or none for one
-  /// that rounds or cuts edges.
-  static List<List<CadVec3>> _linesOf(SolidModel m, _SolidStep at) {
-    if (_isBlend(at.step)) return const [];
-    final path = [at.solid, ...at.step.path];
-    final solid = at.step.feature.build();
-    final frames = [
-      for (var i = path.length - 1; i > 0; i--) m.at(path.sublist(0, i)).frame,
-    ];
-    return [
-      for (final e in solid.edges)
-        if (!solid.seams.contains(e))
-          [
-            for (final p in m.lineOf(e))
-              frames.fold(p, (p, frame) => frame.movePoint(p)),
-          ],
-    ];
-  }
-
   /// The step of [part] that is chosen, or that has the size or the sketch
   /// that is.
-  _Node? _chosenStep(_Part part) => _nodesOf(part)
+  _Node? _chosenStep(_Part part) => _stepOf(part, _state.chosen);
+
+  /// The step of [part] that the row [key] is of or under, if it is.
+  _Node? _stepOf(_Part part, String? key) => _nodesOf(part)
       .expand(_withAll)
       .where(
         (n) =>
             (n.run.isNotEmpty || n.solid != null) &&
-            '${_state.chosen}:'.startsWith('${n.key}:'),
+            '$key:'.startsWith('${n.key}:'),
       )
       .lastOrNull;
 
@@ -1289,6 +1351,8 @@ class _HistoryTreeState extends State<HistoryTree> {
     final sizes = CadDensity.of(context);
     final filter = _state.filter;
     final rows = _rows();
+    // A row that goes says nothing about the mouse.
+    if (_over != null && !rows.any((r) => r.$1.key == _over)) _point(null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1533,7 +1597,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       onAcceptWithDetails: (d) => _move(d.data, node),
       builder: (context, over, _) => line(over.isNotEmpty),
     );
-    return !movable
+    final shown = !movable
         ? target
         : Draggable<_Node>(
             data: node,
@@ -1547,5 +1611,14 @@ class _HistoryTreeState extends State<HistoryTree> {
             ),
             child: target,
           );
+    return MouseRegion(
+      // Another row in its place is one the mouse has yet to enter.
+      key: ValueKey('row ${node.key}'),
+      onEnter: (_) => _point(node.key),
+      onExit: (_) {
+        if (_over == node.key) _point(null);
+      },
+      child: shown,
+    );
   }
 }
