@@ -2,9 +2,53 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
+
 /// A closed outline: straight and arc segments, the last joining the first.
 /// Arcs are bulges, as in [CadPolyline].
+///
+/// The outlines of solids can have free curves too, as [SplineVertex]es.
+/// Sheet metal can't.
 typedef Loop = List<CadPolylineVertex>;
+
+/// A corner of an outline that is joined to the next one by a [curve], which
+/// starts here and ends there. Its [bulge] is 0.
+class SplineVertex extends CadPolylineVertex {
+  SplineVertex(this.curve) : super(curve.start.x, curve.start.y);
+
+  final BSpline curve;
+}
+
+/// Whether any side of [loop] is a free curve.
+bool hasSplines(Loop loop) => loop.any((v) => v is SplineVertex);
+
+/// The sides of an outline that [curve] makes: pieces that turn well under
+/// half a turn, without corners in them. Throws a [SolidException] when it
+/// jumps or stands still.
+List<CadPolylineVertex> splineSides(BSpline curve) => [
+  for (final p in curve.pieces)
+    if (p.isStraight(1e-9 * p.length))
+      CadPolylineVertex(p.start.x, p.start.y)
+    else
+      SplineVertex(p),
+];
+
+/// [loop] with [move] done to it, which may turn, shift, scale and, if it is
+/// said to [flip], mirror. The corners stay in the same order.
+Loop mapLoop(Loop loop, CadVec3 Function(CadVec3) move, {bool flip = false}) =>
+    [
+      for (final v in loop)
+        if (v is SplineVertex)
+          SplineVertex(v.curve.map(move))
+        else
+          switch (move(CadVec3(v.x, v.y))) {
+            final p => CadPolylineVertex(
+              p.x,
+              p.y,
+              bulge: flip ? 0 - v.bulge : v.bulge,
+            ),
+          },
+    ];
 
 /// The closed outline [e] draws, or null when it isn't a flat closed curve
 /// in a plane parallel to XY. Handles closed polylines and circles.
@@ -51,7 +95,9 @@ Loop cleanLoop(Loop loop) {
     // The later of two equal points has the bulge of the segment that goes
     // somewhere.
     if (out.isNotEmpty && same(out.last, v)) out.removeLast();
-    out.add(CadPolylineVertex(v.x, v.y, bulge: v.bulge));
+    out.add(
+      v is SplineVertex ? v : CadPolylineVertex(v.x, v.y, bulge: v.bulge),
+    );
   }
   if (out.length > 1 && same(out.first, out.last)) out.removeLast();
   return out;
@@ -60,27 +106,34 @@ Loop cleanLoop(Loop loop) {
 /// [loop] traversed the other way.
 Loop reverseLoop(Loop loop) => [
   for (var i = loop.length - 1; i >= 0; i--)
-    CadPolylineVertex(
-      loop[i].x,
-      loop[i].y,
-      bulge: -loop[(i - 1 + loop.length) % loop.length].bulge,
-    ),
+    switch (loop[(i - 1 + loop.length) % loop.length]) {
+      SplineVertex(:final curve) => SplineVertex(curve.reversed),
+      CadPolylineVertex(:final bulge) => CadPolylineVertex(
+        loop[i].x,
+        loop[i].y,
+        bulge: -bulge,
+      ),
+    },
 ];
 
 /// The outline [loop] with left and right swapped. It starts at the same
 /// corner and goes round the same way as before.
 Loop mirrorLoop(Loop loop) {
-  final back = reverseLoop([
-    for (final v in loop) CadPolylineVertex(0 - v.x, v.y, bulge: 0 - v.bulge),
-  ]);
+  final back = reverseLoop(
+    mapLoop(loop, (p) => CadVec3(0 - p.x, p.y), flip: true),
+  );
   return back.isEmpty ? back : [back.last, ...back..removeLast()];
 }
 
-/// Signed area, arcs included: positive when counter-clockwise.
+/// Signed area, arcs and curves included: positive when counter-clockwise.
 double loopArea(Loop loop) {
   var area = 0.0;
   for (var i = 0; i < loop.length; i++) {
     final a = loop[i], b = loop[(i + 1) % loop.length];
+    if (a is SplineVertex) {
+      area += a.curve.sum((p, v) => p.x * v.y - p.y * v.x) / 2;
+      continue;
+    }
     area += (a.x * b.y - b.x * a.y) / 2;
     if (a.bulge != 0) {
       final sweep = 4 * math.atan(a.bulge);
@@ -98,6 +151,11 @@ double loopArea(Loop loop) {
   var mx = 0.0, my = 0.0;
   for (var i = 0; i < loop.length; i++) {
     final a = loop[i], b = loop[(i + 1) % loop.length];
+    if (a is SplineVertex) {
+      mx += a.curve.sum((p, v) => p.x * (p.x * v.y - p.y * v.x)) / 3;
+      my += a.curve.sum((p, v) => p.y * (p.x * v.y - p.y * v.x)) / 3;
+      continue;
+    }
     final cross = (a.x * b.y - b.x * a.y) / 6;
     mx += (a.x + b.x) * cross;
     my += (a.y + b.y) * cross;
@@ -125,6 +183,13 @@ Loop flattenLoop(Loop loop, {double tolerance = 0.05}) {
   for (var i = 0; i < loop.length; i++) {
     final a = loop[i], b = loop[(i + 1) % loop.length];
     out.add(CadPolylineVertex(a.x, a.y));
+    if (a is SplineVertex) {
+      for (final t in a.curve.steps(tolerance, math.pi / 18).skip(1)) {
+        final p = a.curve.at(t).$1;
+        out.add(CadPolylineVertex(p.x, p.y));
+      }
+      continue;
+    }
     if (a.bulge == 0) continue;
     final sweep = 4 * math.atan(a.bulge);
     final dx = b.x - a.x, dy = b.y - a.y;
@@ -142,7 +207,7 @@ Loop flattenLoop(Loop loop, {double tolerance = 0.05}) {
   return out;
 }
 
-/// [loop] as lines and arcs one after another, or as a single circle when
+/// [loop] as lines, arcs and splines one after another, or as a single circle when
 /// that is what it is.
 List<CadEntity> loopEntities(Loop loop, CadEntityProps props) {
   final out = <CadEntity>[];
@@ -150,6 +215,18 @@ List<CadEntity> loopEntities(Loop loop, CadEntityProps props) {
     final b = loop[(i + 1) % loop.length];
     final from = CadVec3(a.x, a.y), to = CadVec3(b.x, b.y);
     final d = to - from;
+    if (a case SplineVertex(:final curve)) {
+      out.add(
+        CadSpline(
+          props,
+          degree: curve.degree,
+          knots: curve.knots,
+          controlPoints: curve.poles,
+          weights: curve.weights ?? const [],
+        ),
+      );
+      continue;
+    }
     if (d.length < 1e-9) continue;
     if (a.bulge.abs() < 1e-9) {
       out.add(CadLine(props, start: from, end: to));
@@ -288,18 +365,27 @@ bool loopsCross(Loop a, [Loop? b]) {
   return false;
 }
 
-/// [loop] as numbers for `jsonEncode`: X, Y and, for an arc, its bulge.
-List<List<double>> loopToJson(Loop loop) => [
-  for (final v in loop) [v.x, v.y, if (v.bulge != 0) v.bulge],
+/// [loop] as numbers for `jsonEncode`: X, Y and, for an arc, its bulge, or
+/// for a free curve what [BSpline.toJson] gives.
+List<List<Object>> loopToJson(Loop loop) => [
+  for (final v in loop)
+    [
+      v.x,
+      v.y,
+      if (v is SplineVertex) v.curve.toJson() else if (v.bulge != 0) v.bulge,
+    ],
 ];
 
 /// Reads what [loopToJson] wrote. Throws a [TypeError] or an
 /// [ArgumentError] for anything else.
 Loop loopFromJson(Object? json) => [
   for (final v in (json as List).cast<List<Object?>>())
-    CadPolylineVertex(
-      (v[0] as num).toDouble(),
-      (v[1] as num).toDouble(),
-      bulge: v.length > 2 ? (v[2] as num).toDouble() : 0,
-    ),
+    if (v.length > 2 && v[2] is Map)
+      SplineVertex(BSpline.fromJson(v[2]))
+    else
+      CadPolylineVertex(
+        (v[0] as num).toDouble(),
+        (v[1] as num).toDouble(),
+        bulge: v.length > 2 ? (v[2] as num).toDouble() : 0,
+      ),
 ];

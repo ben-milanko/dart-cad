@@ -208,14 +208,18 @@ double chartArea(EdgeLoop loop, CadVec3 Function(CadVec3) chart) {
   for (final u in loop) {
     final straight =
         u.edge.curve is LineCurve && chartSegments(u, chart).length == 1;
-    final n = straight ? 1 : 16;
+    final stops = straight ? const [0.0, 1.0] : u.edge.fractions(16);
+    double at(double k) => u.reversed ? 1 - k : k;
+    final n = stops.length - 1;
     var a = chart(u.at(0)) - o;
     for (var i = 1; i <= n; i++) {
-      final b = chart(u.at(i / n)) - o;
+      final from = at(stops[u.reversed ? n - i + 1 : i - 1]);
+      final to = at(stops[u.reversed ? n - i : i]);
+      final b = chart(u.at(to)) - o;
       sum += cross(a, b);
       if (!straight) {
         // A parabola through the middle covers 4/3 of its triangle.
-        final m = chart(u.at((i - 0.5) / n)) - o;
+        final m = chart(u.at((from + to) / 2)) - o;
         sum += cross(m - a, b - m) * 4 / 3;
       }
       a = b;

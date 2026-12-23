@@ -414,9 +414,7 @@ class SolidFeature {
   /// This, [by] times as large about the origin it is placed from.
   SolidFeature scaled(double by) {
     if (by == 1) return this;
-    Loop loop(Loop l) => [
-      for (final v in l) CadPolylineVertex(v.x * by, v.y * by, bulge: v.bulge),
-    ];
+    Loop loop(Loop l) => mapLoop(l, (p) => p * by);
     return SolidFeature(
       kind: kind,
       sizes: {
@@ -608,8 +606,11 @@ class SolidFeature {
   );
 
   /// Whether it is made from outlines that can be edited as a sketch.
+  ///
+  /// Sketches have no free curves.
   bool get canSketch =>
-      kind == SolidKind.extrusion || kind == SolidKind.revolution;
+      (kind == SolidKind.extrusion || kind == SolidKind.revolution) &&
+      !outlines.any((o) => hasSplines(o.outline) || o.holes.any(hasSplines));
 
   /// Its sketch, made from the outlines if there was none. The line that a
   /// revolution turns about is construction.
