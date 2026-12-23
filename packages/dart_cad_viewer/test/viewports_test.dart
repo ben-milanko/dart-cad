@@ -1,4 +1,5 @@
 // Layouts: the paper's edge, viewport borders and MVIEW.
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -6,7 +7,9 @@ import 'package:cad_graphics/cad_graphics.dart' show CadClipGroup;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -736,6 +739,239 @@ void main() {
     });
   });
 
+  group('working in a view from the side', () {
+    CadViewport turned({bool locked = false}) => CadViewport(
+      const CadEntityProps(),
+      center: const CadVec3(200, 140),
+      width: 300,
+      height: 200,
+      viewCenter: const CadVec3(0, 0),
+      viewTarget: const CadVec3(4500, 2500),
+      viewHeight: 10000,
+      viewDirection: const CadVec3(1, -1, 1),
+      locked: locked,
+    );
+
+    /// The 3D view makes its pictures beside the test's own time.
+    Future<void> settle(WidgetTester t) async {
+      for (var i = 0; i < 4; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)),
+        );
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> shot(WidgetTester t, String name) async {
+      final dir = Platform.environment['SHOTS'];
+      if (dir == null) return;
+      if (name != 'before' && name != 'entered') await settle(t);
+      final box = t.renderObject<RenderRepaintBoundary>(
+        find.byKey(const Key('shot')),
+      );
+      await t.runAsync(() async {
+        final image = await box.toImage();
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+      });
+    }
+
+    Future<CadViewController> show(
+      WidgetTester t, {
+      bool locked = false,
+    }) async {
+      final c = CadViewController(
+        _drawing(
+          sheet: [
+            // The sheet itself.
+            const CadViewport(
+              CadEntityProps(),
+              center: CadVec3(200, 140),
+              width: 400,
+              height: 280,
+              viewCenter: CadVec3.zero,
+              viewHeight: 280,
+            ),
+            turned(locked: locked),
+          ],
+        ),
+      );
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 600,
+              height: 450,
+              child: RepaintBoundary(
+                key: const Key('shot'),
+                child: CadOrbitArea(
+                  drawing: c,
+                  turn: () => null,
+                  onTurned: () {},
+                  child: CadView(controller: c),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      c.zoomExtents();
+      await t.pump();
+      await shot(t, 'before');
+      c.enterViewport(_viewports(c).last);
+      await t.pump();
+      await shot(t, 'entered');
+      await settle(t);
+      return c;
+    }
+
+    /// Where the sheet has a point of the model, on the screen.
+    Offset on(CadViewController c, CadVec3 p) {
+      final s = c.activeViewport!.toSheet(p);
+      final size = c.viewportSize;
+      return Offset(
+        (s.x - c.sheetCenter.dx) * c.sheetScale + size.width / 2,
+        -(s.y - c.sheetCenter.dy) * c.sheetScale + size.height / 2,
+      );
+    }
+
+    void expectNear(Offset a, Offset b) =>
+        expect((a - b).distance, lessThan(0.01), reason: '$a, $b');
+
+    const corner = CadVec3(9000, 5000);
+
+    testWidgets('it shows where the sheet has it', (t) async {
+      final c = await show(t);
+      expect(c.isViewportTilted, isTrue);
+      expect(c.lens, isNotNull);
+      expect(c.viewportPictured, isTrue);
+      expectNear(c.lens!.project(corner), on(c, corner));
+      await shot(t, 'inside');
+
+      final sheet = (c.sheetCenter, c.sheetScale);
+      final was = c.activeViewport!;
+      final list = c.displayList;
+      c.panBy(const Offset(20, -10));
+      await t.pump();
+      expectNear(c.lens!.project(corner), on(c, corner));
+      expect(c.activeViewport!.viewCenter, isNot(was.viewCenter));
+      final at = on(c, corner);
+      c.zoomAt(at, 2);
+      await t.pump();
+      expect(c.activeViewport!.scale, closeTo(was.scale * 2, 1e-9));
+      expectNear(on(c, corner), at);
+      expectNear(c.lens!.project(corner), at);
+      expect((c.sheetCenter, c.sheetScale), sheet);
+      expect(c.displayList, same(list), reason: 'nothing to build again');
+
+      c.zoomExtents();
+      await t.pump();
+      expectNear(c.lens!.project(corner), on(c, corner));
+      expect(c.isInActiveViewport(on(c, corner)), isTrue);
+      expect(c.isInActiveViewport(on(c, CadVec3.zero)), isTrue);
+
+      final all = c.activeViewport!;
+      expect(c.zoomToObjects([c.drawing.modelSpace.last]), isTrue);
+      await t.pump();
+      expect(c.activeViewport!.scale, greaterThan(all.scale));
+      expectNear(
+        on(c, const CadVec3(9000, 2500)),
+        c.activeViewportRect!.center,
+      );
+      expect(c.zoomPrevious(), isTrue);
+      expect(c.activeViewport!.scale, closeTo(all.scale, 1e-9));
+      expect((c.sheetCenter, c.sheetScale), sheet);
+
+      c.leaveViewport();
+      await t.pump();
+      await t.pump();
+      expect(c.lens, isNull);
+      expect(c.viewportPictured, isFalse);
+      await shot(t, 'left');
+    });
+
+    testWidgets('it is drawn in and picked from', (t) async {
+      final c = await show(t);
+      final view = t.getTopLeft(find.byType(CadView));
+      await t.tapAt(view + on(c, const CadVec3(4500, 0)));
+      await t.pump(const Duration(milliseconds: 500));
+      expect(c.selection.single, isA<CadLine>());
+      await shot(t, 'selected');
+      c.clearSelection();
+      c.runCommand('LINE');
+      c.commandInput('0,0');
+      c.commandInput('9000,5000');
+      c.commandInput('');
+      await t.pump();
+      expect(c.drawing.modelSpace, hasLength(3));
+      expectNear(c.lens!.project(corner), on(c, corner));
+      // Beside the viewport there is nothing.
+      expect(c.lens!.pick(Offset.zero), isNull);
+    });
+
+    testWidgets('Shift and the middle button turn it', (t) async {
+      final c = await show(t);
+      final view = t.getTopLeft(find.byType(CadView));
+      final was = c.activeViewport!;
+      final at = on(c, const CadVec3(4500, 0));
+      Future<void> drag(Offset by) async {
+        await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        final g = await t.startGesture(
+          view + at,
+          kind: PointerDeviceKind.mouse,
+          buttons: kMiddleMouseButton,
+        );
+        await g.moveBy(by / 2);
+        await t.pump();
+        await g.moveBy(by / 2);
+        await t.pump();
+        await g.up();
+        await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await t.pump();
+        await t.pump();
+      }
+
+      await drag(const Offset(40, 20));
+      final now = c.activeViewport!;
+      expect(now.viewDirection, isNot(was.viewDirection));
+      expect(now.scale, closeTo(was.scale, 1e-9));
+      expectNear(c.lens!.project(corner), on(c, corner));
+      await shot(t, 'turned');
+      // Seen from the top again, it is the plan that shows.
+      c.changeViewport(now, turnViewport(now, CadVec3.unitZ));
+      await t.pump();
+      await t.pump();
+      expect(c.lens, isNull);
+      expect(c.isViewportTilted, isFalse);
+      // And that turns too.
+      await drag(const Offset(60, -60));
+      expect(c.isViewportTilted, isTrue);
+      expect(c.lens, isNotNull);
+      expectNear(c.lens!.project(corner), on(c, corner));
+      c.undo();
+      await t.pump();
+      await t.pump();
+      expect(c.isViewportTilted, isFalse);
+    });
+
+    testWidgets('locked, the sheet moves and it does not turn', (t) async {
+      final c = await show(t, locked: true);
+      final was = c.activeViewport!;
+      final sheet = c.sheetScale;
+      c.zoomAt(const Offset(300, 200), 2);
+      await t.pump();
+      expect(c.sheetScale, closeTo(sheet * 2, 1e-9));
+      expect(c.activeViewport, same(was));
+      expectNear(c.lens!.project(corner), on(c, corner));
+      c.lens!.turnBy(const Offset(30, 0), const Offset(300, 200));
+      await t.pump();
+      expect(c.activeViewport, same(was));
+    });
+  });
+
   group('layouts', () {
     List<String> names(CadViewController c) => [
       for (final l in c.drawing.layouts) l.name,
@@ -1255,7 +1491,7 @@ void main() {
       expect(v.scale, closeTo(0.01, 1e-12));
       expect(CadStandardView.of(v), CadStandardView.front);
       expect(c.viewportOn(Offset(v.center.x, v.center.y)), same(v));
-      expect(c.openViewport(c.toScreen(Offset(v.center.x, v.center.y))), false);
+      expect(c.openViewport(c.toScreen(Offset(v.center.x, v.center.y))), true);
     });
 
     test('asks which where there are more, and does one thing by name', () {
