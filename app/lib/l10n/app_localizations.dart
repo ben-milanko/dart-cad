@@ -4609,6 +4609,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Joined solid {number}'**
   String sheetBody(int number);
+
+  /// Choice of a screw thread for a hole: a plain hole without one.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get threadNone;
 }
 
 class _AppLocalizationsDelegate

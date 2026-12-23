@@ -2649,6 +2649,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String sheetBody(int number) {
     return 'Joined solid $number';
   }
+
+  @override
+  String get threadNone => 'None';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5292,6 +5295,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String sheetBody(int number) {
     return 'Joined solid $number';
   }
+
+  @override
+  String get threadNone => 'None';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7935,4 +7941,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String sheetBody(int number) {
     return 'Joined solid $number';
   }
+
+  @override
+  String get threadNone => 'None';
 }

@@ -745,5 +745,6 @@
   "threadPitch": "螺距",
   "threadWhole": "全長",
   "threadRemove": "移除螺紋",
-  "sheetBody": "合併實體 {number}"
+  "sheetBody": "合併實體 {number}",
+  "threadNone": "無"
 }

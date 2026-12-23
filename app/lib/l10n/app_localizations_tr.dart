@@ -2653,4 +2653,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String sheetBody(int number) {
     return 'Birleştirilmiş katı $number';
   }
+
+  @override
+  String get threadNone => 'Yok';
 }
