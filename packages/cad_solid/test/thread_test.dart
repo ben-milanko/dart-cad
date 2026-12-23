@@ -93,7 +93,7 @@ void main() {
     expect(f.problem, isNull);
     expect(f.build().bounds.hi, part.build().bounds.hi);
     expect(f.volume, closeTo(part.volume, 1e-9));
-    final line = f.threads.single;
+    final line = f.threads.single.lines.single;
     expect(line.first.z, closeTo(10, 1e-9));
     expect(line.last.z, closeTo(0, 1e-9));
     for (final p in line) {
@@ -101,12 +101,19 @@ void main() {
     }
     final short = f.withNumber('length', 4);
     expect(short.extra, SolidSize.length);
-    expect(short.fitted().threads.single.last.z, closeTo(6, 1e-9));
+    expect(short.fitted().threads.single.lines.single.last.z, closeTo(6, 1e-9));
     expect(
-      f.copyWith(position: const CadVec3(0, 0, 5)).threads.single.first.z,
+      f
+          .copyWith(position: const CadVec3(0, 0, 5))
+          .threads
+          .single
+          .lines
+          .single
+          .first
+          .z,
       closeTo(15, 1e-9),
     );
-    expect(f.scaled(2).threads.single.first.z, closeTo(20, 1e-9));
+    expect(f.scaled(2).threads.single.lines.single.first.z, closeTo(20, 1e-9));
     final back = SolidFeature.fromJson(jsonDecode(jsonEncode(short.toJson())));
     expect(back.sizes, short.sizes);
     expect(f.copyWith(suppressed: true).threads, isEmpty);
@@ -176,10 +183,14 @@ void main() {
         ),
       ],
     );
-    final low = slot(6, 12).threads.single;
+    final low = slot(6, 12).threads.single.lines.single;
     expect(low.first.z, closeTo(6, 0.05));
     expect(low.last.z, closeTo(0, 1e-9));
-    expect(slot(4, 6).threads, hasLength(2));
+    final halves = slot(4, 6).threads.single;
+    expect(halves.lines, hasLength(2));
+    // From its start at the top.
+    expect([for (final (a, _) in halves.spans) a.round()], [0, 6]);
+    expect(slot(5, 5.5).threads.single.spans, hasLength(1));
     // A thread put on after it is whole.
     final both = _thread(slot(6, 12), 6, 1, at: 6);
     expect(both.threads, hasLength(2));

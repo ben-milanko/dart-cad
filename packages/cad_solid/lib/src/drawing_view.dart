@@ -7,6 +7,7 @@ import 'frame.dart';
 import 'mesh.dart';
 import 'projection.dart';
 import 'solid_outline.dart';
+import 'thread.dart';
 
 /// How a part is shown in one view of a workshop drawing. The picture is
 /// made from this and the part, again whenever the part changes.
@@ -35,6 +36,7 @@ class DrawingView {
   final double hatch;
 
   static const visibleLayer = 'VISIBLE';
+  static const threadLayer = FlatPattern.threadLayer;
   static const tangentLayer = 'TANGENT';
   static const hiddenLayer = 'HIDDEN';
   static const hatchLayer = 'HATCH';
@@ -42,6 +44,7 @@ class DrawingView {
   /// The layers of a view: thick outlines, thin lines for the rest.
   static const layers = [
     CadLayer(visibleLayer, lineweight: 50),
+    CadLayer(threadLayer, lineweight: 18),
     CadLayer(tangentLayer, lineweight: 18),
     CadLayer(hiddenLayer, linetype: 'HIDDEN', lineweight: 18),
     CadLayer(hatchLayer, color: CadIndexColor(8), lineweight: 13),
@@ -72,13 +75,19 @@ class DrawingView {
 
   /// Draws [mesh] this way, at its own size and with the part's origin at
   /// the view's, so that views beside each other stay in line.
-  /// With [rounds], the outlines of its round sides are exact.
-  List<CadEntity> draw(TriMesh mesh, {RoundSides? rounds}) {
+  /// With [rounds], the outlines of its round sides are exact. Its [threads]
+  /// are drawn too.
+  List<CadEntity> draw(
+    TriMesh mesh, {
+    RoundSides? rounds,
+    List<PartThread> threads = const [],
+  }) {
     final v = projectPart(
       mesh,
       direction.frame,
       section: plane(mesh),
       rounds: rounds,
+      threads: threads,
     );
     return drawnView(v, hidden: hidden, tangent: tangent, hatch: hatch);
   }
@@ -145,6 +154,7 @@ List<CadEntity> drawnView(
   for (final (kind, layer, shown) in [
     (ViewLine.hidden, DrawingView.hiddenLayer, hidden),
     (ViewLine.tangent, DrawingView.tangentLayer, tangent),
+    (ViewLine.thread, DrawingView.threadLayer, true),
     (ViewLine.visible, DrawingView.visibleLayer, true),
   ])
     if (shown)
@@ -158,6 +168,7 @@ List<CadEntity> drawnView(
             linetype: const CadLinetypeRef.named('HIDDEN'),
             linetypeScale: dashes,
           ),
+          ViewLine.thread => _plain.copyWith(lineweight: 18),
           _ => _plain,
         }),
 ];

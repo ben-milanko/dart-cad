@@ -11,6 +11,7 @@ import 'sheet_metal.dart';
 import 'solid.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
+import 'thread.dart';
 import 'solid_outline.dart';
 import 'solid_steps.dart';
 
@@ -304,14 +305,13 @@ class PartSource {
     return null;
   }
 
-  /// The threads on its solids, as lines in the block.
-  List<List<CadVec3>> get threads => _threads(sheetMetal);
+  /// The threads on it, where they are in the block.
+  List<PartThread> get threads => _threads(sheetMetal);
 
-  List<List<CadVec3>> _threads(SheetMetalPart? part) => [
-    for (final line in part?.threads ?? const <List<CadVec3>>[])
-      [for (final p in line) frame.movePoint(p)],
+  List<PartThread> _threads(SheetMetalPart? part) => [
+    for (final t in part?.threads ?? const <PartThread>[]) t.moved(frame),
     for (final s in shown(solids ?? const [], rolled))
-      for (final line in s.threads) [for (final p in line) frame.movePoint(p)],
+      for (final t in s.threads) t.moved(frame),
   ];
 
   /// The solids that [mesh] is of, for views of it to have exact outlines.
@@ -346,7 +346,7 @@ class PartSource {
             basePoint: basePoint,
             entities: [
               ...meshFaces(m, props),
-              for (final line in _threads(part))
+              for (final line in _threads(part).expand((t) => t.lines))
                 CadPolyline(
                   props,
                   is3d: true,

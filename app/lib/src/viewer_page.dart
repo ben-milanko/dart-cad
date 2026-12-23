@@ -2113,7 +2113,12 @@ class _ViewerPageState extends State<ViewerPage>
       onDraw: () async {
         final options = await askWorkshopDrawing(context, name: name);
         if (options == null || !mounted || _controller != c) return;
-        final part = WorkshopPart(m.mesh, m.units, rounds: m.source.rounds);
+        final part = WorkshopPart(
+          m.mesh,
+          m.units,
+          rounds: m.source.rounds,
+          threads: m.source.copyWith(frame: Frame3.world).threads,
+        );
         final id = m.source.id;
         editing.close();
         addWorkshopDrawing(context, c, part, options, follow: id);

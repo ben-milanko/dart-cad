@@ -69,5 +69,5 @@ export 'src/thread.dart';
 export 'src/triangulate.dart';
 export 'src/view_break.dart';
 export 'src/view_clip.dart';
-export 'src/workshop_sheet.dart';
+export 'src/workshop_sheet.dart' hide threadAt, threadCircles;
 export 'src/workshop_update.dart';

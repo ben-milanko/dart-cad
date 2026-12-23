@@ -198,3 +198,105 @@ class ThreadSeat {
     ];
   }
 }
+
+/// A thread on a part, which is only marked: the hole is as large as it is
+/// drilled, and the bar as it is turned.
+class PartThread {
+  const PartThread(
+    this.seat, {
+    required this.diameter,
+    required this.pitch,
+    required this.lines,
+    this.limit,
+  });
+
+  /// All of a thread that starts at [seat], for [length] or all the way.
+  factory PartThread.on(
+    ThreadSeat seat, {
+    required double diameter,
+    required double pitch,
+    double? length,
+  }) => PartThread(
+    seat,
+    diameter: diameter,
+    pitch: pitch,
+    limit: length,
+    lines: [seat.line(pitch, length: length)],
+  );
+
+  final ThreadSeat seat;
+  final double diameter, pitch;
+
+  /// Where it winds over the face, in pieces when something was taken away.
+  final List<List<CadVec3>> lines;
+
+  /// How far from its start it was made, null for all the way.
+  final double? limit;
+
+  double get length => math.min(limit ?? seat.length, seat.length);
+
+  /// Whether [h] from its start is where it ends, with the face it is on going
+  /// on after it.
+  bool endsAt(double h) =>
+      length < seat.length * (1 - 1e-6) && (h - length).abs() < 1e-6 * length;
+
+  /// The other radius of it, which a drawing shows as a thin line: the bottom
+  /// of the thread in a hole or on a bar. The hole can be drawn at the size
+  /// of the thread itself, so this stays clear of that.
+  double get depthRadius => seat.inside
+      ? math.max(diameter / 2, seat.radius + 0.4 * pitch)
+      : seat.radius - 0.6134 * pitch;
+
+  /// What it is called where [mm] is a millimetre, such as M6; null when it
+  /// has no usual size.
+  String? name(double mm) => ThreadSize.of(diameter / mm, pitch / mm)?.name;
+
+  /// From where to where along its seat there is any of it.
+  List<(double, double)> get spans {
+    final all = [
+      for (final l in lines)
+        if (l.isNotEmpty)
+          if ([for (final p in l) seat.frame.local(p).z] case final z)
+            (z.reduce(math.min), z.reduce(math.max)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final out = <(double, double)>[];
+    for (final (a, b) in all) {
+      // What only has a slot or a hole in its side goes on after it.
+      if (out.isNotEmpty && a < out.last.$2 + 1.5 * pitch) {
+        out.last = (out.last.$1, math.max(out.last.$2, b));
+      } else {
+        out.add((a, b));
+      }
+    }
+    return out;
+  }
+
+  /// With only these [lines] left of it.
+  PartThread withLines(List<List<CadVec3>> lines) => PartThread(
+    seat,
+    diameter: diameter,
+    pitch: pitch,
+    limit: limit,
+    lines: lines,
+  );
+
+  /// This moved from the world's axes to those of [to], which are square to
+  /// each other and a unit long. They can be those of a mirror.
+  PartThread moved(Frame3 to) {
+    final f = seat.frame, z = to.moveVector(f.z), x = to.moveVector(f.x);
+    return PartThread(
+      ThreadSeat._(
+        Frame3(to.movePoint(f.origin), x, z.cross(x), z),
+        seat.radius,
+        seat.length,
+        seat.inside,
+      ),
+      diameter: diameter,
+      pitch: pitch,
+      limit: limit,
+      lines: [
+        for (final l in lines) [for (final p in l) to.movePoint(p)],
+      ],
+    );
+  }
+}
