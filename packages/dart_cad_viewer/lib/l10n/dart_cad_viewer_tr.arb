@@ -644,6 +644,7 @@
   "noteScanNothingCut": "Orada çizgi bulunamadı. Başka bir yükseklik veya yer deneyin.",
   "noteScanCut": "Scan slice katmanına {count} dış hat çizildi",
   "noteSheetMetalSize": "Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin",
+  "noteDimUnsure": "Bu görünüşten bu noktalar arasındaki gerçek ölçü anlaşılamıyor, bu yüzden ölçü kırmızı bir soru işareti gösteriyor. Parçanın kenarlarında noktalar seçin veya parçayı tam karşıdan gösteren bir görünüş kullanın.",
   "noteDimAtAngle": "Bu görünüm eğik olduğundan ölçü paftadaki ölçüdür. Gerçek ölçü için iki noktayı da modelin kenarlarında seçin.",
   "commandHelix": "Helis",
   "helpHelix": "Boyunca yay veya diş süpürmek için bir helis çiz",

@@ -2250,6 +2250,10 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
       'Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten';
 
   @override
+  String get noteDimUnsure =>
+      'De werkelijke maat tussen deze punten is uit dit aanzicht niet op te maken, dus de maat toont een rood vraagteken. Kies punten op randen van het onderdeel, of een aanzicht dat het recht van voren toont.';
+
+  @override
   String get noteDimAtAngle =>
       'Deze weergave staat schuin, dus de maat is die op het blad. Kies beide punten op randen van het model voor de ware maat.';
 

@@ -2215,6 +2215,10 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       'Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng';
 
   @override
+  String get noteDimUnsure =>
+      'Không thể biết kích thước thật giữa các điểm này từ hình chiếu này, nên kích thước hiển thị dấu hỏi màu đỏ. Hãy chọn các điểm trên cạnh của chi tiết, hoặc một hình chiếu thể hiện chi tiết nhìn thẳng.';
+
+  @override
   String get noteDimAtAngle =>
       'Khung nhìn này nghiêng nên kích thước là kích thước trên trang giấy. Hãy chọn cả hai điểm trên cạnh của mô hình để có kích thước thật.';
 

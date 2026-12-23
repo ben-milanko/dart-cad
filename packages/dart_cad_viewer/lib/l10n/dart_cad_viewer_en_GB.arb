@@ -644,6 +644,7 @@
   "noteScanNothingCut": "No lines found there. Try another height or place.",
   "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice",
   "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
+  "noteDimUnsure": "The real size between these points can't be told from this view, so the dimension shows a red question mark. Pick points on edges of the part, or a view that shows it from straight ahead.",
   "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.",
   "commandHelix": "Helix",
   "helpHelix": "Draw a helix, to sweep a spring or a thread along",

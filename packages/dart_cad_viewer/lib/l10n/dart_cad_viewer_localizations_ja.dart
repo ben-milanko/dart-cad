@@ -2136,6 +2136,10 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
 
   @override
+  String get noteDimUnsure =>
+      'このビューからはこれらの点の間の実寸がわからないため、寸法に赤い疑問符が表示されます。部品のエッジ上の点を選ぶか、部品を真正面から見たビューを使ってください。';
+
+  @override
   String get noteDimAtAngle =>
       'このビューは斜めなので、寸法はシート上の長さです。実際の寸法にするには、両方の点をモデルのエッジ上で指定してください。';
 

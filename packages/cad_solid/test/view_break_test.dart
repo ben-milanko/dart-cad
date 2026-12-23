@@ -130,4 +130,22 @@ void main() {
       );
     }
   });
+
+  test('what is left out', () {
+    final broken = BrokenView(const [
+      ViewBreak(100, 900),
+      ViewBreak(5, 15, level: true),
+      // Too short to be worth a gap.
+      ViewBreak(950, 952),
+    ], 3);
+    for (final (x, y, out) in [
+      (100.0, 0.0, false),
+      (500.0, 0.0, true),
+      (900.0, 10.0, true),
+      (900.0, 15.0, false),
+      (951.0, 0.0, false),
+    ]) {
+      expect(broken.leavesOut(CadVec3(x, y)), out, reason: '$x, $y');
+    }
+  });
 }

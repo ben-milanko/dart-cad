@@ -644,6 +644,7 @@
   "noteScanNothingCut": "No se encontraron líneas ahí. Pruebe con otra altura o lugar.",
   "noteScanCut": "{count, plural, =1{1 contorno dibujado} other{{count} contornos dibujados}} en la capa Scan slice",
   "noteSheetMetalSize": "Las piezas de chapa no se escalan: cambie sus medidas",
+  "noteDimUnsure": "En esta vista no se puede saber la medida real entre estos puntos, por eso la cota muestra un signo de interrogación rojo. Elija puntos en aristas de la pieza o una vista que la muestre de frente.",
   "noteDimAtAngle": "Esta vista está inclinada, así que la medida es la de la hoja. Elija ambos puntos en aristas del modelo para obtener la medida real.",
   "commandHelix": "Hélice",
   "helpHelix": "Dibujar una hélice para barrer un muelle o una rosca a lo largo de ella",
