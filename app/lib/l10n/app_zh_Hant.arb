@@ -5,7 +5,7 @@
   "openDrawing": "開啟圖面",
   "newDrawing": "新圖面",
   "dropHint": "或將檔案拖放到這裡 · {shortcut}",
-  "supportedFormats": "DWG R13–2018、DXF、DGN V7 和 V8、PDF",
+  "supportedFormats": "DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF",
   "recentFiles": "最近使用",
   "clearRecent": "清除",
   "removeFromList": "從清單中移除",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "無法讀取 {name}。檔案可能已被移動或刪除。",
   "partsUnreadable": "{count, plural, other{此圖面有部分內容無法讀取（{count} 個錯誤）。請參閱圖面資訊。}}",
   "openFailed": "{name}：{message}",
-  "notADrawing": "不是 DWG、DXF、DGN 或 PDF 檔案",
+  "notADrawing": "不是 DWG、DXF、DGN、STEP 或 PDF 檔案",
   "couldNotRead": "無法讀取 {name}：{error}",
   "opening": "正在開啟 {name}…",
-  "dropToOpen": "拖放 DWG、DXF、DGN 或 PDF 檔案以開啟",
+  "dropToOpen": "拖放 DWG、DXF、DGN、STEP 或 PDF 檔案以開啟",
   "info": "資訊",
   "dismiss": "關閉",
   "repeatCommand": "重複 {command}",
@@ -694,5 +694,7 @@
   "solidSlantDirection": "傾斜方向",
   "solidSmooth": "平滑側面",
   "solidSquareStart": "底部垂直",
-  "solidSquareEnd": "頂部垂直"
+  "solidSquareEnd": "頂部垂直",
+  "stepAdd": "加入 STEP 檔案",
+  "stepFileType": "STEP 檔案"
 }
