@@ -132,6 +132,24 @@ class BSpline {
     ], weights == null ? null : [for (final q in out) q.$4]);
   }
 
+  /// Whether its points and weights go on at the same pace through the knot
+  /// [t] between its ends.
+  bool isEven(double t) {
+    final k = stops.indexOf(t);
+    (CadVec3, double) pace(double a, double b, {required bool atEnd}) {
+      final c = part(a, b), n = c.poles.length;
+      final (i, j) = atEnd ? (n - 2, n - 1) : (0, 1);
+      final v = c.weights?[i] ?? 1.0, w = c.weights?[j] ?? 1.0;
+      final by = c.degree / (b - a);
+      return ((c.poles[j] * w - c.poles[i] * v) * by, (w - v) * by);
+    }
+
+    final (p, v) = pace(stops[k - 1], t, atEnd: true);
+    final (q, w) = pace(t, stops[k + 1], atEnd: false);
+    return (p - q).length <= 1e-7 * (p.length + q.length) &&
+        (v - w).abs() <= 1e-7 * (v.abs() + w.abs() + 1 / (to - from));
+  }
+
   /// The same curve with each knot between its ends there [times] over, which
   /// it has to be smooth enough for.
   BSpline withKnots(int times) => _over([
