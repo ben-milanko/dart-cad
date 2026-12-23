@@ -532,6 +532,9 @@ class SolidFeature {
           for (final e in edges)
             e._mirrored(parts.single.build(), next.single.build(), inside),
         ],
+        name: name,
+        suppressed: suppressed,
+        problem: problem,
       );
     }
     var place = plane.alongX(own);
@@ -587,6 +590,9 @@ class SolidFeature {
       ],
       position: place.origin,
       rotation: _turns(place),
+      name: name,
+      suppressed: suppressed,
+      problem: problem,
     );
   }
 

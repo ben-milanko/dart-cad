@@ -88,7 +88,8 @@ class PartTwin {
     id: id ?? PartSource.newId(),
     kind: part.kind,
     units: part.units,
-    data: data,
+    // It is rolled back as far as [part] is.
+    data: {...data, 'end': ?part.data['end']},
     name: part.name,
     material: part.material,
     density: part.density,
