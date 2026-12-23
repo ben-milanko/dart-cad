@@ -644,5 +644,14 @@
   "namedSizes": "Benannte Maße",
   "namedSizesHint": "Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.",
   "namedSizesFormula": "Maß oder Formel",
-  "namedSizesValue": "Wert"
+  "namedSizesValue": "Wert",
+  "sheetBendRule": "Abwickeln nach",
+  "sheetOtherBends": "Andere Biegungen",
+  "sheetEditBendTable": "Biegetabelle bearbeiten ({count})…",
+  "sheetBendsNotInTable": "Biegungen, die nicht in der Tabelle stehen: {count}",
+  "sheetBendTableHelp": "Gemessene Biegungen für jede Dicke, jeden Innenradius und jeden Winkel. Radien und Winkel dazwischen werden berechnet.",
+  "importCsv": "CSV importieren…",
+  "exportCsv": "CSV exportieren…",
+  "sheetBendTableColumns": "Die erste Zeile muss die Spalten benennen: Thickness, Radius, Angle und K-factor, Allowance oder Deduction.",
+  "sheetBendTableLine": "Zeile {line} ist keine Biegung."
 }

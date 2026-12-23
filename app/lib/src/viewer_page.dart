@@ -2302,6 +2302,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         there.importInto = tab.importInto ?? there.importInto;
         _tabs.focusOpened(there);
       } else {
+        if (tab.path case final path?) widget.recents.keep(path);
         _tabs.add(tab..opener = opener);
       }
     }

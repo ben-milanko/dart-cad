@@ -644,5 +644,14 @@
   "namedSizes": "名前付き寸法",
   "namedSizesHint": "寸法には数値、名前、または width / 2 - 1.5 のような式を使えます。ここで変更すると、使っている箇所すべてに反映されます。",
   "namedSizesFormula": "寸法または式",
-  "namedSizesValue": "値"
+  "namedSizesValue": "値",
+  "sheetBendRule": "展開の基準",
+  "sheetOtherBends": "その他の曲げ",
+  "sheetEditBendTable": "曲げ表を編集 ({count})…",
+  "sheetBendsNotInTable": "表にない曲げ: {count}",
+  "sheetBendTableHelp": "板厚、内側半径、角度ごとに測定した曲げです。その間の半径と角度は計算されます。",
+  "importCsv": "CSV を読み込む…",
+  "exportCsv": "CSV を書き出す…",
+  "sheetBendTableColumns": "1 行目には列名が必要です: Thickness、Radius、Angle と、K-factor、Allowance、Deduction のいずれか。",
+  "sheetBendTableLine": "{line} 行目は曲げではありません。"
 }

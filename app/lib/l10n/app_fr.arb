@@ -644,5 +644,14 @@
   "namedSizes": "Cotes nommées",
   "namedSizesHint": "Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.",
   "namedSizesFormula": "Cote ou formule",
-  "namedSizesValue": "Valeur"
+  "namedSizesValue": "Valeur",
+  "sheetBendRule": "Déplier selon",
+  "sheetOtherBends": "Autres plis",
+  "sheetEditBendTable": "Modifier la table de pliage ({count})…",
+  "sheetBendsNotInTable": "Plis absents de la table : {count}",
+  "sheetBendTableHelp": "Plis mesurés pour chaque épaisseur, rayon intérieur et angle. Les rayons et angles intermédiaires sont calculés.",
+  "importCsv": "Importer un CSV…",
+  "exportCsv": "Exporter en CSV…",
+  "sheetBendTableColumns": "La première ligne doit nommer les colonnes : Thickness, Radius, Angle et K-factor, Allowance ou Deduction.",
+  "sheetBendTableLine": "La ligne {line} n'est pas un pli."
 }

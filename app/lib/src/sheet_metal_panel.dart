@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'bend_rule_fields.dart';
 import 'cad_icons.dart';
 import 'filter_dropdown.dart';
 import 'lasercut.dart';
@@ -97,14 +98,13 @@ class SheetMetalPanel extends StatelessWidget {
             size: 'radius',
             of: base,
           ),
-          if (part.rule case KFactorRule(:final k))
-            field(
-              l.sheetKFactor,
-              k,
-              (v) => m.change((p) => p.copyWith(rule: KFactorRule(v))),
-              size: 'kFactor',
-              of: base,
-            ),
+          BendRuleFields(
+            part: part,
+            bends: flat.bends,
+            onChanged: (rule) => m.change((p) => p.copyWith(rule: rule)),
+            formula: base.formulas['kFactor'],
+            onFormula: (typed) => m.setFormula('kFactor', typed, of: base.id),
+          ),
           if (part.profile case final p?) ...[
             header(l.sheetProfile),
             Padding(
