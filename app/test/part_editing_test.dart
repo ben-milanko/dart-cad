@@ -122,6 +122,35 @@ void main() {
     expect(_inDrawing(c).flanges.single.length, 30);
   });
 
+  testWidgets('names go into the drawing with the part', (t) async {
+    final c = await _open(t);
+    final m = _editing(t).model!;
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    await _enter(t, 'Length', 'wall = 60 / 2');
+    expect(_inDrawing(c).flanges.single.length, 30);
+    PartSource source() => partIn(c.drawing, [c.entities.first])!;
+    expect(source().sheetHistory!.parameters.names, ['wall']);
+
+    await t.tap(find.text('Named sizes'));
+    await settle(t);
+    await t.enterText(find.byKey(const ValueKey('formula wall')), '35');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    await t.tap(find.text('Close'));
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 35);
+
+    // The drawing's undo takes the name's size back too.
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 30);
+    expect(m.parameters.valueOf('wall'), 30);
+    c.undo();
+    await settle(t);
+    expect(m.parameters.isEmpty, isTrue);
+    expect(source().sheetHistory!.parameters.isEmpty, isTrue);
+  });
+
   testWidgets('tools go on the edge that is clicked', (t) async {
     final c = await _open(t);
     c.runCommand('SMFLANGE');

@@ -1562,17 +1562,23 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     double thickness = 2,
   }) async {
     SheetMetalModel? made;
+    final model = SketchModel(
+      from ?? Sketch.empty,
+      unitsPerMm: unitsPerMm(units),
+    )..tool = from == null ? SketchTool.rectangle : SketchTool.select;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SketchPage(
-          model: SketchModel(
-            from ?? Sketch.empty,
-            unitsPerMm: unitsPerMm(units),
-          )..tool = from == null ? SketchTool.rectangle : SketchTool.select,
+          model: model,
           startHint: _l.sketchHintNew,
           onFinish: (s) {
             try {
-              made = SheetMetalModel.fromSketch(s, units, thickness: thickness);
+              made = SheetMetalModel.fromSketch(
+                s,
+                units,
+                thickness: thickness,
+                parameters: model.parameters,
+              );
               return null;
             } on SheetMetalException catch (e) {
               return e.message;

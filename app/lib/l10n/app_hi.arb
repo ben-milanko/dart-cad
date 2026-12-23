@@ -640,5 +640,9 @@
   "sheetAlongBend": "मोड़ के साथ दूरी",
   "sheetStiffenerLength": "हर तरफ़ की लंबाई",
   "ribbonModify3d": "3D में बदलें",
-  "ribbonRotateAxis": "रेखा के चारों ओर घुमाएँ"
+  "ribbonRotateAxis": "रेखा के चारों ओर घुमाएँ",
+  "namedSizes": "नाम वाले माप",
+  "namedSizesHint": "माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।",
+  "namedSizesFormula": "माप या सूत्र",
+  "namedSizesValue": "मान"
 }

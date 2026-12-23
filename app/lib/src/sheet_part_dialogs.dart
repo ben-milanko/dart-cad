@@ -25,14 +25,17 @@ extension SheetPartOutput on SheetMetalModel {
 Future<void> editSheetSketch(BuildContext context, SheetMetalModel m) async {
   final path = m.selected;
   final step = m.step;
+  final model = _sketchModel(m, m.sketch);
   await Navigator.push(
     context,
     MaterialPageRoute<void>(
       builder: (context) => SketchPage(
-        model: SketchModel(m.sketch, unitsPerMm: unitsPerMm(m.units)),
+        model: model,
         onFinish: (s) {
           m.selected = path;
-          return m.applySketch(s) ? null : m.error;
+          return m.applySketch(s, parameters: model.parameters)
+              ? null
+              : m.error;
         },
       ),
     ),
@@ -41,20 +44,27 @@ Future<void> editSheetSketch(BuildContext context, SheetMetalModel m) async {
   if (m.error != null) m.step = step;
 }
 
+/// [sketch] of [m], with the names that its sizes can use.
+SketchModel _sketchModel(SheetMetalModel m, Sketch sketch) => SketchModel(
+  sketch,
+  unitsPerMm: unitsPerMm(m.units),
+  parameters: m.parameters,
+);
+
 /// Edits the line that [m] is folded along, likewise.
-Future<void> editSheetProfile(BuildContext context, SheetMetalModel m) =>
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (context) => SketchPage(
-          model: SketchModel(
-            m.part.profile!.sketch,
-            unitsPerMm: unitsPerMm(m.units),
-          ),
-          onFinish: (s) => m.applyProfile(s) ? null : m.error,
-        ),
+Future<void> editSheetProfile(BuildContext context, SheetMetalModel m) {
+  final model = _sketchModel(m, m.part.profile!.sketch);
+  return Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (context) => SketchPage(
+        model: model,
+        onFinish: (s) =>
+            m.applyProfile(s, parameters: model.parameters) ? null : m.error,
       ),
-    );
+    ),
+  );
+}
 
 /// Asks what kind of file to make of [m], and makes it. The name it was
 /// given, or null when cancelled.

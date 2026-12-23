@@ -640,5 +640,9 @@
   "sheetAlongBend": "Расстояние вдоль сгиба",
   "sheetStiffenerLength": "Длина каждой стороны",
   "ribbonModify3d": "Изменить в 3D",
-  "ribbonRotateAxis": "Поворот вокруг прямой"
+  "ribbonRotateAxis": "Поворот вокруг прямой",
+  "namedSizes": "Именованные размеры",
+  "namedSizesHint": "Размер может быть числом, именем или формулой, например width / 2 - 1.5. Измените его здесь, и всё, что его использует, изменится следом.",
+  "namedSizesFormula": "Размер или формула",
+  "namedSizesValue": "Значение"
 }

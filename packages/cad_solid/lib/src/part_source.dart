@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'formula.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'sheet_history.dart';
@@ -70,6 +71,7 @@ class PartSource {
   factory PartSource.solids(
     List<SolidFeature> solids, {
     (int, int)? rolled,
+    Parameters parameters = Parameters.none,
     String? id,
     CadUnits units = CadUnits.millimeters,
   }) => PartSource(
@@ -79,6 +81,7 @@ class PartSource {
     data: {
       'solids': [for (final s in solids) s.toJson()],
       if (rolled case (final solid, final count)?) 'end': [solid, count],
+      if (!parameters.isEmpty) 'parameters': parameters.toJson(),
     },
   );
 
@@ -210,6 +213,9 @@ class PartSource {
   List<SolidFeature>? get solids => kind == solidsKind
       ? [for (final s in data['solids'] as List) SolidFeature.fromJson(s)]
       : null;
+
+  /// The named sizes that formulas in it can use.
+  Parameters get parameters => Parameters.fromJson(data['parameters']);
 
   /// Which of [solids] is shown as it was after its first steps, and how many
   /// of them. Null when all are whole.

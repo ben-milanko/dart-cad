@@ -640,5 +640,9 @@
   "sheetAlongBend": "曲げに沿った距離",
   "sheetStiffenerLength": "各辺の長さ",
   "ribbonModify3d": "3D で修正",
-  "ribbonRotateAxis": "直線を軸に回転"
+  "ribbonRotateAxis": "直線を軸に回転",
+  "namedSizes": "名前付き寸法",
+  "namedSizesHint": "寸法には数値、名前、または width / 2 - 1.5 のような式を使えます。ここで変更すると、使っている箇所すべてに反映されます。",
+  "namedSizesFormula": "寸法または式",
+  "namedSizesValue": "値"
 }

@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'blend.dart';
 import 'boolean.dart';
 import 'curve.dart';
+import 'formula.dart';
 import 'frame.dart';
 import 'profile.dart';
 import 'sketch.dart';
@@ -226,6 +227,7 @@ class SolidFeature {
     this.name = '',
     this.suppressed = false,
     this.problem,
+    this.formulas = const {},
   });
 
   final SolidKind kind;
@@ -287,6 +289,10 @@ class SolidFeature {
   /// Why it no longer fits, in English, and is left out like a [suppressed]
   /// one. [fitted] sets it.
   final String? problem;
+
+  /// What some of its [numbers] are calculated from, by the names those have.
+  /// One goes when its number is changed by itself.
+  final Map<String, String> formulas;
 
   bool get _skipped => suppressed || problem != null;
 
@@ -510,6 +516,18 @@ class SolidFeature {
   /// in [plane]. Sizes stay, and sketches are mirrored with their
   /// constraints. Throws a [SolidException] when it can't be made.
   SolidFeature mirrored(MirrorPlane plane) {
+    final f = _mirrored(plane);
+    return f
+        .copyWith(
+          name: name,
+          suppressed: suppressed,
+          through: through,
+          formulas: _still(f.sizes, f.position, f.rotation, f.sections),
+        )
+        .withProblem(problem);
+  }
+
+  SolidFeature _mirrored(MirrorPlane plane) {
     final own = frame;
     if (kind.hasParts) {
       final inside = plane.within(own);
@@ -530,7 +548,13 @@ class SolidFeature {
         parts: next,
         edges: [
           for (final e in edges)
-            e._mirrored(parts.single.build(), next.single.build(), inside),
+            parts.single.isOut
+                ? EdgeMark(inside.point(e.middle), e.index, -1)
+                : e._mirrored(
+                    parts.single.build(),
+                    next.single.build(),
+                    inside,
+                  ),
         ],
       );
     }
@@ -598,6 +622,10 @@ class SolidFeature {
     SolidFeature after,
     MirrorPlane plane,
   ) {
+    // Left out, it has no faces: the place will tell which it is.
+    if (before.isOut) {
+      return _on(FaceMark(mark.part, mark.index, -1, mark.place));
+    }
     final old = before.build().faces, faces = after.build().faces;
     if (mark.index >= old.length) return _on(mark._as(lost: true));
     final was = old[mark.index];
@@ -669,6 +697,7 @@ class SolidFeature {
     name: name,
     suppressed: suppressed,
     problem: problem,
+    formulas: formulas,
   );
 
   /// Whether it is made from outlines that can be edited as a sketch.
@@ -1192,6 +1221,7 @@ class SolidFeature {
     List<EdgeMark>? edges,
     String? name,
     bool? suppressed,
+    Map<String, String>? formulas,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
@@ -1212,7 +1242,160 @@ class SolidFeature {
     name: name ?? this.name,
     suppressed: suppressed ?? this.suppressed,
     problem: problem,
+    formulas:
+        formulas ??
+        _still(
+          sizes ?? this.sizes,
+          position ?? this.position,
+          rotation ?? this.rotation,
+          sections ?? this.sections,
+        ),
   );
+
+  /// The [formulas] of numbers that stay as they are.
+  Map<String, String> _still(
+    Map<SolidSize, double> sizes,
+    CadVec3 position,
+    CadVec3 rotation,
+    List<LoftSection> sections,
+  ) {
+    if (formulas.isEmpty) return formulas;
+    final now = _numbersOf(sizes, position, rotation, sections);
+    return {
+      for (final MapEntry(:key, :value) in formulas.entries)
+        if ((numbers[key], now[key]) case (final double a, final double b)
+            when (a - b).abs() < 1e-9)
+          key: value,
+    };
+  }
+
+  static const _degree = math.pi / 180;
+
+  static const _placeNames = {
+    'x',
+    'y',
+    'z',
+    'rotationX',
+    'rotationY',
+    'rotationZ',
+  };
+
+  static Map<String, double> _numbersOf(
+    Map<SolidSize, double> sizes,
+    CadVec3 position,
+    CadVec3 rotation,
+    List<LoftSection> sections,
+  ) => {
+    for (final MapEntry(key: size, :value) in sizes.entries)
+      size.name: size.isAngle ? value / _degree : value,
+    for (final (i, s) in sections.indexed) 'section$i': s.height,
+    'x': position.x,
+    'y': position.y,
+    'z': position.z,
+    'rotationX': rotation.x / _degree,
+    'rotationY': rotation.y / _degree,
+    'rotationZ': rotation.z / _degree,
+  };
+
+  /// All that sets its size and place, as the user sees it: angles are in
+  /// degrees.
+  Map<String, double> get numbers =>
+      _numbersOf(sizes, position, rotation, sections);
+
+  /// This with another one of its [numbers].
+  SolidFeature withNumber(String name, double value) {
+    final p = position, r = rotation, angle = value * _degree;
+    return switch (name) {
+      'x' => copyWith(position: CadVec3(value, p.y, p.z)),
+      'y' => copyWith(position: CadVec3(p.x, value, p.z)),
+      'z' => copyWith(position: CadVec3(p.x, p.y, value)),
+      'rotationX' => copyWith(rotation: CadVec3(angle, r.y, r.z)),
+      'rotationY' => copyWith(rotation: CadVec3(r.x, angle, r.z)),
+      'rotationZ' => copyWith(rotation: CadVec3(r.x, r.y, angle)),
+      _ when name.startsWith('section') => copyWith(
+        sections: [
+          for (final (i, s) in sections.indexed)
+            if (name == 'section$i') (outline: s.outline, height: value) else s,
+        ],
+      ),
+      _ => () {
+        final size = SolidSize.values.byName(name);
+        return copyWith(sizes: {...sizes, size: size.isAngle ? angle : value});
+      }(),
+    };
+  }
+
+  /// This with one of its [numbers] calculated from [formula] from now on. A
+  /// plain number takes its formula away. Throws a [FormulaException] when
+  /// that can't be.
+  SolidFeature withFormula(String name, String formula, Parameters names) {
+    final next = withNumber(name, names.evaluate(formula));
+    return next.copyWith(
+      formulas: Formula.isNumber(formula)
+          ? ({...next.formulas}..remove(name))
+          : {...next.formulas, name: formula},
+    );
+  }
+
+  /// All formulas in it, also those of its sketch and its parts.
+  Iterable<String> get allFormulas => [
+    ...formulas.values,
+    ...?sketch?.formulas,
+    for (final p in parts) ...p.allFormulas,
+  ];
+
+  /// This with every number that has a formula calculated again. Those that
+  /// can't be calculated stay as they are. Throws a [SolidException] when a
+  /// sketch can't be solved. Call [fitted] on it, as after any change.
+  SolidFeature recalculated(Parameters names) {
+    var f = this;
+    for (final MapEntry(key: name, value: formula) in formulas.entries) {
+      final double value;
+      try {
+        value = names.evaluate(formula);
+      } on FormulaException {
+        continue;
+      }
+      // The face it is on says where it is.
+      final placed = face != null && !face!.lost && _placeNames.contains(name);
+      if (!placed && !sameSize(numbers[name], value)) {
+        f = f.withFormula(name, formula, names);
+      }
+    }
+    if (sketch case final old?) {
+      final Sketch now;
+      try {
+        now = old.recalculated(names);
+      } on SketchException catch (e) {
+        throw SolidException(e.message);
+      }
+      if (!identical(now, old)) f = f.withSketch(now);
+    }
+    final next = [for (final p in parts) p.recalculated(names)];
+    return next.indexed.every((e) => identical(e.$2, parts[e.$1]))
+        ? f
+        : f.copyWith(parts: next);
+  }
+
+  /// This with [change] made to every formula in it.
+  SolidFeature withFormulas(String Function(String) change) =>
+      allFormulas.isEmpty
+      ? this
+      : _with(sketch: sketch?.withFormulas(change), face: face).copyWith(
+          parts: [for (final p in parts) p.withFormulas(change)],
+          formulas: {
+            for (final MapEntry(:key, :value) in formulas.entries)
+              key: change(value),
+          },
+        );
+
+  /// This without any formula.
+  SolidFeature withoutFormulas() => allFormulas.isEmpty
+      ? this
+      : _with(sketch: sketch?.scaled(1, formulas: false), face: face).copyWith(
+          parts: [for (final p in parts) p.withoutFormulas()],
+          formulas: const {},
+        );
 
   /// This with another [problem], or none.
   SolidFeature withProblem(String? problem) => problem == this.problem
@@ -1237,6 +1420,7 @@ class SolidFeature {
           name: name,
           suppressed: suppressed,
           problem: problem,
+          formulas: formulas,
         );
 
   /// Everything needed to rebuild it, for `jsonEncode`.
@@ -1278,6 +1462,7 @@ class SolidFeature {
     if (name.isNotEmpty) 'name': name,
     if (suppressed) 'suppressed': true,
     'problem': ?problem,
+    if (formulas.isNotEmpty) 'formulas': formulas,
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1350,6 +1535,7 @@ class SolidFeature {
         name: m['name'] as String? ?? '',
         suppressed: m['suppressed'] == true,
         problem: m['problem'] as String?,
+        formulas: {...?(m['formulas'] as Map?)?.cast<String, String>()},
       );
     } on TypeError {
       throw const FormatException('The solid is damaged');
