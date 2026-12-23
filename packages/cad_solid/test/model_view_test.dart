@@ -253,6 +253,13 @@ void main() {
         ('hatch', 0),
         ('shows', 5),
         (
+          'cut',
+          [
+            [0, 0, 0],
+          ],
+        ),
+        ('text', 0),
+        (
           'shows',
           [
             {
@@ -310,6 +317,153 @@ void main() {
         ),
         isTrue,
       );
+    });
+  });
+
+  test('the edge of a hole with a pin in it is one line', () {
+    final d = _drawing(
+      [
+        PartSource.solids([_box(40, 40, 8, hole: 6)]).block('LID')!,
+        PartSource.solids([
+          SolidFeature(
+            kind: SolidKind.extrusion,
+            sizes: const {SolidSize.height: 20},
+            outline: circleLoop(10, 20, 6),
+          ),
+        ]).block('PIN')!,
+      ],
+      const [
+        CadInsert(_p, block: 'LID', position: CadVec3.zero),
+        CadInsert(_p, block: 'PIN', position: CadVec3.zero, rotation: 0),
+      ],
+    );
+    final v = projectPieces(pieces(d), ViewDirection.isoSouthEast.frame);
+    // The top of the pin and the front half of the hole.
+    final seen = v.lines[ViewLine.visible]!.whereType<CadEllipse>().toList();
+    expect(seen, hasLength(2));
+    expect(
+      seen.map((e) => e.endParam - e.startParam).reduce(math.min),
+      closeTo(math.pi, 0.2),
+    );
+  });
+
+  group('a section', () {
+    // A plate with a hole at 10, 10 and a cube beside it.
+    final d = _drawing(
+      [_plate.block('PLATE')!, _cube('CUBE')],
+      const [
+        CadInsert(_p, block: 'PLATE', position: CadVec3.zero),
+        CadInsert(_p, block: 'CUBE', position: CadVec3(50, 5)),
+      ],
+    );
+    final all = pieces(d);
+    final f = ViewDirection.front.frame;
+    double area(PartView v) => v.regions.fold(
+      0,
+      (n, r) =>
+          n +
+          loopArea(r.outer) -
+          r.holes.fold(0, (m, h) => m + loopArea(h).abs()),
+    );
+    List<double> uprights(PartView v) => {
+      for (final e in v.lines[ViewLine.visible]!)
+        if (e is CadLine && (e.start.x - e.end.x).abs() < 1e-6)
+          (e.start.x * 1e3).round() / 1e3,
+    }.toList()..sort();
+
+    test('right through', () {
+      final v = projectPieces(
+        all,
+        f,
+        path: SectionPath.through(const [
+          CadVec3(-5, 10),
+          CadVec3(70, 10),
+        ], f.z),
+      );
+      // The plate less the hole, and the cube.
+      expect(area(v), closeTo((40 - 8) * 10 + 100, 1e-3));
+      expect(v.owners.toSet(), {0, 1});
+      expect(uprights(v), [0, 6, 14, 40, 50, 60]);
+    });
+
+    test('as far as the middle', () {
+      final v = projectPieces(
+        all,
+        f,
+        path: SectionPath.through(
+          const [CadVec3(-5, 10), CadVec3(20, 10)],
+          f.z,
+          half: true,
+        ),
+      );
+      expect(area(v), closeTo((20 - 8) * 10, 1e-3));
+      expect(v.owners.toSet(), {0});
+      // No line where the cut ends.
+      expect(uprights(v), [0, 6, 14, 40, 50, 60]);
+    });
+
+    test('with a step', () {
+      final v = projectPieces(
+        all,
+        f,
+        path: SectionPath.through(const [
+          CadVec3(-5, 10),
+          CadVec3(20, 10),
+          CadVec3(20, 2),
+          CadVec3(70, 2),
+        ], f.z),
+      );
+      // The cube is behind the second half.
+      expect(area(v), closeTo((40 - 8) * 10, 1e-3));
+      expect(uprights(v), [0, 6, 14, 40, 50, 60]);
+      // From behind, it is cut away.
+      final back = ViewDirection.back.frame;
+      final other = projectPieces(
+        all,
+        back,
+        path: SectionPath.through(const [
+          CadVec3(-5, 10),
+          CadVec3(20, 10),
+          CadVec3(20, 2),
+          CadVec3(70, 2),
+        ], back.z),
+      );
+      expect(uprights(other), [-40, -14, -6, 0]);
+    });
+
+    test('with its name, and its line on another view', () {
+      final view = ModelView(
+        look: f,
+        cut: const [CadVec3(-5, 10), CadVec3(70, 10)],
+        label: 'B',
+        textHeight: 2,
+      );
+      final back = ModelView.decode(
+        view.source(CadUnits.millimeters).encode(),
+      )!;
+      expect(back.toJson(), view.toJson());
+      expect(back.copyWith(hidden: false).cut, view.cut);
+      final drawn = back.draw(all);
+      final text = drawn.whereType<CadText>().single;
+      expect(text.text, 'B-B');
+      expect(text.position, const CadVec3(30, -4));
+      final hatches = drawn.whereType<CadHatch>().toList();
+      expect(
+        hatches.first.patternLines.single.angle,
+        closeTo(math.pi / 4, 1e-9),
+      );
+      expect(
+        hatches.last.patternLines.single.angle,
+        closeTo(3 * math.pi / 4, 1e-9),
+      );
+
+      final line = view.cutLine(ViewDirection.top.frame);
+      expect(line.whereType<CadText>().map((t) => t.text), ['B', 'B']);
+      // The arrows point the way it looks, away from the viewer.
+      final [cut, arrow, _] = [...line.whereType<CadPolyline>()];
+      expect(cut.vertices.map((v) => (v.x, v.y)), [(-5, 10), (70, 10)]);
+      expect(arrow.vertices.last.y, greaterThan(arrow.vertices.first.y));
+      expect(ModelView.chain(2).pattern.first, 16);
     });
   });
 
