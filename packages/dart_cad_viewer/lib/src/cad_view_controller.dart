@@ -4045,6 +4045,30 @@ class CadViewController extends ChangeNotifier {
     d.links.isEmpty ? attachDimension(d, objectsAt(d.points)) : d,
   );
 
+  /// What to measure at [p]: the object there, or of a 2D view of 3D parts
+  /// the line, circle or arc, as it is drawn there.
+  CadEntity? measuredAt(Offset p) {
+    final e = visibleEntityAt(p);
+    if (e != null &&
+        e is! CadViewport &&
+        ViewInPlace.of(e, e is CadInsert ? drawing.block(e.block) : null) ==
+            null) {
+      return e;
+    }
+    final at = CadVec3(p.dx, p.dy);
+    return viewUnderPoints(drawing, entities, [
+          at,
+        ])?.lineAt(at, pickRadius / scale) ??
+        e;
+  }
+
+  /// [d], a new radius or diameter, with that of the part when it is on a view
+  /// of 3D parts.
+  CadDimension trueRadius(CadDimension d) {
+    final view = viewUnder(d);
+    return view == null ? d : timesLength(d, 1 / view.scale);
+  }
+
   /// [d], a new angle, marked when it is on a view of 3D parts that doesn't
   /// show their angles.
   ({CadDimension dimension, bool isTrue}) trueAngle(CadDimension d) {
