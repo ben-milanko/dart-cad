@@ -158,7 +158,7 @@ class _PartScaffoldState extends State<PartScaffold> {
             ],
           ),
         ),
-        if (hint case final text?)
+        if (widget.hint case final text?)
           PositionedDirectional(
             top: 48,
             start: 16,
@@ -232,7 +232,10 @@ class _PartScaffoldState extends State<PartScaffold> {
         ),
         body: Column(
           children: [
-            if (toolbar case final tools?) ...[tools, const Divider(height: 1)],
+            if (widget.toolbar case final tools?) ...[
+              tools,
+              const Divider(height: 1),
+            ],
             if (message != null)
               Material(
                 color: theme.colorScheme.errorContainer,
