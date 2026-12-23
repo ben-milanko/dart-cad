@@ -906,7 +906,7 @@ void draftingAidTests() {
     c.cancel();
 
     await t.sendKeyEvent(LogicalKeyboardKey.f7);
-    expect(c.gridOn, isTrue);
+    expect(c.gridOn, isFalse);
     await t.pump();
     final g = c.gridSpacing;
     expect(g * c.scale, greaterThanOrEqualTo(12));

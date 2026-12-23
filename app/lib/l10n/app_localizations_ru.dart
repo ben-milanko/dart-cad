@@ -805,9 +805,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetOpenPart => 'Открыть деталь…';
 
   @override
-  String get sheetSavePart => 'Сохранить деталь…';
-
-  @override
   String get sheetPlaceFlat => 'Вставить развёртку в чертёж';
 
   @override
@@ -1015,9 +1012,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidOpen => 'Открыть тела…';
-
-  @override
-  String get solidSave => 'Сохранить тела…';
 
   @override
   String get solidExportStep => 'Экспорт в STEP…';
@@ -1880,4 +1874,54 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Не удалось показать файл в папке.';
+
+  @override
+  String get sheetAddBend => 'Добавить сгиб';
+
+  @override
+  String sheetBend(int number) {
+    return 'Сгиб $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Расстояние от ребра';
+
+  @override
+  String get partFinishTip => 'Поместить деталь в чертёж и вернуться';
+
+  @override
+  String get partSaveFile => 'Сохранить в файл детали…';
+
+  @override
+  String get dockLeft => 'Закрепить слева';
+
+  @override
+  String get dockRight => 'Закрепить справа';
+
+  @override
+  String get dockTop => 'Закрепить сверху';
+
+  @override
+  String get dockBottom => 'Закрепить снизу';
+
+  @override
+  String get dockFloat => 'Сделать плавающей';
+
+  @override
+  String get dockCollapse => 'Свернуть';
+
+  @override
+  String get dockExpand => 'Развернуть';
+
+  @override
+  String get dockReset => 'Сбросить расположение панелей';
+
+  @override
+  String get panels => 'Панели';
+
+  @override
+  String get commandLinePanel => 'Командная строка';
+
+  @override
+  String get solidThroughAll => 'Насквозь';
 }

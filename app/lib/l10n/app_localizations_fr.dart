@@ -796,9 +796,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetOpenPart => 'Ouvrir une pièce…';
 
   @override
-  String get sheetSavePart => 'Enregistrer la pièce…';
-
-  @override
   String get sheetPlaceFlat => 'Placer le développé dans le dessin';
 
   @override
@@ -1006,9 +1003,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get solidOpen => 'Ouvrir des solides…';
-
-  @override
-  String get solidSave => 'Enregistrer les solides…';
 
   @override
   String get solidExportStep => 'Exporter en STEP…';
@@ -1867,4 +1861,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Impossible d’afficher le fichier dans son dossier.';
+
+  @override
+  String get sheetAddBend => 'Ajouter un pli';
+
+  @override
+  String sheetBend(int number) {
+    return 'Pli $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance à l\'arête';
+
+  @override
+  String get partFinishTip => 'Placer la pièce dans le dessin et revenir';
+
+  @override
+  String get partSaveFile => 'Enregistrer dans un fichier de pièce…';
+
+  @override
+  String get dockLeft => 'Ancrer à gauche';
+
+  @override
+  String get dockRight => 'Ancrer à droite';
+
+  @override
+  String get dockTop => 'Ancrer en haut';
+
+  @override
+  String get dockBottom => 'Ancrer en bas';
+
+  @override
+  String get dockFloat => 'Rendre flottant';
+
+  @override
+  String get dockCollapse => 'Réduire';
+
+  @override
+  String get dockExpand => 'Développer';
+
+  @override
+  String get dockReset => 'Réinitialiser la disposition des panneaux';
+
+  @override
+  String get panels => 'Panneaux';
+
+  @override
+  String get commandLinePanel => 'Ligne de commande';
+
+  @override
+  String get solidThroughAll => 'À travers tout';
 }
