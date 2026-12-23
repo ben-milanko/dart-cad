@@ -289,6 +289,7 @@ class PartSource {
             m.triangles,
             m.faces,
             seams: m.seams,
+            allSeams: m.allSeams,
             smoothFaces: m.smoothFaces,
           );
   }
