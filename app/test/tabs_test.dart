@@ -240,11 +240,11 @@ void main() {
 
     // Nothing is lost while the other view stays.
     await keys(t, LogicalKeyboardKey.keyW);
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Save changes?'), findsNothing);
     expect(titles(t), ['Untitled']);
     expect(controllerOf(t), same(a));
     await keys(t, LogicalKeyboardKey.keyW);
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('Save changes?'), findsOneWidget);
   });
 
   testWidgets('keys go round the tabs and close them', (t) async {
@@ -286,7 +286,7 @@ void main() {
     expect(titles(t), hasLength(4));
 
     await menu(t, 'Untitled 2', 'Close tabs to the right');
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(titles(t), ['Untitled', 'Untitled 2']);
     expect(controllerOf(t), isNot(same(last)));
@@ -295,12 +295,12 @@ void main() {
     await click(t, t.getCenter(tab('Untitled')), buttons: kMiddleMouseButton);
     await settle(t);
     expect(find.textContaining('Untitled has'), findsOneWidget);
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(titles(t), ['Untitled 2']);
 
     await menu(t, 'Untitled 2', 'Close all tabs');
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(find.text('Open drawing'), findsOneWidget);
   });
@@ -562,7 +562,7 @@ void main() {
     await settle(t);
     await t.tap(find.byTooltip('Close selected'));
     await settle(t);
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(find.text('Open drawing'), findsOneWidget);
     expect(find.byType(DocumentTabTile), findsNothing);

@@ -1959,7 +1959,7 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'पथ रेखा, चाप, वृत्त या 2D पॉलीलाइन हो सकता है।';
+      'पथ रेखा, वक्र, हेलिक्स या 2D पॉलीलाइन हो सकता है। 3D पॉलीलाइन और तिरछी रेखाएँ अभी काम नहीं करतीं।';
 
   @override
   String get promptLoftSection =>
@@ -2210,4 +2210,81 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें';
+
+  @override
+  String get noteDimAtAngle =>
+      'यह दृश्य तिरछा है, इसलिए माप शीट का है। सही माप के लिए दोनों बिंदु मॉडल के किनारों पर चुनें।';
+
+  @override
+  String get commandHelix => 'हेलिक्स';
+
+  @override
+  String get helpHelix =>
+      'हेलिक्स बनाएँ, जिसके साथ स्प्रिंग या चूड़ी स्वीप की जा सके';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'ऊपरी त्रिज्या बताएँ <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'ऊपरी व्यास बताएँ <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'हेलिक्स की ऊँचाई बताएँ <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'फेरों की संख्या बताएँ <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'हर फेरे की ऊँचाई बताएँ <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'हेलिक्स में 500 तक फेरे हो सकते हैं।';
+
+  @override
+  String get keywordTurns => 'फेरे';
+
+  @override
+  String get keywordPitch => 'पिच';
+
+  @override
+  String get keywordLeftHand => 'बायाँ';
+
+  @override
+  String get keywordRightHand => 'दायाँ';
+
+  @override
+  String get noteFitsRefuse =>
+      'बैठाई गई जगहें इसकी अनुमति नहीं देतीं, कुछ नहीं हिलाया गया';
+
+  @override
+  String get noteFitsShort =>
+      'बैठाई गई जगहों ने उसे वहाँ तक पूरा नहीं जाने दिया';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'साथ में हिले बैठाए गए पार्ट: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'जिन पार्ट की बैठाई गई जगहें हट गईं: $countString';
+  }
 }

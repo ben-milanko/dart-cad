@@ -726,6 +726,11 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           _ink,
           _ink,
         );
+    case CadGlyph.backgroundColors:
+      p
+        ..fill([3, 4, 20, 4, 20, 19, 3, 19], _ink)
+        ..fill([12, 12, 29, 12, 29, 28, 12, 28], IconInk.top)
+        ..shape([12, 12, 29, 12, 29, 28, 12, 28], _blue);
     case CadGlyph.sidePanel:
       p
         ..fill([20, 5, 29, 5, 29, 27, 20, 27], _blue, 0.4)
@@ -921,6 +926,29 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           IconInk.left,
         )
         ..oval(7, 26, 4.2, 4.2, _ink, IconInk.top);
+    case CadGlyph.helix:
+      p
+        ..path(
+          (q) => q
+            ..moveTo(6, 27)
+            ..cubicTo(14, 32, 30, 25, 25, 21)
+            ..moveTo(7, 19)
+            ..cubicTo(14, 25, 30, 18, 25, 14)
+            ..moveTo(7, 12)
+            ..cubicTo(14, 18, 30, 11, 25, 7),
+          _blue,
+        )
+        ..path(
+          (q) => q
+            ..moveTo(25, 21)
+            ..cubicTo(20, 16, 2, 14, 7, 19)
+            ..moveTo(25, 14)
+            ..cubicTo(20, 9, 2, 7, 7, 12)
+            ..moveTo(25, 7)
+            ..cubicTo(20, 3, 12, 3, 8, 5),
+          _blue,
+        )
+        ..node(6, 27);
     case CadGlyph.loft:
       p
         ..fill([4, 25, 10, 6, 22, 6, 28, 25], IconInk.left)

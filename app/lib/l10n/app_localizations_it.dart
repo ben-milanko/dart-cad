@@ -285,6 +285,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get darkBackground => 'Sfondo scuro';
 
   @override
+  String get backgroundColors => 'Colori di sfondo';
+
+  @override
+  String get colorTypedHint =>
+      'Scegli un colore o scrivine uno, come #F5F0E1 o 245,240,225. I disegni e le stampe non cambiano.';
+
+  @override
+  String get colorBlack => 'Nero';
+
+  @override
+  String get colorCream => 'Crema';
+
+  @override
   String get displayMenu => 'Visualizza';
 
   @override
@@ -1833,6 +1846,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get saveCopies => 'Salva copie';
+
+  @override
+  String get saveChangesTitle => 'Salvare le modifiche?';
+
+  @override
+  String get dontSave => 'Non salvare';
+
+  @override
+  String get saveAll => 'Salva tutto';
 
   @override
   String discardMany(int count) {

@@ -984,6 +984,12 @@ class SplineSurface extends Surface {
   CadVec3 fromChart(CadVec3 q) =>
       at(fromU + q.x / paceU, fromV + q.y / paceV).p;
 
+  /// [normal] at the point that is at [q] in the chart, which is quicker.
+  CadVec3 normalAt(CadVec3 q) {
+    final s = at(fromU + q.x / paceU, fromV + q.y / paceV);
+    return s.u.cross(s.v).normalized();
+  }
+
   @override
   SplineSurface moved(Frame3 m) =>
       SplineSurface(degreeU, knotsU, degreeV, knotsV, [

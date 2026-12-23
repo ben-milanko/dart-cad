@@ -1893,7 +1893,7 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptSweepPath => '选择扫掠路径';
 
   @override
-  String get notePathUnsupported => '路径可以是直线、圆弧、圆或二维多段线。';
+  String get notePathUnsupported => '路径可以是直线、曲线、螺旋或二维多段线。三维多段线和倾斜的直线暂不支持。';
 
   @override
   String get promptLoftSection => '从下到上选择闭合轮廓（完成后按 Enter）';
@@ -2124,6 +2124,79 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
+
+  @override
+  String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
+
+  @override
+  String get commandHelix => '螺旋';
+
+  @override
+  String get helpHelix => '绘制螺旋线,以便沿其扫掠弹簧或螺纹';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '指定顶部半径 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '指定顶部直径 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '指定螺旋高度 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '指定圈数 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '指定每圈高度 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '螺旋最多可有 500 圈。';
+
+  @override
+  String get keywordTurns => '圈数';
+
+  @override
+  String get keywordPitch => '螺距';
+
+  @override
+  String get keywordLeftHand => '左旋';
+
+  @override
+  String get keywordRightHand => '右旋';
+
+  @override
+  String get noteFitsRefuse => '配合关系不允许，未移动任何对象';
+
+  @override
+  String get noteFitsShort => '配合关系使其无法完全到达该处';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一起移动的配合零件：$countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '失去配合关系的零件：$countString';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4011,7 +4084,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptSweepPath => '選取掃掠路徑';
 
   @override
-  String get notePathUnsupported => '路徑可以是線、弧、圓或 2D 聚合線。';
+  String get notePathUnsupported => '路徑可以是線、曲線、螺旋或 2D 聚合線。3D 聚合線和傾斜的線尚不支援。';
 
   @override
   String get promptLoftSection => '由下往上選取封閉輪廓（完成後按 Enter）';
@@ -4242,4 +4315,77 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
+
+  @override
+  String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';
+
+  @override
+  String get commandHelix => '螺旋';
+
+  @override
+  String get helpHelix => '繪製螺旋線,以便沿其掃掠彈簧或螺紋';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '指定頂部半徑 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '指定頂部直徑 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '指定螺旋高度 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '指定圈數 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '指定每圈高度 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '螺旋最多可有 500 圈。';
+
+  @override
+  String get keywordTurns => '圈數';
+
+  @override
+  String get keywordPitch => '螺距';
+
+  @override
+  String get keywordLeftHand => '左旋';
+
+  @override
+  String get keywordRightHand => '右旋';
+
+  @override
+  String get noteFitsRefuse => '配合關係不允許，未移動任何物件';
+
+  @override
+  String get noteFitsShort => '配合關係使其無法完全到達該處';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一起移動的配合零件：$countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '失去配合關係的零件：$countString';
+  }
 }

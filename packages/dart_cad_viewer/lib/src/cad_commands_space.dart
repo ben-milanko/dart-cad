@@ -279,6 +279,9 @@ class SpinCommand extends _SpaceCommand {
   }
 
   @override
+  bool get carries => !_copy;
+
+  @override
   CadMatrix? previewMatrix(Offset cursor) {
     if (_ask != _SpinAsk.angle || _start == null) return null;
     final a = _angleTo(_cursor(cursor));

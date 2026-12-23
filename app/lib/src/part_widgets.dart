@@ -14,13 +14,15 @@ import 'property_grid.dart';
 import 'shortcuts.dart';
 import 'view_styles.dart';
 
-/// Asks before dropping an unsaved part. True to go ahead.
-Future<bool> askDiscard(BuildContext context) async {
+/// Asks before dropping an unsaved part, of the drawing [name] if given. True
+/// to go ahead.
+Future<bool> askDiscard(BuildContext context, [String? name]) async {
   final l = appL10n(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => CadAlertDialog(
       title: Text(l.discardTitle),
+      content: name == null ? null : Text(l.discardBody(name)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),

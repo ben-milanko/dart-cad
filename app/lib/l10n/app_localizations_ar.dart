@@ -294,6 +294,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get darkBackground => 'خلفية داكنة';
 
   @override
+  String get backgroundColors => 'ألوان الخلفية';
+
+  @override
+  String get colorTypedHint =>
+      'اختر لونًا أو اكتب لونًا مثل ‎#F5F0E1 أو 245,240,225. لا تتغير الرسومات ولا المطبوعات.';
+
+  @override
+  String get colorBlack => 'أسود';
+
+  @override
+  String get colorCream => 'كريمي';
+
+  @override
   String get displayMenu => 'العرض';
 
   @override
@@ -1858,6 +1871,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveCopies => 'حفظ نسخ';
+
+  @override
+  String get saveChangesTitle => 'هل تريد حفظ التغييرات؟';
+
+  @override
+  String get dontSave => 'عدم الحفظ';
+
+  @override
+  String get saveAll => 'حفظ الكل';
 
   @override
   String discardMany(int count) {

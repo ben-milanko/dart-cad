@@ -109,28 +109,9 @@ class ScanAlignCommand extends CadCommand with _WorksOnScans {
 
   /// Puts [insert] where [motion] takes it.
   void _move(CadInsert insert, Frame3 motion) {
-    final Frame3(:x, :y, :z, :origin) = motion;
     c.session.change(
       c.entities,
-      replace: {
-        insert: transformEntity(
-          insert,
-          CadMatrix(
-            x.x,
-            y.x,
-            z.x,
-            origin.x, //
-            x.y,
-            y.y,
-            z.y,
-            origin.y,
-            x.z,
-            y.z,
-            z.z,
-            origin.z,
-          ),
-        ),
-      },
+      replace: {insert: transformEntity(insert, motion.matrix)},
       label: commandLabel(name, s),
     );
   }
