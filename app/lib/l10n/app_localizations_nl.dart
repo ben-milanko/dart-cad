@@ -1158,7 +1158,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.';
+      'Een persvorm, ventilatiesleuf of ril zit te dicht bij een rand, een zetting, een gat of een andere.';
 
   @override
   String get paperPortrait => 'Staand';
@@ -2197,6 +2197,35 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Standaard herstellen';
+
+  @override
+  String get theme => 'Thema';
+
+  @override
+  String get themeLight => 'Licht';
+
+  @override
+  String get themeDark => 'Donker';
+
+  @override
+  String get sheetAddBead => 'Ril';
+
+  @override
+  String sheetBead(int number) {
+    return 'Ril $number';
+  }
+
+  @override
+  String get sheetSection => 'Dwarsdoorsnede';
+
+  @override
+  String get sheetSectionRound => 'Rond';
+
+  @override
+  String get sheetSectionFlat => 'Vlakke bodem';
+
+  @override
+  String get sheetSectionV => 'V-vormig';
 
   @override
   String get history3d => 'Onderdelen en geschiedenis';

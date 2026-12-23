@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:dartcad/l10n/app_localizations_en.dart';
+import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/ribbon_choices.dart';
 import 'package:dartcad/src/ribbon_layout.dart';
@@ -9,8 +10,6 @@ import 'package:dartcad/src/tools.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'support.dart';
 
@@ -32,7 +31,7 @@ Finder _inDialog(Finder f) =>
 
 void main() {
   test('tabs, groups and buttons move', () {
-    final c = RibbonChoices();
+    final c = RibbonChoices(Preferences.memory());
     final draw = _commands(c.tabs[0].groups[0]);
     // Within a group, both ways.
     expect(c.step(_at(0, 0, 0), 1), _at(0, 0, 1));
@@ -58,7 +57,7 @@ void main() {
   });
 
   test('dropped before its own kind, or at the end of what holds it', () {
-    final c = RibbonChoices();
+    final c = RibbonChoices(Preferences.memory());
     expect(c.drop(_at(0, 0, 0), _at(0, 0, 3)), _at(0, 0, 2));
     expect(_commands(c.tabs[0].groups[0]).take(4), [
       'PLINE',
@@ -80,7 +79,7 @@ void main() {
   });
 
   test('one tab always shows', () {
-    final c = RibbonChoices();
+    final c = RibbonChoices(Preferences.memory());
     for (var i = 0; i < c.tabs.length; i++) {
       c.remove(_at(i));
     }
@@ -93,7 +92,7 @@ void main() {
 
   test('what is saved comes back', () {
     final l = AppLocalizationsEn();
-    final c = RibbonChoices();
+    final c = RibbonChoices(Preferences.memory());
     final own = c.addTab('Mine', after: 0);
     final group = c.addGroup('Often', own);
     c.addTool('LINE', group);
@@ -113,7 +112,7 @@ void main() {
   });
 
   test('tools and tabs added since turn up, removed ones stay away', () {
-    final c = RibbonChoices()..remove(_at(0, 0, 1));
+    final c = RibbonChoices(Preferences.memory())..remove(_at(0, 0, 1));
     final json = _saved(c);
     (json['known'] as List).removeWhere((n) => n == 'ARC' || n == 'RAY');
     for (final t in json['tabs'] as List) {
@@ -172,10 +171,8 @@ void main() {
   });
 
   testWidgets('arranged in the dialog, and kept', (t) async {
-    final prefs = InMemorySharedPreferencesAsync.empty();
-    SharedPreferencesAsyncPlatform.instance = prefs;
-    addTearDown(() => SharedPreferencesAsyncPlatform.instance = null);
-    await newDrawing(t);
+    final preferences = Preferences.memory();
+    await newDrawing(t, preferences: preferences);
     await t.tap(find.byTooltip('Customize the ribbon'));
     await settle(t);
     await t.tap(find.byTooltip('New tab'));
@@ -213,7 +210,7 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
 
     await t.pumpWidget(const SizedBox());
-    await newDrawing(t);
+    await newDrawing(t, preferences: preferences);
     // The tab in front last.
     expect(_inRibbon(find.text('Add\nflange')), findsOne);
 

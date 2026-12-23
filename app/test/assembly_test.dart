@@ -52,6 +52,8 @@ Future<(CadViewController, AssemblyModel)> open(WidgetTester t) async {
   );
   await settle(t);
   await t.pump();
+  // This window has no height for the tree of parts as well.
+  c.runCommand('3DHISTORY');
   c.runCommand('3DO');
   await settle(t);
   await t.tap(find.text('Assembly'));

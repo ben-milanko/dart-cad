@@ -1141,7 +1141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetDeleteForm => '删除';
 
   @override
-  String get sheetProblemFormNoRoom => '冲压或百叶窗离边缘、折弯、孔或另一个特征太近。';
+  String get sheetProblemFormNoRoom => '冲压、百叶窗或压筋离边缘、折弯、孔或另一个特征太近。';
 
   @override
   String get paperPortrait => '纵向';
@@ -2136,6 +2136,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ribbonReset => '恢复标准设置';
+
+  @override
+  String get theme => '主题';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get sheetAddBead => '压筋';
+
+  @override
+  String sheetBead(int number) {
+    return '压筋 $number';
+  }
+
+  @override
+  String get sheetSection => '横截面';
+
+  @override
+  String get sheetSectionRound => '圆形';
+
+  @override
+  String get sheetSectionFlat => '平底';
+
+  @override
+  String get sheetSectionV => 'V 形';
 
   @override
   String get history3d => '零件与历史';
@@ -3292,7 +3321,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetDeleteForm => '刪除';
 
   @override
-  String get sheetProblemFormNoRoom => '沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。';
+  String get sheetProblemFormNoRoom => '沖壓、百葉窗或壓筋離邊緣、折彎、孔或另一個特徵太近。';
 
   @override
   String get paperPortrait => '直向';
@@ -4287,6 +4316,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ribbonReset => '還原為標準';
+
+  @override
+  String get theme => '主題';
+
+  @override
+  String get themeLight => '淺色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get sheetAddBead => '壓筋';
+
+  @override
+  String sheetBead(int number) {
+    return '壓筋 $number';
+  }
+
+  @override
+  String get sheetSection => '橫截面';
+
+  @override
+  String get sheetSectionRound => '圓形';
+
+  @override
+  String get sheetSectionFlat => '平底';
+
+  @override
+  String get sheetSectionV => 'V 形';
 
   @override
   String get history3d => '零件與歷程';

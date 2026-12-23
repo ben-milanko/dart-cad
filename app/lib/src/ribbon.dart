@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_l10n.dart';
 import 'cad_icons.dart';
+import 'preferences.dart';
 import 'ribbon_choices.dart';
 import 'ribbon_dialog.dart';
 import 'ribbon_layout.dart';
@@ -50,19 +50,20 @@ class Ribbon extends StatefulWidget {
 class _RibbonState extends State<Ribbon> {
   static const _key = 'ribbonCollapsed', _tabKey = 'ribbonTab';
 
+  late final _preferences = Preferences.of(context);
+
   /// The id of the tab in front.
-  String _tab = ribbonTabs.first.id;
-  final _choices = RibbonChoices();
+  late String _tab = _preferences.get(_tabKey) ?? ribbonTabs.first.id;
+  late final _choices = RibbonChoices(_preferences);
   final _menu = GlobalKey<CadContextMenuState>();
-  bool _collapsed = false;
+  late bool _collapsed = _preferences.get(_key) ?? false;
   final _peek = MenuController();
   (RibbonTab, DateTime)? _tapped;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    _choices.load();
+    _choices; // What is around it can't be looked up later.
   }
 
   @override
@@ -71,39 +72,16 @@ class _RibbonState extends State<Ribbon> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    try {
-      final prefs = SharedPreferencesAsync();
-      final v = await prefs.getBool(_key);
-      final tab = await prefs.getString(_tabKey);
-      if (!mounted) return;
-      setState(() {
-        _collapsed = v ?? _collapsed;
-        _tab = tab ?? _tab;
-      });
-    } catch (_) {
-      // Open, then.
-    }
-  }
-
   /// Brings the tab with this [id] to the front, also the next time.
-  Future<void> _show(String id) async {
+  void _show(String id) {
     setState(() => _tab = id);
-    try {
-      await SharedPreferencesAsync().setString(_tabKey, id);
-    } catch (_) {
-      // Only for this time, then.
-    }
+    _preferences.set(_tabKey, id);
   }
 
-  Future<void> _collapse(bool v) async {
+  void _collapse(bool v) {
     _peek.close();
     setState(() => _collapsed = v);
-    try {
-      await SharedPreferencesAsync().setBool(_key, v);
-    } catch (_) {
-      // Only for this time, then.
-    }
+    _preferences.set(_key, v);
   }
 
   /// Shows [t], under the tabs for the moment if the ribbon is folded away. A
@@ -773,6 +751,7 @@ class _More extends StatelessWidget {
       for (final command in [item.command, ...item.more])
         ToolMenuItem(
           _toolOf(command),
+          on: tools.actions[command]?.on ?? false,
           onPressed: tools.enabled(command) ? () => tools.run(command) : null,
         ),
     ],
@@ -786,9 +765,17 @@ class _More extends StatelessWidget {
 
 /// A tool in a menu: its icon, name and short command.
 class ToolMenuItem extends StatelessWidget {
-  const ToolMenuItem(this.tool, {super.key, required this.onPressed});
+  const ToolMenuItem(
+    this.tool, {
+    super.key,
+    this.on = false,
+    required this.onPressed,
+  });
 
   final AppTool tool;
+
+  /// Ticked.
+  final bool on;
   final VoidCallback? onPressed;
 
   @override
@@ -797,13 +784,15 @@ class ToolMenuItem extends StatelessWidget {
       opacity: onPressed == null ? 0.38 : 1,
       child: tool.iconWidget(),
     ),
-    trailingIcon: Text(
-      tool.alias,
-      style: TextStyle(
-        fontSize: CadDensity.of(context).smallText,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-    ),
+    trailingIcon: on
+        ? const Icon(Icons.check, size: 16)
+        : Text(
+            tool.alias,
+            style: TextStyle(
+              fontSize: CadDensity.of(context).smallText,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
     onPressed: onPressed,
     child: Text(tool.labelIn(context)),
   );

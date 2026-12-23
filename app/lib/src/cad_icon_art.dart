@@ -623,6 +623,27 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([13, 13, 28, 13, 28, 30, 13, 30], IconInk.top)
         ..shape([13, 13, 28, 13, 28, 30, 13, 30], _blue);
 
+    case CadGlyph.copyBase:
+      p
+        ..shape([5, 4, 19, 4, 19, 21, 5, 21])
+        ..fill([12, 11, 27, 11, 27, 29, 12, 29], IconInk.top)
+        ..shape([12, 11, 27, 11, 27, 29, 12, 29], _blue)
+        ..node(12, 29);
+    case CadGlyph.pasteOriginal:
+      p
+        ..line([4, 3, 4, 28, 29, 28])
+        ..fill([13, 5, 27, 5, 27, 20, 13, 20], IconInk.top)
+        ..shape([13, 5, 27, 5, 27, 20, 13, 20], _blue)
+        ..dashes(13, 20, 4, 28, _orange)
+        ..node(13, 20);
+    case CadGlyph.tracePhoto:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27])
+        ..fill([8, 22, 8, 14, 15, 14, 15, 10, 24, 10, 24, 22], IconInk.top)
+        ..shape([8, 22, 8, 14, 15, 14, 15, 10, 24, 10, 24, 22], _blue)
+        ..node(8, 22)
+        ..node(24, 10);
+
     // --- getting around, and what is shown ---
     case CadGlyph.select:
       _cursor(p, 8, 3, 1);
@@ -697,6 +718,34 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([20, 5, 29, 5, 29, 27, 20, 27], _blue, 0.4)
         ..shape([3, 5, 29, 5, 29, 27, 3, 27])
         ..line([20, 5, 20, 27]);
+    case CadGlyph.properties:
+      p
+        ..fill([5, 3, 27, 3, 27, 10, 5, 10], _blue, 0.4)
+        ..shape([5, 3, 27, 3, 27, 29, 5, 29])
+        ..line([5, 10, 27, 10])
+        ..line([9, 16, 14, 16], _soft)
+        ..line([17, 16, 23, 16], _blue)
+        ..line([9, 23, 14, 23], _soft)
+        ..line([17, 23, 23, 23], _blue);
+    case CadGlyph.layerPanel:
+      p.shape([3, 3, 29, 3, 29, 29, 3, 29]);
+      for (final y in p.big ? [9.0, 16.0, 23.0] : [11.0, 21.0]) {
+        p
+          ..disc(9, y, 2.5, y < 16 ? _orange : _soft)
+          ..line([15, y, 25, y], _blue, 3);
+      }
+    case CadGlyph.commandLine:
+      p
+        ..fill([3, 19, 29, 19, 29, 27, 3, 27], _blue, 0.3)
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27])
+        ..line([8, 14, 12, 18, 8, 22], _orange)
+        ..line([16, 22, 24, 22], _blue);
+    case CadGlyph.resetPanels:
+      p
+        ..fill([22, 5, 29, 5, 29, 27, 22, 27], _blue, 0.4)
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27])
+        ..line([22, 5, 22, 27])
+        ..arc(12.5, 16, 5.5, 200, 270, _orange, 7);
 
     // --- seen from ---
     case CadGlyph.orbit:
@@ -1037,6 +1086,19 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           IconInk.right,
         );
       }
+    case CadGlyph.bead:
+      _plate(p);
+      p.path(
+        (q) => q
+          ..moveTo(9, 15)
+          ..lineTo(20, 20.5)
+          ..arcToPoint(const .new(23, 17), radius: const .circular(2.6))
+          ..lineTo(12, 11.5)
+          ..arcToPoint(const .new(9, 15), radius: const .circular(2.6)),
+        _blue,
+        IconInk.right,
+      );
+      if (p.big) p.line([11.5, 13.5, 20.5, 18], _blue);
     case CadGlyph.unbend:
       p
         ..line([4, 5, 4, 14, 13, 14], _soft)

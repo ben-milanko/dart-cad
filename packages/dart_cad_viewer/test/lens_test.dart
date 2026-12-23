@@ -1,5 +1,7 @@
 // Drawing, snapping, selecting and grips while the drawing is turned in
 // space.
+import 'dart:math' as math;
+
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show OrbitCamera;
@@ -346,5 +348,78 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(c.selection, [flat]);
     expect(menuAt, at);
+  });
+
+  testWidgets('a round edge of a part snaps to its middle', (t) async {
+    CadVec3 rim(int k) => CadVec3(
+      50 + 20 * math.cos(math.pi * k / 16),
+      50 + 20 * math.sin(math.pi * k / 16),
+      30,
+    );
+    final disc = CadBlock(
+      'D',
+      basePoint: CadVec3.zero,
+      entities: [
+        for (var k = 0; k < 32; k++)
+          CadFace(
+            _p,
+            corners: [
+              const CadVec3(50, 50, 30),
+              rim(k),
+              rim(k + 1),
+              rim(k + 1),
+            ],
+            hiddenEdges: 13,
+          ),
+      ],
+    );
+    scene = CadSceneController(
+      CadViewController(
+        CadDrawing(
+          blocks: {'D': disc},
+          modelSpace: const [CadInsert(_p, block: 'D', position: CadVec3.zero)],
+        ),
+      ),
+    );
+    await _show(t);
+    scene.fit(CadSceneController.southWest);
+    c.zoomBy(0.6);
+    await _show(t);
+    c.runCommand('LINE');
+    final middle = _at(50, 50, 30);
+    // On the edge, at the end of one of its pieces.
+    c.hover(scene.project(rim(3)));
+    var p = c.pointer.value!;
+    expect(p.snapMode, CadOsnapMode.center);
+    expect((p.snap! - const Offset(50, 50)).distance, lessThan(1e-6));
+    expect(p.height, closeTo(30, 1e-6));
+    expect((p.mark! - middle).distance, lessThan(1e-6));
+    // From there to near its middle.
+    c.hover(middle + const Offset(4, 3));
+    p = c.pointer.value!;
+    expect(p.snapMode, CadOsnapMode.center);
+    c.hover(middle + const Offset(30, 0));
+    expect(c.pointer.value!.snap, isNull);
+    // A mark stays on its middle when the wheel zooms.
+    final edge = scene.project(rim(3));
+    c.hover(edge);
+    final origin = t.getTopLeft(find.byType(CadView));
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: origin + edge,
+        scrollDelta: const Offset(0, -100),
+      ),
+    );
+    await t.pump();
+    p = c.pointer.value!;
+    expect(p.snapMode, CadOsnapMode.center);
+    expect((p.mark! - _at(50, 50, 30)).distance, lessThan(1e-6));
+    expect((p.mark! - middle).distance, greaterThan(5));
+    // Not when that is switched off.
+    c.osnapModes = {...c.osnapModes}..remove(CadOsnapMode.center);
+    c.hover(scene.project(rim(3)));
+    expect(c.pointer.value!.snap, isNull);
+    c.hover(middle + const Offset(4, 3));
+    expect(c.pointer.value!.snap, isNull);
   });
 }

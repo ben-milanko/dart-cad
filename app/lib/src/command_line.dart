@@ -9,13 +9,22 @@ import '../l10n/app_l10n.dart';
 /// options, and an input that takes command names, coordinates and
 /// values. Typing on the drawing lands here (see [CommandLineState.type]).
 class CommandLine extends StatefulWidget {
-  const CommandLine({super.key, required this.controller, this.onDone});
+  const CommandLine({
+    super.key,
+    required this.controller,
+    this.onDone,
+    this.onHistory,
+  });
 
   final CadViewController controller;
 
   /// Called after input is submitted, so the host can give focus back to
   /// the drawing.
   final VoidCallback? onDone;
+
+  /// Shows more or less of the history (F2) when the height comes from
+  /// outside. Without it that is done here.
+  final VoidCallback? onHistory;
 
   @override
   State<CommandLine> createState() => CommandLineState();
@@ -28,7 +37,9 @@ class CommandLineState extends State<CommandLine> {
   /// Shows more of the history than the last line (F2, or a click on it).
   bool _expanded = false;
 
-  void _toggleHistory() => setState(() => _expanded = !_expanded);
+  void _toggleHistory() => widget.onHistory != null
+      ? widget.onHistory!()
+      : setState(() => _expanded = !_expanded);
 
   CadViewController get _c => widget.controller;
 
@@ -175,11 +186,15 @@ class CommandLineState extends State<CommandLine> {
           final sugg = _suggestions(_text.text);
           final side = EdgeInsets.symmetric(horizontal: sizes.padding);
           final lines = SelectionArea(
-            child: ListView(
-              reverse: true, // starts at the newest
-              shrinkWrap: true,
-              padding: side.copyWith(top: 3, bottom: 3),
-              children: [for (final h in hist.reversed) Text(h, style: mono)],
+            // Inside, as a selection has a menu of its own.
+            child: CadContextMenu(
+              items: _historyItems,
+              child: ListView(
+                reverse: true, // starts at the newest
+                shrinkWrap: true,
+                padding: side.copyWith(top: 3, bottom: 3),
+                children: [for (final h in hist.reversed) Text(h, style: mono)],
+              ),
             ),
           );
           return LayoutBuilder(

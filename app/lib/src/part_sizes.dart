@@ -177,6 +177,37 @@ List<_ShapeSize> _shapeSizes(
       (f, v) => f.copyWith(cornerRadius: v),
     ),
   ]),
+  FormShape(:final SheetBead form) => _press<SheetBead>(l, part, form, [
+    if (form.straight case final s?) ...[
+      ('X', s.x, (f, v) => f.place(x: v)),
+      ('Y', s.y, (f, v) => f.place(y: v)),
+      (
+        l.propRotation,
+        s.rotation / _degree,
+        (f, v) => f.place(rotation: v * _degree),
+      ),
+      (l.propLength, s.length, (f, v) => f.place(length: v)),
+    ],
+    (l.sheetWidth, form.width, (f, v) => f.place(width: v)),
+    (l.sheetDepth, form.depth, (f, v) => f.copyWith(depth: v)),
+    if (form.section == BeadSection.flat)
+      (
+        l.propAngle,
+        form.angle / _degree,
+        (f, v) => f.copyWith(angle: v * _degree),
+      ),
+    (
+      l.sheetBendRadius,
+      form.radius ?? part.radius,
+      (f, v) => f.copyWith(radius: v),
+    ),
+    if (form.path.length > 2)
+      (
+        l.sheetCornerRadius,
+        form.cornerRadius,
+        (f, v) => f.copyWith(cornerRadius: v),
+      ),
+  ]),
   // Its solid has more than one kind of size: see [HistoryTree].
   CutShape() || BaseShape() || UnfoldShape() || OtherShape() => const [],
 };

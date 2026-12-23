@@ -145,7 +145,7 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('home.clipboard', (l) => l.ribbonClipboard, [
       _large('_paste'),
-      ..._small('_cut _copy'),
+      ..._small('_cut _copy COPYBASE PASTEORIG'),
     ]),
   ]),
   RibbonTab('insert', (l) => l.ribbonInsert, [
@@ -161,6 +161,7 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('insert.import', (l) => l.importButton, [
       _large('PDFIMPORT'),
+      _large('PHOTOTRACE'),
       _large('_fonts'),
     ]),
   ]),
@@ -233,7 +234,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('sheet.cutouts', (l) => l.ribbonCutouts, [
       _large('SMHOLE'),
       _large('SMCUTOUT'),
-      ..._small('SMSTAMP SMSTAMPRECT SMLOUVRE'),
+      ..._small('SMSTAMP SMSTAMPRECT SMLOUVRE SMBEAD'),
     ]),
     RibbonGroup('sheet.output', (l) => l.ribbonOutput, [
       _large('SMFLAT'),
@@ -265,11 +266,19 @@ final List<RibbonTab> ribbonTabs = [
       _large('VSSHADEDEDGES'),
       ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY'),
     ]),
-    RibbonGroup(
-      'view.display',
-      (l) => l.displayMenu,
-      _small('_lineweights _dark _panel 3DHISTORY'),
-    ),
+    RibbonGroup('view.display', (l) => l.displayMenu, [
+      ..._small('_lineweights _dark'),
+      const RibbonItem(
+        '_panel',
+        more: [
+          '_properties',
+          '_layers',
+          '3DHISTORY',
+          '_commandLine',
+          '_resetPanels',
+        ],
+      ),
+    ]),
   ]),
   RibbonTab('output', (l) => l.ribbonOutput, [
     RibbonGroup('output.print', (l) => l.printTitle, [

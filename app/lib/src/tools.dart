@@ -228,6 +228,14 @@ final _all = <AppTool>[
     label: (l) => l.undoPaste,
     shortcut: LogicalKeyboardKey.keyV,
   ),
+  const AppTool('COPYBASE', CadGlyph.copyBase),
+  const AppTool('PASTEORIG', CadGlyph.pasteOriginal),
+  AppTool(
+    'PHOTOTRACE',
+    CadGlyph.tracePhoto,
+    alias: 'PT',
+    label: (l) => l.photoTitle,
+  ),
 
   // Inquiry.
   AppTool('_measure', CadGlyph.measure, label: (l) => l.toolMeasure),
@@ -315,6 +323,14 @@ final _all = <AppTool>[
     label: (l) => l.propertiesAndLayers,
     shortcut: LogicalKeyboardKey.keyL,
   ),
+  AppTool('_properties', CadGlyph.properties, label: (l) => l.propertiesTab),
+  AppTool('_layers', CadGlyph.layerPanel, label: (l) => l.layersTab),
+  AppTool(
+    '_commandLine',
+    CadGlyph.commandLine,
+    label: (l) => l.commandLinePanel,
+  ),
+  AppTool('_resetPanels', CadGlyph.resetPanels, label: (l) => l.dockReset),
 
   AppTool('3DHISTORY', CadGlyph.historyTree, label: (l) => l.history3d),
 
@@ -434,6 +450,7 @@ final _all = <AppTool>[
     label: (l) => l.sheetRectangularStamp,
   ),
   AppTool('SMLOUVRE', CadGlyph.louvre, label: (l) => l.sheetAddLouvre),
+  AppTool('SMBEAD', CadGlyph.bead, label: (l) => l.sheetAddBead),
   AppTool('SMFLAT', CadGlyph.placeFlat, label: (l) => l.sheetFlatPattern),
   AppTool(
     'SMDRAWING',

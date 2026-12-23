@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import 'device_fonts.dart';
 import 'filter_dropdown.dart';
+import 'preferences.dart';
 import 'scale_field.dart';
 
 /// What goes in a PDF and how it looks.
@@ -174,10 +175,36 @@ class _PdfDialogState extends State<_PdfDialog> {
   late final Set<CadSpace> _chosen = widget.current is CadLayoutSpace
       ? {...widget.spaces.whereType<CadLayoutSpace>()}
       : {const CadModelSpace()};
-  String? _paper;
-  CadPdfColors _colors = CadPdfColors.color;
+  // Chosen last time.
+  late final _preferences = Preferences.of(context);
+  late String? _paper = switch (_preferences.get<String>('pdfPaper')) {
+    final name? when pdfPapers.containsKey(name) => name,
+    _ => null,
+  };
+  late CadPdfColors _colors =
+      _preferences.getEnum('pdfColors', CadPdfColors.values) ??
+      CadPdfColors.color;
   final _scale = TextEditingController();
   bool _onlyView = false;
+
+  void _done() {
+    _preferences
+      ..set('pdfPaper', _paper)
+      ..setEnum('pdfColors', _colors);
+    Navigator.pop(
+      context,
+      PdfChoices(
+        [
+          for (final s in widget.spaces)
+            if (_chosen.contains(s)) s,
+        ],
+        paper: pdfPapers[_paper],
+        colors: _colors,
+        scale: _model ? scaleOf(_scale.text) : null,
+        area: _model && _onlyView ? widget.view : null,
+      ),
+    );
+  }
 
   bool get _model => _chosen.contains(const CadModelSpace());
 
@@ -295,19 +322,7 @@ class _PdfDialogState extends State<_PdfDialog> {
                       _scale.text.isNotEmpty &&
                       scaleOf(_scale.text) == null
               ? null
-              : () => Navigator.pop(
-                  context,
-                  PdfChoices(
-                    [
-                      for (final s in widget.spaces)
-                        if (_chosen.contains(s)) s,
-                    ],
-                    paper: pdfPapers[_paper],
-                    colors: _colors,
-                    scale: _model ? scaleOf(_scale.text) : null,
-                    area: _model && _onlyView ? widget.view : null,
-                  ),
-                ),
+              : _done,
           child: Text(widget.printing ? l.printPreview : l.exportButton),
         ),
       ],
