@@ -431,5 +431,7 @@
   "sheetProfile": "Profiel",
   "sheetEditProfile": "Profiel bewerken",
   "sheetProfileFlip": "Plaat aan de andere kant van de lijn",
-  "sheetProfileDrives": "Het profiel bepaalt de lengte en de buiging."
+  "sheetProfileDrives": "Het profiel bepaalt de lengte en de buiging.",
+  "editPart": "Onderdeel bewerken",
+  "turnOffLayer": "Uitschakelen"
 }

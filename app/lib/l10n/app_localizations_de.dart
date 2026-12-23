@@ -1548,4 +1548,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Das Profil bestimmt Länge und Biegung.';
+
+  @override
+  String get editPart => 'Teil bearbeiten';
+
+  @override
+  String get turnOffLayer => 'Ausschalten';
 }

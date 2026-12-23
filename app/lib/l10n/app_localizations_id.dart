@@ -1535,4 +1535,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Profil menentukan panjang dan tekukannya.';
+
+  @override
+  String get editPart => 'Edit komponen';
+
+  @override
+  String get turnOffLayer => 'Matikan';
 }

@@ -431,5 +431,7 @@
   "sheetProfile": "轮廓线",
   "sheetEditProfile": "编辑轮廓线",
   "sheetProfileFlip": "板材在线的另一侧",
-  "sheetProfileDrives": "其长度和折弯由轮廓线决定。"
+  "sheetProfileDrives": "其长度和折弯由轮廓线决定。",
+  "editPart": "编辑零件",
+  "turnOffLayer": "关闭"
 }

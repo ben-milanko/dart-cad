@@ -1507,6 +1507,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => '其长度和折弯由轮廓线决定。';
+
+  @override
+  String get editPart => '编辑零件';
+
+  @override
+  String get turnOffLayer => '关闭';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3008,4 +3014,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProfileDrives => '其長度和折彎由輪廓線決定。';
+
+  @override
+  String get editPart => '編輯零件';
+
+  @override
+  String get turnOffLayer => '關閉';
 }

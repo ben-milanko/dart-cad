@@ -431,5 +431,7 @@
   "sheetProfile": "Профиль",
   "sheetEditProfile": "Изменить профиль",
   "sheetProfileFlip": "Лист с другой стороны линии",
-  "sheetProfileDrives": "Длину и сгиб задаёт профиль."
+  "sheetProfileDrives": "Длину и сгиб задаёт профиль.",
+  "editPart": "Редактировать деталь",
+  "turnOffLayer": "Отключить"
 }

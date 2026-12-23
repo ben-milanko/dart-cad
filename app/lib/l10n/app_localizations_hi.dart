@@ -1541,4 +1541,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।';
+
+  @override
+  String get editPart => 'पुर्ज़ा संपादित करें';
+
+  @override
+  String get turnOffLayer => 'बंद करें';
 }

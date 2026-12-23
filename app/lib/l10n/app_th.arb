@@ -431,5 +431,7 @@
   "sheetProfile": "โพรไฟล์",
   "sheetEditProfile": "แก้ไขโพรไฟล์",
   "sheetProfileFlip": "แผ่นอยู่อีกด้านของเส้น",
-  "sheetProfileDrives": "โพรไฟล์กำหนดความยาวและการพับ"
+  "sheetProfileDrives": "โพรไฟล์กำหนดความยาวและการพับ",
+  "editPart": "แก้ไขชิ้นงาน",
+  "turnOffLayer": "ปิด"
 }

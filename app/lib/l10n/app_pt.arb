@@ -431,5 +431,7 @@
   "sheetProfile": "Perfil",
   "sheetEditProfile": "Editar perfil",
   "sheetProfileFlip": "Chapa do outro lado da linha",
-  "sheetProfileDrives": "O perfil define seu comprimento e sua dobra."
+  "sheetProfileDrives": "O perfil define seu comprimento e sua dobra.",
+  "editPart": "Editar peça",
+  "turnOffLayer": "Desativar"
 }

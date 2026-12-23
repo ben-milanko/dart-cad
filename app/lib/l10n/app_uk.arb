@@ -431,5 +431,7 @@
   "sheetProfile": "Профіль",
   "sheetEditProfile": "Змінити профіль",
   "sheetProfileFlip": "Лист з іншого боку лінії",
-  "sheetProfileDrives": "Довжину та згин задає профіль."
+  "sheetProfileDrives": "Довжину та згин задає профіль.",
+  "editPart": "Редагувати деталь",
+  "turnOffLayer": "Вимкнути"
 }

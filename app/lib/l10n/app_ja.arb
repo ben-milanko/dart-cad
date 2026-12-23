@@ -431,5 +431,7 @@
   "sheetProfile": "プロファイル",
   "sheetEditProfile": "プロファイルを編集",
   "sheetProfileFlip": "板を線の反対側に置く",
-  "sheetProfileDrives": "長さと曲げはプロファイルで決まります。"
+  "sheetProfileDrives": "長さと曲げはプロファイルで決まります。",
+  "editPart": "部品を編集",
+  "turnOffLayer": "非表示"
 }

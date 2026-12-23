@@ -1552,4 +1552,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Длину и сгиб задаёт профиль.';
+
+  @override
+  String get editPart => 'Редактировать деталь';
+
+  @override
+  String get turnOffLayer => 'Отключить';
 }

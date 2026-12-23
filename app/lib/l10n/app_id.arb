@@ -431,5 +431,7 @@
   "sheetProfile": "Profil",
   "sheetEditProfile": "Edit profil",
   "sheetProfileFlip": "Pelat di sisi lain garis",
-  "sheetProfileDrives": "Profil menentukan panjang dan tekukannya."
+  "sheetProfileDrives": "Profil menentukan panjang dan tekukannya.",
+  "editPart": "Edit komponen",
+  "turnOffLayer": "Matikan"
 }

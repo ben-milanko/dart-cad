@@ -1543,4 +1543,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sheetProfileDrives =>
       'Het profiel bepaalt de lengte en de buiging.';
+
+  @override
+  String get editPart => 'Onderdeel bewerken';
+
+  @override
+  String get turnOffLayer => 'Uitschakelen';
 }

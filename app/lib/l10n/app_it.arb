@@ -431,5 +431,7 @@
   "sheetProfile": "Profilo",
   "sheetEditProfile": "Modifica profilo",
   "sheetProfileFlip": "Lamiera dall'altro lato della linea",
-  "sheetProfileDrives": "Il profilo ne determina lunghezza e piega."
+  "sheetProfileDrives": "Il profilo ne determina lunghezza e piega.",
+  "editPart": "Modifica parte",
+  "turnOffLayer": "Disattiva"
 }

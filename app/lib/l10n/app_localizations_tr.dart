@@ -1538,4 +1538,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Uzunluğunu ve bükümünü profil belirler.';
+
+  @override
+  String get editPart => 'Parçayı düzenle';
+
+  @override
+  String get turnOffLayer => 'Kapat';
 }

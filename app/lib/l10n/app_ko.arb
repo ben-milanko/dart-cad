@@ -431,5 +431,7 @@
   "sheetProfile": "프로파일",
   "sheetEditProfile": "프로파일 편집",
   "sheetProfileFlip": "판재를 선의 반대쪽에 배치",
-  "sheetProfileDrives": "길이와 굽힘은 프로파일이 정합니다."
+  "sheetProfileDrives": "길이와 굽힘은 프로파일이 정합니다.",
+  "editPart": "부품 편집",
+  "turnOffLayer": "끄기"
 }

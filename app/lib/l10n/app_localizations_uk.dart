@@ -1554,4 +1554,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Довжину та згин задає профіль.';
+
+  @override
+  String get editPart => 'Редагувати деталь';
+
+  @override
+  String get turnOffLayer => 'Вимкнути';
 }
