@@ -220,8 +220,8 @@ outline into a folded part:
 
 Make workshop drawing, in the File menu of the sheet metal and solids pages,
 adds a layout with the part's front, top, right and isometric views, and a
-section if you want one. Overall sizes, hole diameters and positions and bend
-radii are put on it. A sheet metal part also gets its flat pattern with
+section if you want one. Overall sizes, the sizes and positions of holes and
+bend radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title
 block; the scale is the largest that fits. The views are blocks and the sizes
 are ordinary dimensions, so all of it can be edited. One undo removes it.
