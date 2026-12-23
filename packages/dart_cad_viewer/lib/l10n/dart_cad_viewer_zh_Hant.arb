@@ -587,5 +587,16 @@
   "showAllLayers": "顯示所有圖層",
   "hideAllLayers": "隱藏所有圖層",
   "promptPartsToCutFrom": "選取要從中減去的實體或一個鈑金件（完成後按 Enter）",
-  "noteSheetAlone": "鈑金件一次只能切割一個。其他零件已略過。"
+  "noteSheetAlone": "鈑金件一次只能切割一個。其他零件已略過。",
+  "commandScanAlign": "對齊掃描",
+  "helpScanAlign": "將 3D 掃描調平、擺正並歸零",
+  "promptScanLevel": "按一下要調平的地面或其他表面，或按 Enter 略過",
+  "promptScanSquare": "按一下要與 X、Y 對正的牆或側面，或按 Enter 略過",
+  "promptScanZero": "按一下要放在 X 0, Y 0 的點，或按 Enter 結束",
+  "promptScanLooking": "正在尋找地面和牆…",
+  "keywordAutomatic": "自動",
+  "noteNeedsScan": "請在 3D 檢視中按一下 3D 掃描",
+  "noteScanNotFlat": "那裡找不到平面",
+  "noteScanNotUpright": "那是水平面。請按一下直立的物體。",
+  "measureGap": "表面間距 {length}"
 }

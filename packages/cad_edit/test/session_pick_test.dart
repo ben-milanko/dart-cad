@@ -32,7 +32,7 @@ void main() {
       b = line(0, 1, 1, 1);
       c = line(0, 2, 1, 2);
       d = CadDrawing(modelSpace: [a, b, c]);
-      s = CadEditSession(d)..onChange = () => changes++;
+      s = CadEditSession(d)..addListener(() => changes++);
       ms = s.entitiesOf(null);
       changes = 0;
     });

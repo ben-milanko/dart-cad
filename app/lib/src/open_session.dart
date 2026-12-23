@@ -1,28 +1,47 @@
+import 'dart:convert';
 import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The files that were open, to open again on the next launch (not on the
-/// web, where files have no path to reopen).
+/// The files that were open in each window, to open again on the next launch
+/// (not on the web, where files have no path to reopen).
 class OpenSession {
-  OpenSession._(this._prefs, this.paths, this.active);
+  OpenSession._(this._prefs);
 
-  static const _key = 'openFiles', _activeKey = 'openFileShown';
+  static const _key = 'openWindows';
 
-  /// Loads the list without the files that can no longer be read: moved,
-  /// deleted, or out of reach of a sandboxed app that was started again.
+  /// Loads the windows without the files that can no longer be read.
   static Future<OpenSession> load() async {
-    if (kIsWeb) return OpenSession._(null, const [], null);
+    if (kIsWeb) return OpenSession._(null);
     try {
       final prefs = SharedPreferencesAsync();
-      final paths = await prefs.getStringList(_key) ?? const [];
-      return OpenSession._(prefs, [
-        for (final p in paths)
-          if (await _readable(p)) p,
-      ], await prefs.getString(_activeKey));
+      final session = OpenSession._(prefs);
+      final all = await prefs.getStringList(_key) ?? const <String>[];
+      for (final text in all) {
+        final {
+          'files': List<dynamic> files,
+          'shown': String? shown,
+          'place': String? place,
+          'layout': Map<dynamic, dynamic>? layout,
+        } = <String, dynamic>{
+          'shown': null,
+          'place': null,
+          'layout': null,
+          ...jsonDecode(text) as Map<String, dynamic>,
+        };
+        final paths = [
+          for (final p in files.cast<String>().toSet())
+            if (await _readable(p)) p,
+        ];
+        if (paths.isEmpty && all.length > 1) continue;
+        session.windows.add(
+          SessionWindow._(session, paths, shown, place, layout?.cast()),
+        );
+      }
+      return session;
     } catch (_) {
-      return OpenSession._(null, const [], null);
+      return OpenSession._(null);
     }
   }
 
@@ -35,12 +54,53 @@ class OpenSession {
     }
   }
 
-  /// An unsaved one (tests).
+  final SharedPreferencesAsync? _prefs;
+
+  /// In the order they were opened.
+  final windows = <SessionWindow>[];
+
+  SessionWindow add() {
+    final window = SessionWindow._(this, const [], null);
+    windows.add(window);
+    return window;
+  }
+
+  /// All of the files.
+  List<String> get paths => [for (final w in windows) ...w.paths];
+
+  void _save() {
+    _prefs
+        ?.setStringList(_key, [
+          for (final w in windows)
+            // The only one is where it was, files or not.
+            if (w.paths.isNotEmpty || windows.length == 1)
+              jsonEncode({
+                'files': w.paths,
+                'shown': ?w.active,
+                'place': ?w._place,
+                'layout': ?w._layout,
+              }),
+        ])
+        .catchError((_) {});
+  }
+}
+
+/// The files of one window, and how it was.
+class SessionWindow {
+  SessionWindow._(
+    this._session,
+    this.paths,
+    this.active, [
+    this._place,
+    this._layout,
+  ]);
+
+  /// One that is not kept (tests).
   @visibleForTesting
-  OpenSession.memory([List<String> paths = const [], String? active])
+  SessionWindow.memory([List<String> paths = const [], String? active])
     : this._(null, paths, active);
 
-  final SharedPreferencesAsync? _prefs;
+  final OpenSession? _session;
 
   /// In the order of their tabs.
   List<String> paths;
@@ -48,16 +108,32 @@ class OpenSession {
   /// The one on screen, if it is a file.
   String? active;
 
+  /// Where it is on the screen and its size, in the system's own words.
+  String? get place => _place;
+  String? _place;
+  set place(String? place) {
+    if (place == _place) return;
+    _place = place;
+    _session?._save();
+  }
+
+  /// How its panels are laid out.
+  Map<String, Object?>? get layout => _layout;
+  Map<String, Object?>? _layout;
+  set layout(Map<String, Object?>? layout) {
+    _layout = layout;
+    _session?._save();
+  }
+
   void save(List<String> paths, String? active) {
     if (listEquals(paths, this.paths) && active == this.active) return;
     this.paths = paths;
     this.active = active;
-    final prefs = _prefs;
-    if (prefs == null) return;
-    prefs.setStringList(_key, paths).catchError((_) {});
-    (active == null
-            ? prefs.remove(_activeKey)
-            : prefs.setString(_activeKey, active))
-        .catchError((_) {});
+    _session?._save();
+  }
+
+  /// The window was closed while others stay.
+  void forget() {
+    if (_session?.windows.remove(this) ?? false) _session!._save();
   }
 }

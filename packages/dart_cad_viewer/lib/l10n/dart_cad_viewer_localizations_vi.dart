@@ -2024,4 +2024,44 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Kim loại tấm được cắt từng chi tiết một. Các chi tiết khác đã bị bỏ qua.';
+
+  @override
+  String get commandScanAlign => 'Căn chỉnh bản quét';
+
+  @override
+  String get helpScanAlign =>
+      'Đặt bản quét 3D nằm ngang, vuông góc và tại gốc 0';
+
+  @override
+  String get promptScanLevel =>
+      'Nhấp vào sàn hoặc mặt khác để đặt nằm ngang, hoặc nhấn Enter để bỏ qua';
+
+  @override
+  String get promptScanSquare =>
+      'Nhấp vào tường hoặc cạnh bên để đặt vuông góc với X và Y, hoặc nhấn Enter để bỏ qua';
+
+  @override
+  String get promptScanZero =>
+      'Nhấp vào điểm sẽ đặt tại X 0, Y 0, hoặc nhấn Enter để kết thúc';
+
+  @override
+  String get promptScanLooking => 'Đang tìm sàn và tường…';
+
+  @override
+  String get keywordAutomatic => 'Tự động';
+
+  @override
+  String get noteNeedsScan => 'Nhấp vào bản quét 3D, trong khung nhìn 3D';
+
+  @override
+  String get noteScanNotFlat => 'Không tìm thấy mặt phẳng ở đó';
+
+  @override
+  String get noteScanNotUpright =>
+      'Mặt đó nằm ngang. Hãy nhấp vào thứ gì đó thẳng đứng.';
+
+  @override
+  String measureGap(String length) {
+    return 'Giữa hai mặt $length';
+  }
 }

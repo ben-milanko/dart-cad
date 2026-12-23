@@ -587,5 +587,16 @@
   "showAllLayers": "Alle lagen tonen",
   "hideAllLayers": "Alle lagen verbergen",
   "promptPartsToCutFrom": "Selecteer solids of een plaatwerkdeel om uit te snijden (Enter als u klaar bent)",
-  "noteSheetAlone": "Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen."
+  "noteSheetAlone": "Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen.",
+  "commandScanAlign": "Scan uitlijnen",
+  "helpScanAlign": "Een 3D-scan waterpas, haaks en op nul zetten",
+  "promptScanLevel": "Klik op de vloer of een ander vlak om waterpas te zetten, of druk op Enter om over te slaan",
+  "promptScanSquare": "Klik op een muur of zijkant om haaks op X en Y te zetten, of druk op Enter om over te slaan",
+  "promptScanZero": "Klik op het punt voor X 0, Y 0, of druk op Enter om te stoppen",
+  "promptScanLooking": "Vloer en muren zoeken…",
+  "keywordAutomatic": "Automatisch",
+  "noteNeedsScan": "Klik op een 3D-scan, in de 3D-weergave",
+  "noteScanNotFlat": "Daar is geen vlak oppervlak gevonden",
+  "noteScanNotUpright": "Dat ligt horizontaal. Klik op iets dat rechtop staat.",
+  "measureGap": "Tussen de vlakken {length}"
 }

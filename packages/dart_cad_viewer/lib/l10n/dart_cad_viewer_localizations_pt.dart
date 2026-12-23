@@ -2061,4 +2061,44 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'A chapa é cortada uma peça de cada vez. As outras peças foram ignoradas.';
+
+  @override
+  String get commandScanAlign => 'Alinhar digitalização';
+
+  @override
+  String get helpScanAlign =>
+      'Nivelar uma digitalização 3D, colocá-la em esquadro e no zero';
+
+  @override
+  String get promptScanLevel =>
+      'Clique no piso ou em outra superfície para nivelar, ou pressione Enter para pular';
+
+  @override
+  String get promptScanSquare =>
+      'Clique em uma parede ou lado para alinhar com X e Y, ou pressione Enter para pular';
+
+  @override
+  String get promptScanZero =>
+      'Clique no ponto que ficará em X 0, Y 0, ou pressione Enter para terminar';
+
+  @override
+  String get promptScanLooking => 'Procurando o piso e as paredes…';
+
+  @override
+  String get keywordAutomatic => 'Automático';
+
+  @override
+  String get noteNeedsScan => 'Clique em uma digitalização 3D, na vista 3D';
+
+  @override
+  String get noteScanNotFlat => 'Nenhuma superfície plana encontrada ali';
+
+  @override
+  String get noteScanNotUpright =>
+      'Isso é horizontal. Clique em algo vertical.';
+
+  @override
+  String measureGap(String length) {
+    return 'Entre superfícies $length';
+  }
 }

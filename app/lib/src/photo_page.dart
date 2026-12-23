@@ -49,25 +49,11 @@ class _PhotoPageState extends State<PhotoPage> {
     super.dispose();
   }
 
-  Future<Uint8List?> _pickFile(String label) async {
-    final file = await openFile(
-      acceptedTypeGroups: [
-        XTypeGroup(
-          label: label,
-          extensions: const ['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp'],
-          mimeTypes: const ['image/*'],
-          uniformTypeIdentifiers: const ['public.image'],
-        ),
-      ],
-    );
-    return file?.readAsBytes();
-  }
-
   Future<void> _open() async {
     final l = appL10n(context);
     setState(() => _message = null);
     try {
-      final file = await (widget.pick?.call() ?? _pickFile(l.photoFile));
+      final file = await (widget.pick?.call() ?? pickPhoto(l.photoFile));
       if (file != null && mounted) await _m.open(file);
     } catch (e) {
       if (mounted) setState(() => _message = l.couldNotOpenPicker('$e'));
@@ -99,8 +85,6 @@ class _PhotoPageState extends State<PhotoPage> {
     listenable: _m,
     builder: (context, _) {
       final l = appL10n(context);
-      final wide = MediaQuery.sizeOf(context).width >= 720;
-      final theme = Theme.of(context);
       final problem =
           _message ??
           switch (_m.problem) {
@@ -111,74 +95,119 @@ class _PhotoPageState extends State<PhotoPage> {
             null when _m.part?.cutOff ?? false => l.photoCutOff,
             null => null,
           };
-      final view = Column(
-        children: [
-          if (problem != null)
-            Material(
-              color: theme.colorScheme.errorContainer,
-              child: SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: EdgeInsets.all(CadDensity.of(context).padding),
-                  child: Text(
-                    problem,
-                    style: TextStyle(color: theme.colorScheme.onErrorContainer),
-                  ),
-                ),
+      return PhotoScaffold(
+        title: l.photoTitle,
+        problem: problem,
+        busy: _m.busy,
+        view: _m.image == null
+            ? PhotoSteps([l.photoStepPrint, l.photoStepLay, l.photoStepTake])
+            : InteractiveViewer(
+                maxScale: 40,
+                child: Center(child: _Traced(_m)),
               ),
-            ),
-          SizedBox(
-            height: 3,
-            child: _m.busy ? const LinearProgressIndicator() : null,
-          ),
-          Expanded(
-            child: _m.image == null
-                ? const _Steps()
-                : InteractiveViewer(
-                    maxScale: 40,
-                    child: Center(child: _Traced(_m)),
-                  ),
-          ),
-        ],
-      );
-      final panel = _Panel(
-        _m,
-        onPrint: _print,
-        onOpen: _open,
-        onFinish: _m.part == null || _m.busy ? null : _finish,
-      );
-      return Scaffold(
-        appBar: AppBar(title: Text(l.photoTitle)),
-        body: SafeArea(
-          child: wide
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: view),
-                    const VerticalDivider(width: 1),
-                    SizedBox(width: 300, child: panel),
-                  ],
-                )
-              : Column(
-                  children: [
-                    Expanded(child: view),
-                    const Divider(height: 1),
-                    Expanded(child: panel),
-                  ],
-                ),
+        panel: _Panel(
+          _m,
+          onPrint: _print,
+          onOpen: _open,
+          onFinish: _m.part == null || _m.busy ? null : _finish,
         ),
       );
     },
   );
 }
 
-/// What to do, before there is a photo.
-class _Steps extends StatelessWidget {
-  const _Steps();
+/// Asks for a picture file, called [label] in the dialog.
+Future<Uint8List?> pickPhoto(String label) async {
+  final file = await openFile(
+    acceptedTypeGroups: [
+      XTypeGroup(
+        label: label,
+        extensions: const ['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp'],
+        mimeTypes: const ['image/*'],
+        uniformTypeIdentifiers: const ['public.image'],
+      ),
+    ],
+  );
+  return file?.readAsBytes();
+}
+
+/// A picture with what was found in it, and a panel beside it, or under it on
+/// a phone.
+class PhotoScaffold extends StatelessWidget {
+  const PhotoScaffold({
+    super.key,
+    required this.title,
+    required this.problem,
+    required this.busy,
+    required this.view,
+    required this.panel,
+  });
+
+  final String title;
+
+  /// Shown over the picture.
+  final String? problem;
+  final bool busy;
+  final Widget view, panel;
 
   @override
   Widget build(BuildContext context) {
-    final l = appL10n(context);
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    final colors = Theme.of(context).colorScheme;
+    final main = Column(
+      children: [
+        if (problem case final text?)
+          Material(
+            color: colors.errorContainer,
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: EdgeInsets.all(CadDensity.of(context).padding),
+                child: Text(
+                  text,
+                  style: TextStyle(color: colors.onErrorContainer),
+                ),
+              ),
+            ),
+          ),
+        SizedBox(
+          height: 3,
+          child: busy ? const LinearProgressIndicator() : null,
+        ),
+        Expanded(child: view),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(
+        child: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: main),
+                  const VerticalDivider(width: 1),
+                  SizedBox(width: 300, child: panel),
+                ],
+              )
+            : Column(
+                children: [
+                  Expanded(child: main),
+                  const Divider(height: 1),
+                  Expanded(child: panel),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// What to do, before there is a photo.
+class PhotoSteps extends StatelessWidget {
+  const PhotoSteps(this.steps, {super.key});
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -187,11 +216,7 @@ class _Steps extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final (i, step) in [
-                l.photoStepPrint,
-                l.photoStepLay,
-                l.photoStepTake,
-              ].indexed)
+              for (final (i, step) in steps.indexed)
                 ListTile(
                   leading: CircleAvatar(radius: 12, child: Text('${i + 1}')),
                   title: Text(step),
@@ -272,7 +297,10 @@ class _Panel extends StatelessWidget {
             child: Text(l.photoRulerHelp, style: small),
           ),
           PanelNumber(l.sheetThickness, m.thickness, m.setThickness),
-          PanelRow(l.photoEdge, _Threshold(m)),
+          PanelRow(
+            l.photoEdge,
+            PhotoSlider(m.threshold, m.setThreshold, min: 0.05, max: 0.95),
+          ),
           PanelRow(
             l.photoRound,
             FilterDropdown<double>(
@@ -352,27 +380,35 @@ class _Panel extends StatelessWidget {
   }
 }
 
-/// How dark counts as part. Traces again when it is let go.
-class _Threshold extends StatefulWidget {
-  const _Threshold(this.model);
-  final PhotoTraceModel model;
+/// A setting from [min] to [max] that takes effect when it is let go.
+class PhotoSlider extends StatefulWidget {
+  const PhotoSlider(
+    this.value,
+    this.onChanged, {
+    super.key,
+    this.min = 0,
+    this.max = 1,
+  });
+
+  final double value, min, max;
+  final ValueChanged<double> onChanged;
 
   @override
-  State<_Threshold> createState() => _ThresholdState();
+  State<PhotoSlider> createState() => _PhotoSliderState();
 }
 
-class _ThresholdState extends State<_Threshold> {
+class _PhotoSliderState extends State<PhotoSlider> {
   double? _dragged;
 
   @override
   Widget build(BuildContext context) => Slider(
-    min: 0.05,
-    max: 0.95,
-    value: (_dragged ?? widget.model.threshold).clamp(0.05, 0.95),
+    min: widget.min,
+    max: widget.max,
+    value: (_dragged ?? widget.value).clamp(widget.min, widget.max),
     onChanged: (v) => setState(() => _dragged = v),
     onChangeEnd: (v) {
       setState(() => _dragged = null);
-      widget.model.setThreshold(v);
+      widget.onChanged(v);
     },
   );
 }

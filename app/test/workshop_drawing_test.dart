@@ -46,9 +46,12 @@ List<String> _texts(CadViewController c) => [
 List<CadInsert> _views(CadViewController c) =>
     c.entities.whereType<CadInsert>().toList();
 
+/// Too narrow to change parts in the main view, so they have their page.
+const _phone = Size(700, 1000);
+
 void main() {
   testWidgets('a sheet metal part gets a layout of its own', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1000));
+    final c = await newDrawing(t, size: _phone);
     c.addEntities([
       CadPolyline(
         const CadEntityProps(),
@@ -173,7 +176,7 @@ void main() {
   });
 
   testWidgets('the drawing follows the part', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1000));
+    final c = await newDrawing(t, size: _phone);
     c.addEntities([
       CadPolyline(
         const CadEntityProps(),

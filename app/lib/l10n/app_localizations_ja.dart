@@ -2173,4 +2173,60 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V 字形';
+
+  @override
+  String get moveToNewWindow => '新しいウィンドウに移動';
+
+  @override
+  String get newWindow => '新しいウィンドウ';
+
+  @override
+  String get newView => 'この図面の新しいビュー';
+
+  @override
+  String partEditing(String name) {
+    return '$name を編集中';
+  }
+
+  @override
+  String get paperTitle => '図面をトレース';
+
+  @override
+  String get paperStepTake => 'スキャン画像か、用紙の四隅がすべて入るように真上から撮った写真を開きます。';
+
+  @override
+  String get paperStepSize => '用紙サイズを選ぶか、1 本の線の実際の長さを入力します。';
+
+  @override
+  String get paperOther => 'その他';
+
+  @override
+  String get paperCorners => '角を移動';
+
+  @override
+  String get paperUseCorners => 'この角を使用';
+
+  @override
+  String get paperCornersHelp => '各ハンドルを用紙の角の近くにドラッグします。その後、用紙の端に合わせられます。';
+
+  @override
+  String get paperSmooth => '手ぶれした線を整える';
+
+  @override
+  String get paperLetters => '文字を残す';
+
+  @override
+  String get paperLength => '長さ';
+
+  @override
+  String get paperDiameter => '直径';
+
+  @override
+  String get paperRadius => '半径';
+
+  @override
+  String get paperSizeHelp => '線をクリックして実際の長さを入力すると、縮尺が決まります。';
+
+  @override
+  String get paperNoLines => '線が見つかりません。エッジの濃さを変えてみてください。';
 }

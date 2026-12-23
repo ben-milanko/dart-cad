@@ -537,6 +537,12 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..page()
         ..line([16, 13, 16, 25], _blue, 3)
         ..line([10, 19, 22, 19], _blue, 3);
+    case CadGlyph.newView:
+      p
+        ..shape([3, 5, 21, 5, 21, 19, 3, 19], _soft)
+        ..fill([11, 13, 29, 13, 29, 27, 11, 27], _blue, 0.25)
+        ..shape([11, 13, 29, 13, 29, 27, 11, 27], _blue);
+      if (p.big) p.line([15, 23, 25, 17]);
     case CadGlyph.viewport:
       p
         ..shape([3, 5, 29, 5, 29, 27, 3, 27])
@@ -624,13 +630,6 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..shape([13, 5, 27, 5, 27, 20, 13, 20], _blue)
         ..dashes(13, 20, 4, 28, _orange)
         ..node(13, 20);
-    case CadGlyph.tracePhoto:
-      p
-        ..shape([3, 5, 29, 5, 29, 27, 3, 27])
-        ..fill([8, 22, 8, 14, 15, 14, 15, 10, 24, 10, 24, 22], IconInk.top)
-        ..shape([8, 22, 8, 14, 15, 14, 15, 10, 24, 10, 24, 22], _blue)
-        ..node(8, 22)
-        ..node(24, 10);
 
     // --- getting around, and what is shown ---
     case CadGlyph.select:
@@ -1120,6 +1119,23 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..shape([9, 3, 19, 3, 19, 9, 25, 9, 25, 19, 3, 19, 3, 9, 9, 9], _blue)
         ..arrow(27, 17, 27, 30, _orange)
         ..line([4, 28, 20, 28]);
+    case CadGlyph.tracePhoto:
+      // A camera over a plate with a hole in it.
+      p
+        ..fill(
+          [3, 7, 10, 7, 12, 3, 20, 3, 22, 7, 29, 7, 29, 18, 3, 18],
+          _soft,
+          0.35,
+        )
+        ..shape([3, 7, 10, 7, 12, 3, 20, 3, 22, 7, 29, 7, 29, 18, 3, 18])
+        ..arc(16, 12, 4, 0, 360, _blue)
+        ..shape([5, 23, 27, 23, 27, 30, 5, 30], _orange);
+    case CadGlyph.tracePaper:
+      // The lines on a sheet found again.
+      p.page();
+      p
+        ..arc(10, 24, 10, -90, 90, _blue)
+        ..line([10, 14, 10, 24, 20, 24], _orange, 2.5);
     case CadGlyph.lasercut:
       p
         ..fill([11, 2, 21, 2, 18, 11, 14, 11], _soft)

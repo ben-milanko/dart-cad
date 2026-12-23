@@ -10,6 +10,7 @@ import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
 import 'src/viewer_page.dart';
+import 'src/windows.dart';
 
 /// Opens this file on launch (desktop development):
 /// `--dart-define=CAD_FILE=/path/to/drawing.dwg`.
@@ -23,15 +24,22 @@ Future<void> main() async {
   final language = await AppLanguage.load();
   final preferences = await Preferences.load();
   final session = await OpenSession.load();
-  runApp(
-    DartCadApp(
-      recents: recents,
-      language: language,
-      preferences: preferences,
-      session: session,
-      startupFile: _startupFile,
-    ),
+  final shared = SharedTools();
+  final first = session.windows.firstOrNull ?? session.add();
+  Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(
+    recents: recents,
+    language: language,
+    preferences: preferences,
+    session: files,
+    shared: shared,
+    window: window,
+    startupFile: files == first ? _startupFile : null,
   );
+  if (AppWindows.enabled) {
+    AppWindows.run(session, (w) => app(w.session, w));
+  } else {
+    runApp(app(first));
+  }
 }
 
 class DartCadApp extends StatefulWidget {
@@ -41,6 +49,8 @@ class DartCadApp extends StatefulWidget {
     this.language,
     this.preferences,
     this.session,
+    this.shared,
+    this.window,
     this.startupFile,
   });
 
@@ -53,7 +63,13 @@ class DartCadApp extends StatefulWidget {
   final Preferences? preferences;
 
   /// The files open in the last run; none are remembered when null.
-  final OpenSession? session;
+  final SessionWindow? session;
+
+  /// What the app's windows have in common; its own when null.
+  final SharedTools? shared;
+
+  /// The window this is in, where there can be several.
+  final AppWindow? window;
   final String? startupFile;
 
   @override
@@ -97,6 +113,8 @@ class _DartCadAppState extends State<DartCadApp> {
             recents: widget.recents,
             language: _language,
             session: widget.session,
+            shared: widget.shared,
+            window: widget.window,
             startupFile: widget.startupFile,
           ),
         ),
