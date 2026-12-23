@@ -19,17 +19,23 @@ Uint8List _shape(
   component: component,
 );
 
-Uint8List _text(int id, String t, {bool component = false}) => _graphic(
+Uint8List _text(
+  int id,
+  String t, {
+  bool component = false,
+  int font = 5,
+  bool bold = false,
+}) => _graphic(
   17,
   0xAA + t.length + 4,
   id,
   (w) => w
-    ..u16(0x68, 5)
+    ..u16(0x68, font)
     ..u16(0x6E, t.length + 4)
     ..f64s(0x70, [2000 / 6, 2000 / 6, 7.5, 2, 0, 1, 2])
     ..bytesAt(0xAA, [0xFF, 0xFE, 1, 0, ...t.codeUnits]),
   component: component,
-  linkages: [v8Linkage(0x80D4, Uint8List(36))],
+  linkages: [v8Linkage(0x80D4, Uint8List(36)..[5] = bold ? 0x80 : 0)],
 );
 
 Uint8List _cell(int id, int n) => _graphic(
@@ -276,6 +282,50 @@ void _edits() {
     expect(_ids(bytes), [1]);
     final back = _entities(readDgn(bytes)).single as CadText;
     expect(back.position, _at(1 - 7.5, 2));
+  });
+
+  test('text: bold and back', () {
+    const name = 'Arial';
+    final font = v8Element(
+      type: 95,
+      level: 2,
+      size: 0x3A,
+      body: (w) => w
+        ..u16(0x28, 0x405)
+        ..u16(0x2C, name.length * 2)
+        ..bytesAt(0x2E, [
+          for (final c in name.codeUnits) ...[c, 0],
+        ]),
+    );
+    final d = readDgn(
+      _file(
+        [
+          _text(1, 'Plain', font: 0x405),
+          _text(2, 'Heading', font: 0x405, bold: true),
+        ],
+        shared: [font],
+      ),
+    );
+    CadText like(CadText t, String style) => CadText(
+      t.props,
+      text: 'Now',
+      position: t.position,
+      height: t.height,
+      style: style,
+    );
+    final [plain, heading] = _entities(d).cast<CadText>().toList();
+    expect([plain.style, heading.style], ['Arial', 'Arial Bold']);
+    _edit(d, 0, like(plain, 'Arial Bold'));
+    _edit(d, 1, like(heading, 'Arial'));
+    _entities(d)
+      ..add(like(plain, 'Arial Bold'))
+      ..add(like(plain, 'Arial'));
+    expect(_entities(readDgn(_save(d))).map((e) => (e as CadText).style), [
+      'Arial Bold',
+      'Arial',
+      'Arial Bold',
+      'Arial',
+    ]);
   });
 
   test('tags move with their cell, or on their own', () {

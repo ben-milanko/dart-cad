@@ -204,6 +204,52 @@ void main() {
       );
     });
 
+    test('edits reach what stands in for a text in a view', () {
+      CadText text(double x, double height, {CadVec3? align}) => CadText(
+        const CadEntityProps(),
+        text: 'T',
+        position: CadVec3(x, 0),
+        height: height,
+        alignPoint: align,
+      );
+      final note = text(10, 2), large = text(15, 4);
+      final model = <CadEntity>[a, note];
+      final view = CadBlock(
+        'view',
+        entities: [a, large],
+        viewOf: 'model',
+        standIns: Map.identity()..[note] = large,
+      );
+      final s2 = CadEditSession(
+        CadDrawing(
+          modelSpace: model,
+          blocks: {
+            'model': CadBlock('model', entities: model),
+            'view': view,
+          },
+        ),
+      );
+      CadText seen() => view.entities.last as CadText;
+
+      // As far from the text, and as much larger, as it was.
+      final moved = text(20, 3, align: const CadVec3(21, 1));
+      s2.change(model, replace: {note: moved});
+      expect(seen().position, const CadVec3(25, 0));
+      expect(seen().alignPoint, const CadVec3(26, 1));
+      expect(seen().height, 6);
+      final again = text(30, 1);
+      s2.change(model, replace: {moved: again});
+      expect(seen().position, const CadVec3(35, 0));
+      expect(seen().height, 2);
+      s2.change(model, remove: [again]);
+      expect(view.entities, [same(a)]);
+      while (s2.undo()) {}
+      expect(view.entities, [same(a), same(large)]);
+      // Something else in its place is shown as it is.
+      s2.change(model, replace: {note: b});
+      expect(view.entities, [same(a), same(b)]);
+    });
+
     test('edits reach views of the space, less their hidden layers', () {
       final frame = line(0, 3, 1, 3, 'FRAME');
       final model = <CadEntity>[a, frame, b];
