@@ -376,6 +376,38 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     if (mounted) setState(() => _problem = problem);
   }
 
+  /// What a right-click in the view offers: what can go on the edge it is
+  /// on, or else in the selected piece, and what can be done to the
+  /// selected step.
+  List<Widget> _contextItems(Offset at) {
+    // A tool that waited for an edge would take this one.
+    if (_tool != null) setState(() => _tool = null);
+    final edge = _view.edgeAt(at);
+    _view.selected = edge;
+    final step = _m.step;
+    return [
+      for (final t
+          in edge != null
+              ? const [
+                  SheetTool.flange,
+                  SheetTool.hem,
+                  SheetTool.jog,
+                  SheetTool.bend,
+                ]
+              : const [
+                  SheetTool.sketch,
+                  SheetTool.roundHole,
+                  SheetTool.rectangularHole,
+                  SheetTool.roundStamp,
+                  SheetTool.rectangularStamp,
+                  SheetTool.louvre,
+                ])
+        CadMenuItem(t.label(_l), () => _use(t), icon: t.icon),
+      const CadMenuDivider(),
+      ...sheetStepItems(context, _m, step, all: _m.wholeGroup),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -388,6 +420,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       keeps: widget.onSave != null,
       onSave: _saveDrawing,
+      contextItems: _contextItems,
       menu: [
         PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
         PartMenuItem(Icons.save_outlined, l.partSaveFile, _savePart),
