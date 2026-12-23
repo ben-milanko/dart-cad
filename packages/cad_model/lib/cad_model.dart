@@ -18,6 +18,7 @@ export 'src/mline.dart';
 export 'src/model_view.dart';
 export 'src/multileader.dart';
 export 'src/page_setup.dart';
+export 'src/scan.dart';
 export 'src/spline.dart' show splineThroughFitPoints, splinePoints;
 export 'src/text_width.dart';
 export 'src/tolerance.dart';

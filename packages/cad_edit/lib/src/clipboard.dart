@@ -303,6 +303,7 @@ class CadClipboard {
     readSurfaces: b.readSurfaces,
     readHistory: b.readHistory,
     source: source ?? b.source,
+    scan: b.scan,
   );
 
   static final _numbered = RegExp(r'^(PART(?=\d+$)|.*_(?=\d\d?$))(\d+)$');

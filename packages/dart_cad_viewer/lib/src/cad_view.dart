@@ -780,6 +780,8 @@ class _OverlayPainter extends CustomPainter {
            controller.pointer,
            box,
            controller.command?.ghost,
+           // What is marked turns with the view.
+           if (controller.lens case final Listenable lens) lens,
          ]),
        );
 

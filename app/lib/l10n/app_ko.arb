@@ -547,5 +547,16 @@
   "photoNotFlat": "사각형이 맞지 않습니다. 시트를 평평하게 놓고 다시 촬영하세요.",
   "photoNoPart": "시트에서 부품을 찾지 못했습니다. 가장자리 어둡기를 바꿔 보세요.",
   "photoCutOff": "부품이 사각형을 덮고 있습니다. 더 큰 시트를 쓰거나 부품을 가운데로 옮기세요.",
-  "sheetCut": "잘라내기 {number}"
+  "sheetCut": "잘라내기 {number}",
+  "scanOpen": "열기",
+  "scanUnits": "파일의 단위",
+  "scanUp": "위쪽",
+  "scanSize": "크기: {size}",
+  "scanPoints": "{count, plural, other{점 {count}개}}",
+  "scanTriangles": "{count, plural, other{삼각형 {count}개}}",
+  "scanThinned": "점이 너무 많아 {count}개 중 1개만 표시합니다.",
+  "scanCompressed": "압축된 LAZ 스캔은 열 수 없습니다. LAS로 내보내세요.",
+  "scanEmpty": "파일에 점이 없습니다.",
+  "scanUnreadable": "파일이 손상되었거나 DartCAD가 모르는 종류의 스캔입니다.",
+  "scanKeepBeside": "이 스캔을 도면과 같은 폴더에 보관하세요: {files}"
 }

@@ -2008,4 +2008,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String sheetCut(int number) {
     return 'قطع $number';
   }
+
+  @override
+  String get scanOpen => 'فتح';
+
+  @override
+  String get scanUnits => 'الوحدات في الملف';
+
+  @override
+  String get scanUp => 'الأعلى';
+
+  @override
+  String scanSize(String size) {
+    return 'الحجم: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString نقطة',
+      many: '$countString نقطة',
+      few: '$countString نقاط',
+      two: 'نقطتان',
+      one: 'نقطة واحدة',
+      zero: 'لا نقاط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString مثلث',
+      many: '$countString مثلثًا',
+      few: '$countString مثلثات',
+      two: 'مثلثان',
+      one: 'مثلث واحد',
+      zero: 'لا مثلثات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'النقاط كثيرة جدًا، لذلك تُعرض نقطة واحدة من كل $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'لا يمكن فتح مسوحات LAZ المضغوطة. صدّر المسح بصيغة LAS.';
+
+  @override
+  String get scanEmpty => 'لا توجد نقاط في الملف.';
+
+  @override
+  String get scanUnreadable => 'الملف تالف أو ليس نوع مسح يعرفه DartCAD.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'احتفظ بهذا المسح في مجلد الرسم نفسه: $files';
+  }
 }

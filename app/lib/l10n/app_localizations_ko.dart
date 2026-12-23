@@ -1932,4 +1932,69 @@ class AppLocalizationsKo extends AppLocalizations {
   String sheetCut(int number) {
     return '잘라내기 $number';
   }
+
+  @override
+  String get scanOpen => '열기';
+
+  @override
+  String get scanUnits => '파일의 단위';
+
+  @override
+  String get scanUp => '위쪽';
+
+  @override
+  String scanSize(String size) {
+    return '크기: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '점 $countString개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '삼각형 $countString개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '점이 너무 많아 $countString개 중 1개만 표시합니다.';
+  }
+
+  @override
+  String get scanCompressed => '압축된 LAZ 스캔은 열 수 없습니다. LAS로 내보내세요.';
+
+  @override
+  String get scanEmpty => '파일에 점이 없습니다.';
+
+  @override
+  String get scanUnreadable => '파일이 손상되었거나 DartCAD가 모르는 종류의 스캔입니다.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '이 스캔을 도면과 같은 폴더에 보관하세요: $files';
+  }
 }

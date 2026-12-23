@@ -1974,4 +1974,73 @@ class AppLocalizationsTr extends AppLocalizations {
   String sheetCut(int number) {
     return 'Kesim $number';
   }
+
+  @override
+  String get scanOpen => 'Aç';
+
+  @override
+  String get scanUnits => 'Dosyadaki birimler';
+
+  @override
+  String get scanUp => 'Yukarı';
+
+  @override
+  String scanSize(String size) {
+    return 'Boyut: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nokta',
+      one: '1 nokta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString üçgen',
+      one: '1 üçgen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Çok fazla nokta var, bu yüzden her $countString noktadan 1’i gösteriliyor.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Sıkıştırılmış LAZ taramaları açılamaz. LAS olarak dışa aktarın.';
+
+  @override
+  String get scanEmpty => 'İçinde nokta yok.';
+
+  @override
+  String get scanUnreadable =>
+      'Dosya hasarlı veya DartCAD’in bildiği bir tarama türü değil.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Bu taramayı çizimle aynı klasörde tutun: $files';
+  }
 }

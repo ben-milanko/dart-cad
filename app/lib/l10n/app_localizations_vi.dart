@@ -1958,4 +1958,71 @@ class AppLocalizationsVi extends AppLocalizations {
   String sheetCut(int number) {
     return 'Vết cắt $number';
   }
+
+  @override
+  String get scanOpen => 'Mở';
+
+  @override
+  String get scanUnits => 'Đơn vị trong tệp';
+
+  @override
+  String get scanUp => 'Hướng lên';
+
+  @override
+  String scanSize(String size) {
+    return 'Kích thước: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString điểm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tam giác',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Có quá nhiều điểm nên chỉ hiển thị 1 trong $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Không mở được bản quét LAZ nén. Hãy xuất bản quét dưới dạng LAS.';
+
+  @override
+  String get scanEmpty => 'Tệp không có điểm nào.';
+
+  @override
+  String get scanUnreadable =>
+      'Tệp bị hỏng hoặc không phải loại bản quét mà DartCAD biết.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Giữ bản quét này trong cùng thư mục với bản vẽ: $files';
+  }
 }

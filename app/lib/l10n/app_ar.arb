@@ -547,5 +547,16 @@
   "photoNotFlat": "المربعات غير متوافقة. ابسط الورقة والتقط الصورة مجددًا.",
   "photoNoPart": "لم يُعثر على قطعة على الورقة. جرّب تغيير قتامة الحافة.",
   "photoCutOff": "القطعة تغطي المربعات. استخدم ورقة أكبر أو انقل القطعة إلى الوسط.",
-  "sheetCut": "قطع {number}"
+  "sheetCut": "قطع {number}",
+  "scanOpen": "فتح",
+  "scanUnits": "الوحدات في الملف",
+  "scanUp": "الأعلى",
+  "scanSize": "الحجم: {size}",
+  "scanPoints": "{count, plural, zero{لا نقاط} one{نقطة واحدة} two{نقطتان} few{{count} نقاط} many{{count} نقطة} other{{count} نقطة}}",
+  "scanTriangles": "{count, plural, zero{لا مثلثات} one{مثلث واحد} two{مثلثان} few{{count} مثلثات} many{{count} مثلثًا} other{{count} مثلث}}",
+  "scanThinned": "النقاط كثيرة جدًا، لذلك تُعرض نقطة واحدة من كل {count}.",
+  "scanCompressed": "لا يمكن فتح مسوحات LAZ المضغوطة. صدّر المسح بصيغة LAS.",
+  "scanEmpty": "لا توجد نقاط في الملف.",
+  "scanUnreadable": "الملف تالف أو ليس نوع مسح يعرفه DartCAD.",
+  "scanKeepBeside": "احتفظ بهذا المسح في مجلد الرسم نفسه: {files}"
 }

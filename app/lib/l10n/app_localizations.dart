@@ -3421,6 +3421,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cut {number}'**
   String sheetCut(int number);
+
+  /// Button in the dialog about a 3D scan file: opens it with the units chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get scanOpen;
+
+  /// Label of a dropdown in the dialog about a 3D scan file, with units such as millimeters and meters. The file itself doesn't say what its numbers mean.
+  ///
+  /// In en, this message translates to:
+  /// **'Units in the file'**
+  String get scanUnits;
+
+  /// Label of a dropdown in the dialog about a 3D scan file: which axis of the file, Y or Z, points up.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get scanUp;
+
+  /// In the dialog about a 3D scan file: how large the scan is with the units chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {size}'**
+  String scanSize(String size);
+
+  /// In the dialog about a 3D scan file: how many points it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String scanPoints(int count);
+
+  /// In the dialog about a 3D scan file: how many triangles its surface has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 triangle} other{{count} triangles}}'**
+  String scanTriangles(int count);
+
+  /// In the dialog about a 3D scan file with more points than can be held.
+  ///
+  /// In en, this message translates to:
+  /// **'There are too many points, so 1 in {count} is shown.'**
+  String scanThinned(int count);
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressed LAZ scans can’t be opened. Export it as LAS.'**
+  String get scanCompressed;
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no points in it.'**
+  String get scanEmpty;
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'It is damaged, or not a kind of scan DartCAD knows.'**
+  String get scanUnreadable;
+
+  /// Added to the message after saving a drawing that shows a 3D scan, when the scan's file isn't in the folder it was saved to. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this scan in the same folder as the drawing: {files}'**
+  String scanKeepBeside(String files);
 }
 
 class _AppLocalizationsDelegate

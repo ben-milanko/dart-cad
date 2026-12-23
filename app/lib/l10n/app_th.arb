@@ -547,5 +547,16 @@
   "photoNotFlat": "สี่เหลี่ยมไม่ตรงแนวกัน วางแผ่นให้ราบแล้วถ่ายใหม่",
   "photoNoPart": "ไม่พบชิ้นงานบนแผ่น ลองปรับความเข้มของขอบ",
   "photoCutOff": "ชิ้นงานทับสี่เหลี่ยม ใช้แผ่นที่ใหญ่ขึ้นหรือเลื่อนชิ้นงานมาตรงกลาง",
-  "sheetCut": "รอยตัด {number}"
+  "sheetCut": "รอยตัด {number}",
+  "scanOpen": "เปิด",
+  "scanUnits": "หน่วยในไฟล์",
+  "scanUp": "ทิศขึ้น",
+  "scanSize": "ขนาด: {size}",
+  "scanPoints": "{count, plural, other{{count} จุด}}",
+  "scanTriangles": "{count, plural, other{{count} สามเหลี่ยม}}",
+  "scanThinned": "มีจุดมากเกินไป จึงแสดง 1 จุดจากทุก {count} จุด",
+  "scanCompressed": "เปิดสแกน LAZ ที่บีบอัดไม่ได้ ให้ส่งออกเป็น LAS",
+  "scanEmpty": "ไม่มีจุดในไฟล์",
+  "scanUnreadable": "ไฟล์เสียหายหรือไม่ใช่สแกนชนิดที่ DartCAD รู้จัก",
+  "scanKeepBeside": "เก็บสแกนนี้ไว้ในโฟลเดอร์เดียวกับแบบ: {files}"
 }
