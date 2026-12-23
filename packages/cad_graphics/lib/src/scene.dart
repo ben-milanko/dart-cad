@@ -80,15 +80,20 @@ class CadSceneItem {
 class CadScene {
   CadScene._(this.origin, this.layers);
 
-  /// Gathers model space of [drawing], without [hidden].
-  factory CadScene.of(CadDrawing drawing, {Set<CadEntity> hidden = const {}}) =>
-      CadScene.from(
-        CadDisplayListBuilder(
-          drawing,
-          spatial: true,
-          hidden: hidden,
-        ).buildModel(),
-      );
+  /// Gathers model space of [drawing], without [hidden], and with [standIn]
+  /// for the block of that name.
+  factory CadScene.of(
+    CadDrawing drawing, {
+    Set<CadEntity> hidden = const {},
+    CadBlock? standIn,
+  }) => CadScene.from(
+    CadDisplayListBuilder(
+      drawing,
+      spatial: true,
+      hidden: hidden,
+      standIn: standIn,
+    ).buildModel(),
+  );
 
   /// From a display list built with [CadDisplayListBuilder.spatial].
   factory CadScene.from(CadDisplayList list) =>

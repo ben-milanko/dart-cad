@@ -1960,4 +1960,39 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetAlone => '판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다.';
+
+  @override
+  String get commandScanAlign => '스캔 정렬';
+
+  @override
+  String get helpScanAlign => '3D 스캔을 수평, 직각으로 맞추고 원점에 놓기';
+
+  @override
+  String get promptScanLevel => '수평으로 맞출 바닥이나 다른 면을 클릭하거나 Enter를 눌러 건너뛰기';
+
+  @override
+  String get promptScanSquare => 'X와 Y에 맞출 벽이나 옆면을 클릭하거나 Enter를 눌러 건너뛰기';
+
+  @override
+  String get promptScanZero => 'X 0, Y 0에 놓을 점을 클릭하거나 Enter를 눌러 마치기';
+
+  @override
+  String get promptScanLooking => '바닥과 벽을 찾는 중…';
+
+  @override
+  String get keywordAutomatic => '자동';
+
+  @override
+  String get noteNeedsScan => '3D 보기에서 3D 스캔을 클릭하세요';
+
+  @override
+  String get noteScanNotFlat => '그곳에서 평평한 면을 찾을 수 없습니다';
+
+  @override
+  String get noteScanNotUpright => '수평인 면입니다. 수직인 것을 클릭하세요.';
+
+  @override
+  String measureGap(String length) {
+    return '면 사이 $length';
+  }
 }

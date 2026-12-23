@@ -587,5 +587,16 @@
   "showAllLayers": "Tüm katmanları göster",
   "hideAllLayers": "Tüm katmanları gizle",
   "promptPartsToCutFrom": "Kesilecek katıları veya bir sac parçayı seçin (bitince Enter)",
-  "noteSheetAlone": "Sac parçalar tek tek kesilir. Diğer parçalar dışarıda bırakıldı."
+  "noteSheetAlone": "Sac parçalar tek tek kesilir. Diğer parçalar dışarıda bırakıldı.",
+  "commandScanAlign": "Taramayı hizala",
+  "helpScanAlign": "3B taramayı düz, dik ve sıfırda konumlandır",
+  "promptScanLevel": "Düzlenecek zemine veya başka bir yüzeye tıklayın ya da atlamak için Enter’a basın",
+  "promptScanSquare": "X ve Y ile hizalanacak duvara veya yan yüzeye tıklayın ya da atlamak için Enter’a basın",
+  "promptScanZero": "X 0, Y 0 noktasına konacak yere tıklayın ya da bitirmek için Enter’a basın",
+  "promptScanLooking": "Zemin ve duvarlar aranıyor…",
+  "keywordAutomatic": "Otomatik",
+  "noteNeedsScan": "3B görünümde bir 3B taramaya tıklayın",
+  "noteScanNotFlat": "Orada düz bir yüzey bulunamadı",
+  "noteScanNotUpright": "Bu yatay. Dik duran bir şeye tıklayın.",
+  "measureGap": "Yüzeyler arası {length}"
 }

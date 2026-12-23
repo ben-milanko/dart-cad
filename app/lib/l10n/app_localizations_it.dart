@@ -2231,4 +2231,65 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'A V';
+
+  @override
+  String get moveToNewWindow => 'Sposta in una nuova finestra';
+
+  @override
+  String get newWindow => 'Nuova finestra';
+
+  @override
+  String get newView => 'Nuova vista di questo disegno';
+
+  @override
+  String partEditing(String name) {
+    return 'Modifica di $name';
+  }
+
+  @override
+  String get paperTitle => 'Ricalca un disegno';
+
+  @override
+  String get paperStepTake =>
+      'Apri una scansione, o una foto scattata dall\'alto con tutti e quattro gli angoli del foglio.';
+
+  @override
+  String get paperStepSize =>
+      'Scegli il formato del foglio, o inserisci la lunghezza reale di una linea.';
+
+  @override
+  String get paperOther => 'Altro';
+
+  @override
+  String get paperCorners => 'Sposta gli angoli';
+
+  @override
+  String get paperUseCorners => 'Usa questi angoli';
+
+  @override
+  String get paperCornersHelp =>
+      'Trascina ogni maniglia vicino a un angolo del foglio. Poi si allinea al bordo.';
+
+  @override
+  String get paperSmooth => 'Raddrizza linee tremolanti';
+
+  @override
+  String get paperLetters => 'Mantieni le lettere';
+
+  @override
+  String get paperLength => 'Lunghezza';
+
+  @override
+  String get paperDiameter => 'Diametro';
+
+  @override
+  String get paperRadius => 'Raggio';
+
+  @override
+  String get paperSizeHelp =>
+      'Fai clic su una linea e inserisci la sua lunghezza reale per impostare la scala.';
+
+  @override
+  String get paperNoLines =>
+      'Nessuna linea trovata. Prova a cambiare l\'oscurità del bordo.';
 }

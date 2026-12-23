@@ -2037,4 +2037,42 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Blachę wycina się po jednej części. Pozostałe części pominięto.';
+
+  @override
+  String get commandScanAlign => 'Wyrównaj skan';
+
+  @override
+  String get helpScanAlign => 'Ustaw skan 3D poziomo, prostopadle i w zerze';
+
+  @override
+  String get promptScanLevel =>
+      'Kliknij podłogę lub inną powierzchnię, aby ją wypoziomować, albo naciśnij Enter, aby pominąć';
+
+  @override
+  String get promptScanSquare =>
+      'Kliknij ścianę lub bok, aby ustawić zgodnie z X i Y, albo naciśnij Enter, aby pominąć';
+
+  @override
+  String get promptScanZero =>
+      'Kliknij punkt, który ma być w X 0, Y 0, albo naciśnij Enter, aby zakończyć';
+
+  @override
+  String get promptScanLooking => 'Szukanie podłogi i ścian…';
+
+  @override
+  String get keywordAutomatic => 'Automatycznie';
+
+  @override
+  String get noteNeedsScan => 'Kliknij skan 3D w widoku 3D';
+
+  @override
+  String get noteScanNotFlat => 'Nie znaleziono tam płaskiej powierzchni';
+
+  @override
+  String get noteScanNotUpright => 'To jest poziome. Kliknij coś pionowego.';
+
+  @override
+  String measureGap(String length) {
+    return 'Między powierzchniami $length';
+  }
 }

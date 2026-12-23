@@ -587,5 +587,16 @@
   "showAllLayers": "모든 도면층 표시",
   "hideAllLayers": "모든 도면층 숨기기",
   "promptPartsToCutFrom": "잘라낼 대상 솔리드 또는 판금 부품 하나 선택 (끝나면 Enter)",
-  "noteSheetAlone": "판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다."
+  "noteSheetAlone": "판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다.",
+  "commandScanAlign": "스캔 정렬",
+  "helpScanAlign": "3D 스캔을 수평, 직각으로 맞추고 원점에 놓기",
+  "promptScanLevel": "수평으로 맞출 바닥이나 다른 면을 클릭하거나 Enter를 눌러 건너뛰기",
+  "promptScanSquare": "X와 Y에 맞출 벽이나 옆면을 클릭하거나 Enter를 눌러 건너뛰기",
+  "promptScanZero": "X 0, Y 0에 놓을 점을 클릭하거나 Enter를 눌러 마치기",
+  "promptScanLooking": "바닥과 벽을 찾는 중…",
+  "keywordAutomatic": "자동",
+  "noteNeedsScan": "3D 보기에서 3D 스캔을 클릭하세요",
+  "noteScanNotFlat": "그곳에서 평평한 면을 찾을 수 없습니다",
+  "noteScanNotUpright": "수평인 면입니다. 수직인 것을 클릭하세요.",
+  "measureGap": "면 사이 {length}"
 }

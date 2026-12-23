@@ -28,6 +28,9 @@ abstract interface class CadLens implements Listenable {
   /// middle of the view, which [project] takes back there.
   CadVec3 facing(Offset screen);
 
+  /// Towards the viewer, from the middle of the view.
+  CadVec3 get towardsViewer;
+
   /// What is seen at [screen], at most [reach] pixels away; with [lines], a
   /// line before the face it is on.
   CadSceneHit? pick(Offset screen, {double reach, bool lines});

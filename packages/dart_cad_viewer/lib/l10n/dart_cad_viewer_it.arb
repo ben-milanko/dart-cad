@@ -587,5 +587,16 @@
   "showAllLayers": "Mostra tutti i layer",
   "hideAllLayers": "Nascondi tutti i layer",
   "promptPartsToCutFrom": "Selezionare i solidi o una parte in lamiera da cui sottrarre (Invio per terminare)",
-  "noteSheetAlone": "La lamiera si taglia una parte alla volta. Le altre parti sono state escluse."
+  "noteSheetAlone": "La lamiera si taglia una parte alla volta. Le altre parti sono state escluse.",
+  "commandScanAlign": "Allinea scansione",
+  "helpScanAlign": "Mettere una scansione 3D in piano, in squadra e a zero",
+  "promptScanLevel": "Fare clic sul pavimento o su un’altra superficie da mettere in piano, o premere Invio per saltare",
+  "promptScanSquare": "Fare clic su una parete o un lato da mettere in squadra con X e Y, o premere Invio per saltare",
+  "promptScanZero": "Fare clic sul punto da portare a X 0, Y 0, o premere Invio per terminare",
+  "promptScanLooking": "Ricerca del pavimento e delle pareti…",
+  "keywordAutomatic": "Automatico",
+  "noteNeedsScan": "Fare clic su una scansione 3D, nella vista 3D",
+  "noteScanNotFlat": "Nessuna superficie piana trovata in quel punto",
+  "noteScanNotUpright": "Questa è orizzontale. Fare clic su qualcosa di verticale.",
+  "measureGap": "Tra le superfici {length}"
 }

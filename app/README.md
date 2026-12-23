@@ -51,6 +51,8 @@ them once.
 - Drag a tab to move it. Resting on one shows a picture of it.
 - Right-click a tab to close the others or those to its right, sort by name,
   or show the file in its folder.
+- New view of this drawing in that menu (or `NEWVIEW`) shows it a second time,
+  for its model and a sheet side by side. Views share edits and undo.
 - The button at the end of the row shows them all, to search, select, close
   or save copies of. On phones the button at the top left does.
 - On desktop, the files open last time open again.
@@ -221,10 +223,10 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 
 ## Parts in the drawing
 
-A part made on the Solids or the Sheet metal page is kept in the drawing as a
+A part made with the solid or the sheet metal tools is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
-Select one and type `SM` or `3D` to change it: every copy follows, and it is
-one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
+Double-click one, or select it and type `SM` or `3D`, to change it: every copy
+follows. Sheet metal parts are changed where they stand (see below). A sheet metal part made in nanoCAD works too: `SM` opens it
 with its thickness, bends and holes, found from its shape, under the names and
 in the order of nanoCAD's own history, and once you change it, it takes the
 place of the nanoCAD part. Steps that are only part of the outline, such as
@@ -257,8 +259,21 @@ Fits are saved in DXF, not in DGN. PURGE keeps them.
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose
-Sheet metal on the ribbon's Sheet metal tab, or type `SM`. The page that opens turns the
-outline into a folded part:
+Sheet metal on the ribbon's Sheet metal tab, or type `SM`. That turns the
+outline into a folded part in the drawing, and shows the model in 3D to work on
+it, among the other parts:
+
+- Click an edge or a face of the part to select what made it. Its sizes are in
+  the panel on the right, with the history of the part. The other parts are grey
+  meanwhile; double-click one to go on with that.
+- Every change is in the drawing at once, as one step to undo, and is saved with
+  it. Finish, or Escape with nothing selected, ends the work on the part.
+- A tool that goes on an edge, such as Flange, takes the selected edge or the
+  next one clicked. Delete removes the selected feature.
+- In a DGN drawing, which can't keep parts, and in a narrow window, a page of its
+  own opens instead, with the same tools.
+
+What the tools do:
 
 - `SKETCH`, or `SM` with nothing selected the first time, opens an empty sketch. Finish a closed outline for
   a plate, or the open side view of a part to fold it: each line becomes a flat
@@ -307,12 +322,12 @@ outline into a folded part:
 - Thickness, bend radius and K-factor set how far each bend stretches. The
   flat size and the bend table follow every change, with a warning when the
   flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.
-- The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
-  Right buttons set the view.
-- Finish, or the back arrow, puts the part in the drawing. Cmd+S or Ctrl+S does
+- The slider unfolds the part, only to look at it. Drag orbits the view, and on
+  the page the 3D, Top, Front and Right buttons set it.
+- On the page, Finish, or the back arrow, puts the part in the drawing. Cmd+S or Ctrl+S does
   so too and saves the drawing, without leaving the page. A DGN drawing can't
   keep parts, so there it saves a part file.
-- The menu saves the part as a `.dcpart` file, puts the flat pattern in the
+- The page's menu saves the part as a `.dcpart` file, puts the flat pattern in the
   drawing with its bend lines dashed, makes the file to lasercut it from, or
   exports the folded part as STL in millimetres.
 
