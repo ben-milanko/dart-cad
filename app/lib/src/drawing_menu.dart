@@ -23,6 +23,7 @@ class DrawingMenu {
     required this.canPaste,
     required this.onCut,
     required this.onCopy,
+    required this.onCopyBase,
     required this.onPaste,
     required this.onZoomExtents,
     required this.onChangeView,
@@ -40,7 +41,8 @@ class DrawingMenu {
   final CadSceneController? scene;
 
   final bool canPaste;
-  final VoidCallback onCut, onCopy, onPaste, onZoomExtents, onPlan, onInfo;
+  final VoidCallback onCut, onCopy, onCopyBase, onPaste;
+  final VoidCallback onZoomExtents, onPlan, onInfo;
   final ChangeView onChangeView;
 
   /// Shows the properties; null where there is no place for them.
@@ -201,6 +203,11 @@ class DrawingMenu {
         icon: const Icon(Icons.content_copy, size: 16),
         key: LogicalKeyboardKey.keyC,
       ),
+      _item(
+        commandLabel('COPYBASE', _s),
+        onCopyBase,
+        icon: const Icon(Icons.control_point_duplicate, size: 16),
+      ),
     ],
     if (selected || canPaste)
       _item(
@@ -209,6 +216,7 @@ class DrawingMenu {
         icon: const Icon(Icons.content_paste, size: 16),
         key: LogicalKeyboardKey.keyV,
       ),
+    if (canPaste) _command('PASTEORIG'),
   ];
 
   List<Widget> _change() => [
