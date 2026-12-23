@@ -42,7 +42,7 @@ CadStrokeFace? _face(
 }) => CadStrokeFonts.of(
   // What is read from a map of fonts is kept with it.
   _drawing(const CadTextStyle('S'), {...fonts}, codePage: codePage),
-)!.face(font, bigFont);
+).face(font, bigFont);
 
 void main() {
   group('shapes', () {
@@ -315,10 +315,13 @@ void main() {
       for (final name in ['romans', r'C:\Fonts\ROMANS.SHX', '@romans.shx']) {
         expect(_face(fonts, font: name), isNotNull, reason: name);
       }
-      for (final name in ['', 'romans.ttf', 'bad.shx', 'missing.shx']) {
+      expect(_face(fonts, font: 'romans')!.isStandIn, isFalse);
+      for (final name in ['', 'romans.ttf', 'Arial', 'missing']) {
         expect(_face(fonts, font: name), isNull, reason: name);
       }
-      expect(CadStrokeFonts.of(CadDrawing()), isNull);
+      for (final name in ['bad.shx', 'missing.shx', 'txt', 'ISOCP']) {
+        expect(_face(fonts, font: name)!.isStandIn, isTrue, reason: name);
+      }
       expect(resolveCadFont('romans,extfont').family, isNull);
     });
 

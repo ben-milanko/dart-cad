@@ -932,7 +932,8 @@ class _DxfWriter {
           ..d(50, (s?.oblique ?? 0) * radToDeg)
           ..i(71, 0)
           ..d(42, s == null || s.height == 0 ? 2.5 : s.height)
-          ..str(3, s?.font ?? 'txt')
+          // What such text is shown in.
+          ..str(3, s?.font ?? 'arial.ttf')
           ..str(4, s?.bigFont ?? '');
       }
     });
