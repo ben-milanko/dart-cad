@@ -639,5 +639,9 @@
   "keywordThickness": "Tebal",
   "noteScanNothingCut": "Tidak ada garis di sana. Coba ketinggian atau tempat lain.",
   "noteScanCut": "{count} garis tepi digambar di layer Scan slice",
-  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja"
+  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja",
+  "noteFitsRefuse": "Pemasangan tidak mengizinkannya, tidak ada yang dipindahkan",
+  "noteFitsShort": "Pemasangan menahannya sebelum sampai di sana",
+  "noteFitsAlong": "Komponen terpasang yang ikut pindah: {count}",
+  "noteFitsLost": "Komponen yang kehilangan pemasangannya: {count}"
 }

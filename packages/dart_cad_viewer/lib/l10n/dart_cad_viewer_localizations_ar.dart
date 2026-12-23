@@ -2171,4 +2171,28 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'لا يتم تغيير مقياس قطع الصفائح المعدنية: غيّر أبعادها بدلاً من ذلك';
+
+  @override
+  String get noteFitsRefuse => 'التركيبات لا تسمح بذلك، لم يتم نقل أي شيء';
+
+  @override
+  String get noteFitsShort => 'منعته التركيبات من الوصول إلى هناك';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع المركبة التي انتقلت معه: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع التي فقدت تركيباتها: $countString';
+  }
 }

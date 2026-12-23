@@ -639,5 +639,9 @@
   "keywordThickness": "Độ dày",
   "noteScanNothingCut": "Không tìm thấy đường nào ở đó. Hãy thử độ cao hoặc chỗ khác.",
   "noteScanCut": "Đã vẽ {count} đường bao trên lớp Scan slice",
-  "noteSheetMetalSize": "Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng"
+  "noteSheetMetalSize": "Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng",
+  "noteFitsRefuse": "Các mối ghép không cho phép, không có gì được di chuyển",
+  "noteFitsShort": "Các mối ghép không cho nó đến hẳn vị trí đó",
+  "noteFitsAlong": "Số chi tiết ghép di chuyển theo: {count}",
+  "noteFitsLost": "Số chi tiết mất mối ghép: {count}"
 }

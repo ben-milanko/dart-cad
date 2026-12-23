@@ -639,5 +639,9 @@
   "keywordThickness": "Grubość",
   "noteScanNothingCut": "Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.",
   "noteScanCut": "Obrysy narysowane na warstwie Scan slice: {count}",
-  "noteSheetMetalSize": "Części z blachy nie są skalowane: zmień zamiast tego ich wymiary"
+  "noteSheetMetalSize": "Części z blachy nie są skalowane: zmień zamiast tego ich wymiary",
+  "noteFitsRefuse": "Dopasowania na to nie pozwalają, nic nie przesunięto",
+  "noteFitsShort": "Dopasowania nie pozwoliły dotrzeć aż tam",
+  "noteFitsAlong": "Dopasowane części przesunięte razem: {count}",
+  "noteFitsLost": "Części, które straciły dopasowania: {count}"
 }

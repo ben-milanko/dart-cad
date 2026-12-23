@@ -639,5 +639,9 @@
   "keywordThickness": "Kalınlık",
   "noteScanNothingCut": "Orada çizgi bulunamadı. Başka bir yükseklik veya yer deneyin.",
   "noteScanCut": "Scan slice katmanına {count} dış hat çizildi",
-  "noteSheetMetalSize": "Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin"
+  "noteSheetMetalSize": "Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin",
+  "noteFitsRefuse": "Oturtmalar buna izin vermiyor, hiçbir şey taşınmadı",
+  "noteFitsShort": "Oturtmalar oraya kadar gitmesine izin vermedi",
+  "noteFitsAlong": "Birlikte taşınan oturtulmuş parçalar: {count}",
+  "noteFitsLost": "Oturtmalarını kaybeden parçalar: {count}"
 }

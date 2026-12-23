@@ -2157,4 +2157,28 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'ชิ้นงานโลหะแผ่นจะไม่ถูกปรับขนาด: ให้แก้ไขขนาดของชิ้นงานแทน';
+
+  @override
+  String get noteFitsRefuse => 'การประกบไม่อนุญาต จึงไม่มีอะไรถูกย้าย';
+
+  @override
+  String get noteFitsShort => 'การประกบทำให้ไปไม่ถึงตำแหน่งนั้น';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ชิ้นงานที่ประกบซึ่งย้ายตามไปด้วย: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ชิ้นงานที่เสียการประกบ: $countString';
+  }
 }

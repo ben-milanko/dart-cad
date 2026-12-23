@@ -639,5 +639,9 @@
   "keywordThickness": "Épaisseur",
   "noteScanNothingCut": "Aucune ligne trouvée à cet endroit. Essayez une autre hauteur ou un autre endroit.",
   "noteScanCut": "{count, plural, =1{1 contour dessiné} other{{count} contours dessinés}} sur le calque Scan slice",
-  "noteSheetMetalSize": "Les pièces de tôlerie ne sont pas mises à l'échelle : modifiez plutôt leurs cotes"
+  "noteSheetMetalSize": "Les pièces de tôlerie ne sont pas mises à l'échelle : modifiez plutôt leurs cotes",
+  "noteFitsRefuse": "Les ajustements ne le permettent pas : rien n'a été déplacé",
+  "noteFitsShort": "Les ajustements l'ont empêché d'aller jusque-là",
+  "noteFitsAlong": "Pièces ajustées déplacées avec : {count}",
+  "noteFitsLost": "Pièces ayant perdu leurs ajustements : {count}"
 }

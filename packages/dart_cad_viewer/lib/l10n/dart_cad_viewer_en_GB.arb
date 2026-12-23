@@ -639,5 +639,9 @@
   "keywordThickness": "Thickness",
   "noteScanNothingCut": "No lines found there. Try another height or place.",
   "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice",
-  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead"
+  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
+  "noteFitsRefuse": "The fits don't allow that, so nothing moved",
+  "noteFitsShort": "The fits kept it from going all the way there",
+  "noteFitsAlong": "Fitted parts moved along: {count}",
+  "noteFitsLost": "Parts that lost their fits: {count}"
 }

@@ -639,5 +639,9 @@
   "keywordThickness": "Dikte",
   "noteScanNothingCut": "Daar zijn geen lijnen gevonden. Probeer een andere hoogte of plek.",
   "noteScanCut": "{count, plural, =1{1 omtrek} other{{count} omtrekken}} getekend op de laag Scan slice",
-  "noteSheetMetalSize": "Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten"
+  "noteSheetMetalSize": "Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten",
+  "noteFitsRefuse": "De passingen laten dat niet toe, er is niets verplaatst",
+  "noteFitsShort": "Door de passingen kwam het niet helemaal daar",
+  "noteFitsAlong": "Meebewogen passende onderdelen: {count}",
+  "noteFitsLost": "Onderdelen die hun passingen kwijt zijn: {count}"
 }

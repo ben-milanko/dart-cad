@@ -639,5 +639,9 @@
   "keywordThickness": "두께",
   "noteScanNothingCut": "그곳에서 선을 찾을 수 없습니다. 다른 높이나 위치를 시도하세요.",
   "noteScanCut": "도면층 Scan slice에 윤곽선 {count}개를 그렸습니다",
-  "noteSheetMetalSize": "판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오"
+  "noteSheetMetalSize": "판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오",
+  "noteFitsRefuse": "맞춤 조건이 허용하지 않아 아무것도 이동하지 않았습니다",
+  "noteFitsShort": "맞춤 조건 때문에 그곳까지 가지 못했습니다",
+  "noteFitsAlong": "함께 이동한 맞춤 부품: {count}",
+  "noteFitsLost": "맞춤을 잃은 부품: {count}"
 }

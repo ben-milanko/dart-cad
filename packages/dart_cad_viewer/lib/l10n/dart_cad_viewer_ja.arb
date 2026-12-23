@@ -639,5 +639,9 @@
   "keywordThickness": "厚さ",
   "noteScanNothingCut": "そこに線は見つかりません。別の高さか場所を試してください。",
   "noteScanCut": "画層 Scan slice に輪郭を{count}個作図しました",
-  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください"
+  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください",
+  "noteFitsRefuse": "はめ合わせの条件によりできません。何も移動していません",
+  "noteFitsShort": "はめ合わせの条件により、そこまでは移動できませんでした",
+  "noteFitsAlong": "一緒に移動したはめ合わせ部品: {count}",
+  "noteFitsLost": "はめ合わせを失った部品: {count}"
 }
