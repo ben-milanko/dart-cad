@@ -626,5 +626,17 @@
   "keywordZaxis": "Z-as",
   "keywordFree": "Vrij",
   "keywordView": "Aanzicht",
-  "keywordPolar": "Polair"
+  "keywordPolar": "Polair",
+  "commandScanSlice": "Scan doorsnijden",
+  "helpScanSlice": "Een 3D-scan doorsnijden tot lijnen, bogen en cirkels",
+  "promptScanSlice": "Klik op de scan op de hoogte van de snede, of typ de hoogte",
+  "promptScanSliceFrom": "Klik op een punt waar de verticale snede doorheen gaat",
+  "promptScanSliceTo": "Klik op een tweede punt voor de verticale snede",
+  "promptScanThickness": "Typ de dikte van de laag punten, of druk op Enter voor automatisch",
+  "promptScanCutting": "Lijnen en bogen zoeken…",
+  "keywordUpright": "Verticaal",
+  "keywordLevel": "Horizontaal",
+  "keywordThickness": "Dikte",
+  "noteScanNothingCut": "Daar zijn geen lijnen gevonden. Probeer een andere hoogte of plek.",
+  "noteScanCut": "{count, plural, =1{1 omtrek} other{{count} omtrekken}} getekend op de laag Scan slice"
 }

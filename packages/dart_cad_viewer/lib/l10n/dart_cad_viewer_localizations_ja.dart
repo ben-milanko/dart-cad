@@ -2082,50 +2082,40 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordPolar => '円形状';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'スキャンを切断';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => '3Dスキャンを切断して線、円弧、円にする';
 
   @override
-  String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+  String get promptScanSlice => '切断する高さでスキャンをクリック、または高さを入力';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => '垂直な切断面が通る点をクリック';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => '垂直な切断面の2点目をクリック';
 
   @override
-  String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+  String get promptScanThickness => '使う点の層の厚さを入力、またはEnterで自動';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => '線と円弧を探しています…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => '垂直';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => '水平';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => '厚さ';
 
   @override
-  String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+  String get noteScanNothingCut => 'そこに線は見つかりません。別の高さか場所を試してください。';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return '画層 Scan slice に輪郭を$count個作図しました';
   }
 }

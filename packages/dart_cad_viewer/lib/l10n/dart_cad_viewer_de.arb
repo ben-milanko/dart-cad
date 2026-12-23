@@ -626,5 +626,17 @@
   "keywordZaxis": "Z-Achse",
   "keywordFree": "Frei",
   "keywordView": "Ansicht",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "commandScanSlice": "Scan schneiden",
+  "helpScanSlice": "Einen 3D-Scan in Linien, Bögen und Kreise schneiden",
+  "promptScanSlice": "Scan auf der gewünschten Höhe anklicken oder Höhe eingeben",
+  "promptScanSliceFrom": "Punkt anklicken, durch den der senkrechte Schnitt geht",
+  "promptScanSliceTo": "Zweiten Punkt für den senkrechten Schnitt anklicken",
+  "promptScanThickness": "Dicke der Punktschicht eingeben oder Eingabetaste für automatisch",
+  "promptScanCutting": "Linien und Bögen werden gesucht…",
+  "keywordUpright": "Senkrecht",
+  "keywordLevel": "Waagerecht",
+  "keywordThickness": "Dicke",
+  "noteScanNothingCut": "Dort wurden keine Linien gefunden. Versuchen Sie eine andere Höhe oder Stelle.",
+  "noteScanCut": "{count, plural, =1{1 Umriss} other{{count} Umrisse}} auf dem Layer Scan slice gezeichnet"
 }

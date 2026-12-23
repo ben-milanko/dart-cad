@@ -2195,50 +2195,52 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordPolar => 'Polar';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Cortar escaneo';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice =>
+      'Cortar un escaneo 3D en líneas, arcos y círculos';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Haga clic en el escaneo a la altura del corte, o escriba la altura';
 
   @override
   String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+      'Haga clic en un punto por el que pase el corte vertical';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo =>
+      'Haga clic en un segundo punto para el corte vertical';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Escriba el grosor de la capa de puntos, o pulse Intro para automático';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Buscando líneas y arcos…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Vertical';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Horizontal';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Grosor';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'No se encontraron líneas ahí. Pruebe con otra altura o lugar.';
 
   @override
   String noteScanCut(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
+      other: '$count contornos dibujados',
+      one: '1 contorno dibujado',
     );
-    return '$_temp0 on the layer Scan slice';
+    return '$_temp0 en la capa Scan slice';
   }
 }

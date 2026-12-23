@@ -2165,50 +2165,44 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get keywordPolar => 'Круговий';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Розрізати скан';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => 'Розрізати 3D-скан на лінії, дуги та кола';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Клацніть скан на висоті розрізу або введіть висоту';
 
   @override
   String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+      'Клацніть точку, через яку пройде вертикальний розріз';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'Клацніть другу точку вертикального розрізу';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Введіть товщину шару точок або натисніть Enter, щоб вибрати автоматично';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Пошук ліній і дуг…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Вертикально';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Горизонтально';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Товщина';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'Ліній там не знайдено. Спробуйте іншу висоту чи місце.';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'Контурів на шарі Scan slice: $count';
   }
 }

@@ -2128,50 +2128,43 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get keywordPolar => 'قطبي';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'قص المسح';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => 'قص مسح ثلاثي الأبعاد إلى خطوط وأقواس ودوائر';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'انقر المسح عند الارتفاع المطلوب قصه، أو اكتب الارتفاع';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => 'انقر نقطة يمر بها القص القائم';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'انقر نقطة ثانية للقص القائم';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'اكتب سُمك شريحة النقاط، أو اضغط Enter للسُمك التلقائي';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'جارٍ البحث عن الخطوط والأقواس…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'قائم';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'أفقي';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'السُمك';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'لم يُعثر على خطوط هناك. جرّب ارتفاعًا أو مكانًا آخر.';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'عدد الحدود المرسومة على الطبقة Scan slice: $count';
   }
 }

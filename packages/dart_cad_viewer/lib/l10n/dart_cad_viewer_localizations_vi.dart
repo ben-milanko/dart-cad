@@ -2157,50 +2157,44 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordPolar => 'Cực';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Cắt bản quét';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice =>
+      'Cắt bản quét 3D thành đường thẳng, cung và đường tròn';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Nhấp vào bản quét tại độ cao cần cắt, hoặc nhập độ cao';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => 'Nhấp vào điểm mà mặt cắt đứng đi qua';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'Nhấp vào điểm thứ hai của mặt cắt đứng';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Nhập độ dày của lớp điểm, hoặc nhấn Enter để tự động';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Đang tìm đường thẳng và cung…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Đứng';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Ngang';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Độ dày';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'Không tìm thấy đường nào ở đó. Hãy thử độ cao hoặc chỗ khác.';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'Đã vẽ $count đường bao trên lớp Scan slice';
   }
 }

@@ -2161,50 +2161,43 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get keywordPolar => 'ध्रुवीय';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'स्कैन काटें';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => '3D स्कैन को रेखाओं, चापों और वृत्तों में काटें';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'जिस ऊँचाई पर काटना है वहाँ स्कैन क्लिक करें, या ऊँचाई टाइप करें';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => 'वह बिंदु क्लिक करें जिससे खड़ा कट गुज़रे';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'खड़े कट के लिए दूसरा बिंदु क्लिक करें';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'बिंदुओं की परत की मोटाई टाइप करें, या स्वचालित के लिए Enter दबाएँ';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'रेखाएँ और चाप खोजे जा रहे हैं…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'खड़ा';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'समतल';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'मोटाई';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'वहाँ कोई रेखा नहीं मिली। कोई और ऊँचाई या जगह आज़माएँ।';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'लेयर Scan slice पर $count रूपरेखाएँ बनाई गईं';
   }
 }

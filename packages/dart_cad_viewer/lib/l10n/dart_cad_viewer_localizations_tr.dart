@@ -2152,50 +2152,45 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordPolar => 'Kutupsal';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Taramayı kes';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => '3B taramayı çizgilere, yaylara ve dairelere kes';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Kesilecek yükseklikte taramaya tıklayın veya yüksekliği yazın';
 
   @override
   String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+      'Dikey kesitin geçeceği bir noktaya tıklayın';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo =>
+      'Dikey kesit için ikinci bir noktaya tıklayın';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Nokta katmanının kalınlığını yazın ya da otomatik için Enter’a basın';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Çizgiler ve yaylar aranıyor…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Dikey';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Yatay';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Kalınlık';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'Orada çizgi bulunamadı. Başka bir yükseklik veya yer deneyin.';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'Scan slice katmanına $count dış hat çizildi';
   }
 }
