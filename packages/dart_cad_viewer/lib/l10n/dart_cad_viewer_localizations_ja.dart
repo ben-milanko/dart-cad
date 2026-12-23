@@ -2536,4 +2536,33 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => '中心線';
+
+  @override
+  String get commandFourViews => '4 つのビュー';
+
+  @override
+  String get helpVports => 'レイアウトにモデルの正面、上面、側面、斜めのビューを配置';
+
+  @override
+  String promptFourViews(String projection) {
+    return '4 つのビューの最初のコーナー ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow => 'モデルに表示するものがないか、ビューを置く場所がありません。';
+
+  @override
+  String get commandAlignViewport => 'ビューポートの位置合わせ';
+
+  @override
+  String get helpVpalign => 'ビューポートの表示内容を別のビューポートにそろえる';
+
+  @override
+  String get promptAlignViewportTo => '位置合わせの基準にするビューポート';
+
+  @override
+  String get promptAlignViewport => '位置を合わせるビューポート';
+
+  @override
+  String get noteViewportsNotInLine => 'この 2 つのビューには、そろえられる共通の方向がありません。';
 }

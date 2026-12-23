@@ -759,5 +759,14 @@
   "noteNoViews": "Não há nenhuma vista 2D de peças 3D entre estes objetos",
   "noteCenterLinesOn": "As linhas de centro serão mostradas",
   "noteCenterLinesOff": "As linhas de centro não serão mostradas",
-  "keywordCenterLines": "Linhas de centro"
+  "keywordCenterLines": "Linhas de centro",
+  "commandFourViews": "Quatro vistas",
+  "helpVports": "Vistas frontal, superior, lateral e de canto do modelo em um layout",
+  "promptFourViews": "Primeiro canto das quatro vistas ({projection})",
+  "noteNothingToShow": "Não há nada para mostrar no modelo, ou não há espaço para as vistas.",
+  "commandAlignViewport": "Alinhar janelas de visualização",
+  "helpVpalign": "Alinhar o que uma janela de visualização mostra com outra",
+  "promptAlignViewportTo": "Janela de visualização de referência",
+  "promptAlignViewport": "Janela de visualização a alinhar",
+  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar."
 }

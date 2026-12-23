@@ -759,5 +759,14 @@
   "noteNoViews": "इनमें 3D पुर्ज़ों का कोई 2D दृश्य नहीं है",
   "noteCenterLinesOn": "केंद्र रेखाएँ दिखेंगी",
   "noteCenterLinesOff": "केंद्र रेखाएँ नहीं दिखेंगी",
-  "keywordCenterLines": "केंद्र रेखाएँ"
+  "keywordCenterLines": "केंद्र रेखाएँ",
+  "commandFourViews": "चार दृश्य",
+  "helpVports": "लेआउट पर मॉडल के सामने, ऊपर, बगल और कोने के दृश्य",
+  "promptFourViews": "चार दृश्यों के लिए पहला कोना ({projection})",
+  "noteNothingToShow": "मॉडल में दिखाने को कुछ नहीं है, या दृश्यों के लिए जगह नहीं है।",
+  "commandAlignViewport": "व्यूपोर्ट संरेखित करें",
+  "helpVpalign": "एक व्यूपोर्ट में दिखने वाली चीज़ को दूसरे के साथ संरेखित करें",
+  "promptAlignViewportTo": "जिस व्यूपोर्ट से संरेखित करना है",
+  "promptAlignViewport": "जिस व्यूपोर्ट को संरेखित करना है",
+  "noteViewportsNotInLine": "इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।"
 }

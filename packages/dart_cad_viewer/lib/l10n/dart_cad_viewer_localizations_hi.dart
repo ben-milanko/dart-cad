@@ -2638,4 +2638,36 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'केंद्र रेखाएँ';
+
+  @override
+  String get commandFourViews => 'चार दृश्य';
+
+  @override
+  String get helpVports => 'लेआउट पर मॉडल के सामने, ऊपर, बगल और कोने के दृश्य';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'चार दृश्यों के लिए पहला कोना ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'मॉडल में दिखाने को कुछ नहीं है, या दृश्यों के लिए जगह नहीं है।';
+
+  @override
+  String get commandAlignViewport => 'व्यूपोर्ट संरेखित करें';
+
+  @override
+  String get helpVpalign =>
+      'एक व्यूपोर्ट में दिखने वाली चीज़ को दूसरे के साथ संरेखित करें';
+
+  @override
+  String get promptAlignViewportTo => 'जिस व्यूपोर्ट से संरेखित करना है';
+
+  @override
+  String get promptAlignViewport => 'जिस व्यूपोर्ट को संरेखित करना है';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।';
 }

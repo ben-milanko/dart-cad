@@ -320,6 +320,8 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'SCANCOMPARE' => ScanCompareCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
+      'VPORTS' => FourViewportsCommand(c),
+      'VPALIGN' => AlignViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
       'VPSET' => ViewportSetCommand(c),
       'VPNAME' => ViewportSetCommand.name(c),
@@ -370,7 +372,9 @@ const commandHelp = <(String, String, String)>[
   ('LEADER', 'LE', 'Arrow with a note'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
+  ('VPORTS', '', 'Front, top, side and corner views of the model on a layout'),
   ('VPCLIP', '', 'Cut a viewport to another shape'),
+  ('VPALIGN', '', 'Line up what a viewport shows with another'),
   ('VPSET', '', 'Name, scale, view and lock of a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
@@ -4732,7 +4736,7 @@ class GripCommand extends CadCommand {
 class MatchPropCommand extends CadCommand {
   MatchPropCommand(super.c);
 
-  CadEntityProps? _source;
+  CadEntity? _source;
 
   @override
   String get name => 'MATCHPROP';
@@ -4748,15 +4752,18 @@ class MatchPropCommand extends CadCommand {
   void point(Offset p) {
     final e = c.entityAt(p);
     if (e == null) return;
-    final src = _source;
-    if (src == null) {
-      _source = e.props;
+    final source = _source;
+    if (source == null) {
+      _source = e;
       return;
     }
+    final src = source.props;
     c.replaceEntity(
       e,
       withProps(
-        e,
+        source is CadViewport && e is CadViewport
+            ? matchViewport(e, source)
+            : e,
         e.props.copyWith(
           layer: src.layer,
           color: src.color,

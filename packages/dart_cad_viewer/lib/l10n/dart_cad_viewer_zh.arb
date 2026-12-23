@@ -759,5 +759,14 @@
   "noteNoViews": "这些对象中没有三维零件的二维视图",
   "noteCenterLinesOn": "将显示中心线",
   "noteCenterLinesOff": "将不显示中心线",
-  "keywordCenterLines": "中心线"
+  "keywordCenterLines": "中心线",
+  "commandFourViews": "四个视图",
+  "helpVports": "在布局上显示模型的前视、俯视、侧视和角视图",
+  "promptFourViews": "四个视图的第一个角点（{projection}）",
+  "noteNothingToShow": "模型中没有可显示的内容，或没有放置视图的空间。",
+  "commandAlignViewport": "对齐视口",
+  "helpVpalign": "将视口显示的内容与另一视口对齐",
+  "promptAlignViewportTo": "作为对齐基准的视口",
+  "promptAlignViewport": "要对齐的视口",
+  "noteViewportsNotInLine": "这两个视图没有可对齐的共同方向。"
 }

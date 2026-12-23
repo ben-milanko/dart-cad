@@ -2649,4 +2649,36 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Осьові лінії';
+
+  @override
+  String get commandFourViews => 'Чотири вигляди';
+
+  @override
+  String get helpVports =>
+      'Вигляди моделі спереду, зверху, збоку та з кута на аркуші';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Перший кут для чотирьох виглядів ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'У моделі немає чого показувати, або для виглядів немає місця.';
+
+  @override
+  String get commandAlignViewport => 'Вирівняти видові екрани';
+
+  @override
+  String get helpVpalign => 'Вирівняти вміст видового екрана за іншим';
+
+  @override
+  String get promptAlignViewportTo => 'Видовий екран, за яким вирівняти';
+
+  @override
+  String get promptAlignViewport => 'Видовий екран, який вирівняти';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Ці два вигляди не мають спільного напрямку для вирівнювання.';
 }

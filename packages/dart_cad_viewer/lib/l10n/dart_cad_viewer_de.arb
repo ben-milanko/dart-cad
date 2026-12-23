@@ -759,5 +759,14 @@
   "noteNoViews": "Darunter ist keine 2D-Ansicht von 3D-Teilen",
   "noteCenterLinesOn": "Mittellinien werden angezeigt",
   "noteCenterLinesOff": "Mittellinien werden nicht angezeigt",
-  "keywordCenterLines": "Mittellinien"
+  "keywordCenterLines": "Mittellinien",
+  "commandFourViews": "Vier Ansichten",
+  "helpVports": "Vorder-, Drauf-, Seiten- und Eckansicht des Modells in einem Layout",
+  "promptFourViews": "Erste Ecke für die vier Ansichten ({projection})",
+  "noteNothingToShow": "Im Modell ist nichts zu zeigen, oder es ist kein Platz für die Ansichten.",
+  "commandAlignViewport": "Ansichtsfenster ausrichten",
+  "helpVpalign": "Den Inhalt eines Ansichtsfensters an einem anderen ausrichten",
+  "promptAlignViewportTo": "Ansichtsfenster, an dem ausgerichtet wird",
+  "promptAlignViewport": "Ansichtsfenster, das ausgerichtet wird",
+  "noteViewportsNotInLine": "Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten."
 }

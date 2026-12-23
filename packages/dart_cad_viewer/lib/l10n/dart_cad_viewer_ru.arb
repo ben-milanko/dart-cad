@@ -759,5 +759,14 @@
   "noteNoViews": "Среди этих объектов нет 2D-вида 3D-деталей",
   "noteCenterLinesOn": "Осевые линии будут показаны",
   "noteCenterLinesOff": "Осевые линии не будут показаны",
-  "keywordCenterLines": "Осевые линии"
+  "keywordCenterLines": "Осевые линии",
+  "commandFourViews": "Четыре вида",
+  "helpVports": "Виды модели спереди, сверху, сбоку и с угла на листе",
+  "promptFourViews": "Первый угол для четырёх видов ({projection})",
+  "noteNothingToShow": "В модели нечего показывать, или для видов нет места.",
+  "commandAlignViewport": "Выровнять видовые экраны",
+  "helpVpalign": "Выровнять содержимое видового экрана по другому",
+  "promptAlignViewportTo": "Видовой экран, по которому выровнять",
+  "promptAlignViewport": "Видовой экран, который выровнять",
+  "noteViewportsNotInLine": "У этих двух видов нет общего направления для выравнивания."
 }

@@ -4701,6 +4701,60 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Center lines'**
   String get keywordCenterLines;
+
+  /// Name of the VPORTS command, which puts four viewports on a layout: the front, top and side of the model, and all of it from a corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Four views'**
+  String get commandFourViews;
+
+  /// Help text of the VPORTS command.
+  ///
+  /// In en, this message translates to:
+  /// **'Front, top, side and corner views of the model on a layout'**
+  String get helpVports;
+
+  /// Prompt of the VPORTS command for the area to fill with four viewports. The name of the projection says how they are arranged.
+  ///
+  /// In en, this message translates to:
+  /// **'First corner for the four views ({projection})'**
+  String promptFourViews(String projection);
+
+  /// Command history when VPORTS makes no viewports.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing in the model to show, or no room for the views.'**
+  String get noteNothingToShow;
+
+  /// Name of the VPALIGN command.
+  ///
+  /// In en, this message translates to:
+  /// **'Align viewports'**
+  String get commandAlignViewport;
+
+  /// Help text of the VPALIGN command.
+  ///
+  /// In en, this message translates to:
+  /// **'Line up what a viewport shows with another'**
+  String get helpVpalign;
+
+  /// Prompt of the VPALIGN command: the viewport that stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport to line up with'**
+  String get promptAlignViewportTo;
+
+  /// Prompt of the VPALIGN command: the viewport whose view is moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport to move into line'**
+  String get promptAlignViewport;
+
+  /// Command history when VPALIGN is used on viewports such as one from the front and one from a corner.
+  ///
+  /// In en, this message translates to:
+  /// **'These two views have no direction in common to line up.'**
+  String get noteViewportsNotInLine;
 }
 
 class _DartCadViewerLocalizationsDelegate

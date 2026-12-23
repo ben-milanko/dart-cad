@@ -759,5 +759,14 @@
   "noteNoViews": "There is no 2D view of 3D parts among these",
   "noteCenterLinesOn": "Centre lines will show",
   "noteCenterLinesOff": "Centre lines won't show",
-  "keywordCenterLines": "Centre lines"
+  "keywordCenterLines": "Centre lines",
+  "commandFourViews": "Four views",
+  "helpVports": "Front, top, side and corner views of the model on a layout",
+  "promptFourViews": "First corner for the four views ({projection})",
+  "noteNothingToShow": "There is nothing in the model to show, or no room for the views.",
+  "commandAlignViewport": "Align viewports",
+  "helpVpalign": "Line up what a viewport shows with another",
+  "promptAlignViewportTo": "Viewport to line up with",
+  "promptAlignViewport": "Viewport to move into line",
+  "noteViewportsNotInLine": "These two views have no direction in common to line up."
 }
