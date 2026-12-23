@@ -750,7 +750,15 @@ class _OverlayPainter extends CustomPainter {
     required this.origin,
     required this.crosshair,
     this.textDirection = TextDirection.ltr,
-  }) : super(repaint: Listenable.merge([controller, controller.pointer, box]));
+  }) : super(
+         repaint: Listenable.merge([
+           controller,
+           controller.pointer,
+           box,
+           // What is marked turns with the view.
+           if (controller.lens case final Listenable lens) lens,
+         ]),
+       );
 
   /// Direction of the labels' text. Only the text is shaped by it: the
   /// labels stay where the cursor geometry puts them in every language.
