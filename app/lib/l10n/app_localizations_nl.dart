@@ -794,9 +794,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetOpenPart => 'Onderdeel openen…';
 
   @override
-  String get sheetSavePart => 'Onderdeel opslaan…';
-
-  @override
   String get sheetPlaceFlat => 'Uitslag in tekening plaatsen';
 
   @override
@@ -1005,9 +1002,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidOpen => 'Solids openen…';
-
-  @override
-  String get solidSave => 'Solids opslaan…';
 
   @override
   String get solidExportStep => 'STEP exporteren…';
@@ -1856,4 +1850,54 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Kan het bestand niet in de map weergeven.';
+
+  @override
+  String get sheetAddBend => 'Buiging toevoegen';
+
+  @override
+  String sheetBend(int number) {
+    return 'Buiging $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Afstand tot de rand';
+
+  @override
+  String get partFinishTip => 'Onderdeel in de tekening zetten en teruggaan';
+
+  @override
+  String get partSaveFile => 'Opslaan in een onderdeelbestand…';
+
+  @override
+  String get dockLeft => 'Links vastzetten';
+
+  @override
+  String get dockRight => 'Rechts vastzetten';
+
+  @override
+  String get dockTop => 'Boven vastzetten';
+
+  @override
+  String get dockBottom => 'Onder vastzetten';
+
+  @override
+  String get dockFloat => 'Zwevend maken';
+
+  @override
+  String get dockCollapse => 'Samenvouwen';
+
+  @override
+  String get dockExpand => 'Uitvouwen';
+
+  @override
+  String get dockReset => 'Indeling van panelen herstellen';
+
+  @override
+  String get panels => 'Panelen';
+
+  @override
+  String get commandLinePanel => 'Opdrachtregel';
+
+  @override
+  String get solidThroughAll => 'Door alles';
 }

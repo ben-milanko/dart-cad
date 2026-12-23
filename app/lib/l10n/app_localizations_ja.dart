@@ -783,9 +783,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetOpenPart => '部品を開く…';
 
   @override
-  String get sheetSavePart => '部品を保存…';
-
-  @override
   String get sheetPlaceFlat => '展開図を図面に配置';
 
   @override
@@ -993,9 +990,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidOpen => 'ソリッドを開く…';
-
-  @override
-  String get solidSave => 'ソリッドを保存…';
 
   @override
   String get solidExportStep => 'STEP を書き出し…';
@@ -1813,4 +1807,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'ファイルをフォルダーに表示できませんでした。';
+
+  @override
+  String get sheetAddBend => '曲げを追加';
+
+  @override
+  String sheetBend(int number) {
+    return '曲げ $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'エッジからの距離';
+
+  @override
+  String get partFinishTip => '部品を図面に入れて戻る';
+
+  @override
+  String get partSaveFile => '部品ファイルに保存…';
+
+  @override
+  String get dockLeft => '左にドッキング';
+
+  @override
+  String get dockRight => '右にドッキング';
+
+  @override
+  String get dockTop => '上にドッキング';
+
+  @override
+  String get dockBottom => '下にドッキング';
+
+  @override
+  String get dockFloat => 'フローティング';
+
+  @override
+  String get dockCollapse => '折りたたむ';
+
+  @override
+  String get dockExpand => '展開';
+
+  @override
+  String get dockReset => 'パネルの配置をリセット';
+
+  @override
+  String get panels => 'パネル';
+
+  @override
+  String get commandLinePanel => 'コマンド ライン';
+
+  @override
+  String get solidThroughAll => '全貫通';
 }

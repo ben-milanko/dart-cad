@@ -271,6 +271,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       FlangeShape(flange: SheetFlange(jog: _?)) => l.sheetJog(n),
       FlangeShape() => l.sheetFlange(n),
       HoleShape() => l.sheetHole(n),
+      FoldShape() => l.sheetBend(n),
       FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
       FormShape() => l.sheetStamp(n),
       UnfoldShape() => l.sheetFlat,
@@ -283,6 +284,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     FlangeShape(flange: SheetFlange(jog: _?)) => Icons.stairs_outlined,
     FlangeShape() => Icons.turn_left,
     HoleShape() => Icons.circle_outlined,
+    FoldShape() => Icons.keyboard_return,
     FormShape(form: SheetLouvre()) => Icons.blinds_outlined,
     FormShape() => Icons.album_outlined,
     UnfoldShape() => Icons.unfold_more,
@@ -303,6 +305,9 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       FlangeShape(:final flange) =>
         '${angle.format(flange.angle * 180 / math.pi)}° · '
             '${number.format(flange.jog ?? flange.length)}',
+      FoldShape(:final fold) =>
+        '${angle.format(fold.angle * 180 / math.pi)}° · '
+            '${number.format(fold.distance)}',
       HoleShape(:final outline) => size(HoleSize.of(outline)),
       FormShape(form: SheetStamp(:final outline)) => size(HoleSize.of(outline)),
       FormShape(form: SheetLouvre(:final length, :final width)) =>

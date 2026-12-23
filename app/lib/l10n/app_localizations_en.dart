@@ -792,9 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -1002,9 +999,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -1851,6 +1845,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get sheetAddBend => 'Add bend';
+
+  @override
+  String sheetBend(int number) {
+    return 'Bend $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
+
+  @override
+  String get solidThroughAll => 'Through all';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2637,9 +2681,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -2847,9 +2888,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -3696,6 +3734,56 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get sheetAddBend => 'Add bend';
+
+  @override
+  String sheetBend(int number) {
+    return 'Bend $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
+
+  @override
+  String get solidThroughAll => 'Through all';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4482,9 +4570,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -4692,9 +4777,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -5541,4 +5623,54 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get sheetAddBend => 'Add bend';
+
+  @override
+  String sheetBend(int number) {
+    return 'Bend $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
+
+  @override
+  String get solidThroughAll => 'Through all';
 }

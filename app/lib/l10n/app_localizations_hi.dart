@@ -795,9 +795,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetOpenPart => 'पुर्ज़ा खोलें…';
 
   @override
-  String get sheetSavePart => 'पुर्ज़ा सहेजें…';
-
-  @override
   String get sheetPlaceFlat => 'सपाट पैटर्न ड्रॉइंग में रखें';
 
   @override
@@ -1005,9 +1002,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidOpen => 'ठोस खोलें…';
-
-  @override
-  String get solidSave => 'ठोस सहेजें…';
 
   @override
   String get solidExportStep => 'STEP निर्यात करें…';
@@ -1854,4 +1848,54 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'फ़ाइल को उसके फ़ोल्डर में नहीं दिखाया जा सका।';
+
+  @override
+  String get sheetAddBend => 'मोड़ जोड़ें';
+
+  @override
+  String sheetBend(int number) {
+    return 'मोड़ $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'किनारे से दूरी';
+
+  @override
+  String get partFinishTip => 'पुर्ज़े को ड्रॉइंग में रखें और वापस जाएँ';
+
+  @override
+  String get partSaveFile => 'पुर्ज़ा फ़ाइल में सहेजें…';
+
+  @override
+  String get dockLeft => 'बाईं ओर डॉक करें';
+
+  @override
+  String get dockRight => 'दाईं ओर डॉक करें';
+
+  @override
+  String get dockTop => 'ऊपर डॉक करें';
+
+  @override
+  String get dockBottom => 'नीचे डॉक करें';
+
+  @override
+  String get dockFloat => 'फ़्लोट करें';
+
+  @override
+  String get dockCollapse => 'संक्षिप्त करें';
+
+  @override
+  String get dockExpand => 'विस्तृत करें';
+
+  @override
+  String get dockReset => 'पैनल लेआउट रीसेट करें';
+
+  @override
+  String get panels => 'पैनल';
+
+  @override
+  String get commandLinePanel => 'कमांड लाइन';
+
+  @override
+  String get solidThroughAll => 'पूरे आर-पार';
 }

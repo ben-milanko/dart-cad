@@ -798,9 +798,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetOpenPart => 'Teil öffnen…';
 
   @override
-  String get sheetSavePart => 'Teil speichern…';
-
-  @override
   String get sheetPlaceFlat => 'Abwicklung in Zeichnung einfügen';
 
   @override
@@ -1008,9 +1005,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidOpen => 'Volumenkörper öffnen…';
-
-  @override
-  String get solidSave => 'Volumenkörper speichern…';
 
   @override
   String get solidExportStep => 'STEP exportieren…';
@@ -1864,4 +1858,55 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Die Datei konnte nicht in ihrem Ordner angezeigt werden.';
+
+  @override
+  String get sheetAddBend => 'Biegung hinzufügen';
+
+  @override
+  String sheetBend(int number) {
+    return 'Biegung $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Abstand von der Kante';
+
+  @override
+  String get partFinishTip =>
+      'Teil in die Zeichnung übernehmen und zurückgehen';
+
+  @override
+  String get partSaveFile => 'In einer Teiledatei speichern…';
+
+  @override
+  String get dockLeft => 'Links andocken';
+
+  @override
+  String get dockRight => 'Rechts andocken';
+
+  @override
+  String get dockTop => 'Oben andocken';
+
+  @override
+  String get dockBottom => 'Unten andocken';
+
+  @override
+  String get dockFloat => 'Schweben lassen';
+
+  @override
+  String get dockCollapse => 'Einklappen';
+
+  @override
+  String get dockExpand => 'Ausklappen';
+
+  @override
+  String get dockReset => 'Fensterlayout zurücksetzen';
+
+  @override
+  String get panels => 'Paletten';
+
+  @override
+  String get commandLinePanel => 'Befehlszeile';
+
+  @override
+  String get solidThroughAll => 'Durch alles';
 }

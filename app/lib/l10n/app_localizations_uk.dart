@@ -809,9 +809,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sheetOpenPart => 'Відкрити деталь…';
 
   @override
-  String get sheetSavePart => 'Зберегти деталь…';
-
-  @override
   String get sheetPlaceFlat => 'Вставити розгортку в креслення';
 
   @override
@@ -1019,9 +1016,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidOpen => 'Відкрити тіла…';
-
-  @override
-  String get solidSave => 'Зберегти тіла…';
 
   @override
   String get solidExportStep => 'Експорт у STEP…';
@@ -1882,4 +1876,54 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Не вдалося показати файл у папці.';
+
+  @override
+  String get sheetAddBend => 'Додати згин';
+
+  @override
+  String sheetBend(int number) {
+    return 'Згин $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Відстань від ребра';
+
+  @override
+  String get partFinishTip => 'Помістити деталь у креслення та повернутися';
+
+  @override
+  String get partSaveFile => 'Зберегти у файл деталі…';
+
+  @override
+  String get dockLeft => 'Закріпити ліворуч';
+
+  @override
+  String get dockRight => 'Закріпити праворуч';
+
+  @override
+  String get dockTop => 'Закріпити вгорі';
+
+  @override
+  String get dockBottom => 'Закріпити внизу';
+
+  @override
+  String get dockFloat => 'Зробити плаваючою';
+
+  @override
+  String get dockCollapse => 'Згорнути';
+
+  @override
+  String get dockExpand => 'Розгорнути';
+
+  @override
+  String get dockReset => 'Скинути розташування панелей';
+
+  @override
+  String get panels => 'Панелі';
+
+  @override
+  String get commandLinePanel => 'Командний рядок';
+
+  @override
+  String get solidThroughAll => 'Наскрізь';
 }
