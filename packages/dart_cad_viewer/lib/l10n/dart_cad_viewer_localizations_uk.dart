@@ -2169,4 +2169,46 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Круговий';
+
+  @override
+  String get commandScanSlice => 'Розрізати скан';
+
+  @override
+  String get helpScanSlice => 'Розрізати 3D-скан на лінії, дуги та кола';
+
+  @override
+  String get promptScanSlice =>
+      'Клацніть скан на висоті розрізу або введіть висоту';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Клацніть точку, через яку пройде вертикальний розріз';
+
+  @override
+  String get promptScanSliceTo => 'Клацніть другу точку вертикального розрізу';
+
+  @override
+  String get promptScanThickness =>
+      'Введіть товщину шару точок або натисніть Enter, щоб вибрати автоматично';
+
+  @override
+  String get promptScanCutting => 'Пошук ліній і дуг…';
+
+  @override
+  String get keywordUpright => 'Вертикально';
+
+  @override
+  String get keywordLevel => 'Горизонтально';
+
+  @override
+  String get keywordThickness => 'Товщина';
+
+  @override
+  String get noteScanNothingCut =>
+      'Ліній там не знайдено. Спробуйте іншу висоту чи місце.';
+
+  @override
+  String noteScanCut(int count) {
+    return 'Контурів на шарі Scan slice: $count';
+  }
 }

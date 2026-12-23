@@ -2161,4 +2161,46 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Cực';
+
+  @override
+  String get commandScanSlice => 'Cắt bản quét';
+
+  @override
+  String get helpScanSlice =>
+      'Cắt bản quét 3D thành đường thẳng, cung và đường tròn';
+
+  @override
+  String get promptScanSlice =>
+      'Nhấp vào bản quét tại độ cao cần cắt, hoặc nhập độ cao';
+
+  @override
+  String get promptScanSliceFrom => 'Nhấp vào điểm mà mặt cắt đứng đi qua';
+
+  @override
+  String get promptScanSliceTo => 'Nhấp vào điểm thứ hai của mặt cắt đứng';
+
+  @override
+  String get promptScanThickness =>
+      'Nhập độ dày của lớp điểm, hoặc nhấn Enter để tự động';
+
+  @override
+  String get promptScanCutting => 'Đang tìm đường thẳng và cung…';
+
+  @override
+  String get keywordUpright => 'Đứng';
+
+  @override
+  String get keywordLevel => 'Ngang';
+
+  @override
+  String get keywordThickness => 'Độ dày';
+
+  @override
+  String get noteScanNothingCut =>
+      'Không tìm thấy đường nào ở đó. Hãy thử độ cao hoặc chỗ khác.';
+
+  @override
+  String noteScanCut(int count) {
+    return 'Đã vẽ $count đường bao trên lớp Scan slice';
+  }
 }

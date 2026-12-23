@@ -628,5 +628,17 @@
   "keywordZaxis": "Asse Z",
   "keywordFree": "Libero",
   "keywordView": "Vista",
-  "keywordPolar": "Polare"
+  "keywordPolar": "Polare",
+  "commandScanSlice": "Taglia scansione",
+  "helpScanSlice": "Tagliare una scansione 3D in linee, archi e cerchi",
+  "promptScanSlice": "Fare clic sulla scansione all’altezza del taglio, o digitare l’altezza",
+  "promptScanSliceFrom": "Fare clic su un punto per cui passa il taglio verticale",
+  "promptScanSliceTo": "Fare clic su un secondo punto per il taglio verticale",
+  "promptScanThickness": "Digitare lo spessore della fetta di punti, o premere Invio per automatico",
+  "promptScanCutting": "Ricerca di linee e archi…",
+  "keywordUpright": "Verticale",
+  "keywordLevel": "Orizzontale",
+  "keywordThickness": "Spessore",
+  "noteScanNothingCut": "Nessuna linea trovata in quel punto. Provare un’altra altezza o posizione.",
+  "noteScanCut": "{count, plural, =1{1 contorno disegnato} other{{count} contorni disegnati}} sul layer Scan slice"
 }

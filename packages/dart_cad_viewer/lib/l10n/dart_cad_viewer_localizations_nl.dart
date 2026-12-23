@@ -2188,4 +2188,54 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polair';
+
+  @override
+  String get commandScanSlice => 'Scan doorsnijden';
+
+  @override
+  String get helpScanSlice =>
+      'Een 3D-scan doorsnijden tot lijnen, bogen en cirkels';
+
+  @override
+  String get promptScanSlice =>
+      'Klik op de scan op de hoogte van de snede, of typ de hoogte';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Klik op een punt waar de verticale snede doorheen gaat';
+
+  @override
+  String get promptScanSliceTo =>
+      'Klik op een tweede punt voor de verticale snede';
+
+  @override
+  String get promptScanThickness =>
+      'Typ de dikte van de laag punten, of druk op Enter voor automatisch';
+
+  @override
+  String get promptScanCutting => 'Lijnen en bogen zoeken…';
+
+  @override
+  String get keywordUpright => 'Verticaal';
+
+  @override
+  String get keywordLevel => 'Horizontaal';
+
+  @override
+  String get keywordThickness => 'Dikte';
+
+  @override
+  String get noteScanNothingCut =>
+      'Daar zijn geen lijnen gevonden. Probeer een andere hoogte of plek.';
+
+  @override
+  String noteScanCut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omtrekken',
+      one: '1 omtrek',
+    );
+    return '$_temp0 getekend op de laag Scan slice';
+  }
 }

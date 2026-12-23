@@ -2156,4 +2156,47 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Kutupsal';
+
+  @override
+  String get commandScanSlice => 'Taramayı kes';
+
+  @override
+  String get helpScanSlice => '3B taramayı çizgilere, yaylara ve dairelere kes';
+
+  @override
+  String get promptScanSlice =>
+      'Kesilecek yükseklikte taramaya tıklayın veya yüksekliği yazın';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Dikey kesitin geçeceği bir noktaya tıklayın';
+
+  @override
+  String get promptScanSliceTo =>
+      'Dikey kesit için ikinci bir noktaya tıklayın';
+
+  @override
+  String get promptScanThickness =>
+      'Nokta katmanının kalınlığını yazın ya da otomatik için Enter’a basın';
+
+  @override
+  String get promptScanCutting => 'Çizgiler ve yaylar aranıyor…';
+
+  @override
+  String get keywordUpright => 'Dikey';
+
+  @override
+  String get keywordLevel => 'Yatay';
+
+  @override
+  String get keywordThickness => 'Kalınlık';
+
+  @override
+  String get noteScanNothingCut =>
+      'Orada çizgi bulunamadı. Başka bir yükseklik veya yer deneyin.';
+
+  @override
+  String noteScanCut(int count) {
+    return 'Scan slice katmanına $count dış hat çizildi';
+  }
 }

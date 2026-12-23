@@ -628,5 +628,17 @@
   "keywordZaxis": "Z ekseni",
   "keywordFree": "Serbest",
   "keywordView": "Görünüm",
-  "keywordPolar": "Kutupsal"
+  "keywordPolar": "Kutupsal",
+  "commandScanSlice": "Taramayı kes",
+  "helpScanSlice": "3B taramayı çizgilere, yaylara ve dairelere kes",
+  "promptScanSlice": "Kesilecek yükseklikte taramaya tıklayın veya yüksekliği yazın",
+  "promptScanSliceFrom": "Dikey kesitin geçeceği bir noktaya tıklayın",
+  "promptScanSliceTo": "Dikey kesit için ikinci bir noktaya tıklayın",
+  "promptScanThickness": "Nokta katmanının kalınlığını yazın ya da otomatik için Enter’a basın",
+  "promptScanCutting": "Çizgiler ve yaylar aranıyor…",
+  "keywordUpright": "Dikey",
+  "keywordLevel": "Yatay",
+  "keywordThickness": "Kalınlık",
+  "noteScanNothingCut": "Orada çizgi bulunamadı. Başka bir yükseklik veya yer deneyin.",
+  "noteScanCut": "Scan slice katmanına {count} dış hat çizildi"
 }

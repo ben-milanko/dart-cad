@@ -628,5 +628,17 @@
   "keywordZaxis": "Axe Z",
   "keywordFree": "Libre",
   "keywordView": "Vue",
-  "keywordPolar": "Polaire"
+  "keywordPolar": "Polaire",
+  "commandScanSlice": "Couper le scan",
+  "helpScanSlice": "Couper un scan 3D en lignes, arcs et cercles",
+  "promptScanSlice": "Cliquez sur le scan à la hauteur de coupe, ou tapez la hauteur",
+  "promptScanSliceFrom": "Cliquez sur un point par lequel passe la coupe verticale",
+  "promptScanSliceTo": "Cliquez sur un second point pour la coupe verticale",
+  "promptScanThickness": "Tapez l’épaisseur de la tranche de points, ou appuyez sur Entrée pour automatique",
+  "promptScanCutting": "Recherche des lignes et des arcs…",
+  "keywordUpright": "Verticale",
+  "keywordLevel": "Horizontale",
+  "keywordThickness": "Épaisseur",
+  "noteScanNothingCut": "Aucune ligne trouvée à cet endroit. Essayez une autre hauteur ou un autre endroit.",
+  "noteScanCut": "{count, plural, =1{1 contour dessiné} other{{count} contours dessinés}} sur le calque Scan slice"
 }

@@ -295,6 +295,26 @@ void main() {
     });
   });
 
+  test('an unfolded part is still compared with the solid', () {
+    // The hole in its base is countersunk from below.
+    CadVec3 wider(CadVec3 p) {
+      final out = CadVec3(p.x - 30, p.y - 30);
+      return p.z.abs() < 1e-9 && (out.length - 5).abs() < 1e-6
+          ? CadVec3(30 + out.x * 1.2, 30 + out.y * 1.2)
+          : p;
+    }
+
+    final found = recognizeSheetMetal([
+      for (final s in surfaces(unbent(part).mesh()))
+        CadSurface(
+          s.props,
+          points: [for (final p in s.points) wider(p)],
+          faces: s.faces,
+        ),
+    ], history: steps());
+    expect(found.problem, SheetRecognitionProblem.otherShape);
+  });
+
   test('a plate with a patch as wide as a bend is only a plate', () {
     const k = KFactorRule(0.4);
     final wide = k.allowance(angle: quarter, radius: 3, thickness: 2);
