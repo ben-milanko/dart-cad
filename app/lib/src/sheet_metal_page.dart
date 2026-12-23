@@ -138,6 +138,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     switch (tool) {
       case SheetTool.sketch:
         _editSketch();
+      case SheetTool.stiffener:
+        _m.addStiffener();
       case SheetTool.corners:
         _m.closeCorners();
       case SheetTool.roundHole:
@@ -461,6 +463,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         disabled: {
           if (_m.part.corners.every((c) => c.joint.style != CornerStyle.open))
             SheetTool.corners,
+          if (_m.bendToStiffen == null) SheetTool.stiffener,
         },
         onTool: _use,
       ),
@@ -575,6 +578,31 @@ class _Panel extends StatelessWidget {
               ),
               FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
+              StiffenerShape(:final stiffener) => [
+                for (final (label, value, apply) in [
+                  (
+                    l.sheetAlongBend,
+                    stiffener.position,
+                    (double v) => stiffener.copyWith(position: v),
+                  ),
+                  (
+                    l.sheetWidth,
+                    stiffener.width,
+                    (double v) => stiffener.copyWith(width: v),
+                  ),
+                  (
+                    l.sheetStiffenerLength,
+                    stiffener.length,
+                    (double v) => stiffener.copyWith(length: v),
+                  ),
+                ])
+                  field(
+                    label,
+                    value,
+                    (v) => m.updateStiffener((_) => apply(v)),
+                    key: m.step.id,
+                  ),
+              ],
               CutShape(:final cut) => solidFields(
                 context,
                 cut.solid,

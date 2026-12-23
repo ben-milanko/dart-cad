@@ -6,6 +6,7 @@ import 'frame.dart';
 import 'profile.dart';
 import 'sheet_form.dart';
 import 'sheet_metal.dart';
+import 'sheet_stiffener.dart';
 
 /// A bend across a flat piece, along a line. What is past the line turns up,
 /// with its holes, stamps and flanges; the blank stays as it is, with the
@@ -23,6 +24,7 @@ class SheetFold {
     this.down = false,
     this.allowance,
     this.unbent = false,
+    this.stiffeners = const [],
   });
 
   /// The straight edge of the piece that the line is measured from. Its side
@@ -52,6 +54,9 @@ class SheetFold {
   /// Shown flat in the folded part.
   final bool unbent;
 
+  /// Ribs pressed into it.
+  final List<SheetStiffener> stiffeners;
+
   SheetFold copyWith({
     int? edge,
     double? distance,
@@ -61,6 +66,7 @@ class SheetFold {
     bool? down,
     double? allowance,
     bool? unbent,
+    List<SheetStiffener>? stiffeners,
   }) => SheetFold(
     edge: edge ?? this.edge,
     distance: distance ?? this.distance,
@@ -70,6 +76,7 @@ class SheetFold {
     down: down ?? this.down,
     allowance: allowance ?? this.allowance,
     unbent: unbent ?? this.unbent,
+    stiffeners: stiffeners ?? this.stiffeners,
   );
 
   /// This bend the other way.
@@ -84,6 +91,8 @@ class SheetFold {
     'down': down,
     'allowance': ?allowance,
     if (unbent) 'unbent': true,
+    if (stiffeners.isNotEmpty)
+      'stiffeners': [for (final s in stiffeners) s.toJson()],
   };
 
   /// Reads what [toJson] wrote. Throws a [TypeError] for anything else.
@@ -99,6 +108,10 @@ class SheetFold {
       down: m['down'] as bool,
       allowance: maybe('allowance'),
       unbent: m['unbent'] as bool? ?? false,
+      stiffeners: [
+        for (final s in m['stiffeners'] as List? ?? const [])
+          SheetStiffener.fromJson(s),
+      ],
     );
   }
 }
@@ -361,6 +374,7 @@ class SheetRegion {
             down: f.down,
             allowance: allowance,
             unbent: f.unbent,
+            stiffeners: f.stiffeners,
             relief: BendRelief.none,
             bendStart: _end(turned[1].x - _distance(outer, inner)),
             bendEnd: _end(-turned[0].x),

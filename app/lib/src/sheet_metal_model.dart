@@ -556,6 +556,83 @@ class SheetMetalModel extends ChangeNotifier {
     }
   }
 
+  /// The bend that a new stiffener goes on: the selected one, or else the
+  /// last one made.
+  SheetStep? get bendToStiffen {
+    bool fits(SheetStep s) => s.isBend && _build.places.containsKey(s.id);
+    if (fits(step)) return step;
+    if (step.shape is StiffenerShape) {
+      final on = _history.step(step.on!);
+      if (fits(on)) return on;
+    }
+    return _history.steps.where(fits).lastOrNull;
+  }
+
+  /// Presses a rib into the widest free stretch of [bendToStiffen], and
+  /// selects it.
+  void addStiffener() {
+    final bend = bendToStiffen;
+    if (bend == null) return;
+    final place = _build.places[bend.id]!;
+    final line = flat.bends.firstWhere(
+      (b) => listEquals(b.path, place.path) && b.fold == place.index,
+    );
+    var from = 0.0, free = 0.0, middle = 0.0;
+    final ribs = [
+      for (final s in _history.steps)
+        if (s.on == bend.id && _build.places.containsKey(s.id))
+          (s.shape as StiffenerShape).stiffener,
+    ]..sort((a, b) => a.position.compareTo(b.position));
+    void upTo(double to) {
+      if (to - from > free) (free, middle) = (to - from, (from + to) / 2);
+    }
+
+    for (final r in ribs) {
+      upTo(r.position - r.width / 2);
+      from = r.position + r.width / 2;
+    }
+    upTo((line.end - line.start).length);
+    final mm = unitsPerMm(units), t = part.thickness;
+    final sides = [
+      HoleSize.of(part.outlineAt(place.path)),
+      if (place.index == null)
+        HoleSize.of(
+          part.outlineAt(place.path.sublist(0, place.path.length - 1)),
+        ),
+    ];
+    final room = sides.fold(
+      double.infinity,
+      (m, s) => math.min(m, math.min(s.width, s.height)),
+    );
+    final least = SheetStiffener.leastLength(
+      angle: line.angle,
+      radius: line.radius,
+      thickness: t,
+    );
+    final length = least + math.min(10 * mm, 0.3 * room);
+    // In whole mm, where that is enough.
+    double whole(double v, double above) {
+      final w = (v / mm).floor() * mm;
+      return w > above ? w : v;
+    }
+
+    final stiffener = SheetStiffener(
+      position: whole(middle, 0),
+      width: math.max(math.min(10 * mm, free / 2), 5 * t),
+      length: whole(length, least),
+    );
+    _addTo(
+      (p, _) => p.addStiffener(stiffener, path: place.path, fold: place.index),
+    );
+  }
+
+  /// Applies [f] to the selected stiffener.
+  void updateStiffener(SheetStiffener Function(SheetStiffener) f) {
+    if (step.shape case StiffenerShape(:final stiffener)) {
+      _reshape((_) => StiffenerShape(f(stiffener)));
+    }
+  }
+
   /// Steps the sheet up along an edge, keeping the size of the part, and
   /// selects the piece beyond.
   void addJog(List<int> parent, int edge) {
@@ -689,11 +766,14 @@ class SheetMetalModel extends ChangeNotifier {
   /// selects it.
   void addBead() {
     final piece = HoleSize.of(part.outlineAt(selected));
-    final width = _room(3);
+    final width = _room(3), mm = unitsPerMm(units);
     final bead = SheetBead.straight(
       x: piece.x,
       y: piece.y,
-      length: math.max(2 * width, 0.6 * math.max(piece.width, piece.height)),
+      length: math.max(
+        2 * width,
+        (0.6 * math.max(piece.width, piece.height) / mm).round() * mm,
+      ),
       width: width,
       rotation: piece.width >= piece.height ? 0 : math.pi / 2,
       depth: _wall.height,
