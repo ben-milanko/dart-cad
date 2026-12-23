@@ -2670,4 +2670,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get threadNone => 'Không có';
+
+  @override
+  String get solidPulled => 'Mặt kéo ra';
+
+  @override
+  String get solidPushed => 'Mặt đẩy vào';
 }

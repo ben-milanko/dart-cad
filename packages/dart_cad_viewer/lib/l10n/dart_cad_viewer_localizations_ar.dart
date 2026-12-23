@@ -2889,4 +2889,30 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'تُدمج المجسمات مع قطعة صفائح معدنية واحدة في كل مرة. تم استبعاد القطع الأخرى.';
+
+  @override
+  String get commandPull => 'الدفع والسحب';
+
+  @override
+  String get helpPull => 'سحب وجه مستوٍ من مجسم إلى الخارج أو دفعه إلى الداخل';
+
+  @override
+  String get promptPullFace => 'حدد وجهًا مستويًا من مجسم';
+
+  @override
+  String get promptPullDistance =>
+      'حدد مسافة سحب الوجه إلى الخارج، وأقل من صفر لدفعه إلى الداخل';
+
+  @override
+  String get notePullFlat => 'يمكن سحب الأوجه المستوية للمجسمات فقط.';
+
+  @override
+  String get notePullSheet =>
+      'لا يمكن سحب أوجه قطع الصفائح المعدنية. غيّر أطوال شفاهها بدلاً من ذلك.';
+
+  @override
+  String get notePullLinked => 'هذه القطعة تابعة لملف آخر. غيّرها هناك.';
+
+  @override
+  String get notePullNone => 'لا يوجد مجسم عند هذه النقطة.';
 }

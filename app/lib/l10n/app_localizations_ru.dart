@@ -2727,4 +2727,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get threadNone => 'Нет';
+
+  @override
+  String get solidPulled => 'Вытянутая грань';
+
+  @override
+  String get solidPushed => 'Вдавленная грань';
 }

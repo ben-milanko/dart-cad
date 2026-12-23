@@ -2688,6 +2688,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get threadNone => 'None';
+
+  @override
+  String get solidPulled => 'Pulled face';
+
+  @override
+  String get solidPushed => 'Pushed face';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5370,6 +5376,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get threadNone => 'None';
+
+  @override
+  String get solidPulled => 'Pulled face';
+
+  @override
+  String get solidPushed => 'Pushed face';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8052,4 +8064,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get threadNone => 'None';
+
+  @override
+  String get solidPulled => 'Pulled face';
+
+  @override
+  String get solidPushed => 'Pushed face';
 }

@@ -5175,6 +5175,54 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Solids are joined to one sheet metal part at a time. The other parts were left out.'**
   String get noteSheetJoinAlone;
+
+  /// Name of the PRESSPULL command, which pulls a face of a solid out or pushes it in.
+  ///
+  /// In en, this message translates to:
+  /// **'Push and pull'**
+  String get commandPull;
+
+  /// Command list: what PRESSPULL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull a flat face of a solid out, or push it in'**
+  String get helpPull;
+
+  /// Command prompt (PRESSPULL).
+  ///
+  /// In en, this message translates to:
+  /// **'Select a flat face of a solid'**
+  String get promptPullFace;
+
+  /// Command prompt (PRESSPULL). A number below zero pushes the face into the solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify how far to pull the face out, below zero to push it in'**
+  String get promptPullDistance;
+
+  /// Note (PRESSPULL) when what was clicked is round, or no solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the flat faces of solids can be pulled.'**
+  String get notePullFlat;
+
+  /// Note (PRESSPULL) when a sheet metal part was clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.'**
+  String get notePullSheet;
+
+  /// Note (PRESSPULL) when the part clicked belongs to an external reference.
+  ///
+  /// In en, this message translates to:
+  /// **'That part belongs to another file. Change it there.'**
+  String get notePullLinked;
+
+  /// Note (PRESSPULL) when no solid is at the point that was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no solid at that point.'**
+  String get notePullNone;
 }
 
 class _DartCadViewerLocalizationsDelegate

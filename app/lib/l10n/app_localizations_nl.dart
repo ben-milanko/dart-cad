@@ -2695,4 +2695,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get threadNone => 'Geen';
+
+  @override
+  String get solidPulled => 'Uitgetrokken vlak';
+
+  @override
+  String get solidPushed => 'Ingeduwd vlak';
 }

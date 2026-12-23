@@ -132,6 +132,42 @@ void main() {
     expect(_scene(t).marks, isEmpty);
   });
 
+  testWidgets('a face is pulled, picked or not', (t) async {
+    final c = await _open(t);
+    await _click(t, _at(t, const CadVec3(30, 20, 20)));
+    await _makeTall(t);
+    await t.tap(find.text('Push and pull'));
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+    expect(c.command!.prompt, startsWith('Specify how far'));
+    c.commandInput('5');
+    await settle(t);
+    await _draw(t);
+    expect(_inDrawing(c).single.volume, closeTo(60 * 40 * 25, 1e-6));
+    // It goes on, with the step there.
+    expect(_editing(t).isOpen, isTrue);
+    final step = _editing(t).model!.solids.single.history.last;
+    expect(step.feature.pulled, isTrue);
+    _editing(t).model!.selected = [0, 1];
+    await settle(t);
+    await _enter(t, 'Distance', '8');
+    expect(_inDrawing(c).single.volume, closeTo(60 * 40 * 28, 1e-6));
+
+    // With none picked the command asks for one.
+    _editing(t).model!.selected = null;
+    c.runCommand('PRESSPULL');
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+    expect(c.command!.prompt, startsWith('Select a flat face'));
+    final at = (c.entities.first as CadInsert).position;
+    c.commandInput('${at.x + 60},${at.y + 20},${at.z + 10}');
+    c.commandInput('-10');
+    await settle(t);
+    expect(c.command, isNull);
+    expect(_editing(t).isOpen, isFalse);
+    expect(_inDrawing(c).single.volume, closeTo(50 * 40 * 28, 1e-6));
+  });
+
   testWidgets('edges are picked and rounded', (t) async {
     final c = await _open(t);
     await _click(t, _at(t, const CadVec3(30, 20, 20)));

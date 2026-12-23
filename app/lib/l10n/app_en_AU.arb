@@ -758,5 +758,7 @@
   "threadRemove": "Remove thread",
   "devTools": "Developer tools",
   "sheetBody": "Joined solid {number}",
-  "threadNone": "None"
+  "threadNone": "None",
+  "solidPulled": "Pulled face",
+  "solidPushed": "Pushed face"
 }

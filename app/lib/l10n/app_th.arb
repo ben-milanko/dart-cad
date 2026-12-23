@@ -758,5 +758,7 @@
   "threadRemove": "ลบเกลียว",
   "sheetBody": "ของแข็งที่เชื่อม {number}",
   "threadNone": "ไม่มี",
-  "devTools": "เครื่องมือสำหรับนักพัฒนา"
+  "devTools": "เครื่องมือสำหรับนักพัฒนา",
+  "solidPulled": "หน้าที่ดึงออก",
+  "solidPushed": "หน้าที่ดันเข้า"
 }

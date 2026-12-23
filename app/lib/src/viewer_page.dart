@@ -1095,6 +1095,7 @@ class _ViewerPageState extends State<ViewerPage>
         'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
         'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
         'THREAD': () => _blendEdges(SolidKind.thread),
+        for (final n in ['PRESSPULL', 'PULL']) n: _pull,
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
@@ -2085,6 +2086,25 @@ class _ViewerPageState extends State<ViewerPage>
     _focusCanvas();
   }
 
+  /// Pulls or pushes a face of a solid: the one that is picked where solids
+  /// are changed, which goes on afterwards.
+  void _pull() {
+    final c = _controller!;
+    final editing = _solidEditing;
+    final held = editing?.pickedFace;
+    editing?.close();
+    _editing?.close();
+    _turnForPart(c);
+    c.startCommand(
+      PressPullCommand(
+        c,
+        face: held,
+        then: held == null ? null : (part) => _goOnWith([part]),
+      ),
+    );
+    _focusCanvas();
+  }
+
   /// Goes on with another part, shown by the last of [path], which is inside
   /// of the others. Anything else is left alone.
   Future<void> _goOnWith(List<CadInsert> path) async {
@@ -2845,6 +2865,7 @@ class _ViewerPageState extends State<ViewerPage>
           onProfile: () => _profileHere(_editing!),
           properties: SolidEditingPanel(
             editing: _solidEditing!,
+            onPull: () => c.runCommand('PRESSPULL'),
             otherwise: PropertiesPanel(
               controller: c,
               fonts: _shared.systemFonts,

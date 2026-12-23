@@ -2935,4 +2935,30 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Bryły łączy się z jedną częścią blaszaną naraz. Pozostałe części pominięto.';
+
+  @override
+  String get commandPull => 'Wciskanie i wyciąganie';
+
+  @override
+  String get helpPull => 'Wyciągnij płaską ścianę bryły albo wciśnij ją';
+
+  @override
+  String get promptPullFace => 'Wybierz płaską ścianę bryły';
+
+  @override
+  String get promptPullDistance =>
+      'Podaj, jak daleko wyciągnąć ścianę; poniżej zera, aby ją wcisnąć';
+
+  @override
+  String get notePullFlat => 'Można wyciągać tylko płaskie ściany brył.';
+
+  @override
+  String get notePullSheet =>
+      'Ścian części blaszanych nie można wyciągać. Zmień zamiast tego długość ich kołnierzy.';
+
+  @override
+  String get notePullLinked => 'Ta część należy do innego pliku. Zmień ją tam.';
+
+  @override
+  String get notePullNone => 'W tym punkcie nie ma bryły.';
 }

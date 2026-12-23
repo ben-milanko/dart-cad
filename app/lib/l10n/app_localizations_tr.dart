@@ -2692,4 +2692,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get threadNone => 'Yok';
+
+  @override
+  String get solidPulled => 'Çekilen yüz';
+
+  @override
+  String get solidPushed => 'İtilen yüz';
 }

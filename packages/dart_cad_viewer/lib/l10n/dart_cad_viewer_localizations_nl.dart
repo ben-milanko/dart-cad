@@ -2966,4 +2966,33 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten.';
+
+  @override
+  String get commandPull => 'Duwen en trekken';
+
+  @override
+  String get helpPull =>
+      'Een vlak van een volume naar buiten trekken of naar binnen duwen';
+
+  @override
+  String get promptPullFace => 'Selecteer een plat vlak van een volume';
+
+  @override
+  String get promptPullDistance =>
+      'Geef op hoe ver het vlak naar buiten gaat, onder nul om het in te duwen';
+
+  @override
+  String get notePullFlat =>
+      'Alleen platte vlakken van volumes kunnen worden getrokken.';
+
+  @override
+  String get notePullSheet =>
+      'Vlakken van plaatwerkdelen kunnen niet worden getrokken. Wijzig in plaats daarvan de lengte van de flenzen.';
+
+  @override
+  String get notePullLinked =>
+      'Dat deel hoort bij een ander bestand. Wijzig het daar.';
+
+  @override
+  String get notePullNone => 'Op dat punt is geen volume.';
 }
