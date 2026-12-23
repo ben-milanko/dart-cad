@@ -846,5 +846,11 @@
   "notePullFlat": "Si possono tirare solo le facce piane dei solidi.",
   "notePullSheet": "Le facce delle parti in lamiera non si possono tirare. Modifica invece la lunghezza delle flange.",
   "notePullLinked": "Questa parte appartiene a un altro file. Modificala lì.",
-  "notePullNone": "In quel punto non c’è nessun solido."
+  "notePullNone": "In quel punto non c’è nessun solido.",
+  "commandCutView": "Vista tagliata",
+  "helpCutView": "Taglia la vista 3D con un piano per guardare all’interno",
+  "promptCutFace": "Fai clic su una faccia per tagliare lungo di essa, o dentro un foro per tagliarlo a metà",
+  "promptCutAt": "Fai clic o digita dove tagliare",
+  "noteCutNothing": "Non c’è nulla in 3D da tagliare.",
+  "keywordFlip": "Inverti"
 }

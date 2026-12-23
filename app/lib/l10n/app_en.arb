@@ -3495,5 +3495,9 @@
   "solidPushed": "Pushed face",
   "@solidPushed": {
     "description": "Step in the history of a solid: a flat face of it that was pushed in."
+  },
+  "cutViewOff": "Stop cutting open",
+  "@cutViewOff": {
+    "description": "Button that shows the 3D view whole again after 3DCLIP cut it open."
   }
 }

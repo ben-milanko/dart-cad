@@ -760,5 +760,6 @@
   "threadNone": "없음",
   "devTools": "개발자 도구",
   "solidPulled": "당긴 면",
-  "solidPushed": "민 면"
+  "solidPushed": "민 면",
+  "cutViewOff": "단면 보기 끄기"
 }

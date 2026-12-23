@@ -2824,6 +2824,24 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => '该点处没有实体。';
+
+  @override
+  String get commandCutView => '剖开视图';
+
+  @override
+  String get helpCutView => '用平面剖开三维视图以查看内部';
+
+  @override
+  String get promptCutFace => '单击一个面以沿其剖开,或单击孔的内壁以从其中心剖开';
+
+  @override
+  String get promptCutAt => '单击或输入剖切位置';
+
+  @override
+  String get noteCutNothing => '三维中没有可剖开的内容。';
+
+  @override
+  String get keywordFlip => '翻转';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5642,4 +5660,22 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get notePullNone => '該點處沒有實體。';
+
+  @override
+  String get commandCutView => '剖開視圖';
+
+  @override
+  String get helpCutView => '用平面剖開 3D 視圖以查看內部';
+
+  @override
+  String get promptCutFace => '按一下一個面以沿其剖開,或按一下孔的內壁以從其中心剖開';
+
+  @override
+  String get promptCutAt => '按一下或輸入剖切位置';
+
+  @override
+  String get noteCutNothing => '3D 中沒有可剖開的內容。';
+
+  @override
+  String get keywordFlip => '翻轉';
 }

@@ -760,5 +760,6 @@
   "threadNone": "Keins",
   "devTools": "Entwicklertools",
   "solidPulled": "Herausgezogene Fläche",
-  "solidPushed": "Hineingedrückte Fläche"
+  "solidPushed": "Hineingedrückte Fläche",
+  "cutViewOff": "Nicht mehr aufschneiden"
 }

@@ -760,5 +760,6 @@
   "threadNone": "Yok",
   "devTools": "Geliştirici araçları",
   "solidPulled": "Çekilen yüz",
-  "solidPushed": "İtilen yüz"
+  "solidPushed": "İtilen yüz",
+  "cutViewOff": "Kesmeyi kapat"
 }

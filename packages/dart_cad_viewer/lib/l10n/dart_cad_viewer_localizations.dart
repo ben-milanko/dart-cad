@@ -5223,6 +5223,42 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'There is no solid at that point.'**
   String get notePullNone;
+
+  /// Name of the 3DCLIP command, which cuts the 3D view open with a plane to look inside. Also the title of a small bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut open'**
+  String get commandCutView;
+
+  /// Command list: what 3DCLIP does.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the 3D view open with a plane, to look inside'**
+  String get helpCutView;
+
+  /// Command prompt (3DCLIP).
+  ///
+  /// In en, this message translates to:
+  /// **'Click a face to cut along, or the inside of a hole to cut through its middle'**
+  String get promptCutFace;
+
+  /// Command prompt (3DCLIP): where the plane goes, by a click or a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Click or type where to cut'**
+  String get promptCutAt;
+
+  /// Note (3DCLIP) when there is nothing in the 3D view.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing in 3D to cut open.'**
+  String get noteCutNothing;
+
+  /// Option: take away the other side instead. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get keywordFlip;
 }
 
 class _DartCadViewerLocalizationsDelegate

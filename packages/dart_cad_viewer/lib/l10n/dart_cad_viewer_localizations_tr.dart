@@ -2944,4 +2944,23 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'Bu noktada katı yok.';
+
+  @override
+  String get commandCutView => 'Keserek göster';
+
+  @override
+  String get helpCutView => 'İçini görmek için 3D görünümü bir düzlemle keser';
+
+  @override
+  String get promptCutFace =>
+      'Boyunca kesmek için bir yüze, ortasından kesmek için bir deliğin içine tıklayın';
+
+  @override
+  String get promptCutAt => 'Kesilecek yeri tıklayın veya yazın';
+
+  @override
+  String get noteCutNothing => '3D’de kesilecek bir şey yok.';
+
+  @override
+  String get keywordFlip => 'Ters çevir';
 }

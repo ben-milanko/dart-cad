@@ -846,5 +846,11 @@
   "notePullFlat": "引き出せるのはソリッドの平らな面だけです。",
   "notePullSheet": "板金部品の面は引き出せません。代わりにフランジの長さを変更してください。",
   "notePullLinked": "その部品は別のファイルのものです。そちらで変更してください。",
-  "notePullNone": "その点にソリッドはありません。"
+  "notePullNone": "その点にソリッドはありません。",
+  "commandCutView": "断面表示",
+  "helpCutView": "3Dビューを平面で切って内部を見る",
+  "promptCutFace": "切断する面をクリック、穴の内側をクリックするとその中心で切断",
+  "promptCutAt": "切断する位置をクリックまたは入力",
+  "noteCutNothing": "切断できる3Dのものがありません。",
+  "keywordFlip": "反転"
 }

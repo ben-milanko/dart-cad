@@ -760,5 +760,6 @@
   "threadNone": "कोई नहीं",
   "devTools": "डेवलपर टूल",
   "solidPulled": "खींचा गया फलक",
-  "solidPushed": "धकेला गया फलक"
+  "solidPushed": "धकेला गया फलक",
+  "cutViewOff": "काटना बंद करें"
 }

@@ -42,6 +42,7 @@ import 'command_menu.dart';
 import 'command_sheet.dart';
 import 'corner_bar.dart';
 import 'device_fonts.dart' show fontFolders;
+import 'cut_bar.dart';
 import 'dim_style_dialog.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
@@ -1106,6 +1107,7 @@ class _ViewerPageState extends State<ViewerPage>
         'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
         'THREAD': () => _blendEdges(SolidKind.thread),
         for (final n in ['PRESSPULL', 'PULL']) n: _pull,
+        for (final n in ['3DCLIP', 'DVIEW', 'SECTIONPLANE']) n: _cutView,
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
@@ -1386,7 +1388,7 @@ class _ViewerPageState extends State<ViewerPage>
     if (_solidEditing?.isOpen ?? false) return;
     if (_sketching?.sketch != null) return;
     // The plan can't show one.
-    if (scene.showsScan) return;
+    if (scene.showsScan || scene.cut != null) return;
     if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
   }
 
@@ -2112,6 +2114,15 @@ class _ViewerPageState extends State<ViewerPage>
         then: held == null ? null : (part) => _goOnWith([part]),
       ),
     );
+    _focusCanvas();
+  }
+
+  /// Cuts the 3D view open, turning the plan first.
+  void _cutView() {
+    final c = _controller!;
+    if (c.space is! CadModelSpace) c.space = const CadModelSpace();
+    if (_scene == null) _openScene();
+    c.startCommand(CutViewCommand(c, lens: _scene));
     _focusCanvas();
   }
 
@@ -4258,9 +4269,24 @@ class _ViewerPageState extends State<ViewerPage>
                                                       ? 12
                                                       : 64,
                                                   child: Center(
-                                                    child: ScanLegend(
-                                                      controller: c,
-                                                      onClosed: _focusCanvas,
+                                                    child: Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      spacing: 6,
+                                                      children: [
+                                                        if (_scene
+                                                            case final scene?)
+                                                          CutBar(
+                                                            scene: scene,
+                                                            onClosed:
+                                                                _focusCanvas,
+                                                          ),
+                                                        ScanLegend(
+                                                          controller: c,
+                                                          onClosed:
+                                                              _focusCanvas,
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ),

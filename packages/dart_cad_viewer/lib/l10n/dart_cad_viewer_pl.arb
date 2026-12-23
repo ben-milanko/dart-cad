@@ -846,5 +846,11 @@
   "notePullFlat": "Można wyciągać tylko płaskie ściany brył.",
   "notePullSheet": "Ścian części blaszanych nie można wyciągać. Zmień zamiast tego długość ich kołnierzy.",
   "notePullLinked": "Ta część należy do innego pliku. Zmień ją tam.",
-  "notePullNone": "W tym punkcie nie ma bryły."
+  "notePullNone": "W tym punkcie nie ma bryły.",
+  "commandCutView": "Przekrój widoku",
+  "helpCutView": "Przetnij widok 3D płaszczyzną, aby zajrzeć do środka",
+  "promptCutFace": "Kliknij ścianę, aby ciąć wzdłuż niej, lub wnętrze otworu, aby ciąć przez jego środek",
+  "promptCutAt": "Kliknij lub wpisz, gdzie ciąć",
+  "noteCutNothing": "W 3D nie ma nic do przecięcia.",
+  "keywordFlip": "Odwróć"
 }

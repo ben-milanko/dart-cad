@@ -846,5 +846,11 @@
   "notePullFlat": "Nur ebene Flächen von Körpern können gezogen werden.",
   "notePullSheet": "Flächen von Blechteilen können nicht gezogen werden. Ändern Sie stattdessen die Längen der Laschen.",
   "notePullLinked": "Dieses Teil gehört zu einer anderen Datei. Ändern Sie es dort.",
-  "notePullNone": "An diesem Punkt ist kein Körper."
+  "notePullNone": "An diesem Punkt ist kein Körper.",
+  "commandCutView": "Aufschneiden",
+  "helpCutView": "Die 3D-Ansicht mit einer Ebene aufschneiden, um hineinzusehen",
+  "promptCutFace": "Auf eine Fläche klicken, um entlang ihr zu schneiden, oder in eine Bohrung, um durch ihre Mitte zu schneiden",
+  "promptCutAt": "Schnittstelle anklicken oder eingeben",
+  "noteCutNothing": "In 3D gibt es nichts zum Aufschneiden.",
+  "keywordFlip": "Umkehren"
 }

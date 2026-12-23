@@ -2942,4 +2942,24 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'Không có khối đặc nào tại điểm đó.';
+
+  @override
+  String get commandCutView => 'Cắt mở';
+
+  @override
+  String get helpCutView =>
+      'Cắt khung nhìn 3D bằng một mặt phẳng để nhìn vào trong';
+
+  @override
+  String get promptCutFace =>
+      'Nhấp vào một mặt để cắt dọc theo nó, hoặc bên trong lỗ để cắt qua giữa lỗ';
+
+  @override
+  String get promptCutAt => 'Nhấp hoặc nhập vị trí cắt';
+
+  @override
+  String get noteCutNothing => 'Không có gì trong 3D để cắt.';
+
+  @override
+  String get keywordFlip => 'Lật';
 }

@@ -2995,4 +2995,24 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'Op dat punt is geen volume.';
+
+  @override
+  String get commandCutView => 'Opensnijden';
+
+  @override
+  String get helpCutView =>
+      'De 3D-weergave met een vlak opensnijden om erin te kijken';
+
+  @override
+  String get promptCutFace =>
+      'Klik op een vlak om daarlangs te snijden, of in een gat om door het midden te snijden';
+
+  @override
+  String get promptCutAt => 'Klik of typ waar er gesneden wordt';
+
+  @override
+  String get noteCutNothing => 'Er is niets in 3D om open te snijden.';
+
+  @override
+  String get keywordFlip => 'Omkeren';
 }

@@ -760,5 +760,6 @@
   "threadNone": "ไม่มี",
   "devTools": "เครื่องมือสำหรับนักพัฒนา",
   "solidPulled": "หน้าที่ดึงออก",
-  "solidPushed": "หน้าที่ดันเข้า"
+  "solidPushed": "หน้าที่ดันเข้า",
+  "cutViewOff": "เลิกผ่า"
 }

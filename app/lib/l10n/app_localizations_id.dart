@@ -2689,4 +2689,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidPushed => 'Muka didorong';
+
+  @override
+  String get cutViewOff => 'Berhenti memotong';
 }

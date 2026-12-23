@@ -2830,4 +2830,22 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'その点にソリッドはありません。';
+
+  @override
+  String get commandCutView => '断面表示';
+
+  @override
+  String get helpCutView => '3Dビューを平面で切って内部を見る';
+
+  @override
+  String get promptCutFace => '切断する面をクリック、穴の内側をクリックするとその中心で切断';
+
+  @override
+  String get promptCutAt => '切断する位置をクリックまたは入力';
+
+  @override
+  String get noteCutNothing => '切断できる3Dのものがありません。';
+
+  @override
+  String get keywordFlip => '反転';
 }

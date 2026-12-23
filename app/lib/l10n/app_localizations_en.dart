@@ -2694,6 +2694,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidPushed => 'Pushed face';
+
+  @override
+  String get cutViewOff => 'Stop cutting open';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5382,6 +5385,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidPushed => 'Pushed face';
+
+  @override
+  String get cutViewOff => 'Stop cutting open';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8070,4 +8076,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidPushed => 'Pushed face';
+
+  @override
+  String get cutViewOff => 'Stop cutting open';
 }

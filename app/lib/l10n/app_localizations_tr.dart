@@ -2698,4 +2698,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidPushed => 'İtilen yüz';
+
+  @override
+  String get cutViewOff => 'Kesmeyi kapat';
 }

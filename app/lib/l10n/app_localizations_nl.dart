@@ -2701,4 +2701,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidPushed => 'Ingeduwd vlak';
+
+  @override
+  String get cutViewOff => 'Niet meer opensnijden';
 }

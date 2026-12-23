@@ -2676,4 +2676,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidPushed => 'Mặt đẩy vào';
+
+  @override
+  String get cutViewOff => 'Ngừng cắt mở';
 }

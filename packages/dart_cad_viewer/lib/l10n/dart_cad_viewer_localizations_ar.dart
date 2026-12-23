@@ -2915,4 +2915,23 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'لا يوجد مجسم عند هذه النقطة.';
+
+  @override
+  String get commandCutView => 'قص العرض';
+
+  @override
+  String get helpCutView => 'قص العرض ثلاثي الأبعاد بمستوى للنظر إلى الداخل';
+
+  @override
+  String get promptCutFace =>
+      'انقر على وجه للقص بمحاذاته، أو داخل ثقب للقص عبر منتصفه';
+
+  @override
+  String get promptCutAt => 'انقر أو اكتب موضع القص';
+
+  @override
+  String get noteCutNothing => 'لا يوجد شيء ثلاثي الأبعاد لقصه.';
+
+  @override
+  String get keywordFlip => 'عكس';
 }

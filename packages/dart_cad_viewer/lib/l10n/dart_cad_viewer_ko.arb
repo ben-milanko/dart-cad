@@ -846,5 +846,11 @@
   "notePullFlat": "솔리드의 평평한 면만 당길 수 있습니다.",
   "notePullSheet": "판금 부품의 면은 당길 수 없습니다. 대신 플랜지 길이를 변경하세요.",
   "notePullLinked": "이 부품은 다른 파일에 있습니다. 그 파일에서 변경하세요.",
-  "notePullNone": "그 점에는 솔리드가 없습니다."
+  "notePullNone": "그 점에는 솔리드가 없습니다.",
+  "commandCutView": "단면 보기",
+  "helpCutView": "3D 뷰를 평면으로 잘라 내부 보기",
+  "promptCutFace": "자를 면을 클릭하거나, 구멍 안쪽을 클릭해 그 중심으로 자르기",
+  "promptCutAt": "자를 위치를 클릭하거나 입력",
+  "noteCutNothing": "3D에 자를 것이 없습니다.",
+  "keywordFlip": "뒤집기"
 }

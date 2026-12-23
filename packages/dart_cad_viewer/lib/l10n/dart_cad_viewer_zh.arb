@@ -846,5 +846,11 @@
   "notePullFlat": "只能推拉实体的平面。",
   "notePullSheet": "钣金件的面不能推拉。请改为修改其折边的长度。",
   "notePullLinked": "该零件属于另一个文件。请在那里修改。",
-  "notePullNone": "该点处没有实体。"
+  "notePullNone": "该点处没有实体。",
+  "commandCutView": "剖开视图",
+  "helpCutView": "用平面剖开三维视图以查看内部",
+  "promptCutFace": "单击一个面以沿其剖开,或单击孔的内壁以从其中心剖开",
+  "promptCutAt": "单击或输入剖切位置",
+  "noteCutNothing": "三维中没有可剖开的内容。",
+  "keywordFlip": "翻转"
 }

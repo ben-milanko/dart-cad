@@ -760,5 +760,6 @@
   "threadNone": "بدون",
   "devTools": "أدوات المطوّر",
   "solidPulled": "وجه مسحوب",
-  "solidPushed": "وجه مدفوع"
+  "solidPushed": "وجه مدفوع",
+  "cutViewOff": "إيقاف القص"
 }

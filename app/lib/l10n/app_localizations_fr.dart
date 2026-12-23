@@ -2716,4 +2716,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get solidPushed => 'Face poussée';
+
+  @override
+  String get cutViewOff => 'Ne plus couper';
 }

@@ -4699,6 +4699,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pushed face'**
   String get solidPushed;
+
+  /// Button that shows the 3D view whole again after 3DCLIP cut it open.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop cutting open'**
+  String get cutViewOff;
 }
 
 class _AppLocalizationsDelegate
