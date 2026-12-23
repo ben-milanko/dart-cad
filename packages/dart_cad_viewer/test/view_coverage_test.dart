@@ -61,6 +61,9 @@ CadDrawing _drawing() => CadDrawing(
   ],
 );
 
+bool _paintsWith(List<dynamic> args, Color color) =>
+    args.any((a) => a is Paint && a.color.toARGB32() == color.toARGB32());
+
 class _Host {
   _Host(this.c);
   final CadViewController c;
@@ -581,6 +584,40 @@ void main() {
     await b.up();
     await t.pump();
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('what a list points at lights up over the drawing', (t) async {
+    final c = (await _pump(t)).c;
+    var told = 0;
+    c.addListener(() => told++);
+    final view = find.byType(CadView);
+    const corners = [CadVec3(0, 0), CadVec3(100, 0), CadVec3(100, 50)];
+    const lit = CadHighlight(
+      triangles: corners,
+      areas: [corners],
+      lines: [corners],
+    );
+    const color = Color(0xFFFF9800);
+    c.highlight.value = lit;
+    await t.pump();
+    expect(
+      view,
+      paints
+        ..something((name, _) => name == #saveLayer)
+        ..something((name, _) => name == #drawVertices)
+        ..path(color: color, style: PaintingStyle.fill)
+        ..path(color: color, style: PaintingStyle.stroke),
+    );
+    c.highlight.value = CadHighlight(objects: [c.entities.first]);
+    await t.pump();
+    expect(view, paints..something((_, args) => _paintsWith(args, color)));
+    // The panels beside it needn't know.
+    expect(told, 0);
+    c.highlight.value = null;
+    await t.pump();
+    expect(view, isNot(paints..path(color: color)));
+    expect(lit.isEmpty, isFalse);
+    expect(const CadHighlight().isEmpty, isTrue);
   });
 
   testWidgets('hovering a clipped insert', (t) async {

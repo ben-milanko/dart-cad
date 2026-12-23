@@ -16,6 +16,7 @@ import 'cad_handles.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
 import 'cad_ghost.dart';
+import 'cad_highlight.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
 import 'cad_scan_compare.dart';
@@ -1336,6 +1337,11 @@ class CadViewController extends ChangeNotifier {
     _outlines = lines;
     notifyListeners();
   }
+
+  /// What is pointed at in a list beside the drawing, shown over everything
+  /// else. Notifies by itself, as [pointer] does, so that going
+  /// along a list doesn't rebuild the panels.
+  final ValueNotifier<CadHighlight?> highlight = ValueNotifier(null);
 
   /// Hides everything in the current space but [es].
   void isolateObjects(Iterable<CadEntity> es) {
