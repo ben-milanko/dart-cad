@@ -1869,4 +1869,84 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'Żaden taki okrąg nie jest styczny do tych obiektów.';
+
+  @override
+  String get commandExtrude => 'Wyciągnij';
+
+  @override
+  String get commandRevolve => 'Obróć wokół osi';
+
+  @override
+  String get commandSweep => 'Przeciągnij';
+
+  @override
+  String get commandLoft => 'Wyciągnij złożone';
+
+  @override
+  String get helpExtrude => 'Utwórz bryłę przez uniesienie konturu';
+
+  @override
+  String get helpRevolve => 'Utwórz bryłę przez obrót konturu wokół osi';
+
+  @override
+  String get helpSweep =>
+      'Utwórz bryłę przez przeciągnięcie konturu wzdłuż ścieżki';
+
+  @override
+  String get helpLoft => 'Utwórz bryłę między konturami leżącymi nad sobą';
+
+  @override
+  String get keywordTaper => 'Zbieżność';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Określ wysokość wyciągnięcia <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Określ kąt zbieżności <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Określ początek osi';
+
+  @override
+  String get promptAxisEnd => 'Określ koniec osi';
+
+  @override
+  String get promptAxisObject => 'Wybierz linię jako oś';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Określ kąt obrotu bryły <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Wybierz ścieżkę przeciągnięcia';
+
+  @override
+  String get notePathUnsupported =>
+      'Ścieżką może być linia, łuk, okrąg lub polilinia 2D.';
+
+  @override
+  String get promptLoftSection =>
+      'Wybierz zamknięte kontury od dołu do góry (Enter kończy)';
+
+  @override
+  String get promptLoftTip => 'Określ punkt, w którym kończy się bryła';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Określ wysokość konturu $number nad poprzednim <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Potrzebny jest zamknięty kontur: okrąg, zamknięta polilinia albo stykające się linie i łuki.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Nie można utworzyć bryły: $reason';
+  }
 }

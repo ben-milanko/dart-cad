@@ -6,6 +6,7 @@ import 'drawing_view.dart';
 import 'flat_pattern.dart';
 import 'frame.dart';
 import 'mesh.dart';
+import 'openings.dart';
 import 'part_edges.dart';
 import 'part_source.dart';
 import 'profile.dart';
@@ -205,7 +206,13 @@ class _Placed {
 /// The places of a view that a dimension can be on, in an order that stays
 /// the same when only sizes change.
 class _Shape {
-  _Shape._(this.bounds, this.points, this.circles, this.form);
+  _Shape._(
+    this.bounds,
+    this.points,
+    this.circles,
+    this.form, [
+    this.cuts = const [],
+  ]);
 
   factory _Shape.view(TriMesh mesh, List<PartEdge> edges, DrawingView view) {
     final f = view.direction.frame;
@@ -222,7 +229,11 @@ class _Shape {
         points.add(flat(frame.origin));
         // Only one seen head-on is round.
         if (frame.z.dot(f.z).abs() > 1 - 1e-9) {
-          circles.add((flat(frame.origin), radius));
+          final c = flat(frame.origin);
+          circles.add((c, radius));
+          points.addAll([
+            for (final (x, y) in _sides) c + CadVec3(x * radius, y * radius),
+          ]);
           form.write('o ');
         }
         if (full) continue;
@@ -231,8 +242,15 @@ class _Shape {
         ..add(flat(e.points.first))
         ..add(flat(e.points.last));
     }
-    return _Shape._(bounds, points, circles, '$form');
+    final cuts = openings(mesh, f);
+    for (final b in cuts) {
+      points.add(CadVec3(b.minX + b.width / 2, b.minY + b.height / 2));
+    }
+    form.write(cuts.length);
+    return _Shape._(bounds, points, circles, '$form', cuts);
   }
+
+  static const _sides = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
   factory _Shape.flat(FlatPattern flat) {
     final bounds = CadBounds();
@@ -267,6 +285,36 @@ class _Shape {
 
   /// Centres and radii.
   final List<(CadVec3, double)> circles;
+
+  /// Holes that aren't round.
+  final List<CadBounds> cuts;
+
+  /// The one of [cuts] that reaches from [a] to [b] along X, or along Y when
+  /// [upright].
+  CadBounds? cut(CadVec3 a, CadVec3 b, double near, {required bool upright}) {
+    final (p, q) = upright ? (a.y, b.y) : (a.x, b.x);
+    return cuts.where((c) {
+      final (from, to) = upright ? (c.minY, c.maxY) : (c.minX, c.maxX);
+      return (math.min(p, q) - from).abs() < near &&
+          (math.max(p, q) - to).abs() < near &&
+          a.x > c.minX - near &&
+          a.x < c.maxX + near &&
+          a.y > c.minY - near &&
+          a.y < c.maxY + near;
+    }).firstOrNull;
+  }
+
+  /// Those of [cuts] with the size of [c], the nearest to it first.
+  List<CadBounds> like(CadBounds c, double near) {
+    double far(CadBounds o) =>
+        (o.minX - c.minX).abs() + (o.minY - c.minY).abs();
+    return [
+      for (final o in cuts)
+        if ((o.width - c.width).abs() < near &&
+            (o.height - c.height).abs() < near)
+          o,
+    ]..sort((a, b) => far(a).compareTo(far(b)));
+  }
 
   /// Which edges there are, whatever their size.
   final String form;
@@ -394,7 +442,7 @@ class _Move {
 
   CadDimension? _dimension(CadDimension d) {
     var text = d.text;
-    final List<CadVec3> points;
+    List<CadVec3> points;
     var textAt = d.textPosition;
     final round =
         d.kind == CadDimensionKind.diameter ||
@@ -437,8 +485,24 @@ class _Move {
       if (textAt != null) textAt = _beside(textAt);
       if (d.kind == CadDimensionKind.linear) {
         final upright = math.sin(d.angle - view.insert.rotation).abs() > 0.5;
+        CadBounds? cut(_Shape s, List<CadVec3> at) => s.cut(
+          view.local(at[0]),
+          view.local(at[1]),
+          10 * near,
+          upright: upright,
+        );
+        // The size of a hole that is gone goes to the nearest one like it.
+        if (cut(from, d.points) case final gone? when cut(to, points) == null) {
+          if (to.like(gone, 10 * near).firstOrNull case final c?) {
+            final by = CadVec3(c.minX - gone.minX, c.minY - gone.minY);
+            CadVec3 move(CadVec3 p) => view.world(view.local(p) + by);
+            points = d.points.map(move).toList();
+            textAt = d.textPosition == null ? null : move(d.textPosition!);
+          }
+        }
         int steps(_Shape s, List<CadVec3> at) {
           final a = view.local(at[0]), b = view.local(at[1]);
+          if (cut(s, at) case final c?) return s.like(c, 10 * near).length;
           final (p, q) = upright ? (a.y, b.y) : (a.x, b.x);
           return (q - p).abs() < near
               ? 0

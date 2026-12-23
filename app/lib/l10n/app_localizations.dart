@@ -2725,6 +2725,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The profile sets its length and bend.'**
   String get sheetProfileDrives;
+
+  /// Button over the 3D view, and heading of the panel it opens, for putting the 3D parts of a drawing together.
+  ///
+  /// In en, this message translates to:
+  /// **'Assembly'**
+  String get assembly;
+
+  /// Assembly panel: what a 3D part without a name is called.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String assemblyPart(int number);
+
+  /// Assembly panel: shown in place of the tools.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no 3D parts in this drawing.'**
+  String get assemblyNoParts;
+
+  /// Assembly panel: how many 3D parts the drawing has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String assemblyParts(int count);
+
+  /// Assembly panel: clicking in the 3D view selects parts. One of three modes; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get assemblySelect;
+
+  /// Assembly panel: dragging in the 3D view moves parts. One of three modes; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag'**
+  String get assemblyDrag;
+
+  /// Assembly panel: picking places on two parts brings them together. One of three modes; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get assemblyFit;
+
+  /// Assembly panel: what to do in Select mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Click parts to select them. Hold Shift to add more.'**
+  String get assemblySelectHint;
+
+  /// Assembly panel: what to do in Drag mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a part to slide it along the face you take it by.'**
+  String get assemblyDragHint;
+
+  /// Assembly panel: first step of Fit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a face, hole or edge on the part to move.'**
+  String get assemblyFitFirst;
+
+  /// Assembly panel: second step of Fit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Click where it goes on another part. {part} will move.'**
+  String assemblyFitSecond(String part);
+
+  /// Assembly panel: a part can't be fitted there without breaking what it was fitted to just before.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be done together with the fits before it.'**
+  String get assemblyRefused;
+
+  /// Assembly panel: how far apart the last fit keeps the two places.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance between'**
+  String get assemblyDistance;
+
+  /// Assembly panel button: turns the part that was just fitted the other way round.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get assemblyFlip;
+
+  /// Assembly panel: heading over the fields that move and turn selected parts.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts selected'**
+  String get assemblyNoneSelected;
+
+  /// Assembly panel: heading over the fields that move and turn selected parts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part selected} other{{count} parts selected}}'**
+  String assemblySelected(int count);
+
+  /// Assembly panel button, and Undo label: moves the selected parts by the distances typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get assemblyMove;
+
+  /// Assembly panel: degrees to turn the selected parts by.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle'**
+  String get assemblyAngle;
+
+  /// Assembly panel buttons: turn the selected parts about the X, Y or Z axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn about {axis}'**
+  String assemblyTurn(String axis);
+
+  /// Undo label: parts were turned.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get assemblyTurned;
+
+  /// Assembly panel: heading over the fields for making copies of parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies in a row'**
+  String get assemblyCopies;
+
+  /// Assembly panel: how many copies to add.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of copies'**
+  String get assemblyCount;
+
+  /// Assembly panel: the distance from each copy to the next, in X, Y and Z.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacing'**
+  String get assemblySpacing;
+
+  /// Assembly panel button, and Undo label: adds copies of the selected parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get assemblyCopy;
+
+  /// Assembly panel: heading over the clash check and the parts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get assemblyCheck;
+
+  /// Assembly panel button: finds parts that overlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for clashes'**
+  String get assemblyClashes;
+
+  /// Assembly panel: result of the clash check.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts overlap.'**
+  String get assemblyNoClash;
+
+  /// Assembly panel: result of the clash check, over a list of the pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pair of parts overlaps} other{{count} pairs of parts overlap}}'**
+  String assemblyClashCount(int count);
+
+  /// Assembly panel: under the result of the clash check.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part has gaps in its surface, so the check is not certain for it.} other{{count} parts have gaps in their surface, so the check is not certain for them.}}'**
+  String assemblyUnsure(int count);
+
+  /// Assembly panel: how far two overlapping parts reach into each other. {depth} is a length with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {depth} deep'**
+  String assemblyDepth(String depth);
+
+  /// Assembly panel button and title of the dialog it opens, with a table of the parts and how many there are of each.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts list'**
+  String get assemblyPartsList;
+
+  /// Parts list: heading of the column of numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get assemblyItem;
+
+  /// Parts list: heading of the column of part names.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get assemblyName;
+
+  /// Parts list: heading of the column that says how many there are of a part.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get assemblyQuantity;
+
+  /// Parts list: heading of the column with length × width × height.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall size'**
+  String get assemblySize;
+
+  /// Parts list button: puts the table on the clipboard, for pasting into a spreadsheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get assemblyCopyList;
 }
 
 class _AppLocalizationsDelegate

@@ -1849,6 +1849,85 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'No such circle touches these objects.';
+
+  @override
+  String get commandExtrude => 'Extrude';
+
+  @override
+  String get commandRevolve => 'Revolve';
+
+  @override
+  String get commandSweep => 'Sweep';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Make a solid by raising an outline';
+
+  @override
+  String get helpRevolve => 'Make a solid by turning an outline about an axis';
+
+  @override
+  String get helpSweep => 'Make a solid by taking an outline along a path';
+
+  @override
+  String get helpLoft => 'Make a solid between outlines above each other';
+
+  @override
+  String get keywordTaper => 'Taper';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Specify height of extrusion <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Specify angle of taper <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Specify start of axis';
+
+  @override
+  String get promptAxisEnd => 'Specify end of axis';
+
+  @override
+  String get promptAxisObject => 'Select a line as axis';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Specify angle of revolution <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Select the path to sweep along';
+
+  @override
+  String get notePathUnsupported =>
+      'A path can be a line, an arc, a circle or a 2D polyline.';
+
+  @override
+  String get promptLoftSection =>
+      'Select closed outlines from the bottom up (Enter when done)';
+
+  @override
+  String get promptLoftTip => 'Specify point where the solid ends';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Specify height of outline $number above the one before <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'The solid can\'t be made: $reason';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3692,6 +3771,85 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteNoTangentCircle => 'No such circle touches these objects.';
+
+  @override
+  String get commandExtrude => 'Extrude';
+
+  @override
+  String get commandRevolve => 'Revolve';
+
+  @override
+  String get commandSweep => 'Sweep';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Make a solid by raising an outline';
+
+  @override
+  String get helpRevolve => 'Make a solid by turning an outline about an axis';
+
+  @override
+  String get helpSweep => 'Make a solid by taking an outline along a path';
+
+  @override
+  String get helpLoft => 'Make a solid between outlines above each other';
+
+  @override
+  String get keywordTaper => 'Taper';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Specify height of extrusion <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Specify angle of taper <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Specify start of axis';
+
+  @override
+  String get promptAxisEnd => 'Specify end of axis';
+
+  @override
+  String get promptAxisObject => 'Select a line as axis';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Specify angle of revolution <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Select the path to sweep along';
+
+  @override
+  String get notePathUnsupported =>
+      'A path can be a line, an arc, a circle or a 2D polyline.';
+
+  @override
+  String get promptLoftSection =>
+      'Select closed outlines from the bottom up (Enter when done)';
+
+  @override
+  String get promptLoftTip => 'Specify point where the solid ends';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Specify height of outline $number above the one before <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'The solid can\'t be made: $reason';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5535,4 +5693,83 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteNoTangentCircle => 'No such circle touches these objects.';
+
+  @override
+  String get commandExtrude => 'Extrude';
+
+  @override
+  String get commandRevolve => 'Revolve';
+
+  @override
+  String get commandSweep => 'Sweep';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Make a solid by raising an outline';
+
+  @override
+  String get helpRevolve => 'Make a solid by turning an outline about an axis';
+
+  @override
+  String get helpSweep => 'Make a solid by taking an outline along a path';
+
+  @override
+  String get helpLoft => 'Make a solid between outlines above each other';
+
+  @override
+  String get keywordTaper => 'Taper';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Specify height of extrusion <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Specify angle of taper <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Specify start of axis';
+
+  @override
+  String get promptAxisEnd => 'Specify end of axis';
+
+  @override
+  String get promptAxisObject => 'Select a line as axis';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Specify angle of revolution <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Select the path to sweep along';
+
+  @override
+  String get notePathUnsupported =>
+      'A path can be a line, an arc, a circle or a 2D polyline.';
+
+  @override
+  String get promptLoftSection =>
+      'Select closed outlines from the bottom up (Enter when done)';
+
+  @override
+  String get promptLoftTip => 'Specify point where the solid ends';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Specify height of outline $number above the one before <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'The solid can\'t be made: $reason';
+  }
 }

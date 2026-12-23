@@ -150,9 +150,21 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
   open Solids from the 3D button (`3D`). Each new solid is placed beside the
   others.
-- Select closed outlines and type `EXTRUDE` (`EXT`) or `REVOLVE` (`REV`).
-  Outlines inside another are holes. A single line selected with them is the
-  axis to revolve about; without one it is the outlines' left side.
+- Or make a solid from closed outlines, right in the drawing. Outlines inside
+  another are holes, each outline makes a part of its own, and what was drawn
+  stays:
+  - `EXTRUDE` (`EXT`) raises them. Taper leans the sides inwards, or outwards
+    with a negative angle.
+  - `REVOLVE` (`REV`) turns them about an axis, given by two points or by a
+    line (Object).
+  - `SWEEP` takes them along a line, arc, circle or polyline, upright and with
+    their middle on the path, or with another point (Base).
+  - `LOFT` goes from one outline to the next, picked from the bottom up. In a
+    flat drawing it asks how far apart they are. Point ends it in a tip.
+
+  Select the part and type `3D` to change its sizes. In a
+  DGN drawing, which can't hold parts, select the outlines first and `EXTRUDE`
+  and `REVOLVE` open the page.
 - Click a solid in the view or in the list to change its sizes, position and
   rotation, or to delete it. The panel shows its volume.
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
@@ -176,6 +188,22 @@ with its thickness, bends and holes, found from its shape, and once you change
 it, it takes the place of the nanoCAD part. Other programs show the block's faces. DXF files keep the
 design with them; DGN files can't, so there a part is saved to a file of its
 own.
+
+## Assemblies
+
+Assembly, over the 3D view, opens a panel for putting the 3D parts of a drawing
+together. It works on any solid part placed in model space, also those made in
+nanoCAD.
+
+- Drag (`3DMOVE`) slides a part along the face it is taken by.
+- Fit (`3DALIGN`) brings two parts together: click a face, hole or edge on the
+  part to move, then where it goes on another. Further fits of the same part
+  keep the ones before. Flip turns it round, and Distance between holds it off.
+  Fits aren't kept once the panel closes or another part is fitted.
+- Move, turn and copy the selected parts by typed amounts.
+- Check for clashes (`INTERFERE`) lists the parts that overlap by more than
+  0.1 mm. Parts that only touch don't count.
+- Parts list counts parts of the same shape, and copies the table as text.
 
 ## Sheet metal
 
@@ -223,8 +251,8 @@ outline into a folded part:
 
 Make workshop drawing, in the File menu of the sheet metal and solids pages,
 adds a layout with the part's front, top, right and isometric views, and a
-section if you want one. Overall sizes, hole diameters and positions and bend
-radii are put on it. A sheet metal part also gets its flat pattern with
+section if you want one. Overall sizes, the sizes and positions of holes and
+bend radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title
 block; the scale is the largest that fits. The views are blocks and the sizes
 are ordinary dimensions, so all of it can be edited. One undo removes it.

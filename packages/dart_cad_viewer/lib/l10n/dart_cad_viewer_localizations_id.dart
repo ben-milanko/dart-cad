@@ -1869,4 +1869,85 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'Tidak ada lingkaran seperti itu yang menyinggung objek ini.';
+
+  @override
+  String get commandExtrude => 'Ekstrusi';
+
+  @override
+  String get commandRevolve => 'Putar';
+
+  @override
+  String get commandSweep => 'Sapuan';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Buat solid dengan menaikkan garis tepi';
+
+  @override
+  String get helpRevolve =>
+      'Buat solid dengan memutar garis tepi mengelilingi sumbu';
+
+  @override
+  String get helpSweep =>
+      'Buat solid dengan membawa garis tepi sepanjang jalur';
+
+  @override
+  String get helpLoft => 'Buat solid di antara garis tepi yang bertumpuk';
+
+  @override
+  String get keywordTaper => 'Kemiringan';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Tentukan tinggi ekstrusi <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Tentukan sudut kemiringan <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Tentukan awal sumbu';
+
+  @override
+  String get promptAxisEnd => 'Tentukan akhir sumbu';
+
+  @override
+  String get promptAxisObject => 'Pilih garis sebagai sumbu';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Tentukan sudut putaran <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Pilih jalur sapuan';
+
+  @override
+  String get notePathUnsupported =>
+      'Jalur dapat berupa garis, busur, lingkaran, atau polilini 2D.';
+
+  @override
+  String get promptLoftSection =>
+      'Pilih garis tepi tertutup dari bawah ke atas (Enter jika selesai)';
+
+  @override
+  String get promptLoftTip => 'Tentukan titik tempat solid berakhir';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Tentukan tinggi garis tepi $number di atas yang sebelumnya <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Diperlukan garis tepi tertutup: lingkaran, polilini tertutup, atau garis dan busur yang bertemu.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Solid tidak dapat dibuat: $reason';
+  }
 }
