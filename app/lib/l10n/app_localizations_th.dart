@@ -281,6 +281,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get darkBackground => 'พื้นหลังสีเข้ม';
 
   @override
+  String get backgroundColors => 'สีพื้นหลัง';
+
+  @override
+  String get colorTypedHint =>
+      'เลือกสี หรือพิมพ์สี เช่น #F5F0E1 หรือ 245,240,225 แบบและงานพิมพ์จะไม่เปลี่ยน';
+
+  @override
+  String get colorBlack => 'ดำ';
+
+  @override
+  String get colorCream => 'ครีม';
+
+  @override
   String get displayMenu => 'การแสดงผล';
 
   @override

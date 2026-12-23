@@ -281,6 +281,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get darkBackground => '어두운 배경';
 
   @override
+  String get backgroundColors => '배경색';
+
+  @override
+  String get colorTypedHint =>
+      '색을 고르거나 #F5F0E1 또는 245,240,225처럼 입력하세요. 도면과 인쇄물은 바뀌지 않습니다.';
+
+  @override
+  String get colorBlack => '검은색';
+
+  @override
+  String get colorCream => '크림색';
+
+  @override
   String get displayMenu => '표시';
 
   @override

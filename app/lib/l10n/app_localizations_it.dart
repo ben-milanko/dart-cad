@@ -285,6 +285,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get darkBackground => 'Sfondo scuro';
 
   @override
+  String get backgroundColors => 'Colori di sfondo';
+
+  @override
+  String get colorTypedHint =>
+      'Scegli un colore o scrivine uno, come #F5F0E1 o 245,240,225. I disegni e le stampe non cambiano.';
+
+  @override
+  String get colorBlack => 'Nero';
+
+  @override
+  String get colorCream => 'Crema';
+
+  @override
   String get displayMenu => 'Visualizza';
 
   @override
