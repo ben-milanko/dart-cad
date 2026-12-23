@@ -561,5 +561,6 @@
   "promptLoftTip": "指定实体收尾的点",
   "promptLoftHeight": "指定轮廓 {number} 高出前一个轮廓的距离 <{distance}>",
   "noteNeedsOutline": "需要闭合轮廓：圆、闭合多段线，或首尾相接的直线和圆弧。",
-  "noteSolidFailed": "无法创建实体：{reason}"
+  "noteSolidFailed": "无法创建实体：{reason}",
+  "noteSeenFromEdge": "请稍微旋转视图：当前从侧边看绘图平面"
 }

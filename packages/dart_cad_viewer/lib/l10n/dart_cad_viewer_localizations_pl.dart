@@ -1949,4 +1949,8 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Nie można utworzyć bryły: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi';
 }

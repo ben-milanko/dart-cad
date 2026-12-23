@@ -1965,4 +1965,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Der Volumenkörper lässt sich nicht erstellen: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Drehen Sie die Ansicht etwas: Die Zeichenebene ist nur von der Kante zu sehen';
 }

@@ -1963,4 +1963,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Het lichaam kan niet worden gemaakt: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Draai de weergave iets: het tekenvlak is vanaf de rand te zien';
 }

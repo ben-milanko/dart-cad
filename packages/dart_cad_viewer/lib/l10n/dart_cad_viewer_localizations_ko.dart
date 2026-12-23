@@ -1876,4 +1876,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return '솔리드를 만들 수 없습니다: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge => '뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다';
 }

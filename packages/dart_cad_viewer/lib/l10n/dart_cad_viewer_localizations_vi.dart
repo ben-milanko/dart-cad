@@ -1935,4 +1935,8 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Không thể tạo khối đặc: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Hãy xoay khung nhìn một chút: mặt phẳng vẽ đang được nhìn từ cạnh';
 }

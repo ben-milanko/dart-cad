@@ -1941,4 +1941,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'ठोस नहीं बनाया जा सकता: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'दृश्य को थोड़ा घुमाएँ: आरेखण तल किनारे से दिख रहा है';
 }

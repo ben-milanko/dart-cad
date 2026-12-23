@@ -1901,4 +1901,8 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'สร้างรูปทรงตันไม่ได้: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'หมุนมุมมองเล็กน้อย: ระนาบการเขียนถูกมองจากด้านขอบ';
 }

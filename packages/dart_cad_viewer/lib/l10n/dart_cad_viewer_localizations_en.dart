@@ -1928,6 +1928,10 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'The solid can\'t be made: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Turn the view a little: the drawing plane is seen from its edge';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3850,6 +3854,10 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String noteSolidFailed(String reason) {
     return 'The solid can\'t be made: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Turn the view a little: the drawing plane is seen from its edge';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5772,4 +5780,8 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String noteSolidFailed(String reason) {
     return 'The solid can\'t be made: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Turn the view a little: the drawing plane is seen from its edge';
 }

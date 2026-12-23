@@ -1944,4 +1944,8 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Не вдається створити тіло: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Трохи поверніть вид: площину креслення видно з ребра';
 }

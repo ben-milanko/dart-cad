@@ -1983,4 +1983,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Impossible de créer le solide : $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Tournez un peu la vue : le plan de dessin est vu par la tranche';
 }

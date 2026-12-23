@@ -1934,4 +1934,8 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Katı oluşturulamıyor: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor';
 }

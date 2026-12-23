@@ -1877,4 +1877,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'ソリッドを作成できません: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge => 'ビューを少し回転してください。作図平面を真横から見ています';
 }
