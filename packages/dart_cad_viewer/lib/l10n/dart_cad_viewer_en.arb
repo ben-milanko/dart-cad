@@ -2623,10 +2623,6 @@
   "@promptSolidsToCombine": {
     "description": "Command prompt (UNION, INTERSECT)."
   },
-  "promptSolidsToCutFrom": "Select solids to cut from (Enter when done)",
-  "@promptSolidsToCutFrom": {
-    "description": "Command prompt (SUBTRACT), the first: the solids that stay."
-  },
   "promptSolidsToCutAway": "Select solids to cut away (Enter when done)",
   "@promptSolidsToCutAway": {
     "description": "Command prompt (SUBTRACT), the second: the solids that go."
@@ -2656,5 +2652,13 @@
   "hideAllLayers": "Hide all layers",
   "@hideAllLayers": {
     "description": "Layer list menu."
+  },
+  "promptPartsToCutFrom": "Select solids or a sheet metal part to cut from (Enter when done)",
+  "@promptPartsToCutFrom": {
+    "description": "Prompt of the SUBTRACT command for what to cut from: solids, or one sheet metal part."
+  },
+  "noteSheetAlone": "Sheet metal is cut one part at a time. The other parts were left out.",
+  "@noteSheetAlone": {
+    "description": "Note when a sheet metal part was picked together with others to cut from."
   }
 }

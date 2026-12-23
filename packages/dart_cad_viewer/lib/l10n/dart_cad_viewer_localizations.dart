@@ -3617,12 +3617,6 @@ abstract class DartCadViewerLocalizations {
   /// **'Select solids to combine (Enter when done)'**
   String get promptSolidsToCombine;
 
-  /// Command prompt (SUBTRACT), the first: the solids that stay.
-  ///
-  /// In en, this message translates to:
-  /// **'Select solids to cut from (Enter when done)'**
-  String get promptSolidsToCutFrom;
-
   /// Command prompt (SUBTRACT), the second: the solids that go.
   ///
   /// In en, this message translates to:
@@ -3658,6 +3652,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Hide all layers'**
   String get hideAllLayers;
+
+  /// Prompt of the SUBTRACT command for what to cut from: solids, or one sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'Select solids or a sheet metal part to cut from (Enter when done)'**
+  String get promptPartsToCutFrom;
+
+  /// Note when a sheet metal part was picked together with others to cut from.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal is cut one part at a time. The other parts were left out.'**
+  String get noteSheetAlone;
 }
 
 class _DartCadViewerLocalizationsDelegate

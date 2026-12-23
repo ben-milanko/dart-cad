@@ -1930,9 +1930,6 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptSolidsToCombine => '选择要组合的实体（完成后按 Enter）';
 
   @override
-  String get promptSolidsToCutFrom => '选择要从中减去的实体（完成后按 Enter）';
-
-  @override
   String get promptSolidsToCutAway => '选择要减去的实体（完成后按 Enter）';
 
   @override
@@ -1955,6 +1952,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => '隐藏所有图层';
+
+  @override
+  String get promptPartsToCutFrom => '选择要从中减去的实体或一个钣金件（完成后按 Enter）';
+
+  @override
+  String get noteSheetAlone => '钣金件一次只能切割一个。其他零件已略过。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3879,9 +3882,6 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptSolidsToCombine => '選取要組合的實體（完成後按 Enter）';
 
   @override
-  String get promptSolidsToCutFrom => '選取要從中減去的實體（完成後按 Enter）';
-
-  @override
   String get promptSolidsToCutAway => '選取要減去的實體（完成後按 Enter）';
 
   @override
@@ -3904,4 +3904,10 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get hideAllLayers => '隱藏所有圖層';
+
+  @override
+  String get promptPartsToCutFrom => '選取要從中減去的實體或一個鈑金件（完成後按 Enter）';
+
+  @override
+  String get noteSheetAlone => '鈑金件一次只能切割一個。其他零件已略過。';
 }

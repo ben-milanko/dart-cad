@@ -546,5 +546,6 @@
   "photoNoSheet": "Nie znaleziono arkusza znaczników. Co najmniej cztery kwadraty muszą być ostre i całe widoczne.",
   "photoNotFlat": "Kwadraty nie pasują do siebie. Połóż arkusz płasko i zrób zdjęcie ponownie.",
   "photoNoPart": "Nie znaleziono części na arkuszu. Zmień ciemność krawędzi.",
-  "photoCutOff": "Część zachodzi na kwadraty. Użyj większego arkusza albo przesuń część na środek."
+  "photoCutOff": "Część zachodzi na kwadraty. Użyj większego arkusza albo przesuń część na środek.",
+  "sheetCut": "Wycięcie {number}"
 }

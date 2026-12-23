@@ -2006,10 +2006,6 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Wybierz bryły do połączenia (Enter kończy)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Wybierz bryły, od których odjąć (Enter kończy)';
-
-  @override
   String get promptSolidsToCutAway => 'Wybierz bryły do odjęcia (Enter kończy)';
 
   @override
@@ -2033,4 +2029,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Ukryj wszystkie warstwy';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Wybierz bryły lub część blaszaną, od których odjąć (Enter, gdy gotowe)';
+
+  @override
+  String get noteSheetAlone =>
+      'Blachę wycina się po jednej części. Pozostałe części pominięto.';
 }

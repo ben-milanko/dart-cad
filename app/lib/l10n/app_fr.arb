@@ -546,5 +546,6 @@
   "photoNoSheet": "La feuille de repères est introuvable. Au moins quatre carrés doivent être nets et entièrement visibles.",
   "photoNotFlat": "Les carrés ne s'alignent pas. Posez la feuille à plat et reprenez la photo.",
   "photoNoPart": "Aucune pièce trouvée sur la feuille. Modifiez la noirceur des bords.",
-  "photoCutOff": "La pièce dépasse sur les carrés. Prenez une feuille plus grande ou placez la pièce au milieu."
+  "photoCutOff": "La pièce dépasse sur les carrés. Prenez une feuille plus grande ou placez la pièce au milieu.",
+  "sheetCut": "Découpe {number}"
 }

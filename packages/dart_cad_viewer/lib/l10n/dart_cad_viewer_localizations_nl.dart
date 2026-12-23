@@ -2021,10 +2021,6 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
       'Selecteer de solids om te combineren (Enter als u klaar bent)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Selecteer de solids waarvan wordt afgetrokken (Enter als u klaar bent)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Selecteer de solids die worden afgetrokken (Enter als u klaar bent)';
 
@@ -2049,4 +2045,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Alle lagen verbergen';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Selecteer solids of een plaatwerkdeel om uit te snijden (Enter als u klaar bent)';
+
+  @override
+  String get noteSheetAlone =>
+      'Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen.';
 }

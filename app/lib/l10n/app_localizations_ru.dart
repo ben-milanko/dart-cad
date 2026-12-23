@@ -1999,4 +1999,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Деталь заходит на квадраты. Возьмите лист побольше или сдвиньте деталь к середине.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Вырез $number';
+  }
 }

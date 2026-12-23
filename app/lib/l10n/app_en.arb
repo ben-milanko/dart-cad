@@ -2536,5 +2536,14 @@
   "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle.",
   "@photoCutOff": {
     "description": "Message when the part isn't wholly inside the printed squares"
+  },
+  "sheetCut": "Cut {number}",
+  "@sheetCut": {
+    "description": "List entry: a solid cut out of a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -1965,4 +1965,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Komponen menutupi kotak. Gunakan lembar lebih besar atau pindahkan komponen ke tengah.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Potongan $number';
+  }
 }

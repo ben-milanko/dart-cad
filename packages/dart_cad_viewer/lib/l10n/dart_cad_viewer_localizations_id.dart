@@ -2007,10 +2007,6 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       'Pilih benda padat yang akan digabungkan (Enter jika selesai)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Pilih benda padat yang akan dipotong (Enter jika selesai)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Pilih benda padat yang akan dikurangkan (Enter jika selesai)';
 
@@ -2035,4 +2031,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Sembunyikan semua lapisan';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Pilih solid atau satu komponen pelat logam yang akan dipotong (Enter jika selesai)';
+
+  @override
+  String get noteSheetAlone =>
+      'Pelat logam dipotong satu komponen setiap kali. Komponen lain dilewati.';
 }

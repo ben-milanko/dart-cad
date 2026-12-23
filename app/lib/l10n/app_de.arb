@@ -546,5 +546,6 @@
   "photoNoSheet": "Das Markierungsblatt wurde nicht gefunden. Mindestens vier Quadrate müssen scharf und ganz sichtbar sein.",
   "photoNotFlat": "Die Quadrate passen nicht zusammen. Legen Sie das Blatt flach hin und fotografieren Sie erneut.",
   "photoNoPart": "Auf dem Blatt wurde kein Teil gefunden. Ändern Sie die Kantendunkelheit.",
-  "photoCutOff": "Das Teil ragt über die Quadrate. Nehmen Sie ein größeres Blatt oder legen Sie das Teil in die Mitte."
+  "photoCutOff": "Das Teil ragt über die Quadrate. Nehmen Sie ein größeres Blatt oder legen Sie das Teil in die Mitte.",
+  "sheetCut": "Ausschnitt {number}"
 }

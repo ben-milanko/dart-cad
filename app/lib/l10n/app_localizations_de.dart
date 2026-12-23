@@ -1984,4 +1984,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Das Teil ragt über die Quadrate. Nehmen Sie ein größeres Blatt oder legen Sie das Teil in die Mitte.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Ausschnitt $number';
+  }
 }

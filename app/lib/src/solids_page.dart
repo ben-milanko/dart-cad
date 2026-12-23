@@ -21,7 +21,8 @@ import 'workshop_drawing.dart';
 /// Extension of a saved set of solids.
 const solidsExtension = 'dcsolid';
 
-String _kindName(BuildContext context, SolidKind kind) {
+/// What to call a solid of this [kind].
+String solidKindName(BuildContext context, SolidKind kind) {
   final l = appL10n(context);
   return switch (kind) {
     SolidKind.box => l.solidBox,
@@ -42,10 +43,75 @@ String _kindName(BuildContext context, SolidKind kind) {
   };
 }
 
+/// The sizes and the place of [s] to change, each made by [field] from its
+/// name, its value and the solid with another value.
+List<Widget> solidFields(
+  BuildContext context,
+  SolidFeature s,
+  Widget Function(String, double, SolidFeature Function(double)) field,
+) {
+  final l = appL10n(context);
+  const degree = math.pi / 180;
+  final p = s.position, r = s.rotation;
+  return [
+    for (final size in SolidSize.values)
+      if (s.sizes[size] case final v?
+          when !(s.through && size == SolidSize.height))
+        field(
+          switch (size) {
+            SolidSize.length => l.propLength,
+            SolidSize.width => l.sheetWidth,
+            SolidSize.height => l.propHeight,
+            SolidSize.radius => l.propRadius,
+            SolidSize.topRadius => l.solidTopRadius,
+            SolidSize.tube => l.solidTubeRadius,
+            SolidSize.angle => l.propAngle,
+            SolidSize.distance => cadL10n(context).keywordDistance,
+            SolidSize.taper => cadL10n(context).keywordTaper,
+          },
+          size.isAngle ? v / degree : v,
+          (v) => s.copyWith(
+            sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
+          ),
+        ),
+    // The first outline of a loft is at the bottom.
+    for (final (i, section) in s.sections.indexed.skip(1))
+      field(
+        '${l.propHeight} ${i + 1}',
+        section.height,
+        (v) => s.copyWith(
+          sections: [...s.sections]
+            ..[i] = (outline: section.outline, height: v),
+        ),
+      ),
+    // The face it is sketched on says where it is.
+    if (s.face?.lost ?? true) ...[
+      field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
+      field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
+      field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
+      field(
+        '${l.propRotation} X',
+        r.x / degree,
+        (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
+      ),
+      field(
+        '${l.propRotation} Y',
+        r.y / degree,
+        (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
+      ),
+      field(
+        '${l.propRotation} Z',
+        r.z / degree,
+        (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
+      ),
+    ],
+  ];
+}
+
 /// The kind of solid number [solid] and its place in the whole list.
 String _solidName(BuildContext context, SolidModel m, int solid) {
   final i = m.rows.indexWhere((r) => listEquals(r.$1, [solid]));
-  return '${_kindName(context, m.solids[solid].kind)} ${i + 1}';
+  return '${solidKindName(context, m.solids[solid].kind)} ${i + 1}';
 }
 
 /// Makes solids from basic shapes and from a drawing's outlines: the 3D
@@ -435,7 +501,7 @@ List<Widget> _solidItems(
     return [
       for (final kind in SolidKind.values)
         if (!kind.hasOutline && !kind.hasParts)
-          CadMenuItem(_kindName(context, kind), () => m.add(kind)),
+          CadMenuItem(solidKindName(context, kind), () => m.add(kind)),
     ];
   }
   final whole = path.length == 1;
@@ -446,13 +512,13 @@ List<Widget> _solidItems(
     if (whole)
       for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
         CadMenuItem(
-          _kindName(context, kind),
+          solidKindName(context, kind),
           view.picked.isEmpty ? null : () => m.blend(kind, view.picked),
         ),
     if (whole && m.solids.length > 1)
       for (final kind in SolidKind.values)
         if (kind.operation != null)
-          CadMenuItem(_kindName(context, kind), () => m.pending = kind),
+          CadMenuItem(solidKindName(context, kind), () => m.pending = kind),
     if (m.canSeparate)
       CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
     CadMenuItem(l.solidDelete, m.deleteSelected, icon: Icons.delete_outline),
@@ -504,7 +570,7 @@ class _Panel extends StatelessWidget {
                   if (!kind.hasOutline && !kind.hasParts)
                     OutlinedButton(
                       onPressed: () => m.add(kind),
-                      child: Text(_kindName(context, kind)),
+                      child: Text(solidKindName(context, kind)),
                     ),
                 OutlinedButton(onPressed: onNewSketch, child: Text(l.sketch)),
                 if (sketch != null) ...[
@@ -547,7 +613,7 @@ class _Panel extends StatelessWidget {
                   end: 16,
                 ),
                 selected: listEquals(path, m.selected),
-                title: Text('${_kindName(context, s.kind)} ${i + 1}'),
+                title: Text('${solidKindName(context, s.kind)} ${i + 1}'),
                 trailing: listEquals(path, m.selected)
                     ? IconButton(
                         tooltip: l.solidDelete,
@@ -610,7 +676,7 @@ class _Panel extends StatelessWidget {
               onPressed: view.picked.isEmpty
                   ? null
                   : () => m.blend(kind, view.picked),
-              child: Text(_kindName(context, kind)),
+              child: Text(solidKindName(context, kind)),
             ),
           if (view.picked.isEmpty)
             Text(
@@ -663,7 +729,7 @@ class _Panel extends StatelessWidget {
           for (final kind in SolidKind.values)
             if (kind.operation != null)
               ChoiceChip(
-                label: Text(_kindName(context, kind)),
+                label: Text(solidKindName(context, kind)),
                 selected: m.pending == kind,
                 onSelected: (on) => m.pending = on ? kind : null,
               ),
@@ -704,8 +770,6 @@ class _Panel extends StatelessWidget {
       key: ValueKey((label, path.join('.'), s.kind)),
     );
     final l = appL10n(context);
-    const degree = math.pi / 180;
-    final p = s.position, r = s.rotation;
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
@@ -714,57 +778,7 @@ class _Panel extends StatelessWidget {
           s.through,
           (v) => m.update((_) => s.copyWith(through: v)),
         ),
-      for (final size in SolidSize.values)
-        if (s.sizes[size] case final v?
-            when !(s.through && size == SolidSize.height))
-          field(
-            switch (size) {
-              SolidSize.length => l.propLength,
-              SolidSize.width => l.sheetWidth,
-              SolidSize.height => l.propHeight,
-              SolidSize.radius => l.propRadius,
-              SolidSize.topRadius => l.solidTopRadius,
-              SolidSize.tube => l.solidTubeRadius,
-              SolidSize.angle => l.propAngle,
-              SolidSize.distance => cadL10n(context).keywordDistance,
-              SolidSize.taper => cadL10n(context).keywordTaper,
-            },
-            size.isAngle ? v / degree : v,
-            (v) => s.copyWith(
-              sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
-            ),
-          ),
-      // The first outline of a loft is at the bottom.
-      for (final (i, section) in s.sections.indexed.skip(1))
-        field(
-          '${l.propHeight} ${i + 1}',
-          section.height,
-          (v) => s.copyWith(
-            sections: [...s.sections]
-              ..[i] = (outline: section.outline, height: v),
-          ),
-        ),
-      // The face it is sketched on says where it is.
-      if (s.face?.lost ?? true) ...[
-        field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
-        field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
-        field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
-        field(
-          '${l.propRotation} X',
-          r.x / degree,
-          (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
-        ),
-        field(
-          '${l.propRotation} Y',
-          r.y / degree,
-          (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
-        ),
-        field(
-          '${l.propRotation} Z',
-          r.z / degree,
-          (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
-        ),
-      ],
+      ...solidFields(context, s, field),
       PanelRow(
         l.solidVolume,
         Text(

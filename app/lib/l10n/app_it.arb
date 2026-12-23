@@ -546,5 +546,6 @@
   "photoNoSheet": "Il foglio di riferimento non è stato trovato. Almeno quattro quadrati devono essere nitidi e interi.",
   "photoNotFlat": "I quadrati non sono allineati. Stendi il foglio e rifai la foto.",
   "photoNoPart": "Nessun pezzo trovato sul foglio. Prova a cambiare l'oscurità del bordo.",
-  "photoCutOff": "Il pezzo copre i quadrati. Usa un foglio più grande o sposta il pezzo al centro."
+  "photoCutOff": "Il pezzo copre i quadrati. Usa un foglio più grande o sposta il pezzo al centro.",
+  "sheetCut": "Taglio {number}"
 }

@@ -1919,6 +1919,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photoCutOff => '零件盖住了方块。请使用更大的纸，或将零件移到中间。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3832,4 +3837,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get photoCutOff => '零件蓋住了方塊。請使用更大的紙，或將零件移到中間。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
 }

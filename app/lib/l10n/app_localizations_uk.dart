@@ -2001,4 +2001,9 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Деталь заходить на квадрати. Візьміть більший аркуш або посуньте деталь до середини.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Виріз $number';
+  }
 }

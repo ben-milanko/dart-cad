@@ -1940,4 +1940,9 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get photoCutOff =>
       'ชิ้นงานทับสี่เหลี่ยม ใช้แผ่นที่ใหญ่ขึ้นหรือเลื่อนชิ้นงานมาตรงกลาง';
+
+  @override
+  String sheetCut(int number) {
+    return 'รอยตัด $number';
+  }
 }

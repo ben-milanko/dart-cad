@@ -32,7 +32,7 @@ export 'src/self_crossing.dart' hide findCrossing;
 export 'src/sheet_fold.dart' show SheetFold;
 export 'src/sheet_form.dart';
 export 'src/sheet_history.dart';
-export 'src/sheet_metal.dart';
+export 'src/sheet_metal.dart' hide cutSheetSolid;
 export 'src/sheet_recognize.dart';
 export 'src/sheet_solid.dart';
 export 'src/sheet_steps.dart';

@@ -546,5 +546,6 @@
   "photoNoSheet": "İşaret sayfası bulunamadı. En az dört kare net ve tam görünür olmalı.",
   "photoNotFlat": "Kareler hizalı değil. Sayfayı düz koyup fotoğrafı yeniden çekin.",
   "photoNoPart": "Sayfada parça bulunamadı. Kenar koyuluğunu değiştirin.",
-  "photoCutOff": "Parça karelerin üzerine taşıyor. Daha büyük bir sayfa kullanın veya parçayı ortaya alın."
+  "photoCutOff": "Parça karelerin üzerine taşıyor. Daha büyük bir sayfa kullanın veya parçayı ortaya alın.",
+  "sheetCut": "Kesim {number}"
 }

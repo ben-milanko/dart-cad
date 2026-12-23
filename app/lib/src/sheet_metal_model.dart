@@ -699,6 +699,10 @@ class SheetMetalModel extends ChangeNotifier {
     }
   }
 
+  /// Changes the solid that the selected cut takes away.
+  void updateCut(SolidFeature solid) =>
+      _reshape((_) => CutShape(SheetCut(solid)));
+
   /// Applies [f] to the selected flange.
   void updateSelected(SheetFlange Function(SheetFlange) f) {
     if (step.shape case FlangeShape(:final flange)) {

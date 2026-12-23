@@ -580,11 +580,12 @@
   "helpSubtract": "다른 솔리드에서 솔리드 빼기",
   "helpIntersect": "솔리드의 공통 부분만 남기기",
   "promptSolidsToCombine": "결합할 솔리드 선택 (끝나면 Enter)",
-  "promptSolidsToCutFrom": "잘라낼 대상 솔리드 선택 (끝나면 Enter)",
   "promptSolidsToCutAway": "빼낼 솔리드 선택 (끝나면 Enter)",
   "noteNeedsSolids": "선택한 솔리드가 부족합니다.",
   "noteNotSolids": "제외됨: {count}. 판금 부품, 대칭되거나 늘어난 부품 및 다른 객체는 결합할 수 없습니다.",
   "noteSeenFromEdge": "뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다",
   "showAllLayers": "모든 도면층 표시",
-  "hideAllLayers": "모든 도면층 숨기기"
+  "hideAllLayers": "모든 도면층 숨기기",
+  "promptPartsToCutFrom": "잘라낼 대상 솔리드 또는 판금 부품 하나 선택 (끝나면 Enter)",
+  "noteSheetAlone": "판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다."
 }

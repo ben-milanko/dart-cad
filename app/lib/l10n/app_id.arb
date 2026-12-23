@@ -546,5 +546,6 @@
   "photoNoSheet": "Lembar penanda tidak ditemukan. Sedikitnya empat kotak harus tajam dan terlihat penuh.",
   "photoNotFlat": "Kotak-kotaknya tidak sejajar. Ratakan lembar dan ambil foto lagi.",
   "photoNoPart": "Tidak ada komponen di lembar. Coba ubah kegelapan tepi.",
-  "photoCutOff": "Komponen menutupi kotak. Gunakan lembar lebih besar atau pindahkan komponen ke tengah."
+  "photoCutOff": "Komponen menutupi kotak. Gunakan lembar lebih besar atau pindahkan komponen ke tengah.",
+  "sheetCut": "Potongan {number}"
 }

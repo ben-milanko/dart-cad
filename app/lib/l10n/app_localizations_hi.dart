@@ -1971,4 +1971,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get photoCutOff =>
       'पार्ट वर्गों के ऊपर आ रहा है। बड़ी शीट लें या पार्ट को बीच में रखें।';
+
+  @override
+  String sheetCut(int number) {
+    return 'कट $number';
+  }
 }

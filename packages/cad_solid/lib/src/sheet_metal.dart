@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 
 import 'bend_rule.dart';
+import 'boolean.dart';
+import 'curve.dart';
 import 'flat_pattern.dart';
 import 'fold_profile.dart';
 import 'frame.dart';
@@ -11,7 +13,13 @@ import 'profile.dart';
 import 'sheet_fold.dart';
 import 'sheet_form.dart';
 import 'sketch.dart';
+import 'solid.dart';
+import 'solid_build.dart';
+import 'solid_feature.dart';
+import 'surface.dart';
 import 'triangulate.dart';
+
+part 'sheet_cut.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
 /// in English.
@@ -595,6 +603,7 @@ class SheetMetalPart {
     this.folds = const [],
     this.flanges = const [],
     this.profile,
+    this.cuts = const [],
   }) : outline = _outline(outline),
        radius = radius ?? thickness {
     if (!(thickness > 0) || !thickness.isFinite) {
@@ -635,6 +644,14 @@ class SheetMetalPart {
   /// if they are. Change it with [ProfiledPart.withProfile].
   final FoldProfile? profile;
 
+  /// Solids cut out of the folded part, after everything else.
+  final List<SheetCut> cuts;
+
+  late final _Piece _solved = _solve();
+
+  /// The flat pattern with the [cuts] in it, if there are any.
+  late final _CutFlat? _cut = cuts.isEmpty ? null : _cutFlat();
+
   static Loop _outline(Loop loop) {
     final clean = cleanLoop(loop);
     final area = clean.length < 2 ? 0.0 : loopArea(clean);
@@ -664,6 +681,7 @@ class SheetMetalPart {
     List<SheetFold>? folds,
     List<SheetFlange>? flanges,
     FoldProfile? profile,
+    List<SheetCut>? cuts,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
     thickness: thickness ?? this.thickness,
@@ -675,6 +693,7 @@ class SheetMetalPart {
     folds: folds ?? this.folds,
     flanges: flanges ?? this.flanges,
     profile: profile ?? this.profile,
+    cuts: cuts ?? this.cuts,
   );
 
   /// The opposite hand of this part: the same blank, bent the other way.
@@ -686,6 +705,7 @@ class SheetMetalPart {
     folds: [for (final f in folds) f.turnedOver],
     flanges: [for (final f in flanges) f.turnedOver],
     profile: profile?.turnedOver,
+    cuts: [for (final c in cuts) c.mirrored(thickness)],
   );
 
   /// Where [mirrored] has to be to look like this part at [place] mirrored
@@ -1120,7 +1140,8 @@ class SheetMetalPart {
   /// [fold] goes from 0 (the flat pattern) to 1 (folded); in between, every
   /// bend is part-way.
   TriMesh mesh({double tolerance = 0.05, double fold = 1}) {
-    final root = _solve();
+    if (_cut != null) return _cutMesh(tolerance, fold.clamp(0, 1));
+    final root = _solved;
     final b = MeshBuilder();
     _meshPiece(b, root, Frame3.world, tolerance, fold.clamp(0, 1));
     return b.build();
@@ -1136,7 +1157,8 @@ class SheetMetalPart {
 
   /// The blank to cut, with its bend lines.
   FlatPattern flatPattern({double tolerance = 0.05}) {
-    final root = _solve();
+    final root = _solved;
+    final cut = _cut;
     final outline = <CadPolylineVertex>[];
     final holes = <Loop>[];
     final bends = <FlatBend>[];
@@ -1153,16 +1175,17 @@ class SheetMetalPart {
     );
     final flat = flattenLoop(outline, tolerance: tolerance);
     return FlatPattern(
-      outline: cleanLoop(outline),
-      holes: holes,
-      bends: bends,
+      outline: cut?.outline ?? cleanLoop(outline),
+      holes: cut?.holes ?? holes,
+      bends: cut == null ? bends : _cutBends(bends, cut),
       forms: forms,
       thickness: thickness,
       problems: [
         if (loopsCross(flat)) FlatPatternProblem.overlap,
         if (_any(root, (p) => _holeOutside(p, tolerance)))
           FlatPatternProblem.holeOutside,
-        if (_any(root, (p) => _holeNearBend(p, tolerance)))
+        if (_any(root, (p) => _holeNearBend(p, tolerance)) ||
+            cut != null && _cutNearBend(cut))
           FlatPatternProblem.holeNearBend,
         if (_any(root, (p) => _formNoRoom(p, tolerance)))
           FlatPatternProblem.formNoRoom,
@@ -1185,6 +1208,7 @@ class SheetMetalPart {
     if (folds.isNotEmpty) 'folds': [for (final f in folds) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
     'profile': ?profile?.toJson(),
+    if (cuts.isNotEmpty) 'cuts': [for (final c in cuts) c.toJson()],
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1211,6 +1235,9 @@ class SheetMetalPart {
           null => null,
           final p => FoldProfile.fromJson(p),
         },
+        cuts: [
+          for (final c in m['cuts'] as List? ?? const []) SheetCut.fromJson(c),
+        ],
       );
     } on TypeError {
       throw const FormatException('The sheet metal part is damaged');
@@ -1900,7 +1927,7 @@ class SheetMetalPart {
   // --- folded ---
 
   /// The folded part as flat pieces and the bends between them, starting
-  /// with the base.
+  /// with the base. The [cuts] aren't in it.
   FoldedPiece folded() {
     FoldedPiece visit(_Piece piece, Frame3 f) => FoldedPiece(
       frame: f,
@@ -1931,7 +1958,7 @@ class SheetMetalPart {
       },
     );
 
-    return visit(_solve(), Frame3.world);
+    return visit(_solved, Frame3.world);
   }
 
   void _meshPiece(
@@ -2024,8 +2051,9 @@ class SheetMetalPart {
     Frame3 f,
     CadPolylineVertex start,
     CadPolylineVertex end,
-    double fold,
-  ) {
+    double fold, {
+    bool unbent = true,
+  }) {
     final ux = (end.x - start.x) / bend.width;
     final uy = (end.y - start.y) / bend.width;
     return _BendCurve(
@@ -2037,7 +2065,7 @@ class SheetMetalPart {
         f.z,
       ),
       thickness,
-      bend.flange.unbent ? 0 : bend.flange.angle * fold,
+      bend.flange.unbent && unbent ? 0 : bend.flange.angle * fold,
     );
   }
 
@@ -2092,6 +2120,30 @@ class SheetMetalPart {
     for (var i = 0; i < steps; i++) {
       b.quad(q(i, 0), q(i + 1, 0), q(i + 1, t), q(i, t));
     }
+  }
+
+  /// Lines around what the cut [index] of [cuts] took, on both faces of the
+  /// sheet, with the part at [fold] (see [mesh]).
+  List<List<CadVec3>> cutOutlines(
+    int index, {
+    double fold = 1,
+    double tolerance = 0.05,
+  }) {
+    final (cells, places, _) = _cells(fold.clamp(0, 1), tolerance: tolerance);
+    return [
+      for (final (i, regions) in _cut!.tools[index].indexed)
+        for (final r in regions)
+          for (final l in [r.outer, ...r.holes])
+            for (final h in [0.0, thickness])
+              () {
+                final flat = flattenLoop(l, tolerance: tolerance);
+                return [
+                  for (final v in [...flat, flat.first])
+                    if (cells[i].at.local(v) case final p)
+                      places[i](p.x, p.y, h),
+                ];
+              }(),
+    ];
   }
 
   /// The straight edges a flange can grow from, where they are in space at
@@ -2186,7 +2238,7 @@ class SheetMetalPart {
       }
     }
 
-    visit(_solve(), Frame3.world, const [], flanges);
+    visit(_solved, Frame3.world, const [], flanges);
   }
 
   // --- flat ---
@@ -2645,4 +2697,11 @@ class _Flat {
     final (a, b) = direction(v.x, v.y);
     return CadPolylineVertex(x + a, y + b, bulge: v.bulge);
   }
+
+  /// The opposite of [vertex].
+  CadPolylineVertex local(CadPolylineVertex v) => CadPolylineVertex(
+    (v.x - x) * dx + (v.y - y) * dy,
+    (v.y - y) * dx - (v.x - x) * dy,
+    bulge: v.bulge,
+  );
 }

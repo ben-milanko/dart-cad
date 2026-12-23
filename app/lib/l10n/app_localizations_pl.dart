@@ -1997,4 +1997,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Część zachodzi na kwadraty. Użyj większego arkusza albo przesuń część na środek.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Wycięcie $number';
+  }
 }
