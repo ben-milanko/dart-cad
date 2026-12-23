@@ -1717,9 +1717,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetOtherStep => 'ここでは変更できません';
 
   @override
-  String get sheetToolbar => '板金ツールバー';
-
-  @override
   String get snapNextPoint => '次の点のスナップ';
 
   @override
@@ -1998,4 +1995,158 @@ class AppLocalizationsJa extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'このスキャンを図面と同じフォルダーに置いてください: $files';
   }
+
+  @override
+  String get ribbonHome => 'ホーム';
+
+  @override
+  String get ribbonInsert => '挿入';
+
+  @override
+  String get ribbonAnnotate => '注釈';
+
+  @override
+  String get ribbonView => '表示';
+
+  @override
+  String get ribbonOutput => '出力';
+
+  @override
+  String get ribbonLayout => 'レイアウト';
+
+  @override
+  String get ribbonBlock => 'ブロック エディタ';
+
+  @override
+  String get ribbonCollapse => 'リボンを折りたたむ';
+
+  @override
+  String get ribbonExpand => 'リボンを展開';
+
+  @override
+  String get ribbonSelection => '選択';
+
+  @override
+  String get ribbonUtilities => 'ユーティリティ';
+
+  @override
+  String get ribbonClipboard => 'クリップボード';
+
+  @override
+  String get ribbonMarkup => 'マークアップ';
+
+  @override
+  String get ribbonCombine => '結合';
+
+  @override
+  String get ribbonEdges => 'エッジ';
+
+  @override
+  String get ribbonNavigate => 'ナビゲーション';
+
+  @override
+  String get ribbonViewports => 'ビューポート';
+
+  @override
+  String get toolPolarArray => '円形状配列複写';
+
+  @override
+  String get toolDimLinear => '長さ';
+
+  @override
+  String get toolDimAligned => '平行';
+
+  @override
+  String get toolDimOrdinate => '座標';
+
+  @override
+  String get toolDimContinue => '直列';
+
+  @override
+  String get toolDimBaseline => '並列';
+
+  @override
+  String get toolLayerIsolate => '画層を選択表示';
+
+  @override
+  String get toolLayerRestore => '画層を復元';
+
+  @override
+  String get toolLayerOff => '画層を非表示';
+
+  @override
+  String get toolCopyClip => 'クリップボードにコピー';
+
+  @override
+  String get toolList => 'リスト';
+
+  @override
+  String get toolCoordinates => '座標値';
+
+  @override
+  String get toolFind => '検索';
+
+  @override
+  String get toolNewLayout => '新規レイアウト';
+
+  @override
+  String get toolModelSpace => 'ビューポート内のモデル';
+
+  @override
+  String get toolFilletEdge => 'エッジをフィレット';
+
+  @override
+  String get toolChamferEdge => 'エッジを面取り';
+
+  @override
+  String get ribbonBends => '曲げ';
+
+  @override
+  String get ribbonCutouts => '穴とエンボス';
+
+  @override
+  String get ribbonCustomize => 'リボンをカスタマイズ';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'ツールやセクションを好きな場所にドラッグします。ツールはダブルクリックでも追加できます。';
+
+  @override
+  String get ribbonFindTool => 'ツールを検索';
+
+  @override
+  String get ribbonAdd => 'リボンに追加';
+
+  @override
+  String get ribbonRemove => 'リボンから削除';
+
+  @override
+  String get ribbonLarge => '大きいボタン';
+
+  @override
+  String get ribbonMoveUp => '上へ移動';
+
+  @override
+  String get ribbonMoveDown => '下へ移動';
+
+  @override
+  String get ribbonNewTab => '新しいタブ';
+
+  @override
+  String get ribbonNewGroup => '新しいセクション';
+
+  @override
+  String get ribbonShowTab => 'このタブを表示';
+
+  @override
+  String get ribbonHideTab => 'このタブを非表示';
+
+  @override
+  String get ribbonReset => '標準に戻す';
+
+  @override
+  String get ribbonModify3d => '3D で修正';
+
+  @override
+  String get ribbonRotateAxis => '直線を軸に回転';
 }
