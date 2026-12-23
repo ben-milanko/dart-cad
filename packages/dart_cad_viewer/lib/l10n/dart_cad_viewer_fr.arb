@@ -638,5 +638,6 @@
   "keywordLevel": "Horizontale",
   "keywordThickness": "Épaisseur",
   "noteScanNothingCut": "Aucune ligne trouvée à cet endroit. Essayez une autre hauteur ou un autre endroit.",
-  "noteScanCut": "{count, plural, =1{1 contour dessiné} other{{count} contours dessinés}} sur le calque Scan slice"
+  "noteScanCut": "{count, plural, =1{1 contour dessiné} other{{count} contours dessinés}} sur le calque Scan slice",
+  "noteDimAtAngle": "Cette vue est inclinée : la cote est celle de la feuille. Choisissez les deux points sur des arêtes du modèle pour obtenir la vraie dimension."
 }

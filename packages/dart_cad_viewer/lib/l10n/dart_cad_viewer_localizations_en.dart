@@ -2189,6 +2189,10 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4372,6 +4376,10 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6555,4 +6563,8 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 }

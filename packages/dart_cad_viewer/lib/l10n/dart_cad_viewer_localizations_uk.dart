@@ -2205,4 +2205,8 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Контурів на шарі Scan slice: $count';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Цей вигляд похилий, тому вказано розмір на аркуші. Щоб отримати справжній розмір, вкажіть обидві точки на ребрах моделі.';
 }

@@ -2118,4 +2118,8 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '画層 Scan slice に輪郭を$count個作図しました';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'このビューは斜めなので、寸法はシート上の長さです。実際の寸法にするには、両方の点をモデルのエッジ上で指定してください。';
 }

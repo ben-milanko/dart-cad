@@ -2200,4 +2200,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'लेयर Scan slice पर $count रूपरेखाएँ बनाई गईं';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'यह दृश्य तिरछा है, इसलिए माप शीट का है। सही माप के लिए दोनों बिंदु मॉडल के किनारों पर चुनें।';
 }

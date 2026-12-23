@@ -638,5 +638,6 @@
   "keywordLevel": "水平",
   "keywordThickness": "厚度",
   "noteScanNothingCut": "那裡找不到線條。請嘗試其他高度或位置。",
-  "noteScanCut": "已在圖層 Scan slice 上繪製 {count} 個輪廓"
+  "noteScanCut": "已在圖層 Scan slice 上繪製 {count} 個輪廓",
+  "noteDimAtAngle": "此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。"
 }

@@ -638,5 +638,6 @@
   "keywordLevel": "Ngang",
   "keywordThickness": "Độ dày",
   "noteScanNothingCut": "Không tìm thấy đường nào ở đó. Hãy thử độ cao hoặc chỗ khác.",
-  "noteScanCut": "Đã vẽ {count} đường bao trên lớp Scan slice"
+  "noteScanCut": "Đã vẽ {count} đường bao trên lớp Scan slice",
+  "noteDimAtAngle": "Khung nhìn này nghiêng nên kích thước là kích thước trên trang giấy. Hãy chọn cả hai điểm trên cạnh của mô hình để có kích thước thật."
 }

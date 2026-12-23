@@ -2115,6 +2115,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '已在图层 Scan slice 上绘制 $count 个轮廓';
   }
+
+  @override
+  String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4224,4 +4227,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String noteScanCut(int count) {
     return '已在圖層 Scan slice 上繪製 $count 個輪廓';
   }
+
+  @override
+  String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';
 }

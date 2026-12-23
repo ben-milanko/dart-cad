@@ -2207,4 +2207,8 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Obrysy narysowane na warstwie Scan slice: $count';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.';
 }

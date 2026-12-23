@@ -638,5 +638,6 @@
   "keywordLevel": "أفقي",
   "keywordThickness": "السُمك",
   "noteScanNothingCut": "لم يُعثر على خطوط هناك. جرّب ارتفاعًا أو مكانًا آخر.",
-  "noteScanCut": "عدد الحدود المرسومة على الطبقة Scan slice: {count}"
+  "noteScanCut": "عدد الحدود المرسومة على الطبقة Scan slice: {count}",
+  "noteDimAtAngle": "هذا المنظر مائل، لذا فالقياس هو قياس الورقة. اختر النقطتين على حواف النموذج للحصول على القياس الحقيقي."
 }

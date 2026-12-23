@@ -2232,4 +2232,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
     );
     return '$_temp0 getekend op de laag Scan slice';
   }
+
+  @override
+  String get noteDimAtAngle =>
+      'Deze weergave staat schuin, dus de maat is die op het blad. Kies beide punten op randen van het model voor de ware maat.';
 }

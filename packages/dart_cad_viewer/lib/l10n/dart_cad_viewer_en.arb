@@ -2874,5 +2874,9 @@
         "type": "int"
       }
     }
+  },
+  "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.",
+  "@noteDimAtAngle": {
+    "description": "Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model."
   }
 }
