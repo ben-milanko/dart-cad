@@ -30,7 +30,9 @@ import 'dim_style_dialog.dart';
 import 'drawing_menu.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
+import 'history_tree.dart';
 import 'layout_menu.dart';
+import 'part_widgets.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -108,6 +110,7 @@ class _ViewerPageState extends State<ViewerPage> {
   bool _makingPdf = false;
   final _sheetTools = SheetToolbarChoice();
   bool _showLayers = true;
+  bool _showHistory = true;
   bool _dragging = false;
 
   /// Side panel tab: 0 properties, 1 layers.
@@ -323,6 +326,7 @@ class _ViewerPageState extends State<ViewerPage> {
           for (final t in SheetTool.values) t.command: () => _sheetTool(t),
           'SKETCH': _sketchNewPart,
           'LC': _lasercut,
+          '3DHISTORY': _toggleHistory,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
@@ -623,16 +627,18 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Opens the page for the selected part, if there is one, with [tool].
   /// With [recognize] also for another program's solid that is a sheet metal
-  /// part.
+  /// part. Or for the part that [of] places.
   Future<bool> _openPart(
     CadViewController c, {
     SheetTool? tool,
     bool recognize = false,
+    CadInsert? of,
   }) async {
-    var part = partIn(c.drawing, c.selection);
+    final chosen = of == null ? c.selection : [of];
+    var part = partIn(c.drawing, chosen);
     try {
       if (part == null && recognize) {
-        final found = recognizePart(c.drawing, c.selection);
+        final found = recognizePart(c.drawing, chosen);
         if (found != null) _recognized = found;
         part = found?.part;
       }
@@ -1705,6 +1711,8 @@ class _ViewerPageState extends State<ViewerPage> {
     old?.dispose();
   }
 
+  void _toggleHistory() => setState(() => _showHistory = !_showHistory);
+
   void _toggleLayers(bool compact) {
     if (compact) {
       _scaffold.currentState?.openEndDrawer();
@@ -1762,6 +1770,14 @@ class _ViewerPageState extends State<ViewerPage> {
                           ),
                           const VerticalDivider(width: 1),
                         ],
+                        if (!compact && _showHistory)
+                          ListenableBuilder(
+                            listenable: c,
+                            builder: (context, child) => HistoryTree.hasParts(c)
+                                ? child!
+                                : const SizedBox.shrink(),
+                            child: _historyPanel(c),
+                          ),
                         Expanded(
                           child: Column(
                             children: [
@@ -2161,6 +2177,42 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
+  /// The 3D parts of the drawing, left of it.
+  Widget _historyPanel(CadViewController c) {
+    final sizes = CadDensity.of(context);
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: sizes.dense ? 250 : 300,
+      child: Material(
+        color: theme.colorScheme.surfaceContainerLow,
+        shape: Border(
+          right: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: PanelHeader(_l.history3d)),
+                IconButton(
+                  tooltip: _l.close,
+                  icon: Icon(Icons.close, size: sizes.icon),
+                  onPressed: _toggleHistory,
+                ),
+              ],
+            ),
+            Expanded(
+              child: HistoryTree(
+                controller: c,
+                onEdit: (part) => _openPart(c, of: part, recognize: true),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _threeDButton() => MenuAnchor(
     menuChildren: [
       MenuItemButton(
@@ -2187,6 +2239,14 @@ class _ViewerPageState extends State<ViewerPage> {
               : const SizedBox(width: 18),
           onPressed: () => setState(_sheetTools.toggle),
           child: Text(_l.sheetToolbar),
+        ),
+      if (MediaQuery.sizeOf(context).width >= _compactWidth)
+        MenuItemButton(
+          leadingIcon: _showHistory
+              ? const Icon(Icons.check, size: 18)
+              : const SizedBox(width: 18),
+          onPressed: _toggleHistory,
+          child: Text('${_l.history3d} (3DHISTORY)'),
         ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.content_cut, size: 18),

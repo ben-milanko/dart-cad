@@ -497,5 +497,12 @@
   "sheetBend": "Сгиб {number}",
   "sheetFromEdge": "Расстояние от ребра",
   "partFinishTip": "Поместить деталь в чертёж и вернуться",
-  "partSaveFile": "Сохранить в файл детали…"
+  "partSaveFile": "Сохранить в файл детали…",
+  "history3d": "Детали и история",
+  "historyFilterHint": "Фильтр деталей и шагов",
+  "historyNone": "В этом чертеже нет 3D-деталей.",
+  "historyNoMatch": "Нет подходящих деталей или шагов.",
+  "historyEditPart": "Изменить деталь",
+  "historyHide": "Скрыть",
+  "historyShow": "Показать"
 }

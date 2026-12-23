@@ -497,5 +497,12 @@
   "sheetBend": "Gięcie {number}",
   "sheetFromEdge": "Odległość od krawędzi",
   "partFinishTip": "Umieść część na rysunku i wróć",
-  "partSaveFile": "Zapisz do pliku części…"
+  "partSaveFile": "Zapisz do pliku części…",
+  "history3d": "Części i historia",
+  "historyFilterHint": "Filtruj części i kroki",
+  "historyNone": "Ten rysunek nie zawiera części 3D.",
+  "historyNoMatch": "Żadna część ani krok nie pasuje.",
+  "historyEditPart": "Edytuj część",
+  "historyHide": "Ukryj",
+  "historyShow": "Pokaż"
 }

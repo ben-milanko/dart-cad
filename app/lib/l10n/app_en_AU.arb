@@ -497,5 +497,12 @@
   "sheetBend": "Bend {number}",
   "sheetFromEdge": "Distance from edge",
   "partFinishTip": "Put the part in the drawing and go back",
-  "partSaveFile": "Save to a part file…"
+  "partSaveFile": "Save to a part file…",
+  "history3d": "Parts and history",
+  "historyFilterHint": "Filter parts and steps",
+  "historyNone": "This drawing has no 3D parts.",
+  "historyNoMatch": "No part or step matches.",
+  "historyEditPart": "Edit part",
+  "historyHide": "Hide",
+  "historyShow": "Show"
 }

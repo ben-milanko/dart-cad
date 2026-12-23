@@ -1805,4 +1805,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Salva in un file di parte…';
+
+  @override
+  String get history3d => 'Parti e cronologia';
+
+  @override
+  String get historyFilterHint => 'Filtra parti e passaggi';
+
+  @override
+  String get historyNone => 'Questo disegno non contiene parti 3D.';
+
+  @override
+  String get historyNoMatch => 'Nessuna parte o passaggio corrisponde.';
+
+  @override
+  String get historyEditPart => 'Modifica parte';
+
+  @override
+  String get historyHide => 'Nascondi';
+
+  @override
+  String get historyShow => 'Mostra';
 }

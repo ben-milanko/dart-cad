@@ -1,0 +1,1182 @@
+import 'dart:math' as math;
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
+import 'part_sizes.dart';
+import 'part_widgets.dart';
+import 'parts.dart';
+import 'sheet_history_list.dart';
+import 'sheet_metal_model.dart';
+import 'solid_model.dart';
+import 'solids_page.dart' show solidKindName, solidSizeName;
+import 'text_prompt.dart';
+
+/// The 3D parts of a drawing and how each was made: its steps, and under
+/// them their sketches and sizes. What is chosen here shows in the drawing,
+/// and the other way round. Every change is a step to undo of the drawing.
+class HistoryTree extends StatefulWidget {
+  const HistoryTree({super.key, required this.controller, this.onEdit});
+
+  final CadViewController controller;
+
+  /// Opens a part to edit it.
+  final ValueChanged<CadInsert>? onEdit;
+
+  /// Whether [c]'s drawing has anything to list.
+  static bool hasParts(CadViewController c) => _TreeState.of(c).read(c);
+
+  @override
+  State<HistoryTree> createState() => _HistoryTreeState();
+}
+
+/// What the tree of a drawing shows, kept while the tree itself is away.
+class _TreeState {
+  static final _all = Expando<_TreeState>();
+  static _TreeState of(CadViewController c) => _all[c] ??= _TreeState();
+
+  /// Rows that are open, by [_Node.key].
+  final open = <String>{};
+  final filter = TextEditingController();
+
+  /// The row chosen.
+  String? chosen;
+
+  int? _revision;
+  List<_Part> parts = const [];
+
+  /// Lists the parts again when the drawing has changed. Whether there are
+  /// any.
+  bool read(CadViewController c) {
+    if (_revision == c.session.revision) return parts.isNotEmpty;
+    _revision = c.session.revision;
+    final d = c.drawing;
+    final copies = <String, int>{};
+    final holds = <String, bool>{};
+    bool isPart(CadBlock b) => b.hasSurfaces || _sourceOf(b) != null;
+    bool hold(CadBlock b) =>
+        holds[b.name] ??
+        () {
+          // For a block that is inside of itself.
+          holds[b.name] = false;
+          return holds[b.name] = b.entities.any(
+            (e) => switch (e is CadInsert ? d.block(e.block) : null) {
+              null => false,
+              final inner => isPart(inner) || hold(inner),
+            },
+          );
+        }();
+    List<_Part> list(List<CadEntity> entities, List<CadInsert> outer) => [
+      for (final e in entities)
+        if (e is CadInsert)
+          if (d.block(e.block) case final b? when isPart(b) || hold(b))
+            () {
+              final inside = '${outer.map((i) => i.block).join('/')}/${b.name}';
+              final n = copies[inside] = (copies[inside] ?? 0) + 1;
+              final path = [...outer, e];
+              return _Part(
+                path,
+                b,
+                '$inside#$n',
+                n,
+                isPart(b) ? const [] : list(b.entities, path),
+              );
+            }(),
+    ];
+    parts = list(d.modelSpace, const []);
+    return parts.isNotEmpty;
+  }
+}
+
+final _sources = Expando<(PartSource?,)>();
+
+/// The design of [b], if it is a part of ours.
+PartSource? _sourceOf(CadBlock b) => (_sources[b] ??= (
+  switch (PartSource.decode(b.source)) {
+    final s?
+        when s.kind == PartSource.sheetMetalKind ||
+            s.kind == PartSource.solidsKind =>
+      s,
+    _ => null,
+  },
+)).$1;
+
+/// A place of a part in the drawing, or of a block with parts in it.
+class _Part {
+  _Part(this.path, this.block, this.key, this.number, this.parts);
+
+  /// The references it is in, from the one in model space.
+  final List<CadInsert> path;
+  final CadBlock block;
+  final String key;
+
+  /// Which copy it is of this block, from 1.
+  final int number;
+
+  /// What is in it, for an assembly.
+  final List<_Part> parts;
+
+  static final _designs = Expando<_Design>();
+
+  bool get isRead => _designs[block] != null;
+
+  _Design design(CadDrawing d) => _designs[block] ??= _Design.of(d, path.last);
+
+  /// From its block to the drawing.
+  CadMatrix matrix(CadDrawing d) {
+    var m = CadMatrix.identity;
+    for (final i in path) {
+      final base = d.block(i.block)!.basePoint;
+      m =
+          m *
+          CadMatrix.ocs(i.normal) *
+          CadMatrix.translation(i.position.x, i.position.y, i.position.z) *
+          CadMatrix.rotationZ(i.rotation) *
+          CadMatrix.scale(i.scale.x, i.scale.y, i.scale.z) *
+          CadMatrix.translation(-base.x, -base.y, -base.z);
+    }
+    return m;
+  }
+}
+
+/// How the part in a block was made. Only to look at: changes go to a new
+/// model, as undo comes back to this one.
+class _Design {
+  _Design({
+    this.source,
+    this.sheet,
+    this.solids,
+    this.recognized,
+    this.features = const [],
+  });
+
+  factory _Design.of(CadDrawing d, CadInsert insert) {
+    final block = d.block(insert.block)!;
+    final own = _sourceOf(block);
+    try {
+      if (own != null && own.kind == PartSource.solidsKind) {
+        return _Design(source: own, solids: SolidModel.from(own));
+      }
+      final found = own == null ? recognizePart(d, [insert]) : null;
+      final source = own ?? found!.part;
+      return _Design(
+        source: source,
+        sheet: SheetMetalModel.from(source),
+        recognized: found,
+      );
+    } catch (_) {
+      // Damaged, or another program's solid of another shape.
+      return _Design(features: block.history);
+    }
+  }
+
+  final PartSource? source;
+  final SheetMetalModel? sheet;
+  final SolidModel? solids;
+  final RecognizedPart? recognized;
+
+  /// Another program's steps, to read.
+  final List<CadFeature> features;
+}
+
+/// A row of the tree and what is under it.
+class _Node {
+  _Node(
+    this.key,
+    this.label, {
+    required this.part,
+    this.icon,
+    this.detail,
+    this.problem,
+    this.run = const [],
+    this.inside = false,
+    this.solid,
+    this.dim = false,
+    this.struck = false,
+    this.locked = false,
+    this.last = false,
+    this.value,
+    this.set,
+    this.children,
+  });
+
+  final String key, label;
+  final _Part part;
+  final IconData? icon;
+
+  /// Its sizes in short, or the size itself where it can't be changed.
+  final String? detail;
+  final String? problem;
+
+  /// The steps of a sheet metal part it is for; [inside] the row of their
+  /// group.
+  final List<SheetStep> run;
+  final bool inside;
+
+  /// The solid it is for, by [SolidModel.selected].
+  final List<int>? solid;
+
+  /// Not in the part, suppressed, not to be changed, and the last step that
+  /// a part rolled back has.
+  final bool dim, struck, locked, last;
+
+  /// A size to change.
+  final double? value;
+  final ValueChanged<double>? set;
+
+  /// Null when it can't have any.
+  final List<_Node> Function()? children;
+
+  bool get isPart => key == part.key;
+}
+
+class _HistoryTreeState extends State<HistoryTree> {
+  CadViewController get c => widget.controller;
+  _TreeState get _state => _TreeState.of(c);
+
+  final _scroll = ScrollController();
+  final _menu = GlobalKey<CadContextMenuState>();
+  String? _problem;
+
+  int? _revision, _selection;
+  Set<CadEntity>? _hidden;
+
+  /// While this changes the selection itself.
+  bool _choosing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(_changed);
+    _state.filter.addListener(_filtered);
+    _note();
+  }
+
+  @override
+  void didUpdateWidget(HistoryTree old) {
+    super.didUpdateWidget(old);
+    if (identical(old.controller, c)) return;
+    old.controller.removeListener(_changed);
+    _TreeState.of(old.controller).filter.removeListener(_filtered);
+    c.addListener(_changed);
+    _state.filter.addListener(_filtered);
+    _problem = null;
+    _note();
+  }
+
+  @override
+  void dispose() {
+    c.removeListener(_changed);
+    _state.filter.removeListener(_filtered);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _filtered() => setState(() {});
+
+  void _note() {
+    _revision = c.session.revision;
+    _selection = c.selectionVersion;
+    _hidden = c.hiddenObjects;
+  }
+
+  void _changed() {
+    if (_choosing) return;
+    final edited = _revision != c.session.revision;
+    final selected = _selection != c.selectionVersion;
+    if (!edited && !selected && _hidden?.length == c.hiddenObjects.length) {
+      return;
+    }
+    _note();
+    setState(() {});
+    _state.read(c);
+    if (selected && !_holdsChoice) {
+      _choosePicked();
+    } else if (edited) {
+      _outline();
+    }
+  }
+
+  /// Whether what is chosen here is in what is selected.
+  bool get _holdsChoice {
+    final part = _chosenPart;
+    return part != null &&
+        c.selection.length == 1 &&
+        identical(c.selection.single, part.path.first) &&
+        _pointedStep(part) == null;
+  }
+
+  Iterable<_Part> _all([List<_Part>? parts]) sync* {
+    for (final p in parts ?? _state.parts) {
+      yield p;
+      yield* _all(p.parts);
+    }
+  }
+
+  _Part? get _chosenPart {
+    final key = _state.chosen;
+    if (key == null) return null;
+    return _all()
+        .where((p) => key == p.key || key.startsWith('${p.key}:'))
+        .lastOrNull;
+  }
+
+  // --- from the drawing to here ---
+
+  /// Chooses the row of what is selected in the drawing: of the step that
+  /// was clicked where the part is open.
+  void _choosePicked() {
+    final only = c.selection.length == 1 ? c.selection.single : null;
+    final part = only == null
+        ? null
+        : _state.parts.where((p) => identical(p.path.first, only)).firstOrNull;
+    _state.chosen = part == null ? null : _pointedStep(part) ?? part.key;
+    _outline();
+    if (part != null) _reveal();
+  }
+
+  /// The row of the step of [part] under the pointer, when they are listed.
+  String? _pointedStep(_Part part) {
+    if (part.parts.isNotEmpty ||
+        !_state.open.contains(part.key) ||
+        !part.isRead) {
+      return null;
+    }
+    final design = part.design(c.drawing);
+    final m = design.sheet;
+    final at = c.pointer.value;
+    if (m == null || at == null) return null;
+    final matrix = part.matrix(c.drawing);
+    final CadVec3? hit;
+    if (c.lens case final lens?) {
+      final screen = at.screen;
+      hit = screen == null
+          ? null
+          : lens.pick(screen, reach: 2, lines: false)?.point;
+    } else {
+      hit = _under(m.mesh(), design.source!.frame, matrix, at.world);
+    }
+    if (hit == null) return null;
+    final p = design.source!.frame.inverse.movePoint(
+      matrix.inverted().map(hit),
+    );
+    final step = m.stepAtPoint(p);
+    if (step == null) return null;
+    final run = m.history.run(step.id);
+    return run.length == 1 || _state.open.contains(_stepKey(part, run, false))
+        ? _stepKey(part, [step], run.length > 1)
+        : _stepKey(part, run, false);
+  }
+
+  /// The highest point of [mesh] at [at], seen from above.
+  static CadVec3? _under(
+    TriMesh mesh,
+    Frame3 frame,
+    CadMatrix matrix,
+    Offset at,
+  ) {
+    final points = [
+      for (final p in mesh.points) matrix.map(frame.movePoint(p)),
+    ];
+    CadVec3? best;
+    for (var i = 0; i < mesh.triangles.length; i += 3) {
+      final a = points[mesh.triangles[i]];
+      final u = points[mesh.triangles[i + 1]] - a;
+      final v = points[mesh.triangles[i + 2]] - a;
+      final det = u.x * v.y - u.y * v.x;
+      if (det == 0) continue;
+      final x = at.dx - a.x, y = at.dy - a.y;
+      final s = (x * v.y - y * v.x) / det, t = (u.x * y - u.y * x) / det;
+      if (s < 0 || t < 0 || s + t > 1) continue;
+      final p = a + u * s + v * t;
+      if (best == null || p.z > best.z) best = p;
+    }
+    return best;
+  }
+
+  /// Scrolls to the row chosen.
+  void _reveal() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || !_scroll.hasClients) return;
+    final sizes = CadDensity.of(context);
+    var top = 0.0;
+    for (final (node, _) in _rows()) {
+      if (node.key == _state.chosen) {
+        final view = _scroll.position;
+        final bottom = top + _heightOf(node, sizes);
+        if (top < view.pixels) {
+          _scroll.jumpTo(top);
+        } else if (bottom > view.pixels + view.viewportDimension) {
+          _scroll.jumpTo(bottom - view.viewportDimension);
+        }
+        return;
+      }
+      top += _heightOf(node, sizes);
+    }
+  });
+
+  // --- from here to the drawing ---
+
+  void _choose(_Node node) {
+    _state.chosen = node.key;
+    _choosing = true;
+    c.select([node.part.path.first]);
+    _outline();
+    _choosing = false;
+    _note();
+    setState(() {});
+  }
+
+  /// Draws lines round what the chosen step made.
+  void _outline() {
+    final part = _chosenPart;
+    final key = _state.chosen;
+    if (part == null || key == part.key || c.selection.isEmpty) {
+      c.outlines = const [];
+      return;
+    }
+    final design = part.design(c.drawing);
+    final m = design.sheet;
+    if (m == null) {
+      c.outlines = const [];
+      return;
+    }
+    // As a size or a sketch is under its step.
+    final node = _nodesOf(part)
+        .expand(_withAll)
+        .where((n) => n.run.isNotEmpty && '$key:'.startsWith('${n.key}:'))
+        .lastOrNull;
+    final matrix = part.matrix(c.drawing), frame = design.source!.frame;
+    if (node == null) {
+      c.outlines = const [];
+      return;
+    }
+    if (node.run.length > 1) {
+      m.selectGroup(node.run.first);
+    } else {
+      m.step = node.run.single;
+    }
+    c.outlines = [
+      for (final line in m.outlineOfStep())
+        [for (final p in line) matrix.map(frame.movePoint(p))],
+    ];
+  }
+
+  Iterable<_Node> _withAll(_Node n) sync* {
+    yield n;
+    for (final child in n.children?.call() ?? const <_Node>[]) {
+      yield* _withAll(child);
+    }
+  }
+
+  // --- changing ---
+
+  bool get _canEdit => c.editable && keepsParts(c.drawing);
+
+  /// Changes [part] in the drawing, or says why that can't be.
+  void _edit(_Part part, void Function(SheetMetalModel) change) => _try(() {
+    final design = part.design(c.drawing);
+    final m = SheetMetalModel.from(design.source!);
+    change(m);
+    if (m.error case final why?) return why;
+    keepPart(
+      c,
+      m.source,
+      label: appL10n(context).sheetMetal,
+      recognized: design.recognized,
+    );
+    return null;
+  });
+
+  void _editSolid(
+    _Part part,
+    List<int> path,
+    void Function(SolidModel) change,
+  ) => _try(() {
+    final m = SolidModel.from(part.design(c.drawing).source!)..selected = path;
+    change(m);
+    if (m.error case final why?) return why;
+    keepPart(c, m.source, label: appL10n(context).solids);
+    return null;
+  });
+
+  void _try(String? Function() change) {
+    String? problem;
+    try {
+      problem = change();
+    } on SheetMetalException catch (e) {
+      problem = e.message;
+    } on SolidException catch (e) {
+      problem = e.message;
+    } on SketchException catch (e) {
+      problem = e.message;
+    }
+    if (mounted) setState(() => _problem = problem);
+  }
+
+  Future<void> _rename(_Node node) async {
+    final l = appL10n(context);
+    final typed = await promptText(
+      context,
+      title: l.sheetRename,
+      initial: node.label,
+    );
+    if (typed == null || typed == node.label || !mounted) return;
+    if (!node.isPart) {
+      return _edit(node.part, (m) => m.rename(node.run.first.id, typed));
+    }
+    _try(() {
+      final source = node.part.design(c.drawing).source!;
+      keepPart(c, source.copyWith(name: typed), label: l.sheetRename);
+      return null;
+    });
+  }
+
+  bool _isHidden(_Part p) => c.hiddenObjects.contains(p.path.first);
+
+  void _show(_Part p, bool shown) =>
+      shown ? c.showObjects([p.path.first]) : c.hideObjects([p.path.first]);
+
+  void _erase(_Part p) {
+    c.select([p.path.first]);
+    c.eraseSelection();
+  }
+
+  /// Puts the step of [from] where that of [to] is.
+  void _move(_Node from, _Node to) {
+    final m = from.part.design(c.drawing).sheet!;
+    final down =
+        m.history.indexOf(from.run.first.id) <
+        m.history.indexOf(to.run.first.id);
+    final rest = [
+      for (final s in m.history.steps)
+        if (!from.run.any((r) => r.id == s.id)) s.id,
+    ];
+    final at = rest.indexOf((down ? to.run.last : to.run.first).id);
+    _edit(from.part, (m) => m.move(from.run.first.id, at + (down ? 1 : 0)));
+  }
+
+  bool _canMove(_Node from, _Node to) =>
+      identical(from.part, to.part) &&
+      from.key != to.key &&
+      to.run.isNotEmpty &&
+      !to.inside &&
+      to.run.first.on != null;
+
+  List<Widget> _items(_Node node) {
+    final l = appL10n(context);
+    final part = node.part;
+    final top = part.path.length == 1;
+    final design = part.parts.isEmpty ? part.design(c.drawing) : null;
+    final m = design?.sheet;
+    final all = node.run.length > 1;
+    final suppressed = node.run.every((s) => s.suppressed);
+    final edit = widget.onEdit;
+    return [
+      if (node.run.isNotEmpty && _canEdit) ...[
+        if (!node.inside)
+          CadMenuItem(
+            l.sheetRename,
+            () => _rename(node),
+            icon: Icons.edit_outlined,
+          ),
+        CadMenuItem(
+          l.sheetRollBack,
+          m!.history.indexOf(node.run.last.id) + 1 ==
+                  (m.end ?? m.history.steps.length)
+              ? null
+              : () => _edit(part, (m) => m.rollBack(node.run.last.id)),
+          icon: Icons.history,
+        ),
+        if (node.run.first.on != null) ...[
+          if (!node.locked)
+            CadMenuItem(
+              suppressed ? l.sheetPutBack : l.sheetLeaveOut,
+              () => _edit(
+                part,
+                (m) => m.suppress(node.run.first.id, !suppressed, all: all),
+              ),
+              icon: suppressed
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+          CadMenuItem(
+            l.sheetDeleteForm,
+            () => _edit(part, (m) => m.remove(node.run.first.id, all: all)),
+            icon: Icons.delete_outline,
+          ),
+        ],
+        const CadMenuDivider(),
+      ],
+      if (_canEdit && m?.end != null)
+        CadMenuItem(
+          l.sheetShowWhole,
+          () => _edit(part, (m) => m.rollBack(null)),
+          icon: Icons.unfold_more,
+        ),
+      if (edit != null && _canEdit && design?.source != null)
+        CadMenuItem(
+          l.historyEditPart,
+          () => edit(part.path.last),
+          icon: Icons.view_in_ar,
+        ),
+      if (node.isPart) ...[
+        if (_canEdit && design?.source != null && design?.recognized == null)
+          CadMenuItem(
+            l.sheetRename,
+            () => _rename(node),
+            icon: Icons.edit_outlined,
+          ),
+        if (top) ...[
+          CadMenuItem(
+            _isHidden(part) ? l.historyShow : l.historyHide,
+            () => _show(part, _isHidden(part)),
+            icon: _isHidden(part)
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+          ),
+          if (c.editable)
+            CadMenuItem(
+              l.sheetDeleteForm,
+              () => _erase(part),
+              icon: Icons.delete_outline,
+            ),
+        ],
+      ],
+    ];
+  }
+
+  // --- rows ---
+
+  static String _stepKey(_Part p, List<SheetStep> run, bool inside) =>
+      '${p.key}:${inside ? 'in' : ''}${run.first.id}';
+
+  _Node _partNode(_Part p) {
+    final l = appL10n(context);
+    final source = _sourceOf(p.block);
+    // Those of other programs have names nobody gave them.
+    final name = switch (source?.name) {
+      final n? when n.isNotEmpty => n,
+      _ when p.block.name.startsWith('*') =>
+        '${l.sheetPart} ${_state.parts.indexOf(p) + 1}',
+      _ => p.block.name,
+    };
+    return _Node(
+      p.key,
+      p.number > 1 && !p.block.name.startsWith('*')
+          ? '$name (${p.number})'
+          : name,
+      part: p,
+      icon: p.parts.isNotEmpty
+          ? Icons.account_tree_outlined
+          : source?.kind == PartSource.solidsKind
+          ? Icons.view_in_ar
+          : Icons.layers_outlined,
+      dim: _isHidden(p),
+      children: () => p.parts.isNotEmpty
+          ? [for (final inner in p.parts) _partNode(inner)]
+          : _nodesOf(p),
+    );
+  }
+
+  List<_Node> _nodesOf(_Part p) {
+    final design = p.design(c.drawing);
+    if (design.sheet case final m?) return _sheetNodes(p, m);
+    if (design.solids case final m?) {
+      return [
+        for (final (i, s) in m.solids.indexed) _solidNode(p, s, [i]),
+      ];
+    }
+    final number = _number;
+    return [
+      for (final (i, f) in design.features.indexed)
+        _Node(
+          '${p.key}:$i',
+          f.name,
+          part: p,
+          icon: Icons.extension_outlined,
+          locked: true,
+          children: f.sizes.isEmpty
+              ? null
+              : () => [
+                  for (final (j, s) in f.sizes.indexed)
+                    _Node(
+                      '${p.key}:$i:$j',
+                      s.name,
+                      part: p,
+                      detail: _given(number, s.value, s.expression),
+                    ),
+                ],
+        ),
+    ];
+  }
+
+  NumberFormat get _number => NumberFormat.decimalPatternDigits(
+    locale: appL10n(context).localeName,
+    decimalDigits: c.drawing.units == CadUnits.inches ? 4 : 2,
+  );
+
+  /// A size from another program, with its formula if that isn't just the
+  /// number.
+  static String _given(NumberFormat number, double value, String? formula) =>
+      formula == null || formula.isEmpty || double.tryParse(formula) != null
+      ? number.format(value)
+      : '${number.format(value)} ($formula)';
+
+  List<_Node> _sheetNodes(_Part p, SheetMetalModel m) {
+    final steps = m.history.steps;
+    return [
+      for (var i = 0; i < steps.length;)
+        () {
+          final run = m.history.run(steps[i].id);
+          i += run.length;
+          return _stepNode(p, m, run);
+        }(),
+    ];
+  }
+
+  _Node _stepNode(
+    _Part p,
+    SheetMetalModel m,
+    List<SheetStep> run, {
+    bool inside = false,
+  }) {
+    final l = appL10n(context);
+    final step = run.first;
+    final all = run.length > 1;
+    final key = _stepKey(p, run, inside);
+    final name = SheetStepLook.name(m, l, step, inside: inside);
+    final end = m.end;
+    final other = step.shape is OtherShape;
+    return _Node(
+      key,
+      all ? '$name ×${run.length}' : name,
+      part: p,
+      icon: SheetStepLook.icon(step.shape),
+      detail: all ? null : SheetStepLook.sizes(l, m.units, step.shape),
+      problem: run.map((s) => m.problems[s.id]).nonNulls.firstOrNull,
+      run: run,
+      inside: inside,
+      dim: !run.any(m.contains) && !other,
+      struck: run.every((s) => s.suppressed),
+      locked: other,
+      last: end != null && m.history.steps[end - 1].id == run.last.id,
+      children: () {
+        final sketch = all ? null : sketchSizes(l, m, step);
+        final sizes = sheetSizes(l, m, run);
+        void Function(PartSize<SheetMetalModel>, double) set() =>
+            (s, v) => _edit(p, (m) => s.set(m, v));
+        return [
+          if (sketch != null)
+            _Node(
+              '$key:sketch',
+              l.sketch,
+              part: p,
+              icon: Icons.draw_outlined,
+              children: sketch.isEmpty
+                  ? null
+                  : () => _sizeNodes(p, '$key:sketch', sketch, set()),
+            ),
+          ..._sizeNodes(p, key, sizes, set()),
+          // What the program that made it called the rest.
+          for (final (i, s) in step.sizes.indexed)
+            if (sizes.isEmpty)
+              _Node(
+                '$key:given$i',
+                s.name,
+                part: p,
+                detail: _given(_number, s.value, s.expression),
+              ),
+          if (all)
+            for (final s in run) _stepNode(p, m, [s], inside: true),
+        ];
+      },
+    );
+  }
+
+  List<_Node> _sizeNodes<M>(
+    _Part p,
+    String under,
+    List<PartSize<M>> sizes,
+    void Function(PartSize<M>, double) set,
+  ) => [
+    for (final (i, s) in sizes.indexed)
+      _Node(
+        '$under:size$i',
+        s.label,
+        part: p,
+        value: s.value,
+        set: _canEdit ? (v) => set(s, v) : null,
+      ),
+  ];
+
+  _Node _solidNode(_Part p, SolidFeature s, List<int> path) {
+    final l = appL10n(context);
+    final key = '${p.key}:${path.join('.')}';
+    final sketch = solidSketchSizes<SolidModel>(
+      l,
+      s,
+      (m, drawn) => m.applySketch(path, drawn),
+    );
+    void set(PartSize<SolidModel> size, double v) =>
+        _editSolid(p, path, (m) => size.set(m, v));
+    const degree = math.pi / 180;
+    return _Node(
+      key,
+      '${solidKindName(context, s.kind)} ${path.last + 1}',
+      part: p,
+      icon: s.kind.hasParts ? Icons.join_full_outlined : Icons.view_in_ar,
+      solid: path,
+      children: () => [
+        if (sketch != null)
+          _Node(
+            '$key:sketch',
+            l.sketch,
+            part: p,
+            icon: Icons.draw_outlined,
+            children: sketch.isEmpty
+                ? null
+                : () => _sizeNodes(p, '$key:sketch', sketch, set),
+          ),
+        ..._sizeNodes(p, key, [
+          for (final size in SolidSize.values)
+            if (s.sizes[size] case final v?)
+              PartSize<SolidModel>(
+                solidSizeName(context, size),
+                size.isAngle ? v / degree : v,
+                (m, v) => m.update(
+                  (s) => s.copyWith(
+                    sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
+                  ),
+                ),
+              ),
+        ], set),
+        for (final (i, part) in s.parts.indexed)
+          _solidNode(p, part, [...path, i]),
+      ],
+    );
+  }
+
+  /// The rows to show, each with how deep it is.
+  List<(_Node, int)> _rows() {
+    final words = _state.filter.text.trim().toLowerCase();
+    final out = <(_Node, int)>[];
+    final clock = Stopwatch()..start();
+    var unread = false;
+
+    void visit(_Node n, int depth) {
+      out.add((n, depth));
+      if (_state.open.contains(n.key)) {
+        for (final child in n.children?.call() ?? const <_Node>[]) {
+          visit(child, depth + 1);
+        }
+      }
+    }
+
+    /// Whether [n] or anything under it is found, which adds it.
+    bool find(_Node n, int depth) {
+      final at = out.length;
+      final self = n.label.toLowerCase().contains(words);
+      out.add((n, depth));
+      var found = false;
+      // Reading how another program's parts were made can take a while, so
+      // that goes on in the next frames.
+      if (n.isPart && n.part.parts.isEmpty && !n.part.isRead) {
+        if (clock.elapsedMilliseconds > 12) {
+          unread = true;
+          if (!self) out.removeLast();
+          return self;
+        }
+      }
+      for (final child in n.children?.call() ?? const <_Node>[]) {
+        found = find(child, depth + 1) || found;
+      }
+      if (found) return true;
+      out.length = at;
+      if (self) visit(n, depth);
+      return self;
+    }
+
+    for (final p in _state.parts) {
+      words.isEmpty ? visit(_partNode(p), 0) : find(_partNode(p), 0);
+    }
+    if (unread) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
+    return out;
+  }
+
+  static double _heightOf(_Node n, CadDensity sizes) =>
+      n.set == null ? sizes.row : math.max(sizes.row, sizes.field);
+
+  @override
+  Widget build(BuildContext context) {
+    _state.read(c);
+    final l = appL10n(context);
+    final cad = cadL10n(context);
+    final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
+    final filter = _state.filter;
+    final rows = _rows();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(sizes.gap),
+          child: TextField(
+            controller: filter,
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: l.historyFilterHint,
+              prefixIcon: Icon(Icons.search, size: sizes.icon),
+              suffixIcon: filter.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: cad.clear,
+                      icon: Icon(Icons.close, size: sizes.icon),
+                      onPressed: filter.clear,
+                    ),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ),
+        if (_problem case final why?)
+          Material(
+            color: theme.colorScheme.errorContainer,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.all(sizes.gap),
+                    child: Text(
+                      l.sheetCantMake(why),
+                      style: TextStyle(
+                        fontSize: sizes.smallText,
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l.dismiss,
+                  icon: Icon(Icons.close, size: sizes.icon),
+                  onPressed: () => setState(() => _problem = null),
+                ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: CadContextMenu(
+            key: _menu,
+            child: rows.isEmpty
+                ? Padding(
+                    padding: EdgeInsets.all(sizes.padding),
+                    child: Text(
+                      _state.parts.isEmpty ? l.historyNone : l.historyNoMatch,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  )
+                : ListView.builder(
+                    controller: _scroll,
+                    itemCount: rows.length,
+                    itemExtentBuilder: (i, _) =>
+                        i < rows.length ? _heightOf(rows[i].$1, sizes) : null,
+                    itemBuilder: (context, i) =>
+                        _row(context, rows[i].$1, rows[i].$2),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, _Node node, int depth) {
+    final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
+    final colors = theme.colorScheme;
+    final open = _state.open.contains(node.key);
+    final chosen = _state.chosen == node.key;
+    final set = node.set;
+    final material = MaterialLocalizations.of(context);
+    final small = TextStyle(
+      fontSize: sizes.smallText,
+      color: colors.onSurfaceVariant,
+    );
+    void toggle() => setState(
+      () => open ? _state.open.remove(node.key) : _state.open.add(node.key),
+    );
+
+    final row = Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: depth * sizes.icon * 0.75,
+        end: sizes.gap,
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: sizes.icon + 2,
+            child: node.children == null
+                ? null
+                : Semantics(
+                    button: true,
+                    label: open
+                        ? material.expandedIconTapHint
+                        : material.collapsedIconTapHint,
+                    child: GestureDetector(
+                      key: ValueKey('open ${node.key}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: toggle,
+                      child: SizedBox.expand(
+                        child: Icon(
+                          open
+                              ? Icons.expand_more
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? Icons.chevron_left
+                              : Icons.chevron_right,
+                          size: sizes.icon,
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+          if (node.problem case final why?)
+            Tooltip(
+              message: why,
+              child: Icon(
+                Icons.error_outline,
+                size: sizes.icon,
+                color: colors.error,
+              ),
+            )
+          else if (node.icon case final icon?)
+            Icon(
+              icon,
+              size: sizes.icon,
+              color: node.dim ? theme.disabledColor : colors.onSurfaceVariant,
+            ),
+          SizedBox(width: sizes.gap),
+          Expanded(
+            child: Text(
+              node.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: sizes.text,
+                color: node.dim ? theme.disabledColor : null,
+                decoration: node.struck ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ),
+          if (set != null)
+            SizedBox(
+              width: sizes.dense ? 72 : 96,
+              child: NumberField(
+                key: ValueKey(node.key),
+                label: node.label,
+                value: node.value!,
+                onSubmit: set,
+              ),
+            )
+          else if (node.detail ??
+                  (node.value == null ? null : _number.format(node.value))
+              case final text?)
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: small,
+              ),
+            ),
+          if (node.locked)
+            Tooltip(
+              message: appL10n(context).sheetOtherStep,
+              child: Icon(Icons.lock_outline, size: sizes.icon * 0.75),
+            ),
+          if (node.isPart && node.part.path.length == 1)
+            IconButton(
+              tooltip: _isHidden(node.part)
+                  ? appL10n(context).historyShow
+                  : appL10n(context).historyHide,
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints.tightFor(
+                width: sizes.row,
+                height: sizes.row,
+              ),
+              icon: Icon(
+                _isHidden(node.part)
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: sizes.icon,
+              ),
+              onPressed: () => _show(node.part, _isHidden(node.part)),
+            ),
+        ],
+      ),
+    );
+
+    void menu(Offset at) {
+      _choose(node);
+      final items = _items(node);
+      if (items.lastOrNull is CadMenuDivider) items.removeLast();
+      _menu.currentState?.open(at, items);
+    }
+
+    Widget line(bool over) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: chosen ? colors.secondaryContainer : null,
+        border: over || node.last
+            ? Border(bottom: BorderSide(color: colors.primary, width: 2))
+            : null,
+      ),
+      position: DecorationPosition.background,
+      child: InkWell(
+        canRequestFocus: false,
+        onTap: set != null ? null : () => _choose(node),
+        onDoubleTap: node.isPart && node.children != null ? toggle : null,
+        onSecondaryTapUp: (d) => menu(d.globalPosition),
+        onLongPress: sizes.dense
+            ? null
+            : () => menu(
+                (context.findRenderObject()! as RenderBox).localToGlobal(
+                  Offset.zero,
+                ),
+              ),
+        child: row,
+      ),
+    );
+
+    final movable =
+        _canEdit &&
+        sizes.dense &&
+        node.run.isNotEmpty &&
+        !node.inside &&
+        node.run.first.on != null;
+    final target = DragTarget<_Node>(
+      onWillAcceptWithDetails: (d) => _canMove(d.data, node),
+      onAcceptWithDetails: (d) => _move(d.data, node),
+      builder: (context, over, _) => line(over.isNotEmpty),
+    );
+    return !movable
+        ? target
+        : Draggable<_Node>(
+            data: node,
+            axis: Axis.vertical,
+            feedback: Material(
+              elevation: 2,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: sizes.padding),
+                child: Text(node.label, style: TextStyle(fontSize: sizes.text)),
+              ),
+            ),
+            child: target,
+          );
+  }
+}

@@ -1810,4 +1810,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Salvar em um arquivo de peça…';
+
+  @override
+  String get history3d => 'Peças e histórico';
+
+  @override
+  String get historyFilterHint => 'Filtrar peças e etapas';
+
+  @override
+  String get historyNone => 'Este desenho não tem peças 3D.';
+
+  @override
+  String get historyNoMatch => 'Nenhuma peça ou etapa corresponde.';
+
+  @override
+  String get historyEditPart => 'Editar peça';
+
+  @override
+  String get historyHide => 'Ocultar';
+
+  @override
+  String get historyShow => 'Mostrar';
 }

@@ -497,5 +497,12 @@
   "sheetBend": "Dobra {number}",
   "sheetFromEdge": "Distância da aresta",
   "partFinishTip": "Colocar a peça no desenho e voltar",
-  "partSaveFile": "Salvar em um arquivo de peça…"
+  "partSaveFile": "Salvar em um arquivo de peça…",
+  "history3d": "Peças e histórico",
+  "historyFilterHint": "Filtrar peças e etapas",
+  "historyNone": "Este desenho não tem peças 3D.",
+  "historyNoMatch": "Nenhuma peça ou etapa corresponde.",
+  "historyEditPart": "Editar peça",
+  "historyHide": "Ocultar",
+  "historyShow": "Mostrar"
 }

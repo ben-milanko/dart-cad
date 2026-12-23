@@ -1760,4 +1760,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get partSaveFile => '부품 파일로 저장…';
+
+  @override
+  String get history3d => '부품 및 기록';
+
+  @override
+  String get historyFilterHint => '부품 및 단계 필터';
+
+  @override
+  String get historyNone => '이 도면에는 3D 부품이 없습니다.';
+
+  @override
+  String get historyNoMatch => '일치하는 부품이나 단계가 없습니다.';
+
+  @override
+  String get historyEditPart => '부품 편집';
+
+  @override
+  String get historyHide => '숨기기';
+
+  @override
+  String get historyShow => '표시';
 }

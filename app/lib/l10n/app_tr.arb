@@ -497,5 +497,12 @@
   "sheetBend": "Büküm {number}",
   "sheetFromEdge": "Kenardan uzaklık",
   "partFinishTip": "Parçayı çizime koy ve geri dön",
-  "partSaveFile": "Parça dosyasına kaydet…"
+  "partSaveFile": "Parça dosyasına kaydet…",
+  "history3d": "Parçalar ve geçmiş",
+  "historyFilterHint": "Parçaları ve adımları filtrele",
+  "historyNone": "Bu çizimde 3B parça yok.",
+  "historyNoMatch": "Eşleşen parça veya adım yok.",
+  "historyEditPart": "Parçayı düzenle",
+  "historyHide": "Gizle",
+  "historyShow": "Göster"
 }

@@ -231,6 +231,13 @@ class SheetMetalModel extends ChangeNotifier {
   /// The step that made the piece at [path].
   SheetStep stepAt(List<int> path) => _history.step(_build.pieceAt(path));
 
+  /// The step that made what is at [p] on the part, within 0.1 mm.
+  SheetStep? stepAtPoint(CadVec3 p) =>
+      switch (_build.stepAt(p, reach: 0.1 * unitsPerMm(units))) {
+        final id? => _history.step(id),
+        null => null,
+      };
+
   /// Whether [s] is in the part, not left out or rolled back.
   bool contains(SheetStep s) =>
       _build.places.containsKey(s.id) || _build.unfolds.contains(s.id);
@@ -391,7 +398,7 @@ class SheetMetalModel extends ChangeNotifier {
   }
 
   /// Changes what the selected step makes, also when it isn't in the part.
-  void _reshape(SheetShape Function(SheetShape) f) {
+  void reshape(SheetShape Function(SheetShape) f) {
     final SheetHistory next;
     try {
       next = _history.reshape(_step, f(step.shape));
@@ -555,7 +562,7 @@ class SheetMetalModel extends ChangeNotifier {
   /// Applies [f] to the selected bend.
   void updateBend(SheetFold Function(SheetFold) f) {
     if (step.shape case FoldShape(:final fold)) {
-      _reshape((_) => FoldShape(f(fold)));
+      reshape((_) => FoldShape(f(fold)));
     }
   }
 
@@ -615,7 +622,7 @@ class SheetMetalModel extends ChangeNotifier {
   /// Moves or resizes the selected hole.
   void updateHole({double? x, double? y, double? width, double? height}) {
     if (step.shape case HoleShape(:final outline)) {
-      _reshape(
+      reshape(
         (_) => HoleShape(
           HoleSize.of(outline)
               .apply(outline, x: x, y: y, width: width, height: height),
@@ -691,21 +698,21 @@ class SheetMetalModel extends ChangeNotifier {
   /// Makes the selected hole, of any shape, the outline of a stamp.
   void stampHole() {
     if (step.shape case HoleShape(:final outline)) {
-      _reshape((_) => FormShape(_stamp(outline)));
+      reshape((_) => FormShape(_stamp(outline)));
     }
   }
 
   /// Applies [f] to the selected stamp or louvre.
   void updateForm(SheetForm Function(SheetForm) f) {
     if (step.shape case FormShape(:final form)) {
-      _reshape((_) => FormShape(f(form)));
+      reshape((_) => FormShape(f(form)));
     }
   }
 
   /// Applies [f] to the selected flange.
   void updateSelected(SheetFlange Function(SheetFlange) f) {
     if (step.shape case FlangeShape(:final flange)) {
-      _reshape((_) => FlangeShape(f(flange)));
+      reshape((_) => FlangeShape(f(flange)));
     }
   }
 

@@ -1797,6 +1797,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get history3d => 'Parts and history';
+
+  @override
+  String get historyFilterHint => 'Filter parts and steps';
+
+  @override
+  String get historyNone => 'This drawing has no 3D parts.';
+
+  @override
+  String get historyNoMatch => 'No part or step matches.';
+
+  @override
+  String get historyEditPart => 'Edit part';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyShow => 'Show';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3588,6 +3609,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get history3d => 'Parts and history';
+
+  @override
+  String get historyFilterHint => 'Filter parts and steps';
+
+  @override
+  String get historyNone => 'This drawing has no 3D parts.';
+
+  @override
+  String get historyNoMatch => 'No part or step matches.';
+
+  @override
+  String get historyEditPart => 'Edit part';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyShow => 'Show';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5379,4 +5421,25 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get history3d => 'Parts and history';
+
+  @override
+  String get historyFilterHint => 'Filter parts and steps';
+
+  @override
+  String get historyNone => 'This drawing has no 3D parts.';
+
+  @override
+  String get historyNoMatch => 'No part or step matches.';
+
+  @override
+  String get historyEditPart => 'Edit part';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyShow => 'Show';
 }

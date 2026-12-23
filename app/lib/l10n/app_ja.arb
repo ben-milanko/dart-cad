@@ -497,5 +497,12 @@
   "sheetBend": "曲げ {number}",
   "sheetFromEdge": "エッジからの距離",
   "partFinishTip": "部品を図面に入れて戻る",
-  "partSaveFile": "部品ファイルに保存…"
+  "partSaveFile": "部品ファイルに保存…",
+  "history3d": "部品と履歴",
+  "historyFilterHint": "部品と手順を絞り込み",
+  "historyNone": "この図面には3D部品がありません。",
+  "historyNoMatch": "一致する部品や手順はありません。",
+  "historyEditPart": "部品を編集",
+  "historyHide": "非表示",
+  "historyShow": "表示"
 }

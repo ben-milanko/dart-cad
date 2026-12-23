@@ -497,5 +497,12 @@
   "sheetBend": "Piega {number}",
   "sheetFromEdge": "Distanza dallo spigolo",
   "partFinishTip": "Inserisci la parte nel disegno e torna indietro",
-  "partSaveFile": "Salva in un file di parte…"
+  "partSaveFile": "Salva in un file di parte…",
+  "history3d": "Parti e cronologia",
+  "historyFilterHint": "Filtra parti e passaggi",
+  "historyNone": "Questo disegno non contiene parti 3D.",
+  "historyNoMatch": "Nessuna parte o passaggio corrisponde.",
+  "historyEditPart": "Modifica parte",
+  "historyHide": "Nascondi",
+  "historyShow": "Mostra"
 }

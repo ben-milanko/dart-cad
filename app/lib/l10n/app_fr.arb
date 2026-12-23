@@ -497,5 +497,12 @@
   "sheetBend": "Pli {number}",
   "sheetFromEdge": "Distance à l'arête",
   "partFinishTip": "Placer la pièce dans le dessin et revenir",
-  "partSaveFile": "Enregistrer dans un fichier de pièce…"
+  "partSaveFile": "Enregistrer dans un fichier de pièce…",
+  "history3d": "Pièces et historique",
+  "historyFilterHint": "Filtrer les pièces et les étapes",
+  "historyNone": "Ce dessin ne contient aucune pièce 3D.",
+  "historyNoMatch": "Aucune pièce ni étape ne correspond.",
+  "historyEditPart": "Modifier la pièce",
+  "historyHide": "Masquer",
+  "historyShow": "Afficher"
 }

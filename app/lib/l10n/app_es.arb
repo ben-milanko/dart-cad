@@ -497,5 +497,12 @@
   "sheetBend": "Pliegue {number}",
   "sheetFromEdge": "Distancia a la arista",
   "partFinishTip": "Poner la pieza en el dibujo y volver",
-  "partSaveFile": "Guardar en un archivo de pieza…"
+  "partSaveFile": "Guardar en un archivo de pieza…",
+  "history3d": "Piezas e historial",
+  "historyFilterHint": "Filtrar piezas y pasos",
+  "historyNone": "Este dibujo no tiene piezas 3D.",
+  "historyNoMatch": "Ninguna pieza ni paso coincide.",
+  "historyEditPart": "Editar pieza",
+  "historyHide": "Ocultar",
+  "historyShow": "Mostrar"
 }

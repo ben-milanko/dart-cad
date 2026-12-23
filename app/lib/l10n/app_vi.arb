@@ -497,5 +497,12 @@
   "sheetBend": "Nếp uốn {number}",
   "sheetFromEdge": "Khoảng cách từ cạnh",
   "partFinishTip": "Đưa chi tiết vào bản vẽ và quay lại",
-  "partSaveFile": "Lưu vào tệp chi tiết…"
+  "partSaveFile": "Lưu vào tệp chi tiết…",
+  "history3d": "Chi tiết và lịch sử",
+  "historyFilterHint": "Lọc chi tiết và bước",
+  "historyNone": "Bản vẽ này không có chi tiết 3D.",
+  "historyNoMatch": "Không có chi tiết hoặc bước nào khớp.",
+  "historyEditPart": "Sửa chi tiết",
+  "historyHide": "Ẩn",
+  "historyShow": "Hiện"
 }

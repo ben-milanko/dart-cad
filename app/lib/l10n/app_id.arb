@@ -497,5 +497,12 @@
   "sheetBend": "Tekukan {number}",
   "sheetFromEdge": "Jarak dari tepi",
   "partFinishTip": "Masukkan komponen ke gambar dan kembali",
-  "partSaveFile": "Simpan ke file komponen…"
+  "partSaveFile": "Simpan ke file komponen…",
+  "history3d": "Komponen dan riwayat",
+  "historyFilterHint": "Filter komponen dan langkah",
+  "historyNone": "Gambar ini tidak memiliki komponen 3D.",
+  "historyNoMatch": "Tidak ada komponen atau langkah yang cocok.",
+  "historyEditPart": "Edit komponen",
+  "historyHide": "Sembunyikan",
+  "historyShow": "Tampilkan"
 }

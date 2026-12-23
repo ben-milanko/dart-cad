@@ -1054,6 +1054,22 @@ class CadViewController extends ChangeNotifier {
       ..addAll(es),
   );
 
+  /// Shows [es] again, where [hideObjects] hid them.
+  void showObjects(Iterable<CadEntity> es) {
+    final back = Set<CadEntity>.identity()..addAll(es);
+    _setHidden(Set.identity()..addAll(_hidden.where((e) => !back.contains(e))));
+  }
+
+  /// Lines in space, in drawing coordinates, to point something out with:
+  /// drawn over the plan and the turned view alike.
+  List<List<CadVec3>> get outlines => _outlines;
+  List<List<CadVec3>> _outlines = const [];
+  set outlines(List<List<CadVec3>> lines) {
+    if (lines.isEmpty && _outlines.isEmpty) return;
+    _outlines = lines;
+    notifyListeners();
+  }
+
   /// Hides everything in the current space but [es].
   void isolateObjects(Iterable<CadEntity> es) {
     final keep = Set<CadEntity>.identity()..addAll(es);

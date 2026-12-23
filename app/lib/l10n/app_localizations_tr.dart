@@ -1797,4 +1797,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Parça dosyasına kaydet…';
+
+  @override
+  String get history3d => 'Parçalar ve geçmiş';
+
+  @override
+  String get historyFilterHint => 'Parçaları ve adımları filtrele';
+
+  @override
+  String get historyNone => 'Bu çizimde 3B parça yok.';
+
+  @override
+  String get historyNoMatch => 'Eşleşen parça veya adım yok.';
+
+  @override
+  String get historyEditPart => 'Parçayı düzenle';
+
+  @override
+  String get historyHide => 'Gizle';
+
+  @override
+  String get historyShow => 'Göster';
 }
