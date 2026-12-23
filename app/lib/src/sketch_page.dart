@@ -236,7 +236,10 @@ class _SketchPageState extends State<SketchPage> {
                     else
                       const Divider(height: 1),
                     if (wide)
-                      SizedBox(width: 320, child: _panel(context))
+                      SizedBox(
+                        width: CadDensity.of(context).dense ? 270 : 320,
+                        child: _panel(context),
+                      )
                     else
                       Expanded(flex: 2, child: _panel(context)),
                   ],
@@ -310,7 +313,7 @@ class _SketchPageState extends State<SketchPage> {
           ),
           PanelHeader(l.sketchConstraints),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: picked.isEmpty
                 ? Text(
                     l.sketchPickFirst,

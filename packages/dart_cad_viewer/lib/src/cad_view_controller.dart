@@ -2520,7 +2520,7 @@ class CadViewController extends ChangeNotifier {
           crossing: crossing,
           open: !box && !placingPolygon,
         ))
-          if (_unlocked(e)) e,
+          if (_isPickable(e)) e,
       ];
     } else if (from != null) {
       hits = inWindow(toWorld(from), toWorld(to));
@@ -2742,7 +2742,7 @@ class CadViewController extends ChangeNotifier {
             crossing: _picking != _Pick.windowPolygon,
             open: _picking == _Pick.fence,
           ))
-            if (_unlocked(e)) e,
+            if (_isPickable(e)) e,
         ], false);
         return;
       }

@@ -11,7 +11,7 @@ Future<bool> askDiscard(BuildContext context) async {
   final l = appL10n(context);
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => CadAlertDialog(
       title: Text(l.discardTitle),
       actions: [
         TextButton(
@@ -213,7 +213,10 @@ class PartScaffold extends StatelessWidget {
                   else
                     const Divider(height: 1),
                   if (wide)
-                    SizedBox(width: 360, child: panel)
+                    SizedBox(
+                      width: CadDensity.of(context).dense ? 290 : 360,
+                      child: panel,
+                    )
                   else
                     Expanded(child: panel),
                 ],
@@ -224,6 +227,53 @@ class PartScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Around what is in a panel but isn't a [PanelRow] or a tile.
+EdgeInsets panelInsets(BuildContext context) {
+  final sizes = CadDensity.of(context);
+  return sizes.dense
+      ? EdgeInsets.fromLTRB(sizes.padding, 2, sizes.padding, 4)
+      : const EdgeInsets.fromLTRB(16, 4, 16, 8);
+}
+
+/// Something on or off: a tick box for a mouse, a switch for a finger.
+class OnOffTile extends StatelessWidget {
+  const OnOffTile({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.contentPadding,
+    this.dense,
+  });
+
+  final Widget title;
+  final Widget? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final EdgeInsetsGeometry? contentPadding;
+  final bool? dense;
+
+  @override
+  Widget build(BuildContext context) => CadDensity.of(context).dense
+      ? CheckboxListTile(
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: contentPadding,
+          title: title,
+          subtitle: subtitle,
+          value: value,
+          onChanged: onChanged == null ? null : (v) => onChanged!(v!),
+        )
+      : SwitchListTile(
+          dense: dense,
+          contentPadding: contentPadding,
+          title: title,
+          subtitle: subtitle,
+          value: value,
+          onChanged: onChanged,
+        );
 }
 
 /// An entry of [PartScaffold.menu].
@@ -250,7 +300,9 @@ class PanelHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    padding: CadDensity.of(context).dense
+        ? const EdgeInsets.fromLTRB(8, 8, 8, 2)
+        : const EdgeInsets.fromLTRB(16, 16, 16, 4),
     child: Text(text, style: Theme.of(context).textTheme.titleSmall),
   );
 }
@@ -264,7 +316,10 @@ class PanelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+    padding: EdgeInsets.symmetric(
+      horizontal: CadDensity.of(context).padding,
+      vertical: CadDensity.of(context).dense ? 1 : 2,
+    ),
     child: Row(
       children: [
         Expanded(flex: 5, child: Text(label)),
