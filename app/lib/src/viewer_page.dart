@@ -521,7 +521,11 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   @override
-  Future<bool> mayClose() => _confirmClose();
+  Future<bool> mayClose() async {
+    if (!await _confirmClose()) return false;
+    await widget.recents.settled();
+    return true;
+  }
 
   /// The mouse is dragging [tab]. True outside the row of tabs.
   bool _dragTab(DocumentTab tab, Offset at, {required bool down}) {
@@ -577,10 +581,13 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   /// Desktop: the window is closing or the app is quitting.
-  Future<AppExitResponse> _exitRequested() async =>
-      await _confirmClose(_lost(_tabs.tabs, quitting: true))
-      ? AppExitResponse.exit
-      : AppExitResponse.cancel;
+  Future<AppExitResponse> _exitRequested() async {
+    if (!await _confirmClose(_lost(_tabs.tabs, quitting: true))) {
+      return AppExitResponse.cancel;
+    }
+    await widget.recents.settled();
+    return AppExitResponse.exit;
+  }
 
   /// Android: the back button or gesture, held back by unsaved edits.
   Future<void> _backBlocked() async {
@@ -3121,6 +3128,7 @@ class _ViewerPageState extends State<ViewerPage>
     setState(() {
       tab
         ..reading = true
+        ..failed = false
         ..error = null;
     });
     final clock = Stopwatch()..start();
@@ -3136,6 +3144,7 @@ class _ViewerPageState extends State<ViewerPage>
         setState(() {
           tab
             ..reading = false
+            ..failed = true
             ..error = _l.couldNotRead(name, '$e');
         });
         return;
@@ -3944,7 +3953,8 @@ class _ViewerPageState extends State<ViewerPage>
     final tab = _tab;
     final c = tab?.controller;
     final loading =
-        tab?.loading ?? (tab?.isPlaceholder ?? false ? tab!.title : null);
+        tab?.loading ??
+        (tab != null && tab.isPlaceholder && !tab.failed ? tab.title : null);
     final compact = _compact;
     final ribbon = _hasRibbon;
     final panels = compact || tab == null ? null : _panelsOf(tab);
@@ -3999,7 +4009,8 @@ class _ViewerPageState extends State<ViewerPage>
                   if (tab?.pdf == null)
                     KeyedSubtree(
                       key: const ValueKey('drawing'),
-                      child: tab == null
+                      // To pick a file that couldn't be read once more.
+                      child: tab == null || tab.failed
                           ? StartView(
                               onOpen: _pick,
                               onNew: _newDrawing,

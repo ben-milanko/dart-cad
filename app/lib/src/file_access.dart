@@ -46,7 +46,7 @@ class FileAccess {
   /// Whose bookmark didn't work: it may only have been slow, so that it is
   /// kept, but a new one is better once the user has picked the file again.
   final _failed = <String>{};
-  final _keeping = <String>{};
+  final _keeping = <String, Future<void>>{};
 
   /// Brings the file kept as [path] within reach until the app quits, and
   /// gives where it is now. Gives [path] itself when there is nothing to
@@ -88,17 +88,30 @@ class FileAccess {
   Future<void> keep(String path) async {
     if (_prefs == null) return;
     if (_bookmarks.containsKey(path) && !_failed.contains(path)) return;
-    if (!_keeping.add(path)) return;
+    await (_keeping[path] ??= _keep(path));
+  }
+
+  Future<void> _keep(String path) async {
     try {
       final bookmark = await _channel.invokeMethod<String>('bookmark', path);
       if (bookmark == null) return;
       _bookmarks[path] = bookmark;
       _failed.remove(path);
-      _save();
+      await _save();
     } on Exception {
       // It won't open again by itself.
     } finally {
-      _keeping.remove(path);
+      _keeping.remove(path)?.ignore();
+    }
+  }
+
+  /// Waits until the files opened or saved so far are kept, before the app
+  /// ends.
+  Future<void> settled() async {
+    try {
+      await Future.wait(_keeping.values.toList()).timeout(_patience);
+    } on TimeoutException {
+      // Ending matters more.
     }
   }
 
@@ -110,6 +123,11 @@ class FileAccess {
     if (_bookmarks.length != before) _save();
   }
 
-  void _save() =>
-      _prefs?.setString(_key, jsonEncode(_bookmarks)).catchError((_) {});
+  Future<void> _save() async {
+    try {
+      await _prefs?.setString(_key, jsonEncode(_bookmarks));
+    } catch (_) {
+      // They won't open again by themselves.
+    }
+  }
 }
