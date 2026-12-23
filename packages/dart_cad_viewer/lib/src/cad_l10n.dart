@@ -334,6 +334,7 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'All' || 'ALL' => s.keywordAll,
       'Last' => s.keywordLast,
       'Previous' => s.keywordPrevious,
+      'Extents' => s.keywordExtents,
       'Fence' => s.keywordFence,
       'Fit' => s.keywordFit,
       'Base' => s.keywordBase,

@@ -1124,6 +1124,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordPrevious => '直前';
 
   @override
+  String get keywordExtents => 'オブジェクト範囲';
+
+  @override
+  String get promptZoom => 'ドラッグで範囲を指定、または 2x のように倍率を入力';
+
+  @override
   String get keywordFence => 'フェンス';
 
   @override

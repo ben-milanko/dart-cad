@@ -1152,6 +1152,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Trước đó';
 
   @override
+  String get keywordExtents => 'Toàn bộ';
+
+  @override
+  String get promptZoom => 'Kéo một khung, hoặc nhập tỷ lệ như 2x';
+
+  @override
   String get keywordFence => 'Hàng rào';
 
   @override

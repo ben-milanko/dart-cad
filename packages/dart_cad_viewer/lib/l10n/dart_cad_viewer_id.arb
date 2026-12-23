@@ -335,6 +335,8 @@
   "keywordAll": "Semua",
   "keywordLast": "Terakhir",
   "keywordPrevious": "Sebelumnya",
+  "keywordExtents": "Batas",
+  "promptZoom": "Seret kotak, atau ketik skala seperti 2x",
   "keywordFence": "Pagar",
   "keywordBase": "Dasar",
   "keywordExit": "Keluar",

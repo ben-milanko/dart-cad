@@ -1516,6 +1516,14 @@
   "@keywordPrevious": {
     "description": "Option while selecting objects: what the last command worked on."
   },
+  "keywordExtents": "Extents",
+  "@keywordExtents": {
+    "description": "Option of ZOOM: show the whole drawing."
+  },
+  "promptZoom": "Drag a box, or type a scale such as 2x",
+  "@promptZoom": {
+    "description": "Prompt of ZOOM. 2x is typed as it is, for twice as large."
+  },
   "keywordFence": "Fence",
   "@keywordFence": {
     "description": "Option while selecting objects: draw a line, and select what it crosses."

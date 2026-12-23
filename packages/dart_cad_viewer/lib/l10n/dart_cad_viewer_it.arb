@@ -335,6 +335,8 @@
   "keywordAll": "Tutto",
   "keywordLast": "Ultimo",
   "keywordPrevious": "Precedente",
+  "keywordExtents": "Estensioni",
+  "promptZoom": "Trascina un riquadro o digita una scala, ad esempio 2x",
   "keywordFence": "Intercetta",
   "keywordBase": "Base",
   "keywordExit": "Esci",

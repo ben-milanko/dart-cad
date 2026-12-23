@@ -1124,6 +1124,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get keywordPrevious => '上一个';
 
   @override
+  String get keywordExtents => '范围';
+
+  @override
+  String get promptZoom => '拖出一个框，或输入比例，例如 2x';
+
+  @override
   String get keywordFence => '栏选';
 
   @override
@@ -3675,6 +3681,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordPrevious => '前次';
+
+  @override
+  String get keywordExtents => '實際範圍';
+
+  @override
+  String get promptZoom => '拖曳出方框，或輸入比例，例如 2x';
 
   @override
   String get keywordFence => '籬選';

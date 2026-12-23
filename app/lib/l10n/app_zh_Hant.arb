@@ -54,6 +54,7 @@
   "zoomIn": "放大（+）",
   "zoomExtentsHome": "實際範圍縮放（Home）",
   "zoomExtents": "實際範圍縮放",
+  "zoomSelection": "縮放至所選物件",
   "propertiesAndLayers": "性質和圖層",
   "fileMenu": "檔案",
   "openFile": "開啟…",

@@ -742,6 +742,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..arrow(11, 21, 3, 29)
         ..arrow(21, 21, 29, 29)
         ..shape([12, 12, 20, 12, 20, 20, 12, 20]);
+    case CadGlyph.zoomSelection:
+      p
+        ..shape([4, 5, 18, 5, 18, 17, 4, 17])
+        ..disc(4, 5, 2, _orange)
+        ..disc(18, 5, 2, _orange)
+        ..disc(4, 17, 2, _orange);
+      _lens(p, 19, 18, 7);
     case CadGlyph.zoomIn:
       _lens(p, 13, 13, 9);
       p

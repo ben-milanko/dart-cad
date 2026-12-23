@@ -335,6 +335,8 @@
   "keywordAll": "全部",
   "keywordLast": "最後",
   "keywordPrevious": "前次",
+  "keywordExtents": "實際範圍",
+  "promptZoom": "拖曳出方框，或輸入比例，例如 2x",
   "keywordFence": "籬選",
   "keywordBase": "基準點",
   "keywordExit": "結束",

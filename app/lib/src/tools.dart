@@ -332,6 +332,12 @@ final _all = <AppTool>[
     CadGlyph.zoomExtents,
     label: (l) => l.zoomExtentsHome,
   ),
+  AppTool(
+    '_zoomSelection',
+    CadGlyph.zoomSelection,
+    alias: 'ZO',
+    label: (l) => l.zoomSelection,
+  ),
   AppTool('_zoomIn', CadGlyph.zoomIn, label: (l) => l.zoomIn),
   AppTool('_zoomOut', CadGlyph.zoomOut, label: (l) => l.zoomOut),
   AppTool(

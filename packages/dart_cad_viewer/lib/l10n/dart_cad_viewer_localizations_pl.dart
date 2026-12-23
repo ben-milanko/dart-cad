@@ -1163,6 +1163,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Poprzedni';
 
   @override
+  String get keywordExtents => 'Zakres';
+
+  @override
+  String get promptZoom => 'Przeciągnij ramkę lub wpisz skalę, np. 2x';
+
+  @override
   String get keywordFence => 'Krawędź';
 
   @override
