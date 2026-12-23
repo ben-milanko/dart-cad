@@ -132,6 +132,18 @@ class BSpline {
     ], weights == null ? null : [for (final q in out) q.$4]);
   }
 
+  /// The same curve with each knot between its ends there [times] over, which
+  /// it has to be smooth enough for.
+  BSpline withKnots(int times) => _over([
+    for (final (i, t) in stops.indexed)
+      for (
+        var k = 0;
+        k < (i == 0 || i == stops.length - 1 ? degree + 1 : times);
+        k++
+      )
+        t,
+  ]);
+
   /// The curve of degree 5 that has the points, first and second derivatives
   /// [jets] at [times]. The second may jump where one stretch ends and the
   /// next begins.

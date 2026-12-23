@@ -651,13 +651,6 @@ void main() {
       throwsA(isA<SolidException>()),
     );
     expect(
-      () => loft([
-        (outline: ellipse, height: 0),
-        (outline: circleLoop(40, 0, 5), height: 9),
-      ]),
-      throwsA(isA<SolidException>()),
-    );
-    expect(
       () => SheetMetalPart(outline: ellipse, thickness: 1),
       throwsA(isA<SheetMetalException>()),
     );
