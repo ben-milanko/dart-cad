@@ -229,7 +229,8 @@ class CadEditSession {
   /// [replace] maps old entities (by identity) to new ones, which take
   /// their place in draw order. [define] and [blocks] are names the new
   /// entities use and the drawing doesn't have yet; a block of a name it has
-  /// takes the place of that one. Hatches follow the
+  /// takes the place of that one. New entities are drawn last, or behind the
+  /// first of [behind] that is in the list. Hatches follow the
   /// objects they fill (see [followBoundaries]), dimensions those they
   /// are attached to (see [followObjects]), and leaders and their notes each
   /// other (see [followNotes]).
@@ -241,6 +242,7 @@ class CadEditSession {
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
+    Iterable<CadEntity> behind = const [],
   }) => _change(
     list,
     label: label,
@@ -249,6 +251,7 @@ class CadEditSession {
     add: add,
     blocks: blocks,
     define: define,
+    behind: behind,
   );
 
   void _change(
@@ -259,6 +262,7 @@ class CadEditSession {
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
+    Iterable<CadEntity> behind = const [],
     CadMatrix? moved,
   }) {
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
@@ -301,10 +305,16 @@ class CadEditSession {
         });
     }
     lastFollowed = followed;
-    final own = _plan(list, replace: replace, remove: remove, add: add);
+    final own = _plan(
+      list,
+      replace: replace,
+      remove: remove,
+      add: add,
+      behind: behind,
+    );
     if (own == null) return;
     replace.forEach(recordReplacement);
-    final plans = [own, ..._viewPlans(list, replace, remove, add)];
+    final plans = [own, ..._viewPlans(list, replace, remove, add, behind)];
     final out = [for (final (_, e) in own.removed) e];
     final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.
@@ -350,7 +360,13 @@ class CadEditSession {
   }) {
     final plans = [
       for (final MapEntry(key: list, value: swaps) in replace.entries)
-        ?_plan(list, replace: swaps, remove: const [], add: const []),
+        ?_plan(
+          list,
+          replace: swaps,
+          remove: const [],
+          add: const [],
+          behind: const [],
+        ),
     ];
     if (blocks.isEmpty && plans.isEmpty) return;
     for (final swaps in replace.values) {
@@ -446,7 +462,9 @@ class CadEditSession {
     required Map<CadEntity, CadEntity> replace,
     required Iterable<CadEntity> remove,
     required Iterable<CadEntity> add,
+    Iterable<CadEntity> behind = const [],
   }) {
+    final front = Set<CadEntity>.identity()..addAll(behind);
     final gone = Set<CadEntity>.identity()..addAll(remove);
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
     // Positions in the list before the step.
@@ -455,6 +473,13 @@ class CadEditSession {
     var shift = 0;
     for (var i = 0; i < list.length; i++) {
       final e = list[i];
+      if (front.contains(e)) {
+        front.clear();
+        for (final n in add) {
+          inserted.add((i + shift++, n));
+        }
+        add = const [];
+      }
       if (gone.contains(e)) {
         removed.add((i, e));
         shift--;
@@ -473,36 +498,67 @@ class CadEditSession {
   }
 
   /// The same edit in every block that is a view of [list] (see
-  /// [CadBlock.viewOf]), less what is on the layers the view hides.
+  /// [CadBlock.viewOf]), less what is on the layers the view hides and with
+  /// its [CadBlock.standIns] changed alike.
   Iterable<_Plan> _viewPlans(
     List<CadEntity> list,
     Map<CadEntity, CadEntity> replace,
     Iterable<CadEntity> remove,
     Iterable<CadEntity> add,
+    Iterable<CadEntity> behind,
   ) sync* {
     for (final view in drawing.blocks.values) {
       final of = view.viewOf;
       if (of == null || !identical(drawing.block(of)?.entities, list)) continue;
       final hidden = {for (final l in view.hiddenLayers) l.toUpperCase()};
       bool shown(CadEntity e) => !hidden.contains(e.props.layer.toUpperCase());
+      final standIns = view.standIns;
+      CadEntity seen(CadEntity e) => standIns[e] ?? e;
+      if (standIns.isNotEmpty) {
+        for (final MapEntry(:key, :value) in replace.entries) {
+          if (_standIn(key, standIns[key], value) case final s?) {
+            standIns[value] = s;
+          }
+        }
+      }
       final plan = _plan(
         view.entities,
         replace: Map.identity()
-          ..addEntries(replace.entries.where((e) => shown(e.value))),
+          ..addEntries([
+            for (final MapEntry(:key, :value) in replace.entries)
+              if (shown(value)) MapEntry(seen(key), seen(value)),
+          ]),
         remove: [
-          ...remove,
+          for (final e in remove) seen(e),
           for (final MapEntry(:key, :value) in replace.entries)
-            if (!shown(value)) key,
+            if (!shown(value)) seen(key),
         ],
         add: [
           // Moved off a hidden layer.
           for (final MapEntry(:key, :value) in replace.entries)
-            if (!shown(key) && shown(value)) value,
+            if (!shown(key) && shown(value)) seen(value),
           ...add.where(shown),
         ],
+        behind: behind,
       );
       if (plan != null) yield plan;
     }
+  }
+
+  /// What stands in for [now], which replaces [was], where [standIn] stood
+  /// in for that: as much larger, and as far away.
+  static CadEntity? _standIn(CadEntity was, CadEntity? standIn, CadEntity now) {
+    if (was is! CadText || standIn is! CadText || now is! CadText) return null;
+    final shift = standIn.position - was.position;
+    return copyText(
+      now,
+      position: now.position + shift,
+      alignPoint: switch (now.alignPoint) {
+        final p? => p + shift,
+        null => null,
+      },
+      height: now.height * (standIn.height / was.height),
+    );
   }
 
   /// Takes [out] out of [list], then puts [into] in. Positions ascend:

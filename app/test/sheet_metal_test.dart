@@ -422,6 +422,25 @@ void main() {
     expect(find.text('80.00 × 50.00'), findsOneWidget);
     final m = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
     expect(m.dirty, isTrue);
+
+    // SKETCH starts another; the first is kept in the drawing.
+    await t.pageBack();
+    await leave(t);
+    c.runCommand('SKETCH');
+    await leave(t);
+    expect(find.byType(SketchPage), findsOneWidget);
+    // Leaving it empty keeps the first.
+    await t.pageBack();
+    await leave(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    c.runCommand('SKETCH');
+    await leave(t);
+    t.widget<SketchPage>(find.byType(SketchPage)).model
+      ..tap(0, 0, 1)
+      ..tap(30, 20, 1);
+    await t.tap(find.text('Finish'));
+    await leave(t);
+    expect(find.text('30.00 × 20.00'), findsOneWidget);
   });
 
   testWidgets('from outline to flat pattern in the drawing', (t) async {

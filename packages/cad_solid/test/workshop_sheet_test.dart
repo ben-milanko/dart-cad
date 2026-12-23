@@ -227,6 +227,96 @@ void main() {
       expect(sizes(s, CadDimensionKind.linear), contains('5x <>|50.00'));
     });
 
+    test('sizes and places holes that aren\'t round', () {
+      final panel = SheetMetalPart(
+        outline: rectangleLoop(0, 0, 200, 120),
+        thickness: 2,
+        holes: [
+          const [
+            CadPolylineVertex(80, 45),
+            CadPolylineVertex(90, 45, bulge: 1),
+            CadPolylineVertex(90, 51),
+            CadPolylineVertex(80, 51, bulge: 1),
+          ],
+          rectangleLoop(20, 20, 40, 25),
+          rectangleLoop(120, 20, 10, 11),
+          rectangleLoop(150, 20, 10, 11),
+          circleLoop(150, 90, 6),
+        ],
+      );
+      final s = sheetOf(panel, flat: false);
+      final linear = sizes(s, CadDimensionKind.linear);
+      for (final t in ['|40.00', '|25.00', '|16.00', '|6.00']) {
+        expect(linear, contains(t));
+      }
+      expect(linear, containsAll(['2x <>|10.00', '2x <>|11.00']));
+      // The round one is a diameter only.
+      expect(sizes(s, CadDimensionKind.diameter), ['|12.00']);
+      // From the left edge to the first middle, and on to the slot's.
+      expect(linear.where((t) => t == '|45.00'), hasLength(1));
+
+      // Texts of a row don't touch, though some gaps are narrow.
+      for (final upright in [false, true]) {
+        final boxes = <(CadVec3, double)>[
+          for (final d in s.entities.whereType<CadDimension>())
+            if (d.kind == CadDimensionKind.linear &&
+                (d.angle != 0) == upright &&
+                d.text.isEmpty)
+              (
+                () {
+                  final p = d.textPosition ?? (d.points[0] + d.points[1]) * 0.5;
+                  final line = d.points[2];
+                  final at = d.textPosition == null
+                      ? (upright
+                            ? CadVec3(line.x - 2, p.y)
+                            : CadVec3(p.x, line.y + 2))
+                      : p;
+                  return upright ? CadVec3(at.y, at.x) : at;
+                }(),
+                approximateTextWidth(d.measurement!.toStringAsFixed(0)) * 2.5,
+              ),
+        ];
+        for (final (i, (p, w)) in boxes.indexed) {
+          for (final (q, v) in boxes.skip(i + 1)) {
+            expect(
+              (p.x - q.x).abs() > (w + v) / 2 || (p.y - q.y).abs() > 2.5,
+              isTrue,
+              reason: '$p $q',
+            );
+          }
+        }
+      }
+    });
+
+    test('leaves out holes behind something, and what isn\'t a hole', () {
+      final hidden = SheetMetalPart(
+        outline: rectangleLoop(0, 0, 100, 70),
+        thickness: 2,
+        flanges: [
+          SheetFlange(edge: 1, length: 30),
+          SheetFlange(
+            edge: 3,
+            length: 30,
+            holes: [rectangleLoop(20, 10, 12, 9)],
+          ),
+        ],
+      );
+      expect(
+        sizes(sheetOf(hidden, flat: false), CadDimensionKind.linear),
+        isNot(contains('|12.00')),
+      );
+
+      Solid box(double x, double y, double z, double a, double b, double c) =>
+          boxSolid(a, b, c, frame: frameAt(CadVec3(x, y, z), CadVec3.unitZ));
+      final block = box(0, 0, 0, 60, 40, 5);
+      List<String> of(Solid solid) =>
+          sizes(WorkshopSheet(mesh: meshSolid(solid)), CadDimensionKind.linear);
+      final stud = of(uniteSolids(block, box(20, 10, 5, 13, 11, 8)));
+      expect(stud, isNot(contains('|11.00')));
+      final pocket = of(subtractSolids(block, box(20, 10, 2, 13, 11, 8)));
+      expect(pocket, containsAll(['|13.00', '|11.00']));
+    });
+
     test('has a bend table when there are bends', () {
       final t = texts(sheetOf(tray));
       expect(t, containsAll(['BEND', 'B1', 'B2', 'B3', '90°', 'UP', 'DOWN']));

@@ -14,6 +14,7 @@ const _sizes = {
   SolidSize.tube: 2.0,
   SolidSize.angle: math.pi,
   SolidSize.distance: 1.0,
+  SolidSize.taper: 0.0,
 };
 
 SolidFeature feature(SolidKind kind) => SolidFeature(
@@ -44,6 +45,104 @@ void main() {
       expect(mesh.volume, closeTo(v, v * 2e-3), reason: '$kind');
       expect(feature(kind).volume, closeTo(v, v * 1e-12), reason: '$kind');
     }
+  });
+
+  group('made along the way', () {
+    void survives(SolidFeature f) {
+      final again = SolidFeature.fromJson(jsonDecode(jsonEncode(f.toJson())));
+      expect(jsonEncode(again.toJson()), jsonEncode(f.toJson()));
+      expect(again.build().bounds.hi.z, closeTo(f.build().bounds.hi.z, 1e-9));
+      expect(f.isVolumeExact, isFalse);
+    }
+
+    test('a tapered extrusion, and one saved before there were any', () {
+      final f = SolidFeature(
+        kind: SolidKind.extrusion,
+        sizes: {SolidSize.height: 5, SolidSize.taper: math.atan(0.2)},
+        outline: rectangleLoop(0, 0, 10, 10),
+      );
+      // A pyramid without its top: 10 square below, 8 above.
+      const v = 5 / 3 * (100 + 64 + 80);
+      expect(f.volume, closeTo(v, v * 1e-4));
+      survives(f);
+      final old = feature(SolidKind.extrusion).toJson();
+      (old['sizes']! as Map).remove('taper');
+      final read = SolidFeature.fromJson(old);
+      expect(read.sizes[SolidSize.taper], 0);
+      expect(read.isVolumeExact, isTrue);
+    });
+
+    test('a sweep, the outline upright and seen from the end', () {
+      final f = SolidFeature(
+        kind: SolidKind.sweep,
+        sizes: const {},
+        // From 1 to 3 to the right of the path as one comes back along it,
+        // and from 0 to 5 up.
+        outline: rectangleLoop(1, 0, 2, 5),
+        path: const [CadPolylineVertex(0, 0), CadPolylineVertex(20, 0)],
+        position: const CadVec3(0, 0, 7),
+      );
+      final Box3(lo: low, hi: high) = f.build().bounds;
+      expect(
+        [low.x, low.y, low.z],
+        [closeTo(0, 1e-9), closeTo(1, 1e-9), closeTo(7, 1e-9)],
+      );
+      expect(
+        [high.x, high.y, high.z],
+        [closeTo(20, 1e-9), closeTo(3, 1e-9), closeTo(12, 1e-9)],
+      );
+      expect(f.volume, closeTo(200, 1e-2));
+      survives(f);
+    });
+
+    test('a sweep round a closed path, and one without a path', () {
+      final f = SolidFeature(
+        kind: SolidKind.sweep,
+        sizes: const {},
+        outline: circleLoop(0, 0, 1),
+        path: circleLoop(0, 0, 10),
+        pathClosed: true,
+      );
+      const v = 2 * math.pi * math.pi * 10;
+      expect(f.volume, closeTo(v, v * 1e-3));
+      survives(f);
+      expect(
+        () => SolidFeature(
+          kind: SolidKind.sweep,
+          sizes: const {},
+          outline: circleLoop(0, 0, 1),
+        ).build(),
+        throwsA(isA<SolidException>()),
+      );
+    });
+
+    test('a loft, whose heights can be changed', () {
+      final f = SolidFeature(
+        kind: SolidKind.loft,
+        sizes: const {},
+        sections: [
+          (outline: rectangleLoop(0, 0, 10, 10), height: 0),
+          (outline: const [CadPolylineVertex(5, 5)], height: 6),
+        ],
+      );
+      expect(f.volume, closeTo(200, 1e-2));
+      survives(f);
+      final taller = f.copyWith(
+        sections: [
+          f.sections.first,
+          (outline: f.sections.last.outline, height: 12),
+        ],
+      );
+      expect(taller.volume, closeTo(400, 2e-2));
+      expect(
+        taller.copyWith(position: const CadVec3(1, 0)).sections.last.height,
+        12,
+      );
+      expect(
+        () => SolidFeature.fromJson(f.toJson()..remove('sections')),
+        throwsFormatException,
+      );
+    });
   });
 
   test('moments of an outline with arcs both ways', () {

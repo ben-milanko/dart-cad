@@ -750,6 +750,42 @@ void main() {
     expect(c.command?.name, 'MVIEW');
   });
 
+  testWidgets('the tab of the open layout stays in view', (t) async {
+    final c = await newDrawing(t, size: const Size(1600, 700));
+    c.hover(const Offset(20, 20));
+    for (var i = 1; i <= 12; i++) {
+      c.newLayout();
+      await settle(t);
+    }
+    Rect tab(String name) => t.getRect(find.text(name));
+    final tabs = t.getRect(
+      find
+          .ancestor(
+            of: find.text('Model'),
+            matching: find.byType(SingleChildScrollView),
+          )
+          .first,
+    );
+    final last = c.space.toString();
+    expect(tab(last).right, lessThanOrEqualTo(tabs.right));
+    expect(tab('Model').left, lessThan(tabs.left));
+    c.space = const CadModelSpace();
+    await settle(t);
+    expect(tab('Model').left, greaterThanOrEqualTo(tabs.left));
+  });
+
+  testWidgets('typing goes to the command line after using a panel', (t) async {
+    final c = await newDrawing(t, size: const Size(1600, 900));
+    await t.tap(find.text('Automatic'));
+    await settle(t);
+    await t.tap(find.text('Automatic').last);
+    await settle(t);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyL);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect(c.command?.name, 'LINE');
+  });
+
   testWidgets('medium width hides the zoom in/out buttons', (t) async {
     // The status bar overflows at this width with the side panel open in
     // the test font (wider than real fonts); see the skipped test below.

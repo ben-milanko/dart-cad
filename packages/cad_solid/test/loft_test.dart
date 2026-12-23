@@ -237,6 +237,13 @@ void main() {
         ]),
         refuses('An outline encloses no area.'),
       );
+      expect(
+        () => loft([
+          at(0, [v(0, 0)]),
+          at(1, [v(0, 0)]),
+        ]),
+        refuses('A loft needs an outline between its points.'),
+      );
     });
 
     test('sides that would cross', () {

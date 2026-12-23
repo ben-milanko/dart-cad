@@ -1538,6 +1538,160 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetProfileDrives => 'The profile sets its length and bend.';
 
   @override
+  String get assembly => 'Assembly';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'There are no 3D parts in this drawing.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Select';
+
+  @override
+  String get assemblyDrag => 'Drag';
+
+  @override
+  String get assemblyFit => 'Fit';
+
+  @override
+  String get assemblySelectHint =>
+      'Click parts to select them. Hold Shift to add more.';
+
+  @override
+  String get assemblyDragHint =>
+      'Drag a part to slide it along the face you take it by.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Click a face, hole or edge on the part to move.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Click where it goes on another part. $part will move.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'That can\'t be done together with the fits before it.';
+
+  @override
+  String get assemblyDistance => 'Distance between';
+
+  @override
+  String get assemblyFlip => 'Flip';
+
+  @override
+  String get assemblyNoneSelected => 'No parts selected';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts selected',
+      one: '1 part selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Move';
+
+  @override
+  String get assemblyAngle => 'Angle';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Turn about $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Turn';
+
+  @override
+  String get assemblyCopies => 'Copies in a row';
+
+  @override
+  String get assemblyCount => 'Number of copies';
+
+  @override
+  String get assemblySpacing => 'Spacing';
+
+  @override
+  String get assemblyCopy => 'Copy';
+
+  @override
+  String get assemblyCheck => 'Check';
+
+  @override
+  String get assemblyClashes => 'Check for clashes';
+
+  @override
+  String get assemblyNoClash => 'No parts overlap.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pairs of parts overlap',
+      one: '1 pair of parts overlaps',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count parts have gaps in their surface, so the check is not certain for them.',
+      one:
+          '1 part has gaps in its surface, so the check is not certain for it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'At least $depth deep';
+  }
+
+  @override
+  String get assemblyPartsList => 'Parts list';
+
+  @override
+  String get assemblyItem => 'Item';
+
+  @override
+  String get assemblyName => 'Name';
+
+  @override
+  String get assemblyQuantity => 'Quantity';
+
+  @override
+  String get assemblySize => 'Overall size';
+
+  @override
+  String get assemblyCopyList => 'Copy as text';
+
+  @override
   String get editPart => 'Edit part';
 
   @override
@@ -3074,6 +3228,160 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetProfileDrives => 'The profile sets its length and bend.';
 
   @override
+  String get assembly => 'Assembly';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'There are no 3D parts in this drawing.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Select';
+
+  @override
+  String get assemblyDrag => 'Drag';
+
+  @override
+  String get assemblyFit => 'Fit';
+
+  @override
+  String get assemblySelectHint =>
+      'Click parts to select them. Hold Shift to add more.';
+
+  @override
+  String get assemblyDragHint =>
+      'Drag a part to slide it along the face you take it by.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Click a face, hole or edge on the part to move.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Click where it goes on another part. $part will move.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'That can\'t be done together with the fits before it.';
+
+  @override
+  String get assemblyDistance => 'Distance between';
+
+  @override
+  String get assemblyFlip => 'Flip';
+
+  @override
+  String get assemblyNoneSelected => 'No parts selected';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts selected',
+      one: '1 part selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Move';
+
+  @override
+  String get assemblyAngle => 'Angle';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Turn about $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Turn';
+
+  @override
+  String get assemblyCopies => 'Copies in a row';
+
+  @override
+  String get assemblyCount => 'Number of copies';
+
+  @override
+  String get assemblySpacing => 'Spacing';
+
+  @override
+  String get assemblyCopy => 'Copy';
+
+  @override
+  String get assemblyCheck => 'Check';
+
+  @override
+  String get assemblyClashes => 'Check for clashes';
+
+  @override
+  String get assemblyNoClash => 'No parts overlap.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pairs of parts overlap',
+      one: '1 pair of parts overlaps',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count parts have gaps in their surface, so the check is not certain for them.',
+      one:
+          '1 part has gaps in its surface, so the check is not certain for it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'At least $depth deep';
+  }
+
+  @override
+  String get assemblyPartsList => 'Parts list';
+
+  @override
+  String get assemblyItem => 'Item';
+
+  @override
+  String get assemblyName => 'Name';
+
+  @override
+  String get assemblyQuantity => 'Quantity';
+
+  @override
+  String get assemblySize => 'Overall size';
+
+  @override
+  String get assemblyCopyList => 'Copy as text';
+
+  @override
   String get editPart => 'Edit part';
 
   @override
@@ -4608,6 +4916,160 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetProfileDrives => 'The profile sets its length and bend.';
+
+  @override
+  String get assembly => 'Assembly';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'There are no 3D parts in this drawing.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Select';
+
+  @override
+  String get assemblyDrag => 'Drag';
+
+  @override
+  String get assemblyFit => 'Fit';
+
+  @override
+  String get assemblySelectHint =>
+      'Click parts to select them. Hold Shift to add more.';
+
+  @override
+  String get assemblyDragHint =>
+      'Drag a part to slide it along the face you take it by.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Click a face, hole or edge on the part to move.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Click where it goes on another part. $part will move.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'That can\'t be done together with the fits before it.';
+
+  @override
+  String get assemblyDistance => 'Distance between';
+
+  @override
+  String get assemblyFlip => 'Flip';
+
+  @override
+  String get assemblyNoneSelected => 'No parts selected';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts selected',
+      one: '1 part selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Move';
+
+  @override
+  String get assemblyAngle => 'Angle';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Turn about $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Turn';
+
+  @override
+  String get assemblyCopies => 'Copies in a row';
+
+  @override
+  String get assemblyCount => 'Number of copies';
+
+  @override
+  String get assemblySpacing => 'Spacing';
+
+  @override
+  String get assemblyCopy => 'Copy';
+
+  @override
+  String get assemblyCheck => 'Check';
+
+  @override
+  String get assemblyClashes => 'Check for clashes';
+
+  @override
+  String get assemblyNoClash => 'No parts overlap.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pairs of parts overlap',
+      one: '1 pair of parts overlaps',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count parts have gaps in their surface, so the check is not certain for them.',
+      one:
+          '1 part has gaps in its surface, so the check is not certain for it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'At least $depth deep';
+  }
+
+  @override
+  String get assemblyPartsList => 'Parts list';
+
+  @override
+  String get assemblyItem => 'Item';
+
+  @override
+  String get assemblyName => 'Name';
+
+  @override
+  String get assemblyQuantity => 'Quantity';
+
+  @override
+  String get assemblySize => 'Overall size';
+
+  @override
+  String get assemblyCopyList => 'Copy as text';
 
   @override
   String get editPart => 'Edit part';
