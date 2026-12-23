@@ -25,6 +25,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newDrawing => '新規図面';
 
   @override
+  String get sampleModel => 'サンプルモデル';
+
+  @override
   String dropHint(String shortcut) {
     return 'またはここにファイルをドロップ · $shortcut';
   }

@@ -4,6 +4,7 @@
   "appTagline": "ดูและแก้ไขแบบ DWG, DXF และ DGN",
   "openDrawing": "เปิดแบบ",
   "newDrawing": "แบบใหม่",
+  "sampleModel": "โมเดลตัวอย่าง",
   "dropHint": "หรือวางไฟล์ที่นี่ · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 และ V8, STEP, PDF",
   "recentFiles": "ล่าสุด",

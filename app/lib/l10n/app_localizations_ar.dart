@@ -25,6 +25,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newDrawing => 'رسم جديد';
 
   @override
+  String get sampleModel => 'نموذج تجريبي';
+
+  @override
   String dropHint(String shortcut) {
     return 'أو أفلت ملفًا هنا · $shortcut';
   }

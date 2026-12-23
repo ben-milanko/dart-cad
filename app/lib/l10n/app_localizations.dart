@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'New drawing'**
   String get newDrawing;
 
+  /// Button on the start screen, and a tool: opens the 3D model that comes with the app
+  ///
+  /// In en, this message translates to:
+  /// **'Sample model'**
+  String get sampleModel;
+
   /// Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).
   ///
   /// In en, this message translates to:

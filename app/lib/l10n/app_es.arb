@@ -4,6 +4,7 @@
   "appTagline": "Visualice y edite dibujos DWG, DXF y DGN",
   "openDrawing": "Abrir dibujo",
   "newDrawing": "Nuevo dibujo",
+  "sampleModel": "Modelo de ejemplo",
   "dropHint": "o suelte un archivo aquí · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 y V8, STEP, PDF",
   "recentFiles": "Recientes",
