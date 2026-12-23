@@ -232,7 +232,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('sheet.cutouts', (l) => l.ribbonCutouts, [
       _large('SMHOLE'),
       _large('SMCUTOUT'),
-      ..._small('SMSTAMP SMSTAMPRECT SMLOUVRE'),
+      ..._small('SMSTAMP SMSTAMPRECT SMLOUVRE SMBEAD'),
     ]),
     RibbonGroup('sheet.output', (l) => l.ribbonOutput, [
       _large('SMFLAT'),
