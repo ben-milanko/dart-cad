@@ -624,10 +624,7 @@ class _ViewerPageState extends State<ViewerPage> {
             n: _openSolids,
           for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
           'PLAN': _closeScene,
-          for (final n in ['ASSEMBLY', '3DALIGN', '3DAL'])
-            n: () => _openAssembly(AssemblyMode.fit),
-          for (final n in ['3DMOVE', '3M'])
-            n: () => _openAssembly(AssemblyMode.drag),
+          'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
           for (final n in ['INTERFERE', 'INF'])
             n: () => _openAssembly()?.checkClashes(),
           for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])

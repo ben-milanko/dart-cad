@@ -9,6 +9,8 @@ import 'package:cad_solid/cad_solid.dart';
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_ghost.dart';
 import 'cad_l10n.dart';
+import 'cad_handles.dart';
+import 'cad_hold.dart';
 import 'cad_view_controller.dart';
 import 'outlines.dart';
 
@@ -16,6 +18,7 @@ part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
 part 'cad_commands_paste.dart';
 part 'cad_commands_solid.dart';
+part 'cad_commands_space.dart';
 part 'cad_commands_viewport.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
@@ -89,6 +92,27 @@ abstract class CadCommand {
   /// drawing is turned in space. Everything is drawn level.
   bool get atHeight => false;
 
+  /// Whether each of its points has a height of its own, which
+  /// [CadViewController.height] is when [point] is called. Otherwise all are
+  /// as high as the first.
+  bool get inSpace => false;
+
+  /// With [inSpace], where [base] and [lastPoint] are.
+  CadVec3? get baseInSpace => null;
+  CadVec3? get lastInSpace => baseInSpace;
+
+  /// With [inSpace], what the next point is kept to.
+  CadHold? get hold => null;
+
+  /// The handles it offers while the drawing is turned in space, and where.
+  (CadVec3, Set<CadHandleKind>)? get handles => null;
+
+  /// Whether it began by taking hold of a handle.
+  bool get byHandle => false;
+
+  /// One of [handles] was clicked.
+  void takeHandle(CadHandle h) {}
+
   /// For a command that places things in space: how high a point is where
   /// nothing is seen while the drawing is turned. A typed Z counts then, and
   /// [CadViewController.height] has that of the point given.
@@ -160,6 +184,23 @@ abstract class CadCommand {
 /// `WPolygon` is WP).
 String keywordKey(String keyword) => RegExp('[A-Z]+').firstMatch(keyword)![0]!;
 
+/// The command that dragging the handle [h] is, with the pointer at [from]
+/// on what it is kept to.
+CadCommand commandForHandle(
+  CadViewController c,
+  CadHandle h,
+  CadHold hold,
+  CadVec3 from,
+) => switch (h.kind) {
+  CadHandleKind.move ||
+  CadHandleKind.slide => MoveCommand(c, along: true)..grab(hold, from, hold.at),
+  CadHandleKind.turn => SpinCommand(c)..grab(hold.at, h.direction, from),
+  CadHandleKind.size => ScaleCommand(
+    c,
+    name: '3DSCALE',
+  )..grab(hold, from, hold.at),
+};
+
 /// Looks up a command by name or alias (AutoCAD's defaults).
 CadCommand? commandFor(String name, CadViewController c) =>
     switch (name.trim().toUpperCase()) {
@@ -181,6 +222,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'PO' || 'POINT' => PointCommand(c),
       'M' || 'MOVE' => MoveCommand(c),
       'CO' || 'CP' || 'COPY' => MoveCommand(c, copy: true),
+      '3M' || '3DMOVE' => MoveCommand(c, along: true),
+      '3R' || '3DROTATE' => SpinCommand(c),
+      'ROTATE3D' => SpinCommand(c, axisFirst: true),
+      '3S' || '3DSCALE' => ScaleCommand(c, name: '3DSCALE'),
+      '3DMIRROR' || 'MIRROR3D' => MirrorPlaneCommand(c),
+      '3A' || '3DARRAY' => SpaceArrayCommand(c),
       'COPYCLIP' => CopyClipCommand(c),
       'CUTCLIP' => CopyClipCommand(c, cut: true),
       'COPYBASE' => CopyClipCommand(c, askBase: true),
@@ -221,7 +268,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'DIV' || 'DIVIDE' => DivideCommand(c),
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
       'PE' || 'PEDIT' => PeditCommand(c),
-      'AL' || 'ALIGN' => AlignCommand(c),
+      'AL' || 'ALIGN' || '3AL' || '3DALIGN' => AlignCommand(c),
       'XL' || 'XLINE' => XlineCommand(c),
       'RAY' => XlineCommand(c, ray: true),
       'SPL' || 'SPLINE' => SplineCommand(c),
@@ -301,6 +348,16 @@ const commandHelp = <(String, String, String)>[
   ('ROTATE', 'RO', 'Rotate objects'),
   ('SCALE', 'SC', 'Scale objects'),
   ('MIRROR', 'MI', 'Mirror objects'),
+  ('3DMOVE', '3M', 'Move objects in any direction, up and down too'),
+  ('3DROTATE', '3R', 'Rotate objects about an axis through a point'),
+  ('ROTATE3D', '', 'Rotate objects about any line in space'),
+  ('3DSCALE', '3S', 'Scale objects about a point in space'),
+  ('MIRROR3D', '3DMIRROR', 'Mirror objects in any plane'),
+  (
+    '3DARRAY',
+    '3A',
+    'Copy objects in rows, columns and levels, or around an axis',
+  ),
   ('OFFSET', 'O', 'Offset lines, circles, arcs and polylines'),
   ('TRIM', 'TR', 'Trim objects at their intersections'),
   ('EXTEND', 'EX', 'Extend lines, arcs and polylines to the nearest boundary'),
@@ -2352,14 +2409,79 @@ class EraseCommand extends _SelectionCommand {
   }
 }
 
-class MoveCommand extends _SelectionCommand {
-  MoveCommand(super.c, {this.copy = false});
+class MoveCommand extends _SpaceCommand {
+  MoveCommand(super.c, {this.copy = false, this.along = false});
 
-  final bool copy;
-  Offset? _from;
+  /// Whether copies are left where they are put, one after another.
+  bool copy;
+
+  /// Whether it can be kept to an axis (3DMOVE).
+  final bool along;
+
+  CadVec3? _from;
+  CadHold? _kept;
+
+  /// What the pointer took hold of, from the middle of the selection.
+  CadVec3? _grabbed;
+
+  /// Starts with the pointer at [from] on [kept], a handle on [middle].
+  void grab(CadHold kept, CadVec3 from, CadVec3 middle) {
+    _kept = kept;
+    _from = from;
+    _grabbed = from - middle;
+  }
 
   @override
-  String get name => copy ? 'COPY' : 'MOVE';
+  bool get byHandle => _grabbed != null;
+
+  @override
+  String? readout(Offset cursor) {
+    final p = _to(_cursor(cursor));
+    return _from == null ? null : _readoutTo(p);
+  }
+
+  /// Snapped to something, the middle of the selection goes there.
+  CadVec3 _to(CadVec3 p) => switch (_grabbed) {
+    final d? when c.pointer.value?.snap != null => p + d,
+    _ => p,
+  };
+
+  @override
+  (CadVec3, Set<CadHandleKind>)? get handles =>
+      selecting || !along || _from == null || _kept != null
+      ? null
+      : (_from!, const {CadHandleKind.move, CadHandleKind.slide});
+
+  @override
+  void takeHandle(CadHandle h) => _kept = h.kind == CadHandleKind.move
+      ? CadLineHold(_from!, h.direction)
+      : CadPlaneHold(_from!, h.direction);
+
+  @override
+  void point(Offset p) => place(_to(CadVec3(p.dx, p.dy, c.height)));
+
+  @override
+  String get name => along ? '3DMOVE' : (copy ? 'COPY' : 'MOVE');
+
+  @override
+  List<String> get keywords => selecting || !along || _from == null
+      ? const []
+      : [..._axisWords, if (_kept != null) 'Free', if (!copy) 'Copy'];
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    if (k == 'C') {
+      copy = true;
+    } else {
+      final axis = _axisOf(k);
+      _kept = axis == null ? null : CadLineHold(_from!, axis);
+    }
+    return true;
+  }
+
+  @override
+  CadHold? get hold => selecting ? null : _kept;
 
   @override
   String get selectedPrompt => _from == null
@@ -2367,38 +2489,47 @@ class MoveCommand extends _SelectionCommand {
       : (copy ? s.promptSecondPointOrEnter : s.promptSecondPoint);
 
   @override
-  Offset? get base => selecting ? null : _from;
+  CadVec3? get baseInSpace => selecting ? null : _from;
+
+  static CadMatrix _by(CadVec3 d) => CadMatrix.translation(d.x, d.y, d.z);
 
   @override
-  void point(Offset p) {
+  void place(CadVec3 p) {
     final from = _from;
     if (from == null) {
       _from = p;
       return;
     }
-    final m = CadTransforms.move(p.dx - from.dx, p.dy - from.dy);
-    c.transformSelection(m, copy: copy, label: commandLabel(name, s));
+    if (p == from && !copy) return finish();
+    c.transformSelection(
+      _by(p - from),
+      copy: copy,
+      label: commandLabel(copy ? 'COPY' : name, s),
+    );
     if (!copy) finish();
   }
 
   @override
-  CadMatrix? previewMatrix(Offset cursor) => _from == null
-      ? null
-      : CadTransforms.move(cursor.dx - _from!.dx, cursor.dy - _from!.dy);
+  CadMatrix? previewMatrix(Offset cursor) =>
+      _from == null ? null : _by(_to(_cursor(cursor)) - _from!);
 
   @override
   List<CadEntity> preview(Offset cursor) => _from == null
       ? const []
-      : [CadLine(c.newProps, start: _v(_from!), end: _v(cursor))];
+      : [
+          if (_kept case CadLineHold(:final direction))
+            _axisLine(_from!, direction),
+          CadLine(c.newProps, start: _from!, end: _to(_cursor(cursor))),
+        ];
 }
 
 /// ROTATE and SCALE: a base point, then an amount. The amount can instead
 /// be how a reference (an angle or a length, typed or picked as two
 /// points) is to end up.
-abstract class _ReferenceCommand extends _SelectionCommand {
+abstract class _ReferenceCommand extends _SpaceCommand {
   _ReferenceCommand(super.c);
 
-  Offset? _base;
+  CadVec3? _base;
   bool _copy = false;
 
   /// True while asking for the reference.
@@ -2409,10 +2540,10 @@ abstract class _ReferenceCommand extends _SelectionCommand {
   bool _byPoints = false;
 
   /// First of two picked points.
-  Offset? _from;
+  CadVec3? _from;
 
   /// What the points [a] and [b] give, or null when they give nothing.
-  double? measure(Offset a, Offset b);
+  double? measure(CadVec3 a, CadVec3 b);
 
   /// What the typed number [v] means.
   double typed(double v) => v;
@@ -2468,7 +2599,7 @@ abstract class _ReferenceCommand extends _SelectionCommand {
   }
 
   @override
-  Offset? get base => selecting
+  CadVec3? get baseInSpace => selecting
       ? null
       : _asking || _byPoints
       ? _from
@@ -2476,15 +2607,15 @@ abstract class _ReferenceCommand extends _SelectionCommand {
 
   /// `@` is the base point when picking what to measure, as in AutoCAD.
   @override
-  Offset? get lastPoint => selecting ? null : base ?? _base;
+  CadVec3? get lastInSpace => selecting ? null : baseInSpace ?? _base;
 
   @override
-  void point(Offset p) {
+  void place(CadVec3 p) {
     if (_base == null) {
       _base = p;
       return;
     }
-    final from = base;
+    final from = baseInSpace;
     if (from == null) {
       _from = p;
       return;
@@ -2526,9 +2657,9 @@ abstract class _ReferenceCommand extends _SelectionCommand {
   }
 
   double? _amountAt(Offset cursor) {
-    final from = base;
+    final from = baseInSpace;
     if (from == null || _asking) return null;
-    final v = measure(from, cursor);
+    final v = measure(from, _cursor(cursor));
     return v == null ? null : amount(v);
   }
 
@@ -2540,10 +2671,10 @@ abstract class _ReferenceCommand extends _SelectionCommand {
 
   @override
   List<CadEntity> preview(Offset cursor) {
-    final from = base;
+    final from = baseInSpace;
     return from == null
         ? const []
-        : [CadLine(c.newProps, start: _v(from), end: _v(cursor))];
+        : [CadLine(c.newProps, start: from, end: _cursor(cursor))];
   }
 
   @override
@@ -2570,7 +2701,8 @@ class RotateCommand extends _ReferenceCommand {
   String get targetPrompt => s.promptNewAngle;
 
   @override
-  double? measure(Offset a, Offset b) => a == b ? null : (b - a).direction;
+  double? measure(CadVec3 a, CadVec3 b) =>
+      a.x == b.x && a.y == b.y ? null : math.atan2(b.y - a.y, b.x - a.x);
 
   @override
   double typed(double v) => v * math.pi / 180;
@@ -2583,7 +2715,7 @@ class RotateCommand extends _ReferenceCommand {
 
   @override
   CadMatrix matrix(double amount) =>
-      CadTransforms.rotate(_base!.dx, _base!.dy, amount);
+      CadTransforms.rotate(_base!.x, _base!.y, amount);
 
   @override
   String amountLabel(double amount) {
@@ -2593,10 +2725,29 @@ class RotateCommand extends _ReferenceCommand {
 }
 
 class ScaleCommand extends _ReferenceCommand {
-  ScaleCommand(super.c);
+  ScaleCommand(super.c, {this.name = 'SCALE'});
 
   @override
-  String get name => 'SCALE';
+  final String name;
+
+  CadHold? _kept;
+
+  /// Starts with the pointer at [from] on [kept], a handle on [middle].
+  void grab(CadHold kept, CadVec3 from, CadVec3 middle) {
+    _kept = kept;
+    _base = middle;
+    _reference = (from - middle).length;
+  }
+
+  @override
+  CadHold? get hold => _kept;
+
+  @override
+  bool get byHandle => _kept != null;
+
+  /// A number is the factor, not the new length of what the handle is at.
+  @override
+  double typed(double v) => _kept == null ? v : v * _reference!;
 
   @override
   String get amountPrompt => s.promptScaleFactor;
@@ -2605,12 +2756,18 @@ class ScaleCommand extends _ReferenceCommand {
   String get referencePrompt => s.promptReferenceLength;
 
   @override
-  String get targetPrompt => s.promptNewLength;
+  String get targetPrompt =>
+      _kept == null ? s.promptNewLength : s.promptScaleFactor;
+
+  @override
+  List<String> get keywords =>
+      _kept == null ? super.keywords : [if (!_copy) 'Copy'];
 
   /// Picking a point scales by its distance from the base point in
   /// drawing units, as AutoCAD does.
   @override
-  double? measure(Offset a, Offset b) => a == b ? null : (b - a).distance;
+  double? measure(CadVec3 a, CadVec3 b) =>
+      (b - a).length == 0 ? null : (b - a).length;
 
   @override
   double get defaultReference => 1;
@@ -2620,7 +2777,7 @@ class ScaleCommand extends _ReferenceCommand {
 
   @override
   CadMatrix? matrix(double amount) =>
-      amount <= 0 ? null : CadTransforms.scale(_base!.dx, _base!.dy, amount);
+      amount <= 0 ? null : CadTransforms.resize(_base!, amount);
 
   @override
   String amountLabel(double amount) => '× ${amount.toStringAsPrecision(4)}';
