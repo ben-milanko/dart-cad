@@ -10,6 +10,7 @@ import 'openings.dart';
 import 'part_edges.dart';
 import 'part_source.dart';
 import 'profile.dart';
+import 'solid_outline.dart';
 import 'workshop_sheet.dart';
 
 /// Builders for `changePart` that make the views of a [WorkshopSheet] in [d]
@@ -25,6 +26,7 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
   final shapes = <(PartSource, String), _Shape?>{};
   final meshes = Map<PartSource, TriMesh?>.identity();
   final edges = Map<PartSource, List<PartEdge>>.identity();
+  final rounds = Map<PartSource, RoundSides?>.identity();
 
   /// A part as its own page shows it, however it lies in its block.
   TriMesh? meshOf(PartSource part) =>
@@ -92,7 +94,8 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
     } else {
       final mesh = meshOf(part);
       if (mesh == null) return null;
-      entities = DrawingView.fromJson(source.data).draw(mesh);
+      entities = DrawingView.fromJson(source.data)
+          .draw(mesh, rounds: rounds.putIfAbsent(part, () => part.rounds));
     }
     final replace = Map<List<CadEntity>, Map<CadEntity, CadEntity>>.identity();
     final shape = shapeOf(source, part);

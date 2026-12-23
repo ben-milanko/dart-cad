@@ -6,6 +6,7 @@ import 'flat_pattern.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'projection.dart';
+import 'solid_outline.dart';
 
 /// How a part is shown in one view of a workshop drawing. The picture is
 /// made from this and the part, again whenever the part changes.
@@ -71,8 +72,14 @@ class DrawingView {
 
   /// Draws [mesh] this way, at its own size and with the part's origin at
   /// the view's, so that views beside each other stay in line.
-  List<CadEntity> draw(TriMesh mesh) {
-    final v = projectPart(mesh, direction.frame, section: plane(mesh));
+  /// With [rounds], the outlines of its round sides are exact.
+  List<CadEntity> draw(TriMesh mesh, {RoundSides? rounds}) {
+    final v = projectPart(
+      mesh,
+      direction.frame,
+      section: plane(mesh),
+      rounds: rounds,
+    );
     return [
       for (final r in v.regions)
         CadHatch(

@@ -3,10 +3,12 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'curve.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'mesh_cut.dart';
 import 'part_edges.dart';
+import 'solid_outline.dart';
 
 /// The directions a workshop drawing shows a part from. The front looks
 /// along +Y with Z up, as in AutoCAD.
@@ -66,7 +68,16 @@ class PartView {
 /// With [section], what is on the side its Z axis points to is taken away
 /// first. For its cut faces to have their true shape, that axis has to be
 /// the view's.
-PartView projectPart(TriMesh mesh, Frame3 view, {Frame3? section}) {
+///
+/// Where round sides turn away is found on the mesh, or on [rounds] when
+/// given, which makes lines, circles and smooth curves of it. The mesh has to
+/// be theirs.
+PartView projectPart(
+  TriMesh mesh,
+  Frame3 view, {
+  Frame3? section,
+  RoundSides? rounds,
+}) {
   var regions = const <CutRegion>[];
   if (section != null) {
     final cut = cutMesh(mesh, section);
@@ -87,13 +98,13 @@ PartView projectPart(TriMesh mesh, Frame3 view, {Frame3? section}) {
     ];
   }
   if (mesh.triangleCount == 0) return PartView(const {}, regions);
-  return PartView(_Projector(mesh, view).run(), regions);
+  return PartView(_Projector(mesh, view, section, rounds).run(), regions);
 }
 
 const _none = CadEntityProps();
 
 class _Projector {
-  _Projector(this.mesh, this.view)
+  _Projector(this.mesh, this.view, this.section, this.rounds)
     : points = [for (final p in mesh.points) view.local(p)] {
     final (lo, hi) = mesh.bounds;
     size = (hi - lo).length;
@@ -103,6 +114,8 @@ class _Projector {
 
   final TriMesh mesh;
   final Frame3 view;
+  final Frame3? section;
+  final RoundSides? rounds;
 
   /// In the view's coordinates.
   final List<CadVec3> points;
@@ -139,11 +152,21 @@ class _Projector {
     points[mesh.triangles[i * 3 + 2]],
   );
 
+  /// Where outlines end or turn back, across the sheet. A round edge goes
+  /// out of sight there.
+  final _turns = <CadVec3>[];
+
   final _straight = _Straights();
   final _round = <_RoundLine>[];
 
   Map<ViewLine, List<CadEntity>> run() {
     partEdges(mesh).forEach(_edge);
+    if (rounds case final r?) {
+      for (final o in r.outlines(view.z)) {
+        _outline(o, 1.5 * r.tolerance);
+      }
+      return _collect();
+    }
     final sharp = mesh.creases().toSet();
     // Where a round side turns away from the viewer, or runs into a flat one
     // that does.
@@ -155,9 +178,80 @@ class _Projector {
     return _collect();
   }
 
-  void _edge(PartEdge e) {
+  /// The mesh can reach past the outline [o], or not as far, so what is in
+  /// front is looked for [off] outside it.
+  void _outline(FaceOutline o, double off) {
+    for (final points in _uncut(o.points)) {
+      final beside = [
+        for (final p in points) view.local(p + o.face.normal(p) * off),
+      ];
+      final curve = o.curve;
+      _turns
+        ..add(view.local(points.first))
+        ..add(view.local(points.last));
+      if (curve is EllipseCurve && curve.isCircle) {
+        final z = curve.x.cross(curve.y);
+        // Edge on, it turns back where it is widest.
+        final wide = z.cross(view.z);
+        if (z.dot(view.z).abs() <= 1e-6) {
+          for (final w in [wide, wide * -1]) {
+            _turns.add(view.local(curve.center + w * curve.a));
+          }
+        }
+        _edge(
+          RoundEdge(
+            points: points,
+            tangent: false,
+            frame: Frame3(curve.center, curve.x, curve.y, z),
+            radius: curve.a,
+            sweep: o.to - o.from,
+          ),
+          beside,
+        );
+      } else {
+        _edge(
+          curve is LineCurve
+              ? StraightEdge(points: points, tangent: false)
+              : FreeEdge(points: points, tangent: false),
+          beside,
+        );
+      }
+    }
+  }
+
+  /// The stretches of a line along [points] that the section leaves.
+  List<List<CadVec3>> _uncut(List<CadVec3> points) {
+    final s = section;
+    if (s == null) return [points];
+    final out = <List<CadVec3>>[];
+    List<CadVec3>? on;
+    for (final (i, p) in points.indexed) {
+      final z = s.local(p).z;
+      if (i > 0) {
+        final before = points[i - 1], y = s.local(before).z;
+        if ((z > near) != (y > near)) {
+          final cross = before + (p - before) * (y / (y - z));
+          if (on == null) {
+            out.add(on = [cross]);
+          } else {
+            on.add(cross);
+            on = null;
+          }
+        }
+      }
+      if (z > near) continue;
+      if (on == null) out.add(on = []);
+      on.add(p);
+    }
+    return out;
+  }
+
+  /// Draws [e]. What is in front of it is looked for along [beside] instead,
+  /// when that is given, step by step.
+  void _edge(PartEdge e, [List<CadVec3>? beside]) {
     final kind = e.tangent ? ViewLine.tangent : ViewLine.visible;
     final steps = [for (final p in e.points) view.local(p)];
+    final seen = beside ?? steps;
     if (e is RoundEdge) {
       final axis = CadVec3(
         e.frame.z.dot(view.x),
@@ -171,7 +265,7 @@ class _Projector {
           final from = e.angleOf(e.points[i - 1]);
           var turn = e.angleOf(e.points[i]) - from;
           if (turn < 0) turn += 2 * math.pi;
-          for (final (t0, t1, hidden) in _visibility(steps[i - 1], steps[i])) {
+          for (final (t0, t1, hidden) in _visibility(seen[i - 1], seen[i])) {
             // Along the chord rather than the arc; the difference matters
             // only between the ends.
             double angle(double t) {
@@ -186,13 +280,26 @@ class _Projector {
       }
     }
     for (var i = 1; i < steps.length; i++) {
-      _steps(steps[i - 1], steps[i], kind, free: e is FreeEdge);
+      _steps(
+        steps[i - 1],
+        steps[i],
+        kind,
+        free: e is FreeEdge,
+        beside: (seen[i - 1], seen[i]),
+      );
     }
   }
 
-  void _steps(CadVec3 a, CadVec3 b, ViewLine kind, {required bool free}) {
+  void _steps(
+    CadVec3 a,
+    CadVec3 b,
+    ViewLine kind, {
+    required bool free,
+    (CadVec3, CadVec3)? beside,
+  }) {
     if (_flat(b - a) <= near) return;
-    for (final (t0, t1, hidden) in _visibility(a, b)) {
+    final (p, q) = beside ?? (a, b);
+    for (final (t0, t1, hidden) in _visibility(p, q)) {
       _straight.add(
         hidden ? ViewLine.hidden : kind,
         a + (b - a) * t0,
@@ -304,7 +411,7 @@ class _Projector {
   Map<ViewLine, List<CadEntity>> _collect() {
     final out = {for (final k in ViewLine.values) k: <CadEntity>[]};
     for (final r in _round) {
-      r.collect(out, near);
+      r.collect(out, near, _turns, rounds?.tolerance ?? 0);
     }
     _straight.collect(out, near);
     out.removeWhere((_, list) => list.isEmpty);
@@ -342,9 +449,15 @@ class _RoundLine {
     if (end > 2 * math.pi) spans[kind]!.add((0, end - 2 * math.pi));
   }
 
-  void collect(Map<ViewLine, List<CadEntity>> out, double near) {
+  void collect(
+    Map<ViewLine, List<CadEntity>> out,
+    double near,
+    List<CadVec3> turns,
+    double tolerance,
+  ) {
     final gap = math.max(1e-6, 10 * near / radius);
     var taken = <(double, double)>[];
+    var all = <(ViewLine, double, double)>[];
     for (final k in ViewLine.values) {
       final own = _less(_union(spans[k]!, gap), taken, gap);
       taken = _union([...taken, ...own], gap);
@@ -355,10 +468,61 @@ class _RoundLine {
         final last = own.removeLast();
         own.first = (last.$1, own.first.$2 + 2 * math.pi);
       }
-      for (final (a, b) in own) {
-        out[k]!.add(_entity(a, b, gap));
-      }
+      all.addAll([for (final (a, b) in own) (k, a, b)]);
     }
+    all = _settled(all, turns, tolerance, gap);
+    for (final (k, a, b) in all) {
+      out[k]!.add(_entity(a, b, gap));
+    }
+  }
+
+  /// [all] with the places where one kind takes over from another moved to
+  /// the nearest of [turns] when that is close, because the mesh only shows
+  /// roughly where they are.
+  List<(ViewLine, double, double)> _settled(
+    List<(ViewLine, double, double)> all,
+    List<CadVec3> turns,
+    double tolerance,
+    double gap,
+  ) {
+    if (all.length < 2) return all;
+    final stops = <double>[];
+    for (final t in turns) {
+      final d = CadVec3(t.x - frame.origin.x, t.y - frame.origin.y);
+      final x = d.dot(frame.x) / radius;
+      final y = d.dot(CadVec3(-frame.x.y, frame.x.x)) / radius / frame.z.z;
+      if ((x * x + y * y - 1).abs() < 1e-5) stops.add(math.atan2(y, x));
+    }
+    if (stops.isEmpty) return all;
+    double turned(double v) => math.atan2(math.sin(v), math.cos(v));
+    // A step of the mesh, or as far as a curve takes to leave its tangent.
+    final far = math.max(0.12, 2 * math.sqrt(2 * tolerance / radius));
+    double settle(double v) {
+      final by = stops
+          .map((s) => turned(s - v))
+          .reduce((a, b) => a.abs() < b.abs() ? a : b);
+      return by.abs() < far ? v + by : v;
+    }
+
+    final sorted = [...all]..sort((x, y) => x.$2.compareTo(y.$2));
+    final n = sorted.length;
+    bool meet(int i) =>
+        turned(sorted[i % n].$3 - sorted[(i + 1) % n].$2).abs() < 2 * gap;
+    final moved = <(ViewLine, double, double)>[
+      for (final (i, (k, a, b)) in sorted.indexed)
+        (k, meet(i + n - 1) ? settle(a) : a, meet(i) ? settle(b) : b),
+    ]..removeWhere((s) => s.$3 - s.$2 < gap);
+    // What is left between two of a kind may be nothing.
+    for (var i = 0; i < moved.length && moved.length > 1; i++) {
+      final (k, a, b) = moved[i];
+      final j = (i + 1) % moved.length;
+      final (l, c, d) = moved[j];
+      if (k != l || turned(b - c).abs() > 2 * gap) continue;
+      moved[i] = (k, a, b + (d - c));
+      moved.removeAt(j);
+      i = -1;
+    }
+    return moved..sort((x, y) => x.$1.index.compareTo(y.$1.index));
   }
 
   CadEntity _entity(double a, double b, double gap) {

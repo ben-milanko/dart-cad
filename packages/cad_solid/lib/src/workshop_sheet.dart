@@ -9,6 +9,7 @@ import 'openings.dart';
 import 'part_source.dart';
 import 'profile.dart';
 import 'projection.dart';
+import 'solid_outline.dart';
 
 /// The words on a workshop drawing.
 class SheetWords {
@@ -159,9 +160,11 @@ class WorkshopSheet {
   /// paper of [width] by [height] mm. The sheet's own units are
   /// [sheetUnitsPerMm] to the millimetre. [flat] adds the flat pattern and
   /// the bend table. [thickness] is written in the title block, and is the
-  /// flat pattern's if left out.
+  /// flat pattern's if left out. [rounds] are the solids that [mesh] is of,
+  /// for exact outlines.
   factory WorkshopSheet({
     required TriMesh mesh,
+    RoundSides? rounds,
     FlatPattern? flat,
     double? thickness,
     double unitsPerMm = 1,
@@ -176,6 +179,7 @@ class WorkshopSheet {
     SheetWords words = const SheetWords(),
   }) => _Composer(
     mesh,
+    rounds,
     flat,
     thickness ?? flat?.thickness,
     unitsPerMm,
@@ -219,6 +223,7 @@ const _flatText = 2.5;
 class _Composer {
   _Composer(
     this.mesh,
+    this.rounds,
     this.flat,
     this.thickness,
     this.u,
@@ -234,6 +239,7 @@ class _Composer {
   );
 
   final TriMesh mesh;
+  final RoundSides? rounds;
   final FlatPattern? flat;
   final double? thickness;
 
@@ -458,7 +464,7 @@ class _Composer {
     bool sized = true,
     bool cutHere = false,
   }) {
-    final drawn = view.draw(mesh);
+    final drawn = view.draw(mesh, rounds: rounds);
     _place(name, view, drawn, label, size, x, y, scale, cutHere: cutHere);
     if (!dimensions || !sized) return;
     if (view.section) return;

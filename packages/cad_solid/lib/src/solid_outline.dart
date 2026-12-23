@@ -39,6 +39,20 @@ List<FaceOutline> faceOutlines(Solid solid, CadVec3 direction) {
   return out;
 }
 
+/// The round faces of some solids, for a view of their mesh to have true
+/// outlines instead of the mesh's.
+class RoundSides {
+  const RoundSides(this.solids, {required this.tolerance});
+
+  final List<Solid> solids;
+
+  /// How far the mesh is from the solids at most.
+  final double tolerance;
+
+  Iterable<FaceOutline> outlines(CadVec3 direction) =>
+      solids.expand((s) => faceOutlines(s, direction));
+}
+
 class _FaceOutliner {
   _FaceOutliner(this.face, this.d, this.smooth, this.seen, this.out)
     : size = face.bounds.diagonal;
@@ -161,14 +175,27 @@ class _FaceOutliner {
 
   /// Adds the parts of [c] that are in the face.
   void _trim(Curve3 c) {
+    // Two points, as another curve can cross the edge in the middle.
+    bool on(CadVec3 p) => (c.at(c.nearest(p)) - p).length < near;
     if (along.any(
-      (e) => (c.at(c.nearest(e.middle)) - e.middle).length < near,
+      (e) => on(e.middle) && on(e.curve.at(e.from + (e.to - e.from) / 3)),
     )) {
       return;
     }
     final stops = [
       for (final p in ends)
         if (c.nearest(p) case final t when (c.at(t) - p).length < near) t,
+      // An edge the face turns away along all the way has no such ends, yet
+      // the outline can cross it, as on a ring seen from the side.
+      if (c is EllipseCurve)
+        for (final e in along)
+          if (e.curve case final EllipseCurve o)
+            if (o.x.cross(o.y).cross(c.x.cross(c.y)) case final v
+                when v.length > 1e-9)
+              for (final w in [v.normalized(), v.normalized() * -1])
+                if (c.nearest(c.center + w * c.a) case final t
+                    when (o.at(o.nearest(c.at(t))) - c.at(t)).length < near)
+                  t,
     ]..sort();
     final period = c.period;
     if (period == null) {
