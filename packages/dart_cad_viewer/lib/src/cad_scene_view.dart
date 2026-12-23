@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
-import 'package:cad_solid/cad_solid.dart' show OrbitCamera;
+import 'package:cad_solid/cad_solid.dart' show OrbitCamera, lookOf;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -1605,19 +1605,21 @@ class _CadSceneViewState extends State<CadSceneView>
     Uint8List visible,
     Uint8List selected,
     Int32List? tints,
+    List<CadMaterial?>? materials,
   })
   _plain() {
     final scene = _c._whole, standIn = _c._shownStandIn;
     var renderer = _renderer;
     if (renderer?.scene != scene) renderer = null;
     renderer ??= _renderer = CadSceneRenderer(scene);
-    final tints = _tinted();
+    final tints = _tinted(), materials = _materialsOf(scene);
     if (standIn == null) {
       return (
         renderer: renderer,
         visible: _visible,
         selected: _selected,
         tints: tints,
+        materials: materials,
       );
     }
     final n = _visible.length, all = scene.items.length;
@@ -1632,6 +1634,7 @@ class _CadSceneViewState extends State<CadSceneView>
           : (Int32List(all)
               ..setAll(0, tints)
               ..setAll(n, _tintItems(standIn))),
+      materials: materials,
     );
   }
 
@@ -1703,6 +1706,7 @@ class _CadSceneViewState extends State<CadSceneView>
         visible: visible,
         selected: selected,
         tints: tints,
+        materials: _materialsOf(scene),
         look: (_look, _tintsLook),
         marks: marks,
         lineWidth: math.max(1, _ratio.round()),
@@ -1838,6 +1842,7 @@ class _CadSceneViewState extends State<CadSceneView>
         visible: plain.visible,
         selected: plain.selected,
         tints: plain.tints,
+        materials: plain.materials,
         marks: _marksOf(shot),
         lineWidth: math.max(1, fine.round()),
         mostOfScans: _moving ? _scanShare : 4000000,
@@ -2105,6 +2110,7 @@ class _CadSceneViewState extends State<CadSceneView>
       visible: plain.visible,
       selected: plain.selected,
       tints: plain.tints,
+      materials: plain.materials,
       marks: marks,
       lineWidth: math.max(1, k.round()),
     );
@@ -2126,6 +2132,27 @@ class _CadSceneViewState extends State<CadSceneView>
     _tintsOf = (scene, _c.tints);
     _tintsLook++;
     return _tints = _c.tints.isEmpty ? null : _tintItems(scene);
+  }
+
+  final _materials = Expando<List<CadMaterial?>>();
+
+  /// What each item of [scene] is made of. A part that changes makes another
+  /// scene.
+  List<CadMaterial?>? _materialsOf(CadScene scene) {
+    if (!_c.style.hasMaterials) return null;
+    return _materials[scene] ??= [
+      for (final i in scene.items) _materialOf(i.place),
+    ];
+  }
+
+  /// Of the innermost part that says so.
+  CadMaterial? _materialOf(CadPlace? place) {
+    for (var p = place; p != null; p = p.parent) {
+      final block = _d.drawing.block(p.insert.block);
+      if (block == null) continue;
+      if (lookOf(block) case final look?) return look;
+    }
+    return null;
   }
 
   Int32List _tintItems(CadScene scene) {

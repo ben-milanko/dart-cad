@@ -418,6 +418,23 @@ void main() {
       });
       expect(named['steps'][1]['sizes'], containsPair('length', 45));
 
+      // A material that is known brings the rest.
+      final steel = await a.call('change_part', {
+        'part': made['part'],
+        'material': 'Stainless steel',
+      });
+      expect(steel['density'], 7.9);
+      expect(steel['finish'], 'brushed');
+      final own = await a.call('change_part', {
+        'part': made['part'],
+        'material': 'Hardox',
+        'density': 7.8,
+        'finish': 'matte',
+      });
+      expect(own['material'], 'Hardox');
+      expect(own['density'], 7.8);
+      expect(own['finish'], 'matte');
+
       // What can't be changes nothing.
       for (final (inputs, why) in [
         (
@@ -447,11 +464,13 @@ void main() {
         expect(no.json['error'], contains(why));
       }
       expect(await a.call('get_part', {'part': object}), {
-        for (final MapEntry(:key, :value) in named.entries)
+        for (final MapEntry(:key, :value) in own.entries)
           if (key != 'notices') key: value,
       });
 
       // Each change is one step to undo.
+      await a.run('U');
+      await a.run('U');
       await a.run('U');
       await a.run('U');
       final undone = await a.call('get_part', {'part': object});

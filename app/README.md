@@ -324,6 +324,15 @@ nanoCAD.
 
 Fits are saved in DXF, not in DGN. PURGE keeps them.
 
+## Materials
+
+`MATERIAL` says what the selected parts are made of: one of ten usual ones, or
+one of your own with its density. The Properties panel has it too, with the
+weight, from the volume of the part. Parts keep it in the drawing, and it goes
+into the parts list and the title block of workshop drawings. The Realistic
+style shows parts in the colour of their material, with a finish: plain, matte,
+glossy, brushed or polished.
+
 ## Parts and history
 
 A drawing with 3D parts has a tree of them on the left: every part, the steps it

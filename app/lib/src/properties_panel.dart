@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -114,6 +115,7 @@ class PropertiesPanel extends StatelessWidget {
               if (sel.every((e) => e is CadText || e is CadMText))
                 ...textStyleRows(context, c, fonts, texts: sel),
             ]),
+            ..._material(c, sel, l, s),
             if (sel.length == 1) ..._geometry(c, sel.single, l),
           ]);
         }
@@ -259,6 +261,98 @@ class PropertiesPanel extends StatelessWidget {
     CadLineweight.byDefault => s.lineweightDefault,
     _ => l.lineweightMm(formatDecimal(w / 100, 2, l.localeName)),
   };
+
+  /// What the parts of [sel] are made of, when all of it is parts.
+  List<Widget> _material(
+    CadViewController c,
+    List<CadEntity> sel,
+    AppLocalizations l,
+    DartCadViewerLocalizations s,
+  ) {
+    final blocks = <CadBlock>[];
+    for (final e in sel) {
+      final block = e is CadInsert ? c.drawing.block(e.block) : null;
+      if (block == null || !takesMaterial(block)) return const [];
+      blocks.add(block);
+    }
+    final parts = [for (final b in blocks) PartSource.decode(b.source)!];
+    final first = parts.first;
+    final material = first.material, density = first.density;
+    final finish = first.look?.finish ?? CadFinish.plain;
+    final same = parts.every((p) => p.material == material);
+    final names = {for (final m in PartMaterial.all) m: materialName(m, s)};
+    void change(PartSource Function(PartSource) to) =>
+        changeMaterial(c, blocks.toSet(), to);
+    final masses = [for (final b in blocks) massOfBlock(b, c.drawing.block)];
+    return [
+      PropertySection(s.commandMaterial, [
+        PropertyRow(
+          s.commandMaterial,
+          FilterDropdown<String>(
+            value: same && (material.isEmpty || names.containsValue(material))
+                ? material
+                : null,
+            hint: same ? material : l.varies,
+            choices: [
+              DropdownChoice('', s.keywordNone),
+              for (final MapEntry(key: m, value: name) in names.entries)
+                DropdownChoice(
+                  name,
+                  name,
+                  leading: ColorSwatchBox(m.look.color),
+                ),
+            ],
+            onChanged: c.editable
+                ? (name) => change((p) => madeOfNamed(p, name))
+                : null,
+            // One of their own, which weighs the same until told otherwise.
+            onText: (name) {
+              if (name.trim().isEmpty) return false;
+              change((p) => madeOfNamed(p, name));
+              return true;
+            },
+          ),
+        ),
+        PropertyRow(
+          s.keywordFinish,
+          FilterDropdown<CadFinish>(
+            value:
+                parts.every(
+                  (p) => (p.look?.finish ?? CadFinish.plain) == finish,
+                )
+                ? finish
+                : null,
+            hint: l.varies,
+            choices: [
+              for (final f in CadFinish.values)
+                DropdownChoice(f, finishName(f, s)),
+            ],
+            onChanged: c.editable
+                ? (f) => change((p) => finishedAs(p, f))
+                : null,
+          ),
+        ),
+        if (parts.every((p) => p.density == density))
+          PropertyRow(
+            l.propDensity,
+            c.editable
+                ? _NumberField(
+                    value: density ?? 0,
+                    format: (v) => v == 0 ? '' : '$v',
+                    onSubmit: (v) {
+                      if (v > 0) change((p) => p.copyWith(density: v));
+                    },
+                  )
+                : Text(density == null ? '' : '$density'),
+          ),
+        if (masses.every((m) => m != null))
+          PropertyRow(
+            l.propWeight,
+            Text(massText(masses.fold(0, (sum, m) => sum + m!))),
+          ),
+      ]),
+    ];
+  }
 
   List<Widget> _geometry(CadViewController c, CadEntity e, AppLocalizations l) {
     String f(double v) => c.formatCoordinate(v);
