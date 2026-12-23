@@ -430,9 +430,8 @@ void main() {
 
     // They are in the drawing now, and there to come back to.
     c.clearSelection();
-    await t.tap(find.byTooltip('3D'));
-    await settle(t);
-    await t.tap(find.text('Solids (3D)'));
+    await ribbonTab(t, '3D');
+    await t.tap(find.byTooltip('Solids (3D)'));
     await _leave(t);
     expect(find.text('Box 1'), findsOneWidget);
     expect(find.text('Extrude outline'), findsNothing);

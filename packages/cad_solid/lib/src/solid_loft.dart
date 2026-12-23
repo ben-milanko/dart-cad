@@ -31,6 +31,11 @@ Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
       );
     }
   }
+  if (sections.any((s) => hasSplines(s.outline))) {
+    throw const SolidException(
+      'A loft can\'t have free curves in its outlines yet.',
+    );
+  }
   final last = sections.length - 1;
   bool isTip(int i) => (i == 0 || i == last) && sections[i].outline.length == 1;
   if (last == 1 && isTip(0) && isTip(1)) {
