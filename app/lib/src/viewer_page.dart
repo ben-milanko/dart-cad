@@ -280,13 +280,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   void _setController(CadViewController next, String name, {String? path}) {
     final old = _controller;
-    _closeScene();
-    final scene = _lastScene;
-    _lastScene = null;
-    if (scene != null) {
-      // Its view lets go of it first.
-      WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
-    }
+    _dropScene();
     final d = next.drawing;
     final lossy =
         d.format == CadFormat.dxf &&
@@ -545,6 +539,17 @@ class _ViewerPageState extends State<ViewerPage> {
     setState(() => _scene = null);
     if (scene.drawing.space is CadModelSpace) scene.showInPlan();
     _focusCanvas();
+  }
+
+  /// Lets go of the turned view, before its drawing is closed.
+  void _dropScene() {
+    _closeScene();
+    final scene = _lastScene;
+    _lastScene = null;
+    if (scene != null) {
+      // Its view lets go of it first.
+      WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
+    }
   }
 
   /// Gives way to the plan for what needs that, but not for a command that
@@ -1668,7 +1673,9 @@ class _ViewerPageState extends State<ViewerPage> {
 
   Future<void> _close() async {
     if (!await _confirmDiscard()) return;
+    if (!mounted) return;
     final old = _controller;
+    _dropScene();
     setState(() {
       _controller = null;
       _name = null;
