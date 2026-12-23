@@ -626,5 +626,18 @@
   "keywordZaxis": "Z 軸",
   "keywordFree": "自由",
   "keywordView": "視圖",
-  "keywordPolar": "環形"
+  "keywordPolar": "環形",
+  "commandScanSlice": "剖切掃描",
+  "helpScanSlice": "將 3D 掃描剖切成直線、圓弧和圓",
+  "promptScanSlice": "在要剖切的高度按一下掃描，或輸入高度",
+  "promptScanSliceFrom": "按一下垂直剖切面經過的點",
+  "promptScanSliceTo": "按一下垂直剖切面的第二點",
+  "promptScanThickness": "輸入所用點層的厚度，或按 Enter 自動選擇",
+  "promptScanCutting": "正在尋找直線和圓弧…",
+  "keywordUpright": "垂直",
+  "keywordLevel": "水平",
+  "keywordThickness": "厚度",
+  "noteScanNothingCut": "那裡找不到線條。請嘗試其他高度或位置。",
+  "noteScanCut": "已在圖層 Scan slice 上繪製 {count} 個輪廓",
+  "noteSheetMetalSize": "鈑金零件不會縮放：請改為修改其尺寸"
 }

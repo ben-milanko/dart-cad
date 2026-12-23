@@ -462,6 +462,18 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
       _layer(p, 22, _soft, 0.4);
       _layer(p, 14, _soft, 0.4);
       p.line([4, 28, 28, 4], _red, 3);
+    case CadGlyph.historyTree:
+      p
+        ..line([7, 9, 7, 26, 15, 26], _soft)
+        ..line([7, 17, 15, 17], _soft)
+        ..shape([3, 3, 11, 3, 11, 10, 3, 10], _blue)
+        ..fill([3, 3, 11, 3, 11, 10, 3, 10], _blue, 0.45)
+        ..line([17, 17, 29, 17], _ink)
+        ..line([17, 26, 26, 26], _ink);
+      if (p.big) p.line([16, 6.5, 29, 6.5], _ink);
+      p
+        ..node(15, 17)
+        ..node(15, 26);
     case CadGlyph.selectSimilar:
       p
         ..circle(9, 9, 5.5, _blue)

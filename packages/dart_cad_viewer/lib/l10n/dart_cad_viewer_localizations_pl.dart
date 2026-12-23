@@ -2165,4 +2165,50 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Biegunowy';
+
+  @override
+  String get commandScanSlice => 'Przetnij skan';
+
+  @override
+  String get helpScanSlice => 'Przetnij skan 3D na linie, łuki i okręgi';
+
+  @override
+  String get promptScanSlice =>
+      'Kliknij skan na wysokości cięcia albo wpisz wysokość';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Kliknij punkt, przez który przejdzie cięcie pionowe';
+
+  @override
+  String get promptScanSliceTo => 'Kliknij drugi punkt cięcia pionowego';
+
+  @override
+  String get promptScanThickness =>
+      'Wpisz grubość warstwy punktów albo naciśnij Enter, aby ustawić automatycznie';
+
+  @override
+  String get promptScanCutting => 'Szukanie linii i łuków…';
+
+  @override
+  String get keywordUpright => 'Pionowo';
+
+  @override
+  String get keywordLevel => 'Poziomo';
+
+  @override
+  String get keywordThickness => 'Grubość';
+
+  @override
+  String get noteScanNothingCut =>
+      'Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.';
+
+  @override
+  String noteScanCut(int count) {
+    return 'Obrysy narysowane na warstwie Scan slice: $count';
+  }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
 }

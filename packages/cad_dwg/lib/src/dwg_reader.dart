@@ -93,7 +93,7 @@ class DwgDrawingBuilder {
 
   static List<CadFeature> Function() _historyOf(
     Uint8List solid,
-    List<Uint8List> steps,
+    SolidSteps steps,
   ) =>
       () => readSolidHistory(solid, steps);
 
@@ -395,6 +395,7 @@ class DwgDrawingBuilder {
         }
       }
     }
+    final shared = SolidSteps(steps);
     for (final MapEntry(key: name, value: (entities, bytes))
         in _pictures.entries) {
       final design = _designs[name];
@@ -402,7 +403,7 @@ class DwgDrawingBuilder {
         name,
         entities: entities,
         readSurfaces: bytes == null ? null : _surfacesOf(bytes),
-        readHistory: design == null ? null : _historyOf(design, steps),
+        readHistory: design == null ? null : _historyOf(design, shared),
       );
     }
 

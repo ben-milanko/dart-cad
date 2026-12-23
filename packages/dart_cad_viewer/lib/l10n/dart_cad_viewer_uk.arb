@@ -626,5 +626,18 @@
   "keywordZaxis": "Вісь Z",
   "keywordFree": "Вільно",
   "keywordView": "Вигляд",
-  "keywordPolar": "Круговий"
+  "keywordPolar": "Круговий",
+  "commandScanSlice": "Розрізати скан",
+  "helpScanSlice": "Розрізати 3D-скан на лінії, дуги та кола",
+  "promptScanSlice": "Клацніть скан на висоті розрізу або введіть висоту",
+  "promptScanSliceFrom": "Клацніть точку, через яку пройде вертикальний розріз",
+  "promptScanSliceTo": "Клацніть другу точку вертикального розрізу",
+  "promptScanThickness": "Введіть товщину шару точок або натисніть Enter, щоб вибрати автоматично",
+  "promptScanCutting": "Пошук ліній і дуг…",
+  "keywordUpright": "Вертикально",
+  "keywordLevel": "Горизонтально",
+  "keywordThickness": "Товщина",
+  "noteScanNothingCut": "Ліній там не знайдено. Спробуйте іншу висоту чи місце.",
+  "noteScanCut": "Контурів на шарі Scan slice: {count}",
+  "noteSheetMetalSize": "Деталі з листового металу не масштабуються: змініть їхні розміри"
 }

@@ -653,5 +653,12 @@
   "importCsv": "导入 CSV…",
   "exportCsv": "导出 CSV…",
   "sheetBendTableColumns": "第一行必须是列名: Thickness、Radius、Angle，以及 K-factor、Allowance 或 Deduction。",
-  "sheetBendTableLine": "第 {line} 行不是折弯。"
+  "sheetBendTableLine": "第 {line} 行不是折弯。",
+  "history3d": "零件与历史",
+  "historyFilterHint": "筛选零件和步骤",
+  "historyNone": "此图纸没有三维零件。",
+  "historyNoMatch": "没有匹配的零件或步骤。",
+  "historyEditPart": "编辑零件",
+  "historyHide": "隐藏",
+  "historyShow": "显示"
 }

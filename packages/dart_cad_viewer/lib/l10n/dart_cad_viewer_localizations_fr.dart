@@ -2209,4 +2209,57 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polaire';
+
+  @override
+  String get commandScanSlice => 'Couper le scan';
+
+  @override
+  String get helpScanSlice => 'Couper un scan 3D en lignes, arcs et cercles';
+
+  @override
+  String get promptScanSlice =>
+      'Cliquez sur le scan à la hauteur de coupe, ou tapez la hauteur';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Cliquez sur un point par lequel passe la coupe verticale';
+
+  @override
+  String get promptScanSliceTo =>
+      'Cliquez sur un second point pour la coupe verticale';
+
+  @override
+  String get promptScanThickness =>
+      'Tapez l’épaisseur de la tranche de points, ou appuyez sur Entrée pour automatique';
+
+  @override
+  String get promptScanCutting => 'Recherche des lignes et des arcs…';
+
+  @override
+  String get keywordUpright => 'Verticale';
+
+  @override
+  String get keywordLevel => 'Horizontale';
+
+  @override
+  String get keywordThickness => 'Épaisseur';
+
+  @override
+  String get noteScanNothingCut =>
+      'Aucune ligne trouvée à cet endroit. Essayez une autre hauteur ou un autre endroit.';
+
+  @override
+  String noteScanCut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contours dessinés',
+      one: '1 contour dessiné',
+    );
+    return '$_temp0 sur le calque Scan slice';
+  }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
 }

@@ -28,8 +28,9 @@ each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
 `cad_graphics` only, and so does `cad_pdf`, plus the `pdf_document`,
 `pdf_graphics` and `pdf_cos` packages from dart-pdf; `cad_solid`, the 3D parts, depends on
 `cad_model` only, is used by `dart_cad_viewer`, and is written without any
-native modelling library; `cad_trace`, photos of flat parts into outlines,
-depends on `cad_model` only; `cad_scan`, which reads 3D scan files and finds what is flat in them, depends
+native modelling library; `cad_trace`, photos of flat parts and loose
+points into lines and arcs, depends on `cad_model` only and is used by
+`dart_cad_viewer`; `cad_scan`, which reads 3D scan files and finds what is flat in them, depends
 on `cad_model` only and is used by `dart_cad_viewer`.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
@@ -43,6 +44,10 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
   says which surface is for what. Settings in a panel are `PropertyRow`s
   under a `PropertyHeading` or `PropertySection` (`property_grid.dart`), with
   `OnOff` for a yes or no, and bars over a drawing are `FloatingBar`.
+- Never use Flutter's snack bars. `notify` (`app/lib/src/notices.dart`) shows
+  a small notice over the drawing, and a page of its own needs a
+  `NoticeLayer` for them. What a command needs or found goes to the command
+  line: `_say` in `viewer_page.dart`, or `CadViewController.note`.
 - `dart:io` is not allowed anywhere in `lib/` (web support).
 - `cad_model` is format-neutral: no DWG handles or DGN element types leak
   into it. Keep format-specific data as an opaque extension on the entity
@@ -63,6 +68,12 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
   it in `app/lib/src/ribbon_layout.dart`, and draw its icon in
   `app/lib/src/cad_icon_art.dart`. `ICONS=dir` and `RIBBON=dir` make
   `icons_test.dart` and `ribbon_test.dart` write pictures.
+
+- Every tool must also work for an AI agent over MCP (`app/lib/src/agent/`).
+  A command listed in `tools.dart` or `commandHelp` does by itself, provided
+  each of its steps can be answered by typing. Write files through
+  `SafeSaver.write` or `exportFile`, or call `SafeSaver.checkReplace` first,
+  so that the person is asked when an agent would replace one.
 
 ## Clean room
 

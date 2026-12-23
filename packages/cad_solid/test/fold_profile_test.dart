@@ -46,6 +46,56 @@ void main() {
   SheetMetalPart fold(Sketch s, {bool flip = false}) =>
       foldSheet(s, width: 200, thickness: 2, radius: 3, flip: flip);
 
+  test('the profile lies along the part in space', () {
+    /// Whether [p] is on the surface of [mesh].
+    bool on(TriMesh mesh, CadVec3 p) {
+      for (var i = 0; i < mesh.triangles.length; i += 3) {
+        final [a, b, c] = [
+          for (var k = 0; k < 3; k++) mesh.points[mesh.triangles[i + k]] - p,
+        ];
+        final n = (b - a).cross(c - a);
+        if (n.length < 1e-9 || (a.dot(n) / n.length).abs() > 1e-6) continue;
+        if ([
+          a.cross(b),
+          b.cross(c),
+          c.cross(a),
+        ].every((v) => v.dot(n) > -1e-6)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    for (final at in [
+      [(0.0, 40.0), (0.0, 0.0), (100.0, 0.0), (100.0, 30.0)],
+      // Up and down, slanted, and the longest line last.
+      [(5.0, 5.0), (30.0, 25.0), (60.0, 5.0), (90.0, 110.0)],
+      [(10.0, 0.0), (90.0, 0.0)],
+    ]) {
+      for (final points in [at, at.reversed.toList()]) {
+        for (final flip in [false, true]) {
+          final (s, lines) = run(points);
+          final part = fold(s, flip: flip);
+          final frame = part.profileFrame, mesh = part.mesh();
+          for (final id in lines) {
+            final l = s.curve(id) as SketchLine;
+            final a = s.point(l.start), b = s.point(l.end);
+            final p = frame.at((a.x + b.x) / 2, (a.y + b.y) / 2, -80);
+            expect(on(mesh, p), isTrue, reason: '$points $flip $id');
+          }
+          expect(frame.x.cross(frame.y).dot(frame.z), closeTo(1, 1e-9));
+        }
+      }
+    }
+
+    // With the bend drawn as an arc.
+    var (s, lines) = run([(0, 40), (0, 0), (100, 0)]);
+    (s, _) = s.fillet((s.curve(lines[1]) as SketchLine).start, 6);
+    final part = fold(s);
+    final o = part.profileFrame.at(50, 0, -80);
+    expect(on(part.mesh(), o), isTrue);
+  });
+
   test('a channel, drawn on its outside or its inside', () {
     // Down, along and up: every turn is to the left.
     final (s, lines) = run([(0, 40), (0, 0), (100, 0), (100, 30)]);

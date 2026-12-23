@@ -2183,4 +2183,58 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polar';
+
+  @override
+  String get commandScanSlice => 'Scan schneiden';
+
+  @override
+  String get helpScanSlice =>
+      'Einen 3D-Scan in Linien, Bögen und Kreise schneiden';
+
+  @override
+  String get promptScanSlice =>
+      'Scan auf der gewünschten Höhe anklicken oder Höhe eingeben';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Punkt anklicken, durch den der senkrechte Schnitt geht';
+
+  @override
+  String get promptScanSliceTo =>
+      'Zweiten Punkt für den senkrechten Schnitt anklicken';
+
+  @override
+  String get promptScanThickness =>
+      'Dicke der Punktschicht eingeben oder Eingabetaste für automatisch';
+
+  @override
+  String get promptScanCutting => 'Linien und Bögen werden gesucht…';
+
+  @override
+  String get keywordUpright => 'Senkrecht';
+
+  @override
+  String get keywordLevel => 'Waagerecht';
+
+  @override
+  String get keywordThickness => 'Dicke';
+
+  @override
+  String get noteScanNothingCut =>
+      'Dort wurden keine Linien gefunden. Versuchen Sie eine andere Höhe oder Stelle.';
+
+  @override
+  String noteScanCut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Umrisse',
+      one: '1 Umriss',
+    );
+    return '$_temp0 auf dem Layer Scan slice gezeichnet';
+  }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße';
 }

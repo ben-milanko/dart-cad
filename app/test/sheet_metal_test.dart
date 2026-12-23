@@ -10,6 +10,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
@@ -19,6 +20,7 @@ import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
 import 'package:dartcad/src/sheet_toolbar.dart';
 import 'package:dartcad/src/sketch_page.dart';
+import 'package:dartcad/src/sketch_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1045,9 +1047,11 @@ void main() {
     // A new one, with a part selected, is drawn from nothing.
     await t.tap(find.text('New part'));
     await leave(t);
-    expect(find.byType(SketchPage), findsOneWidget);
-    await t.pageBack();
+    expect(find.byType(SketchView), findsOneWidget);
+    await t.tap(find.text('Cancel'));
     await leave(t);
+    expect(find.byType(SketchView), findsNothing);
+    expect(partsOf(c.drawing), hasLength(1));
   });
 
   testWidgets('a part drawn from nothing', (t) async {
@@ -1831,6 +1835,7 @@ void main() {
       setWindow(t, const Size(1280, 800));
       await t.pumpWidget(
         MaterialApp(
+          builder: (context, child) => NoticeScope(child: child!),
           home: SheetMetalPage(
             model: m,
             name: 'bracket',
@@ -1956,10 +1961,12 @@ void main() {
       expect(m.dirty, isTrue);
       target = '${dir.path}/bracket';
       await menu(t, 'Save to a part file…');
-      expect(m.dirty, isFalse);
+      await waitUntil(t, () => !m.dirty);
       expect(find.textContaining('bracket.dcpart'), findsOneWidget);
       await menu(t, 'Export folded part (STL)…');
-      final stl = File('${dir.path}/bracket.stl').readAsBytesSync();
+      final file = File('${dir.path}/bracket.stl');
+      await waitUntil(t, () => file.existsSync() && file.lengthSync() > 0);
+      final stl = file.readAsBytesSync();
       expect(stl.length, greaterThan(84));
       target = '${dir.path}/flat.dxf';
       await menu(t, 'Make lasercut file…');

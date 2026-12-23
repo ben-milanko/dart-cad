@@ -52,6 +52,8 @@ Future<(CadViewController, AssemblyModel)> open(WidgetTester t) async {
   );
   await settle(t);
   await t.pump();
+  // This window has no height for the tree of parts as well.
+  c.runCommand('3DHISTORY');
   c.runCommand('3DO');
   await settle(t);
   await t.tap(find.text('Assembly'));
@@ -304,6 +306,8 @@ void main() {
     expect(m.fits, hasLength(1));
     c.select([m.parts[0].insert]);
     final found = recognizePart(d, c.selection)!;
+    // Looking again takes no time.
+    expect(recognizePart(d, c.selection), same(found));
     final part = found.part.sheetMetal!;
     PartSource withHole(double x) => found.part.copyWith(
       data: SheetMetalPart(

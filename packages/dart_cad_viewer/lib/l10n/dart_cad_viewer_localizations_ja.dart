@@ -2080,4 +2080,45 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => '円形状';
+
+  @override
+  String get commandScanSlice => 'スキャンを切断';
+
+  @override
+  String get helpScanSlice => '3Dスキャンを切断して線、円弧、円にする';
+
+  @override
+  String get promptScanSlice => '切断する高さでスキャンをクリック、または高さを入力';
+
+  @override
+  String get promptScanSliceFrom => '垂直な切断面が通る点をクリック';
+
+  @override
+  String get promptScanSliceTo => '垂直な切断面の2点目をクリック';
+
+  @override
+  String get promptScanThickness => '使う点の層の厚さを入力、またはEnterで自動';
+
+  @override
+  String get promptScanCutting => '線と円弧を探しています…';
+
+  @override
+  String get keywordUpright => '垂直';
+
+  @override
+  String get keywordLevel => '水平';
+
+  @override
+  String get keywordThickness => '厚さ';
+
+  @override
+  String get noteScanNothingCut => 'そこに線は見つかりません。別の高さか場所を試してください。';
+
+  @override
+  String noteScanCut(int count) {
+    return '画層 Scan slice に輪郭を$count個作図しました';
+  }
+
+  @override
+  String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
 }

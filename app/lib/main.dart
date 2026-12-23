@@ -7,6 +7,7 @@ import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
 import 'src/file_access.dart';
+import 'src/notices.dart';
 import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
@@ -104,8 +105,6 @@ class _DartCadAppState extends State<DartCadApp> {
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => appL10n(context).appTitle,
           debugShowCheckedModeBanner: false,
-          // For pictures of the window with its dialogs.
-          builder: (context, child) => RepaintBoundary(child: child),
           theme: appTheme(Brightness.light),
           darkTheme: appTheme(Brightness.dark),
           themeMode: _preferences.getEnum(themeModeKey, ThemeMode.values),
@@ -114,6 +113,9 @@ class _DartCadAppState extends State<DartCadApp> {
           // Passed as `locale` (not only read in a resolution callback), so
           // WidgetsApp re-resolves as soon as the choice changes.
           locale: _language.locale,
+          // The boundary is for pictures of the window with its dialogs.
+          builder: (context, child) =>
+              NoticeScope(child: RepaintBoundary(child: child)),
           home: ViewerPage(
             recents: widget.recents,
             language: _language,

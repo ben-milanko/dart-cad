@@ -101,8 +101,6 @@ void main() {
     await waitUntil(t, () => c.drawing.fonts.isNotEmpty);
     expect(c.drawing.fonts.keys, ['romans.shx']);
     expect(File('${dir.path}/fonts/romans.shx').existsSync(), isTrue);
-    await t.pump(const Duration(seconds: 5));
-    await settle(t);
-    expect(find.text('1 SHX font added'), findsOneWidget);
+    await waitFor(t, find.text('1 SHX font added'));
   });
 }

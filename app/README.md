@@ -277,6 +277,28 @@ nanoCAD.
 
 Fits are saved in DXF, not in DGN. PURGE keeps them.
 
+## Parts and history
+
+A drawing with 3D parts has a tree of them on the left: every part, the steps it
+was made in, and under those their sketches and sizes. A block with parts in
+it, such as an assembly, has them under it. The tree is a panel like
+the others: drag its title to put it elsewhere. `3DHISTORY` hides it and shows
+it again, and so does its button on the ribbon's 3D and Sheet metal tabs, and in
+the menu for panels on View.
+
+- The field at the top finds parts, steps and sizes by name.
+- Choosing a row selects the part and outlines what the step made. Clicking a
+  part in the drawing chooses it in the tree, or the step that was clicked
+  where the part is open.
+- Type a size or a formula to change it. Drag a step to put it earlier or later.
+- Right-click a step to rename, suppress or delete it, or to roll the part back
+  to it; a line marks the last step that is left. Right-click a part to
+  edit, rename, hide or delete it. The eye hides a part too.
+- Every change can be undone like any other. One that can't be made says why
+  and leaves the part as it was.
+- Sheet metal parts made in nanoCAD work the same. The first change makes them
+  parts of DartCAD. Its other solids list their steps to read only.
+
 ## Named sizes and formulas
 
 Type a formula in any size of a sheet metal part, a solid or a sketch, such as
@@ -307,6 +329,11 @@ it, among the other parts:
   it. Finish, or Escape with nothing selected, ends the work on the part.
 - A tool that goes on an edge, such as Flange, takes the selected edge or the
   next one clicked. Delete removes the selected feature.
+- Sketches open in the same view, which turns square to the piece, with the part
+  grey behind them. A new part is drawn beside what there is, and stays there.
+  The commands that draw, trim, fillet and dimension are the sketch's tools
+  meanwhile, and undo is its own. Finish, saving, or any other command puts it in
+  the part as one step to undo; Cancel drops it.
 - In a DGN drawing, which can't keep parts, and in a narrow window, a page of its
   own opens instead, with the same tools.
 
@@ -401,6 +428,22 @@ the edges and holes they measure, your own included. The views keep their
 place and scale, so a part that grows a lot can need its views moved apart.
 A new hole or flange shows but gets no dimensions by itself. In a DGN file,
 which can't hold parts, the drawing stays as it is.
+
+## AI agents
+
+An AI agent on the same computer, such as Claude Code, can draw with you over
+MCP. Choose AI agents (MCP) in the File menu and turn it on, then run the
+command it shows once in a terminal to tell Claude Code about the app. On
+desktop only.
+
+- An agent can list and run every command, answering its prompts as you would
+  by typing, and gets back what was added, changed or refused. It can read the
+  objects of the drawing with their sizes, and look at the drawing or the whole
+  window.
+- What it does shows in the window as it happens, and is undone as usual.
+- It is off until you turn it on, takes connections from this computer only,
+  and needs the key in that command. New key shuts out whoever had the old one.
+- Before an agent replaces a file, the app asks you. An agent can't answer that.
 
 ## Languages
 

@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/history_tree.dart';
 import 'package:dartcad/src/part_editing.dart';
 import 'package:dartcad/src/part_editing_bar.dart';
+import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
@@ -122,6 +124,89 @@ void main() {
     expect(_inDrawing(c).flanges.single.length, 30);
   });
 
+  testWidgets('the tree of parts goes along with it', (t) async {
+    final c = await _open(t);
+    _editing(t).close();
+    await settle(t);
+    Finder row(String text) => find.descendant(
+      of: find.byType(HistoryTree),
+      matching: find.text(text),
+    );
+    Future<void> toggle(String text) async {
+      final y = t.getCenter(row(text)).dy;
+      final arrow = find
+          .byWidgetPredicate((w) => '${w.key}'.contains('open '))
+          .evaluate()
+          .map((e) => t.getCenter(find.byWidget(e.widget)))
+          .firstWhere((at) => (at.dy - y).abs() < 3);
+      await t.tapAt(arrow);
+      await settle(t);
+    }
+
+    // It was opened to work on.
+    await t.tapAt(t.getCenter(row('Flange 1')), buttons: kSecondaryButton);
+    await settle(t);
+    await t.tap(find.text('Edit part'));
+    await settle(t);
+    await _draw(t);
+    final model = _editing(t).model!;
+    expect(model.step.shape, isA<FlangeShape>());
+    expect(c.outlines, isEmpty);
+
+    // Rows choose its steps without ending the work.
+    await t.tap(row('Base'));
+    await settle(t);
+    expect(_editing(t).model, model);
+    expect(model.step.on, isNull);
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    expect(model.step.shape, isA<FlangeShape>());
+
+    // Sizes there change the same part, as one step to undo.
+    await toggle('Flange 1');
+    await t.enterText(
+      find.descendant(
+        of: find.ancestor(of: row('Length'), matching: find.byType(Row)).first,
+        matching: find.byType(TextField),
+      ),
+      '35',
+    );
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 35);
+    expect(_editing(t).model, model);
+    expect(model.part.flanges.single.length, 35);
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 20);
+
+    // Formulas do as well.
+    final length = find.descendant(
+      of: find.ancestor(of: row('Length'), matching: find.byType(Row)).first,
+      matching: find.byType(TextField),
+    );
+    await t.enterText(length, 'wall = 60 / 2');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 30);
+    expect(model.step.formulas['length'], contains('wall'));
+    await t.enterText(length, '22');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 22);
+    expect(model.step.formulas, isEmpty);
+
+    // A step that a tool adds is chosen there too.
+    c.runCommand('SMHOLE');
+    await settle(t);
+    expect(model.step.shape, isA<HoleShape>());
+    expect(row('Hole 1'), findsOne);
+
+    // Going to another part ends it.
+    await t.tap(row('PART2'));
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+  });
+
   testWidgets('names go into the drawing with the part', (t) async {
     final c = await _open(t);
     final m = _editing(t).model!;
@@ -223,6 +308,72 @@ void main() {
     c.undo();
     await settle(t);
     expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('a double-click may take long to handle', (t) async {
+    final c = await _open(t);
+    final other = c.entities[1] as CadInsert;
+    _scene(t).fit();
+    await _draw(t);
+    final at =
+        t.getTopLeft(_view) +
+        _scene(t).project(other.position + const CadVec3(50, 30, 2));
+    // By the clock of the mouse, not of the app.
+    Future<void> clicks(int apart, {required int taking}) async {
+      for (var i = 0; i < 2; i++) {
+        final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+        await g.down(at, timeStamp: Duration(milliseconds: 5000 + i * apart));
+        await g.up();
+        await t.runAsync(
+          () => Future<void>.delayed(Duration(milliseconds: taking)),
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      await _draw(t);
+    }
+
+    await clicks(900, taking: 1);
+    expect(_editing(t).part, isNot(same(other)));
+    await clicks(150, taking: 400);
+    expect(_editing(t).part, same(other));
+  });
+
+  testWidgets('a step picked in a closed group shows its sizes', (t) async {
+    final c = await newDrawing(t);
+    final angle = find.widgetWithText(PanelNumber, 'Angle');
+    final history = SheetHistory([
+      SheetStep(
+        id: 0,
+        shape: BaseShape(
+          SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+        ),
+      ),
+      for (final edge in [0, 2])
+        SheetStep(
+          id: edge + 1,
+          on: 0,
+          group: 1,
+          shape: FlangeShape(
+            SheetFlange(edge: edge, length: 20, angle: math.pi / 2),
+          ),
+        ),
+    ]);
+    keepPart(c, PartSource.sheetHistory(history), label: 'Part');
+    await settle(t);
+    c.runCommand('SM');
+    await settle(t);
+    await _draw(t);
+    expect(angle, findsNothing);
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    expect(_editing(t).model!.step.id, 3);
+    expect(angle, findsOne);
+    await _enter(t, 'Length', '30');
+    expect(_inDrawing(c).flanges.map((f) => f.length), [20, 30]);
+
+    // It can still be closed.
+    await t.tap(find.byIcon(Icons.expand_less).first);
+    await settle(t);
+    expect(angle, findsNothing);
   });
 
   testWidgets('a workshop drawing of it, and the way back', (t) async {
@@ -357,6 +508,9 @@ void main() {
     await _draw(t);
     expect(_editing(t).isOpen, isTrue);
     expect(_editing(t).part!.position.y, 50);
+    // From under the bars of the view.
+    _scene(t).fit();
+    await _draw(t);
     await _click(t, _at(t, const CadVec3(50, 64, 12)));
     expect(_editing(t).model!.step.shape, isA<FlangeShape>());
     expect(_scene(t).marks, isNotEmpty);

@@ -626,5 +626,18 @@
   "keywordZaxis": "Eixo Z",
   "keywordFree": "Livre",
   "keywordView": "Vista",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "commandScanSlice": "Cortar digitalização",
+  "helpScanSlice": "Cortar uma digitalização 3D em linhas, arcos e círculos",
+  "promptScanSlice": "Clique na digitalização na altura do corte, ou digite a altura",
+  "promptScanSliceFrom": "Clique em um ponto por onde passa o corte vertical",
+  "promptScanSliceTo": "Clique em um segundo ponto para o corte vertical",
+  "promptScanThickness": "Digite a espessura da camada de pontos, ou pressione Enter para automático",
+  "promptScanCutting": "Procurando linhas e arcos…",
+  "keywordUpright": "Vertical",
+  "keywordLevel": "Horizontal",
+  "keywordThickness": "Espessura",
+  "noteScanNothingCut": "Nenhuma linha encontrada ali. Tente outra altura ou outro lugar.",
+  "noteScanCut": "{count, plural, =1{1 contorno desenhado} other{{count} contornos desenhados}} na camada Scan slice",
+  "noteSheetMetalSize": "Peças de chapa não são dimensionadas: altere as medidas delas"
 }
