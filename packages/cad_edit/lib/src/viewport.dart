@@ -279,15 +279,16 @@ CadViewport? alignViewport(CadViewport v, CadViewport to) {
 /// lock and whether it is on. The middle of what it shows stays, and all of
 /// it when it is locked.
 CadViewport matchViewport(CadViewport v, CadViewport from) {
-  final turned =
-      v.locked ||
-          (v.viewDirection.normalized() - from.viewDirection.normalized()).length <
-              1e-9 &&
-          v.twist == from.twist
-      ? v
-      : turnViewport(v, from.viewDirection, twist: from.twist);
+  var next = v;
+  if (!v.locked) {
+    final turn = v.viewDirection.normalized() - from.viewDirection.normalized();
+    if (turn.length > 1e-9 || v.twist != from.twist) {
+      next = turnViewport(v, from.viewDirection, twist: from.twist);
+    }
+    next = scaleViewport(next, from.scale);
+  }
   return copyViewport(
-    v.locked ? v : scaleViewport(turned, from.scale),
+    next,
     style: from.style,
     frozenLayers: from.frozenLayers,
     locked: from.locked,

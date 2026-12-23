@@ -192,13 +192,20 @@ class FourViewportsCommand extends CadCommand {
 
   @override
   String get prompt => _first == null
-      ? s.promptFourViews(_firstAngle ? s.optionFirstAngle : s.optionThirdAngle)
+      ? s.promptFourViews(
+          _firstAngle ? s.keywordFirstAngle : s.keywordThirdAngle,
+        )
       : s.promptOtherCorner;
 
   @override
   List<String> get keywords => _first != null
       ? const []
-      : [if (c.paper != null) 'Fit', _firstAngle ? 'Third' : 'fIrst'];
+      : [if (c.paper != null) 'Fit', _firstAngle ? 'Third' : 'FirstAngle'];
+
+  /// F alone is Fit.
+  @override
+  String keyFor(String name) =>
+      name == 'FirstAngle' ? 'FA' : super.keyFor(name);
 
   @override
   void started() {
@@ -234,8 +241,8 @@ class FourViewportsCommand extends CadCommand {
     switch (k) {
       case 'F':
         _make(c.paper!.printable);
-      case 'I' || 'T':
-        _firstAngle = k == 'I';
+      case 'FA' || 'T':
+        _firstAngle = k == 'FA';
     }
     return true;
   }

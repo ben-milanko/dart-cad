@@ -508,9 +508,7 @@ final drawItems = _named(
 
 /// Commands for layouts only.
 final layoutItems = _named(
-final layoutItems = _named(
   'MVIEW VPORTS VPALIGN VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION',
-);
 );
 
 final modifyItems = _named(

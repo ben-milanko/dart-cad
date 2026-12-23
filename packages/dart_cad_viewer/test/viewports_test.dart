@@ -1069,7 +1069,7 @@ void main() {
       final c = box();
       c.runCommand('VPORTS');
       expect(c.command!.prompt, contains('Third'));
-      type(c, ['I', '0,0']);
+      type(c, ['FA', '0,0']);
       expect(c.command!.preview(const Offset(9, 9)), hasLength(1));
       type(c, ['200,160']);
       final [front, top, left, _] = c.viewports;
