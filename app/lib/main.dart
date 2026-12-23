@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_l10n.dart';
-import 'src/drawing_links.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/drawing_links.dart';
 import 'src/file_access.dart';
 import 'src/notices.dart';
 import 'src/open_session.dart';
