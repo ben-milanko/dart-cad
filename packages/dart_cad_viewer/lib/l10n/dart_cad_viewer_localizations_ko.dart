@@ -2135,6 +2135,10 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get noteSheetMetalSize => '판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오';
 
   @override
+  String get noteDimUnsure =>
+      '이 뷰에서는 이 점들 사이의 실제 크기를 알 수 없어 치수에 빨간 물음표가 표시됩니다. 부품의 모서리에 있는 점을 선택하거나 부품을 정면에서 보여 주는 뷰를 사용하세요.';
+
+  @override
   String get noteDimAtAngle =>
       '이 뷰는 기울어져 있어 치수가 시트 위의 길이입니다. 실제 치수를 얻으려면 두 점을 모두 모델의 모서리에서 선택하세요.';
 

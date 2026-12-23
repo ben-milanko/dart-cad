@@ -2262,6 +2262,10 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
       'Las piezas de chapa no se escalan: cambie sus medidas';
 
   @override
+  String get noteDimUnsure =>
+      'En esta vista no se puede saber la medida real entre estos puntos, por eso la cota muestra un signo de interrogación rojo. Elija puntos en aristas de la pieza o una vista que la muestre de frente.';
+
+  @override
   String get noteDimAtAngle =>
       'Esta vista está inclinada, así que la medida es la de la hoja. Elija ambos puntos en aristas del modelo para obtener la medida real.';
 
