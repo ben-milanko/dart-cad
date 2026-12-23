@@ -15,6 +15,7 @@ export 'src/geometry.dart';
 export 'src/hatch_path.dart';
 export 'src/lineage.dart';
 export 'src/mline.dart';
+export 'src/model_view.dart';
 export 'src/multileader.dart';
 export 'src/page_setup.dart';
 export 'src/spline.dart' show splineThroughFitPoints, splinePoints;

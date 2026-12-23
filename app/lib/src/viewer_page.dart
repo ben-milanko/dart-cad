@@ -413,6 +413,22 @@ class _ViewerPageState extends State<ViewerPage> {
     if (_scene == scene) scene.drawing.lens = scene;
   }
 
+  /// Turns a drawing with parts the way it was last looked at, once it has
+  /// been laid out.
+  void _openAsSaved(CadViewController c) {
+    final view = c.drawing.modelView;
+    if (view == null || view.isPlan) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || c != _controller || _scene != null || _needsPlan(c)) {
+        return;
+      }
+      final scene = _lastScene ??= CadSceneController(c);
+      if (!scene.hasParts) return;
+      _turnPlan()?.lookLike(view);
+      _backIfPlan();
+    });
+  }
+
   void _openScene() {
     final c = _controller;
     if (c == null || _scene != null) return;
@@ -1000,7 +1016,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (!_desktop) {
         final revision = c.session.revision;
         final save = dgn ? _encodeDgn(c) : null;
-        final bytes = save?.bytes ?? encodeDxf(c.drawing);
+        final bytes = save?.bytes ?? _encodeDxf(c);
         if (await _handOver(bytes, name, 'image/vnd.$extension')) {
           _saved(
             c,
@@ -1031,6 +1047,24 @@ class _ViewerPageState extends State<ViewerPage> {
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
+  }
+
+  /// Keeps how model space is looked at now, for it to open that way again.
+  Uint8List _encodeDxf(CadViewController c) {
+    final size = c.viewportSize;
+    if (c == _controller &&
+        c.space is CadModelSpace &&
+        c.scale > 0 &&
+        !size.isEmpty) {
+      c.drawing.modelView =
+          _scene?.modelView ??
+          CadModelView(
+            center: CadVec3(c.center.dx, c.center.dy),
+            height: size.height / c.scale,
+            aspect: size.width / size.height,
+          );
+    }
+    return encodeDxf(c.drawing);
   }
 
   static DgnSave _encodeDgn(CadViewController c) =>
@@ -1184,7 +1218,7 @@ class _ViewerPageState extends State<ViewerPage> {
           case _OverwriteChoice.overwrite:
         }
       }
-      await _saver.write(path, save?.bytes ?? encodeDxf(c.drawing));
+      await _saver.write(path, save?.bytes ?? _encodeDxf(c));
       if (replacing && _controller == c) {
         if (dgn) {
           _dgnWarned = warning;
@@ -1429,6 +1463,7 @@ class _ViewerPageState extends State<ViewerPage> {
         name,
         path: path,
       );
+      _openAsSaved(_controller!);
       setState(() {
         _error = errors == 0 ? null : _l.partsUnreadable(errors);
       });

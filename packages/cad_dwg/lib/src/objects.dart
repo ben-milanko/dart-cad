@@ -58,6 +58,7 @@ abstract final class DwgType {
   static const layer = 0x33;
   static const styleControl = 0x34;
   static const style = 0x35;
+  static const vport = 0x41;
   static const dimStyle = 0x45;
   static const ltypeControl = 0x38;
   static const ltype = 0x39;

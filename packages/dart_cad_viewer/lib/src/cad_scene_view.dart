@@ -463,8 +463,8 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   bool get isPlan => !_perspective && _isNearTop(1e-6);
 
   bool _isNearTop(double by) =>
-      math.pi / 2 - _camera.pitch <= by &&
-      math.sin((_camera.yaw - OrbitCamera.top.yaw) / 2).abs() * 2 <= by;
+      (_camera.backAxis - OrbitCamera.top.backAxis).length <= by &&
+      (_camera.rightAxis - OrbitCamera.top.rightAxis).length <= by;
 
   /// Looks straight down when it all but does.
   void snapToTop() {
@@ -491,6 +491,25 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       ),
     );
   }
+
+  /// Looks the way [v] does, at everything there is.
+  void lookLike(CadModelView v) {
+    final (right, _, back) = v.axes;
+    _style = v.style;
+    _perspective = v.perspective;
+    fit(OrbitCamera.facing(right: right, back: back), true);
+  }
+
+  /// What files keep of how this looks at the drawing.
+  CadModelView get modelView => CadModelView.of(
+    right: _camera.rightAxis,
+    back: _camera.backAxis,
+    target: _camera.target,
+    height: math.max(_size.height, 1) / _camera.scale,
+    aspect: _size.isEmpty ? 1.5 : _size.width / _size.height,
+    style: _style,
+    perspective: _perspective,
+  );
 
   /// Has the plan of [drawing] show what is in the middle of this.
   void showInPlan() =>

@@ -123,6 +123,69 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  group('model space opens the way it was left:', () {
+    const face = CadFace(
+      CadEntityProps(),
+      corners: [
+        CadVec3(0, 0, 10),
+        CadVec3(100, 0, 10),
+        CadVec3(100, 50, 10),
+        CadVec3(0, 50, 10),
+      ],
+    );
+    const fromFront = CadModelView(
+      direction: CadVec3(0, -1, 0),
+      twist: 0.5,
+      height: 100,
+      style: CadViewStyle.xRay,
+    );
+    final turned = find.byType(CadSceneView);
+
+    testWidgets('turned, and saved turned', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write(
+        'part.dxf',
+        encodeDxf(CadDrawing(modelSpace: [face], modelView: fromFront)),
+      );
+      final c = await open(t, path);
+      final scene = t.widget<CadSceneView>(turned).controller;
+      expect(scene.style, CadViewStyle.xRay);
+      expect(scene.camera.pitch, closeTo(0, 1e-9));
+      expect(scene.camera.roll, closeTo(0.5, 1e-9));
+
+      scene
+        ..fit(CadSceneController.right)
+        ..style = CadViewStyle.shaded;
+      c.addEntities([line(5, 5, 6, 6)]);
+      await settle(t);
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text('Save'));
+      await waitFor(t, find.text('Saved part.dxf'));
+      final kept = readDxf(File(path).readAsBytesSync()).modelView!;
+      expect(kept.style, CadViewStyle.shaded);
+      expect((kept.direction - const CadVec3(1, 0)).length, lessThan(1e-9));
+      expect(kept.twist, closeTo(0, 1e-9));
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('as a plan where nothing stands up', (t) async {
+      final flat = CadDrawing(
+        modelSpace: [line(0, 0, 10, 10)],
+        modelView: fromFront,
+      );
+      await open(t, write('flat.dxf', encodeDxf(flat)));
+      expect(turned, findsNothing);
+    });
+
+    testWidgets('as a plan when it was one', (t) async {
+      final plan = CadDrawing(modelSpace: [face]);
+      await open(t, write('plan.dxf', encodeDxf(plan)));
+      expect(turned, findsNothing);
+    });
+  });
+
   testWidgets('opening a DXF finishes a save that was cut short', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     final whole = encodeDxf(_sample());
