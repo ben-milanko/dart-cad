@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/main.dart';
+import 'package:dartcad/src/recent_files.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -291,5 +296,83 @@ void main() {
     expect(c.activeViewport!.style, CadViewStyle.shadesOfGray);
     c.leaveViewport();
     expect(views().first.style, CadViewStyle.shadesOfGray);
+  });
+
+  group('another drawing opens', () {
+    const picker = MethodChannel('plugins.flutter.io/file_selector');
+    late Directory dir;
+    late String first, second;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('dartcad_test');
+      String write(String name, CadEntity e) {
+        final d = CadDrawing(
+          layers: {'0': const CadLayer('0')},
+          modelSpace: [_face, e],
+        );
+        final f = File('${dir.path}/$name')..writeAsBytesSync(encodeDxf(d));
+        return f.path;
+      }
+
+      first = write('first.dxf', line(0, 0, 100, 50));
+      second = write('second.dxf', line(0, 0, 200, 90));
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(picker, (_) async => [second]);
+    });
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(picker, null);
+      dir.deleteSync(recursive: true);
+    });
+
+    for (final closed in [false, true]) {
+      for (final (how, commands) in [
+        ('in the plan', <String>[]),
+        ('while turned', ['3DORBIT']),
+        ('back from being turned', ['3DORBIT', 'PLAN']),
+        ('while putting parts together', ['ASSEMBLY']),
+      ]) {
+        final when = closed ? 'after one is closed' : 'over one';
+        testWidgets('$when $how', (t) async {
+          setWindow(t, const Size(1400, 900));
+          await t.pumpWidget(
+            DartCadApp(recents: RecentFiles.memory(), startupFile: first),
+          );
+          await waitFor(t, _plan);
+          await settle(t);
+          final old = controllerOf(t);
+          for (final command in commands) {
+            old.runCommand(command);
+            await _draw(t);
+          }
+          if (closed) {
+            await t.tap(find.byTooltip('Close drawing'));
+            await settle(t);
+            expect(_plan, findsNothing);
+            expect(t.takeException(), isNull);
+            await t.tap(find.text('Open drawing'));
+          } else {
+            await t.tap(find.byTooltip('File'));
+            await settle(t);
+            await t.tap(find.text('Open…'));
+          }
+          await waitUntil(
+            t,
+            () =>
+                find.textContaining('Could not').evaluate().isNotEmpty ||
+                _plan.evaluate().isNotEmpty && controllerOf(t) != old,
+          );
+          await _draw(t);
+          expect(find.textContaining('Could not'), findsNothing);
+          expect(_turned, findsNothing);
+
+          // And the new one turns.
+          final c = controllerOf(t)..runCommand('3DORBIT');
+          await _draw(t);
+          expect(_scene(t).drawing, c);
+          expect(c.lens, _scene(t));
+        });
+      }
+    }
   });
 }
