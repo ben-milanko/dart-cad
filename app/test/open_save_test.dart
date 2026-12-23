@@ -409,7 +409,10 @@ void main() {
       await t.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
       await t.tap(find.text('Open drawing'));
       await settle(t);
-      expect(((groups! as List).single as Map)['extensions'], extensions);
+      final offered = ((groups! as List).single as Map)['extensions'] as List;
+      expect(offered, containsAll(extensions));
+      // And 3D scans.
+      expect(offered, containsAll(['stl', 'obj', 'ply', 'las', 'xyz']));
       debugDefaultTargetPlatformOverride = null;
     });
   }
