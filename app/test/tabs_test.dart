@@ -448,6 +448,41 @@ void main() {
     expect(controllerOf(t).entities, hasLength(2));
   });
 
+  testWidgets('files that the system hands over open in tabs', (t) async {
+    setWindow(t, const Size(1400, 900));
+    final one = dxf('one.dxf', 1), two = dxf('two.dxf', 2);
+    final three = dxf('three.dxf', 3);
+    const channel = MethodChannel('dartcad/open');
+    var ready = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'ready') ready++;
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), openFiles: [one, two]),
+    );
+    await waitFor(t, find.byType(CadView));
+    expect(titles(t), ['one.dxf', 'two.dxf']);
+    expect(controllerOf(t).entities, hasLength(2));
+    expect(ready, 1);
+
+    Future<void> open(List<String> paths) => messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(MethodCall('open', paths)),
+      null,
+    );
+    await open([three]);
+    await waitFor(t, find.byType(CadView));
+    expect(titles(t), ['one.dxf', 'two.dxf', 'three.dxf']);
+    expect(controllerOf(t).entities, hasLength(3));
+    // One that is open already is shown.
+    await open([two]);
+    await t.pump();
+    expect(titles(t), hasLength(3));
+    expect(controllerOf(t).entities, hasLength(2));
+  });
+
   testWidgets('a file that fails goes back to where it was opened', (t) async {
     final a = await newDrawing(t);
     await keys(t, LogicalKeyboardKey.keyN);

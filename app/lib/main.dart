@@ -18,7 +18,9 @@ import 'src/windows.dart';
 /// `--dart-define=CAD_FILE=/path/to/drawing.dwg`.
 const _startupFile = String.fromEnvironment('CAD_FILE');
 
-Future<void> main() async {
+/// [args] are the files to open, as Windows and Linux pass them for a drawing
+/// that was double-clicked.
+Future<void> main(List<String> args) async {
   DartCadBinding.ensureInitialized();
   // The browser's own menu would cover the app's.
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
@@ -38,6 +40,11 @@ Future<void> main() async {
     shared: shared,
     window: window,
     startupFile: files == first ? _startupFile : null,
+    openFiles: [
+      if (files == first)
+        for (final a in args)
+          if (!a.startsWith('-')) a,
+    ],
   );
   if (AppWindows.enabled) {
     AppWindows.run(session, (w) => app(w.session, w));
@@ -56,6 +63,7 @@ class DartCadApp extends StatefulWidget {
     this.shared,
     this.window,
     this.startupFile,
+    this.openFiles = const [],
   });
 
   final RecentFiles recents;
@@ -75,6 +83,9 @@ class DartCadApp extends StatefulWidget {
   /// The window this is in, where there can be several.
   final AppWindow? window;
   final String? startupFile;
+
+  /// Opened on launch too: what the app was started with.
+  final List<String> openFiles;
 
   @override
   State<DartCadApp> createState() => _DartCadAppState();
@@ -126,6 +137,7 @@ class _DartCadAppState extends State<DartCadApp> {
             shared: widget.shared,
             window: widget.window,
             startupFile: widget.startupFile,
+            openFiles: widget.openFiles,
           ),
         ),
       ),
