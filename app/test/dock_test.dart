@@ -347,6 +347,68 @@ void main() {
       expect(l.sideOf(l.groupOf('layers')!), DockSide.end);
     });
 
+    testWidgets('an edge lights up under the pointer and while held', (
+      t,
+    ) async {
+      final l = await show(t);
+      final color = Theme.of(t.element(find.byType(DockArea)))
+          .colorScheme
+          .primary;
+      int lit() => find
+          .descendant(
+            of: find.byType(DockArea),
+            matching: find.byWidgetPredicate(
+              (w) => switch (w) {
+                AnimatedContainer(decoration: BoxDecoration(color: final c)) =>
+                  c == color,
+                DecoratedBox(
+                  decoration: BoxDecoration(:final BorderDirectional border),
+                ) =>
+                  [
+                    border.start,
+                    border.end,
+                    border.top,
+                    border.bottom,
+                  ].any((b) => b.style != BorderStyle.none && b.color == color),
+                _ => false,
+              },
+            ),
+          )
+          .evaluate()
+          .length;
+      final m = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await m.addPointer(location: const Offset(300, 300));
+      await t.pump();
+      expect(lit(), 0);
+      await m.moveTo(const Offset(699, 200));
+      await t.pump();
+      expect(lit(), 1);
+      // As far as it goes, and the pointer beyond that.
+      await m.down(const Offset(699, 200));
+      await m.moveTo(const Offset(800, 200));
+      await m.moveTo(const Offset(990, 200));
+      await t.pump();
+      expect(lit(), 1);
+      await m.up();
+      await t.pump(const Duration(milliseconds: 400));
+      await m.moveTo(const Offset(300, 300));
+      await t.pump();
+      expect(lit(), 0);
+
+      l.move(['layers'], const DockFloat(Rect.fromLTWH(100, 100, 300, 200)));
+      await t.pump();
+      expect(lit(), 0);
+      for (final at in const [Offset(102, 200), Offset(398, 298)]) {
+        await m.moveTo(at);
+        await t.pump();
+        expect(lit(), 1);
+      }
+      await m.moveTo(const Offset(300, 500));
+      await t.pump();
+      expect(lit(), 0);
+      await m.removePointer();
+    });
+
     testWidgets('edges change sizes, and a double click undoes it', (t) async {
       final l = await show(t);
       final x = 1000.0 - 300;
