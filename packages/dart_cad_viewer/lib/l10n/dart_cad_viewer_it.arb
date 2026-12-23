@@ -654,5 +654,9 @@
   "keywordTurns": "Giri",
   "keywordPitch": "Passo",
   "keywordLeftHand": "Sinistrorsa",
-  "keywordRightHand": "Destrorsa"
+  "keywordRightHand": "Destrorsa",
+  "noteFitsRefuse": "Gli accoppiamenti non lo consentono: nulla è stato spostato",
+  "noteFitsShort": "Gli accoppiamenti non gli hanno permesso di arrivare fin lì",
+  "noteFitsAlong": "Pezzi accoppiati spostati insieme: {count}",
+  "noteFitsLost": "Pezzi che hanno perso gli accoppiamenti: {count}"
 }

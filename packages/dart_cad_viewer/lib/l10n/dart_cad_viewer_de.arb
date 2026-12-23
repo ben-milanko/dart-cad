@@ -654,5 +654,9 @@
   "keywordTurns": "Windungen",
   "keywordPitch": "Steigung",
   "keywordLeftHand": "Linksgängig",
-  "keywordRightHand": "Rechtsgängig"
+  "keywordRightHand": "Rechtsgängig",
+  "noteFitsRefuse": "Das lassen die Anfügungen nicht zu, es wurde nichts verschoben",
+  "noteFitsShort": "Die Anfügungen haben es nicht ganz bis dorthin gelassen",
+  "noteFitsAlong": "Mitbewegte angefügte Teile: {count}",
+  "noteFitsLost": "Teile, die ihre Anfügungen verloren haben: {count}"
 }

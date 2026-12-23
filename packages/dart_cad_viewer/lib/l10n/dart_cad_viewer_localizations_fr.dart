@@ -2319,4 +2319,30 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'À droite';
+
+  @override
+  String get noteFitsRefuse =>
+      'Les ajustements ne le permettent pas : rien n\'a été déplacé';
+
+  @override
+  String get noteFitsShort =>
+      'Les ajustements l\'ont empêché d\'aller jusque-là';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pièces ajustées déplacées avec : $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pièces ayant perdu leurs ajustements : $countString';
+  }
 }

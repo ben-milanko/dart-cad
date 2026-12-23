@@ -14,6 +14,7 @@ import 'cad_ghost.dart';
 import 'cad_l10n.dart';
 import 'cad_handles.dart';
 import 'cad_hold.dart';
+import 'cad_lens.dart';
 import 'cad_scan_slice.dart';
 import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
@@ -183,6 +184,10 @@ abstract class CadCommand {
 
   /// Transform to draw the selection with at the cursor (move, rotate...).
   CadMatrix? previewMatrix(Offset cursor) => null;
+
+  /// Whether [previewMatrix] moves the selection itself, and what is fitted
+  /// to it along, instead of copies.
+  bool get carries => false;
 
   /// Live value next to the cursor (length, angle, radius).
   String? readout(Offset cursor) {
@@ -2532,6 +2537,9 @@ class MoveCommand extends _SpaceCommand {
   }
 
   @override
+  bool get carries => !copy;
+
+  @override
   CadMatrix? previewMatrix(Offset cursor) =>
       _from == null ? null : _by(_to(_cursor(cursor)) - _from!);
 
@@ -2684,6 +2692,9 @@ abstract class _ReferenceCommand extends _SpaceCommand {
     final v = measure(from, _cursor(cursor));
     return v == null ? null : amount(v);
   }
+
+  @override
+  bool get carries => !_copy;
 
   @override
   CadMatrix? previewMatrix(Offset cursor) {

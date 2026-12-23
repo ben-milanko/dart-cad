@@ -654,5 +654,9 @@
   "keywordTurns": "Lilitan",
   "keywordPitch": "Jarak ulir",
   "keywordLeftHand": "Kiri",
-  "keywordRightHand": "Kanan"
+  "keywordRightHand": "Kanan",
+  "noteFitsRefuse": "Pemasangan tidak mengizinkannya, tidak ada yang dipindahkan",
+  "noteFitsShort": "Pemasangan menahannya sebelum sampai di sana",
+  "noteFitsAlong": "Komponen terpasang yang ikut pindah: {count}",
+  "noteFitsLost": "Komponen yang kehilangan pemasangannya: {count}"
 }

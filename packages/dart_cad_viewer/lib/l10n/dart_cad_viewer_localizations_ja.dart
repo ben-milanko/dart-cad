@@ -2178,4 +2178,28 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => '右巻き';
+
+  @override
+  String get noteFitsRefuse => 'はめ合わせの条件によりできません。何も移動していません';
+
+  @override
+  String get noteFitsShort => 'はめ合わせの条件により、そこまでは移動できませんでした';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一緒に移動したはめ合わせ部品: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'はめ合わせを失った部品: $countString';
+  }
 }

@@ -654,5 +654,9 @@
   "keywordTurns": "اللفات",
   "keywordPitch": "الخطوة",
   "keywordLeftHand": "يساري",
-  "keywordRightHand": "يميني"
+  "keywordRightHand": "يميني",
+  "noteFitsRefuse": "التركيبات لا تسمح بذلك، لم يتم نقل أي شيء",
+  "noteFitsShort": "منعته التركيبات من الوصول إلى هناك",
+  "noteFitsAlong": "القطع المركبة التي انتقلت معه: {count}",
+  "noteFitsLost": "القطع التي فقدت تركيباتها: {count}"
 }

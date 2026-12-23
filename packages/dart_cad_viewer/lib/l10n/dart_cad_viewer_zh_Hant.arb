@@ -654,5 +654,9 @@
   "keywordTurns": "圈數",
   "keywordPitch": "螺距",
   "keywordLeftHand": "左旋",
-  "keywordRightHand": "右旋"
+  "keywordRightHand": "右旋",
+  "noteFitsRefuse": "配合關係不允許，未移動任何物件",
+  "noteFitsShort": "配合關係使其無法完全到達該處",
+  "noteFitsAlong": "一起移動的配合零件：{count}",
+  "noteFitsLost": "失去配合關係的零件：{count}"
 }

@@ -2294,4 +2294,30 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'Rechtsgängig';
+
+  @override
+  String get noteFitsRefuse =>
+      'Das lassen die Anfügungen nicht zu, es wurde nichts verschoben';
+
+  @override
+  String get noteFitsShort =>
+      'Die Anfügungen haben es nicht ganz bis dorthin gelassen';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Mitbewegte angefügte Teile: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Teile, die ihre Anfügungen verloren haben: $countString';
+  }
 }

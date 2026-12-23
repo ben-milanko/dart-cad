@@ -654,5 +654,9 @@
   "keywordTurns": "Tours",
   "keywordPitch": "Pas",
   "keywordLeftHand": "À gauche",
-  "keywordRightHand": "À droite"
+  "keywordRightHand": "À droite",
+  "noteFitsRefuse": "Les ajustements ne le permettent pas : rien n'a été déplacé",
+  "noteFitsShort": "Les ajustements l'ont empêché d'aller jusque-là",
+  "noteFitsAlong": "Pièces ajustées déplacées avec : {count}",
+  "noteFitsLost": "Pièces ayant perdu leurs ajustements : {count}"
 }

@@ -206,6 +206,62 @@ class DrawingAssembly {
         : PartRebuild(block, replace: Map.identity()..[d.modelSpace] = swap);
   }
 
+  /// What happens when [to] says where inserts go: what is fitted to them
+  /// stays if it can and otherwise goes along, as in [Assembly.carry]. Those
+  /// that [to] has null for are no longer the parts they were, and lose their
+  /// fits. Null when none of them is a part of this.
+  FittedMove? moving(Map<CadInsert, Frame3?> to) {
+    final ids = <int, Frame3>{};
+    final gone = <int>{};
+    var a = assembly;
+    for (final MapEntry(key: insert, value: place) in to.entries) {
+      final id = idOf(insert);
+      if (id == null) continue;
+      if (place != null) {
+        ids[id] = place;
+        continue;
+      }
+      if (a.mates.any((m) => m.a.part == id || m.b.part == id)) gone.add(id);
+      a = a.remove(id);
+    }
+    if (ids.isEmpty && a.parts.length == assembly.parts.length) return null;
+    var s = AssemblySolution(a, const {});
+    if (ids.isNotEmpty) {
+      Frame3 motion(int id) => ids[id]!.moveFrame(a.part(id)!.place.inverse);
+      final first = motion(ids.keys.first);
+      s = ids.keys.every((id) => _near(motion(id), first))
+          ? a.carry(ids.keys.toSet(), first)
+          : [
+              for (final MapEntry(:key, :value) in ids.entries)
+                a.part(key)!.copyWith(place: value),
+            ].fold(a, (a, p) => a.replace(p)).solveAround(ids.keys.toSet());
+    }
+    final along = <CadInsert, Frame3>{};
+    var short = false;
+    if (s.solved) {
+      for (final p in s.assembly.parts) {
+        final asked = ids[p.id];
+        if (_near(p.place, asked ?? a.part(p.id)!.place)) continue;
+        along[inserts[p.id]!] = p.place;
+        short = short || asked != null;
+      }
+    }
+    return FittedMove._(
+      withAssembly(s.assembly),
+      along,
+      solved: s.solved,
+      short: short,
+      lost: gone.length,
+    );
+  }
+
+  /// Whether two places are the same but for rounding.
+  static bool _near(Frame3 a, Frame3 b) =>
+      (a.origin - b.origin).length <=
+          1e-7 * (1 + a.origin.length + b.origin.length) &&
+      (a.x - b.x).length < 1e-9 &&
+      (a.z - b.z).length < 1e-9;
+
   /// The block that keeps this in [d], or null when there is nothing to keep
   /// and it keeps nothing. [d] can be as it was before the change this goes
   /// with.
@@ -254,6 +310,32 @@ class DrawingAssembly {
       ).encode(),
     );
   }
+}
+
+/// What [DrawingAssembly.moving] found.
+class FittedMove {
+  const FittedMove._(
+    this.assembly,
+    this.along, {
+    required this.solved,
+    required this.short,
+    required this.lost,
+  });
+
+  /// As it is afterwards, with the inserts of before.
+  final DrawingAssembly assembly;
+
+  /// Where inserts go that weren't asked to, or not to there.
+  final Map<CadInsert, Frame3> along;
+
+  /// False when the fits don't allow it, and nothing should move.
+  final bool solved;
+
+  /// Whether the fits kept what was moved from going where it was asked to.
+  final bool short;
+
+  /// How many parts lost their fits.
+  final int lost;
 }
 
 /// For `changePart`: see [DrawingAssembly.follow]. Get it before the change.

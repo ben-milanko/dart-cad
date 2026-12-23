@@ -2311,4 +2311,30 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'Destrorsa';
+
+  @override
+  String get noteFitsRefuse =>
+      'Gli accoppiamenti non lo consentono: nulla è stato spostato';
+
+  @override
+  String get noteFitsShort =>
+      'Gli accoppiamenti non gli hanno permesso di arrivare fin lì';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pezzi accoppiati spostati insieme: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pezzi che hanno perso gli accoppiamenti: $countString';
+  }
 }
