@@ -560,6 +560,30 @@ abstract class AppLocalizations {
   /// **'Dark background'**
   String get darkBackground;
 
+  /// Tool, display menu item and dialog title: what the model and the sheets are drawn on.
+  ///
+  /// In en, this message translates to:
+  /// **'Background colors'**
+  String get backgroundColors;
+
+  /// Below the fields of the background colors dialog. Keep the two examples as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.'**
+  String get colorTypedHint;
+
+  /// Choice of background color.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get colorBlack;
+
+  /// Choice of background color, a yellowish white.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get colorCream;
+
   /// Tooltip of the display menu button.
   ///
   /// In en, this message translates to:

@@ -291,6 +291,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get darkBackground => 'Ciemne tło';
 
   @override
+  String get backgroundColors => 'Kolory tła';
+
+  @override
+  String get colorTypedHint =>
+      'Wybierz kolor lub wpisz go, na przykład #F5F0E1 albo 245,240,225. Rysunki i wydruki się nie zmieniają.';
+
+  @override
+  String get colorBlack => 'Czarny';
+
+  @override
+  String get colorCream => 'Kremowy';
+
+  @override
   String get displayMenu => 'Wyświetlanie';
 
   @override
