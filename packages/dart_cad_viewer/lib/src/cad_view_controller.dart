@@ -593,6 +593,34 @@ class CadViewController extends ChangeNotifier {
         : fitViewport(v, box, fullSize: fullSizeScale(drawing, l));
   }
 
+  /// The model from the front, above, the side and a corner in [window] on
+  /// the sheet (see [fourViewports]), selected. False when there is nothing
+  /// to show or no room.
+  bool addFourViewports(CadBounds window, {bool firstAngle = false}) {
+    final box = _modelBox, l = layout;
+    // The room between them, for dimensions: 5 mm of paper.
+    final gap = 5 * (l?.unitsPerMm ?? window.width / 300);
+    if (box == null ||
+        l == null ||
+        window.width <= 2 * gap ||
+        window.height <= 2 * gap) {
+      return false;
+    }
+    addEntities(
+      fourViewports(
+        newProps,
+        window,
+        box,
+        fullSize: fullSizeScale(drawing, l),
+        gap: gap,
+        firstAngle: firstAngle,
+      ),
+      label: strings.commandFourViews,
+      select: true,
+    );
+    return true;
+  }
+
   (CadVec3, CadVec3)? get _modelBox {
     final o = _modelScene.origin;
     final box = _modelScene.box((i) => i.primitive.isShown(isLayerVisible));
