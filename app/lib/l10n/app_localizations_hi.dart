@@ -223,6 +223,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get zoomExtents => 'ज़ूम एक्सटेंट्स';
 
   @override
+  String get zoomSelection => 'चयन तक ज़ूम करें';
+
+  @override
   String get propertiesAndLayers => 'गुण और लेयर';
 
   @override

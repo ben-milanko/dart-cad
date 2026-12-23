@@ -335,6 +335,8 @@
   "keywordAll": "Усі",
   "keywordLast": "Останній",
   "keywordPrevious": "Попередній",
+  "keywordExtents": "Межі",
+  "promptZoom": "Обведіть рамку або введіть масштаб, наприклад 2x",
   "keywordFence": "Лінія",
   "keywordBase": "Базова точка",
   "keywordExit": "Вихід",

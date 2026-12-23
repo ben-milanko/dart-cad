@@ -219,6 +219,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get zoomExtents => 'ซูมทั้งหมด';
 
   @override
+  String get zoomSelection => 'ซูมไปยังสิ่งที่เลือก';
+
+  @override
   String get propertiesAndLayers => 'คุณสมบัติและเลเยอร์';
 
   @override

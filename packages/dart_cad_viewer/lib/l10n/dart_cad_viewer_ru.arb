@@ -335,6 +335,8 @@
   "keywordAll": "Все",
   "keywordLast": "Последний",
   "keywordPrevious": "Предыдущий",
+  "keywordExtents": "Границы",
+  "promptZoom": "Обведите рамку или введите масштаб, например 2x",
   "keywordFence": "Линия",
   "keywordBase": "Базовая точка",
   "keywordExit": "Выход",

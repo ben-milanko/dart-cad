@@ -1169,6 +1169,13 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Previo';
 
   @override
+  String get keywordExtents => 'Extensión';
+
+  @override
+  String get promptZoom =>
+      'Arrastre un rectángulo o escriba una escala, como 2x';
+
+  @override
   String get keywordFence => 'Borde';
 
   @override

@@ -1684,7 +1684,9 @@ class _OverlayPainter extends CustomPainter {
   /// AutoCAD's dynamic input: the prompt and a live readout by the cursor.
   void _tooltip(Canvas canvas, Size size, CadPointer pointer) {
     final c = controller;
-    final cmd = c.command;
+    // Measuring shows what it finds there.
+    if (c.tool == CadTool.measure) return;
+    final cmd = c.tool == CadTool.zoomWindow ? null : c.command;
     final prompt = c.commandPrompt ?? c.selectionPrompt;
     if (prompt == null) return;
     final at =

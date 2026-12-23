@@ -311,6 +311,10 @@
   "@zoomExtents": {
     "description": "Toolbar tooltip (phones)."
   },
+  "zoomSelection": "Zoom to selection",
+  "@zoomSelection": {
+    "description": "Ribbon button and menu item: zooms to show the selected objects."
+  },
   "propertiesAndLayers": "Properties and layers",
   "@propertiesAndLayers": {
     "description": "Toolbar tooltip: shows or hides the side panel."

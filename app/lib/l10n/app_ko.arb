@@ -54,6 +54,7 @@
   "zoomIn": "확대 (+)",
   "zoomExtentsHome": "범위 줌 (Home)",
   "zoomExtents": "범위 줌",
+  "zoomSelection": "선택 항목으로 줌",
   "propertiesAndLayers": "특성 및 도면층",
   "fileMenu": "파일",
   "openFile": "열기…",

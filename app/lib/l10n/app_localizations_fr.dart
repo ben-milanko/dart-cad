@@ -223,6 +223,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get zoomExtents => 'Zoom étendu';
 
   @override
+  String get zoomSelection => 'Zoom sur la sélection';
+
+  @override
   String get propertiesAndLayers => 'Propriétés et calques';
 
   @override

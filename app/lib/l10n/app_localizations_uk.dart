@@ -228,6 +228,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get zoomExtents => 'Показати до меж';
 
   @override
+  String get zoomSelection => 'Показати вибране';
+
+  @override
   String get propertiesAndLayers => 'Властивості й шари';
 
   @override
