@@ -518,6 +518,8 @@ void main() {
         expectSolid(f.build(), f.volume);
         final again = SolidFeature.fromJson(jsonDecode(jsonEncode(f.toJson())));
         expect(jsonEncode(again.toJson()), jsonEncode(f.toJson()));
+        final marked = f.withProblem('Too wide').withProblem(null);
+        expect(jsonEncode(marked.toJson()), jsonEncode(f.toJson()));
         expect(f.scaled(2).volume, closeTo(8 * f.volume, 1e-2 * f.volume));
         final plane = MirrorPlane(
           const CadVec3(1, 0, 2),
