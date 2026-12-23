@@ -572,5 +572,8 @@
   "ribbonNewGroup": "Новый раздел",
   "ribbonShowTab": "Показать эту вкладку",
   "ribbonHideTab": "Скрыть эту вкладку",
-  "ribbonReset": "Вернуть стандартную"
+  "ribbonReset": "Вернуть стандартную",
+  "theme": "Тема",
+  "themeLight": "Светлая",
+  "themeDark": "Тёмная"
 }

@@ -572,5 +572,8 @@
   "ribbonNewGroup": "Nhóm mới",
   "ribbonShowTab": "Hiện thẻ này",
   "ribbonHideTab": "Ẩn thẻ này",
-  "ribbonReset": "Đặt lại mặc định"
+  "ribbonReset": "Đặt lại mặc định",
+  "theme": "Giao diện",
+  "themeLight": "Sáng",
+  "themeDark": "Tối"
 }

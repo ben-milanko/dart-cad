@@ -2052,4 +2052,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Restablecer la estándar';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
 }

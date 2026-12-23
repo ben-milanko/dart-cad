@@ -2049,4 +2049,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Ripristina standard';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Chiaro';
+
+  @override
+  String get themeDark => 'Scuro';
 }
