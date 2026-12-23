@@ -90,9 +90,9 @@ void main() {
     await type(t, '0,0 ');
     await type(t, '10,0 ');
     await type(t, '10,10 ');
-    expect(find.widgetWithText(ActionChip, 'Close'), findsOneWidget);
+    expect(find.widgetWithText(CommandOption, 'Close'), findsOneWidget);
     await type(t, '0,10 ');
-    await t.tap(find.widgetWithText(ActionChip, 'Close'));
+    await t.tap(find.widgetWithText(CommandOption, 'Close'));
     await t.pump();
     expect(c.entities, hasLength(4));
     expect(c.command, isNull);
@@ -115,7 +115,7 @@ void main() {
     await type(t, '0,0 ');
     await type(t, '10,0 ');
     await type(t, '10,10 ');
-    await t.tap(find.widgetWithText(ActionChip, 'Undo'));
+    await t.tap(find.widgetWithText(CommandOption, 'Undo'));
     await t.pump();
     expect(c.entities, hasLength(1));
     expect(c.command?.name, 'LINE');
@@ -202,5 +202,27 @@ void main() {
     await t.tap(find.text('note 4'));
     await t.pump();
     expect(find.text('note 1'), findsOneWidget);
+  });
+
+  testWidgets('the history fills a panel that has a height', (t) async {
+    final c = await newDrawing(t);
+    for (var i = 0; i < 3; i++) {
+      c.runCommand('LINE');
+      c.cancel();
+    }
+    await t.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SizedBox(height: 300, child: CommandLine(controller: c)),
+        ),
+      ),
+    );
+    expect(t.getSize(find.byType(CommandLine)).height, 300);
+    expect(find.text('Command: LINE'), findsNWidgets(3));
+    expect(
+      t.getBottomLeft(find.text(c.history.last).last).dy,
+      lessThanOrEqualTo(t.getTopLeft(find.byType(TextField)).dy),
+    );
+    await t.pumpWidget(const SizedBox());
   });
 }

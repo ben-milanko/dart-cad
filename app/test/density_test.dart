@@ -50,10 +50,14 @@ void main() {
     expect(t.getSize(find.byType(SegmentedButton<int>)).height, sizes.button);
     await t.tap(find.text('Layers').last);
     await settle(t);
-    expect(
-      t.getSize(find.byType(Checkbox).first).height,
-      lessThanOrEqualTo(sizes.button),
-    );
+    // Each state of a layer has a button of its own.
+    expect(find.byType(Checkbox), findsNothing);
+    await t.tap(find.byTooltip('Lock').first);
+    await settle(t);
+    expect(c.isLayerLocked('0'), isTrue);
+    await t.tap(find.byTooltip('Layer visibility').first);
+    await settle(t);
+    expect(c.isLayerVisible('0'), isFalse);
   });
 
   _on('roomy for fingers', TargetPlatform.android, (t, c) async {

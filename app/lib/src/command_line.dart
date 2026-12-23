@@ -1,3 +1,4 @@
+import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,8 +25,7 @@ class CommandLineState extends State<CommandLine> {
   final _text = TextEditingController();
   final focus = FocusNode(debugLabel: 'command line');
 
-  /// Shows more of the history than the last two lines (F2, or a click on
-  /// them).
+  /// Shows more of the history than the last line (F2, or a click on it).
   bool _expanded = false;
 
   void _toggleHistory() => setState(() => _expanded = !_expanded);
@@ -145,99 +145,120 @@ class CommandLineState extends State<CommandLine> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final sizes = CadDensity.of(context);
     final mono = theme.textTheme.bodySmall?.copyWith(
       fontFamily: 'monospace',
       fontFamilyFallback: const ['Menlo', 'Consolas', 'Courier'],
-      color: theme.colorScheme.onSurfaceVariant,
+      color: scheme.onSurfaceVariant,
     );
     return Material(
-      color: theme.colorScheme.surfaceContainerLow,
+      color: scheme.surfaceContainerLow,
       child: ListenableBuilder(
         listenable: Listenable.merge([_c, _text]),
         builder: (context, _) {
           final cmd = _c.command;
+          final strings = cadL10n(context), l = appL10n(context);
           final hist = _c.history;
-          final recent = hist.length <= 2
-              ? hist
-              : hist.sublist(hist.length - 2);
+          // Always one line, so that the drawing above stays put when the
+          // first command starts. Until then it says what is open.
+          final last = hist.isNotEmpty
+              ? hist.last
+              : [
+                  l.appTitle,
+                  if (_c.drawing.format != CadFormat.unknown)
+                    describeDrawing(_c.drawing, strings),
+                ].join(' · ');
           final prompt = cmd == null
-              ? appL10n(context).typeACommand
+              ? l.typeACommand
               : '${cmd.name}  ${_c.commandPrompt}';
-          final strings = cadL10n(context);
           final sugg = _suggestions(_text.text);
-          return Padding(
-            padding: sizes.dense
-                ? const EdgeInsets.symmetric(horizontal: 6, vertical: 2)
-                : const EdgeInsets.fromLTRB(12, 4, 12, 6),
-            child: Column(
+          final side = EdgeInsets.symmetric(horizontal: sizes.padding);
+          final lines = SelectionArea(
+            child: ListView(
+              reverse: true, // starts at the newest
+              shrinkWrap: true,
+              padding: side.copyWith(top: 3, bottom: 3),
+              children: [for (final h in hist.reversed) Text(h, style: mono)],
+            ),
+          );
+          return LayoutBuilder(
+            builder: (context, box) => Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CadContextMenu(
-                  items: _historyItems,
-                  child: _expanded
-                      ? ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 200),
-                          child: SelectionArea(
-                            child: ListView(
-                              reverse: true, // starts at the newest
-                              shrinkWrap: true,
-                              children: [
-                                for (final h in hist.reversed)
-                                  Text(h, style: mono),
-                              ],
-                            ),
-                          ),
-                        )
-                      : GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _toggleHistory,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // Always two lines, so the drawing above doesn't
-                              // shift as history fills.
-                              for (var i = 0; i < 2 - recent.length; i++)
-                                Text('', style: mono),
-                              for (final h in recent)
-                                Text(
-                                  h,
-                                  style: mono,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                            ],
-                          ),
+                // A panel gives it a height of its own, for the history to fill.
+                if (box.hasBoundedHeight)
+                  Expanded(
+                    child: CadContextMenu(
+                      items: _historyItems,
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: lines,
+                      ),
+                    ),
+                  )
+                else if (_expanded)
+                  CadContextMenu(
+                    items: _historyItems,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 200),
+                      child: lines,
+                    ),
+                  )
+                else
+                  CadContextMenu(
+                    items: _historyItems,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _toggleHistory,
+                      child: Padding(
+                        padding: side.copyWith(top: 3, bottom: 3),
+                        child: Text(
+                          last,
+                          style: mono,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                ),
-                SizedBox(
-                  height: sizes.dense ? sizes.field : 32,
+                      ),
+                    ),
+                  ),
+                Container(
+                  height: sizes.dense ? sizes.field + 2 : 36,
+                  padding: side.copyWith(right: 4),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLowest,
+                    border: Border(
+                      top: BorderSide(color: scheme.outlineVariant),
+                    ),
+                  ),
                   child: LayoutBuilder(
                     builder: (context, constraints) => Row(
                       children: [
                         Icon(
                           Icons.chevron_right,
-                          size: sizes.dense ? sizes.icon : 18,
-                          color: theme.colorScheme.primary,
+                          size: sizes.icon,
+                          color: scheme.primary,
                         ),
+                        SizedBox(width: sizes.gap),
                         Expanded(
                           child: Focus(
                             onKeyEvent: _onKey,
                             child: TextField(
                               controller: _text,
                               focusNode: focus,
-                              style: mono?.copyWith(
-                                color: theme.colorScheme.onSurface,
-                              ),
+                              style: mono?.copyWith(color: scheme.onSurface),
                               decoration: InputDecoration(
                                 isDense: true,
+                                filled: false,
                                 border: InputBorder.none,
                                 contentPadding: sizes.dense
                                     ? EdgeInsets.zero
                                     : null,
                                 hintText: prompt,
-                                hintStyle: mono,
+                                hintStyle: cmd == null
+                                    ? mono
+                                    : mono?.copyWith(color: scheme.onSurface),
                                 prefixText: cmd == null || _text.text.isEmpty
                                     ? null
                                     : '${_c.commandPrompt}: ',
@@ -258,38 +279,15 @@ class CommandLineState extends State<CommandLine> {
                               children: [
                                 if (cmd != null)
                                   for (final k in cmd.options)
-                                    Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                        start: 4,
-                                      ),
-                                      child: ActionChip(
-                                        visualDensity: CadDensity.of(context)
-                                            .tight,
-                                        label: Text(keywordLabel(k, strings)),
-                                        onPressed: () => _submit(k),
-                                      ),
+                                    CommandOption(
+                                      keywordLabel(k, strings),
+                                      onPressed: () => _submit(k),
                                     ),
                                 for (final (name, alias, _) in sugg)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 4,
-                                    ),
-                                    child: Tooltip(
-                                      message: commandDescription(
-                                        name,
-                                        strings,
-                                      ),
-                                      child: ActionChip(
-                                        visualDensity: CadDensity.of(context)
-                                            .tight,
-                                        label: Text(
-                                          alias.isEmpty
-                                              ? name
-                                              : '$name ($alias)',
-                                        ),
-                                        onPressed: () => _submit(name),
-                                      ),
-                                    ),
+                                  CommandOption(
+                                    alias.isEmpty ? name : '$name ($alias)',
+                                    tooltip: commandDescription(name, strings),
+                                    onPressed: () => _submit(name),
                                   ),
                               ],
                             ),
@@ -305,5 +303,56 @@ class CommandLineState extends State<CommandLine> {
         },
       ),
     );
+  }
+}
+
+/// Something to click instead of typing it.
+class CommandOption extends StatelessWidget {
+  const CommandOption(
+    this.label, {
+    super.key,
+    required this.onPressed,
+    this.tooltip,
+  });
+
+  final String label;
+  final String? tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final sizes = CadDensity.of(context);
+    final button = Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(sizes.radius),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          canRequestFocus: false,
+          onTap: onPressed,
+          child: SizedBox(
+            height: sizes.dense ? 20 : 30,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: sizes.padding - 1),
+              child: Center(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }
