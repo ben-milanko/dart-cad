@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/shx_fonts.dart';
@@ -79,7 +80,7 @@ void main() {
     await t.pumpWidget(
       DartCadApp(recents: RecentFiles.memory(), startupFile: drawing.path),
     );
-    await waitFor(t, find.text('plan.dxf'));
+    await waitFor(t, find.byType(CadView));
     await settle(t);
     final c = controllerOf(t);
     expect(c.drawing.fonts, isEmpty);

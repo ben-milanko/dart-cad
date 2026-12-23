@@ -9,10 +9,14 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_pdf_editor/dart_pdf_editor.dart'
+    show PdfReader, PdfReaderFeatures;
 import 'package:dart_pdf_printing/dart_pdf_printing.dart';
+import 'package:dart_pdf_tabs/dart_pdf_tabs.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf_cos/pdf_cos.dart' show CosPasswordException;
@@ -27,10 +31,12 @@ import 'assembly_panel.dart';
 import 'command_line.dart';
 import 'command_menu.dart';
 import 'dim_style_dialog.dart';
+import 'document_tab.dart';
 import 'drawing_menu.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
+import 'open_session.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -46,9 +52,11 @@ import 'sketch_page.dart';
 import 'solid_model.dart';
 import 'solids_page.dart';
 import 'shx_fonts.dart';
+import 'show_in_folder.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
+import 'tab_widgets.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
@@ -60,15 +68,29 @@ const _compactWidth = 720.0;
 
 enum _OverwriteChoice { cancel, copy, overwrite }
 
+enum _TabAction {
+  showInFolder,
+  close,
+  closeOthers,
+  closeRight,
+  closeAll,
+  sortByName,
+}
+
 class ViewerPage extends StatefulWidget {
   const ViewerPage({
     super.key,
     required this.recents,
     this.language,
     this.startupFile,
+    this.session,
   });
 
   final RecentFiles recents;
+
+  /// The files of the last run, opened again, and where the open ones are
+  /// remembered. Null does neither.
+  final OpenSession? session;
 
   /// The UI language the File menu's Language submenu sets (hidden when
   /// null).
@@ -83,26 +105,51 @@ class ViewerPage extends StatefulWidget {
 
 class _ViewerPageState extends State<ViewerPage> {
   final _scaffold = GlobalKey<ScaffoldState>();
-  CadViewController? _controller;
-  String? _name;
+  late final _tabs = DocumentTabs<DocumentTab>()..addListener(_tabsChanged);
+  final _strip = DocumentTabStripController(
+    metrics: const DocumentTabStripMetrics(
+      height: 30,
+      maxTabWidth: 200,
+      closeHideWidth: 84,
+      buttonWidth: 30,
+    ),
+  );
 
-  /// Where the open drawing lives on disk (desktop/mobile), if anywhere.
-  String? _path;
+  /// The tab on screen, and what is in it.
+  DocumentTab? get _tab => _tabs.active;
+  CadViewController? get _controller => _tab?.controller;
+  String? get _name => _tab?.title;
+  SheetMetalModel? get _part => _tab?.part;
+  set _part(SheetMetalModel? part) => _tab?.part = part;
+  RecognizedPart? get _recognized => _tab?.recognized;
+  set _recognized(RecognizedPart? part) => _tab?.recognized = part;
+  SolidModel? get _solids => _tab?.solids;
+  set _solids(SolidModel? solids) => _tab?.solids = solids;
+  CadSceneController? get _scene => _tab?.scene;
 
-  /// The opened DXF, while it still holds more than the drawing read from
-  /// it, so that writing over it would lose something.
-  String? _lossyPath;
+  /// The tab that [_canvas] was last built for.
+  DocumentTab? _shown;
 
-  /// The opened DGN, when it can be saved as DGN, and what the user has
-  /// been told about writing over it.
-  String? _dgnPath;
-  String? _dgnWarned;
+  /// The drawing last on screen, which a PDF is imported into and new tabs
+  /// take their settings from.
+  DocumentTab? _lastDrawing;
 
-  /// Files of pictures imported from PDFs, by lower-case name, which have to
-  /// be saved with the drawing.
-  final _newImages = <String>{};
-  String? _error;
-  String? _loading;
+  /// Round the drawing on screen, to keep a picture of it.
+  final _canvas = GlobalKey();
+
+  /// Several tabs are being added, and only the last is to be shown.
+  bool _adding = false;
+
+  /// What went wrong with no tab open.
+  String? _pageError;
+  String? get _error => _tab == null ? _pageError : _tab!.error;
+  set _error(String? error) {
+    if (_tab case final tab?) {
+      tab.error = error;
+    } else {
+      _pageError = error;
+    }
+  }
 
   /// A PDF is being made.
   bool _makingPdf = false;
@@ -115,18 +162,13 @@ class _ViewerPageState extends State<ViewerPage> {
   final _saver = SafeSaver();
   final _fonts = ShxFonts();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
-  final _commandLine = GlobalKey<CommandLineState>();
+
+  /// Has the focus when no canvas can, for the shortcuts.
+  final _pageFocus = FocusNode(debugLabel: 'page', skipTraversal: true);
   final _drawingMenu = GlobalKey<CadContextMenuState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   final _clipboard = ValueNotifier<CadClipboard?>(null);
-
-  /// The sheet metal part and the solids last worked on, to come back to.
-  SheetMetalModel? _part;
-
-  /// The solid of another program that [_part] was recognized in.
-  RecognizedPart? _recognized;
-  SolidModel? _solids;
 
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
@@ -137,29 +179,92 @@ class _ViewerPageState extends State<ViewerPage> {
     super.initState();
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
-    final f = widget.startupFile;
-    if (f != null && f.isNotEmpty && !kIsWeb) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openPath(f));
+    _adding = true;
+    final session = widget.session;
+    for (final path in session?.paths ?? const <String>[]) {
+      _tabs.add(_fileTab(path), restored: true);
     }
+    final shown = _tabs.tabs.indexWhere((t) => t.path == session?.active);
+    if (shown >= 0) _tabs.activate(shown);
+    final f = widget.startupFile;
+    if (f != null && f.isNotEmpty && !kIsWeb) _addFiles([_fileTab(f)]);
+    _adding = false;
+    // Reading needs the page's strings.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _tabsChanged();
+    });
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     _removeUnloadGuard();
-    _assembly?.dispose();
-    _lastScene?.dispose();
-    _controller?.dispose();
+    _tabs
+      ..removeListener(_tabsChanged)
+      ..dispose();
+    _strip.dispose();
     _canvasFocus.dispose();
     _clipboard.dispose();
+    _pageFocus.dispose();
     _sheetTools.dispose();
     super.dispose();
   }
 
-  bool get _unsaved =>
-      (_controller?.session.dirty ?? false) ||
-      (_part?.dirty ?? false) ||
-      (_solids?.dirty ?? false);
+  bool get _unsaved => _tabs.tabs.any((t) => t.isDirty);
+
+  /// A tab was opened, closed, moved or shown.
+  void _tabsChanged() {
+    if (!mounted || _adding) return;
+    final tab = _tab;
+    if (_shown != tab) {
+      // The old one is still on screen.
+      _keepPreview();
+      _shown = tab;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
+    }
+    if (tab?.controller != null) _lastDrawing = tab;
+    setState(() {});
+    if (tab != null && tab.read != null && !tab.reading) _read(tab);
+    _remember();
+  }
+
+  void _remember() =>
+      widget.session?.save([for (final t in _tabs.tabs) ?t.path], _tab?.path);
+
+  /// Keeps what is on screen as the picture of its tab.
+  void _keepPreview() {
+    final tab = _shown;
+    if (tab == null || !_tabs.contains(tab)) return;
+    if (tab.controller == null && tab.pdf == null) return;
+    final box = (tab.pdf?.canvas ?? _canvas).currentContext?.findRenderObject();
+    if (box is! RenderRepaintBoundary || !box.hasSize || box.size.isEmpty) {
+      return;
+    }
+    var stale = false;
+    assert(() {
+      stale = box.debugNeedsPaint;
+      return true;
+    }());
+    if (stale) return;
+    tab.preview = box.toImageSync(
+      pixelRatio: (480 / box.size.longestSide).clamp(0.05, 1.0),
+    );
+  }
+
+  /// Gives the focus to what the tab on screen holds.
+  void _focusTab() {
+    if (!mounted) return;
+    (_controller == null ? _pageFocus : _canvasFocus).requestFocus();
+  }
+
+  /// The drawing to import a PDF into, if one is open.
+  DocumentTab? get _importTarget {
+    bool can(DocumentTab? t) =>
+        t != null && _tabs.contains(t) && (t.controller?.editable ?? false);
+    if (can(_tab?.importInto)) return _tab!.importInto;
+    if (can(_lastDrawing)) return _lastDrawing;
+    return _tabs.tabs.where(can).lastOrNull;
+  }
 
   /// Desktop: the window is closing or the app is quitting.
   Future<AppExitResponse> _exitRequested() async =>
@@ -177,19 +282,19 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Asks before dropping unsaved edits. True to go ahead. False when
   /// already asking: closing the window again doesn't stack dialogs.
-  Future<bool> _confirmDiscard({bool always = false}) async {
-    if (!_unsaved && !always) return true;
+  Future<bool> _confirmDiscard([List<DocumentTab>? losing]) async {
+    final dirty = losing ?? _tabs.tabs.where((t) => t.isDirty).toList();
+    if (dirty.isEmpty) return true;
     if (_confirming) return false;
     _confirming = true;
     try {
-      return await _askDiscard();
+      return await _askDiscard(dirty);
     } finally {
       _confirming = false;
     }
   }
 
-  Future<bool> _askDiscard() async {
-    final name = _name;
+  Future<bool> _askDiscard(List<DocumentTab> dirty) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) {
@@ -197,7 +302,9 @@ class _ViewerPageState extends State<ViewerPage> {
         return CadAlertDialog(
           title: Text(l.discardTitle),
           content: Text(
-            name == null ? l.discardBodyUntitled : l.discardBody(name),
+            dirty.length == 1
+                ? l.discardBody(dirty.single.title)
+                : l.discardMany(dirty.length),
           ),
           actions: [
             TextButton(
@@ -215,6 +322,224 @@ class _ViewerPageState extends State<ViewerPage> {
     return ok ?? false;
   }
 
+  /// Closes [tabs], asking once if any has unsaved edits.
+  Future<void> _closeTabs(List<DocumentTab> tabs) async {
+    if (tabs.isEmpty) return;
+    if (!await _confirmDiscard(tabs.where((t) => t.isDirty).toList())) return;
+    if (!mounted) return;
+    _strip.holdWidthForClose();
+    _tabs.remove(tabs);
+  }
+
+  Future<void> _closeTab() async {
+    if (_tab case final tab?) await _closeTabs([tab]);
+  }
+
+  /// Shows the tab [by] along, going round at the ends.
+  void _stepTab(int by) {
+    if (_tabs.length > 1) {
+      _tabs.activate((_tabs.activeIndex + by) % _tabs.length);
+    }
+  }
+
+  /// [onChanged] is called once something was done.
+  Future<void> _tabMenu(
+    DocumentTab tab,
+    Offset at, {
+    VoidCallback? onChanged,
+  }) async {
+    final l = _l;
+    final index = _tabs.indexOf(tab);
+    PopupMenuItem<_TabAction> item(
+      _TabAction action,
+      String label, {
+      bool enabled = true,
+    }) => PopupMenuItem(
+      value: action,
+      enabled: enabled,
+      height: _desktop ? 28 : kMinInteractiveDimension,
+      child: Text(label),
+    );
+    final action = await _menuAt<_TabAction>(context, at, [
+      if (_desktop && tab.path != null) ...[
+        item(_TabAction.showInFolder, l.showInFolder),
+        const PopupMenuDivider(),
+      ],
+      item(_TabAction.close, l.closeTab),
+      item(_TabAction.closeOthers, l.closeOtherTabs, enabled: _tabs.length > 1),
+      item(
+        _TabAction.closeRight,
+        l.closeTabsToRight,
+        enabled: index < _tabs.length - 1,
+      ),
+      item(_TabAction.closeAll, l.closeAllTabs),
+      const PopupMenuDivider(),
+      item(_TabAction.sortByName, l.sortTabsByName, enabled: _tabs.length > 1),
+    ]);
+    if (action == null || !mounted || !_tabs.contains(tab)) return;
+    switch (action) {
+      case _TabAction.showInFolder:
+        if (!await showInFolder(tab.path!) && mounted) {
+          _tell([_l.couldNotShowInFolder]);
+        }
+      case _TabAction.close:
+        await _closeTabs([tab]);
+      case _TabAction.closeOthers:
+        await _closeTabs(_tabs.tabs.where((t) => t != tab).toList());
+      case _TabAction.closeRight:
+        await _closeTabs(_tabs.tabs.sublist(_tabs.indexOf(tab) + 1));
+      case _TabAction.closeAll:
+        await _closeTabs(_tabs.tabs);
+      case _TabAction.sortByName:
+        _tabs.sortByName();
+    }
+    onChanged?.call();
+  }
+
+  /// All tabs with a picture of each: a dialog, or a sheet on phones.
+  Future<void> _showTabs({required bool compact}) async {
+    _keepPreview();
+    Widget overview(BuildContext context, StateSetter refresh) {
+      void changed() {
+        if (!context.mounted) return;
+        refresh(() {});
+        if (_tabs.isEmpty) Navigator.pop(context);
+      }
+
+      void show(int index) {
+        Navigator.pop(context);
+        _tabs.activate(index);
+      }
+
+      // It goes with the last tab.
+      if (_tabs.isEmpty) return const SizedBox.shrink();
+      final labels = tabLabels(context);
+      return DocumentTabsOverview<DocumentTab>(
+        tabs: _tabs.tabs,
+        activeIndex: _tabs.activeIndex,
+        titleOf: (t) => t.title,
+        labels: labels,
+        headerTopPadding: compact ? 0 : 12,
+        // On a phone this would bring up the keyboard.
+        autofocusSearch: !compact,
+        onOpen: () {
+          Navigator.pop(context);
+          _pick();
+        },
+        onActivate: show,
+        shareLabel: _l.saveCopies,
+        shareIcon: Icons.save_alt,
+        // Phones have no folder to put them in.
+        onShare: _desktop ? _saveCopies : null,
+        onCloseTabs: (tabs) async {
+          await _closeTabs(tabs);
+          changed();
+        },
+        tileBuilder: (context, index, selection) {
+          final tab = _tabs[index];
+          return DocumentTabTile(
+            key: ObjectKey(tab),
+            title: tab.title,
+            preview: TabPreview(tab: tab),
+            isDirty: tab.isDirty,
+            selected: index == _tabs.activeIndex,
+            selection: selection,
+            labels: labels,
+            hidePdfExtension: false,
+            onTap: () => show(index),
+            onClose: () async {
+              await _closeTabs([tab]);
+              changed();
+            },
+            onContextMenu: (at) => _tabMenu(tab, at, onChanged: changed),
+          );
+        },
+      );
+    }
+
+    if (compact) {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+          top: false,
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.72,
+            child: StatefulBuilder(builder: overview),
+          ),
+        ),
+      );
+    } else {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          child: SizedBox(
+            width: 840,
+            height: 640,
+            child: StatefulBuilder(builder: overview),
+          ),
+        ),
+      );
+    }
+    _focusTab();
+  }
+
+  /// Saves a copy of each of [tabs] in a folder: files that are as they were
+  /// opened just so, changed drawings as Save as would.
+  Future<void> _saveCopies(List<DocumentTab> tabs) async {
+    var name = '';
+    try {
+      final folder = await getDirectoryPath();
+      if (folder == null) return;
+      final taken = <String>{};
+      for (final tab in tabs) {
+        final c = tab.controller;
+        final path = tab.path;
+        final asIs = !tab.isDirty && path != null;
+        final extension = c == null || asIs
+            ? null
+            : canEncodeDgn(c.drawing)
+            ? 'dgn'
+            : 'dxf';
+        name = extension == null
+            ? tab.title
+            : '${baseNameWithoutExtension(tab.title)}.$extension';
+        final Uint8List bytes;
+        if (asIs) {
+          bytes = await File(path).readAsBytes();
+        } else if (c != null) {
+          bytes = extension == 'dgn'
+              ? _encodeDgn(c).bytes
+              : encodeDxf(c.drawing);
+        } else if (tab.pdf?.bytes ?? await tab.read?.call() case final b?) {
+          bytes = b;
+        } else {
+          continue;
+        }
+        // Never over what is there, which may be the original.
+        final dot = name.lastIndexOf('.');
+        final stem = dot > 0 ? name.substring(0, dot) : name;
+        final end = dot > 0 ? name.substring(dot) : '';
+        var to = '$folder/$name';
+        for (
+          var i = 2;
+          taken.contains(to.toLowerCase()) || File(to).existsSync();
+          i++
+        ) {
+          to = '$folder/$stem-$i$end';
+        }
+        taken.add(to.toLowerCase());
+        await _saver.write(to, bytes);
+        if (extension == 'dxf') await _saveNewImages(tab, to);
+      }
+      if (mounted) _tell([_l.saved(baseName(folder))]);
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+    }
+  }
+
   static String _list(Map<String, int> counts) =>
       [for (final e in counts.entries) '${e.key} ×${e.value}'].join(', ');
 
@@ -222,7 +547,7 @@ class _ViewerPageState extends State<ViewerPage> {
   List<String> _dxfLosses(CadDrawing d) => [
     if (d.omitted.isNotEmpty) _l.overwriteOmitted(_list(d.omitted)),
     if (d.simplified.isNotEmpty) _l.overwriteSimplified(_list(d.simplified)),
-    if (_damaged(d)) _l.overwriteUnreadable,
+    if (DocumentTab.damaged(d)) _l.overwriteUnreadable,
   ];
 
   /// What a DGN doesn't hold as it was drawn. The original's own content
@@ -267,9 +592,6 @@ class _ViewerPageState extends State<ViewerPage> {
     return choice ?? _OverwriteChoice.cancel;
   }
 
-  static bool _damaged(CadDrawing d) =>
-      d.diagnostics.any((x) => x.level != CadDiagnosticLevel.info);
-
   static bool _sameFile(String a, String b) {
     if (a == b) return true;
     try {
@@ -279,44 +601,13 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  void _setController(CadViewController next, String name, {String? path}) {
-    final old = _controller;
-    _closeScene();
-    final scene = _lastScene;
-    _lastScene = null;
-    if (scene != null) {
-      // Its view lets go of it first.
-      WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
-    }
-    final d = next.drawing;
-    final lossy =
-        d.format == CadFormat.dxf &&
-        (d.omitted.isNotEmpty || d.simplified.isNotEmpty || _damaged(d));
-    setState(() {
-      _controller = next;
-      _name = name;
-      _path = path;
-      _lossyPath = lossy ? path : null;
-      _dgnPath = canEncodeDgn(d) ? path : null;
-      _dgnWarned = null;
-      _newImages.clear();
-      _part = null;
-      _recognized = null;
-      _solids = null;
-    });
-    old?.dispose();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _canvasFocus.requestFocus(),
-    );
-  }
-
   AppLocalizations get _l => appL10n(context);
 
   /// A controller for [d] speaking the UI language.
   CadViewController _controllerFor(CadDrawing d) =>
       CadViewController(
           d,
-          darkBackground: _controller?.darkBackground ?? true,
+          darkBackground: _lastDrawing?.controller?.darkBackground ?? true,
           strings: cadL10n(context),
         )
         ..clipboard = _clipboard
@@ -380,14 +671,8 @@ class _ViewerPageState extends State<ViewerPage> {
             name: _editAttributes,
           for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
         })
-        ..copyAidsFrom(_controller);
-
-  /// Model space turned in space, while that is shown over the plan.
-  CadSceneController? _scene;
-
-  /// The last one of this drawing, to be turned again without gathering
-  /// everything again.
-  CadSceneController? _lastScene;
+        ..showLineweights = _lastDrawing?.controller?.showLineweights ?? true
+        ..copyAidsFrom(_lastDrawing?.controller);
 
   /// What is only done in the plan: picking points, measuring, finding text,
   /// and anything on a sheet or in a block.
@@ -399,11 +684,12 @@ class _ViewerPageState extends State<ViewerPage> {
   CadSceneController? _turnPlan() {
     final c = _controller;
     if (c == null || _scene != null || _needsPlan(c)) return _scene;
-    final scene = _lastScene ??= CadSceneController(c);
+    final tab = _tab!;
+    final scene = tab.lastScene ??= CadSceneController(c);
     scene.lookAsPlan();
     if (c.command == null) c.tool = c.defaultTool;
     setState(() {
-      _scene = scene;
+      tab.scene = scene;
     });
     c.addListener(_leaveScene);
     _focusCanvas();
@@ -442,7 +728,8 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// For putting parts together, while the panel for that is open.
-  AssemblyModel? _assembly;
+  AssemblyModel? get _assembly => _tab?.assembly;
+  set _assembly(AssemblyModel? model) => _tab?.assembly = model;
 
   /// Opens the panel, turning the plan first if need be.
   AssemblyModel? _openAssembly([AssemblyMode? mode]) {
@@ -544,7 +831,7 @@ class _ViewerPageState extends State<ViewerPage> {
     scene.drawing
       ..removeListener(_leaveScene)
       ..lens = null;
-    setState(() => _scene = null);
+    setState(() => _tab!.scene = null);
     if (scene.drawing.space is CadModelSpace) scene.showInPlan();
     _focusCanvas();
   }
@@ -667,7 +954,7 @@ class _ViewerPageState extends State<ViewerPage> {
       tool = null;
       // One the drawing has is safe there.
       if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
-        if (!await _confirmDiscard(always: true)) return;
+        if (!await _confirmDiscard([_tab!])) return;
         if (!mounted || _controller != c) return;
       }
       _part = null;
@@ -705,7 +992,7 @@ class _ViewerPageState extends State<ViewerPage> {
         return;
       }
       if (_part?.dirty ?? false) {
-        if (!await _confirmDiscard(always: true)) return;
+        if (!await _confirmDiscard([_tab!])) return;
         if (!mounted || _controller != c) return;
       }
       _part = next;
@@ -721,7 +1008,7 @@ class _ViewerPageState extends State<ViewerPage> {
     final c = _controller;
     if (c == null) return;
     if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
-      if (!await _confirmDiscard(always: true)) return;
+      if (!await _confirmDiscard([_tab!])) return;
       if (!mounted || _controller != c) return;
     }
     final drawn = await _sketchPart(c.drawing.units);
@@ -921,15 +1208,24 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Starts an empty drawing (millimetres, layer 0).
-  Future<void> _newDrawing() async {
-    if (!await _confirmDiscard()) return;
-    if (!mounted) return;
+  void _newDrawing() {
     final d = CadDrawing(
       units: CadUnits.millimeters,
       layers: {'0': const CadLayer('0')},
     );
-    _setController(_controllerFor(d), _l.untitled);
-    setState(() => _error = null);
+    _pageError = null;
+    _strip.clearHold();
+    _tabs.add(DocumentTab.drawing(_untitled(), _controllerFor(d)));
+  }
+
+  /// A name no open drawing has.
+  String _untitled() {
+    final titles = {for (final t in _tabs.tabs) t.title};
+    var name = _l.untitled;
+    for (var i = 2; titles.contains(name); i++) {
+      name = '${_l.untitled} $i';
+    }
+    return name;
   }
 
   void _focusCanvas() => _canvasFocus.requestFocus();
@@ -938,7 +1234,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// field: a list or a button in a panel keeps the focus once it is used.
   KeyEventResult _onPageKey(FocusNode node, KeyEvent e) {
     final keys = HardwareKeyboard.instance;
-    final line = _commandLine.currentState;
+    final line = _tab?.commandLine.currentState;
     if (e is! KeyDownEvent ||
         line == null ||
         _canvasFocus.hasPrimaryFocus ||
@@ -975,14 +1271,14 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Saves over the open file when it is on disk in a format that can be
   /// written, else asks where.
   Future<void> _save() async {
-    final c = _controller;
-    final path = _path;
-    if (c == null) return;
+    final tab = _tab;
+    final path = tab?.path;
+    if (tab?.controller == null) return;
     final lower = path?.toLowerCase() ?? '';
     if (path != null &&
         _desktop &&
         (lower.endsWith('.dxf') || lower.endsWith('.dgn') && _savesDgn)) {
-      await _writeTo(path);
+      await _writeTo(tab!, path);
     } else {
       await _saveAs();
     }
@@ -994,8 +1290,9 @@ class _ViewerPageState extends State<ViewerPage> {
   /// one, DGN, choosing where: a save dialog on desktop, a download on the
   /// web, the share sheet on phones. [suggested] is the file name to offer.
   Future<void> _saveCopy(String extension, [String? suggested]) async {
-    final c = _controller;
-    if (c == null) return;
+    final tab = _tab;
+    final c = tab?.controller;
+    if (tab == null || c == null) return;
     final dgn = extension == 'dgn';
     final name = suggested ?? _nameAs(extension);
     try {
@@ -1005,12 +1302,12 @@ class _ViewerPageState extends State<ViewerPage> {
         final bytes = save?.bytes ?? encodeDxf(c.drawing);
         if (await _handOver(bytes, name, 'image/vnd.$extension')) {
           _saved(
-            c,
+            tab,
             revision,
             name,
             null,
             dgn: save,
-            lostImages: dgn ? const [] : await _saveNewImages(c, null),
+            lostImages: dgn ? const [] : await _saveNewImages(tab, null),
           );
         }
         return;
@@ -1029,7 +1326,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (!path.toLowerCase().endsWith('.$extension')) {
         path = '$path.$extension';
       }
-      await _writeTo(path);
+      await _writeTo(tab, path);
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
@@ -1095,6 +1392,8 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Asks for sheets and paper, then shows a preview to print from.
   Future<void> _print() async {
+    final tab = _tab;
+    if (tab?.pdf != null) return _printPdf(tab!);
     final c = _controller;
     if (c == null || _makingPdf) return;
     final choices = await askPdfChoices(context, c, printing: true);
@@ -1158,24 +1457,24 @@ class _ViewerPageState extends State<ViewerPage> {
   );
 
   /// Writes the drawing in the format of [path]'s extension.
-  Future<void> _writeTo(String path) async {
-    final c = _controller;
+  Future<void> _writeTo(DocumentTab tab, String path) async {
+    final c = tab.controller;
     if (c == null) return;
     final name = baseName(path);
     final dgn = path.toLowerCase().endsWith('.dgn');
     try {
       final revision = c.session.revision;
       final save = dgn ? _encodeDgn(c) : null;
-      final original = dgn ? _dgnPath : _lossyPath;
+      final original = dgn ? tab.dgnPath : tab.lossyPath;
       final replacing = original != null && _sameFile(path, original);
       final losses = save == null ? _dxfLosses(c.drawing) : _dgnLosses(save);
       final warning = losses.join('\n');
-      if (replacing && !(dgn && _dgnWarned == warning)) {
+      if (replacing && !(dgn && tab.dgnWarned == warning)) {
         final choice = await _confirmOverwrite(name, [
           ...losses,
-          if (dgn && _dgnWarned == null) _l.dgnCheckFile,
+          if (dgn && tab.dgnWarned == null) _l.dgnCheckFile,
         ]);
-        if (!mounted || _controller != c) return;
+        if (!mounted || !_tabs.contains(tab)) return;
         switch (choice) {
           case _OverwriteChoice.cancel:
             return;
@@ -1187,45 +1486,49 @@ class _ViewerPageState extends State<ViewerPage> {
         }
       }
       await _saver.write(path, save?.bytes ?? encodeDxf(c.drawing));
-      if (replacing && _controller == c) {
+      if (replacing) {
         if (dgn) {
-          _dgnWarned = warning;
+          tab.dgnWarned = warning;
         } else {
-          _lossyPath = null;
+          tab.lossyPath = null;
         }
       }
       _saved(
-        c,
+        tab,
         revision,
         name,
         path,
         dgn: save,
-        lostImages: dgn ? const [] : await _saveNewImages(c, path),
+        lostImages: dgn ? const [] : await _saveNewImages(tab, path),
       );
       widget.recents.add(path);
     } catch (e) {
-      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+      if (mounted) setState(() => tab.error = _l.couldNotSave(name, '$e'));
     }
   }
 
-  /// [c]'s drawing was written as it stood at [revision]. Since then it may
-  /// have been edited, or another drawing opened. It still counts as
+  /// [tab]'s drawing was written as it stood at [revision]. Since then it may
+  /// have been edited, or closed. It still counts as
   /// changed when [dgn] couldn't hold all of the changes.
   void _saved(
-    CadViewController c,
+    DocumentTab tab,
     int revision,
     String name,
     String? path, {
     DgnSave? dgn,
     List<String> lostImages = const [],
   }) {
-    if (dgn == null || dgn.unsaved.isEmpty) c.session.markSaved(revision);
     if (!mounted) return;
-    if (_controller == c) {
+    if (_tabs.contains(tab)) {
+      if (dgn == null || dgn.unsaved.isEmpty) {
+        tab.controller!.session.markSaved(revision);
+      }
       setState(() {
-        _name = name;
-        _path = path ?? _path;
+        tab
+          ..title = name
+          ..path = path ?? tab.path;
       });
+      _remember();
     }
     _tell([
       _l.saved(name),
@@ -1336,8 +1639,6 @@ class _ViewerPageState extends State<ViewerPage> {
   });
 
   Future<void> _pick() async {
-    if (!await _confirmDiscard()) return;
-    if (!mounted) return;
     const extensions = ['dwg', 'dxf', 'dgn', 'pdf'];
     final group = XTypeGroup(
       label: _l.drawingsFileType,
@@ -1349,20 +1650,58 @@ class _ViewerPageState extends State<ViewerPage> {
       ],
       uniformTypeIdentifiers: const ['public.data'],
     );
-    final XFile? file;
+    final List<XFile> files;
     try {
-      file = await openFile(acceptedTypeGroups: [group]);
+      files = await openFiles(acceptedTypeGroups: [group]);
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
       return;
     }
-    if (file == null) return;
-    await _finishSave(file.path);
-    await _load(
-      file.name,
-      await file.readAsBytes(),
-      path: kIsWeb ? null : file.path,
-    );
+    if (mounted) _addFiles([for (final f in files) _pickedTab(f)]);
+  }
+
+  DocumentTab _pickedTab(XFile f) => kIsWeb
+      ? DocumentTab.file(f.name, read: f.readAsBytes)
+      : DocumentTab.file(
+          f.name,
+          path: f.path,
+          read: () async {
+            await _finishSave(f.path);
+            return f.readAsBytes();
+          },
+        );
+
+  DocumentTab _fileTab(String path) => DocumentTab.file(
+    baseName(path),
+    path: path,
+    read: () async {
+      await _finishSave(path);
+      return File(path).readAsBytes();
+    },
+  );
+
+  /// Opens each of [files] in a tab, or shows the one it is open in already,
+  /// and ends at the last. The others are read when they are first shown.
+  void _addFiles(List<DocumentTab> files) {
+    if (files.isEmpty) return;
+    final opener = _tab;
+    final held = _adding;
+    _adding = true;
+    _pageError = null;
+    _strip.clearHold();
+    for (final tab in files) {
+      final open = tab.path == null
+          ? null
+          : _tabs.tabs.where((t) => _sameFile(t.path ?? '', tab.path!));
+      if (open?.firstOrNull case final there?) {
+        there.importInto = tab.importInto ?? there.importInto;
+        _tabs.focusOpened(there);
+      } else {
+        _tabs.add(tab..opener = opener);
+      }
+    }
+    _adding = held;
+    if (!held) _tabsChanged();
   }
 
   /// Before [path] is read: completes a save of it that was cut short.
@@ -1370,118 +1709,123 @@ class _ViewerPageState extends State<ViewerPage> {
     if (_desktop) await _saver.finishInterrupted(path);
   }
 
-  Future<void> _openPath(String path) async {
-    try {
-      await _finishSave(path);
-      final bytes = await File(path).readAsBytes();
-      await _load(baseName(path), bytes, path: path);
-    } catch (e) {
-      widget.recents.remove(path);
-      if (mounted) {
-        setState(() => _error = _l.couldNotReadMoved(baseName(path)));
-      }
-    }
-  }
+  void _openPath(String path) => _addFiles([_fileTab(path)]);
 
-  Future<void> _load(String name, Uint8List bytes, {String? path}) async {
-    setState(() {
-      _loading = name;
-      _error = null;
-    });
+  /// Reads the file of [tab], which is on screen for the first time.
+  Future<void> _read(DocumentTab tab) async {
+    final name = tab.title, path = tab.path;
+    setState(() => tab.reading = true);
+    final Uint8List bytes;
     try {
-      if (isPdf(bytes)) {
-        await _showPdf(name, bytes, path: path);
-        return;
-      }
-      final drawing = await openCadDrawing(
-        bytes,
-        loadReference: await _fonts.loader(
-          path == null || kIsWeb ? null : siblingReader(path),
-        ),
-      );
-      if (!mounted) return;
-      final old = _controller;
-      final errors = drawing.diagnostics
-          .where((d) => d.level == CadDiagnosticLevel.error)
-          .length;
-      _setController(
-        _controllerFor(drawing)..showLineweights = old?.showLineweights ?? true,
-        name,
-        path: path,
-      );
-      setState(() {
-        _error = errors == 0 ? null : _l.partsUnreadable(errors);
-      });
-      if (path != null) widget.recents.add(path);
-    } on CadOpenException catch (e) {
-      if (mounted) {
-        setState(
-          () => _error = _l.openFailed(
-            name,
-            e.notCad ? _l.notADrawing : e.message,
-          ),
-        );
-      }
+      bytes = await tab.read!();
     } catch (e) {
-      if (mounted) setState(() => _error = _l.couldNotRead(name, '$e'));
-    } finally {
-      if (mounted) setState(() => _loading = null);
-    }
-  }
-
-  /// Shows a PDF over the drawing, which stays open, and imports from it if
-  /// asked to: into that drawing first when [intoOpen].
-  Future<void> _showPdf(
-    String name,
-    Uint8List bytes, {
-    String? path,
-    bool intoOpen = false,
-  }) async {
-    final PdfDocument document;
-    try {
-      document = PdfDocument.open(bytes);
-      if (document.pageCount == 0) throw const FormatException('no pages');
-    } on CosPasswordException {
-      setState(() {
-        _loading = null;
-        _error = _l.pdfNeedsPassword(name);
-      });
+      if (path != null) widget.recents.remove(path);
+      if (mounted) _notOpened(tab, _l.couldNotReadMoved(name));
       return;
     }
+    try {
+      if (isPdf(bytes)) {
+        final document = PdfDocument.open(bytes);
+        if (document.pageCount == 0) throw const FormatException('no pages');
+        if (!mounted || !_tabs.contains(tab)) return;
+        tab.pdf = OpenPdf(document, bytes);
+      } else {
+        final drawing = await openCadDrawing(
+          bytes,
+          loadReference: await _fonts.loader(
+            path == null || kIsWeb ? null : siblingReader(path),
+          ),
+        );
+        if (!mounted || !_tabs.contains(tab)) return;
+        final errors = drawing.diagnostics
+            .where((d) => d.level == CadDiagnosticLevel.error)
+            .length;
+        tab.fill(_controllerFor(drawing));
+        if (errors > 0) tab.error = _l.partsUnreadable(errors);
+      }
+    } on CosPasswordException {
+      if (mounted) _notOpened(tab, _l.pdfNeedsPassword(name));
+      return;
+    } on CadOpenException catch (e) {
+      if (mounted) {
+        _notOpened(
+          tab,
+          _l.openFailed(name, e.notCad ? _l.notADrawing : e.message),
+        );
+      }
+      return;
+    } catch (e) {
+      if (mounted) _notOpened(tab, _l.couldNotRead(name, '$e'));
+      return;
+    }
+    tab
+      ..read = null
+      ..reading = false
+      ..opener = null;
     if (path != null) widget.recents.add(path);
-    final c = _controller;
-    // The spinner would go on behind the page.
-    setState(() => _loading = null);
-    final choices = await Navigator.of(context).push(
-      MaterialPageRoute<PdfImportChoices>(
-        builder: (context) => PdfPageView(
-          document: document,
-          bytes: bytes,
-          name: name,
-          id: path,
-          openDrawing: c != null && c.editable ? _name ?? _l.drawing : null,
-          intoOpen: intoOpen,
-        ),
-      ),
+    if (tab == _tab) {
+      if (tab.controller != null) _lastDrawing = tab;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
+    }
+    setState(() {});
+  }
+
+  /// Takes away the tab of a file that couldn't be opened and says why where
+  /// it was opened from.
+  void _notOpened(DocumentTab tab, String why) {
+    if (!_tabs.contains(tab)) return;
+    final opener = tab.opener;
+    final shown = tab == _tab;
+    _adding = true;
+    _tabs.remove([tab]);
+    if (shown && opener != null && _tabs.contains(opener)) {
+      _tabs.activate(_tabs.indexOf(opener));
+    }
+    _adding = false;
+    _error = why;
+    _tabsChanged();
+  }
+
+  /// Asks what to import from the PDF on screen, and does.
+  Future<void> _importShownPdf() async {
+    final tab = _tab;
+    final pdf = tab?.pdf;
+    if (tab == null || pdf == null || tab.loading != null) return;
+    final target = _importTarget;
+    final choices = await askPdfImport(
+      context,
+      document: pdf.document,
+      page: pdf.viewer.currentPage,
+      openDrawing: target?.title,
+      intoOpen: target != null && target == tab.importInto,
     );
-    if (!mounted) return;
-    if (choices != null) {
-      await _importPdf(name, bytes, choices);
-    } else {
-      _focusCanvas();
+    if (choices == null || !mounted) return;
+    await _importPdf(tab, choices.intoOpen ? target : null, choices);
+  }
+
+  Future<void> _printPdf(DocumentTab tab) async {
+    final pdf = tab.pdf!;
+    try {
+      await printPdfWithPreview(
+        context,
+        document: pdf.document,
+        title: tab.title,
+        currentPage: pdf.viewer.currentPage,
+      );
+    } catch (e) {
+      if (mounted) setState(() => tab.error = _l.couldNotPrint('$e'));
     }
   }
 
-  /// Adds what [choices] ask for of a PDF to the open drawing, right of all
-  /// it has, or to a new one.
+  /// Adds what [choices] ask for of the PDF in [tab] to the drawing in
+  /// [into], right of all it has, or to a new one.
   Future<void> _importPdf(
-    String name,
-    Uint8List bytes,
+    DocumentTab tab,
+    DocumentTab? into,
     PdfImportChoices choices,
   ) async {
-    final open = choices.intoOpen ? _controller : null;
-    if (open == null && !await _confirmDiscard()) return;
-    if (!mounted) return;
+    final name = tab.title, bytes = tab.pdf!.bytes;
+    final open = into?.controller;
     final units = open?.drawing.units ?? CadUnits.millimeters;
     final stem = baseNameWithoutExtension(name);
     final plain = stem.replaceAll(
@@ -1498,37 +1842,46 @@ class _ViewerPageState extends State<ViewerPage> {
       prefix = '$plain($i)';
     }
     setState(() {
-      _loading = name;
-      _error = null;
+      tab
+        ..loading = name
+        ..error = null;
     });
     final CadDrawing read;
     try {
       await WidgetsBinding.instance.endOfFrame;
       read = await readPdf(bytes, choices, units: units, prefix: prefix);
     } catch (e) {
-      if (mounted) setState(() => _error = _l.couldNotRead(name, '$e'));
+      if (mounted) setState(() => tab.error = _l.couldNotRead(name, '$e'));
       return;
     } finally {
-      if (mounted) setState(() => _loading = null);
+      if (mounted) setState(() => tab.loading = null);
     }
-    if (!mounted || (open != null && _controller != open)) return;
+    if (!mounted || (into != null && !_tabs.contains(into))) return;
     final failed = read.diagnostics
         .where((d) => d.level == CadDiagnosticLevel.error)
         .length;
-    if (failed > 0) setState(() => _error = _l.partsUnreadable(failed));
+    final error = failed > 0 ? _l.partsUnreadable(failed) : null;
     final entities = read.modelSpace;
     if (entities.isEmpty) {
+      setState(() => tab.error = error);
       _tell([_l.importPdfNothing(name)]);
       return;
     }
-    if (open == null) {
+    final DocumentTab target;
+    if (into == null) {
       final d = CadDrawing(units: units, layers: {'0': const CadLayer('0')});
-      _setController(_controllerFor(d)..showLineweights = true, stem);
+      target = DocumentTab.drawing(stem, _controllerFor(d));
+      _strip.clearHold();
+      _tabs.add(target);
+    } else {
+      target = into;
+      _tabs.activate(_tabs.indexOf(into));
     }
-    final c = _controller!;
+    target.error = error;
+    final c = target.controller!;
     final used = c.displayList.bounds;
     c.addImages(read.images);
-    _newImages.addAll(read.images.keys);
+    target.newImages.addAll(read.images.keys);
     c.paste(
       CadClipboard(read, entities),
       open == null || used.isEmpty
@@ -1539,7 +1892,6 @@ class _ViewerPageState extends State<ViewerPage> {
     // Added ones stay selected, to move them where they belong.
     if (open == null) c.clearSelection();
     c.zoomExtents();
-    _focusCanvas();
     _tell([
       _l.importPdfDone(entities.length, name),
       if (entities.every((e) => e is CadImage)) _l.importPdfOnlyPictures,
@@ -1549,6 +1901,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Picks a PDF to import from into the open drawing.
   Future<void> _pickPdf() async {
+    final into = _controller == null ? null : _tab;
     final XFile? file;
     final name = _l.pdfFileType;
     try {
@@ -1565,35 +1918,23 @@ class _ViewerPageState extends State<ViewerPage> {
       if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
       return;
     }
-    if (file == null) return;
-    try {
-      final bytes = await file.readAsBytes();
-      if (!mounted) return;
-      setState(() => _error = null);
-      await _showPdf(
-        file.name,
-        bytes,
-        path: kIsWeb ? null : file.path,
-        intoOpen: true,
-      );
-    } catch (e) {
-      if (mounted) setState(() => _error = _l.couldNotRead(file!.name, '$e'));
-    }
+    if (file == null || !mounted) return;
+    _addFiles([_pickedTab(file)..importInto = into]);
   }
 
   /// Writes the pictures imported from PDFs beside a DXF at [path], which
   /// only names them. Returns the names of those that couldn't be.
-  Future<List<String>> _saveNewImages(CadViewController c, String? path) async {
-    if (_newImages.isEmpty) return const [];
+  Future<List<String>> _saveNewImages(DocumentTab tab, String? path) async {
+    if (tab.newImages.isEmpty) return const [];
     final failed = <String>[];
-    final d = c.drawing;
+    final d = tab.controller!.drawing;
     for (final image in [
       ...d.modelSpace,
       for (final b in d.blocks.values) ...b.entities,
     ].whereType<CadImage>()) {
       final file = image.path, key = file.toLowerCase();
       final bytes = d.images[key];
-      if (bytes == null || !_newImages.contains(key)) continue;
+      if (bytes == null || !tab.newImages.contains(key)) continue;
       if (failed.contains(file)) continue;
       if (path == null) {
         failed.add(file);
@@ -1638,26 +1979,14 @@ class _ViewerPageState extends State<ViewerPage> {
     final count = await _fonts.add(files);
     final find = await _fonts.loader();
     if (!mounted) return;
-    _controller?.addFonts(find);
+    for (final t in _tabs.tabs) {
+      t.controller?.addFonts(find);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(count == 0 ? _l.noShxFonts : _l.shxFontsAdded(count)),
       ),
     );
-  }
-
-  Future<void> _close() async {
-    if (!await _confirmDiscard()) return;
-    final old = _controller;
-    setState(() {
-      _controller = null;
-      _name = null;
-      _error = null;
-      _part = null;
-      _recognized = null;
-      _solids = null;
-    });
-    old?.dispose();
   }
 
   void _toggleLayers(bool compact) {
@@ -1675,7 +2004,10 @@ class _ViewerPageState extends State<ViewerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = _controller;
+    final tab = _tab;
+    final c = tab?.controller;
+    final loading =
+        tab?.loading ?? (tab?.isPlaceholder ?? false ? tab!.title : null);
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < _compactWidth;
     final theme = Theme.of(context);
@@ -1688,7 +2020,7 @@ class _ViewerPageState extends State<ViewerPage> {
     // Typing goes to the command line.
     bool Function(KeyEvent)? keys;
     if (!compact) {
-      keys = (e) => _commandLine.currentState?.handleKey(e) ?? false;
+      keys = (e) => _tab?.commandLine.currentState?.handleKey(e) ?? false;
     }
 
     Widget body = Stack(
@@ -1697,155 +2029,214 @@ class _ViewerPageState extends State<ViewerPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: c == null
-                  ? StartView(
-                      onOpen: _pick,
-                      onNew: _newDrawing,
-                      onOpenRecent: _openPath,
-                      recents: widget.recents,
-                    )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!compact && c.editable) ...[
-                          SizedBox(
-                            width: sizes.palette,
-                            child: ToolPalette(
-                              controller: c,
-                              onUsed: _focusCanvas,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // PDFs stay built while another tab shows, so that they
+                  // are where they were left.
+                  for (final t in _tabs.tabs)
+                    if (t.pdf case final pdf?)
+                      Offstage(
+                        key: ObjectKey(t),
+                        offstage: t != tab,
+                        child: TickerMode(
+                          enabled: t == tab,
+                          child: ExcludeFocus(
+                            excluding: t != tab,
+                            child: RepaintBoundary(
+                              key: pdf.canvas,
+                              child: PdfReader(
+                                bytes: pdf.bytes,
+                                documentId: t.path,
+                                controller: pdf.viewer,
+                                // What is typed in a form couldn't be saved
+                                // here.
+                                features: const PdfReaderFeatures(
+                                  fillForms: false,
+                                ),
+                              ),
                             ),
                           ),
-                          const VerticalDivider(width: 1),
-                        ],
-                        Expanded(
-                          child: Column(
-                            children: [
-                              if (!compact && c.editable)
-                                ValueListenableBuilder(
-                                  valueListenable: _sheetTools,
-                                  builder: (context, shown, _) => shown
-                                      ? SheetToolbar(onTool: _sheetTool)
-                                      : const SizedBox.shrink(),
-                                ),
-                              Expanded(
-                                child: AssemblyBeside(
-                                  model: _assembly,
-                                  onClose: _closeAssembly,
-                                  view: Stack(
+                        ),
+                      ),
+                  if (tab?.pdf == null)
+                    KeyedSubtree(
+                      key: const ValueKey('drawing'),
+                      child: tab == null
+                          ? StartView(
+                              onOpen: _pick,
+                              onNew: _newDrawing,
+                              onOpenRecent: _openPath,
+                              recents: widget.recents,
+                            )
+                          : c == null
+                          ? const SizedBox.expand()
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!compact && c.editable) ...[
+                                  SizedBox(
+                                    width: sizes.palette,
+                                    child: ToolPalette(
+                                      controller: c,
+                                      onUsed: _focusCanvas,
+                                    ),
+                                  ),
+                                  const VerticalDivider(width: 1),
+                                ],
+                                Expanded(
+                                  child: Column(
                                     children: [
-                                      if (_scene case final scene?)
-                                        Positioned.fill(
-                                          child: CadSceneView(
-                                            controller: scene,
-                                            autofocus: false,
-                                            keyInterceptor: keys,
-                                            onReady: () => _sceneShown(scene),
-                                            onTurned: _turned,
-                                            onContextMenu: _contextMenu,
-                                          ),
+                                      if (!compact && c.editable)
+                                        ValueListenableBuilder(
+                                          valueListenable: _sheetTools,
+                                          builder: (context, shown, _) => shown
+                                              ? SheetToolbar(onTool: _sheetTool)
+                                              : const SizedBox.shrink(),
                                         ),
-                                      // On top, clear once the turned view
-                                      // has a picture: it takes the pointer
-                                      // for both.
-                                      Positioned.fill(
-                                        child: ListenableBuilder(
-                                          listenable: Listenable.merge([
-                                            _scene,
-                                          ]),
-                                          builder: (context, child) =>
-                                              IgnorePointer(
-                                                ignoring: _scene?.tool != null,
-                                                child: child,
-                                              ),
-                                          child: CadOrbitArea(
-                                            turn: _turnPlan,
-                                            onTurned: _turned,
-                                            child: CadView(
-                                              controller: c,
-                                              turnable: true,
-                                              onTurned: _turned,
-                                              focusNode: _canvasFocus,
-                                              keyInterceptor: keys,
-                                              onContextMenu: _contextMenu,
-                                              onCommandMenu: _commandMenu,
-                                              onSnapMenu: _snapMenu,
-                                              onEntityDoubleTap: _doubleTap,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      PositionedDirectional(
-                                        top: 8,
-                                        start: 8,
-                                        end: 8,
-                                        child: ListenableBuilder(
-                                          listenable: c,
-                                          builder: (context, _) =>
-                                              _needsPlan(c) ||
-                                                  c.tool ==
-                                                      CadTool.zoomWindow ||
-                                                  compact && c.command != null
-                                              ? const SizedBox.shrink()
-                                              : Align(
-                                                  alignment:
-                                                      AlignmentDirectional
-                                                          .topStart,
-                                                  child: ViewBar(
-                                                    scene: _scene,
-                                                    onChange: _changeView,
-                                                    onPlan: _closeScene,
-                                                    styleMenu: _styleMenu,
-                                                    onClose: _focusCanvas,
-                                                    onAssembly: () =>
-                                                        _assembly == null
-                                                        ? _openAssembly()
-                                                        : _closeAssembly(),
+                                      Expanded(
+                                        child: AssemblyBeside(
+                                          model: _assembly,
+                                          onClose: _closeAssembly,
+                                          view: RepaintBoundary(
+                                            key: _canvas,
+                                            child: Stack(
+                                              key: ObjectKey(tab),
+                                              children: [
+                                                if (_scene case final scene?)
+                                                  Positioned.fill(
+                                                    child: CadSceneView(
+                                                      controller: scene,
+                                                      autofocus: false,
+                                                      keyInterceptor: keys,
+                                                      onReady: () =>
+                                                          _sceneShown(scene),
+                                                      onTurned: _turned,
+                                                      onContextMenu:
+                                                          _contextMenu,
+                                                    ),
+                                                  ),
+                                                // On top, clear once the turned view
+                                                // has a picture: it takes the pointer
+                                                // for both.
+                                                Positioned.fill(
+                                                  child: ListenableBuilder(
+                                                    listenable:
+                                                        Listenable.merge([
+                                                          _scene,
+                                                        ]),
+                                                    builder: (context, child) =>
+                                                        IgnorePointer(
+                                                          ignoring:
+                                                              _scene?.tool !=
+                                                              null,
+                                                          child: child,
+                                                        ),
+                                                    child: CadOrbitArea(
+                                                      turn: _turnPlan,
+                                                      onTurned: _turned,
+                                                      child: CadView(
+                                                        controller: c,
+                                                        turnable: true,
+                                                        onTurned: _turned,
+                                                        focusNode: _canvasFocus,
+                                                        keyInterceptor: keys,
+                                                        onContextMenu:
+                                                            _contextMenu,
+                                                        onCommandMenu:
+                                                            _commandMenu,
+                                                        onSnapMenu: _snapMenu,
+                                                        onEntityDoubleTap:
+                                                            _doubleTap,
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: 12,
-                                        left: 12,
-                                        right: 12,
-                                        child: Column(
-                                          children: [
-                                            _FindBar(
-                                              controller: c,
-                                              onClosed: _focusCanvas,
+                                                PositionedDirectional(
+                                                  top: 8,
+                                                  start: 8,
+                                                  end: 8,
+                                                  child: ListenableBuilder(
+                                                    listenable: c,
+                                                    builder: (context, _) =>
+                                                        _needsPlan(c) ||
+                                                            c.tool ==
+                                                                CadTool
+                                                                    .zoomWindow ||
+                                                            compact &&
+                                                                c.command !=
+                                                                    null
+                                                        ? const SizedBox.shrink()
+                                                        : Align(
+                                                            alignment:
+                                                                AlignmentDirectional
+                                                                    .topStart,
+                                                            child: ViewBar(
+                                                              scene: _scene,
+                                                              onChange:
+                                                                  _changeView,
+                                                              onPlan:
+                                                                  _closeScene,
+                                                              styleMenu:
+                                                                  _styleMenu,
+                                                              onClose:
+                                                                  _focusCanvas,
+                                                              onAssembly: () =>
+                                                                  _assembly ==
+                                                                      null
+                                                                  ? _openAssembly()
+                                                                  : _closeAssembly(),
+                                                            ),
+                                                          ),
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                  top: 12,
+                                                  left: 12,
+                                                  right: 12,
+                                                  child: Column(
+                                                    children: [
+                                                      _FindBar(
+                                                        controller: c,
+                                                        onClosed: _focusCanvas,
+                                                      ),
+                                                      _ToolHint(
+                                                        controller: c,
+                                                        showCommand: compact,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                // Only where its menu is measured from.
+                                                Positioned.fill(
+                                                  child: CadContextMenu(
+                                                    key: _drawingMenu,
+                                                    child:
+                                                        const SizedBox.expand(),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            _ToolHint(
-                                              controller: c,
-                                              showCommand: compact,
-                                            ),
-                                          ],
+                                          ),
                                         ),
                                       ),
-                                      // Only where its menu is measured from.
-                                      Positioned.fill(
-                                        child: CadContextMenu(
-                                          key: _drawingMenu,
-                                          child: const SizedBox.expand(),
+                                      if (!compact) ...[
+                                        const Divider(height: 1),
+                                        CommandLine(
+                                          key: tab.commandLine,
+                                          controller: c,
+                                          onDone: _focusCanvas,
                                         ),
-                                      ),
+                                        _StatusBar(controller: c),
+                                      ],
                                     ],
                                   ),
                                 ),
-                              ),
-                              if (!compact) ...[
-                                const Divider(height: 1),
-                                CommandLine(
-                                  key: _commandLine,
-                                  controller: c,
-                                  onDone: _focusCanvas,
-                                ),
-                                _StatusBar(controller: c),
                               ],
-                            ],
-                          ),
-                        ),
-                      ],
+                            ),
                     ),
+                ],
+              ),
             ),
             if (c != null && !compact && _showLayers) ...[
               const VerticalDivider(width: 1),
@@ -1888,8 +2279,8 @@ class _ViewerPageState extends State<ViewerPage> {
                       ),
                       Expanded(
                         child: _panelTab == 0
-                            ? PropertiesPanel(controller: c)
-                            : CadLayerList(controller: c),
+                            ? PropertiesPanel(key: ObjectKey(c), controller: c)
+                            : CadLayerList(key: ObjectKey(c), controller: c),
                       ),
                     ],
                   ),
@@ -1937,7 +2328,7 @@ class _ViewerPageState extends State<ViewerPage> {
               ),
             ),
           ),
-        if (_loading != null || _makingPdf)
+        if (loading != null || _makingPdf)
           Positioned.fill(
             child: ColoredBox(
               color: theme.colorScheme.surface.withValues(alpha: 0.7),
@@ -1948,7 +2339,7 @@ class _ViewerPageState extends State<ViewerPage> {
                     const CircularProgressIndicator(),
                     const SizedBox(height: 16),
                     Text(
-                      _loading != null ? l.opening(_loading!) : l.preparingPdf,
+                      loading != null ? l.opening(loading) : l.preparingPdf,
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -1985,19 +2376,9 @@ class _ViewerPageState extends State<ViewerPage> {
       body = DropTarget(
         onDragEntered: (_) => setState(() => _dragging = true),
         onDragExited: (_) => setState(() => _dragging = false),
-        onDragDone: (details) async {
+        onDragDone: (details) {
           setState(() => _dragging = false);
-          if (details.files.isEmpty) return;
-          final f = details.files.first;
-          final path = kIsWeb ? null : f.path;
-          if (f.name.toLowerCase().endsWith('.pdf')) {
-            // Leaves the drawing open.
-            await _load(f.name, await f.readAsBytes(), path: path);
-            return;
-          }
-          if (!await _confirmDiscard() || !mounted) return;
-          await _finishSave(f.path);
-          await _load(f.name, await f.readAsBytes(), path: path);
+          _addFiles([for (final f in details.files) _pickedTab(f)]);
         },
         child: body,
       );
@@ -2027,6 +2408,21 @@ class _ViewerPageState extends State<ViewerPage> {
         const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newDrawing,
         const SingleActivator(LogicalKeyboardKey.keyN, control: true):
             _newDrawing,
+        const SingleActivator(LogicalKeyboardKey.keyW, meta: true): _closeTab,
+        const SingleActivator(LogicalKeyboardKey.keyW, control: true):
+            _closeTab,
+        const SingleActivator(LogicalKeyboardKey.tab, control: true): () =>
+            _stepTab(1),
+        const SingleActivator(
+          LogicalKeyboardKey.tab,
+          control: true,
+          shift: true,
+        ): () =>
+            _stepTab(-1),
+        const SingleActivator(LogicalKeyboardKey.pageDown, control: true): () =>
+            _stepTab(1),
+        const SingleActivator(LogicalKeyboardKey.pageUp, control: true): () =>
+            _stepTab(-1),
         const _DrawingKey(LogicalKeyboardKey.keyZ, meta: true): _undo,
         const _DrawingKey(LogicalKeyboardKey.keyZ, control: true): _undo,
         const _DrawingKey(LogicalKeyboardKey.keyZ, meta: true, shift: true):
@@ -2058,37 +2454,42 @@ class _ViewerPageState extends State<ViewerPage> {
         onKeyEvent: _onPageKey,
         child: Scaffold(
           key: _scaffold,
-          appBar: AppBar(
-            titleSpacing: c == null ? null : 0,
-            leading: c == null
-                ? null
-                : IconButton(
-                    tooltip: l.closeDrawing,
-                    icon: const Icon(Icons.close),
-                    onPressed: _close,
-                  ),
-            title: _Title(name: _name, controller: c),
-            actions: [
-              if (c != null && c.editable)
-                _UndoRedo(controller: c, onUndo: _undo, onRedo: _redo),
-              if (c != null && !compact)
-                ..._wideActions(c, roomy: width >= 1000),
-              if (c != null && compact) ..._compactActions(c),
-              _FileMenu(
-                onNew: _newDrawing,
-                onOpen: _pick,
-                onImportPdf: _pickPdf,
-                onSave: c == null ? null : _save,
-                onSaveDgn: _savesDgn ? _saveAs : null,
-                onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
-                onExportPdf: c == null ? null : _exportPdf,
-                onPrint: c == null ? null : _print,
-                onFind: c == null ? null : _find,
-                onAddFonts: _addFonts,
-                language: widget.language,
-              ),
-              const SizedBox(width: 8),
-            ],
+          appBar: _withTabs(
+            compact: compact,
+            AppBar(
+              primary: compact || tab == null,
+              titleSpacing: compact && tab != null ? 0 : null,
+              leading: !compact || tab == null
+                  ? null
+                  : DocumentTabsButton(
+                      count: _tabs.length,
+                      labels: tabLabels(context),
+                      onPressed: () => _showTabs(compact: true),
+                    ),
+              title: _Title(name: _name, controller: c),
+              actions: [
+                if (c != null && c.editable)
+                  _UndoRedo(controller: c, onUndo: _undo, onRedo: _redo),
+                if (tab?.pdf != null) ..._pdfActions(tab!, compact: compact),
+                if (c != null && !compact)
+                  ..._wideActions(c, roomy: width >= 1000),
+                if (c != null && compact) ..._compactActions(c),
+                _FileMenu(
+                  onNew: _newDrawing,
+                  onOpen: _pick,
+                  onImportPdf: _pickPdf,
+                  onSave: c == null ? null : _save,
+                  onSaveDgn: _savesDgn ? _saveAs : null,
+                  onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
+                  onExportPdf: c == null ? null : _exportPdf,
+                  onPrint: c == null && tab?.pdf == null ? null : _print,
+                  onFind: c == null ? null : _find,
+                  onAddFonts: _addFonts,
+                  language: widget.language,
+                ),
+                const SizedBox(width: 8),
+              ],
+            ),
           ),
           endDrawer: c != null && compact
               ? Drawer(
@@ -2102,7 +2503,7 @@ class _ViewerPageState extends State<ViewerPage> {
                   onZoomExtents: () => _zoomExtents(c),
                 )
               : null,
-          body: body,
+          body: Focus(focusNode: _pageFocus, autofocus: true, child: body),
         ),
       ),
     );
@@ -2119,6 +2520,91 @@ class _ViewerPageState extends State<ViewerPage> {
       child: page,
     );
   }
+
+  /// The document tabs above [bar], along the top of a wide window.
+  PreferredSizeWidget _withTabs(AppBar bar, {required bool compact}) {
+    if (compact || _tabs.isEmpty) return bar;
+    final theme = Theme.of(context);
+    final height = _strip.metrics.height;
+    // What the theme makes of the bar, which it can't say itself.
+    final barHeight = CadDensity.of(context).topBar;
+    return PreferredSize(
+      preferredSize: Size.fromHeight(height + barHeight),
+      child: Column(
+        children: [
+          Material(
+            color: theme.colorScheme.surfaceContainerLow,
+            child: SafeArea(
+              bottom: false,
+              child: Theme(
+                // The tabs take their text from here.
+                data: theme.copyWith(
+                  textTheme: theme.textTheme.copyWith(
+                    bodyMedium: theme.textTheme.bodySmall,
+                  ),
+                  iconButtonTheme: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      iconSize: 16,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ),
+                child: DocumentTabStrip<DocumentTab>(
+                  tabs: _tabs.tabs,
+                  activeIndex: _tabs.activeIndex,
+                  controller: _strip,
+                  labels: tabLabels(context),
+                  hidePdfExtension: false,
+                  titleOf: (t) => t.title,
+                  isDirtyOf: (t) => t.isDirty,
+                  listenableOf: (t) => t.controller,
+                  onActivate: _tabs.activate,
+                  onClose: (i) => _closeTabs([_tabs[i]]),
+                  onReorder: _tabs.reorder,
+                  onContextMenu: (i, at) => _tabMenu(_tabs[i], at),
+                  onAdd: _pick,
+                  onShowAll: () => _showTabs(compact: false),
+                  tabBuilder: (context, i, t, chrome) => HoverTab(
+                    tab: t,
+                    active: t == _tab,
+                    onClose: () => _closeTabs([t]),
+                    child: DocumentTabDragStartListener(
+                      index: i,
+                      child: chrome,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(child: bar),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _pdfActions(DocumentTab tab, {required bool compact}) => [
+    IconButton(
+      tooltip: _l.print,
+      icon: const Icon(Icons.print_outlined),
+      onPressed: () => _printPdf(tab),
+    ),
+    if (compact)
+      IconButton.filled(
+        tooltip: _l.importPdf,
+        icon: const Icon(Icons.architecture),
+        onPressed: _importShownPdf,
+      )
+    else
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: FilledButton.icon(
+          icon: const Icon(Icons.architecture),
+          label: Text(_l.importPdfAsDrawing),
+          onPressed: _importShownPdf,
+        ),
+      ),
+  ];
 
   Widget _threeDButton() => MenuAnchor(
     menuChildren: [
@@ -2243,7 +2729,9 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final l = appL10n(context);
-    if (c == null) return Text(l.appTitle);
+    if (c == null) {
+      return Text(name ?? l.appTitle, overflow: TextOverflow.ellipsis);
+    }
     final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: c,
