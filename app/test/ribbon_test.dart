@@ -234,29 +234,34 @@ void main() {
           ]);
           c.newLayout();
           await settle(t);
+          Future<void> picture(String name) => t.runAsync(() async {
+            final image = await t
+                .renderObject<RenderRepaintBoundary>(
+                  find.byKey(const ValueKey('picture')),
+                )
+                .toImage(pixelRatio: 2);
+            final png = await image.toByteData(format: ui.ImageByteFormat.png);
+            File('$_out/${b.name}-${width.toInt()}-$name.png')
+              ..parent.createSync(recursive: true)
+              ..writeAsBytesSync(png!.buffer.asUint8List());
+            image.dispose();
+          });
+
           for (final tab in ribbonTabs) {
             if (tab.context == .block) continue;
             c.space = tab.context == .layout
                 ? c.spaces.last
                 : const CadModelSpace();
             await settle(t);
-            await ribbonTab(t, tab.label(_en));
+            await ribbonTab(t, tab.labelIn(_en));
             await settle(t);
-            await t.runAsync(() async {
-              final image = await t
-                  .renderObject<RenderRepaintBoundary>(
-                    find.byKey(const ValueKey('picture')),
-                  )
-                  .toImage(pixelRatio: 2);
-              final png = await image.toByteData(
-                format: ui.ImageByteFormat.png,
-              );
-              File('$_out/${b.name}-${width.toInt()}-${tab.label(_en)}.png')
-                ..parent.createSync(recursive: true)
-                ..writeAsBytesSync(png!.buffer.asUint8List());
-              image.dispose();
-            });
+            await picture(tab.labelIn(_en));
           }
+          await t.tap(find.byTooltip('Customize the ribbon'));
+          await settle(t);
+          await picture('Customize');
+          await t.tap(find.text('Cancel'));
+          await settle(t);
         }
       }
     },
