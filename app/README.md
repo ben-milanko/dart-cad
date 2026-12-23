@@ -276,6 +276,22 @@ nanoCAD.
 
 Fits are saved in DXF, not in DGN. PURGE keeps them.
 
+## Named sizes and formulas
+
+Type a formula in any size of a sheet metal part, a solid or a sketch, such as
+`width / 2 - 1.5`. The size follows when one of its names changes, and ƒ marks
+it. Typing a plain number takes the formula away.
+
+- Named sizes, at the top of the panel, is the table of names. Change, rename,
+  add or delete them there. A name in use can't be deleted.
+- `flange = width / 2` typed in a size makes the name and uses it at once.
+- Formulas take `+ - * / ^`, brackets, `pi` and `sqrt`, `abs`, `sin`, `cos`,
+  `tan`, `asin`, `acos`, `atan`, `round`, `floor`, `ceil`, `min` and `max`.
+  Angles are in degrees. Names can't have spaces and are case-sensitive.
+- The names belong to the part and are saved with it. Sketches use those of
+  their part. Solids that are combined share theirs; when the same name has
+  another size in each, the ones brought in keep plain numbers.
+
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose

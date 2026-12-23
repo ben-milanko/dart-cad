@@ -640,5 +640,9 @@
   "sheetAlongBend": "Afstand langs de zetting",
   "sheetStiffenerLength": "Lengte van elke zijde",
   "ribbonModify3d": "Wijzigen in 3D",
-  "ribbonRotateAxis": "Roteren om een lijn"
+  "ribbonRotateAxis": "Roteren om een lijn",
+  "namedSizes": "Benoemde maten",
+  "namedSizesHint": "Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.",
+  "namedSizesFormula": "Maat of formule",
+  "namedSizesValue": "Waarde"
 }

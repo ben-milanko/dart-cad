@@ -640,5 +640,9 @@
   "sheetAlongBend": "Büküm boyunca mesafe",
   "sheetStiffenerLength": "Her kenarın uzunluğu",
   "ribbonModify3d": "3B değiştir",
-  "ribbonRotateAxis": "Doğru çevresinde döndür"
+  "ribbonRotateAxis": "Doğru çevresinde döndür",
+  "namedSizes": "Adlandırılmış ölçüler",
+  "namedSizesHint": "Bir ölçü sayı, ad veya width / 2 - 1.5 gibi bir formül olabilir. Burada değiştirin, onu kullanan her şey uyum sağlar.",
+  "namedSizesFormula": "Ölçü veya formül",
+  "namedSizesValue": "Değer"
 }

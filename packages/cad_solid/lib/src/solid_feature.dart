@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'blend.dart';
 import 'boolean.dart';
 import 'curve.dart';
+import 'formula.dart';
 import 'frame.dart';
 import 'profile.dart';
 import 'sketch.dart';
@@ -203,6 +205,86 @@ class FaceMark {
   }
 }
 
+/// The sizes of a helix, which starts on the X axis and goes up along Z.
+class Coil {
+  const Coil({
+    required this.radius,
+    double? topRadius,
+    required this.height,
+    required this.turns,
+    this.leftHand = false,
+  }) : topRadius = topRadius ?? radius;
+
+  /// How far it is from the axis at the start and at the end.
+  final double radius, topRadius;
+
+  final double height;
+  final double turns;
+
+  /// Whether it goes round clockwise on its way up, seen from above.
+  final bool leftHand;
+
+  /// The helix about the Z axis of [frame]. Throws a [SolidException] when
+  /// there isn't one.
+  HelixCurve curve(Frame3 frame) {
+    if (!(radius > 0) ||
+        !(topRadius > 0) ||
+        !(turns > 0) ||
+        turns > 1000 ||
+        !radius.isFinite ||
+        !topRadius.isFinite ||
+        !height.isFinite) {
+      throw const SolidException(
+        'A helix needs a radius at both ends and up to 1000 turns.',
+      );
+    }
+    return HelixCurve.of(
+      radius: radius,
+      topRadius: topRadius,
+      height: height,
+      turns: turns,
+      leftHand: leftHand,
+      frame: frame,
+    );
+  }
+
+  Coil scaled(double by) => Coil(
+    radius: radius * by,
+    topRadius: topRadius * by,
+    height: height * by,
+    turns: turns,
+    leftHand: leftHand,
+  );
+
+  /// The one that goes round the other way.
+  Coil get mirrored => Coil(
+    radius: radius,
+    topRadius: topRadius,
+    height: height,
+    turns: turns,
+    leftHand: !leftHand,
+  );
+
+  Map<String, Object?> _toJson() => {
+    'radius': radius,
+    'topRadius': topRadius,
+    'height': height,
+    'turns': turns,
+    'leftHand': leftHand,
+  };
+
+  static Coil _fromJson(Map<String, Object?> m) {
+    double size(String name) => (m[name] as num).toDouble();
+    return Coil(
+      radius: size('radius'),
+      topRadius: size('topRadius'),
+      height: size('height'),
+      turns: size('turns'),
+      leftHand: m['leftHand'] == true,
+    );
+  }
+}
+
 /// A solid described by its sizes and place, so that either can be changed
 /// later. Immutable; [build] makes the solid.
 class SolidFeature {
@@ -218,6 +300,8 @@ class SolidFeature {
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
     this.path = const [],
     this.pathClosed = false,
+    this.rail,
+    this.coil,
     this.sections = const [],
     this.position = CadVec3.zero,
     this.rotation = CadVec3.zero,
@@ -226,6 +310,7 @@ class SolidFeature {
     this.name = '',
     this.suppressed = false,
     this.problem,
+    this.formulas = const {},
   });
 
   final SolidKind kind;
@@ -261,6 +346,14 @@ class SolidFeature {
   final Loop path;
   final bool pathClosed;
 
+  /// What a sweep follows instead of [path]: a free curve in space, in its
+  /// own coordinates.
+  final BSpline? rail;
+
+  /// What a sweep follows instead of [path] or [rail]: a helix up its own Z
+  /// axis.
+  final Coil? coil;
+
   /// The outlines of a loft, from the lowest up. A single point makes a tip.
   final List<LoftSection> sections;
 
@@ -287,6 +380,10 @@ class SolidFeature {
   /// Why it no longer fits, in English, and is left out like a [suppressed]
   /// one. [fitted] sets it.
   final String? problem;
+
+  /// What some of its [numbers] are calculated from, by the names those have.
+  /// One goes when its number is changed by itself.
+  final Map<String, String> formulas;
 
   bool get _skipped => suppressed || problem != null;
 
@@ -440,7 +537,11 @@ class SolidFeature {
 
   Solid _sweep() {
     final own = frame;
-    final way = outlinePath(path, closed: pathClosed, frame: own);
+    final way = switch ((coil, rail)) {
+      (final coil?, _) => helixPath(coil.curve(own)),
+      (_, final rail?) => splinePath(rail.map(own.movePoint)),
+      _ => outlinePath(path, closed: pathClosed, frame: own),
+    };
     // Throws when there is no path.
     final z = sweepFrame(way).z;
     return sweep(outline, way, holes: holes, side: own.z.cross(z));
@@ -492,6 +593,8 @@ class SolidFeature {
       axis: (axis.$1 * by, axis.$2 * by),
       path: loop(path),
       pathClosed: pathClosed,
+      rail: rail?.map((p) => p * by),
+      coil: coil?.scaled(by),
       sections: [
         for (final s in sections)
           (outline: loop(s.outline), height: s.height * by),
@@ -510,6 +613,18 @@ class SolidFeature {
   /// in [plane]. Sizes stay, and sketches are mirrored with their
   /// constraints. Throws a [SolidException] when it can't be made.
   SolidFeature mirrored(MirrorPlane plane) {
+    final f = _mirrored(plane);
+    return f
+        .copyWith(
+          name: name,
+          suppressed: suppressed,
+          through: through,
+          formulas: _still(f.sizes, f.position, f.rotation, f.sections),
+        )
+        .withProblem(problem);
+  }
+
+  SolidFeature _mirrored(MirrorPlane plane) {
     final own = frame;
     if (kind.hasParts) {
       final inside = plane.within(own);
@@ -530,7 +645,13 @@ class SolidFeature {
         parts: next,
         edges: [
           for (final e in edges)
-            e._mirrored(parts.single.build(), next.single.build(), inside),
+            parts.single.isOut
+                ? EdgeMark(inside.point(e.middle), e.index, -1)
+                : e._mirrored(
+                    parts.single.build(),
+                    next.single.build(),
+                    inside,
+                  ),
         ],
       );
     }
@@ -552,6 +673,8 @@ class SolidFeature {
         place.z,
       );
     }
+    // A coil still starts on the X axis.
+    if (coil != null) place = plane.alongY(own);
     var drawn = sketch?.mirrored();
     CadVec3 across(CadVec3 p) => CadVec3(0 - p.x, p.y);
     if (kind == SolidKind.revolution) {
@@ -576,11 +699,10 @@ class SolidFeature {
       axis: kind == SolidKind.revolution
           ? (across(axis.$2), across(axis.$1))
           : axis,
-      path: [
-        for (final v in path)
-          CadPolylineVertex(0 - v.x, v.y, bulge: 0 - v.bulge),
-      ],
+      path: mapLoop(path, (p) => CadVec3(0.0 - p.x, p.y), flip: true),
       pathClosed: pathClosed,
+      rail: rail?.map((p) => CadVec3(0.0 - p.x, p.y, p.z)),
+      coil: coil?.mirrored,
       sections: [
         for (final s in sections)
           (outline: mirrorLoop(s.outline), height: s.height),
@@ -598,6 +720,10 @@ class SolidFeature {
     SolidFeature after,
     MirrorPlane plane,
   ) {
+    // Left out, it has no faces: the place will tell which it is.
+    if (before.isOut) {
+      return _on(FaceMark(mark.part, mark.index, -1, mark.place));
+    }
     final old = before.build().faces, faces = after.build().faces;
     if (mark.index >= old.length) return _on(mark._as(lost: true));
     final was = old[mark.index];
@@ -661,6 +787,8 @@ class SolidFeature {
     axis: axis ?? this.axis,
     path: path,
     pathClosed: pathClosed,
+    rail: rail,
+    coil: coil,
     sections: sections,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
@@ -669,6 +797,7 @@ class SolidFeature {
     name: name,
     suppressed: suppressed,
     problem: problem,
+    formulas: formulas,
   );
 
   /// Whether it is made from outlines that can be edited as a sketch.
@@ -1192,6 +1321,7 @@ class SolidFeature {
     List<EdgeMark>? edges,
     String? name,
     bool? suppressed,
+    Map<String, String>? formulas,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
@@ -1204,6 +1334,8 @@ class SolidFeature {
     axis: axis,
     path: path,
     pathClosed: pathClosed,
+    rail: rail,
+    coil: coil,
     sections: sections ?? this.sections,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
@@ -1212,7 +1344,160 @@ class SolidFeature {
     name: name ?? this.name,
     suppressed: suppressed ?? this.suppressed,
     problem: problem,
+    formulas:
+        formulas ??
+        _still(
+          sizes ?? this.sizes,
+          position ?? this.position,
+          rotation ?? this.rotation,
+          sections ?? this.sections,
+        ),
   );
+
+  /// The [formulas] of numbers that stay as they are.
+  Map<String, String> _still(
+    Map<SolidSize, double> sizes,
+    CadVec3 position,
+    CadVec3 rotation,
+    List<LoftSection> sections,
+  ) {
+    if (formulas.isEmpty) return formulas;
+    final now = _numbersOf(sizes, position, rotation, sections);
+    return {
+      for (final MapEntry(:key, :value) in formulas.entries)
+        if ((numbers[key], now[key]) case (final double a, final double b)
+            when (a - b).abs() < 1e-9)
+          key: value,
+    };
+  }
+
+  static const _degree = math.pi / 180;
+
+  static const _placeNames = {
+    'x',
+    'y',
+    'z',
+    'rotationX',
+    'rotationY',
+    'rotationZ',
+  };
+
+  static Map<String, double> _numbersOf(
+    Map<SolidSize, double> sizes,
+    CadVec3 position,
+    CadVec3 rotation,
+    List<LoftSection> sections,
+  ) => {
+    for (final MapEntry(key: size, :value) in sizes.entries)
+      size.name: size.isAngle ? value / _degree : value,
+    for (final (i, s) in sections.indexed) 'section$i': s.height,
+    'x': position.x,
+    'y': position.y,
+    'z': position.z,
+    'rotationX': rotation.x / _degree,
+    'rotationY': rotation.y / _degree,
+    'rotationZ': rotation.z / _degree,
+  };
+
+  /// All that sets its size and place, as the user sees it: angles are in
+  /// degrees.
+  Map<String, double> get numbers =>
+      _numbersOf(sizes, position, rotation, sections);
+
+  /// This with another one of its [numbers].
+  SolidFeature withNumber(String name, double value) {
+    final p = position, r = rotation, angle = value * _degree;
+    return switch (name) {
+      'x' => copyWith(position: CadVec3(value, p.y, p.z)),
+      'y' => copyWith(position: CadVec3(p.x, value, p.z)),
+      'z' => copyWith(position: CadVec3(p.x, p.y, value)),
+      'rotationX' => copyWith(rotation: CadVec3(angle, r.y, r.z)),
+      'rotationY' => copyWith(rotation: CadVec3(r.x, angle, r.z)),
+      'rotationZ' => copyWith(rotation: CadVec3(r.x, r.y, angle)),
+      _ when name.startsWith('section') => copyWith(
+        sections: [
+          for (final (i, s) in sections.indexed)
+            if (name == 'section$i') (outline: s.outline, height: value) else s,
+        ],
+      ),
+      _ => () {
+        final size = SolidSize.values.byName(name);
+        return copyWith(sizes: {...sizes, size: size.isAngle ? angle : value});
+      }(),
+    };
+  }
+
+  /// This with one of its [numbers] calculated from [formula] from now on. A
+  /// plain number takes its formula away. Throws a [FormulaException] when
+  /// that can't be.
+  SolidFeature withFormula(String name, String formula, Parameters names) {
+    final next = withNumber(name, names.evaluate(formula));
+    return next.copyWith(
+      formulas: Formula.isNumber(formula)
+          ? ({...next.formulas}..remove(name))
+          : {...next.formulas, name: formula},
+    );
+  }
+
+  /// All formulas in it, also those of its sketch and its parts.
+  Iterable<String> get allFormulas => [
+    ...formulas.values,
+    ...?sketch?.formulas,
+    for (final p in parts) ...p.allFormulas,
+  ];
+
+  /// This with every number that has a formula calculated again. Those that
+  /// can't be calculated stay as they are. Throws a [SolidException] when a
+  /// sketch can't be solved. Call [fitted] on it, as after any change.
+  SolidFeature recalculated(Parameters names) {
+    var f = this;
+    for (final MapEntry(key: name, value: formula) in formulas.entries) {
+      final double value;
+      try {
+        value = names.evaluate(formula);
+      } on FormulaException {
+        continue;
+      }
+      // The face it is on says where it is.
+      final placed = face != null && !face!.lost && _placeNames.contains(name);
+      if (!placed && !sameSize(numbers[name], value)) {
+        f = f.withFormula(name, formula, names);
+      }
+    }
+    if (sketch case final old?) {
+      final Sketch now;
+      try {
+        now = old.recalculated(names);
+      } on SketchException catch (e) {
+        throw SolidException(e.message);
+      }
+      if (!identical(now, old)) f = f.withSketch(now);
+    }
+    final next = [for (final p in parts) p.recalculated(names)];
+    return next.indexed.every((e) => identical(e.$2, parts[e.$1]))
+        ? f
+        : f.copyWith(parts: next);
+  }
+
+  /// This with [change] made to every formula in it.
+  SolidFeature withFormulas(String Function(String) change) =>
+      allFormulas.isEmpty
+      ? this
+      : _with(sketch: sketch?.withFormulas(change), face: face).copyWith(
+          parts: [for (final p in parts) p.withFormulas(change)],
+          formulas: {
+            for (final MapEntry(:key, :value) in formulas.entries)
+              key: change(value),
+          },
+        );
+
+  /// This without any formula.
+  SolidFeature withoutFormulas() => allFormulas.isEmpty
+      ? this
+      : _with(sketch: sketch?.scaled(1, formulas: false), face: face).copyWith(
+          parts: [for (final p in parts) p.withoutFormulas()],
+          formulas: const {},
+        );
 
   /// This with another [problem], or none.
   SolidFeature withProblem(String? problem) => problem == this.problem
@@ -1229,6 +1514,8 @@ class SolidFeature {
           axis: axis,
           path: path,
           pathClosed: pathClosed,
+          rail: rail,
+          coil: coil,
           sections: sections,
           position: position,
           rotation: rotation,
@@ -1237,6 +1524,7 @@ class SolidFeature {
           name: name,
           suppressed: suppressed,
           problem: problem,
+          formulas: formulas,
         );
 
   /// Everything needed to rebuild it, for `jsonEncode`.
@@ -1267,6 +1555,8 @@ class SolidFeature {
     if (kind == SolidKind.sweep) ...{
       'path': loopToJson(path),
       'pathClosed': pathClosed,
+      'rail': ?rail?.toJson(),
+      'coil': ?coil?._toJson(),
     },
     'position': _toList(position),
     'rotation': _toList(rotation),
@@ -1278,6 +1568,7 @@ class SolidFeature {
     if (name.isNotEmpty) 'name': name,
     if (suppressed) 'suppressed': true,
     'problem': ?problem,
+    if (formulas.isNotEmpty) 'formulas': formulas,
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1322,6 +1613,10 @@ class SolidFeature {
         through: m['through'] == true,
         path: kind == SolidKind.sweep ? loopFromJson(m['path']) : const [],
         pathClosed: kind == SolidKind.sweep && m['pathClosed'] as bool,
+        rail: m['rail'] == null ? null : BSpline.fromJson(m['rail']),
+        coil: m['coil'] == null
+            ? null
+            : Coil._fromJson(m['coil']! as Map<String, Object?>),
         sections: [
           if (kind == SolidKind.loft)
             for (final s
@@ -1350,6 +1645,7 @@ class SolidFeature {
         name: m['name'] as String? ?? '',
         suppressed: m['suppressed'] == true,
         problem: m['problem'] as String?,
+        formulas: {...?(m['formulas'] as Map?)?.cast<String, String>()},
       );
     } on TypeError {
       throw const FormatException('The solid is damaged');

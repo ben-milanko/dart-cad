@@ -103,17 +103,16 @@ class BSpline {
   }
 
   /// The stretch from [a] to [b], as the same curve at the same pace.
-  BSpline part(double a, double b) {
+  BSpline part(double a, double b) => _over([
+    for (var i = 0; i <= degree; i++) a,
+    for (final k in knots)
+      if (k > a && k < b) k,
+    for (var i = 0; i <= degree; i++) b,
+  ]);
+
+  /// The same curve on the knots [own], which it has to be smooth enough for.
+  BSpline _over(List<double> own) {
     final p = degree;
-    final inner = [
-      for (final k in knots)
-        if (k > a && k < b) k,
-    ];
-    final own = [
-      for (var i = 0; i <= p; i++) a,
-      ...inner,
-      for (var i = 0; i <= p; i++) b,
-    ];
     final out = <_Point>[];
     for (var i = 0; i < own.length - p - 1; i++) {
       // Any stretch that the pole has a say in gives the same.
@@ -131,6 +130,46 @@ class BSpline {
     return BSpline(p, own, [
       for (final (x, y, z, w) in out) CadVec3(x / w, y / w, z / w),
     ], weights == null ? null : [for (final q in out) q.$4]);
+  }
+
+  /// The curve of degree 5 that has the points, first and second derivatives
+  /// [jets] at [times]. The second may jump where one stretch ends and the
+  /// next begins.
+  factory BSpline.through(
+    List<List<double>> times,
+    List<List<(CadVec3, CadVec3, CadVec3)>> jets,
+  ) {
+    final poles = [jets.first.first.$1];
+    final from = times.first.first, to = times.last.last;
+    final knots = List.filled(6, from, growable: true);
+    final loose = [...knots];
+    for (final (k, stretch) in times.indexed) {
+      for (var i = 0; i + 1 < stretch.length; i++) {
+        final t = stretch[i + 1], h = t - stretch[i];
+        final (p, v, a) = jets[k][i];
+        final (q, w, b) = jets[k][i + 1];
+        poles.addAll([
+          p + v * (h / 5),
+          p + v * (2 * h / 5) + a * (h * h / 20),
+          q - w * (2 * h / 5) + b * (h * h / 20),
+          q - w * (h / 5),
+          q,
+        ]);
+        final last = i + 2 == stretch.length;
+        loose.addAll(List.filled(t == to ? 6 : 5, t));
+        knots.addAll(
+          List.filled(
+            t == to
+                ? 6
+                : last
+                ? 4
+                : 3,
+            t,
+          ),
+        );
+      }
+    }
+    return BSpline(5, loose, poles)._over(knots);
   }
 
   /// This curve run the other way.
@@ -465,12 +504,14 @@ class BSpline {
     (-0.906179845938664, 0.23692688505618908),
   ];
 
-  /// As numbers for `jsonEncode`: X and Y of the poles only.
+  late final bool _deep = poles.any((p) => p.z != 0);
+
+  /// As numbers for `jsonEncode`. A flat curve has only X and Y.
   Map<String, Object?> toJson() => {
     'degree': degree,
     'knots': knots,
     'poles': [
-      for (final p in poles) [p.x, p.y],
+      for (final p in poles) [p.x, p.y, if (_deep) p.z],
     ],
     'weights': ?weights,
   };
@@ -485,7 +526,8 @@ class BSpline {
     final degree = m['degree'] as int, knots = numbers(m['knots']);
     final poles = [
       for (final p in m['poles'] as List)
-        if (numbers(p) case [final x, final y]) CadVec3(x, y),
+        if (numbers(p) case [final x, final y, ...final z])
+          CadVec3(x, y, z.firstOrNull ?? 0),
     ];
     final weights = m['weights'] == null ? null : numbers(m['weights']);
     if (degree < 1 ||

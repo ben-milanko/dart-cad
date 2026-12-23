@@ -173,11 +173,10 @@ END-ISO-10303-21;
     }
   }
 
-  /// [c] as it is.
-  String _bSpline(BSpline c) {
-    final poles = [for (final p in c.poles) _point(p)].join(',');
+  /// How often each knot is there, and the different ones.
+  (String, String) _knots(List<double> all) {
     final times = <int>[], knots = <double>[];
-    for (final k in c.knots) {
+    for (final k in all) {
       if (knots.isNotEmpty && knots.last == k) {
         times.last++;
       } else {
@@ -185,9 +184,35 @@ END-ISO-10303-21;
         times.add(1);
       }
     }
+    return ('(${times.join(',')})', '(${knots.map(_number).join(',')})');
+  }
+
+  String _splineSurface(SplineSurface s) {
+    String grid<T>(List<List<T>> all, String Function(T) of) =>
+        '(${all.map((l) => '(${l.map(of).join(',')})').join(',')})';
+    final (timesU, knotsU) = _knots(s.knotsU);
+    final (timesV, knotsV) = _knots(s.knotsV);
+    final shape =
+        '${s.degreeU},${s.degreeV},${grid(s.poles, _point)},'
+        '.UNSPECIFIED.,.F.,.F.,.F.';
+    final pace = '$timesU,$timesV,$knotsU,$knotsV,.UNSPECIFIED.';
+    final w = s.weights;
+    if (w == null) return _add("B_SPLINE_SURFACE_WITH_KNOTS('',$shape,$pace)");
+    return _add(
+      '( BOUNDED_SURFACE() B_SPLINE_SURFACE($shape) '
+      'B_SPLINE_SURFACE_WITH_KNOTS($pace) '
+      'GEOMETRIC_REPRESENTATION_ITEM() '
+      'RATIONAL_B_SPLINE_SURFACE(${grid(w, _number)}) '
+      "REPRESENTATION_ITEM('') SURFACE() )",
+    );
+  }
+
+  /// [c] as it is.
+  String _bSpline(BSpline c) {
+    final poles = [for (final p in c.poles) _point(p)].join(',');
+    final (times, knots) = _knots(c.knots);
     final shape = '${c.degree},($poles),.UNSPECIFIED.,.F.,.F.';
-    final pace =
-        '(${times.join(',')}),(${knots.map(_number).join(',')}),.UNSPECIFIED.';
+    final pace = '$times,$knots,.UNSPECIFIED.';
     final w = c.weights;
     if (w == null) return _add("B_SPLINE_CURVE_WITH_KNOTS('',$shape,$pace)");
     return _add(
@@ -304,6 +329,8 @@ END-ISO-10303-21;
         );
       case final BendEndSurface b:
         return _bendEnd(b);
+      case final SplineSurface s:
+        return _splineSurface(s);
     }
   }
 

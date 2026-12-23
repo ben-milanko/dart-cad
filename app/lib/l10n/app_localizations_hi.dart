@@ -2304,4 +2304,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'रेखा के चारों ओर घुमाएँ';
+
+  @override
+  String get namedSizes => 'नाम वाले माप';
+
+  @override
+  String get namedSizesHint =>
+      'माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।';
+
+  @override
+  String get namedSizesFormula => 'माप या सूत्र';
+
+  @override
+  String get namedSizesValue => 'मान';
 }
