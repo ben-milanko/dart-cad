@@ -223,10 +223,25 @@ outline into a folded part:
 - The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
   Right buttons set the view.
 - The menu saves the part as a `.dcpart` file, puts the flat pattern in the
-  drawing with its bend lines dashed, or exports it as DXF and the folded part
-  as STL in millimetres.
+  drawing with its bend lines dashed, makes the file to lasercut it from, or
+  exports the folded part as STL in millimetres.
 
 `SM` with nothing selected returns to the part you last worked on.
+
+## Lasercut files
+
+`LASERCUT` (`LC`), also under the 3D button, unfolds the selected sheet metal
+parts, or all those in model space, and saves them as DXF for the laser cutter.
+Parts made in nanoCAD work too. A window shows each part's blank with the number
+of times it is in the drawing, which you can change; 0 leaves it out. Type
+the material, and it becomes part of the file's name:
+`Bracket v2_Lasercut-2mm Stainless Steel.dxf`. Each thickness gets a file of its
+own.
+
+The file is in millimetres at full size and holds only lines, arcs and circles,
+each once, with the copies side by side. Cuts are on layer `0` and bend lines
+on `BENDS`, dash-dotted. Stamps and louvres are on `FORMS`. There is no
+writing in it, as a cutter may cut whatever is drawn.
 
 ## Workshop drawings
 
