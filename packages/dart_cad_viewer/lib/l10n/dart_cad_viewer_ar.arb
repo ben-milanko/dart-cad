@@ -813,5 +813,16 @@
   "helpViewUpdate": "إعادة رسم المساقط ثنائية الأبعاد بعد تغيير الأجزاء",
   "promptUpdateViews": "حدد المساقط ثنائية الأبعاد، أو اضغط Enter لتحديدها كلها",
   "noteViewsUpdated": "المساقط محدّثة",
-  "noteViewsKept": "تُركت مساقط الأجزاء المحذوفة كما كانت. والمساقط الأخرى محدّثة."
+  "noteViewsKept": "تُركت مساقط الأجزاء المحذوفة كما كانت. والمساقط الأخرى محدّثة.",
+  "commandRuledShell": "غلاف مسطّر",
+  "helpRuledShell": "ثني صفيحة بين محيطين، كما في مجاري الهواء",
+  "keywordInside": "الداخل",
+  "keywordOutside": "الخارج",
+  "promptRuledLower": "حدد المحيط السفلي، مغلقًا أو مفتوحًا",
+  "promptRuledUpper": "حدد المحيط العلوي",
+  "promptRuledHeight": "حدد ارتفاع المحيط العلوي فوق السفلي <{distance}>",
+  "promptRuledThickness": "حدد سماكة الصفيحة <{distance}>",
+  "promptRuledRadius": "حدد نصف قطر الثني الداخلي <{distance}>",
+  "noteRuledOutline": "اختر دائرة أو قوسًا أو خطًا متعددًا بلا منحنيات حرة.",
+  "noteRuledMixed": "يجب أن يكون المحيطان مغلقين معًا أو مفتوحين معًا."
 }

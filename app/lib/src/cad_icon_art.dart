@@ -1049,6 +1049,17 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([28, 25, 22, 6])
         ..oval(16, 25, 12, 4, _ink, IconInk.right)
         ..oval(16, 6, 6, 2.6, _ink, IconInk.top);
+    case CadGlyph.ruledShell:
+      // From a square to a round, with the bends to its corners.
+      p
+        ..fill([3, 23, 11, 7, 21, 7, 17, 29], IconInk.left)
+        ..fill([17, 29, 21, 7, 29, 21], IconInk.right)
+        ..line([3, 23, 17, 29, 29, 21])
+        ..line([3, 23, 9, 7])
+        ..line([29, 21, 23, 7])
+        ..line([17, 29, 13, 9])
+        ..line([17, 29, 19, 9])
+        ..oval(16, 7, 7, 3, _ink, IconInk.top);
     case CadGlyph.union:
       p.path(
         (q) => _two(q, (a, b) => .combine(.union, a, b)),

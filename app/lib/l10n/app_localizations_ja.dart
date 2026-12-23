@@ -2499,4 +2499,13 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => '円弧部の 1 曲げの角度 (°)';
+
+  @override
+  String get sheetShellSeam => '継ぎ目の向き (°)';
+
+  @override
+  String get sheetShellOutside => '輪郭は板の外側';
 }

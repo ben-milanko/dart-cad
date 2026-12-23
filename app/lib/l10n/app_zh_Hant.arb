@@ -716,5 +716,8 @@
   "blocksFilter": "尋找圖塊",
   "blocksNoMatch": "沒有相符的圖塊。",
   "blockOptions": "圖塊選項",
-  "blockPlaced": "{count, plural, =0{圖面中未使用} other{在圖面中放置了 {count} 次}}"
+  "blockPlaced": "{count, plural, =0{圖面中未使用} other{在圖面中放置了 {count} 次}}",
+  "sheetShellStep": "圓弧處每次折彎角度 (°)",
+  "sheetShellSeam": "接縫朝向 (°)",
+  "sheetShellOutside": "輪廓為板材外側"
 }

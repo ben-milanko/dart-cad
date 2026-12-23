@@ -716,5 +716,8 @@
   "blocksFilter": "ค้นหาบล็อก",
   "blocksNoMatch": "ไม่มีบล็อกที่ตรงกัน",
   "blockOptions": "ตัวเลือกบล็อก",
-  "blockPlaced": "{count, plural, =0{ไม่ได้ใช้ในแบบ} other{วางไว้ {count} ครั้งในแบบ}}"
+  "blockPlaced": "{count, plural, =0{ไม่ได้ใช้ในแบบ} other{วางไว้ {count} ครั้งในแบบ}}",
+  "sheetShellStep": "มุมต่อการพับในส่วนโค้ง (°)",
+  "sheetShellSeam": "ทิศของรอยต่อ (°)",
+  "sheetShellOutside": "เส้นรอบรูปคือด้านนอก"
 }

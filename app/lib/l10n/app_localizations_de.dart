@@ -2572,4 +2572,13 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Winkel je Biegung in Bögen (°)';
+
+  @override
+  String get sheetShellSeam => 'Naht zeigt nach (°)';
+
+  @override
+  String get sheetShellOutside => 'Konturen sind die Außenseite';
 }

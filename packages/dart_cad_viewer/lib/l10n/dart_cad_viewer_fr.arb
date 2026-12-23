@@ -813,5 +813,16 @@
   "helpViewUpdate": "Redessiner les vues 2D après modification des pièces",
   "promptUpdateViews": "Sélectionnez des vues 2D ou appuyez sur Entrée pour toutes",
   "noteViewsUpdated": "Les vues sont à jour",
-  "noteViewsKept": "Les vues de pièces disparues sont restées telles quelles. Les autres sont à jour."
+  "noteViewsKept": "Les vues de pièces disparues sont restées telles quelles. Les autres sont à jour.",
+  "commandRuledShell": "Coque réglée",
+  "helpRuledShell": "Plier une tôle entre deux contours, comme pour une gaine",
+  "keywordInside": "Intérieur",
+  "keywordOutside": "Extérieur",
+  "promptRuledLower": "Choisissez le contour inférieur, fermé ou ouvert",
+  "promptRuledUpper": "Choisissez le contour supérieur",
+  "promptRuledHeight": "Spécifiez la hauteur du contour supérieur au-dessus de l’inférieur <{distance}>",
+  "promptRuledThickness": "Spécifiez l’épaisseur de la tôle <{distance}>",
+  "promptRuledRadius": "Spécifiez le rayon de pliage intérieur <{distance}>",
+  "noteRuledOutline": "Choisissez un cercle, un arc ou une polyligne sans courbes libres.",
+  "noteRuledMixed": "Les deux contours doivent être fermés, ou les deux ouverts."
 }

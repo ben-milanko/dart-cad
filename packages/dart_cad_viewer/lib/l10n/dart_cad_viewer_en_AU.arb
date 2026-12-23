@@ -813,5 +813,16 @@
   "helpViewUpdate": "Draw 2D views again after parts were changed",
   "promptUpdateViews": "Select 2D views, or press Enter for all of them",
   "noteViewsUpdated": "The views are up to date",
-  "noteViewsKept": "Views of parts that are gone were left as they were. The others are up to date."
+  "noteViewsKept": "Views of parts that are gone were left as they were. The others are up to date.",
+  "commandRuledShell": "Ruled shell",
+  "helpRuledShell": "Bend a sheet between two outlines, as for a duct",
+  "keywordInside": "Inside",
+  "keywordOutside": "Outside",
+  "promptRuledLower": "Select the lower outline, closed or open",
+  "promptRuledUpper": "Select the upper outline",
+  "promptRuledHeight": "Specify height of the upper outline above the lower one <{distance}>",
+  "promptRuledThickness": "Specify sheet thickness <{distance}>",
+  "promptRuledRadius": "Specify inside bend radius <{distance}>",
+  "noteRuledOutline": "Pick a circle, an arc or a polyline without free curves.",
+  "noteRuledMixed": "Both outlines have to be closed, or both open."
 }

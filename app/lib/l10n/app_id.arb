@@ -716,5 +716,8 @@
   "blocksFilter": "Cari blok",
   "blocksNoMatch": "Tidak ada blok yang cocok.",
   "blockOptions": "Opsi blok",
-  "blockPlaced": "{count, plural, =0{Tidak dipakai dalam gambar} other{Ditempatkan {count} kali dalam gambar}}"
+  "blockPlaced": "{count, plural, =0{Tidak dipakai dalam gambar} other{Ditempatkan {count} kali dalam gambar}}",
+  "sheetShellStep": "Sudut per tekukan pada busur (°)",
+  "sheetShellSeam": "Sambungan menghadap (°)",
+  "sheetShellOutside": "Garis tepi adalah sisi luar"
 }

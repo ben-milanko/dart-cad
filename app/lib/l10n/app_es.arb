@@ -716,5 +716,8 @@
   "blocksFilter": "Buscar un bloque",
   "blocksNoMatch": "Ningún bloque coincide.",
   "blockOptions": "Opciones del bloque",
-  "blockPlaced": "{count, plural, =0{No se usa en el dibujo} one{Colocado una vez en el dibujo} other{Colocado {count} veces en el dibujo}}"
+  "blockPlaced": "{count, plural, =0{No se usa en el dibujo} one{Colocado una vez en el dibujo} other{Colocado {count} veces en el dibujo}}",
+  "sheetShellStep": "Giro por pliegue en arcos (°)",
+  "sheetShellSeam": "La unión mira a (°)",
+  "sheetShellOutside": "Los contornos son el lado exterior"
 }

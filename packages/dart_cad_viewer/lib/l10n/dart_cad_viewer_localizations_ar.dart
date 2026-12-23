@@ -2795,4 +2795,45 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'تُركت مساقط الأجزاء المحذوفة كما كانت. والمساقط الأخرى محدّثة.';
+
+  @override
+  String get commandRuledShell => 'غلاف مسطّر';
+
+  @override
+  String get helpRuledShell => 'ثني صفيحة بين محيطين، كما في مجاري الهواء';
+
+  @override
+  String get keywordInside => 'الداخل';
+
+  @override
+  String get keywordOutside => 'الخارج';
+
+  @override
+  String get promptRuledLower => 'حدد المحيط السفلي، مغلقًا أو مفتوحًا';
+
+  @override
+  String get promptRuledUpper => 'حدد المحيط العلوي';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'حدد ارتفاع المحيط العلوي فوق السفلي <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'حدد سماكة الصفيحة <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'حدد نصف قطر الثني الداخلي <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'اختر دائرة أو قوسًا أو خطًا متعددًا بلا منحنيات حرة.';
+
+  @override
+  String get noteRuledMixed =>
+      'يجب أن يكون المحيطان مغلقين معًا أو مفتوحين معًا.';
 }

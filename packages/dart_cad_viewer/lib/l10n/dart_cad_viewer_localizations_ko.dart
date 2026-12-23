@@ -2716,4 +2716,43 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteViewsKept => '없어진 부품의 뷰는 그대로 두었습니다. 나머지는 최신 상태입니다.';
+
+  @override
+  String get commandRuledShell => '룰드 셸';
+
+  @override
+  String get helpRuledShell => '덕트처럼 두 윤곽 사이에서 판을 굽히기';
+
+  @override
+  String get keywordInside => '안쪽';
+
+  @override
+  String get keywordOutside => '바깥쪽';
+
+  @override
+  String get promptRuledLower => '아래 윤곽 선택(닫힌 윤곽 또는 열린 윤곽)';
+
+  @override
+  String get promptRuledUpper => '위 윤곽 선택';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return '아래 윤곽 위로 위 윤곽의 높이 지정 <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return '판 두께 지정 <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return '안쪽 굽힘 반지름 지정 <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline => '원, 호 또는 자유 곡선이 없는 폴리선을 선택하세요.';
+
+  @override
+  String get noteRuledMixed => '두 윤곽이 모두 닫혀 있거나 모두 열려 있어야 합니다.';
 }

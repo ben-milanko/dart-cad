@@ -2575,4 +2575,13 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Angle par pli dans les arcs (°)';
+
+  @override
+  String get sheetShellSeam => 'Orientation du joint (°)';
+
+  @override
+  String get sheetShellOutside => 'Les contours sont le côté extérieur';
 }

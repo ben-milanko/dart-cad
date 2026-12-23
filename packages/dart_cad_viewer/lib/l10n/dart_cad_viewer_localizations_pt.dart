@@ -2885,4 +2885,47 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'As vistas de peças que não existem mais ficaram como estavam. As outras estão atualizadas.';
+
+  @override
+  String get commandRuledShell => 'Transição regrada';
+
+  @override
+  String get helpRuledShell =>
+      'Dobrar uma chapa entre dois contornos, como para um duto';
+
+  @override
+  String get keywordInside => 'Interior';
+
+  @override
+  String get keywordOutside => 'Exterior';
+
+  @override
+  String get promptRuledLower =>
+      'Selecione o contorno inferior, fechado ou aberto';
+
+  @override
+  String get promptRuledUpper => 'Selecione o contorno superior';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Especifique a altura do contorno superior acima do inferior <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Especifique a espessura da chapa <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Especifique o raio interno de dobra <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Escolha um círculo, um arco ou uma polilinha sem curvas livres.';
+
+  @override
+  String get noteRuledMixed =>
+      'Os dois contornos devem ser fechados, ou os dois abertos.';
 }
