@@ -2002,10 +2002,6 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
       'Виберіть тіла для поєднання (Enter для завершення)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Виберіть тіла, від яких відняти (Enter для завершення)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Виберіть тіла, які відняти (Enter для завершення)';
 
@@ -2030,4 +2026,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Приховати всі шари';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Виберіть тіла або деталь із листового металу, від яких відняти (Enter, коли готово)';
+
+  @override
+  String get noteSheetAlone =>
+      'Листовий метал вирізається по одній деталі. Інші деталі пропущено.';
 }

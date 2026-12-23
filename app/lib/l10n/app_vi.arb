@@ -546,5 +546,6 @@
   "photoNoSheet": "Không tìm thấy tờ đánh dấu. Ít nhất bốn ô vuông phải rõ nét và thấy trọn vẹn.",
   "photoNotFlat": "Các ô vuông không khớp nhau. Trải phẳng tờ giấy rồi chụp lại.",
   "photoNoPart": "Không tìm thấy chi tiết trên tờ giấy. Hãy đổi độ tối của cạnh.",
-  "photoCutOff": "Chi tiết đè lên các ô vuông. Dùng tờ lớn hơn hoặc dời chi tiết vào giữa."
+  "photoCutOff": "Chi tiết đè lên các ô vuông. Dùng tờ lớn hơn hoặc dời chi tiết vào giữa.",
+  "sheetCut": "Vết cắt {number}"
 }

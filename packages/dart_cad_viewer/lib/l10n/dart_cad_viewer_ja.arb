@@ -580,11 +580,12 @@
   "helpSubtract": "ほかのソリッドからソリッドを取り除く",
   "helpIntersect": "ソリッドの共通部分だけを残す",
   "promptSolidsToCombine": "組み合わせるソリッドを選択（終わったら Enter）",
-  "promptSolidsToCutFrom": "切り取られる側のソリッドを選択（終わったら Enter）",
   "promptSolidsToCutAway": "取り除くソリッドを選択（終わったら Enter）",
   "noteNeedsSolids": "選択されたソリッドが足りません。",
   "noteNotSolids": "除外: {count}。板金部品、鏡像化または引き伸ばされた部品、その他のオブジェクトは組み合わせられません。",
   "noteSeenFromEdge": "ビューを少し回転してください。作図平面を真横から見ています",
   "showAllLayers": "すべての画層を表示",
-  "hideAllLayers": "すべての画層を非表示"
+  "hideAllLayers": "すべての画層を非表示",
+  "promptPartsToCutFrom": "切り取られる側のソリッドまたは板金部品 1 つを選択（終わったら Enter）",
+  "noteSheetAlone": "板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。"
 }

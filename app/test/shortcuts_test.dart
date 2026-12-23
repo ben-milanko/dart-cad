@@ -43,7 +43,7 @@ void main() {
     expect(find.textContaining('⌘O'), findsOne);
     await _cmd(t, LogicalKeyboardKey.keyN);
     expect(find.byType(CadView), findsOne);
-    await t.tap(find.byTooltip('Close drawing'));
+    await t.tap(find.byTooltip('Close tab'));
     await settle(t);
     expect(find.byType(CadView), findsNothing);
     await _cmd(t, LogicalKeyboardKey.keyN);

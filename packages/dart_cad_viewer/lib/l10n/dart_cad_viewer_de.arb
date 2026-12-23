@@ -580,11 +580,12 @@
   "helpSubtract": "Volumenkörper von anderen abziehen",
   "helpIntersect": "Nur behalten, was Volumenkörper gemeinsam haben",
   "promptSolidsToCombine": "Zu kombinierende Volumenkörper wählen (Eingabe zum Beenden)",
-  "promptSolidsToCutFrom": "Volumenkörper wählen, von denen abgezogen wird (Eingabe zum Beenden)",
   "promptSolidsToCutAway": "Abzuziehende Volumenkörper wählen (Eingabe zum Beenden)",
   "noteNeedsSolids": "Es wurden nicht genug Volumenkörper gewählt.",
   "noteNotSolids": "Ausgelassen: {count}. Blechteile, gespiegelte oder verzerrte Teile und andere Objekte lassen sich nicht kombinieren.",
   "noteSeenFromEdge": "Drehen Sie die Ansicht etwas: Die Zeichenebene ist nur von der Kante zu sehen",
   "showAllLayers": "Alle Layer anzeigen",
-  "hideAllLayers": "Alle Layer ausblenden"
+  "hideAllLayers": "Alle Layer ausblenden",
+  "promptPartsToCutFrom": "Volumenkörper oder ein Blechteil wählen, von dem abgezogen wird (Enter, wenn fertig)",
+  "noteSheetAlone": "Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen."
 }

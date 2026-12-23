@@ -1992,9 +1992,6 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       'Chọn các khối cần kết hợp (Enter khi xong)';
 
   @override
-  String get promptSolidsToCutFrom => 'Chọn các khối bị cắt (Enter khi xong)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Chọn các khối cần trừ đi (Enter khi xong)';
 
@@ -2019,4 +2016,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Ẩn tất cả lớp';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Chọn các khối đặc hoặc một chi tiết kim loại tấm để cắt (nhấn Enter khi xong)';
+
+  @override
+  String get noteSheetAlone =>
+      'Kim loại tấm được cắt từng chi tiết một. Các chi tiết khác đã bị bỏ qua.';
 }

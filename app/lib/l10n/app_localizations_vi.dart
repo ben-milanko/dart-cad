@@ -1953,4 +1953,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Chi tiết đè lên các ô vuông. Dùng tờ lớn hơn hoặc dời chi tiết vào giữa.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Vết cắt $number';
+  }
 }

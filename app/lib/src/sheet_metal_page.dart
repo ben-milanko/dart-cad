@@ -20,6 +20,7 @@ import 'sheet_metal_model.dart';
 import 'sheet_toolbar.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
+import 'solids_page.dart';
 import 'workshop_drawing.dart';
 
 /// Extension of a saved sheet metal part.
@@ -567,6 +568,16 @@ class _Panel extends StatelessWidget {
               ),
               FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
+              CutShape(:final cut) => solidFields(
+                context,
+                cut.solid,
+                (label, value, apply) => field(
+                  label,
+                  value,
+                  (v) => m.updateCut(apply(v)),
+                  key: step.id,
+                ),
+              ),
               UnfoldShape() || OtherShape() => _named(step, number, row),
             },
           ),

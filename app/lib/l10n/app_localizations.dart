@@ -3415,6 +3415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The part runs over the squares. Use a larger sheet, or move the part to the middle.'**
   String get photoCutOff;
+
+  /// List entry: a solid cut out of a sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut {number}'**
+  String sheetCut(int number);
 }
 
 class _AppLocalizationsDelegate

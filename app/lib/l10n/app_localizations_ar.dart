@@ -2003,4 +2003,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get photoCutOff =>
       'القطعة تغطي المربعات. استخدم ورقة أكبر أو انقل القطعة إلى الوسط.';
+
+  @override
+  String sheetCut(int number) {
+    return 'قطع $number';
+  }
 }

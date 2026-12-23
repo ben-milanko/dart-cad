@@ -10,6 +10,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sheet_history_list.dart';
@@ -796,6 +797,66 @@ void main() {
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
       expect(find.textContaining('too short'), findsOneWidget);
     });
+  });
+
+  testWidgets('a solid cut out of a part is a step to change', (t) async {
+    setWindow(t, const Size(1280, 1800));
+    final m = SheetMetalModel(
+      SheetMetalPart(
+        outline: rectangleLoop(0, 0, 160, 100),
+        thickness: 2,
+        flanges: const [SheetFlange(edge: 1, length: 30)],
+        cuts: const [
+          SheetCut(
+            SolidFeature(
+              kind: SolidKind.cylinder,
+              sizes: {SolidSize.radius: 10, SolidSize.height: 20},
+              position: CadVec3(50, 50, -5),
+            ),
+          ),
+        ],
+      ),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: m,
+          name: 'plate',
+          onOpen: (_) {},
+          onPlace: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Cylinder'), findsOneWidget);
+    await t.tap(find.text('Cut 1'));
+    await settle(t);
+    final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    expect(view.highlight, hasLength(2));
+
+    Future<void> set(String label, String value) async {
+      final field = find.descendant(
+        of: find.widgetWithText(PanelNumber, label).last,
+        matching: find.byType(TextField),
+      );
+      await t.enterText(field, value);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+    }
+
+    await set('X', '60');
+    expect(m.part.cuts.single.solid.position.x, 60);
+    // Off the part.
+    await set('X', '600');
+    expect(m.part.cuts.single.solid.position.x, 60);
+    expect(m.error, contains('through the sheet'));
+    await feature(t, 'Cut 1', 'Suppress');
+    expect(m.flat.holes, isEmpty);
+    await feature(t, 'Cut 1', 'Unsuppress');
+    expect(m.flat.holes, hasLength(1));
+    await feature(t, 'Cut 1', 'Delete');
+    expect(m.history.steps, hasLength(2));
   });
 
   testWidgets('the main window has the tools', (t) async {

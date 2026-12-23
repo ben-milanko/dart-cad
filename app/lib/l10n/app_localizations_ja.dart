@@ -1924,4 +1924,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get photoCutOff => '部品が四角にかかっています。大きいシートを使うか、部品を中央に移してください。';
+
+  @override
+  String sheetCut(int number) {
+    return '切り取り $number';
+  }
 }

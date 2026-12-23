@@ -1927,4 +1927,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get photoCutOff => '부품이 사각형을 덮고 있습니다. 더 큰 시트를 쓰거나 부품을 가운데로 옮기세요.';
+
+  @override
+  String sheetCut(int number) {
+    return '잘라내기 $number';
+  }
 }

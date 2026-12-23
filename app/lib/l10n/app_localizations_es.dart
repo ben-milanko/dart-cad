@@ -1981,4 +1981,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get photoCutOff =>
       'La pieza tapa los cuadrados. Use una hoja mayor o centre la pieza.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Corte $number';
+  }
 }

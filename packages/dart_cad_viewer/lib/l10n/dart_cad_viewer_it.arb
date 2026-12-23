@@ -580,11 +580,12 @@
   "helpSubtract": "Sottrarre solidi da altri",
   "helpIntersect": "Mantenere solo ciò che i solidi hanno in comune",
   "promptSolidsToCombine": "Selezionare i solidi da combinare (Invio per terminare)",
-  "promptSolidsToCutFrom": "Selezionare i solidi da cui sottrarre (Invio per terminare)",
   "promptSolidsToCutAway": "Selezionare i solidi da sottrarre (Invio per terminare)",
   "noteNeedsSolids": "Non sono stati selezionati abbastanza solidi.",
   "noteNotSolids": "Esclusi: {count}. Non si possono combinare lamiere, parti specchiate o stirate e altri oggetti.",
   "noteSeenFromEdge": "Ruotare un po' la vista: il piano di disegno è visto di taglio",
   "showAllLayers": "Mostra tutti i layer",
-  "hideAllLayers": "Nascondi tutti i layer"
+  "hideAllLayers": "Nascondi tutti i layer",
+  "promptPartsToCutFrom": "Selezionare i solidi o una parte in lamiera da cui sottrarre (Invio per terminare)",
+  "noteSheetAlone": "La lamiera si taglia una parte alla volta. Le altre parti sono state escluse."
 }

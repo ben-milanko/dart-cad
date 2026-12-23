@@ -1999,10 +1999,6 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       'जोड़ने के लिए ठोस चुनें (पूरा होने पर Enter)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'वे ठोस चुनें जिनसे काटना है (पूरा होने पर Enter)';
-
-  @override
   String get promptSolidsToCutAway =>
       'काटकर हटाने वाले ठोस चुनें (पूरा होने पर Enter)';
 
@@ -2027,4 +2023,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'सभी लेयर छिपाएँ';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'जिनसे काटना है वे सॉलिड या एक शीट मेटल पार्ट चुनें (पूरा होने पर Enter)';
+
+  @override
+  String get noteSheetAlone =>
+      'शीट मेटल एक बार में एक ही पार्ट काटा जाता है। बाकी पार्ट छोड़ दिए गए।';
 }

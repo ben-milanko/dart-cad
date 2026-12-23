@@ -546,5 +546,6 @@
   "photoNoSheet": "The marker sheet wasn't found. At least four of its squares must be sharp and in full view.",
   "photoNotFlat": "The squares don't line up. Lay the sheet flat and take the photo again.",
   "photoNoPart": "No part was found on the sheet. Try the edge darkness.",
-  "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle."
+  "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle.",
+  "sheetCut": "Cut {number}"
 }

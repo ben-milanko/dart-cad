@@ -10,6 +10,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'part_widgets.dart' show panelInsets;
 import 'sheet_metal_model.dart';
+import 'solids_page.dart';
 import 'text_prompt.dart';
 
 /// How a part was made: its features in order, to select, change, rename,
@@ -113,7 +114,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     final group = of > 1;
     final run = group ? m.history.run(step.id) : [step];
     final problem = run.map((s) => m.problems[s.id]).nonNulls.firstOrNull;
-    final sizes = group ? null : _sizes(l, step.shape);
+    final sizes = group ? null : _sizes(context, l, step.shape);
     final shown = run.any((s) => m.contains(s) || s.shape is OtherShape);
     final open = _open.contains(step.group);
     final name = _stepName(l, m, step, inside: inside);
@@ -244,11 +245,12 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     FoldShape() => Icons.keyboard_return,
     FormShape(form: SheetLouvre()) => Icons.blinds_outlined,
     FormShape() => Icons.album_outlined,
+    CutShape() => Icons.content_cut,
     UnfoldShape() => Icons.unfold_more,
     OtherShape() => Icons.extension_outlined,
   };
 
-  String? _sizes(AppLocalizations l, SheetShape shape) {
+  String? _sizes(BuildContext context, AppLocalizations l, SheetShape shape) {
     final number = NumberFormat.decimalPatternDigits(
       locale: l.localeName,
       decimalDigits: m.units == CadUnits.inches ? 4 : 2,
@@ -269,6 +271,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       FormShape(form: SheetStamp(:final outline)) => size(HoleSize.of(outline)),
       FormShape(form: SheetLouvre(:final length, :final width)) =>
         '${number.format(length)} × ${number.format(width)}',
+      CutShape(:final cut) => solidKindName(context, cut.solid.kind),
       UnfoldShape() || OtherShape() => null,
     };
   }
@@ -291,6 +294,7 @@ String _stepName(
     FoldShape() => l.sheetBend(n),
     FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
     FormShape() => l.sheetStamp(n),
+    CutShape() => l.sheetCut(n),
     UnfoldShape() => l.sheetFlat,
     OtherShape(:final type) => type,
   };

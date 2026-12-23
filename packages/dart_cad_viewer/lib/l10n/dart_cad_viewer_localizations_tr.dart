@@ -1991,10 +1991,6 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       'Birleştirilecek katıları seçin (bitince Enter)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'İçinden çıkarılacak katıları seçin (bitince Enter)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Çıkarılacak katıları seçin (bitince Enter)';
 
@@ -2019,4 +2015,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Tüm katmanları gizle';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Kesilecek katıları veya bir sac parçayı seçin (bitince Enter)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sac parçalar tek tek kesilir. Diğer parçalar dışarıda bırakıldı.';
 }

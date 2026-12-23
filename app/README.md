@@ -194,8 +194,8 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   them, `SUBTRACT` (`SU`) asks what to cut from and then what to cut away, and
   `INTERSECT` (`IN`) keeps what they have in common. The first part takes the
   result, in its place and with its name, and the others go. If the first part
-  is placed more than once, only the one that was picked changes. Sheet metal
-  and mirrored or stretched parts can't be combined.
+  is placed more than once, only the one that was picked changes. Mirrored
+  or stretched parts can't be combined. Sheet metal can only be cut from.
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.
@@ -288,6 +288,12 @@ outline into a folded part:
   any shape. A louvre is a slot cut along one side and pressed out. The flat
   pattern marks them on a layer of their own, FORMS, and doesn't allow for
   the sheet stretching.
+- `SUBTRACT` (`SU`) in the drawing cuts solids out of a sheet metal part: pick
+  the part, then the solids, which go. It stays sheet metal, so it still
+  unfolds, with the cut in its flat pattern and lasercut file. A cut goes
+  square through the sheet, as a laser makes it, also across bends, along the
+  line where the solid meets the middle of the sheet. It is a step in the
+  history, where the solid's size and place can be changed.
 - Thickness, bend radius and K-factor set how far each bend stretches. The
   flat size and the bend table follow every change, with a warning when the
   flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.

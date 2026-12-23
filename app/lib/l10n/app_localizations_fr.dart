@@ -1986,4 +1986,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get photoCutOff =>
       'La pièce dépasse sur les carrés. Prenez une feuille plus grande ou placez la pièce au milieu.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Découpe $number';
+  }
 }

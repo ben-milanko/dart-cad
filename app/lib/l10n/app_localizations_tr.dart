@@ -1969,4 +1969,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Parça karelerin üzerine taşıyor. Daha büyük bir sayfa kullanın veya parçayı ortaya alın.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Kesim $number';
+  }
 }

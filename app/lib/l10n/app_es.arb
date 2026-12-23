@@ -546,5 +546,6 @@
   "photoNoSheet": "No se encontró la hoja de marcas. Al menos cuatro cuadrados deben verse nítidos y completos.",
   "photoNotFlat": "Los cuadrados no se alinean. Ponga la hoja plana y repita la foto.",
   "photoNoPart": "No se encontró ninguna pieza en la hoja. Pruebe a cambiar la oscuridad del borde.",
-  "photoCutOff": "La pieza tapa los cuadrados. Use una hoja mayor o centre la pieza."
+  "photoCutOff": "La pieza tapa los cuadrados. Use una hoja mayor o centre la pieza.",
+  "sheetCut": "Corte {number}"
 }

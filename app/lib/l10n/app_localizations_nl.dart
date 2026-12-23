@@ -1974,4 +1974,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get photoCutOff =>
       'Het onderdeel ligt over de vierkanten. Gebruik een groter blad of leg het onderdeel in het midden.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Uitsnede $number';
+  }
 }

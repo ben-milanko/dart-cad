@@ -546,5 +546,6 @@
   "photoNoSheet": "A folha de marcadores não foi encontrada. Pelo menos quatro quadrados devem estar nítidos e inteiros.",
   "photoNotFlat": "Os quadrados não se alinham. Deixe a folha plana e tire a foto de novo.",
   "photoNoPart": "Nenhuma peça foi encontrada na folha. Tente mudar a escuridão da borda.",
-  "photoCutOff": "A peça cobre os quadrados. Use uma folha maior ou mova a peça para o meio."
+  "photoCutOff": "A peça cobre os quadrados. Use uma folha maior ou mova a peça para o meio.",
+  "sheetCut": "Corte {number}"
 }

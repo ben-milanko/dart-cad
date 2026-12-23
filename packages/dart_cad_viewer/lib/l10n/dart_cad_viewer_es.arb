@@ -580,11 +580,12 @@
   "helpSubtract": "Restar sólidos de otros",
   "helpIntersect": "Conservar solo lo que los sólidos tienen en común",
   "promptSolidsToCombine": "Designe los sólidos que desea combinar (Intro al terminar)",
-  "promptSolidsToCutFrom": "Designe los sólidos de los que restar (Intro al terminar)",
   "promptSolidsToCutAway": "Designe los sólidos que se van a restar (Intro al terminar)",
   "noteNeedsSolids": "No se han designado suficientes sólidos.",
   "noteNotSolids": "Omitidos: {count}. No se pueden combinar piezas de chapa, piezas reflejadas o estiradas ni otros objetos.",
   "noteSeenFromEdge": "Gire un poco la vista: el plano de dibujo se ve de canto",
   "showAllLayers": "Mostrar todas las capas",
-  "hideAllLayers": "Ocultar todas las capas"
+  "hideAllLayers": "Ocultar todas las capas",
+  "promptPartsToCutFrom": "Seleccione sólidos o una pieza de chapa de los que cortar (Intro al terminar)",
+  "noteSheetAlone": "La chapa se corta pieza a pieza. Las demás piezas se han omitido."
 }

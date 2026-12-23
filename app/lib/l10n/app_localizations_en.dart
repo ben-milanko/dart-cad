@@ -1969,6 +1969,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoCutOff =>
       'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3932,6 +3937,11 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   @override
   String get photoCutOff =>
       'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5895,4 +5905,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get photoCutOff =>
       'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
 }
