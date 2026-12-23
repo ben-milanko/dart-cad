@@ -573,5 +573,7 @@
   "promptSolidsToCutAway": "Selecione os sólidos a subtrair (Enter ao terminar)",
   "noteNeedsSolids": "Não foram selecionados sólidos suficientes.",
   "noteNotSolids": "Deixados de fora: {count}. Peças de chapa, peças espelhadas ou esticadas e outros objetos não podem ser combinados.",
-  "noteSeenFromEdge": "Rode um pouco a vista: o plano de desenho é visto de lado"
+  "noteSeenFromEdge": "Rode um pouco a vista: o plano de desenho é visto de lado",
+  "showAllLayers": "Mostrar todas as camadas",
+  "hideAllLayers": "Ocultar todas as camadas"
 }

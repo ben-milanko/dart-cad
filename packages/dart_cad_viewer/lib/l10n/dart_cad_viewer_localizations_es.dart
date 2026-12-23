@@ -2018,4 +2018,10 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Gire un poco la vista: el plano de dibujo se ve de canto';
+
+  @override
+  String get showAllLayers => 'Mostrar todas las capas';
+
+  @override
+  String get hideAllLayers => 'Ocultar todas las capas';
 }

@@ -2009,4 +2009,10 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Draai de weergave iets: het tekenvlak is vanaf de rand te zien';
+
+  @override
+  String get showAllLayers => 'Alle lagen tonen';
+
+  @override
+  String get hideAllLayers => 'Alle lagen verbergen';
 }

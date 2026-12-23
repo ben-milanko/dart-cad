@@ -486,5 +486,7 @@
   "sheetPutBack": "Вернуть",
   "sheetFeatureMenu": "Параметры",
   "sheetOtherStep": "Здесь изменить нельзя",
-  "sheetToolbar": "Панель листового металла"
+  "sheetToolbar": "Панель листового металла",
+  "snapNextPoint": "Привязка для следующей точки",
+  "copyHistory": "Копировать историю"
 }

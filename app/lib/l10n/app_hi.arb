@@ -486,5 +486,7 @@
   "sheetPutBack": "फिर से शामिल करें",
   "sheetFeatureMenu": "विकल्प",
   "sheetOtherStep": "यहाँ नहीं बदला जा सकता",
-  "sheetToolbar": "शीट मेटल टूलबार"
+  "sheetToolbar": "शीट मेटल टूलबार",
+  "snapNextPoint": "अगले बिंदु के लिए स्नैप",
+  "copyHistory": "इतिहास कॉपी करें"
 }

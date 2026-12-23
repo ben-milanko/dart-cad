@@ -1990,4 +1990,10 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Немного поверните вид: плоскость чертежа видна с ребра';
+
+  @override
+  String get showAllLayers => 'Показать все слои';
+
+  @override
+  String get hideAllLayers => 'Скрыть все слои';
 }

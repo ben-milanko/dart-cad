@@ -486,5 +486,7 @@
   "sheetPutBack": "Unterdrückung aufheben",
   "sheetFeatureMenu": "Optionen",
   "sheetOtherStep": "Kann hier nicht geändert werden",
-  "sheetToolbar": "Blech-Werkzeugleiste"
+  "sheetToolbar": "Blech-Werkzeugleiste",
+  "snapNextPoint": "Fang für nächsten Punkt",
+  "copyHistory": "Verlauf kopieren"
 }

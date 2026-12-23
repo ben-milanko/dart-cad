@@ -486,5 +486,7 @@
   "sheetPutBack": "抑制を解除",
   "sheetFeatureMenu": "オプション",
   "sheetOtherStep": "ここでは変更できません",
-  "sheetToolbar": "板金ツールバー"
+  "sheetToolbar": "板金ツールバー",
+  "snapNextPoint": "次の点のスナップ",
+  "copyHistory": "履歴をコピー"
 }

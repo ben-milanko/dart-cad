@@ -486,5 +486,7 @@
   "sheetPutBack": "Повернути",
   "sheetFeatureMenu": "Параметри",
   "sheetOtherStep": "Тут змінити не можна",
-  "sheetToolbar": "Панель листового металу"
+  "sheetToolbar": "Панель листового металу",
+  "snapNextPoint": "Прив’язка для наступної точки",
+  "copyHistory": "Копіювати історію"
 }

@@ -1996,4 +1996,10 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Putar tampilan sedikit: bidang gambar terlihat dari tepinya';
+
+  @override
+  String get showAllLayers => 'Tampilkan semua lapisan';
+
+  @override
+  String get hideAllLayers => 'Sembunyikan semua lapisan';
 }

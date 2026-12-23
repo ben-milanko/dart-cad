@@ -1793,4 +1793,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
+
+  @override
+  String get snapNextPoint => 'التقاط للنقطة التالية';
+
+  @override
+  String get copyHistory => 'نسخ السجل';
 }

@@ -1768,4 +1768,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra della lamiera';
+
+  @override
+  String get snapNextPoint => 'Snap per il punto successivo';
+
+  @override
+  String get copyHistory => 'Copia cronologia';
 }

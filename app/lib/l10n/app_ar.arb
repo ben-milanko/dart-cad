@@ -486,5 +486,7 @@
   "sheetPutBack": "إعادة التفعيل",
   "sheetFeatureMenu": "خيارات",
   "sheetOtherStep": "لا يمكن تغييره هنا",
-  "sheetToolbar": "شريط أدوات الصفائح المعدنية"
+  "sheetToolbar": "شريط أدوات الصفائح المعدنية",
+  "snapNextPoint": "التقاط للنقطة التالية",
+  "copyHistory": "نسخ السجل"
 }

@@ -486,5 +486,7 @@
   "sheetPutBack": "Reativar",
   "sheetFeatureMenu": "Opções",
   "sheetOtherStep": "Não pode ser alterado aqui",
-  "sheetToolbar": "Barra de chapa metálica"
+  "sheetToolbar": "Barra de chapa metálica",
+  "snapNextPoint": "Snap para o próximo ponto",
+  "copyHistory": "Copiar histórico"
 }

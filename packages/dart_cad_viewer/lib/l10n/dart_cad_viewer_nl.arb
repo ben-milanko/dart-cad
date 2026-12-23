@@ -573,5 +573,7 @@
   "promptSolidsToCutAway": "Selecteer de solids die worden afgetrokken (Enter als u klaar bent)",
   "noteNeedsSolids": "Er zijn niet genoeg solids geselecteerd.",
   "noteNotSolids": "Overgeslagen: {count}. Plaatwerk, gespiegelde of uitgerekte onderdelen en andere objecten kunnen niet worden gecombineerd.",
-  "noteSeenFromEdge": "Draai de weergave iets: het tekenvlak is vanaf de rand te zien"
+  "noteSeenFromEdge": "Draai de weergave iets: het tekenvlak is vanaf de rand te zien",
+  "showAllLayers": "Alle lagen tonen",
+  "hideAllLayers": "Alle lagen verbergen"
 }

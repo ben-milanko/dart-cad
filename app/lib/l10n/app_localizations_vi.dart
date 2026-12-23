@@ -1745,4 +1745,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Thanh công cụ kim loại tấm';
+
+  @override
+  String get snapNextPoint => 'Bắt điểm cho điểm tiếp theo';
+
+  @override
+  String get copyHistory => 'Sao chép lịch sử';
 }

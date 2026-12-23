@@ -486,5 +486,7 @@
   "sheetPutBack": "Onderdrukking opheffen",
   "sheetFeatureMenu": "Opties",
   "sheetOtherStep": "Kan hier niet worden gewijzigd",
-  "sheetToolbar": "Werkbalk plaatwerk"
+  "sheetToolbar": "Werkbalk plaatwerk",
+  "snapNextPoint": "Snap voor volgend punt",
+  "copyHistory": "Geschiedenis kopiëren"
 }

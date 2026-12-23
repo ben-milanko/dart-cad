@@ -1719,6 +1719,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetToolbar => '钣金工具栏';
+
+  @override
+  String get snapNextPoint => '下一点的捕捉';
+
+  @override
+  String get copyHistory => '复制历史记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3432,4 +3438,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetToolbar => '鈑金工具列';
+
+  @override
+  String get snapNextPoint => '下一點的鎖點';
+
+  @override
+  String get copyHistory => '複製歷史記錄';
 }

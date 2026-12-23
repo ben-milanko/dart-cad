@@ -1947,4 +1947,10 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'หมุนมุมมองเล็กน้อย: ระนาบการเขียนถูกมองจากด้านขอบ';
+
+  @override
+  String get showAllLayers => 'แสดงเลเยอร์ทั้งหมด';
+
+  @override
+  String get hideAllLayers => 'ซ่อนเลเยอร์ทั้งหมด';
 }

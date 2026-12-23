@@ -1774,4 +1774,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get snapNextPoint => 'Snap para o próximo ponto';
+
+  @override
+  String get copyHistory => 'Copiar histórico';
 }

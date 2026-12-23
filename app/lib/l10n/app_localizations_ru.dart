@@ -1788,4 +1788,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Панель листового металла';
+
+  @override
+  String get snapNextPoint => 'Привязка для следующей точки';
+
+  @override
+  String get copyHistory => 'Копировать историю';
 }

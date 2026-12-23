@@ -1760,4 +1760,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Sac metal araç çubuğu';
+
+  @override
+  String get snapNextPoint => 'Sonraki nokta için kenetleme';
+
+  @override
+  String get copyHistory => 'Geçmişi kopyala';
 }

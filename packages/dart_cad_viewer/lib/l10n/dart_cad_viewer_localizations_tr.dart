@@ -1980,4 +1980,10 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor';
+
+  @override
+  String get showAllLayers => 'Tüm katmanları göster';
+
+  @override
+  String get hideAllLayers => 'Tüm katmanları gizle';
 }

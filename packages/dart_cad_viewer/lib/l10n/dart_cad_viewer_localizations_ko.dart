@@ -1918,4 +1918,10 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteSeenFromEdge => '뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다';
+
+  @override
+  String get showAllLayers => '모든 도면층 표시';
+
+  @override
+  String get hideAllLayers => '모든 도면층 숨기기';
 }

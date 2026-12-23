@@ -486,5 +486,7 @@
   "sheetPutBack": "Przywróć",
   "sheetFeatureMenu": "Opcje",
   "sheetOtherStep": "Nie można tu zmienić",
-  "sheetToolbar": "Pasek narzędzi blach"
+  "sheetToolbar": "Pasek narzędzi blach",
+  "snapNextPoint": "Lokalizacja następnego punktu",
+  "copyHistory": "Kopiuj historię"
 }

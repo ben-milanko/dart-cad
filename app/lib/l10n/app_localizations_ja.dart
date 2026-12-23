@@ -1723,4 +1723,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetToolbar => '板金ツールバー';
+
+  @override
+  String get snapNextPoint => '次の点のスナップ';
+
+  @override
+  String get copyHistory => '履歴をコピー';
 }

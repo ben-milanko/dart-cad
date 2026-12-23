@@ -1919,4 +1919,10 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteSeenFromEdge => 'ビューを少し回転してください。作図平面を真横から見ています';
+
+  @override
+  String get showAllLayers => 'すべての画層を表示';
+
+  @override
+  String get hideAllLayers => 'すべての画層を非表示';
 }

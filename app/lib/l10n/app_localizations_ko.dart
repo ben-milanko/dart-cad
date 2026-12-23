@@ -1725,4 +1725,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetToolbar => '판금 도구 모음';
+
+  @override
+  String get snapNextPoint => '다음 점의 스냅';
+
+  @override
+  String get copyHistory => '기록 복사';
 }

@@ -1735,4 +1735,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
+
+  @override
+  String get snapNextPoint => 'สแนปสำหรับจุดถัดไป';
+
+  @override
+  String get copyHistory => 'คัดลอกประวัติ';
 }

@@ -1916,6 +1916,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSeenFromEdge => '请稍微旋转视图：当前从侧边看绘图平面';
+
+  @override
+  String get showAllLayers => '显示所有图层';
+
+  @override
+  String get hideAllLayers => '隐藏所有图层';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3826,4 +3832,10 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSeenFromEdge => '請稍微旋轉視圖：目前從側邊看繪圖平面';
+
+  @override
+  String get showAllLayers => '顯示所有圖層';
+
+  @override
+  String get hideAllLayers => '隱藏所有圖層';
 }
