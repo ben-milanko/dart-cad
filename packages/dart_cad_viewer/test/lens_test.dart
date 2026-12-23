@@ -400,6 +400,21 @@ void main() {
     expect(p.snapMode, CadOsnapMode.center);
     c.hover(middle + const Offset(30, 0));
     expect(c.pointer.value!.snap, isNull);
+    // A mark stays on its middle when the wheel zooms.
+    final edge = scene.project(rim(3));
+    c.hover(edge);
+    final origin = t.getTopLeft(find.byType(CadView));
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: origin + edge,
+        scrollDelta: const Offset(0, -100),
+      ),
+    );
+    await t.pump();
+    p = c.pointer.value!;
+    expect(p.snapMode, CadOsnapMode.center);
+    expect((p.mark! - _at(50, 50, 30)).distance, lessThan(1e-6));
+    expect((p.mark! - middle).distance, greaterThan(5));
     // Not when that is switched off.
     c.osnapModes = {...c.osnapModes}..remove(CadOsnapMode.center);
     c.hover(scene.project(rim(3)));
