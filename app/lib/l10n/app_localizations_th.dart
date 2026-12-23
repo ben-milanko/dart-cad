@@ -912,6 +912,36 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetEdgeOptions => 'ตัวเลือกขอบ';
 
   @override
+  String get sheetRadiusType => 'ชนิดรัศมี';
+
+  @override
+  String get sheetRadiusInside => 'ด้านใน';
+
+  @override
+  String get sheetRadiusOutside => 'ด้านนอก';
+
+  @override
+  String get sheetAngleType => 'ชนิดมุม';
+
+  @override
+  String get sheetAngleBend => 'มุมพับ';
+
+  @override
+  String get sheetAngleIncluded => 'มุมระหว่างผิว';
+
+  @override
+  String get sheetBendTangent => 'สัมผัสกับรอยพับ';
+
+  @override
+  String get sheetStartExtension => 'ส่วนขยายต้น';
+
+  @override
+  String get sheetEndExtension => 'ส่วนขยายท้าย';
+
+  @override
+  String get sheetAsPart => 'ตามชิ้นงาน';
+
+  @override
   String get sheetAddEdge => 'พับขอบอื่นเพิ่ม';
 
   @override

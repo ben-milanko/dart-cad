@@ -911,6 +911,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetEdgeOptions => 'エッジのオプション';
 
   @override
+  String get sheetRadiusType => '半径の種類';
+
+  @override
+  String get sheetRadiusInside => '内側';
+
+  @override
+  String get sheetRadiusOutside => '外側';
+
+  @override
+  String get sheetAngleType => '角度の種類';
+
+  @override
+  String get sheetAngleBend => '曲げ角度';
+
+  @override
+  String get sheetAngleIncluded => '挟み角';
+
+  @override
+  String get sheetBendTangent => '曲げに接する';
+
+  @override
+  String get sheetStartExtension => '始点の延長';
+
+  @override
+  String get sheetEndExtension => '終点の延長';
+
+  @override
+  String get sheetAsPart => '部品と同じ';
+
+  @override
   String get sheetAddEdge => '別のエッジも曲げる';
 
   @override
