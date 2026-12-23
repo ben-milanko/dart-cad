@@ -9,6 +9,7 @@ import 'mesh.dart';
 import 'mesh_cut.dart';
 import 'part_edges.dart';
 import 'solid_outline.dart';
+import 'thread.dart';
 
 /// The directions a workshop drawing shows a part from. The front looks
 /// along +Y with Z up, as in AutoCAD.
@@ -44,6 +45,9 @@ enum ViewDirection {
 /// each other, the weaker one is left out.
 enum ViewLine {
   visible,
+
+  /// The bottom of a thread, where nothing is in front of it.
+  thread,
 
   /// Where a flat side runs smoothly into a bend, and nothing is in front.
   tangent,
@@ -116,23 +120,32 @@ typedef SectionStep = ({double from, double to, double depth});
 ///
 /// Where round sides turn away is found on the mesh, or on [rounds] when
 /// given, which makes lines, circles and smooth curves of it. The mesh has to
-/// be theirs.
+/// be theirs. Its [threads] are drawn as standards have them.
 PartView projectPart(
   TriMesh mesh,
   Frame3 view, {
   Frame3? section,
   RoundSides? rounds,
-}) => projectPieces([ModelPiece(mesh, rounds: rounds)], view, section: section);
+  List<PartThread> threads = const [],
+}) => projectPieces(
+  [ModelPiece(mesh, rounds: rounds, threads: threads)],
+  view,
+  section: section,
+);
 
 /// One of the things a view shows.
 class ModelPiece {
-  ModelPiece(this.mesh, {this.rounds, List<PartEdge>? edges})
-    : edges = edges ?? partEdges(mesh),
-      _cuts = const [];
+  ModelPiece(
+    this.mesh, {
+    this.rounds,
+    this.threads = const [],
+    List<PartEdge>? edges,
+  }) : edges = edges ?? partEdges(mesh),
+       _cuts = const [];
 
-  ModelPiece._(this.mesh, this.rounds, this.edges, this._cuts);
+  ModelPiece._(this.mesh, this.rounds, this.threads, this.edges, this._cuts);
 
-  /// Planes that [rounds] reach past and [mesh] doesn't, with Z towards what
+  /// Planes that [rounds] and [threads] reach past and [mesh] doesn't, with Z towards what
   /// is gone.
   final List<Frame3> _cuts;
 
@@ -140,6 +153,9 @@ class ModelPiece {
 
   /// The round sides that [mesh] is of, when they are known.
   final RoundSides? rounds;
+
+  /// Those on it.
+  final List<PartThread> threads;
 
   /// [mesh]'s own.
   final List<PartEdge> edges;
@@ -149,9 +165,12 @@ class ModelPiece {
     final m = mesh.moved(to);
     // Stretched, circles are no circles and round sides aren't round. In a
     // mirror they are, but turn the other way.
-    return m.hasShapeOf(mesh) && to.x.cross(to.y).dot(to.z) > 0
+    if (!m.hasShapeOf(mesh)) return ModelPiece(m);
+    final threads = [for (final t in this.threads) t.moved(to)];
+    return to.x.cross(to.y).dot(to.z) > 0
         ? ModelPiece(
             m,
+            threads: threads,
             edges: moveEdges(edges, to),
             rounds: switch (rounds) {
               null => null,
@@ -160,7 +179,7 @@ class ModelPiece {
               ], tolerance: r.tolerance),
             },
           )
-        : ModelPiece(m);
+        : ModelPiece(m, threads: threads);
   }
 }
 
@@ -219,7 +238,10 @@ PartView projectPieces(
   }
 
   return (
-    ModelPiece._(cut.mesh, p.rounds, partEdges(cut.mesh), [...p._cuts, plane]),
+    ModelPiece._(cut.mesh, p.rounds, p.threads, partEdges(cut.mesh), [
+      ...p._cuts,
+      plane,
+    ]),
     [
       for (final r in cut.regions)
         (
@@ -262,7 +284,7 @@ PartView projectPieces(
   if (sides.isEmpty || identical(piece, p)) return (piece, regions);
   final near = 1e-6 * p.mesh.size;
   return (
-    ModelPiece._(piece.mesh, piece.rounds, [
+    ModelPiece._(piece.mesh, piece.rounds, piece.threads, [
       for (final e in piece.edges)
         if (!sides.any((s) => e.points.every((q) => s.local(q).z.abs() < near)))
           e,
@@ -407,6 +429,9 @@ class _Projector {
       } else {
         _turning(p.mesh, firstPoint, firstTriangle);
       }
+      for (final t in p.threads) {
+        _thread(t, p._cuts);
+      }
       firstPoint += p.mesh.points.length;
       firstTriangle += p.mesh.triangleCount;
     }
@@ -477,6 +502,120 @@ class _Projector {
     }
   }
 
+  /// Draws [t] the way ISO 6410 does, seen along its axis or from the side.
+  /// Seen at a slant it has no lines.
+  void _thread(PartThread t, List<Frame3> cuts) {
+    final along = t.seat.frame.z.dot(view.z).abs();
+    for (final (from, to) in t.spans) {
+      if (along > 1 - 1e-9) {
+        _threadRound(t, from, to, cuts);
+      } else if (along < 1e-9) {
+        _threadSide(t, from, to, cuts);
+      }
+    }
+  }
+
+  /// Three quarters of a circle, at both ends of the thread.
+  void _threadRound(PartThread t, double from, double to, List<Frame3> cuts) {
+    final f = t.seat.frame, r = t.depthRadius;
+    for (final c in cuts) {
+      final way = c.z.dot(f.z);
+      if (way.abs() < 1 - 1e-9) continue;
+      final at = (c.origin - f.origin).dot(f.z);
+      way > 0 ? to = math.min(to, at) : from = math.max(from, at);
+    }
+    if (to - from <= near) return;
+    // At the end that faces the viewer it is seen where the open hole is, or
+    // the space round the bar, unless the face goes on without a thread. The
+    // other end is behind the material.
+    final clear = t.seat.radius * (t.seat.inside ? 0.95 : 1.001) / r;
+    final up = f.z.dot(view.z) > 0;
+    for (final (h, open) in [(from, !up), (to, up && !t.endsAt(to))]) {
+      final o = f.origin + f.z * h;
+      final frame = Frame3(o, view.y, view.x * -1, view.z);
+      const n = 36, sweep = 1.5 * math.pi;
+      var left = [
+        [
+          for (var i = 0; i <= n; i++)
+            frame.at(r * math.cos(sweep * i / n), r * math.sin(sweep * i / n)),
+        ],
+      ];
+      for (final c in cuts) {
+        if (c.z.dot(f.z).abs() < 1 - 1e-9) {
+          left = [for (final l in left) ..._uncut(l, c)];
+        }
+      }
+      for (final points in left) {
+        _edge(
+          RoundEdge(
+            points: points,
+            tangent: false,
+            frame: frame,
+            radius: r,
+            sweep: sweep,
+          ),
+          [for (final p in points) view.local(open ? o + (p - o) * clear : p)],
+          ViewLine.thread,
+        );
+      }
+    }
+  }
+
+  /// A line at either side, and one across where a short thread ends.
+  void _threadSide(PartThread t, double from, double to, List<Frame3> cuts) {
+    final f = t.seat.frame, inside = t.seat.inside;
+    final side = view.z.cross(f.z);
+    final wide = inside ? t.depthRadius : t.seat.radius;
+    // How far in front of the axis the part is cut through.
+    var depth = double.infinity;
+    for (final c in cuts) {
+      if (c.z.dot(view.z) < 1 - 1e-9) continue;
+      depth = math.min(depth, (c.origin - f.origin).dot(view.z));
+    }
+    if (depth <= -wide) return;
+    final through = depth < wide;
+    final middle = f.origin + view.z * (through ? depth : 0);
+    // On a bar they are seen from in front of it.
+    final clear =
+        view.z *
+        (through
+            ? 1e-5 * size
+            : inside
+            ? 0
+            : t.seat.radius * 1.001);
+    double half(double r) =>
+        !through ? r : math.sqrt(math.max(0, r * r - depth * depth));
+    void line(CadVec3 a, CadVec3 b, ViewLine kind) {
+      var left = [
+        [a, b],
+      ];
+      for (final c in cuts) {
+        left = [for (final l in left) ..._uncut(l, c)];
+      }
+      for (final l in left) {
+        final p = view.local(l.first), q = view.local(l.last);
+        _steps(
+          p,
+          q,
+          kind,
+          free: false,
+          beside: (view.local(l.first + clear), view.local(l.last + clear)),
+        );
+      }
+    }
+
+    final low = middle + f.z * from, high = middle + f.z * to;
+    if (half(t.depthRadius) case final r when r > near) {
+      for (final out in [side * r, side * -r]) {
+        line(low + out, high + out, ViewLine.thread);
+      }
+    }
+    if (t.endsAt(to)) {
+      final out = side * half(wide);
+      line(high - out, high + out, ViewLine.visible);
+    }
+  }
+
   /// The stretches of a line along [points] behind the plane [s].
   List<List<CadVec3>> _uncut(List<CadVec3> points, Frame3 s) {
     final out = <List<CadVec3>>[];
@@ -504,8 +643,8 @@ class _Projector {
 
   /// Draws [e]. What is in front of it is looked for along [beside] instead,
   /// when that is given, step by step.
-  void _edge(PartEdge e, [List<CadVec3>? beside]) {
-    final kind = e.tangent ? ViewLine.tangent : ViewLine.visible;
+  void _edge(PartEdge e, [List<CadVec3>? beside, ViewLine? as]) {
+    final kind = as ?? (e.tangent ? ViewLine.tangent : ViewLine.visible);
     final steps = [for (final p in e.points) view.local(p)];
     final seen = beside ?? steps;
     if (e is RoundEdge) {

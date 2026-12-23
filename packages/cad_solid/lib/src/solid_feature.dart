@@ -752,11 +752,11 @@ class SolidFeature {
     },
   );
 
-  /// The lines to draw for the threads on it, placed as [build] is. Those
-  /// that something later took away are left out.
-  List<List<CadVec3>> get threads {
+  /// The threads on it, placed as [build] is, without what something later
+  /// took away.
+  List<PartThread> get threads {
     if (isOut) return const [];
-    final inside = <List<CadVec3>>[];
+    final inside = <PartThread>[];
     final out = _partsOut;
     for (final (i, p) in parts.indexed) {
       if (!out[i]) inside.addAll(p.threads);
@@ -768,18 +768,22 @@ class SolidFeature {
           : build().moved(frame.inverse);
       if (whole != null) {
         final near = 1e-7 * whole.bounds.diagonal;
-        final left = <List<CadVec3>>[];
-        for (final line in inside) {
-          var run = <CadVec3>[];
-          for (final p in line) {
-            if (whole.locate(p, tolerance: near) == Containment.boundary) {
-              run.add(p);
-              continue;
+        final left = <PartThread>[];
+        for (final t in inside) {
+          final runs = <List<CadVec3>>[];
+          for (final line in t.lines) {
+            var run = <CadVec3>[];
+            for (final p in line) {
+              if (whole.locate(p, tolerance: near) == Containment.boundary) {
+                run.add(p);
+                continue;
+              }
+              if (run.length > 1) runs.add(run);
+              run = [];
             }
-            if (run.length > 1) left.add(run);
-            run = [];
+            if (run.length > 1) runs.add(run);
           }
-          if (run.length > 1) left.add(run);
+          if (runs.isNotEmpty) left.add(t.withLines(runs));
         }
         inside
           ..clear()
@@ -789,13 +793,16 @@ class SolidFeature {
     if (kind == SolidKind.thread && !_skipped) {
       for (final s in _seats(parts.single.build())) {
         inside.add(
-          s.line(sizes[SolidSize.pitch]!, length: sizes[SolidSize.length]),
+          PartThread.on(
+            s,
+            diameter: sizes[SolidSize.diameter]!,
+            pitch: sizes[SolidSize.pitch]!,
+            length: sizes[SolidSize.length],
+          ),
         );
       }
     }
-    return [
-      for (final line in inside) [for (final p in line) frame.movePoint(p)],
-    ];
+    return [for (final t in inside) t.moved(frame)];
   }
 
   /// Which of [SolidKind.extras] it has.

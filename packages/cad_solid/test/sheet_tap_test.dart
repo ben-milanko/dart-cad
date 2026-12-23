@@ -65,7 +65,7 @@ void main() {
     );
 
     // Lines through the sheet, on the walls of the holes.
-    final lines = part.threads;
+    final lines = [for (final t in part.threads) t.lines.single];
     expect(lines, hasLength(2));
     for (final p in lines.first) {
       expect(
@@ -193,7 +193,7 @@ void main() {
     }).build().part;
     expect(part.flatPattern().threads, hasLength(2));
     final flat = [
-      for (final line in part.threads)
+      for (final line in part.threads.expand((t) => t.lines))
         (line.map((p) => p.z).reduce(math.max) -
             line.map((p) => p.z).reduce(math.min)),
     ]..sort();
