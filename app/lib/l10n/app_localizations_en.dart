@@ -1721,6 +1721,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get styleNeedsViewport => 'Select a viewport first.';
 
   @override
+  String get editPart => 'Edit part';
+
+  @override
+  String get turnOffLayer => 'Turn off';
+
+  @override
   String get sheetNewPart => 'New part';
 
   @override
@@ -3470,6 +3476,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get styleNeedsViewport => 'Select a viewport first.';
 
   @override
+  String get editPart => 'Edit part';
+
+  @override
+  String get turnOffLayer => 'Turn off';
+
+  @override
   String get sheetNewPart => 'New part';
 
   @override
@@ -5217,6 +5229,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get styleNeedsViewport => 'Select a viewport first.';
+
+  @override
+  String get editPart => 'Edit part';
+
+  @override
+  String get turnOffLayer => 'Turn off';
 
   @override
   String get sheetNewPart => 'New part';

@@ -928,7 +928,7 @@ void main() {
     await settle(t);
     await t.tap(
       find.descendant(
-        of: find.byType(PopupMenuItem<String>),
+        of: find.byType(MenuItemButton),
         matching: find.text('Edit block'),
       ),
     );

@@ -473,6 +473,8 @@
   "styleXRay": "أشعة سينية",
   "styleSketchy": "رسم يدوي",
   "styleNeedsViewport": "حدد إطار عرض أولاً.",
+  "editPart": "تحرير القطعة",
+  "turnOffLayer": "إيقاف",
   "sheetNewPart": "قطعة جديدة",
   "sheetHistory": "السجل",
   "sheetExport": "تصدير",

@@ -1731,6 +1731,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get styleNeedsViewport => 'Wählen Sie zuerst ein Ansichtsfenster aus.';
 
   @override
+  String get editPart => 'Teil bearbeiten';
+
+  @override
+  String get turnOffLayer => 'Ausschalten';
+
+  @override
   String get sheetNewPart => 'Neues Teil';
 
   @override

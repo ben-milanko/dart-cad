@@ -1685,6 +1685,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get styleNeedsViewport => '먼저 뷰포트를 선택하세요.';
 
   @override
+  String get editPart => '부품 편집';
+
+  @override
+  String get turnOffLayer => '끄기';
+
+  @override
   String get sheetNewPart => '새 부품';
 
   @override

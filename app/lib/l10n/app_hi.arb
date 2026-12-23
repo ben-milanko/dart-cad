@@ -473,6 +473,8 @@
   "styleXRay": "एक्स-रे",
   "styleSketchy": "रेखाचित्र",
   "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।",
+  "editPart": "पुर्ज़ा संपादित करें",
+  "turnOffLayer": "बंद करें",
   "sheetNewPart": "नया पार्ट",
   "sheetHistory": "इतिहास",
   "sheetExport": "निर्यात करें",

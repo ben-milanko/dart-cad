@@ -1745,6 +1745,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get styleNeedsViewport => 'Najpierw wybierz rzutnię.';
 
   @override
+  String get editPart => 'Edytuj część';
+
+  @override
+  String get turnOffLayer => 'Wyłącz';
+
+  @override
   String get sheetNewPart => 'Nowa część';
 
   @override

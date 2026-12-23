@@ -1748,6 +1748,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get styleNeedsViewport => 'Сначала выберите видовой экран.';
 
   @override
+  String get editPart => 'Редактировать деталь';
+
+  @override
+  String get turnOffLayer => 'Отключить';
+
+  @override
   String get sheetNewPart => 'Новая деталь';
 
   @override

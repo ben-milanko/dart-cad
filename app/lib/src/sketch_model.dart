@@ -175,11 +175,17 @@ class SketchModel extends ChangeNotifier {
     return best;
   }
 
-  /// The nearest curve, and the place on it.
+  /// The nearest curve, and the place on it. The frame's sides give way to
+  /// what is drawn along them.
   (int, double, double)? _nearestCurve(double x, double y, double reach) {
     (int, double, double)? best;
     var least = reach;
-    for (final c in _sketch.curves) {
+    final frame = _sketch.frameLines.toSet();
+    for (final c in [
+      for (final c in _sketch.curves)
+        if (!frame.contains(c.id)) c,
+      for (final i in _sketch.frameLines) _sketch.curve(i),
+    ]) {
       final (px, py) = nearestOn(_sketch, c, x, y);
       final d = _length(px - x, py - y);
       if (d < least) (best, least) = ((c.id, px, py), d);

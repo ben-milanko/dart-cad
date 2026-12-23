@@ -473,6 +473,8 @@
   "styleXRay": "Rayos X",
   "styleSketchy": "Boceto",
   "styleNeedsViewport": "Seleccione primero una ventana gráfica.",
+  "editPart": "Editar pieza",
+  "turnOffLayer": "Desactivar",
   "sheetNewPart": "Nueva pieza",
   "sheetHistory": "Historial",
   "sheetExport": "Exportar",

@@ -473,6 +473,8 @@
   "styleXRay": "Tia X",
   "styleSketchy": "Phác thảo",
   "styleNeedsViewport": "Hãy chọn một khung nhìn trước.",
+  "editPart": "Sửa chi tiết",
+  "turnOffLayer": "Tắt",
   "sheetNewPart": "Chi tiết mới",
   "sheetHistory": "Lịch sử",
   "sheetExport": "Xuất",

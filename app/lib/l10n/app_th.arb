@@ -473,6 +473,8 @@
   "styleXRay": "เอกซเรย์",
   "styleSketchy": "แบบร่าง",
   "styleNeedsViewport": "เลือกวิวพอร์ตก่อน",
+  "editPart": "แก้ไขชิ้นงาน",
+  "turnOffLayer": "ปิด",
   "sheetNewPart": "ชิ้นส่วนใหม่",
   "sheetHistory": "ประวัติ",
   "sheetExport": "ส่งออก",

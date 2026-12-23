@@ -473,6 +473,8 @@
   "styleXRay": "Sinar-X",
   "styleSketchy": "Sketsa",
   "styleNeedsViewport": "Pilih viewport terlebih dahulu.",
+  "editPart": "Edit komponen",
+  "turnOffLayer": "Matikan",
   "sheetNewPart": "Bagian baru",
   "sheetHistory": "Riwayat",
   "sheetExport": "Ekspor",

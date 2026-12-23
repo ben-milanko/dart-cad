@@ -473,6 +473,8 @@
   "styleXRay": "Rayons X",
   "styleSketchy": "Esquisse",
   "styleNeedsViewport": "Sélectionnez d'abord une fenêtre.",
+  "editPart": "Modifier la pièce",
+  "turnOffLayer": "Désactiver",
   "sheetNewPart": "Nouvelle pièce",
   "sheetHistory": "Historique",
   "sheetExport": "Exporter",

@@ -473,6 +473,8 @@
   "styleXRay": "Рентген",
   "styleSketchy": "Ескізний",
   "styleNeedsViewport": "Спершу виберіть видовий екран.",
+  "editPart": "Редагувати деталь",
+  "turnOffLayer": "Вимкнути",
   "sheetNewPart": "Нова деталь",
   "sheetHistory": "Історія",
   "sheetExport": "Експорт",

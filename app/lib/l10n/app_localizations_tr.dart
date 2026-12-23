@@ -1720,6 +1720,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get styleNeedsViewport => 'Önce bir görünüm penceresi seçin.';
 
   @override
+  String get editPart => 'Parçayı düzenle';
+
+  @override
+  String get turnOffLayer => 'Kapat';
+
+  @override
   String get sheetNewPart => 'Yeni parça';
 
   @override
