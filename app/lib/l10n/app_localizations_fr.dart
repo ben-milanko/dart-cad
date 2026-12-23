@@ -1920,4 +1920,70 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get assemblyFixed => 'Fixe';
+
+  @override
+  String get photoTitle => 'Tracer une photo';
+
+  @override
+  String get photoSheet => 'Feuille de repères';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint =>
+      'Imprimez la feuille de repères en taille réelle.';
+
+  @override
+  String get photoStepLay =>
+      'Posez la pièce à plat entre les carrés, sous une lumière douce venant de partout. Les ombres dures déplacent les bords.';
+
+  @override
+  String get photoStepTake =>
+      'Prenez la photo d\'en haut, avec tous les carrés dans l\'image.';
+
+  @override
+  String get photoRulerAcross => 'Règle, largeur';
+
+  @override
+  String get photoRulerDown => 'Règle, hauteur';
+
+  @override
+  String get photoRulerHelp =>
+      'Les imprimantes respectent rarement la taille. Mesurez les deux lignes imprimées et entrez les valeurs lues.';
+
+  @override
+  String get photoEdge => 'Noirceur des bords';
+
+  @override
+  String get photoRound => 'Arrondir les cotes à';
+
+  @override
+  String get photoLeaveOut => 'Cliquez sur un trou pour l\'exclure.';
+
+  @override
+  String get photoMakePart => 'Créer une pièce de tôle';
+
+  @override
+  String get photoPlace => 'Ajouter au dessin';
+
+  @override
+  String get photoUnreadable =>
+      'Cette image ne peut pas être ouverte ici. Essayez un JPEG ou un PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'La feuille de repères est introuvable. Au moins quatre carrés doivent être nets et entièrement visibles.';
+
+  @override
+  String get photoNotFlat =>
+      'Les carrés ne s\'alignent pas. Posez la feuille à plat et reprenez la photo.';
+
+  @override
+  String get photoNoPart =>
+      'Aucune pièce trouvée sur la feuille. Modifiez la noirceur des bords.';
+
+  @override
+  String get photoCutOff =>
+      'La pièce dépasse sur les carrés. Prenez une feuille plus grande ou placez la pièce au milieu.';
 }

@@ -2460,5 +2460,81 @@
   "assemblyFixed": "Fixed in place",
   "@assemblyFixed": {
     "description": "Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved."
+  },
+  "photoTitle": "Trace a photo",
+  "@photoTitle": {
+    "description": "Title of the page that turns a photo of a flat part into outlines, its menu item, and the label of the undo step"
+  },
+  "photoSheet": "Marker sheet",
+  "@photoSheet": {
+    "description": "Heading over the paper size and print button of the sheet with printed squares that parts are photographed on; also its file name"
+  },
+  "photoFile": "Photo",
+  "@photoFile": {
+    "description": "Heading over the button that opens the photo; also names the file type in the open dialog"
+  },
+  "photoStepPrint": "Print the marker sheet at full size.",
+  "@photoStepPrint": {
+    "description": "First step before there is a photo"
+  },
+  "photoStepLay": "Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.",
+  "@photoStepLay": {
+    "description": "Second step before there is a photo"
+  },
+  "photoStepTake": "Take the photo from above, with all the squares in it.",
+  "@photoStepTake": {
+    "description": "Third step before there is a photo"
+  },
+  "photoRulerAcross": "Ruler, across",
+  "@photoRulerAcross": {
+    "description": "Label of a length: what a ruler reads along the line printed across the marker sheet"
+  },
+  "photoRulerDown": "Ruler, down",
+  "@photoRulerDown": {
+    "description": "Label of a length: what a ruler reads along the line printed down the marker sheet"
+  },
+  "photoRulerHelp": "Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.",
+  "@photoRulerHelp": {
+    "description": "Under the two ruler lengths"
+  },
+  "photoEdge": "Edge darkness",
+  "@photoEdge": {
+    "description": "Label of a slider: how dark something in the photo must be to count as part"
+  },
+  "photoRound": "Round sizes to",
+  "@photoRound": {
+    "description": "Label of a dropdown: sizes become multiples of this"
+  },
+  "photoLeaveOut": "Click a hole to leave it out.",
+  "@photoLeaveOut": {
+    "description": "Under the list of sizes"
+  },
+  "photoMakePart": "Make sheet metal part",
+  "@photoMakePart": {
+    "description": "Button: starts a sheet metal part from the traced outline"
+  },
+  "photoPlace": "Add to drawing",
+  "@photoPlace": {
+    "description": "Button: adds the traced outline to the drawing"
+  },
+  "photoUnreadable": "This picture can't be opened here. Try a JPEG or PNG.",
+  "@photoUnreadable": {
+    "description": "Message when the picture file can't be decoded"
+  },
+  "photoNoSheet": "The marker sheet wasn't found. At least four of its squares must be sharp and in full view.",
+  "@photoNoSheet": {
+    "description": "Message when the marker sheet isn't found in the photo"
+  },
+  "photoNotFlat": "The squares don't line up. Lay the sheet flat and take the photo again.",
+  "@photoNotFlat": {
+    "description": "Message when the printed squares don't line up"
+  },
+  "photoNoPart": "No part was found on the sheet. Try the edge darkness.",
+  "@photoNoPart": {
+    "description": "Message when nothing lies on the sheet"
+  },
+  "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle.",
+  "@photoCutOff": {
+    "description": "Message when the part isn't wholly inside the printed squares"
   }
 }

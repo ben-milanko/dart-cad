@@ -1862,6 +1862,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assemblyFixed => '固定位置';
+
+  @override
+  String get photoTitle => '描摹照片';
+
+  @override
+  String get photoSheet => '标记纸';
+
+  @override
+  String get photoFile => '照片';
+
+  @override
+  String get photoStepPrint => '按实际大小打印标记纸。';
+
+  @override
+  String get photoStepLay => '将零件平放在方块之间，使用来自四周的柔和光线。浓重的阴影会使边缘偏移。';
+
+  @override
+  String get photoStepTake => '从上方拍照，让所有方块都在画面中。';
+
+  @override
+  String get photoRulerAcross => '尺子，横向';
+
+  @override
+  String get photoRulerDown => '尺子，纵向';
+
+  @override
+  String get photoRulerHelp => '打印机很少完全保持尺寸。请测量两条打印的线，并输入尺子的读数。';
+
+  @override
+  String get photoEdge => '边缘深浅';
+
+  @override
+  String get photoRound => '尺寸取整到';
+
+  @override
+  String get photoLeaveOut => '单击孔可将其排除。';
+
+  @override
+  String get photoMakePart => '创建钣金零件';
+
+  @override
+  String get photoPlace => '添加到图形';
+
+  @override
+  String get photoUnreadable => '无法在此打开这张图片。请尝试 JPEG 或 PNG。';
+
+  @override
+  String get photoNoSheet => '未找到标记纸。至少要有四个方块清晰且完整可见。';
+
+  @override
+  String get photoNotFlat => '方块对不齐。请将纸放平后重新拍照。';
+
+  @override
+  String get photoNoPart => '纸上未找到零件。请尝试调整边缘深浅。';
+
+  @override
+  String get photoCutOff => '零件盖住了方块。请使用更大的纸，或将零件移到中间。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3718,4 +3775,61 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get assemblyFixed => '固定位置';
+
+  @override
+  String get photoTitle => '描摹照片';
+
+  @override
+  String get photoSheet => '標記紙';
+
+  @override
+  String get photoFile => '照片';
+
+  @override
+  String get photoStepPrint => '按實際大小列印標記紙。';
+
+  @override
+  String get photoStepLay => '將零件平放在方塊之間，使用來自四周的柔和光線。濃重的陰影會使邊緣偏移。';
+
+  @override
+  String get photoStepTake => '從上方拍照，讓所有方塊都在畫面中。';
+
+  @override
+  String get photoRulerAcross => '尺，橫向';
+
+  @override
+  String get photoRulerDown => '尺，縱向';
+
+  @override
+  String get photoRulerHelp => '印表機很少完全保持尺寸。請測量兩條列印的線，並輸入尺的讀數。';
+
+  @override
+  String get photoEdge => '邊緣深淺';
+
+  @override
+  String get photoRound => '尺寸取整至';
+
+  @override
+  String get photoLeaveOut => '按一下孔可將其排除。';
+
+  @override
+  String get photoMakePart => '建立鈑金零件';
+
+  @override
+  String get photoPlace => '加入圖面';
+
+  @override
+  String get photoUnreadable => '無法在此開啟這張圖片。請嘗試 JPEG 或 PNG。';
+
+  @override
+  String get photoNoSheet => '找不到標記紙。至少要有四個方塊清晰且完整可見。';
+
+  @override
+  String get photoNotFlat => '方塊對不齊。請將紙放平後重新拍照。';
+
+  @override
+  String get photoNoPart => '紙上找不到零件。請嘗試調整邊緣深淺。';
+
+  @override
+  String get photoCutOff => '零件蓋住了方塊。請使用更大的紙，或將零件移到中間。';
 }
