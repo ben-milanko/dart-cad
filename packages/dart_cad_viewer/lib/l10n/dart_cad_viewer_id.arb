@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan.",
   "selectLayerObjects": "Pilih objeknya",
   "zoomToLayer": "Perbesar ke lapisan",
-  "noteNothingOnLayer": "Tidak ada yang bisa ditampilkan atau dipilih di lapisan {layer} di sini."
+  "noteNothingOnLayer": "Tidak ada yang bisa ditampilkan atau dipilih di lapisan {layer} di sini.",
+  "undoRenameBlock": "Ganti nama blok",
+  "undoDeleteBlock": "Hapus blok",
+  "selectBlockCopies": "Pilih salinannya",
+  "zoomToBlockCopies": "Zoom ke salinannya",
+  "noteBlockNotHere": "Blok \"{name}\" tidak punya salinan di sini untuk ditampilkan atau dipilih."
 }

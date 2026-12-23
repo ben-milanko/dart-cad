@@ -2697,4 +2697,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Tidak ada yang bisa ditampilkan atau dipilih di lapisan $layer di sini.';
   }
+
+  @override
+  String get undoRenameBlock => 'Ganti nama blok';
+
+  @override
+  String get undoDeleteBlock => 'Hapus blok';
+
+  @override
+  String get selectBlockCopies => 'Pilih salinannya';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom ke salinannya';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Blok \"$name\" tidak punya salinan di sini untuk ditampilkan atau dipilih.';
+  }
 }

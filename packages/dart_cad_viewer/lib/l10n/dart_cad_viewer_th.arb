@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว",
   "selectLayerObjects": "เลือกวัตถุในเลเยอร์นี้",
   "zoomToLayer": "ซูมไปที่เลเยอร์",
-  "noteNothingOnLayer": "ไม่มีสิ่งใดในเลเยอร์ {layer} ให้แสดงหรือเลือกที่นี่"
+  "noteNothingOnLayer": "ไม่มีสิ่งใดในเลเยอร์ {layer} ให้แสดงหรือเลือกที่นี่",
+  "undoRenameBlock": "เปลี่ยนชื่อบล็อก",
+  "undoDeleteBlock": "ลบบล็อก",
+  "selectBlockCopies": "เลือกสำเนาของบล็อก",
+  "zoomToBlockCopies": "ซูมไปที่สำเนาของบล็อก",
+  "noteBlockNotHere": "ที่นี่ไม่มีสำเนาของบล็อก \"{name}\" ให้แสดงหรือเลือก"
 }

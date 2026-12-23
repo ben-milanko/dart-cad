@@ -2449,4 +2449,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'その名前のブロックは既にあります。';
+
+  @override
+  String get blocksFilter => 'ブロックを検索';
+
+  @override
+  String get blocksNoMatch => '一致するブロックはありません。';
+
+  @override
+  String get blockOptions => 'ブロックのオプション';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '図面に$countか所配置',
+      zero: '図面で使われていません',
+    );
+    return '$_temp0';
+  }
 }

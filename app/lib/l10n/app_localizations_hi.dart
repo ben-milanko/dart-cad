@@ -2508,4 +2508,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'इस नाम का ब्लॉक पहले से है।';
+
+  @override
+  String get blocksFilter => 'ब्लॉक खोजें';
+
+  @override
+  String get blocksNoMatch => 'कोई ब्लॉक मेल नहीं खाता।';
+
+  @override
+  String get blockOptions => 'ब्लॉक के विकल्प';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ड्रॉइंग में $count बार रखा गया',
+      one: 'ड्रॉइंग में $count बार रखा गया',
+      zero: 'ड्रॉइंग में उपयोग नहीं हुआ',
+    );
+    return '$_temp0';
+  }
 }

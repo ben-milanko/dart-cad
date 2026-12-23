@@ -2503,6 +2503,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'There is already a block with that name.';
+
+  @override
+  String get blocksFilter => 'Find a block';
+
+  @override
+  String get blocksNoMatch => 'No block matches.';
+
+  @override
+  String get blockOptions => 'Block options';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placed $count times in the drawing',
+      one: 'Placed once in the drawing',
+      zero: 'Not used in the drawing',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5000,6 +5021,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get blockNameTaken => 'There is already a block with that name.';
+
+  @override
+  String get blocksFilter => 'Find a block';
+
+  @override
+  String get blocksNoMatch => 'No block matches.';
+
+  @override
+  String get blockOptions => 'Block options';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placed $count times in the drawing',
+      one: 'Placed once in the drawing',
+      zero: 'Not used in the drawing',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7497,4 +7539,25 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get blockNameTaken => 'There is already a block with that name.';
+
+  @override
+  String get blocksFilter => 'Find a block';
+
+  @override
+  String get blocksNoMatch => 'No block matches.';
+
+  @override
+  String get blockOptions => 'Block options';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placed $count times in the drawing',
+      one: 'Placed once in the drawing',
+      zero: 'Not used in the drawing',
+    );
+    return '$_temp0';
+  }
 }

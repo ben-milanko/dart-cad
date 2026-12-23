@@ -702,5 +702,9 @@
   "solidSquareEnd": "Perpendicular em cima",
   "stepAdd": "Adicionar um arquivo STEP",
   "stepFileType": "Arquivos STEP",
-  "blockNameTaken": "Já existe um bloco com esse nome."
+  "blockNameTaken": "Já existe um bloco com esse nome.",
+  "blocksFilter": "Localizar um bloco",
+  "blocksNoMatch": "Nenhum bloco corresponde.",
+  "blockOptions": "Opções do bloco",
+  "blockPlaced": "{count, plural, =0{Não usado no desenho} one{Colocado {count} vez no desenho} other{Colocado {count} vezes no desenho}}"
 }

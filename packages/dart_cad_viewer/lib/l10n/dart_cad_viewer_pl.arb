@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania.",
   "selectLayerObjects": "Zaznacz jej obiekty",
   "zoomToLayer": "Powiększ do warstwy",
-  "noteNothingOnLayer": "Na warstwie {layer} nie ma tu nic do pokazania ani zaznaczenia."
+  "noteNothingOnLayer": "Na warstwie {layer} nie ma tu nic do pokazania ani zaznaczenia.",
+  "undoRenameBlock": "Zmień nazwę bloku",
+  "undoDeleteBlock": "Usuń blok",
+  "selectBlockCopies": "Zaznacz jego kopie",
+  "zoomToBlockCopies": "Powiększ do jego kopii",
+  "noteBlockNotHere": "Blok \"{name}\" nie ma tu kopii do pokazania ani zaznaczenia."
 }

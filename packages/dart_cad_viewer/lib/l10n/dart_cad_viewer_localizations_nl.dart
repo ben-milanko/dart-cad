@@ -2727,4 +2727,21 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Op laag $layer is hier niets te tonen of te selecteren.';
   }
+
+  @override
+  String get undoRenameBlock => 'Blok hernoemen';
+
+  @override
+  String get undoDeleteBlock => 'Blok verwijderen';
+
+  @override
+  String get selectBlockCopies => 'Kopieën selecteren';
+
+  @override
+  String get zoomToBlockCopies => 'Zoomen naar kopieën';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Blok \"$name\" heeft hier geen kopie om te tonen of te selecteren.';
+  }
 }

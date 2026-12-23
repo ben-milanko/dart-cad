@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "这两个视图没有可对齐的共同方向。",
   "selectLayerObjects": "选择其中的对象",
   "zoomToLayer": "缩放到图层",
-  "noteNothingOnLayer": "图层 {layer} 上没有可在此显示或选择的内容。"
+  "noteNothingOnLayer": "图层 {layer} 上没有可在此显示或选择的内容。",
+  "undoRenameBlock": "重命名块",
+  "undoDeleteBlock": "删除块",
+  "selectBlockCopies": "选择其副本",
+  "zoomToBlockCopies": "缩放到其副本",
+  "noteBlockNotHere": "此处没有可显示或选择的块\"{name}\"的副本。"
 }

@@ -2521,4 +2521,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Ya existe un bloque con ese nombre.';
+
+  @override
+  String get blocksFilter => 'Buscar un bloque';
+
+  @override
+  String get blocksNoMatch => 'Ningún bloque coincide.';
+
+  @override
+  String get blockOptions => 'Opciones del bloque';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colocado $count veces en el dibujo',
+      one: 'Colocado una vez en el dibujo',
+      zero: 'No se usa en el dibujo',
+    );
+    return '$_temp0';
+  }
 }

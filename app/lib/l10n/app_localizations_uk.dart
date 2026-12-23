@@ -2541,4 +2541,27 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Блок із такою назвою вже є.';
+
+  @override
+  String get blocksFilter => 'Знайти блок';
+
+  @override
+  String get blocksNoMatch => 'Немає відповідних блоків.';
+
+  @override
+  String get blockOptions => 'Параметри блоку';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вставлено в креслення $count раза',
+      many: 'Вставлено в креслення $count разів',
+      few: 'Вставлено в креслення $count рази',
+      one: 'Вставлено в креслення $count раз',
+      zero: 'Не використовується в кресленні',
+    );
+    return '$_temp0';
+  }
 }

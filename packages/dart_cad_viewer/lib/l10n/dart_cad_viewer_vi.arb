@@ -773,5 +773,10 @@
   "noteViewportsNotInLine": "Hai hình chiếu này không có hướng chung để căn chỉnh.",
   "selectLayerObjects": "Chọn các đối tượng của lớp",
   "zoomToLayer": "Thu phóng đến lớp",
-  "noteNothingOnLayer": "Không có gì trên lớp {layer} để hiển thị hoặc chọn ở đây."
+  "noteNothingOnLayer": "Không có gì trên lớp {layer} để hiển thị hoặc chọn ở đây.",
+  "undoRenameBlock": "Đổi tên khối",
+  "undoDeleteBlock": "Xóa khối",
+  "selectBlockCopies": "Chọn các bản sao của khối",
+  "zoomToBlockCopies": "Thu phóng tới các bản sao của khối",
+  "noteBlockNotHere": "Khối \"{name}\" không có bản sao nào ở đây để hiển thị hoặc chọn."
 }
