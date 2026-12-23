@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -3606,10 +3607,24 @@ class CadViewController extends ChangeNotifier {
 
   /// Applies [m] to the selection (or to copies when [copy]), which then
   /// selects the results.
+  ///
+  /// Mirrored, a part becomes its opposite hand and stays a part, and one
+  /// made of solids stays one in another size. Sheet metal keeps its size.
   void transformSelection(CadMatrix m, {bool copy = false, String? label}) {
     if (_selection.isEmpty) return;
-    final from = _selection;
-    final out = session.transform(entities, from, m, copy: copy, label: label);
+    final twins = _twins(m, copy);
+    final from = twins.from;
+    if (from.isEmpty) return;
+    final out = session.transform(
+      entities,
+      from,
+      m,
+      copy: copy,
+      label: label,
+      instead: twins.instead,
+      blocks: twins.blocks,
+      elsewhere: twins.elsewhere,
+    );
     if (!copy) {
       for (var i = 0; i < out.length; i++) {
         _followPrevious(from[i], out[i]);
@@ -3618,6 +3633,120 @@ class CadViewController extends ChangeNotifier {
       _selectionVersion++;
       notifyListeners();
     }
+  }
+
+  /// What of the selection [m] applies to, and the parts in it that need a
+  /// design of their own for that.
+  ({
+    List<CadEntity> from,
+    Map<CadEntity, CadEntity> instead,
+    List<CadBlock> blocks,
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere,
+  })
+  _twins(CadMatrix m, bool copy) {
+    final mirrors = m.determinant < 0;
+    final scale = m.spatialScale;
+    final scales = (scale - 1).abs() > 1e-9;
+    final instead = Map<CadEntity, CadEntity>.identity();
+    final blocks = <CadBlock>[];
+    var elsewhere = const <List<CadEntity>, Map<CadEntity, CadEntity>>{};
+    final d = drawing;
+    final keeps = d.format != CadFormat.dgnV7 && d.format != CadFormat.dgnV8;
+    if (!keeps || mirrors == scales) {
+      return (
+        from: _selection,
+        instead: instead,
+        blocks: blocks,
+        elsewhere: elsewhere,
+      );
+    }
+    final made = <String, (PartTwin, CadBlock)?>{};
+    var number = 0;
+    String newName() {
+      while (true) {
+        final name = 'PART${++number}';
+        if (d.block(name) == null) return name;
+      }
+    }
+
+    (PartTwin, CadBlock)? make(CadBlock b) {
+      try {
+        var part = PartSource.decode(b.source);
+        if (mirrors && b.source == null && b.hasSurfaces) {
+          // One with its corners changed wouldn't be the same part.
+          final (found, :squared) = recognizeBlock(b, d.units);
+          if (!squared) part = found;
+        }
+        if (part == null) return null;
+        final alone = !mirrors && !copy && timesShown(d, b.name) == 1;
+        final twin = mirrors
+            ? PartTwin.mirrored(part)
+            : PartTwin.scaled(part, scale, same: alone);
+        if (twin == null) return null;
+        if (alone) {
+          final change = changePart(
+            d,
+            twin.source,
+            builders: workshopBuilders(d),
+          );
+          blocks.addAll(change.blocks);
+          elsewhere = {...elsewhere, ...change.replace};
+          final now = change.blocks.firstWhere((n) => n.name == b.name);
+          return (twin, now);
+        }
+        final block = twin.source.block(
+          newName(),
+          props: b.entities.firstOrNull?.props ?? const CadEntityProps(),
+        )!;
+        blocks.add(block);
+        return (twin, block);
+      } on SolidException {
+        return null;
+      } on SheetMetalException {
+        return null;
+      } on FormatException {
+        return null;
+      }
+    }
+
+    var sheets = false;
+    final from = <CadEntity>[];
+    for (final e in _selection) {
+      final b = e is CadInsert ? d.block(e.block) : null;
+      if (e is! CadInsert || b == null) {
+        from.add(e);
+        continue;
+      }
+      if (scales &&
+          PartSource.decode(b.source)?.kind == PartSource.sheetMetalKind) {
+        sheets = true;
+        continue;
+      }
+      from.add(e);
+      final place = e.columns > 1 || e.rows > 1 || e.clip.isNotEmpty
+          ? null
+          : placeOfInsert(e, b.basePoint);
+      if (place == null) continue;
+      final twin = made.putIfAbsent(b.name, () => make(b));
+      if (twin == null) continue;
+      final (design, block) = twin;
+      final at = insertAt(
+        e.props,
+        block.name,
+        design.at(place, m.map),
+        block.basePoint,
+      );
+      instead[e] = CadInsert(
+        at.props,
+        block: at.block,
+        position: at.position,
+        rotation: at.rotation,
+        normal: at.normal,
+        attributes: (transformEntity(e, m) as CadInsert).attributes,
+      );
+    }
+    if (sheets) note(strings.noteSheetMetalSize);
+    return (from: from, instead: instead, blocks: blocks, elsewhere: elsewhere);
   }
 
   void eraseSelection({String? label}) {
