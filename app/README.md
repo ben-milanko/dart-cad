@@ -510,3 +510,14 @@ fvm flutter test
 ```
 
 `CAD_FILE` opens a drawing on launch (desktop).
+
+On macOS these builds are called DartCAD Dev and have settings of their own, so
+that Finder keeps opening drawings in the installed app. To build the app that
+is to be installed:
+
+```sh
+FLUTTER_XCODE_DARTCAD_BUILD=install fvm flutter build macos --release
+codesign -v --deep --strict build/macos/Build/Products/Release/DartCAD.app
+```
+
+Copy it out of there: the next DartCAD Dev build removes it.
