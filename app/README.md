@@ -25,7 +25,9 @@ its text styles name.
 SHX fonts from elsewhere are added with Add SHX fonts in the File menu: pick
 the .shx files, all at once if you like. The app keeps its own copies (in a
 browser, until the page closes) and uses them for every drawing. Text whose
-SHX font is missing is drawn in a similar ordinary font.
+SHX font is missing is drawn in one of DartCAD's own stroked fonts, which
+resemble the usual ones (txt, simplex, romans, isocp and so on); text in
+letters these lack, such as Cyrillic, is drawn in an ordinary font.
 
 Save (Cmd/Ctrl+S) writes back over a DXF or DGN V8 file you opened, first
 listing anything that would be lost or simplified; anything else, and
