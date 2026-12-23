@@ -1740,4 +1740,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'पहले एक व्यूपोर्ट चुनें।';
+
+  @override
+  String get editPart => 'पुर्ज़ा संपादित करें';
+
+  @override
+  String get turnOffLayer => 'बंद करें';
 }

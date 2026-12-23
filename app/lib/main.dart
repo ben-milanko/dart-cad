@@ -1,7 +1,11 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
+import 'src/control_click.dart';
 import 'src/recent_files.dart';
 import 'src/viewer_page.dart';
 
@@ -10,7 +14,9 @@ import 'src/viewer_page.dart';
 const _startupFile = String.fromEnvironment('CAD_FILE');
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  DartCadBinding.ensureInitialized();
+  // The browser's own menu would cover the app's.
+  if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   final recents = await RecentFiles.load();
   final language = await AppLanguage.load();
   runApp(
@@ -43,14 +49,17 @@ class _DartCadAppState extends State<DartCadApp> {
 
   static const _seed = Color(0xFF2F6FDE);
 
-  static ThemeData _theme(Brightness b) => ThemeData(
-    colorSchemeSeed: _seed,
-    brightness: b,
-    visualDensity: VisualDensity.adaptivePlatformDensity,
-    tooltipTheme: const TooltipThemeData(
-      waitDuration: Duration(milliseconds: 400),
-    ),
-  );
+  static ThemeData _theme(Brightness b) =>
+      CadDensity.forPlatform(defaultTargetPlatform).applyTo(
+        ThemeData(
+          colorSchemeSeed: _seed,
+          brightness: b,
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+          tooltipTheme: const TooltipThemeData(
+            waitDuration: Duration(milliseconds: 400),
+          ),
+        ),
+      );
 
   @override
   void dispose() {

@@ -478,5 +478,7 @@
   "styleShadesOfGray": "グレーシェード",
   "styleXRay": "X 線",
   "styleSketchy": "スケッチ",
-  "styleNeedsViewport": "先にビューポートを選択してください。"
+  "styleNeedsViewport": "先にビューポートを選択してください。",
+  "editPart": "部品を編集",
+  "turnOffLayer": "非表示"
 }

@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Tons de cinzento",
   "styleXRay": "Raios X",
   "styleSketchy": "Esboço",
-  "styleNeedsViewport": "Selecione primeiro uma janela de visualização."
+  "styleNeedsViewport": "Selecione primeiro uma janela de visualização.",
+  "editPart": "Editar peça",
+  "turnOffLayer": "Desativar"
 }

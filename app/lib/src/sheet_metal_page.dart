@@ -852,7 +852,8 @@ class _Panel extends StatelessWidget {
 
     final jog = f.jog;
     // A shape of its own has no miters, and one way to measure it.
-    final shaped = f.outline != null;
+    // Drawn in its sketch, it follows the sizes it has without one.
+    final shaped = f.outline != null && !f.sketched;
     final line = f.line;
     final driven = line != null;
     return [
