@@ -2992,6 +2992,30 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Flip';
+
+  @override
+  String get commandShell => 'Hollow out';
+
+  @override
+  String get helpShell =>
+      'Hollow a solid out, with some of its faces left open';
+
+  @override
+  String get promptShellFaces => 'Click the faces of a solid to leave open';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'All of the faces have to be on one solid.';
+
+  @override
+  String get noteShellSheet => 'Sheet metal parts can\'t be hollowed out.';
+
+  @override
+  String get keywordClosed => 'Closed';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5978,6 +6002,30 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordFlip => 'Flip';
+
+  @override
+  String get commandShell => 'Hollow out';
+
+  @override
+  String get helpShell =>
+      'Hollow a solid out, with some of its faces left open';
+
+  @override
+  String get promptShellFaces => 'Click the faces of a solid to leave open';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'All of the faces have to be on one solid.';
+
+  @override
+  String get noteShellSheet => 'Sheet metal parts can\'t be hollowed out.';
+
+  @override
+  String get keywordClosed => 'Closed';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8964,4 +9012,28 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordFlip => 'Flip';
+
+  @override
+  String get commandShell => 'Hollow out';
+
+  @override
+  String get helpShell =>
+      'Hollow a solid out, with some of its faces left open';
+
+  @override
+  String get promptShellFaces => 'Click the faces of a solid to leave open';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'All of the faces have to be on one solid.';
+
+  @override
+  String get noteShellSheet => 'Sheet metal parts can\'t be hollowed out.';
+
+  @override
+  String get keywordClosed => 'Closed';
 }

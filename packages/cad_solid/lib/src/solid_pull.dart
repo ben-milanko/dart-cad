@@ -8,10 +8,11 @@ import 'part_source.dart';
 import 'solid.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
+import 'solid_shell.dart';
 import 'solid_steps.dart';
 
 /// A face of a solid in a part, where an insert puts it, to pull out or push
-/// in.
+/// in, or to leave open.
 class PartFace {
   PartFace(this.part, this.solid, this.face);
 
@@ -152,10 +153,25 @@ class PartFace {
   /// [SolidFeature.withFacePulled]. A solid that is rolled back gets the step
   /// where it is. It keeps its id unless it is to be [separate]. Throws a
   /// [SolidException] when it can't be done.
-  PartSource pulled(double distance, {bool separate = false}) {
+  PartSource pulled(double distance, {bool separate = false}) =>
+      _changed((s) => s.withFacePulled(face, distance / part.scale), separate);
+
+  /// The part with the solid that this face is on hollowed out, and no wall at
+  /// its faces with the numbers in [open]. [thickness] is in the space that
+  /// the insert is in. See [SolidFeature.hollowed] and [pulled].
+  PartSource hollowed(
+    Iterable<int> open,
+    double thickness, {
+    bool separate = false,
+  }) => _changed((s) => s.hollowed(open, thickness / part.scale), separate);
+
+  PartSource _changed(
+    SolidFeature Function(SolidFeature) change,
+    bool separate,
+  ) {
     final old = part.source;
     final shown = part.shown[solid];
-    final start = shown.withFacePulled(face, distance / part.scale).fitted();
+    final start = change(shown).fitted();
     final rolled = old.rolled?.$1 == solid ? old.rolled!.$2 : null;
     final more = start.history.length - shown.history.length;
     final next = rolled == null
@@ -169,6 +185,17 @@ class PartFace {
     );
     return remade(old, made, separate);
   }
+
+  /// The numbers of the faces that this one is only a piece of, itself with
+  /// them: both halves of a hole.
+  late final Set<int> whole = () {
+    final all = part.shown[solid].build();
+    final own = wholeFaces(all, [_face]);
+    return {
+      for (final (i, f) in all.faces.indexed)
+        if (own.contains(f)) i,
+    };
+  }();
 }
 
 /// The point of the triangle [a], [b], [c] that is nearest to [p].

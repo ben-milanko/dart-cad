@@ -2842,6 +2842,29 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => '翻转';
+
+  @override
+  String get commandShell => '抽壳';
+
+  @override
+  String get helpShell => '将实体抽空,并保留某些面敞开';
+
+  @override
+  String get promptShellFaces => '单击实体上要敞开的面';
+
+  @override
+  String promptShellWall(String thickness) {
+    return '单击更多要敞开的面,或输入壁厚,小于零则壁在外侧 <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => '所有面必须属于同一个实体。';
+
+  @override
+  String get noteShellSheet => '钣金零件不能抽壳。';
+
+  @override
+  String get keywordClosed => '封闭';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5678,4 +5701,27 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordFlip => '翻轉';
+
+  @override
+  String get commandShell => '薄殼';
+
+  @override
+  String get helpShell => '將實體挖空,並讓某些面敞開';
+
+  @override
+  String get promptShellFaces => '按一下實體上要敞開的面';
+
+  @override
+  String promptShellWall(String thickness) {
+    return '按一下更多要敞開的面,或輸入壁厚,小於零則壁在外側 <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => '所有面必須屬於同一個實體。';
+
+  @override
+  String get noteShellSheet => '鈑金零件不能挖空。';
+
+  @override
+  String get keywordClosed => '封閉';
 }

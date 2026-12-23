@@ -852,5 +852,12 @@
   "promptCutFace": "切断する面をクリック、穴の内側をクリックするとその中心で切断",
   "promptCutAt": "切断する位置をクリックまたは入力",
   "noteCutNothing": "切断できる3Dのものがありません。",
-  "keywordFlip": "反転"
+  "keywordFlip": "反転",
+  "commandShell": "シェル",
+  "helpShell": "一部の面を開いたままソリッドを中空にする",
+  "promptShellFaces": "開いたままにするソリッドの面をクリック",
+  "promptShellWall": "さらに開く面をクリックするか、壁の厚さを入力(負の値で外側に壁) <{thickness}>",
+  "noteShellOther": "すべての面が同じソリッドのものである必要があります。",
+  "noteShellSheet": "板金部品は中空にできません。",
+  "keywordClosed": "閉じる"
 }

@@ -3499,5 +3499,9 @@
   "cutViewOff": "Stop cutting open",
   "@cutViewOff": {
     "description": "Button that shows the 3D view whole again after 3DCLIP cut it open."
+  },
+  "shellRemove": "Fill it again",
+  "@shellRemove": {
+    "description": "Button and menu item: makes a solid that was hollowed out full again."
   }
 }

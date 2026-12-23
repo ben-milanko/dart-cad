@@ -33,6 +33,11 @@ Crossing crossFaces(
   return (curves: tracer.trace(seeds), corners: tracer.pinches);
 }
 
+/// Where [a] and [b] cross in lines, circles, ellipses or free curves, near
+/// something of the given [size]. Null when it takes more than those.
+Crossing? exactCrossing(Surface a, Surface b, double size, double tolerance) =>
+    _Exact(size, tolerance).cross(a, b);
+
 /// The crossings that are lines, circles and ellipses.
 class _Exact {
   _Exact(this.size, this.tolerance);

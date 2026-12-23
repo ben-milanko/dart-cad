@@ -852,5 +852,12 @@
   "promptCutFace": "Auf eine Fläche klicken, um entlang ihr zu schneiden, oder in eine Bohrung, um durch ihre Mitte zu schneiden",
   "promptCutAt": "Schnittstelle anklicken oder eingeben",
   "noteCutNothing": "In 3D gibt es nichts zum Aufschneiden.",
-  "keywordFlip": "Umkehren"
+  "keywordFlip": "Umkehren",
+  "commandShell": "Aushöhlen",
+  "helpShell": "Einen Volumenkörper aushöhlen und dabei Flächen offen lassen",
+  "promptShellFaces": "Auf die Flächen eines Volumenkörpers klicken, die offen bleiben sollen",
+  "promptShellWall": "Weitere offene Flächen anklicken oder die Wandstärke eingeben, unter null für Wände außen <{thickness}>",
+  "noteShellOther": "Alle Flächen müssen zu einem Volumenkörper gehören.",
+  "noteShellSheet": "Blechteile können nicht ausgehöhlt werden.",
+  "keywordClosed": "Geschlossen"
 }

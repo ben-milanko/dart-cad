@@ -2679,4 +2679,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Ngừng cắt mở';
+
+  @override
+  String get shellRemove => 'Lấp đầy lại';
 }

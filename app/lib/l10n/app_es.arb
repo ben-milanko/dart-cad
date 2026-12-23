@@ -761,5 +761,6 @@
   "devTools": "Herramientas para desarrolladores",
   "solidPulled": "Cara extraída",
   "solidPushed": "Cara empujada",
-  "cutViewOff": "Dejar de cortar"
+  "cutViewOff": "Dejar de cortar",
+  "shellRemove": "Volver a rellenar"
 }

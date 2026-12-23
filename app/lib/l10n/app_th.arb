@@ -761,5 +761,6 @@
   "devTools": "เครื่องมือสำหรับนักพัฒนา",
   "solidPulled": "หน้าที่ดึงออก",
   "solidPushed": "หน้าที่ดันเข้า",
-  "cutViewOff": "เลิกผ่า"
+  "cutViewOff": "เลิกผ่า",
+  "shellRemove": "เติมให้ตันอีกครั้ง"
 }

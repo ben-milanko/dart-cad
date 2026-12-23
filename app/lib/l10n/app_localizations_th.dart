@@ -2664,4 +2664,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cutViewOff => 'เลิกผ่า';
+
+  @override
+  String get shellRemove => 'เติมให้ตันอีกครั้ง';
 }

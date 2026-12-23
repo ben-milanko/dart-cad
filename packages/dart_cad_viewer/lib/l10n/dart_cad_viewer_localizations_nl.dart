@@ -3015,4 +3015,29 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Omkeren';
+
+  @override
+  String get commandShell => 'Uithollen';
+
+  @override
+  String get helpShell => 'Een solid uithollen, met enkele vlakken open';
+
+  @override
+  String get promptShellFaces =>
+      'Klik op de vlakken van een solid die open blijven';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Klik op meer open vlakken, of typ de wanddikte, onder nul voor wanden aan de buitenkant <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Alle vlakken moeten bij één solid horen.';
+
+  @override
+  String get noteShellSheet =>
+      'Plaatwerkonderdelen kunnen niet worden uitgehold.';
+
+  @override
+  String get keywordClosed => 'Gesloten';
 }

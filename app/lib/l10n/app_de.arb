@@ -761,5 +761,6 @@
   "devTools": "Entwicklertools",
   "solidPulled": "Herausgezogene Fläche",
   "solidPushed": "Hineingedrückte Fläche",
-  "cutViewOff": "Nicht mehr aufschneiden"
+  "cutViewOff": "Nicht mehr aufschneiden",
+  "shellRemove": "Wieder füllen"
 }
