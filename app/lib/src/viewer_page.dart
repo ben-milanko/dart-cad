@@ -308,6 +308,7 @@ class _ViewerPageState extends State<ViewerPage> {
         )
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
+          'SKETCH': _sketchNewPart,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
@@ -535,6 +536,21 @@ class _ViewerPageState extends State<ViewerPage> {
       // So that coming back without selecting anything resumes this part.
       c.clearSelection();
     }
+    await _showSheetMetal(c);
+  }
+
+  /// A new part from an empty sketch, whatever is selected or was worked on
+  /// before.
+  Future<void> _sketchNewPart() async {
+    final c = _controller;
+    if (c == null) return;
+    if (_part?.dirty ?? false) {
+      if (!await _confirmDiscard(always: true)) return;
+      if (!mounted || _controller != c) return;
+    }
+    final drawn = await _sketchPart(c.drawing.units);
+    if (drawn == null || !mounted || _controller != c) return;
+    _part = drawn;
     await _showSheetMetal(c);
   }
 
