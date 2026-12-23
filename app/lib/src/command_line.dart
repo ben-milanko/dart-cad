@@ -126,6 +126,7 @@ class CommandLineState extends State<CommandLine> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     final mono = theme.textTheme.bodySmall?.copyWith(
       fontFamily: 'monospace',
       fontFamilyFallback: const ['Menlo', 'Consolas', 'Courier'],
@@ -147,7 +148,9 @@ class CommandLineState extends State<CommandLine> {
           final strings = cadL10n(context);
           final sugg = _suggestions(_text.text);
           return Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+            padding: sizes.dense
+                ? const EdgeInsets.symmetric(horizontal: 6, vertical: 2)
+                : const EdgeInsets.fromLTRB(12, 4, 12, 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -187,13 +190,13 @@ class CommandLineState extends State<CommandLine> {
                     ),
                   ),
                 SizedBox(
-                  height: 32,
+                  height: sizes.dense ? sizes.field : 32,
                   child: LayoutBuilder(
                     builder: (context, constraints) => Row(
                       children: [
                         Icon(
                           Icons.chevron_right,
-                          size: 18,
+                          size: sizes.dense ? sizes.icon : 18,
                           color: theme.colorScheme.primary,
                         ),
                         Expanded(
@@ -208,6 +211,9 @@ class CommandLineState extends State<CommandLine> {
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
+                                contentPadding: sizes.dense
+                                    ? EdgeInsets.zero
+                                    : null,
                                 hintText: prompt,
                                 hintStyle: mono,
                                 prefixText: cmd == null || _text.text.isEmpty
@@ -235,7 +241,8 @@ class CommandLineState extends State<CommandLine> {
                                         start: 4,
                                       ),
                                       child: ActionChip(
-                                        visualDensity: VisualDensity.compact,
+                                        visualDensity: CadDensity.of(context)
+                                            .tight,
                                         label: Text(keywordLabel(k, strings)),
                                         onPressed: () => _submit(k),
                                       ),
@@ -251,7 +258,8 @@ class CommandLineState extends State<CommandLine> {
                                         strings,
                                       ),
                                       child: ActionChip(
-                                        visualDensity: VisualDensity.compact,
+                                        visualDensity: CadDensity.of(context)
+                                            .tight,
                                         label: Text(
                                           alias.isEmpty
                                               ? name

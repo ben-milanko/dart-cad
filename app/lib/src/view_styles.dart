@@ -1,4 +1,5 @@
 import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart' show CadDensity;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
@@ -97,17 +98,17 @@ const viewStyleCommands = {
 /// For the small bars over a drawing, and their menus: dense, but for
 /// fingers.
 ButtonStyle compactButton(BuildContext context) {
-  final theme = Theme.of(context);
-  final fine = theme.visualDensity.vertical < 0;
+  final sizes = CadDensity.of(context);
+  final texts = Theme.of(context).textTheme;
   return ButtonStyle(
     visualDensity: VisualDensity.standard,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    minimumSize: WidgetStatePropertyAll(Size(0, fine ? 24 : 40)),
+    minimumSize: WidgetStatePropertyAll(Size(0, sizes.button)),
     padding: WidgetStatePropertyAll(
-      EdgeInsets.symmetric(horizontal: fine ? 6 : 12),
+      EdgeInsets.symmetric(horizontal: sizes.dense ? 6 : 12),
     ),
     textStyle: WidgetStatePropertyAll(
-      fine ? theme.textTheme.labelMedium : theme.textTheme.labelLarge,
+      sizes.dense ? texts.labelMedium : texts.labelLarge,
     ),
     shape: const WidgetStatePropertyAll(
       RoundedRectangleBorder(
