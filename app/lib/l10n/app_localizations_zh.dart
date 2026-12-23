@@ -1489,6 +1489,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sketchHintTrim => '单击直线、圆弧或圆上要剪掉的部分。';
+
+  @override
+  String get viewPerspective => '透视';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2972,4 +2975,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sketchHintTrim => '按一下直線、圓弧或圓上要剪掉的部分。';
+
+  @override
+  String get viewPerspective => '透視';
 }

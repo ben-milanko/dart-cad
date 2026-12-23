@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_l10n.dart';
 import 'cad_painter.dart';
+import 'cad_scene_view.dart';
 import 'cad_view_controller.dart';
 
 /// Pan/zoom/edit canvas for a drawing.
@@ -55,7 +56,12 @@ class CadView extends StatefulWidget {
     this.onSnapMenu,
     this.onEntityDoubleTap,
     this.focusNode,
+    this.turnable = false,
   });
+
+  /// Whether a [CadOrbitArea] around this turns the drawing in space, so
+  /// that the drags for that don't pan.
+  final bool turnable;
 
   /// Focus of the canvas (to hand focus back after a command line).
   final FocusNode? focusNode;
@@ -275,6 +281,10 @@ class _CadViewState extends State<CadView> {
     return _selPicture;
   }
 
+  /// Whether what is going on turns the drawing in space, which is for the
+  /// [CadOrbitArea] around this.
+  bool _turning = false;
+
   bool get _shift => HardwareKeyboard.instance.isShiftPressed;
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
@@ -420,9 +430,9 @@ class _CadViewState extends State<CadView> {
     _lastFocal = d.localFocalPoint;
     _lastScale = 1;
     final start = _downAt ?? d.localFocalPoint;
-    _drag = _Drag.pan;
+    _drag = _turning ? _Drag.none : _Drag.pan;
     _fingerOffset = Offset.zero;
-    if (d.pointerCount != 1) return;
+    if (_turning || d.pointerCount != 1) return;
     final mousePrimary =
         _downKind == PointerDeviceKind.mouse &&
         _downButtons & kPrimaryMouseButton != 0;
@@ -458,6 +468,7 @@ class _CadViewState extends State<CadView> {
   }
 
   void _onScaleUpdate(ScaleUpdateDetails d) {
+    if (_turning) return;
     if (d.pointerCount > 1 && _drag != _Drag.pan) {
       // A second finger turns any drag into pan/zoom.
       _c.cancel();
@@ -541,6 +552,7 @@ class _CadViewState extends State<CadView> {
                 _downAt = e.localPosition;
                 _downKind = e.kind;
                 _downButtons = e.buttons;
+                _turning = widget.turnable && CadOrbitArea.isOrbit(e);
                 // Synthesised events (tests) carry no timestamp.
                 _downTime = e.timeStamp != Duration.zero
                     ? e.timeStamp
@@ -548,7 +560,8 @@ class _CadViewState extends State<CadView> {
                 _c.snapRadius = e.kind == PointerDeviceKind.touch ? 24 : 10;
                 _c.pickRadius = e.kind == PointerDeviceKind.touch ? 14 : 5;
                 _c.gripRadius = e.kind == PointerDeviceKind.touch ? 9 : 5;
-                if (e.kind == PointerDeviceKind.mouse &&
+                if (!_turning &&
+                    e.kind == PointerDeviceKind.mouse &&
                     e.buttons & kMiddleMouseButton != 0) {
                   final now = e.timeStamp;
                   final last = _lastMiddleTime;
@@ -561,6 +574,8 @@ class _CadViewState extends State<CadView> {
                   }
                 }
               },
+              onPointerPanZoomStart: (_) =>
+                  _turning = widget.turnable && _shift,
               onPointerSignal: (e) {
                 if (e is PointerScrollEvent) {
                   _c.zoomAt(e.localPosition, math.exp(-e.scrollDelta.dy / 400));
@@ -571,6 +586,7 @@ class _CadViewState extends State<CadView> {
                 if (e.kind == PointerDeviceKind.mouse &&
                     e.buttons & (kMiddleMouseButton | kSecondaryMouseButton) !=
                         0) {
+                  if (_turning) return;
                   _c.panBy(e.delta, at: _downAt);
                   _c.hover(e.localPosition);
                 }

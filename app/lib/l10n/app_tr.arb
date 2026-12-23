@@ -425,5 +425,6 @@
   "workshopIsometric": "İzometrik",
   "workshopBend": "Büküm",
   "workshopSheet": "Sayfa",
-  "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın."
+  "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.",
+  "viewPerspective": "Perspektif"
 }
