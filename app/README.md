@@ -192,8 +192,9 @@ one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
 with its thickness, bends and holes, found from its shape, under the names and
 in the order of nanoCAD's own history, and once you change it, it takes the
 place of the nanoCAD part. Steps that are only part of the outline, such as
-rounded corners, are listed but can't be changed as steps. Other programs show
-the block's faces. DXF files keep the design with them; DGN files can't, so
+rounded corners, are listed but can't be changed as steps. A part that was saved
+unfolded opens flat with all its bends; leave out its Flatten step to fold it.
+Other programs show the block's faces. DXF files keep the design with them; DGN files can't, so
 there a part is saved to a file of its own.
 
 ## Assemblies
