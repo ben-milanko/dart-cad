@@ -1900,4 +1900,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Door alles';
+
+  @override
+  String get assemblyFits => 'Passingen';
+
+  @override
+  String get assemblyRemoveFit => 'Passing verwijderen';
+
+  @override
+  String get assemblyFixed => 'Vastgezet';
 }

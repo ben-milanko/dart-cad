@@ -1909,4 +1909,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Através de tudo';
+
+  @override
+  String get assemblyFits => 'Encaixes';
+
+  @override
+  String get assemblyRemoveFit => 'Remover encaixe';
+
+  @override
+  String get assemblyFixed => 'Fixa no lugar';
 }

@@ -524,5 +524,8 @@
   "dockReset": "패널 배치 재설정",
   "panels": "패널",
   "commandLinePanel": "명령행",
-  "solidThroughAll": "전체 관통"
+  "solidThroughAll": "전체 관통",
+  "assemblyFits": "맞춤",
+  "assemblyRemoveFit": "맞춤 제거",
+  "assemblyFixed": "제자리에 고정"
 }

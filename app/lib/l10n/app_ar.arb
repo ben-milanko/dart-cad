@@ -524,5 +524,8 @@
   "dockReset": "إعادة تعيين تخطيط اللوحات",
   "panels": "اللوحات",
   "commandLinePanel": "سطر الأوامر",
-  "solidThroughAll": "عبر الكل"
+  "solidThroughAll": "عبر الكل",
+  "assemblyFits": "التركيبات",
+  "assemblyRemoveFit": "إزالة التركيب",
+  "assemblyFixed": "مثبتة في مكانها"
 }

@@ -97,6 +97,8 @@ CadDefinitions unusedDefinitions(
     if (!kinds.contains(CadDefinitionKind.blocks) ||
         b.isXref ||
         b.fromXref ||
+        // Kept for its source, not to be shown.
+        b.source != null && b.entities.isEmpty ||
         upper.startsWith('*MODEL_SPACE') ||
         upper.startsWith('*PAPER_SPACE')) {
       useBlock(b.name);

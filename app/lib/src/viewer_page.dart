@@ -769,6 +769,8 @@ class _ViewerPageState extends State<ViewerPage> {
       turn: _l.assemblyTurned,
       copy: _l.assemblyCopy,
       fit: _l.assemblyFit,
+      removeFit: _l.assemblyRemoveFit,
+      fixed: _l.assemblyFixed,
     ));
     if (mode != null) m.mode = mode;
     setState(() {});

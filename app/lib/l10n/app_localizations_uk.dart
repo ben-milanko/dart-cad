@@ -1926,4 +1926,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Наскрізь';
+
+  @override
+  String get assemblyFits => 'Стикування';
+
+  @override
+  String get assemblyRemoveFit => 'Прибрати стикування';
+
+  @override
+  String get assemblyFixed => 'Закріплено на місці';
 }

@@ -1924,4 +1924,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Насквозь';
+
+  @override
+  String get assemblyFits => 'Стыковки';
+
+  @override
+  String get assemblyRemoveFit => 'Убрать стыковку';
+
+  @override
+  String get assemblyFixed => 'Закреплено на месте';
 }

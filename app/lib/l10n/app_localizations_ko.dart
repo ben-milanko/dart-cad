@@ -1859,4 +1859,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidThroughAll => '전체 관통';
+
+  @override
+  String get assemblyFits => '맞춤';
+
+  @override
+  String get assemblyRemoveFit => '맞춤 제거';
+
+  @override
+  String get assemblyFixed => '제자리에 고정';
 }

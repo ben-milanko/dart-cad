@@ -524,5 +524,8 @@
   "dockReset": "Reset panel layout",
   "panels": "Panels",
   "commandLinePanel": "Command line",
-  "solidThroughAll": "Through all"
+  "solidThroughAll": "Through all",
+  "assemblyFits": "Fits",
+  "assemblyRemoveFit": "Remove fit",
+  "assemblyFixed": "Fixed in place"
 }

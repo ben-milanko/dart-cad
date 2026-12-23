@@ -524,5 +524,8 @@
   "dockReset": "Ripristina disposizione pannelli",
   "panels": "Pannelli",
   "commandLinePanel": "Riga di comando",
-  "solidThroughAll": "Passante per tutto"
+  "solidThroughAll": "Passante per tutto",
+  "assemblyFits": "Accoppiamenti",
+  "assemblyRemoveFit": "Rimuovi accoppiamento",
+  "assemblyFixed": "Bloccata in posizione"
 }

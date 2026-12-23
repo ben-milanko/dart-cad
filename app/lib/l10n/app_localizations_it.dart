@@ -1904,4 +1904,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Passante per tutto';
+
+  @override
+  String get assemblyFits => 'Accoppiamenti';
+
+  @override
+  String get assemblyRemoveFit => 'Rimuovi accoppiamento';
+
+  @override
+  String get assemblyFixed => 'Bloccata in posizione';
 }

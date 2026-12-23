@@ -1870,4 +1870,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'ทะลุทั้งหมด';
+
+  @override
+  String get assemblyFits => 'การประกบ';
+
+  @override
+  String get assemblyRemoveFit => 'ยกเลิกการประกบ';
+
+  @override
+  String get assemblyFixed => 'ตรึงอยู่กับที่';
 }

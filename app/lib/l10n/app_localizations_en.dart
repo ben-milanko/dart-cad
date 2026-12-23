@@ -1895,6 +1895,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Through all';
+
+  @override
+  String get assemblyFits => 'Fits';
+
+  @override
+  String get assemblyRemoveFit => 'Remove fit';
+
+  @override
+  String get assemblyFixed => 'Fixed in place';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3784,6 +3793,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidThroughAll => 'Through all';
+
+  @override
+  String get assemblyFits => 'Fits';
+
+  @override
+  String get assemblyRemoveFit => 'Remove fit';
+
+  @override
+  String get assemblyFixed => 'Fixed in place';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5673,4 +5691,13 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidThroughAll => 'Through all';
+
+  @override
+  String get assemblyFits => 'Fits';
+
+  @override
+  String get assemblyRemoveFit => 'Remove fit';
+
+  @override
+  String get assemblyFixed => 'Fixed in place';
 }

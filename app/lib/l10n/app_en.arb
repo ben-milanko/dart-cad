@@ -2448,5 +2448,17 @@
   "solidThroughAll": "Through all",
   "@solidThroughAll": {
     "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
+  },
+  "assemblyFits": "Fits",
+  "@assemblyFits": {
+    "description": "Assembly panel: heading over the list of parts that are fitted together."
+  },
+  "assemblyRemoveFit": "Remove fit",
+  "@assemblyRemoveFit": {
+    "description": "Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are."
+  },
+  "assemblyFixed": "Fixed in place",
+  "@assemblyFixed": {
+    "description": "Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved."
   }
 }

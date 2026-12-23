@@ -524,5 +524,8 @@
   "dockReset": "Fensterlayout zurücksetzen",
   "panels": "Paletten",
   "commandLinePanel": "Befehlszeile",
-  "solidThroughAll": "Durch alles"
+  "solidThroughAll": "Durch alles",
+  "assemblyFits": "Anfügungen",
+  "assemblyRemoveFit": "Anfügung lösen",
+  "assemblyFixed": "Fixiert"
 }

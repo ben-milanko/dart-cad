@@ -1923,4 +1923,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Przez wszystko';
+
+  @override
+  String get assemblyFits => 'Dopasowania';
+
+  @override
+  String get assemblyRemoveFit => 'Usuń dopasowanie';
+
+  @override
+  String get assemblyFixed => 'Unieruchomione';
 }
