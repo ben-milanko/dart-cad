@@ -640,5 +640,14 @@
   "sheetAlongBend": "Distanza lungo la piega",
   "sheetStiffenerLength": "Lunghezza di ogni lato",
   "ribbonModify3d": "Modifica in 3D",
-  "ribbonRotateAxis": "Ruota attorno a una retta"
+  "ribbonRotateAxis": "Ruota attorno a una retta",
+  "sheetBendRule": "Sviluppa secondo",
+  "sheetOtherBends": "Altre pieghe",
+  "sheetEditBendTable": "Modifica tabella pieghe ({count})…",
+  "sheetBendsNotInTable": "Pieghe non presenti nella tabella: {count}",
+  "sheetBendTableHelp": "Pieghe misurate per ogni spessore, raggio interno e angolo. I raggi e gli angoli intermedi vengono calcolati.",
+  "importCsv": "Importa CSV…",
+  "exportCsv": "Esporta CSV…",
+  "sheetBendTableColumns": "La prima riga deve indicare le colonne: Thickness, Radius, Angle e K-factor, Allowance o Deduction.",
+  "sheetBendTableLine": "La riga {line} non è una piega."
 }

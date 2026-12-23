@@ -2340,4 +2340,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'تدوير حول خط';
+
+  @override
+  String get sheetBendRule => 'الفرد حسب';
+
+  @override
+  String get sheetOtherBends => 'الثنيات الأخرى';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'تحرير جدول الثني ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'ثنيات غير موجودة في الجدول: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'ثنيات مقاسة لكل سماكة ونصف قطر داخلي وزاوية. تُحسب أنصاف الأقطار والزوايا الواقعة بينها.';
+
+  @override
+  String get importCsv => 'استيراد CSV…';
+
+  @override
+  String get exportCsv => 'تصدير CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'يجب أن يسمّي السطر الأول الأعمدة: Thickness وRadius وAngle وK-factor أو Allowance أو Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'السطر $line ليس ثنية.';
+  }
 }

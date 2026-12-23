@@ -2307,4 +2307,39 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Roteren om een lijn';
+
+  @override
+  String get sheetBendRule => 'Uitslaan volgens';
+
+  @override
+  String get sheetOtherBends => 'Andere zettingen';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Zettabel bewerken ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Zettingen die niet in de tabel staan: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Gemeten zettingen voor elke dikte, binnenradius en hoek. Tussenliggende radii en hoeken worden berekend.';
+
+  @override
+  String get importCsv => 'CSV importeren…';
+
+  @override
+  String get exportCsv => 'CSV exporteren…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'De eerste regel moet de kolommen noemen: Thickness, Radius, Angle en K-factor, Allowance of Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Regel $line is geen zetting.';
+  }
 }

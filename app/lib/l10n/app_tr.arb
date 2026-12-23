@@ -640,5 +640,14 @@
   "sheetAlongBend": "Büküm boyunca mesafe",
   "sheetStiffenerLength": "Her kenarın uzunluğu",
   "ribbonModify3d": "3B değiştir",
-  "ribbonRotateAxis": "Doğru çevresinde döndür"
+  "ribbonRotateAxis": "Doğru çevresinde döndür",
+  "sheetBendRule": "Açınım yöntemi",
+  "sheetOtherBends": "Diğer bükümler",
+  "sheetEditBendTable": "Büküm tablosunu düzenle ({count})…",
+  "sheetBendsNotInTable": "Tabloda olmayan bükümler: {count}",
+  "sheetBendTableHelp": "Her kalınlık, iç yarıçap ve açı için ölçülen bükümler. Aradaki yarıçaplar ve açılar hesaplanır.",
+  "importCsv": "CSV içe aktar…",
+  "exportCsv": "CSV dışa aktar…",
+  "sheetBendTableColumns": "İlk satır sütunları adlandırmalıdır: Thickness, Radius, Angle ve K-factor, Allowance veya Deduction.",
+  "sheetBendTableLine": "{line}. satır bir büküm değil."
 }

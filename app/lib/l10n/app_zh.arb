@@ -640,5 +640,14 @@
   "sheetAlongBend": "沿折弯的距离",
   "sheetStiffenerLength": "每侧长度",
   "ribbonModify3d": "三维修改",
-  "ribbonRotateAxis": "绕直线旋转"
+  "ribbonRotateAxis": "绕直线旋转",
+  "sheetBendRule": "展开依据",
+  "sheetOtherBends": "其他折弯",
+  "sheetEditBendTable": "编辑折弯表 ({count})…",
+  "sheetBendsNotInTable": "不在表中的折弯: {count}",
+  "sheetBendTableHelp": "针对每种厚度、内半径和角度测得的折弯。中间的半径和角度会自动计算。",
+  "importCsv": "导入 CSV…",
+  "exportCsv": "导出 CSV…",
+  "sheetBendTableColumns": "第一行必须是列名: Thickness、Radius、Angle，以及 K-factor、Allowance 或 Deduction。",
+  "sheetBendTableLine": "第 {line} 行不是折弯。"
 }

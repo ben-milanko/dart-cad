@@ -2301,6 +2301,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Rotate about line';
+
+  @override
+  String get sheetBendRule => 'Unfold by';
+
+  @override
+  String get sheetOtherBends => 'Other bends';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit bend table ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Bends not in the table: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String get exportCsv => 'Export CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Line $line is not a bend.';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4596,6 +4631,41 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get ribbonRotateAxis => 'Rotate about line';
+
+  @override
+  String get sheetBendRule => 'Unfold by';
+
+  @override
+  String get sheetOtherBends => 'Other bends';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit bend table ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Bends not in the table: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String get exportCsv => 'Export CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Line $line is not a bend.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6891,4 +6961,39 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonRotateAxis => 'Rotate about line';
+
+  @override
+  String get sheetBendRule => 'Unfold by';
+
+  @override
+  String get sheetOtherBends => 'Other bends';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit bend table ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Bends not in the table: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String get exportCsv => 'Export CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Line $line is not a bend.';
+  }
 }

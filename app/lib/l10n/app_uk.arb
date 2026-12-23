@@ -640,5 +640,14 @@
   "sheetAlongBend": "Відстань уздовж згину",
   "sheetStiffenerLength": "Довжина кожної сторони",
   "ribbonModify3d": "Змінити в 3D",
-  "ribbonRotateAxis": "Поворот навколо прямої"
+  "ribbonRotateAxis": "Поворот навколо прямої",
+  "sheetBendRule": "Розгортати за",
+  "sheetOtherBends": "Інші згини",
+  "sheetEditBendTable": "Редагувати таблицю згинів ({count})…",
+  "sheetBendsNotInTable": "Згинів, яких немає в таблиці: {count}",
+  "sheetBendTableHelp": "Виміряні згини для кожної товщини, внутрішнього радіуса й кута. Проміжні радіуси та кути обчислюються.",
+  "importCsv": "Імпортувати CSV…",
+  "exportCsv": "Експортувати CSV…",
+  "sheetBendTableColumns": "Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.",
+  "sheetBendTableLine": "Рядок {line} не є згином."
 }

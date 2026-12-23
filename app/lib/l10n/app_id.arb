@@ -640,5 +640,14 @@
   "sheetAlongBend": "Jarak sepanjang tekukan",
   "sheetStiffenerLength": "Panjang tiap sisi",
   "ribbonModify3d": "Ubah dalam 3D",
-  "ribbonRotateAxis": "Putar terhadap garis"
+  "ribbonRotateAxis": "Putar terhadap garis",
+  "sheetBendRule": "Bentangkan menurut",
+  "sheetOtherBends": "Tekukan lain",
+  "sheetEditBendTable": "Edit tabel tekukan ({count})…",
+  "sheetBendsNotInTable": "Tekukan yang tidak ada di tabel: {count}",
+  "sheetBendTableHelp": "Tekukan yang diukur untuk tiap ketebalan, radius dalam, dan sudut. Radius dan sudut di antaranya dihitung.",
+  "importCsv": "Impor CSV…",
+  "exportCsv": "Ekspor CSV…",
+  "sheetBendTableColumns": "Baris pertama harus menyebut kolom: Thickness, Radius, Angle, dan K-factor, Allowance, atau Deduction.",
+  "sheetBendTableLine": "Baris {line} bukan tekukan."
 }

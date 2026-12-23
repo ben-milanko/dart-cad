@@ -2241,6 +2241,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => '绕直线旋转';
+
+  @override
+  String get sheetBendRule => '展开依据';
+
+  @override
+  String get sheetOtherBends => '其他折弯';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return '编辑折弯表 ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return '不在表中的折弯: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp => '针对每种厚度、内半径和角度测得的折弯。中间的半径和角度会自动计算。';
+
+  @override
+  String get importCsv => '导入 CSV…';
+
+  @override
+  String get exportCsv => '导出 CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      '第一行必须是列名: Thickness、Radius、Angle，以及 K-factor、Allowance 或 Deduction。';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return '第 $line 行不是折弯。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4476,4 +4510,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ribbonRotateAxis => '繞直線旋轉';
+
+  @override
+  String get sheetBendRule => '展開依據';
+
+  @override
+  String get sheetOtherBends => '其他折彎';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return '編輯折彎表 ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return '不在表中的折彎: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp => '針對每種厚度、內半徑和角度測得的折彎。中間的半徑和角度會自動計算。';
+
+  @override
+  String get importCsv => '匯入 CSV…';
+
+  @override
+  String get exportCsv => '匯出 CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      '第一行必須是欄名: Thickness、Radius、Angle，以及 K-factor、Allowance 或 Deduction。';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return '第 $line 行不是折彎。';
+  }
 }

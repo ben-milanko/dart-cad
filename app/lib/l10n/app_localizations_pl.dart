@@ -2333,4 +2333,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Obróć wokół prostej';
+
+  @override
+  String get sheetBendRule => 'Rozwijaj według';
+
+  @override
+  String get sheetOtherBends => 'Inne gięcia';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edytuj tabelę gięć ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Gięcia spoza tabeli: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Zmierzone gięcia dla każdej grubości, promienia wewnętrznego i kąta. Pośrednie promienie i kąty są obliczane.';
+
+  @override
+  String get importCsv => 'Importuj CSV…';
+
+  @override
+  String get exportCsv => 'Eksportuj CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Pierwszy wiersz musi nazywać kolumny: Thickness, Radius, Angle oraz K-factor, Allowance lub Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Wiersz $line nie opisuje gięcia.';
+  }
 }

@@ -640,5 +640,14 @@
   "sheetAlongBend": "المسافة على طول الثنية",
   "sheetStiffenerLength": "طول كل جانب",
   "ribbonModify3d": "تعديل ثلاثي الأبعاد",
-  "ribbonRotateAxis": "تدوير حول خط"
+  "ribbonRotateAxis": "تدوير حول خط",
+  "sheetBendRule": "الفرد حسب",
+  "sheetOtherBends": "الثنيات الأخرى",
+  "sheetEditBendTable": "تحرير جدول الثني ({count})…",
+  "sheetBendsNotInTable": "ثنيات غير موجودة في الجدول: {count}",
+  "sheetBendTableHelp": "ثنيات مقاسة لكل سماكة ونصف قطر داخلي وزاوية. تُحسب أنصاف الأقطار والزوايا الواقعة بينها.",
+  "importCsv": "استيراد CSV…",
+  "exportCsv": "تصدير CSV…",
+  "sheetBendTableColumns": "يجب أن يسمّي السطر الأول الأعمدة: Thickness وRadius وAngle وK-factor أو Allowance أو Deduction.",
+  "sheetBendTableLine": "السطر {line} ليس ثنية."
 }

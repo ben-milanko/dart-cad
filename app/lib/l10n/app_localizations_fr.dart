@@ -2319,4 +2319,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Rotation autour d\'une droite';
+
+  @override
+  String get sheetBendRule => 'Déplier selon';
+
+  @override
+  String get sheetOtherBends => 'Autres plis';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Modifier la table de pliage ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Plis absents de la table : $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Plis mesurés pour chaque épaisseur, rayon intérieur et angle. Les rayons et angles intermédiaires sont calculés.';
+
+  @override
+  String get importCsv => 'Importer un CSV…';
+
+  @override
+  String get exportCsv => 'Exporter en CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'La première ligne doit nommer les colonnes : Thickness, Radius, Angle et K-factor, Allowance ou Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'La ligne $line n\'est pas un pli.';
+  }
 }

@@ -2316,4 +2316,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Rotacionar em torno de reta';
+
+  @override
+  String get sheetBendRule => 'Planificar por';
+
+  @override
+  String get sheetOtherBends => 'Outras dobras';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Editar tabela de dobras ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Dobras fora da tabela: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Dobras medidas para cada espessura, raio interno e ângulo. Os raios e ângulos intermediários são calculados.';
+
+  @override
+  String get importCsv => 'Importar CSV…';
+
+  @override
+  String get exportCsv => 'Exportar CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'A primeira linha deve nomear as colunas: Thickness, Radius, Angle e K-factor, Allowance ou Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'A linha $line não é uma dobra.';
+  }
 }

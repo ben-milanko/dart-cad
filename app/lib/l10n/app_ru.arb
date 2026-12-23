@@ -640,5 +640,14 @@
   "sheetAlongBend": "Расстояние вдоль сгиба",
   "sheetStiffenerLength": "Длина каждой стороны",
   "ribbonModify3d": "Изменить в 3D",
-  "ribbonRotateAxis": "Поворот вокруг прямой"
+  "ribbonRotateAxis": "Поворот вокруг прямой",
+  "sheetBendRule": "Развёртка по",
+  "sheetOtherBends": "Другие сгибы",
+  "sheetEditBendTable": "Изменить таблицу сгибов ({count})…",
+  "sheetBendsNotInTable": "Сгибов, которых нет в таблице: {count}",
+  "sheetBendTableHelp": "Измеренные сгибы для каждой толщины, внутреннего радиуса и угла. Промежуточные радиусы и углы вычисляются.",
+  "importCsv": "Импорт CSV…",
+  "exportCsv": "Экспорт CSV…",
+  "sheetBendTableColumns": "Первая строка должна называть столбцы: Thickness, Radius, Angle и K-factor, Allowance или Deduction.",
+  "sheetBendTableLine": "Строка {line} не описывает сгиб."
 }
