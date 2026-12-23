@@ -2446,6 +2446,68 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Isometrik barat laut';
 
   @override
+  String get promptExtrudeFrom =>
+      'Tentukan titik, lalu seberapa jauh ujung lain bergeser ke samping';
+
+  @override
+  String get promptExtrudeTo => 'Tentukan ke mana ujung lain dari titik itu';
+
+  @override
+  String get promptExtrudePath => 'Pilih garis miring atau kurva untuk diikuti';
+
+  @override
+  String get keywordPath => 'Jalur';
+
+  @override
+  String get keywordSmooth => 'Halus';
+
+  @override
+  String get keywordStraight => 'Lurus';
+
+  @override
+  String get keywordNormal => 'Ujung tegak lurus';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensi pada tata letak tidak lagi cocok dengan model. Semuanya ditandai merah: seret ujungnya ke tempat yang benar.',
+      one: '1 dimensi pada tata letak tidak lagi cocok dengan model. Dimensi itu ditandai merah: seret ujungnya ke tempat yang benar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Tampak potongan';
+
+  @override
+  String get helpViewSection => 'Potong bagian sepanjang garis pada tampak 2D';
+
+  @override
+  String get promptSectionStart => 'Tentukan awal garis potong';
+
+  @override
+  String get promptSectionNext => 'Tentukan titik berikutnya dari garis potong';
+
+  @override
+  String get promptSectionMiddle =>
+      'Tentukan tempat potongan berakhir, di tengah bagian';
+
+  @override
+  String get promptSectionPosition => 'Tentukan posisi tampak potongan';
+
+  @override
+  String get keywordFullSection => 'Potongan penuh';
+
+  @override
+  String get keywordHalfSection => 'Potongan setengah';
+
+  @override
+  String get keywordSteppedSection => 'Potongan bertingkat';
+
+  @override
   String get commandScanFit => 'Paskan komponen ke pindaian';
 
   @override

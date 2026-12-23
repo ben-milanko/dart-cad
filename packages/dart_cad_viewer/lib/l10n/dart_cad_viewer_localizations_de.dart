@@ -2473,6 +2473,71 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Isometrie Nordwest';
 
   @override
+  String get promptExtrudeFrom =>
+      'Punkt angeben, dann wie weit das andere Ende seitlich liegt';
+
+  @override
+  String get promptExtrudeTo =>
+      'Angeben, wohin das andere Ende von diesem Punkt aus geht';
+
+  @override
+  String get promptExtrudePath =>
+      'Eine geneigte Linie oder Kurve wählen, der gefolgt wird';
+
+  @override
+  String get keywordPath => 'Pfad';
+
+  @override
+  String get keywordSmooth => 'Glatt';
+
+  @override
+  String get keywordStraight => 'Gerade';
+
+  @override
+  String get keywordNormal => 'Rechtwinklige Enden';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Bemaßungen in Layouts passen nicht mehr zum Modell. Sie sind rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.',
+      one: '1 Bemaßung in einem Layout passt nicht mehr zum Modell. Sie ist rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Schnittansicht';
+
+  @override
+  String get helpViewSection =>
+      'Die Teile entlang einer Linie auf einer 2D-Ansicht schneiden';
+
+  @override
+  String get promptSectionStart => 'Anfang der Schnittlinie angeben';
+
+  @override
+  String get promptSectionNext => 'Nächsten Punkt der Schnittlinie angeben';
+
+  @override
+  String get promptSectionMiddle =>
+      'Angeben, wo der Schnitt in der Mitte der Teile endet';
+
+  @override
+  String get promptSectionPosition => 'Position der Schnittansicht angeben';
+
+  @override
+  String get keywordFullSection => 'Vollschnitt';
+
+  @override
+  String get keywordHalfSection => 'Halbschnitt';
+
+  @override
+  String get keywordSteppedSection => 'Stufenschnitt';
+
+  @override
   String get commandScanFit => 'Teil an Scan anpassen';
 
   @override

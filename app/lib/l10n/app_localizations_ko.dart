@@ -2412,4 +2412,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get viewportWorkInside => '안에서 작업';
+
+  @override
+  String get solidSlant => '경사';
+
+  @override
+  String get solidSlantDirection => '경사 방향';
+
+  @override
+  String get solidSmooth => '부드러운 옆면';
+
+  @override
+  String get solidSquareStart => '아래쪽 직각';
+
+  @override
+  String get solidSquareEnd => '위쪽 직각';
 }

@@ -77,6 +77,11 @@ List<Widget> solidFields(
           SolidSize.distance => cadL10n(context).keywordDistance,
           SolidSize.taper => cadL10n(context).keywordTaper,
         }, size.name),
+    if (s.kind == SolidKind.extrusion && !s.through) ...[
+      number(l.solidSlant, 'slant'),
+      if (numbers.containsKey('slantDirection'))
+        number(l.solidSlantDirection, 'slantDirection'),
+    ],
     if (s.coil != null) ...[
       number(l.propRadius, 'coilRadius'),
       number(l.solidTopRadius, 'coilTopRadius'),
@@ -473,16 +478,35 @@ class SolidsPanel extends StatelessWidget {
       formula: s.formulas[name],
       onFormula: (typed) => m.setFormula(name, typed),
     );
+    Widget choice(String label, bool on, SolidFeature Function(bool) make) =>
+        PanelToggle(label, on, (v) => m.update((_) => make(v)));
     final l = appL10n(context);
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
-        PanelToggle(
-          l.solidThroughAll,
-          s.through,
-          (v) => m.update((_) => s.copyWith(through: v)),
-        ),
+        choice(l.solidThroughAll, s.through, (v) => s.copyWith(through: v)),
       ...solidFields(context, s, field),
+      if (s.coil case final coil?)
+        choice(
+          cadL10n(context).keywordLeftHand,
+          coil.leftHand,
+          (_) => s.copyWith(coil: coil.mirrored),
+        ),
+      if (s.kind == SolidKind.loft) ...[
+        choice(l.solidSmooth, s.smooth, (v) => s.copyWith(smooth: v)),
+        if (s.smooth) ...[
+          choice(
+            l.solidSquareStart,
+            s.upright.$1,
+            (v) => s.copyWith(upright: (v, s.upright.$2)),
+          ),
+          choice(
+            l.solidSquareEnd,
+            s.upright.$2,
+            (v) => s.copyWith(upright: (s.upright.$1, v)),
+          ),
+        ],
+      ],
       if (!s.isOut)
         PanelRow(
           l.solidVolume,

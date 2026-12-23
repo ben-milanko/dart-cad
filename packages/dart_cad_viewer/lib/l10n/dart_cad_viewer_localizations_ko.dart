@@ -2348,6 +2348,65 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get keywordNwIso => '북서 등각투영';
 
   @override
+  String get promptExtrudeFrom => '점을 지정한 다음 반대쪽 끝이 옆으로 얼마나 가는지 지정';
+
+  @override
+  String get promptExtrudeTo => '그 점에서 반대쪽 끝이 어디로 가는지 지정';
+
+  @override
+  String get promptExtrudePath => '따라갈 기울어진 선 또는 곡선 선택';
+
+  @override
+  String get keywordPath => '경로';
+
+  @override
+  String get keywordSmooth => '부드럽게';
+
+  @override
+  String get keywordStraight => '직선';
+
+  @override
+  String get keywordNormal => '끝을 직각으로';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '레이아웃의 치수 $count개가 더 이상 모델과 맞지 않습니다. 빨간색으로 표시되어 있으니 끝점을 올바른 위치로 끌어 놓으세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => '단면 뷰';
+
+  @override
+  String get helpViewSection => '2D 뷰의 선을 따라 부품 자르기';
+
+  @override
+  String get promptSectionStart => '절단선의 시작점 지정';
+
+  @override
+  String get promptSectionNext => '절단선의 다음 점 지정';
+
+  @override
+  String get promptSectionMiddle => '부품 가운데에서 절단이 끝나는 위치 지정';
+
+  @override
+  String get promptSectionPosition => '단면 뷰 위치 지정';
+
+  @override
+  String get keywordFullSection => '온단면';
+
+  @override
+  String get keywordHalfSection => '반단면';
+
+  @override
+  String get keywordSteppedSection => '계단 단면';
+
+  @override
   String get commandScanFit => '부품을 스캔에 맞추기';
 
   @override

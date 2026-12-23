@@ -2443,6 +2443,74 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get keywordNwIso => 'ПнЗх ізометрія';
 
   @override
+  String get promptExtrudeFrom =>
+      'Вкажіть точку, потім наскільки вбік зміщується інший кінець';
+
+  @override
+  String get promptExtrudeTo => 'Вкажіть, куди від цієї точки йде інший кінець';
+
+  @override
+  String get promptExtrudePath =>
+      'Виберіть похилий відрізок або криву, вздовж якої витягувати';
+
+  @override
+  String get keywordPath => 'Траєкторія';
+
+  @override
+  String get keywordSmooth => 'Плавно';
+
+  @override
+  String get keywordStraight => 'Прямо';
+
+  @override
+  String get keywordNormal => 'Перпендикулярні кінці';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count розміру на аркушах більше не відповідають моделі. Їх позначено червоним: перетягніть їхні кінці на потрібні місця.',
+      many:
+          '$count розмірів на аркушах більше не відповідають моделі. Їх позначено червоним: перетягніть їхні кінці на потрібні місця.',
+      few:
+          '$count розміри на аркушах більше не відповідають моделі. Їх позначено червоним: перетягніть їхні кінці на потрібні місця.',
+      one:
+          '$count розмір на аркуші більше не відповідає моделі. Його позначено червоним: перетягніть його кінці на потрібні місця.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Розріз';
+
+  @override
+  String get helpViewSection => 'Розрізати деталі по лінії на 2D-вигляді';
+
+  @override
+  String get promptSectionStart => 'Укажіть початок лінії розрізу';
+
+  @override
+  String get promptSectionNext => 'Укажіть наступну точку лінії розрізу';
+
+  @override
+  String get promptSectionMiddle =>
+      'Укажіть, де розріз закінчується посередині деталей';
+
+  @override
+  String get promptSectionPosition => 'Укажіть розташування розрізу';
+
+  @override
+  String get keywordFullSection => 'Повний розріз';
+
+  @override
+  String get keywordHalfSection => 'Половинний розріз';
+
+  @override
+  String get keywordSteppedSection => 'Ступінчастий розріз';
+
+  @override
   String get commandScanFit => 'Підігнати деталь до скану';
 
   @override
