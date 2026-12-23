@@ -2193,4 +2193,8 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polar';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Las piezas de chapa no se escalan: cambie sus medidas';
 }

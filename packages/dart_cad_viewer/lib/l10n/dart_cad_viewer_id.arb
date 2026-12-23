@@ -626,5 +626,6 @@
   "keywordZaxis": "Sumbu Z",
   "keywordFree": "Bebas",
   "keywordView": "Tampilan",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja"
 }

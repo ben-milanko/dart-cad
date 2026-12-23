@@ -626,5 +626,6 @@
   "keywordZaxis": "Z축",
   "keywordFree": "자유",
   "keywordView": "뷰",
-  "keywordPolar": "원형"
+  "keywordPolar": "원형",
+  "noteSheetMetalSize": "판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오"
 }

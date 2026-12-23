@@ -2165,4 +2165,8 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Biegunowy';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
 }

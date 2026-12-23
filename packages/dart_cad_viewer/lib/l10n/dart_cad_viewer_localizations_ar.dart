@@ -2126,4 +2126,8 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'قطبي';
+
+  @override
+  String get noteSheetMetalSize =>
+      'لا يتم تغيير مقياس قطع الصفائح المعدنية: غيّر أبعادها بدلاً من ذلك';
 }

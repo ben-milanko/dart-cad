@@ -2079,4 +2079,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => '원형';
+
+  @override
+  String get noteSheetMetalSize => '판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오';
 }

@@ -2155,4 +2155,8 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Cực';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng';
 }

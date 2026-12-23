@@ -2163,4 +2163,8 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Круговой';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Детали из листового металла не масштабируются: измените их размеры';
 }

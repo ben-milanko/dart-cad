@@ -2150,4 +2150,8 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Kutupsal';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
 }

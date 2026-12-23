@@ -3898,6 +3898,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Polar'**
   String get keywordPolar;
+
+  /// Said when sheet metal parts were asked to be scaled, which would change their thickness.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal isn\'t scaled: change its dimensions instead'**
+  String get noteSheetMetalSize;
 }
 
 class _DartCadViewerLocalizationsDelegate

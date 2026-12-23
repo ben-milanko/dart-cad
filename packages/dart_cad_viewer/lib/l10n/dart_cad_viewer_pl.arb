@@ -626,5 +626,6 @@
   "keywordZaxis": "Oś Z",
   "keywordFree": "Dowolnie",
   "keywordView": "Widok",
-  "keywordPolar": "Biegunowy"
+  "keywordPolar": "Biegunowy",
+  "noteSheetMetalSize": "Części z blachy nie są skalowane: zmień zamiast tego ich wymiary"
 }

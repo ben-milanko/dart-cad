@@ -626,5 +626,6 @@
   "keywordZaxis": "Trục Z",
   "keywordFree": "Tự do",
   "keywordView": "Khung nhìn",
-  "keywordPolar": "Cực"
+  "keywordPolar": "Cực",
+  "noteSheetMetalSize": "Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng"
 }

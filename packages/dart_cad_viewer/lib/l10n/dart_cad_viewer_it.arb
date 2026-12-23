@@ -626,5 +626,6 @@
   "keywordZaxis": "Asse Z",
   "keywordFree": "Libero",
   "keywordView": "Vista",
-  "keywordPolar": "Polare"
+  "keywordPolar": "Polare",
+  "noteSheetMetalSize": "I pezzi in lamiera non vengono scalati: modificarne invece le misure"
 }

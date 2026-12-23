@@ -2114,4 +2114,8 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'เชิงขั้ว';
+
+  @override
+  String get noteSheetMetalSize =>
+      'ชิ้นงานโลหะแผ่นจะไม่ถูกปรับขนาด: ให้แก้ไขขนาดของชิ้นงานแทน';
 }

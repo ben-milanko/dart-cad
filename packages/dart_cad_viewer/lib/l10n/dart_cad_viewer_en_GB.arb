@@ -626,5 +626,6 @@
   "keywordZaxis": "Z axis",
   "keywordFree": "Free",
   "keywordView": "View",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead"
 }

@@ -2080,4 +2080,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => '円形状';
+
+  @override
+  String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
 }

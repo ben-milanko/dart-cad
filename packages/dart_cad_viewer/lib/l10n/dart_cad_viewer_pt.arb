@@ -626,5 +626,6 @@
   "keywordZaxis": "Eixo Z",
   "keywordFree": "Livre",
   "keywordView": "Vista",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "noteSheetMetalSize": "Peças de chapa não são dimensionadas: altere as medidas delas"
 }

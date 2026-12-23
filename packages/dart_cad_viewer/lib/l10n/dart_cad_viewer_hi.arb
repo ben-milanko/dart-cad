@@ -626,5 +626,6 @@
   "keywordZaxis": "Z अक्ष",
   "keywordFree": "मुक्त",
   "keywordView": "दृश्य",
-  "keywordPolar": "ध्रुवीय"
+  "keywordPolar": "ध्रुवीय",
+  "noteSheetMetalSize": "शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें"
 }

@@ -2182,4 +2182,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polair';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten';
 }

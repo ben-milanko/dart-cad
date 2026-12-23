@@ -2209,4 +2209,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'Polaire';
+
+  @override
+  String get noteSheetMetalSize =>
+      'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
 }

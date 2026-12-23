@@ -626,5 +626,6 @@
   "keywordZaxis": "Z-Achse",
   "keywordFree": "Frei",
   "keywordView": "Ansicht",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "noteSheetMetalSize": "Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße"
 }

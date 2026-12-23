@@ -626,5 +626,6 @@
   "keywordZaxis": "Z 軸",
   "keywordFree": "自由",
   "keywordView": "ビュー",
-  "keywordPolar": "円形状"
+  "keywordPolar": "円形状",
+  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください"
 }
