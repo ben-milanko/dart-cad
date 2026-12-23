@@ -11,6 +11,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'dim_style_dialog.dart';
 import 'text_prompt.dart';
+import 'view_styles.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
 /// (layer, colour, linetype, lineweight) and the geometry of a single
@@ -593,6 +594,24 @@ class PropertiesPanel extends StatelessWidget {
                 e,
                 scaleViewport(e, v * full),
                 label: l.propScale,
+              ),
+            ),
+          ),
+          _Row(
+            l.visualStyle,
+            DropdownButton<CadViewStyle>(
+              value: e.style,
+              isDense: true,
+              isExpanded: true,
+              underline: const SizedBox.shrink(),
+              items: [
+                for (final s in viewStyles)
+                  DropdownMenuItem(value: s, child: Text(viewStyleName(l, s))),
+              ],
+              onChanged: (s) => c.replaceEntity(
+                e,
+                copyViewport(e, style: s),
+                label: l.visualStyle,
               ),
             ),
           ),
