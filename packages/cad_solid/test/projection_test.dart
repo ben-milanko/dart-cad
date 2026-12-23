@@ -484,6 +484,32 @@ void main() {
       expect(both[ViewLine.hidden]!.single, isA<CadArc>());
     });
 
+    test('round solids are as large as they are', () {
+      final askew = frameAt(
+        const CadVec3(1, 2, 3),
+        CadVec3.unitZ,
+        const CadVec3(0.9, 0.31, 0),
+      );
+      for (final (s, wide, high) in [
+        (cylinderSolid(26, 40, frame: askew), 52.0, 40.0),
+        (torusSolid(22, 4, frame: askew), 52.0, 8.0),
+        (sphereSolid(9, frame: askew), 18.0, 18.0),
+      ]) {
+        final m = meshSolid(s, tolerance: 0.05);
+        CadBounds size(ViewDirection d) => viewBounds(
+          m,
+          partEdges(m),
+          d.frame,
+          rounds: RoundSides([s], tolerance: 0.05),
+        );
+        for (final d in [ViewDirection.front, ViewDirection.right]) {
+          expect(size(d).width, closeTo(wide, 1e-9));
+          expect(size(d).height, closeTo(high, 1e-9));
+        }
+        expect(size(ViewDirection.top).height, closeTo(wide, 1e-9));
+      }
+    });
+
     test('a section keeps the outlines behind it', () {
       // Cut above the middle of a can lying down, and of a ball.
       Frame3 at(ViewDirection d, double depth) {

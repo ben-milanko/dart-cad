@@ -6,6 +6,7 @@ import 'drawing_view.dart';
 import 'flat_pattern.dart';
 import 'mesh.dart';
 import 'openings.dart';
+import 'part_edges.dart';
 import 'part_source.dart';
 import 'profile.dart';
 import 'projection.dart';
@@ -273,13 +274,10 @@ class _Composer {
   });
 
   /// The size of the part seen from [d], in the view's coordinates.
-  CadBounds _bounds(ViewDirection d) {
-    final f = d.frame, b = CadBounds();
-    for (final q in mesh.points) {
-      b.add(q.dot(f.x), q.dot(f.y));
-    }
-    return b;
-  }
+  CadBounds _bounds(ViewDirection d) =>
+      viewBounds(mesh, _edges, d.frame, rounds: rounds);
+
+  late final _edges = partEdges(mesh);
 
   WorkshopSheet compose() {
     final front = _bounds(ViewDirection.front);
