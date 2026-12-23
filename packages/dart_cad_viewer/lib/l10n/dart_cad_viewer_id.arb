@@ -641,5 +641,6 @@
   "keywordThickness": "Tebal",
   "noteScanNothingCut": "Tidak ada garis di sana. Coba ketinggian atau tempat lain.",
   "noteScanCut": "{count} garis tepi digambar di layer Scan slice",
-  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja"
+  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja",
+  "noteDimAtAngle": "Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya."
 }

@@ -2242,4 +2242,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten';
+
+  @override
+  String get noteDimAtAngle =>
+      'Deze weergave staat schuin, dus de maat is die op het blad. Kies beide punten op randen van het model voor de ware maat.';
 }

@@ -2268,4 +2268,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
+
+  @override
+  String get noteDimAtAngle =>
+      'Cette vue est inclinée : la cote est celle de la feuille. Choisissez les deux points sur des arêtes du modèle pour obtenir la vraie dimension.';
 }

@@ -3988,6 +3988,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal isn\'t scaled: change its dimensions instead'**
   String get noteSheetMetalSize;
+
+  /// Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model.
+  ///
+  /// In en, this message translates to:
+  /// **'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.'**
+  String get noteDimAtAngle;
 }
 
 class _DartCadViewerLocalizationsDelegate

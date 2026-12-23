@@ -2260,4 +2260,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'I pezzi in lamiera non vengono scalati: modificarne invece le misure';
+
+  @override
+  String get noteDimAtAngle =>
+      'Questa vista è inclinata, quindi la misura è quella sul foglio. Scegli entrambi i punti su spigoli del modello per la misura reale.';
 }
