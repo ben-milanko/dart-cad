@@ -137,10 +137,14 @@ class SolidEditingPanel extends StatelessWidget {
     super.key,
     required this.editing,
     required this.otherwise,
+    required this.onPull,
   });
 
   final SolidEditing editing;
   final Widget otherwise;
+
+  /// Pulls or pushes the face that is picked.
+  final VoidCallback onPull;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -153,6 +157,7 @@ class SolidEditingPanel extends StatelessWidget {
         sketch: editing.sketch,
         // The ribbon has them too, and the sizes are to be seen.
         adds: m.selected == null,
+        onPull: onPull,
         onNewSketch: () => sketchSolid(context, m, editing),
         onEditSketch: () => editSolidSketch(context, m, editing),
         onSketchOnFace: editing.face == null

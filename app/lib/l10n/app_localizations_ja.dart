@@ -2633,4 +2633,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get threadNone => 'なし';
+
+  @override
+  String get solidPulled => '引き出した面';
+
+  @override
+  String get solidPushed => '押し込んだ面';
 }

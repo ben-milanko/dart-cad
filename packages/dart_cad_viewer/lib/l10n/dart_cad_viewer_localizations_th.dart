@@ -2863,4 +2863,30 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'เชื่อมของแข็งเข้ากับชิ้นงานโลหะแผ่นได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
+
+  @override
+  String get commandPull => 'ดันและดึง';
+
+  @override
+  String get helpPull => 'ดึงหน้าเรียบของของแข็งออก หรือดันเข้า';
+
+  @override
+  String get promptPullFace => 'เลือกหน้าเรียบของของแข็ง';
+
+  @override
+  String get promptPullDistance =>
+      'ระบุระยะที่จะดึงหน้าออก ต่ำกว่าศูนย์เพื่อดันเข้า';
+
+  @override
+  String get notePullFlat => 'ดึงได้เฉพาะหน้าเรียบของของแข็งเท่านั้น';
+
+  @override
+  String get notePullSheet =>
+      'ดึงหน้าของชิ้นงานโลหะแผ่นไม่ได้ ให้เปลี่ยนความยาวปีกแทน';
+
+  @override
+  String get notePullLinked => 'ชิ้นส่วนนั้นอยู่ในไฟล์อื่น ให้แก้ไขที่นั่น';
+
+  @override
+  String get notePullNone => 'ไม่มีของแข็งที่จุดนั้น';
 }

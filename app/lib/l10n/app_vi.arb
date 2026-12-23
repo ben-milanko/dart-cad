@@ -758,5 +758,7 @@
   "threadRemove": "Bỏ ren",
   "sheetBody": "Khối ghép {number}",
   "threadNone": "Không có",
-  "devTools": "Công cụ cho nhà phát triển"
+  "devTools": "Công cụ cho nhà phát triển",
+  "solidPulled": "Mặt kéo ra",
+  "solidPushed": "Mặt đẩy vào"
 }

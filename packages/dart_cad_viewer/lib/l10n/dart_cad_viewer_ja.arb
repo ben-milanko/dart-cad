@@ -838,5 +838,13 @@
   "keywordReload": "再読み込み",
   "keywordDetach": "アタッチ解除",
   "keywordBind": "バインド",
-  "noteSheetJoinAlone": "ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。"
+  "noteSheetJoinAlone": "ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。",
+  "commandPull": "押し出しと引き出し",
+  "helpPull": "ソリッドの平らな面を引き出す、または押し込む",
+  "promptPullFace": "ソリッドの平らな面を選択",
+  "promptPullDistance": "面を引き出す距離を指定(負の値で押し込み)",
+  "notePullFlat": "引き出せるのはソリッドの平らな面だけです。",
+  "notePullSheet": "板金部品の面は引き出せません。代わりにフランジの長さを変更してください。",
+  "notePullLinked": "その部品は別のファイルのものです。そちらで変更してください。",
+  "notePullNone": "その点にソリッドはありません。"
 }

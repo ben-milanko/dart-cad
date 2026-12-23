@@ -777,12 +777,13 @@ class SolidModel extends ChangeNotifier with NamedSizes {
     for (final (i, s) in _shown.indexed) {
       final m = meshOf(s);
       for (var t = 0; t < m.triangles.length; t += 3) {
-        final away = _awayFrom(
+        final at = nearestOnTriangle(
           p,
           m.points[m.triangles[t]],
           m.points[m.triangles[t + 1]],
           m.points[m.triangles[t + 2]],
         );
+        final away = (at - p).length;
         if (away < least) {
           least = away;
           best = (i, m.faces[t ~/ 3]);
@@ -879,7 +880,7 @@ class SolidModel extends ChangeNotifier with NamedSizes {
           (1 / 3);
       for (var j = 0; j < 3 * before.triangleCount; j += 3) {
         final (a, b, c) = (at(before, j), at(before, j + 1), at(before, j + 2));
-        if (_awayFrom(p, a, b, c) < near) return false;
+        if ((nearestOnTriangle(p, a, b, c) - p).length < near) return false;
       }
       return true;
     }
@@ -894,26 +895,6 @@ class SolidModel extends ChangeNotifier with NamedSizes {
         ].any(isNew))
           face,
     };
-  }
-
-  /// How far [p] is from the triangle [a], [b], [c].
-  static double _awayFrom(CadVec3 p, CadVec3 a, CadVec3 b, CadVec3 c) {
-    final n = (b - a).cross(c - a);
-    if (n.length > 0 &&
-        [
-          (a, b),
-          (b, c),
-          (c, a),
-        ].every((e) => (e.$2 - e.$1).cross(p - e.$1).dot(n) >= 0)) {
-      return (p - a).dot(n).abs() / n.length;
-    }
-    double toLine(CadVec3 a, CadVec3 b) {
-      final d = b - a, l = d.dot(d);
-      final t = l == 0 ? 0.0 : ((p - a).dot(d) / l).clamp(0.0, 1.0);
-      return (a + d * t - p).length;
-    }
-
-    return math.min(toLine(a, b), math.min(toLine(b, c), toLine(c, a)));
   }
 
   void undo() => _step(_undo, _redo);

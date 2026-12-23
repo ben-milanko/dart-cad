@@ -63,6 +63,22 @@ class EllipseCurve extends Curve3 {
 
   bool get isCircle => a == b;
 
+  /// The same line from one parameter to a later one, at most a quarter turn
+  /// at a time.
+  List<BSpline> arcs(double from, double to) {
+    final n = math.max(1, ((to - from) / (math.pi / 2) - 1e-9).ceil());
+    final half = (to - from) / n / 2, weight = math.cos(half);
+    return [
+      for (var i = 0; i < n; i++)
+        BSpline.conic(
+          at(from + 2 * i * half),
+          center + (at(from + (2 * i + 1) * half) - center) * (1 / weight),
+          at(from + 2 * (i + 1) * half),
+          weight,
+        ),
+    ];
+  }
+
   @override
   double get period => 2 * math.pi;
 

@@ -758,5 +758,7 @@
   "threadRemove": "إزالة السن اللولبي",
   "sheetBody": "مجسم مدمج {number}",
   "threadNone": "بدون",
-  "devTools": "أدوات المطوّر"
+  "devTools": "أدوات المطوّر",
+  "solidPulled": "وجه مسحوب",
+  "solidPushed": "وجه مدفوع"
 }

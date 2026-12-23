@@ -758,5 +758,7 @@
   "threadRemove": "Gewinde entfernen",
   "sheetBody": "Verbundener Körper {number}",
   "threadNone": "Keins",
-  "devTools": "Entwicklertools"
+  "devTools": "Entwicklertools",
+  "solidPulled": "Herausgezogene Fläche",
+  "solidPushed": "Hineingedrückte Fläche"
 }

@@ -758,5 +758,7 @@
   "threadRemove": "移除螺紋",
   "sheetBody": "合併實體 {number}",
   "threadNone": "無",
-  "devTools": "開發人員工具"
+  "devTools": "開發人員工具",
+  "solidPulled": "拉出的面",
+  "solidPushed": "推入的面"
 }
