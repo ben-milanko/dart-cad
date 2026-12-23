@@ -2471,4 +2471,24 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'มีบล็อกชื่อนี้อยู่แล้ว';
+
+  @override
+  String get blocksFilter => 'ค้นหาบล็อก';
+
+  @override
+  String get blocksNoMatch => 'ไม่มีบล็อกที่ตรงกัน';
+
+  @override
+  String get blockOptions => 'ตัวเลือกบล็อก';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'วางไว้ $count ครั้งในแบบ',
+      zero: 'ไม่ได้ใช้ในแบบ',
+    );
+    return '$_temp0';
+  }
 }

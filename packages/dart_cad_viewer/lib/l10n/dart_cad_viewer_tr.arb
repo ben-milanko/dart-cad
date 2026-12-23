@@ -791,5 +791,10 @@
   "keywordReset": "Sıfırla",
   "onlyInViewport": "Yalnızca {viewport}",
   "colorInViewport": "Bu görünüm penceresindeki renk",
-  "colorAsLayer": "Katmanla aynı"
+  "colorAsLayer": "Katmanla aynı",
+  "undoRenameBlock": "Bloğu yeniden adlandır",
+  "undoDeleteBlock": "Bloğu sil",
+  "selectBlockCopies": "Kopyalarını seç",
+  "zoomToBlockCopies": "Kopyalarına yakınlaştır",
+  "noteBlockNotHere": "\"{name}\" bloğunun burada gösterilecek veya seçilecek kopyası yok."
 }

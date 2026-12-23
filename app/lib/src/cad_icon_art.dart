@@ -406,6 +406,14 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..shape([4, 13, 19, 13, 19, 28, 4, 28], _blue)
         ..fill([4, 13, 19, 13, 19, 28, 4, 28], _blue, 0.2)
         ..arrow(29, 3, 14, 18, _orange);
+    case CadGlyph.blockPanel:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)
+        ..fill([7, 9, 13, 9, 13, 15, 7, 15], _blue, 0.25)
+        ..shape([7, 9, 13, 9, 13, 15, 7, 15], _blue)
+        ..circle(10, 21, 3, _blue)
+        ..line([17, 12, 25, 12], _blue)
+        ..line([17, 21, 25, 21], _blue);
     case CadGlyph.editBlock:
       p
         ..shape([3, 11, 15, 11, 15, 23, 3, 23], _blue)

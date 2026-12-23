@@ -2506,4 +2506,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Bu adda bir blok zaten var.';
+
+  @override
+  String get blocksFilter => 'Blok bul';
+
+  @override
+  String get blocksNoMatch => 'Eşleşen blok yok.';
+
+  @override
+  String get blockOptions => 'Blok seçenekleri';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Çizime $count kez yerleştirildi',
+      one: 'Çizime $count kez yerleştirildi',
+      zero: 'Çizimde kullanılmıyor',
+    );
+    return '$_temp0';
+  }
 }

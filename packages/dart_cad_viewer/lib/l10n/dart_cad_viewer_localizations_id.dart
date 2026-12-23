@@ -2764,4 +2764,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Sama dengan layer';
+
+  @override
+  String get undoRenameBlock => 'Ganti nama blok';
+
+  @override
+  String get undoDeleteBlock => 'Hapus blok';
+
+  @override
+  String get selectBlockCopies => 'Pilih salinannya';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom ke salinannya';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Blok \"$name\" tidak punya salinan di sini untuk ditampilkan atau dipilih.';
+  }
 }

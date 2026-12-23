@@ -791,5 +791,10 @@
   "keywordReset": "Reset",
   "onlyInViewport": "Only in {viewport}",
   "colorInViewport": "Colour in this viewport",
-  "colorAsLayer": "Same as the layer"
+  "colorAsLayer": "Same as the layer",
+  "undoRenameBlock": "Rename block",
+  "undoDeleteBlock": "Delete block",
+  "selectBlockCopies": "Select its copies",
+  "zoomToBlockCopies": "Zoom to its copies",
+  "noteBlockNotHere": "Block \"{name}\" has no copy here to show or select."
 }

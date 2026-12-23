@@ -791,5 +791,10 @@
   "keywordReset": "リセット",
   "onlyInViewport": "{viewport} のみ",
   "colorInViewport": "このビューポートでの色",
-  "colorAsLayer": "画層と同じ"
+  "colorAsLayer": "画層と同じ",
+  "undoRenameBlock": "ブロック名を変更",
+  "undoDeleteBlock": "ブロックを削除",
+  "selectBlockCopies": "配置されたコピーを選択",
+  "zoomToBlockCopies": "配置されたコピーにズーム",
+  "noteBlockNotHere": "ここには表示または選択できるブロック「{name}」のコピーがありません。"
 }

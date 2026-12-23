@@ -2539,4 +2539,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Блок с таким именем уже есть.';
+
+  @override
+  String get blocksFilter => 'Найти блок';
+
+  @override
+  String get blocksNoMatch => 'Нет подходящих блоков.';
+
+  @override
+  String get blockOptions => 'Параметры блока';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вставлен в чертёж $count раза',
+      many: 'Вставлен в чертёж $count раз',
+      few: 'Вставлен в чертёж $count раза',
+      one: 'Вставлен в чертёж $count раз',
+      zero: 'Не используется в чертеже',
+    );
+    return '$_temp0';
+  }
 }

@@ -702,5 +702,9 @@
   "solidSquareEnd": "Vuông góc ở đỉnh",
   "stepAdd": "Thêm tệp STEP",
   "stepFileType": "Tệp STEP",
-  "blockNameTaken": "Đã có khối mang tên đó."
+  "blockNameTaken": "Đã có khối mang tên đó.",
+  "blocksFilter": "Tìm khối",
+  "blocksNoMatch": "Không có khối nào khớp.",
+  "blockOptions": "Tùy chọn khối",
+  "blockPlaced": "{count, plural, =0{Không dùng trong bản vẽ} other{Được đặt {count} lần trong bản vẽ}}"
 }

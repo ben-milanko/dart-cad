@@ -33,6 +33,7 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'background_dialog.dart';
+import 'block_panel.dart';
 import 'cad_icons.dart';
 import 'command_line.dart';
 import 'command_menu.dart';
@@ -272,12 +273,13 @@ class _ViewerPageState extends State<ViewerPage>
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers', 'viewports'],
+          ['properties', 'layers', 'viewports', 'blocks'],
         ],
         DockSide.bottom: [
           ['command'],
         ],
       },
+      closedAtFirst: const {'blocks'},
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
@@ -1035,6 +1037,7 @@ class _ViewerPageState extends State<ViewerPage>
       'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
       '3DHISTORY': _toggleParts,
       'VIEWPORTS': () => _dock.show('viewports'),
+      'BLOCKS': () => _dock.show('blocks'),
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
       'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
@@ -2745,6 +2748,11 @@ class _ViewerPageState extends State<ViewerPage>
           title: _l.ribbonViewports,
           builder: (_) => ViewportPanel(key: ObjectKey(c), controller: c),
         ),
+      DockPanel(
+        id: 'blocks',
+        title: _l.infoBlocks,
+        builder: (_) => BlockPanel(key: ObjectKey(c), controller: c),
+      ),
       if (_roomForParts && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
@@ -3436,8 +3444,7 @@ class _ViewerPageState extends State<ViewerPage>
   );
 
   /// Brings its panel to the front when it is behind another.
-  ToolAction _viewportsAction() {
-    const id = 'viewports';
+  ToolAction _frontAction(String id, {bool enabled = true}) {
     final tab = _tab;
     final shown =
         tab != null &&
@@ -3445,7 +3452,7 @@ class _ViewerPageState extends State<ViewerPage>
     return ToolAction(
       () => shown ? _dock.close(id) : _dock.show(id),
       on: shown,
-      enabled: _controller?.space is CadLayoutSpace,
+      enabled: enabled,
     );
   }
 
@@ -4375,7 +4382,11 @@ class _ViewerPageState extends State<ViewerPage>
         on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
         enabled: HistoryTree.hasParts(c),
       ),
-      'VIEWPORTS': _viewportsAction(),
+      'VIEWPORTS': _frontAction(
+        'viewports',
+        enabled: _controller?.space is CadLayoutSpace,
+      ),
+      'BLOCKS': _frontAction('blocks'),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),

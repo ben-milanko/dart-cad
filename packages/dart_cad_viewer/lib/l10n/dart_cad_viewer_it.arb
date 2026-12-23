@@ -791,5 +791,10 @@
   "keywordReset": "Reimposta",
   "onlyInViewport": "Solo in {viewport}",
   "colorInViewport": "Colore in questa finestra",
-  "colorAsLayer": "Come il layer"
+  "colorAsLayer": "Come il layer",
+  "undoRenameBlock": "Rinomina blocco",
+  "undoDeleteBlock": "Elimina blocco",
+  "selectBlockCopies": "Seleziona le sue copie",
+  "zoomToBlockCopies": "Zoom sulle sue copie",
+  "noteBlockNotHere": "Il blocco \"{name}\" non ha qui copie da mostrare o selezionare."
 }

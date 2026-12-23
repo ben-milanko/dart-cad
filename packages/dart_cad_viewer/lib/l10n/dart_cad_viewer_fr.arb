@@ -791,5 +791,10 @@
   "keywordReset": "Réinitialiser",
   "onlyInViewport": "Seulement dans {viewport}",
   "colorInViewport": "Couleur dans cette fenêtre",
-  "colorAsLayer": "Comme le calque"
+  "colorAsLayer": "Comme le calque",
+  "undoRenameBlock": "Renommer le bloc",
+  "undoDeleteBlock": "Supprimer le bloc",
+  "selectBlockCopies": "Sélectionner ses copies",
+  "zoomToBlockCopies": "Zoomer sur ses copies",
+  "noteBlockNotHere": "Le bloc \"{name}\" n'a ici aucune copie à afficher ou à sélectionner."
 }

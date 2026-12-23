@@ -702,5 +702,9 @@
   "solidSquareEnd": "Перпендикулярно вгорі",
   "stepAdd": "Додати файл STEP",
   "stepFileType": "Файли STEP",
-  "blockNameTaken": "Блок із такою назвою вже є."
+  "blockNameTaken": "Блок із такою назвою вже є.",
+  "blocksFilter": "Знайти блок",
+  "blocksNoMatch": "Немає відповідних блоків.",
+  "blockOptions": "Параметри блоку",
+  "blockPlaced": "{count, plural, =0{Не використовується в кресленні} one{Вставлено в креслення {count} раз} few{Вставлено в креслення {count} рази} many{Вставлено в креслення {count} разів} other{Вставлено в креслення {count} раза}}"
 }

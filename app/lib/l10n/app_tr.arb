@@ -702,5 +702,9 @@
   "solidSquareEnd": "Üstte dik",
   "stepAdd": "STEP dosyası ekle",
   "stepFileType": "STEP dosyaları",
-  "blockNameTaken": "Bu adda bir blok zaten var."
+  "blockNameTaken": "Bu adda bir blok zaten var.",
+  "blocksFilter": "Blok bul",
+  "blocksNoMatch": "Eşleşen blok yok.",
+  "blockOptions": "Blok seçenekleri",
+  "blockPlaced": "{count, plural, =0{Çizimde kullanılmıyor} one{Çizime {count} kez yerleştirildi} other{Çizime {count} kez yerleştirildi}}"
 }

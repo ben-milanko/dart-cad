@@ -791,5 +791,10 @@
   "keywordReset": "重置",
   "onlyInViewport": "仅 {viewport}",
   "colorInViewport": "此视口中的颜色",
-  "colorAsLayer": "与图层相同"
+  "colorAsLayer": "与图层相同",
+  "undoRenameBlock": "重命名块",
+  "undoDeleteBlock": "删除块",
+  "selectBlockCopies": "选择其副本",
+  "zoomToBlockCopies": "缩放到其副本",
+  "noteBlockNotHere": "此处没有可显示或选择的块\"{name}\"的副本。"
 }

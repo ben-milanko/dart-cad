@@ -4351,6 +4351,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is already a block with that name.'**
   String get blockNameTaken;
+
+  /// Hint of the field that filters the list of blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a block'**
+  String get blocksFilter;
+
+  /// Shown in the Blocks panel when nothing fits what was typed in the filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No block matches.'**
+  String get blocksNoMatch;
+
+  /// Tooltip of the button at the end of a row in the Blocks panel that opens its menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Block options'**
+  String get blockOptions;
+
+  /// Tooltip of the number beside a block in the Blocks panel: how many copies of it the whole drawing has, also inside other blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}'**
+  String blockPlaced(int count);
 }
 
 class _AppLocalizationsDelegate

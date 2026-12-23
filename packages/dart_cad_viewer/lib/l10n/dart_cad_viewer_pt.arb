@@ -791,5 +791,10 @@
   "keywordReset": "Redefinir",
   "onlyInViewport": "Somente em {viewport}",
   "colorInViewport": "Cor nesta janela de visualização",
-  "colorAsLayer": "Igual à camada"
+  "colorAsLayer": "Igual à camada",
+  "undoRenameBlock": "Renomear bloco",
+  "undoDeleteBlock": "Excluir bloco",
+  "selectBlockCopies": "Selecionar suas cópias",
+  "zoomToBlockCopies": "Zoom nas suas cópias",
+  "noteBlockNotHere": "O bloco \"{name}\" não tem aqui nenhuma cópia para mostrar ou selecionar."
 }

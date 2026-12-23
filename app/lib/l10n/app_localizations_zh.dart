@@ -2440,6 +2440,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get blockNameTaken => '已有同名的块。';
+
+  @override
+  String get blocksFilter => '查找块';
+
+  @override
+  String get blocksNoMatch => '没有匹配的块。';
+
+  @override
+  String get blockOptions => '块选项';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在图形中放置了 $count 次',
+      zero: '图形中未使用',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4874,4 +4894,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get blockNameTaken => '已有同名的圖塊。';
+
+  @override
+  String get blocksFilter => '尋找圖塊';
+
+  @override
+  String get blocksNoMatch => '沒有相符的圖塊。';
+
+  @override
+  String get blockOptions => '圖塊選項';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在圖面中放置了 $count 次',
+      zero: '圖面中未使用',
+    );
+    return '$_temp0';
+  }
 }

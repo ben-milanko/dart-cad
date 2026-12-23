@@ -2640,6 +2640,23 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => '与图层相同';
+
+  @override
+  String get undoRenameBlock => '重命名块';
+
+  @override
+  String get undoDeleteBlock => '删除块';
+
+  @override
+  String get selectBlockCopies => '选择其副本';
+
+  @override
+  String get zoomToBlockCopies => '缩放到其副本';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '此处没有可显示或选择的块\"$name\"的副本。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5274,4 +5291,21 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get colorAsLayer => '與圖層相同';
+
+  @override
+  String get undoRenameBlock => '重新命名圖塊';
+
+  @override
+  String get undoDeleteBlock => '刪除圖塊';
+
+  @override
+  String get selectBlockCopies => '選取其副本';
+
+  @override
+  String get zoomToBlockCopies => '縮放至其副本';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '此處沒有可顯示或選取的圖塊「$name」副本。';
+  }
 }

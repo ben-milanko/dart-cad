@@ -791,5 +791,10 @@
   "keywordReset": "Resetuj",
   "onlyInViewport": "Tylko w: {viewport}",
   "colorInViewport": "Kolor w tej rzutni",
-  "colorAsLayer": "Taki jak warstwa"
+  "colorAsLayer": "Taki jak warstwa",
+  "undoRenameBlock": "Zmień nazwę bloku",
+  "undoDeleteBlock": "Usuń blok",
+  "selectBlockCopies": "Zaznacz jego kopie",
+  "zoomToBlockCopies": "Powiększ do jego kopii",
+  "noteBlockNotHere": "Blok \"{name}\" nie ma tu kopii do pokazania ani zaznaczenia."
 }

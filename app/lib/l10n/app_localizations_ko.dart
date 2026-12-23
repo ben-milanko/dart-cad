@@ -2451,4 +2451,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get blockNameTaken => '그 이름의 블록이 이미 있습니다.';
+
+  @override
+  String get blocksFilter => '블록 찾기';
+
+  @override
+  String get blocksNoMatch => '일치하는 블록이 없습니다.';
+
+  @override
+  String get blockOptions => '블록 옵션';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도면에 $count번 배치됨',
+      zero: '도면에서 사용되지 않음',
+    );
+    return '$_temp0';
+  }
 }

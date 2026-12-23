@@ -64,6 +64,7 @@ enum CadGlyph {
   // Blocks and files brought in.
   block,
   insert,
+  blockPanel,
   editBlock,
   closeBlock,
   attribute,

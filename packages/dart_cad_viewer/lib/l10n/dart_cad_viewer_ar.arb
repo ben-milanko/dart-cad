@@ -791,5 +791,10 @@
   "keywordReset": "إعادة تعيين",
   "onlyInViewport": "فقط في {viewport}",
   "colorInViewport": "اللون في إطار العرض هذا",
-  "colorAsLayer": "مثل الطبقة"
+  "colorAsLayer": "مثل الطبقة",
+  "undoRenameBlock": "إعادة تسمية الكتلة",
+  "undoDeleteBlock": "حذف الكتلة",
+  "selectBlockCopies": "تحديد نسخها",
+  "zoomToBlockCopies": "التكبير إلى نسخها",
+  "noteBlockNotHere": "لا توجد هنا نسخة من الكتلة \"{name}\" لعرضها أو تحديدها."
 }
