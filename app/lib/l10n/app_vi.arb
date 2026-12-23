@@ -733,5 +733,11 @@
   "linksReloaded": "Đã tải lại: {names}",
   "linksNotFound": "Tệp tham chiếu chưa tải: {names}",
   "linksShow": "Hiện",
-  "linkSelf": "Bản vẽ không thể hiển thị chính nó."
+  "linkSelf": "Bản vẽ không thể hiển thị chính nó.",
+  "chamferBy": "Kích thước theo",
+  "chamferEqual": "Khoảng cách bằng nhau",
+  "chamferTwo": "Hai khoảng cách",
+  "chamferAngle": "Khoảng cách và góc",
+  "chamferSwap": "Đổi bên",
+  "chamferSecond": "Khoảng cách thứ hai"
 }

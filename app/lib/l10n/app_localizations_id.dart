@@ -2606,4 +2606,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get linkSelf => 'Gambar tidak dapat menampilkan dirinya sendiri.';
+
+  @override
+  String get chamferBy => 'Ukuran menurut';
+
+  @override
+  String get chamferEqual => 'Jarak sama';
+
+  @override
+  String get chamferTwo => 'Dua jarak';
+
+  @override
+  String get chamferAngle => 'Jarak dan sudut';
+
+  @override
+  String get chamferSwap => 'Tukar sisi';
+
+  @override
+  String get chamferSecond => 'Jarak kedua';
 }

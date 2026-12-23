@@ -393,6 +393,8 @@ class AgentTools {
           'step to undo, and nothing changes when a step would no longer '
           'fit. With design it is made anew from that; without part this is '
           'a new part. Read a part with design first for how that looks. '
+          'A chamfer has a distance, and can be given a secondDistance or '
+          'an angle to the first face as well, one of the two. '
           'Most parts are easier to start with commands, such as EXTRUDE and '
           'those that start with SM.',
       _changePart,

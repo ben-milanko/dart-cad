@@ -2630,4 +2630,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get linkSelf => 'Eine Zeichnung kann sich nicht selbst zeigen.';
+
+  @override
+  String get chamferBy => 'Größe über';
+
+  @override
+  String get chamferEqual => 'Gleiche Abstände';
+
+  @override
+  String get chamferTwo => 'Zwei Abstände';
+
+  @override
+  String get chamferAngle => 'Abstand und Winkel';
+
+  @override
+  String get chamferSwap => 'Seiten tauschen';
+
+  @override
+  String get chamferSecond => 'Zweiter Abstand';
 }

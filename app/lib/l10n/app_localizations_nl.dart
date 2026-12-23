@@ -2618,4 +2618,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get linkSelf => 'Een tekening kan zichzelf niet tonen.';
+
+  @override
+  String get chamferBy => 'Maat via';
+
+  @override
+  String get chamferEqual => 'Gelijke afstanden';
+
+  @override
+  String get chamferTwo => 'Twee afstanden';
+
+  @override
+  String get chamferAngle => 'Afstand en hoek';
+
+  @override
+  String get chamferSwap => 'Zijden omwisselen';
+
+  @override
+  String get chamferSecond => 'Tweede afstand';
 }
