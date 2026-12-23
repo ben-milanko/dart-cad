@@ -1769,4 +1769,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'حدد إطار عرض أولاً.';
+
+  @override
+  String get editPart => 'تحرير القطعة';
+
+  @override
+  String get turnOffLayer => 'إيقاف';
 }

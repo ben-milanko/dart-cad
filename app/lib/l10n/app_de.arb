@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Graustufen",
   "styleXRay": "Röntgen",
   "styleSketchy": "Skizzenhaft",
-  "styleNeedsViewport": "Wählen Sie zuerst ein Ansichtsfenster aus."
+  "styleNeedsViewport": "Wählen Sie zuerst ein Ansichtsfenster aus.",
+  "editPart": "Teil bearbeiten",
+  "turnOffLayer": "Ausschalten"
 }

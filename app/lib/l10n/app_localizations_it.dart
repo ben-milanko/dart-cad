@@ -1745,4 +1745,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Selezionare prima una finestra.';
+
+  @override
+  String get editPart => 'Modifica parte';
+
+  @override
+  String get turnOffLayer => 'Disattiva';
 }

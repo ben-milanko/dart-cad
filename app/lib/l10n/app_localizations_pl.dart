@@ -1761,4 +1761,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Najpierw wybierz rzutnię.';
+
+  @override
+  String get editPart => 'Edytuj część';
+
+  @override
+  String get turnOffLayer => 'Wyłącz';
 }

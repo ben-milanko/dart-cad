@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Toni di grigio",
   "styleXRay": "Raggi X",
   "styleSketchy": "Schizzo",
-  "styleNeedsViewport": "Selezionare prima una finestra."
+  "styleNeedsViewport": "Selezionare prima una finestra.",
+  "editPart": "Modifica parte",
+  "turnOffLayer": "Disattiva"
 }
