@@ -407,6 +407,24 @@ void main() {
     expect(find.byType(HistoryTree), findsNothing);
   });
 
+  testWidgets('a narrow window has it when it is asked for', (t) async {
+    setWindow(t, const Size(800, 900));
+    final c = await newDrawing(t, size: null);
+    c.session.change(
+      c.entities,
+      add: [_place('B')],
+      blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+    );
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsOneWidget);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+  });
+
   testWidgets('a bead has its sizes', (t) async {
     final m = SheetMetalModel.of(_bracket())..addBead();
     final bead = (m.step.shape as FormShape).form as SheetBead;
