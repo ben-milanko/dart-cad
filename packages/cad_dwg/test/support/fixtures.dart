@@ -34,6 +34,7 @@ extension Tables on DwgBuild {
     int colorNameFlags = 0,
     int ltype = H.continuous,
     List<int>? eed,
+    int? dictionary,
   }) {
     final o = ObjWriter(
       version,
@@ -41,7 +42,7 @@ extension Tables on DwgBuild {
       handle,
       isEntity: false,
       eedBytes: eed,
-    )..object(owner: 2);
+    )..object(owner: 2, xdic: dictionary);
     o.tableName(name);
     if (version.isR13R14) {
       o.d.bit(flags & 1 != 0); // frozen
@@ -62,6 +63,16 @@ extension Tables on DwgBuild {
     if (version.isR2000Plus) o.ref(0);
     if (version.isR2007Plus) o.ref(0);
     o.ref(ltype);
+    add(o);
+  }
+
+  void dictionary(int handle, int owner, Map<String, int> entries) {
+    final o = obj(DwgType.dictionary, handle)..object(owner: owner);
+    o.d.bl(entries.length);
+    o.d.bs(1);
+    o.d.rc(1);
+    entries.keys.forEach(o.tv);
+    entries.values.forEach(o.ref);
     add(o);
   }
 
@@ -209,6 +220,22 @@ extension Tables on DwgBuild {
 }
 
 extension Bodies on ObjWriter {
+  /// Text and a handle as an XRECORD holds them.
+  void xText(int code, String text) {
+    d
+      ..rs(code)
+      ..rs(text.length);
+    if (!version.isR2007Plus) d.rc(30);
+    for (final c in text.codeUnits) {
+      version.isR2007Plus ? d.rs(c) : d.rc(c);
+    }
+  }
+
+  void xHandle(int code, int handle) => d
+    ..rs(code)
+    ..rl(handle)
+    ..rl(0);
+
   void bt(double v) => version.isR2000Plus ? d.bt(v) : d.bd(v);
   void be(CadVec3 v) => version.isR2000Plus ? d.be(v) : d.bd3(v);
 

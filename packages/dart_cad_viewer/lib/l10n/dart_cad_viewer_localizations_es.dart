@@ -2764,4 +2764,47 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteCurrentLayerNotFrozen =>
       'La capa actual no se puede inutilizar';
+
+  @override
+  String get commandViewportLayers => 'Capas de la ventana gráfica';
+
+  @override
+  String get helpVplayer =>
+      'Ocultar o cambiar el color de capas solo en una ventana gráfica';
+
+  @override
+  String get promptViewportLayers =>
+      'Haga clic en un objeto de la capa o escriba nombres de capas';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers en esta ventana gráfica';
+  }
+
+  @override
+  String get promptLayerColor => 'Número de color (1 a 255) o rojo,verde,azul';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Ninguna capa se llama $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name no es un color';
+  }
+
+  @override
+  String get keywordReset => 'Restablecer';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Solo en $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Color en esta ventana gráfica';
+
+  @override
+  String get colorAsLayer => 'Igual que la capa';
 }

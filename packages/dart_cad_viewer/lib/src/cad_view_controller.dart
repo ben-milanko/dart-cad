@@ -722,26 +722,59 @@ class CadViewController extends ChangeNotifier {
     _replaceInside(copyViewport(v, locked: locked), strings.entityViewport);
   }
 
-  /// Whether the viewport being worked in hides [layer], which others show.
-  bool isFrozenInViewport(String layer) =>
-      _inside?.frozenLayers.any(
-        (l) => l.toUpperCase() == layer.toUpperCase(),
-      ) ??
-      false;
+  /// The viewport whose own layers [setFrozenInViewport] and
+  /// [setLookInViewport] change: the one being worked in, or else the only
+  /// one selected.
+  CadViewport? get layersViewport =>
+      _inside ?? _selection.whereType<CadViewport>().singleOrNull;
+
+  /// Whether [layersViewport] hides [layer], which others show.
+  bool isFrozenInViewport(String layer) => switch (layersViewport) {
+    final v? => isFrozenIn(v, layer),
+    null => false,
+  };
 
   void setFrozenInViewport(String layer, bool frozen) {
-    final v = _inside;
-    if (v == null || isFrozenInViewport(layer) == frozen) return;
-    _replaceInside(
-      copyViewport(
-        v,
-        frozenLayers: [
-          for (final l in v.frozenLayers)
-            if (l.toUpperCase() != layer.toUpperCase()) l,
-          if (frozen) layer,
-        ],
-      ),
-      frozen ? strings.undoFreezeLayer : strings.undoThawLayer,
+    final v = layersViewport;
+    if (v == null || isFrozenIn(v, layer) == frozen) return;
+    changeViewport(
+      v,
+      freezeIn(v, layer, frozen),
+      label: frozen ? strings.undoFreezeLayer : strings.undoThawLayer,
+    );
+  }
+
+  /// How [layersViewport] shows [layer] instead of as the layer says.
+  CadLayerLook? lookInViewport(String layer) => switch (layersViewport) {
+    final v? => layerLookIn(v, layer),
+    null => null,
+  };
+
+  void setLookInViewport(String layer, CadLayerLook? look) {
+    final v = layersViewport;
+    if (v == null) return;
+    changeViewport(
+      v,
+      withLayerLook(v, layer, look),
+      label: strings.undoLayerColor,
+    );
+  }
+
+  /// The layer of the model at [p] as [v] shows it, while on the sheet or
+  /// working inside [v].
+  String? layerIn(CadViewport v, Offset p) {
+    if (scale <= 0) return null;
+    final e = _inside == null ? null : visibleEntityAt(p);
+    return layerNearest(
+      e != null
+          ? _pick.primitivesOf(e)
+          : _displayList.primitives.where(
+              (g) => g is CadClipGroup && identical(g.source, v),
+            ),
+      p.dx,
+      p.dy,
+      pickRadius / scale,
+      include: isLayerVisible,
     );
   }
 
@@ -790,6 +823,7 @@ class CadViewController extends ChangeNotifier {
     }
     _inside = next;
     if (!identical(next.frozenLayers, v.frozenLayers) ||
+        !identical(next.layerLooks, v.layerLooks) ||
         change!.added.any((e) => !identical(e, next) && !_seesModel(e))) {
       return false;
     }
@@ -1332,6 +1366,7 @@ class CadViewController extends ChangeNotifier {
       drawing,
       hidden: _hidden,
       frozenLayers: inside?.frozenLayers ?? const [],
+      layerLooks: inside?.layerLooks ?? const {},
     );
     _displayList = switch (_space) {
       CadLayoutSpace(:final layout) when inside == null => b.buildLayout(
@@ -1361,7 +1396,9 @@ class CadViewController extends ChangeNotifier {
     _sheetList = CadDisplayListBuilder(drawing, hidden: _hidden).buildLayout(
       layout!,
       except: v,
-      model: v.frozenLayers.isEmpty ? _displayList : null,
+      model: v.frozenLayers.isEmpty && v.layerLooks.isEmpty
+          ? _displayList
+          : null,
     );
   }
 
@@ -2955,6 +2992,7 @@ class CadViewController extends ChangeNotifier {
           drawing,
           hidden: _hidden,
           frozenLayers: _inside?.frozenLayers ?? const [],
+          layerLooks: _inside?.layerLooks ?? const {},
         ).buildEntities(
           change.added,
           unitsPerMm: old.unitsPerMm,

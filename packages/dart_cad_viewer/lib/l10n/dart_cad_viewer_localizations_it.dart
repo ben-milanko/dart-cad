@@ -2771,4 +2771,47 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteCurrentLayerNotFrozen =>
       'Il layer corrente non può essere congelato';
+
+  @override
+  String get commandViewportLayers => 'Layer della finestra';
+
+  @override
+  String get helpVplayer => 'Nascondi o ricolora i layer in una sola finestra';
+
+  @override
+  String get promptViewportLayers =>
+      'Fai clic su un oggetto del layer o digita i nomi dei layer';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in questa finestra';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Numero del colore (da 1 a 255) o rosso,verde,blu';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Nessun layer si chiama $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name non è un colore';
+  }
+
+  @override
+  String get keywordReset => 'Reimposta';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Solo in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Colore in questa finestra';
+
+  @override
+  String get colorAsLayer => 'Come il layer';
 }

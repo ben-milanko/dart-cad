@@ -2721,4 +2721,48 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => 'Поточний шар не можна заморозити';
+
+  @override
+  String get commandViewportLayers => 'Шари видового екрана';
+
+  @override
+  String get helpVplayer =>
+      'Приховати шари або змінити їхній колір лише в одному видовому екрані';
+
+  @override
+  String get promptViewportLayers =>
+      'Клацніть об’єкт на шарі або введіть назви шарів';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers у цьому видовому екрані';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Номер кольору (1–255) або червоний,зелений,синій';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Немає шару з назвою $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name — це не колір';
+  }
+
+  @override
+  String get keywordReset => 'Скинути';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Лише в: $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Колір у цьому видовому екрані';
+
+  @override
+  String get colorAsLayer => 'Як у шару';
 }

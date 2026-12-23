@@ -2720,4 +2720,48 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get noteCurrentLayerNotFrozen => 'Текущий слой нельзя заморозить';
+
+  @override
+  String get commandViewportLayers => 'Слои видового экрана';
+
+  @override
+  String get helpVplayer =>
+      'Скрыть слои или изменить их цвет только в одном видовом экране';
+
+  @override
+  String get promptViewportLayers =>
+      'Щёлкните объект на слое или введите имена слоёв';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers в этом видовом экране';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Номер цвета (1–255) или красный,зелёный,синий';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Слоя с именем $name нет';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name — это не цвет';
+  }
+
+  @override
+  String get keywordReset => 'Сбросить';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Только в: $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Цвет в этом видовом экране';
+
+  @override
+  String get colorAsLayer => 'Как у слоя';
 }

@@ -67,6 +67,67 @@ class CadLayer {
   );
 }
 
+/// What one viewport shows a layer with instead of what the layer says; null
+/// where they are the same.
+class CadLayerLook {
+  const CadLayerLook({
+    this.color,
+    this.linetype,
+    this.lineweight,
+    this.opacity,
+  });
+
+  /// Never ByLayer/ByBlock.
+  final CadColor? color;
+  final String? linetype;
+  final int? lineweight;
+
+  /// From 0 to [CadOpacity.opaque].
+  final int? opacity;
+
+  /// Whether it leaves the layer as it is.
+  bool get isPlain =>
+      color == null &&
+      linetype == null &&
+      lineweight == null &&
+      opacity == null;
+
+  /// This with [color], or with the colour of the layer for null.
+  CadLayerLook withColor(CadColor? color) => CadLayerLook(
+    color: color,
+    linetype: linetype,
+    lineweight: lineweight,
+    opacity: opacity,
+  );
+
+  /// This with some of it changed.
+  CadLayerLook copyWith({
+    CadColor? color,
+    String? linetype,
+    int? lineweight,
+    int? opacity,
+  }) => CadLayerLook(
+    color: color ?? this.color,
+    linetype: linetype ?? this.linetype,
+    lineweight: lineweight ?? this.lineweight,
+    opacity: opacity ?? this.opacity,
+  );
+
+  /// [l] as it shows with this.
+  CadLayer of(CadLayer l) => CadLayer(
+    l.name,
+    color: color ?? l.color,
+    linetype: linetype ?? l.linetype,
+    lineweight: lineweight ?? l.lineweight,
+    opacity: opacity ?? l.opacity,
+    on: l.on,
+    frozen: l.frozen,
+    locked: l.locked,
+    plottable: l.plottable,
+    fromXref: l.fromXref,
+  );
+}
+
 class CadLinetype {
   const CadLinetype(
     this.name, {

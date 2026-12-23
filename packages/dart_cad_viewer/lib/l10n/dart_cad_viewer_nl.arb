@@ -780,5 +780,16 @@
   "commandTurnOnLayers": "Alle lagen inschakelen",
   "promptLayerObject": "Selecteer een object op de laag",
   "noteCurrentLayer": "Huidige laag: {name}",
-  "noteCurrentLayerNotFrozen": "De huidige laag kan niet worden bevroren"
+  "noteCurrentLayerNotFrozen": "De huidige laag kan niet worden bevroren",
+  "commandViewportLayers": "Viewportlagen",
+  "helpVplayer": "Lagen in slechts één viewport verbergen of een andere kleur geven",
+  "promptViewportLayers": "Klik op een object op de laag of typ laagnamen",
+  "promptViewportLayer": "{layers} in deze viewport",
+  "promptLayerColor": "Kleurnummer (1 tot 255) of rood,groen,blauw",
+  "noteNoSuchLayer": "Geen laag heet {name}",
+  "noteNoSuchColor": "{name} is geen kleur",
+  "keywordReset": "Herstellen",
+  "onlyInViewport": "Alleen in {viewport}",
+  "colorInViewport": "Kleur in deze viewport",
+  "colorAsLayer": "Zelfde als de laag"
 }
