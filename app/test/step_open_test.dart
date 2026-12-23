@@ -61,6 +61,24 @@ String _sat() => [
   'End-of-ACIS-data',
 ].join('\n');
 
+/// A line moved along another: one surface, with nothing round it.
+String _iges() {
+  String line(String s, String section, int n) =>
+      '${s.padRight(72)}$section${'$n'.padLeft(7)}';
+  String entry(List<Object> f) => f.map((v) => '$v'.padLeft(8)).join();
+  return [
+    line('Test', 'S', 1),
+    line(',,1HA,1HA,1HB,1HC,32,38,6,308,15,1HA,1.,2,2HMM;', 'G', 1),
+    line(entry([110, 1, 0, 0, 0, 0, 0, 0, '00010000']), 'D', 1),
+    line(entry([110, 0, 0, 1, 0]), 'D', 2),
+    line(entry([122, 2, 0, 0, 0, 0, 0, 0, '00000000']), 'D', 3),
+    line(entry([122, 0, 0, 1, 0]), 'D', 4),
+    line('110,0.,0.,0.,30.,0.,0.;', 'P', 1),
+    line('122,1,0.,40.,0.;', 'P', 2),
+    line('S      1G      1D      4P      2', 'T', 1),
+  ].join('\n');
+}
+
 void main() {
   const picker = MethodChannel('plugins.flutter.io/file_selector');
   late Directory folder;
@@ -116,21 +134,25 @@ void main() {
     );
   });
 
-  testWidgets('a SAT file is added and opens too', (t) async {
-    final sat = File('${folder.path}/sheet.sat')..writeAsStringSync(_sat());
-    await open(t, sat.readAsBytesSync());
-    await waitFor(t, find.byType(CadSceneView));
-    await settle(t);
-    final c = controllerOf(t);
-    expect((c.entities.single as CadInsert).block, 'frame');
-    final messenger = t.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(picker, (call) async => [sat.path]);
-    addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
-    c.runCommand('ACISIN');
-    await waitUntil(t, () => c.entities.length == 2);
-    expect(c.drawing.blocks.keys, contains('sheet'));
-    await drain(t);
-  });
+  for (final (kind, text, name, command) in [
+    ('a SAT', _sat(), 'sheet.sat', 'ACISIN'),
+    ('an IGES', _iges(), 'sheet.igs', 'IGESIMPORT'),
+  ])
+    testWidgets('$kind file is added and opens too', (t) async {
+      final file = File('${folder.path}/$name')..writeAsStringSync(text);
+      await open(t, file.readAsBytesSync());
+      await waitFor(t, find.byType(CadSceneView));
+      await settle(t);
+      final c = controllerOf(t);
+      expect((c.entities.single as CadInsert).block, 'frame');
+      final messenger = t.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(picker, (call) async => [file.path]);
+      addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
+      c.runCommand(command);
+      await waitUntil(t, () => c.entities.length == 2);
+      expect(c.drawing.blocks.keys, contains('sheet'));
+      await drain(t);
+    });
 
   testWidgets('says when there is nothing in one', (t) async {
     await open(t, utf8.encode('ISO-10303-21;\nDATA;\nENDSEC;\n'));
