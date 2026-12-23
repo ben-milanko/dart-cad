@@ -107,6 +107,35 @@ SolidFeature _joined(SolidKind kind, List<SolidFeature> all) => all.length == 1
     ? all.single
     : SolidFeature(kind: kind, sizes: const {}, parts: all);
 
+/// The design of [sheet] with [solids] joined to it, each as a step at the end
+/// of its history, on the piece it touches most. It stays sheet metal with
+/// the same flat pattern, and keeps its id unless it is to be [separate].
+///
+/// Throws a [SheetMetalException] when one of them doesn't touch it.
+PartSource joinToSheetPart(
+  PlacedSheet sheet,
+  List<PlacedSolids> solids, {
+  bool separate = false,
+}) {
+  final history = sheet.history;
+  _checkFolded(history);
+  final built = history.build(), part = built.part;
+  final base = history.steps.first.id;
+  final on = {
+    for (final MapEntry(key: id, value: p) in built.places.entries)
+      if (p.index == null) p.path.join('.'): id,
+  };
+  return _withSteps(sheet, [
+    for (final s in solids)
+      () {
+        final body = part.bodyFrom(
+          _joined(SolidKind.union, s.seenFrom(sheet)).withoutFormulas(),
+        );
+        return (on[body.path.join('.')] ?? base, BodyShape(body));
+      }(),
+  ], separate);
+}
+
 /// The design of [sheet] with [tools] cut out of it, each as a step at the
 /// end of its history. It stays sheet metal, and keeps its id unless it is
 /// to be [separate].
@@ -117,29 +146,45 @@ PartSource cutSheetPart(
   List<PlacedSolids> tools, {
   bool separate = false,
 }) {
-  final steps = sheet.history.steps;
+  _checkFolded(sheet.history);
+  final base = sheet.history.steps.first.id;
+  return _withSteps(sheet, [
+    for (final t in tools)
+      (
+        base,
+        // The part has names of its own.
+        CutShape(
+          SheetCut(
+            _joined(SolidKind.union, t.seenFrom(sheet)).withoutFormulas(),
+          ),
+        ),
+      ),
+  ], separate);
+}
+
+/// Throws when some of the part is unbent.
+void _checkFolded(SheetHistory history) {
   bool opened(SheetStep s) => switch (s.shape) {
     FlangeShape(:final flange) => flange.unbent,
     UnfoldShape() => true,
     _ => false,
   };
-  if (steps.any((s) => !s.suppressed && opened(s))) {
+  if (history.steps.any((s) => !s.suppressed && opened(s))) {
     // It isn't where it will be in the finished part.
     throw SheetMetalException('Fold the unbent flanges first');
   }
+}
+
+PartSource _withSteps(
+  PlacedSheet sheet,
+  List<(int on, SheetShape shape)> shapes,
+  bool separate,
+) {
+  final steps = sheet.history.steps;
   var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
   final added = [
-    for (final t in tools)
-      SheetStep(
-        id: next++,
-        on: steps.first.id,
-        shape: CutShape(
-          SheetCut(
-            // The part has names of its own.
-            _joined(SolidKind.union, t.seenFrom(sheet)).withoutFormulas(),
-          ),
-        ),
-      ),
+    for (final (on, shape) in shapes)
+      SheetStep(id: next++, on: on, shape: shape),
   ];
   final history = SheetHistory([
     ...steps,

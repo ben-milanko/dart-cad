@@ -12,6 +12,19 @@ class SheetFolding {
     } else {
       _part._meshPiece(b, _part._solved, Frame3.world, _tolerance, _stage);
     }
+    for (var i = 0; i < _part.bodies.length; i++) {
+      b.nextPlace();
+      final m = meshSolid(
+        _part.solidOfBody(i, fold: _stage),
+        tolerance: _tolerance,
+      );
+      for (var t = 0, face = -1; t < m.triangleCount; t++) {
+        if (m.faces[t] != face) b.nextFace();
+        face = m.faces[t];
+        final (p, q, r) = m.triangle(t);
+        b.triangle(p, q, r);
+      }
+    }
     _mesh = b.build();
     _points = b.own;
     _placeOfPoint = b.placeOfPoint;
@@ -70,6 +83,8 @@ class SheetFolding {
               b.flange.unbent ? 0 : b.flange.angle * fold.clamp(0, 1),
             ),
           }),
+        for (final b in _part.bodies)
+          _FoldPlace(_part.frameOfBody(b, fold: fold.clamp(0, 1)), null),
       ],
     );
   }
