@@ -6,6 +6,7 @@ library;
 export 'package:cad_model/cad_model.dart' show splinePoints;
 
 export 'src/arc_span.dart';
+export 'src/area_triangles.dart';
 export 'src/builder.dart';
 export 'src/display_list.dart';
 export 'src/fonts.dart';
