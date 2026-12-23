@@ -151,4 +151,38 @@ void main() {
     );
     expect(EdgeFollower(was, now).follow(const CadVec3(30, 5, 5)), isNull);
   });
+
+  test('points of true circles and arcs stay on them', () {
+    // Seen from below, where X is the other way.
+    CadBlock block(double r) => CadBlock(
+      'N',
+      entities: [
+        CadCircle(
+          _p,
+          center: const CadVec3(-20, 10, -5),
+          radius: r,
+          normal: const CadVec3(0, 0, -1),
+        ),
+        const CadCircle(_p, center: CadVec3.zero, radius: 0),
+        CadLine(_p, start: CadVec3.zero, end: CadVec3(50 - r, 0)),
+        CadArc(
+          _p,
+          center: CadVec3(50 - r, r),
+          radius: r,
+          startAngle: -math.pi / 2,
+          endAngle: 0,
+        ),
+        CadLine(_p, start: CadVec3(50, r), end: const CadVec3(50, 40)),
+      ],
+      readSurfaces: () => const [],
+    );
+    final was = drawnEdges(block(4))!;
+    expect(was.whereType<RoundEdge>().map((e) => e.full), [true, false]);
+    final f = EdgeFollower(was, drawnEdges(block(6))!);
+    expect(f.follow(const CadVec3(20, 10, 5)), _near(20, 10, 5));
+    expect(f.follow(const CadVec3(24, 10, 5)), _near(26, 10, 5));
+    expect(f.follow(const CadVec3(46, 4)), _near(44, 6, 0));
+    expect(f.follow(const CadVec3(46, 0)), _near(44, 0, 0));
+    expect(f.follow(const CadVec3(50, 4)), _near(50, 6, 0));
+  });
 }
