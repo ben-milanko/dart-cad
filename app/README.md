@@ -176,6 +176,14 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.
+- Sketch draws the outlines for a new extrusion with constraints and
+  dimensions, and Edit sketch opens those of any extrusion or revolution. A
+  revolution turns about the first construction line in its sketch.
+- Click a flat face of a solid, then Add on face or Cut from face, to sketch
+  on it. What is drawn goes 10 mm up or down to start with, and stays in the
+  list with its own height. It follows the face when the solid under it
+  changes, and dimensions from the face's edges keep their size. When the face
+  is gone, it stays where it was and the panel says so.
 - Leaving the page puts the solids in the drawing as one part (see below).
 
 ## Parts in the drawing

@@ -36,6 +36,7 @@ class SketchView extends StatefulWidget {
     super.key,
     required this.model,
     required this.format,
+    this.ground = const [],
     this.focusNode,
   });
 
@@ -43,6 +44,9 @@ class SketchView extends StatefulWidget {
 
   /// The text of a dimension's size.
   final String Function(SketchConstraint) format;
+
+  /// Lines drawn behind the sketch.
+  final List<List<(double, double)>> ground;
   final FocusNode? focusNode;
 
   @override
@@ -77,7 +81,10 @@ class SketchViewState extends State<SketchView> {
   void _fit() {
     final b = _m.bounds;
     final least = 100 * _m.unitsPerMm;
-    final empty = _m.sketch.curves.isEmpty;
+    for (final (x, y) in widget.ground.expand((l) => l)) {
+      b.add(x, y);
+    }
+    final empty = _m.sketch.curves.isEmpty && widget.ground.isEmpty;
     final w = empty ? 2 * least : math.max(b.width, least / 1000);
     final h = empty ? 2 * least : math.max(b.height, least / 1000);
     _scale = math.max(
@@ -476,6 +483,16 @@ class _SketchPainter extends CustomPainter {
     canvas
       ..drawLine(Offset(0, o.dy), Offset(size.width, o.dy), axis)
       ..drawLine(Offset(o.dx, 0), Offset(o.dx, size.height), axis);
+
+    for (final line in view.widget.ground) {
+      canvas.drawPath(
+        Path()
+          ..addPolygon([for (final (x, y) in line) view.toScreen(x, y)], true),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = scheme.outline,
+      );
+    }
 
     int? near;
     SketchSnap? snap;
