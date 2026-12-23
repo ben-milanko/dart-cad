@@ -6,6 +6,8 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 
+import 'named_sizes.dart';
+
 /// Outlines from a drawing to make solids from, and the line to turn them
 /// about, moved so that their lower left corner is at zero.
 class SolidSketch {
@@ -37,8 +39,10 @@ class SolidSketch {
   final (CadVec3, CadVec3) axis;
 }
 
+typedef _State = (List<SolidFeature>, (int, int)?, Parameters);
+
 /// A set of solids being edited, with its own undo.
-class SolidModel extends ChangeNotifier {
+class SolidModel extends ChangeNotifier with NamedSizes {
   SolidModel({this.units = CadUnits.millimeters});
 
   /// The solids a drawing keeps as [source]. Throws a [FormatException] or
@@ -46,6 +50,7 @@ class SolidModel extends ChangeNotifier {
   factory SolidModel.from(PartSource source) {
     final m = SolidModel(units: source.units)
       .._source = source
+      .._parameters = source.parameters
       .._set(source.solids!, source.rolled);
     return m;
   }
@@ -59,6 +64,7 @@ class SolidModel extends ChangeNotifier {
       rolled: _rolled,
       id: _source?.id,
       units: units,
+      parameters: _parameters,
     );
     return _source = _source?.copyWith(data: now.data) ?? now;
   }
@@ -78,6 +84,7 @@ class SolidModel extends ChangeNotifier {
     m._set([
       for (final s in json['solids']! as List) SolidFeature.fromJson(s),
     ], null);
+    m._parameters = Parameters.fromJson(json['parameters']);
     m._saved = true;
     return m;
   }
@@ -87,10 +94,15 @@ class SolidModel extends ChangeNotifier {
       'version': 1,
       'units': units.name,
       'solids': [for (final s in _solids) s.toJson()],
+      if (!_parameters.isEmpty) 'parameters': _parameters.toJson(),
     }),
   );
 
   final CadUnits units;
+
+  Parameters _parameters = Parameters.none;
+  @override
+  Parameters get parameters => _parameters;
 
   List<SolidFeature> _solids = const [];
   List<SolidFeature> get solids => _solids;
@@ -179,25 +191,35 @@ class SolidModel extends ChangeNotifier {
   /// Adds the steps that [change] adds to solid number [solid], as shown,
   /// where it is rolled back to or at its end, and selects the last. False
   /// when they can't be made, see [error].
-  bool _grow(int solid, SolidFeature Function(SolidFeature) change) {
+  bool _grow(
+    int solid,
+    SolidFeature Function(SolidFeature) change, {
+    Parameters? parameters,
+  }) {
     final path = [solid];
     final count = _countOf(solid);
     var rolled = _rolled;
     return _change(
       () {
-        final start = change(_shown[solid]);
-        final added = start.history.length - _shown[solid].history.length;
-        final next = count == null
-            ? start
-            : _solids[solid].continued(count, start);
+        final names = parameters ?? _parameters;
+        final all = _calculated(names);
+        final shown = identical(all, _solids)
+            ? _shown[solid]
+            : PartSource.shown([
+                for (final s in all) s.fitted(),
+              ], _rolled)[solid];
+        final start = change(shown);
+        final added = start.history.length - shown.history.length;
+        final next = count == null ? start : all[solid].continued(count, start);
         final at = (count ?? next.history.length - added) + added;
         if (count != null) rolled = (solid, at);
         path.addAll(next.history[at - 1].path);
-        return _replace(_solids, [solid], (_) => [next]);
+        return _replace(all, [solid], (_) => [next]);
       },
       path,
       edited: path,
       rolled: () => rolled,
+      parameters: parameters,
     );
   }
 
@@ -212,7 +234,7 @@ class SolidModel extends ChangeNotifier {
     return _shown.indexWhere((s) => face < (next += meshOf(s).faceCount));
   }
 
-  /// Why the latest change was refused, in English, or null.
+  @override
   String? get error => _error;
   String? _error;
 
@@ -255,8 +277,7 @@ class SolidModel extends ChangeNotifier {
     return out;
   }
 
-  final _undo = <(List<SolidFeature>, (int, int)?)>[];
-  final _redo = <(List<SolidFeature>, (int, int)?)>[];
+  final _undo = <_State>[], _redo = <_State>[];
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -279,15 +300,17 @@ class SolidModel extends ChangeNotifier {
   /// the change refused.
   ///
   /// One solid stays rolled back as [rolled] says, or as it was while no
-  /// solid gets more or fewer steps.
+  /// solid gets more or fewer steps. With [parameters], those take the place
+  /// of the named sizes there are; [make] has to calculate with them.
   bool _change(
     List<SolidFeature> Function() make,
     List<int>? select, {
     List<int>? edited,
     (int, int)? Function()? rolled,
+    Parameters? parameters,
   }) {
     _pending = null;
-    final last = (_solids, _rolled);
+    final last = (_solids, _rolled, _parameters);
     try {
       final next = [for (final s in make()) s.fitted()];
       if (edited != null) {
@@ -301,12 +324,15 @@ class SolidModel extends ChangeNotifier {
             (e) => e.$2.history.length == _solids[e.$1].history.length,
           );
       _set(next, rolled == null ? (same ? _rolled : null) : rolled());
+      _parameters = parameters ?? _parameters;
       _undo.add(last);
       _redo.clear();
       _selected = select;
       _error = null;
       _saved = false;
     } on SolidException catch (e) {
+      _error = e.message;
+    } on FormulaException catch (e) {
       _error = e.message;
     }
     notifyListeners();
@@ -339,6 +365,68 @@ class SolidModel extends ChangeNotifier {
       list = s.parts;
     }
     return null;
+  }
+
+  @override
+  void refuse(String why) {
+    _error = why;
+    notifyListeners();
+  }
+
+  /// All solids calculated again from [next].
+  List<SolidFeature> _calculated(Parameters next) {
+    if (identical(next, _parameters)) return _solids;
+    next.checkFor(_solids.expand((s) => s.allFormulas), before: _parameters);
+    return [for (final s in _solids) s.recalculated(next)];
+  }
+
+  @override
+  bool applyParameters(Parameters next) =>
+      _change(() => _calculated(next), _selected, parameters: next);
+
+  @override
+  bool renameParameter(String from, String to) {
+    final Parameters next;
+    try {
+      next = _parameters.rename(from, to);
+    } on FormulaException catch (e) {
+      refuse(e.message);
+      return false;
+    }
+    return _change(
+      () => [
+        for (final s in _solids)
+          s.withFormulas((f) => Formula.rename(f, from, to)),
+      ],
+      _selected,
+      parameters: next,
+    );
+  }
+
+  /// Calculates one of the [SolidFeature.numbers] of the selected solid from
+  /// what was typed. A new name can come with it, as in
+  /// `height = width / 2`.
+  bool setFormula(String number, String typed) {
+    final path = _selected;
+    if (path == null) return false;
+    final String formula;
+    final Parameters names;
+    try {
+      (formula, names) = _parameters.typed(typed);
+    } on FormulaException catch (e) {
+      refuse(e.message);
+      return false;
+    }
+    return _change(
+      () => _replace(
+        _calculated(names),
+        path,
+        (s) => [s.withFormula(number, formula, names)],
+      ),
+      path,
+      edited: path,
+      parameters: names,
+    );
   }
 
   /// Adds a solid of [kind] beside the others and selects it.
@@ -393,8 +481,9 @@ class SolidModel extends ChangeNotifier {
 
   /// Adds the outlines of [drawn] moved up 10 mm. False when that can't be
   /// done, see [error].
-  bool addSketch(Sketch drawn) {
+  bool addSketch(Sketch drawn, {Parameters? parameters}) {
     _addAll(
+      parameters: parameters,
       () => [
         SolidFeature(
           kind: SolidKind.extrusion,
@@ -407,13 +496,17 @@ class SolidModel extends ChangeNotifier {
 
   /// Makes the solid at [path] from [drawn] instead. False when that can't
   /// be done, see [error].
-  bool applySketch(List<int> path, Sketch drawn) {
-    return _change(
-      () => _replace(_solids, path, (s) => [s.withSketch(drawn)]),
-      path,
-      edited: path,
-    );
-  }
+  bool applySketch(List<int> path, Sketch drawn, {Parameters? parameters}) =>
+      _change(
+        () => _replace(
+          _calculated(parameters ?? _parameters),
+          path,
+          (s) => [s.withSketch(drawn)],
+        ),
+        path,
+        edited: path,
+        parameters: parameters,
+      );
 
   /// Adds what [drawn] on face [face] of solid number [solid] makes, 10 mm
   /// up, or with [cut] takes it away, right through, and selects it. False
@@ -424,16 +517,19 @@ class SolidModel extends ChangeNotifier {
     Frame3 frame,
     Sketch drawn, {
     required bool cut,
+    Parameters? parameters,
   }) => _grow(
     solid,
     (s) => s.withSketchOn(
       face,
-      frame,
+      // New sizes may have moved the face.
+      identical(s, _shown[solid]) ? frame : s.sketchOn(face)!.frame,
       drawn,
       height: 10 * unitsPerMm(units),
       cut: cut,
       through: cut,
     ),
+    parameters: parameters,
   );
 
   /// The face number [face] of [on], drawn in [frame], to sketch over.
@@ -465,21 +561,22 @@ class SolidModel extends ChangeNotifier {
     };
   }
 
-  void _addAll(List<SolidFeature> Function() make) {
+  void _addAll(List<SolidFeature> Function() make, {Parameters? parameters}) {
     final last = [0];
-    _change(() {
+    _change(parameters: parameters, () {
       final added = make();
-      last.first = _solids.length + added.length - 1;
+      final solids = _calculated(parameters ?? _parameters);
+      last.first = solids.length + added.length - 1;
       // Clear of what is there already, keeping their places to each other.
-      final there = TriMesh.joined(_solids.map(meshOf));
-      if (there.points.isEmpty) return [..._solids, ...added];
+      final there = TriMesh.joined(solids.map(meshOf));
+      if (there.points.isEmpty) return [...solids, ...added];
       final used = there.bounds.$2.x;
       final left = added
           .map((f) => meshOf(f).bounds.$1.x)
           .reduce((a, b) => math.min(a, b));
       final by = CadVec3(used - left + 10 * unitsPerMm(units), 0);
       return [
-        ..._solids,
+        ...solids,
         for (final f in added) f.copyWith(position: f.position + by),
       ];
     }, last);
@@ -626,14 +723,12 @@ class SolidModel extends ChangeNotifier {
   void undo() => _step(_undo, _redo);
   void redo() => _step(_redo, _undo);
 
-  void _step(
-    List<(List<SolidFeature>, (int, int)?)> from,
-    List<(List<SolidFeature>, (int, int)?)> to,
-  ) {
+  void _step(List<_State> from, List<_State> to) {
     if (from.isEmpty) return;
-    to.add((_solids, _rolled));
-    final (solids, rolled) = from.removeLast();
+    to.add((_solids, _rolled, _parameters));
+    final (solids, rolled, parameters) = from.removeLast();
     _set(solids, rolled);
+    _parameters = parameters;
     // It may not exist in that state, or be another one.
     _selected = null;
     _pending = null;

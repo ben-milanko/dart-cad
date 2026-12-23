@@ -2269,4 +2269,17 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'หมุนรอบเส้นตรง';
+
+  @override
+  String get namedSizes => 'ขนาดที่มีชื่อ';
+
+  @override
+  String get namedSizesHint =>
+      'ขนาดเป็นตัวเลข ชื่อ หรือสูตรก็ได้ เช่น width / 2 - 1.5 เปลี่ยนที่นี่แล้วทุกอย่างที่ใช้ขนาดนี้จะเปลี่ยนตาม';
+
+  @override
+  String get namedSizesFormula => 'ขนาดหรือสูตร';
+
+  @override
+  String get namedSizesValue => 'ค่า';
 }

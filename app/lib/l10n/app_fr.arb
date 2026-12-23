@@ -640,5 +640,9 @@
   "sheetAlongBend": "Distance le long du pli",
   "sheetStiffenerLength": "Longueur de chaque côté",
   "ribbonModify3d": "Modifier en 3D",
-  "ribbonRotateAxis": "Rotation autour d'une droite"
+  "ribbonRotateAxis": "Rotation autour d'une droite",
+  "namedSizes": "Cotes nommées",
+  "namedSizesHint": "Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.",
+  "namedSizesFormula": "Cote ou formule",
+  "namedSizesValue": "Valeur"
 }
