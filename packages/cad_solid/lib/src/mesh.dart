@@ -11,6 +11,7 @@ class TriMesh {
     this.triangles,
     this.faces, {
     this.seams = const {},
+    this.allSeams = false,
     this.smoothFaces = false,
   }) : _parts = null,
        _original = null;
@@ -20,6 +21,7 @@ class TriMesh {
     this.triangles,
     this.faces, {
     required this.seams,
+    required this.allSeams,
     required this.smoothFaces,
     this._parts,
     this._original,
@@ -36,6 +38,10 @@ class TriMesh {
   /// face runs smoothly into the next. They are never [creases].
   final Set<(int, int)> seams;
 
+  /// Whether [seams] are all there are, so that every other edge between two
+  /// faces is one of the [creases], however little the surface turns there.
+  final bool allSeams;
+
   /// Whether each face is smooth all over, so that none of its own edges
   /// are [creases], however much its triangles turn. They turn a lot near a
   /// cone's tip.
@@ -49,7 +55,7 @@ class TriMesh {
     final triangles = <int>[], faces = <int>[];
     final seams = <(int, int)>{};
     var next = 0;
-    var smooth = true;
+    var smooth = true, all = true;
     for (final m in parts) {
       final at = points.length;
       points.addAll(m.points);
@@ -57,6 +63,7 @@ class TriMesh {
       faces.addAll([for (final f in m.faces) f + next]);
       seams.addAll([for (final (a, b) in m.seams) (a + at, b + at)]);
       smooth = smooth && m.smoothFaces;
+      all = all && m.allSeams;
       next += m.faceCount;
     }
     return TriMesh._(
@@ -64,6 +71,7 @@ class TriMesh {
       triangles,
       faces,
       seams: seams,
+      allSeams: all,
       smoothFaces: smooth,
       parts: parts,
     );
@@ -94,6 +102,7 @@ class TriMesh {
           : triangles,
       faces,
       seams: seams,
+      allSeams: allSeams,
       smoothFaces: smoothFaces,
       original: rigid ? this : null,
     );
@@ -232,12 +241,14 @@ class TriMesh {
   }();
 
   /// Edges worth drawing, as pairs of [points] indexes: open ones, and
-  /// those where the surface turns by more than [angle] radians.
+  /// those where the surface turns by more than [angle] radians, or at all
+  /// where that is known ([allSeams]).
   List<(int, int)> creases({double angle = math.pi / 9}) {
     final limit = math.cos(angle);
     bool sharp(int a, int b) =>
         !(smoothFaces && faces[a] == faces[b]) &&
-        normals[a].dot(normals[b]) < limit;
+        (allSeams && faces[a] != faces[b] ||
+            normals[a].dot(normals[b]) < limit);
     return [
       for (final MapEntry(:key, :value) in edgeTriangles.entries)
         if (!seams.contains(key) &&
