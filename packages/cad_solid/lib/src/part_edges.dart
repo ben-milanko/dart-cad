@@ -464,6 +464,39 @@ List<PartEdge>? drawnEdges(CadBlock block) {
   if (!block.hasSurfaces && !block.entities.any((e) => e is CadFace)) {
     return null;
   }
+  final rounds = <PartEdge>[];
+  void round(
+    CadVec3 center,
+    double radius,
+    CadVec3 normal,
+    double from,
+    double sweep,
+  ) {
+    if (radius < 1e-6 || sweep < 1e-9) return;
+    final z = normal.normalized(), at = ocsToWcs(z, center);
+    final x = ocsToWcs(z, CadVec3(math.cos(from), math.sin(from)));
+    final frame = Frame3(at, x, z.cross(x), z);
+    // In steps like those of a mesh.
+    final n = (sweep / _mostTurn).ceil();
+    rounds.add(
+      RoundEdge(
+        points: [
+          for (var i = 0; i <= n; i++)
+            frame.movePoint(
+              CadVec3(
+                radius * math.cos(sweep * i / n),
+                radius * math.sin(sweep * i / n),
+              ),
+            ),
+        ],
+        tangent: false,
+        frame: frame,
+        radius: radius,
+        sweep: sweep,
+      ),
+    );
+  }
+
   final points = <CadVec3>[];
   final index = <(int, int, int), int>{};
   final pairs = <(int, int)>{};
@@ -497,8 +530,13 @@ List<PartEdge>? drawnEdges(CadBlock block) {
           final b = vertices[i];
           line(CadVec3(a.x, a.y, a.z), CadVec3(b.x, b.y, b.z));
         }
+      case CadCircle():
+        round(e.center, e.radius, e.normal, 0, 2 * math.pi);
+      case CadArc(:final startAngle, :final endAngle):
+        final sweep = (endAngle - startAngle) % (2 * math.pi);
+        round(e.center, e.radius, e.normal, startAngle, sweep);
       default:
     }
   }
-  return _edges(points, pairs, tangent: false).toList();
+  return [...rounds, ..._edges(points, pairs, tangent: false)];
 }

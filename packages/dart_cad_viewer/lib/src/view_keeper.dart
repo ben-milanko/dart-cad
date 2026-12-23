@@ -134,7 +134,10 @@ class ViewKeeper {
 
   CadEditAlong _along(CadModelEdit Function() edit) {
     final views = _views;
-    if (views.isEmpty) return (blocks: const [], replace: const {});
+    if (views.isEmpty &&
+        _drawing.blocks.values.every((b) => b.readView == null)) {
+      return (blocks: const [], replace: const {});
+    }
     _partBlocks.clear();
     final change = edit();
     return (
