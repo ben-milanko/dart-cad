@@ -19,6 +19,7 @@ extension SheetPartOutput on SheetMetalModel {
     part.mesh(tolerance: 0.01 * unitsPerMm(units)),
     units,
     flat: flat,
+    threads: part.threads,
   );
 }
 

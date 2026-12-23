@@ -106,6 +106,7 @@ List<ModelPiece>? _designPieces(PartSource source) {
     return [
       ModelPiece(
         mesh,
+        threads: source.threads,
         rounds: r == null || identical(f, Frame3.world)
             ? r
             : RoundSides([

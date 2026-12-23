@@ -202,7 +202,12 @@ class _SolidsPageState extends State<SolidsPage> {
     final options = await askWorkshopDrawing(context, name: widget.name);
     if (options == null || !mounted) return;
     widget.onDraw(
-      WorkshopPart(_m.mesh, _m.units, rounds: _m.source.rounds),
+      WorkshopPart(
+        _m.mesh,
+        _m.units,
+        rounds: _m.source.rounds,
+        threads: _m.source.copyWith(frame: Frame3.world).threads,
+      ),
       options,
     );
     Navigator.pop(context);
