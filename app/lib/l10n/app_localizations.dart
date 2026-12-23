@@ -4081,6 +4081,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Line {line} is not a bend.'**
   String sheetBendTableLine(int line);
+
+  /// Title of the panel that lists the 3D parts of the drawing and the steps each was made in.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts and history'**
+  String get history3d;
+
+  /// Hint of the field that filters that list.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter parts and steps'**
+  String get historyFilterHint;
+
+  /// Shown in that list for a drawing without 3D parts.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing has no 3D parts.'**
+  String get historyNone;
+
+  /// Shown in that list when the filter finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No part or step matches.'**
+  String get historyNoMatch;
+
+  /// Menu item: opens a 3D part to edit it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit part'**
+  String get historyEditPart;
+
+  /// Hides a 3D part in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get historyHide;
+
+  /// Shows a hidden 3D part again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get historyShow;
 }
 
 class _AppLocalizationsDelegate

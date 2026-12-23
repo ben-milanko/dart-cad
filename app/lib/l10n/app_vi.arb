@@ -657,5 +657,12 @@
   "importCsv": "Nhập CSV…",
   "exportCsv": "Xuất CSV…",
   "sheetBendTableColumns": "Dòng đầu phải nêu tên các cột: Thickness, Radius, Angle và K-factor, Allowance hoặc Deduction.",
-  "sheetBendTableLine": "Dòng {line} không phải là đường gấp."
+  "sheetBendTableLine": "Dòng {line} không phải là đường gấp.",
+  "history3d": "Chi tiết và lịch sử",
+  "historyFilterHint": "Lọc chi tiết và bước",
+  "historyNone": "Bản vẽ này không có chi tiết 3D.",
+  "historyNoMatch": "Không có chi tiết hoặc bước nào khớp.",
+  "historyEditPart": "Sửa chi tiết",
+  "historyHide": "Ẩn",
+  "historyShow": "Hiện"
 }

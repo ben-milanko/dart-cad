@@ -2330,4 +2330,25 @@ class AppLocalizationsTh extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'บรรทัดที่ $line ไม่ใช่รอยพับ';
   }
+
+  @override
+  String get history3d => 'ชิ้นงานและประวัติ';
+
+  @override
+  String get historyFilterHint => 'กรองชิ้นงานและขั้นตอน';
+
+  @override
+  String get historyNone => 'แบบนี้ไม่มีชิ้นงาน 3 มิติ';
+
+  @override
+  String get historyNoMatch => 'ไม่มีชิ้นงานหรือขั้นตอนที่ตรงกัน';
+
+  @override
+  String get historyEditPart => 'แก้ไขชิ้นงาน';
+
+  @override
+  String get historyHide => 'ซ่อน';
+
+  @override
+  String get historyShow => 'แสดง';
 }

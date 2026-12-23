@@ -657,5 +657,12 @@
   "importCsv": "Importar CSV…",
   "exportCsv": "Exportar CSV…",
   "sheetBendTableColumns": "A primeira linha deve nomear as colunas: Thickness, Radius, Angle e K-factor, Allowance ou Deduction.",
-  "sheetBendTableLine": "A linha {line} não é uma dobra."
+  "sheetBendTableLine": "A linha {line} não é uma dobra.",
+  "history3d": "Peças e histórico",
+  "historyFilterHint": "Filtrar peças e etapas",
+  "historyNone": "Este desenho não tem peças 3D.",
+  "historyNoMatch": "Nenhuma peça ou etapa corresponde.",
+  "historyEditPart": "Editar peça",
+  "historyHide": "Ocultar",
+  "historyShow": "Mostrar"
 }

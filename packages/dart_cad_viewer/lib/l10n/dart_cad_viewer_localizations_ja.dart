@@ -2118,4 +2118,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '画層 Scan slice に輪郭を$count個作図しました';
   }
+
+  @override
+  String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
 }

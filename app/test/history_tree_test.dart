@@ -1,0 +1,493 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/l10n/app_l10n.dart';
+import 'package:dartcad/l10n/app_localizations.dart';
+import 'package:dartcad/l10n/app_localizations_en.dart';
+import 'package:dartcad/src/history_tree.dart';
+import 'package:dartcad/src/part_sizes.dart';
+import 'package:dartcad/src/sheet_metal_model.dart';
+import 'package:dartcad/src/sheet_metal_panel.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+/// A plate of 100 by 60 with a hole of 10 at (30, 30) and a wall of 25 on
+/// its right side.
+SheetHistory _bracket() => SheetHistory.of(
+  SheetMetalPart(
+    outline: [
+      for (final (x, y) in [
+        (0.0, 0.0),
+        (100.0, 0.0),
+        (100.0, 60.0),
+        (0.0, 60.0),
+      ])
+        CadPolylineVertex(x, y),
+    ],
+    thickness: 2,
+    radius: 2,
+    holes: [
+      [
+        const CadPolylineVertex(25, 30, bulge: 1),
+        const CadPolylineVertex(35, 30, bulge: 1),
+      ],
+    ],
+    flanges: const [SheetFlange(edge: 1, length: 25)],
+  ),
+);
+
+CadInsert _place(String block, [double x = 0]) =>
+    CadInsert(const CadEntityProps(), block: block, position: CadVec3(x, 0));
+
+CadDrawing _drawing({
+  required List<CadBlock> blocks,
+  required List<CadEntity> entities,
+}) {
+  final d = CadDrawing(format: CadFormat.dxf, units: CadUnits.millimeters);
+  for (final b in blocks) {
+    d.blocks[b.name.toUpperCase()] = b;
+  }
+  d.modelSpace.addAll(entities);
+  return d;
+}
+
+Future<CadViewController> _show(
+  WidgetTester t,
+  CadDrawing d, {
+  void Function(List<CadInsert>, int?)? onEdit,
+}) async {
+  setWindow(t, const Size(1000, 800));
+  final c = CadViewController(d);
+  addTearDown(c.dispose);
+  await t.pumpWidget(
+    MaterialApp(
+      theme: CadDensity.desktop.applyTo(ThemeData()),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Row(
+          children: [
+            SizedBox(
+              width: 280,
+              child: HistoryTree(controller: c, onEdit: onEdit),
+            ),
+            Expanded(child: CadView(controller: c)),
+          ],
+        ),
+      ),
+    ),
+  );
+  await settle(t);
+  return c;
+}
+
+SheetHistory _historyOf(CadViewController c, [String block = 'B']) =>
+    PartSource.decode(c.drawing.block(block)!.source)!.sheetHistory!;
+
+Future<void> _open(WidgetTester t, String row) async {
+  final label = find.text(row).first;
+  final box = t.getRect(label);
+  final arrow = find
+      .byWidgetPredicate(
+        (w) => w.key is ValueKey && '${w.key}'.contains('open '),
+      )
+      .evaluate()
+      .map((e) => t.getRect(find.byWidget(e.widget)))
+      .firstWhere((r) => (r.center.dy - box.center.dy).abs() < 3);
+  await t.tapAt(arrow.center);
+  await settle(t);
+}
+
+Future<void> _menu(WidgetTester t, String row, String item) async {
+  await t.tap(find.text(row).first, buttons: kSecondaryButton);
+  await settle(t);
+  await t.tap(find.text(item).last);
+  await settle(t);
+}
+
+/// Types [value] in the size called [label].
+Future<void> _type(WidgetTester t, String label, String value) async {
+  final y = t.getCenter(find.text(label).first).dy;
+  final field = find
+      .byType(EditableText)
+      .evaluate()
+      .firstWhere(
+        (e) => (t.getCenter(find.byWidget(e.widget)).dy - y).abs() < 6,
+      );
+  await t.enterText(find.byWidget(field.widget), value);
+  await t.testTextInput.receiveAction(TextInputAction.done);
+  await settle(t);
+}
+
+void main() {
+  CadDrawing one() => _drawing(
+    blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+    entities: [_place('B')],
+  );
+
+  testWidgets('lists the parts, their steps and the sizes of those', (t) async {
+    final c = await _show(t, one());
+    expect(HistoryTree.hasParts(c), isTrue);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('Base'), findsNothing);
+    await _open(t, 'B');
+    expect(find.text('Base'), findsOneWidget);
+    expect(find.text('Hole 1'), findsOneWidget);
+    expect(find.text('⌀10.00'), findsOneWidget);
+    await _open(t, 'Flange 1');
+    expect(find.text('Length'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
+  });
+
+  testWidgets('changes a size, which undo takes back', (t) async {
+    final c = await _show(t, one());
+    await _open(t, 'B');
+    await _open(t, 'Flange 1');
+    await _type(t, 'Length', '40');
+    SheetFlange flange() =>
+        _historyOf(c).steps
+            .map((s) => s.shape)
+            .whereType<FlangeShape>()
+            .single
+            .flange;
+    expect(flange().length, 40);
+    expect(find.text('90° · 40.00'), findsOneWidget);
+    c.undo();
+    await settle(t);
+    expect(flange().length, 25);
+    expect(find.text('90° · 25.00'), findsOneWidget);
+  });
+
+  testWidgets('says why a size can\'t be', (t) async {
+    final c = await _show(t, one());
+    await _open(t, 'B');
+    await _open(t, 'Flange 1');
+    await _type(t, 'Length', '0');
+    expect(find.textContaining("That can't be made"), findsOneWidget);
+    expect(c.session.canUndo, isFalse);
+    await t.tap(find.byTooltip('Dismiss'));
+    await settle(t);
+    expect(find.textContaining("That can't be made"), findsNothing);
+  });
+
+  testWidgets('sketches and their dimensions', (t) async {
+    final sketch = Sketch.fromLoops([
+      [
+        for (final (x, y) in [
+          (0.0, 0.0),
+          (80.0, 0.0),
+          (80.0, 50.0),
+          (0.0, 50.0),
+        ])
+          CadPolylineVertex(x, y),
+      ],
+    ]);
+    final (wide, _) = sketch.constrain(SketchRule.distance, [
+      sketch.curves.first.id,
+    ], value: 80)!;
+    final part = _bracket()
+        .build()
+        .part
+        .copyWith(holes: const [], flanges: const [])
+        .withSketch(wide);
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [PartSource.sheetHistory(SheetHistory.of(part)).block('B')!],
+        entities: [_place('B')],
+      ),
+    );
+    await _open(t, 'B');
+    await _open(t, 'Base');
+    await _open(t, 'Sketch');
+    await _type(t, 'Length', '120');
+    expect(find.text('120.00 × 50.00'), findsOneWidget);
+    expect(c.session.canUndo, isTrue);
+  });
+
+  testWidgets('suppresses, rolls back, renames and deletes steps', (t) async {
+    final c = await _show(t, one());
+    await _open(t, 'B');
+    await _menu(t, 'Hole 1', 'Suppress');
+    expect(_historyOf(c).steps[1].suppressed, isTrue);
+    await _menu(t, 'Hole 1', 'Unsuppress');
+    expect(_historyOf(c).steps[1].suppressed, isFalse);
+    await _menu(t, 'Hole 1', 'Roll back to here');
+    PartSource source() => PartSource.decode(c.drawing.block('B')!.source)!;
+    expect(source().sheetEnd, 2);
+    expect(source().sheetMetal!.flanges, isEmpty);
+    await _menu(t, 'B', 'Show the whole part');
+    expect(source().sheetEnd, isNull);
+    await _menu(t, 'Hole 1', 'Rename');
+    await t.enterText(find.byType(TextField).last, 'Cable');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    if (find.text('OK').evaluate().isNotEmpty) {
+      await t.tap(find.text('OK'));
+      await settle(t);
+    }
+    expect(_historyOf(c).steps[1].name, 'Cable');
+    await _menu(t, 'Cable', 'Delete');
+    expect(_historyOf(c).steps, hasLength(2));
+  });
+
+  testWidgets('drags a step to another place', (t) async {
+    final c = await _show(t, one());
+    await _open(t, 'B');
+    final from = t.getCenter(find.text('Flange 1'));
+    final to = t.getCenter(find.text('Hole 1'));
+    final g = await t.startGesture(from, kind: PointerDeviceKind.mouse);
+    await g.moveBy(const Offset(0, -10));
+    await t.pump();
+    await g.moveTo(to);
+    await t.pump();
+    await g.up();
+    await settle(t);
+    expect(_historyOf(c).steps[1].shape, isA<FlangeShape>());
+  });
+
+  testWidgets('hides, renames and deletes parts', (t) async {
+    final c = await _show(t, one());
+    await t.tap(find.byTooltip('Hide'));
+    await settle(t);
+    expect(c.hiddenObjects, hasLength(1));
+    await _menu(t, 'B', 'Show');
+    expect(c.hiddenObjects, isEmpty);
+    await _menu(t, 'B', 'Rename');
+    await t.enterText(find.byType(TextField).last, 'Bracket');
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect(find.text('Bracket'), findsOneWidget);
+    await _menu(t, 'Bracket', 'Delete');
+    expect(c.drawing.modelSpace, isEmpty);
+    expect(find.text('This drawing has no 3D parts.'), findsOneWidget);
+    expect(HistoryTree.hasParts(c), isFalse);
+  });
+
+  testWidgets('filters by part, step and size', (t) async {
+    await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.sheetHistory(_bracket()).block('B')!,
+          PartSource.solids([
+            const SolidFeature(
+              kind: SolidKind.cylinder,
+              sizes: {SolidSize.radius: 5, SolidSize.height: 20},
+            ),
+          ]).block('PIN')!,
+        ],
+        entities: [_place('B'), _place('PIN', 200)],
+      ),
+    );
+    Future<void> filter(String text) async {
+      await t.enterText(find.byType(TextField).first, text);
+      await settle(t);
+    }
+
+    await filter('hol');
+    expect(find.text('Hole 1'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('PIN'), findsNothing);
+    expect(find.text('Flange 1'), findsNothing);
+    await filter('height');
+    expect(find.text('Cylinder 1'), findsOneWidget);
+    expect(find.text('Height'), findsOneWidget);
+    await filter('nothing like it');
+    expect(find.text('No part or step matches.'), findsOneWidget);
+    await t.tap(find.byTooltip('Clear'));
+    await settle(t);
+    expect(find.text('PIN'), findsOneWidget);
+  });
+
+  testWidgets('changes the sizes of a solid', (t) async {
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.solids([
+            const SolidFeature(
+              kind: SolidKind.cylinder,
+              sizes: {SolidSize.radius: 5, SolidSize.height: 20},
+            ),
+          ]).block('PIN')!,
+        ],
+        entities: [_place('PIN')],
+      ),
+    );
+    await _open(t, 'PIN');
+    await _open(t, 'Cylinder 1');
+    await _type(t, 'Height', '30');
+    final s = PartSource.decode(c.drawing.block('PIN')!.source)!.solids!.single;
+    expect(s.sizes[SolidSize.height], 30);
+  });
+
+  testWidgets('parts in a block are under it, copies are numbered', (t) async {
+    CadInsert? edited;
+    await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.sheetHistory(_bracket()).block('B')!,
+          CadBlock('RACK', entities: [_place('B'), _place('B', 300)]),
+        ],
+        entities: [_place('RACK'), _place('RACK', 1000), line(0, 0, 5, 5)],
+      ),
+      onEdit: (path, _) => edited = path.last,
+    );
+    expect(find.text('RACK'), findsOneWidget);
+    expect(find.text('RACK (2)'), findsOneWidget);
+    await _open(t, 'RACK');
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('B (2)'), findsOneWidget);
+    await _menu(t, 'B (2)', 'Edit part');
+    expect(edited?.position.x, 300);
+  });
+
+  testWidgets('choosing goes both ways', (t) async {
+    final c = await _show(t, one());
+    await _open(t, 'B');
+    await t.tap(find.text('Hole 1'));
+    await settle(t);
+    expect(c.selection, hasLength(1));
+    // Both rims of the hole, where it is in the drawing.
+    expect(c.outlines, hasLength(2));
+    for (final p in c.outlines.first) {
+      final r = math.sqrt(math.pow(p.x - 30, 2) + math.pow(p.y - 30, 2));
+      expect(r, closeTo(5, 0.1));
+    }
+    c.clearSelection();
+    await settle(t);
+    expect(c.outlines, isEmpty);
+
+    // On the wall, seen from above, then beside the part.
+    final view = t.getTopLeft(find.byType(CadView));
+    final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await g.addPointer(location: view);
+    await g.moveTo(view + c.toScreen(const Offset(103, 59.99)));
+    await t.pump();
+    c.select(c.drawing.modelSpace);
+    await settle(t);
+    expect(c.outlines, isNotEmpty);
+    final xs = [
+      for (final l in c.outlines)
+        for (final p in l) p.z,
+    ];
+    expect(xs.reduce(math.max), greaterThan(20));
+  });
+
+  testWidgets('is in the main window while there are parts', (t) async {
+    final c = await newDrawing(t);
+    expect(find.byType(HistoryTree), findsNothing);
+    c.session.change(
+      c.entities,
+      add: [_place('B')],
+      blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+    );
+    await settle(t);
+    expect(find.text('Parts and history'), findsOneWidget);
+    await _menu(t, 'B', 'Edit part');
+    expect(find.byType(SheetMetalPanel), findsOneWidget);
+    await t.tap(find.text('Finish'));
+    await settle(t);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsOneWidget);
+    // It goes with the last part.
+    c.session.undo();
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+  });
+
+  testWidgets('a narrow window has it when it is asked for', (t) async {
+    final c = await newDrawing(t, size: const Size(800, 900));
+    c.session.change(
+      c.entities,
+      add: [_place('B')],
+      blocks: [PartSource.sheetHistory(_bracket()).block('B')!],
+    );
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsOneWidget);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+  });
+
+  testWidgets('a bead has its sizes', (t) async {
+    final m = SheetMetalModel.of(_bracket())..addBead();
+    final bead = (m.step.shape as FormShape).form as SheetBead;
+    final sizes = sheetSizes(AppLocalizationsEn(), m, [m.step]);
+    expect(
+      [for (final s in sizes) s.label],
+      ['X', 'Y', 'Rotation', 'Length', 'Width', 'Depth', 'Bend radius'],
+    );
+    sizes[3].set(m, bead.length - 2);
+    sizes[5].set(m, 1.5);
+    final after = (m.step.shape as FormShape).form as SheetBead;
+    expect(after.length, closeTo(bead.length - 2, 1e-9));
+    expect(after.depth, 1.5);
+    expect(after.width, bead.width);
+  });
+
+  testWidgets('a stiffener has its sizes', (t) async {
+    final m = SheetMetalModel.of(
+      SheetHistory.of(
+        SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 60),
+          thickness: 2,
+          flanges: const [SheetFlange(edge: 1, length: 25, angle: math.pi / 2)],
+        ),
+      ),
+    );
+    m
+      ..step = m.history.steps.last
+      ..addStiffener();
+    expect(m.error, isNull);
+    final sizes = sheetSizes(AppLocalizationsEn(), m, [m.step]);
+    for (final (i, v) in [25.0, 11.0, 12.0].indexed) {
+      sizes[i].set(m, v);
+    }
+    expect(m.error, isNull);
+    final s = (m.step.shape as StiffenerShape).stiffener;
+    expect((s.position, s.width, s.length), (25, 11, 12));
+  });
+
+  testWidgets("another program's solid lists its steps to read", (t) async {
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          CadBlock(
+            '*U1',
+            readSurfaces: () => const [],
+            readHistory: () => const [
+              CadFeature(
+                name: 'McRectangularPatternFeature (3)',
+                kind: CadFeatureKind.other,
+                sizes: [CadFeatureSize('Step', 12, expression: '3*t')],
+              ),
+            ],
+          ),
+        ],
+        entities: [_place('*U1')],
+      ),
+    );
+    await _open(t, 'Part 1');
+    await _open(t, 'Rectangular pattern (3)');
+    expect(find.text('Step'), findsOneWidget);
+    expect(find.text('12.00 (3*t)'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(c.session.canUndo, isFalse);
+  });
+}

@@ -404,7 +404,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   }
 
   /// Changes what the selected step makes, also when it isn't in the part.
-  void _reshape(SheetShape Function(SheetShape) f) {
+  void reshape(SheetShape Function(SheetShape) f) {
     final SheetHistory next;
     try {
       next = _history.reshape(_step, f(step.shape));
@@ -582,7 +582,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   /// Applies [f] to the selected bend.
   void updateBend(SheetFold Function(SheetFold) f) {
     if (step.shape case FoldShape(:final fold)) {
-      _reshape((_) => FoldShape(f(fold)));
+      reshape((_) => FoldShape(f(fold)));
     }
   }
 
@@ -659,7 +659,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   /// Applies [f] to the selected stiffener.
   void updateStiffener(SheetStiffener Function(SheetStiffener) f) {
     if (step.shape case StiffenerShape(:final stiffener)) {
-      _reshape((_) => StiffenerShape(f(stiffener)));
+      reshape((_) => StiffenerShape(f(stiffener)));
     }
   }
 
@@ -719,7 +719,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   /// Moves or resizes the selected hole.
   void updateHole({double? x, double? y, double? width, double? height}) {
     if (step.shape case HoleShape(:final outline)) {
-      _reshape(
+      reshape(
         (_) => HoleShape(
           HoleSize.of(outline)
               .apply(outline, x: x, y: y, width: width, height: height),
@@ -815,25 +815,25 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   /// Makes the selected hole, of any shape, the outline of a stamp.
   void stampHole() {
     if (step.shape case HoleShape(:final outline)) {
-      _reshape((_) => FormShape(_stamp(outline)));
+      reshape((_) => FormShape(_stamp(outline)));
     }
   }
 
   /// Applies [f] to the selected stamp, louvre or bead.
   void updateForm(SheetForm Function(SheetForm) f) {
     if (step.shape case FormShape(:final form)) {
-      _reshape((_) => FormShape(f(form)));
+      reshape((_) => FormShape(f(form)));
     }
   }
 
   /// Changes the solid that the selected cut takes away.
   void updateCut(SolidFeature solid) =>
-      _reshape((_) => CutShape(SheetCut(solid)));
+      reshape((_) => CutShape(SheetCut(solid)));
 
   /// Applies [f] to the selected flange.
   void updateSelected(SheetFlange Function(SheetFlange) f) {
     if (step.shape case FlangeShape(:final flange)) {
-      _reshape((_) => FlangeShape(f(flange)));
+      reshape((_) => FlangeShape(f(flange)));
     }
   }
 

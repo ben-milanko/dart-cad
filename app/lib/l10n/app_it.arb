@@ -657,5 +657,12 @@
   "importCsv": "Importa CSV…",
   "exportCsv": "Esporta CSV…",
   "sheetBendTableColumns": "La prima riga deve indicare le colonne: Thickness, Radius, Angle e K-factor, Allowance o Deduction.",
-  "sheetBendTableLine": "La riga {line} non è una piega."
+  "sheetBendTableLine": "La riga {line} non è una piega.",
+  "history3d": "Parti e cronologia",
+  "historyFilterHint": "Filtra parti e passaggi",
+  "historyNone": "Questo disegno non contiene parti 3D.",
+  "historyNoMatch": "Nessuna parte o passaggio corrisponde.",
+  "historyEditPart": "Modifica parte",
+  "historyHide": "Nascondi",
+  "historyShow": "Mostra"
 }

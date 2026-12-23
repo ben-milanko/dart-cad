@@ -2246,4 +2246,8 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
     );
     return '$_temp0 na camada Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Peças de chapa não são dimensionadas: altere as medidas delas';
 }
