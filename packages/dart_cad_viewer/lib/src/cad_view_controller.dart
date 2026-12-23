@@ -2311,7 +2311,8 @@ class CadViewController extends ChangeNotifier {
     orthoOn = other.orthoOn;
     polarOn = other.polarOn;
     polarIncrement = other.polarIncrement;
-    gridOn = other.gridOn;
+    _modelGrid = other._modelGrid;
+    _sheetGrid = other._sheetGrid;
     gridSnapOn = other.gridSnapOn;
   }
 
@@ -2321,8 +2322,12 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Grid display (F7).
-  bool gridOn = false;
+  bool _modelGrid = true, _sheetGrid = false;
+
+  /// Grid display (F7). Layouts have their own, off until it is asked for,
+  /// so that a sheet looks as it will print.
+  bool get gridOn => layout == null ? _modelGrid : _sheetGrid;
+  set gridOn(bool on) => layout == null ? _modelGrid = on : _sheetGrid = on;
 
   /// Snap to the grid (F9) when no object snap applies.
   bool gridSnapOn = false;

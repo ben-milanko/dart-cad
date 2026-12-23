@@ -72,6 +72,9 @@ class SheetFold {
     unbent: unbent ?? this.unbent,
   );
 
+  /// This bend the other way.
+  SheetFold get turnedOver => copyWith(down: !down);
+
   Map<String, Object?> toJson() => {
     'edge': edge,
     'distance': distance,
