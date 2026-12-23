@@ -316,3 +316,43 @@ class _PartsListDialog extends StatelessWidget {
     );
   }
 }
+
+/// [view] with the panel for [model] beside it, or below it on a phone, while
+/// there is one.
+class AssemblyBeside extends StatelessWidget {
+  const AssemblyBeside({
+    super.key,
+    required this.model,
+    required this.onClose,
+    required this.view,
+  });
+
+  final AssemblyModel? model;
+  final VoidCallback onClose;
+  final Widget view;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final wide = box.maxWidth >= 640;
+      return Flex(
+        direction: wide ? Axis.horizontal : Axis.vertical,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: view),
+          if (model case final model?) ...[
+            if (wide)
+              const VerticalDivider(width: 1)
+            else
+              const Divider(height: 1),
+            SizedBox(
+              width: wide ? 320 : null,
+              height: wide ? null : box.maxHeight / 2,
+              child: AssemblyPanel(model: model, onClose: onClose),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}

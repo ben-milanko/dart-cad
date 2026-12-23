@@ -2683,6 +2683,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sheet'**
   String get workshopSheet;
+
+  /// Hint while trimming curves in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click the piece of a line, arc or circle to cut away.'**
+  String get sketchHintTrim;
+
+  /// 3D view, on or off: what is further away looks smaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Perspective'**
+  String get viewPerspective;
 }
 
 class _AppLocalizationsDelegate

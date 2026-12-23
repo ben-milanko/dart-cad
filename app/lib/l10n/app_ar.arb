@@ -424,5 +424,7 @@
   "workshopSectionName": "قطاع {letters}",
   "workshopIsometric": "أيزومتري",
   "workshopBend": "الثنية",
-  "workshopSheet": "اللوحة"
+  "workshopSheet": "اللوحة",
+  "sketchHintTrim": "انقر على الجزء المراد قصه من خط أو قوس أو دائرة.",
+  "viewPerspective": "منظور"
 }

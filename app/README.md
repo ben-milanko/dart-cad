@@ -236,7 +236,13 @@ radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title
 block; the scale is the largest that fits. The views are blocks and the sizes
 are ordinary dimensions, so all of it can be edited. One undo removes it.
-The drawing doesn't follow later changes to the part yet.
+
+The drawing follows the part. Change the part, and its views, flat pattern,
+bend table and thickness are drawn again, and dimensions on the views move with
+the edges and holes they measure, your own included. The views keep their
+place and scale, so a part that grows a lot can need its views moved apart.
+A new hole or flange shows but gets no dimensions by itself. In a DGN file,
+which can't hold parts, the drawing stays as it is.
 
 ## Languages
 

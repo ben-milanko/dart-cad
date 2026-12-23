@@ -22,6 +22,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'app_language.dart';
 import 'assembly_model.dart';
+import 'assembly_panel.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
@@ -139,7 +140,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _lifecycle.dispose();
     _removeUnloadGuard();
     _assembly?.dispose();
-    _scene?.dispose();
+    _lastScene?.dispose();
     _controller?.dispose();
     _canvasFocus.dispose();
     super.dispose();
@@ -271,6 +272,12 @@ class _ViewerPageState extends State<ViewerPage> {
   void _setController(CadViewController next, String name, {String? path}) {
     final old = _controller;
     _closeScene();
+    final scene = _lastScene;
+    _lastScene = null;
+    if (scene != null) {
+      // Its view lets go of it first.
+      WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
+    }
     final d = next.drawing;
     final lossy =
         d.format == CadFormat.dxf &&
@@ -314,7 +321,7 @@ class _ViewerPageState extends State<ViewerPage> {
           for (final n in ['3DMOVE', '3M'])
             n: () => _openAssembly(AssemblyMode.drag),
           for (final n in ['INTERFERE', 'INF'])
-            n: () => _openAssembly().checkClashes(),
+            n: () => _openAssembly()?.checkClashes(),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -339,27 +346,78 @@ class _ViewerPageState extends State<ViewerPage> {
         })
         ..copyAidsFrom(_controller);
 
-  /// Model space in 3D while that is shown in place of the plan.
+  /// Model space turned in space, while that is shown over the plan.
   CadSceneController? _scene;
+
+  /// The last one of this drawing, to be turned again without gathering
+  /// everything again.
+  CadSceneController? _lastScene;
+
+  /// Whether [_scene] has drawn its first picture. The plan shows until then.
+  bool _sceneReady = false;
+
+  /// What is only done in the plan: picking points, measuring, finding text,
+  /// and anything on a sheet or in a block.
+  bool _needsPlan(CadViewController c) =>
+      c.command != null ||
+      c.finding ||
+      c.space is! CadModelSpace ||
+      c.tool == CadTool.measure ||
+      c.tool == CadTool.zoomWindow;
+
+  /// Shows model space in space, at first just as the plan does. Null when
+  /// something is going on that needs the plan.
+  CadSceneController? _turnPlan() {
+    final c = _controller;
+    if (c == null || _scene != null || _needsPlan(c)) return _scene;
+    final scene = _lastScene ??= CadSceneController(c);
+    scene.lookAsPlan();
+    c.tool = c.defaultTool;
+    setState(() {
+      _scene = scene;
+      _sceneReady = false;
+    });
+    c.addListener(_leaveScene);
+    _focusCanvas();
+    return scene;
+  }
 
   void _openScene() {
     final c = _controller;
     if (c == null || _scene != null) return;
     if (c.command != null) c.cancel();
+    if (c.finding) c.closeFind();
     c
       ..space = const CadModelSpace()
       ..tool = c.defaultTool;
-    setState(() => _scene = CadSceneController(c));
-    c.addListener(_leaveScene);
+    _turnPlan()?.fit(CadSceneController.southWest, true);
+  }
+
+  /// Turns the plan if need be, changes how it is seen, and gives way to the
+  /// plan again when that shows the same.
+  void _changeView(void Function(CadSceneController scene) change) {
+    final fromPlan = _scene == null;
+    final scene = _turnPlan();
+    if (scene == null) return;
+    final style = scene.style;
+    if (fromPlan) scene.style = CadViewStyle.wireframe;
+    change(scene);
+    // Turned away from the top, parts are shaded unless told otherwise.
+    if (fromPlan && !scene.isPlan && !scene.perspective) scene.style = style;
+    _backIfPlan();
     _focusCanvas();
   }
 
   /// For putting parts together, while the panel for that is open.
   AssemblyModel? _assembly;
 
-  AssemblyModel _openAssembly([AssemblyMode? mode]) {
+  /// Opens the panel, turning the plan first if need be.
+  AssemblyModel? _openAssembly([AssemblyMode? mode]) {
+    final fromPlan = _scene == null;
     _openScene();
-    final m = _assembly ??= AssemblyModel(_scene!, (
+    final scene = _scene;
+    if (scene == null) return null;
+    final m = _assembly ??= AssemblyModel(scene, (
       move: _l.assemblyMove,
       turn: _l.assemblyTurned,
       copy: _l.assemblyCopy,
@@ -367,6 +425,12 @@ class _ViewerPageState extends State<ViewerPage> {
     ));
     if (mode != null) m.mode = mode;
     setState(() {});
+    if (fromPlan) {
+      // Into the room the panel leaves.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scene == scene) scene.fit(null, true);
+      });
+    }
     return m;
   }
 
@@ -374,32 +438,36 @@ class _ViewerPageState extends State<ViewerPage> {
     final m = _assembly;
     if (m == null) return;
     setState(() => _assembly = null);
-    WidgetsBinding.instance.addPostFrameCallback((_) => m.dispose());
+    m.dispose();
+    _focusCanvas();
   }
 
+  void _backIfPlan() {
+    final scene = _scene;
+    // The panel works on the turned view, from the top too.
+    if (scene == null || !scene.isPlan || _assembly != null) return;
+    if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
+  }
+
+  void _turned() {
+    _scene?.snapToTop();
+    _backIfPlan();
+  }
+
+  /// Back to the plan, which shows what was in the middle.
   void _closeScene() {
     final scene = _scene;
     if (scene == null) return;
     _closeAssembly();
     scene.drawing.removeListener(_leaveScene);
     setState(() => _scene = null);
-    // Its view lets go of it first.
-    WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
+    if (scene.drawing.space is CadModelSpace) scene.showInPlan();
     _focusCanvas();
   }
 
-  /// Goes back to the plan for what is only done there: picking points,
-  /// measuring, finding text, and anything on a sheet or in a block.
   void _leaveScene() {
     final c = _controller;
-    if (c == null) return;
-    if (c.command != null ||
-        c.finding ||
-        c.space is! CadModelSpace ||
-        c.tool == CadTool.measure ||
-        c.tool == CadTool.zoomWindow) {
-      _closeScene();
-    }
+    if (c != null && _needsPlan(c)) _closeScene();
   }
 
   void _editDimStyles() {
@@ -532,7 +600,8 @@ class _ViewerPageState extends State<ViewerPage> {
     }
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
-      addWorkshopDrawing(context, c, part, options);
+      final kept = partWithId(c.drawing, _part?.source.id);
+      addWorkshopDrawing(context, c, part, options, follow: kept?.id);
     }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
@@ -623,7 +692,8 @@ class _ViewerPageState extends State<ViewerPage> {
     }
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
-      addWorkshopDrawing(context, c, part, options);
+      final kept = partWithId(c.drawing, _solids?.source.id);
+      addWorkshopDrawing(context, c, part, options, follow: kept?.id);
     }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
@@ -1473,6 +1543,12 @@ class _ViewerPageState extends State<ViewerPage> {
     // set here too so siblings built first, like the command line, see it).
     c?.strings = cadL10n(context);
 
+    // Typing goes to the command line.
+    bool Function(KeyEvent)? keys;
+    if (!compact) {
+      keys = (e) => _commandLine.currentState?.handleKey(e) ?? false;
+    }
+
     Widget body = Stack(
       children: [
         Row(
@@ -1503,62 +1579,102 @@ class _ViewerPageState extends State<ViewerPage> {
                           child: Column(
                             children: [
                               Expanded(
-                                child: Stack(
-                                  children: [
-                                    if (_scene case final scene?)
+                                child: AssemblyBeside(
+                                  model: _assembly,
+                                  onClose: _closeAssembly,
+                                  view: Stack(
+                                    children: [
+                                      // Kept under the turned view: it
+                                      // shows until that has a picture, and
+                                      // at once when it goes.
                                       Positioned.fill(
-                                        child: ScenePane(
-                                          scene: scene,
-                                          onClose: _closeScene,
-                                          assembly: _assembly,
-                                          onAssembly: () => _assembly == null
-                                              ? _openAssembly()
-                                              : _closeAssembly(),
-                                          focusNode: _canvasFocus,
-                                          keyInterceptor: compact
-                                              ? null
-                                              : (e) =>
-                                                    _commandLine.currentState
-                                                        ?.handleKey(e) ??
-                                                    false,
-                                        ),
-                                      )
-                                    else ...[
-                                      Positioned.fill(
-                                        child: CadView(
-                                          controller: c,
-                                          focusNode: _canvasFocus,
-                                          keyInterceptor: compact
-                                              ? null
-                                              : (e) =>
-                                                    _commandLine.currentState
-                                                        ?.handleKey(e) ??
-                                                    false,
-                                          onContextMenu: _contextMenu,
-                                          onSnapMenu: _snapMenu,
-                                          onEntityDoubleTap: (e) =>
-                                              editEntityDialog(context, c, e),
+                                        child: Offstage(
+                                          offstage:
+                                              _scene != null && _sceneReady,
+                                          child: CadOrbitArea(
+                                            turn: _turnPlan,
+                                            onTurned: _turned,
+                                            child: IgnorePointer(
+                                              ignoring: _scene != null,
+                                              child: ExcludeFocus(
+                                                excluding: _scene != null,
+                                                child: CadView(
+                                                  controller: c,
+                                                  turnable: true,
+                                                  focusNode: _scene == null
+                                                      ? _canvasFocus
+                                                      : null,
+                                                  keyInterceptor: keys,
+                                                  onContextMenu: _contextMenu,
+                                                  onSnapMenu: _snapMenu,
+                                                  onEntityDoubleTap: (e) =>
+                                                      editEntityDialog(
+                                                        context,
+                                                        c,
+                                                        e,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                      Positioned(
-                                        top: 12,
-                                        left: 12,
-                                        right: 12,
-                                        child: Column(
-                                          children: [
-                                            _FindBar(
-                                              controller: c,
-                                              onClosed: _focusCanvas,
+                                      if (_scene case final scene?)
+                                        Positioned.fill(
+                                          child: CadSceneView(
+                                            controller: scene,
+                                            focusNode: _canvasFocus,
+                                            keyInterceptor: keys,
+                                            onReady: () => setState(
+                                              () => _sceneReady = true,
                                             ),
-                                            _ToolHint(
-                                              controller: c,
-                                              showCommand: compact,
-                                            ),
-                                          ],
+                                            onTurned: _turned,
+                                          ),
+                                        ),
+                                      PositionedDirectional(
+                                        top: 8,
+                                        start: 8,
+                                        end: 8,
+                                        child: ListenableBuilder(
+                                          listenable: c,
+                                          builder: (context, _) => _needsPlan(c)
+                                              ? const SizedBox.shrink()
+                                              : Align(
+                                                  alignment:
+                                                      AlignmentDirectional
+                                                          .topStart,
+                                                  child: ViewBar(
+                                                    scene: _scene,
+                                                    onChange: _changeView,
+                                                    onPlan: _closeScene,
+                                                    onAssembly: () =>
+                                                        _assembly == null
+                                                        ? _openAssembly()
+                                                        : _closeAssembly(),
+                                                  ),
+                                                ),
                                         ),
                                       ),
+                                      if (_scene == null)
+                                        Positioned(
+                                          top: 12,
+                                          left: 12,
+                                          right: 12,
+                                          child: Column(
+                                            children: [
+                                              _FindBar(
+                                                controller: c,
+                                                onClosed: _focusCanvas,
+                                              ),
+                                              _ToolHint(
+                                                controller: c,
+                                                showCommand: compact,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                     ],
-                                  ],
+                                  ),
                                 ),
                               ),
                               if (!compact) ...[
@@ -1812,7 +1928,10 @@ class _ViewerPageState extends State<ViewerPage> {
               )
             : null,
         bottomNavigationBar: c != null && compact
-            ? _CompactToolbar(controller: c)
+            ? _CompactToolbar(
+                controller: c,
+                onZoomExtents: () => _zoomExtents(c),
+              )
             : null,
         body: body,
       ),
@@ -1858,6 +1977,18 @@ class _ViewerPageState extends State<ViewerPage> {
     ),
   );
 
+  /// Of what is on screen, the plan or the 3D view.
+  void _zoom(CadViewController c, double factor) {
+    if (_scene case final scene?) {
+      scene.camera = scene.camera.zoom(factor);
+    } else {
+      c.zoomBy(factor);
+    }
+  }
+
+  void _zoomExtents(CadViewController c) =>
+      _scene != null ? _scene!.fit() : c.zoomExtents();
+
   List<Widget> _wideActions(CadViewController c, {required bool roomy}) => [
     _ToolSelector(controller: c),
     const SizedBox(width: 8),
@@ -1865,18 +1996,18 @@ class _ViewerPageState extends State<ViewerPage> {
       IconButton(
         tooltip: _l.zoomOut,
         icon: const Icon(Icons.zoom_out),
-        onPressed: () => c.zoomBy(0.8),
+        onPressed: () => _zoom(c, 0.8),
       ),
       IconButton(
         tooltip: _l.zoomIn,
         icon: const Icon(Icons.zoom_in),
-        onPressed: () => c.zoomBy(1.25),
+        onPressed: () => _zoom(c, 1.25),
       ),
     ],
     IconButton(
       tooltip: _l.zoomExtentsHome,
       icon: const Icon(Icons.fit_screen),
-      onPressed: c.zoomExtents,
+      onPressed: () => _zoomExtents(c),
     ),
     if (roomy)
       IconButton(
@@ -2312,8 +2443,12 @@ class _InfoButton extends StatelessWidget {
 
 /// Bottom bar on narrow screens.
 class _CompactToolbar extends StatelessWidget {
-  const _CompactToolbar({required this.controller});
+  const _CompactToolbar({
+    required this.controller,
+    required this.onZoomExtents,
+  });
   final CadViewController controller;
+  final VoidCallback onZoomExtents;
 
   @override
   Widget build(BuildContext context) {
@@ -2340,7 +2475,7 @@ class _CompactToolbar extends StatelessWidget {
           IconButton(
             tooltip: l.zoomExtents,
             icon: const Icon(Icons.fit_screen),
-            onPressed: c.zoomExtents,
+            onPressed: onZoomExtents,
           ),
           IconButton(
             tooltip: l.layersTab,

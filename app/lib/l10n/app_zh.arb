@@ -424,5 +424,7 @@
   "workshopSectionName": "剖面 {letters}",
   "workshopIsometric": "等轴测",
   "workshopBend": "折弯",
-  "workshopSheet": "图纸"
+  "workshopSheet": "图纸",
+  "sketchHintTrim": "单击直线、圆弧或圆上要剪掉的部分。",
+  "viewPerspective": "透视"
 }

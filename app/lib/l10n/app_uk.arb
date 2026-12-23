@@ -424,5 +424,7 @@
   "workshopSectionName": "Розріз {letters}",
   "workshopIsometric": "Ізометрія",
   "workshopBend": "Згин",
-  "workshopSheet": "Аркуш"
+  "workshopSheet": "Аркуш",
+  "sketchHintTrim": "Клацніть частину лінії, дуги або кола, яку треба відрізати.",
+  "viewPerspective": "Перспектива"
 }

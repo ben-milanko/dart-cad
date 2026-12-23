@@ -424,5 +424,7 @@
   "workshopSectionName": "Coupe {letters}",
   "workshopIsometric": "Isométrique",
   "workshopBend": "Pli",
-  "workshopSheet": "Feuille"
+  "workshopSheet": "Feuille",
+  "sketchHintTrim": "Cliquez sur la partie d'une ligne, d'un arc ou d'un cercle à supprimer.",
+  "viewPerspective": "Perspective"
 }

@@ -4,7 +4,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/assembly_model.dart';
-import 'package:dartcad/src/scene_pane.dart';
+import 'package:dartcad/src/assembly_panel.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +53,7 @@ Future<(CadViewController, AssemblyModel)> open(WidgetTester t) async {
   await settle(t);
   await t.tap(find.text('Assembly'));
   await drain(t);
-  final m = t.widget<ScenePane>(find.byType(ScenePane)).assembly!;
+  final m = t.widget<AssemblyPanel>(find.byType(AssemblyPanel)).model;
   // The panel takes room from the view.
   m.scene.fit();
   await t.pump();

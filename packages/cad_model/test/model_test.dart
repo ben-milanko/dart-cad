@@ -381,6 +381,29 @@ void main() {
       expect(CadBlock('FLAT').surfaces, isEmpty);
     });
 
+    test('the history of a solid is read when it is asked for, once', () {
+      var reads = 0;
+      final block = CadBlock(
+        'PART',
+        readHistory: () {
+          reads++;
+          return const [
+            CadFeature(
+              name: 'Bend',
+              kind: CadFeatureKind.bend,
+              sizes: [CadFeatureSize('Length', 30, expression: '2*15')],
+            ),
+          ];
+        },
+      );
+      expect(reads, 0);
+      expect(block.history.single.size('Length'), 30);
+      expect(block.history.single.size('Radius'), isNull);
+      expect('${block.history}', '[Bend [Length=30.0]]');
+      expect(reads, 1);
+      expect(CadBlock('FLAT').history, isEmpty);
+    });
+
     test('viewport scale', () {
       const vp = CadViewport(
         p,

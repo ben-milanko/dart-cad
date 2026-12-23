@@ -424,5 +424,7 @@
   "workshopSectionName": "Przekrój {letters}",
   "workshopIsometric": "Izometria",
   "workshopBend": "Gięcie",
-  "workshopSheet": "Arkusz"
+  "workshopSheet": "Arkusz",
+  "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia.",
+  "viewPerspective": "Perspektywa"
 }
