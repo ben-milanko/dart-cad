@@ -571,20 +571,26 @@ void main() {
     test('rolls back, and adds there', () {
       final m = tray();
       final whole = m.source;
+      expect(m.source, same(whole), reason: 'nothing changed');
       m.rollBack(1);
       expect(m.end, 2);
       expect(m.part.holes, isEmpty);
-      expect(m.source, same(whole), reason: 'nothing changed');
+      // The drawing shows it so too, and still has all of it.
+      expect(m.source.id, whole.id);
+      expect(m.source.sheetMetal!.holes, isEmpty);
+      final again = SheetMetalModel.from(m.source);
+      expect(again.end, 2);
+      expect(again.history.steps, hasLength(4));
       m.selected = const [0];
       m.addHole(round: true);
       expect(order(m), [0, 1, 4, 2, 3]);
       expect(m.end, 3);
       expect(m.part.flangeAt(const [0]).flanges, isEmpty);
-      expect(m.source.sheetMetal!.flangeAt(const [0]).flanges, hasLength(1));
       m.undo();
       expect(m.end, 2);
       m.rollBack(3);
       expect(m.end, isNull);
+      expect(m.source.data, whole.data);
       expect(m.part.holes, hasLength(1));
     });
 

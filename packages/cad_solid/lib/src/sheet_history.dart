@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 
 import 'fold_profile.dart';
+import 'frame.dart';
 import 'profile.dart';
 import 'sheet_fold.dart';
 import 'sheet_form.dart';
@@ -215,7 +216,13 @@ _Items _onFlange(SheetFlange f) =>
 
 /// A part made from a [SheetHistory].
 class SheetBuild {
-  const SheetBuild._(this.part, this.places, this.unfolds, this.errors);
+  const SheetBuild._(
+    this.part,
+    this.places,
+    this.unfolds,
+    this.errors,
+    this._kinds,
+  );
 
   final SheetMetalPart part;
 
@@ -228,6 +235,9 @@ class SheetBuild {
   /// Why the steps that no longer fit were left out.
   final Map<int, String> errors;
 
+  /// The class of each step's shape.
+  final Map<int, Type> _kinds;
+
   /// The step that made the piece at [path].
   int pieceAt(List<int> path) => places.entries
       .firstWhere(
@@ -235,6 +245,94 @@ class SheetBuild {
             e.value.index == null && e.value.path.join('.') == path.join('.'),
       )
       .key;
+
+  /// The step that made what is at [p] on the surface of the folded part, or
+  /// up to [reach] from it; the hole when it is in one. Null when nothing is.
+  int? stepAt(CadVec3 p, {double reach = 1e-3}) {
+    final t = part.thickness;
+    // Holes and forms first: they are in a piece.
+    for (final MapEntry(key: id, value: (:path, :index)) in places.entries) {
+      if (index == null) continue;
+      final items = path.isEmpty
+          ? _onBase(part)
+          : _onFlange(part.flangeAt(path));
+      final kind = _kinds[id];
+      final loop = switch (kind) {
+        const (HoleShape) => items.holes[index],
+        const (FormShape) => items.forms[index].footprint,
+        _ => null,
+      };
+      if (loop == null) continue;
+      final flat = flattenLoop(loop, tolerance: reach);
+      final q = part.frameAt(path, near: flat.first).local(p);
+      final high = kind == HoleShape ? 0.0 : items.forms[index].depth;
+      if (q.z < -reach - high || q.z > t + high + reach) continue;
+      final (inside, away) = _to(flat, q);
+      if (inside || away <= reach) return id;
+    }
+    int? visit(FoldedPiece piece, List<int> path) {
+      final q = piece.frame.local(p);
+      if (q.z >= -reach && q.z <= t + reach) {
+        final (inside, away) = _to(
+          flattenLoop(piece.outline, tolerance: reach),
+          q,
+        );
+        if (inside || away <= reach) return pieceAt(path);
+      }
+      for (final b in piece.bends.values) {
+        final to = [...path, ?b.flange];
+        final q = b.from.local(p);
+        if (q.x >= -reach && q.x <= b.width + reach && !b.flat) {
+          // From the middle of the bend.
+          final h = b.down ? q.z + b.radius : t + b.radius - q.z;
+          final r = math.sqrt(q.y * q.y + h * h);
+          final turned = math.atan2(q.y, h);
+          if (r >= b.radius - reach &&
+              r <= b.radius + t + reach &&
+              turned * r >= -reach &&
+              (turned - b.angle) * r <= reach) {
+            return switch (b.fold) {
+              null => pieceAt(to),
+              final i =>
+                places.entries
+                    .firstWhere(
+                      (e) =>
+                          _kinds[e.key] == FoldShape &&
+                          e.value.index == i &&
+                          e.value.path.join('.') == path.join('.'),
+                    )
+                    .key,
+            };
+          }
+        }
+        if (visit(b.beyond, to) case final id?) return id;
+      }
+      return null;
+    }
+
+    return visit(part.folded(), const []);
+  }
+
+  /// Whether [p] is in [loop] of straight lines, and how far it is from it.
+  static (bool, double) _to(Loop loop, CadVec3 p) {
+    var inside = false;
+    var least = double.infinity;
+    for (final (i, a) in loop.indexed) {
+      final b = loop[(i + 1) % loop.length];
+      if ((a.y > p.y) != (b.y > p.y) &&
+          p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) {
+        inside = !inside;
+      }
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final n = dx * dx + dy * dy;
+      final u = n == 0
+          ? 0.0
+          : (((p.x - a.x) * dx + (p.y - a.y) * dy) / n).clamp(0.0, 1.0);
+      final ex = a.x + dx * u - p.x, ey = a.y + dy * u - p.y;
+      least = math.min(least, math.sqrt(ex * ex + ey * ey));
+    }
+    return (inside, least);
+  }
 
   /// Lines around what [step] made, on both faces of the sheet, with the
   /// part at [fold] (see [SheetMetalPart.mesh]). None when it isn't in the
@@ -364,7 +462,13 @@ class SheetHistory {
         errors[id] = e.message;
       }
     }
-    return SheetBuild._(made.part, made.places, made.unfolds, errors);
+    return SheetBuild._(
+      made.part,
+      made.places,
+      made.unfolds,
+      errors,
+      made._kinds,
+    );
   }
 
   SheetBuild _assemble(Set<int> use, double tolerance) {
@@ -425,7 +529,10 @@ class SheetHistory {
         ? whole.followProfile()
         : whole.followSketches();
     part.check(tolerance: tolerance);
-    return SheetBuild._(part, places, unfolds, const {});
+    return SheetBuild._(part, places, unfolds, const {}, {
+      for (final s in steps)
+        if (use.contains(s.id)) s.id: s.shape.runtimeType,
+    });
   }
 
   /// Whether the steps in [use] make all that [profile] draws.
