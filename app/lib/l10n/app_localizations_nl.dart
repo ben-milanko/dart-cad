@@ -1831,6 +1831,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get saveCopies => 'Kopieën opslaan';
 
   @override
+  String get saveChangesTitle => 'Wijzigingen opslaan?';
+
+  @override
+  String get dontSave => 'Niet opslaan';
+
+  @override
+  String get saveAll => 'Alles opslaan';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

@@ -1829,6 +1829,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveCopies => 'प्रतियाँ सहेजें';
 
   @override
+  String get saveChangesTitle => 'परिवर्तन सहेजें?';
+
+  @override
+  String get dontSave => 'न सहेजें';
+
+  @override
+  String get saveAll => 'सभी सहेजें';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

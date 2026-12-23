@@ -1802,6 +1802,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get saveCopies => 'บันทึกสำเนา';
 
   @override
+  String get saveChangesTitle => 'บันทึกการเปลี่ยนแปลงหรือไม่';
+
+  @override
+  String get dontSave => 'ไม่บันทึก';
+
+  @override
+  String get saveAll => 'บันทึกทั้งหมด';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
