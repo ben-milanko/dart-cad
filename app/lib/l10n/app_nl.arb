@@ -733,5 +733,11 @@
   "linksReloaded": "Opnieuw geladen: {names}",
   "linksNotFound": "Bestanden van referenties niet geladen: {names}",
   "linksShow": "Tonen",
-  "linkSelf": "Een tekening kan zichzelf niet tonen."
+  "linkSelf": "Een tekening kan zichzelf niet tonen.",
+  "chamferBy": "Maat via",
+  "chamferEqual": "Gelijke afstanden",
+  "chamferTwo": "Twee afstanden",
+  "chamferAngle": "Afstand en hoek",
+  "chamferSwap": "Zijden omwisselen",
+  "chamferSecond": "Tweede afstand"
 }

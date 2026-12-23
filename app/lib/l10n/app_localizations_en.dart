@@ -2611,6 +2611,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkSelf => 'A drawing can’t show itself.';
+
+  @override
+  String get chamferBy => 'Size by';
+
+  @override
+  String get chamferEqual => 'Equal distances';
+
+  @override
+  String get chamferTwo => 'Two distances';
+
+  @override
+  String get chamferAngle => 'Distance and angle';
+
+  @override
+  String get chamferSwap => 'Swap sides';
+
+  @override
+  String get chamferSecond => 'Second distance';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5216,6 +5234,24 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get linkSelf => 'A drawing can’t show itself.';
+
+  @override
+  String get chamferBy => 'Size by';
+
+  @override
+  String get chamferEqual => 'Equal distances';
+
+  @override
+  String get chamferTwo => 'Two distances';
+
+  @override
+  String get chamferAngle => 'Distance and angle';
+
+  @override
+  String get chamferSwap => 'Swap sides';
+
+  @override
+  String get chamferSecond => 'Second distance';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7821,4 +7857,22 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get linkSelf => 'A drawing can’t show itself.';
+
+  @override
+  String get chamferBy => 'Size by';
+
+  @override
+  String get chamferEqual => 'Equal distances';
+
+  @override
+  String get chamferTwo => 'Two distances';
+
+  @override
+  String get chamferAngle => 'Distance and angle';
+
+  @override
+  String get chamferSwap => 'Swap sides';
+
+  @override
+  String get chamferSecond => 'Second distance';
 }

@@ -2547,6 +2547,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get linkSelf => '图形不能参照自身。';
+
+  @override
+  String get chamferBy => '尺寸方式';
+
+  @override
+  String get chamferEqual => '等距离';
+
+  @override
+  String get chamferTwo => '两个距离';
+
+  @override
+  String get chamferAngle => '距离和角度';
+
+  @override
+  String get chamferSwap => '交换两侧';
+
+  @override
+  String get chamferSecond => '第二距离';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5088,4 +5106,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get linkSelf => '圖面不能參考自身。';
+
+  @override
+  String get chamferBy => '尺寸方式';
+
+  @override
+  String get chamferEqual => '等距離';
+
+  @override
+  String get chamferTwo => '兩個距離';
+
+  @override
+  String get chamferAngle => '距離與角度';
+
+  @override
+  String get chamferSwap => '交換兩側';
+
+  @override
+  String get chamferSecond => '第二距離';
 }

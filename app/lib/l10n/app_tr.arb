@@ -733,5 +733,11 @@
   "linksReloaded": "Yeniden yüklendi: {names}",
   "linksNotFound": "Yüklenemeyen referans dosyaları: {names}",
   "linksShow": "Göster",
-  "linkSelf": "Bir çizim kendisini gösteremez."
+  "linkSelf": "Bir çizim kendisini gösteremez.",
+  "chamferBy": "Boyut ölçütü",
+  "chamferEqual": "Eşit mesafeler",
+  "chamferTwo": "İki mesafe",
+  "chamferAngle": "Mesafe ve açı",
+  "chamferSwap": "Tarafları değiştir",
+  "chamferSecond": "İkinci mesafe"
 }
