@@ -491,5 +491,6 @@
   "solidFaceCut": "Uit vlak snijden",
   "solidPickFace": "Klik op een plat vlak om erop te schetsen.",
   "solidFaceGone": "Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.",
-  "solidSketchHint": "Teken een of meer gesloten contouren."
+  "solidSketchHint": "Teken een of meer gesloten contouren.",
+  "solidThroughAll": "Door alles"
 }

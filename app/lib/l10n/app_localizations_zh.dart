@@ -1734,6 +1734,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidSketchHint => '绘制一个或多个闭合轮廓。';
+
+  @override
+  String get solidThroughAll => '完全贯穿';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3462,4 +3465,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSketchHint => '繪製一個或多個封閉輪廓。';
+
+  @override
+  String get solidThroughAll => '完全貫穿';
 }

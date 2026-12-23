@@ -491,5 +491,6 @@
   "solidFaceCut": "面から切り取り",
   "solidPickFace": "平らな面をクリックすると、その上にスケッチできます。",
   "solidFaceGone": "スケッチした面がなくなったため、元の位置のままです。",
-  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。"
+  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。",
+  "solidThroughAll": "全貫通"
 }

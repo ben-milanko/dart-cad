@@ -1751,4 +1751,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'วาดเส้นรอบรูปปิดหนึ่งเส้นขึ้นไป';
+
+  @override
+  String get solidThroughAll => 'ทะลุทั้งหมด';
 }

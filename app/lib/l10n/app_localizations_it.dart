@@ -1785,4 +1785,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Disegna uno o più contorni chiusi.';
+
+  @override
+  String get solidThroughAll => 'Passante per tutto';
 }

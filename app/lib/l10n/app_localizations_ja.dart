@@ -1738,4 +1738,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidSketchHint => '閉じた輪郭を 1 つ以上描いてください。';
+
+  @override
+  String get solidThroughAll => '全貫通';
 }

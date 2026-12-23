@@ -1761,4 +1761,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
+
+  @override
+  String get solidThroughAll => 'Xuyên suốt';
 }

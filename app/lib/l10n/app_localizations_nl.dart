@@ -1781,4 +1781,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Teken een of meer gesloten contouren.';
+
+  @override
+  String get solidThroughAll => 'Door alles';
 }

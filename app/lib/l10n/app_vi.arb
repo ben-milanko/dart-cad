@@ -491,5 +491,6 @@
   "solidFaceCut": "Cắt từ mặt",
   "solidPickFace": "Nhấp vào một mặt phẳng để vẽ phác trên đó.",
   "solidFaceGone": "Mặt dùng để vẽ phác không còn nữa, nên phần này giữ nguyên vị trí.",
-  "solidSketchHint": "Vẽ một hoặc nhiều đường bao kín."
+  "solidSketchHint": "Vẽ một hoặc nhiều đường bao kín.",
+  "solidThroughAll": "Xuyên suốt"
 }

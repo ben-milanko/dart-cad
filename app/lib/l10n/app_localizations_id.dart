@@ -1772,4 +1772,7 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Gambar satu atau beberapa garis luar tertutup.';
+
+  @override
+  String get solidThroughAll => 'Tembus semua';
 }

@@ -491,5 +491,6 @@
   "solidFaceCut": "Yüzeyden kes",
   "solidPickFace": "Üzerine eskiz çizmek için düz bir yüzeye tıklayın.",
   "solidFaceGone": "Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.",
-  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin."
+  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin.",
+  "solidThroughAll": "Tümünün içinden"
 }

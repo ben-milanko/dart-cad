@@ -491,5 +491,6 @@
   "solidFaceCut": "Aus Fläche ausschneiden",
   "solidPickFace": "Klicken Sie auf eine ebene Fläche, um darauf zu skizzieren.",
   "solidFaceGone": "Die Fläche, auf der dies skizziert wurde, gibt es nicht mehr. Es bleibt daher, wo es war.",
-  "solidSketchHint": "Zeichnen Sie einen oder mehrere geschlossene Umrisse."
+  "solidSketchHint": "Zeichnen Sie einen oder mehrere geschlossene Umrisse.",
+  "solidThroughAll": "Durch alles"
 }

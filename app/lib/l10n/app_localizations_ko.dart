@@ -1740,4 +1740,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidSketchHint => '닫힌 윤곽선을 하나 이상 그리세요.';
+
+  @override
+  String get solidThroughAll => '전체 관통';
 }

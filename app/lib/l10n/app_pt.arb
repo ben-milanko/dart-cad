@@ -491,5 +491,6 @@
   "solidFaceCut": "Cortar da face",
   "solidPickFace": "Clique em uma face plana para esboçar nela.",
   "solidFaceGone": "A face em que isto foi esboçado não existe mais, por isso fica onde estava.",
-  "solidSketchHint": "Desenhe um ou mais contornos fechados."
+  "solidSketchHint": "Desenhe um ou mais contornos fechados.",
+  "solidThroughAll": "Através de tudo"
 }

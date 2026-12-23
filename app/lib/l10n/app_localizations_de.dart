@@ -1789,4 +1789,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Zeichnen Sie einen oder mehrere geschlossene Umrisse.';
+
+  @override
+  String get solidThroughAll => 'Durch alles';
 }
