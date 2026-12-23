@@ -1194,7 +1194,6 @@ class _CadSceneViewState extends State<CadSceneView> {
     if (widget.keyInterceptor?.call(e) ?? false) {
       return KeyEventResult.handled;
     }
-    if (e is KeyUpEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
     _pivot = null;
     if (k == LogicalKeyboardKey.arrowLeft) {
