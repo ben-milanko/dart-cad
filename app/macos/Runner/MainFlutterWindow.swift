@@ -23,6 +23,7 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     files.attach(to: flutterViewController.engine.binaryMessenger)
+    OpenFiles.shared.attach(to: flutterViewController.engine.binaryMessenger)
     self.delegate = self
 
     super.awakeFromNib()
