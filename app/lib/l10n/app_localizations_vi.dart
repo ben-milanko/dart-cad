@@ -2685,4 +2685,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shellRemove => 'Lấp đầy lại';
+
+  @override
+  String get propDensity => 'KL riêng (g/cm³)';
+
+  @override
+  String get propWeight => 'Khối lượng (kg)';
 }

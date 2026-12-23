@@ -3007,4 +3007,99 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Закрита';
+
+  @override
+  String get commandMaterial => 'Матеріал';
+
+  @override
+  String get helpMaterial =>
+      'Вказати, з чого зроблено деталі: для вигляду й ваги';
+
+  @override
+  String get promptMaterialParts => 'Виберіть деталі';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Виберіть матеріал, зараз $material';
+  }
+
+  @override
+  String get promptMaterial => 'Виберіть матеріал';
+
+  @override
+  String get promptMaterialName => 'Введіть назву матеріалу';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Введіть густину в г/см³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Виберіть блиск поверхні';
+
+  @override
+  String get noteMaterialNone =>
+      'Серед вибраного немає деталей, яким можна задати матеріал.';
+
+  @override
+  String get noteMaterialDensity => 'Густина має бути більшою за нуль.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Маса: $mass кг';
+  }
+
+  @override
+  String get keywordOther => 'Інший';
+
+  @override
+  String get keywordNone => 'Немає';
+
+  @override
+  String get keywordFinish => 'Поверхня';
+
+  @override
+  String get materialSteel => 'Сталь';
+
+  @override
+  String get materialStainless => 'Нержавна сталь';
+
+  @override
+  String get materialGalvanized => 'Оцинкована сталь';
+
+  @override
+  String get materialPainted => 'Фарбована сталь';
+
+  @override
+  String get materialAluminum => 'Алюміній';
+
+  @override
+  String get materialBrass => 'Латунь';
+
+  @override
+  String get materialCopper => 'Мідь';
+
+  @override
+  String get materialPlastic => 'Пластик';
+
+  @override
+  String get materialRubber => 'Гума';
+
+  @override
+  String get materialWood => 'Дерево';
+
+  @override
+  String get finishPlain => 'Звичайна';
+
+  @override
+  String get finishMatte => 'Матова';
+
+  @override
+  String get finishGlossy => 'Глянцева';
+
+  @override
+  String get finishBrushed => 'Шліфована';
+
+  @override
+  String get finishPolished => 'Полірована';
 }

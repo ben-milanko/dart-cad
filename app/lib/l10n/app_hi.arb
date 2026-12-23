@@ -762,5 +762,7 @@
   "solidPulled": "खींचा गया फलक",
   "solidPushed": "धकेला गया फलक",
   "cutViewOff": "काटना बंद करें",
-  "shellRemove": "फिर से भरें"
+  "shellRemove": "फिर से भरें",
+  "propDensity": "घनत्व (g/cm³)",
+  "propWeight": "वज़न (kg)"
 }

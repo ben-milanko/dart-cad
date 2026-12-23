@@ -762,5 +762,7 @@
   "solidPulled": "وجه مسحوب",
   "solidPushed": "وجه مدفوع",
   "cutViewOff": "إيقاف القص",
-  "shellRemove": "ملؤه من جديد"
+  "shellRemove": "ملؤه من جديد",
+  "propDensity": "الكثافة (g/cm³)",
+  "propWeight": "الوزن (kg)"
 }

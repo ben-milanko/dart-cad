@@ -3016,6 +3016,101 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'Closed';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Say what parts are made of, for their looks and weight';
+
+  @override
+  String get promptMaterialParts => 'Select parts';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choose a material, now $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choose a material';
+
+  @override
+  String get promptMaterialName => 'Type the name of the material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Type its density in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choose how the surface shines';
+
+  @override
+  String get noteMaterialNone =>
+      'None of these is a part that can have a material.';
+
+  @override
+  String get noteMaterialDensity => 'A density has to be above zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Weight: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Other';
+
+  @override
+  String get keywordNone => 'None';
+
+  @override
+  String get keywordFinish => 'Finish';
+
+  @override
+  String get materialSteel => 'Steel';
+
+  @override
+  String get materialStainless => 'Stainless steel';
+
+  @override
+  String get materialGalvanized => 'Galvanized steel';
+
+  @override
+  String get materialPainted => 'Painted steel';
+
+  @override
+  String get materialAluminum => 'Aluminum';
+
+  @override
+  String get materialBrass => 'Brass';
+
+  @override
+  String get materialCopper => 'Copper';
+
+  @override
+  String get materialPlastic => 'Plastic';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Wood';
+
+  @override
+  String get finishPlain => 'Plain';
+
+  @override
+  String get finishMatte => 'Matte';
+
+  @override
+  String get finishGlossy => 'Glossy';
+
+  @override
+  String get finishBrushed => 'Brushed';
+
+  @override
+  String get finishPolished => 'Polished';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -6026,6 +6121,101 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordClosed => 'Closed';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Say what parts are made of, for their looks and weight';
+
+  @override
+  String get promptMaterialParts => 'Select parts';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choose a material, now $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choose a material';
+
+  @override
+  String get promptMaterialName => 'Type the name of the material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Type its density in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choose how the surface shines';
+
+  @override
+  String get noteMaterialNone =>
+      'None of these is a part that can have a material.';
+
+  @override
+  String get noteMaterialDensity => 'A density has to be above zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Weight: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Other';
+
+  @override
+  String get keywordNone => 'None';
+
+  @override
+  String get keywordFinish => 'Finish';
+
+  @override
+  String get materialSteel => 'Steel';
+
+  @override
+  String get materialStainless => 'Stainless steel';
+
+  @override
+  String get materialGalvanized => 'Galvanised steel';
+
+  @override
+  String get materialPainted => 'Painted steel';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Brass';
+
+  @override
+  String get materialCopper => 'Copper';
+
+  @override
+  String get materialPlastic => 'Plastic';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Wood';
+
+  @override
+  String get finishPlain => 'Plain';
+
+  @override
+  String get finishMatte => 'Matte';
+
+  @override
+  String get finishGlossy => 'Glossy';
+
+  @override
+  String get finishBrushed => 'Brushed';
+
+  @override
+  String get finishPolished => 'Polished';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -9036,4 +9226,99 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordClosed => 'Closed';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Say what parts are made of, for their looks and weight';
+
+  @override
+  String get promptMaterialParts => 'Select parts';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choose a material, now $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choose a material';
+
+  @override
+  String get promptMaterialName => 'Type the name of the material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Type its density in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choose how the surface shines';
+
+  @override
+  String get noteMaterialNone =>
+      'None of these is a part that can have a material.';
+
+  @override
+  String get noteMaterialDensity => 'A density has to be above zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Weight: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Other';
+
+  @override
+  String get keywordNone => 'None';
+
+  @override
+  String get keywordFinish => 'Finish';
+
+  @override
+  String get materialSteel => 'Steel';
+
+  @override
+  String get materialStainless => 'Stainless steel';
+
+  @override
+  String get materialGalvanized => 'Galvanised steel';
+
+  @override
+  String get materialPainted => 'Painted steel';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Brass';
+
+  @override
+  String get materialCopper => 'Copper';
+
+  @override
+  String get materialPlastic => 'Plastic';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Wood';
+
+  @override
+  String get finishPlain => 'Plain';
+
+  @override
+  String get finishMatte => 'Matte';
+
+  @override
+  String get finishGlossy => 'Glossy';
+
+  @override
+  String get finishBrushed => 'Brushed';
+
+  @override
+  String get finishPolished => 'Polished';
 }

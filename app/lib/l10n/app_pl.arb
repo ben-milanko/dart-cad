@@ -762,5 +762,7 @@
   "solidPulled": "Wyciągnięta ściana",
   "solidPushed": "Wciśnięta ściana",
   "cutViewOff": "Wyłącz przekrój",
-  "shellRemove": "Wypełnij ponownie"
+  "shellRemove": "Wypełnij ponownie",
+  "propDensity": "Gęstość (g/cm³)",
+  "propWeight": "Masa (kg)"
 }

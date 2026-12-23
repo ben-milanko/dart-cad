@@ -762,5 +762,7 @@
   "solidPulled": "หน้าที่ดึงออก",
   "solidPushed": "หน้าที่ดันเข้า",
   "cutViewOff": "เลิกผ่า",
-  "shellRemove": "เติมให้ตันอีกครั้ง"
+  "shellRemove": "เติมให้ตันอีกครั้ง",
+  "propDensity": "ความหนาแน่น (g/cm³)",
+  "propWeight": "น้ำหนัก (kg)"
 }

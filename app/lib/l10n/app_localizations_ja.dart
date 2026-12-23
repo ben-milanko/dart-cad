@@ -2646,4 +2646,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shellRemove => '中空を元に戻す';
+
+  @override
+  String get propDensity => '密度 (g/cm³)';
+
+  @override
+  String get propWeight => '重さ (kg)';
 }

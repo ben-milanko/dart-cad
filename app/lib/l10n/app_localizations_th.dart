@@ -2670,4 +2670,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get shellRemove => 'เติมให้ตันอีกครั้ง';
+
+  @override
+  String get propDensity => 'ความหนาแน่น (g/cm³)';
+
+  @override
+  String get propWeight => 'น้ำหนัก (kg)';
 }

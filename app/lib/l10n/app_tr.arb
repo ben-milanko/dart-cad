@@ -762,5 +762,7 @@
   "solidPulled": "Çekilen yüz",
   "solidPushed": "İtilen yüz",
   "cutViewOff": "Kesmeyi kapat",
-  "shellRemove": "Yeniden doldur"
+  "shellRemove": "Yeniden doldur",
+  "propDensity": "Yoğunluk (g/cm³)",
+  "propWeight": "Ağırlık (kg)"
 }

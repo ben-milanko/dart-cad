@@ -2648,4 +2648,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shellRemove => '다시 채우기';
+
+  @override
+  String get propDensity => '밀도 (g/cm³)';
+
+  @override
+  String get propWeight => '무게 (kg)';
 }
