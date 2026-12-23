@@ -701,5 +701,6 @@
   "solidSquareStart": "متعامد عند الأسفل",
   "solidSquareEnd": "متعامد عند الأعلى",
   "stepAdd": "إضافة ملف STEP",
-  "stepFileType": "ملفات STEP"
+  "stepFileType": "ملفات STEP",
+  "blockNameTaken": "توجد كتلة بهذا الاسم بالفعل."
 }

@@ -2483,4 +2483,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stepFileType => 'Tệp STEP';
+
+  @override
+  String get blockNameTaken => 'Đã có khối mang tên đó.';
 }

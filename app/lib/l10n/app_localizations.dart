@@ -4345,6 +4345,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'STEP files'**
   String get stepFileType;
+
+  /// Error when renaming a block with 3D parts in it from the parts list to the name of another block
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a block with that name.'**
+  String get blockNameTaken;
 }
 
 class _AppLocalizationsDelegate

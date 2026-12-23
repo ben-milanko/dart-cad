@@ -701,5 +701,6 @@
   "solidSquareStart": "नीचे लंबवत",
   "solidSquareEnd": "ऊपर लंबवत",
   "stepAdd": "STEP फ़ाइल जोड़ें",
-  "stepFileType": "STEP फ़ाइलें"
+  "stepFileType": "STEP फ़ाइलें",
+  "blockNameTaken": "इस नाम का ब्लॉक पहले से है।"
 }

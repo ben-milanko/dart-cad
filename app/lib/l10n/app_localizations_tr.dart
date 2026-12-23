@@ -2503,4 +2503,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP dosyaları';
+
+  @override
+  String get blockNameTaken => 'Bu adda bir blok zaten var.';
 }

@@ -2518,4 +2518,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stepFileType => 'Archivos STEP';
+
+  @override
+  String get blockNameTaken => 'Ya existe un bloque con ese nombre.';
 }

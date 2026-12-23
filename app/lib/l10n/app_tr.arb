@@ -701,5 +701,6 @@
   "solidSquareStart": "Altta dik",
   "solidSquareEnd": "Üstte dik",
   "stepAdd": "STEP dosyası ekle",
-  "stepFileType": "STEP dosyaları"
+  "stepFileType": "STEP dosyaları",
+  "blockNameTaken": "Bu adda bir blok zaten var."
 }
