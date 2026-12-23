@@ -814,9 +814,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetPlaceFlat => 'Inserir planificação no desenho';
 
   @override
-  String get sheetExportFlat => 'Exportar planificação (DXF)…';
-
-  @override
   String get sheetExportStl => 'Exportar peça dobrada (STL)…';
 
   @override
@@ -1543,4 +1540,34 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sheetProfileDrives =>
       'O perfil define seu comprimento e sua dobra.';
+
+  @override
+  String get lasercutMenu => 'Criar arquivo de corte a laser…';
+
+  @override
+  String get lasercutFile => 'Arquivo de corte a laser';
+
+  @override
+  String get lasercutQuantity => 'Quantidade';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString sólidos foram deixados de fora: não são dobrados de uma única chapa.',
+      one:
+          '$countString sólido foi deixado de fora: não é dobrado de uma única chapa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Não há aqui nenhuma peça de chapa para cortar. Selecione uma ou abra o desenho que contém a peça 3D.';
 }

@@ -215,7 +215,6 @@
   "sheetOpenPart": "Mở chi tiết…",
   "sheetSavePart": "Lưu chi tiết…",
   "sheetPlaceFlat": "Đặt hình trải phẳng vào bản vẽ",
-  "sheetExportFlat": "Xuất hình trải phẳng (DXF)…",
   "sheetExportStl": "Xuất chi tiết đã gấp (STL)…",
   "sheetPartFileType": "Chi tiết kim loại tấm",
   "exportPdf": "Xuất thành PDF…",
@@ -431,5 +430,10 @@
   "sheetProfile": "Biên dạng",
   "sheetEditProfile": "Sửa biên dạng",
   "sheetProfileFlip": "Tấm ở phía bên kia đường",
-  "sheetProfileDrives": "Biên dạng quyết định chiều dài và góc gấp."
+  "sheetProfileDrives": "Biên dạng quyết định chiều dài và góc gấp.",
+  "lasercutMenu": "Tạo tệp cắt laser…",
+  "lasercutFile": "Tệp cắt laser",
+  "lasercutQuantity": "Số lượng",
+  "lasercutLeftOut": "{count, plural, other{Bỏ qua {count} khối đặc: không được gập từ một tấm.}}",
+  "lasercutNone": "Không có chi tiết kim loại tấm nào để cắt ở đây. Hãy chọn một chi tiết hoặc mở bản vẽ có chi tiết 3D."
 }

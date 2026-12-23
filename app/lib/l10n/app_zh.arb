@@ -215,7 +215,6 @@
   "sheetOpenPart": "打开零件…",
   "sheetSavePart": "保存零件…",
   "sheetPlaceFlat": "将展开图放入图形",
-  "sheetExportFlat": "导出展开图 (DXF)…",
   "sheetExportStl": "导出折弯零件 (STL)…",
   "sheetPartFileType": "钣金零件",
   "exportPdf": "导出为 PDF…",
@@ -431,5 +430,10 @@
   "sheetProfile": "轮廓线",
   "sheetEditProfile": "编辑轮廓线",
   "sheetProfileFlip": "板材在线的另一侧",
-  "sheetProfileDrives": "其长度和折弯由轮廓线决定。"
+  "sheetProfileDrives": "其长度和折弯由轮廓线决定。",
+  "lasercutMenu": "创建激光切割文件…",
+  "lasercutFile": "激光切割文件",
+  "lasercutQuantity": "数量",
+  "lasercutLeftOut": "{count, plural, other{已略过 {count} 个实体：它们不是由一张板折弯而成的。}}",
+  "lasercutNone": "这里没有可切割的钣金零件。请选择一个零件，或打开包含三维零件的图纸。"
 }

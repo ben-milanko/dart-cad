@@ -818,9 +818,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetPlaceFlat => 'Abwicklung in Zeichnung einfügen';
 
   @override
-  String get sheetExportFlat => 'Abwicklung exportieren (DXF)…';
-
-  @override
   String get sheetExportStl => 'Gebogenes Teil exportieren (STL)…';
 
   @override
@@ -1548,4 +1545,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Das Profil bestimmt Länge und Biegung.';
+
+  @override
+  String get lasercutMenu => 'Laserschnittdatei erstellen…';
+
+  @override
+  String get lasercutFile => 'Laserschnittdatei';
+
+  @override
+  String get lasercutQuantity => 'Menge';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Körper werden ausgelassen: Sie sind nicht aus einem Blech gebogen.',
+      one: '1 Körper wird ausgelassen: Er ist nicht aus einem Blech gebogen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Hier gibt es kein Blechteil zum Schneiden. Wählen Sie eines aus oder öffnen Sie die Zeichnung mit dem 3D-Teil.';
 }

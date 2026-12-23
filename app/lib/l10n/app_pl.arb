@@ -215,7 +215,6 @@
   "sheetOpenPart": "Otwórz część…",
   "sheetSavePart": "Zapisz część…",
   "sheetPlaceFlat": "Wstaw rozwinięcie do rysunku",
-  "sheetExportFlat": "Eksportuj rozwinięcie (DXF)…",
   "sheetExportStl": "Eksportuj zagiętą część (STL)…",
   "sheetPartFileType": "Części z blachy",
   "exportPdf": "Eksportuj jako PDF…",
@@ -431,5 +430,10 @@
   "sheetProfile": "Profil",
   "sheetEditProfile": "Edytuj profil",
   "sheetProfileFlip": "Blacha po drugiej stronie linii",
-  "sheetProfileDrives": "Długość i gięcie określa profil."
+  "sheetProfileDrives": "Długość i gięcie określa profil.",
+  "lasercutMenu": "Utwórz plik do cięcia laserem…",
+  "lasercutFile": "Plik do cięcia laserem",
+  "lasercutQuantity": "Ilość",
+  "lasercutLeftOut": "{count, plural, =1{Pominięto 1 bryłę: nie jest wygięta z jednego arkusza.} few{Pominięto {count} bryły: nie są wygięte z jednego arkusza.} many{Pominięto {count} brył: nie są wygięte z jednego arkusza.} other{Pominięto {count} bryły: nie są wygięte z jednego arkusza.}}",
+  "lasercutNone": "Nie ma tu części z blachy do wycięcia. Zaznacz część lub otwórz rysunek, który zawiera część 3D."
 }

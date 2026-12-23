@@ -815,9 +815,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetPlaceFlat => 'सपाट पैटर्न ड्रॉइंग में रखें';
 
   @override
-  String get sheetExportFlat => 'सपाट पैटर्न निर्यात करें (DXF)…';
-
-  @override
   String get sheetExportStl => 'मुड़ा पुर्ज़ा निर्यात करें (STL)…';
 
   @override
@@ -1541,4 +1538,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।';
+
+  @override
+  String get lasercutMenu => 'लेज़र कट फ़ाइल बनाएँ…';
+
+  @override
+  String get lasercutFile => 'लेज़र कट फ़ाइल';
+
+  @override
+  String get lasercutQuantity => 'मात्रा';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ठोस छोड़े गए: वे एक ही शीट से मोड़े हुए नहीं हैं।',
+      one: '$countString ठोस छोड़ा गया: वह एक ही शीट से मोड़ा हुआ नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'यहाँ काटने के लिए कोई शीट मेटल पुर्ज़ा नहीं है। कोई पुर्ज़ा चुनें या वह ड्रॉइंग खोलें जिसमें 3D पुर्ज़ा है।';
 }

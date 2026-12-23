@@ -215,7 +215,6 @@
   "sheetOpenPart": "पुर्ज़ा खोलें…",
   "sheetSavePart": "पुर्ज़ा सहेजें…",
   "sheetPlaceFlat": "सपाट पैटर्न ड्रॉइंग में रखें",
-  "sheetExportFlat": "सपाट पैटर्न निर्यात करें (DXF)…",
   "sheetExportStl": "मुड़ा पुर्ज़ा निर्यात करें (STL)…",
   "sheetPartFileType": "शीट मेटल पुर्ज़े",
   "exportPdf": "PDF के रूप में निर्यात करें…",
@@ -431,5 +430,10 @@
   "sheetProfile": "प्रोफ़ाइल",
   "sheetEditProfile": "प्रोफ़ाइल संपादित करें",
   "sheetProfileFlip": "शीट रेखा के दूसरी ओर",
-  "sheetProfileDrives": "इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।"
+  "sheetProfileDrives": "इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।",
+  "lasercutMenu": "लेज़र कट फ़ाइल बनाएँ…",
+  "lasercutFile": "लेज़र कट फ़ाइल",
+  "lasercutQuantity": "मात्रा",
+  "lasercutLeftOut": "{count, plural, one{{count} ठोस छोड़ा गया: वह एक ही शीट से मोड़ा हुआ नहीं है।} other{{count} ठोस छोड़े गए: वे एक ही शीट से मोड़े हुए नहीं हैं।}}",
+  "lasercutNone": "यहाँ काटने के लिए कोई शीट मेटल पुर्ज़ा नहीं है। कोई पुर्ज़ा चुनें या वह ड्रॉइंग खोलें जिसमें 3D पुर्ज़ा है।"
 }
