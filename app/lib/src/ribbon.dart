@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_l10n.dart';
 import 'cad_icons.dart';
+import 'ribbon_choices.dart';
+import 'ribbon_dialog.dart';
 import 'ribbon_layout.dart';
 import 'tools.dart';
 
@@ -19,7 +21,7 @@ extension on CadDensity {
 }
 
 /// The tools of a drawing in tabs and groups, as in AutoCAD and nanoCAD.
-/// What it holds is in `ribbon_layout.dart`.
+/// What it holds is in `ribbon_layout.dart`, until the user changes it.
 class Ribbon extends StatefulWidget {
   const Ribbon({
     super.key,
@@ -48,7 +50,10 @@ class Ribbon extends StatefulWidget {
 class _RibbonState extends State<Ribbon> {
   static const _key = 'ribbonCollapsed';
 
-  RibbonTab _tab = ribbonTabs.first;
+  /// The id of the tab in front.
+  String _tab = ribbonTabs.first.id;
+  final _choices = RibbonChoices();
+  final _menu = GlobalKey<CadContextMenuState>();
   bool _collapsed = false;
   final _peek = MenuController();
   (RibbonTab, DateTime)? _tapped;
@@ -57,6 +62,13 @@ class _RibbonState extends State<Ribbon> {
   void initState() {
     super.initState();
     _load();
+    _choices.load();
+  }
+
+  @override
+  void dispose() {
+    _choices.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -93,7 +105,7 @@ class _RibbonState extends State<Ribbon> {
       return;
     }
     final again = t == shown && _peek.isOpen;
-    setState(() => _tab = t);
+    setState(() => _tab = t.id);
     if (_collapsed) again ? _peek.close() : _peek.open();
   }
 
@@ -108,96 +120,177 @@ class _RibbonState extends State<Ribbon> {
     }
   }
 
+  void _customize(RibbonTab tab) {
+    _peek.close();
+    customizeRibbon(
+      context,
+      _choices,
+      tab: tab.id,
+      onShow: (id) {
+        if (mounted) setState(() => _tab = id);
+      },
+    );
+  }
+
+  /// The right-click menu of a button, or of a tab without [item].
+  void _openMenu(Offset global, RibbonTab tab, [int? group, int? item]) {
+    final l = appL10n(context);
+    final place = (tab: _choices.tabs.indexOf(tab), group: group, item: item);
+    if (place.tab < 0) return;
+    final button = _choices.itemAt(place);
+    void change(VoidCallback f) {
+      f();
+      _choices.save();
+    }
+
+    _peek.close();
+    Widget entry(String label, VoidCallback? onPressed, [IconData? icon]) =>
+        MenuItemButton(
+          leadingIcon: SizedBox(
+            width: 16,
+            child: icon == null ? null : Icon(icon, size: 16),
+          ),
+          onPressed: onPressed,
+          child: Text(label),
+        );
+    _menu.currentState?.open(global, [
+      if (button != null) ...[
+        entry(
+          l.ribbonLarge,
+          () => change(() => _choices.setLarge(place, !button.large)),
+          button.large ? Icons.check : null,
+        ),
+        entry(
+          l.ribbonRemove,
+          () => change(() => _choices.remove(place)),
+          Icons.delete_outline,
+        ),
+      ] else
+        entry(
+          l.ribbonHideTab,
+          _choices.canHide(place.tab)
+              ? () => change(() => _choices.setHidden(place.tab, true))
+              : null,
+          Icons.visibility_off_outlined,
+        ),
+      const CadMenuDivider(),
+      entry(l.ribbonCustomize, () => _customize(tab), Icons.tune),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
     final scheme = Theme.of(context).colorScheme;
     final l = appL10n(context);
-    return Material(
-      color: scheme.surfaceContainerLow,
-      child: ListenableBuilder(
-        listenable: Listenable.merge([c, widget.listen]),
-        builder: (context, _) => LayoutBuilder(
-          builder: (context, box) {
-            final tabs = [
-              for (final t in ribbonTabs)
-                if (switch (t.context) {
-                  .always => true,
-                  .layout => c.layout != null,
-                  .block => c.editedBlock != null,
-                })
-                  t,
-            ];
-            final tab = tabs.contains(_tab) ? _tab : tabs.first;
-            Widget panel(BuildContext context) => _Panel(
-              tab: tab,
-              width: box.maxWidth,
-              tools: _Tools(c, widget.actions(), _run),
-            );
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MenuAnchor(
-                  controller: _peek,
-                  style: _menuStyle,
-                  menuChildren: [
-                    if (_collapsed)
-                      SizedBox(
-                        width: box.maxWidth,
-                        height: CadDensity.of(context).panel,
-                        child: Builder(builder: panel),
+    return CadContextMenu(
+      key: _menu,
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([c, _choices, widget.listen]),
+          builder: (context, _) => LayoutBuilder(
+            builder: (context, box) {
+              final tabs = [
+                for (final t in _choices.tabs)
+                  if (!t.hidden &&
+                      switch (t.context) {
+                        .always => true,
+                        .layout => c.layout != null,
+                        .block => c.editedBlock != null,
+                      })
+                    t,
+              ];
+              final tab = tabs.firstWhere(
+                (t) => t.id == _tab,
+                orElse: () => tabs.first,
+              );
+              Widget panel(BuildContext context) => _Panel(
+                tab: tab,
+                width: box.maxWidth,
+                tools: _Tools(
+                  c,
+                  widget.actions(),
+                  _run,
+                  (at, group, item) => _openMenu(at, tab, group, item),
+                ),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MenuAnchor(
+                    controller: _peek,
+                    style: _menuStyle,
+                    menuChildren: [
+                      if (_collapsed)
+                        SizedBox(
+                          width: box.maxWidth,
+                          height: CadDensity.of(context).panel,
+                          child: Builder(builder: panel),
+                        ),
+                    ],
+                    builder: (context, _, _) => SizedBox(
+                      height: CadDensity.of(context).menuRow,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  const SizedBox(width: 4),
+                                  for (final t in tabs)
+                                    _TabButton(
+                                      label: t.labelIn(l),
+                                      selected: t == tab,
+                                      contextual: t.context != .always,
+                                      onTap: () => _tapTab(t, tab),
+                                      onMenu: (at) => _openMenu(at, t),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          _Flat(
+                            tooltip: l.ribbonCustomize,
+                            onTap: () => _customize(tab),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Icon(Icons.tune, size: 16),
+                            ),
+                          ),
+                          _Flat(
+                            tooltip: _collapsed
+                                ? l.ribbonExpand
+                                : l.ribbonCollapse,
+                            onTap: () => _collapse(!_collapsed),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              child: Icon(
+                                _collapsed
+                                    ? Icons.keyboard_arrow_down
+                                    : Icons.keyboard_arrow_up,
+                                size: 16,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
                       ),
-                  ],
-                  builder: (context, _, _) => SizedBox(
-                    height: CadDensity.of(context).menuRow,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                const SizedBox(width: 4),
-                                for (final t in tabs)
-                                  _TabButton(
-                                    label: t.label(l),
-                                    selected: t == tab,
-                                    contextual: t.context != .always,
-                                    onTap: () => _tapTab(t, tab),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        _Flat(
-                          tooltip: _collapsed
-                              ? l.ribbonExpand
-                              : l.ribbonCollapse,
-                          onTap: () => _collapse(!_collapsed),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Icon(
-                              _collapsed
-                                  ? Icons.keyboard_arrow_down
-                                  : Icons.keyboard_arrow_up,
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
                     ),
                   ),
-                ),
-                if (!_collapsed)
-                  SizedBox(
-                    height: CadDensity.of(context).panel,
-                    child: panel(context),
-                  ),
-                const Divider(height: 1),
-              ],
-            );
-          },
+                  if (!_collapsed)
+                    SizedBox(
+                      height: CadDensity.of(context).panel,
+                      child: panel(context),
+                    ),
+                  const Divider(height: 1),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -208,11 +301,14 @@ const _menuStyle = MenuStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero));
 
 /// The tools as they stand, and how to run one.
 class _Tools {
-  _Tools(this.controller, this.actions, this.run);
+  _Tools(this.controller, this.actions, this.run, this.menu);
 
   final CadViewController controller;
   final Map<String, ToolAction> actions;
   final ValueChanged<String> run;
+
+  /// Opens the menu of the button at [item] of a group.
+  final void Function(Offset global, int group, int item) menu;
 
   bool on(String command) =>
       actions[command]?.on ?? controller.command?.name == command;
@@ -226,11 +322,13 @@ class _TabButton extends StatelessWidget {
     required this.selected,
     required this.contextual,
     required this.onTap,
+    required this.onMenu,
   });
 
   final String label;
   final bool selected, contextual;
   final VoidCallback onTap;
+  final ValueChanged<Offset> onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -241,6 +339,7 @@ class _TabButton extends StatelessWidget {
       child: InkWell(
         canRequestFocus: false,
         onTap: onTap,
+        onSecondaryTapUp: (d) => onMenu(d.globalPosition),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           alignment: Alignment.center,
@@ -304,9 +403,9 @@ double _textWidth(BuildContext context, String text) {
 
 /// A group measured for each [_Room].
 class _Measured {
-  _Measured(BuildContext context, this.group) {
+  _Measured(BuildContext context, this.group, this.index) {
     final l = appL10n(context);
-    label = group.label(l);
+    label = group.labelIn(l);
     final large = [
       for (final i in group.items)
         if (i.large) i,
@@ -348,6 +447,9 @@ class _Measured {
   static double _arrow(RibbonItem i) => i.more.isEmpty ? 0 : 12;
 
   final RibbonGroup group;
+
+  /// Where it is in its tab.
+  final int index;
   late final String label;
   late final double title;
   final columns = <List<RibbonItem>>[];
@@ -379,7 +481,10 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groups = [for (final g in tab.groups) _Measured(context, g)];
+    final groups = [
+      for (final (i, g) in tab.groups.indexed)
+        if (g.items.isNotEmpty) _Measured(context, g, i),
+    ];
     final rooms = List.filled(groups.length, _Room.full);
     double total() =>
         [for (final (i, g) in groups.indexed) g.width(rooms[i])]
@@ -432,13 +537,20 @@ class _Group extends StatelessWidget {
                     child: Column(
                       children: [
                         for (final i in column)
-                          i.large
-                              ? _LargeButton(i, group.texts[i]!, tools)
-                              : _SmallButton(
-                                  i,
-                                  room == _Room.full ? group.texts[i] : null,
-                                  tools,
-                                ),
+                          GestureDetector(
+                            onSecondaryTapUp: (d) => tools.menu(
+                              d.globalPosition,
+                              group.index,
+                              group.group.items.indexOf(i),
+                            ),
+                            child: i.large
+                                ? _LargeButton(i, group.texts[i]!, tools)
+                                : _SmallButton(
+                                    i,
+                                    room == _Room.full ? group.texts[i] : null,
+                                    tools,
+                                  ),
+                          ),
                       ],
                     ),
                   ),
@@ -482,7 +594,7 @@ class _GroupButton extends StatelessWidget {
             _Tools(tools.controller, tools.actions, (command) {
               MenuController.maybeOf(context)?.close();
               tools.run(command);
-            }),
+            }, tools.menu),
           ),
         ),
       ),

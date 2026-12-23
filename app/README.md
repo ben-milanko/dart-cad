@@ -98,6 +98,11 @@ the pencil button opens them, and the prompt shows at the top with
 Enter, Cancel and a keyboard button for values. Dragging a finger to
 place a point or a grip puts the cursor just above the fingertip.
 
+The ribbon can be arranged: right-click a button to remove it or change its
+size, or a tab to hide it. Customize the ribbon, in the same menu and beside the
+tabs, adds tools, sections and tabs, moves them, renames them, and puts the
+standard ribbon back. A double-click on a tab folds the ribbon away.
+
 | Draw | | Modify | |
 | --- | --- | --- | --- |
 | `L` LINE | `REC` RECTANG | `M` MOVE | `O` OFFSET |
