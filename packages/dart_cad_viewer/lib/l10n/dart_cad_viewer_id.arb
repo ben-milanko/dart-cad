@@ -812,5 +812,16 @@
   "helpViewUpdate": "Gambar ulang tampak 2D setelah bagian diubah",
   "promptUpdateViews": "Pilih tampak 2D, atau tekan Enter untuk semuanya",
   "noteViewsUpdated": "Tampak sudah diperbarui",
-  "noteViewsKept": "Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui."
+  "noteViewsKept": "Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui.",
+  "commandRuledShell": "Cangkang bergaris",
+  "helpRuledShell": "Menekuk pelat di antara dua garis tepi, seperti untuk saluran udara",
+  "keywordInside": "Dalam",
+  "keywordOutside": "Luar",
+  "promptRuledLower": "Pilih garis tepi bawah, tertutup atau terbuka",
+  "promptRuledUpper": "Pilih garis tepi atas",
+  "promptRuledHeight": "Tentukan tinggi garis tepi atas di atas yang bawah <{distance}>",
+  "promptRuledThickness": "Tentukan ketebalan pelat <{distance}>",
+  "promptRuledRadius": "Tentukan radius tekukan dalam <{distance}>",
+  "noteRuledOutline": "Pilih lingkaran, busur, atau polyline tanpa kurva bebas.",
+  "noteRuledMixed": "Kedua garis tepi harus sama-sama tertutup atau sama-sama terbuka."
 }

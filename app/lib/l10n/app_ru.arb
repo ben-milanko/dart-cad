@@ -716,5 +716,8 @@
   "blocksFilter": "Найти блок",
   "blocksNoMatch": "Нет подходящих блоков.",
   "blockOptions": "Параметры блока",
-  "blockPlaced": "{count, plural, =0{Не используется в чертеже} one{Вставлен в чертёж {count} раз} few{Вставлен в чертёж {count} раза} many{Вставлен в чертёж {count} раз} other{Вставлен в чертёж {count} раза}}"
+  "blockPlaced": "{count, plural, =0{Не используется в чертеже} one{Вставлен в чертёж {count} раз} few{Вставлен в чертёж {count} раза} many{Вставлен в чертёж {count} раз} other{Вставлен в чертёж {count} раза}}",
+  "sheetShellStep": "Угол одного сгиба на дугах (°)",
+  "sheetShellSeam": "Направление стыка (°)",
+  "sheetShellOutside": "Контуры — наружная сторона"
 }

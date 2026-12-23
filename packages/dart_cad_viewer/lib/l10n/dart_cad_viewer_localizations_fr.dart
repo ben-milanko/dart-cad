@@ -2894,4 +2894,47 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Les vues de pièces disparues sont restées telles quelles. Les autres sont à jour.';
+
+  @override
+  String get commandRuledShell => 'Coque réglée';
+
+  @override
+  String get helpRuledShell =>
+      'Plier une tôle entre deux contours, comme pour une gaine';
+
+  @override
+  String get keywordInside => 'Intérieur';
+
+  @override
+  String get keywordOutside => 'Extérieur';
+
+  @override
+  String get promptRuledLower =>
+      'Choisissez le contour inférieur, fermé ou ouvert';
+
+  @override
+  String get promptRuledUpper => 'Choisissez le contour supérieur';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Spécifiez la hauteur du contour supérieur au-dessus de l’inférieur <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Spécifiez l’épaisseur de la tôle <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Spécifiez le rayon de pliage intérieur <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Choisissez un cercle, un arc ou une polyligne sans courbes libres.';
+
+  @override
+  String get noteRuledMixed =>
+      'Les deux contours doivent être fermés, ou les deux ouverts.';
 }

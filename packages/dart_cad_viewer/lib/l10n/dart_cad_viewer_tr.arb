@@ -812,5 +812,16 @@
   "helpViewUpdate": "Parçalar değiştikten sonra 2B görünüşleri yeniden çiz",
   "promptUpdateViews": "2B görünüşleri seçin veya tümü için Enter tuşuna basın",
   "noteViewsUpdated": "Görünüşler güncel",
-  "noteViewsKept": "Artık olmayan parçaların görünüşleri olduğu gibi bırakıldı. Diğerleri güncel."
+  "noteViewsKept": "Artık olmayan parçaların görünüşleri olduğu gibi bırakıldı. Diğerleri güncel.",
+  "commandRuledShell": "Regle kabuk",
+  "helpRuledShell": "Kanal gibi parçalar için sacı iki kontur arasında büker",
+  "keywordInside": "İç",
+  "keywordOutside": "Dış",
+  "promptRuledLower": "Alt konturu seçin, kapalı veya açık",
+  "promptRuledUpper": "Üst konturu seçin",
+  "promptRuledHeight": "Üst konturun alttakinin üzerindeki yüksekliğini belirtin <{distance}>",
+  "promptRuledThickness": "Sac kalınlığını belirtin <{distance}>",
+  "promptRuledRadius": "İç büküm yarıçapını belirtin <{distance}>",
+  "noteRuledOutline": "Bir daire, yay veya serbest eğri içermeyen bir çoklu çizgi seçin.",
+  "noteRuledMixed": "İki kontur da kapalı ya da ikisi de açık olmalı."
 }

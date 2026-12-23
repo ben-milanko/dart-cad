@@ -812,5 +812,16 @@
   "helpViewUpdate": "Narysuj widoki 2D ponownie po zmianie części",
   "promptUpdateViews": "Wybierz widoki 2D lub naciśnij Enter, aby wybrać wszystkie",
   "noteViewsUpdated": "Widoki są aktualne",
-  "noteViewsKept": "Widoki części, których już nie ma, pozostawiono bez zmian. Pozostałe są aktualne."
+  "noteViewsKept": "Widoki części, których już nie ma, pozostawiono bez zmian. Pozostałe są aktualne.",
+  "commandRuledShell": "Powłoka prostokreślna",
+  "helpRuledShell": "Zegnij blachę między dwoma konturami, np. na kanał",
+  "keywordInside": "Wewnątrz",
+  "keywordOutside": "Na zewnątrz",
+  "promptRuledLower": "Wybierz dolny kontur, zamknięty lub otwarty",
+  "promptRuledUpper": "Wybierz górny kontur",
+  "promptRuledHeight": "Określ wysokość górnego konturu nad dolnym <{distance}>",
+  "promptRuledThickness": "Określ grubość blachy <{distance}>",
+  "promptRuledRadius": "Określ wewnętrzny promień gięcia <{distance}>",
+  "noteRuledOutline": "Wskaż okrąg, łuk lub polilinię bez krzywych swobodnych.",
+  "noteRuledMixed": "Oba kontury muszą być zamknięte albo oba otwarte."
 }

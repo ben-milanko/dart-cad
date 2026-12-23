@@ -2867,4 +2867,46 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Ansichten von Teilen, die es nicht mehr gibt, blieben unverändert. Die anderen sind aktuell.';
+
+  @override
+  String get commandRuledShell => 'Regelschale';
+
+  @override
+  String get helpRuledShell =>
+      'Ein Blech zwischen zwei Konturen biegen, etwa für einen Kanal';
+
+  @override
+  String get keywordInside => 'Innen';
+
+  @override
+  String get keywordOutside => 'Außen';
+
+  @override
+  String get promptRuledLower => 'Untere Kontur wählen, geschlossen oder offen';
+
+  @override
+  String get promptRuledUpper => 'Obere Kontur wählen';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Höhe der oberen Kontur über der unteren angeben <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Blechdicke angeben <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Innenradius der Biegungen angeben <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Wählen Sie einen Kreis, einen Bogen oder eine Polylinie ohne freie Kurven.';
+
+  @override
+  String get noteRuledMixed =>
+      'Beide Konturen müssen geschlossen oder beide offen sein.';
 }

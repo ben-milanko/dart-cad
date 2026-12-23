@@ -2886,4 +2886,47 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Le viste di parti che non esistono più sono rimaste com’erano. Le altre sono aggiornate.';
+
+  @override
+  String get commandRuledShell => 'Guscio rigato';
+
+  @override
+  String get helpRuledShell =>
+      'Piegare una lamiera tra due contorni, come per un condotto';
+
+  @override
+  String get keywordInside => 'Interno';
+
+  @override
+  String get keywordOutside => 'Esterno';
+
+  @override
+  String get promptRuledLower =>
+      'Selezionare il contorno inferiore, chiuso o aperto';
+
+  @override
+  String get promptRuledUpper => 'Selezionare il contorno superiore';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Specificare altezza del contorno superiore sopra quello inferiore <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Specificare spessore della lamiera <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Specificare raggio di piega interno <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Scegliere un cerchio, un arco o una polilinea senza curve libere.';
+
+  @override
+  String get noteRuledMixed =>
+      'I due contorni devono essere entrambi chiusi o entrambi aperti.';
 }

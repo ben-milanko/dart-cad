@@ -4435,6 +4435,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}'**
   String blockPlaced(int count);
+
+  /// Number field of a ruled shell: how much one bend turns at most where the outline is an arc. A smaller angle makes more bends.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn per bend in arcs (°)'**
+  String get sheetShellStep;
+
+  /// Number field of a ruled shell: the direction, seen from above, of the side that its seam is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Seam faces (°)'**
+  String get sheetShellSeam;
+
+  /// Tick box of a ruled shell: its two outlines are the outer side of the sheet instead of the inner side.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlines are the outer side'**
+  String get sheetShellOutside;
 }
 
 class _AppLocalizationsDelegate

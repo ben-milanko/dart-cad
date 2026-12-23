@@ -2835,4 +2835,46 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Widoki części, których już nie ma, pozostawiono bez zmian. Pozostałe są aktualne.';
+
+  @override
+  String get commandRuledShell => 'Powłoka prostokreślna';
+
+  @override
+  String get helpRuledShell =>
+      'Zegnij blachę między dwoma konturami, np. na kanał';
+
+  @override
+  String get keywordInside => 'Wewnątrz';
+
+  @override
+  String get keywordOutside => 'Na zewnątrz';
+
+  @override
+  String get promptRuledLower => 'Wybierz dolny kontur, zamknięty lub otwarty';
+
+  @override
+  String get promptRuledUpper => 'Wybierz górny kontur';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Określ wysokość górnego konturu nad dolnym <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Określ grubość blachy <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Określ wewnętrzny promień gięcia <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Wskaż okrąg, łuk lub polilinię bez krzywych swobodnych.';
+
+  @override
+  String get noteRuledMixed =>
+      'Oba kontury muszą być zamknięte albo oba otwarte.';
 }

@@ -2848,6 +2848,47 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Views of parts that are gone were left as they were. The others are up to date.';
+
+  @override
+  String get commandRuledShell => 'Ruled shell';
+
+  @override
+  String get helpRuledShell =>
+      'Bend a sheet between two outlines, as for a duct';
+
+  @override
+  String get keywordInside => 'Inside';
+
+  @override
+  String get keywordOutside => 'Outside';
+
+  @override
+  String get promptRuledLower => 'Select the lower outline, closed or open';
+
+  @override
+  String get promptRuledUpper => 'Select the upper outline';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Specify height of the upper outline above the lower one <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Specify sheet thickness <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Specify inside bend radius <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Pick a circle, an arc or a polyline without free curves.';
+
+  @override
+  String get noteRuledMixed => 'Both outlines have to be closed, or both open.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5690,6 +5731,47 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewsKept =>
       'Views of parts that are gone were left as they were. The others are up to date.';
+
+  @override
+  String get commandRuledShell => 'Ruled shell';
+
+  @override
+  String get helpRuledShell =>
+      'Bend a sheet between two outlines, as for a duct';
+
+  @override
+  String get keywordInside => 'Inside';
+
+  @override
+  String get keywordOutside => 'Outside';
+
+  @override
+  String get promptRuledLower => 'Select the lower outline, closed or open';
+
+  @override
+  String get promptRuledUpper => 'Select the upper outline';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Specify height of the upper outline above the lower one <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Specify sheet thickness <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Specify inside bend radius <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Pick a circle, an arc or a polyline without free curves.';
+
+  @override
+  String get noteRuledMixed => 'Both outlines have to be closed, or both open.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8532,4 +8614,45 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewsKept =>
       'Views of parts that are gone were left as they were. The others are up to date.';
+
+  @override
+  String get commandRuledShell => 'Ruled shell';
+
+  @override
+  String get helpRuledShell =>
+      'Bend a sheet between two outlines, as for a duct';
+
+  @override
+  String get keywordInside => 'Inside';
+
+  @override
+  String get keywordOutside => 'Outside';
+
+  @override
+  String get promptRuledLower => 'Select the lower outline, closed or open';
+
+  @override
+  String get promptRuledUpper => 'Select the upper outline';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Specify height of the upper outline above the lower one <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Specify sheet thickness <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Specify inside bend radius <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Pick a circle, an arc or a polyline without free curves.';
+
+  @override
+  String get noteRuledMixed => 'Both outlines have to be closed, or both open.';
 }

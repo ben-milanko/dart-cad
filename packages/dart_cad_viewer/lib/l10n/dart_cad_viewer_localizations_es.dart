@@ -2877,4 +2877,47 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Las vistas de piezas que ya no existen se dejaron como estaban. Las demás están actualizadas.';
+
+  @override
+  String get commandRuledShell => 'Transición reglada';
+
+  @override
+  String get helpRuledShell =>
+      'Plegar una chapa entre dos contornos, como para un conducto';
+
+  @override
+  String get keywordInside => 'Interior';
+
+  @override
+  String get keywordOutside => 'Exterior';
+
+  @override
+  String get promptRuledLower =>
+      'Designe el contorno inferior, cerrado o abierto';
+
+  @override
+  String get promptRuledUpper => 'Designe el contorno superior';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Precise la altura del contorno superior sobre el inferior <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Precise el espesor de la chapa <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Precise el radio interior de plegado <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Designe un círculo, un arco o una polilínea sin curvas libres.';
+
+  @override
+  String get noteRuledMixed =>
+      'Ambos contornos deben ser cerrados, o ambos abiertos.';
 }

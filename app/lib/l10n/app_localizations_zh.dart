@@ -2490,6 +2490,15 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => '圆弧处每次折弯角度 (°)';
+
+  @override
+  String get sheetShellSeam => '接缝朝向 (°)';
+
+  @override
+  String get sheetShellOutside => '轮廓为板材外侧';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4974,4 +4983,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => '圓弧處每次折彎角度 (°)';
+
+  @override
+  String get sheetShellSeam => '接縫朝向 (°)';
+
+  @override
+  String get sheetShellOutside => '輪廓為板材外側';
 }

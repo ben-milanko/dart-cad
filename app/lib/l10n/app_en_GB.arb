@@ -716,5 +716,8 @@
   "blocksFilter": "Find a block",
   "blocksNoMatch": "No block matches.",
   "blockOptions": "Block options",
-  "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}"
+  "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}",
+  "sheetShellStep": "Turn per bend in arcs (°)",
+  "sheetShellSeam": "Seam faces (°)",
+  "sheetShellOutside": "Outlines are the outer side"
 }

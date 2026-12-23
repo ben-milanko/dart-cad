@@ -2554,6 +2554,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Turn per bend in arcs (°)';
+
+  @override
+  String get sheetShellSeam => 'Seam faces (°)';
+
+  @override
+  String get sheetShellOutside => 'Outlines are the outer side';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5102,6 +5111,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Turn per bend in arcs (°)';
+
+  @override
+  String get sheetShellSeam => 'Seam faces (°)';
+
+  @override
+  String get sheetShellOutside => 'Outlines are the outer side';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7650,4 +7668,13 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Turn per bend in arcs (°)';
+
+  @override
+  String get sheetShellSeam => 'Seam faces (°)';
+
+  @override
+  String get sheetShellOutside => 'Outlines are the outer side';
 }

@@ -2865,4 +2865,47 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt.';
+
+  @override
+  String get commandRuledShell => 'Overgangsstuk';
+
+  @override
+  String get helpRuledShell =>
+      'Een plaat zetten tussen twee omtrekken, zoals voor een kanaal';
+
+  @override
+  String get keywordInside => 'Binnen';
+
+  @override
+  String get keywordOutside => 'Buiten';
+
+  @override
+  String get promptRuledLower =>
+      'Selecteer de onderste omtrek, gesloten of open';
+
+  @override
+  String get promptRuledUpper => 'Selecteer de bovenste omtrek';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Geef hoogte van de bovenste omtrek boven de onderste op <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Geef plaatdikte op <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Geef binnenradius van de zettingen op <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Kies een cirkel, een boog of een polylijn zonder vrije krommen.';
+
+  @override
+  String get noteRuledMixed =>
+      'Beide omtrekken moeten gesloten zijn, of beide open.';
 }

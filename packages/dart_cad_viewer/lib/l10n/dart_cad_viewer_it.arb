@@ -812,5 +812,16 @@
   "helpViewUpdate": "Ridisegna le viste 2D dopo la modifica delle parti",
   "promptUpdateViews": "Selezionare viste 2D o premere Invio per tutte",
   "noteViewsUpdated": "Le viste sono aggiornate",
-  "noteViewsKept": "Le viste di parti che non esistono più sono rimaste com’erano. Le altre sono aggiornate."
+  "noteViewsKept": "Le viste di parti che non esistono più sono rimaste com’erano. Le altre sono aggiornate.",
+  "commandRuledShell": "Guscio rigato",
+  "helpRuledShell": "Piegare una lamiera tra due contorni, come per un condotto",
+  "keywordInside": "Interno",
+  "keywordOutside": "Esterno",
+  "promptRuledLower": "Selezionare il contorno inferiore, chiuso o aperto",
+  "promptRuledUpper": "Selezionare il contorno superiore",
+  "promptRuledHeight": "Specificare altezza del contorno superiore sopra quello inferiore <{distance}>",
+  "promptRuledThickness": "Specificare spessore della lamiera <{distance}>",
+  "promptRuledRadius": "Specificare raggio di piega interno <{distance}>",
+  "noteRuledOutline": "Scegliere un cerchio, un arco o una polilinea senza curve libere.",
+  "noteRuledMixed": "I due contorni devono essere entrambi chiusi o entrambi aperti."
 }
