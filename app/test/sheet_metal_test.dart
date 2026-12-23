@@ -323,6 +323,99 @@ void main() {
       expect(bead.straight!.rotation, size.width < size.height ? 1.5 : 0);
     });
 
+    test('stiffeners go beside each other in a bend', () {
+      final m = _model();
+      expect(m.bendToStiffen, isNull);
+      m.addStiffener();
+      expect(m.history.steps, hasLength(1));
+
+      m.addFlange(const [], 1);
+      final wall = m.step.id;
+      m.addStiffener();
+      expect(m.error, isNull);
+      expect(m.step.on, wall);
+      m.addStiffener(); // with a stiffener selected: in the same bend
+      m.addStiffener();
+      expect(m.error, isNull);
+      final ribs = m.part.flangeAt([0]).stiffeners;
+      expect(ribs, hasLength(3));
+      ribs.sort((a, b) => a.position.compareTo(b.position));
+      for (var i = 1; i < 3; i++) {
+        expect(
+          ribs[i].position - ribs[i - 1].position,
+          greaterThan((ribs[i].width + ribs[i - 1].width) / 2),
+        );
+      }
+
+      m.updateStiffener((s) => s.copyWith(length: 1));
+      expect(m.error, contains('past the bend'));
+      m.undo();
+      expect(m.part.flangeAt([0]).stiffeners, hasLength(2));
+
+      // The last bend made, when none is selected.
+      m.selected = const [];
+      m.updateStiffener((s) => throw StateError('none is selected'));
+      m.addBend(const [], 3);
+      m.selected = const [];
+      m.addStiffener();
+      expect(m.error, isNull);
+      expect(m.part.folds.single.stiffeners, hasLength(1));
+      expect(
+        SheetMetalModel.decode(m.encode()).part.folds.single.stiffeners,
+        hasLength(1),
+      );
+      m.deleteSelected();
+      expect(m.part.folds.single.stiffeners, isEmpty);
+    });
+
+    testWidgets('a stiffener on the page', (t) async {
+      setWindow(t, const Size(1280, 1800));
+      final m = _model();
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'bracket',
+            onOpen: (_) {},
+            onPlace: (_) {},
+            onDraw: (_, _) {},
+          ),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Stiffener'), warnIfMissed: false);
+      await settle(t);
+      expect(m.history.steps, hasLength(1));
+
+      m.addFlange(const [], 1);
+      await settle(t);
+      await t.tap(find.text('Stiffener'));
+      await settle(t);
+      expect(find.text('Stiffener 1'), findsWidgets);
+      for (final (label, value) in [
+        ('Distance along bend', '40'),
+        ('Width', '12'),
+        ('Length of each side', '10'),
+      ]) {
+        final row = find.ancestor(
+          of: find.text(label).last,
+          matching: find.byType(Row),
+        );
+        await t.enterText(
+          find.descendant(of: row, matching: find.byType(TextField)).first,
+          value,
+        );
+        await t.testTextInput.receiveAction(TextInputAction.done);
+        await settle(t);
+        expect(m.error, isNull, reason: label);
+      }
+      final s = m.part.flangeAt([0]).stiffeners.single;
+      expect((s.position, s.width, s.length), (40, 12, 10));
+      expect(find.text('12.00 × 10.00'), findsOneWidget);
+      await feature(t, 'Stiffener 1', 'Delete');
+      expect(m.part.flangeAt([0]).stiffeners, isEmpty);
+    });
+
     testWidgets('on the page', (t) async {
       setWindow(t, const Size(1280, 1800));
       final m = _model();

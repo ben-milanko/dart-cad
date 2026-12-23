@@ -4,8 +4,8 @@ import 'package:cad_model/cad_model.dart';
 
 import 'scene.dart';
 
-/// A round edge of a part, which itself only has short straight lines: a
-/// whole circle or an arc.
+/// A round edge of a part, or a circle or arc by itself, which in a scene
+/// are only short straight lines.
 class CadSceneCircle {
   const CadSceneCircle(this.center, this.radius, this.normal, this.ends);
 
@@ -35,11 +35,15 @@ CadSceneCircle? sceneCircleOf(
   final long = (q - p).length;
   if (long == 0) return null;
   // A part has its edges one by one, or those of each face together.
-  final near = [
-    for (final i in scene.items)
-      if (i.ofPart && identical(i.place, item.place) && i.lines.$1 < i.lines.$2)
-        i,
-  ];
+  final near = !item.ofPart
+      ? [item]
+      : [
+          for (final i in scene.items)
+            if (i.ofPart &&
+                identical(i.place, item.place) &&
+                i.lines.$1 < i.lines.$2)
+              i,
+        ];
   final l = scene.lines;
   CadVec3 at(int k) => CadVec3(l[k * 3], l[k * 3 + 1], l[k * 3 + 2]);
   // Coordinates are kept to about this.

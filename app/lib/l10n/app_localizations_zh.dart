@@ -2223,6 +2223,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paperNoLines => '未找到线条。请尝试调整边缘深浅。';
 
   @override
+  String get sheetAddStiffener => '加强筋';
+
+  @override
+  String sheetStiffener(int number) {
+    return '加强筋 $number';
+  }
+
+  @override
+  String get sheetAlongBend => '沿折弯的距离';
+
+  @override
+  String get sheetStiffenerLength => '每侧长度';
+
+  @override
+  String get ribbonModify3d => '三维修改';
+
+  @override
+  String get ribbonRotateAxis => '绕直线旋转';
+
+  @override
   String get namedSizes => '命名尺寸';
 
   @override
@@ -4449,6 +4469,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get paperNoLines => '找不到線條。請嘗試調整邊緣深淺。';
+
+  @override
+  String get sheetAddStiffener => '加強筋';
+
+  @override
+  String sheetStiffener(int number) {
+    return '加強筋 $number';
+  }
+
+  @override
+  String get sheetAlongBend => '沿折彎的距離';
+
+  @override
+  String get sheetStiffenerLength => '每側長度';
+
+  @override
+  String get ribbonModify3d => '3D 修改';
+
+  @override
+  String get ribbonRotateAxis => '繞直線旋轉';
 
   @override
   String get namedSizes => '命名尺寸';

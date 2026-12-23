@@ -11,11 +11,12 @@ import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
 import 'cad_document.dart';
 import 'cad_find.dart';
+import 'cad_handles.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
-import 'cad_scans.dart' show surfaceOf;
+import 'cad_measure.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -112,10 +113,19 @@ class CadPointer {
     this.mark,
     this.height = 0,
     this.spot,
+    this.held,
+    this.handle,
   });
 
-  /// The point in space a click gives, when measuring there.
-  final CadVec3? spot;
+  /// What a click measures, when measuring in space.
+  final CadMeasureSpot? spot;
+
+  /// The handle on the selection under the pointer.
+  final CadHandle? handle;
+
+  /// Where a click would land when the command keeps it to a line or a
+  /// plane (see [CadHold]); [snap] then says how far along that.
+  final Offset? held;
 
   /// Where the pointer is on the screen, when the drawing is turned in
   /// space; then [world] is only what is under it at some height.
@@ -155,41 +165,15 @@ class CadPointer {
 
   /// Where a click would land: the snap, else the ortho point, else
   /// [world].
-  Offset get point => snap ?? ortho ?? world;
+  Offset get point => held ?? snap ?? ortho ?? world;
+
+  /// [point] in space.
+  CadVec3 get inSpace => CadVec3(point.dx, point.dy, height);
 }
 
 /// A level or upright line through [from], a point that was snapped to
 /// before, towards the pointer.
 typedef CadTrack = ({Offset from, Offset direction});
-
-/// A finished or in-progress distance measurement.
-@immutable
-class CadMeasurement {
-  const CadMeasurement(
-    this.from,
-    this.to, {
-    this.fromHeight = 0,
-    this.toHeight = 0,
-    this.gap,
-  });
-  final Offset from, to;
-  final double fromHeight, toHeight;
-
-  /// How far apart the two surfaces the ends are on are, when those are flat
-  /// and face the same or opposite ways.
-  final double? gap;
-
-  double get dx => to.dx - from.dx;
-  double get dy => to.dy - from.dy;
-  double get dz => toHeight - fromHeight;
-  double get distance => math.sqrt(dx * dx + dy * dy + dz * dz);
-
-  /// Counter-clockwise from +X, in degrees, 0 to 360.
-  double get angleDegrees {
-    final a = math.atan2(dy, dx) * 180 / math.pi;
-    return a < 0 ? a + 360 : a;
-  }
-}
 
 /// How points are found while drawing, and how the drawing is shown: what a
 /// person sets once, for every drawing. See [CadViewController.aids].
@@ -1354,8 +1338,11 @@ class CadViewController extends ChangeNotifier {
     double height,
   })
   _snapInSpace(CadLens lens, Offset screen) {
-    final first = _basePoint == null;
-    var height = first ? _command?.restHeight ?? 0 : _height;
+    final own = _command?.inSpace ?? false;
+    // Whether what it snaps to says how high the point is.
+    final first = own || _basePoint == null;
+    final from = own ? _command?.baseInSpace : null;
+    var height = from?.z ?? (first ? _command?.restHeight ?? 0 : _height);
     final once = _snapOnce;
     final off = once != null && once.mode == null;
     final only = once?.mode;
@@ -1390,7 +1377,7 @@ class CadViewController extends ChangeNotifier {
         final round = lens.circleOf(hit);
         if (round != null && modes.contains(CadOsnapMode.center)) {
           final p = round.center;
-          _keepCenter(p);
+          _keepCenter(round);
           (snap, mode) = (Offset(p.x, p.y), CadOsnapMode.center);
           mark = lens.project(p);
           if (first) height = p.z;
@@ -1419,7 +1406,8 @@ class CadViewController extends ChangeNotifier {
           }
         }
       }
-    } else if (hit?.normal case final n? when first && n.z.abs() > 0.999) {
+    } else if (hit?.normal case final n?
+        when first && from == null && n.z.abs() > 0.999) {
       // On top of something level.
       height = hit!.point.z;
     }
@@ -1430,7 +1418,7 @@ class CadViewController extends ChangeNotifier {
             ? osnapOn && osnapModes.contains(CadOsnapMode.center)
             : only == CadOsnapMode.center)) {
       var near = reach;
-      for (final p in _centers) {
+      for (final CadSceneCircle(center: p) in _centers) {
         final at = lens.project(p);
         final d = (at - screen).distance;
         if (d > near) continue;
@@ -1455,15 +1443,17 @@ class CadViewController extends ChangeNotifier {
   /// The middles of the round edges last pointed at in space, and the
   /// [contentVersion] they are of. More than one, because on the way into a
   /// hole the pointer also crosses its far edge, or what is behind it.
-  final _centers = <CadVec3>[];
+  final _centers = <CadSceneCircle>[];
   int? _centersOf;
 
-  void _keepCenter(CadVec3 p) {
+  void _keepCenter(CadSceneCircle c) {
     if (_centersOf != contentVersion) _centers.clear();
     _centersOf = contentVersion;
     _centers
-      ..removeWhere((q) => (q - p).length < 1e-6 * (1 + p.length))
-      ..add(p);
+      ..removeWhere(
+        (o) => (o.center - c.center).length < 1e-6 * (1 + c.center.length),
+      )
+      ..add(c);
     if (_centers.length > 4) _centers.removeAt(0);
   }
 
@@ -2051,7 +2041,13 @@ class CadViewController extends ChangeNotifier {
       note(strings.noteNoSnap(osnapLabel(m, strings)));
       return null;
     }
-    if (_lens case final lens?) {
+    if (_command?.hold != null) {
+      if (p.held == null) {
+        note(strings.noteSeenFromEdge);
+        return null;
+      }
+      _height = p.height;
+    } else if (_lens case final lens?) {
       if (p.snap == null && lens.onPlane(screen, p.height) == null) {
         note(strings.noteSeenFromEdge);
         return null;
@@ -2088,7 +2084,8 @@ class CadViewController extends ChangeNotifier {
   CadPointer _pointerAt(Offset screen) {
     final lens = _lens;
     if (lens != null && _tool == CadTool.measure) {
-      final (:at, hit: _, :mode) = _spotAt(lens, screen);
+      final spot = _spotAt(lens, screen);
+      final at = spot?.at, mode = spot?.mode;
       final flat = at == null ? toWorld(screen) : Offset(at.x, at.y);
       return CadPointer(
         flat,
@@ -2097,7 +2094,7 @@ class CadViewController extends ChangeNotifier {
         mark: mode == null ? null : lens.project(at!),
         screen: screen,
         height: at?.z ?? 0,
-        spot: at,
+        spot: spot,
       );
     }
     if (_wantsPoint) {
@@ -2106,6 +2103,31 @@ class CadViewController extends ChangeNotifier {
       final (snap, mode) = seen == null
           ? _snapAt(world)
           : (seen.snap, seen.mode);
+      if (_command?.hold case final hold?) {
+        var to = snap == null
+            ? null
+            : hold.nearest(CadVec3(snap.dx, snap.dy, seen?.height ?? 0));
+        // By a handle things stay at the pointer, whatever they pass in
+        // front of, unless a snap was asked for.
+        if (to != null &&
+            lens != null &&
+            _snapOnce == null &&
+            _command!.byHandle &&
+            (lens.project(to) - screen).distance > 2 * snapRadius) {
+          to = null;
+        }
+        final at = to ?? hold.under(lens, screen, world);
+        return CadPointer(
+          world,
+          snap: to == null ? null : snap,
+          snapMode: to == null ? null : mode,
+          screen: seen == null ? null : screen,
+          mark: to == null ? null : seen?.mark,
+          handle: _handleAt(screen),
+          held: at == null ? null : Offset(at.x, at.y),
+          height: at?.z ?? seen?.height ?? 0,
+        );
+      }
       Offset? ortho;
       double? polar;
       var direction = Offset.zero;
@@ -2158,6 +2180,7 @@ class CadViewController extends ChangeNotifier {
         screen: seen == null ? null : screen,
         mark: seen?.mark,
         height: seen?.height ?? 0,
+        handle: lens == null ? null : _handleAt(screen),
       );
     }
     final spot = lens == null ? null : screen;
@@ -2165,11 +2188,13 @@ class CadViewController extends ChangeNotifier {
       return CadPointer(toWorld(screen), screen: spot);
     }
     final world = lens == null ? toWorld(screen) : _look3d(lens, screen);
-    final grip = _command == null ? gripAt(screen) : null;
+    final handle = _command == null ? _handleAt(screen) : null;
+    final grip = _command == null && handle == null ? gripAt(screen) : null;
     return CadPointer(
       world,
       grip: grip,
-      hover: grip == null ? entityAt(world) : null,
+      hover: grip == null && handle == null ? entityAt(world) : null,
+      handle: handle,
       screen: spot,
     );
   }
@@ -2206,79 +2231,129 @@ class CadViewController extends ChangeNotifier {
   /// Where a tap at [screen] lands, with snaps and ortho applied.
   Offset pointFor(Offset screen) => _pointerAt(screen).point;
 
-  /// The point of what is seen at [screen], or of the ground where that is
-  /// nothing, for measuring in space. Ends and middles of lines go first.
-  ({CadVec3? at, CadSceneHit? hit, CadOsnapMode? mode}) _spotAt(
-    CadLens lens,
-    Offset screen,
-  ) {
+  /// What a click at [screen] measures in space: a point of a line, a line,
+  /// the middle of a round edge, a face, or a point of the ground where
+  /// nothing is seen. Null where even that isn't.
+  CadMeasureSpot? _spotAt(CadLens lens, Offset screen) {
     final hit = lens.pick(screen, reach: snapRadius, lines: true);
-    if (hit == null) {
-      final p = lens.onPlane(screen, 0);
-      return (
-        at: p == null ? null : CadVec3(p.dx, p.dy),
-        hit: null,
-        mode: null,
-      );
-    }
-    var at = hit.point;
-    CadOsnapMode? mode;
-    if (hit.line case (final a, final b)) {
-      var near = snapRadius;
+    CadMeasureSpot middle(CadSceneCircle c, CadSceneHit? hit) => CadMeasureSpot(
+      c.center,
+      hit: hit,
+      mode: CadOsnapMode.center,
+      radius: c.radius,
+      isWhole: c.ends.isEmpty,
+    );
+
+    final line = hit?.line;
+    final round = line == null ? null : lens.circleOf(hit!);
+    if (round != null) _keepCenter(round);
+    var near = snapRadius;
+    CadMeasureSpot? found;
+    if (line case (final a, final b)) {
       for (final (m, p) in [
-        (CadOsnapMode.endpoint, a),
-        (CadOsnapMode.endpoint, b),
-        (CadOsnapMode.midpoint, (a + b) * 0.5),
+        for (final p in round?.ends ?? [a, b]) (CadOsnapMode.endpoint, p),
+        if (round == null) (CadOsnapMode.midpoint, (a + b) * 0.5),
       ]) {
         final d = (lens.project(p) - screen).distance;
-        if (d < near) (at, mode, near) = (p, m, d);
+        if (d < near) (found, near) = (CadMeasureSpot(p, hit: hit, mode: m), d);
       }
     }
-    return (at: at, hit: hit, mode: mode);
+    if (_centersOf == contentVersion) {
+      for (final c in _centers) {
+        final d = (lens.project(c.center) - screen).distance;
+        if (d < near) (found, near) = (middle(c, hit), d);
+      }
+    }
+    if (found != null) return found;
+    if (hit == null) {
+      final p = lens.onPlane(screen, 0);
+      return p == null ? null : CadMeasureSpot(CadVec3(p.dx, p.dy));
+    }
+    if (round != null) return middle(round, hit);
+    if (line case (final a, final b)) {
+      // A piece of a curve is no edge.
+      return switch (hit.item.primitive) {
+        CadStroke(:final arcs?) when arcs.isNotEmpty => CadMeasureSpot(
+          hit.point,
+          hit: hit,
+        ),
+        _ => CadMeasureSpot(
+          hit.point,
+          hit: hit,
+          surface: CadGaugeLine(a, b),
+          edge: line,
+        ),
+      };
+    }
+    return switch (lens.faceOf(hit)) {
+      final CadSceneFlat f => CadMeasureSpot(
+        hit.point,
+        hit: hit,
+        surface: CadGaugePlane(hit.point, hit.normal ?? f.normal),
+        face: f,
+      ),
+      final CadSceneCylinder f => CadMeasureSpot(
+        hit.point,
+        hit: hit,
+        surface: CadGaugeLine(
+          f.center - f.axis * (f.length / 2),
+          f.center + f.axis * (f.length / 2),
+        ),
+        face: f,
+        radius: f.radius,
+        isWhole: f.sweep > math.pi * 0.98,
+      ),
+      null => CadMeasureSpot(hit.point, hit: hit),
+    };
   }
 
   void _measureInSpace(CadLens lens, Offset screen) {
-    final (:at, :hit, mode: _) = _spotAt(lens, screen);
-    if (at == null) return note(strings.noteSeenFromEdge);
-    final surface = hit == null ? null : surfaceOf(hit);
-    final p = Offset(at.x, at.y);
-    final from = _measureFrom;
-    if (from == null) {
-      _measureFrom = p;
+    final spot = _spotAt(lens, screen)?.withSurface();
+    if (spot == null) return note(strings.noteSeenFromEdge);
+    final from = _measuredFrom;
+    if (_measureFrom == null || from == null) {
+      _measureFrom = Offset(spot.at.x, spot.at.y);
       _measurement = null;
-      _height = at.z;
-      _measuredSurface = surface;
+      _height = spot.at.z;
+      _measuredFrom = spot;
+      if (spotText(spot) case final text?) _log(text);
       return;
     }
-    double? gap;
-    if ((_measuredSurface, surface) case (
-      (final a, final n)?,
-      (final b, final m)?,
-    )) {
-      final same = n.dot(m) < 0 ? -1.0 : 1.0;
-      // Within two degrees.
-      if (n.dot(m) * same > 0.9994) {
-        gap = (b - a).dot((n + m * same).normalized()).abs();
-      }
-    }
-    final done = _measurement = CadMeasurement(
-      from,
-      p,
-      fromHeight: _height,
-      toHeight: at.z,
-      gap: gap,
-    );
+    final done = _measurement = CadMeasurement.between(from, spot);
     _measureFrom = null;
     _log(measurementText(done));
+  }
+
+  /// What the first click of a measurement in space was on, while the second
+  /// is to come.
+  CadMeasureSpot? get measuredFrom =>
+      _measureFrom == null ? null : _measuredFrom;
+  CadMeasureSpot? _measuredFrom;
+
+  /// What [spot] measures by itself, in words: the length of an edge, or how
+  /// large something round is. Null for the rest.
+  String? spotText(CadMeasureSpot spot) {
+    if (spot.edge case (final a, final b)) {
+      return strings.noteLength(formatMeasurement((b - a).length));
+    }
+    final r = spot.radius;
+    if (r == null) return null;
+    return spot.isWhole
+        ? 'Ø ${formatMeasurement(r * 2)}'
+        : 'R ${formatMeasurement(r)}';
   }
 
   /// [m] in words: in space along each axis too, and how far apart the
   /// surfaces are.
   String measurementText(CadMeasurement m) {
     String along(double d) => formatMeasurement(d.abs(), like: m.distance);
+    final angle = m.angle;
     final parts = [
-      formatMeasurement(m.distance),
-      if (_lens == null)
+      if (angle != null) '∠ ${formatAngle(angle * 180 / math.pi)}',
+      if (m.isApart) formatMeasurement(m.distance),
+      if (!m.isApart)
+        ...[]
+      else if (_lens == null)
         formatAngle(m.angleDegrees)
       else ...[
         'ΔX ${along(m.dx)}',
@@ -2289,9 +2364,6 @@ class CadViewController extends ChangeNotifier {
     ];
     return parts.join('  ·  ');
   }
-
-  /// What the first point of a measurement in space is on.
-  (CadVec3, CadVec3)? _measuredSurface;
 
   Offset? _measureFrom;
   CadMeasurement? _measurement;
@@ -2736,6 +2808,33 @@ class CadViewController extends ChangeNotifier {
 
   /// Bumped when the selection or the entities it shows change.
   int get selectionVersion => _selectionVersion;
+
+  (int, CadDisplayList, CadBox?)? _selectionBox;
+
+  /// The box round the selection in space, or null when it shows nothing.
+  CadBox? get selectionBounds {
+    final list = displayList;
+    if (_selectionBox case (final version, final of, final box)
+        when version == _selectionVersion && identical(of, list)) {
+      return box;
+    }
+    var box = _lens?.boxOf(_selection);
+    if (_lens == null && _selection.isNotEmpty) {
+      final scene = CadScene.from(
+        CadDisplayListBuilder(
+          drawing,
+          spatial: true,
+        ).buildEntities(_selection, around: list.bounds),
+      );
+      for (final i in scene.items) {
+        if (i.isEmpty) continue;
+        final b = CadBox(i.low + scene.origin, i.high + scene.origin);
+        box = box == null ? b : box | b;
+      }
+    }
+    _selectionBox = (_selectionVersion, list, box);
+    return box;
+  }
 
   /// Selected entities, in selection order.
   List<CadEntity> get selection => List.unmodifiable(_selection);
@@ -3642,6 +3741,55 @@ class CadViewController extends ChangeNotifier {
     return null;
   }
 
+  // --- handles ---
+
+  /// The handles shown: those of the running command, or on the selection
+  /// while the drawing is turned in space.
+  CadHandles? get handles {
+    final lens = _lens;
+    if (lens == null || lens.taken || !editable || _tool != CadTool.select) {
+      return null;
+    }
+    final arm = gripRadius > 6 ? 104.0 : 84.0;
+    final cmd = _command;
+    if (cmd != null) {
+      return switch (cmd.handles) {
+        (final at, final kinds) => CadHandles(lens, at, kinds: kinds, arm: arm),
+        null => null,
+      };
+    }
+    if (placingSelection) return null;
+    final box = selectionBounds;
+    return box == null ? null : CadHandles(lens, box.center, arm: arm);
+  }
+
+  CadHandle? _handleAt(Offset screen) => handles?.hit(screen, gripRadius + 1);
+
+  /// Takes hold of the handle at [screen], for the pointer to move until the
+  /// next click or a number is typed; false when there is none.
+  bool beginHandle(Offset screen) {
+    final all = handles;
+    final h = all?.hit(screen, gripRadius + 1);
+    if (all == null || h == null) return false;
+    final cmd = _command;
+    if (cmd != null) {
+      cmd.takeHandle(h);
+      _settle();
+      return true;
+    }
+    final hold = all.hold(h);
+    final from = hold.under(_lens, screen, Offset.zero);
+    if (from == null) return false;
+    // Not startCommand: Enter doesn't repeat it.
+    final next = commandForHandle(this, h, hold, from);
+    _command = next;
+    next.started();
+    _height = from.z;
+    pointer.value = _pointerAt(screen);
+    notifyListeners();
+    return true;
+  }
+
   double _gripHeight((CadEntity, CadGrip) eg) =>
       _lens?.heightOf(eg.$1, eg.$2.x, eg.$2.y) ?? 0;
 
@@ -3939,10 +4087,14 @@ class CadViewController extends ChangeNotifier {
     }
     final p = parsePoint(t, cmd.lastPoint);
     if (p != null) {
-      final z = t.split(',').elementAtOrNull(2);
-      if (cmd.restHeight case final rest?) {
-        _height = z == null ? rest : double.parse(z);
-      } else if (z != null && double.parse(z) != 0) {
+      final typed = t.replaceAll(' ', '').split(',').elementAtOrNull(2);
+      final z = typed == null ? 0.0 : double.parse(typed);
+      if (cmd.inSpace) {
+        final last = cmd.lastInSpace?.z ?? 0;
+        _height = t.startsWith('@') ? last + z : z;
+      } else if (cmd.restHeight case final rest?) {
+        _height = typed == null ? rest : z;
+      } else if (z != 0) {
         _log(strings.noteHeightIgnored);
       }
       cmd.point(p);
@@ -4001,6 +4153,7 @@ class CadViewController extends ChangeNotifier {
       }
       return;
     }
+    if (!shift && beginHandle(screen)) return;
     if (cmd != null && !cmd.selecting) {
       final p = cmd.picksObjects || cmd.picksInside
           ? _lens != null && cmd.picksObjects

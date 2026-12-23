@@ -1996,4 +1996,88 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return '面の間隔 $length';
   }
+
+  @override
+  String get helpMove3d => 'オブジェクトを上下を含む任意の方向に移動';
+
+  @override
+  String get helpRotate3d => '点を通る軸を中心にオブジェクトを回転';
+
+  @override
+  String get helpRotateAxis => '空間内の任意の直線を中心にオブジェクトを回転';
+
+  @override
+  String get helpScale3d => '空間内の点を基準にオブジェクトを尺度変更';
+
+  @override
+  String get helpMirror3d => '任意の平面でオブジェクトを鏡像化';
+
+  @override
+  String get helpArray3d => 'オブジェクトを行・列・段、または軸のまわりに複写';
+
+  @override
+  String get promptAxisThrough => '軸上の点を指定';
+
+  @override
+  String get promptAxisCurve => '線分、円、または円弧を選択';
+
+  @override
+  String get promptAxisDirection => '軸の方向を指定';
+
+  @override
+  String get promptAngleOrStart => '回転角度または始点を指定';
+
+  @override
+  String get promptPlaneFirst => '鏡像面上の 1 点目を指定';
+
+  @override
+  String get promptPlaneSecond => '鏡像面上の 2 点目を指定';
+
+  @override
+  String get promptPlaneThird => '鏡像面上の 3 点目を指定';
+
+  @override
+  String get promptPlaneThrough => '平面上の点を指定';
+
+  @override
+  String get promptPlaneFacing => '平面が向く方向の点を指定';
+
+  @override
+  String get promptPlaneObject => '円、円弧、平面ポリライン、または面を選択';
+
+  @override
+  String get promptArrayType => '配列の種類を指定';
+
+  @override
+  String get promptArrayLevels => '段の数を入力 <1>';
+
+  @override
+  String get promptArrayLevelGap => '段の間隔を指定';
+
+  @override
+  String get promptArrayTurn => '複写も回転しますか?';
+
+  @override
+  String get noteNoAxis => 'そのオブジェクトには軸がありません';
+
+  @override
+  String get noteNoPlane => 'そのオブジェクトは平面ではありません';
+
+  @override
+  String get keywordXaxis => 'X 軸';
+
+  @override
+  String get keywordYaxis => 'Y 軸';
+
+  @override
+  String get keywordZaxis => 'Z 軸';
+
+  @override
+  String get keywordFree => '自由';
+
+  @override
+  String get keywordView => 'ビュー';
+
+  @override
+  String get keywordPolar => '円形状';
 }

@@ -149,6 +149,35 @@ class SheetMetalPanel extends StatelessWidget {
               ),
               FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
+              StiffenerShape(:final stiffener) => [
+                for (final (label, name, value, apply) in [
+                  (
+                    l.sheetAlongBend,
+                    'position',
+                    stiffener.position,
+                    (double v) => stiffener.copyWith(position: v),
+                  ),
+                  (
+                    l.sheetWidth,
+                    'width',
+                    stiffener.width,
+                    (double v) => stiffener.copyWith(width: v),
+                  ),
+                  (
+                    l.sheetStiffenerLength,
+                    'length',
+                    stiffener.length,
+                    (double v) => stiffener.copyWith(length: v),
+                  ),
+                ])
+                  field(
+                    label,
+                    value,
+                    (v) => m.updateStiffener((_) => apply(v)),
+                    key: m.step.id,
+                    size: name,
+                  ),
+              ],
               CutShape(:final cut) => solidFields(
                 context,
                 cut.solid,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'blend.dart';
 import 'boolean.dart';
 import 'curve.dart';
@@ -204,6 +205,86 @@ class FaceMark {
   }
 }
 
+/// The sizes of a helix, which starts on the X axis and goes up along Z.
+class Coil {
+  const Coil({
+    required this.radius,
+    double? topRadius,
+    required this.height,
+    required this.turns,
+    this.leftHand = false,
+  }) : topRadius = topRadius ?? radius;
+
+  /// How far it is from the axis at the start and at the end.
+  final double radius, topRadius;
+
+  final double height;
+  final double turns;
+
+  /// Whether it goes round clockwise on its way up, seen from above.
+  final bool leftHand;
+
+  /// The helix about the Z axis of [frame]. Throws a [SolidException] when
+  /// there isn't one.
+  HelixCurve curve(Frame3 frame) {
+    if (!(radius > 0) ||
+        !(topRadius > 0) ||
+        !(turns > 0) ||
+        turns > 1000 ||
+        !radius.isFinite ||
+        !topRadius.isFinite ||
+        !height.isFinite) {
+      throw const SolidException(
+        'A helix needs a radius at both ends and up to 1000 turns.',
+      );
+    }
+    return HelixCurve.of(
+      radius: radius,
+      topRadius: topRadius,
+      height: height,
+      turns: turns,
+      leftHand: leftHand,
+      frame: frame,
+    );
+  }
+
+  Coil scaled(double by) => Coil(
+    radius: radius * by,
+    topRadius: topRadius * by,
+    height: height * by,
+    turns: turns,
+    leftHand: leftHand,
+  );
+
+  /// The one that goes round the other way.
+  Coil get mirrored => Coil(
+    radius: radius,
+    topRadius: topRadius,
+    height: height,
+    turns: turns,
+    leftHand: !leftHand,
+  );
+
+  Map<String, Object?> _toJson() => {
+    'radius': radius,
+    'topRadius': topRadius,
+    'height': height,
+    'turns': turns,
+    'leftHand': leftHand,
+  };
+
+  static Coil _fromJson(Map<String, Object?> m) {
+    double size(String name) => (m[name] as num).toDouble();
+    return Coil(
+      radius: size('radius'),
+      topRadius: size('topRadius'),
+      height: size('height'),
+      turns: size('turns'),
+      leftHand: m['leftHand'] == true,
+    );
+  }
+}
+
 /// A solid described by its sizes and place, so that either can be changed
 /// later. Immutable; [build] makes the solid.
 class SolidFeature {
@@ -219,6 +300,8 @@ class SolidFeature {
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
     this.path = const [],
     this.pathClosed = false,
+    this.rail,
+    this.coil,
     this.sections = const [],
     this.position = CadVec3.zero,
     this.rotation = CadVec3.zero,
@@ -262,6 +345,14 @@ class SolidFeature {
   /// What a sweep follows, in its own XY plane.
   final Loop path;
   final bool pathClosed;
+
+  /// What a sweep follows instead of [path]: a free curve in space, in its
+  /// own coordinates.
+  final BSpline? rail;
+
+  /// What a sweep follows instead of [path] or [rail]: a helix up its own Z
+  /// axis.
+  final Coil? coil;
 
   /// The outlines of a loft, from the lowest up. A single point makes a tip.
   final List<LoftSection> sections;
@@ -446,7 +537,11 @@ class SolidFeature {
 
   Solid _sweep() {
     final own = frame;
-    final way = outlinePath(path, closed: pathClosed, frame: own);
+    final way = switch ((coil, rail)) {
+      (final coil?, _) => helixPath(coil.curve(own)),
+      (_, final rail?) => splinePath(rail.map(own.movePoint)),
+      _ => outlinePath(path, closed: pathClosed, frame: own),
+    };
     // Throws when there is no path.
     final z = sweepFrame(way).z;
     return sweep(outline, way, holes: holes, side: own.z.cross(z));
@@ -498,6 +593,8 @@ class SolidFeature {
       axis: (axis.$1 * by, axis.$2 * by),
       path: loop(path),
       pathClosed: pathClosed,
+      rail: rail?.map((p) => p * by),
+      coil: coil?.scaled(by),
       sections: [
         for (final s in sections)
           (outline: loop(s.outline), height: s.height * by),
@@ -576,6 +673,8 @@ class SolidFeature {
         place.z,
       );
     }
+    // A coil still starts on the X axis.
+    if (coil != null) place = plane.alongY(own);
     var drawn = sketch?.mirrored();
     CadVec3 across(CadVec3 p) => CadVec3(0 - p.x, p.y);
     if (kind == SolidKind.revolution) {
@@ -600,11 +699,10 @@ class SolidFeature {
       axis: kind == SolidKind.revolution
           ? (across(axis.$2), across(axis.$1))
           : axis,
-      path: [
-        for (final v in path)
-          CadPolylineVertex(0 - v.x, v.y, bulge: 0 - v.bulge),
-      ],
+      path: mapLoop(path, (p) => CadVec3(0.0 - p.x, p.y), flip: true),
       pathClosed: pathClosed,
+      rail: rail?.map((p) => CadVec3(0.0 - p.x, p.y, p.z)),
+      coil: coil?.mirrored,
       sections: [
         for (final s in sections)
           (outline: mirrorLoop(s.outline), height: s.height),
@@ -689,6 +787,8 @@ class SolidFeature {
     axis: axis ?? this.axis,
     path: path,
     pathClosed: pathClosed,
+    rail: rail,
+    coil: coil,
     sections: sections,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
@@ -1234,6 +1334,8 @@ class SolidFeature {
     axis: axis,
     path: path,
     pathClosed: pathClosed,
+    rail: rail,
+    coil: coil,
     sections: sections ?? this.sections,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
@@ -1412,6 +1514,8 @@ class SolidFeature {
           axis: axis,
           path: path,
           pathClosed: pathClosed,
+          rail: rail,
+          coil: coil,
           sections: sections,
           position: position,
           rotation: rotation,
@@ -1451,6 +1555,8 @@ class SolidFeature {
     if (kind == SolidKind.sweep) ...{
       'path': loopToJson(path),
       'pathClosed': pathClosed,
+      'rail': ?rail?.toJson(),
+      'coil': ?coil?._toJson(),
     },
     'position': _toList(position),
     'rotation': _toList(rotation),
@@ -1507,6 +1613,10 @@ class SolidFeature {
         through: m['through'] == true,
         path: kind == SolidKind.sweep ? loopFromJson(m['path']) : const [],
         pathClosed: kind == SolidKind.sweep && m['pathClosed'] as bool,
+        rail: m['rail'] == null ? null : BSpline.fromJson(m['rail']),
+        coil: m['coil'] == null
+            ? null
+            : Coil._fromJson(m['coil']! as Map<String, Object?>),
         sections: [
           if (kind == SolidKind.loft)
             for (final s

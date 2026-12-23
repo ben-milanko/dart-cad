@@ -329,7 +329,7 @@ List<CadEntity>? _placeBlock(
         }
         final child = inherit(shown);
         if (!stretched) {
-          out.add(transformEntity(child, m));
+          out.add(transformEntity(child, m, textUp: true));
           continue;
         }
         final parts = transformAffine(child, m);
@@ -348,7 +348,7 @@ List<CadEntity>? _placeBlock(
         );
         if (content == null) {
           // Nothing to place, so keep the reference, unsheared.
-          out.add(transformEntity(nested, m));
+          out.add(transformEntity(nested, m, textUp: true));
           continue;
         }
         out.addAll(content);
@@ -1119,6 +1119,57 @@ CadMatrix? alignment(
     }
   }
   return m;
+}
+
+/// [alignment] of points in space. Pairs that are level on both sides stay
+/// level; otherwise two pairs turn the shortest way, and three put the
+/// plane of the first three points onto that of the others.
+CadMatrix? alignmentInSpace(
+  List<CadVec3> from,
+  List<CadVec3> to, {
+  bool scale = false,
+}) {
+  final f = from.first, t = to.first;
+  CadMatrix at(CadVec3 p) => CadMatrix.translation(p.x, p.y, p.z);
+  if (from.every((p) => p.z == f.z) && to.every((p) => p.z == t.z)) {
+    final m = alignment(
+      [for (final p in from) (p.x, p.y)],
+      [for (final p in to) (p.x, p.y)],
+      scale: scale,
+    );
+    return m == null
+        ? null
+        : at(CadVec3(0, 0, t.z)) * m * at(CadVec3(0, 0, -f.z));
+  }
+  final move = at(t - f);
+  if (from.length < 2) return move;
+  final a = from[1] - f, b = to[1] - t;
+  if (a.length == 0 || b.length == 0) return null;
+  final u = a.normalized(), v = b.normalized();
+  final cross = u.cross(v);
+  CadMatrix turn(CadVec3 axis, double angle) =>
+      CadTransforms.turn(t, axis, angle);
+  final angle = math.atan2(cross.length, u.dot(v));
+  var m = cross.length > 1e-12
+      ? turn(cross, angle)
+      : u.dot(v) > 0
+      ? CadMatrix.identity
+      // Back to front: any axis across it does, the upright one first.
+      : turn(
+          u
+              .cross(u.z.abs() < 0.9 ? CadVec3.unitZ : const CadVec3(1, 0))
+              .cross(u),
+          math.pi,
+        );
+  if (from.length > 2) {
+    CadVec3 square(CadVec3 p) => p - v * p.dot(v);
+    final p = square(m.mapVector(from[2] - f)), q = square(to[2] - t);
+    if (p.length > 0 && q.length > 0) {
+      m = turn(v, math.atan2(p.cross(q).dot(v), p.dot(q))) * m;
+    }
+  }
+  m = m * move;
+  return scale ? CadTransforms.resize(t, b.length / a.length) * m : m;
 }
 
 // --- break ---

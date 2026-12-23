@@ -2095,4 +2095,92 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Zwischen den Flächen $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Objekte in jede Richtung verschieben, auch nach oben und unten';
+
+  @override
+  String get helpRotate3d => 'Objekte um eine Achse durch einen Punkt drehen';
+
+  @override
+  String get helpRotateAxis =>
+      'Objekte um eine beliebige Gerade im Raum drehen';
+
+  @override
+  String get helpScale3d => 'Objekte um einen Punkt im Raum skalieren';
+
+  @override
+  String get helpMirror3d => 'Objekte an einer beliebigen Ebene spiegeln';
+
+  @override
+  String get helpArray3d =>
+      'Objekte in Zeilen, Spalten und Ebenen oder um eine Achse kopieren';
+
+  @override
+  String get promptAxisThrough => 'Punkt auf der Achse angeben';
+
+  @override
+  String get promptAxisCurve => 'Linie, Kreis oder Bogen wählen';
+
+  @override
+  String get promptAxisDirection => 'Richtung der Achse angeben';
+
+  @override
+  String get promptAngleOrStart => 'Drehwinkel oder Startpunkt angeben';
+
+  @override
+  String get promptPlaneFirst => 'Ersten Punkt auf der Spiegelebene angeben';
+
+  @override
+  String get promptPlaneSecond => 'Zweiten Punkt auf der Spiegelebene angeben';
+
+  @override
+  String get promptPlaneThird => 'Dritten Punkt auf der Spiegelebene angeben';
+
+  @override
+  String get promptPlaneThrough => 'Punkt auf der Ebene angeben';
+
+  @override
+  String get promptPlaneFacing => 'Punkt angeben, zu dem die Ebene zeigt';
+
+  @override
+  String get promptPlaneObject =>
+      'Kreis, Bogen, ebene Polylinie oder Fläche wählen';
+
+  @override
+  String get promptArrayType => 'Art der Anordnung angeben';
+
+  @override
+  String get promptArrayLevels => 'Anzahl der Ebenen eingeben <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Abstand zwischen den Ebenen angeben';
+
+  @override
+  String get promptArrayTurn => 'Kopien mitdrehen?';
+
+  @override
+  String get noteNoAxis => 'Dieses Objekt hat keine Achse';
+
+  @override
+  String get noteNoPlane => 'Dieses Objekt ist nicht eben';
+
+  @override
+  String get keywordXaxis => 'X-Achse';
+
+  @override
+  String get keywordYaxis => 'Y-Achse';
+
+  @override
+  String get keywordZaxis => 'Z-Achse';
+
+  @override
+  String get keywordFree => 'Frei';
+
+  @override
+  String get keywordView => 'Ansicht';
+
+  @override
+  String get keywordPolar => 'Polar';
 }

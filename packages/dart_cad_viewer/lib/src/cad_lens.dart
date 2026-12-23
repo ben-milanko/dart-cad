@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,29 @@ import 'package:cad_model/cad_model.dart';
 
 import 'cad_ghost.dart';
 
+/// A box in space.
+class CadBox {
+  const CadBox(this.low, this.high);
+
+  final CadVec3 low, high;
+
+  CadVec3 get center => (low + high) * 0.5;
+  CadVec3 get size => high - low;
+
+  CadBox operator |(CadBox o) => CadBox(
+    CadVec3(
+      math.min(low.x, o.low.x),
+      math.min(low.y, o.low.y),
+      math.min(low.z, o.low.z),
+    ),
+    CadVec3(
+      math.max(high.x, o.high.x),
+      math.max(high.y, o.high.y),
+      math.max(high.z, o.high.z),
+    ),
+  );
+}
+
 /// How a drawing is seen while it is turned in space: what stands between
 /// the screen and the coordinates of the drawing then, instead of the centre
 /// and scale of the plan. Positions on the screen are from the top left
@@ -13,6 +37,9 @@ import 'cad_ghost.dart';
 abstract interface class CadLens implements Listenable {
   /// Pixels per drawing unit, at the middle of the view.
   double get scale;
+
+  /// Whether what is under this takes the pointer itself.
+  bool get taken;
 
   /// Whether there are parts with faces.
   bool get hasParts;
@@ -31,9 +58,18 @@ abstract interface class CadLens implements Listenable {
   /// Towards the viewer, from the middle of the view.
   CadVec3 get towardsViewer;
 
+  /// What is under [screen] is on the line through the first of these, in
+  /// the direction of the second, which points to the viewer and has length
+  /// 1.
+  (CadVec3, CadVec3) ray(Offset screen);
+
   /// What is seen at [screen], at most [reach] pixels away; with [lines], a
   /// line before the face it is on.
   CadSceneHit? pick(Offset screen, {double reach, bool lines});
+
+  /// The whole face of a part that the face [hit] is a piece of, unless it
+  /// is curved in another way than round.
+  CadSceneFace? faceOf(CadSceneHit hit);
 
   /// The round edge of a part that the line [hit] is a piece of, if it is.
   CadSceneCircle? circleOf(CadSceneHit hit);
@@ -55,6 +91,9 @@ abstract interface class CadLens implements Listenable {
 
   /// The edges of [es] that aren't in the drawing (yet).
   Float32List edgesOfNew(List<CadEntity> es);
+
+  /// The box in space round what [es] show, or null for nothing.
+  CadBox? boxOf(Iterable<CadEntity> es);
 
   /// Shows [ghost] moved by [by], in the style of the view, before
   /// everything in it.

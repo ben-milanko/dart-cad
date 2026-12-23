@@ -130,6 +130,20 @@ Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
   HoleShape(:final outline) => _loop(outline, HoleShape.new),
   FormShape(:final form) => _form(form),
   FoldShape(:final fold) => _fold(fold),
+  StiffenerShape(:final stiffener) => {
+    'position': ShapeSize(
+      stiffener.position,
+      (v) => StiffenerShape(stiffener.copyWith(position: v)),
+    ),
+    'width': ShapeSize(
+      stiffener.width,
+      (v) => StiffenerShape(stiffener.copyWith(width: v)),
+    ),
+    'length': ShapeSize(
+      stiffener.length,
+      (v) => StiffenerShape(stiffener.copyWith(length: v)),
+    ),
+  },
   CutShape(:final cut) => {
     for (final MapEntry(key: name, :value) in cut.solid.numbers.entries)
       name: ShapeSize(

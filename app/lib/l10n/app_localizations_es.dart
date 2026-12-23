@@ -2296,6 +2296,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se encontraron líneas. Pruebe a cambiar la oscuridad del borde.';
 
   @override
+  String get sheetAddStiffener => 'Refuerzo';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Refuerzo $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distancia a lo largo del pliegue';
+
+  @override
+  String get sheetStiffenerLength => 'Longitud de cada lado';
+
+  @override
+  String get ribbonModify3d => 'Modificar en 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Girar sobre una recta';
+
+  @override
   String get namedSizes => 'Medidas con nombre';
 
   @override

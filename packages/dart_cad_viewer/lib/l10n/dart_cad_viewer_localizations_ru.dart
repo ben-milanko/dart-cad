@@ -2073,4 +2073,94 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Между поверхностями $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Перемещение объектов в любом направлении, в том числе вверх и вниз';
+
+  @override
+  String get helpRotate3d =>
+      'Поворот объектов вокруг оси, проходящей через точку';
+
+  @override
+  String get helpRotateAxis =>
+      'Поворот объектов вокруг любой прямой в пространстве';
+
+  @override
+  String get helpScale3d =>
+      'Масштабирование объектов относительно точки в пространстве';
+
+  @override
+  String get helpMirror3d => 'Зеркальное отражение объектов в любой плоскости';
+
+  @override
+  String get helpArray3d =>
+      'Копирование объектов по строкам, столбцам и уровням или вокруг оси';
+
+  @override
+  String get promptAxisThrough => 'Точка на оси';
+
+  @override
+  String get promptAxisCurve => 'Выберите отрезок, круг или дугу';
+
+  @override
+  String get promptAxisDirection => 'Направление оси';
+
+  @override
+  String get promptAngleOrStart => 'Угол поворота или начальная точка';
+
+  @override
+  String get promptPlaneFirst => 'Первая точка плоскости отражения';
+
+  @override
+  String get promptPlaneSecond => 'Вторая точка плоскости отражения';
+
+  @override
+  String get promptPlaneThird => 'Третья точка плоскости отражения';
+
+  @override
+  String get promptPlaneThrough => 'Точка на плоскости';
+
+  @override
+  String get promptPlaneFacing => 'Точка, к которой обращена плоскость';
+
+  @override
+  String get promptPlaneObject =>
+      'Выберите круг, дугу, плоскую полилинию или грань';
+
+  @override
+  String get promptArrayType => 'Тип массива';
+
+  @override
+  String get promptArrayLevels => 'Число уровней <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Расстояние между уровнями';
+
+  @override
+  String get promptArrayTurn => 'Поворачивать копии?';
+
+  @override
+  String get noteNoAxis => 'У этого объекта нет оси';
+
+  @override
+  String get noteNoPlane => 'Этот объект не плоский';
+
+  @override
+  String get keywordXaxis => 'Ось X';
+
+  @override
+  String get keywordYaxis => 'Ось Y';
+
+  @override
+  String get keywordZaxis => 'Ось Z';
+
+  @override
+  String get keywordFree => 'Свободно';
+
+  @override
+  String get keywordView => 'Вид';
+
+  @override
+  String get keywordPolar => 'Круговой';
 }

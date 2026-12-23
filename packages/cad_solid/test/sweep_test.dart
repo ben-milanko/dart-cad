@@ -246,21 +246,25 @@ void main() {
       bad(
         outlinePath([v(0, 0), v(9, 0, 1), v(9, 9)]) +
             linePath(const [CadVec3(9, 9), CadVec3(9, 20)]),
-        'An arc of the path has to run on smoothly from what is next to it.',
+        'A curve in the path has to run on smoothly from what is next to it.',
       );
-      bad(const [
-        (
-          curve: EllipseCurve(
-            CadVec3.zero,
-            CadVec3(1, 0, 0),
-            CadVec3(0, 1, 0),
-            9,
-            5,
+      bad(
+        const [
+          (
+            curve: EllipseCurve(
+              CadVec3.zero,
+              CadVec3(1, 0, 0),
+              CadVec3(0, 1, 0),
+              9,
+              5,
+            ),
+            from: 0,
+            to: 1,
           ),
-          from: 0,
-          to: 1,
-        ),
-      ], 'A path can only have straight lines and arcs of circles.');
+        ],
+        'A path can only have straight lines, arcs of circles, free curves '
+        'and helixes.',
+      );
     });
   });
 }
