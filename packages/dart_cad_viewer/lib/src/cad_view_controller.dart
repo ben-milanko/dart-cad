@@ -23,6 +23,7 @@ import 'cad_scan_compare.dart';
 import 'cad_scans.dart' show surfaceOf;
 import 'sums.dart';
 import 'view_dimensions.dart';
+import 'view_keeper.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -340,7 +341,15 @@ class CadViewController extends ChangeNotifier {
     _session
       ..followPoint = _followPoint
       ..addListener(_edited);
+    if (editable) _keeper = ViewKeeper.of(_session, _followPoint);
   }
+
+  ViewKeeper? _keeper;
+
+  /// Done when the 2D views of 3D parts show those as they are. Large ones
+  /// are drawn again in the background, so wait for it before writing or
+  /// plotting the drawing.
+  Future<void> get viewsDrawn => _keeper?.done ?? Future.value();
 
   /// Where a point of a part is after a change of it.
   static CadVec3? _followPoint(CadBlock was, CadBlock now, CadVec3 p) {
