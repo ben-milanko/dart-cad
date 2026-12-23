@@ -2207,4 +2207,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Auf Standard zurücksetzen';
+
+  @override
+  String get namedSizes => 'Benannte Maße';
+
+  @override
+  String get namedSizesHint =>
+      'Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.';
+
+  @override
+  String get namedSizesFormula => 'Maß oder Formel';
+
+  @override
+  String get namedSizesValue => 'Wert';
 }

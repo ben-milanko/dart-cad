@@ -607,5 +607,9 @@
   "ribbonNewGroup": "Bagian baru",
   "ribbonShowTab": "Tampilkan tab ini",
   "ribbonHideTab": "Sembunyikan tab ini",
-  "ribbonReset": "Kembalikan ke standar"
+  "ribbonReset": "Kembalikan ke standar",
+  "namedSizes": "Ukuran bernama",
+  "namedSizesHint": "Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.",
+  "namedSizesFormula": "Ukuran atau rumus",
+  "namedSizesValue": "Nilai"
 }
