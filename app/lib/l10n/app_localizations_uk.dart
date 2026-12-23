@@ -2409,4 +2409,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get historyShow => 'Показати';
+
+  @override
+  String get scanAdd => 'Додати 3D-скан';
+
+  @override
+  String get scanFileType => '3D-скани';
+
+  @override
+  String get ribbonScans => '3D-скани';
 }

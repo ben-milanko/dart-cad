@@ -661,5 +661,8 @@
   "historyNoMatch": "Eşleşen parça veya adım yok.",
   "historyEditPart": "Parçayı düzenle",
   "historyHide": "Gizle",
-  "historyShow": "Göster"
+  "historyShow": "Göster",
+  "scanAdd": "3B tarama ekle",
+  "scanFileType": "3B taramalar",
+  "ribbonScans": "3B taramalar"
 }

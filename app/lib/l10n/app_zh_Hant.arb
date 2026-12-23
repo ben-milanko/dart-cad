@@ -661,5 +661,8 @@
   "historyNoMatch": "沒有相符的零件或步驟。",
   "historyEditPart": "編輯零件",
   "historyHide": "隱藏",
-  "historyShow": "顯示"
+  "historyShow": "顯示",
+  "scanAdd": "加入 3D 掃描",
+  "scanFileType": "3D 掃描",
+  "ribbonScans": "3D 掃描"
 }

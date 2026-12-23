@@ -2322,4 +2322,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get historyShow => '표시';
+
+  @override
+  String get scanAdd => '3D 스캔 추가';
+
+  @override
+  String get scanFileType => '3D 스캔';
+
+  @override
+  String get ribbonScans => '3D 스캔';
 }

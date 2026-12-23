@@ -661,5 +661,8 @@
   "historyNoMatch": "ไม่มีชิ้นงานหรือขั้นตอนที่ตรงกัน",
   "historyEditPart": "แก้ไขชิ้นงาน",
   "historyHide": "ซ่อน",
-  "historyShow": "แสดง"
+  "historyShow": "แสดง",
+  "scanAdd": "เพิ่มสแกน 3 มิติ",
+  "scanFileType": "สแกน 3 มิติ",
+  "ribbonScans": "สแกน 3 มิติ"
 }

@@ -661,5 +661,8 @@
   "historyNoMatch": "一致する部品や手順はありません。",
   "historyEditPart": "部品を編集",
   "historyHide": "非表示",
-  "historyShow": "表示"
+  "historyShow": "表示",
+  "scanAdd": "3Dスキャンを追加",
+  "scanFileType": "3Dスキャン",
+  "ribbonScans": "3Dスキャン"
 }

@@ -661,5 +661,8 @@
   "historyNoMatch": "No part or step matches.",
   "historyEditPart": "Edit part",
   "historyHide": "Hide",
-  "historyShow": "Show"
+  "historyShow": "Show",
+  "scanAdd": "Add a 3D scan",
+  "scanFileType": "3D scans",
+  "ribbonScans": "3D scans"
 }

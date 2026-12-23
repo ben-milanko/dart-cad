@@ -206,6 +206,9 @@ final _all = <AppTool>[
     alias: 'PTD',
     label: (l) => l.paperTitle,
   ),
+  AppTool('SCANATTACH', CadGlyph.scan, label: (l) => l.scanAdd),
+  const AppTool('SCANALIGN', CadGlyph.scanAlign),
+  const AppTool('SCANSLICE', CadGlyph.scanSlice),
   AppTool('_fonts', CadGlyph.fonts, label: (l) => l.addShxFonts),
 
   // Layers and selection.

@@ -2320,4 +2320,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get historyShow => '表示';
+
+  @override
+  String get scanAdd => '3Dスキャンを追加';
+
+  @override
+  String get scanFileType => '3Dスキャン';
+
+  @override
+  String get ribbonScans => '3Dスキャン';
 }

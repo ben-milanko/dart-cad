@@ -661,5 +661,8 @@
   "historyNoMatch": "Nenhuma peça ou etapa corresponde.",
   "historyEditPart": "Editar peça",
   "historyHide": "Ocultar",
-  "historyShow": "Mostrar"
+  "historyShow": "Mostrar",
+  "scanAdd": "Adicionar digitalização 3D",
+  "scanFileType": "Digitalizações 3D",
+  "ribbonScans": "Digitalizações 3D"
 }

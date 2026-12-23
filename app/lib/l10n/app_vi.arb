@@ -661,5 +661,8 @@
   "historyNoMatch": "Không có chi tiết hoặc bước nào khớp.",
   "historyEditPart": "Sửa chi tiết",
   "historyHide": "Ẩn",
-  "historyShow": "Hiện"
+  "historyShow": "Hiện",
+  "scanAdd": "Thêm bản quét 3D",
+  "scanFileType": "Bản quét 3D",
+  "ribbonScans": "Bản quét 3D"
 }

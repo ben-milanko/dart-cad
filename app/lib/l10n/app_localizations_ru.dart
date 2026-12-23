@@ -2407,4 +2407,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyShow => 'Показать';
+
+  @override
+  String get scanAdd => 'Добавить 3D-скан';
+
+  @override
+  String get scanFileType => '3D-сканы';
+
+  @override
+  String get ribbonScans => '3D-сканы';
 }

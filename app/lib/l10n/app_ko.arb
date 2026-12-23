@@ -661,5 +661,8 @@
   "historyNoMatch": "일치하는 부품이나 단계가 없습니다.",
   "historyEditPart": "부품 편집",
   "historyHide": "숨기기",
-  "historyShow": "표시"
+  "historyShow": "표시",
+  "scanAdd": "3D 스캔 추가",
+  "scanFileType": "3D 스캔",
+  "ribbonScans": "3D 스캔"
 }
