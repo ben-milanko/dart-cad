@@ -155,7 +155,8 @@ void main() {
     );
     // Lines alone would be a mess of them.
     final wires = r.render(down, 200, 200, style: CadViewStyle.wireframe);
-    expect(covered(wires), closeTo(101 * 101, 400));
+    // The points at its edges stick out by up to a pixel.
+    expect(covered(wires), inInclusiveRange(100 * 100, 103 * 103));
   });
 
   test('covers what is behind it, and is covered', () {
