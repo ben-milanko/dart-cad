@@ -242,11 +242,17 @@ class PartSource {
   CadBlock? block(
     String name, {
     CadEntityProps props = const CadEntityProps(),
+    CadVec3 basePoint = CadVec3.zero,
   }) {
     final m = mesh();
     return m == null
         ? null
-        : CadBlock(name, entities: meshFaces(m, props), source: encode());
+        : CadBlock(
+            name,
+            basePoint: basePoint,
+            entities: meshFaces(m, props),
+            source: encode(),
+          );
   }
 }
 
@@ -337,7 +343,7 @@ changePart(
   for (final (old, s) in parts) {
     if (s.id != changed.id) continue;
     final props = old.entities.firstOrNull?.props ?? const CadEntityProps();
-    final own = changed.block(old.name, props: props);
+    final own = changed.block(old.name, props: props, basePoint: old.basePoint);
     if (own != null) {
       put(changed, PartRebuild(own));
     } else if (build(old, changed) case final made?) {

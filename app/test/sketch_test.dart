@@ -915,7 +915,7 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Edit sketch'));
+    await t.tap(find.text('Edit sketch').first);
     await t.pumpAndSettle();
     final m = t.widget<SketchPage>(find.byType(SketchPage)).model;
     final top = m.sketch.point(m.sketch.frame[2]).y;

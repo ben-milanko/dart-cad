@@ -68,6 +68,10 @@ abstract class CadCommand {
   /// True while the command is collecting a selection (clicks select).
   bool get selecting => false;
 
+  /// Whether [e] is a kind of object this works on. Others can't be picked
+  /// or highlighted, so that they aren't in the way.
+  bool canPick(CadEntity e) => true;
+
   /// True when the next input is free text (TEXT contents).
   bool get acceptsText => false;
 
@@ -207,6 +211,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'REV' || 'REVOLVE' => RevolveCommand(c),
       'SWEEP' => SweepCommand(c),
       'LOFT' => LoftCommand(c),
+      'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
+      'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
+      'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -294,6 +301,9 @@ const commandHelp = <(String, String, String)>[
   ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
   ('SWEEP', '', 'Make a solid by taking an outline along a path'),
   ('LOFT', '', 'Make a solid between outlines above each other'),
+  ('UNION', 'UNI', 'Join solids into one'),
+  ('SUBTRACT', 'SU', 'Cut solids away from others'),
+  ('INTERSECT', 'IN', 'Keep only what solids have in common'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
