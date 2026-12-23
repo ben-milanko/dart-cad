@@ -197,13 +197,18 @@ nanoCAD.
 
 - Drag (`3DMOVE`) slides a part along the face it is taken by.
 - Fit (`3DALIGN`) brings two parts together: click a face, hole or edge on the
-  part to move, then where it goes on another. Further fits of the same part
-  keep the ones before. Flip turns it round, and Distance between holds it off.
-  Fits aren't kept once the panel closes or another part is fitted.
+  part to move, then where it goes on another.
+- Fits stay in the drawing. Moving a part takes what is fitted to it along, and
+  so does changing its shape. The list under Fits shows them: click one to
+  flip it or set the distance between the two, or remove it.
+- Fixed in place keeps the selected parts where they are when others are fitted
+  to them or moved.
 - Move, turn and copy the selected parts by typed amounts.
 - Check for clashes (`INTERFERE`) lists the parts that overlap by more than
   0.1 mm. Parts that only touch don't count.
 - Parts list counts parts of the same shape, and copies the table as text.
+
+Fits are saved in DXF, not in DGN. PURGE keeps them.
 
 ## Sheet metal
 

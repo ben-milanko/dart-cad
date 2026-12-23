@@ -143,21 +143,40 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
                         : l.assemblyFitSecond(_name(fitting)),
                   ),
                 },
-                if (_m.mode == AssemblyMode.fit) ...[
-                  if (_m.refused)
-                    _text(l.assemblyRefused, color: theme.colorScheme.error),
-                  if (_m.canAdjust) ...[
-                    PanelNumber(
-                      l.assemblyDistance,
-                      _m.distance,
-                      (v) => _m.distance = v,
-                    ),
-                    _buttons([
-                      OutlinedButton(
-                        onPressed: _m.flip,
-                        child: Text(l.assemblyFlip),
+                if (_m.refused)
+                  _text(l.assemblyRefused, color: theme.colorScheme.error),
+                if (_m.fits.isNotEmpty) ...[
+                  PanelHeader(l.assemblyFits),
+                  for (final f in _m.fits) ...[
+                    ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      selected: f.mate.id == _m.current?.mate.id,
+                      contentPadding: const EdgeInsetsDirectional.only(
+                        start: 16,
+                        end: 4,
                       ),
-                    ]),
+                      title: Text('${_name(f.a)} + ${_name(f.b)}'),
+                      onTap: () => _m.current = f,
+                      trailing: IconButton(
+                        tooltip: l.assemblyRemoveFit,
+                        icon: const Icon(Icons.link_off, size: 16),
+                        onPressed: () => _m.removeFit(f),
+                      ),
+                    ),
+                    if (f.mate.id == _m.current?.mate.id) ...[
+                      PanelNumber(
+                        l.assemblyDistance,
+                        _m.distance,
+                        (v) => _m.distance = v,
+                      ),
+                      _buttons([
+                        OutlinedButton(
+                          onPressed: _m.flip,
+                          child: Text(l.assemblyFlip),
+                        ),
+                      ]),
+                    ],
                   ],
                 ],
                 PanelHeader(l.assemblyCheck),
@@ -197,6 +216,14 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
                   some
                       ? l.assemblySelected(chosen.length)
                       : l.assemblyNoneSelected,
+                ),
+                CheckboxListTile(
+                  dense: true,
+                  visualDensity: VisualDensity.compact,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(l.assemblyFixed),
+                  value: _m.fixed,
+                  onChanged: some ? (v) => _m.fixed = v! : null,
                 ),
                 _vector(l.assemblyMove, _by, (v) => setState(() => _by = v)),
                 _buttons([

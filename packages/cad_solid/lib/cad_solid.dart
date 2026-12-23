@@ -9,6 +9,7 @@ export 'src/blend.dart' show chamferEdges, filletEdges;
 export 'src/boolean.dart';
 export 'src/clash.dart';
 export 'src/curve.dart';
+export 'src/drawing_assembly.dart';
 export 'src/drawing_view.dart';
 export 'src/flat_pattern.dart';
 export 'src/fold_profile.dart';
