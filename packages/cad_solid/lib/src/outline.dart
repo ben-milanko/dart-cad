@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'profile.dart';
@@ -33,15 +34,34 @@ class OutlineArc {
 }
 
 /// The outlines cleaned, checked and oriented: [outer] counter-clockwise,
-/// [holes] clockwise, no arc over half a turn.
+/// [holes] clockwise, no arc over half a turn and curves in [splineSides].
 List<Loop> checkedOutlines(Loop outer, List<Loop> holes) {
   final loops = <Loop>[];
   var extent = 0.0;
   for (final (i, raw) in [outer, ...holes].indexed) {
-    if (raw.any((v) => !v.x.isFinite || !v.y.isFinite || !v.bulge.isFinite)) {
+    if (raw.any(
+      (v) =>
+          !v.x.isFinite ||
+          !v.y.isFinite ||
+          !v.bulge.isFinite ||
+          v is SplineVertex &&
+              v.curve.poles.any((p) => !p.x.isFinite || !p.y.isFinite),
+    )) {
       throw const SolidException('An outline has a point that is no number.');
     }
-    var loop = cleanLoop(raw);
+    var loop = cleanLoop([
+      for (final v in raw)
+        if (v is SplineVertex) ...splineSides(v.curve) else v,
+    ]);
+    for (final (i, v) in loop.indexed) {
+      final to = loop[(i + 1) % loop.length];
+      if (v is SplineVertex &&
+          (v.curve.end - CadVec3(to.x, to.y)).length > 1e-6 * v.curve.length) {
+        throw const SolidException(
+          'A curve in the outline has a gap after it.',
+        );
+      }
+    }
     final area = loop.length < 2 ? 0.0 : loopArea(loop);
     var size = 0.0;
     for (final v in loop) {
@@ -106,6 +126,18 @@ Loop halfTurns(Loop loop) => [
       }(),
 ];
 
+/// The edge along [curve] once [place] has put it in space, from corner to
+/// corner.
+SolidEdge splineEdge(
+  BSpline curve,
+  CadVec3 Function(CadVec3) place,
+  SolidVertex from,
+  SolidVertex to,
+) {
+  final c = curve.map(place).between(from.point, to.point);
+  return SolidEdge(SplineCurve(c), c.from, c.to, from, to);
+}
+
 /// The surface an outline segment sweeps, and whether its normal points into
 /// the solid. The outline has distances from the [axes]' Z axis as x and
 /// heights along it as y. [middle] is the direction of the middle of the face.
@@ -117,6 +149,15 @@ Loop halfTurns(Loop loop) => [
 ) {
   Frame3 at(double h) =>
       Frame3(axes.at(0, 0, h), middle, axes.z.cross(middle), axes.z);
+  if (a is SplineVertex) {
+    return (
+      TurnedSurface(
+        Frame3(axes.origin, middle, axes.z.cross(middle), axes.z),
+        a.curve,
+      ),
+      false,
+    );
+  }
   if (a.bulge != 0) {
     final arc = OutlineArc(a, b);
     final r = arc.radius, c = arc.center;
@@ -158,6 +199,9 @@ SolidEdge outlineEdge(
   SolidVertex from,
   SolidVertex to,
 ) {
+  if (a is SplineVertex) {
+    return splineEdge(a.curve, (p) => frame.at(p.x, p.y, height), from, to);
+  }
   if (a.bulge == 0) return SolidEdge.line(from, to);
   final arc = OutlineArc(a, b), x = arc.direction(0);
   final y = CadVec3(-x.y, x.x) * a.bulge.sign;

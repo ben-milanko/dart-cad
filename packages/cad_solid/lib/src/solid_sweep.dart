@@ -119,7 +119,7 @@ Solid sweepInPieces(
             )),
           );
         }
-      case EllipseCurve() || CrossingCurve():
+      case EllipseCurve() || CrossingCurve() || SplineCurve():
         throw const SolidException(
           'A path can only have straight lines and arcs of circles.',
         );
@@ -279,6 +279,9 @@ class _Cut {
     SolidVertex from,
     SolidVertex to,
   ) {
+    if (a is SplineVertex) {
+      return splineEdge(a.curve, (p) => place(p.x, p.y), from, to);
+    }
     if (a.bulge == 0) return SolidEdge.line(from, to);
     final arc = OutlineArc(a, b), c = arc.center, r = arc.radius;
     final d = arc.direction(0), sign = arc.sweep.sign;
@@ -396,14 +399,10 @@ class _Piece {
         for (final v in flattenLoop(loop, tolerance: double.infinity)) {
           if (radius + (first.at(v.x, v.y) - start).dot(r) <= near) throw wide;
         }
-        turned = [
-          for (final v in loop)
-            CadPolylineVertex(
-              (first.at(v.x, v.y) - c!).dot(r),
-              (first.at(v.x, v.y) - c).dot(k),
-              bulge: v.bulge,
-            ),
-        ];
+        turned = mapLoop(loop, (v) {
+          final p = first.at(v.x, v.y) - c!;
+          return CadVec3(p.dot(r), p.dot(k));
+        });
       }
       final low = from.corners[l], high = to.corners[l];
       final rails = [
@@ -431,11 +430,14 @@ class _Piece {
                 Frame3(c!, away(path.from), k.cross(away(path.from)), k),
                 away((path.from + path.to) / 2),
                 // Seen from the axis the outline runs the other way round.
-                CadPolylineVertex(
-                  turned[j].x,
-                  turned[j].y,
-                  bulge: loop[i].bulge,
-                ),
+                switch (turned[i]) {
+                  SplineVertex(:final curve) => SplineVertex(curve.reversed),
+                  _ => CadPolylineVertex(
+                    turned[j].x,
+                    turned[j].y,
+                    bulge: loop[i].bulge,
+                  ),
+                },
                 turned[i],
               );
         out.add(
@@ -463,6 +465,12 @@ class _Piece {
 
   (Surface, bool) _straight(CadPolylineVertex a, CadPolylineVertex b) {
     final z = startDirection;
+    if (a is SplineVertex) {
+      return (
+        ExtrudedSurface(Frame3(start, first.x, first.y, z), a.curve),
+        false,
+      );
+    }
     if (a.bulge == 0) {
       final x = first.moveVector(CadVec3(b.x - a.x, b.y - a.y).normalized());
       return (

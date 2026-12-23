@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'cad_icons.dart';
 import 'part_widgets.dart';
 import 'shortcuts.dart';
 import 'sketch_model.dart';
@@ -79,18 +80,18 @@ class _SketchPageState extends State<SketchPage> {
     _focus.requestFocus();
   }
 
-  static List<(SketchTool, IconData, String)> _tools(
+  static List<(SketchTool, CadGlyph, String)> _tools(
     AppLocalizations l,
     DartCadViewerLocalizations cad,
   ) => [
-    (SketchTool.select, Icons.near_me_outlined, l.toolSelect),
-    (SketchTool.line, Icons.show_chart, cad.commandLine),
-    (SketchTool.rectangle, Icons.rectangle_outlined, cad.commandRectangle),
-    (SketchTool.circle, Icons.circle_outlined, cad.commandCircle),
-    (SketchTool.arc, Icons.architecture, cad.commandArc),
-    (SketchTool.fillet, Icons.rounded_corner, cad.commandFillet),
-    (SketchTool.trim, Icons.content_cut, cad.commandTrim),
-    (SketchTool.dimension, Icons.straighten, cad.commandDimension),
+    (SketchTool.select, CadGlyph.select, l.toolSelect),
+    (SketchTool.line, CadGlyph.line, cad.commandLine),
+    (SketchTool.rectangle, CadGlyph.rectangle, cad.commandRectangle),
+    (SketchTool.circle, CadGlyph.circle, cad.commandCircle),
+    (SketchTool.arc, CadGlyph.arc, cad.commandArc),
+    (SketchTool.fillet, CadGlyph.fillet, cad.commandFillet),
+    (SketchTool.trim, CadGlyph.trim, cad.commandTrim),
+    (SketchTool.dimension, CadGlyph.dimension, cad.commandDimension),
   ];
 
   /// What a right-click offers: what can hold between what is selected, or
@@ -102,7 +103,11 @@ class _SketchPageState extends State<SketchPage> {
       if (_m.selected.isNotEmpty) ...[
         for (final rule in SketchRule.values)
           if (!rule.isDimension && _m.canConstrain(rule))
-            CadMenuItem(_ruleName(rule), () => _m.constrain(rule)),
+            CadMenuItem(
+              _ruleName(rule),
+              () => _m.constrain(rule),
+              leading: CadIcon(_ruleGlyph(rule)),
+            ),
         if (curves.isNotEmpty)
           CadMenuItem(
             l.sketchConstruction,
@@ -117,8 +122,8 @@ class _SketchPageState extends State<SketchPage> {
           icon: Icons.delete_outline,
         ),
       ] else
-        for (final (tool, icon, label) in _tools(l, cadL10n(context)))
-          CadMenuItem(label, () => _tool(tool), icon: icon),
+        for (final (tool, glyph, label) in _tools(l, cadL10n(context)))
+          CadMenuItem(label, () => _tool(tool), leading: CadIcon(glyph)),
       const CadMenuDivider(),
       CadMenuItem(
         l.undo,
@@ -196,7 +201,7 @@ class _SketchPageState extends State<SketchPage> {
             alignment: AlignmentDirectional.topStart,
             child: FloatingBar(
               children: [
-                for (final (tool, icon, label) in _tools(l, cad))
+                for (final (tool, glyph, label) in _tools(l, cad))
                   IconButton(
                     tooltip: label,
                     style: _m.tool == tool
@@ -207,7 +212,7 @@ class _SketchPageState extends State<SketchPage> {
                           )
                         : null,
                     isSelected: _m.tool == tool,
-                    icon: Icon(icon),
+                    icon: CadIcon(glyph),
                     onPressed: () => _tool(tool),
                   ),
                 IconButton(
@@ -317,6 +322,27 @@ class _SketchPageState extends State<SketchPage> {
     );
   }
 
+  static CadGlyph _ruleGlyph(SketchRule rule) => switch (rule) {
+    SketchRule.coincident => CadGlyph.coincident,
+    SketchRule.horizontal => CadGlyph.horizontal,
+    SketchRule.vertical => CadGlyph.vertical,
+    SketchRule.parallel => CadGlyph.parallel,
+    SketchRule.perpendicular => CadGlyph.perpendicular,
+    SketchRule.collinear => CadGlyph.collinear,
+    SketchRule.tangent => CadGlyph.tangent,
+    SketchRule.equal => CadGlyph.equal,
+    SketchRule.symmetric => CadGlyph.symmetric,
+    SketchRule.concentric => CadGlyph.concentric,
+    SketchRule.midpoint => CadGlyph.midpoint,
+    SketchRule.fixed => CadGlyph.fixed,
+    SketchRule.radius => CadGlyph.dimRadius,
+    SketchRule.diameter => CadGlyph.dimDiameter,
+    SketchRule.angle => CadGlyph.dimAngular,
+    SketchRule.distance ||
+    SketchRule.distanceX ||
+    SketchRule.distanceY => CadGlyph.dimension,
+  };
+
   String _ruleName(SketchRule rule) {
     final l = appL10n(context);
     final cad = cadL10n(context);
@@ -395,11 +421,10 @@ class _SketchPageState extends State<SketchPage> {
                     children: [
                       for (final rule in SketchRule.values)
                         if (!rule.isDimension && _m.canConstrain(rule))
-                          OutlinedButton(
+                          OutlinedButton.icon(
                             onPressed: () => _m.constrain(rule),
-                            child: Text(
-                              '${sketchGlyph(rule)}  ${_ruleName(rule)}',
-                            ),
+                            icon: CadIcon(_ruleGlyph(rule)),
+                            label: Text(_ruleName(rule)),
                           ),
                       if (curves.isNotEmpty)
                         FilterChip(
@@ -422,7 +447,7 @@ class _SketchPageState extends State<SketchPage> {
               key: ValueKey('constraint ${c.id}'),
               dense: true,
               selected: _m.selected.contains(c.id),
-              leading: Text(sketchGlyph(c.rule)),
+              leading: CadIcon(_ruleGlyph(c.rule)),
               title: Text(_ruleName(c.rule)),
               trailing: IconButton(
                 tooltip: l.sheetDeleteForm,
