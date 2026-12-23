@@ -247,6 +247,14 @@ final _all = <AppTool>[
   ),
   AppTool('_dark', CadGlyph.darkBackground, label: (l) => l.darkBackground),
   AppTool('_panel', CadGlyph.sidePanel, label: (l) => l.propertiesAndLayers),
+  AppTool('_properties', CadGlyph.properties, label: (l) => l.propertiesTab),
+  AppTool('_layers', CadGlyph.layerPanel, label: (l) => l.layersTab),
+  AppTool(
+    '_commandLine',
+    CadGlyph.commandLine,
+    label: (l) => l.commandLinePanel,
+  ),
+  AppTool('_resetPanels', CadGlyph.resetPanels, label: (l) => l.dockReset),
 
   // Seen from, and drawn as.
   AppTool('3DORBIT', CadGlyph.orbit, alias: '3DO', label: (l) => l.view3d),

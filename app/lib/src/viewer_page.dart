@@ -31,7 +31,10 @@ import 'assembly_panel.dart';
 import 'command_line.dart';
 import 'command_sheet.dart';
 import 'command_menu.dart';
+import 'corner_bar.dart';
 import 'dim_style_dialog.dart';
+import 'dock.dart';
+import 'dock_layout.dart';
 import 'document_tab.dart';
 import 'drawing_menu.dart';
 import 'info_dialog.dart';
@@ -41,6 +44,7 @@ import 'open_session.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
+import 'preferences.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'ribbon.dart';
@@ -155,11 +159,8 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// A PDF is being made.
   bool _makingPdf = false;
-  bool _showLayers = true;
   bool _dragging = false;
 
-  /// Side panel tab: 0 properties, 1 layers.
-  int _panelTab = 0;
   final _saver = SafeSaver();
   final _fonts = ShxFonts();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
@@ -175,9 +176,32 @@ class _ViewerPageState extends State<ViewerPage> {
   late final void Function() _removeUnloadGuard;
   bool _confirming = false;
 
+  late final Preferences _preferences;
+  late final SharedAids _aids;
+
+  /// Where the panels around the drawing are.
+  late final DockLayout _dock;
+
   @override
   void initState() {
     super.initState();
+    _preferences = Preferences.of(context);
+    _aids = SharedAids(_preferences);
+    _dock = DockLayout(
+      preferences: _preferences,
+      defaults: const {
+        DockSide.start: [
+          ['history'],
+          ['assembly'],
+        ],
+        DockSide.end: [
+          ['properties', 'layers'],
+        ],
+        DockSide.bottom: [
+          ['command'],
+        ],
+      },
+    );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
     _adding = true;
@@ -205,6 +229,8 @@ class _ViewerPageState extends State<ViewerPage> {
       ..dispose();
     _strip.dispose();
     _canvasFocus.dispose();
+    _aids.dispose();
+    _dock.dispose();
     _pageFocus.dispose();
     super.dispose();
   }
@@ -222,6 +248,7 @@ class _ViewerPageState extends State<ViewerPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     if (tab?.controller != null) _lastDrawing = tab;
+    _aids.controller = tab?.controller;
     setState(() {});
     if (tab != null && tab.read != null && !tab.reading) _read(tab);
     _remember();
@@ -604,11 +631,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// A controller for [d] speaking the UI language.
   CadViewController _controllerFor(CadDrawing d) =>
-      CadViewController(
-          d,
-          darkBackground: _lastDrawing?.controller?.darkBackground ?? true,
-          strings: cadL10n(context),
-        )
+      CadViewController(d, strings: cadL10n(context))
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
           for (final t in SheetTool.values) t.command: () => _sheetTool(t),
@@ -669,8 +692,7 @@ class _ViewerPageState extends State<ViewerPage> {
             name: _editAttributes,
           for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
         })
-        ..showLineweights = _lastDrawing?.controller?.showLineweights ?? true
-        ..copyAidsFrom(_lastDrawing?.controller);
+        ..aids = _aids.saved;
 
   /// What is only done in the plan: picking points, measuring, finding text,
   /// and anything on a sheet or in a block.
@@ -683,7 +705,11 @@ class _ViewerPageState extends State<ViewerPage> {
     final c = _controller;
     if (c == null || _scene != null || _needsPlan(c)) return _scene;
     final tab = _tab!;
-    final scene = tab.lastScene ??= CadSceneController(c);
+    final scene = tab.lastScene ??= CadSceneController(c)
+      ..style =
+          _preferences.getEnum(_styleKey, CadViewStyle.values) ??
+          CadViewStyle.shadedWithEdges
+      ..perspective = _preferences.get(_perspectiveKey) ?? false;
     scene.lookAsPlan();
     if (c.command == null) c.tool = c.defaultTool;
     setState(() {
@@ -710,6 +736,9 @@ class _ViewerPageState extends State<ViewerPage> {
     _turnPlan()?.fit(CadSceneController.southWest, true);
   }
 
+  /// How a 3D view was drawn last, for the next one.
+  static const _styleKey = 'viewStyle', _perspectiveKey = 'viewPerspective';
+
   /// Turns the plan if need be, changes how it is seen, and gives way to the
   /// plan again when that shows the same.
   void _changeView(void Function(CadSceneController scene) change) {
@@ -722,6 +751,11 @@ class _ViewerPageState extends State<ViewerPage> {
     // Turned away from the top, parts are shaded unless told otherwise.
     if (fromPlan && !scene.isPlan && !scene.perspective) scene.style = style;
     _backIfPlan();
+    if (_scene == scene) {
+      _preferences
+        ..setEnum(_styleKey, scene.style)
+        ..set(_perspectiveKey, scene.perspective);
+    }
     _focusCanvas();
   }
 
@@ -1257,9 +1291,9 @@ class _ViewerPageState extends State<ViewerPage> {
   /// field: a list or a button in a panel keeps the focus once it is used.
   KeyEventResult _onPageKey(FocusNode node, KeyEvent e) {
     final keys = HardwareKeyboard.instance;
-    final line = _tab?.commandLine.currentState;
     if (e is! KeyDownEvent ||
-        line == null ||
+        _controller == null ||
+        _compact ||
         _canvasFocus.hasPrimaryFocus ||
         keys.isControlPressed ||
         keys.isMetaPressed ||
@@ -1269,7 +1303,7 @@ class _ViewerPageState extends State<ViewerPage> {
       return KeyEventResult.ignored;
     }
     _focusCanvas();
-    line.handleKey(e);
+    _type(e);
     return KeyEventResult.handled;
   }
 
@@ -1678,10 +1712,73 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
-  void _showProperties() => setState(() {
-    _showLayers = true;
-    _panelTab = 0;
-  });
+  void _showProperties() => _dock.show('properties');
+
+  /// The panels there are for [tab]. A drawing on a small screen has none.
+  List<DockPanel> _panelsOf(DocumentTab tab) {
+    final c = tab.controller;
+    if (c == null) return const [];
+    return [
+      DockPanel(
+        id: 'properties',
+        title: _l.propertiesTab,
+        builder: (_) => PropertiesPanel(key: ObjectKey(c), controller: c),
+      ),
+      DockPanel(
+        id: 'layers',
+        title: _l.layersTab,
+        builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
+      ),
+      if (tab.assembly case final assembly?)
+        DockPanel(
+          id: 'assembly',
+          title: _l.assembly,
+          onClose: _closeAssembly,
+          builder: (_) => AssemblyPanel(model: assembly),
+        ),
+      DockPanel(
+        id: 'command',
+        title: _l.commandLinePanel,
+        builder: (_) => CommandLine(
+          key: tab.commandLine,
+          controller: c,
+          onDone: _focusCanvas,
+          onHistory: _toggleHistory,
+        ),
+      ),
+    ];
+  }
+
+  /// F2: room for more of the history, or as little as at first again.
+  void _toggleHistory() {
+    final g = _dock.groupOf('command');
+    final side = g == null ? null : _dock.sideOf(g);
+    if (side == null || side.vertical) return;
+    final strip = _dock.strip(side);
+    strip.size = strip.size == null ? 220 : null;
+    _dock.changed();
+  }
+
+  /// What is typed goes to the command line, which opens for it when it is
+  /// closed or behind another panel.
+  bool _type(KeyEvent e) {
+    final tab = _tab;
+    if (tab == null) return false;
+    final line = tab.commandLine.currentState;
+    if (line != null) return line.handleKey(e);
+    if (e.logicalKey != LogicalKeyboardKey.f2 &&
+        (e.character ?? '').trim().isEmpty) {
+      return false;
+    }
+    final code = e.character?.codeUnitAt(0) ?? 0x21;
+    if (code < 0x20 || code == 0x7f) return false;
+    _dock.show('command');
+    if (e.logicalKey == LogicalKeyboardKey.f2) return true;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => tab.commandLine.currentState?.handleKey(e),
+    );
+    return true;
+  }
 
   Future<void> _pick() async {
     const extensions = ['dwg', 'dxf', 'dgn', 'pdf'];
@@ -1810,6 +1907,7 @@ class _ViewerPageState extends State<ViewerPage> {
     if (path != null) widget.recents.add(path);
     if (tab == _tab) {
       if (tab.controller != null) _lastDrawing = tab;
+      _aids.controller = tab.controller;
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
@@ -2037,10 +2135,21 @@ class _ViewerPageState extends State<ViewerPage> {
   void _toggleLayers(bool compact) {
     if (compact) {
       _scaffold.currentState?.openEndDrawer();
-    } else {
-      setState(() => _showLayers = !_showLayers);
+      return;
     }
+    final any = _sidePanels.any((id) => _dock.isShown(id, _sidePanels));
+    _sidePanels.forEach(any ? _dock.close : _dock.show);
   }
+
+  /// What the button for panels shows and hides together, the first in front.
+  static const _sidePanels = {'layers', 'properties'};
+
+  ToolAction _panelAction(String id) => ToolAction(
+    () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
+    on: _dock.isOpen(id),
+  );
+
+  bool get _compact => MediaQuery.sizeOf(context).width < _compactWidth;
 
   void _info() {
     final c = _controller;
@@ -2053,10 +2162,9 @@ class _ViewerPageState extends State<ViewerPage> {
     final c = tab?.controller;
     final loading =
         tab?.loading ?? (tab?.isPlaceholder ?? false ? tab!.title : null);
-    final width = MediaQuery.sizeOf(context).width;
-    final compact = width < _compactWidth;
+    final compact = _compact;
+    final panels = compact || tab == null ? null : _panelsOf(tab);
     final theme = Theme.of(context);
-    final sizes = CadDensity.of(context);
     final l = appL10n(context);
     // Prompts and history follow the UI language (CadView does the same;
     // set here too so siblings built first, like the command line, see it).
@@ -2065,12 +2173,12 @@ class _ViewerPageState extends State<ViewerPage> {
     // Typing goes to the command line.
     bool Function(KeyEvent)? keys;
     if (!compact) {
-      keys = (e) => _tab?.commandLine.currentState?.handleKey(e) ?? false;
+      keys = _type;
     }
 
     Widget body = Stack(
       children: [
-        Row(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
@@ -2123,9 +2231,8 @@ class _ViewerPageState extends State<ViewerPage> {
                                   child: Column(
                                     children: [
                                       Expanded(
-                                        child: AssemblyBeside(
-                                          model: _assembly,
-                                          onClose: _closeAssembly,
+                                        child: _around(
+                                          panels: panels,
                                           view: RepaintBoundary(
                                             key: _canvas,
                                             child: Stack(
@@ -2180,10 +2287,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                                     ),
                                                   ),
                                                 ),
-                                                PositionedDirectional(
-                                                  top: 8,
-                                                  start: 8,
-                                                  end: 8,
+                                                Positioned.fill(
                                                   child: ListenableBuilder(
                                                     listenable: c,
                                                     builder: (context, _) =>
@@ -2195,10 +2299,10 @@ class _ViewerPageState extends State<ViewerPage> {
                                                                 c.command !=
                                                                     null
                                                         ? const SizedBox.shrink()
-                                                        : Align(
-                                                            alignment:
-                                                                AlignmentDirectional
-                                                                    .topStart,
+                                                        : CornerBar(
+                                                            preferenceKey:
+                                                                'viewBar',
+                                                            movable: !compact,
                                                             child: ViewBar(
                                                               scene: _scene,
                                                               onChange:
@@ -2228,9 +2332,23 @@ class _ViewerPageState extends State<ViewerPage> {
                                                         controller: c,
                                                         onClosed: _focusCanvas,
                                                       ),
-                                                      _ToolHint(
-                                                        controller: c,
-                                                        showCommand: compact,
+                                                      ListenableBuilder(
+                                                        listenable: _dock,
+                                                        builder: (context, _) =>
+                                                            _ToolHint(
+                                                              controller: c,
+                                                              showCommand:
+                                                                  panels ==
+                                                                      null ||
+                                                                  !_dock.isShown(
+                                                                    'command',
+                                                                    {
+                                                                      for (final p
+                                                                          in panels)
+                                                                        p.id,
+                                                                    },
+                                                                  ),
+                                                            ),
                                                       ),
                                                     ],
                                                   ),
@@ -2248,15 +2366,6 @@ class _ViewerPageState extends State<ViewerPage> {
                                           ),
                                         ),
                                       ),
-                                      if (!compact) ...[
-                                        const Divider(height: 1),
-                                        CommandLine(
-                                          key: tab.commandLine,
-                                          controller: c,
-                                          onDone: _focusCanvas,
-                                        ),
-                                        _StatusBar(controller: c),
-                                      ],
                                     ],
                                   ),
                                 ),
@@ -2266,55 +2375,7 @@ class _ViewerPageState extends State<ViewerPage> {
                 ],
               ),
             ),
-            if (c != null && !compact && _showLayers) ...[
-              const VerticalDivider(width: 1),
-              SizedBox(
-                width: sizes.dense ? 260 : 300,
-                child: Material(
-                  color: theme.colorScheme.surfaceContainerLow,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.all(sizes.dense ? 4 : 8),
-                        child: SegmentedButton<int>(
-                          showSelectedIcon: false,
-                          style: sizes.dense
-                              ? null
-                              : const ButtonStyle(
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                          segments: [
-                            ButtonSegment(
-                              value: 0,
-                              label: Text(
-                                l.propertiesTab,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            ButtonSegment(
-                              value: 1,
-                              label: Text(
-                                l.layersTab,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                          selected: {_panelTab},
-                          onSelectionChanged: (s) =>
-                              setState(() => _panelTab = s.first),
-                        ),
-                      ),
-                      Expanded(
-                        child: _panelTab == 0
-                            ? PropertiesPanel(key: ObjectKey(c), controller: c)
-                            : CadLayerList(key: ObjectKey(c), controller: c),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            if (c != null && !compact) _StatusBar(controller: c),
           ],
         ),
         if (_error != null)
@@ -2409,7 +2470,7 @@ class _ViewerPageState extends State<ViewerPage> {
             controller: c,
             actions: () => _ribbonActions(c),
             beforeRun: _focusCanvas,
-            listen: _scene,
+            listen: Listenable.merge([_scene, _dock]),
           ),
         Expanded(key: const ValueKey('page'), child: body),
       ],
@@ -2644,6 +2705,27 @@ class _ViewerPageState extends State<ViewerPage> {
       ),
   ];
 
+  /// [view] with [panels] around it. Without them, on a small screen, only
+  /// the one for putting parts together shows, below it.
+  Widget _around({required List<DockPanel>? panels, required Widget view}) {
+    if (panels == null) {
+      return AssemblyBeside(
+        model: _assembly,
+        onClose: _closeAssembly,
+        view: view,
+      );
+    }
+    final dense = CadDensity.of(context).dense;
+    // A line of history over the one to type in.
+    final text = MediaQuery.textScalerOf(context);
+    return DockArea(
+      layout: _dock,
+      panels: panels,
+      barHeight: dense ? 33 + text.scale(11) * 1.3 : 42 + text.scale(12) * 1.4,
+      child: view,
+    );
+  }
+
   Widget _threeDButton() => MenuAnchor(
     menuChildren: [
       MenuItemButton(
@@ -2751,7 +2833,14 @@ class _ViewerPageState extends State<ViewerPage> {
         () => c.darkBackground = !c.darkBackground,
         on: c.darkBackground,
       ),
-      '_panel': ToolAction(() => _toggleLayers(false), on: _showLayers),
+      '_panel': ToolAction(
+        () => _toggleLayers(false),
+        on: _sidePanels.any((id) => _dock.isShown(id, _sidePanels)),
+      ),
+      '_properties': _panelAction('properties'),
+      '_layers': _panelAction('layers'),
+      '_commandLine': _panelAction('command'),
+      '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),
       'PLAN': ToolAction(_closeScene, enabled: scene != null),
       'TOP': from(CadSceneController.top),
@@ -2786,13 +2875,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _DisplayMenu(controller: c),
     ],
     _InfoButton(controller: c, onPressed: _info),
-    IconButton(
-      tooltip: _l.propertiesAndLayers,
-      icon: const Icon(Icons.view_sidebar_outlined),
-      selectedIcon: const Icon(Icons.view_sidebar),
-      isSelected: _showLayers,
-      onPressed: () => _toggleLayers(false),
-    ),
+    DockMenuButton(layout: _dock, panels: _panelsOf(_tab!)),
   ];
 
   List<Widget> _compactActions(CadViewController c) => [
@@ -3023,6 +3106,7 @@ class _FileMenu extends StatelessWidget {
           onPressed: onAddFonts,
           child: Text(l.addShxFonts),
         ),
+        const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],
       builder: (context, menu, _) => IconButton(
@@ -3030,6 +3114,41 @@ class _FileMenu extends StatelessWidget {
         icon: const Icon(Icons.folder_open),
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
       ),
+    );
+  }
+}
+
+/// Light or dark, or as the device is.
+class _ThemeMenu extends StatelessWidget {
+  const _ThemeMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final preferences = Preferences.of(context);
+    return ListenableBuilder(
+      listenable: preferences,
+      builder: (context, _) {
+        final now =
+            preferences.getEnum(themeModeKey, ThemeMode.values) ??
+            ThemeMode.system;
+        return SubmenuButton(
+          leadingIcon: const Icon(Icons.brightness_6_outlined, size: 18),
+          menuChildren: [
+            for (final mode in ThemeMode.values)
+              MenuItemButton(
+                leadingIcon: Icon(mode == now ? Icons.check : null, size: 18),
+                onPressed: () => preferences.setEnum(themeModeKey, mode),
+                child: Text(switch (mode) {
+                  ThemeMode.system => l.languageSystem,
+                  ThemeMode.light => l.themeLight,
+                  ThemeMode.dark => l.themeDark,
+                }),
+              ),
+          ],
+          child: Text(l.theme),
+        );
+      },
     );
   }
 }

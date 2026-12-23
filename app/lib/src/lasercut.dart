@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'preferences.dart';
 
 /// Asks how many of [parts] to cut from what, and saves a DXF for each
 /// thickness, named after the [drawing]. [leftOut] solids can't be cut.
@@ -55,7 +56,7 @@ class _CutFile {
 }
 
 /// What was typed last, by thickness, for the next file.
-final _materials = <String, String>{};
+const _materialsKey = 'lasercutMaterials';
 
 class _LasercutDialog extends StatefulWidget {
   const _LasercutDialog({
@@ -73,6 +74,12 @@ class _LasercutDialog extends StatefulWidget {
 }
 
 class _LasercutDialogState extends State<_LasercutDialog> {
+  late final _preferences = Preferences.of(context);
+  late final _materials = {
+    if (_preferences.getJson(_materialsKey) case final Map<Object?, Object?> m)
+      for (final MapEntry(:key, :value) in m.entries)
+        if (value is String) '$key': value,
+  };
   late final List<_CutFile> _files = () {
     final groups = <(String, String), List<LasercutPart>>{};
     for (final p in widget.parts) {
@@ -96,6 +103,7 @@ class _LasercutDialogState extends State<_LasercutDialog> {
     for (final f in files) {
       _materials[lasercutThickness(f.thickness)] = f.material;
     }
+    _preferences.setJson(_materialsKey, _materials);
     // The same sheet after all, now that the materials are known.
     final merged = <String, _CutFile>{};
     for (final f in files) {
