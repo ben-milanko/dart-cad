@@ -56,11 +56,12 @@ TriMesh meshSolid(
 
   // Two curves close together can cross once they are cut into straight
   // steps. Finer steps separate them.
+  final laid = <SolidFace, _FlatFace>{};
   for (var round = 0; round < 5; round++) {
     final tangled = <SolidEdge>{};
     for (final f in solid.faces) {
       if (f.uses.every((u) => cuts[u.edge]!.length == 2)) continue;
-      final flat = _FlatFace(f, rings(f), points, tolerance, angle);
+      final flat = laid[f] = _FlatFace(f, rings(f), points, tolerance, angle);
       if (flat.tangled) {
         tangled.addAll([
           for (final u in f.uses)
@@ -69,6 +70,7 @@ TriMesh meshSolid(
       }
     }
     if (tangled.isEmpty) break;
+    laid.clear();
     for (final e in tangled) {
       fineness[e] = (fineness[e] ?? 0) + 1;
       cut(e);
@@ -76,7 +78,9 @@ TriMesh meshSolid(
   }
 
   for (final (i, f) in solid.faces.indexed) {
-    final flat = _FlatFace(f, rings(f), points, tolerance, angle)..fill();
+    final flat =
+        laid.remove(f) ?? _FlatFace(f, rings(f), points, tolerance, angle);
+    flat.fill();
     final names = [...flat.names, for (final p in flat.added) add(p)];
     for (final t in flat.triangles) {
       final (a, b, c) = (names[t[0]], names[t[1]], names[t[2]]);
@@ -141,19 +145,11 @@ List<double> edgeStops(
   }
   final out = <double>[];
   if (c is SplineCurve) {
-    // Each stretch by itself, so that none is stepped over.
-    final stops = [
-      e.from,
-      for (final t in c.spline.stops)
-        if (t > e.from && t < e.to) t,
-      e.to,
-    ];
-    for (var i = 0; i + 1 < stops.length; i++) {
-      final part = c.spline.part(stops[i], stops[i + 1]);
-      if (i > 0) out.add(stops[i]);
-      out.addAll(part.steps(tolerance, angle * 1.2).skip(1));
-    }
-    return out;
+    return c.spline
+        .part(e.from, e.to)
+        .steps(tolerance, angle * 1.2)
+        .skip(1)
+        .toList();
   }
   void split(double a, CadVec3 pa, double b, CadVec3 pb, int depth) {
     final m = (a + b) / 2, pm = c.at(m);
@@ -258,9 +254,13 @@ class _FlatFace {
     };
   }
 
+  /// Where [q] is in the surface's own chart.
+  CadVec3 _chart(CadVec3 q) =>
+      CadVec3(q.x, (face.reversed ? -q.y : q.y) / _squash);
+
   CadVec3 _lift(CadVec3 q) {
     final s = face.surface;
-    final y = (face.reversed ? -q.y : q.y) / _squash;
+    final y = _chart(q).y;
     switch (s) {
       case CylinderSurface():
         return s.fromChart(CadVec3(q.x * s.radius, y));
@@ -274,6 +274,7 @@ class _FlatFace {
 
   bool get tangled {
     if (_rings.isEmpty || loopArea(_rings.first) <= 0) return true;
+    if (_box != null) return false;
     for (var i = 0; i < _rings.length; i++) {
       if (loopsCross(_rings[i])) return true;
       for (var j = i + 1; j < _rings.length; j++) {
@@ -284,6 +285,10 @@ class _FlatFace {
   }
 
   void fill() {
+    if (_fillBox()) {
+      _refine();
+      return;
+    }
     final t = triangulate(_rings.first, _rings.skip(1).toList());
     for (var i = 0; i < t.length; i += 3) {
       _put(triangles.length, [t[i], t[i + 1], t[i + 2]]);
@@ -347,11 +352,7 @@ class _FlatFace {
 
   /// Puts a new point on the side from [a] to [b].
   void _split(int a, int b, CadVec3 q) {
-    final n = _pts.length;
-    _pts.add(q);
-    final p = _lift(q);
-    _solid.add(p);
-    added.add(p);
+    final n = _add(q);
     final t = _sides[a * _k + b]!, u = _sides[b * _k + a]!;
     final c = _third(t, a, b), d = _third(u, a, b);
     _sides
@@ -366,16 +367,143 @@ class _FlatFace {
 
   /// Puts a new point inside triangle [t].
   void _insert(int t, CadVec3 q) {
-    final n = _pts.length;
-    _pts.add(q);
-    final p = _lift(q);
-    _solid.add(p);
-    added.add(p);
+    final n = _add(q);
     final [a, b, c] = triangles[t];
     _put(t, [a, b, n]);
     _put(triangles.length, [b, c, n]);
     _put(triangles.length, [c, a, n]);
     _settle([a * _k + b, b * _k + c, c * _k + a]);
+  }
+
+  /// Where lines across and along a free surface should be, from its first
+  /// parameters on: those of the finest of a few. Half the [tolerance] each,
+  /// as a diagonal is off by both.
+  late final (List<double>, List<double>)? _lines = () {
+    final s = face.surface;
+    if (s is! SplineSurface) return null;
+    List<double> finest(Iterable<BSpline> lines) =>
+        [for (final l in lines) l.steps(tolerance / 2, angle)]
+            .reduce((a, b) => b.length > a.length ? b : a);
+    return (finest(s.across(4)), finest(s.along(4)));
+  }();
+
+  /// The outline points on each side of a free surface whose outline is a
+  /// whole rectangle in its chart, from the lower left corner on, with the
+  /// corners in both of their sides.
+  late final List<List<int>>? _box = () {
+    if (face.surface is! SplineSurface || _rings.length != 1) return null;
+    final l = _rings.single, n = l.length;
+    final box = CadBounds();
+    for (final p in l) {
+      box.add(p.x, p.y);
+    }
+    final ex = 1e-6 * box.width, ey = 1e-6 * box.height;
+    final start = l.indexWhere(
+      (p) => p.x - box.minX <= ex && p.y - box.minY <= ey,
+    );
+    if (start < 0) return null;
+    // How far along the side, and how far off it.
+    final sides = [
+      (CadPolylineVertex p) => (p.x - box.minX, p.y - box.minY, ex, ey),
+      (CadPolylineVertex p) => (p.y - box.minY, box.maxX - p.x, ey, ex),
+      (CadPolylineVertex p) => (box.maxX - p.x, box.maxY - p.y, ex, ey),
+      (CadPolylineVertex p) => (box.maxY - p.y, p.x - box.minX, ey, ex),
+    ];
+    final out = <List<int>>[];
+    var i = start;
+    for (final (k, side) in sides.indexed) {
+      final long = k.isEven ? box.width : box.height;
+      final own = [i % n];
+      while (true) {
+        final (at, _, e, _) = side(l[i % n]);
+        if (at >= long - e) break;
+        if (++i > start + n) return null;
+        final (next, off, _, far) = side(l[i % n]);
+        if (off > far || next <= at) return null;
+        own.add(i % n);
+      }
+      out.add(own);
+    }
+    return i == start + n ? out : null;
+  }();
+
+  /// Fills a [_box] with a grid, joined to the points of its outline.
+  bool _fillBox() {
+    final sides = _box, lines = _lines, s = face.surface;
+    if (sides == null || lines == null || s is! SplineSurface) return false;
+    final a = _pts[sides[0].first], b = _pts[sides[1].last];
+    List<double> inside(Iterable<double> all, double from, double to) {
+      final row = [...all]..sort();
+      final gap = (to - from) / (row.length + 1) * 0.3;
+      return [
+        for (final v in row)
+          if (v > from + gap && v < to - gap) v,
+      ];
+    }
+
+    final xs = inside(lines.$1.map((u) => (u - s.fromU) * s.paceU), a.x, b.x);
+    final ys = inside(
+      lines.$2.map(
+        (v) => (v - s.fromV) * s.paceV * (face.reversed ? -_squash : _squash),
+      ),
+      a.y,
+      b.y,
+    );
+    if (xs.isEmpty || ys.isEmpty) return false;
+    final first = _pts.length, w = xs.length, h = ys.length;
+    for (final y in ys) {
+      for (final x in xs) {
+        _add(CadVec3(x, y));
+      }
+    }
+    int at(int i, int j) => first + j * w + i;
+    void put(int a, int b, int c) => _put(triangles.length, [a, b, c]);
+    for (var j = 0; j + 1 < h; j++) {
+      for (var i = 0; i + 1 < w; i++) {
+        put(at(i, j), at(i + 1, j), at(i + 1, j + 1));
+        put(at(i, j), at(i + 1, j + 1), at(i, j + 1));
+      }
+    }
+    final inner = [
+      [for (var i = 0; i < w; i++) at(i, 0)],
+      [for (var j = 0; j < h; j++) at(w - 1, j)],
+      [for (var i = w - 1; i >= 0; i--) at(i, h - 1)],
+      [for (var j = h - 1; j >= 0; j--) at(0, j)],
+    ];
+    for (final (k, rim) in sides.indexed) {
+      final row = inner[k];
+      double along(int i) => switch (k) {
+        0 => _pts[i].x,
+        1 => _pts[i].y,
+        2 => -_pts[i].x,
+        _ => -_pts[i].y,
+      };
+      var i = 0, j = 0;
+      while (i + 1 < rim.length || j + 1 < row.length) {
+        final outer =
+            j + 1 == row.length ||
+            i + 1 < rim.length &&
+                along(rim[i]) + along(rim[i + 1]) <=
+                    along(row[j]) + along(row[j + 1]);
+        if (outer) {
+          put(rim[i], rim[i + 1], row[j]);
+          i++;
+        } else {
+          put(rim[i], row[j + 1], row[j]);
+          j++;
+        }
+      }
+    }
+    return true;
+  }
+
+  /// A new point inside the face.
+  int _add(CadVec3 q) {
+    _pts.add(q);
+    final p = _lift(q);
+    _solid.add(p);
+    added.add(p);
+    return _pts.length - 1;
   }
 
   /// How far apart points can be in the chart of a face that curves both
@@ -399,13 +527,10 @@ class _FlatFace {
           curve.length / curve.steps(tolerance, angle).length,
         );
       case SplineSurface():
-        // As fine as the finest of a few lines across and along it.
-        int most(Iterable<BSpline> lines) =>
-            [for (final l in lines) l.steps(tolerance, angle).length]
-                .reduce(math.max);
+        final (u, v) = _lines!;
         return (
-          (s.toU - s.fromU) * s.paceU / most(s.across(4)),
-          (s.toV - s.fromV) * s.paceV / most(s.along(4)),
+          (s.toU - s.fromU) * s.paceU / u.length,
+          (s.toV - s.fromV) * s.paceV / v.length,
         );
       default:
         return null;
@@ -474,10 +599,13 @@ class _FlatFace {
 
   /// Splits sides that cut across the surface too far below it.
   void _refine() {
-    final limit = math.cos(angle * 1.05);
     final s = face.surface;
+    // A diagonal between lines turns with both.
+    final limit = math.cos(angle * (s is SplineSurface ? 1.5 : 1.05));
     final normals = <int, CadVec3>{};
-    CadVec3 normal(int i) => normals[i] ??= s.normal(_solid[i]);
+    CadVec3 normal(int i) => normals[i] ??= s is SplineSurface
+        ? s.normalAt(_chart(_pts[i]))
+        : s.normal(_solid[i]);
     bool coarse(int a, int b) {
       final p = _solid[a], q = _solid[b];
       if (names.length > a && names.length > b && names[a] == names[b]) {
