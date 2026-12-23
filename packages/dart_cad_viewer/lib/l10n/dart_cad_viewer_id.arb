@@ -705,5 +705,12 @@
   "keywordSwIso": "Isometrik barat daya",
   "keywordSeIso": "Isometrik tenggara",
   "keywordNeIso": "Isometrik timur laut",
-  "keywordNwIso": "Isometrik barat laut"
+  "keywordNwIso": "Isometrik barat laut",
+  "promptExtrudeFrom": "Tentukan titik, lalu seberapa jauh ujung lain bergeser ke samping",
+  "promptExtrudeTo": "Tentukan ke mana ujung lain dari titik itu",
+  "promptExtrudePath": "Pilih garis miring atau kurva untuk diikuti",
+  "keywordPath": "Jalur",
+  "keywordSmooth": "Halus",
+  "keywordStraight": "Lurus",
+  "keywordNormal": "Ujung tegak lurus"
 }

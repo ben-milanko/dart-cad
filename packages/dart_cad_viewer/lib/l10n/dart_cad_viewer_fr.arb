@@ -705,5 +705,12 @@
   "keywordSwIso": "Isométrique sud-ouest",
   "keywordSeIso": "Isométrique sud-est",
   "keywordNeIso": "Isométrique nord-est",
-  "keywordNwIso": "Isométrique nord-ouest"
+  "keywordNwIso": "Isométrique nord-ouest",
+  "promptExtrudeFrom": "Spécifiez un point, puis le décalage latéral de l’autre extrémité",
+  "promptExtrudeTo": "Spécifiez où va l’autre extrémité depuis ce point",
+  "promptExtrudePath": "Sélectionnez une ligne inclinée ou une courbe à suivre",
+  "keywordPath": "Trajectoire",
+  "keywordSmooth": "Lisse",
+  "keywordStraight": "Droit",
+  "keywordNormal": "Extrémités perpendiculaires"
 }

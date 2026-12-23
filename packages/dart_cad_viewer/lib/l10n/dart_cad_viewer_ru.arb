@@ -705,5 +705,12 @@
   "keywordSwIso": "ЮЗ изометрия",
   "keywordSeIso": "ЮВ изометрия",
   "keywordNeIso": "СВ изометрия",
-  "keywordNwIso": "СЗ изометрия"
+  "keywordNwIso": "СЗ изометрия",
+  "promptExtrudeFrom": "Укажите точку, затем насколько вбок смещается другой конец",
+  "promptExtrudeTo": "Укажите, куда от этой точки идёт другой конец",
+  "promptExtrudePath": "Выберите наклонный отрезок или кривую, вдоль которой выдавить",
+  "keywordPath": "Траектория",
+  "keywordSmooth": "Плавно",
+  "keywordStraight": "Прямо",
+  "keywordNormal": "Перпендикулярные концы"
 }

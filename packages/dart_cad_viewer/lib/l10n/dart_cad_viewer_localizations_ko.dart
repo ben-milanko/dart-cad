@@ -2346,4 +2346,25 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => '북서 등각투영';
+
+  @override
+  String get promptExtrudeFrom => '점을 지정한 다음 반대쪽 끝이 옆으로 얼마나 가는지 지정';
+
+  @override
+  String get promptExtrudeTo => '그 점에서 반대쪽 끝이 어디로 가는지 지정';
+
+  @override
+  String get promptExtrudePath => '따라갈 기울어진 선 또는 곡선 선택';
+
+  @override
+  String get keywordPath => '경로';
+
+  @override
+  String get keywordSmooth => '부드럽게';
+
+  @override
+  String get keywordStraight => '직선';
+
+  @override
+  String get keywordNormal => '끝을 직각으로';
 }

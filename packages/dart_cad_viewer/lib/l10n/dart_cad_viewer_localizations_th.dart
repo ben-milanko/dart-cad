@@ -2386,4 +2386,26 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
+
+  @override
+  String get promptExtrudeFrom =>
+      'ระบุจุด แล้วระบุว่าปลายอีกด้านเลื่อนไปด้านข้างเท่าใด';
+
+  @override
+  String get promptExtrudeTo => 'ระบุตำแหน่งปลายอีกด้านจากจุดนั้น';
+
+  @override
+  String get promptExtrudePath => 'เลือกเส้นตรงที่ลาดเอียงหรือเส้นโค้งที่จะตาม';
+
+  @override
+  String get keywordPath => 'เส้นทาง';
+
+  @override
+  String get keywordSmooth => 'เรียบ';
+
+  @override
+  String get keywordStraight => 'ตรง';
+
+  @override
+  String get keywordNormal => 'ปลายตั้งฉาก';
 }

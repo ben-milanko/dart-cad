@@ -705,5 +705,12 @@
   "keywordSwIso": "दक्षिण-पश्चिम आइसोमेट्रिक",
   "keywordSeIso": "दक्षिण-पूर्व आइसोमेट्रिक",
   "keywordNeIso": "उत्तर-पूर्व आइसोमेट्रिक",
-  "keywordNwIso": "उत्तर-पश्चिम आइसोमेट्रिक"
+  "keywordNwIso": "उत्तर-पश्चिम आइसोमेट्रिक",
+  "promptExtrudeFrom": "एक बिंदु बताएँ, फिर दूसरा सिरा बगल में कितना खिसकता है",
+  "promptExtrudeTo": "बताएँ कि उस बिंदु से दूसरा सिरा कहाँ जाता है",
+  "promptExtrudePath": "अनुसरण के लिए तिरछी रेखा या वक्र चुनें",
+  "keywordPath": "पथ",
+  "keywordSmooth": "चिकना",
+  "keywordStraight": "सीधा",
+  "keywordNormal": "लंबवत सिरे"
 }
