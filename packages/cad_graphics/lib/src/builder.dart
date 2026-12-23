@@ -84,6 +84,25 @@ CadMatrix viewportMatrix(CadViewport vp) {
       );
 }
 
+/// What each entity of a space drew, to use again for those that still draw
+/// the same.
+class CadKept {
+  /// Takes over from [was] what the entities that [same] accepts drew.
+  CadKept(this._was, this._same);
+
+  CadKept? _was;
+  final bool Function(CadEntity e) _same;
+  final _drawn =
+      Map<
+        CadEntity,
+        ({
+          List<CadPrimitive> out,
+          List<CadPrimitive> behind,
+          Set<String> layers,
+        })
+      >.identity();
+}
+
 /// Builds a [CadDisplayList] for model space or one layout of a drawing.
 class CadDisplayListBuilder {
   CadDisplayListBuilder(
@@ -122,12 +141,16 @@ class CadDisplayListBuilder {
   final Set<String> _frozenHere;
 
   final _out = <CadPrimitive>[];
-  final _layers = <String>{};
+  var _layers = <String>{};
   final _expanding = <String>{};
 
-  /// Builds model space.
-  CadDisplayList buildModel() =>
-      _build(drawing.modelSpace, unitsPerMm: drawing.modelUnitsPerMm);
+  /// Builds model space. With [kept], in a list for [spatial] views, the
+  /// objects it has are the same ones as before, and it gets the rest.
+  CadDisplayList buildModel({CadKept? kept}) => _build(
+    drawing.modelSpace,
+    unitsPerMm: drawing.modelUnitsPerMm,
+    kept: spatial ? kept : null,
+  );
 
   /// Builds the paper space of [layout], with model space drawn through
   /// its viewports but for [except]. [model] is model space as [buildModel]
@@ -174,6 +197,7 @@ class CadDisplayListBuilder {
     CadViewport? except,
     double? unitsPerMm,
     CadBounds? around,
+    CadKept? kept,
   }) {
     _out.clear();
     _behind.clear();
@@ -200,6 +224,15 @@ class CadDisplayListBuilder {
       }
       if (hidden.contains(e)) continue;
       final out0 = _out.length, behind0 = _behind.length;
+      if (kept?._was?._drawn[e] case final was? when kept!._same(e)) {
+        _out.addAll(was.out);
+        _behind.addAll(was.behind);
+        _layers.addAll(was.layers);
+        kept._drawn[e] = was;
+        continue;
+      }
+      final layers = _layers;
+      if (kept != null) _layers = {};
       _entity(e, _root);
       for (var i = out0; i < _out.length; i++) {
         _out[i].source = e;
@@ -209,7 +242,16 @@ class CadDisplayListBuilder {
           ..source = e
           ..behind = true;
       }
+      if (kept != null) {
+        kept._drawn[e] = (
+          out: _out.sublist(out0),
+          behind: _behind.sublist(behind0),
+          layers: _layers,
+        );
+        _layers = layers..addAll(_layers);
+      }
     }
+    kept?._was = null;
     return CadDisplayList(
       _finished(around),
       layers: _layers.toList(),

@@ -65,6 +65,26 @@ class CadSceneItem {
     return (c - r, c + r);
   }
 
+  /// The same in a scene that has it this much further on in its arrays, and
+  /// where it was drawn.
+  CadSceneItem _shifted(int corner, int face, int line, int ring) =>
+      CadSceneItem._(primitive, ofPart)
+        .._corner0 = _corner0 + corner
+        .._corner1 = _corner1 + corner
+        .._face0 = _face0 + face
+        .._face1 = _face1 + face
+        .._line0 = _line0 + line
+        .._line1 = _line1 + line
+        .._ring0 = _ring0 + ring
+        .._ring1 = _ring1 + ring
+        .._minX = _minX
+        .._maxX = _maxX
+        .._minY = _minY
+        .._maxY = _maxY
+        .._minZ = _minZ
+        .._maxZ = _maxZ
+        .._scanMatrix = _scanMatrix;
+
   void _grow(double x, double y, double z) {
     if (x < _minX) _minX = x;
     if (x > _maxX) _maxX = x;
@@ -95,9 +115,10 @@ class CadScene {
     ).buildModel(),
   );
 
-  /// From a display list built with [CadDisplayListBuilder.spatial].
-  factory CadScene.from(CadDisplayList list) =>
-      (_SceneBuilder(list)..add(list.primitives)).build();
+  /// From a display list built with [CadDisplayListBuilder.spatial]. What
+  /// [was] has of the same primitives is copied from there.
+  factory CadScene.from(CadDisplayList list, {CadScene? was}) =>
+      (_SceneBuilder(list, was)..add(list.primitives)).build();
 
   /// What the coordinates below are relative to, so that they stay small
   /// for a drawing far from zero.
@@ -204,15 +225,54 @@ class CadScene {
 }
 
 class _SceneBuilder {
-  _SceneBuilder(CadDisplayList list)
-    : _scene = CadScene._(_originOf(list.primitives), list.layers);
+  _SceneBuilder(CadDisplayList list, CadScene? was)
+    : _scene = CadScene._(_startAt(list.primitives, was), list.layers),
+      _was = was {
+    if (was == null || was.origin != _scene.origin) {
+      _was = null;
+      return;
+    }
+    _corners.room(was.corners.length);
+    _faces.room(was.faces.length);
+    _normals.room(was.normals.length);
+    _lines.room(was.lines.length);
+    _rings.room(was.rings.length);
+    CadEntity? last;
+    for (final (i, item) in was.items.indexed) {
+      final entity = _entityOf(item.primitive);
+      if (entity == null || identical(entity, last)) continue;
+      last = entity;
+      _firstOf[entity] ??= i;
+    }
+  }
+
+  /// What [p] was drawn from. What is inside a clipped reference only knows
+  /// its place.
+  static CadEntity? _entityOf(CadPrimitive p) =>
+      p.source ?? p.place?.path.first;
 
   final CadScene _scene;
-  final _corners = <double>[];
-  final _faces = <int>[];
-  final _normals = <double>[];
-  final _lines = <double>[];
-  final _rings = <int>[];
+
+  /// The scene that what hasn't changed is copied from.
+  CadScene? _was;
+
+  /// The item of [_was] after the last one copied, and the first of each
+  /// entity.
+  int _next = 0;
+  final _firstOf = Map<CadEntity, int>.identity();
+  final _corners = _Numbers<double, Float64List>(Float64List.new);
+  final _faces = _Numbers<int, Int32List>(Int32List.new);
+  final _normals = _Numbers<double, Float32List>(Float32List.new);
+  final _lines = _Numbers<double, Float64List>(Float64List.new);
+  final _rings = _Numbers<int, Int32List>(Int32List.new);
+
+  /// The origin of [was] for as long as that is near.
+  static CadVec3 _startAt(List<CadPrimitive> all, CadScene? was) {
+    final origin = _originOf(all);
+    return was != null && (was.origin - origin).length < 1e6
+        ? was.origin
+        : origin;
+  }
 
   static CadVec3 _originOf(List<CadPrimitive> all) {
     for (final p in all) {
@@ -244,7 +304,13 @@ class _SceneBuilder {
   final _endless = <(CadSceneItem, Float64List)>[];
 
   void add(List<CadPrimitive> all) {
-    for (final p in all) {
+    for (var i = 0; i < all.length; i++) {
+      final copied = _copy(all, i);
+      if (copied > 0) {
+        i += copied - 1;
+        continue;
+      }
+      final p = all[i];
       switch (p) {
         case CadClipGroup():
           _clips.add(p.clip);
@@ -307,6 +373,47 @@ class _SceneBuilder {
         default:
       }
     }
+  }
+
+  /// Adds as many of [all] from [from] on as [_was] has in that order, and
+  /// gives how many those are.
+  int _copy(List<CadPrimitive> all, int from) {
+    final was = _was;
+    if (was == null) return 0;
+    final items = was.items;
+    bool isAt(int at, CadPrimitive p) =>
+        at < items.length &&
+        identical(items[at].primitive, p) &&
+        // The length of an endless line depends on everything else.
+        !(p is CadStroke && p.endlessFrom != null);
+    final p = all[from];
+    var at = _next;
+    if (!isAt(at, p)) {
+      final first = _firstOf[_entityOf(p)];
+      if (first == null || !isAt(first, p)) return 0;
+      at = first;
+    }
+    var n = 1;
+    while (from + n < all.length && isAt(at + n, all[from + n])) {
+      n++;
+    }
+    _next = at + n;
+    final a = items[at], b = items[at + n - 1];
+    final corner = _corners.length ~/ 3 - a._corner0;
+    final face = _faces.length ~/ 3 - a._face0;
+    final line = _lines.length ~/ 6 - a._line0;
+    final ring = _rings.length ~/ 2 - a._ring0;
+    _corners.copy(was.corners, a._corner0 * 3, b._corner1 * 3);
+    _faces.copy(was.faces, a._face0 * 3, b._face1 * 3, plus: corner);
+    _normals.copy(was.normals, a._face0 * 9, b._face1 * 9);
+    _lines.copy(was.lines, a._line0 * 6, b._line1 * 6);
+    _rings.copy(was.rings, a._ring0 * 2, b._ring1 * 2, plus: corner);
+    for (var i = at; i < at + n; i++) {
+      final old = items[i];
+      if (old.primitive is CadTextRun) _scene.texts.add(_scene.items.length);
+      _scene.items.add(old._shifted(corner, face, line, ring));
+    }
+    return n;
   }
 
   CadSceneItem _start(CadPrimitive p, bool ofPart) {
@@ -504,10 +611,50 @@ class _SceneBuilder {
       }
     }
     return _scene
-      ..corners = Float64List.fromList(_corners)
-      ..faces = Int32List.fromList(_faces)
-      ..normals = Float32List.fromList(_normals)
-      ..lines = Float64List.fromList(_lines)
-      ..rings = Int32List.fromList(_rings);
+      ..corners = _corners.list
+      ..faces = _faces.list
+      ..normals = _normals.list
+      ..lines = _lines.list
+      ..rings = _rings.list;
   }
+}
+
+/// A list of numbers of one size, growing without boxing them.
+class _Numbers<T extends num, L extends List<T>> {
+  _Numbers(this._make) : _all = _make(1024);
+
+  final L Function(int length) _make;
+  L _all;
+  int length = 0;
+
+  /// Makes room for [more].
+  void room(int more) {
+    if (length + more <= _all.length) return;
+    final next = _make(math.max(length + more, _all.length * 2));
+    _all = next..setRange(0, length, _all);
+  }
+
+  void add(T x) {
+    if (length == _all.length) room(1);
+    _all[length++] = x;
+  }
+
+  T operator [](int i) => _all[i];
+
+  void addAll(List<T> xs) => copy(xs, 0, xs.length);
+
+  /// Adds those of [from] between [start] and [end], each with [plus].
+  void copy(List<T> from, int start, int end, {int plus = 0}) {
+    final at = length, n = end - start;
+    room(n);
+    _all.setRange(at, at + n, from, start);
+    length += n;
+    if (plus == 0) return;
+    for (var i = at; i < length; i++) {
+      _all[i] = _all[i] + plus as T;
+    }
+  }
+
+  L get list =>
+      length == _all.length ? _all : (_make(length)..setRange(0, length, _all));
 }
