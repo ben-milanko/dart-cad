@@ -908,6 +908,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetMeasureTangent => 'Akhir tekukan';
 
   @override
+  String get sheetMeasureInside => 'Permukaan dalam';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Opsi tepi';
+
+  @override
+  String get sheetAddEdge => 'Tekuk tepi lain';
+
+  @override
   String sheetHole(int number) {
     return 'Lubang $number';
   }

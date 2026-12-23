@@ -904,6 +904,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetMeasureTangent => 'Cuối đoạn uốn';
 
   @override
+  String get sheetMeasureInside => 'Mặt trong';
+
+  @override
+  String get sheetBendOffset => 'Độ dịch';
+
+  @override
+  String get sheetEdgeOptions => 'Tùy chọn cạnh';
+
+  @override
+  String get sheetAddEdge => 'Uốn thêm cạnh khác';
+
+  @override
   String sheetHole(int number) {
     return 'Lỗ $number';
   }
