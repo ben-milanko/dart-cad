@@ -424,5 +424,7 @@
   "workshopSectionName": "Разрез {letters}",
   "workshopIsometric": "Изометрия",
   "workshopBend": "Сгиб",
-  "workshopSheet": "Лист"
+  "workshopSheet": "Лист",
+  "sketchHintTrim": "Щёлкните часть линии, дуги или окружности, которую нужно отрезать.",
+  "viewPerspective": "Перспектива"
 }

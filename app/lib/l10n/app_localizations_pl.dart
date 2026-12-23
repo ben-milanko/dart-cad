@@ -1527,4 +1527,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Arkusz';
+
+  @override
+  String get sketchHintTrim =>
+      'Kliknij fragment linii, łuku lub okręgu do odcięcia.';
+
+  @override
+  String get viewPerspective => 'Perspektywa';
 }

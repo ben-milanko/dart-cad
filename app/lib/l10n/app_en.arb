@@ -1985,5 +1985,13 @@
   "workshopSheet": "Sheet",
   "@workshopSheet": {
     "description": "Title block: which sheet of how many, such as 1 / 1."
+  },
+  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
+  "@sketchHintTrim": {
+    "description": "Hint while trimming curves in a sketch"
+  },
+  "viewPerspective": "Perspective",
+  "@viewPerspective": {
+    "description": "3D view, on or off: what is further away looks smaller."
   }
 }

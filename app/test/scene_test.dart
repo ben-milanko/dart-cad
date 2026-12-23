@@ -1,50 +1,180 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
+const _face = CadFace(
+  CadEntityProps(),
+  corners: [
+    CadVec3(0, 0, 10),
+    CadVec3(100, 0, 10),
+    CadVec3(100, 50, 10),
+    CadVec3(0, 50, 10),
+  ],
+);
+
+final _turned = find.byType(CadSceneView), _plan = find.byType(CadView);
+
+/// Lets the engine finish the pictures of the turned view.
+Future<void> _draw(WidgetTester t) async {
+  for (var i = 0; i < 3; i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await t.pump(const Duration(milliseconds: 200));
+  }
+}
+
+/// Drags by [by] with the middle button and Shift.
+Future<void> _orbit(WidgetTester t, Offset by) async {
+  await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  final mouse = await t.startGesture(
+    t.getCenter(_turned.evaluate().isEmpty ? _plan : _turned),
+    kind: PointerDeviceKind.mouse,
+    buttons: kMiddleMouseButton,
+  );
+  for (var i = 0; i < 10; i++) {
+    await mouse.moveBy(by / 10);
+    await t.pump();
+  }
+  await mouse.up();
+  await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await _draw(t);
+}
+
+CadSceneController _scene(WidgetTester t) =>
+    t.widget<CadSceneView>(_turned).controller;
+
+Future<void> _choose(WidgetTester t, String menu, String item) async {
+  await t.tap(find.text(menu));
+  await settle(t);
+  await t.tap(find.text(item).last);
+  await settle(t);
+  await _draw(t);
+}
+
 void main() {
-  testWidgets('3D view opens, changes, and gives way to the plan', (t) async {
+  testWidgets('the plan turns in space and back with no switch', (t) async {
     final c = await newDrawing(t);
     c.session.change(c.entities, add: [line(0, 0, 100, 50)], label: 'x');
     await settle(t);
-    expect(c.runCommand('3dorbit'), isTrue);
+    c.lookAt(const Offset(40, 30), 3);
     await settle(t);
-    expect(find.byType(CadSceneView), findsOne);
-    expect(find.byType(CadView), findsNothing);
-    final scene = t.widget<CadSceneView>(find.byType(CadSceneView)).controller;
+    await _orbit(t, const Offset(30, -60));
+    expect(_turned, findsOne);
+    // The plan is out of sight once the turned view has a picture.
+    expect(_plan, findsNothing);
+    final scene = _scene(t);
+    expect(scene.camera.pitch, lessThan(1.2));
+    expect(scene.camera.scale, 3);
+    // In the middle, where the drag began, nothing moved.
+    expect(scene.camera.target.x, closeTo(40, 1e-6));
 
-    await t.tap(find.text('Shaded with edges'));
+    // The same drag back ends in the plan, which looks there.
+    await _orbit(t, const Offset(-30, 63));
+    expect(_turned, findsNothing);
+    expect(_plan, findsOne);
+    expect(c.scale, 3);
+    expect(c.center.dx, closeTo(40, 1e-6));
+    expect(c.center.dy, closeTo(30, 1e-6));
+
+    // Without Shift it pans, as ever.
+    final mouse = await t.startGesture(
+      t.getCenter(_plan),
+      kind: PointerDeviceKind.mouse,
+      buttons: kMiddleMouseButton,
+    );
+    await mouse.moveBy(const Offset(30, 0));
+    await mouse.up();
     await settle(t);
-    await t.tap(find.text('Hidden line'));
+    expect(_turned, findsNothing);
+    expect(c.center.dx, closeTo(30, 1e-6));
+  });
+
+  testWidgets('a trackpad turns with Shift', (t) async {
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [line(0, 0, 100, 50)], label: 'x');
     await settle(t);
-    expect(scene.style, CadViewStyle.hidden);
-    await t.tap(find.text('View from'));
+    final at = c.center;
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    final pad = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    await pad.panZoomStart(t.getCenter(_plan));
+    await pad.panZoomUpdate(t.getCenter(_plan), pan: const Offset(0, -40));
+    await t.pump();
+    await pad.panZoomUpdate(t.getCenter(_plan), pan: const Offset(0, -80));
+    await pad.panZoomEnd();
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await _draw(t);
+    expect(_turned, findsOne);
+    expect(_scene(t).camera.pitch, closeTo(1.5708 - 0.8, 1e-3));
+    expect(c.center, at);
+  });
+
+  testWidgets('parts are shaded when turned, and stay so from above', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [_face], label: 'x');
     await settle(t);
-    await t.tap(find.text('Front'));
+    expect(find.text('Wireframe'), findsOne);
+    await _orbit(t, const Offset(0, -60));
+    expect(find.text('Shaded with edges'), findsOne);
+    await _choose(t, 'View from', 'Top');
+    expect(_turned, findsOne);
+    await _choose(t, 'Shaded with edges', 'Wireframe');
+    expect(_turned, findsNothing);
+    // A style can be chosen without turning.
+    await _choose(t, 'Wireframe', 'Hidden line');
+    expect(_scene(t).isPlan, isTrue);
+    expect(_scene(t).style, CadViewStyle.hidden);
+    await _choose(t, 'Hidden line', 'Perspective');
+    expect(_scene(t).perspective, isTrue);
+  });
+
+  testWidgets('views, zooming, commands and the way back', (t) async {
+    t.view
+      ..physicalSize = const Size(1600, 1000)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [line(0, 0, 100, 50)], label: 'x');
     await settle(t);
+    await _choose(t, 'Top', 'Front');
+    final scene = _scene(t);
     expect(scene.camera.pitch, 0);
-    await t.tap(find.byTooltip('Zoom extents (Home)').last);
-    await settle(t);
-
+    expect(find.text('Front'), findsOne);
+    final fitted = scene.camera.scale;
+    await t.tap(find.byTooltip('Zoom in (+)'));
+    await _draw(t);
+    expect(scene.camera.scale, greaterThan(fitted));
+    await t.tap(find.byTooltip('Zoom extents (Home)'));
+    await _draw(t);
+    expect(scene.camera.scale, closeTo(fitted, 1e-9));
     await t.tap(find.text('Back to plan'));
     await settle(t);
-    expect(find.byType(CadView), findsOne);
+    expect(_plan, findsOne);
 
     // Commands that pick points work in plan.
-    c.runCommand('3DO');
-    await settle(t);
-    expect(find.byType(CadSceneView), findsOne);
+    expect(c.runCommand('3DO'), isTrue);
+    await _draw(t);
+    expect(_turned, findsOne);
     c.runCommand('LINE');
     await settle(t);
-    expect(find.byType(CadView), findsOne);
+    expect(_plan, findsOne);
+    expect(c.command, isNotNull);
+    // While one runs, turning would be in its way.
+    await _orbit(t, const Offset(0, -60));
+    expect(_turned, findsNothing);
     expect(c.command, isNotNull);
 
     c.runCommand('ORBIT');
-    await settle(t);
+    await _draw(t);
+    expect(_turned, findsOne);
     c.runCommand('PLAN');
     await settle(t);
-    expect(find.byType(CadView), findsOne);
+    expect(_plan, findsOne);
   });
 }

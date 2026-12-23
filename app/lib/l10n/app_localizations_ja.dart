@@ -1489,4 +1489,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get workshopSheet => 'シート';
+
+  @override
+  String get sketchHintTrim => '線、円弧、または円の切り取る部分をクリックします。';
+
+  @override
+  String get viewPerspective => '透視投影';
 }

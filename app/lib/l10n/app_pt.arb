@@ -424,5 +424,7 @@
   "workshopSectionName": "Corte {letters}",
   "workshopIsometric": "Isométrica",
   "workshopBend": "Dobra",
-  "workshopSheet": "Folha"
+  "workshopSheet": "Folha",
+  "sketchHintTrim": "Clique no trecho de uma linha, um arco ou um círculo que deseja cortar.",
+  "viewPerspective": "Perspetiva"
 }

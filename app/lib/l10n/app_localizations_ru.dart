@@ -1529,4 +1529,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Лист';
+
+  @override
+  String get sketchHintTrim =>
+      'Щёлкните часть линии, дуги или окружности, которую нужно отрезать.';
+
+  @override
+  String get viewPerspective => 'Перспектива';
 }

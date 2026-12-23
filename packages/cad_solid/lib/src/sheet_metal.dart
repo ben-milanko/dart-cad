@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'bend_rule.dart';
 import 'flat_pattern.dart';
+import 'fold_profile.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'profile.dart';
@@ -185,6 +186,7 @@ class SheetFlange {
     this.sketch,
     this.forms = const [],
     this.flanges = const [],
+    this.line,
   });
 
   /// The parent's edge it grows from: edge n runs from vertex n to the next.
@@ -264,6 +266,10 @@ class SheetFlange {
   /// Further flanges on edges 1 to 3.
   final List<SheetFlange> flanges;
 
+  /// The line of the part's [SheetMetalPart.profile] that it comes from,
+  /// which then sets its length and its bend.
+  final int? line;
+
   Map<String, Object?> toJson() => {
     'edge': edge,
     'length': length,
@@ -293,6 +299,7 @@ class SheetFlange {
     'sketch': ?sketch?.toJson(),
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
+    'line': ?line,
   };
 
   static SheetFlange _from(Object? json) {
@@ -336,8 +343,42 @@ class SheetFlange {
       sketch: _sketch(m['sketch']),
       forms: _forms(m['forms']),
       flanges: [for (final f in m['flanges'] as List) _from(f)],
+      line: m['line'] as int?,
     );
   }
+
+  /// This flange as its [line] in the profile has it. The bend gets the
+  /// part's own radius when [radius] is null.
+  SheetFlange shaped({
+    required double length,
+    required double angle,
+    required double? radius,
+    required bool down,
+    required List<SheetFlange> flanges,
+  }) => SheetFlange(
+    edge: edge,
+    length: length,
+    angle: angle,
+    radius: radius,
+    down: down,
+    startInset: startInset,
+    endInset: endInset,
+    measure: FlangeLength.tangent,
+    startMiter: startMiter,
+    endMiter: endMiter,
+    bendStart: bendStart,
+    bendEnd: bendEnd,
+    endCorner: endCorner,
+    relief: relief,
+    allowance: allowance,
+    unbent: unbent,
+    outline: withLength(length).outline,
+    holes: holes,
+    sketch: sketch,
+    forms: forms,
+    flanges: flanges,
+    line: line,
+  );
 
   /// This flange made [length] long. One with an [outline] is stretched: the
   /// half of it further from the bend moves.
@@ -407,6 +448,7 @@ class SheetFlange {
     sketch: sketch ?? this.sketch,
     forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
+    line: line,
   );
 }
 
@@ -447,6 +489,7 @@ class SheetMetalPart {
     this.sketch,
     this.forms = const [],
     this.flanges = const [],
+    this.profile,
   }) : outline = _outline(outline),
        radius = radius ?? thickness {
     if (!(thickness > 0) || !thickness.isFinite) {
@@ -480,6 +523,10 @@ class SheetMetalPart {
   final List<SheetForm> forms;
   final List<SheetFlange> flanges;
 
+  /// The open sketch that the base and some of the flanges are folded from,
+  /// if they are. Change it with [ProfiledPart.withProfile].
+  final FoldProfile? profile;
+
   static Loop _outline(Loop loop) {
     final clean = cleanLoop(loop);
     final area = clean.length < 2 ? 0.0 : loopArea(clean);
@@ -507,6 +554,7 @@ class SheetMetalPart {
     Sketch? sketch,
     List<SheetForm>? forms,
     List<SheetFlange>? flanges,
+    FoldProfile? profile,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
     thickness: thickness ?? this.thickness,
@@ -516,6 +564,7 @@ class SheetMetalPart {
     sketch: sketch ?? this.sketch,
     forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
+    profile: profile ?? this.profile,
   );
 
   /// The flange at [path], which can't be empty.
@@ -860,6 +909,7 @@ class SheetMetalPart {
     'sketch': ?sketch?.toJson(),
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
+    'profile': ?profile?.toJson(),
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -879,6 +929,10 @@ class SheetMetalPart {
         sketch: _sketch(m['sketch']),
         forms: _forms(m['forms']),
         flanges: [for (final f in m['flanges'] as List) SheetFlange._from(f)],
+        profile: switch (m['profile']) {
+          null => null,
+          final p => FoldProfile.fromJson(p),
+        },
       );
     } on TypeError {
       throw const FormatException('The sheet metal part is damaged');
@@ -1456,13 +1510,13 @@ class SheetMetalPart {
               return FoldedBend(
                 from: curve.from,
                 width: b.width,
-                angle: curve.flat ? 0 : b.flange.angle,
+                angle: b.flange.angle,
+                flat: curve.flat,
                 radius: b.radius,
                 allowance: b.allowance,
                 down: b.flange.down,
-                square: [0.0, 0.5, 1.0].every(
-                  (turn) => b.pastStart(turn) == 0 && b.pastEnd(turn) == 0,
-                ),
+                start: b.start,
+                end: b.end,
                 beyond: visit(b.child, curve.end),
               );
             }(),
@@ -1895,10 +1949,12 @@ class FoldedBend {
     required this.from,
     required this.width,
     required this.angle,
+    required this.flat,
     required this.radius,
     required this.allowance,
     required this.down,
-    required this.square,
+    required this.start,
+    required this.end,
     required this.beyond,
   });
 
@@ -1907,17 +1963,20 @@ class FoldedBend {
   final Frame3 from;
   final double width;
 
-  /// Radians; 0 when it is shown flat, and is [allowance] long.
+  /// Radians.
   final double angle;
+
+  /// Whether it is shown unbent, and is [allowance] long.
+  final bool flat;
 
   /// Inside radius.
   final double radius;
   final double allowance;
   final bool down;
 
-  /// Whether both ends are. If not (see [BendEnd]), [width] is only that of
-  /// the side it is on, and the bend differs from it on the way round.
-  final bool square;
+  /// How far past the side it is on the bend is at both ends. As the
+  /// flange's own names go: [end] is at X 0 and [start] at the [width].
+  final BendEnd start, end;
   final FoldedPiece beyond;
 }
 
@@ -2014,12 +2073,14 @@ class _Bend {
 
   /// How far past where it starts the bend is at each end, [turn] (0 to 1)
   /// of the way round.
-  double pastStart(double turn) => _past(flange.bendStart, turn);
-  double pastEnd(double turn) => _past(flange.bendEnd, turn);
+  double pastStart(double turn) => start.at(turn, flange.angle, radius);
+  double pastEnd(double turn) => end.at(turn, flange.angle, radius);
 
-  double _past(BendEnd? end, double turn) => end == null || flange.jog != null
-      ? 0
-      : end.at(turn, flange.angle, radius);
+  BendEnd get start => _end(flange.bendStart);
+  BendEnd get end => _end(flange.bendEnd);
+
+  BendEnd _end(BendEnd? e) =>
+      e == null || flange.jog != null ? const BendEnd() : e;
 
   double reliefDepth(double thickness) =>
       shift + (flange.relief.depth ?? thickness + radius);

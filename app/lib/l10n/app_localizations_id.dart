@@ -1512,4 +1512,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Lembar';
+
+  @override
+  String get sketchHintTrim =>
+      'Klik bagian garis, busur, atau lingkaran yang akan dipotong.';
+
+  @override
+  String get viewPerspective => 'Perspektif';
 }

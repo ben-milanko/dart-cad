@@ -8,7 +8,6 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/widgets.dart';
 
-
 /// A solid part placed in model space.
 class ScenePart {
   ScenePart(this.insert, this.mesh, this.place, this.number, this.design);
