@@ -209,7 +209,6 @@
   "sheetViewFront": "Vorne",
   "sheetViewRight": "Rechts",
   "sheetOpenPart": "Teil öffnen…",
-  "sheetSavePart": "Teil speichern…",
   "sheetPlaceFlat": "Abwicklung in Zeichnung einfügen",
   "sheetExportStl": "Gebogenes Teil exportieren (STL)…",
   "sheetPartFileType": "Blechteile",
@@ -276,7 +275,6 @@
   "solidVolume": "Volumen",
   "solidDelete": "Volumenkörper löschen",
   "solidOpen": "Volumenkörper öffnen…",
-  "solidSave": "Volumenkörper speichern…",
   "solidExportStep": "STEP exportieren…",
   "solidExportStl": "STL exportieren…",
   "solidNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur.",
@@ -510,5 +508,10 @@
   "saveCopies": "Kopien speichern",
   "discardMany": "{count, plural, =1{Ein Dokument hat nicht gespeicherte Änderungen.} other{{count} Dokumente haben nicht gespeicherte Änderungen.}}",
   "showInFolder": "Im Ordner anzeigen",
-  "couldNotShowInFolder": "Die Datei konnte nicht in ihrem Ordner angezeigt werden."
+  "couldNotShowInFolder": "Die Datei konnte nicht in ihrem Ordner angezeigt werden.",
+  "sheetAddBend": "Biegung hinzufügen",
+  "sheetBend": "Biegung {number}",
+  "sheetFromEdge": "Abstand von der Kante",
+  "partFinishTip": "Teil in die Zeichnung übernehmen und zurückgehen",
+  "partSaveFile": "In einer Teiledatei speichern…"
 }

@@ -47,10 +47,14 @@ class PartScaffold extends StatefulWidget {
     this.footer,
     this.onTap,
     this.contextItems,
+    this.keeps = false,
   });
 
   final String title;
   final CadPartController view;
+
+  /// Whether the drawing gets the part on going back.
+  final bool keeps;
 
   /// What went wrong last, shown above the view.
   final String? message;
@@ -228,6 +232,14 @@ class _PartScaffoldState extends State<PartScaffold> {
               ),
             ),
             const SizedBox(width: 8),
+            Tooltip(
+              message: widget.keeps ? l.partFinishTip : '',
+              child: FilledButton(
+                onPressed: () => Navigator.maybePop(context),
+                child: Text(l.sketchFinish),
+              ),
+            ),
+            const SizedBox(width: 12),
           ],
         ),
         body: Column(

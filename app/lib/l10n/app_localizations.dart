@@ -1388,12 +1388,6 @@ abstract class AppLocalizations {
   /// **'Open part…'**
   String get sheetOpenPart;
 
-  /// Sheet metal page menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Save part…'**
-  String get sheetSavePart;
-
   /// Sheet metal page menu, and Undo label in the drawing.
   ///
   /// In en, this message translates to:
@@ -1789,12 +1783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open solids…'**
   String get solidOpen;
-
-  /// Menu item: saves the solids to a file.
-  ///
-  /// In en, this message translates to:
-  /// **'Save solids…'**
-  String get solidSave;
 
   /// Menu item: exports the solids as a STEP file.
   ///
@@ -3199,6 +3187,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not show the file in its folder.'**
   String get couldNotShowInFolder;
+
+  /// Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bend'**
+  String get sheetAddBend;
+
+  /// List entry: a bend across a piece of sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend {number}'**
+  String sheetBend(int number);
+
+  /// Number field: how far the bend line is from the edge it is measured from.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from edge'**
+  String get sheetFromEdge;
+
+  /// Tooltip of the Finish button on the page of a 3D part.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the part in the drawing and go back'**
+  String get partFinishTip;
+
+  /// Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a part file…'**
+  String get partSaveFile;
 }
 
 class _AppLocalizationsDelegate

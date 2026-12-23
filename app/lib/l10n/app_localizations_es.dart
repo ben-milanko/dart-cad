@@ -795,9 +795,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetOpenPart => 'Abrir pieza…';
 
   @override
-  String get sheetSavePart => 'Guardar pieza…';
-
-  @override
   String get sheetPlaceFlat => 'Insertar desarrollo en el dibujo';
 
   @override
@@ -1005,9 +1002,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidOpen => 'Abrir sólidos…';
-
-  @override
-  String get solidSave => 'Guardar sólidos…';
 
   @override
   String get solidExportStep => 'Exportar STEP…';
@@ -1863,4 +1857,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'No se pudo mostrar el archivo en su carpeta.';
+
+  @override
+  String get sheetAddBend => 'Añadir pliegue';
+
+  @override
+  String sheetBend(int number) {
+    return 'Pliegue $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distancia a la arista';
+
+  @override
+  String get partFinishTip => 'Poner la pieza en el dibujo y volver';
+
+  @override
+  String get partSaveFile => 'Guardar en un archivo de pieza…';
 }
