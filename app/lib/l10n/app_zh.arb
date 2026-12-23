@@ -689,5 +689,10 @@
   "viewportsOnLayout": "打开布局以查看其视口。",
   "viewportShowAll": "显示整个模型",
   "viewportWorkInside": "在其中工作",
-  "ribbonViews2d": "二维视图"
+  "ribbonViews2d": "二维视图",
+  "solidSlant": "倾斜",
+  "solidSlantDirection": "倾斜方向",
+  "solidSmooth": "平滑侧面",
+  "solidSquareStart": "底部垂直",
+  "solidSquareEnd": "顶部垂直"
 }

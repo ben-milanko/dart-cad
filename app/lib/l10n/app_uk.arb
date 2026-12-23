@@ -689,5 +689,10 @@
   "viewportsOnLayout": "Відкрийте аркуш, щоб побачити його видові екрани.",
   "viewportShowAll": "Показати всю модель",
   "viewportWorkInside": "Працювати всередині",
-  "ribbonViews2d": "2D-вигляди"
+  "ribbonViews2d": "2D-вигляди",
+  "solidSlant": "Нахил",
+  "solidSlantDirection": "Напрямок нахилу",
+  "solidSmooth": "Плавні сторони",
+  "solidSquareStart": "Перпендикулярно внизу",
+  "solidSquareEnd": "Перпендикулярно вгорі"
 }

@@ -2410,4 +2410,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewportWorkInside => '中で作業';
+
+  @override
+  String get solidSlant => '傾斜';
+
+  @override
+  String get solidSlantDirection => '傾斜の方向';
+
+  @override
+  String get solidSmooth => '滑らかな側面';
+
+  @override
+  String get solidSquareStart => '下端を直角に';
+
+  @override
+  String get solidSquareEnd => '上端を直角に';
 }

@@ -13,10 +13,12 @@ import '../preferences.dart';
 import '../safe_save.dart';
 import '../tools.dart';
 import 'agent_dialogs.dart';
+import 'agent_files.dart';
 import 'agent_server_stub.dart'
     if (dart.library.io) 'agent_server.dart'
     as server;
 import 'agent_tools.dart';
+import 'person_only.dart';
 
 /// A window of the app, as agents use it.
 abstract interface class AgentWindow {
@@ -145,6 +147,7 @@ class AgentAccess extends ChangeNotifier {
       if (!isOn) return await started.stop();
       _server = started;
       SafeSaver.mayReplace = _mayReplace;
+      AgentFiles.install(() => agentActs);
       GestureBinding.instance.pointerRouter.addGlobalRoute(_pointed);
       HardwareKeyboard.instance.addHandler(_typed);
     } catch (e) {
@@ -156,11 +159,13 @@ class AgentAccess extends ChangeNotifier {
   }
 
   Future<void> _stop() async {
+    tools.screen.close();
     final running = _server;
     if (running == null) return;
     _server = null;
     _agentLast = false;
     SafeSaver.mayReplace = null;
+    AgentFiles.remove();
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_pointed);
     HardwareKeyboard.instance.removeHandler(_typed);
     await running.stop();
@@ -205,20 +210,17 @@ class AgentAccess extends ChangeNotifier {
   }
 
   /// What the person is being asked. Agents can't answer it.
-  String? get question => _question;
-  String? _question;
+  String? get question => PersonOnly.question;
 
   /// Asks the person before an agent replaces the file at [path].
   Future<bool> _mayReplace(String path) async {
     if (!agentActs) return true;
     final w = window;
-    if (w == null || _question != null) return false;
-    _question = 'Replace the file $path?';
-    try {
-      return await askToReplace(w.context, path);
-    } finally {
-      _question = null;
-    }
+    if (w == null || question != null) return false;
+    return PersonOnly.ask(
+      'Replace the file $path?',
+      () => askToReplace(w.context, path),
+    );
   }
 
   @override

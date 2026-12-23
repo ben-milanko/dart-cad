@@ -14,7 +14,6 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/solid_model.dart';
 import 'package:dartcad/src/solids_page.dart';
-import 'package:dartcad/src/solids_panel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -356,6 +355,69 @@ void main() {
     });
   });
 
+  testWidgets('what the commands made keeps its sizes in the panel', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1600));
+    SolidFeature last() => PartSource.decode(
+      c.drawing.block((c.entities.last as CadInsert).block)!.source,
+    )!.solids!.single;
+    Future<void> make(List<String> typed, String row) async {
+      for (final text in typed) {
+        expect(c.commandInput(text), isTrue, reason: text);
+      }
+      expect(c.command, isNull, reason: c.history.last);
+      c.select([c.entities.last]);
+      c.runCommand('SOLIDS');
+      await _leave(t);
+      await t.tap(find.text(row).first);
+      await settle(t);
+    }
+
+    await make([
+      ...['CIRCLE', '0,0', '1'],
+      ...['HELIX', '50,50', '10', '8', 'P', '5', '10'],
+      ...['SWEEP', '1,0', '', '60,50'],
+    ], 'Sweep 1');
+    await _enter(t, 'Turns', '1.5');
+    await _enter(t, 'Top radius', '9');
+    await _enter(t, 'Radius', '11');
+    await _enter(t, 'Height', '12');
+    await t.tap(find.text('Left-hand'));
+    await settle(t);
+    final coil = last().coil!;
+    expect((coil.radius, coil.topRadius), (11, 9));
+    expect((coil.height, coil.turns, coil.leftHand), (12, 1.5, true));
+
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    await make([
+      ...['CIRCLE', '200,0', '20'],
+      ...['EXT', '220,0', '', 'D', '0,0', '10,0', '10'],
+    ], 'Extrusion 1');
+    expect(find.text('45'), findsOneWidget);
+    await _enter(t, 'Slant direction', '90');
+    expect(last().lean.y, closeTo(1, 1e-9));
+    await _enter(t, 'Slant', '0');
+    expect(last().lean.length, 0);
+    expect(find.text('Slant direction'), findsNothing);
+
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    await make([
+      ...['CIRCLE', '300,0', '20', 'CIRCLE', '300,0', '10'],
+      ...['LOFT', '320,0', '310,0', '', '30'],
+    ], 'Loft 1');
+    expect(find.text('Square at the top'), findsNothing);
+    for (final label in [
+      'Smooth sides',
+      'Square at the bottom',
+      'Square at the top',
+    ]) {
+      await t.tap(find.text(label));
+      await settle(t);
+    }
+    expect((last().smooth, last().upright), (true, (true, true)));
+  });
+
   test('what is at a point, and where the steps are', () {
     SolidFeature box(double x, double size) => SolidFeature(
       kind: SolidKind.box,
@@ -397,34 +459,6 @@ void main() {
     m.adopt(m.source.copyWith(data: PartSource.solids([box(0, 5)]).data));
     expect(m.selected, isNull);
     expect(m.solids, hasLength(1));
-  });
-
-  testWidgets('a spring made by commands keeps its sizes in the panel', (
-    t,
-  ) async {
-    final c = await newDrawing(t, size: const Size(1400, 1600));
-    for (final typed in [
-      ...['CIRCLE', '0,0', '1'],
-      ...['HELIX', '50,50', '10', '8', 'P', '5', '10'],
-      ...['SWEEP', '1,0', '', '60,50'],
-    ]) {
-      expect(c.commandInput(typed), isTrue, reason: typed);
-    }
-    expect(c.command, isNull, reason: c.history.last);
-    c.select([c.entities.last]);
-    c.runCommand('SOLIDS');
-    await _leave(t);
-    await t.tap(find.text('Sweep 1'));
-    await settle(t);
-    await _enter(t, 'Turns', '1.5');
-    await _enter(t, 'Top radius', '9');
-    await _enter(t, 'Radius', '11');
-    await _enter(t, 'Height', '12');
-    final m = t.widget<SolidsPanel>(find.byType(SolidsPanel)).m;
-    final coil = m.solids.single.coil!;
-    expect((coil.radius, coil.topRadius), (11, 9));
-    expect((coil.height, coil.turns), (12, 1.5));
-    expect(m.solids.single.problem, isNull);
   });
 
   testWidgets('commands, the menu and the page', (t) async {

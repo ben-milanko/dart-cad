@@ -212,6 +212,7 @@ enum CadGlyph {
   workshopDrawing,
   viewBase,
   viewProjected,
+  viewSection,
   flatLines,
   exportStep,
   exportStl,

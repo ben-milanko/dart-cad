@@ -689,5 +689,10 @@
   "viewportsOnLayout": "Buka tata letak untuk melihat viewportnya.",
   "viewportShowAll": "Tampilkan seluruh model",
   "viewportWorkInside": "Bekerja di dalamnya",
-  "ribbonViews2d": "Tampak 2D"
+  "ribbonViews2d": "Tampak 2D",
+  "solidSlant": "Kemiringan",
+  "solidSlantDirection": "Arah kemiringan",
+  "solidSmooth": "Sisi halus",
+  "solidSquareStart": "Tegak lurus di bawah",
+  "solidSquareEnd": "Tegak lurus di atas"
 }
