@@ -479,7 +479,10 @@ class _CadViewState extends State<CadView> {
         _box.value = (start, d.localFocalPoint);
       case CadTool.select:
         final touch = _downKind != PointerDeviceKind.mouse;
-        if (_c.command == null &&
+        // With Shift a drag selects while turned, also from a grip.
+        final boxed = _shift && mousePrimary && _c.lens != null;
+        if (!boxed &&
+            _c.command == null &&
             !_c.placingSelection &&
             _c.beginGripDrag(start)) {
           _drag = _Drag.grip;
