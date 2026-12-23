@@ -770,5 +770,8 @@
   "helpVpalign": "Вирівняти вміст видового екрана за іншим",
   "promptAlignViewportTo": "Видовий екран, за яким вирівняти",
   "promptAlignViewport": "Видовий екран, який вирівняти",
-  "noteViewportsNotInLine": "Ці два вигляди не мають спільного напрямку для вирівнювання."
+  "noteViewportsNotInLine": "Ці два вигляди не мають спільного напрямку для вирівнювання.",
+  "selectLayerObjects": "Вибрати його об’єкти",
+  "zoomToLayer": "Показати шар повністю",
+  "noteNothingOnLayer": "На шарі {layer} тут немає чого показати чи вибрати."
 }

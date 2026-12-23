@@ -770,5 +770,8 @@
   "helpVpalign": "Alinear lo que muestra una ventana gráfica con otra",
   "promptAlignViewportTo": "Ventana gráfica con la que alinear",
   "promptAlignViewport": "Ventana gráfica que se alinea",
-  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas."
+  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas.",
+  "selectLayerObjects": "Seleccionar sus objetos",
+  "zoomToLayer": "Ampliar a la capa",
+  "noteNothingOnLayer": "No hay nada en la capa {layer} que mostrar o seleccionar aquí."
 }

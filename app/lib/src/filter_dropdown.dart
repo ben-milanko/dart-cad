@@ -4,6 +4,8 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cut_text.dart';
+
 /// One thing to pick in a [FilterDropdown].
 class DropdownChoice<T> {
   const DropdownChoice(this.value, this.label, {this.leading});
@@ -323,10 +325,8 @@ class _FilterDropdownState<T> extends State<FilterDropdown<T>> {
               onSubmitted: (_) => _submit(),
             ),
           )
-        : Text(
+        : CutText(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: style?.copyWith(
               color: current == null || !_enabled ? faint : null,
             ),

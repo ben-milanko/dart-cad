@@ -770,5 +770,8 @@
   "helpVpalign": "Alinhar o que uma janela de visualização mostra com outra",
   "promptAlignViewportTo": "Janela de visualização de referência",
   "promptAlignViewport": "Janela de visualização a alinhar",
-  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar."
+  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar.",
+  "selectLayerObjects": "Selecionar seus objetos",
+  "zoomToLayer": "Aplicar zoom à camada",
+  "noteNothingOnLayer": "Não há nada na camada {layer} para mostrar ou selecionar aqui."
 }

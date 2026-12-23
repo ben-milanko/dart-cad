@@ -67,7 +67,6 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     edges: _m.edges(),
   );
   SheetMetalPart? _shownPart;
-  double _shownFold = 1;
 
   /// A file problem, as opposed to the model's own refusals.
   String? _problem;
@@ -87,14 +86,15 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
 
   void _attach() {
     _shownPart = _m.part;
-    _shownFold = _m.fold;
     _m.addListener(_changed);
+    _m.folding.addListener(_folded);
     _view.addListener(_picked);
     _highlight();
   }
 
   void _detach() {
     _m.removeListener(_changed);
+    _m.folding.removeListener(_folded);
     _view.dispose();
   }
 
@@ -105,13 +105,20 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   }
 
   void _changed() {
-    if (_m.part != _shownPart || _m.fold != _shownFold) {
+    if (_m.part != _shownPart) {
       _shownPart = _m.part;
-      _shownFold = _m.fold;
       _view.show(_m.mesh(), edges: _m.edges());
     }
     _highlight();
     setState(() {});
+  }
+
+  void _folded() {
+    _view.show(
+      _m.fold == 1 ? _m.mesh() : _m.foldingMesh.mesh(_m.fold),
+      edges: _m.edges(),
+    );
+    _highlight();
   }
 
   void _highlight() => _view.highlight = _m.outlineOfStep();
@@ -334,9 +341,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       footer: Row(
         children: [
           Text(l.sheetFlat),
-          Expanded(
-            child: Slider(value: _m.fold, onChanged: (v) => _m.fold = v),
-          ),
+          Expanded(child: FoldSlider(_m)),
           Text(l.sheetFolded),
         ],
       ),

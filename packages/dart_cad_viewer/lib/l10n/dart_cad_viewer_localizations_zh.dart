@@ -2565,6 +2565,17 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteViewportsNotInLine => '这两个视图没有可对齐的共同方向。';
+
+  @override
+  String get selectLayerObjects => '选择其中的对象';
+
+  @override
+  String get zoomToLayer => '缩放到图层';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '图层 $layer 上没有可在此显示或选择的内容。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5124,4 +5135,15 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteViewportsNotInLine => '這兩個視圖沒有可對齊的共同方向。';
+
+  @override
+  String get selectLayerObjects => '選取其中的物件';
+
+  @override
+  String get zoomToLayer => '縮放到圖層';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '圖層 $layer 上沒有可在此顯示或選取的內容。';
+  }
 }

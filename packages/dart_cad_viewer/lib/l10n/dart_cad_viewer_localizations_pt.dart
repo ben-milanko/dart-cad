@@ -2732,4 +2732,15 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Estas duas vistas não têm nenhuma direção em comum para alinhar.';
+
+  @override
+  String get selectLayerObjects => 'Selecionar seus objetos';
+
+  @override
+  String get zoomToLayer => 'Aplicar zoom à camada';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Não há nada na camada $layer para mostrar ou selecionar aqui.';
+  }
 }
