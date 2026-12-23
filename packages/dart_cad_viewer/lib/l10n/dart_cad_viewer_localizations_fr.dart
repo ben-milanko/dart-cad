@@ -1983,4 +1983,56 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Impossible de créer le solide : $reason';
   }
+
+  @override
+  String get commandUnion => 'Union';
+
+  @override
+  String get commandSubtract => 'Soustraction';
+
+  @override
+  String get commandIntersect => 'Intersection';
+
+  @override
+  String get helpUnion => 'Réunir des solides en un seul';
+
+  @override
+  String get helpSubtract => 'Retirer des solides à d\'autres';
+
+  @override
+  String get helpIntersect => 'Ne garder que ce que les solides ont en commun';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Choisissez les solides à combiner (Entrée pour terminer)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Choisissez les solides à entailler (Entrée pour terminer)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Choisissez les solides à retirer (Entrée pour terminer)';
+
+  @override
+  String get noteNeedsSolids => 'Pas assez de solides sélectionnés.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Ignorés : $countString. Les pièces de tôlerie, les pièces inversées ou étirées et les autres objets ne peuvent pas être combinés.';
+  }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Tournez un peu la vue : le plan de dessin est vu par la tranche';
+
+  @override
+  String get showAllLayers => 'Afficher tous les calques';
+
+  @override
+  String get hideAllLayers => 'Masquer tous les calques';
 }

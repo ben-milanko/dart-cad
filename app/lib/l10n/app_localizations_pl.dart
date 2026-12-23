@@ -676,6 +676,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
 
   @override
+  String get editNeedsText => 'Najpierw zaznacz tekst.';
+
+  @override
   String get cut => 'Wytnij';
 
   @override
@@ -698,12 +701,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetKFactor => 'Współczynnik K';
 
   @override
-  String get sheetFlanges => 'Zagięcia';
-
-  @override
-  String get sheetPickEdge => 'Kliknij krawędź części, aby dodać zagięcie.';
-
-  @override
   String get sheetAddFlange => 'Dodaj zagięcie';
 
   @override
@@ -714,9 +711,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
     return 'Zagięcie $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Usuń zagięcie';
 
   @override
   String get sheetDirection => 'Kierunek';
@@ -911,9 +905,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetMeasureTangent => 'Koniec gięcia';
 
   @override
-  String get sheetHoles => 'Otwory';
-
-  @override
   String sheetHole(int number) {
     return 'Otwór $number';
   }
@@ -923,9 +914,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Otwór prostokątny';
-
-  @override
-  String get sheetDeleteHole => 'Usuń otwór';
 
   @override
   String get sheetWidth => 'Szerokość';
@@ -1144,9 +1132,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Powiększa część';
-
-  @override
-  String get sheetForms => 'Przetłoczenia i żaluzje';
 
   @override
   String get sheetRoundStamp => 'Okrągłe przetłoczenie';
@@ -1755,6 +1740,71 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Najpierw wybierz rzutnię.';
+
+  @override
+  String get editPart => 'Edytuj część';
+
+  @override
+  String get turnOffLayer => 'Wyłącz';
+
+  @override
+  String get sheetNewPart => 'Nowa część';
+
+  @override
+  String get sheetHistory => 'Historia';
+
+  @override
+  String get sheetExport => 'Eksportuj';
+
+  @override
+  String get sheetClickEdge => 'Kliknij krawędź części.';
+
+  @override
+  String get sheetRename => 'Zmień nazwę';
+
+  @override
+  String get sheetRollBack => 'Cofnij do tego miejsca';
+
+  @override
+  String get sheetShowWhole => 'Pokaż całą część';
+
+  @override
+  String get sheetLeaveOut => 'Wygaś';
+
+  @override
+  String get sheetPutBack => 'Przywróć';
+
+  @override
+  String get sheetFeatureMenu => 'Opcje';
+
+  @override
+  String get sheetOtherStep => 'Nie można tu zmienić';
+
+  @override
+  String get sheetToolbar => 'Pasek narzędzi blach';
+
+  @override
+  String get snapNextPoint => 'Lokalizacja następnego punktu';
+
+  @override
+  String get copyHistory => 'Kopiuj historię';
+
+  @override
+  String get solidFaceAdd => 'Dodaj na ścianie';
+
+  @override
+  String get solidFaceCut => 'Wytnij ze ściany';
+
+  @override
+  String get solidPickFace => 'Kliknij płaską ścianę, aby na niej szkicować.';
+
+  @override
+  String get solidFaceGone =>
+      'Ściana, na której to naszkicowano, już nie istnieje, więc element zostaje na swoim miejscu.';
+
+  @override
+  String get solidSketchHint =>
+      'Narysuj jeden lub więcej zamkniętych konturów.';
 
   @override
   String get closeTab => 'Zamknij kartę';

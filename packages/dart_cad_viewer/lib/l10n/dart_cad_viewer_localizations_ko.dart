@@ -1876,4 +1876,52 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return '솔리드를 만들 수 없습니다: $reason';
   }
+
+  @override
+  String get commandUnion => '합집합';
+
+  @override
+  String get commandSubtract => '차집합';
+
+  @override
+  String get commandIntersect => '교집합';
+
+  @override
+  String get helpUnion => '솔리드를 하나로 합치기';
+
+  @override
+  String get helpSubtract => '다른 솔리드에서 솔리드 빼기';
+
+  @override
+  String get helpIntersect => '솔리드의 공통 부분만 남기기';
+
+  @override
+  String get promptSolidsToCombine => '결합할 솔리드 선택 (끝나면 Enter)';
+
+  @override
+  String get promptSolidsToCutFrom => '잘라낼 대상 솔리드 선택 (끝나면 Enter)';
+
+  @override
+  String get promptSolidsToCutAway => '빼낼 솔리드 선택 (끝나면 Enter)';
+
+  @override
+  String get noteNeedsSolids => '선택한 솔리드가 부족합니다.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '제외됨: $countString. 판금 부품, 대칭되거나 늘어난 부품 및 다른 객체는 결합할 수 없습니다.';
+  }
+
+  @override
+  String get noteSeenFromEdge => '뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다';
+
+  @override
+  String get showAllLayers => '모든 도면층 표시';
+
+  @override
+  String get hideAllLayers => '모든 도면층 숨기기';
 }

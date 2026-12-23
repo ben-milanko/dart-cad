@@ -872,7 +872,7 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Edit sketch'));
+    await t.tap(find.text('Edit sketch').first);
     await t.pumpAndSettle();
     final m = t.widget<SketchPage>(find.byType(SketchPage)).model;
     m
@@ -890,6 +890,66 @@ void main() {
     await t.pumpAndSettle();
     expect(part.part.cutouts, hasLength(1));
     expect(find.byType(SketchPage), findsNothing);
+  });
+
+  testWidgets('a notch in a flange', (t) async {
+    t.view
+      ..physicalSize = const Size(1200, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final part = SheetMetalModel.fromSketch(
+      _rectangle().sketch,
+      CadUnits.millimeters,
+    )..addFlange(const [], 2);
+    expect(part.selected, [0]);
+    final whole = loopArea(part.part.outlineAt([0]));
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: part,
+          name: 'part',
+          onOpen: (_) {},
+          onPlace: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Edit sketch').first);
+    await t.pumpAndSettle();
+    final m = t.widget<SketchPage>(find.byType(SketchPage)).model;
+    final top = m.sketch.point(m.sketch.frame[2]).y;
+    // The flange's outline is there to go on from, over its frame.
+    expect(m.sketch.loops(), hasLength(1));
+    expect(m.sketch.frameLines, isNot(contains(m.hit(50, top, 1))));
+    m
+      ..tool = SketchTool.rectangle
+      ..tap(40, top - 5, 1)
+      ..tap(60, top + 5, 1)
+      ..tool = SketchTool.trim;
+    for (final (x, y) in [
+      (50.0, top),
+      (40.0, top + 3),
+      (60.0, top + 3),
+      (50.0, top + 5),
+    ]) {
+      m.tap(x, y, 1);
+    }
+    m.tool = SketchTool.fillet;
+    m.tap(100, top, 1);
+    await t.tap(find.text('Finish'));
+    await t.pumpAndSettle();
+    expect(find.byType(SketchPage), findsNothing);
+    expect(part.part.flangeAt([0]).outline, isNotNull);
+    expect(
+      loopArea(part.part.outlineAt([0])),
+      inInclusiveRange(whole - 106, whole - 100),
+    );
+    // Its length can still be typed. The notch's floor isn't dimensioned, so
+    // it stays where it is.
+    part.updateSelected((f) => f.withLength(f.length + 10));
+    expect(part.error, isNull);
+    expect(loopArea(part.part.outlineAt([0])), closeTo(whole + 1000 - 300, 6));
   });
 
   testWidgets('a part folded from its side view', (t) async {
@@ -969,16 +1029,22 @@ void main() {
     expect(part.part.profile!.sketch.chain(), hasLength(2));
   });
 
-  testWidgets('an empty sketch says what a part can start from', (t) async {
+  testWidgets('an empty sketch says what can start from it', (t) async {
+    final m = SketchModel(Sketch.empty)..tool = SketchTool.rectangle;
     await t.pumpWidget(
       MaterialApp(
         home: SketchPage(
-          model: SketchModel(Sketch.empty)..tool = SketchTool.rectangle,
+          model: m,
           onFinish: (_) => null,
-          starts: true,
+          startHint: 'Draw a plate',
         ),
       ),
     );
-    expect(find.textContaining('open side view'), findsOneWidget);
+    expect(find.text('Draw a plate'), findsOneWidget);
+    m
+      ..tap(0, 0, 1)
+      ..tap(20, 10, 1);
+    await t.pump();
+    expect(find.text('Draw a plate'), findsNothing);
   });
 }

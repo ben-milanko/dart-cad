@@ -1,3 +1,4 @@
+import 'dart:async' show scheduleMicrotask;
 import 'dart:io' show File, FileSystemEntity, FileSystemException;
 import 'dart:ui' show AppExitResponse;
 
@@ -28,8 +29,10 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'command_line.dart';
+import 'command_menu.dart';
 import 'dim_style_dialog.dart';
 import 'document_tab.dart';
+import 'drawing_menu.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
@@ -43,6 +46,7 @@ import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'sheet_toolbar.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'solid_model.dart';
@@ -149,6 +153,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// A PDF is being made.
   bool _makingPdf = false;
+  final _sheetTools = SheetToolbarChoice();
   bool _showLayers = true;
   bool _dragging = false;
 
@@ -160,6 +165,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Has the focus when no canvas can, for the shortcuts.
   final _pageFocus = FocusNode(debugLabel: 'page', skipTraversal: true);
+  final _drawingMenu = GlobalKey<CadContextMenuState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   CadClipboard? _clipboard;
@@ -199,6 +205,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _strip.dispose();
     _canvasFocus.dispose();
     _pageFocus.dispose();
+    _sheetTools.dispose();
     super.dispose();
   }
 
@@ -291,7 +298,7 @@ class _ViewerPageState extends State<ViewerPage> {
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        return AlertDialog(
+        return CadAlertDialog(
           title: Text(l.discardTitle),
           content: Text(
             dirty.length == 1
@@ -560,7 +567,7 @@ class _ViewerPageState extends State<ViewerPage> {
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        return AlertDialog(
+        return CadAlertDialog(
           title: Text(l.overwriteTitle(name)),
           content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
           actions: [
@@ -603,9 +610,10 @@ class _ViewerPageState extends State<ViewerPage> {
           strings: cadL10n(context),
         )
         ..hostCommands.addAll({
-          for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
+          for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
+          for (final t in SheetTool.values) t.command: () => _sheetTool(t),
           'SKETCH': _sketchNewPart,
-          for (final n in ['LASERCUT', 'LC']) n: _lasercut,
+          'LC': _lasercut,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
@@ -646,10 +654,10 @@ class _ViewerPageState extends State<ViewerPage> {
             if (!keepsParts(d)) ...[
               (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
               (SolidKind.revolution, ['REVOLVE', 'REV']),
+              (SolidKind.union, ['UNION', 'UNI']),
+              (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+              (SolidKind.intersection, ['INTERSECT', 'IN']),
             ],
-            (SolidKind.union, ['UNION', 'UNI']),
-            (SolidKind.subtraction, ['SUBTRACT', 'SU']),
-            (SolidKind.intersection, ['INTERSECT', 'IN']),
           ])
             for (final n in names) n: () => _openSolids(kind),
           for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
@@ -659,6 +667,7 @@ class _ViewerPageState extends State<ViewerPage> {
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
             name: _editAttributes,
+          for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
         })
         ..showLineweights = _lastDrawing?.controller?.showLineweights ?? true
         ..copyAidsFrom(_lastDrawing?.controller);
@@ -666,11 +675,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// What is only done in the plan: picking points, measuring, finding text,
   /// and anything on a sheet or in a block.
   bool _needsPlan(CadViewController c) =>
-      c.command != null ||
-      c.finding ||
-      c.space is! CadModelSpace ||
-      c.tool == CadTool.measure ||
-      c.tool == CadTool.zoomWindow;
+      c.finding || c.space is! CadModelSpace || c.tool == CadTool.measure;
 
   /// Shows model space in space, at first just as the plan does. Null when
   /// something is going on that needs the plan.
@@ -680,15 +685,18 @@ class _ViewerPageState extends State<ViewerPage> {
     final tab = _tab!;
     final scene = tab.lastScene ??= CadSceneController(c);
     scene.lookAsPlan();
-    c.tool = c.defaultTool;
+    if (c.command == null) c.tool = c.defaultTool;
     setState(() {
-      tab
-        ..scene = scene
-        ..sceneReady = false;
+      tab.scene = scene;
     });
     c.addListener(_leaveScene);
     _focusCanvas();
     return scene;
+  }
+
+  /// [scene] has its first picture: from now on the pointer goes through it.
+  void _sceneShown(CadSceneController scene) {
+    if (_scene == scene) scene.drawing.lens = scene;
   }
 
   void _openScene() {
@@ -818,16 +826,20 @@ class _ViewerPageState extends State<ViewerPage> {
     final scene = _scene;
     if (scene == null) return;
     _closeAssembly();
-    scene.drawing.removeListener(_leaveScene);
+    scene.drawing
+      ..removeListener(_leaveScene)
+      ..lens = null;
     setState(() => _tab!.scene = null);
     if (scene.drawing.space is CadModelSpace) scene.showInPlan();
     _focusCanvas();
   }
 
-  void _leaveScene() {
+  /// Gives way to the plan for what needs that, but not for a command that
+  /// is over at once, such as hiding what is selected.
+  void _leaveScene() => scheduleMicrotask(() {
     final c = _controller;
-    if (c != null && _needsPlan(c)) _closeScene();
-  }
+    if (mounted && c != null && _needsPlan(c)) _closeScene();
+  });
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
@@ -850,6 +862,28 @@ class _ViewerPageState extends State<ViewerPage> {
     editAttributesDialog(context, c, block);
   }
 
+  /// Edits the selected text, as a double-click on it does.
+  void _editText() {
+    final c = _controller;
+    if (c == null) return;
+    final text = c.selection
+        .where(
+          (e) => switch (e) {
+            CadText() || CadMText() => true,
+            CadInsert(:final attributes) => attributes.isNotEmpty,
+            _ => false,
+          },
+        )
+        .firstOrNull;
+    if (text == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.editNeedsText)));
+      return;
+    }
+    editEntityDialog(context, c, text);
+  }
+
   /// Works on [part] of the drawing, going on with the model there is when
   /// that is the same.
   void _useSheetMetal(PartSource part) {
@@ -864,9 +898,24 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  /// Opens the page for the selected part, if there is one. With [recognize]
-  /// also for another program's solid that is a sheet metal part.
-  Future<bool> _openPart(CadViewController c, {bool recognize = false}) async {
+  void _doubleTap(CadEntity e) {
+    final c = _controller!;
+    if (partIn(c.drawing, [e]) == null) {
+      editEntityDialog(context, c, e);
+    } else {
+      c.select([e]);
+      _openPart(c);
+    }
+  }
+
+  /// Opens the page for the selected part, if there is one, with [tool].
+  /// With [recognize] also for another program's solid that is a sheet metal
+  /// part.
+  Future<bool> _openPart(
+    CadViewController c, {
+    SheetTool? tool,
+    bool recognize = false,
+  }) async {
     var part = partIn(c.drawing, c.selection);
     try {
       if (part == null && recognize) {
@@ -878,8 +927,8 @@ class _ViewerPageState extends State<ViewerPage> {
       if (part.kind == PartSource.sheetMetalKind) {
         _useSheetMetal(part);
         c.clearSelection();
-        await _showSheetMetal(c);
-      } else if (part.kind == PartSource.solidsKind) {
+        await _showSheetMetal(c, tool);
+      } else if (part.kind == PartSource.solidsKind && tool == null) {
         _useSolids(part);
         await _showSolids(c, null);
       } else {
@@ -896,9 +945,21 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Opens the sheet metal page on the selected part or outline, or on the
   /// part last worked on when nothing is selected.
-  Future<void> _sheetMetal() async {
+  Future<void> _sheetMetal([SheetTool? tool]) async {
     final c = _controller;
-    if (c == null || await _openPart(c, recognize: true) || !mounted) return;
+    if (c == null) return;
+    if (tool == SheetTool.newPart) {
+      tool = null;
+      // One the drawing has is safe there.
+      if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
+        if (!await _confirmDiscard([_tab!])) return;
+        if (!mounted || _controller != c) return;
+      }
+      _part = null;
+      if (partIn(c.drawing, c.selection) != null) c.clearSelection();
+    } else if (await _openPart(c, tool: tool, recognize: true) || !mounted) {
+      return;
+    }
     void needsOutline(String text) => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
@@ -936,7 +997,7 @@ class _ViewerPageState extends State<ViewerPage> {
       // So that coming back without selecting anything resumes this part.
       c.clearSelection();
     }
-    await _showSheetMetal(c);
+    await _showSheetMetal(c, tool);
   }
 
   /// A new part from an empty sketch, whatever is selected or was worked on
@@ -944,15 +1005,20 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _sketchNewPart() async {
     final c = _controller;
     if (c == null) return;
-    if (_part?.dirty ?? false) {
+    if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
       if (!await _confirmDiscard([_tab!])) return;
       if (!mounted || _controller != c) return;
     }
     final drawn = await _sketchPart(c.drawing.units);
     if (drawn == null || !mounted || _controller != c) return;
     _part = drawn;
-    await _showSheetMetal(c);
+    await _showSheetMetal(c, null);
   }
+
+  /// Lasercut files are made from the drawing, which can hold many parts. The
+  /// other tools open one part.
+  Future<void> _sheetTool(SheetTool t) =>
+      t == SheetTool.lasercut ? _lasercut() : _sheetMetal(t);
 
   /// Makes the files for a laser cutter from the selected sheet metal parts,
   /// or from all of them when none is selected.
@@ -983,7 +1049,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  Future<void> _showSheetMetal(CadViewController c) async {
+  Future<void> _showSheetMetal(CadViewController c, SheetTool? tool) async {
     (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -992,6 +1058,7 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
+          tool: tool,
           onDraw: (part, options) => sheet = (part, options),
         ),
       ),
@@ -999,7 +1066,7 @@ class _ViewerPageState extends State<ViewerPage> {
     if (!mounted || _controller != c) return;
     if (_part case final m? when keepsParts(c.drawing)) {
       keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
-      m.markSaved(m.part);
+      m.markSaved(m.history);
     }
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
@@ -1018,7 +1085,7 @@ class _ViewerPageState extends State<ViewerPage> {
         builder: (context) => SketchPage(
           model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
             ..tool = SketchTool.rectangle,
-          starts: true,
+          startHint: _l.sketchHintNew,
           onFinish: (s) {
             try {
               made = SheetMetalModel.fromSketch(s, units);
@@ -1495,12 +1562,15 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Pastes the clipboard so its extents' lower-left corner lands at the
-  /// cursor (or in place when the cursor isn't over the drawing).
+  /// cursor (or in place when the cursor isn't over the drawing, or that is
+  /// seen from its edge).
   void _paste({Offset? at}) {
     final c = _controller;
     final clip = _clipboard;
     if (c == null || clip == null) return;
-    at ??= c.pointer.value?.world;
+    if (c.pointer.value case final p?) {
+      at ??= c.lens == null ? p.world : _onDrawing(c, p.screen);
+    }
     var dx = 0.0, dy = 0.0;
     if (at != null) {
       var minX = double.infinity, minY = double.infinity;
@@ -1518,121 +1588,75 @@ class _ViewerPageState extends State<ViewerPage> {
     c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
   }
 
+  /// The point of the drawing under [screen], or null where the drawing is
+  /// seen from its edge.
+  static Offset? _onDrawing(CadViewController c, Offset? screen) =>
+      screen == null
+      ? null
+      : c.lens == null
+      ? c.toWorld(screen)
+      : c.lens!.onPlane(screen, 0);
+
   /// Offers a snap for the next point only.
-  Future<void> _snapMenu(Offset global) async {
+  void _snapMenu(Offset global) {
     final c = _controller;
     if (c == null) return;
-    final s = cadL10n(context);
-    final pick = await _menuAt<({CadOsnapMode? mode})>(context, global, [
-      for (final m in [...CadOsnapMode.values, null])
-        PopupMenuItem(
-          value: (mode: m),
-          height: 32,
-          child: Text(m == null ? s.osnapNone : osnapLabel(m, s)),
-        ),
-    ]);
-    if (pick != null && c.takesPoint) c.snapOnce(pick.mode);
-    _focusCanvas();
+    _drawingMenu.currentState?.open(
+      global,
+      snapMenuItems(context, c, onDone: _focusCanvas),
+    );
   }
 
-  Future<void> _contextMenu(Offset global) async {
+  /// Opens the menu for the command that is running.
+  void _commandMenu(Offset global) {
     final c = _controller;
     if (c == null) return;
-    final has = c.selection.isNotEmpty;
-    final last = c.lastCommand;
-    final l = _l;
-    final undoLabel = c.undoLabel;
+    _drawingMenu.currentState?.open(
+      global,
+      commandMenuItems(
+        context,
+        c,
+        onZoomExtents: () => _zoomExtents(c),
+        onDone: _focusCanvas,
+      ),
+    );
+  }
+
+  /// Opens the menu for the selection or the drawing, in the plan or the
+  /// turned view.
+  void _contextMenu(Offset global) {
+    final c = _controller, scene = _scene;
+    if (c == null) return;
     // Paste goes where the menu was opened, not where its item was clicked.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
-    final at = canvas == null ? null : c.toWorld(canvas.globalToLocal(global));
-    // Only a mouse opens this, so its rows can be low, for more to fit.
-    PopupMenuItem<String> item({
-      required String value,
-      required Widget child,
-      bool enabled = true,
-    }) =>
-        PopupMenuItem(value: value, enabled: enabled, height: 32, child: child);
-    final pick = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        global.dx,
-        global.dy,
-        global.dx,
-        global.dy,
-      ),
-      items: [
-        if (last != null) item(value: last, child: Text(l.repeatCommand(last))),
-        item(
-          value: 'U',
-          enabled: c.canUndo,
-          child: Text(undoLabel == null ? l.undo : l.undoNamed(undoLabel)),
-        ),
-        if (has) ...[
-          const PopupMenuDivider(),
-          for (final command in const [
-            'SELECTSIMILAR',
-            'ISOLATEOBJECTS',
-            'HIDEOBJECTS',
-          ])
-            item(
-              value: command,
-              child: Text(commandLabel(command, cadL10n(context))),
-            ),
-          const PopupMenuDivider(),
-          for (final it in modifyItems.where((it) => it.inContextMenu))
-            item(
-              value: it.command,
-              child: Row(
-                children: [
-                  it.iconWidget(18),
-                  const SizedBox(width: 12),
-                  Text(it.labelIn(context)),
-                ],
-              ),
-            ),
-          if (c.selection.length == 1 && c.canEditBlock(c.selection.single))
-            PopupMenuItem(
-              value: 'BEDIT',
-              child: Row(
-                children: [
-                  const Icon(Icons.edit_note, size: 18),
-                  const SizedBox(width: 12),
-                  Text(commandLabel('BEDIT', cadL10n(context))),
-                ],
-              ),
-            ),
-          const PopupMenuDivider(),
-          item(value: '_cut', child: Text(l.cut)),
-          if (_clipboard != null)
-            item(value: '_paste', child: Text(l.undoPaste)),
-          item(value: '_deselect', child: Text(l.deselectAll)),
-        ] else ...[
-          if (_clipboard != null)
-            item(value: '_paste', child: Text(l.undoPaste)),
-          item(value: '_all', child: Text(l.selectAll)),
-        ],
-        if (c.hiddenCount > 0)
-          item(
-            value: 'UNISOLATEOBJECTS',
-            child: Text(cadL10n(context).commandShowHidden),
-          ),
-      ],
+    final at = canvas == null
+        ? null
+        : _onDrawing(c, canvas.globalToLocal(global));
+    final compact = MediaQuery.sizeOf(context).width < _compactWidth;
+    _drawingMenu.currentState?.open(
+      global,
+      DrawingMenu(
+        context: context,
+        controller: c,
+        scene: scene,
+        canPaste: _clipboard != null,
+        onCut: _cut,
+        onCopy: _copy,
+        onPaste: () => _paste(at: at),
+        onZoomExtents: () => _zoomExtents(c),
+        onChangeView: _changeView,
+        onPlan: _closeScene,
+        onInfo: _info,
+        onProperties: compact ? null : _showProperties,
+        onDone: _focusCanvas,
+      ).items(),
     );
-    if (pick == null) return;
-    switch (pick) {
-      case '_cut':
-        _cut();
-      case '_paste':
-        _paste(at: at);
-      case '_deselect':
-        c.clearSelection();
-      case '_all':
-        c.selectAll();
-      default:
-        c.runCommand(pick);
-    }
-    _focusCanvas();
   }
+
+  void _showProperties() => setState(() {
+    _showLayers = true;
+    _panelTab = 0;
+  });
 
   Future<void> _pick() async {
     const extensions = ['dwg', 'dxf', 'dgn', 'pdf'];
@@ -2007,6 +2031,7 @@ class _ViewerPageState extends State<ViewerPage> {
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < _compactWidth;
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     final l = appL10n(context);
     // Prompts and history follow the UI language (CadView does the same;
     // set here too so siblings built first, like the command line, see it).
@@ -2071,7 +2096,7 @@ class _ViewerPageState extends State<ViewerPage> {
                               children: [
                                 if (!compact && c.editable) ...[
                                   SizedBox(
-                                    width: 52,
+                                    width: sizes.palette,
                                     child: ToolPalette(
                                       controller: c,
                                       onUsed: _focusCanvas,
@@ -2082,6 +2107,13 @@ class _ViewerPageState extends State<ViewerPage> {
                                 Expanded(
                                   child: Column(
                                     children: [
+                                      if (!compact && c.editable)
+                                        ValueListenableBuilder(
+                                          valueListenable: _sheetTools,
+                                          builder: (context, shown, _) => shown
+                                              ? SheetToolbar(onTool: _sheetTool)
+                                              : const SizedBox.shrink(),
+                                        ),
                                       Expanded(
                                         child: AssemblyBeside(
                                           model: _assembly,
@@ -2091,62 +2123,55 @@ class _ViewerPageState extends State<ViewerPage> {
                                             child: Stack(
                                               key: ObjectKey(tab),
                                               children: [
-                                                // Kept under the turned view: it
-                                                // shows until that has a picture, and
-                                                // at once when it goes.
-                                                Positioned.fill(
-                                                  child: Offstage(
-                                                    offstage:
-                                                        _scene != null &&
-                                                        _tab!.sceneReady,
-                                                    child: CadOrbitArea(
-                                                      turn: _turnPlan,
-                                                      onTurned: _turned,
-                                                      child: IgnorePointer(
-                                                        ignoring:
-                                                            _scene != null,
-                                                        child: ExcludeFocus(
-                                                          excluding:
-                                                              _scene != null,
-                                                          child: CadView(
-                                                            controller: c,
-                                                            turnable: true,
-                                                            focusNode:
-                                                                _scene == null
-                                                                ? _canvasFocus
-                                                                : null,
-                                                            keyInterceptor:
-                                                                keys,
-                                                            onContextMenu:
-                                                                _contextMenu,
-                                                            onSnapMenu:
-                                                                _snapMenu,
-                                                            onEntityDoubleTap:
-                                                                (e) =>
-                                                                    editEntityDialog(
-                                                                      context,
-                                                                      c,
-                                                                      e,
-                                                                    ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
                                                 if (_scene case final scene?)
                                                   Positioned.fill(
                                                     child: CadSceneView(
                                                       controller: scene,
-                                                      focusNode: _canvasFocus,
+                                                      autofocus: false,
                                                       keyInterceptor: keys,
-                                                      onReady: () => setState(
-                                                        () => _tab!.sceneReady =
-                                                            true,
-                                                      ),
+                                                      onReady: () =>
+                                                          _sceneShown(scene),
                                                       onTurned: _turned,
+                                                      onContextMenu:
+                                                          _contextMenu,
                                                     ),
                                                   ),
+                                                // On top, clear once the turned view
+                                                // has a picture: it takes the pointer
+                                                // for both.
+                                                Positioned.fill(
+                                                  child: ListenableBuilder(
+                                                    listenable:
+                                                        Listenable.merge([
+                                                          _scene,
+                                                        ]),
+                                                    builder: (context, child) =>
+                                                        IgnorePointer(
+                                                          ignoring:
+                                                              _scene?.tool !=
+                                                              null,
+                                                          child: child,
+                                                        ),
+                                                    child: CadOrbitArea(
+                                                      turn: _turnPlan,
+                                                      onTurned: _turned,
+                                                      child: CadView(
+                                                        controller: c,
+                                                        turnable: true,
+                                                        onTurned: _turned,
+                                                        focusNode: _canvasFocus,
+                                                        keyInterceptor: keys,
+                                                        onContextMenu:
+                                                            _contextMenu,
+                                                        onCommandMenu:
+                                                            _commandMenu,
+                                                        onSnapMenu: _snapMenu,
+                                                        onEntityDoubleTap:
+                                                            _doubleTap,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                                 PositionedDirectional(
                                                   top: 8,
                                                   start: 8,
@@ -2154,7 +2179,13 @@ class _ViewerPageState extends State<ViewerPage> {
                                                   child: ListenableBuilder(
                                                     listenable: c,
                                                     builder: (context, _) =>
-                                                        _needsPlan(c)
+                                                        _needsPlan(c) ||
+                                                            c.tool ==
+                                                                CadTool
+                                                                    .zoomWindow ||
+                                                            compact &&
+                                                                c.command !=
+                                                                    null
                                                         ? const SizedBox.shrink()
                                                         : Align(
                                                             alignment:
@@ -2179,25 +2210,31 @@ class _ViewerPageState extends State<ViewerPage> {
                                                           ),
                                                   ),
                                                 ),
-                                                if (_scene == null)
-                                                  Positioned(
-                                                    top: 12,
-                                                    left: 12,
-                                                    right: 12,
-                                                    child: Column(
-                                                      children: [
-                                                        _FindBar(
-                                                          controller: c,
-                                                          onClosed:
-                                                              _focusCanvas,
-                                                        ),
-                                                        _ToolHint(
-                                                          controller: c,
-                                                          showCommand: compact,
-                                                        ),
-                                                      ],
-                                                    ),
+                                                Positioned(
+                                                  top: 12,
+                                                  left: 12,
+                                                  right: 12,
+                                                  child: Column(
+                                                    children: [
+                                                      _FindBar(
+                                                        controller: c,
+                                                        onClosed: _focusCanvas,
+                                                      ),
+                                                      _ToolHint(
+                                                        controller: c,
+                                                        showCommand: compact,
+                                                      ),
+                                                    ],
                                                   ),
+                                                ),
+                                                // Only where its menu is measured from.
+                                                Positioned.fill(
+                                                  child: CadContextMenu(
+                                                    key: _drawingMenu,
+                                                    child:
+                                                        const SizedBox.expand(),
+                                                  ),
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -2206,7 +2243,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                       if (!compact) ...[
                                         const Divider(height: 1),
                                         CommandLine(
-                                          key: _tab!.commandLine,
+                                          key: tab.commandLine,
                                           controller: c,
                                           onDone: _focusCanvas,
                                         ),
@@ -2224,19 +2261,21 @@ class _ViewerPageState extends State<ViewerPage> {
             if (c != null && !compact && _showLayers) ...[
               const VerticalDivider(width: 1),
               SizedBox(
-                width: 300,
+                width: sizes.dense ? 260 : 300,
                 child: Material(
                   color: theme.colorScheme.surfaceContainerLow,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(8),
+                        padding: EdgeInsets.all(sizes.dense ? 4 : 8),
                         child: SegmentedButton<int>(
                           showSelectedIcon: false,
-                          style: const ButtonStyle(
-                            visualDensity: VisualDensity.compact,
-                          ),
+                          style: sizes.dense
+                              ? null
+                              : const ButtonStyle(
+                                  visualDensity: VisualDensity.compact,
+                                ),
                           segments: [
                             ButtonSegment(
                               value: 0,
@@ -2597,6 +2636,14 @@ class _ViewerPageState extends State<ViewerPage> {
         onPressed: _sheetMetal,
         child: Text('${_l.sheetMetal} (SM)'),
       ),
+      if (MediaQuery.sizeOf(context).width >= _compactWidth)
+        MenuItemButton(
+          leadingIcon: _sheetTools.value
+              ? const Icon(Icons.check, size: 18)
+              : const SizedBox(width: 18),
+          onPressed: () => setState(_sheetTools.toggle),
+          child: Text(_l.sheetToolbar),
+        ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.content_cut, size: 18),
         onPressed: _lasercut,
@@ -2699,24 +2746,36 @@ class _Title extends StatelessWidget {
     final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: c,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
-            overflow: TextOverflow.ellipsis,
+      builder: (context, _) {
+        final title = Text(
+          '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
+          overflow: TextOverflow.ellipsis,
+        );
+        final format = Text(
+          c.drawing.format == CadFormat.unknown
+              ? l.newDrawing
+              : describeDrawing(c.drawing, cadL10n(context)),
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          Text(
-            c.drawing.format == CadFormat.unknown
-                ? l.newDrawing
-                : describeDrawing(c.drawing, cadL10n(context)),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+        );
+        // One line where the bar is low.
+        final sizes = CadDensity.of(context);
+        return sizes.dense
+            ? Row(
+                children: [
+                  Flexible(child: title),
+                  SizedBox(width: sizes.padding),
+                  Flexible(child: format),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [title, format],
+              );
+      },
     );
   }
 }
@@ -2982,6 +3041,8 @@ class _ToolSelector extends StatelessWidget {
         style: ButtonStyle(
           visualDensity: compact
               ? const VisualDensity(horizontal: -4, vertical: -2)
+              : CadDensity.of(context).dense
+              ? null
               : VisualDensity.compact,
           padding: compact
               ? const WidgetStatePropertyAll(
@@ -3215,7 +3276,7 @@ class _ToolHint extends StatelessWidget {
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: theme.colorScheme.onInverseSurface,
-                        visualDensity: VisualDensity.compact,
+                        visualDensity: CadDensity.of(context).tight,
                       ),
                       onPressed: () => c.runCommand('AREA'),
                       child: Text(l.propArea),
@@ -3223,7 +3284,7 @@ class _ToolHint extends StatelessWidget {
                   IconButton(
                     tooltip: l.doneEsc,
                     iconSize: 18,
-                    visualDensity: VisualDensity.compact,
+                    visualDensity: CadDensity.of(context).tight,
                     color: theme.colorScheme.onInverseSurface,
                     icon: const Icon(Icons.close),
                     onPressed: () => c.tool = c.defaultTool,
@@ -3253,7 +3314,7 @@ class _BlockPill extends StatelessWidget {
     Widget button(String label, VoidCallback onPressed) => TextButton(
       style: TextButton.styleFrom(
         foregroundColor: on,
-        visualDensity: VisualDensity.compact,
+        visualDensity: CadDensity.of(context).tight,
       ),
       onPressed: onPressed,
       child: Text(label),
@@ -3296,13 +3357,14 @@ class _StatusBar extends StatelessWidget {
     final c = controller;
     final theme = Theme.of(context);
     final l = appL10n(context);
+    final sizes = CadDensity.of(context);
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: sizes.statusBar,
+      padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 4 : 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         border: Border(top: BorderSide(color: theme.dividerColor)),
@@ -3311,19 +3373,27 @@ class _StatusBar extends StatelessWidget {
         listenable: c,
         builder: (context, _) {
           final units = c.unitLabel;
-          return Row(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => Row(
+          return LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
+                  child: Row(
                     children: [
-                      _SpaceTabs(controller: c),
-                      if (c.activeViewport != null) _ViewportBar(controller: c),
-                      // No more than it needs, so that the tabs get the rest.
+                      // As much as they need, up to a share of the bar: past
+                      // that they scroll, cut off by a line rather than by
+                      // the text beside them.
                       ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: box.maxWidth * 0.4,
                         ),
+                        child: _SpaceTabs(controller: c),
+                      ),
+                      SizedBox(
+                        height: 12,
+                        child: VerticalDivider(width: sizes.dense ? 9 : 17),
+                      ),
+                      if (c.activeViewport != null) _ViewportBar(controller: c),
+                      Flexible(
                         child: Text(
                           '${units.isEmpty ? '' : '$units · '}'
                           '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
@@ -3343,99 +3413,103 @@ class _StatusBar extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              // Coordinates and mode toggles scroll rather than overflow
-              // in narrow windows.
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  reverse: true,
-                  child: Row(
-                    children: [
-                      ValueListenableBuilder(
-                        valueListenable: c.pointer,
-                        builder: (context, p, _) {
-                          if (p == null) return const SizedBox.shrink();
-                          final at = p.point;
-                          // Model coordinates read left to right in every
-                          // language.
-                          return Text(
-                            'X ${c.formatCoordinate(at.dx)}   '
-                            'Y ${c.formatCoordinate(at.dy)}',
-                            style: style,
-                            textDirection: TextDirection.ltr,
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 12),
-                      _Toggle(
-                        label: l.statusGrid,
-                        tooltip: l.statusGridTooltip,
-                        on: c.gridOn,
-                        onTap: c.toggleGrid,
-                      ),
-                      _Toggle(
-                        label: l.statusSnap,
-                        tooltip: l.statusSnapTooltip,
-                        on: c.gridSnapOn,
-                        onTap: c.toggleGridSnap,
-                      ),
-                      _Toggle(
-                        label: l.statusPolar,
-                        tooltip: l.statusMenuTooltip(
-                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
+                // Coordinates and mode toggles scroll rather than overflow
+                // in narrow windows.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    reverse: true,
+                    child: Row(
+                      children: [
+                        ValueListenableBuilder(
+                          valueListenable: c.pointer,
+                          builder: (context, p, _) {
+                            if (p == null) return const SizedBox.shrink();
+                            final at = p.point;
+                            // Model coordinates read left to right in every
+                            // language.
+                            return Text(
+                              'X ${c.formatCoordinate(at.dx)}   '
+                              'Y ${c.formatCoordinate(at.dy)}',
+                              style: style,
+                              textDirection: TextDirection.ltr,
+                            );
+                          },
                         ),
-                        on: c.polarOn,
-                        onTap: c.togglePolar,
-                        onMenu: (at) async {
-                          final pick = await _menuAt<double>(context, at, [
-                            for (final a in _polarSteps)
-                              CheckedPopupMenuItem(
-                                value: a,
-                                checked: (a - c.polarStep).abs() < 1e-9,
-                                child: Text(_degrees(context, a)),
-                              ),
-                          ]);
-                          if (pick != null) c.setPolarStep(pick);
-                        },
-                      ),
-                      _Toggle(
-                        label: l.statusOsnap,
-                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                        on: c.osnapOn,
-                        onTap: c.toggleOsnap,
-                        onMenu: (at) async {
-                          final s = cadL10n(context);
-                          final m = await _menuAt<CadOsnapMode>(context, at, [
-                            for (final m in CadOsnapMode.values)
-                              CheckedPopupMenuItem(
-                                value: m,
-                                checked: c.osnapModes.contains(m),
-                                child: Text(osnapLabel(m, s)),
-                              ),
-                          ]);
-                          if (m == null) return;
-                          c.setOsnapMode(m, !c.osnapModes.contains(m));
-                        },
-                      ),
-                      _Toggle(
-                        label: l.statusTrack,
-                        tooltip: l.statusTrackTooltip,
-                        on: c.trackOn,
-                        onTap: c.toggleTrack,
-                      ),
-                      _Toggle(
-                        label: l.statusOrtho,
-                        tooltip: l.statusOrthoTooltip,
-                        on: c.orthoOn,
-                        onTap: c.toggleOrtho,
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        _Toggle(
+                          label: l.statusGrid,
+                          tooltip: l.statusGridTooltip,
+                          on: c.gridOn,
+                          onTap: c.toggleGrid,
+                        ),
+                        _Toggle(
+                          label: l.statusSnap,
+                          tooltip: l.statusSnapTooltip,
+                          on: c.gridSnapOn,
+                          onTap: c.toggleGridSnap,
+                        ),
+                        _Toggle(
+                          label: l.statusPolar,
+                          tooltip: l.statusMenuTooltip(
+                            l.statusPolarTooltip(
+                              _degrees(context, c.polarStep),
+                            ),
+                          ),
+                          on: c.polarOn,
+                          onTap: c.togglePolar,
+                          onMenu: (at) async {
+                            final pick = await _menuAt<double>(context, at, [
+                              for (final a in _polarSteps)
+                                CheckedPopupMenuItem(
+                                  height: CadDensity.of(context).menuRow,
+                                  value: a,
+                                  checked: (a - c.polarStep).abs() < 1e-9,
+                                  child: Text(_degrees(context, a)),
+                                ),
+                            ]);
+                            if (pick != null) c.setPolarStep(pick);
+                          },
+                        ),
+                        _Toggle(
+                          label: l.statusOsnap,
+                          tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+                          on: c.osnapOn,
+                          onTap: c.toggleOsnap,
+                          onMenu: (at) async {
+                            final s = cadL10n(context);
+                            final m = await _menuAt<CadOsnapMode>(context, at, [
+                              for (final m in CadOsnapMode.values)
+                                CheckedPopupMenuItem(
+                                  height: CadDensity.of(context).menuRow,
+                                  value: m,
+                                  checked: c.osnapModes.contains(m),
+                                  child: Text(osnapLabel(m, s)),
+                                ),
+                            ]);
+                            if (m == null) return;
+                            c.setOsnapMode(m, !c.osnapModes.contains(m));
+                          },
+                        ),
+                        _Toggle(
+                          label: l.statusTrack,
+                          tooltip: l.statusTrackTooltip,
+                          on: c.trackOn,
+                          onTap: c.toggleTrack,
+                        ),
+                        _Toggle(
+                          label: l.statusOrtho,
+                          tooltip: l.statusOrthoTooltip,
+                          on: c.orthoOn,
+                          onTap: c.toggleOrtho,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -3479,6 +3553,7 @@ class _Toggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -3494,8 +3569,11 @@ class _Toggle extends StatelessWidget {
               },
         borderRadius: BorderRadius.circular(4),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          margin: EdgeInsets.symmetric(
+            horizontal: sizes.dense ? 1 : 2,
+            vertical: sizes.dense ? 2 : 4,
+          ),
+          padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 5 : 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? theme.colorScheme.primaryContainer : null,
@@ -3600,44 +3678,40 @@ class _SpaceTabs extends StatelessWidget {
     final c = controller;
     final spaces = c.spaces;
     if (spaces.length < 2 && !c.editable) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.only(end: 12),
-        child: Text(
-          spaceLabel(c.space, cadL10n(context)),
-          style: Theme.of(context).textTheme.labelMedium,
-        ),
+      return Text(
+        spaceLabel(c.space, cadL10n(context)),
+        style: Theme.of(context).textTheme.labelMedium,
+        overflow: TextOverflow.ellipsis,
       );
     }
-    return Flexible(
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            // A block being edited is open beside them.
-            for (final s in [if (c.editedBlock != null) c.space, ...spaces])
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 2),
-                child: _KeepInView(
-                  key: ValueKey(s),
-                  current: s == c.space,
-                  child: _SpaceTab(controller: c, space: s),
-                ),
+    final button = CadDensity.of(context).dense ? 20.0 : 24.0;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          // A block being edited is open beside them.
+          for (final s in [if (c.editedBlock != null) c.space, ...spaces])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 2),
+              child: _KeepInView(
+                key: ValueKey(s),
+                current: s == c.space,
+                child: _SpaceTab(controller: c, space: s),
               ),
-            if (c.editable)
-              IconButton(
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(24, 24),
-                  padding: EdgeInsets.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                iconSize: 16,
-                icon: const Icon(Icons.add),
-                tooltip: cadL10n(context).newLayout,
-                onPressed: c.newLayout,
+            ),
+          if (c.editable)
+            IconButton(
+              style: IconButton.styleFrom(
+                minimumSize: Size.square(button),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-            const SizedBox(width: 10),
-          ],
-        ),
+              iconSize: 16,
+              icon: const Icon(Icons.add),
+              tooltip: cadL10n(context).newLayout,
+              onPressed: c.newLayout,
+            ),
+        ],
       ),
     );
   }
@@ -3695,6 +3769,7 @@ class _SpaceTab extends StatelessWidget {
     final color = current
         ? theme.colorScheme.onSecondaryContainer
         : theme.colorScheme.onSurfaceVariant;
+    final sizes = CadDensity.of(context);
     final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
     return MenuAnchor(
       menuChildren: layout == null ? [] : layoutMenuItems(context, c, layout),
@@ -3707,7 +3782,10 @@ class _SpaceTab extends StatelessWidget {
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            padding: EdgeInsets.symmetric(
+              horizontal: sizes.dense ? 7 : 10,
+              vertical: sizes.dense ? 1 : 3,
+            ),
             decoration: BoxDecoration(
               color: current ? theme.colorScheme.secondaryContainer : null,
               borderRadius: BorderRadius.circular(4),
@@ -3728,7 +3806,7 @@ class _SpaceTab extends StatelessWidget {
                       message: cadL10n(context).layoutMenu,
                       child: Icon(
                         Icons.arrow_drop_down,
-                        size: 18,
+                        size: sizes.icon.clamp(14, 18),
                         color: color,
                       ),
                     ),
@@ -3757,7 +3835,7 @@ class _ViewportBar extends StatelessWidget {
     Widget button(IconData icon, String tooltip, VoidCallback onPressed) =>
         IconButton(
           style: IconButton.styleFrom(
-            minimumSize: const Size(24, 24),
+            minimumSize: Size.square(CadDensity.of(context).dense ? 18 : 24),
             padding: EdgeInsets.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),

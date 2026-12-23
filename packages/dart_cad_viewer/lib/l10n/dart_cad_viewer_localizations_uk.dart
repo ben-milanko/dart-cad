@@ -1944,4 +1944,56 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Не вдається створити тіло: $reason';
   }
+
+  @override
+  String get commandUnion => 'Об’єднання';
+
+  @override
+  String get commandSubtract => 'Віднімання';
+
+  @override
+  String get commandIntersect => 'Перетин';
+
+  @override
+  String get helpUnion => 'З’єднати тіла в одне';
+
+  @override
+  String get helpSubtract => 'Відняти тіла від інших';
+
+  @override
+  String get helpIntersect => 'Залишити лише спільну частину тіл';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Виберіть тіла для поєднання (Enter для завершення)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Виберіть тіла, від яких відняти (Enter для завершення)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Виберіть тіла, які відняти (Enter для завершення)';
+
+  @override
+  String get noteNeedsSolids => 'Вибрано замало тіл.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Пропущено: $countString. Деталі з листового металу, віддзеркалені чи розтягнуті деталі та інші об’єкти не можна поєднувати.';
+  }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Трохи поверніть вид: площину креслення видно з ребра';
+
+  @override
+  String get showAllLayers => 'Показати всі шари';
+
+  @override
+  String get hideAllLayers => 'Приховати всі шари';
 }

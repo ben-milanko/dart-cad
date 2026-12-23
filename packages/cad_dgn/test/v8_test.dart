@@ -148,6 +148,7 @@ Uint8List _text(
   int font = 3,
   List<Uint8List> linkages = const [],
   bool component = false,
+  int priority = 0,
 }) {
   final str = raw ?? [...s.codeUnits, 0];
   final strAt = is3d ? 0xCA : 0xAA;
@@ -156,6 +157,7 @@ Uint8List _text(
     size: strAt + str.length,
     is3d: is3d,
     component: component,
+    priority: priority,
     linkages: linkages,
     body: (w) {
       w.u16(0x68, font);
@@ -518,6 +520,26 @@ void main() {
     );
   });
 
+  test('text goes over what shares its priority', () {
+    Uint8List line(int priority) => v8Element(
+      type: 3,
+      size: 0x88,
+      priority: priority,
+      body: (w) => w.f64s(0x68, [0, 0, 1000, 0]),
+    );
+    List<Object?> order(List<Uint8List> els) => [
+      for (final e in _read(els).modelSpace)
+        e is CadText ? e.text : e.runtimeType,
+    ];
+    expect(order([_text('#1', priority: 100), line(100), line(200)]), [
+      CadLine,
+      '#1',
+      CadLine,
+    ]);
+    // Without one, the order of the file stands.
+    expect(order([_text('#1'), line(0), line(-1)]), [CadLine, '#1', CadLine]);
+  });
+
   test('a count takes in what is inside the components', () {
     final d = _read([
       _header(2, 3),
@@ -852,6 +874,7 @@ void main() {
     double scale = 50,
     bool arrowsOutside = false,
     int format = 0x11,
+    (int, int) accuracy = (0, 0),
     List<int> records = const [],
     String text = '',
     bool is3d = false,
@@ -869,6 +892,8 @@ void main() {
         w.u8(0x85, type);
         w.u8(0x87, count ?? points.length);
         w.f64s(0x98, [1.5, 2]); // text width, height
+        w.u8(0xB4, accuracy.$1);
+        w.u8(0xB9, accuracy.$2);
         w.f64s(0xC0, [1, 1, 0.5, 0.5, 4]); // gap, overshoot, margins, reach
         w.f64s(0xE8, [arrowLength, arrowWidth]);
         w.u8(0x10B, arrowsOutside ? 0x81 : 0x01);
@@ -1113,6 +1138,22 @@ void main() {
     expect(labels(dimension(type: 0x01, points: two, scale: 1, format: 0)), [
       '20.0',
     ]);
+    // The dimension's own accuracy comes before the records.
+    for (final (accuracy, scale, text) in [
+      ((0x41, 0x81), 1.0, '20.0'),
+      ((0x41, 0x00), 1.0, '20'),
+      ((0x41, 0x00), 0.137, '2.7'),
+      ((0x40, 0x00), 0.137, '3'),
+      // Not seen, so not taken for granted.
+      ((0x43, 0x81), 0.137, '3'),
+    ]) {
+      expect(
+        labels(
+          dimension(type: 0x01, points: two, scale: scale, accuracy: accuracy),
+        ),
+        [text],
+      );
+    }
     // The record that asks for whole units may come first.
     expect(
       labels(
@@ -1388,6 +1429,27 @@ void main() {
       // Without a fill there is nothing to cut.
       final bare = _read([_header(2, 2), solid(fill: false), hole]);
       expect(bare.modelSpace.whereType<CadHatch>(), isEmpty);
+      // So a hole with a fill of its own has it, and can be cut in turn.
+      final button = _points(
+        6,
+        outer,
+        component: true,
+        props: 0x8000,
+        linkages: [v8FillLinkage(1)],
+      );
+      for (final before in [
+        <Uint8List>[],
+        [_text('#3', component: true)],
+      ]) {
+        final cell = _read([
+          _header(2, before.length + 2),
+          ...before,
+          button,
+          button,
+        ]).modelSpace;
+        expect((cell[before.length] as CadHatch).loops, hasLength(2));
+        expect(cell.whereType<CadHatch>(), hasLength(1));
+      }
       // Separate outlines can follow, but a hole after them is only drawn.
       final edge = _line([0, 0], [1, 1], component: true);
       final mixed = _read([_header(2, 4), solid(), hole, edge, hole]);
@@ -1853,6 +1915,98 @@ void main() {
     // As it shows itself, it doesn't do so again.
     final own = d.blocks['*Model_Default (reference)']!.entities;
     expect(own.whereType<CadInsert>().single.block, '*Model_Sheet');
+  });
+
+  group('references of what a reference shows', () {
+    /// Shows [model], or the design, with [flags] at 0x38 and [asks] at 0x3A.
+    Uint8List attach(int flags, int asks, [String? model]) => v8Element(
+      type: 100,
+      size: 0x170,
+      body: (w) => w
+        ..u16(0x38, flags)
+        ..u16(0x3A, asks)
+        ..f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+      linkages: [if (model != null) v8StringLinkage(0x15, model)],
+    );
+    // What the design shows of itself and of a detail, seen from a sheet.
+    List<String> seen(int nested, int asks) {
+      final d = readDgn(
+        v8File(
+          models: [
+            V8Model(
+              header: v8ModelHeader(name: 'Default'),
+              graphics: [
+                _line([0, 0], [1, 1]),
+              ],
+              control: [attach(0x0F, 0, 'Detail'), attach(nested, 0)],
+            ),
+            V8Model(header: v8ModelHeader(name: 'Detail')),
+            V8Model(
+              header: v8ModelHeader(name: 'Sheet', sheet: true),
+              control: [attach(0x0E, asks)],
+            ),
+          ],
+        ),
+      );
+      final block = (d.blocks['*Model_Sheet']!.entities.single as CadInsert);
+      return [
+        for (final i in d.blocks[block.block]!.entities.whereType<CadInsert>())
+          i.block,
+      ];
+    }
+
+    const both = ['*Model_Default (reference)', '*Model_Detail'];
+    test('show unless the attachment leaves them out', () {
+      expect(seen(0x0E, 0), both);
+      expect(seen(0x0E, 0x0800), both);
+      expect(seen(0x0E, 0x0024), ['*Model_Detail']);
+    });
+    test('show anyway when they say so', () {
+      expect(seen(0x0F, 0x0024), both);
+    });
+  });
+
+  test('a reference is cut to a shape on the sheet itself', () {
+    Uint8List attach(int? shape) => v8Element(
+      type: 100,
+      size: 0x170,
+      body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+      linkages: [
+        if (shape != null)
+          v8Linkage(0x56D0, [
+            ...[0x10, 0x27, 2, 0, 1, 0, 1, 0],
+            ...[shape & 0xFF, shape >> 8, 0, 0],
+          ]),
+        v8Linkage(0x56D0, const [0]),
+      ],
+    );
+    final d = readDgn(
+      v8File(
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _line([0, 0], [1, 1]),
+            ],
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Sheet', sheet: true),
+            graphics: [
+              _points(6, _square, id: 700),
+              _points(4, _square, id: 701),
+            ],
+            control: [attach(701), attach(999), attach(null), attach(700)],
+          ),
+        ],
+      ),
+    );
+    final sheet = d.blocks['*Model_Sheet']!.entities;
+    expect(
+      [for (final i in sheet.whereType<CadInsert>()) i.clip.length],
+      [5, 0, 0, 0],
+    );
+    // The frame plots with the sheet.
+    expect(sheet.whereType<CadPolyline>(), hasLength(2));
   });
 
   group('levels of a reference', () {

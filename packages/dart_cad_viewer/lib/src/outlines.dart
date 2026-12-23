@@ -2,9 +2,6 @@ import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 
-/// A closed outline and the holes in it.
-typedef Outline = ({Loop outline, List<Loop> holes});
-
 /// The closed outlines drawn by [entities], loose lines and arcs that meet
 /// end to end included, and the lines left over.
 ({List<Outline> outlines, List<CadLine> lines}) findOutlines(
@@ -33,26 +30,7 @@ typedef Outline = ({Loop outline, List<Loop> holes});
         if (!gone.contains(e)) e,
     ];
   }
-  loops.sort((a, b) => loopArea(b).abs().compareTo(loopArea(a).abs()));
-  final flat = [for (final l in loops) flattenLoop(l)];
-  final found = <int, Outline>{};
-  final depths = <int>[];
-  for (final (i, l) in loops.indexed) {
-    // The larger loops around this one: every second level is a hole in the
-    // one just outside it, and what is inside a hole is an outline again.
-    final around = [
-      for (var j = 0; j < i; j++)
-        if (loopContains(flat[j], l.first.x, l.first.y)) j,
-    ];
-    depths.add(around.length);
-    if (around.length.isEven) {
-      found[i] = (outline: l, holes: []);
-    } else {
-      found[around.firstWhere((j) => depths[j] == around.length - 1)]!.holes
-          .add(l);
-    }
-  }
-  return (outlines: [...found.values], lines: [...spare.whereType<CadLine>()]);
+  return (outlines: nestLoops(loops), lines: [...spare.whereType<CadLine>()]);
 }
 
 /// The largest closed outline drawn by [entities], or null.

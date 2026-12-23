@@ -1,0 +1,694 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+
+import 'fold_profile.dart';
+import 'profile.dart';
+import 'sheet_form.dart';
+import 'sheet_metal.dart';
+
+/// What a step of a [SheetHistory] makes.
+sealed class SheetShape {
+  const SheetShape();
+}
+
+/// The flat plate everything grows from, with the part's thickness, radius
+/// and rule. Always the first step.
+class BaseShape extends SheetShape {
+  /// Only [part]'s own values count, not what is on it.
+  BaseShape(SheetMetalPart part)
+    : part = part.copyWith(holes: const [], forms: const [], flanges: const []);
+
+  final SheetMetalPart part;
+}
+
+/// A flange, hem or jog, on the edge [SheetFlange.edge] of its piece.
+class FlangeShape extends SheetShape {
+  /// Only [flange]'s own values count, not what is on it.
+  FlangeShape(SheetFlange flange)
+    : flange = flange.copyWith(
+        holes: const [],
+        forms: const [],
+        flanges: const [],
+      );
+
+  final SheetFlange flange;
+}
+
+/// A cut-out, in the coordinates of its piece.
+class HoleShape extends SheetShape {
+  const HoleShape(this.outline);
+
+  final Loop outline;
+}
+
+/// A stamp or louvre, in the coordinates of its piece.
+class FormShape extends SheetShape {
+  const FormShape(this.form);
+
+  final SheetForm form;
+}
+
+/// A step known only by name, as another program or a later version made it.
+/// It has no effect on the part, and [data] is kept as it is.
+class OtherShape extends SheetShape {
+  const OtherShape(this.type, {this.data});
+
+  final String type;
+  final Object? data;
+}
+
+/// A size of a step as another program names it, with the expression it was
+/// typed as.
+class SheetSize {
+  const SheetSize(this.name, this.value, {this.expression});
+
+  final String name;
+  final double value;
+  final String? expression;
+}
+
+/// One feature of a part.
+class SheetStep {
+  const SheetStep({
+    required this.id,
+    required this.shape,
+    this.on,
+    this.name = '',
+    this.suppressed = false,
+    this.group,
+    this.sizes = const [],
+  });
+
+  /// Its number in this history, which it keeps when steps move.
+  final int id;
+  final SheetShape shape;
+
+  /// The base or flange it is on; null for the base itself.
+  final int? on;
+
+  /// As the user called it, or empty.
+  final String name;
+
+  /// Left out of the part, with everything on it.
+  final bool suppressed;
+
+  /// Shared by steps next to each other that the user sees as one, such as
+  /// the holes of a pattern. The first of them has the [sizes], and all of
+  /// them the [name].
+  final int? group;
+
+  /// As they came with a part from another program. They only describe the
+  /// step, so changing its [shape] drops them.
+  final List<SheetSize> sizes;
+
+  /// Whether other steps can be on it.
+  bool get isPiece => shape is BaseShape || shape is FlangeShape;
+
+  SheetStep copyWith({
+    SheetShape? shape,
+    int? on,
+    String? name,
+    bool? suppressed,
+  }) => SheetStep(
+    id: id,
+    shape: shape ?? this.shape,
+    on: on ?? this.on,
+    name: name ?? this.name,
+    suppressed: suppressed ?? this.suppressed,
+    group: group,
+    sizes: shape == null ? sizes : const [],
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    ...switch (shape) {
+      BaseShape(:final part) => {'type': 'base', 'item': part.toJson()},
+      FlangeShape(:final flange) => {'type': 'flange', 'item': flange.toJson()},
+      HoleShape(:final outline) => {
+        'type': 'hole',
+        'item': loopToJson(outline),
+      },
+      FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
+      OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
+    },
+    'on': ?on,
+    if (name.isNotEmpty) 'name': name,
+    if (suppressed) 'suppressed': true,
+    'group': ?group,
+    if (sizes.isNotEmpty)
+      'sizes': [
+        for (final s in sizes)
+          {'name': s.name, 'value': s.value, 'expression': ?s.expression},
+      ],
+  };
+
+  static SheetStep _from(Object? json) {
+    final m = json as Map<String, Object?>;
+    final item = m['item'];
+    return SheetStep(
+      id: m['id'] as int,
+      shape: switch (m['type'] as String) {
+        'base' => BaseShape(SheetMetalPart.fromJson(item)),
+        'flange' => FlangeShape(SheetFlange.fromJson(item)),
+        'hole' => HoleShape(loopFromJson(item)),
+        'form' => FormShape(SheetForm.fromJson(item)),
+        final type => OtherShape(type, data: item),
+      },
+      on: m['on'] as int?,
+      name: m['name'] as String? ?? '',
+      suppressed: m['suppressed'] as bool? ?? false,
+      group: m['group'] as int?,
+      sizes: [
+        for (final s in m['sizes'] as List? ?? const [])
+          SheetSize(
+            (s as Map)['name'] as String,
+            (s['value'] as num).toDouble(),
+            expression: s['expression'] as String?,
+          ),
+      ],
+    );
+  }
+}
+
+/// Where a step is in a built part: the piece it made or is on, and for a
+/// hole, stamp or louvre its place in that piece's list.
+typedef SheetPlace = ({List<int> path, int? index});
+
+/// A part made from a [SheetHistory].
+class SheetBuild {
+  const SheetBuild._(this.part, this.places, this.errors);
+
+  final SheetMetalPart part;
+
+  /// The steps that are in the part, by [SheetStep.id].
+  final Map<int, SheetPlace> places;
+
+  /// Why the steps that no longer fit were left out.
+  final Map<int, String> errors;
+
+  /// The step that made the piece at [path].
+  int pieceAt(List<int> path) => places.entries
+      .firstWhere(
+        (e) =>
+            e.value.index == null && e.value.path.join('.') == path.join('.'),
+      )
+      .key;
+
+  /// Lines around what [step] made, on both faces of the sheet, with the
+  /// part at [fold] (see [SheetMetalPart.mesh]). None when it isn't in the
+  /// part.
+  List<List<CadVec3>> outline(
+    SheetStep step, {
+    double fold = 1,
+    double tolerance = 0.05,
+  }) {
+    final place = places[step.id];
+    if (place == null) return const [];
+    final frame = part.frameAt(place.path, fold: fold);
+    final loop = flattenLoop(switch (step.shape) {
+      HoleShape(:final outline) => outline,
+      FormShape(:final form) => form.footprint,
+      _ => part.outlineAt(place.path),
+    }, tolerance: tolerance);
+    return [
+      for (final z in [0.0, part.thickness])
+        [
+          for (final v in [...loop, loop.first]) frame.at(v.x, v.y, z),
+        ],
+    ];
+  }
+}
+
+/// How a part was made: its features in order. Immutable, like the parts.
+///
+/// A step can only be on a piece made before it. Holes and flanges are laid
+/// out on the piece, not on what the steps between made of it, so the order
+/// decides what can be rolled back and which of two steps in each other's
+/// way counts as the one that doesn't fit.
+class SheetHistory {
+  /// Throws a [FormatException] when a step is not on a piece before it.
+  SheetHistory(List<SheetStep> steps) : steps = List.unmodifiable(steps) {
+    final pieces = <int>{}, ids = <int>{};
+    for (final (i, s) in steps.indexed) {
+      if ((i == 0) != (s.shape is BaseShape) ||
+          (i == 0 ? s.on != null || s.suppressed : !pieces.contains(s.on)) ||
+          !ids.add(s.id)) {
+        throw const FormatException('The history of the part is damaged');
+      }
+      if (s.isPiece) pieces.add(s.id);
+    }
+    if (steps.isEmpty) {
+      throw const FormatException('The history of the part is empty');
+    }
+  }
+
+  /// A history that makes [part]: every piece, followed by what is on it.
+  factory SheetHistory.of(SheetMetalPart part) {
+    final steps = <SheetStep>[SheetStep(id: 0, shape: BaseShape(part))];
+    void fill(
+      int on,
+      List<Loop> holes,
+      List<SheetForm> forms,
+      List<SheetFlange> flanges,
+    ) {
+      void add(SheetShape shape) =>
+          steps.add(SheetStep(id: steps.length, on: on, shape: shape));
+      for (final h in holes) {
+        add(HoleShape(h));
+      }
+      for (final f in forms) {
+        add(FormShape(f));
+      }
+      for (final f in flanges) {
+        add(FlangeShape(f));
+        fill(steps.last.id, f.holes, f.forms, f.flanges);
+      }
+    }
+
+    fill(0, part.holes, part.forms, part.flanges);
+    return SheetHistory(steps);
+  }
+
+  final List<SheetStep> steps;
+
+  int indexOf(int id) => steps.indexWhere((s) => s.id == id);
+
+  SheetStep step(int id) => steps[indexOf(id)];
+
+  /// The step [id] and all that is on it, directly or not.
+  Set<int> family(int id) {
+    final out = {id};
+    for (final s in steps) {
+      if (out.contains(s.on)) out.add(s.id);
+    }
+    return out;
+  }
+
+  /// Makes the part, or only its first [count] steps. Steps that don't fit
+  /// are left out, with what is on them, and named in [SheetBuild.errors].
+  /// Throws a [SheetMetalException] when not even the base can be made.
+  SheetBuild build({int? count, double tolerance = 0.05}) {
+    final active = <int>[];
+    for (final s in steps.take(count ?? steps.length)) {
+      if (s.suppressed || s.shape is OtherShape) continue;
+      if (s.on == null || active.contains(s.on)) active.add(s.id);
+    }
+    try {
+      return _assemble(active.toSet(), tolerance);
+    } on SheetMetalException {
+      // Find out which.
+    }
+    final fit = {active.first};
+    final errors = <int, String>{};
+    var made = _assemble(fit, tolerance);
+    for (final id in active.skip(1)) {
+      if (!fit.contains(step(id).on)) continue;
+      try {
+        made = _assemble({...fit, id}, tolerance);
+        fit.add(id);
+      } on SheetMetalException catch (e) {
+        errors[id] = e.message;
+      }
+    }
+    return SheetBuild._(made.part, made.places, errors);
+  }
+
+  SheetBuild _assemble(Set<int> use, double tolerance) {
+    final places = <int, SheetPlace>{};
+    (List<Loop>, List<SheetForm>, List<SheetFlange>) on(
+      int piece,
+      List<int> path,
+    ) {
+      final holes = <Loop>[], forms = <SheetForm>[], flanges = <SheetFlange>[];
+      places[piece] = (path: path, index: null);
+      for (final s in steps) {
+        if (s.on != piece || !use.contains(s.id)) continue;
+        switch (s.shape) {
+          case HoleShape(:final outline):
+            places[s.id] = (path: path, index: holes.length);
+            holes.add(outline);
+          case FormShape(:final form):
+            places[s.id] = (path: path, index: forms.length);
+            forms.add(form);
+          case FlangeShape(:final flange):
+            if (flange.edge < 0) {
+              throw SheetMetalException('The edge it was on is gone');
+            }
+            final (h, f, g) = on(s.id, [...path, flanges.length]);
+            flanges.add(flange.copyWith(holes: h, forms: f, flanges: g));
+          case BaseShape() || OtherShape():
+        }
+      }
+      return (holes, forms, flanges);
+    }
+
+    final (holes, forms, flanges) = on(steps.first.id, const []);
+    final whole = (steps.first.shape as BaseShape).part.copyWith(
+      holes: holes,
+      forms: forms,
+      flanges: flanges,
+    );
+    // A profile only drives the part while all its flanges are there: without
+    // some, it would drop their lines.
+    final part = _hasLines(whole.profile, use)
+        ? whole.followProfile()
+        : whole.followSketches();
+    part.check(tolerance: tolerance);
+    return SheetBuild._(part, places, const {});
+  }
+
+  /// Whether the steps in [use] make all that [profile] draws.
+  bool _hasLines(FoldProfile? profile, Set<int> use) =>
+      profile != null &&
+      profile.lines.difference({
+        profile.base,
+        for (final s in steps)
+          if (use.contains(s.id))
+            if (s.shape case FlangeShape(:final flange)) ?flange.line,
+      }).isEmpty;
+
+  /// The history after [before], which it made, was changed into [after]:
+  /// pieces, holes and forms may have changed in place, been added at the
+  /// end of their list or been removed, as the methods of [SheetMetalPart]
+  /// do. What is new becomes steps after the first [count]. Throws a
+  /// [SheetMetalException] for another profile while flanges that come from
+  /// it are left out, as it would make them twice.
+  SheetHistory edited(SheetBuild before, SheetMetalPart after, {int? count}) {
+    final profile = before.part.profile;
+    if (profile != null &&
+        !identical(profile, after.profile) &&
+        !_hasLines(profile, before.places.keys.toSet())) {
+      throw SheetMetalException(
+        'Put the flanges that come from the profile back first',
+      );
+    }
+    final byPlace = <(String, String), int>{};
+    for (final MapEntry(key: id, value: p) in before.places.entries) {
+      final kind = switch (step(id).shape) {
+        HoleShape() => 'hole ${p.index}',
+        FormShape() => 'form ${p.index}',
+        _ => '',
+      };
+      byPlace[(p.path.join('.'), kind)] = id;
+    }
+    final now = {for (final s in steps) s.id: s};
+    final gone = <int>{}, moved = <int>[];
+    final added = <SheetStep>[];
+    final lost = <SheetStep>[];
+    var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
+
+    void set(int id, SheetShape shape) {
+      final s = now[id]!;
+      if (jsonEncode(s.toJson()['item']) !=
+          jsonEncode(s.copyWith(shape: shape).toJson()['item'])) {
+        now[id] = s.copyWith(shape: shape);
+      }
+    }
+
+    // Holes and forms: [ids] of those there were, beside what is there now.
+    void match<T>(
+      List<T> old,
+      List<T> list,
+      List<int> ids,
+      int on,
+      SheetShape Function(T) shape,
+    ) {
+      if (list.length >= old.length) {
+        for (var i = 0; i < old.length; i++) {
+          set(ids[i], shape(list[i]));
+        }
+        for (final v in list.skip(old.length)) {
+          added.add(SheetStep(id: next++, on: on, shape: shape(v)));
+        }
+        return;
+      }
+      for (final (i, v) in old.indexed) {
+        if (list.any((w) => identical(v, w))) continue;
+        gone.add(ids[i]);
+        lost.add(now[ids[i]]!);
+      }
+    }
+
+    // What is on a new flange. A jog takes what was beyond its edge along,
+    // in the order it was in.
+    void fill(int on, SheetFlange f) {
+      void add(SheetShape shape) {
+        final from = f.jog == null
+            ? null
+            : lost
+                  .where((s) => s.shape.runtimeType == shape.runtimeType)
+                  .firstOrNull;
+        if (from == null) {
+          added.add(SheetStep(id: next++, on: on, shape: shape));
+        } else {
+          lost.remove(from);
+          gone.remove(from.id);
+          moved.add(from.id);
+          added.add(from.copyWith(on: on, shape: shape));
+        }
+      }
+
+      for (final h in f.holes) {
+        add(HoleShape(h));
+      }
+      for (final g in f.forms) {
+        add(FormShape(g));
+      }
+      for (final g in f.flanges) {
+        final id = next++;
+        added.add(SheetStep(id: id, on: on, shape: FlangeShape(g)));
+        fill(id, g);
+      }
+    }
+
+    void piece(
+      List<int> path,
+      (List<Loop>, List<SheetForm>, List<SheetFlange>) old,
+      (List<Loop>, List<SheetForm>, List<SheetFlange>) list,
+    ) {
+      final at = path.join('.');
+      final id = byPlace[(at, '')]!;
+      match(
+        old.$1,
+        list.$1,
+        [for (var i = 0; i < old.$1.length; i++) byPlace[(at, 'hole $i')]!],
+        id,
+        HoleShape.new,
+      );
+      match(
+        old.$2,
+        list.$2,
+        [for (var i = 0; i < old.$2.length; i++) byPlace[(at, 'form $i')]!],
+        id,
+        FormShape.new,
+      );
+      final removing = list.$3.length < old.$3.length;
+      for (final (i, f) in old.$3.indexed) {
+        final to = [...path, i];
+        final flange = byPlace[(to.join('.'), '')]!;
+        final now = removing
+            ? list.$3.where((g) => identical(f, g)).firstOrNull
+            : list.$3[i];
+        if (now == null) {
+          gone.addAll(family(flange));
+        } else {
+          // Also when it only followed a profile or a sketch.
+          set(flange, FlangeShape(now));
+          if (identical(now, f)) continue;
+          piece(
+            to,
+            (f.holes, f.forms, f.flanges),
+            (now.holes, now.forms, now.flanges),
+          );
+        }
+      }
+      if (removing) return;
+      for (final f in list.$3.skip(old.$3.length)) {
+        final step = SheetStep(id: next++, on: id, shape: FlangeShape(f));
+        added.add(step);
+        fill(step.id, f);
+      }
+    }
+
+    final part = before.part;
+    set(steps.first.id, BaseShape(after));
+    _followEdges(part, after, before, now);
+    piece(
+      const [],
+      (part.holes, part.forms, part.flanges),
+      (after.holes, after.forms, after.flanges),
+    );
+    // Steps on a hole's new piece have to come after it.
+    final at = count ?? steps.length;
+    return SheetHistory([
+      for (final (i, s) in steps.indexed) ...[
+        if (i == at) ...added,
+        if (!gone.contains(s.id) && !moved.contains(s.id)) now[s.id]!,
+      ],
+      if (at >= steps.length) ...added,
+    ]);
+  }
+
+  /// Keeps flanges that aren't in the part on the lines they grow from, when
+  /// the sketch of the base changed.
+  void _followEdges(
+    SheetMetalPart before,
+    SheetMetalPart after,
+    SheetBuild build,
+    Map<int, SheetStep> now,
+  ) {
+    final sketch = after.sketch;
+    if (sketch == null || identical(sketch, before.sketch)) return;
+    final old = before.sketchAt(const []).loops().first.curves;
+    final lines = sketch.loops().first.curves;
+    for (final s in steps) {
+      if (s.on != steps.first.id || build.places.containsKey(s.id)) continue;
+      if (s.shape case FlangeShape(:final flange)) {
+        final edge = flange.edge < 0 || flange.edge >= old.length
+            ? -1
+            : lines.indexOf(old[flange.edge]);
+        now[s.id] = s.copyWith(shape: FlangeShape(flange.copyWith(edge: edge)));
+      }
+    }
+  }
+
+  /// The steps next to [id] that share its [SheetStep.group], with itself.
+  List<SheetStep> run(int id) {
+    final i = indexOf(id);
+    final group = steps[i].group;
+    if (group == null) return [steps[i]];
+    var first = i, last = i;
+    while (first > 0 && steps[first - 1].group == group) {
+      first--;
+    }
+    while (last + 1 < steps.length && steps[last + 1].group == group) {
+      last++;
+    }
+    return steps.sublist(first, last + 1);
+  }
+
+  /// The ids that a change to [id] is for: with [all], those of its [run].
+  Set<int> _ids(int id, bool all) => {
+    if (all)
+      for (final s in run(id)) s.id
+    else
+      id,
+  };
+
+  SheetHistory _with(Set<int> ids, SheetStep Function(SheetStep) change) =>
+      SheetHistory([for (final s in steps) ids.contains(s.id) ? change(s) : s]);
+
+  /// Names the step [id], and those it shares its group with.
+  SheetHistory rename(int id, String name) =>
+      _with(_ids(id, true), (s) => s.copyWith(name: name.trim()));
+
+  /// Leaves the step [id], or [all] of its [run], out of the part, or puts it
+  /// back. Not the base.
+  SheetHistory suppress(int id, bool suppressed, {bool all = false}) =>
+      _with(_ids(id, all), (s) => s.copyWith(suppressed: suppressed));
+
+  /// Changes what the step [id] makes, whether it fits or not.
+  SheetHistory reshape(int id, SheetShape shape) =>
+      _with({id}, (s) => s.copyWith(shape: shape));
+
+  /// Removes the step [id], or [all] of its [run], and all that is on it.
+  /// Not the base.
+  SheetHistory remove(int id, {bool all = false}) {
+    final gone = {for (final i in _ids(id, all)) ...family(i)};
+    return SheetHistory([
+      for (final s in steps)
+        if (!gone.contains(s.id)) s,
+    ])._dropLines(gone, this);
+  }
+
+  /// Takes the lines of the flanges that are [gone] from [before] out of the
+  /// profile.
+  SheetHistory _dropLines(Set<int> gone, SheetHistory before) {
+    final base = (steps.first.shape as BaseShape).part;
+    if (base.profile == null ||
+        !before.steps.any(
+          (s) =>
+              gone.contains(s.id) &&
+              switch (s.shape) {
+                FlangeShape(:final flange) => flange.line != null,
+                _ => false,
+              },
+        )) {
+      return this;
+    }
+    // All the others count, in the part or not.
+    SheetFlange whole(SheetStep s) => (s.shape as FlangeShape).flange.copyWith(
+      flanges: [
+        for (final t in steps)
+          if (t.on == s.id && t.shape is FlangeShape) whole(t),
+      ],
+    );
+    try {
+      final left = base.copyWith(
+        flanges: [
+          for (final s in steps)
+            if (s.on == steps.first.id && s.shape is FlangeShape) whole(s),
+        ],
+      );
+      return reshape(steps.first.id, BaseShape(left.followProfile()));
+    } on SheetMetalException {
+      // It then no longer drives the part.
+      return this;
+    }
+  }
+
+  /// The first and last place in [steps] that the [run] of [id] can start
+  /// at: after the pieces it is on, and before what is on it.
+  (int, int) range(int id) {
+    if (id == steps.first.id) return (0, 0);
+    final all = run(id);
+    final ids = {for (final s in all) s.id};
+    var first = 0;
+    for (final s in all) {
+      if (!ids.contains(s.on)) first = math.max(first, indexOf(s.on!) + 1);
+    }
+    final next = steps.indexWhere(
+      (s) => ids.contains(s.on) && !ids.contains(s.id),
+    );
+    return (first, (next < 0 ? steps.length : next) - all.length);
+  }
+
+  /// Moves the [run] of [id] to start at [index], or as near to it as it can
+  /// go.
+  SheetHistory move(int id, int index) {
+    final (first, last) = range(id);
+    final all = run(id);
+    final rest = [
+      for (final s in steps)
+        if (!all.contains(s)) s,
+    ];
+    return SheetHistory(rest..insertAll(index.clamp(first, last), all));
+  }
+
+  static const _version = 2;
+
+  Map<String, Object?> toJson() => {
+    'version': _version,
+    'steps': [for (final s in steps) s.toJson()],
+  };
+
+  /// Reads what [toJson] wrote, or [SheetMetalPart.toJson]. Throws a
+  /// [FormatException] for anything else, and a [SheetMetalException] for a
+  /// base that can't exist.
+  factory SheetHistory.fromJson(Object? json) {
+    if (json is! Map<String, Object?> || json['version'] != _version) {
+      return SheetHistory.of(SheetMetalPart.fromJson(json));
+    }
+    try {
+      return SheetHistory([
+        for (final s in json['steps'] as List) SheetStep._from(s),
+      ]);
+    } on TypeError {
+      throw const FormatException('The sheet metal part is damaged');
+    } on ArgumentError {
+      throw const FormatException('The sheet metal part is damaged');
+    }
+  }
+}

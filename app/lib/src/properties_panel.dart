@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'dim_style_dialog.dart';
+import 'filter_dropdown.dart';
 import 'text_prompt.dart';
 import 'view_styles.dart';
 
@@ -29,6 +30,7 @@ class PropertiesPanel extends StatelessWidget {
       builder: (context, _) {
         final sel = c.selection;
         final theme = Theme.of(context);
+        final sizes = CadDensity.of(context);
         final l = appL10n(context);
         final s = cadL10n(context);
         final children = <Widget>[];
@@ -46,7 +48,7 @@ class PropertiesPanel extends StatelessWidget {
             if (c.editable) _Row(l.dimStyle, DimStyleRow(controller: c)),
             if (c.editable)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: EdgeInsets.all(sizes.padding),
                 child: Text(
                   l.selectionHelp,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -75,7 +77,12 @@ class PropertiesPanel extends StatelessWidget {
             ),
             if (types.length > 1)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: EdgeInsets.fromLTRB(
+                  sizes.padding,
+                  0,
+                  sizes.padding,
+                  6,
+                ),
                 child: Text(
                   [
                     for (final MapEntry(:key, :value) in types.entries)
@@ -141,13 +148,10 @@ class PropertiesPanel extends StatelessWidget {
       ),
       _Row(
         l.propLinetype,
-        DropdownButton<String>(
-          isExpanded: true,
-          isDense: true,
-          underline: const SizedBox.shrink(),
+        FilterDropdown<String>(
           value: lt,
-          hint: Text(l.varies),
-          items: [
+          hint: l.varies,
+          choices: [
             for (final name in {
               'ByLayer',
               'ByBlock',
@@ -161,18 +165,14 @@ class PropertiesPanel extends StatelessWidget {
               ),
               ?lt,
             })
-              DropdownMenuItem(
-                value: name,
-                child: Text(switch (name) {
-                  'ByLayer' => s.colorByLayer,
-                  'ByBlock' => s.colorByBlock,
-                  'Continuous' => s.linetypeContinuous,
-                  _ => name,
-                }, overflow: TextOverflow.ellipsis),
-              ),
+              DropdownChoice(name, switch (name) {
+                'ByLayer' => s.colorByLayer,
+                'ByBlock' => s.colorByBlock,
+                'Continuous' => s.linetypeContinuous,
+                _ => name,
+              }),
           ],
           onChanged: (v) {
-            if (v == null) return;
             final ref = switch (v) {
               'ByLayer' => CadLinetypeRef.byLayer,
               'ByBlock' => CadLinetypeRef.byBlock,
@@ -187,23 +187,17 @@ class PropertiesPanel extends StatelessWidget {
       ),
       _Row(
         l.propLineweight,
-        DropdownButton<int>(
-          isExpanded: true,
-          isDense: true,
-          underline: const SizedBox.shrink(),
+        FilterDropdown<int>(
           value: lw,
-          hint: Text(l.varies),
-          items: [
+          hint: l.varies,
+          choices: [
             for (final w in {..._lineweights, ?lw})
-              DropdownMenuItem(value: w, child: Text(_lwLabel(w, l, s))),
+              DropdownChoice(w, _lwLabel(w, l, s)),
           ],
-          onChanged: (v) {
-            if (v == null) return;
-            c.setSelectionProps(
-              (p) => p.copyWith(lineweight: v),
-              label: l.propLineweight,
-            );
-          },
+          onChanged: (v) => c.setSelectionProps(
+            (p) => p.copyWith(lineweight: v),
+            label: l.propLineweight,
+          ),
         ),
       ),
     ];
@@ -373,22 +367,19 @@ class PropertiesPanel extends StatelessWidget {
           ),
           _Row(
             l.propClosed,
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Switch(
-                value: e.closed,
-                onChanged: (v) => c.replaceEntity(
-                  e,
-                  CadPolyline(
-                    e.props,
-                    vertices: vertices,
-                    closed: v,
-                    elevation: e.elevation,
-                    constantWidth: e.constantWidth,
-                    normal: e.normal,
-                  ),
-                  label: l.propClosed,
+            _OnOff(
+              value: e.closed,
+              onChanged: (v) => c.replaceEntity(
+                e,
+                CadPolyline(
+                  e.props,
+                  vertices: vertices,
+                  closed: v,
+                  elevation: e.elevation,
+                  constantWidth: e.constantWidth,
+                  normal: e.normal,
                 ),
+                label: l.propClosed,
               ),
             ),
           ),
@@ -414,12 +405,9 @@ class PropertiesPanel extends StatelessWidget {
           CadEntity Function(bool) apply,
         ) => _Row(
           label,
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Switch(
-              value: value,
-              onChanged: (v) => c.replaceEntity(e, apply(v), label: label),
-            ),
+          _OnOff(
+            value: value,
+            onChanged: (v) => c.replaceEntity(e, apply(v), label: label),
           ),
         );
         out.addAll([
@@ -570,12 +558,9 @@ class PropertiesPanel extends StatelessWidget {
         Widget toggle(String label, bool value, CadViewport Function(bool) f) =>
             _Row(
               label,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Switch(
-                  value: value,
-                  onChanged: (v) => c.replaceEntity(e, f(v), label: label),
-                ),
+              _OnOff(
+                value: value,
+                onChanged: (v) => c.replaceEntity(e, f(v), label: label),
               ),
             );
         CadViewport sized(double width, double height) => resizeViewport(
@@ -599,14 +584,11 @@ class PropertiesPanel extends StatelessWidget {
           ),
           _Row(
             l.visualStyle,
-            DropdownButton<CadViewStyle>(
+            FilterDropdown<CadViewStyle>(
               value: e.style,
-              isDense: true,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: [
+              choices: [
                 for (final s in viewStyles)
-                  DropdownMenuItem(value: s, child: Text(viewStyleName(l, s))),
+                  DropdownChoice(s, viewStyleName(l, s)),
               ],
               onChanged: (s) => c.replaceEntity(
                 e,
@@ -667,10 +649,18 @@ class _Header extends StatelessWidget {
   final ThemeData theme;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-    child: Text(text, style: theme.textTheme.titleSmall),
-  );
+  Widget build(BuildContext context) {
+    final sizes = CadDensity.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        sizes.padding,
+        sizes.dense ? 4 : 14,
+        sizes.padding,
+        sizes.dense ? 4 : 6,
+      ),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
+  }
 }
 
 class _Section extends StatelessWidget {
@@ -679,17 +669,23 @@ class _Section extends StatelessWidget {
   final ThemeData theme;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: 8),
-    padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-    color: theme.colorScheme.surfaceContainerHigh,
-    child: Text(
-      text,
-      style: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+  Widget build(BuildContext context) {
+    final sizes = CadDensity.of(context);
+    return Container(
+      margin: EdgeInsets.only(top: sizes.dense ? 2 : 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: sizes.padding,
+        vertical: sizes.dense ? 2 : 6,
       ),
-    ),
-  );
+      color: theme.colorScheme.surfaceContainerHigh,
+      child: Text(
+        text,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
 }
 
 class _Row extends StatelessWidget {
@@ -700,12 +696,16 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: sizes.padding,
+        vertical: sizes.dense ? 0 : 2,
+      ),
       child: Row(
         children: [
           SizedBox(
-            width: 104,
+            width: sizes.dense ? 92 : 104,
             child: Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -717,7 +717,9 @@ class _Row extends StatelessWidget {
             child: DefaultTextStyle.merge(
               style: theme.textTheme.bodyMedium,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
+                constraints: BoxConstraints(
+                  minHeight: sizes.dense ? sizes.row : 32,
+                ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: child,
@@ -745,28 +747,14 @@ class _LayerDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final names = {...c.drawing.layers.keys, ?value}.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    return DropdownButton<String>(
-      isExpanded: true,
-      isDense: true,
-      underline: const SizedBox.shrink(),
+    return FilterDropdown<String>(
       value: value,
-      hint: Text(appL10n(context).varies),
-      items: [
+      hint: appL10n(context).varies,
+      choices: [
         for (final n in names)
-          DropdownMenuItem(
-            value: n,
-            child: Row(
-              children: [
-                _Swatch(c.drawing.layer(n)?.color.rgb),
-                const SizedBox(width: 8),
-                Flexible(child: Text(n, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
+          DropdownChoice(n, n, leading: _Swatch(c.drawing.layer(n)?.color.rgb)),
       ],
-      onChanged: (v) {
-        if (v != null) onChanged(v);
-      },
+      onChanged: onChanged,
     );
   }
 }
@@ -814,28 +802,14 @@ class _ColorDropdown extends StatelessWidget {
       for (final c in _named) (c, colorLabel(c, s)!),
       if (v != null && !_named.contains(v)) (v, v.toString()),
     ];
-    return DropdownButton<CadColor>(
-      isExpanded: true,
-      isDense: true,
-      underline: const SizedBox.shrink(),
+    return FilterDropdown<CadColor>(
       value: v,
-      hint: Text(appL10n(context).varies),
-      items: [
+      hint: appL10n(context).varies,
+      choices: [
         for (final (col, name) in entries)
-          DropdownMenuItem(
-            value: col,
-            child: Row(
-              children: [
-                _Swatch(col.rgb),
-                const SizedBox(width: 8),
-                Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
+          DropdownChoice(col, name, leading: _Swatch(col.rgb)),
       ],
-      onChanged: (c) {
-        if (c != null) onChanged(c);
-      },
+      onChanged: onChanged,
     );
   }
 }
@@ -869,29 +843,48 @@ class _PlotScaleField extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = formatPlotScale(scale);
     if (locked) return Text(text);
-    return Row(
-      children: [
-        Expanded(
-          child: _TextField(
-            value: text,
-            onSubmit: (v) {
-              final next = parsePlotScale(v);
-              if (next != null) onSubmit(next);
-            },
-          ),
-        ),
-        MenuAnchor(
-          menuChildren: plotScaleItems(scale, onSubmit),
-          builder: (context, menu, _) => IconButton(
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.arrow_drop_down),
-            tooltip: appL10n(context).propScale,
-            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-          ),
-        ),
+    return FilterDropdown<double>(
+      tooltip: appL10n(context).propScale,
+      value: plotScales.where((s) => (s - scale).abs() <= 1e-9 * s).firstOrNull,
+      hint: text,
+      choices: [
+        for (final s in plotScales) DropdownChoice(s, formatPlotScale(s)),
       ],
+      onChanged: onSubmit,
+      onText: (v) {
+        final next = parsePlotScale(v);
+        if (next != null) onSubmit(next);
+        return next != null;
+      },
     );
   }
+}
+
+/// A field without a box, that looks like the text it stands for.
+InputDecoration _plain(BuildContext context) => InputDecoration(
+  isDense: true,
+  border: InputBorder.none,
+  contentPadding: CadDensity.of(context).dense
+      ? const EdgeInsets.symmetric(vertical: 3)
+      : null,
+);
+
+/// On or off: a tick box for a mouse, a switch for a finger.
+class _OnOff extends StatelessWidget {
+  const _OnOff({required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: CadDensity.of(context).dense
+        ? SizedBox.square(
+            dimension: CadDensity.of(context).row,
+            child: Checkbox(value: value, onChanged: (v) => onChanged(v!)),
+          )
+        : Switch(value: value, onChanged: onChanged),
+  );
 }
 
 /// A number that commits on Enter or when focus leaves.
@@ -952,7 +945,8 @@ class _NumberFieldState extends State<_NumberField> {
       signed: true,
     ),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.eE]'))],
-    decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+    style: Theme.of(context).textTheme.bodyMedium,
+    decoration: _plain(context),
     onSubmitted: (_) => _commit(),
   );
 }
@@ -1004,7 +998,8 @@ class _TextFieldState extends State<_TextField> {
     focusNode: _focus,
     minLines: 1,
     maxLines: widget.multiline ? 4 : 1,
-    decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+    style: Theme.of(context).textTheme.bodyMedium,
+    decoration: _plain(context),
     onSubmitted: (v) {
       if (v != widget.value) widget.onSubmit(v);
     },
@@ -1164,7 +1159,7 @@ class _FieldsDialogState extends State<_FieldsDialog> {
     final l = appL10n(context);
     final first = widget.fields.indexWhere((f) => f.enabled);
     final last = widget.fields.lastIndexWhere((f) => f.enabled);
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(widget.title),
       content: SizedBox(
         width: 420,

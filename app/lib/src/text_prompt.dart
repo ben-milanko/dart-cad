@@ -1,3 +1,4 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
@@ -52,7 +53,7 @@ class _TextPromptState extends State<_TextPrompt> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => CadAlertDialog(
     title: Text(widget.title),
     content: SizedBox(
       width: 420,

@@ -667,6 +667,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Seleccione primero un bloque que tenga atributos.';
 
   @override
+  String get editNeedsText => 'Seleccione primero un texto.';
+
+  @override
   String get cut => 'Cortar';
 
   @override
@@ -689,13 +692,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetKFactor => 'Factor K';
 
   @override
-  String get sheetFlanges => 'Pestañas';
-
-  @override
-  String get sheetPickEdge =>
-      'Haga clic en una arista de la pieza para añadir una pestaña.';
-
-  @override
   String get sheetAddFlange => 'Añadir pestaña';
 
   @override
@@ -706,9 +702,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
     return 'Pestaña $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Eliminar pestaña';
 
   @override
   String get sheetDirection => 'Dirección';
@@ -904,9 +897,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetMeasureTangent => 'Fin del pliegue';
 
   @override
-  String get sheetHoles => 'Agujeros';
-
-  @override
   String sheetHole(int number) {
     return 'Agujero $number';
   }
@@ -916,9 +906,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Agujero rectangular';
-
-  @override
-  String get sheetDeleteHole => 'Eliminar agujero';
 
   @override
   String get sheetWidth => 'Ancho';
@@ -1136,9 +1123,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Se añade a la pieza';
-
-  @override
-  String get sheetForms => 'Embutidos y persianas';
 
   @override
   String get sheetRoundStamp => 'Embutido redondo';
@@ -1741,6 +1725,71 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Seleccione primero una ventana gráfica.';
+
+  @override
+  String get editPart => 'Editar pieza';
+
+  @override
+  String get turnOffLayer => 'Desactivar';
+
+  @override
+  String get sheetNewPart => 'Nueva pieza';
+
+  @override
+  String get sheetHistory => 'Historial';
+
+  @override
+  String get sheetExport => 'Exportar';
+
+  @override
+  String get sheetClickEdge => 'Haga clic en una arista de la pieza.';
+
+  @override
+  String get sheetRename => 'Cambiar nombre';
+
+  @override
+  String get sheetRollBack => 'Retroceder hasta aquí';
+
+  @override
+  String get sheetShowWhole => 'Mostrar la pieza completa';
+
+  @override
+  String get sheetLeaveOut => 'Desactivar';
+
+  @override
+  String get sheetPutBack => 'Reactivar';
+
+  @override
+  String get sheetFeatureMenu => 'Opciones';
+
+  @override
+  String get sheetOtherStep => 'No se puede cambiar aquí';
+
+  @override
+  String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get snapNextPoint => 'Referencia para el siguiente punto';
+
+  @override
+  String get copyHistory => 'Copiar historial';
+
+  @override
+  String get solidFaceAdd => 'Añadir en la cara';
+
+  @override
+  String get solidFaceCut => 'Cortar desde la cara';
+
+  @override
+  String get solidPickFace =>
+      'Haz clic en una cara plana para dibujar un croquis en ella.';
+
+  @override
+  String get solidFaceGone =>
+      'La cara en la que se dibujó esto ya no existe, así que se queda donde estaba.';
+
+  @override
+  String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
 
   @override
   String get closeTab => 'Cerrar pestaña';

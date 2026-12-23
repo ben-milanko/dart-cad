@@ -1949,4 +1949,55 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Nie można utworzyć bryły: $reason';
   }
+
+  @override
+  String get commandUnion => 'Suma';
+
+  @override
+  String get commandSubtract => 'Różnica';
+
+  @override
+  String get commandIntersect => 'Część wspólna';
+
+  @override
+  String get helpUnion => 'Połącz bryły w jedną';
+
+  @override
+  String get helpSubtract => 'Odejmij bryły od innych';
+
+  @override
+  String get helpIntersect => 'Zostaw tylko część wspólną brył';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Wybierz bryły do połączenia (Enter kończy)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Wybierz bryły, od których odjąć (Enter kończy)';
+
+  @override
+  String get promptSolidsToCutAway => 'Wybierz bryły do odjęcia (Enter kończy)';
+
+  @override
+  String get noteNeedsSolids => 'Wybrano za mało brył.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pominięto: $countString. Nie można łączyć części z blachy, części odbitych lub rozciągniętych ani innych obiektów.';
+  }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi';
+
+  @override
+  String get showAllLayers => 'Pokaż wszystkie warstwy';
+
+  @override
+  String get hideAllLayers => 'Ukryj wszystkie warstwy';
 }

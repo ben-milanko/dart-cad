@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_solid/cad_solid.dart' show unitsPerMm;
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf_document/pdf_document.dart';
 
 import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
 import 'scale_field.dart';
 
 /// Whether [bytes] are a PDF. Some have a few bytes before the header.
@@ -164,7 +166,7 @@ class _ImportDialogState extends State<_ImportDialog> {
           onChanged: (v) => setState(() => onChanged(v ?? false)),
           title: Text(label),
         );
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(l.importPdfTitle),
       content: SizedBox(
         width: 400,
@@ -177,23 +179,19 @@ class _ImportDialogState extends State<_ImportDialog> {
               children: [
                 const SizedBox(height: 8),
                 if (count > 1) ...[
-                  DropdownButtonFormField<bool>(
-                    initialValue: _all,
-                    isExpanded: true,
+                  FilterDropdown<bool>(
+                    value: _all,
                     decoration: InputDecoration(labelText: l.importPdfPages),
-                    items: [
-                      for (final (all, text) in [
-                        (false, l.importPdfThisPage(widget.page + 1)),
-                        (true, l.importPdfAllPages(count)),
-                      ])
-                        DropdownMenuItem(
-                          value: all,
-                          child: Text(text, overflow: TextOverflow.ellipsis),
-                        ),
+                    choices: [
+                      DropdownChoice(
+                        false,
+                        l.importPdfThisPage(widget.page + 1),
+                      ),
+                      DropdownChoice(true, l.importPdfAllPages(count)),
                     ],
-                    onChanged: (v) => setState(() => _all = v ?? _all),
+                    onChanged: (v) => setState(() => _all = v),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: CadDensity.of(context).padding),
                 ],
                 ScaleField(
                   controller: _scale,
@@ -204,26 +202,18 @@ class _ImportDialogState extends State<_ImportDialog> {
                   onChanged: () => setState(() {}),
                   onSubmitted: _done,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: CadDensity.of(context).padding),
                 if (widget.openDrawing case final name?) ...[
-                  DropdownButtonFormField<bool>(
-                    initialValue: _intoOpen,
-                    isExpanded: true,
+                  FilterDropdown<bool>(
+                    value: _intoOpen,
                     decoration: InputDecoration(labelText: l.importPdfInto),
-                    items: [
-                      for (final (into, text) in [
-                        (false, l.newDrawing),
-                        (true, name),
-                      ])
-                        DropdownMenuItem(
-                          value: into,
-                          child: Text(text, overflow: TextOverflow.ellipsis),
-                        ),
+                    choices: [
+                      DropdownChoice(false, l.newDrawing),
+                      DropdownChoice(true, name),
                     ],
-                    onChanged: (v) =>
-                        setState(() => _intoOpen = v ?? _intoOpen),
+                    onChanged: (v) => setState(() => _intoOpen = v),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: CadDensity.of(context).padding),
                 ],
                 Text(l.importPdfInclude, style: labels),
                 check(l.importPdfText, _text, (v) => _text = v),

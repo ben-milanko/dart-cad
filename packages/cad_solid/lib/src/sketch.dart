@@ -278,6 +278,37 @@ class Sketch {
     return s._withoutNeedless();
   }
 
+  /// This, [by] times as large about the origin, its sizes too.
+  Sketch scaled(double by) => _with(
+    points: {
+      for (final p in points) p.id: SketchPoint(p.id, p.x * by, p.y * by),
+    },
+    curves: {
+      for (final c in curves)
+        c.id: c is SketchCircle
+            ? SketchCircle(
+                c.id,
+                c.center,
+                c.radius * by,
+                construction: c.construction,
+              )
+            : c,
+    },
+    constraints: {
+      for (final c in constraints)
+        c.id: c.copyWith(
+          value: switch (c.value) {
+            final v? when c.rule != SketchRule.angle => v * by,
+            _ => null,
+          },
+          label: switch (c.label) {
+            (final x, final y) => (x * by, y * by),
+            null => null,
+          },
+        ),
+    },
+  );
+
   /// Drops the constraints that say what others already do.
   Sketch _withoutNeedless() {
     var s = this;
@@ -422,6 +453,16 @@ class Sketch {
         .moved(
           points: {for (final (i, v) in loop.indexed) corners[i]: (v.x, v.y)},
         );
+  }
+
+  /// With lines round the [frame], on its own corners, which make it an
+  /// outline to go on from.
+  Sketch withFrameOutline() {
+    var s = this;
+    for (var i = 0; i < frame.length; i++) {
+      (s, _) = s.addLine(frame[i], frame[(i + 1) % frame.length]);
+    }
+    return s;
   }
 
   /// Each `add` returns the new sketch and the id of what was added.
@@ -732,7 +773,7 @@ class Sketch {
   (Sketch, int) fillet(int point, double radius) {
     final lines = [
       for (final c in _curves.values)
-        if (c.ends.contains(point)) c,
+        if (c.ends.contains(point) && !frameLines.contains(c.id)) c,
     ];
     if (lines.length != 2 || lines.any((c) => c is! SketchLine)) {
       throw const SketchException('Only a corner of two lines can be rounded');
@@ -781,7 +822,7 @@ class Sketch {
               k.of.length == 1 &&
               (k.of[0] == a.id || k.of[0] == b.id)),
     );
-    if (used || point == origin) {
+    if (used || point == origin || frame.contains(point)) {
       final kept = {...s._constraints};
       for (final k in s._constraints.values) {
         if (k.rule != SketchRule.distance || k.of.length != 1) continue;

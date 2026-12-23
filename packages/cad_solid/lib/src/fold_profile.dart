@@ -35,6 +35,13 @@ class FoldProfile {
   /// its radius.
   bool rounds(int line) => _Run(sketch, base).rounded(line);
 
+  /// The lines it has, by id: that of the base and one for each flange.
+  /// Throws a [SheetMetalException] when they don't make one run.
+  Set<int> get lines => {
+    for (final (c, _) in _chain(sketch))
+      if (c is SketchLine) c.id,
+  };
+
   Map<String, Object?> toJson() => {
     'sketch': sketch.toJson(),
     'width': width,

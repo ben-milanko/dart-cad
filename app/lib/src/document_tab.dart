@@ -100,9 +100,6 @@ class DocumentTab with DocumentTabEntry {
   /// For putting parts together, while the panel for that is open.
   AssemblyModel? assembly;
 
-  /// Whether [scene] has drawn its first picture. The plan shows until then.
-  bool sceneReady = false;
-
   final commandLine = GlobalKey<CommandLineState>();
 
   /// What the tab showed when it was last left.

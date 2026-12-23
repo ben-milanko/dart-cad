@@ -40,7 +40,7 @@ Future<void> showDrawingInfo(
 
   return showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => CadAlertDialog(
       title: Text(name, overflow: TextOverflow.ellipsis),
       content: SizedBox(
         width: 520,

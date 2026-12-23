@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'filter_dropdown.dart';
+import 'part_widgets.dart' show OnOffTile;
 import 'text_prompt.dart';
 
 /// Chooses the style new dimensions get, and edits or adds styles: all in
@@ -117,7 +119,7 @@ class _DimStyleDialogState extends State<_DimStyleDialog> {
     final ticks = s.number(CadDimVar.tickSize) > 0;
     final block = ticks ? '' : s.arrowBlock(second: false);
 
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(l.dimStyles),
       content: SizedBox(
         width: 460,
@@ -162,7 +164,7 @@ class _DimStyleDialogState extends State<_DimStyleDialog> {
                   items: {for (var i = 0; i <= 8; i++) i: '$i'},
                   onChanged: (v) => _set({CadDimVar.decimals: v}),
                 ),
-                SwitchListTile(
+                OnOffTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   title: Text(l.dimTrailingZeros),
@@ -383,11 +385,11 @@ class _Pair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    padding: EdgeInsets.only(top: CadDensity.of(context).dense ? 6 : 12),
     child: Row(
       children: [
         Expanded(child: first),
-        const SizedBox(width: 16),
+        SizedBox(width: CadDensity.of(context).dialogPadding),
         Expanded(child: second),
       ],
     ),
@@ -409,28 +411,14 @@ class _Choice<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => InputDecorator(
-    decoration: InputDecoration(
-      labelText: label,
-      errorText: error,
-      isDense: true,
-    ),
-    child: DropdownButton<T>(
-      isExpanded: true,
-      isDense: true,
-      underline: const SizedBox.shrink(),
-      value: value,
-      items: [
-        for (final MapEntry(:key, :value) in items.entries)
-          DropdownMenuItem(
-            value: key,
-            child: Text(value, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (v) {
-        if (v != null) onChanged(v);
-      },
-    ),
+  Widget build(BuildContext context) => FilterDropdown<T>(
+    decoration: InputDecoration(labelText: label, errorText: error),
+    value: value,
+    choices: [
+      for (final MapEntry(:key, :value) in items.entries)
+        DropdownChoice(key, value),
+    ],
+    onChanged: onChanged,
   );
 }
 
@@ -499,13 +487,10 @@ class DimStyleRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: DropdownButton<String>(
-            isExpanded: true,
-            isDense: true,
-            underline: const SizedBox.shrink(),
+          child: FilterDropdown<String>(
             value: shown?.toUpperCase(),
-            hint: Text(l.varies),
-            items: [
+            hint: l.varies,
+            choices: [
               for (final MapEntry(:key, :value) in {
                 if (shown == '') '': l.dimStyleAuto,
                 for (final s in c.drawing.dimStyles.values)
@@ -513,18 +498,15 @@ class DimStyleRow extends StatelessWidget {
                 // Named by a dimension and never defined.
                 if (shown != null && shown != '') shown.toUpperCase(): shown,
               }.entries)
-                DropdownMenuItem(
-                  value: key,
-                  child: Text(value, overflow: TextOverflow.ellipsis),
-                ),
+                DropdownChoice(key, value),
             ],
-            onChanged: c.editable ? (v) => _choose(v ?? '', l) : null,
+            onChanged: c.editable ? (v) => _choose(v, l) : null,
           ),
         ),
         if (c.editable)
           IconButton(
             tooltip: l.dimStyleEdit,
-            visualDensity: VisualDensity.compact,
+            visualDensity: CadDensity.of(context).tight,
             icon: const Icon(Icons.tune, size: 18),
             onPressed: () => editDimStylesDialog(context, c),
           ),

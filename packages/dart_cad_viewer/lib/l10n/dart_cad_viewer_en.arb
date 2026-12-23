@@ -2550,5 +2550,67 @@
         "type": "String"
       }
     }
+  },
+  "commandUnion": "Union",
+  "@commandUnion": {
+    "description": "Name of the UNION command, which joins solids."
+  },
+  "commandSubtract": "Subtract",
+  "@commandSubtract": {
+    "description": "Name of the SUBTRACT command, which cuts solids away from others."
+  },
+  "commandIntersect": "Intersect",
+  "@commandIntersect": {
+    "description": "Name of the INTERSECT command, which keeps what solids have in common."
+  },
+  "helpUnion": "Join solids into one",
+  "@helpUnion": {
+    "description": "Command list: what UNION does."
+  },
+  "helpSubtract": "Cut solids away from others",
+  "@helpSubtract": {
+    "description": "Command list: what SUBTRACT does."
+  },
+  "helpIntersect": "Keep only what solids have in common",
+  "@helpIntersect": {
+    "description": "Command list: what INTERSECT does."
+  },
+  "promptSolidsToCombine": "Select solids to combine (Enter when done)",
+  "@promptSolidsToCombine": {
+    "description": "Command prompt (UNION, INTERSECT)."
+  },
+  "promptSolidsToCutFrom": "Select solids to cut from (Enter when done)",
+  "@promptSolidsToCutFrom": {
+    "description": "Command prompt (SUBTRACT), the first: the solids that stay."
+  },
+  "promptSolidsToCutAway": "Select solids to cut away (Enter when done)",
+  "@promptSolidsToCutAway": {
+    "description": "Command prompt (SUBTRACT), the second: the solids that go."
+  },
+  "noteNeedsSolids": "Not enough solids were selected.",
+  "@noteNeedsSolids": {
+    "description": "Note when too few solids were selected."
+  },
+  "noteNotSolids": "Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can't be combined.",
+  "@noteNotSolids": {
+    "description": "Note when some of what was selected can't be combined. The count is how many.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteSeenFromEdge": "Turn the view a little: the drawing plane is seen from its edge",
+  "@noteSeenFromEdge": {
+    "description": "Said when a point is clicked while the drawing is turned in space so far that its plane shows as a line."
+  },
+  "showAllLayers": "Show all layers",
+  "@showAllLayers": {
+    "description": "Layer list menu."
+  },
+  "hideAllLayers": "Hide all layers",
+  "@hideAllLayers": {
+    "description": "Layer list menu."
   }
 }

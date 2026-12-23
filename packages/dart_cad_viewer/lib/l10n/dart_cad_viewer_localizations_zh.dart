@@ -1874,6 +1874,54 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return '无法创建实体：$reason';
   }
+
+  @override
+  String get commandUnion => '并集';
+
+  @override
+  String get commandSubtract => '差集';
+
+  @override
+  String get commandIntersect => '交集';
+
+  @override
+  String get helpUnion => '将实体合并为一个';
+
+  @override
+  String get helpSubtract => '从其他实体中减去实体';
+
+  @override
+  String get helpIntersect => '只保留实体的公共部分';
+
+  @override
+  String get promptSolidsToCombine => '选择要组合的实体（完成后按 Enter）';
+
+  @override
+  String get promptSolidsToCutFrom => '选择要从中减去的实体（完成后按 Enter）';
+
+  @override
+  String get promptSolidsToCutAway => '选择要减去的实体（完成后按 Enter）';
+
+  @override
+  String get noteNeedsSolids => '选择的实体不够。';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已略过：$countString。钣金件、镜像或拉伸变形的零件以及其他对象无法组合。';
+  }
+
+  @override
+  String get noteSeenFromEdge => '请稍微旋转视图：当前从侧边看绘图平面';
+
+  @override
+  String get showAllLayers => '显示所有图层';
+
+  @override
+  String get hideAllLayers => '隐藏所有图层';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3742,4 +3790,52 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String noteSolidFailed(String reason) {
     return '無法建立實體：$reason';
   }
+
+  @override
+  String get commandUnion => '聯集';
+
+  @override
+  String get commandSubtract => '差集';
+
+  @override
+  String get commandIntersect => '交集';
+
+  @override
+  String get helpUnion => '將實體合併為一個';
+
+  @override
+  String get helpSubtract => '從其他實體中減去實體';
+
+  @override
+  String get helpIntersect => '只保留實體的共同部分';
+
+  @override
+  String get promptSolidsToCombine => '選取要組合的實體（完成後按 Enter）';
+
+  @override
+  String get promptSolidsToCutFrom => '選取要從中減去的實體（完成後按 Enter）';
+
+  @override
+  String get promptSolidsToCutAway => '選取要減去的實體（完成後按 Enter）';
+
+  @override
+  String get noteNeedsSolids => '選取的實體不足。';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已略過：$countString。鈑金件、鏡射或拉伸變形的零件以及其他物件無法組合。';
+  }
+
+  @override
+  String get noteSeenFromEdge => '請稍微旋轉視圖：目前從側邊看繪圖平面';
+
+  @override
+  String get showAllLayers => '顯示所有圖層';
+
+  @override
+  String get hideAllLayers => '隱藏所有圖層';
 }
