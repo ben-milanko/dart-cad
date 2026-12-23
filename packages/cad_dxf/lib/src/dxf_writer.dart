@@ -271,6 +271,13 @@ class _DxfWriter {
     _ => DxfDrawingData(),
   };
   final _layerHandles = <String, int>{};
+
+  /// The extension dictionaries of the layers that some viewport shows in its
+  /// own way, by layer.
+  final _lookDicts = <String, int>{};
+
+  /// Those viewports, with their handles.
+  final _looking = <(int, CadViewport)>[];
   final _styleHandles = <String, int>{};
   final _ltypeHandles = <String, int>{};
 
@@ -527,6 +534,11 @@ class _DxfWriter {
           }
         case CadViewport():
           e.frozenLayers.forEach(layer);
+          for (final MapEntry(:key, :value) in e.layerLooks.entries) {
+            layer(key);
+            _lookDicts[_layers[key]] = 0;
+            if (value.linetype case final n?) _ltype(n);
+          }
         case CadLeader():
           _addDimStyle(e.style);
         case CadDimension():
@@ -861,7 +873,15 @@ class _DxfWriter {
       for (final orig in _layers.order) {
         final name = _layers[orig];
         final l = d.layers[orig] ?? CadLayer(name);
-        _record(o, 'LAYER', _layerHandles[name]!, la, 'AcDbLayerTableRecord');
+        if (_lookDicts.containsKey(name)) _lookDicts[name] = _alloc();
+        _record(
+          o,
+          'LAYER',
+          _layerHandles[name]!,
+          la,
+          'AcDbLayerTableRecord',
+          dictionary: _lookDicts[name] ?? 0,
+        );
         o
           ..str(2, name)
           ..i(70, (l.frozen ? 1 : 0) | (l.locked ? 4 : 0) | _xrefFlags(name));
@@ -1979,7 +1999,8 @@ class _DxfWriter {
   }
 
   void _viewport(_Out o, CadViewport e, int owner, bool paper, int id) {
-    _head(o, 'VIEWPORT', e.props, owner, paper);
+    final handle = _head(o, 'VIEWPORT', e.props, owner, paper);
+    if (e.layerLooks.isNotEmpty) _looking.add((handle, e));
     o
       ..raw(100, 'AcDbViewport')
       ..pt(10, e.center)
@@ -2212,6 +2233,10 @@ class _DxfWriter {
       }
     }
 
+    for (final MapEntry(key: layer, value: owner) in _lookDicts.entries) {
+      _layerLooks(o, layer, owner, dict);
+    }
+
     _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);
     for (final l in _layouts) {
       _layout(o, l.handle, layouts, l.name, l.tabOrder, l.block.record, l);
@@ -2230,6 +2255,90 @@ class _DxfWriter {
         ..h(330, root)
         ..raw(100, 'AcDbWipeoutVariables')
         ..i(70, _wipeoutFrames! ? 1 : 0);
+    }
+  }
+
+  /// What viewports show [layer] with, in its extension dictionary [owner].
+  void _layerLooks(
+    _Out o,
+    String layer,
+    int owner,
+    void Function(int, int, Map<String, int>, {bool owns}) dict,
+  ) {
+    final looks = [
+      for (final (handle, v) in _looking)
+        for (final MapEntry(:key, :value) in v.layerLooks.entries)
+          if (_layers[key] == layer) (handle, value),
+    ];
+    final kinds = <(String, String, void Function()? Function(CadLayerLook))>[
+      (
+        'ADSK_XREC_LAYER_ALPHA_OVR',
+        'ALPHA',
+        (l) => switch (l.opacity) {
+          final v? => () => o.i(440, _transparency(v)),
+          null => null,
+        },
+      ),
+      (
+        'ADSK_XREC_LAYER_COLOR_OVR',
+        'COLOR',
+        (l) => switch (l.color) {
+          CadIndexColor(:final index) when index > 0 && index < 256 =>
+            () => o.i(420, (0xC3000000 | index).toSigned(32)),
+          CadTrueColor(:final rgb) => () => o.i(
+            420,
+            (0xC2000000 | rgb & 0xFFFFFF).toSigned(32),
+          ),
+          _ => null,
+        },
+      ),
+      (
+        'ADSK_XREC_LAYER_LINETYPE_OVR',
+        'LINETYPE',
+        (l) => switch (l.linetype) {
+          final v? => () => o.h(343, _ltypeHandles[_ltype(v)]!),
+          null => null,
+        },
+      ),
+      (
+        'ADSK_XREC_LAYER_LINEWT_OVR',
+        'LINEWT',
+        (l) => switch (l.lineweight) {
+          final v? => () => o.i(91, snapLineweight(v)),
+          null => null,
+        },
+      ),
+    ];
+    final written = [
+      for (final (name, group, value) in kinds)
+        (
+          name,
+          group,
+          [
+            for (final (handle, look) in looks)
+              if (value(look) case final write?) (handle, write),
+          ],
+        ),
+    ].where((k) => k.$3.isNotEmpty).toList();
+    final handles = {for (final (name, _, _) in written) name: _alloc()};
+    dict(owner, _layerHandles[layer]!, handles, owns: true);
+    for (final (name, group, values) in written) {
+      o
+        ..raw(0, 'XRECORD')
+        ..h(5, handles[name]!)
+        ..raw(102, '{ACAD_REACTORS')
+        ..h(330, owner)
+        ..raw(102, '}')
+        ..h(330, owner)
+        ..raw(100, 'AcDbXrecord')
+        ..i(280, 1);
+      for (final (viewport, write) in values) {
+        o
+          ..raw(102, '{ADSK_LYR_${group}_OVERRIDE')
+          ..h(335, viewport);
+        write();
+        o.raw(102, '}');
+      }
     }
   }
 

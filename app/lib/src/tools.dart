@@ -222,6 +222,13 @@ final _all = <AppTool>[
   AppTool('LAYISO', CadGlyph.layerIsolate, label: (l) => l.toolLayerIsolate),
   AppTool('LAYUNISO', CadGlyph.layerRestore, label: (l) => l.toolLayerRestore),
   AppTool('LAYOFF', CadGlyph.layerOff, label: (l) => l.toolLayerOff),
+  const AppTool('LAYON', CadGlyph.layerOn),
+  const AppTool('LAYFRZ', CadGlyph.layerFreeze),
+  const AppTool('LAYTHW', CadGlyph.layerThaw),
+  const AppTool('LAYLCK', CadGlyph.layerLock),
+  const AppTool('LAYULK', CadGlyph.layerUnlock),
+  const AppTool('LAYMCUR', CadGlyph.layerCurrent),
+  const AppTool('LAYCUR', CadGlyph.toCurrentLayer),
   const AppTool('SELECTSIMILAR', CadGlyph.selectSimilar),
   const AppTool('ISOLATEOBJECTS', CadGlyph.isolate, alias: 'ISOLATE'),
   const AppTool('HIDEOBJECTS', CadGlyph.hide),
@@ -285,6 +292,7 @@ final _all = <AppTool>[
   const AppTool('VPORTS', CadGlyph.fourViews),
   const AppTool('VPALIGN', CadGlyph.alignViewports),
   const AppTool('VPSET', CadGlyph.viewportSettings),
+  const AppTool('VPLAYER', CadGlyph.viewportLayers),
   AppTool('VIEWPORTS', CadGlyph.viewportPanel, label: (l) => l.ribbonViewports),
   AppTool(
     'MSPACE',
@@ -539,7 +547,7 @@ final drawItems = _named(
 
 /// Commands for layouts only.
 final layoutItems = _named(
-  'MVIEW VPORTS VPALIGN VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION VIEWEDIT',
+  'MVIEW VPORTS VPALIGN VPCLIP VPSET VPLAYER VIEWBASE VIEWPROJ VIEWSECTION VIEWEDIT',
 );
 
 final modifyItems = _named(

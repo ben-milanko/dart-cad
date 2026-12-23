@@ -2571,4 +2571,79 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteViewportsNotInLine => 'この 2 つのビューには、そろえられる共通の方向がありません。';
+
+  @override
+  String get selectLayerObjects => 'このレイヤーのオブジェクトを選択';
+
+  @override
+  String get zoomToLayer => 'レイヤーにズーム';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'レイヤー $layer には、ここで表示または選択できるものがありません。';
+  }
+
+  @override
+  String get commandLayerCurrent => '画層を現在に設定';
+
+  @override
+  String get commandToCurrentLayer => '現在の画層に移動';
+
+  @override
+  String get commandThawLayers => 'すべての画層のフリーズを解除';
+
+  @override
+  String get commandTurnOnLayers => 'すべての画層を表示にする';
+
+  @override
+  String get promptLayerObject => '画層上のオブジェクトを選択';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return '現在の画層: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => '現在の画層はフリーズできません';
+
+  @override
+  String get commandViewportLayers => 'ビューポートの画層';
+
+  @override
+  String get helpVplayer => '1 つのビューポートだけで画層を非表示または色変更';
+
+  @override
+  String get promptViewportLayers => '画層上のオブジェクトをクリックするか、画層名を入力';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return 'このビューポートの $layers';
+  }
+
+  @override
+  String get promptLayerColor => '色番号 (1～255) または 赤,緑,青';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '$name という画層はありません';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name は色ではありません';
+  }
+
+  @override
+  String get keywordReset => 'リセット';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return '$viewport のみ';
+  }
+
+  @override
+  String get colorInViewport => 'このビューポートでの色';
+
+  @override
+  String get colorAsLayer => '画層と同じ';
 }

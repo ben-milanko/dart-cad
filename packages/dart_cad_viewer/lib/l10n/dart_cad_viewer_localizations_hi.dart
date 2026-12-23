@@ -2676,4 +2676,82 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।';
+
+  @override
+  String get selectLayerObjects => 'इसके ऑब्जेक्ट चुनें';
+
+  @override
+  String get zoomToLayer => 'लेयर पर ज़ूम करें';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'लेयर $layer पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।';
+  }
+
+  @override
+  String get commandLayerCurrent => 'लेयर को वर्तमान बनाएँ';
+
+  @override
+  String get commandToCurrentLayer => 'वर्तमान लेयर पर ले जाएँ';
+
+  @override
+  String get commandThawLayers => 'सभी लेयर अनफ़्रीज़ करें';
+
+  @override
+  String get commandTurnOnLayers => 'सभी लेयर चालू करें';
+
+  @override
+  String get promptLayerObject => 'लेयर का कोई ऑब्जेक्ट चुनें';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'वर्तमान लेयर: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'वर्तमान लेयर को फ़्रीज़ नहीं किया जा सकता';
+
+  @override
+  String get commandViewportLayers => 'व्यूपोर्ट परतें';
+
+  @override
+  String get helpVplayer =>
+      'केवल एक व्यूपोर्ट में परतें छिपाएँ या उनका रंग बदलें';
+
+  @override
+  String get promptViewportLayers =>
+      'परत की किसी वस्तु पर क्लिक करें या परतों के नाम लिखें';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return 'इस व्यूपोर्ट में $layers';
+  }
+
+  @override
+  String get promptLayerColor => 'रंग संख्या (1 से 255) या लाल,हरा,नीला';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '$name नाम की कोई परत नहीं है';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name कोई रंग नहीं है';
+  }
+
+  @override
+  String get keywordReset => 'रीसेट करें';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'केवल $viewport में';
+  }
+
+  @override
+  String get colorInViewport => 'इस व्यूपोर्ट में रंग';
+
+  @override
+  String get colorAsLayer => 'परत के समान';
 }

@@ -1,9 +1,11 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_context_menu.dart';
 import 'cad_density.dart';
 import 'cad_dialog.dart';
+import 'cad_highlight.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 import 'cad_when_changed.dart';
@@ -43,7 +45,9 @@ class _CadLayerListState extends State<CadLayerList> {
         _filter.text,
         c.editable,
         c.currentLayer,
-        c.activeViewport,
+        // A selected one counts too.
+        c.layersViewport,
+        _viewportName(c, s),
         Object.hashAll([
           for (final name in c.listedLayers) ...[
             name,
@@ -126,6 +130,37 @@ class _CadLayerListState extends State<CadLayerList> {
                 ],
               ),
             ),
+            if (_viewportName(c, s) case final name? when sizes.dense)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: sizes.padding),
+                // The buttons it is about are in this colour too.
+                child: Row(
+                  children: [
+                    for (final icon in [
+                      Icons.wb_sunny_outlined,
+                      Icons.palette_outlined,
+                    ])
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 4),
+                        child: Icon(
+                          icon,
+                          size: 14,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    Expanded(
+                      child: Text(
+                        s.onlyInViewport(name),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (all.length > 8)
               Padding(
                 padding: sizes.dense
@@ -176,9 +211,16 @@ class _CadLayerListState extends State<CadLayerList> {
                         ),
                       )
                     : ListView.builder(
+                        // Those out of sight would hold up the panel.
+                        scrollCacheExtent: sizes.dense
+                            ? const ScrollCacheExtent.pixels(0)
+                            : null,
                         itemCount: layers.length,
-                        itemBuilder: (context, i) =>
-                            _LayerRow(controller: c, name: layers[i]),
+                        itemBuilder: (context, i) => _LayerRow(
+                          key: ValueKey(layers[i]),
+                          controller: c,
+                          name: layers[i],
+                        ),
                       ),
               ),
             ),
@@ -187,6 +229,15 @@ class _CadLayerListState extends State<CadLayerList> {
       },
     );
   }
+}
+
+/// What to call the viewport whose own layers can be changed; null for none.
+String? _viewportName(CadViewController c, DartCadViewerLocalizations s) {
+  final v = c.layersViewport;
+  if (v == null || !c.editable) return null;
+  if (v.name.isNotEmpty) return v.name;
+  final i = c.viewports.indexWhere((e) => identical(e, v));
+  return '${s.entityViewport} ${i + 1}';
 }
 
 Future<void> _newLayer(BuildContext context, CadViewController c) =>
@@ -301,7 +352,7 @@ String _nextName(CadViewController c) {
 const _layerColors = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 class _LayerRow extends StatefulWidget {
-  const _LayerRow({required this.controller, required this.name});
+  const _LayerRow({super.key, required this.controller, required this.name});
   final CadViewController controller;
   final String name;
 
@@ -317,10 +368,23 @@ class _LayerRowState extends State<_LayerRow> {
   List<Widget> _items(BuildContext context) {
     final c = widget.controller;
     final name = widget.name;
-    final theme = Theme.of(context);
     final s = cadL10n(context);
+    final find = [
+      if (c.editable)
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.select_all, size: 18),
+          onPressed: () => c.selectLayer(name),
+          child: Text(s.selectLayerObjects),
+        ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.zoom_in, size: 18),
+        onPressed: () => c.zoomToLayer(name),
+        child: Text(s.zoomToLayer),
+      ),
+    ];
     if (!c.editable) {
       return [
+        ...find,
         CadMenuItem(
           s.showOnlyThisLayer,
           () => c.soloLayer(name),
@@ -333,6 +397,7 @@ class _LayerRowState extends State<_LayerRow> {
     final frozen = c.isLayerFrozen(name);
     final hidden = c.isFrozenInViewport(name);
     return [
+      ...find,
       MenuItemButton(
         leadingIcon: const Icon(Icons.check_circle_outline, size: 18),
         onPressed: current ? null : () => c.currentLayer = name,
@@ -356,7 +421,7 @@ class _LayerRowState extends State<_LayerRow> {
             : () => c.setLayerFrozen(name, !frozen),
         child: Text(frozen ? s.thawLayer : s.freezeLayer),
       ),
-      if (c.activeViewport != null)
+      if (c.layersViewport != null) ...[
         MenuItemButton(
           leadingIcon: Icon(
             hidden ? Icons.wb_sunny_outlined : Icons.ac_unit,
@@ -365,19 +430,18 @@ class _LayerRowState extends State<_LayerRow> {
           onPressed: () => c.setFrozenInViewport(name, !hidden),
           child: Text(hidden ? s.thawInViewport : s.freezeInViewport),
         ),
+        SubmenuButton(
+          leadingIcon: const Icon(Icons.palette_outlined, size: 18),
+          menuChildren: _viewportColors(context, c, name),
+          child: Text(s.colorInViewport),
+        ),
+      ],
       SubmenuButton(
         leadingIcon: const Icon(Icons.palette_outlined, size: 18),
         menuChildren: [
           for (final aci in _layerColors)
             MenuItemButton(
-              leadingIcon: Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: Color(0xFF000000 | CadIndexColor(aci).rgb),
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-              ),
+              leadingIcon: _Swatch(CadIndexColor(aci)),
               onPressed: () => c.setLayerColor(name, CadIndexColor(aci)),
               child: Text(colorLabel(CadIndexColor(aci), s)!),
             ),
@@ -455,12 +519,19 @@ class _LayerRowState extends State<_LayerRow> {
     final frozen = c.isLayerFrozen(name);
     final sizes = CadDensity.of(context);
     final s = cadL10n(context);
-    return CadContextMenu(
-      items: () => _items(context),
+    // A drawing can have many layers in sight, and all are built when the
+    // panel comes to the front. So the menu is the list's, and with a mouse
+    // only the row it is on has tips and highlights.
+    return CadHighlightRegion(
+      controller: c,
+      highlight: () => CadHighlight(matching: matchLayer(name)),
       child: MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: InkWell(
+          onSecondaryTapUp: (d) => context
+              .findAncestorStateOfType<CadContextMenuState>()
+              ?.open(d.globalPosition, _items(context)),
           // With a mouse each state has its own button.
           onTap: sizes.dense ? null : () => c.setLayerVisible(name, !visible),
           onLongPress: () => c.soloLayer(name),
@@ -491,6 +562,7 @@ class _LayerRowState extends State<_LayerRow> {
                 children: [
                   if (sizes.dense) ...[
                     _State(
+                      live: _hover,
                       icon: Icons.check,
                       tooltip: current
                           ? s.currentLayerTooltip
@@ -501,6 +573,7 @@ class _LayerRowState extends State<_LayerRow> {
                       onTap: c.editable ? () => c.currentLayer = name : null,
                     ),
                     _State(
+                      live: _hover,
                       icon: visible
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
@@ -510,6 +583,7 @@ class _LayerRowState extends State<_LayerRow> {
                     ),
                     if (c.editable) ...[
                       _State(
+                        live: _hover,
                         icon: frozen ? Icons.ac_unit : Icons.wb_sunny_outlined,
                         tooltip: frozen ? s.thawLayer : s.freezeLayer,
                         on: frozen,
@@ -518,12 +592,15 @@ class _LayerRowState extends State<_LayerRow> {
                             : () => c.setLayerFrozen(name, !frozen),
                       ),
                       _State(
+                        live: _hover,
                         icon: locked ? Icons.lock_outline : Icons.lock_open,
                         tooltip: locked ? s.unlockLayer : s.lockLayer,
                         on: locked,
                         onTap: () => c.setLayerLocked(name, !locked),
                       ),
                     ],
+                    if (c.editable && c.layersViewport != null)
+                      ..._inViewport(context, c, name, live: _hover),
                     const SizedBox(width: 4),
                   ] else
                     Checkbox(
@@ -531,15 +608,7 @@ class _LayerRowState extends State<_LayerRow> {
                       onChanged: (v) => c.setLayerVisible(name, v ?? true),
                       visualDensity: VisualDensity.compact,
                     ),
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: layer?.uiColor ?? const Color(0xFFFFFFFF),
-                      borderRadius: BorderRadius.circular(2),
-                      border: Border.all(color: theme.colorScheme.outline),
-                    ),
-                  ),
+                  _Swatch(layer?.color ?? const CadIndexColor(7)),
                   SizedBox(width: sizes.dense ? 6 : 10),
                   Expanded(
                     // Makes the layer current, as in AutoCAD. Only here, as
@@ -549,11 +618,9 @@ class _LayerRowState extends State<_LayerRow> {
                       onDoubleTap: sizes.dense && c.editable
                           ? () => c.currentLayer = name
                           : null,
-                      child: Tooltip(
-                        message: name,
-                        waitDuration: const Duration(milliseconds: 600),
-                        // Long-press solos the layer on touch screens.
-                        triggerMode: TooltipTriggerMode.manual,
+                      child: _Tip(
+                        on: _hover || !sizes.dense,
+                        name: name,
                         child: Text(
                           name,
                           overflow: TextOverflow.ellipsis,
@@ -632,6 +699,97 @@ class _LayerRowState extends State<_LayerRow> {
   }
 }
 
+/// The buttons for what [name] is in one viewport only.
+List<Widget> _inViewport(
+  BuildContext context,
+  CadViewController c,
+  String name, {
+  required bool live,
+}) {
+  final s = cadL10n(context);
+  final color = Theme.of(context).colorScheme.primary;
+  final hidden = c.isFrozenInViewport(name);
+  final own = c.lookInViewport(name)?.color;
+  return [
+    _State(
+      live: live,
+      icon: hidden ? Icons.ac_unit : Icons.wb_sunny_outlined,
+      tooltip: hidden ? s.thawInViewport : s.freezeInViewport,
+      on: hidden,
+      color: color,
+      onTap: () => c.setFrozenInViewport(name, !hidden),
+    ),
+    MenuAnchor(
+      menuChildren: _viewportColors(context, c, name),
+      builder: (context, menu, _) => own == null
+          ? _State(
+              live: live,
+              icon: Icons.palette_outlined,
+              tooltip: s.colorInViewport,
+              on: false,
+              color: color,
+              onTap: menu.open,
+            )
+          : Tooltip(
+              message: s.colorInViewport,
+              child: InkWell(
+                canRequestFocus: false,
+                onTap: menu.open,
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: Center(child: _Swatch(own, border: color)),
+                ),
+              ),
+            ),
+    ),
+  ];
+}
+
+/// The colours [name] can have in one viewport only.
+List<Widget> _viewportColors(
+  BuildContext context,
+  CadViewController c,
+  String name,
+) {
+  final s = cadL10n(context);
+  final look = c.lookInViewport(name) ?? const CadLayerLook();
+  return [
+    MenuItemButton(
+      onPressed: look.color == null
+          ? null
+          : () => c.setLookInViewport(name, look.withColor(null)),
+      child: Text(s.colorAsLayer),
+    ),
+    for (final aci in _layerColors)
+      MenuItemButton(
+        leadingIcon: _Swatch(CadIndexColor(aci)),
+        onPressed: () =>
+            c.setLookInViewport(name, look.withColor(CadIndexColor(aci))),
+        child: Text(colorLabel(CadIndexColor(aci), s)!),
+      ),
+  ];
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.color, {this.border});
+
+  final CadColor color;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 12,
+    height: 12,
+    decoration: BoxDecoration(
+      color: Color(0xFF000000 | (color.rgb ?? 0xFFFFFF)),
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(
+        color: border ?? Theme.of(context).colorScheme.outline,
+      ),
+    ),
+  );
+}
+
 /// One state of a layer as a small button: bright when it is [on].
 class _State extends StatelessWidget {
   const _State({
@@ -641,6 +799,7 @@ class _State extends StatelessWidget {
     required this.onTap,
     this.faint = 0.4,
     this.color,
+    this.live = true,
   });
 
   final IconData icon;
@@ -652,24 +811,55 @@ class _State extends StatelessWidget {
   final double faint;
   final Color? color;
 
+  /// Whether the pointer is near enough for its tip and highlight.
+  final bool live;
+
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: InkWell(
-      canRequestFocus: false,
-      onTap: onTap,
-      child: SizedBox.square(
-        dimension: 20,
-        child: Icon(
-          icon,
-          size: 14,
-          color: (color ?? Theme.of(context).colorScheme.onSurface).withValues(
-            alpha: on ? 1 : faint,
-          ),
+  Widget build(BuildContext context) {
+    final icon = SizedBox.square(
+      dimension: 20,
+      child: Icon(
+        this.icon,
+        size: 14,
+        color: (color ?? Theme.of(context).colorScheme.onSurface).withValues(
+          alpha: on ? 1 : faint,
         ),
       ),
-    ),
-  );
+    );
+    return live
+        ? Tooltip(
+            message: tooltip,
+            child: InkWell(canRequestFocus: false, onTap: onTap, child: icon),
+          )
+        : Semantics(
+            tooltip: tooltip,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: icon,
+            ),
+          );
+  }
+}
+
+/// The whole of a [name] that may be cut off, when it is [on].
+class _Tip extends StatelessWidget {
+  const _Tip({required this.on, required this.name, required this.child});
+
+  final bool on;
+  final String name;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => on
+      ? Tooltip(
+          message: name,
+          waitDuration: const Duration(milliseconds: 600),
+          // Long-press solos the layer on touch screens.
+          triggerMode: TooltipTriggerMode.manual,
+          child: child,
+        )
+      : child;
 }
 
 /// A widget of its own so that looking for objects on the layer waits

@@ -2687,4 +2687,82 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Ці два вигляди не мають спільного напрямку для вирівнювання.';
+
+  @override
+  String get selectLayerObjects => 'Вибрати його об’єкти';
+
+  @override
+  String get zoomToLayer => 'Показати шар повністю';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'На шарі $layer тут немає чого показати чи вибрати.';
+  }
+
+  @override
+  String get commandLayerCurrent => 'Зробити шар поточним';
+
+  @override
+  String get commandToCurrentLayer => 'Перенести на поточний шар';
+
+  @override
+  String get commandThawLayers => 'Розморозити всі шари';
+
+  @override
+  String get commandTurnOnLayers => 'Увімкнути всі шари';
+
+  @override
+  String get promptLayerObject => 'Виберіть об’єкт на шарі';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Поточний шар: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Поточний шар не можна заморозити';
+
+  @override
+  String get commandViewportLayers => 'Шари видового екрана';
+
+  @override
+  String get helpVplayer =>
+      'Приховати шари або змінити їхній колір лише в одному видовому екрані';
+
+  @override
+  String get promptViewportLayers =>
+      'Клацніть об’єкт на шарі або введіть назви шарів';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers у цьому видовому екрані';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Номер кольору (1–255) або червоний,зелений,синій';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Немає шару з назвою $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name — це не колір';
+  }
+
+  @override
+  String get keywordReset => 'Скинути';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Лише в: $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Колір у цьому видовому екрані';
+
+  @override
+  String get colorAsLayer => 'Як у шару';
 }

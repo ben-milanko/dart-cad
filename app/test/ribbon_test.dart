@@ -14,6 +14,7 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/ribbon_layout.dart';
 import 'package:dartcad/src/tools.dart';
+import 'package:dartcad/src/viewport_panel.dart';
 import 'package:dartcad/main.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -105,6 +106,28 @@ void main() {
     c.cancel();
     await settle(t);
   });
+
+  testWidgets('switching panels builds only the buttons it changes', (t) async {
+    final c = await newDrawing(t);
+    c.newLayout();
+    await settle(t);
+    await ribbonTab(t, 'Layout');
+    final app = t.widget(find.byType(MaterialApp));
+    final other = t.widget(_inRibbon(find.text('Viewport')));
+    bool lit() => t
+        .widgetList<Semantics>(_inRibbon(find.byType(Semantics)))
+        .firstWhere((s) => s.properties.label == _en.ribbonViewports)
+        .properties
+        .selected!;
+    expect(lit(), isFalse);
+    await t.tap(find.text(_en.ribbonViewports).last);
+    await t.pump();
+    expect(find.byType(ViewportPanel), findsOneWidget);
+    expect(lit(), isTrue);
+    expect(t.widget(find.byType(MaterialApp)), same(app));
+    expect(t.widget(_inRibbon(find.text('Viewport'))), same(other));
+    await settle(t);
+  }, variant: _desktop);
 
   testWidgets('copies by a point and pastes where it was', (t) async {
     final c = await newDrawing(t);

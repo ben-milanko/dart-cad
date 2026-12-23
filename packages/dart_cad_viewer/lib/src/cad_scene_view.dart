@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cad_ghost.dart';
+import 'cad_highlight.dart';
 import 'cad_lens.dart';
 import 'cad_scan_compare.dart';
 import 'cad_painter.dart';
@@ -339,8 +340,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     CadScene scene,
     Iterable<CadSceneItem> items,
     CadMatrix? by,
-    void Function(double ax, double ay, double bx, double by) line,
-  ) {
+    void Function(double ax, double ay, double bx, double by) line, {
+    bool boxes = false,
+  }) {
     final o = scene.origin;
     final eye = _eye;
     final whole = _viewOf(_camera, 1, o);
@@ -376,19 +378,21 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
       CadVec3 at(Float64List l, int k) =>
           CadVec3(l[k * 3], l[k * 3 + 1], l[k * 3 + 2]);
-      final (l0, l1) = i.lines;
-      for (var k = l0; k < l1; k++) {
-        from(at(scene.lines, k * 2), at(scene.lines, k * 2 + 1));
+      if (!boxes) {
+        final (l0, l1) = i.lines;
+        for (var k = l0; k < l1; k++) {
+          from(at(scene.lines, k * 2), at(scene.lines, k * 2 + 1));
+        }
+        final (r0, r1) = i.rings;
+        for (var k = r0; k < r1; k++) {
+          ring([
+            for (var c = scene.rings[k * 2]; c < scene.rings[k * 2 + 1]; c++)
+              at(scene.corners, c),
+          ]);
+        }
       }
-      final (r0, r1) = i.rings;
-      for (var k = r0; k < r1; k++) {
-        ring([
-          for (var c = scene.rings[k * 2]; c < scene.rings[k * 2 + 1]; c++)
-            at(scene.corners, c),
-        ]);
-      }
-      if (i.scanMatrix != null) {
-        // The box around a scan.
+      if (boxes || i.scanMatrix != null) {
+        // The box around it.
         final a = i.low, b = i.high;
         CadVec3 corner(int k) => CadVec3(
           k & 1 == 0 ? a.x : b.x,
@@ -447,6 +451,30 @@ class CadSceneController extends ChangeNotifier implements CadLens {
         ..add(bx)
         ..add(by),
     );
+    return Float32List.fromList(out);
+  }
+
+  /// How many lines a highlight can have before it is boxes.
+  @visibleForTesting
+  int mostEdges = 60000;
+
+  @override
+  Float32List edgesMatching(CadMatch match) {
+    final items = [
+      for (final i in scene.items)
+        if (!i.isEmpty && match(i.primitive.layer, i.source)) i,
+    ];
+    final out = <double>[];
+    void line(double ax, double ay, double bx, double by) => out
+      ..add(ax)
+      ..add(ay)
+      ..add(bx)
+      ..add(by);
+    var lines = 0;
+    for (final i in items) {
+      lines += i.lines.$2 - i.lines.$1 + i.corners.$2 - i.corners.$1;
+    }
+    _edges(scene, items, null, line, boxes: lines > mostEdges);
     return Float32List.fromList(out);
   }
 
