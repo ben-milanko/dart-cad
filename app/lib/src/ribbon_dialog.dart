@@ -24,7 +24,7 @@ Future<void> customizeRibbon(
     builder: (context) => _RibbonDialog(choices, tab: tab, onShow: onShow),
   );
   if (ok ?? false) {
-    await choices.save();
+    choices.save();
   } else if (context.mounted) {
     choices.tabs = before;
   }

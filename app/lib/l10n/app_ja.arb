@@ -607,5 +607,8 @@
   "ribbonNewGroup": "新しいセクション",
   "ribbonShowTab": "このタブを表示",
   "ribbonHideTab": "このタブを非表示",
-  "ribbonReset": "標準に戻す"
+  "ribbonReset": "標準に戻す",
+  "theme": "テーマ",
+  "themeLight": "ライト",
+  "themeDark": "ダーク"
 }

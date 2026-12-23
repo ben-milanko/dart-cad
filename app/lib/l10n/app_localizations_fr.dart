@@ -2209,4 +2209,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Rétablir le ruban standard';
+
+  @override
+  String get theme => 'Thème';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
 }

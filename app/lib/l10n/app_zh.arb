@@ -607,5 +607,8 @@
   "ribbonNewGroup": "新分组",
   "ribbonShowTab": "显示此选项卡",
   "ribbonHideTab": "隐藏此选项卡",
-  "ribbonReset": "恢复标准设置"
+  "ribbonReset": "恢复标准设置",
+  "theme": "主题",
+  "themeLight": "浅色",
+  "themeDark": "深色"
 }

@@ -2174,4 +2174,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Đặt lại mặc định';
+
+  @override
+  String get theme => 'Giao diện';
+
+  @override
+  String get themeLight => 'Sáng';
+
+  @override
+  String get themeDark => 'Tối';
 }

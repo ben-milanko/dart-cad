@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'preferences.dart';
 import 'ribbon_layout.dart';
 import 'tools.dart';
 
@@ -11,7 +11,17 @@ typedef RibbonPlace = ({int tab, int? group, int? item});
 
 /// What the user has made of the ribbon, saved between runs.
 class RibbonChoices extends ChangeNotifier {
-  RibbonChoices();
+  RibbonChoices(this.preferences) {
+    final saved = preferences.get<String>(_key);
+    if (saved == null || saved.length > _maxSaved) return;
+    try {
+      _tabs = decode(jsonDecode(saved)) ?? ribbonTabs;
+    } catch (_) {
+      // The standard ribbon, then.
+    }
+  }
+
+  final Preferences preferences;
 
   static const _key = 'ribbonLayout';
 
@@ -27,36 +37,7 @@ class RibbonChoices extends ChangeNotifier {
 
   bool get isStandard => identical(_tabs, ribbonTabs);
 
-  bool _disposed = false;
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
-  }
-
-  Future<void> load() async {
-    try {
-      final saved = await SharedPreferencesAsync().getString(_key);
-      if (_disposed || saved == null || saved.length > _maxSaved) return;
-      tabs = decode(jsonDecode(saved)) ?? ribbonTabs;
-    } catch (_) {
-      // The standard ribbon, then.
-    }
-  }
-
-  Future<void> save() async {
-    try {
-      final prefs = SharedPreferencesAsync();
-      if (isStandard) {
-        await prefs.remove(_key);
-      } else {
-        await prefs.setString(_key, jsonEncode(encode(_tabs)));
-      }
-    } catch (_) {
-      // Only for this time, then.
-    }
-  }
+  void save() => preferences.setJson(_key, isStandard ? null : encode(_tabs));
 
   // --- changes; places are of the tabs before each ---
 

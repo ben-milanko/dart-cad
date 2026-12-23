@@ -607,5 +607,8 @@
   "ribbonNewGroup": "Sección nueva",
   "ribbonShowTab": "Mostrar esta ficha",
   "ribbonHideTab": "Ocultar esta ficha",
-  "ribbonReset": "Restablecer la estándar"
+  "ribbonReset": "Restablecer la estándar",
+  "theme": "Tema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro"
 }
