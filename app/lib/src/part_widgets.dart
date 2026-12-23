@@ -466,11 +466,17 @@ class PanelNumber extends StatelessWidget {
     this.onSubmit, {
     super.key,
     this.autofocus = false,
+    this.formula,
+    this.onFormula,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
+
+  /// See [NumberField.formula].
+  final String? formula;
+  final ValueChanged<String>? onFormula;
 
   /// See [NumberField.autofocus].
   final bool autofocus;
@@ -483,6 +489,8 @@ class PanelNumber extends StatelessWidget {
       value: value,
       onSubmit: onSubmit,
       autofocus: autofocus,
+      formula: formula,
+      onFormula: onFormula,
       boxed: false,
     ),
   );
@@ -496,12 +504,23 @@ class NumberField extends StatefulWidget {
     required this.value,
     required this.onSubmit,
     this.autofocus = false,
+    this.formula,
+    this.onFormula,
     this.boxed = true,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
+
+  /// What [value] is calculated from. It takes the number's place while the
+  /// field has the focus.
+  final String? formula;
+
+  /// Called with anything typed that isn't a number, and with a number too
+  /// when that takes the place of a [formula]. Null when only numbers will
+  /// do.
+  final ValueChanged<String>? onFormula;
 
   /// Whether it draws a box, where no [PropertyRow] does.
   final bool boxed;
@@ -515,11 +534,13 @@ class NumberField extends StatefulWidget {
 
 class _NumberFieldState extends State<NumberField> {
   late final _text = TextEditingController(text: _shown);
+  final _scroll = ScrollController();
   final _focus = FocusNode();
 
   /// Up to four decimals, without trailing zeros. A period in every
   /// language, like the other fields a value is typed in.
   String get _shown {
+    if (widget.formula case final f? when _focus.hasFocus) return f;
     final s = widget.value.toStringAsFixed(4);
     return s.replaceFirst(RegExp(r'\.?0+$'), '');
   }
@@ -528,7 +549,11 @@ class _NumberFieldState extends State<NumberField> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus) _commit();
+      if (!_focus.hasFocus) {
+        _commit();
+      } else if (widget.formula != null) {
+        _show();
+      }
     });
     if (widget.autofocus) {
       _text.selection = TextSelection(
@@ -546,36 +571,78 @@ class _NumberFieldState extends State<NumberField> {
   @override
   void didUpdateWidget(NumberField old) {
     super.didUpdateWidget(old);
-    if (!_focus.hasFocus) _text.text = _shown;
+    if (!_focus.hasFocus || old.formula != widget.formula) {
+      _show();
+    }
   }
 
   @override
   void dispose() {
     _text.dispose();
+    _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
 
+  void _show() {
+    _text.text = _shown;
+    // A long formula scrolls the field, and it would stay so.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_focus.hasFocus && _scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
   void _commit() {
     final text = _text.text.trim();
-    if (text == _shown) return;
+    if (text == (widget.formula ?? _shown)) {
+      _show();
+      return;
+    }
     final v = double.tryParse(text);
-    if (v != null && v.isFinite) widget.onSubmit(v);
+    final onFormula = widget.onFormula;
+    if (onFormula != null &&
+        text.isNotEmpty &&
+        (v == null || widget.formula != null)) {
+      onFormula(text);
+    } else if (v != null && v.isFinite) {
+      widget.onSubmit(v);
+    }
     // Refused, or not a number: back to what the part has.
-    if (mounted) _text.text = _shown;
+    if (mounted) _show();
   }
 
   @override
   Widget build(BuildContext context) => TextField(
     controller: _text,
+    scrollController: _scroll,
     focusNode: _focus,
     textDirection: TextDirection.ltr,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
+    keyboardType: widget.onFormula == null
+        ? const TextInputType.numberWithOptions(decimal: true)
+        : null,
+    autocorrect: false,
+    inputFormatters: [
+      if (widget.onFormula == null)
+        FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]')),
+    ],
     style: Theme.of(context).textTheme.bodyMedium,
-    decoration: !widget.boxed && CadDensity.of(context).dense
-        ? propertyField(context)
-        : const InputDecoration(isDense: true),
+    decoration:
+        (!widget.boxed && CadDensity.of(context).dense
+                ? propertyField(context)
+                : const InputDecoration(isDense: true))
+            .copyWith(
+              prefix: widget.formula == null
+                  ? null
+                  : Tooltip(
+                      message: widget.formula,
+                      child: Text(
+                        'ƒ ',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+            ),
     onSubmitted: (_) => _commit(),
   );
 }

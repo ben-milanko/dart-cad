@@ -640,5 +640,9 @@
   "sheetAlongBend": "Distance along bend",
   "sheetStiffenerLength": "Length of each side",
   "ribbonModify3d": "Modify in 3D",
-  "ribbonRotateAxis": "Rotate about line"
+  "ribbonRotateAxis": "Rotate about line",
+  "namedSizes": "Named sizes",
+  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
+  "namedSizesFormula": "Size or formula",
+  "namedSizesValue": "Value"
 }

@@ -2340,4 +2340,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'تدوير حول خط';
+
+  @override
+  String get namedSizes => 'مقاسات مسمّاة';
+
+  @override
+  String get namedSizesHint =>
+      'يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.';
+
+  @override
+  String get namedSizesFormula => 'المقاس أو الصيغة';
+
+  @override
+  String get namedSizesValue => 'القيمة';
 }

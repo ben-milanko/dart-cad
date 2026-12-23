@@ -640,5 +640,9 @@
   "sheetAlongBend": "沿折弯的距离",
   "sheetStiffenerLength": "每侧长度",
   "ribbonModify3d": "三维修改",
-  "ribbonRotateAxis": "绕直线旋转"
+  "ribbonRotateAxis": "绕直线旋转",
+  "namedSizes": "命名尺寸",
+  "namedSizesHint": "尺寸可以是数字、名称或公式，例如 width / 2 - 1.5。在此处更改后，所有使用它的地方都会随之更改。",
+  "namedSizesFormula": "尺寸或公式",
+  "namedSizesValue": "值"
 }

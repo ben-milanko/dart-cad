@@ -640,5 +640,9 @@
   "sheetAlongBend": "Jarak sepanjang tekukan",
   "sheetStiffenerLength": "Panjang tiap sisi",
   "ribbonModify3d": "Ubah dalam 3D",
-  "ribbonRotateAxis": "Putar terhadap garis"
+  "ribbonRotateAxis": "Putar terhadap garis",
+  "namedSizes": "Ukuran bernama",
+  "namedSizesHint": "Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.",
+  "namedSizesFormula": "Ukuran atau rumus",
+  "namedSizesValue": "Nilai"
 }

@@ -640,5 +640,9 @@
   "sheetAlongBend": "Distancia a lo largo del pliegue",
   "sheetStiffenerLength": "Longitud de cada lado",
   "ribbonModify3d": "Modificar en 3D",
-  "ribbonRotateAxis": "Girar sobre una recta"
+  "ribbonRotateAxis": "Girar sobre una recta",
+  "namedSizes": "Medidas con nombre",
+  "namedSizesHint": "Una medida puede ser un número, un nombre o una fórmula, como width / 2 - 1.5. Cámbiela aquí y todo lo que la usa cambia con ella.",
+  "namedSizesFormula": "Medida o fórmula",
+  "namedSizesValue": "Valor"
 }

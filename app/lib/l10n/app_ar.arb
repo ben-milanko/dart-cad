@@ -640,5 +640,9 @@
   "sheetAlongBend": "المسافة على طول الثنية",
   "sheetStiffenerLength": "طول كل جانب",
   "ribbonModify3d": "تعديل ثلاثي الأبعاد",
-  "ribbonRotateAxis": "تدوير حول خط"
+  "ribbonRotateAxis": "تدوير حول خط",
+  "namedSizes": "مقاسات مسمّاة",
+  "namedSizesHint": "يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.",
+  "namedSizesFormula": "المقاس أو الصيغة",
+  "namedSizesValue": "القيمة"
 }

@@ -2301,4 +2301,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Doğru çevresinde döndür';
+
+  @override
+  String get namedSizes => 'Adlandırılmış ölçüler';
+
+  @override
+  String get namedSizesHint =>
+      'Bir ölçü sayı, ad veya width / 2 - 1.5 gibi bir formül olabilir. Burada değiştirin, onu kullanan her şey uyum sağlar.';
+
+  @override
+  String get namedSizesFormula => 'Ölçü veya formül';
+
+  @override
+  String get namedSizesValue => 'Değer';
 }
