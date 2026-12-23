@@ -255,6 +255,49 @@ void main() {
       expect(areaOf(left), closeTo(16 * 6 + 10 * 6, 1e-6));
     });
 
+    test('goes on with two distances over an inner edge cut before', () {
+      final l = extrude(const [
+        CadPolylineVertex(0, 0),
+        CadPolylineVertex(20, 0),
+        CadPolylineVertex(20, 10),
+        CadPolylineVertex(10, 10),
+        CadPolylineVertex(10, 20),
+        CadPolylineVertex(0, 20),
+      ], 10);
+      final top = l.faces.firstWhere((f) => f.normal(CadVec3.zero).z > 0.9);
+      final inner = edgeAt(l, 10, 10, 5);
+      final wall = l.faces.firstWhere(
+        (f) =>
+            f.uses.any((u) => u.edge == inner) &&
+            f.normal(CadVec3.zero).x > 0.9,
+      );
+      final edges = [edgeAt(l, 15, 10, 10), edgeAt(l, 10, 15, 10)];
+      final s = chamferEdges(
+        l,
+        [inner, ...edges],
+        2,
+        other: 1,
+        along: {inner: wall, for (final e in edges) e: top},
+      );
+      expect(s.problems(), isEmpty);
+      // The inner corner is filled up 2 along the wall and 1 along the other,
+      // and the top is cut back 2 all along, also there.
+      expect(s.locate(const CadVec3(10.45, 11, 5)), Containment.inside);
+      expect(s.locate(const CadVec3(10.55, 11, 5)), Containment.outside);
+      expect(s.locate(const CadVec3(15, 7.9, 10)), Containment.boundary);
+      expect(s.locate(const CadVec3(15, 8.1, 10)), Containment.outside);
+      expect(s.locate(const CadVec3(15, 10, 8.9)), Containment.boundary);
+      final way = const CadVec3(-2, -1).normalized();
+      expect(
+        s.locate(const CadVec3(10.5, 11, 10) + way * 1.9),
+        Containment.outside,
+      );
+      expect(
+        s.locate(const CadVec3(10.5, 11, 10) + way * 2.1),
+        Containment.boundary,
+      );
+    });
+
     test('cuts it off by two distances', () {
       final top = box.faces.firstWhere((f) => f.normal(CadVec3.zero).z > 0.9);
       final s = chamferEdges(box, [e], 3, other: 1, along: {e: top});
