@@ -2565,6 +2565,29 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteViewportsNotInLine => '这两个视图没有可对齐的共同方向。';
+
+  @override
+  String get commandLayerCurrent => '将图层置为当前';
+
+  @override
+  String get commandToCurrentLayer => '移到当前图层';
+
+  @override
+  String get commandThawLayers => '解冻所有图层';
+
+  @override
+  String get commandTurnOnLayers => '打开所有图层';
+
+  @override
+  String get promptLayerObject => '选择该图层上的对象';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return '当前图层：$name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => '无法冻结当前图层';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5124,4 +5147,27 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteViewportsNotInLine => '這兩個視圖沒有可對齊的共同方向。';
+
+  @override
+  String get commandLayerCurrent => '將圖層設為目前';
+
+  @override
+  String get commandToCurrentLayer => '移至目前圖層';
+
+  @override
+  String get commandThawLayers => '解凍所有圖層';
+
+  @override
+  String get commandTurnOnLayers => '開啟所有圖層';
+
+  @override
+  String get promptLayerObject => '選取該圖層上的物件';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return '目前圖層：$name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => '無法凍結目前圖層';
 }

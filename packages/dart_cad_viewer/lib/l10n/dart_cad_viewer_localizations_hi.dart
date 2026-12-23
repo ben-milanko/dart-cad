@@ -2676,4 +2676,28 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।';
+
+  @override
+  String get commandLayerCurrent => 'लेयर को वर्तमान बनाएँ';
+
+  @override
+  String get commandToCurrentLayer => 'वर्तमान लेयर पर ले जाएँ';
+
+  @override
+  String get commandThawLayers => 'सभी लेयर अनफ़्रीज़ करें';
+
+  @override
+  String get commandTurnOnLayers => 'सभी लेयर चालू करें';
+
+  @override
+  String get promptLayerObject => 'लेयर का कोई ऑब्जेक्ट चुनें';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'वर्तमान लेयर: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'वर्तमान लेयर को फ़्रीज़ नहीं किया जा सकता';
 }

@@ -770,5 +770,12 @@
   "helpVpalign": "Выровнять содержимое видового экрана по другому",
   "promptAlignViewportTo": "Видовой экран, по которому выровнять",
   "promptAlignViewport": "Видовой экран, который выровнять",
-  "noteViewportsNotInLine": "У этих двух видов нет общего направления для выравнивания."
+  "noteViewportsNotInLine": "У этих двух видов нет общего направления для выравнивания.",
+  "commandLayerCurrent": "Сделать слой текущим",
+  "commandToCurrentLayer": "Перенести на текущий слой",
+  "commandThawLayers": "Разморозить все слои",
+  "commandTurnOnLayers": "Включить все слои",
+  "promptLayerObject": "Выберите объект на слое",
+  "noteCurrentLayer": "Текущий слой: {name}",
+  "noteCurrentLayerNotFrozen": "Текущий слой нельзя заморозить"
 }

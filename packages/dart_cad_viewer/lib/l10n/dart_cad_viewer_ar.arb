@@ -770,5 +770,12 @@
   "helpVpalign": "محاذاة ما يعرضه إطار عرض مع إطار آخر",
   "promptAlignViewportTo": "إطار العرض المراد المحاذاة معه",
   "promptAlignViewport": "إطار العرض المراد محاذاته",
-  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة."
+  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.",
+  "commandLayerCurrent": "جعل الطبقة حالية",
+  "commandToCurrentLayer": "نقل إلى الطبقة الحالية",
+  "commandThawLayers": "إلغاء تجميد كل الطبقات",
+  "commandTurnOnLayers": "تشغيل كل الطبقات",
+  "promptLayerObject": "حدد كائنًا على الطبقة",
+  "noteCurrentLayer": "الطبقة الحالية: {name}",
+  "noteCurrentLayerNotFrozen": "لا يمكن تجميد الطبقة الحالية"
 }

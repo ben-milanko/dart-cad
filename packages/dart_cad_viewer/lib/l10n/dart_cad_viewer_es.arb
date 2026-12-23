@@ -770,5 +770,12 @@
   "helpVpalign": "Alinear lo que muestra una ventana gráfica con otra",
   "promptAlignViewportTo": "Ventana gráfica con la que alinear",
   "promptAlignViewport": "Ventana gráfica que se alinea",
-  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas."
+  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas.",
+  "commandLayerCurrent": "Establecer capa actual",
+  "commandToCurrentLayer": "Mover a la capa actual",
+  "commandThawLayers": "Reutilizar todas las capas",
+  "commandTurnOnLayers": "Activar todas las capas",
+  "promptLayerObject": "Designe un objeto de la capa",
+  "noteCurrentLayer": "Capa actual: {name}",
+  "noteCurrentLayerNotFrozen": "La capa actual no se puede inutilizar"
 }

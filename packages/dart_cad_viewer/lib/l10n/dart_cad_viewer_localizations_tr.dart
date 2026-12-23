@@ -2671,4 +2671,27 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Bu iki görünüşün hizalanacak ortak bir yönü yok.';
+
+  @override
+  String get commandLayerCurrent => 'Katmanı geçerli yap';
+
+  @override
+  String get commandToCurrentLayer => 'Geçerli katmana taşı';
+
+  @override
+  String get commandThawLayers => 'Tüm katmanları çöz';
+
+  @override
+  String get commandTurnOnLayers => 'Tüm katmanları aç';
+
+  @override
+  String get promptLayerObject => 'Katmandaki bir nesneyi seçin';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Geçerli katman: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Geçerli katman dondurulamaz';
 }

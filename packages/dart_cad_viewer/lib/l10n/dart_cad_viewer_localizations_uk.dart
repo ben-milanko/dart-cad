@@ -2687,4 +2687,27 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Ці два вигляди не мають спільного напрямку для вирівнювання.';
+
+  @override
+  String get commandLayerCurrent => 'Зробити шар поточним';
+
+  @override
+  String get commandToCurrentLayer => 'Перенести на поточний шар';
+
+  @override
+  String get commandThawLayers => 'Розморозити всі шари';
+
+  @override
+  String get commandTurnOnLayers => 'Увімкнути всі шари';
+
+  @override
+  String get promptLayerObject => 'Виберіть об’єкт на шарі';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Поточний шар: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Поточний шар не можна заморозити';
 }

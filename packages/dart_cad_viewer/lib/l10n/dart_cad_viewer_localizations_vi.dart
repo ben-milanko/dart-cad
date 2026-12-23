@@ -2675,4 +2675,27 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Hai hình chiếu này không có hướng chung để căn chỉnh.';
+
+  @override
+  String get commandLayerCurrent => 'Đặt lớp làm hiện hành';
+
+  @override
+  String get commandToCurrentLayer => 'Chuyển sang lớp hiện hành';
+
+  @override
+  String get commandThawLayers => 'Bỏ đóng băng tất cả lớp';
+
+  @override
+  String get commandTurnOnLayers => 'Bật tất cả lớp';
+
+  @override
+  String get promptLayerObject => 'Chọn một đối tượng trên lớp';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Lớp hiện hành: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Không thể đóng băng lớp hiện hành';
 }

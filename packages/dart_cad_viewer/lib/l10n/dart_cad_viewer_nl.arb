@@ -770,5 +770,12 @@
   "helpVpalign": "Lijn de inhoud van een viewport uit met een andere",
   "promptAlignViewportTo": "Viewport om mee uit te lijnen",
   "promptAlignViewport": "Viewport die wordt uitgelijnd",
-  "noteViewportsNotInLine": "Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen."
+  "noteViewportsNotInLine": "Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen.",
+  "commandLayerCurrent": "Laag huidig maken",
+  "commandToCurrentLayer": "Naar huidige laag verplaatsen",
+  "commandThawLayers": "Alle lagen ontdooien",
+  "commandTurnOnLayers": "Alle lagen inschakelen",
+  "promptLayerObject": "Selecteer een object op de laag",
+  "noteCurrentLayer": "Huidige laag: {name}",
+  "noteCurrentLayerNotFrozen": "De huidige laag kan niet worden bevroren"
 }

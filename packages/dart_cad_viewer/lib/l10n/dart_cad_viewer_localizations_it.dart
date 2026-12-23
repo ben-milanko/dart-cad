@@ -2736,4 +2736,28 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Queste due viste non hanno una direzione in comune su cui allinearle.';
+
+  @override
+  String get commandLayerCurrent => 'Imposta layer corrente';
+
+  @override
+  String get commandToCurrentLayer => 'Sposta nel layer corrente';
+
+  @override
+  String get commandThawLayers => 'Scongela tutti i layer';
+
+  @override
+  String get commandTurnOnLayers => 'Attiva tutti i layer';
+
+  @override
+  String get promptLayerObject => 'Selezionare un oggetto sul layer';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Layer corrente: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'Il layer corrente non può essere congelato';
 }

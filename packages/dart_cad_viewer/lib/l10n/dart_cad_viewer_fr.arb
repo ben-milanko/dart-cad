@@ -770,5 +770,12 @@
   "helpVpalign": "Aligner ce que montre une fenêtre sur une autre",
   "promptAlignViewportTo": "Fenêtre sur laquelle aligner",
   "promptAlignViewport": "Fenêtre à aligner",
-  "noteViewportsNotInLine": "Ces deux vues n'ont aucune direction commune pour les aligner."
+  "noteViewportsNotInLine": "Ces deux vues n'ont aucune direction commune pour les aligner.",
+  "commandLayerCurrent": "Rendre le calque courant",
+  "commandToCurrentLayer": "Déplacer vers le calque courant",
+  "commandThawLayers": "Libérer tous les calques",
+  "commandTurnOnLayers": "Activer tous les calques",
+  "promptLayerObject": "Choisissez un objet du calque",
+  "noteCurrentLayer": "Calque courant : {name}",
+  "noteCurrentLayerNotFrozen": "Le calque courant ne peut pas être gelé"
 }

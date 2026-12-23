@@ -770,5 +770,12 @@
   "helpVpalign": "뷰포트에 보이는 내용을 다른 뷰포트에 맞추기",
   "promptAlignViewportTo": "기준이 될 뷰포트",
   "promptAlignViewport": "정렬할 뷰포트",
-  "noteViewportsNotInLine": "이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다."
+  "noteViewportsNotInLine": "이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다.",
+  "commandLayerCurrent": "도면층을 현재로 설정",
+  "commandToCurrentLayer": "현재 도면층으로 이동",
+  "commandThawLayers": "모든 도면층 동결 해제",
+  "commandTurnOnLayers": "모든 도면층 켜기",
+  "promptLayerObject": "도면층에 있는 객체 선택",
+  "noteCurrentLayer": "현재 도면층: {name}",
+  "noteCurrentLayerNotFrozen": "현재 도면층은 동결할 수 없습니다"
 }
