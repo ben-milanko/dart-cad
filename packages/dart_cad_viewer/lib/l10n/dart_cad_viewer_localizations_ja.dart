@@ -2871,4 +2871,97 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => '閉じる';
+
+  @override
+  String get commandMaterial => '材料';
+
+  @override
+  String get helpMaterial => '部品の材料を指定し、見た目と重さに使う';
+
+  @override
+  String get promptMaterialParts => '部品を選択';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '材料を選択、現在は $material';
+  }
+
+  @override
+  String get promptMaterial => '材料を選択';
+
+  @override
+  String get promptMaterialName => '材料の名前を入力';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '密度を g/cm³ で入力 <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '表面のつやを選択';
+
+  @override
+  String get noteMaterialNone => '材料を指定できる部品がありません。';
+
+  @override
+  String get noteMaterialDensity => '密度は 0 より大きくしてください。';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '重さ: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'その他';
+
+  @override
+  String get keywordNone => 'なし';
+
+  @override
+  String get keywordFinish => '仕上げ';
+
+  @override
+  String get materialSteel => '鋼';
+
+  @override
+  String get materialStainless => 'ステンレス鋼';
+
+  @override
+  String get materialGalvanized => '亜鉛めっき鋼';
+
+  @override
+  String get materialPainted => '塗装鋼';
+
+  @override
+  String get materialAluminum => 'アルミニウム';
+
+  @override
+  String get materialBrass => '真鍮';
+
+  @override
+  String get materialCopper => '銅';
+
+  @override
+  String get materialPlastic => 'プラスチック';
+
+  @override
+  String get materialRubber => 'ゴム';
+
+  @override
+  String get materialWood => '木材';
+
+  @override
+  String get finishPlain => '標準';
+
+  @override
+  String get finishMatte => 'つや消し';
+
+  @override
+  String get finishGlossy => '光沢';
+
+  @override
+  String get finishBrushed => 'ヘアライン';
+
+  @override
+  String get finishPolished => '鏡面';
 }

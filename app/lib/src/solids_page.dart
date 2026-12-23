@@ -199,7 +199,11 @@ class _SolidsPageState extends State<SolidsPage> {
   }
 
   Future<void> _draw() async {
-    final options = await askWorkshopDrawing(context, name: widget.name);
+    final options = await askWorkshopDrawing(
+      context,
+      name: widget.name,
+      material: _m.source.material,
+    );
     if (options == null || !mounted) return;
     widget.onDraw(
       WorkshopPart(

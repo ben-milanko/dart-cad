@@ -2986,4 +2986,99 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'बंद';
+
+  @override
+  String get commandMaterial => 'सामग्री';
+
+  @override
+  String get helpMaterial =>
+      'बताएँ कि पुर्ज़े किससे बने हैं, रूप और वज़न के लिए';
+
+  @override
+  String get promptMaterialParts => 'पुर्ज़े चुनें';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'सामग्री चुनें, अभी $material';
+  }
+
+  @override
+  String get promptMaterial => 'सामग्री चुनें';
+
+  @override
+  String get promptMaterialName => 'सामग्री का नाम लिखें';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'घनत्व g/cm³ में लिखें <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'सतह की चमक चुनें';
+
+  @override
+  String get noteMaterialNone =>
+      'इनमें से कोई ऐसा पुर्ज़ा नहीं है जिसे सामग्री दी जा सके।';
+
+  @override
+  String get noteMaterialDensity => 'घनत्व शून्य से अधिक होना चाहिए।';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'वज़न: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'अन्य';
+
+  @override
+  String get keywordNone => 'कोई नहीं';
+
+  @override
+  String get keywordFinish => 'सतह';
+
+  @override
+  String get materialSteel => 'इस्पात';
+
+  @override
+  String get materialStainless => 'स्टेनलेस स्टील';
+
+  @override
+  String get materialGalvanized => 'गैल्वनाइज़्ड इस्पात';
+
+  @override
+  String get materialPainted => 'पेंट किया इस्पात';
+
+  @override
+  String get materialAluminum => 'एल्युमिनियम';
+
+  @override
+  String get materialBrass => 'पीतल';
+
+  @override
+  String get materialCopper => 'ताँबा';
+
+  @override
+  String get materialPlastic => 'प्लास्टिक';
+
+  @override
+  String get materialRubber => 'रबर';
+
+  @override
+  String get materialWood => 'लकड़ी';
+
+  @override
+  String get finishPlain => 'सादा';
+
+  @override
+  String get finishMatte => 'मैट';
+
+  @override
+  String get finishGlossy => 'चमकदार';
+
+  @override
+  String get finishBrushed => 'ब्रश किया हुआ';
+
+  @override
+  String get finishPolished => 'पॉलिश किया हुआ';
 }

@@ -2708,4 +2708,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shellRemove => 'फिर से भरें';
+
+  @override
+  String get propDensity => 'घनत्व (g/cm³)';
+
+  @override
+  String get propWeight => 'वज़न (kg)';
 }

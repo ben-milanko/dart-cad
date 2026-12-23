@@ -2721,4 +2721,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shellRemove => 'Wieder füllen';
+
+  @override
+  String get propDensity => 'Dichte (g/cm³)';
+
+  @override
+  String get propWeight => 'Gewicht (kg)';
 }

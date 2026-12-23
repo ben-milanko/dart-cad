@@ -1791,7 +1791,11 @@ class _ViewerPageState extends State<ViewerPage>
       case SheetTool.flat:
         _placeFlat(c, m.flat);
       case SheetTool.drawing:
-        final options = await askWorkshopDrawing(context, name: name);
+        final options = await askWorkshopDrawing(
+          context,
+          name: name,
+          material: m.source.material,
+        );
         if (options == null || !mounted || _controller != c) return;
         final part = m.workshopPart;
         final id = m.source.id;
@@ -2218,7 +2222,11 @@ class _ViewerPageState extends State<ViewerPage>
         }
       },
       onDraw: () async {
-        final options = await askWorkshopDrawing(context, name: name);
+        final options = await askWorkshopDrawing(
+          context,
+          name: name,
+          material: m.source.material,
+        );
         if (options == null || !mounted || _controller != c) return;
         final part = WorkshopPart(
           m.mesh,

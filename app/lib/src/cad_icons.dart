@@ -191,6 +191,7 @@ enum CadGlyph {
   ruledShell,
   pressPull,
   shell,
+  material,
   cutView,
   union,
   subtract,

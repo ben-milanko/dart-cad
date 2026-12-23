@@ -29,6 +29,7 @@ class SceneShot {
     this.visible,
     this.selected,
     this.tints,
+    this.materials,
     this.lineWidth = 1,
     this.marks = const [],
     this.eye,
@@ -39,13 +40,14 @@ class SceneShot {
   final CadMatrix view;
   final int width, height;
 
-  /// Equal for as long as [colors], [visible], [selected] and [tints] stay
-  /// as they are.
+  /// Equal for as long as [colors], [visible], [selected], [tints] and
+  /// [materials] stay as they are.
   final Object look;
   final CadViewStyle style;
   final CadSceneColors colors;
   final Uint8List? visible, selected;
   final Int32List? tints;
+  final List<CadMaterial?>? materials;
   final int lineWidth;
   final List<CadSceneMark> marks;
   final double? eye;

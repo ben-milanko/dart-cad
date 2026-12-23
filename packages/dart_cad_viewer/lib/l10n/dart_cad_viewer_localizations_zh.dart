@@ -2865,6 +2865,99 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => '封闭';
+
+  @override
+  String get commandMaterial => '材料';
+
+  @override
+  String get helpMaterial => '指定零件的材料，用于外观和重量';
+
+  @override
+  String get promptMaterialParts => '选择零件';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '选择材料，当前为 $material';
+  }
+
+  @override
+  String get promptMaterial => '选择材料';
+
+  @override
+  String get promptMaterialName => '输入材料名称';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '输入密度，单位 g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '选择表面光泽';
+
+  @override
+  String get noteMaterialNone => '其中没有可以指定材料的零件。';
+
+  @override
+  String get noteMaterialDensity => '密度必须大于零。';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '重量：$mass kg';
+  }
+
+  @override
+  String get keywordOther => '其他';
+
+  @override
+  String get keywordNone => '无';
+
+  @override
+  String get keywordFinish => '表面';
+
+  @override
+  String get materialSteel => '钢';
+
+  @override
+  String get materialStainless => '不锈钢';
+
+  @override
+  String get materialGalvanized => '镀锌钢';
+
+  @override
+  String get materialPainted => '喷漆钢';
+
+  @override
+  String get materialAluminum => '铝';
+
+  @override
+  String get materialBrass => '黄铜';
+
+  @override
+  String get materialCopper => '铜';
+
+  @override
+  String get materialPlastic => '塑料';
+
+  @override
+  String get materialRubber => '橡胶';
+
+  @override
+  String get materialWood => '木材';
+
+  @override
+  String get finishPlain => '普通';
+
+  @override
+  String get finishMatte => '哑光';
+
+  @override
+  String get finishGlossy => '光亮';
+
+  @override
+  String get finishBrushed => '拉丝';
+
+  @override
+  String get finishPolished => '抛光';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5724,4 +5817,97 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordClosed => '封閉';
+
+  @override
+  String get commandMaterial => '材料';
+
+  @override
+  String get helpMaterial => '指定零件的材料，用於外觀和重量';
+
+  @override
+  String get promptMaterialParts => '選擇零件';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '選擇材料，目前為 $material';
+  }
+
+  @override
+  String get promptMaterial => '選擇材料';
+
+  @override
+  String get promptMaterialName => '輸入材料名稱';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '輸入密度，單位 g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '選擇表面光澤';
+
+  @override
+  String get noteMaterialNone => '其中沒有可以指定材料的零件。';
+
+  @override
+  String get noteMaterialDensity => '密度必須大於零。';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '重量：$mass kg';
+  }
+
+  @override
+  String get keywordOther => '其他';
+
+  @override
+  String get keywordNone => '無';
+
+  @override
+  String get keywordFinish => '表面';
+
+  @override
+  String get materialSteel => '鋼';
+
+  @override
+  String get materialStainless => '不鏽鋼';
+
+  @override
+  String get materialGalvanized => '鍍鋅鋼';
+
+  @override
+  String get materialPainted => '烤漆鋼';
+
+  @override
+  String get materialAluminum => '鋁';
+
+  @override
+  String get materialBrass => '黃銅';
+
+  @override
+  String get materialCopper => '銅';
+
+  @override
+  String get materialPlastic => '塑膠';
+
+  @override
+  String get materialRubber => '橡膠';
+
+  @override
+  String get materialWood => '木材';
+
+  @override
+  String get finishPlain => '普通';
+
+  @override
+  String get finishMatte => '霧面';
+
+  @override
+  String get finishGlossy => '光亮';
+
+  @override
+  String get finishBrushed => '拉絲';
+
+  @override
+  String get finishPolished => '拋光';
 }

@@ -2957,4 +2957,97 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordClosed => 'مغلق';
+
+  @override
+  String get commandMaterial => 'المادة';
+
+  @override
+  String get helpMaterial => 'تحديد مادة الأجزاء لمظهرها ووزنها';
+
+  @override
+  String get promptMaterialParts => 'حدد الأجزاء';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'اختر مادة، الحالية $material';
+  }
+
+  @override
+  String get promptMaterial => 'اختر مادة';
+
+  @override
+  String get promptMaterialName => 'اكتب اسم المادة';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'اكتب الكثافة بوحدة g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'اختر لمعان السطح';
+
+  @override
+  String get noteMaterialNone => 'لا يوجد بينها جزء يمكن أن تكون له مادة.';
+
+  @override
+  String get noteMaterialDensity => 'يجب أن تكون الكثافة أكبر من صفر.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'الوزن: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'أخرى';
+
+  @override
+  String get keywordNone => 'بدون';
+
+  @override
+  String get keywordFinish => 'السطح';
+
+  @override
+  String get materialSteel => 'فولاذ';
+
+  @override
+  String get materialStainless => 'فولاذ مقاوم للصدأ';
+
+  @override
+  String get materialGalvanized => 'فولاذ مجلفن';
+
+  @override
+  String get materialPainted => 'فولاذ مطلي';
+
+  @override
+  String get materialAluminum => 'ألومنيوم';
+
+  @override
+  String get materialBrass => 'نحاس أصفر';
+
+  @override
+  String get materialCopper => 'نحاس';
+
+  @override
+  String get materialPlastic => 'بلاستيك';
+
+  @override
+  String get materialRubber => 'مطاط';
+
+  @override
+  String get materialWood => 'خشب';
+
+  @override
+  String get finishPlain => 'عادي';
+
+  @override
+  String get finishMatte => 'مطفأ';
+
+  @override
+  String get finishGlossy => 'لامع';
+
+  @override
+  String get finishBrushed => 'مصقول بالفرشاة';
+
+  @override
+  String get finishPolished => 'مصقول كالمرآة';
 }

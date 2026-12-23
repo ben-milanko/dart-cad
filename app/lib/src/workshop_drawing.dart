@@ -82,14 +82,15 @@ WorkshopOptions _last(Preferences p) {
 const _lastKey = 'workshopDrawing';
 
 /// Asks what to put on a workshop drawing of a part called [name]. Null
-/// when cancelled.
+/// when cancelled. The [material] of the part goes before the last one typed.
 Future<WorkshopOptions?> askWorkshopDrawing(
   BuildContext context, {
   required String name,
+  String material = '',
 }) async {
   final options = await showDialog<WorkshopOptions>(
     context: context,
-    builder: (context) => _WorkshopDialog(name: name),
+    builder: (context) => _WorkshopDialog(name: name, material: material),
   );
   if (options != null && context.mounted) {
     Preferences.of(context).setJson(_lastKey, {
@@ -107,9 +108,9 @@ Future<WorkshopOptions?> askWorkshopDrawing(
 }
 
 class _WorkshopDialog extends StatefulWidget {
-  const _WorkshopDialog({required this.name});
+  const _WorkshopDialog({required this.name, required this.material});
 
-  final String name;
+  final String name, material;
 
   @override
   State<_WorkshopDialog> createState() => _WorkshopDialogState();
@@ -120,7 +121,9 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
   late final _title = TextEditingController(text: widget.name);
   final _number = TextEditingController();
   final _revision = TextEditingController();
-  late final _material = TextEditingController(text: _before.block.material);
+  late final _material = TextEditingController(
+    text: widget.material.isEmpty ? _before.block.material : widget.material,
+  );
   late final _finish = TextEditingController(text: _before.block.finish);
   late final _drawnBy = TextEditingController(text: _before.block.drawnBy);
   final _date = TextEditingController();

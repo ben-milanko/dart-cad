@@ -762,5 +762,7 @@
   "solidPulled": "Faccia tirata",
   "solidPushed": "Faccia spinta",
   "cutViewOff": "Non tagliare più",
-  "shellRemove": "Riempi di nuovo"
+  "shellRemove": "Riempi di nuovo",
+  "propDensity": "Densità (g/cm³)",
+  "propWeight": "Peso (kg)"
 }

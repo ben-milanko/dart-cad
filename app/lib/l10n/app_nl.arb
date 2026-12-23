@@ -762,5 +762,7 @@
   "solidPulled": "Uitgetrokken vlak",
   "solidPushed": "Ingeduwd vlak",
   "cutViewOff": "Niet meer opensnijden",
-  "shellRemove": "Weer opvullen"
+  "shellRemove": "Weer opvullen",
+  "propDensity": "Dichtheid (g/cm³)",
+  "propWeight": "Gewicht (kg)"
 }

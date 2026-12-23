@@ -1,3 +1,5 @@
+import 'material.dart';
+
 /// How a 3D view or a viewport shows parts, after the visual styles nanoCAD
 /// and AutoCAD come with.
 enum CadViewStyle {
@@ -11,7 +13,7 @@ enum CadViewStyle {
   shaded,
   shadedWithEdges,
 
-  /// Shaded with a shine, like metal. Files don't give the materials.
+  /// Shaded with a shine, and parts as what they are made of.
   realistic,
 
   /// From a cold tone to a warm one rather than from dark to light, which
@@ -68,14 +70,17 @@ enum CadViewStyle {
   /// Whether faces are coloured in.
   bool get isLit => !isWireframe && !isBlank;
 
+  /// Whether parts look like what they are made of.
+  bool get hasMaterials => this == realistic;
+
   bool get hasEdges => this != shaded && this != realistic;
 
   /// How solid faces are, up to 1.
   double get faceOpacity => this == xRay ? 0.4 : 1;
 
   /// What a face of [color] shows as (both 0xRRGGBB) where [light] of up to
-  /// 1 falls on it.
-  int lit(int color, double light) {
+  /// 1 falls on it. A [finish] counts where materials show.
+  int lit(int color, double light, {CadFinish finish = CadFinish.plain}) {
     final s = light < 0
         ? 0.0
         : light > 1
@@ -92,9 +97,8 @@ enum CadViewStyle {
             (cold + 0.35 * own) * (1 - t) + (warm + 0.6 * own) * t;
         return _rgb(mix(r, 10, 95), mix(g, 25, 85), mix(b, 110, 30));
       case realistic:
-        final near = s < 0.72 ? 0.0 : (s - 0.72) / 0.28;
-        final shine = 110 * near * near;
-        return _rgb(r * s + shine, g * s + shine, b * s + shine);
+        double part(int own) => 255 * finish.lit(own / 255, s);
+        return _rgb(part(r), part(g), part(b));
       default:
         return _rgb(r * s, g * s, b * s);
     }

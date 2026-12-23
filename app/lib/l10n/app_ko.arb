@@ -762,5 +762,7 @@
   "solidPulled": "당긴 면",
   "solidPushed": "민 면",
   "cutViewOff": "단면 보기 끄기",
-  "shellRemove": "다시 채우기"
+  "shellRemove": "다시 채우기",
+  "propDensity": "밀도 (g/cm³)",
+  "propWeight": "무게 (kg)"
 }

@@ -1,5 +1,6 @@
 in vec4 v_color;
 in float v_light;
+in vec4 v_finish;
 // The colour of the background, and how to light faces.
 in vec4 v_paper;
 
@@ -17,8 +18,9 @@ void main() {
   } else if (how < 2.5) {
     c *= s;
   } else if (how < 3.5) {
-    float shine = max(0.0, (s - 0.72) / 0.28);
-    c = c * s + 110.0 / 255.0 * shine * shine;
+    float near = max(0.0, (s - v_finish.y) / (1.0 - v_finish.y));
+    c = c * max(0.0, s - v_finish.z * (1.0 - s)) +
+        v_finish.x * near * near * mix(vec3(1.0), c, v_finish.w);
   } else if (how < 4.5) {
     float t = max(0.0, (s - 0.25) / 0.75);
     c = mix(vec3(10.0, 25.0, 110.0) / 255.0 + 0.35 * c,
