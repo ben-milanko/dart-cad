@@ -1507,6 +1507,150 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => '其长度和折弯由轮廓线决定。';
+
+  @override
+  String get assembly => '装配';
+
+  @override
+  String assemblyPart(int number) {
+    return '零件 $number';
+  }
+
+  @override
+  String get assemblyNoParts => '此图形中没有三维零件。';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个零件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => '选择';
+
+  @override
+  String get assemblyDrag => '拖动';
+
+  @override
+  String get assemblyFit => '配合';
+
+  @override
+  String get assemblySelectHint => '单击零件以选择。按住 Shift 可添加更多。';
+
+  @override
+  String get assemblyDragHint => '拖动零件，使其沿您抓住的面滑动。';
+
+  @override
+  String get assemblyFitFirst => '单击要移动的零件上的面、孔或边。';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return '单击另一零件上的目标位置。$part 将移动。';
+  }
+
+  @override
+  String get assemblyRefused => '无法与之前的配合同时满足。';
+
+  @override
+  String get assemblyDistance => '两者间距';
+
+  @override
+  String get assemblyFlip => '翻转';
+
+  @override
+  String get assemblyNoneSelected => '未选择零件';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选择 $count 个零件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => '移动';
+
+  @override
+  String get assemblyAngle => '角度';
+
+  @override
+  String assemblyTurn(String axis) {
+    return '绕 $axis 轴旋转';
+  }
+
+  @override
+  String get assemblyTurned => '旋转';
+
+  @override
+  String get assemblyCopies => '成行复制';
+
+  @override
+  String get assemblyCount => '副本数量';
+
+  @override
+  String get assemblySpacing => '间距';
+
+  @override
+  String get assemblyCopy => '复制';
+
+  @override
+  String get assemblyCheck => '检查';
+
+  @override
+  String get assemblyClashes => '检查干涉';
+
+  @override
+  String get assemblyNoClash => '没有零件重叠。';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 对零件重叠',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个零件的表面有缺口，因此其检查结果不确定。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return '深度至少 $depth';
+  }
+
+  @override
+  String get assemblyPartsList => '零件清单';
+
+  @override
+  String get assemblyItem => '序号';
+
+  @override
+  String get assemblyName => '名称';
+
+  @override
+  String get assemblyQuantity => '数量';
+
+  @override
+  String get assemblySize => '外形尺寸';
+
+  @override
+  String get assemblyCopyList => '复制为文本';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3008,4 +3152,148 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProfileDrives => '其長度和折彎由輪廓線決定。';
+
+  @override
+  String get assembly => '組裝';
+
+  @override
+  String assemblyPart(int number) {
+    return '零件 $number';
+  }
+
+  @override
+  String get assemblyNoParts => '此圖面中沒有 3D 零件。';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個零件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => '選取';
+
+  @override
+  String get assemblyDrag => '拖曳';
+
+  @override
+  String get assemblyFit => '配合';
+
+  @override
+  String get assemblySelectHint => '按一下零件即可選取。按住 Shift 可加入更多。';
+
+  @override
+  String get assemblyDragHint => '拖曳零件，使其沿著您抓住的面滑動。';
+
+  @override
+  String get assemblyFitFirst => '按一下要移動的零件上的面、孔或邊。';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return '按一下另一個零件上的目標位置。$part 將會移動。';
+  }
+
+  @override
+  String get assemblyRefused => '無法與先前的配合同時成立。';
+
+  @override
+  String get assemblyDistance => '兩者間距';
+
+  @override
+  String get assemblyFlip => '翻轉';
+
+  @override
+  String get assemblyNoneSelected => '未選取零件';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已選取 $count 個零件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => '移動';
+
+  @override
+  String get assemblyAngle => '角度';
+
+  @override
+  String assemblyTurn(String axis) {
+    return '繞 $axis 軸旋轉';
+  }
+
+  @override
+  String get assemblyTurned => '旋轉';
+
+  @override
+  String get assemblyCopies => '成列複製';
+
+  @override
+  String get assemblyCount => '副本數量';
+
+  @override
+  String get assemblySpacing => '間距';
+
+  @override
+  String get assemblyCopy => '複製';
+
+  @override
+  String get assemblyCheck => '檢查';
+
+  @override
+  String get assemblyClashes => '檢查干涉';
+
+  @override
+  String get assemblyNoClash => '沒有零件重疊。';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 對零件重疊',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個零件的表面有缺口，因此其檢查結果不確定。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return '深度至少 $depth';
+  }
+
+  @override
+  String get assemblyPartsList => '零件清單';
+
+  @override
+  String get assemblyItem => '項次';
+
+  @override
+  String get assemblyName => '名稱';
+
+  @override
+  String get assemblyQuantity => '數量';
+
+  @override
+  String get assemblySize => '外形尺寸';
+
+  @override
+  String get assemblyCopyList => '複製為文字';
 }
