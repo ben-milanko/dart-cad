@@ -265,6 +265,18 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
 
 /// How the steps of a part are shown, here and in the tree of the drawing.
 abstract final class SheetStepLook {
+  /// A name as people write it: nanoCAD has some steps under the names of
+  /// its code, such as "McRectangularPatternFeature (3)".
+  static String plain(String name) {
+    final code = RegExp(r'^Mc([A-Z]\w*?)Feature\b').firstMatch(name);
+    if (code == null) return name;
+    final words = code[1]!.replaceAllMapped(
+      RegExp('(?<=[a-z])[A-Z]'),
+      (m) => ' ${m[0]!.toLowerCase()}',
+    );
+    return '$words${name.substring(code.end)}';
+  }
+
   /// What to call [step]; [inside] its group, not by the group's name.
   static String name(
     SheetMetalModel m,
@@ -272,7 +284,7 @@ abstract final class SheetStepLook {
     SheetStep step, {
     bool inside = false,
   }) {
-    if (step.name.isNotEmpty && !inside) return step.name;
+    if (step.name.isNotEmpty && !inside) return plain(step.name);
     final n = m.numberOf(step);
     return switch (step.shape) {
       BaseShape() => l.sheetBase,

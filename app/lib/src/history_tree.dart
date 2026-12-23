@@ -697,7 +697,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       for (final (i, f) in design.features.indexed)
         _Node(
           '${p.key}:$i',
-          f.name,
+          SheetStepLook.plain(f.name),
           part: p,
           icon: Icons.extension_outlined,
           locked: true,
@@ -1087,7 +1087,8 @@ class _HistoryTreeState extends State<HistoryTree> {
           else if (node.detail ??
                   (node.value == null ? null : _number.format(node.value))
               case final text?)
-            Flexible(
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: sizes.text * 10),
               child: Text(
                 text,
                 maxLines: 1,
