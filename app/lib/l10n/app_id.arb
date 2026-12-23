@@ -701,5 +701,6 @@
   "solidSquareStart": "Tegak lurus di bawah",
   "solidSquareEnd": "Tegak lurus di atas",
   "stepAdd": "Tambahkan file STEP",
-  "stepFileType": "File STEP"
+  "stepFileType": "File STEP",
+  "blockNameTaken": "Sudah ada blok dengan nama itu."
 }

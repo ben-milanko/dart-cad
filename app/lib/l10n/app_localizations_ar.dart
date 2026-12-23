@@ -2539,4 +2539,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stepFileType => 'ملفات STEP';
+
+  @override
+  String get blockNameTaken => 'توجد كتلة بهذا الاسم بالفعل.';
 }

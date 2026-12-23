@@ -2495,4 +2495,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stepFileType => 'File STEP';
+
+  @override
+  String get blockNameTaken => 'Sudah ada blok dengan nama itu.';
 }

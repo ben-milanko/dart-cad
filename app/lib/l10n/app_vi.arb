@@ -701,5 +701,6 @@
   "solidSquareStart": "Vuông góc ở đáy",
   "solidSquareEnd": "Vuông góc ở đỉnh",
   "stepAdd": "Thêm tệp STEP",
-  "stepFileType": "Tệp STEP"
+  "stepFileType": "Tệp STEP",
+  "blockNameTaken": "Đã có khối mang tên đó."
 }

@@ -2437,6 +2437,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP 文件';
+
+  @override
+  String get blockNameTaken => '已有同名的块。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4868,4 +4871,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get stepFileType => 'STEP 檔案';
+
+  @override
+  String get blockNameTaken => '已有同名的圖塊。';
 }

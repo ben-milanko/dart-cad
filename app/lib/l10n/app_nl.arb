@@ -701,5 +701,6 @@
   "solidSquareStart": "Haaks aan de onderkant",
   "solidSquareEnd": "Haaks aan de bovenkant",
   "stepAdd": "STEP-bestand toevoegen",
-  "stepFileType": "STEP-bestanden"
+  "stepFileType": "STEP-bestanden",
+  "blockNameTaken": "Er is al een blok met die naam."
 }
