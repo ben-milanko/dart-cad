@@ -1,5 +1,5 @@
 /// 3D parts: sheet metal with bends and flat patterns, exact solids,
-/// triangle meshes, and STL and STEP export. Pure Dart.
+/// triangle meshes, STEP files, and STL export. Pure Dart.
 library;
 
 export 'src/assembly.dart';
@@ -55,6 +55,7 @@ export 'src/solid_mesh.dart';
 export 'src/solid_outline.dart';
 export 'src/solid_sweep.dart' hide sweepInPieces;
 export 'src/step.dart';
+export 'src/step_read.dart';
 export 'src/stl.dart';
 export 'src/surface.dart';
 export 'src/triangulate.dart';
