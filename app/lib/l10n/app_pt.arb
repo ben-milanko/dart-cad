@@ -172,6 +172,7 @@
   "hintEditingBlock": "Editando o bloco {name}. As alterações aparecem em todos os lugares onde ele está.",
   "closeBlock": "Fechar bloco",
   "attributesNeedBlock": "Selecione primeiro um bloco que tenha atributos.",
+  "editNeedsText": "Selecione primeiro um texto.",
   "cut": "Recortar",
   "sheetMetal": "Chapa metálica",
   "sheetNeedsOutline": "Selecione primeiro um contorno fechado. As formas fechadas dentro dele viram furos.",
@@ -486,5 +487,12 @@
   "sheetPutBack": "Reativar",
   "sheetFeatureMenu": "Opções",
   "sheetOtherStep": "Não pode ser alterado aqui",
-  "sheetToolbar": "Barra de chapa metálica"
+  "sheetToolbar": "Barra de chapa metálica",
+  "snapNextPoint": "Snap para o próximo ponto",
+  "copyHistory": "Copiar histórico",
+  "solidFaceAdd": "Adicionar na face",
+  "solidFaceCut": "Cortar da face",
+  "solidPickFace": "Clique em uma face plana para esboçar nela.",
+  "solidFaceGone": "A face em que isto foi esboçado não existe mais, por isso fica onde estava.",
+  "solidSketchHint": "Desenhe um ou mais contornos fechados."
 }

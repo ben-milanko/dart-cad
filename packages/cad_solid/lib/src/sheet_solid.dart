@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'boolean.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'outline.dart';
@@ -10,6 +11,7 @@ import 'self_crossing.dart';
 import 'sheet_form.dart';
 import 'sheet_metal.dart';
 import 'solid.dart';
+import 'solid_mesh.dart';
 import 'solid_sweep.dart';
 import 'solid_taper.dart';
 import 'solid_tidy.dart';
@@ -20,22 +22,65 @@ import 'surface.dart';
 ///
 /// Throws a [SolidException] or a [SheetMetalException] when it can't be
 /// made, also when flanges run into each other. Ones that only touch, as in
-/// a closed hem, are fine.
+/// a closed hem, are fine, and ones that overlap by a sliver, as where two
+/// flared bends meet at a mitre, are joined there.
 Solid solidOfSheetMetal(SheetMetalPart part) {
-  final build = _SheetBuild(part);
-  build.piece(part.folded(), null);
-  final whole = Solid([SolidLump(SolidShell(build.faces))]);
-  final out = tidySolid(whole, 1e-7 * whole.bounds.diagonal);
-  if (out.problems().isNotEmpty) {
-    throw const SolidException(
-      'The sheet metal part could not be made into a solid.',
-    );
+  final folded = part.folded();
+  // Bends to take what is beyond them off at, by [_SheetBuild.path].
+  final cuts = <String>{};
+  while (true) {
+    final builds = [_SheetBuild(part, cuts)..piece(folded, null)];
+    for (var i = 0; i < builds.length; i++) {
+      for (final (path, bend) in builds[i].off) {
+        builds.add(_SheetBuild(part, cuts)..branch(path, bend));
+      }
+    }
+    final pieces = <Solid>[];
+    String? cut;
+    for (final b in builds) {
+      final whole = Solid([SolidLump(SolidShell(b.faces))]);
+      final out = tidySolid(whole, 1e-7 * whole.bounds.diagonal);
+      if (out.problems().isNotEmpty) {
+        throw const SolidException(
+          'The sheet metal part could not be made into a solid.',
+        );
+      }
+      if (selfCrossing(out) != null) {
+        cut = b.between(whole);
+        if (cut == null) throw _runInto;
+        break;
+      }
+      pieces.add(out);
+    }
+    if (cut == null) return _joined(pieces, part);
+    cuts.add(cut);
   }
-  if (selfCrossing(out) != null) {
-    throw const SolidException(
-      'Two pieces of the folded part run into each other.',
-    );
+}
+
+const _runInto = SolidException(
+  'Two pieces of the folded part run into each other.',
+);
+
+/// [pieces] as one, each of which starts at the end of one before it. They
+/// may share no more than slivers, which are small next to a corner of the
+/// sheet as wide as a bend.
+Solid _joined(List<Solid> pieces, SheetMetalPart part) {
+  final t = part.thickness, bend = part.radius + t;
+  final most = 0.1 * t * bend * bend;
+  var out = pieces.first;
+  for (final p in pieces.skip(1)) {
+    final Solid shared;
+    try {
+      shared = intersectSolids(out, p);
+      out = uniteSolids(out, p);
+    } on SolidException {
+      throw _runInto;
+    }
+    if (shared.lumps.any((l) => meshSolid(Solid([l])).volume > most)) {
+      throw _runInto;
+    }
   }
+  if (pieces.length > 1 && selfCrossing(out) != null) throw _runInto;
   return out;
 }
 
@@ -55,7 +100,7 @@ class _Joint {
 }
 
 class _SheetBuild {
-  _SheetBuild(this.part) : t = part.thickness;
+  _SheetBuild(this.part, this.cuts) : t = part.thickness;
 
   final SheetMetalPart part;
 
@@ -63,7 +108,77 @@ class _SheetBuild {
   final double t;
   final faces = <SolidFace>[];
 
+  /// Where to stop, and the bends that were left off there.
+  final Set<String> cuts;
+  final off = <(String, FoldedBend)>[];
+
+  /// The way from the base to the piece or bend being made: the numbers of
+  /// the sides that the bends are on, each with a slash after it.
+  var path = '';
+
+  /// The [path] that each face is on, up to the same place in [faces].
+  final _paths = <(int, String)>[];
+
+  String _pathOf(SolidFace f) {
+    final i = faces.indexOf(f);
+    return _paths.firstWhere((e) => i < e.$1).$2;
+  }
+
+  void _done() => _paths.add((faces.length, path));
+
+  /// Where to cut so that the pieces of [whole] that run into each other are
+  /// apart. Null when they are one piece, or can't be told.
+  String? between(Solid whole) {
+    final hit = findCrossing(whole);
+    if (hit == null) return null;
+    final a = _pathOf(hit.face);
+    for (final f in whole.faces) {
+      if (!f.uses.any((u) => u.edge == hit.edge)) continue;
+      final b = _pathOf(f);
+      if (a == b) continue;
+      // The first bend that only one of them is beyond.
+      final far = a.startsWith(b) ? a : b, other = far == a ? b : a;
+      var k = 0;
+      for (var i = 0; i < far.length; i++) {
+        if (i >= other.length || far[i] != other[i]) break;
+        if (far[i] == '/') k = i + 1;
+      }
+      return far.substring(0, far.indexOf('/', k) + 1);
+    }
+    return null;
+  }
+
+  /// Bend [b] and all beyond it, closed where it starts.
+  void branch(String at, FoldedBend b) {
+    path = at;
+    final f = b.from;
+    final corners = [
+      for (final z in [0.0, t])
+        [
+          for (final x in [0.0, b.width]) SolidVertex(f.at(x, 0, z)),
+        ],
+    ];
+    final sides = [for (final c in corners) SolidEdge.line(c[0], c[1])];
+    final posts = [
+      for (final k in [0, 1]) SolidEdge.line(corners[0][k], corners[1][k]),
+    ];
+    faces.add(
+      SolidFace(PlaneSurface(Frame3(f.origin, f.x, f.z, f.y * -1)), [
+        [
+          EdgeUse(sides[0]),
+          EdgeUse(posts[1]),
+          EdgeUse(sides[1], reversed: true),
+          EdgeUse(posts[0], reversed: true),
+        ],
+      ]),
+    );
+    _bend(b, corners, [
+      for (final e in sides) EdgeUse(e, reversed: true),
+    ], posts);
+  }
+
   void piece(FoldedPiece p, _Joint? joint) {
+    final here = path;
     final f = p.frame;
     checkedOutlines(p.outline, [
       ...p.holes,
@@ -122,7 +237,12 @@ class _SheetBuild {
         if (own != null && i == 0) continue;
         final j = (i + 1) % n;
         if (k == 0) {
-          if (bends[i] case final b?) {
+          final on = '$here$i/';
+          if (bends[i] case final b? when cuts.contains(on)) {
+            off.add((on, b));
+          } else if (bends[i] case final b?) {
+            _done();
+            path = on;
             _bend(
               b,
               [
@@ -131,6 +251,7 @@ class _SheetBuild {
               [edges[0][i], edges[1][i]],
               [posts[j], posts[i]],
             );
+            path = here;
             continue;
           }
         }
@@ -161,6 +282,7 @@ class _SheetBuild {
       ..add(
         SolidFace(PlaneSurface(Frame3(f.at(0, 0, t), f.x, f.y, f.z)), over),
       );
+    _done();
   }
 
   /// Adds [b] and all beyond it. [from], [along] and [posts] are the corners

@@ -172,6 +172,7 @@
   "hintEditingBlock": "ブロック {name} を編集中。変更は配置されているすべての場所に反映されます。",
   "closeBlock": "ブロックを閉じる",
   "attributesNeedBlock": "先に属性のあるブロックを選択してください。",
+  "editNeedsText": "先に文字を選択してください。",
   "cut": "切り取り",
   "sheetMetal": "板金",
   "sheetNeedsOutline": "先に閉じた輪郭を選択してください。内側の閉じた形状は穴になります。",
@@ -486,5 +487,12 @@
   "sheetPutBack": "抑制を解除",
   "sheetFeatureMenu": "オプション",
   "sheetOtherStep": "ここでは変更できません",
-  "sheetToolbar": "板金ツールバー"
+  "sheetToolbar": "板金ツールバー",
+  "snapNextPoint": "次の点のスナップ",
+  "copyHistory": "履歴をコピー",
+  "solidFaceAdd": "面に追加",
+  "solidFaceCut": "面から切り取り",
+  "solidPickFace": "平らな面をクリックすると、その上にスケッチできます。",
+  "solidFaceGone": "スケッチした面がなくなったため、元の位置のままです。",
+  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。"
 }

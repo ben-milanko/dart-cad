@@ -172,6 +172,7 @@
   "hintEditingBlock": "Modifica del blocco {name}. Le modifiche appaiono ovunque sia inserito.",
   "closeBlock": "Chiudi blocco",
   "attributesNeedBlock": "Seleziona prima un blocco con attributi.",
+  "editNeedsText": "Seleziona prima un testo.",
   "cut": "Taglia",
   "sheetMetal": "Lamiera",
   "sheetNeedsOutline": "Selezionare prima un contorno chiuso. Le forme chiuse al suo interno diventano fori.",
@@ -486,5 +487,12 @@
   "sheetPutBack": "Annulla soppressione",
   "sheetFeatureMenu": "Opzioni",
   "sheetOtherStep": "Non modificabile qui",
-  "sheetToolbar": "Barra della lamiera"
+  "sheetToolbar": "Barra della lamiera",
+  "snapNextPoint": "Snap per il punto successivo",
+  "copyHistory": "Copia cronologia",
+  "solidFaceAdd": "Aggiungi sulla faccia",
+  "solidFaceCut": "Taglia dalla faccia",
+  "solidPickFace": "Fai clic su una faccia piana per disegnarvi uno schizzo.",
+  "solidFaceGone": "La faccia su cui era disegnato non esiste più, quindi resta dov'era.",
+  "solidSketchHint": "Disegna uno o più contorni chiusi."
 }
