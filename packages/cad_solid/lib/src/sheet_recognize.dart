@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
@@ -80,11 +81,15 @@ SheetRecognition recognizeSheetMetal(
   List<CadFeature> history = const [],
 }) {
   try {
-    final found = _Recognizer(surfaces, rule, tolerance).run();
+    final solid = _Recognizer(surfaces, rule, tolerance);
+    final found = solid.find();
     if (found.part!.flanges.isEmpty &&
         history.any((s) => s.kind == CadFeatureKind.bend)) {
-      return _unfolded(surfaces, rule, tolerance, history) ?? found;
+      if (_unfolded(surfaces, rule, tolerance, history) case final unfolded?) {
+        return unfolded;
+      }
     }
+    solid.compare(found);
     return found;
   } on _Unfit catch (e) {
     if (e.problem == SheetRecognitionProblem.otherShape) {
@@ -125,7 +130,7 @@ SheetRecognition? _unfolded(
     CadVec3? middle;
     // The second time it starts from the same piece as the history.
     for (var again = false; ; again = true) {
-      final found = _Recognizer(
+      final solid = _Recognizer(
         surfaces,
         rule,
         tolerance,
@@ -134,7 +139,8 @@ SheetRecognition? _unfolded(
             if (s.kind == CadFeatureKind.bend) s,
         ],
         root: middle,
-      ).run();
+      );
+      final found = solid.find();
       final part = found.part!, frame = found.frame!;
       final trace = traceBends(part, frame, history, flat: true);
       if (trace == null) return null;
@@ -148,6 +154,7 @@ SheetRecognition? _unfolded(
         middle = frame.movePoint(sum * (1 / outline.length));
         continue;
       }
+      solid.compare(found);
       final bends = {
         for (final list in trace.bends.values)
           for (final b in list) b.path.join('.'): b,
@@ -265,6 +272,13 @@ class _Recognizer {
   final radii = <double, double>{};
 
   SheetRecognition run() {
+    final found = find();
+    compare(found);
+    return found;
+  }
+
+  /// The part that the solid seems to be. Only [compare] tells whether it is.
+  SheetRecognition find() {
     _weld();
     _classify();
     _pairFaces();
@@ -300,7 +314,6 @@ class _Recognizer {
       holes: piece.holes,
       flanges: piece.flanges,
     );
-    _compare(part, frame);
     return SheetRecognition._(part, frame);
   }
 
@@ -726,7 +739,11 @@ class _Recognizer {
     if (side.other.strip case final strip?) {
       for (final s in _sides(side.other, _outer(side.other))) {
         final far = s.other;
-        if (far == face || far.normal!.dot(face.normal!) < 0.5) continue;
+        if (far == face ||
+            !under.containsKey(far) ||
+            far.normal!.dot(face.normal!) < 0.5) {
+          continue;
+        }
         return _Fold(side, strip.angle, strip.radius, far, down: false);
       }
       return null;
@@ -1028,8 +1045,9 @@ class _Recognizer {
     return (mean * area * apart / 2, radius - nearest);
   }
 
-  /// Checks that [part] at [frame] is the solid.
-  void _compare(SheetMetalPart part, Frame3 frame) {
+  /// Checks that [found] is the solid, after [find].
+  void compare(SheetRecognition found) {
+    final part = found.part!, frame = found.frame!;
     const unlike = _Unfit(SheetRecognitionProblem.otherShape);
     if (!_allUsed()) throw unlike;
     // What the facets leave out of round faces, or add in hollow ones.
@@ -1112,53 +1130,61 @@ class _Recognizer {
 /// Finds whether points are near a mesh, by a tree of boxes round its
 /// triangles.
 class _Nearness {
-  _Nearness(this.points, this.triangles) {
-    _order = List.generate(triangles.length ~/ 3, (i) => i);
-    if (_order.isNotEmpty) _split(0, _order.length);
+  _Nearness(List<CadVec3> points, this.triangles)
+    : _at = Float64List(points.length * 3) {
+    for (final (i, p) in points.indexed) {
+      _at[i * 3] = p.x;
+      _at[i * 3 + 1] = p.y;
+      _at[i * 3 + 2] = p.z;
+    }
+    final count = triangles.length ~/ 3;
+    _order = List.generate(count, (i) => i);
+    if (count > 0) _split(0, count);
   }
 
-  final List<CadVec3> points;
+  /// The coordinates of the points, one after another.
+  final Float64List _at;
   final List<int> triangles;
   late final List<int> _order;
 
   /// For each node: its box, the range of triangles in it, and the number of
   /// its second half (the first half follows it), or 0 for none.
-  final _nodes = <(CadVec3, CadVec3, int, int)>[];
-  final _second = <int>[];
+  final _boxes = <double>[];
+  final _from = <int>[], _to = <int>[], _second = <int>[];
 
-  CadVec3 _corner(int t, int i) => points[triangles[t * 3 + i]];
+  /// The triangle that the last point was near. The next is often near it
+  /// too.
+  int _last = 0;
 
   int _split(int from, int to) {
-    var lo = _corner(_order[from], 0), hi = lo;
-    for (final t in _order.getRange(from, to)) {
+    final lo = [double.infinity, double.infinity, double.infinity];
+    final hi = [-double.infinity, -double.infinity, -double.infinity];
+    for (var k = from; k < to; k++) {
       for (var i = 0; i < 3; i++) {
-        final p = _corner(t, i);
-        lo = CadVec3(
-          math.min(lo.x, p.x),
-          math.min(lo.y, p.y),
-          math.min(lo.z, p.z),
-        );
-        hi = CadVec3(
-          math.max(hi.x, p.x),
-          math.max(hi.y, p.y),
-          math.max(hi.z, p.z),
-        );
+        final p = triangles[_order[k] * 3 + i] * 3;
+        for (var d = 0; d < 3; d++) {
+          final v = _at[p + d];
+          if (v < lo[d]) lo[d] = v;
+          if (v > hi[d]) hi[d] = v;
+        }
       }
     }
-    final node = _nodes.length;
-    _nodes.add((lo, hi, from, to));
+    final node = _from.length;
+    _boxes
+      ..addAll(lo)
+      ..addAll(hi);
+    _from.add(from);
+    _to.add(to);
     _second.add(0);
     if (to - from <= 4) return node;
-    final size = hi - lo;
-    double key(int t) {
-      final sum = _corner(t, 0) + _corner(t, 1) + _corner(t, 2);
-      return size.x >= size.y && size.x >= size.z
-          ? sum.x
-          : size.y >= size.z
-          ? sum.y
-          : sum.z;
+    var d = 0;
+    for (var i = 1; i < 3; i++) {
+      if (hi[i] - lo[i] > hi[d] - lo[d]) d = i;
     }
-
+    double key(int t) =>
+        _at[triangles[t * 3] * 3 + d] +
+        _at[triangles[t * 3 + 1] * 3 + d] +
+        _at[triangles[t * 3 + 2] * 3 + d];
     final part = _order.sublist(from, to)
       ..sort((a, b) => key(a).compareTo(key(b)));
     _order.setRange(from, to, part);
@@ -1168,44 +1194,82 @@ class _Nearness {
     return node;
   }
 
-  bool within(CadVec3 p, double distance, [int node = 0]) {
-    final (lo, hi, from, to) = _nodes[node];
-    double past(double v, double a, double b) =>
-        math.max(0, math.max(a - v, v - b));
-    final gap = CadVec3(
-      past(p.x, lo.x, hi.x),
-      past(p.y, lo.y, hi.y),
-      past(p.z, lo.z, hi.z),
-    );
-    if (gap.length > distance) return false;
-    if (_second[node] != 0) {
-      return within(p, distance, node + 1) ||
-          within(p, distance, _second[node]);
-    }
-    return _order
-        .getRange(from, to)
-        .any(
-          (t) =>
-              _distance(p, _corner(t, 0), _corner(t, 1), _corner(t, 2)) <=
-              distance,
-        );
+  bool within(CadVec3 p, double distance) {
+    if (_order.isEmpty) return false;
+    final square = distance * distance;
+    return _near(_last, p.x, p.y, p.z, square) ||
+        _within(0, p.x, p.y, p.z, square);
   }
 
-  static double _distance(CadVec3 p, CadVec3 a, CadVec3 b, CadVec3 c) {
-    final n = (b - a).cross(c - a);
-    final square = n.dot(n);
-    if (square > 0 &&
-        (b - a).cross(p - a).dot(n) >= 0 &&
-        (c - b).cross(p - b).dot(n) >= 0 &&
-        (a - c).cross(p - c).dot(n) >= 0) {
-      return (p - a).dot(n).abs() / math.sqrt(square);
+  bool _within(int node, double x, double y, double z, double square) {
+    final b = node * 6;
+    double past(double v, double lo, double hi) => v < lo
+        ? lo - v
+        : v > hi
+        ? v - hi
+        : 0;
+    final dx = past(x, _boxes[b], _boxes[b + 3]);
+    final dy = past(y, _boxes[b + 1], _boxes[b + 4]);
+    final dz = past(z, _boxes[b + 2], _boxes[b + 5]);
+    if (dx * dx + dy * dy + dz * dz > square) return false;
+    if (_second[node] != 0) {
+      return _within(node + 1, x, y, z, square) ||
+          _within(_second[node], x, y, z, square);
     }
-    double edge(CadVec3 s, CadVec3 e) {
-      final d = e - s, long = d.dot(d);
-      final t = long == 0 ? 0.0 : ((p - s).dot(d) / long).clamp(0.0, 1.0);
-      return (p - s - d * t).length;
+    for (var k = _from[node]; k < _to[node]; k++) {
+      if (_near(_order[k], x, y, z, square)) {
+        _last = _order[k];
+        return true;
+      }
     }
+    return false;
+  }
 
-    return math.min(edge(a, b), math.min(edge(b, c), edge(c, a)));
+  /// Whether triangle [t] comes nearer to a point than the root of [square].
+  bool _near(int t, double x, double y, double z, double square) {
+    final a = triangles[t * 3] * 3;
+    final b = triangles[t * 3 + 1] * 3;
+    final c = triangles[t * 3 + 2] * 3;
+    final ax = _at[a], ay = _at[a + 1], az = _at[a + 2];
+    final ux = _at[b] - ax, uy = _at[b + 1] - ay, uz = _at[b + 2] - az;
+    final vx = _at[c] - ax, vy = _at[c + 1] - ay, vz = _at[c + 2] - az;
+    final px = x - ax, py = y - ay, pz = z - az;
+    final nx = uy * vz - uz * vy;
+    final ny = uz * vx - ux * vz;
+    final nz = ux * vy - uy * vx;
+    final size = nx * nx + ny * ny + nz * nz;
+    final off = px * nx + py * ny + pz * nz;
+    if (off * off > square * size) return false;
+    if (size > 0) {
+      // How far along both sides from the first corner it is, times [size].
+      final v =
+          (uy * pz - uz * py) * nx +
+          (uz * px - ux * pz) * ny +
+          (ux * py - uy * px) * nz;
+      final u =
+          (py * vz - pz * vy) * nx +
+          (pz * vx - px * vz) * ny +
+          (px * vy - py * vx) * nz;
+      if (u >= 0 && v >= 0 && u + v <= size) return true;
+    }
+    return _nearEdge(a, b, x, y, z, square) ||
+        _nearEdge(b, c, x, y, z, square) ||
+        _nearEdge(c, a, x, y, z, square);
+  }
+
+  bool _nearEdge(int a, int b, double x, double y, double z, double square) {
+    final dx = _at[b] - _at[a];
+    final dy = _at[b + 1] - _at[a + 1];
+    final dz = _at[b + 2] - _at[a + 2];
+    final px = x - _at[a], py = y - _at[a + 1], pz = z - _at[a + 2];
+    final long = dx * dx + dy * dy + dz * dz;
+    var t = long == 0 ? 0.0 : (px * dx + py * dy + pz * dz) / long;
+    t = t < 0
+        ? 0
+        : t > 1
+        ? 1
+        : t;
+    final ex = px - dx * t, ey = py - dy * t, ez = pz - dz * t;
+    return ex * ex + ey * ey + ez * ez <= square;
   }
 }

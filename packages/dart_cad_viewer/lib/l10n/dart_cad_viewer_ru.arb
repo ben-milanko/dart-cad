@@ -628,5 +628,17 @@
   "keywordZaxis": "Ось Z",
   "keywordFree": "Свободно",
   "keywordView": "Вид",
-  "keywordPolar": "Круговой"
+  "keywordPolar": "Круговой",
+  "commandScanSlice": "Разрезать скан",
+  "helpScanSlice": "Разрезать 3D-скан на линии, дуги и окружности",
+  "promptScanSlice": "Щёлкните скан на высоте разреза или введите высоту",
+  "promptScanSliceFrom": "Щёлкните точку, через которую пройдёт вертикальный разрез",
+  "promptScanSliceTo": "Щёлкните вторую точку вертикального разреза",
+  "promptScanThickness": "Введите толщину слоя точек или нажмите Enter, чтобы выбрать автоматически",
+  "promptScanCutting": "Поиск линий и дуг…",
+  "keywordUpright": "Вертикально",
+  "keywordLevel": "Горизонтально",
+  "keywordThickness": "Толщина",
+  "noteScanNothingCut": "Линии там не найдены. Попробуйте другую высоту или место.",
+  "noteScanCut": "Контуров на слое Scan slice: {count}"
 }

@@ -5,6 +5,7 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/part_editing.dart';
 import 'package:dartcad/src/part_editing_bar.dart';
+import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
@@ -223,6 +224,72 @@ void main() {
     c.undo();
     await settle(t);
     expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('a double-click may take long to handle', (t) async {
+    final c = await _open(t);
+    final other = c.entities[1] as CadInsert;
+    _scene(t).fit();
+    await _draw(t);
+    final at =
+        t.getTopLeft(_view) +
+        _scene(t).project(other.position + const CadVec3(50, 30, 2));
+    // By the clock of the mouse, not of the app.
+    Future<void> clicks(int apart, {required int taking}) async {
+      for (var i = 0; i < 2; i++) {
+        final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+        await g.down(at, timeStamp: Duration(milliseconds: 5000 + i * apart));
+        await g.up();
+        await t.runAsync(
+          () => Future<void>.delayed(Duration(milliseconds: taking)),
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      await _draw(t);
+    }
+
+    await clicks(900, taking: 1);
+    expect(_editing(t).part, isNot(same(other)));
+    await clicks(150, taking: 400);
+    expect(_editing(t).part, same(other));
+  });
+
+  testWidgets('a step picked in a closed group shows its sizes', (t) async {
+    final c = await newDrawing(t);
+    final angle = find.widgetWithText(PanelNumber, 'Angle');
+    final history = SheetHistory([
+      SheetStep(
+        id: 0,
+        shape: BaseShape(
+          SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+        ),
+      ),
+      for (final edge in [0, 2])
+        SheetStep(
+          id: edge + 1,
+          on: 0,
+          group: 1,
+          shape: FlangeShape(
+            SheetFlange(edge: edge, length: 20, angle: math.pi / 2),
+          ),
+        ),
+    ]);
+    keepPart(c, PartSource.sheetHistory(history), label: 'Part');
+    await settle(t);
+    c.runCommand('SM');
+    await settle(t);
+    await _draw(t);
+    expect(angle, findsNothing);
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    expect(_editing(t).model!.step.id, 3);
+    expect(angle, findsOne);
+    await _enter(t, 'Length', '30');
+    expect(_inDrawing(c).flanges.map((f) => f.length), [20, 30]);
+
+    // It can still be closed.
+    await t.tap(find.byIcon(Icons.expand_less).first);
+    await settle(t);
+    expect(angle, findsNothing);
   });
 
   testWidgets('a workshop drawing of it, and the way back', (t) async {

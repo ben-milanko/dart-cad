@@ -628,5 +628,17 @@
   "keywordZaxis": "Oś Z",
   "keywordFree": "Dowolnie",
   "keywordView": "Widok",
-  "keywordPolar": "Biegunowy"
+  "keywordPolar": "Biegunowy",
+  "commandScanSlice": "Przetnij skan",
+  "helpScanSlice": "Przetnij skan 3D na linie, łuki i okręgi",
+  "promptScanSlice": "Kliknij skan na wysokości cięcia albo wpisz wysokość",
+  "promptScanSliceFrom": "Kliknij punkt, przez który przejdzie cięcie pionowe",
+  "promptScanSliceTo": "Kliknij drugi punkt cięcia pionowego",
+  "promptScanThickness": "Wpisz grubość warstwy punktów albo naciśnij Enter, aby ustawić automatycznie",
+  "promptScanCutting": "Szukanie linii i łuków…",
+  "keywordUpright": "Pionowo",
+  "keywordLevel": "Poziomo",
+  "keywordThickness": "Grubość",
+  "noteScanNothingCut": "Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.",
+  "noteScanCut": "Obrysy narysowane na warstwie Scan slice: {count}"
 }

@@ -628,5 +628,17 @@
   "keywordZaxis": "Z axis",
   "keywordFree": "Free",
   "keywordView": "View",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "commandScanSlice": "Slice scan",
+  "helpScanSlice": "Cut a 3D scan into lines, arcs and circles",
+  "promptScanSlice": "Click the scan at the height to cut it, or type the height",
+  "promptScanSliceFrom": "Click a point the upright cut goes through",
+  "promptScanSliceTo": "Click a second point for the upright cut",
+  "promptScanThickness": "Type how thick a slice of points to use, or press Enter for automatic",
+  "promptScanCutting": "Finding lines and arcs…",
+  "keywordUpright": "Upright",
+  "keywordLevel": "Level",
+  "keywordThickness": "Thickness",
+  "noteScanNothingCut": "No lines found there. Try another height or place.",
+  "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice"
 }

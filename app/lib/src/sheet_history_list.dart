@@ -33,12 +33,20 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
   /// Groups that show their steps, by [SheetStep.group].
   final _open = <int>{};
 
+  /// The step that was selected when this was last built.
+  int? _shown;
+
   @override
   Widget build(BuildContext context) {
     final l = appL10n(context);
     final theme = Theme.of(context);
     final steps = m.history.steps;
     final end = m.end;
+    if (_shown != m.step.id) {
+      _shown = m.step.id;
+      // One picked in the view is to be seen, with its sizes.
+      if (!m.wholeGroup) _open.addAll([?m.step.group]);
+    }
     final runs = [
       for (var i = 0; i < steps.length;)
         () {

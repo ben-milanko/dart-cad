@@ -19,6 +19,7 @@ import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
 import 'package:dartcad/src/sheet_toolbar.dart';
 import 'package:dartcad/src/sketch_page.dart';
+import 'package:dartcad/src/sketch_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1045,9 +1046,11 @@ void main() {
     // A new one, with a part selected, is drawn from nothing.
     await t.tap(find.text('New part'));
     await leave(t);
-    expect(find.byType(SketchPage), findsOneWidget);
-    await t.pageBack();
+    expect(find.byType(SketchView), findsOneWidget);
+    await t.tap(find.text('Cancel'));
     await leave(t);
+    expect(find.byType(SketchView), findsNothing);
+    expect(partsOf(c.drawing), hasLength(1));
   });
 
   testWidgets('a part drawn from nothing', (t) async {
