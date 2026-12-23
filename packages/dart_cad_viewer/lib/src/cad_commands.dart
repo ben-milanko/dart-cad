@@ -3854,6 +3854,10 @@ abstract class _PlacedDimensionCommand extends CadCommand {
       switch (dimension(p)) {
         null => null,
         final d when isAngle(d) => c.trueAngle(d),
+        final d when d.kind != CadDimensionKind.ordinate => (
+          dimension: c.trueRadius(d),
+          isTrue: true,
+        ),
         final d => (dimension: d, isTrue: true),
       };
 
@@ -3911,7 +3915,7 @@ class RadialDimensionCommand extends _PlacedDimensionCommand {
   @override
   void point(Offset p) {
     if (_arc != null) return place(p);
-    final e = c.visibleEntityAt(p);
+    final e = c.measuredAt(p);
     if (e == null) return;
     switch (curveAt(e, (p.dx, p.dy))) {
       case final CadArcCurve arc:
@@ -3987,7 +3991,7 @@ class AngularDimensionCommand extends _PlacedDimensionCommand {
       if (_sides.isEmpty || _v(p) != _sides.first) _sides = [..._sides, _v(p)];
       return;
     }
-    final e = c.visibleEntityAt(p);
+    final e = c.measuredAt(p);
     if (e == null) return;
     final first = _line;
     switch (curveAt(e, (p.dx, p.dy))) {
