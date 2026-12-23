@@ -908,6 +908,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetMeasureTangent => 'End of bend';
 
   @override
+  String get sheetMeasureInside => 'Inside faces';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetAddEdge => 'Bend another edge';
+
+  @override
   String sheetHole(int number) {
     return 'Hole $number';
   }
@@ -3366,6 +3378,18 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetMeasureTangent => 'End of bend';
 
   @override
+  String get sheetMeasureInside => 'Inside faces';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetAddEdge => 'Bend another edge';
+
+  @override
   String sheetHole(int number) {
     return 'Hole $number';
   }
@@ -5822,6 +5846,18 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetMeasureInside => 'Inside faces';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetAddEdge => 'Bend another edge';
 
   @override
   String sheetHole(int number) {

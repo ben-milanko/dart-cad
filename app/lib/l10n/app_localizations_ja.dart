@@ -899,6 +899,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetMeasureTangent => '曲げの終わり';
 
   @override
+  String get sheetMeasureInside => '内側の面';
+
+  @override
+  String get sheetBendOffset => 'オフセット';
+
+  @override
+  String get sheetEdgeOptions => 'エッジのオプション';
+
+  @override
+  String get sheetAddEdge => '別のエッジも曲げる';
+
+  @override
   String sheetHole(int number) {
     return '穴 $number';
   }

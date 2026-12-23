@@ -899,6 +899,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetMeasureTangent => '굽힘 끝';
 
   @override
+  String get sheetMeasureInside => '안쪽 면';
+
+  @override
+  String get sheetBendOffset => '간격띄우기';
+
+  @override
+  String get sheetEdgeOptions => '모서리 옵션';
+
+  @override
+  String get sheetAddEdge => '다른 모서리도 굽히기';
+
+  @override
   String sheetHole(int number) {
     return '구멍 $number';
   }
