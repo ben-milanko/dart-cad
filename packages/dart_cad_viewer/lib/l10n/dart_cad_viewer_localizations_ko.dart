@@ -332,6 +332,39 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandMove => '이동';
 
   @override
+  String get commandCut => '잘라내기';
+
+  @override
+  String get commandCopyBase => '기준점을 사용하여 복사';
+
+  @override
+  String get commandPaste => '붙여넣기';
+
+  @override
+  String get commandPasteOriginal => '원래 좌표에 붙여넣기';
+
+  @override
+  String get keywordOriginal => '원래 위치';
+
+  @override
+  String get noteClipboardEmpty => '복사한 항목이 없습니다';
+
+  @override
+  String get helpCopyclip => '객체를 클립보드로 복사';
+
+  @override
+  String get helpCutclip => '객체를 클립보드로 이동';
+
+  @override
+  String get helpCopybase => '기준점을 지정하여 객체를 클립보드로 복사';
+
+  @override
+  String get helpPasteclip => '복사한 항목을 포인터 위치에 붙여넣기';
+
+  @override
+  String get helpPasteorig => '복사한 항목을 원래 위치에 붙여넣기';
+
+  @override
   String get commandCopy => '복사';
 
   @override

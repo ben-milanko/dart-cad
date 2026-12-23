@@ -335,6 +335,39 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandMove => 'Taşı';
 
   @override
+  String get commandCut => 'Kes';
+
+  @override
+  String get commandCopyBase => 'Taban noktasıyla kopyala';
+
+  @override
+  String get commandPaste => 'Yapıştır';
+
+  @override
+  String get commandPasteOriginal => 'Özgün koordinatlara yapıştır';
+
+  @override
+  String get keywordOriginal => 'Özgün';
+
+  @override
+  String get noteClipboardEmpty => 'Hiçbir şey kopyalanmadı';
+
+  @override
+  String get helpCopyclip => 'Nesneleri panoya kopyalar';
+
+  @override
+  String get helpCutclip => 'Nesneleri panoya taşır';
+
+  @override
+  String get helpCopybase => 'Nesneleri taban noktasıyla panoya kopyalar';
+
+  @override
+  String get helpPasteclip => 'Kopyalananı işaretçiye yapıştırır';
+
+  @override
+  String get helpPasteorig => 'Kopyalananı eski yerine yapıştırır';
+
+  @override
   String get commandCopy => 'Kopyala';
 
   @override

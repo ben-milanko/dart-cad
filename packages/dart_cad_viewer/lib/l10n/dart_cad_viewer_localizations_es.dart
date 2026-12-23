@@ -335,6 +335,39 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get commandMove => 'Desplazar';
 
   @override
+  String get commandCut => 'Cortar';
+
+  @override
+  String get commandCopyBase => 'Copiar con punto base';
+
+  @override
+  String get commandPaste => 'Pegar';
+
+  @override
+  String get commandPasteOriginal => 'Pegar en coordenadas originales';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'No se ha copiado nada';
+
+  @override
+  String get helpCopyclip => 'Copia objetos al portapapeles';
+
+  @override
+  String get helpCutclip => 'Mueve objetos al portapapeles';
+
+  @override
+  String get helpCopybase => 'Copia objetos al portapapeles con un punto base';
+
+  @override
+  String get helpPasteclip => 'Pega lo copiado en el puntero';
+
+  @override
+  String get helpPasteorig => 'Pega lo copiado donde estaba';
+
+  @override
   String get commandCopy => 'Copiar';
 
   @override

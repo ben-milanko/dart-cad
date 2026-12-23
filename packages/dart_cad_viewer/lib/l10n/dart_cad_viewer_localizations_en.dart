@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandMove => 'Move';
 
   @override
+  String get commandCut => 'Cut';
+
+  @override
+  String get commandCopyBase => 'Copy with base point';
+
+  @override
+  String get commandPaste => 'Paste';
+
+  @override
+  String get commandPasteOriginal => 'Paste to original coordinates';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nothing has been copied';
+
+  @override
+  String get helpCopyclip => 'Copy objects to the clipboard';
+
+  @override
+  String get helpCutclip => 'Move objects to the clipboard';
+
+  @override
+  String get helpCopybase =>
+      'Copy objects to the clipboard, held by a base point';
+
+  @override
+  String get helpPasteclip => 'Paste what was copied, at the pointer';
+
+  @override
+  String get helpPasteorig => 'Paste what was copied, where it was';
+
+  @override
   String get commandCopy => 'Copy';
 
   @override
@@ -2308,6 +2342,40 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandMove => 'Move';
 
   @override
+  String get commandCut => 'Cut';
+
+  @override
+  String get commandCopyBase => 'Copy with base point';
+
+  @override
+  String get commandPaste => 'Paste';
+
+  @override
+  String get commandPasteOriginal => 'Paste to original coordinates';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nothing has been copied';
+
+  @override
+  String get helpCopyclip => 'Copy objects to the clipboard';
+
+  @override
+  String get helpCutclip => 'Move objects to the clipboard';
+
+  @override
+  String get helpCopybase =>
+      'Copy objects to the clipboard, held by a base point';
+
+  @override
+  String get helpPasteclip => 'Paste what was copied, at the pointer';
+
+  @override
+  String get helpPasteorig => 'Paste what was copied, where it was';
+
+  @override
   String get commandCopy => 'Copy';
 
   @override
@@ -4280,6 +4348,40 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get commandMove => 'Move';
+
+  @override
+  String get commandCut => 'Cut';
+
+  @override
+  String get commandCopyBase => 'Copy with base point';
+
+  @override
+  String get commandPaste => 'Paste';
+
+  @override
+  String get commandPasteOriginal => 'Paste to original coordinates';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nothing has been copied';
+
+  @override
+  String get helpCopyclip => 'Copy objects to the clipboard';
+
+  @override
+  String get helpCutclip => 'Move objects to the clipboard';
+
+  @override
+  String get helpCopybase =>
+      'Copy objects to the clipboard, held by a base point';
+
+  @override
+  String get helpPasteclip => 'Paste what was copied, at the pointer';
+
+  @override
+  String get helpPasteorig => 'Paste what was copied, where it was';
 
   @override
   String get commandCopy => 'Copy';
