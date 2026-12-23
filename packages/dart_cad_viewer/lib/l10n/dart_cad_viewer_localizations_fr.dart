@@ -1902,4 +1902,85 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'Aucun cercle de ce type ne touche ces objets.';
+
+  @override
+  String get commandExtrude => 'Extrusion';
+
+  @override
+  String get commandRevolve => 'Révolution';
+
+  @override
+  String get commandSweep => 'Balayage';
+
+  @override
+  String get commandLoft => 'Lissage';
+
+  @override
+  String get helpExtrude => 'Créer un solide en élevant un contour';
+
+  @override
+  String get helpRevolve =>
+      'Créer un solide en faisant tourner un contour autour d\'un axe';
+
+  @override
+  String get helpSweep =>
+      'Créer un solide en déplaçant un contour le long d\'une trajectoire';
+
+  @override
+  String get helpLoft => 'Créer un solide entre des contours superposés';
+
+  @override
+  String get keywordTaper => 'Dépouille';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Spécifiez la hauteur d\'extrusion <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Spécifiez l\'angle de dépouille <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Spécifiez le début de l\'axe';
+
+  @override
+  String get promptAxisEnd => 'Spécifiez la fin de l\'axe';
+
+  @override
+  String get promptAxisObject => 'Choisissez une ligne comme axe';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Spécifiez l\'angle de révolution <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Choisissez la trajectoire de balayage';
+
+  @override
+  String get notePathUnsupported =>
+      'Une trajectoire peut être une ligne, un arc, un cercle ou une polyligne 2D.';
+
+  @override
+  String get promptLoftSection =>
+      'Choisissez des contours fermés de bas en haut (Entrée pour terminer)';
+
+  @override
+  String get promptLoftTip => 'Spécifiez le point où se termine le solide';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Spécifiez la hauteur du contour $number au-dessus du précédent <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Il faut un contour fermé : un cercle, une polyligne fermée, ou des lignes et arcs qui se rejoignent.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Impossible de créer le solide : $reason';
+  }
 }
