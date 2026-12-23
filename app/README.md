@@ -265,8 +265,9 @@ nanoCAD.
 - Drag slides a part along the face it is taken by.
 - Fit (`ASSEMBLY`) brings two parts together: click a face, hole or edge on the
   part to move, then where it goes on another.
-- Fits stay in the drawing. Moving a part takes what is fitted to it along, and
-  so does changing its shape. The list under Fits shows them: click one to
+- Fits stay in the drawing. Moving or turning a part takes what is fitted to it
+  along, also with `MOVE`, the handles or any other command, and so does
+  changing its shape. Mirrored or scaled parts lose their fits. The list under Fits shows them: click one to
   flip it or set the distance between the two, or remove it.
 - Fixed in place keeps the selected parts where they are when others are fitted
   to them or moved.

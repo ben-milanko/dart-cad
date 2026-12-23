@@ -3673,24 +3673,119 @@ class CadViewController extends ChangeNotifier {
     final twins = _twins(m, copy);
     final from = twins.from;
     if (from.isEmpty) return;
-    final out = session.transform(
-      entities,
-      from,
-      m,
-      copy: copy,
-      label: label,
-      instead: twins.instead,
-      blocks: twins.blocks,
-      elsewhere: twins.elsewhere,
-    );
+    final fits = copy ? null : _fitsWith(from, m);
+    if (fits != null && !fits.solved) return note(strings.noteFitsRefuse);
+    final along = _alongWith(fits);
+    final chosen = Set<CadEntity>.identity()..addAll(from);
+    final out = session
+        .transform(
+          entities,
+          [
+            ...from,
+            for (final e in along.keys)
+              if (!chosen.contains(e)) e,
+          ],
+          m,
+          copy: copy,
+          label: label,
+          instead: {...twins.instead, ...along},
+          blocks: [...twins.blocks, ?fits?.assembly.block(drawing)],
+          elsewhere: twins.elsewhere,
+        )
+        .sublist(0, from.length);
     if (!copy) {
       for (var i = 0; i < out.length; i++) {
         _followPrevious(from[i], out[i]);
       }
       _selection = out;
       _selectionVersion++;
+      _noteFits(fits, chosen);
       notifyListeners();
     }
+  }
+
+  /// The parts that are fitted together, as the drawing keeps them now.
+  DrawingAssembly get _assembly {
+    if (_assemblyRevision != session.revision) {
+      _assemblyRevision = session.revision;
+      _assemblyNow = DrawingAssembly.of(drawing);
+    }
+    return _assemblyNow;
+  }
+
+  int? _assemblyRevision;
+  late DrawingAssembly _assemblyNow;
+
+  /// What the fits of [es] ask for when these are moved by [m]. Null when
+  /// they have none.
+  FittedMove? _fitsWith(Iterable<CadEntity> es, CadMatrix m) {
+    // Mirrored or in another size it isn't the part that was fitted.
+    final rigid = m.determinant > 0 && (m.spatialScale - 1).abs() < 1e-9;
+    return _fitsOf(es, (e) => rigid ? transformEntity(e, m) : null);
+  }
+
+  FittedMove? _fitsOf(
+    Iterable<CadEntity> es,
+    CadEntity? Function(CadInsert e) after,
+  ) {
+    if (!identical(entities, drawing.modelSpace)) return null;
+    final kept = _assembly;
+    if (kept.assembly.mates.isEmpty) return null;
+    final to = Map<CadInsert, Frame3?>.identity();
+    for (final e in es) {
+      if (e is! CadInsert || kept.idOf(e) == null) continue;
+      final base = drawing.block(e.block)!.basePoint;
+      to[e] = switch (after(e)) {
+        final CadInsert n when n.block == e.block => placeOfInsert(n, base),
+        _ => null,
+      };
+    }
+    return to.isEmpty ? null : kept.moving(to);
+  }
+
+  /// The inserts that [fits] puts somewhere else than was asked for, and
+  /// what takes their place.
+  Map<CadEntity, CadEntity> _alongWith(FittedMove? fits) =>
+      Map<CadEntity, CadEntity>.identity()..addAll({
+        for (final e in fits?.along.keys ?? const <CadInsert>[])
+          e: transformEntity(e, _motion(e, fits!.along[e]!)),
+      });
+
+  CadMatrix _motion(CadInsert e, Frame3 to) {
+    final base = drawing.block(e.block)!.basePoint;
+    return to.moveFrame(placeOfInsert(e, base)!.inverse).matrix;
+  }
+
+  /// Says what the fits did to a move of [chosen].
+  void _noteFits(FittedMove? fits, Set<CadEntity> chosen) {
+    if (fits == null) return;
+    final others = fits.along.keys.where((e) => !chosen.contains(e)).length;
+    if (fits.short) {
+      note(strings.noteFitsShort);
+    } else if (others > 0) {
+      note(strings.noteFitsAlong(others));
+    }
+    if (fits.lost > 0) note(strings.noteFitsLost(fits.lost));
+  }
+
+  /// Where the selection is seen while a command is about to move it by [m]:
+  /// objects with how far they go, those that are fitted to them included.
+  /// Empty when the fits don't allow it.
+  List<(List<CadEntity>, CadMatrix)> movesWith(CadMatrix m) {
+    final fits = _fitsWith(_selection, m);
+    if (fits == null) return [(_selection, m)];
+    if (!fits.solved) return const [];
+    return [
+      (
+        [
+          for (final e in _selection)
+            if (!fits.along.containsKey(e)) e,
+        ],
+        m,
+      ),
+      for (final MapEntry(:key, :value) in fits.along.entries)
+        ([key], _motion(key, value)),
+    ];
   }
 
   /// What of the selection [m] applies to, and the parts in it that need a
@@ -3842,13 +3937,35 @@ class CadViewController extends ChangeNotifier {
   void replaceEntities(Map<CadEntity, CadEntity> changes, {String? label}) {
     if (changes.isEmpty) return;
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(changes);
+    final chosen = {...swap.keys};
+    // Not those that only look different.
+    final fits = _fitsOf(chosen.where((e) => !_staysPut(e, swap[e]!)), (e) {
+      return swap[e];
+    });
+    if (fits != null && !fits.solved) return note(strings.noteFitsRefuse);
+    swap.addAll(_alongWith(fits));
     for (final e in swap.values) {
       _ensureLayer(e.props.layer);
     }
     _selection = [for (final e in _selection) swap[e] ?? e];
     swap.forEach(_followPrevious);
-    session.change(entities, replace: swap, label: label ?? strings.undoEdit);
+    session.change(
+      entities,
+      replace: swap,
+      blocks: [?fits?.assembly.block(drawing)],
+      label: label ?? strings.undoEdit,
+    );
+    _noteFits(fits, chosen);
   }
+
+  static bool _staysPut(CadEntity e, CadEntity next) =>
+      e is CadInsert &&
+      next is CadInsert &&
+      e.block == next.block &&
+      e.position == next.position &&
+      e.rotation == next.rotation &&
+      e.normal == next.normal &&
+      e.scale == next.scale;
 
   /// Changes the common properties of the selection.
   void setSelectionProps(
