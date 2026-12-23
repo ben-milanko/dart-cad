@@ -83,6 +83,39 @@ void main() {
     }
   });
 
+  test('styles', () {
+    final r = MeshRenderer(tray.copyWith(flanges: []).mesh());
+    final camera = OrbitCamera.top.copyWith(target: const CadVec3(50, 30, 0));
+    for (final style in CadViewStyle.values) {
+      final image = r.render(camera, 120, 80, style: style);
+      int at(int x, int y, int c) => image.pixels[(y * 120 + x) * 4 + c];
+      expect(at(60, 40, 3), 0, reason: 'hole');
+      expect(
+        at(30, 40, 3),
+        style.isLit
+            ? style.faceOpacity < 1
+                  ? inExclusiveRange(90, 255)
+                  : 255
+            : 0,
+        reason: '$style',
+      );
+      expect(
+        at(10, 40, 0) != at(30, 40, 0) || at(10, 40, 3) != at(30, 40, 3),
+        style.hasEdges,
+        reason: '$style',
+      );
+      // What is chosen shows in any style.
+      final chosen = r.render(
+        camera,
+        120,
+        80,
+        style: style,
+        faceColor: (_) => 0xFF0000,
+      );
+      expect(chosen.pixels[(40 * 120 + 30) * 4 + 3], greaterThan(0));
+    }
+  });
+
   test('near surfaces hide far ones and their edges', () {
     // From the front, the tab's far face and bend are behind the plate.
     final mesh = SheetMetalPart(

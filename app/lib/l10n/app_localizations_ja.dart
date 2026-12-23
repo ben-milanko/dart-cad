@@ -1678,4 +1678,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lasercutNone => 'ここには切断する板金部品がありません。部品を選択するか、3D 部品がある図面を開いてください。';
+
+  @override
+  String get visualStyle => '表示スタイル';
+
+  @override
+  String get styleRealistic => 'リアリスティック';
+
+  @override
+  String get styleConceptual => 'コンセプト';
+
+  @override
+  String get styleShadesOfGray => 'グレーシェード';
+
+  @override
+  String get styleXRay => 'X 線';
+
+  @override
+  String get styleSketchy => 'スケッチ';
+
+  @override
+  String get styleNeedsViewport => '先にビューポートを選択してください。';
 }

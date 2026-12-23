@@ -47,6 +47,7 @@ import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
+import 'view_styles.dart';
 import 'workshop_drawing.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
@@ -325,6 +326,24 @@ class _ViewerPageState extends State<ViewerPage> {
             n: () => _openAssembly(AssemblyMode.drag),
           for (final n in ['INTERFERE', 'INF'])
             n: () => _openAssembly()?.checkClashes(),
+          for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
+            n: _chooseStyle,
+          for (final MapEntry(:key, value: style) in viewStyleCommands.entries)
+            key: () => _setStyle(style),
+          'PERSPECTIVE': () => _seeModel((s) => s.perspective = !s.perspective),
+          for (final (name, matrix) in [
+            ('TOP', CadSceneController.top),
+            ('BOTTOM', CadSceneController.bottom),
+            ('FRONT', CadSceneController.front),
+            ('BACK', CadSceneController.back),
+            ('LEFT', CadSceneController.left),
+            ('RIGHT', CadSceneController.right),
+            ('SWISO', CadSceneController.southWest),
+            ('SEISO', CadSceneController.southEast),
+            ('NEISO', CadSceneController.northEast),
+            ('NWISO', CadSceneController.northWest),
+          ])
+            name: () => _seeModel((s) => s.fit(matrix)),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -446,6 +465,55 @@ class _ViewerPageState extends State<ViewerPage> {
     setState(() => _assembly = null);
     m.dispose();
     _focusCanvas();
+  }
+
+  final _styleMenu = MenuController();
+
+  /// VSCURRENT: the list of styles, for model space or for viewports.
+  Future<void> _chooseStyle() async {
+    final c = _controller;
+    if (c == null) return;
+    if (c.space is CadModelSpace) {
+      // Once the command has ended, which hides the bar while it runs.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_needsPlan(c)) _styleMenu.open();
+      });
+      WidgetsBinding.instance.scheduleFrame();
+      return;
+    }
+    if (c.viewportsToStyle.isEmpty) return c.note(_l.styleNeedsViewport);
+    final style = await showDialog<CadViewStyle>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(_l.visualStyle),
+        children: [
+          for (final s in viewStyles)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, s),
+              child: Text(viewStyleName(_l, s)),
+            ),
+        ],
+      ),
+    );
+    if (style != null && mounted && c == _controller) _setStyle(style);
+  }
+
+  /// Shows model space, or viewports of the sheet, in [style].
+  void _setStyle(CadViewStyle style) {
+    final c = _controller;
+    if (c == null) return;
+    if (c.space is CadModelSpace) return _changeView((s) => s.style = style);
+    if (c.viewportsToStyle.isEmpty) return c.note(_l.styleNeedsViewport);
+    c.setViewportStyle(style, label: _l.visualStyle);
+    _focusCanvas();
+  }
+
+  /// [_changeView] of model space, from a sheet too.
+  void _seeModel(void Function(CadSceneController scene) change) {
+    final c = _controller;
+    if (c == null) return;
+    if (c.space is! CadModelSpace) c.space = const CadModelSpace();
+    _changeView(change);
   }
 
   void _backIfPlan() {
@@ -1718,6 +1786,8 @@ class _ViewerPageState extends State<ViewerPage> {
                                                     scene: _scene,
                                                     onChange: _changeView,
                                                     onPlan: _closeScene,
+                                                    styleMenu: _styleMenu,
+                                                    onClose: _focusCanvas,
                                                     onAssembly: () =>
                                                         _assembly == null
                                                         ? _openAssembly()

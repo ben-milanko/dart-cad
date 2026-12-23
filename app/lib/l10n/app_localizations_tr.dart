@@ -1716,4 +1716,25 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Burada kesilecek sac metal parça yok. Bir parça seçin veya 3D parçanın bulunduğu çizimi açın.';
+
+  @override
+  String get visualStyle => 'Görsel stil';
+
+  @override
+  String get styleRealistic => 'Gerçekçi';
+
+  @override
+  String get styleConceptual => 'Kavramsal';
+
+  @override
+  String get styleShadesOfGray => 'Gri tonları';
+
+  @override
+  String get styleXRay => 'X-ışını';
+
+  @override
+  String get styleSketchy => 'Eskiz';
+
+  @override
+  String get styleNeedsViewport => 'Önce bir görünüm penceresi seçin.';
 }

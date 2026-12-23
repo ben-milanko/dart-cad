@@ -20,3 +20,4 @@ export 'src/page_setup.dart';
 export 'src/spline.dart' show splineThroughFitPoints, splinePoints;
 export 'src/text_width.dart';
 export 'src/tolerance.dart';
+export 'src/view_style.dart';

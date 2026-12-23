@@ -471,5 +471,12 @@
   "lasercutFile": "Fichier de découpe laser",
   "lasercutQuantity": "Quantité",
   "lasercutLeftOut": "{count, plural, one{{count} solide est ignoré : il n'est pas plié dans une seule tôle.} other{{count} solides sont ignorés : ils ne sont pas pliés dans une seule tôle.}}",
-  "lasercutNone": "Il n'y a ici aucune pièce de tôlerie à découper. Sélectionnez-en une ou ouvrez le dessin qui contient la pièce 3D."
+  "lasercutNone": "Il n'y a ici aucune pièce de tôlerie à découper. Sélectionnez-en une ou ouvrez le dessin qui contient la pièce 3D.",
+  "visualStyle": "Style visuel",
+  "styleRealistic": "Réaliste",
+  "styleConceptual": "Conceptuel",
+  "styleShadesOfGray": "Niveaux de gris",
+  "styleXRay": "Rayons X",
+  "styleSketchy": "Esquisse",
+  "styleNeedsViewport": "Sélectionnez d'abord une fenêtre."
 }

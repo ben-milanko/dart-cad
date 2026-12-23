@@ -1729,4 +1729,26 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Não há aqui nenhuma peça de chapa para cortar. Selecione uma ou abra o desenho que contém a peça 3D.';
+
+  @override
+  String get visualStyle => 'Estilo visual';
+
+  @override
+  String get styleRealistic => 'Realista';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Tons de cinzento';
+
+  @override
+  String get styleXRay => 'Raios X';
+
+  @override
+  String get styleSketchy => 'Esboço';
+
+  @override
+  String get styleNeedsViewport =>
+      'Selecione primeiro uma janela de visualização.';
 }

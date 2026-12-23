@@ -1740,4 +1740,25 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Nie ma tu części z blachy do wycięcia. Zaznacz część lub otwórz rysunek, który zawiera część 3D.';
+
+  @override
+  String get visualStyle => 'Styl wizualny';
+
+  @override
+  String get styleRealistic => 'Realistyczny';
+
+  @override
+  String get styleConceptual => 'Koncepcyjny';
+
+  @override
+  String get styleShadesOfGray => 'Odcienie szarości';
+
+  @override
+  String get styleXRay => 'Rentgen';
+
+  @override
+  String get styleSketchy => 'Szkicowy';
+
+  @override
+  String get styleNeedsViewport => 'Najpierw wybierz rzutnię.';
 }

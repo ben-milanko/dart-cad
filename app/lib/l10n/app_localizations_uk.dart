@@ -1745,4 +1745,25 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Тут немає деталі з листового металу для різання. Виберіть деталь або відкрийте креслення, у якому є 3D-деталь.';
+
+  @override
+  String get visualStyle => 'Візуальний стиль';
+
+  @override
+  String get styleRealistic => 'Реалістичний';
+
+  @override
+  String get styleConceptual => 'Концептуальний';
+
+  @override
+  String get styleShadesOfGray => 'Відтінки сірого';
+
+  @override
+  String get styleXRay => 'Рентген';
+
+  @override
+  String get styleSketchy => 'Ескізний';
+
+  @override
+  String get styleNeedsViewport => 'Спершу виберіть видовий екран.';
 }

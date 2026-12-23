@@ -1748,4 +1748,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get lasercutNone =>
       'لا توجد هنا قطعة صفائح معدنية لقصها. حدد قطعة أو انتقل إلى الرسم الذي يحتوي على القطعة ثلاثية الأبعاد.';
+
+  @override
+  String get visualStyle => 'النمط المرئي';
+
+  @override
+  String get styleRealistic => 'واقعي';
+
+  @override
+  String get styleConceptual => 'تصوري';
+
+  @override
+  String get styleShadesOfGray => 'تدرجات الرمادي';
+
+  @override
+  String get styleXRay => 'أشعة سينية';
+
+  @override
+  String get styleSketchy => 'رسم يدوي';
+
+  @override
+  String get styleNeedsViewport => 'حدد إطار عرض أولاً.';
 }

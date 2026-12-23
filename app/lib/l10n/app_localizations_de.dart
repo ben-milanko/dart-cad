@@ -1727,4 +1727,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Hier gibt es kein Blechteil zum Schneiden. Wählen Sie eines aus oder öffnen Sie die Zeichnung mit dem 3D-Teil.';
+
+  @override
+  String get visualStyle => 'Visueller Stil';
+
+  @override
+  String get styleRealistic => 'Realistisch';
+
+  @override
+  String get styleConceptual => 'Konzeptuell';
+
+  @override
+  String get styleShadesOfGray => 'Graustufen';
+
+  @override
+  String get styleXRay => 'Röntgen';
+
+  @override
+  String get styleSketchy => 'Skizzenhaft';
+
+  @override
+  String get styleNeedsViewport => 'Wählen Sie zuerst ein Ansichtsfenster aus.';
 }

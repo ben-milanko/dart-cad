@@ -471,5 +471,12 @@
   "lasercutFile": "File per taglio laser",
   "lasercutQuantity": "Quantità",
   "lasercutLeftOut": "{count, plural, =1{1 solido è escluso: non è piegato da un'unica lamiera.} other{{count} solidi sono esclusi: non sono piegati da un'unica lamiera.}}",
-  "lasercutNone": "Qui non c'è nessuna parte in lamiera da tagliare. Selezionane una o apri il disegno che contiene la parte 3D."
+  "lasercutNone": "Qui non c'è nessuna parte in lamiera da tagliare. Selezionane una o apri il disegno che contiene la parte 3D.",
+  "visualStyle": "Stile di visualizzazione",
+  "styleRealistic": "Realistico",
+  "styleConceptual": "Concettuale",
+  "styleShadesOfGray": "Toni di grigio",
+  "styleXRay": "Raggi X",
+  "styleSketchy": "Schizzo",
+  "styleNeedsViewport": "Selezionare prima una finestra."
 }

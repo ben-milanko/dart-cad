@@ -878,6 +878,10 @@ class _DxfWriter {
       (0x12, 'ACAD'),
       if (d.layers.values.any((l) => l.opacity != CadOpacity.opaque))
         (_alloc(), 'AcCmTransparency'),
+      if (d.blocks.values.any(
+        (b) => b.entities.any((e) => e is CadViewport && _hasOwnStyle(e)),
+      ))
+        (_alloc(), viewStyleApp),
     ];
     _table(o, 'APPID', t['APPID']!, apps.length, () {
       for (final (handle, name) in apps) {
@@ -1951,7 +1955,7 @@ class _DxfWriter {
     if (shape != null) o.h(340, shape);
     o
       ..raw(1, '')
-      ..i(281, 0)
+      ..i(281, renderModeOf(e.style))
       ..i(71, 1)
       ..i(74, 0)
       ..pt(110, CadVec3.zero)
@@ -1959,7 +1963,16 @@ class _DxfWriter {
       ..pt(112, const CadVec3(0, 1, 0))
       ..i(79, 0)
       ..d(146, 0);
+    if (_hasOwnStyle(e)) {
+      o
+        ..raw(1001, viewStyleApp)
+        ..raw(1000, e.style.name);
+    }
   }
+
+  /// Whether the render mode alone doesn't say how [v] shows parts.
+  static bool _hasOwnStyle(CadViewport v) =>
+      viewStyleOfMode(renderModeOf(v.style)) != v.style;
 
   void _hatch(_Out o, CadHatch e, int owner, bool paper) {
     final linked = _linked.containsKey(e);

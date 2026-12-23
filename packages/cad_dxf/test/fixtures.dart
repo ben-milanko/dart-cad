@@ -274,6 +274,7 @@ CadDrawing richDrawing() {
       viewDirection: CadVec3(1, 1, 1),
       twist: 0.3,
       frozenLayers: ['Hatch', 'Text'],
+      style: CadViewStyle.shaded,
     ),
     const CadViewport(
       CadEntityProps(layer: 'Viewports'),
@@ -283,6 +284,7 @@ CadDrawing richDrawing() {
       viewCenter: CadVec3(0, 0),
       viewHeight: 10,
       on: false,
+      style: CadViewStyle.xRay,
     ),
     const CadViewport(
       CadEntityProps(layer: 'Viewports'),

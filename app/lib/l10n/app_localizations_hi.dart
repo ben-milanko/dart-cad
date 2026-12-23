@@ -1719,4 +1719,25 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get lasercutNone =>
       'यहाँ काटने के लिए कोई शीट मेटल पुर्ज़ा नहीं है। कोई पुर्ज़ा चुनें या वह ड्रॉइंग खोलें जिसमें 3D पुर्ज़ा है।';
+
+  @override
+  String get visualStyle => 'दृश्य शैली';
+
+  @override
+  String get styleRealistic => 'यथार्थवादी';
+
+  @override
+  String get styleConceptual => 'संकल्पनात्मक';
+
+  @override
+  String get styleShadesOfGray => 'धूसर रंग';
+
+  @override
+  String get styleXRay => 'एक्स-रे';
+
+  @override
+  String get styleSketchy => 'रेखाचित्र';
+
+  @override
+  String get styleNeedsViewport => 'पहले एक व्यूपोर्ट चुनें।';
 }
