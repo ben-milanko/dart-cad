@@ -261,4 +261,87 @@ void main() {
       refuses('Nothing would be left of the solids'),
     );
   });
+
+  group('a face of a part in a drawing', () {
+    const props = CadEntityProps();
+    PlacedSolids placed(
+      List<SolidFeature> solids, {
+      (int, int)? rolled,
+      CadVec3 at = CadVec3.zero,
+      double scale = 1,
+      double turn = 0,
+    }) {
+      final block = PartSource.solids(solids, rolled: rolled).block('A')!;
+      final insert = CadInsert(
+        props,
+        block: 'A',
+        position: at,
+        scale: CadVec3(scale, scale, scale),
+        rotation: turn,
+      );
+      final d = CadDrawing(
+        format: CadFormat.dwg,
+        blocks: {'A': block},
+        modelSpace: [insert],
+      );
+      return PlacedDesign.of(d, insert)! as PlacedSolids;
+    }
+
+    test('is found, near or from above', () {
+      final parts = [
+        placed([_box], at: const CadVec3(100, 0)),
+        placed([_box], at: const CadVec3(0, 0, 50), scale: 2),
+      ];
+      final (top, at) = PartFace.near(parts, const CadVec3(110, 5, 11))!;
+      expect(top.part, parts.first);
+      expect(at, const CadVec3(110, 5, 10));
+      expect(top.normal, const CadVec3(0, 0, 1));
+      expect(top.lines.single, hasLength(5));
+      expect(top.corners, hasLength(4));
+      final (big, high) = PartFace.above(parts, 5, 5)!;
+      expect(big.part, parts.last);
+      expect(high.z, closeTo(70, 1e-9));
+      expect(PartFace.above(parts, -5, 5), isNull);
+      expect(PartFace.near(const [], CadVec3.zero), isNull);
+      // Beyond its edge the edge is nearest.
+      final (_, edge) = PartFace.near([parts.first], const CadVec3(90, 5, 5))!;
+      expect(edge, const CadVec3(100, 5, 5));
+    });
+
+    test('round ones are no flat face, and have no corners', () {
+      final bar = placed([_cylinder(4, 10)]);
+      final (side, _) = PartFace.near([bar], const CadVec3(5, 0, 5))!;
+      expect(side.normal, isNull);
+      final (end, _) = PartFace.above([bar], 0, 1)!;
+      expect(end.corners, isEmpty);
+      expect(end.lines.single.length, greaterThan(10));
+    });
+
+    test('is pulled by a distance of the drawing', () {
+      final p = placed([_box, _box], scale: 2, turn: math.pi / 2);
+      final (face, _) = PartFace.near([p], const CadVec3(-5, 61, 5))!;
+      final n = face.normal!;
+      expect(n.y, closeTo(1, 1e-9));
+      final source = face.pulled(6);
+      expect(source.id, p.source.id);
+      final volumes = [for (final s in source.solids!) s.volume];
+      expect(volumes, hasLength(2));
+      expect(volumes.reduce(math.max), closeTo(33 * 20 * 10, 1e-6));
+      expect(volumes.reduce(math.min), closeTo(6000, 1e-6));
+      expect(face.pulled(6, separate: true).id, isNot(p.source.id));
+    });
+
+    test('of a solid that is rolled back gets the step there', () {
+      final f = _pull(_pull(_box, _up, 5), const CadVec3(1, 0), 10);
+      final p = placed([f], rolled: (0, 1));
+      expect(p.shown.single.volume, closeTo(6000, 1e-6));
+      final (face, _) = PartFace.above([p], 5, 5)!;
+      final source = face.pulled(2);
+      expect(source.rolled, (0, 2));
+      final now = source.solids!.single;
+      expect(now.history, hasLength(4));
+      expect(now.rolledBack(2).fitted().volume, closeTo(7200, 1e-6));
+      expect(now.fitted().volume, closeTo(40 * 20 * 17, 1e-6));
+    });
+  });
 }

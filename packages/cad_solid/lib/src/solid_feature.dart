@@ -1462,7 +1462,7 @@ class SolidFeature {
     return copyWith(
       parts: [
         ...parts.take(parts.length - 1),
-        last.copyWith(sizes: {...last.sizes, SolidSize.height: next}),
+        last.withNumber(SolidSize.height.name, next),
       ],
     );
   }
@@ -1487,15 +1487,18 @@ class SolidFeature {
         for (final u in l)
           ...switch (u.edge.curve) {
             LineCurve() => [_corner(frame.local(u.at(0)))],
-            EllipseCurve(isCircle: true, :final x, :final y) => [
-              _corner(
-                frame.local(u.at(0)),
-                math.tan(
-                      (u.edge.to - u.edge.from) * (u.reversed ? -1 : 1) / 4,
-                    ) *
-                    x.cross(y).dot(frame.z).sign,
-              ),
-            ],
+            EllipseCurve(isCircle: true, :final x, :final y) => () {
+              final turn = u.edge.to - u.edge.from;
+              // A bulge is for less than a whole turn.
+              final n = turn > 1.5 * math.pi ? 2 : 1;
+              final bulge =
+                  math.tan(turn * (u.reversed ? -1 : 1) / n / 4) *
+                  x.cross(y).dot(frame.z).sign;
+              return [
+                for (var i = 0; i < n; i++)
+                  _corner(frame.local(u.at(i / n)), bulge),
+              ];
+            }(),
             final EllipseCurve c => _curved(
               u,
               c.arcs(u.edge.from, u.edge.to),
@@ -1694,6 +1697,47 @@ class SolidFeature {
     return best == null ? null : _on(best)._followed(before, out, best);
   }
 
+  /// This, when it is a pulled face, on the nearest one that looks the same
+  /// way and is over or under it: a step that came before moved it there.
+  SolidFeature? _onMoved(
+    List<SolidFeature> before,
+    List<bool> out,
+    FaceMark mark,
+  ) {
+    if (!pulled) return null;
+    final own = frame;
+    final spots = [for (final v in flattenLoop(outline)) own.at(v.x, v.y)];
+    FaceMark? best;
+    var least = double.infinity;
+    for (final (i, p) in before.indexed) {
+      if (out[i]) continue;
+      final faces = p.build().faces;
+      for (final (j, f) in faces.indexed) {
+        if (f.surface is! PlaneSurface ||
+            f.normal(CadVec3.zero).dot(own.z) < 1 - 1e-9) {
+          continue;
+        }
+        final by = own.local(f.uses.first.at(0)).z;
+        if (by.abs() >= least ||
+            spots.every(
+              (s) => f.locate(s + own.z * by, 1e-7) == Containment.outside,
+            )) {
+          continue;
+        }
+        least = by.abs();
+        best = FaceMark(
+          i,
+          j,
+          faces.length,
+          f.surface.frame.inverse.moveFrame(
+            Frame3(own.origin + own.z * by, own.x, own.y, own.z),
+          ),
+        );
+      }
+    }
+    return best == null ? null : _on(best)._followed(before, out, best);
+  }
+
   SolidFeature _followed(
     List<SolidFeature> before,
     List<bool> out,
@@ -1702,7 +1746,9 @@ class SolidFeature {
     final last = frame;
     SolidFeature lost() => mark.lost ? this : _on(mark._as(lost: true));
     if (mark.part < 0 || mark.part >= before.length) return lost();
-    if (mark.count < 0) return _onAny(before, out, mark) ?? lost();
+    if (mark.count < 0) {
+      return _onAny(before, out, mark) ?? _onMoved(before, out, mark) ?? lost();
+    }
     final faces = before[mark.part].build().faces;
     bool flat(int i) => i < faces.length && faces[i].surface is PlaneSurface;
     // The ends of an extrusion come first, however many sides it has.
@@ -1713,7 +1759,7 @@ class SolidFeature {
     if (!known || !flat(mark.index)) {
       // With another number of faces it is the one in the old place.
       final i = faces.indexWhere(_liesIn);
-      if (i < 0) return lost();
+      if (i < 0) return _onMoved(before, out, mark) ?? lost();
       at = FaceMark(
         mark.part,
         i,

@@ -28,7 +28,7 @@ import 'sheet_toolbar.dart';
 import 'solid_model.dart';
 import 'solid_editing.dart';
 import 'solids_panel.dart'
-    show chamferItems, solidFields, solidKindName, threadItems;
+    show solidOwnName, chamferItems, solidFields, solidKindName, threadItems;
 import 'text_prompt.dart';
 
 /// The 3D parts of a drawing and how each was made: its steps, and under
@@ -1320,7 +1320,7 @@ class _HistoryTreeState extends State<HistoryTree> {
           '${p.key}:$i-$n',
           step.name.isNotEmpty
               ? step.name
-              : '${solidKindName(context, _ownKind(step))} ${before + n + 1}',
+              : '${_stepName(context, step)} ${before + n + 1}',
           part: p,
           icon: switch (step.combined) {
             SolidKind.union => Icons.add_circle_outline,
@@ -1376,6 +1376,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
     return f.kind;
   }
+
+  static String _stepName(BuildContext context, SolidStep s) => s.feature.pulled
+      ? solidOwnName(context, s.feature)
+      : solidKindName(context, _ownKind(s));
 
   static bool _isPlace(String name) =>
       const {'x', 'y', 'z'}.contains(name) || name.startsWith('rotation');
@@ -1444,7 +1448,7 @@ class _HistoryTreeState extends State<HistoryTree> {
             '$key:part$i',
             part.name.isNotEmpty
                 ? part.name
-                : '${solidKindName(context, part.kind)} ${i + 1}',
+                : '${solidOwnName(context, part)} ${i + 1}',
             part: p,
             icon: Icons.view_in_ar,
             children: () => _featureNodes(p, '$key:part$i', part, [...path, i]),
