@@ -14,6 +14,7 @@ export 'src/cad_handles.dart';
 export 'src/cad_hold.dart';
 export 'src/cad_l10n.dart';
 export 'src/cad_layer_list.dart';
+export 'src/cad_highlight.dart';
 export 'src/cad_lens.dart';
 export 'src/cad_measure.dart';
 export 'src/cad_part_view.dart';
