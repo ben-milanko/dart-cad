@@ -304,6 +304,8 @@ void main() {
     expect(m.fits, hasLength(1));
     c.select([m.parts[0].insert]);
     final found = recognizePart(d, c.selection)!;
+    // Looking again takes no time.
+    expect(recognizePart(d, c.selection), same(found));
     final part = found.part.sheetMetal!;
     PartSource withHole(double x) => found.part.copyWith(
       data: SheetMetalPart(
