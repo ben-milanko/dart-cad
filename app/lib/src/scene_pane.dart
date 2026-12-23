@@ -78,6 +78,7 @@ class ViewBar extends StatelessWidget {
     required this.scene,
     required this.onChange,
     required this.onPlan,
+    required this.onAssembly,
   });
 
   /// The turned view, or null while the plan shows.
@@ -88,6 +89,9 @@ class ViewBar extends StatelessWidget {
 
   /// Back to the plan.
   final VoidCallback onPlan;
+
+  /// Opens or closes the panel for putting parts together.
+  final VoidCallback onAssembly;
 
   @override
   Widget build(BuildContext context) {
@@ -124,13 +128,20 @@ class ViewBar extends StatelessWidget {
                 label: _styleName(l, style),
                 items: styleItems(l, scene, onChange),
               ),
-              if (scene != null)
+              if (scene != null) ...[
+                TextButton.icon(
+                  style: _compact,
+                  icon: const Icon(Icons.handyman_outlined, size: 16),
+                  label: Text(l.assembly),
+                  onPressed: onAssembly,
+                ),
                 TextButton.icon(
                   style: _compact,
                   icon: const Icon(Icons.close, size: 16),
                   label: Text(l.backToPlan),
                   onPressed: onPlan,
                 ),
+              ],
             ],
           ),
         );

@@ -1552,6 +1552,169 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetProfileDrives => 'Długość i gięcie określa profil.';
 
   @override
+  String get assembly => 'Złożenie';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Część $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Ten rysunek nie zawiera części 3D.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count części',
+      many: '$count części',
+      few: '$count części',
+      one: '1 część',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Zaznacz';
+
+  @override
+  String get assemblyDrag => 'Przeciągnij';
+
+  @override
+  String get assemblyFit => 'Dopasuj';
+
+  @override
+  String get assemblySelectHint =>
+      'Kliknij części, aby je zaznaczyć. Przytrzymaj Shift, aby dodać kolejne.';
+
+  @override
+  String get assemblyDragHint =>
+      'Przeciągnij część, aby przesunąć ją wzdłuż ściany, za którą ją chwytasz.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Kliknij ścianę, otwór lub krawędź części, która ma się przesunąć.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Kliknij miejsce na innej części, do którego ma trafić. Przesunie się $part.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'Nie da się tego pogodzić z wcześniejszymi dopasowaniami.';
+
+  @override
+  String get assemblyDistance => 'Odległość między nimi';
+
+  @override
+  String get assemblyFlip => 'Odwróć';
+
+  @override
+  String get assemblyNoneSelected => 'Nie zaznaczono części';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zaznaczono $count części',
+      many: 'Zaznaczono $count części',
+      few: 'Zaznaczono $count części',
+      one: 'Zaznaczono 1 część',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Przesuń';
+
+  @override
+  String get assemblyAngle => 'Kąt';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Obróć wokół $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Obróć';
+
+  @override
+  String get assemblyCopies => 'Kopie w rzędzie';
+
+  @override
+  String get assemblyCount => 'Liczba kopii';
+
+  @override
+  String get assemblySpacing => 'Odstęp';
+
+  @override
+  String get assemblyCopy => 'Kopiuj';
+
+  @override
+  String get assemblyCheck => 'Sprawdzanie';
+
+  @override
+  String get assemblyClashes => 'Sprawdź kolizje';
+
+  @override
+  String get assemblyNoClash => 'Żadne części nie nachodzą na siebie.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pary części nachodzi na siebie',
+      many: '$count par części nachodzi na siebie',
+      few: '$count pary części nachodzą na siebie',
+      one: '1 para części nachodzi na siebie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count części ma luki w powierzchni, więc wynik dla nich nie jest pewny.',
+      many:
+          '$count części ma luki w powierzchni, więc wynik dla nich nie jest pewny.',
+      few:
+          '$count części mają luki w powierzchni, więc wynik dla nich nie jest pewny.',
+      one: '1 część ma luki w powierzchni, więc wynik dla niej nie jest pewny.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Głębokość co najmniej $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'Lista części';
+
+  @override
+  String get assemblyItem => 'Poz.';
+
+  @override
+  String get assemblyName => 'Nazwa';
+
+  @override
+  String get assemblyQuantity => 'Ilość';
+
+  @override
+  String get assemblySize => 'Wymiary gabarytowe';
+
+  @override
+  String get assemblyCopyList => 'Kopiuj jako tekst';
+
+  @override
   String get editPart => 'Edytuj część';
 
   @override

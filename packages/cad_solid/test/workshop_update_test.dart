@@ -198,6 +198,38 @@ void main() {
     expect(s.sizes, contains('linear 3x <> 40.000'));
   });
 
+  test('holes that aren\'t round follow, with their count', () {
+    SheetMetalPart panel(
+      List<(double, double)> at, {
+      double wide = 12,
+      double high = 9,
+      double long = 200,
+    }) => SheetMetalPart(
+      outline: rectangleLoop(0, 0, long, 100),
+      thickness: 2,
+      holes: [for (final (x, y) in at) rectangleLoop(x, y, wide, high)],
+    );
+    const two = [(20.0, 30.0), (90.0, 30.0)];
+    for (final next in [
+      panel(two, wide: 14),
+      panel(two, high: 13),
+      panel(two, long: 220),
+      panel([(25, 30), (100, 30)]),
+      panel([(20, 34), (90, 34)], wide: 15, high: 8),
+    ]) {
+      final s = Sheet(panel(two));
+      expect(s.sizes, contains('linear 2x <> 12.000'));
+      expect(s.sizes, contains('linear 2x <> 9.000'));
+      s.change(next);
+      expect(s.sizes, Sheet(next).sizes);
+    }
+    final s = Sheet(panel(two))..change(panel([...two, (150, 60)]));
+    expect(s.sizes, contains('linear 3x <> 12.000'));
+    expect(s.sizes, contains('linear 3x <> 9.000'));
+    s.change(panel([(20, 30)]));
+    expect(s.sizes, contains('linear  12.000'));
+  });
+
   test('holes that stay keep their dimensions when others come', () {
     final s = Sheet(tray(holes: 2));
     final before = s.sizes;

@@ -1543,6 +1543,159 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetProfileDrives => 'इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।';
 
   @override
+  String get assembly => 'असेंबली';
+
+  @override
+  String assemblyPart(int number) {
+    return 'पुर्ज़ा $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'इस ड्रॉइंग में कोई 3D पुर्ज़ा नहीं है।';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पुर्ज़े',
+      one: '$count पुर्ज़ा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'चुनें';
+
+  @override
+  String get assemblyDrag => 'खींचें';
+
+  @override
+  String get assemblyFit => 'बैठाएँ';
+
+  @override
+  String get assemblySelectHint =>
+      'पुर्ज़ों को चुनने के लिए उन पर क्लिक करें। और जोड़ने के लिए Shift दबाए रखें।';
+
+  @override
+  String get assemblyDragHint =>
+      'पुर्ज़े को जिस सतह से पकड़ें, उसी के साथ खिसकाने के लिए उसे खींचें।';
+
+  @override
+  String get assemblyFitFirst =>
+      'जिस पुर्ज़े को हिलाना है, उसकी किसी सतह, छेद या किनारे पर क्लिक करें।';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'दूसरे पुर्ज़े पर वह जगह क्लिक करें जहाँ इसे जाना है। $part हिलेगा।';
+  }
+
+  @override
+  String get assemblyRefused => 'यह पहले बैठाई गई जगहों के साथ संभव नहीं है।';
+
+  @override
+  String get assemblyDistance => 'बीच की दूरी';
+
+  @override
+  String get assemblyFlip => 'पलटें';
+
+  @override
+  String get assemblyNoneSelected => 'कोई पुर्ज़ा नहीं चुना गया';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पुर्ज़े चुने गए',
+      one: '$count पुर्ज़ा चुना गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'ले जाएँ';
+
+  @override
+  String get assemblyAngle => 'कोण';
+
+  @override
+  String assemblyTurn(String axis) {
+    return '$axis के चारों ओर घुमाएँ';
+  }
+
+  @override
+  String get assemblyTurned => 'घुमाएँ';
+
+  @override
+  String get assemblyCopies => 'कतार में प्रतियाँ';
+
+  @override
+  String get assemblyCount => 'प्रतियों की संख्या';
+
+  @override
+  String get assemblySpacing => 'अंतराल';
+
+  @override
+  String get assemblyCopy => 'कॉपी करें';
+
+  @override
+  String get assemblyCheck => 'जाँच';
+
+  @override
+  String get assemblyClashes => 'टकराव जाँचें';
+
+  @override
+  String get assemblyNoClash => 'कोई पुर्ज़ा एक-दूसरे में नहीं घुसता।';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पुर्ज़ों के $count जोड़े एक-दूसरे में घुसते हैं',
+      one: 'पुर्ज़ों का $count जोड़ा एक-दूसरे में घुसता है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count पुर्ज़ों की सतह में खाली जगहें हैं, इसलिए उनके लिए जाँच पक्की नहीं है।',
+      one:
+          '$count पुर्ज़े की सतह में खाली जगहें हैं, इसलिए उसके लिए जाँच पक्की नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'कम से कम $depth गहरा';
+  }
+
+  @override
+  String get assemblyPartsList => 'पुर्ज़ों की सूची';
+
+  @override
+  String get assemblyItem => 'क्रम';
+
+  @override
+  String get assemblyName => 'नाम';
+
+  @override
+  String get assemblyQuantity => 'मात्रा';
+
+  @override
+  String get assemblySize => 'कुल आकार';
+
+  @override
+  String get assemblyCopyList => 'टेक्स्ट के रूप में कॉपी करें';
+
+  @override
   String get editPart => 'पुर्ज़ा संपादित करें';
 
   @override

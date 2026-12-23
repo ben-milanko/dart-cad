@@ -9,7 +9,6 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
-import 'package:dartcad/src/outlines.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/solid_model.dart';
 import 'package:dartcad/src/solids_page.dart';
@@ -224,9 +223,6 @@ void main() {
 
   testWidgets('commands, the menu and the page', (t) async {
     final c = await newDrawing(t, size: const Size(1400, 1600));
-    c.runCommand('EXTRUDE');
-    await settle(t);
-    expect(find.text('Select a closed outline first.'), findsOneWidget);
     c.runCommand('BOX');
     await _leave(t);
     expect(find.byType(SolidsPage), findsOneWidget);
@@ -282,8 +278,10 @@ void main() {
 
     // Selected outlines can be extruded and revolved, beside what is there.
     c.addEntities([_rect(0, 0, 20, 10), line(-5, 0, -5, 10)], select: true);
-    c.runCommand('REV');
+    c.runCommand('3D');
     await _leave(t);
+    await t.tap(find.text('Revolve outline'));
+    await settle(t);
     expect(find.text('Revolution 2'), findsOneWidget);
     await _enter(t, 'Angle', '180');
     expect(find.textContaining("can't be made"), findsNothing);
@@ -304,6 +302,49 @@ void main() {
     await _leave(t);
     expect(find.text('Box 1'), findsOneWidget);
     expect(find.text('Extrude outline'), findsNothing);
+  });
+
+  testWidgets('solids made in the drawing are changed on the page', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1600));
+    void type(List<String> inputs) {
+      for (final i in inputs) {
+        expect(c.commandInput(i), isTrue, reason: i);
+      }
+    }
+
+    Future<void> openLast() async {
+      c.select([c.entities.last]);
+      c.runCommand('3D');
+      await _leave(t);
+    }
+
+    c.addEntities([_rect(0, 0, 40, 40)]);
+    type(['EXTRUDE', 'ALL', '', 'T', '10', '20']);
+    await openLast();
+    await t.tap(find.text('Extrusion 1'));
+    await settle(t);
+    await _enter(t, 'Taper', '0');
+    expect(find.text('32,000.00'), findsOneWidget);
+    await _enter(t, 'Taper', '-5');
+    expect(find.textContaining('≈'), findsOneWidget);
+    await t.pageBack();
+    await _leave(t);
+    final taper = partsOf(c.drawing).single.$2.solids!.single;
+    expect(taper.sizes[SolidSize.taper], closeTo(-5 * math.pi / 180, 1e-9));
+
+    c.undo(); // the change
+    c.undo(); // the part
+    type(['LOFT']);
+    c.command!.point(const Offset(20, 0));
+    type(['P', '20,20', '30']);
+    await openLast();
+    await t.tap(find.text('Loft 1'));
+    await settle(t);
+    expect(find.text('≈ 16,000'), findsOneWidget);
+    await _enter(t, 'Height 2', '60');
+    expect(find.text('≈ 32,000'), findsOneWidget);
+    await _enter(t, 'Height 2', '-1');
+    expect(find.textContaining("can't be made"), findsOneWidget);
   });
 
   testWidgets('union, subtract and intersect on the page', (t) async {
