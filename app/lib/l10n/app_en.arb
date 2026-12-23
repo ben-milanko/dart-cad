@@ -895,14 +895,6 @@
   "@sheetKFactor": {
     "description": "Sheet metal page: position of the neutral line in a bend, 0 to 1."
   },
-  "sheetFlanges": "Flanges",
-  "@sheetFlanges": {
-    "description": "Sheet metal page: heading over the list of flanges (bent-up edges)."
-  },
-  "sheetPickEdge": "Click an edge of the part to add a flange.",
-  "@sheetPickEdge": {
-    "description": "Sheet metal page: hint while no edge is selected."
-  },
   "sheetAddFlange": "Add flange",
   "@sheetAddFlange": {
     "description": "Sheet metal page: button that adds a flange to the selected edge."
@@ -916,10 +908,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "sheetDeleteFlange": "Delete flange",
-  "@sheetDeleteFlange": {
-    "description": "Sheet metal page: tooltip."
   },
   "sheetDirection": "Direction",
   "@sheetDirection": {
@@ -1185,10 +1173,6 @@
   "@sheetMeasureTangent": {
     "description": "Length measured from the end of the bend, the flat part only."
   },
-  "sheetHoles": "Holes",
-  "@sheetHoles": {
-    "description": "Heading over the holes in the selected piece."
-  },
   "sheetHole": "Hole {number}",
   "@sheetHole": {
     "description": "List entry: a hole in a sheet metal piece.",
@@ -1205,10 +1189,6 @@
   "sheetRectangularHole": "Rectangular hole",
   "@sheetRectangularHole": {
     "description": "Button: adds a rectangular hole."
-  },
-  "sheetDeleteHole": "Delete hole",
-  "@sheetDeleteHole": {
-    "description": "Tooltip of the button that removes the hole."
   },
   "sheetWidth": "Width",
   "@sheetWidth": {
@@ -1504,10 +1484,6 @@
   "sheetJogAdds": "Adds size",
   "@sheetJogAdds": {
     "description": "Choice for a jog's position: the jog makes the part larger."
-  },
-  "sheetForms": "Stamps and louvres",
-  "@sheetForms": {
-    "description": "Heading over shapes pressed into the sheet: dishes and ventilation slots."
   },
   "sheetRoundStamp": "Round stamp",
   "@sheetRoundStamp": {
@@ -2255,6 +2231,54 @@
   "turnOffLayer": "Turn off",
   "@turnOffLayer": {
     "description": "Right-click menu, under Layer: hides the layers of the selected objects."
+  },
+  "sheetNewPart": "New part",
+  "@sheetNewPart": {
+    "description": "Sheet metal tool: starts a new part."
+  },
+  "sheetHistory": "History",
+  "@sheetHistory": {
+    "description": "Heading over the list of a part's features, in the order they were made."
+  },
+  "sheetExport": "Export",
+  "@sheetExport": {
+    "description": "Sheet metal tool: writes the part to a file. Also the title of the dialog that asks which kind."
+  },
+  "sheetClickEdge": "Click an edge of the part.",
+  "@sheetClickEdge": {
+    "description": "Hint while a sheet metal tool waits: the user has to click an edge of the part, where the flange, hem or jog goes."
+  },
+  "sheetRename": "Rename",
+  "@sheetRename": {
+    "description": "Menu item and dialog title: gives a feature of a part another name."
+  },
+  "sheetRollBack": "Roll back to here",
+  "@sheetRollBack": {
+    "description": "Menu item: shows the part as it was right after this feature was made. New features go in there."
+  },
+  "sheetShowWhole": "Show the whole part",
+  "@sheetShowWhole": {
+    "description": "Button: ends rolling back, so that all features of the part show again."
+  },
+  "sheetLeaveOut": "Suppress",
+  "@sheetLeaveOut": {
+    "description": "Menu item: leaves a feature out of the part without deleting it (suppress, in other CAD programs)."
+  },
+  "sheetPutBack": "Unsuppress",
+  "@sheetPutBack": {
+    "description": "Menu item: puts a feature that was left out back into the part (unsuppress)."
+  },
+  "sheetFeatureMenu": "Options",
+  "@sheetFeatureMenu": {
+    "description": "Tooltip of the menu button of a feature, before a colon and the feature's name."
+  },
+  "sheetOtherStep": "Can't be changed here",
+  "@sheetOtherStep": {
+    "description": "Note under a feature that came from another program and is only listed."
+  },
+  "sheetToolbar": "Sheet metal toolbar",
+  "@sheetToolbar": {
+    "description": "3D menu item that shows or hides the strip of sheet metal tools."
   },
   "solidFaceAdd": "Add on face",
   "@solidFaceAdd": {

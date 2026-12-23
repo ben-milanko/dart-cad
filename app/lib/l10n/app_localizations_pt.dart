@@ -696,13 +696,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetKFactor => 'Fator K';
 
   @override
-  String get sheetFlanges => 'Abas';
-
-  @override
-  String get sheetPickEdge =>
-      'Clique em uma aresta da peça para adicionar uma aba.';
-
-  @override
   String get sheetAddFlange => 'Adicionar aba';
 
   @override
@@ -713,9 +706,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
     return 'Aba $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Excluir aba';
 
   @override
   String get sheetDirection => 'Direção';
@@ -910,9 +900,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetMeasureTangent => 'Fim da dobra';
 
   @override
-  String get sheetHoles => 'Furos';
-
-  @override
   String sheetHole(int number) {
     return 'Furo $number';
   }
@@ -922,9 +909,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Furo retangular';
-
-  @override
-  String get sheetDeleteHole => 'Excluir furo';
 
   @override
   String get sheetWidth => 'Largura';
@@ -1142,9 +1126,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Acrescenta à peça';
-
-  @override
-  String get sheetForms => 'Estampos e venezianas';
 
   @override
   String get sheetRoundStamp => 'Estampo redondo';
@@ -1757,6 +1738,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Desativar';
+
+  @override
+  String get sheetNewPart => 'Nova peça';
+
+  @override
+  String get sheetHistory => 'Histórico';
+
+  @override
+  String get sheetExport => 'Exportar';
+
+  @override
+  String get sheetClickEdge => 'Clique em uma aresta da peça.';
+
+  @override
+  String get sheetRename => 'Renomear';
+
+  @override
+  String get sheetRollBack => 'Voltar até aqui';
+
+  @override
+  String get sheetShowWhole => 'Mostrar a peça inteira';
+
+  @override
+  String get sheetLeaveOut => 'Suprimir';
+
+  @override
+  String get sheetPutBack => 'Reativar';
+
+  @override
+  String get sheetFeatureMenu => 'Opções';
+
+  @override
+  String get sheetOtherStep => 'Não pode ser alterado aqui';
+
+  @override
+  String get sheetToolbar => 'Barra de chapa metálica';
 
   @override
   String get solidFaceAdd => 'Adicionar na face';

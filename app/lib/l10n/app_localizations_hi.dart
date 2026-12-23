@@ -696,13 +696,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetKFactor => 'K-फ़ैक्टर';
 
   @override
-  String get sheetFlanges => 'फ़्लैंज';
-
-  @override
-  String get sheetPickEdge =>
-      'फ़्लैंज जोड़ने के लिए पुर्ज़े के किसी किनारे पर क्लिक करें।';
-
-  @override
   String get sheetAddFlange => 'फ़्लैंज जोड़ें';
 
   @override
@@ -713,9 +706,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
     return 'फ़्लैंज $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'फ़्लैंज हटाएँ';
 
   @override
   String get sheetDirection => 'दिशा';
@@ -911,9 +901,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetMeasureTangent => 'मोड़ का अंत';
 
   @override
-  String get sheetHoles => 'छेद';
-
-  @override
   String sheetHole(int number) {
     return 'छेद $number';
   }
@@ -923,9 +910,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'आयताकार छेद';
-
-  @override
-  String get sheetDeleteHole => 'छेद हटाएँ';
 
   @override
   String get sheetWidth => 'चौड़ाई';
@@ -1143,9 +1127,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'पार्ट में जुड़ता है';
-
-  @override
-  String get sheetForms => 'स्टैम्प और लूवर';
 
   @override
   String get sheetRoundStamp => 'गोल स्टैम्प';
@@ -1746,6 +1727,42 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'बंद करें';
+
+  @override
+  String get sheetNewPart => 'नया पार्ट';
+
+  @override
+  String get sheetHistory => 'इतिहास';
+
+  @override
+  String get sheetExport => 'निर्यात करें';
+
+  @override
+  String get sheetClickEdge => 'पार्ट के किसी किनारे पर क्लिक करें।';
+
+  @override
+  String get sheetRename => 'नाम बदलें';
+
+  @override
+  String get sheetRollBack => 'यहाँ तक वापस जाएँ';
+
+  @override
+  String get sheetShowWhole => 'पूरा पार्ट दिखाएँ';
+
+  @override
+  String get sheetLeaveOut => 'दबाएँ';
+
+  @override
+  String get sheetPutBack => 'फिर से शामिल करें';
+
+  @override
+  String get sheetFeatureMenu => 'विकल्प';
+
+  @override
+  String get sheetOtherStep => 'यहाँ नहीं बदला जा सकता';
+
+  @override
+  String get sheetToolbar => 'शीट मेटल टूलबार';
 
   @override
   String get solidFaceAdd => 'फलक पर जोड़ें';

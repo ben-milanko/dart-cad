@@ -259,6 +259,8 @@ void main() {
         return null;
       },
     );
+    await t.ensureVisible(find.text('Parts list'));
+    await settle(t);
     await t.tap(find.text('Parts list'));
     await settle(t);
     await t.tap(find.text('Copy as text'));

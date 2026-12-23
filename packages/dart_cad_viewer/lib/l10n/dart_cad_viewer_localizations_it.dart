@@ -1976,4 +1976,46 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Impossibile creare il solido: $reason';
   }
+
+  @override
+  String get commandUnion => 'Unione';
+
+  @override
+  String get commandSubtract => 'Sottrazione';
+
+  @override
+  String get commandIntersect => 'Intersezione';
+
+  @override
+  String get helpUnion => 'Unire più solidi in uno';
+
+  @override
+  String get helpSubtract => 'Sottrarre solidi da altri';
+
+  @override
+  String get helpIntersect => 'Mantenere solo ciò che i solidi hanno in comune';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Selezionare i solidi da combinare (Invio per terminare)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Selezionare i solidi da cui sottrarre (Invio per terminare)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Selezionare i solidi da sottrarre (Invio per terminare)';
+
+  @override
+  String get noteNeedsSolids => 'Non sono stati selezionati abbastanza solidi.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Esclusi: $countString. Non si possono combinare lamiere, parti specchiate o stirate e altri oggetti.';
+  }
 }

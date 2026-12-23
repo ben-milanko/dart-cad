@@ -694,13 +694,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetKFactor => 'Fattore K';
 
   @override
-  String get sheetFlanges => 'Flange';
-
-  @override
-  String get sheetPickEdge =>
-      'Fare clic su un bordo della parte per aggiungere una flangia.';
-
-  @override
   String get sheetAddFlange => 'Aggiungi flangia';
 
   @override
@@ -711,9 +704,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
     return 'Flangia $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Elimina flangia';
 
   @override
   String get sheetDirection => 'Direzione';
@@ -909,9 +899,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetMeasureTangent => 'Fine della piega';
 
   @override
-  String get sheetHoles => 'Fori';
-
-  @override
   String sheetHole(int number) {
     return 'Foro $number';
   }
@@ -921,9 +908,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Foro rettangolare';
-
-  @override
-  String get sheetDeleteHole => 'Elimina foro';
 
   @override
   String get sheetWidth => 'Larghezza';
@@ -1141,9 +1125,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Si aggiunge al pezzo';
-
-  @override
-  String get sheetForms => 'Imbutiture e feritoie';
 
   @override
   String get sheetRoundStamp => 'Imbutitura tonda';
@@ -1751,6 +1732,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Disattiva';
+
+  @override
+  String get sheetNewPart => 'Nuova parte';
+
+  @override
+  String get sheetHistory => 'Cronologia';
+
+  @override
+  String get sheetExport => 'Esporta';
+
+  @override
+  String get sheetClickEdge => 'Fare clic su uno spigolo della parte.';
+
+  @override
+  String get sheetRename => 'Rinomina';
+
+  @override
+  String get sheetRollBack => 'Torna fino a qui';
+
+  @override
+  String get sheetShowWhole => 'Mostra la parte intera';
+
+  @override
+  String get sheetLeaveOut => 'Sopprimi';
+
+  @override
+  String get sheetPutBack => 'Annulla soppressione';
+
+  @override
+  String get sheetFeatureMenu => 'Opzioni';
+
+  @override
+  String get sheetOtherStep => 'Non modificabile qui';
+
+  @override
+  String get sheetToolbar => 'Barra della lamiera';
 
   @override
   String get solidFaceAdd => 'Aggiungi sulla faccia';

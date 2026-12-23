@@ -561,5 +561,16 @@
   "promptLoftTip": "Katının bittiği noktayı belirtin",
   "promptLoftHeight": "{number}. konturun öncekinin üzerindeki yüksekliğini belirtin <{distance}>",
   "noteNeedsOutline": "Kapalı bir kontur gerekli: daire, kapalı çoklu çizgi veya birleşen çizgi ve yaylar.",
-  "noteSolidFailed": "Katı oluşturulamıyor: {reason}"
+  "noteSolidFailed": "Katı oluşturulamıyor: {reason}",
+  "commandUnion": "Birleşim",
+  "commandSubtract": "Çıkarma",
+  "commandIntersect": "Kesişim",
+  "helpUnion": "Katıları tek katıda birleştirir",
+  "helpSubtract": "Katıları başka katılardan çıkarır",
+  "helpIntersect": "Yalnızca katıların ortak kısmını bırakır",
+  "promptSolidsToCombine": "Birleştirilecek katıları seçin (bitince Enter)",
+  "promptSolidsToCutFrom": "İçinden çıkarılacak katıları seçin (bitince Enter)",
+  "promptSolidsToCutAway": "Çıkarılacak katıları seçin (bitince Enter)",
+  "noteNeedsSolids": "Yeterli sayıda katı seçilmedi.",
+  "noteNotSolids": "Dışarıda bırakılan: {count}. Sac parçalar, aynalanmış veya esnetilmiş parçalar ve diğer nesneler birleştirilemez."
 }

@@ -501,11 +501,16 @@ void main() {
     await t.pageBack();
     await _leave(t);
 
-    // The command starts with the solid that was selected.
-    c.runCommand('UNI');
+    // The other can be clicked in the view too.
+    c.runCommand('3D');
     await _leave(t);
+    await t.tap(find.text('Box 1'));
+    await settle(t);
+    await t.tap(find.text('Union'));
+    await settle(t);
     expect(find.text('Click the solid to combine it with.'), findsOneWidget);
-    await t.tapAt(corner + view.toScreen(const CadVec3(30, 20, 40)));
+    final again = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    await t.tapAt(corner + again.toScreen(const CadVec3(30, 20, 40)));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Click the solid to combine it with.'), findsNothing);
     await t.pageBack();

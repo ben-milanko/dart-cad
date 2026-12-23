@@ -1971,4 +1971,46 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Não é possível criar o sólido: $reason';
   }
+
+  @override
+  String get commandUnion => 'União';
+
+  @override
+  String get commandSubtract => 'Subtração';
+
+  @override
+  String get commandIntersect => 'Interseção';
+
+  @override
+  String get helpUnion => 'Unir sólidos num só';
+
+  @override
+  String get helpSubtract => 'Subtrair sólidos de outros';
+
+  @override
+  String get helpIntersect => 'Manter apenas o que os sólidos têm em comum';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Selecione os sólidos a combinar (Enter ao terminar)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Selecione os sólidos dos quais subtrair (Enter ao terminar)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Selecione os sólidos a subtrair (Enter ao terminar)';
+
+  @override
+  String get noteNeedsSolids => 'Não foram selecionados sólidos suficientes.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Deixados de fora: $countString. Peças de chapa, peças espelhadas ou esticadas e outros objetos não podem ser combinados.';
+  }
 }
