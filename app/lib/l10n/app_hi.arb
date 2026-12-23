@@ -716,5 +716,8 @@
   "blocksFilter": "ब्लॉक खोजें",
   "blocksNoMatch": "कोई ब्लॉक मेल नहीं खाता।",
   "blockOptions": "ब्लॉक के विकल्प",
-  "blockPlaced": "{count, plural, =0{ड्रॉइंग में उपयोग नहीं हुआ} one{ड्रॉइंग में {count} बार रखा गया} other{ड्रॉइंग में {count} बार रखा गया}}"
+  "blockPlaced": "{count, plural, =0{ड्रॉइंग में उपयोग नहीं हुआ} one{ड्रॉइंग में {count} बार रखा गया} other{ड्रॉइंग में {count} बार रखा गया}}",
+  "sheetShellStep": "चापों में प्रति मोड़ कोण (°)",
+  "sheetShellSeam": "जोड़ की दिशा (°)",
+  "sheetShellOutside": "रूपरेखाएँ बाहरी ओर हैं"
 }

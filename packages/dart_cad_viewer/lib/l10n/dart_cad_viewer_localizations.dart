@@ -5025,6 +5025,72 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Views of parts that are gone were left as they were. The others are up to date.'**
   String get noteViewsKept;
+
+  /// Name of the SMRULED command, and heading of the settings of what it makes: a sheet metal part bent between two outlines at different heights, such as a duct from square to round. Also called a transition or a lofted bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruled shell'**
+  String get commandRuledShell;
+
+  /// Command list: what SMRULED does.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend a sheet between two outlines, as for a duct'**
+  String get helpRuledShell;
+
+  /// Command option (SMRULED): the outlines are the inner side of the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get keywordInside;
+
+  /// Command option (SMRULED): the outlines are the outer side of the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside'**
+  String get keywordOutside;
+
+  /// Command prompt (SMRULED).
+  ///
+  /// In en, this message translates to:
+  /// **'Select the lower outline, closed or open'**
+  String get promptRuledLower;
+
+  /// Command prompt (SMRULED).
+  ///
+  /// In en, this message translates to:
+  /// **'Select the upper outline'**
+  String get promptRuledUpper;
+
+  /// Command prompt (SMRULED). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of the upper outline above the lower one <{distance}>'**
+  String promptRuledHeight(String distance);
+
+  /// Command prompt (SMRULED, Thickness option). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify sheet thickness <{distance}>'**
+  String promptRuledThickness(String distance);
+
+  /// Command prompt (SMRULED, Radius option). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify inside bend radius <{distance}>'**
+  String promptRuledRadius(String distance);
+
+  /// Note when what is picked for SMRULED is no outline it can use.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a circle, an arc or a polyline without free curves.'**
+  String get noteRuledOutline;
+
+  /// Note when one outline for SMRULED is closed and the other is not.
+  ///
+  /// In en, this message translates to:
+  /// **'Both outlines have to be closed, or both open.'**
+  String get noteRuledMixed;
 }
 
 class _DartCadViewerLocalizationsDelegate

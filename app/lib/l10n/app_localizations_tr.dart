@@ -2557,4 +2557,13 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Yaylarda büküm başına açı (°)';
+
+  @override
+  String get sheetShellSeam => 'Ek yerinin yönü (°)';
+
+  @override
+  String get sheetShellOutside => 'Konturlar dış taraftır';
 }

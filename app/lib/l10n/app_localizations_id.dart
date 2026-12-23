@@ -2548,4 +2548,13 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Sudut per tekukan pada busur (°)';
+
+  @override
+  String get sheetShellSeam => 'Sambungan menghadap (°)';
+
+  @override
+  String get sheetShellOutside => 'Garis tepi adalah sisi luar';
 }

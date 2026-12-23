@@ -3296,5 +3296,17 @@
         "type": "int"
       }
     }
+  },
+  "sheetShellStep": "Turn per bend in arcs (°)",
+  "@sheetShellStep": {
+    "description": "Number field of a ruled shell: how much one bend turns at most where the outline is an arc. A smaller angle makes more bends."
+  },
+  "sheetShellSeam": "Seam faces (°)",
+  "@sheetShellSeam": {
+    "description": "Number field of a ruled shell: the direction, seen from above, of the side that its seam is on."
+  },
+  "sheetShellOutside": "Outlines are the outer side",
+  "@sheetShellOutside": {
+    "description": "Tick box of a ruled shell: its two outlines are the outer side of the sheet instead of the inner side."
   }
 }

@@ -813,5 +813,16 @@
   "helpViewUpdate": "Vẽ lại các hình chiếu 2D sau khi chi tiết thay đổi",
   "promptUpdateViews": "Chọn các hình chiếu 2D hoặc nhấn Enter để chọn tất cả",
   "noteViewsUpdated": "Các hình chiếu đã được cập nhật",
-  "noteViewsKept": "Hình chiếu của các chi tiết không còn nữa được giữ nguyên. Các hình khác đã được cập nhật."
+  "noteViewsKept": "Hình chiếu của các chi tiết không còn nữa được giữ nguyên. Các hình khác đã được cập nhật.",
+  "commandRuledShell": "Vỏ kẻ",
+  "helpRuledShell": "Uốn tấm giữa hai đường bao, như làm ống gió",
+  "keywordInside": "Bên trong",
+  "keywordOutside": "Bên ngoài",
+  "promptRuledLower": "Chọn đường bao dưới, kín hoặc hở",
+  "promptRuledUpper": "Chọn đường bao trên",
+  "promptRuledHeight": "Chỉ định chiều cao của đường bao trên so với đường dưới <{distance}>",
+  "promptRuledThickness": "Chỉ định độ dày tấm <{distance}>",
+  "promptRuledRadius": "Chỉ định bán kính uốn trong <{distance}>",
+  "noteRuledOutline": "Hãy chọn đường tròn, cung tròn hoặc đa tuyến không có đường cong tự do.",
+  "noteRuledMixed": "Cả hai đường bao phải cùng kín hoặc cùng hở."
 }

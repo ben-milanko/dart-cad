@@ -2521,4 +2521,13 @@ class AppLocalizationsTh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'มุมต่อการพับในส่วนโค้ง (°)';
+
+  @override
+  String get sheetShellSeam => 'ทิศของรอยต่อ (°)';
+
+  @override
+  String get sheetShellOutside => 'เส้นรอบรูปคือด้านนอก';
 }

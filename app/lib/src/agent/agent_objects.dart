@@ -17,11 +17,10 @@ class AgentObjects {
   void watch(CadEditSession session) {
     if (_watched[session] ?? false) return;
     _watched[session] = true;
-    session.addListener(() => _follow(session.lastChange));
+    session.addListener(() => session.lastSwaps.forEach(_follow));
   }
 
-  void _follow(CadEditChange? change) {
-    if (change == null) return;
+  void _follow(CadEditChange change) {
     final old = Map<CadEntity, int>.identity();
     for (final e in change.removed) {
       if (_numbers[e] case final n?) old[originalEntity(e)] = n;

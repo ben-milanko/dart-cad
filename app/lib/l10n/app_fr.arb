@@ -716,5 +716,8 @@
   "blocksFilter": "Rechercher un bloc",
   "blocksNoMatch": "Aucun bloc ne correspond.",
   "blockOptions": "Options du bloc",
-  "blockPlaced": "{count, plural, =0{Non utilisé dans le dessin} one{Placé {count} fois dans le dessin} other{Placé {count} fois dans le dessin}}"
+  "blockPlaced": "{count, plural, =0{Non utilisé dans le dessin} one{Placé {count} fois dans le dessin} other{Placé {count} fois dans le dessin}}",
+  "sheetShellStep": "Angle par pli dans les arcs (°)",
+  "sheetShellSeam": "Orientation du joint (°)",
+  "sheetShellOutside": "Les contours sont le côté extérieur"
 }

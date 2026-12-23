@@ -2836,4 +2836,47 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui.';
+
+  @override
+  String get commandRuledShell => 'Cangkang bergaris';
+
+  @override
+  String get helpRuledShell =>
+      'Menekuk pelat di antara dua garis tepi, seperti untuk saluran udara';
+
+  @override
+  String get keywordInside => 'Dalam';
+
+  @override
+  String get keywordOutside => 'Luar';
+
+  @override
+  String get promptRuledLower =>
+      'Pilih garis tepi bawah, tertutup atau terbuka';
+
+  @override
+  String get promptRuledUpper => 'Pilih garis tepi atas';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Tentukan tinggi garis tepi atas di atas yang bawah <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Tentukan ketebalan pelat <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Tentukan radius tekukan dalam <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Pilih lingkaran, busur, atau polyline tanpa kurva bebas.';
+
+  @override
+  String get noteRuledMixed =>
+      'Kedua garis tepi harus sama-sama tertutup atau sama-sama terbuka.';
 }

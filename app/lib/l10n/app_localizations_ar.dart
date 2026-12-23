@@ -2596,4 +2596,13 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'زاوية كل ثنية في الأقواس (°)';
+
+  @override
+  String get sheetShellSeam => 'اتجاه الوصلة (°)';
+
+  @override
+  String get sheetShellOutside => 'المحيطان هما الجانب الخارجي';
 }

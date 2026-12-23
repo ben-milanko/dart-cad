@@ -3720,5 +3720,64 @@
   "noteViewsKept": "Views of parts that are gone were left as they were. The others are up to date.",
   "@noteViewsKept": {
     "description": "Command note (VIEWUPDATE)."
+  },
+  "commandRuledShell": "Ruled shell",
+  "@commandRuledShell": {
+    "description": "Name of the SMRULED command, and heading of the settings of what it makes: a sheet metal part bent between two outlines at different heights, such as a duct from square to round. Also called a transition or a lofted bend."
+  },
+  "helpRuledShell": "Bend a sheet between two outlines, as for a duct",
+  "@helpRuledShell": {
+    "description": "Command list: what SMRULED does."
+  },
+  "keywordInside": "Inside",
+  "@keywordInside": {
+    "description": "Command option (SMRULED): the outlines are the inner side of the sheet."
+  },
+  "keywordOutside": "Outside",
+  "@keywordOutside": {
+    "description": "Command option (SMRULED): the outlines are the outer side of the sheet."
+  },
+  "promptRuledLower": "Select the lower outline, closed or open",
+  "@promptRuledLower": {
+    "description": "Command prompt (SMRULED)."
+  },
+  "promptRuledUpper": "Select the upper outline",
+  "@promptRuledUpper": {
+    "description": "Command prompt (SMRULED)."
+  },
+  "promptRuledHeight": "Specify height of the upper outline above the lower one <{distance}>",
+  "@promptRuledHeight": {
+    "description": "Command prompt (SMRULED). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRuledThickness": "Specify sheet thickness <{distance}>",
+  "@promptRuledThickness": {
+    "description": "Command prompt (SMRULED, Thickness option). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRuledRadius": "Specify inside bend radius <{distance}>",
+  "@promptRuledRadius": {
+    "description": "Command prompt (SMRULED, Radius option). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "noteRuledOutline": "Pick a circle, an arc or a polyline without free curves.",
+  "@noteRuledOutline": {
+    "description": "Note when what is picked for SMRULED is no outline it can use."
+  },
+  "noteRuledMixed": "Both outlines have to be closed, or both open.",
+  "@noteRuledMixed": {
+    "description": "Note when one outline for SMRULED is closed and the other is not."
   }
 }

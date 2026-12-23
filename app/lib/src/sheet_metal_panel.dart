@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -138,6 +139,33 @@ class SheetMetalPanel extends StatelessWidget {
               (v) => m.change((part) => part.withProfile(flip: v)),
             ),
           ],
+          if (part.shell case final s?) ...[
+            header(cadL10n(context).commandRuledShell),
+            for (final (label, name) in [
+              (l.propHeight, 'height'),
+              (l.sheetShellStep, 'bendStep'),
+              if (s.closed) ...[
+                (l.sheetGap, 'gap'),
+                (l.sheetShellSeam, 'seam'),
+              ],
+            ])
+              field(
+                label,
+                sizesOf(base.shape)[name]!.value,
+                (v) => m.change((p) {
+                  final next = sizesOf(BaseShape(p))[name]!.apply(v);
+                  return (next as BaseShape).part;
+                }),
+                key: 'shell',
+                size: name,
+                of: base,
+              ),
+            PanelToggle(
+              l.sheetShellOutside,
+              s.outside,
+              (v) => m.change((p) => p.copyWith(shell: s.copyWith(outside: v))),
+            ),
+          ],
           header(l.sheetHistory),
           SheetHistoryList(
             m,
@@ -150,7 +178,9 @@ class SheetMetalPanel extends StatelessWidget {
                 field,
                 row,
               ),
-              BaseShape() => [_sketchButton(context, l)],
+              BaseShape() => [
+                if (part.shell == null) _sketchButton(context, l),
+              ],
               FlangeShape() => [
                 ..._flange(context, [step], field, row),
                 if (m.contains(step)) _sketchButton(context, l),
