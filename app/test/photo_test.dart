@@ -7,7 +7,7 @@ import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_trace/cad_trace.dart';
 import 'package:dartcad/src/photo_page.dart';
 import 'package:dartcad/src/photo_trace.dart';
-import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:dartcad/src/sheet_metal_panel.dart';
 import 'package:dartcad/src/sketch_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -152,7 +152,7 @@ void main() {
     await t.tap(find.text('Finish'));
     await settle(t);
     await settle(t);
-    final part = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
+    final part = t.widget<SheetMetalPanel>(find.byType(SheetMetalPanel)).m;
     expect(part.part.thickness, 2);
     expect(part.part.cutouts, hasLength(3));
   });
