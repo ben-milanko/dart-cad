@@ -3298,7 +3298,7 @@ class _DimLook {
   /// Adds [e], attached to what it measures, and its style when the drawing
   /// has none of that name.
   void add(CadViewController c, CadDimension e) => c.addEntities(
-    [attachDimension(e, c.objectsAt(e.points))],
+    [c.attached(e)],
     label: c.strings.commandDimension,
     define: CadDefinitions(
       dimStyles: [if (c.drawing.dimStyle(style.name) == null) sized],
@@ -3805,13 +3805,30 @@ class NextDimensionCommand extends CadCommand {
 
   CadDimension? _next(Offset p) {
     final (from, first) = _from.last;
-    return nextDimension(
+    final next = nextDimension(
       from,
       _v(p),
       baseline: baseline,
       fromFirst: first,
       props: c.newProps,
     );
+    if (next == null ||
+        c.layout == null ||
+        c.activeViewport != null ||
+        next.kind != CadDimensionKind.linear &&
+            next.kind != CadDimensionKind.aligned) {
+      return next;
+    }
+    // It can go from one viewport to another, or off them.
+    final own = c.drawing.dimStyle(next.style.name) ?? const CadDimStyle('');
+    final style = c.dimensionStyleFor(
+      next.style.withValues({
+        CadDimVar.lengthFactor: own.number(CadDimVar.lengthFactor),
+      }),
+      next.points[0],
+      next.points[1],
+    );
+    return next.copyWith(style: style).redrawn();
   }
 
   @override
@@ -3832,9 +3849,7 @@ class NextDimensionCommand extends CadCommand {
     }
     final e = _next(p);
     if (e == null) return;
-    c.addEntities([
-      attachDimension(e, c.objectsAt(e.points)),
-    ], label: s.commandDimension);
+    c.addEntities([c.attached(e)], label: s.commandDimension);
     _from.add((e, false));
   }
 

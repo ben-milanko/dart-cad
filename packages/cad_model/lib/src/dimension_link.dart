@@ -23,17 +23,32 @@ enum CadLinkPoint {
 }
 
 /// Attaches a point of a dimension to [object], an entity of the same space
-/// by identity, so that the dimension follows when that changes.
+/// by identity, so that the dimension follows when that changes. With a
+/// [viewport], the dimension is on a sheet and the object is in the model
+/// that it shows.
 class CadDimensionLink {
   const CadDimensionLink(
     this.object,
     this.at, {
     this.segment = 0,
     this.param = 0,
+    this.viewport,
   });
 
   final CadEntity object;
   final CadLinkPoint at;
+
+  /// What the dimension sees [object] through, from the same sheet.
+  final CadViewport? viewport;
+
+  /// This link through [viewport], or within one space when that is null.
+  CadDimensionLink through(CadViewport? viewport) => CadDimensionLink(
+    object,
+    at,
+    segment: segment,
+    param: param,
+    viewport: viewport,
+  );
 
   /// Which segment of a polyline, from 0.
   final int segment;
@@ -42,14 +57,15 @@ class CadDimensionLink {
   /// radians, or how much of a line or segment comes before the point.
   final double param;
 
-  /// Where the point is now, in WCS. Null when the object has none such.
+  /// Where the point is now, in WCS, on the sheet when there is a
+  /// [viewport]. Null when the object has none such.
   CadVec3? get point {
-    final piece = _pieces(object).elementAtOrNull(segment);
-    return piece?.point(at, param);
+    final p = _pieces(object).elementAtOrNull(segment)?.point(at, param);
+    return p == null ? null : viewport?.toSheet(p) ?? p;
   }
 
   /// This link on [next], which takes the place of [object]. Null when it
-  /// has no point that corresponds.
+  /// has no point that corresponds. Not for one through a [viewport].
   CadDimensionLink? on(CadEntity next) {
     final same = switch ((object, next)) {
       (final CadPolyline a, final CadPolyline b) =>
