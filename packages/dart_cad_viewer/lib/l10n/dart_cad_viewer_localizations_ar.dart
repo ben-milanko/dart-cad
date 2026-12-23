@@ -2468,4 +2468,119 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'مقطع متدرج';
+
+  @override
+  String get commandScanFit => 'ملاءمة قطعة مع المسح';
+
+  @override
+  String get helpScanFit =>
+      'ملاءمة قطعة صفائح معدنية قابلة للتحرير مع مسحها ثلاثي الأبعاد';
+
+  @override
+  String get commandScanCompare => 'مقارنة المسح بالقطع';
+
+  @override
+  String get helpScanCompare =>
+      'إظهار بعد المسح ثلاثي الأبعاد عن القطع بالألوان';
+
+  @override
+  String get keywordRound => 'تقريب';
+
+  @override
+  String get keywordOtherside => 'الجانب الآخر';
+
+  @override
+  String promptScanFit(String size) {
+    return 'اضغط Enter لملاءمة قطعة صفائح معدنية مع المسح، مع تقريب المقاسات إلى $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'انقر المسح المراد ملاءمة قطعة صفائح معدنية معه، مع تقريب المقاسات إلى $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'اكتب ما تُقرَّب إليه المقاسات، أو 0 لإبقائها كما قيست';
+
+  @override
+  String get promptScanFitThickness =>
+      'اكتب سماكة الصفيحة، أو اضغط Enter لقياسها';
+
+  @override
+  String get promptScanFitting =>
+      'جارٍ البحث عن الأوجه المستوية والثنيات والثقوب…';
+
+  @override
+  String get promptScanComparing => 'جارٍ قياس المسافة من المسح إلى القطع…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'صفيحة بسماكة $thickness (المقيسة $measured)، الثنيات: $bends، الثقوب: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'صفيحة بسماكة $thickness، الثنيات: $bends، الثقوب: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'نصف المسح ضمن $half من القطعة، و95% ضمن $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'لم يُثبت بعد على عمليات مسح حقيقية. تحقق من المقاسات على القطعة الحقيقية قبل تصنيع أي شيء.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'لا يُظهر المسح في أي جانب توجد المادة. إن كان خطأ فتراجع واستخدم «الجانب الآخر».';
+
+  @override
+  String get noteScanOtherSideOn => 'توضع المادة على الجانب الآخر من المسح';
+
+  @override
+  String get noteScanOtherSideOff => 'توضع المادة على الجانب المرجح من المسح';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'قطع مستوية متروكة لعدم العثور على ثنية تصلها: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'فجوات في المسح تم ملؤها: $count. تحقق من أن أيًا منها ليس ثقبًا.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'حواف الصفيحة بالكاد موجودة في المسح، لذا فإن محيطها أقل يقينًا';
+
+  @override
+  String get noteScanOneSide =>
+      'جانب واحد فقط من الصفيحة موجود في المسح، لذا لا يمكن قياس سماكتها';
+
+  @override
+  String get noteScanNoSheet => 'لم يُعثر على صفيحة مستوية في المسح';
+
+  @override
+  String get noteScanNoFit => 'لا توجد قطعة صفائح معدنية تلائم المسح';
+
+  @override
+  String get noteScanNoPart => 'لا توجد قطعة قرب المسح';
+
+  @override
+  String get scanLegendInside => 'داخل';
+
+  @override
+  String get scanLegendOutside => 'خارج';
+
+  @override
+  String get scanLegendFar => 'الرمادي ليس قرب أي قطعة';
 }

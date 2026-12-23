@@ -31,7 +31,9 @@ each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
 native modelling library; `cad_trace`, photos of flat parts and loose
 points into lines and arcs, depends on `cad_model` only and is used by
 `dart_cad_viewer`; `cad_scan`, which reads 3D scan files and finds what is flat in them, depends
-on `cad_model` only and is used by `dart_cad_viewer`.)
+on `cad_model` only and is used by `dart_cad_viewer`; `cad_fit`, which fits sheet
+metal parts to scans, depends on `cad_model`, `cad_scan`, `cad_solid` and
+`cad_trace` and is used by `dart_cad_viewer`.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
   Everything else must run on the Dart VM (server/CLI/tests) and on the web.
@@ -109,6 +111,8 @@ only as an external oracle in tests.
   read, with volume, area, whether each is closed, and what was left out.
 - 3D scans: `packages/cad_scan/tool/probe.dart room.las part.stl` prints
   points, triangles, size and how long each took to read.
+- Parts from scans: `packages/cad_fit/tool/accuracy.dart [name] [round to]`
+  fits parts to scans made by computer and prints how far sizes are off.
 - PDF export: `packages/cad_pdf/tool/export_pdf.dart in.dwg out.pdf
   [fonts...]` prints each page's paper and scale.
 - Renders: `RENDER=a.dwg,b.dgn fvm flutter test

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_fit/cad_fit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_scan/cad_scan.dart' show ScanSlice, lieOf, sliceScan;
@@ -15,6 +16,7 @@ import 'cad_l10n.dart';
 import 'cad_handles.dart';
 import 'cad_hold.dart';
 import 'cad_lens.dart';
+import 'cad_scan_compare.dart';
 import 'cad_scan_slice.dart';
 import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
@@ -313,6 +315,8 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'FSHOT' || 'FLATSHOT' => ModelViewCommand.flat(c),
       'SCANALIGN' => ScanAlignCommand(c),
       'SCANSLICE' => ScanSliceCommand(c),
+      'SCANFIT' => ScanFitCommand(c),
+      'SCANCOMPARE' => ScanCompareCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -430,6 +434,8 @@ const commandHelp = <(String, String, String)>[
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),
   ('SCANALIGN', '', 'Put a 3D scan level, square and at zero'),
   ('SCANSLICE', '', 'Cut a 3D scan into lines, arcs and circles'),
+  ('SCANFIT', '', 'Fit an editable sheet metal part to a 3D scan of one'),
+  ('SCANCOMPARE', '', 'Show in color how far a 3D scan is from the parts'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('CAL', '', 'Work out a sum'),

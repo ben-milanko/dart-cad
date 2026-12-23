@@ -2499,4 +2499,118 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'सीढ़ीदार काट';
+
+  @override
+  String get commandScanFit => 'पार्ट को स्कैन से मिलाएँ';
+
+  @override
+  String get helpScanFit =>
+      'संपादन योग्य शीट मेटल पार्ट को उसके 3D स्कैन से मिलाएँ';
+
+  @override
+  String get commandScanCompare => 'स्कैन की पार्ट से तुलना करें';
+
+  @override
+  String get helpScanCompare =>
+      'रंगों से दिखाएँ कि 3D स्कैन पार्ट से कितना दूर है';
+
+  @override
+  String get keywordRound => 'पूर्णांकित';
+
+  @override
+  String get keywordOtherside => 'दूसरी ओर';
+
+  @override
+  String promptScanFit(String size) {
+    return 'स्कैन से शीट मेटल पार्ट मिलाने के लिए Enter दबाएँ, माप $size तक पूर्णांकित होंगे';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'जिस स्कैन से शीट मेटल पार्ट मिलाना है उस पर क्लिक करें, माप $size तक पूर्णांकित होंगे';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'लिखें कि माप किस तक पूर्णांकित हों, या मापे अनुसार रखने के लिए 0';
+
+  @override
+  String get promptScanFitThickness =>
+      'शीट की मोटाई लिखें, या मापने के लिए Enter दबाएँ';
+
+  @override
+  String get promptScanFitting => 'समतल सतहें, मोड़ और छेद खोजे जा रहे हैं…';
+
+  @override
+  String get promptScanComparing => 'स्कैन से पार्ट तक की दूरी मापी जा रही है…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'शीट मेटल $thickness मोटी (मापी गई $measured), मोड़: $bends, छेद: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'शीट मेटल $thickness मोटी, मोड़: $bends, छेद: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'स्कैन का आधा भाग पार्ट से $half के भीतर है, 95% $most के भीतर';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'असली स्कैन पर अभी सिद्ध नहीं हुआ है। कुछ बनाने से पहले असली पार्ट पर माप जाँचें।';
+
+  @override
+  String get noteScanSideUnknown =>
+      'स्कैन नहीं दिखाता कि सामग्री किस ओर है। गलत हो तो पूर्ववत करें और “दूसरी ओर” का उपयोग करें।';
+
+  @override
+  String get noteScanOtherSideOn => 'सामग्री स्कैन की दूसरी ओर रखी जाएगी';
+
+  @override
+  String get noteScanOtherSideOff => 'सामग्री स्कैन की संभावित ओर रखी जाएगी';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'जोड़ने वाला मोड़ न मिलने से छोड़े गए समतल टुकड़े: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'स्कैन में भरी गई खाली जगहें: $count। जाँचें कि कोई छेद न हो।';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'शीट के किनारे स्कैन में लगभग नहीं हैं, इसलिए उसकी रूपरेखा कम निश्चित है';
+
+  @override
+  String get noteScanOneSide =>
+      'स्कैन में शीट की केवल एक ओर है, इसलिए उसकी मोटाई नहीं मापी जा सकती';
+
+  @override
+  String get noteScanNoSheet => 'स्कैन में कोई समतल शीट नहीं मिली';
+
+  @override
+  String get noteScanNoFit => 'कोई शीट मेटल पार्ट स्कैन से मेल नहीं खाता';
+
+  @override
+  String get noteScanNoPart => 'स्कैन के पास कोई पार्ट नहीं है';
+
+  @override
+  String get scanLegendInside => 'अंदर';
+
+  @override
+  String get scanLegendOutside => 'बाहर';
+
+  @override
+  String get scanLegendFar => 'धूसर किसी पार्ट के पास नहीं है';
 }

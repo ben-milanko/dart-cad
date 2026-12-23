@@ -2493,4 +2493,118 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Kademeli kesit';
+
+  @override
+  String get commandScanFit => 'Parçayı taramaya uydur';
+
+  @override
+  String get helpScanFit =>
+      'Düzenlenebilir bir sac parçayı 3B taramasına uydur';
+
+  @override
+  String get commandScanCompare => 'Taramayı parçalarla karşılaştır';
+
+  @override
+  String get helpScanCompare =>
+      'Bir 3B taramanın parçalardan ne kadar uzak olduğunu renkle göster';
+
+  @override
+  String get keywordRound => 'Yuvarla';
+
+  @override
+  String get keywordOtherside => 'Diğer taraf';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Taramaya bir sac parça uydurmak için Enter\'a basın, ölçüler $size değerine yuvarlanır';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Sac parçanın uydurulacağı taramaya tıklayın, ölçüler $size değerine yuvarlanır';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Ölçülerin neye yuvarlanacağını yazın, ölçüldüğü gibi bırakmak için 0 yazın';
+
+  @override
+  String get promptScanFitThickness =>
+      'Sacın kalınlığını yazın veya ölçmek için Enter\'a basın';
+
+  @override
+  String get promptScanFitting => 'Düz yüzler, bükümler ve delikler aranıyor…';
+
+  @override
+  String get promptScanComparing => 'Taramanın parçalara uzaklığı ölçülüyor…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Sac kalınlığı $thickness (ölçülen $measured), büküm: $bends, delik: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Sac kalınlığı $thickness, büküm: $bends, delik: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Taramanın yarısı parçaya $half içinde, %95\'i $most içinde';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Gerçek taramalarda henüz kanıtlanmadı. Bir şey üretmeden önce ölçüleri gerçek parçada kontrol edin.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Tarama malzemenin hangi tarafta olduğunu göstermiyor. Yanlışsa geri alın ve “Diğer taraf” seçeneğini kullanın.';
+
+  @override
+  String get noteScanOtherSideOn => 'Malzeme taramanın diğer tarafına konur';
+
+  @override
+  String get noteScanOtherSideOff => 'Malzeme taramanın olası tarafına konur';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Birleştiren büküm bulunamadığı için dışarıda bırakılan düz parça: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Taramada doldurulan boşluk: $count. Hiçbirinin delik olmadığını kontrol edin.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Sacın kenarları taramada neredeyse yok, bu yüzden dış hattı daha az kesin';
+
+  @override
+  String get noteScanOneSide =>
+      'Taramada sacın yalnızca bir yüzü var, bu yüzden kalınlığı ölçülemiyor';
+
+  @override
+  String get noteScanNoSheet => 'Taramada düz sac bulunamadı';
+
+  @override
+  String get noteScanNoFit => 'Taramaya uyan bir sac parça yok';
+
+  @override
+  String get noteScanNoPart => 'Taramanın yakınında parça yok';
+
+  @override
+  String get scanLegendInside => 'İçeride';
+
+  @override
+  String get scanLegendOutside => 'Dışarıda';
+
+  @override
+  String get scanLegendFar => 'Gri, bir parçanın yakınında değil';
 }

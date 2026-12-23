@@ -76,6 +76,8 @@ enum CadGlyph {
   scan,
   scanAlign,
   scanSlice,
+  scanFit,
+  scanCompare,
   fonts,
   // Layers and selection.
   layers,

@@ -2534,4 +2534,121 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Getrapte doorsnede';
+
+  @override
+  String get commandScanFit => 'Onderdeel op scan passen';
+
+  @override
+  String get helpScanFit =>
+      'Een bewerkbaar plaatwerkonderdeel op zijn 3D-scan passen';
+
+  @override
+  String get commandScanCompare => 'Scan met onderdelen vergelijken';
+
+  @override
+  String get helpScanCompare =>
+      'In kleur tonen hoe ver een 3D-scan van de onderdelen af ligt';
+
+  @override
+  String get keywordRound => 'Afronden';
+
+  @override
+  String get keywordOtherside => 'Andere kant';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Druk op Enter om een plaatwerkonderdeel op de scan te passen, met maten afgerond op $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Klik op de scan waarop een plaatwerkonderdeel moet passen, met maten afgerond op $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Typ waarop maten worden afgerond, of 0 om ze te houden zoals gemeten';
+
+  @override
+  String get promptScanFitThickness =>
+      'Typ de dikte van de plaat, of druk op Enter om die te meten';
+
+  @override
+  String get promptScanFitting => 'Vlakke zijden, zettingen en gaten zoeken…';
+
+  @override
+  String get promptScanComparing =>
+      'Afstand van de scan tot de onderdelen meten…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Plaat van $thickness dik (gemeten $measured), zettingen: $bends, gaten: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Plaat van $thickness dik, zettingen: $bends, gaten: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'De helft van de scan ligt binnen $half van het onderdeel, 95% binnen $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Nog niet bewezen met echte scans. Controleer de maten op het echte onderdeel voordat u iets maakt.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'De scan laat niet zien aan welke kant het materiaal zit. Als het verkeerd is, maak het ongedaan en gebruik ‘Andere kant’.';
+
+  @override
+  String get noteScanOtherSideOn =>
+      'Het materiaal komt aan de andere kant van de scan';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Het materiaal komt aan de waarschijnlijke kant van de scan';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Vlakke stukken weggelaten omdat er geen verbindende zetting is gevonden: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Gevulde gaten in de scan: $count. Controleer dat er geen echt gat bij is.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'De randen van de plaat staan nauwelijks in de scan, dus de omtrek is minder zeker';
+
+  @override
+  String get noteScanOneSide =>
+      'Slechts één kant van de plaat staat in de scan, dus de dikte kan niet worden gemeten';
+
+  @override
+  String get noteScanNoSheet => 'Geen vlakke plaat gevonden in de scan';
+
+  @override
+  String get noteScanNoFit => 'Geen plaatwerkonderdeel past op de scan';
+
+  @override
+  String get noteScanNoPart => 'Geen onderdeel is in de buurt van de scan';
+
+  @override
+  String get scanLegendInside => 'Binnen';
+
+  @override
+  String get scanLegendOutside => 'Buiten';
+
+  @override
+  String get scanLegendFar => 'Grijs is niet in de buurt van een onderdeel';
 }

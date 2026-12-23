@@ -210,6 +210,8 @@ final _all = <AppTool>[
   AppTool('SCANATTACH', CadGlyph.scan, label: (l) => l.scanAdd),
   const AppTool('SCANALIGN', CadGlyph.scanAlign),
   const AppTool('SCANSLICE', CadGlyph.scanSlice),
+  const AppTool('SCANFIT', CadGlyph.scanFit),
+  const AppTool('SCANCOMPARE', CadGlyph.scanCompare),
   AppTool('_fonts', CadGlyph.fonts, label: (l) => l.addShxFonts),
 
   // Layers and selection.

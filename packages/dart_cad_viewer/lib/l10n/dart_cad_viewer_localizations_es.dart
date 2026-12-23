@@ -2547,4 +2547,121 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Sección escalonada';
+
+  @override
+  String get commandScanFit => 'Ajustar pieza al escaneo';
+
+  @override
+  String get helpScanFit =>
+      'Ajustar una pieza de chapa editable a su escaneo 3D';
+
+  @override
+  String get commandScanCompare => 'Comparar escaneo con piezas';
+
+  @override
+  String get helpScanCompare =>
+      'Mostrar en color a qué distancia está un escaneo 3D de las piezas';
+
+  @override
+  String get keywordRound => 'Redondear';
+
+  @override
+  String get keywordOtherside => 'Otro lado';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Pulse Intro para ajustar una pieza de chapa al escaneo, con medidas redondeadas a $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Haga clic en el escaneo al que ajustar una pieza de chapa, con medidas redondeadas a $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Escriba a cuánto redondear las medidas, o 0 para dejarlas como se midieron';
+
+  @override
+  String get promptScanFitThickness =>
+      'Escriba el espesor de la chapa, o pulse Intro para medirlo';
+
+  @override
+  String get promptScanFitting => 'Buscando caras planas, pliegues y agujeros…';
+
+  @override
+  String get promptScanComparing =>
+      'Midiendo la distancia del escaneo a las piezas…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Chapa de $thickness de espesor (medido $measured), pliegues: $bends, agujeros: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Chapa de $thickness de espesor, pliegues: $bends, agujeros: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'La mitad del escaneo está a menos de $half de la pieza, el 95 % a menos de $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Aún no probado con escaneos reales. Compruebe las medidas en la pieza real antes de fabricar nada.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'El escaneo no muestra de qué lado está el material. Si es incorrecto, deshaga y use «Otro lado».';
+
+  @override
+  String get noteScanOtherSideOn => 'El material va al otro lado del escaneo';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'El material va al lado probable del escaneo';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Trozos planos omitidos por no encontrar un pliegue que los una: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Huecos del escaneo rellenados: $count. Compruebe que ninguno sea un agujero.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Los bordes de la chapa apenas están en el escaneo, así que su contorno es menos seguro';
+
+  @override
+  String get noteScanOneSide =>
+      'Solo un lado de la chapa está en el escaneo, así que no se puede medir su espesor';
+
+  @override
+  String get noteScanNoSheet =>
+      'No se encontró ninguna chapa plana en el escaneo';
+
+  @override
+  String get noteScanNoFit => 'Ninguna pieza de chapa se ajusta al escaneo';
+
+  @override
+  String get noteScanNoPart => 'Ninguna pieza está cerca del escaneo';
+
+  @override
+  String get scanLegendInside => 'Dentro';
+
+  @override
+  String get scanLegendOutside => 'Fuera';
+
+  @override
+  String get scanLegendFar => 'El gris no está cerca de ninguna pieza';
 }

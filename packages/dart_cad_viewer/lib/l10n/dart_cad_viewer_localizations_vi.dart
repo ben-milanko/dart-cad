@@ -2495,4 +2495,120 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Cắt bậc';
+
+  @override
+  String get commandScanFit => 'Khớp chi tiết với bản quét';
+
+  @override
+  String get helpScanFit =>
+      'Khớp một chi tiết kim loại tấm chỉnh sửa được với bản quét 3D của nó';
+
+  @override
+  String get commandScanCompare => 'So sánh bản quét với chi tiết';
+
+  @override
+  String get helpScanCompare =>
+      'Hiển thị bằng màu bản quét 3D cách các chi tiết bao xa';
+
+  @override
+  String get keywordRound => 'Làm tròn';
+
+  @override
+  String get keywordOtherside => 'Mặt kia';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Nhấn Enter để khớp chi tiết kim loại tấm với bản quét, kích thước làm tròn đến $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Nhấp vào bản quét cần khớp chi tiết kim loại tấm, kích thước làm tròn đến $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Nhập mức làm tròn kích thước, hoặc 0 để giữ nguyên như đã đo';
+
+  @override
+  String get promptScanFitThickness =>
+      'Nhập độ dày của tấm, hoặc nhấn Enter để đo';
+
+  @override
+  String get promptScanFitting => 'Đang tìm các mặt phẳng, chỗ uốn và lỗ…';
+
+  @override
+  String get promptScanComparing => 'Đang đo từ bản quét đến các chi tiết…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Tấm dày $thickness (đo được $measured), chỗ uốn: $bends, lỗ: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Tấm dày $thickness, chỗ uốn: $bends, lỗ: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Một nửa bản quét cách chi tiết không quá $half, 95% không quá $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Chưa được kiểm chứng trên bản quét thật. Hãy kiểm tra kích thước trên chi tiết thật trước khi chế tạo.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Bản quét không cho biết vật liệu nằm ở phía nào. Nếu sai, hãy hoàn tác và dùng “Mặt kia”.';
+
+  @override
+  String get noteScanOtherSideOn => 'Vật liệu nằm ở phía bên kia của bản quét';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Vật liệu nằm ở phía có khả năng nhất của bản quét';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Số mảnh phẳng bị bỏ qua vì không tìm thấy chỗ uốn nối chúng: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Số chỗ thiếu trong bản quét đã được lấp: $count. Hãy kiểm tra không có chỗ nào là lỗ.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Các cạnh của tấm hầu như không có trong bản quét, nên đường bao kém chắc chắn hơn';
+
+  @override
+  String get noteScanOneSide =>
+      'Chỉ một mặt của tấm có trong bản quét, nên không đo được độ dày';
+
+  @override
+  String get noteScanNoSheet => 'Không tìm thấy tấm phẳng nào trong bản quét';
+
+  @override
+  String get noteScanNoFit =>
+      'Không có chi tiết kim loại tấm nào khớp với bản quét';
+
+  @override
+  String get noteScanNoPart => 'Không có chi tiết nào gần bản quét';
+
+  @override
+  String get scanLegendInside => 'Bên trong';
+
+  @override
+  String get scanLegendOutside => 'Bên ngoài';
+
+  @override
+  String get scanLegendFar => 'Màu xám là không gần chi tiết nào';
 }
