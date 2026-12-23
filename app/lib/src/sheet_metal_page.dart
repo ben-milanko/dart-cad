@@ -5,6 +5,7 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -420,10 +421,22 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       keeps: widget.onSave != null,
       onSave: _saveDrawing,
+      onOpen: _openPart,
       contextItems: _contextItems,
       menu: [
-        PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
-        PartMenuItem(Icons.save_outlined, l.partSaveFile, _savePart),
+        PartMenuItem(
+          Icons.folder_open,
+          l.sheetOpenPart,
+          _openPart,
+          shortcut: LogicalKeyboardKey.keyO,
+        ),
+        PartMenuItem(
+          Icons.save_outlined,
+          l.partSaveFile,
+          _savePart,
+          // With a drawing to keep it in, the keys save that.
+          shortcut: widget.onSave == null ? LogicalKeyboardKey.keyS : null,
+        ),
         const Divider(height: 1),
         PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),

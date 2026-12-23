@@ -1,7 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show PartSource;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import 'layout_menu.dart';
 import 'parts.dart';
 import 'properties_panel.dart';
 import 'scene_pane.dart';
+import 'shortcuts.dart';
 import 'tool_palette.dart';
 
 /// What a right-click in the drawing offers: what can be done to the
@@ -63,14 +63,12 @@ class DrawingMenu {
     VoidCallback? onPressed, {
     Widget? icon,
     LogicalKeyboardKey? key,
+    bool shift = false,
   }) {
-    final mac = defaultTargetPlatform == TargetPlatform.macOS;
     return MenuItemButton(
       leadingIcon: SizedBox(width: 16, child: icon),
       // Only shown: the page listens for the keys.
-      shortcut: key == null
-          ? null
-          : SingleActivator(key, meta: mac, control: !mac),
+      shortcut: key == null ? null : platformShortcut(key, shift: shift),
       onPressed: onPressed == null
           ? null
           : () {
@@ -137,6 +135,8 @@ class DrawingMenu {
           redo == null ? _l.redo : _l.redoNamed(redo),
           () => c.runCommand('REDO'),
           icon: const Icon(Icons.redo, size: 16),
+          key: LogicalKeyboardKey.keyZ,
+          shift: true,
         ),
     ];
   }

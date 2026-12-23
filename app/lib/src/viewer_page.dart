@@ -45,6 +45,7 @@ import 'recent_files.dart';
 import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
+import 'shortcuts.dart';
 import 'sheet_metal_page.dart';
 import 'sheet_toolbar.dart';
 import 'sketch_model.dart';
@@ -2786,7 +2787,10 @@ class _ViewerPageState extends State<ViewerPage> {
     ),
     if (roomy)
       IconButton(
-        tooltip: cadL10n(context).findHint,
+        tooltip: tipWithShortcut(
+          cadL10n(context).findHint,
+          LogicalKeyboardKey.keyF,
+        ),
         icon: const Icon(Icons.find_in_page_outlined),
         onPressed: _find,
       ),
@@ -2794,7 +2798,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
-      tooltip: _l.propertiesAndLayers,
+      tooltip: tipWithShortcut(_l.propertiesAndLayers, LogicalKeyboardKey.keyL),
       icon: const Icon(Icons.view_sidebar_outlined),
       selectedIcon: const Icon(Icons.view_sidebar),
       isSelected: _showLayers,
@@ -2895,14 +2899,21 @@ class _UndoRedo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: controller.canUndo
-                ? l.undoNamed(controller.undoLabel ?? '')
-                : l.undo,
+            tooltip: tipWithShortcut(
+              controller.canUndo
+                  ? l.undoNamed(controller.undoLabel ?? '')
+                  : l.undo,
+              LogicalKeyboardKey.keyZ,
+            ),
             icon: const Icon(Icons.undo),
             onPressed: controller.canUndo ? onUndo : null,
           ),
           IconButton(
-            tooltip: s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
+            tooltip: tipWithShortcut(
+              s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
+              LogicalKeyboardKey.keyZ,
+              shift: true,
+            ),
             icon: const Icon(Icons.redo),
             onPressed: s.canRedo ? onRedo : null,
           ),
@@ -3222,9 +3233,12 @@ class _InfoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = problemCount(controller.drawing);
     return IconButton(
-      tooltip: n == 0
-          ? appL10n(context).drawingInfo
-          : appL10n(context).drawingInfoMessages(n),
+      tooltip: tipWithShortcut(
+        n == 0
+            ? appL10n(context).drawingInfo
+            : appL10n(context).drawingInfoMessages(n),
+        LogicalKeyboardKey.keyI,
+      ),
       onPressed: onPressed,
       icon: Badge(
         isLabelVisible: n > 0,
