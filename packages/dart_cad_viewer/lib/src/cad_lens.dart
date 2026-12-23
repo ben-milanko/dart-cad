@@ -32,6 +32,9 @@ abstract interface class CadLens {
   /// line before the face it is on.
   CadSceneHit? pick(Offset screen, {double reach, bool lines});
 
+  /// The round edge of a part that the line [hit] is a piece of, if it is.
+  CadSceneCircle? circleOf(CadSceneHit hit);
+
   /// The object seen at [screen], text included.
   CadEntity? entityAt(Offset screen, double reach);
 
