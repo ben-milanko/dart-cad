@@ -5,7 +5,7 @@
   "openDrawing": "Çizim aç",
   "newDrawing": "Yeni çizim",
   "dropHint": "veya bir dosyayı buraya bırakın · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 ve V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 ve V8, STEP, PDF",
   "recentFiles": "Son kullanılanlar",
   "clearRecent": "Temizle",
   "removeFromList": "Listeden kaldır",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "{name} okunamadı. Taşınmış veya silinmiş olabilir.",
   "partsUnreadable": "{count, plural, =1{Bu çizimin bazı bölümleri okunamadı (1 hata). Çizim bilgilerine bakın.} other{Bu çizimin bazı bölümleri okunamadı ({count} hata). Çizim bilgilerine bakın.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "DWG, DXF, DGN veya PDF dosyası değil",
+  "notADrawing": "DWG, DXF, DGN, STEP veya PDF dosyası değil",
   "couldNotRead": "{name} okunamadı: {error}",
   "opening": "{name} açılıyor…",
-  "dropToOpen": "Açmak için bir DWG, DXF, DGN veya PDF dosyası bırakın",
+  "dropToOpen": "Açmak için bir DWG, DXF, DGN, STEP veya PDF dosyası bırakın",
   "info": "Bilgi",
   "dismiss": "Kapat",
   "repeatCommand": "{command} komutunu yinele",
@@ -689,5 +689,7 @@
   "viewportsOnLayout": "Görünüm pencerelerini görmek için bir düzen açın.",
   "viewportShowAll": "Modelin tamamını göster",
   "viewportWorkInside": "İçinde çalış",
-  "ribbonViews2d": "2B görünüşler"
+  "ribbonViews2d": "2B görünüşler",
+  "stepAdd": "STEP dosyası ekle",
+  "stepFileType": "STEP dosyaları"
 }

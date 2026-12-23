@@ -5,7 +5,7 @@
   "openDrawing": "Apri disegno",
   "newDrawing": "Nuovo disegno",
   "dropHint": "o trascina qui un file · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 e V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 e V8, STEP, PDF",
   "recentFiles": "Recenti",
   "clearRecent": "Cancella",
   "removeFromList": "Rimuovi dall'elenco",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "Impossibile leggere {name}. Potrebbe essere stato spostato o eliminato.",
   "partsUnreadable": "{count, plural, =1{Non è stato possibile leggere alcune parti del disegno (1 errore). Vedere le info del disegno.} other{Non è stato possibile leggere alcune parti del disegno ({count} errori). Vedere le info del disegno.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "Non è un file DWG, DXF, DGN o PDF",
+  "notADrawing": "Non è un file DWG, DXF, DGN, STEP o PDF",
   "couldNotRead": "Impossibile leggere {name}: {error}",
   "opening": "Apertura di {name}…",
-  "dropToOpen": "Trascina un file DWG, DXF, DGN o PDF per aprirlo",
+  "dropToOpen": "Trascina un file DWG, DXF, DGN, STEP o PDF per aprirlo",
   "info": "Info",
   "dismiss": "Chiudi",
   "repeatCommand": "Ripeti {command}",
@@ -689,5 +689,7 @@
   "viewportsOnLayout": "Apri un layout per vederne le finestre.",
   "viewportShowAll": "Mostra tutto il modello",
   "viewportWorkInside": "Lavora all'interno",
-  "ribbonViews2d": "Viste 2D"
+  "ribbonViews2d": "Viste 2D",
+  "stepAdd": "Aggiungi un file STEP",
+  "stepFileType": "File STEP"
 }

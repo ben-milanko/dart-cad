@@ -5,7 +5,7 @@
   "openDrawing": "Открыть чертёж",
   "newDrawing": "Новый чертёж",
   "dropHint": "или перетащите файл сюда · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 и V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 и V8, STEP, PDF",
   "recentFiles": "Недавние",
   "clearRecent": "Очистить",
   "removeFromList": "Удалить из списка",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "Не удалось прочитать {name}. Возможно, файл перемещён или удалён.",
   "partsUnreadable": "{count, plural, one{Часть чертежа не удалось прочитать ({count} ошибка). См. сведения о чертеже.} few{Часть чертежа не удалось прочитать ({count} ошибки). См. сведения о чертеже.} many{Часть чертежа не удалось прочитать ({count} ошибок). См. сведения о чертеже.} other{Часть чертежа не удалось прочитать ({count} ошибки). См. сведения о чертеже.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "Это не файл DWG, DXF, DGN или PDF",
+  "notADrawing": "Это не файл DWG, DXF, DGN, STEP или PDF",
   "couldNotRead": "Не удалось прочитать {name}: {error}",
   "opening": "Открытие {name}…",
-  "dropToOpen": "Перетащите файл DWG, DXF, DGN или PDF, чтобы открыть его",
+  "dropToOpen": "Перетащите файл DWG, DXF, DGN, STEP или PDF, чтобы открыть его",
   "info": "Сведения",
   "dismiss": "Закрыть",
   "repeatCommand": "Повторить {command}",
@@ -689,5 +689,7 @@
   "viewportsOnLayout": "Откройте лист, чтобы увидеть его видовые экраны.",
   "viewportShowAll": "Показать всю модель",
   "viewportWorkInside": "Работать внутри",
-  "ribbonViews2d": "2D-виды"
+  "ribbonViews2d": "2D-виды",
+  "stepAdd": "Добавить файл STEP",
+  "stepFileType": "Файлы STEP"
 }

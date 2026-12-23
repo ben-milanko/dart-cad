@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 and V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -152,7 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Not a DWG, DXF, DGN or PDF file';
+  String get notADrawing => 'Not a DWG, DXF, DGN, STEP or PDF file';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +165,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Drop a DWG, DXF, DGN or PDF file to open it';
+  String get dropToOpen => 'Drop a DWG, DXF, DGN, STEP or PDF file to open it';
 
   @override
   String get info => 'Info';
@@ -2464,6 +2464,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Work inside';
+
+  @override
+  String get stepAdd => 'Add a STEP file';
+
+  @override
+  String get stepFileType => 'STEP files';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2488,7 +2494,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 and V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -2610,7 +2616,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   }
 
   @override
-  String get notADrawing => 'Not a DWG, DXF, DGN or PDF file';
+  String get notADrawing => 'Not a DWG, DXF, DGN, STEP or PDF file';
 
   @override
   String couldNotRead(String name, String error) {
@@ -2623,7 +2629,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   }
 
   @override
-  String get dropToOpen => 'Drop a DWG, DXF, DGN or PDF file to open it';
+  String get dropToOpen => 'Drop a DWG, DXF, DGN, STEP or PDF file to open it';
 
   @override
   String get info => 'Info';
@@ -4922,6 +4928,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get viewportWorkInside => 'Work inside';
+
+  @override
+  String get stepAdd => 'Add a STEP file';
+
+  @override
+  String get stepFileType => 'STEP files';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4946,7 +4958,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 and V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -5068,7 +5080,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   }
 
   @override
-  String get notADrawing => 'Not a DWG, DXF, DGN or PDF file';
+  String get notADrawing => 'Not a DWG, DXF, DGN, STEP or PDF file';
 
   @override
   String couldNotRead(String name, String error) {
@@ -5081,7 +5093,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   }
 
   @override
-  String get dropToOpen => 'Drop a DWG, DXF, DGN or PDF file to open it';
+  String get dropToOpen => 'Drop a DWG, DXF, DGN, STEP or PDF file to open it';
 
   @override
   String get info => 'Info';
@@ -7380,4 +7392,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewportWorkInside => 'Work inside';
+
+  @override
+  String get stepAdd => 'Add a STEP file';
+
+  @override
+  String get stepFileType => 'STEP files';
 }
