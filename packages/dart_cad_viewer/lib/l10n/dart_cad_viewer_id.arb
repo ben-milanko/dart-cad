@@ -638,5 +638,6 @@
   "keywordLevel": "Mendatar",
   "keywordThickness": "Tebal",
   "noteScanNothingCut": "Tidak ada garis di sana. Coba ketinggian atau tempat lain.",
-  "noteScanCut": "{count} garis tepi digambar di layer Scan slice"
+  "noteScanCut": "{count} garis tepi digambar di layer Scan slice",
+  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja"
 }

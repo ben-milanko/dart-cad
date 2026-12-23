@@ -2117,4 +2117,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '도면층 Scan slice에 윤곽선 $count개를 그렸습니다';
   }
+
+  @override
+  String get noteSheetMetalSize => '판금 부품은 축척되지 않습니다. 대신 치수를 변경하십시오';
 }

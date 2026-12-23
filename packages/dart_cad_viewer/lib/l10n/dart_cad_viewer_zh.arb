@@ -638,5 +638,6 @@
   "keywordLevel": "水平",
   "keywordThickness": "厚度",
   "noteScanNothingCut": "那里没有找到线条。请尝试其他高度或位置。",
-  "noteScanCut": "已在图层 Scan slice 上绘制 {count} 个轮廓"
+  "noteScanCut": "已在图层 Scan slice 上绘制 {count} 个轮廓",
+  "noteSheetMetalSize": "钣金零件不会缩放：请改为修改其尺寸"
 }

@@ -38,6 +38,7 @@ import 'dock_layout.dart';
 import 'document_tab.dart';
 import 'drawing_menu.dart';
 import 'file_drop.dart';
+import 'history_tree.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
@@ -283,6 +284,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   @override
   void dispose() {
     if (widget.window?.page == this) widget.window!.page = null;
+    _watched?.removeListener(_partsChanged);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
@@ -313,9 +315,29 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     }
     if (tab?.controller != null) _lastDrawing = tab;
     _aids.controller = tab?.controller;
+    _watchParts();
     setState(() {});
     if (tab != null && tab.read != null && !tab.reading) _read(tab);
     _remember();
+  }
+
+  /// The drawing on screen, and whether it had 3D parts.
+  CadViewController? _watched;
+  bool _hadParts = false;
+
+  void _watchParts() {
+    final c = _tab?.controller;
+    if (c == _watched) return;
+    _watched?.removeListener(_partsChanged);
+    _watched = c?..addListener(_partsChanged);
+    _hadParts = c != null && HistoryTree.hasParts(c);
+  }
+
+  /// The panel for parts comes with the first and goes with the last.
+  void _partsChanged() {
+    final has = HistoryTree.hasParts(_watched!);
+    if (has == _hadParts || !mounted) return;
+    setState(() => _hadParts = has);
   }
 
   void _filesChanged() {
@@ -878,6 +900,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       for (final n in ['SOLIDS', '3D']) n: _openSolids,
       'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
       'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
+      '3DHISTORY': _toggleParts,
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
       'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
@@ -1256,16 +1279,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   /// Opens the page for the selected part, if there is one, with [tool].
   /// With [recognize] also for another program's solid that is a sheet metal
-  /// part.
+  /// part. Or for the part that [of] places.
   Future<bool> _openPart(
     CadViewController c, {
     SheetTool? tool,
     bool recognize = false,
+    CadInsert? of,
   }) async {
-    var part = partIn(c.drawing, c.selection);
+    final chosen = of == null ? c.selection : [of];
+    var part = partIn(c.drawing, chosen);
     try {
       if (part == null && recognize) {
-        final found = recognizePart(c.drawing, c.selection);
+        final found = recognizePart(c.drawing, chosen);
         if (found != null) _recognized = found;
         part = found?.part;
         if (found != null && found.squared) {
@@ -1277,11 +1302,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       if (part == null) return false;
       if (part.kind == PartSource.sheetMetalKind) {
         _useSheetMetal(part);
-        final picked = _selectedPart(c);
+        final picked = of ?? _selectedPart(c);
         c.clearSelection();
         await _showSheetMetal(c, tool, picked);
       } else if (part.kind == PartSource.solidsKind && tool == null) {
-        final picked = _selectedPart(c);
+        final picked = of ?? _selectedPart(c);
         _useSolids(part);
         await _showSolids(c, null, picked: picked);
       } else {
@@ -1294,6 +1319,37 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         ..showSnackBar(SnackBar(content: Text(_l.sheetCantMake('$e'))));
     }
     return true;
+  }
+
+  /// Works on the part that the last of [path] places, inside of the others,
+  /// at its step with the id [step].
+  Future<void> _editFromTree(
+    CadViewController c,
+    List<CadInsert> path,
+    int? step,
+  ) async {
+    final inside = path.sublist(0, path.length - 1);
+    var here = false;
+    try {
+      final source = partIn(c.drawing, [path.last]);
+      if (_compact) {
+        // On a page.
+      } else if (source?.kind == PartSource.solidsKind) {
+        _useSolids(source!);
+        here = _solidEditing!.open(_solids!, part: path.last, inside: inside);
+      } else {
+        here = await _editing!.open(path.last, step: step, inside: inside);
+      }
+    } catch (_) {
+      // Told below.
+    }
+    if (!mounted || _controller != c) return;
+    if (!here) {
+      await _openPart(c, of: path.last, recognize: true);
+      return;
+    }
+    _showProperties();
+    _focusCanvas();
   }
 
   /// Opens the sheet metal page on the selected part or outline, or on the
@@ -2461,6 +2517,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         title: _l.layersTab,
         builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
       ),
+      if (_roomForParts && HistoryTree.hasParts(c))
+        DockPanel(
+          id: 'history',
+          title: _l.history3d,
+          builder: (_) => HistoryTree(
+            key: ObjectKey(c),
+            controller: c,
+            editing: _editing,
+            solids: _solidEditing,
+            onEdit: (path, step) => _editFromTree(c, path, step),
+          ),
+        ),
       if (tab.assembly case final assembly?)
         DockPanel(
           id: 'assembly',
@@ -2670,6 +2738,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         }
       }
       _aids.controller = tab.controller;
+      _watchParts();
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
@@ -2959,6 +3028,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   /// What the button for panels shows and hides together, the first in front.
   static const _sidePanels = {'layers', 'properties'};
+
+  /// Whether the tree of parts was asked for in a narrow window, where it
+  /// would leave little of the drawing beside the other panels.
+  bool _partsAsked = false;
+  bool get _roomForParts =>
+      _partsAsked || MediaQuery.sizeOf(context).width >= 1000;
+
+  void _toggleParts() {
+    if (_roomForParts) return _panelAction('history').run();
+    setState(() => _partsAsked = true);
+    _dock.show('history');
+  }
 
   ToolAction _panelAction(String id) => ToolAction(
     () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
@@ -3806,6 +3887,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       ),
       '_properties': _panelAction('properties'),
       '_layers': _panelAction('layers'),
+      '3DHISTORY': ToolAction(
+        _toggleParts,
+        on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
+        enabled: HistoryTree.hasParts(c),
+      ),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),

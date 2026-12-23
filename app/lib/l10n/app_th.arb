@@ -653,5 +653,12 @@
   "importCsv": "นำเข้า CSV…",
   "exportCsv": "ส่งออก CSV…",
   "sheetBendTableColumns": "บรรทัดแรกต้องระบุชื่อคอลัมน์: Thickness, Radius, Angle และ K-factor, Allowance หรือ Deduction",
-  "sheetBendTableLine": "บรรทัดที่ {line} ไม่ใช่รอยพับ"
+  "sheetBendTableLine": "บรรทัดที่ {line} ไม่ใช่รอยพับ",
+  "history3d": "ชิ้นงานและประวัติ",
+  "historyFilterHint": "กรองชิ้นงานและขั้นตอน",
+  "historyNone": "แบบนี้ไม่มีชิ้นงาน 3 มิติ",
+  "historyNoMatch": "ไม่มีชิ้นงานหรือขั้นตอนที่ตรงกัน",
+  "historyEditPart": "แก้ไขชิ้นงาน",
+  "historyHide": "ซ่อน",
+  "historyShow": "แสดง"
 }

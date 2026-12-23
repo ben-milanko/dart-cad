@@ -638,5 +638,6 @@
   "keywordLevel": "Горизонтально",
   "keywordThickness": "Толщина",
   "noteScanNothingCut": "Линии там не найдены. Попробуйте другую высоту или место.",
-  "noteScanCut": "Контуров на слое Scan slice: {count}"
+  "noteScanCut": "Контуров на слое Scan slice: {count}",
+  "noteSheetMetalSize": "Детали из листового металла не масштабируются: измените их размеры"
 }

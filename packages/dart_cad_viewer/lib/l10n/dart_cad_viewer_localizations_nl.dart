@@ -2232,4 +2232,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
     );
     return '$_temp0 getekend op de laag Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten';
 }

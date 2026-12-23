@@ -653,5 +653,12 @@
   "importCsv": "Importer un CSV…",
   "exportCsv": "Exporter en CSV…",
   "sheetBendTableColumns": "La première ligne doit nommer les colonnes : Thickness, Radius, Angle et K-factor, Allowance ou Deduction.",
-  "sheetBendTableLine": "La ligne {line} n'est pas un pli."
+  "sheetBendTableLine": "La ligne {line} n'est pas un pli.",
+  "history3d": "Pièces et historique",
+  "historyFilterHint": "Filtrer les pièces et les étapes",
+  "historyNone": "Ce dessin ne contient aucune pièce 3D.",
+  "historyNoMatch": "Aucune pièce ni étape ne correspond.",
+  "historyEditPart": "Modifier la pièce",
+  "historyHide": "Masquer",
+  "historyShow": "Afficher"
 }
