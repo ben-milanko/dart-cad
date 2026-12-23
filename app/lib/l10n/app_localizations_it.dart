@@ -2663,4 +2663,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String sheetBody(int number) {
     return 'Solido unito $number';
   }
+
+  @override
+  String get threadNone => 'Nessuna';
 }

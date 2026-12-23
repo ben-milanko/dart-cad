@@ -745,5 +745,6 @@
   "threadPitch": "Jarak ulir",
   "threadWhole": "Seluruh panjang",
   "threadRemove": "Hapus ulir",
-  "sheetBody": "Solid gabungan {number}"
+  "sheetBody": "Solid gabungan {number}",
+  "threadNone": "Tidak ada"
 }

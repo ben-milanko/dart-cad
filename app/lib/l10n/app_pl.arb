@@ -745,5 +745,6 @@
   "threadPitch": "Skok",
   "threadWhole": "Cała długość",
   "threadRemove": "Usuń gwint",
-  "sheetBody": "Dołączona bryła {number}"
+  "sheetBody": "Dołączona bryła {number}",
+  "threadNone": "Brak"
 }

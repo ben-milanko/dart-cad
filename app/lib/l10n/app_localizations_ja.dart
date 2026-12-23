@@ -2594,4 +2594,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String sheetBody(int number) {
     return '結合ソリッド $number';
   }
+
+  @override
+  String get threadNone => 'なし';
 }

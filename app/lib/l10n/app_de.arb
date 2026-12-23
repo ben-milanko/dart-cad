@@ -745,5 +745,6 @@
   "threadPitch": "Steigung",
   "threadWhole": "Ganze Länge",
   "threadRemove": "Gewinde entfernen",
-  "sheetBody": "Verbundener Körper {number}"
+  "sheetBody": "Verbundener Körper {number}",
+  "threadNone": "Keins"
 }

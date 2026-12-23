@@ -745,5 +745,6 @@
   "threadPitch": "Spoed",
   "threadWhole": "Hele lengte",
   "threadRemove": "Schroefdraad verwijderen",
-  "sheetBody": "Verbonden volume {number}"
+  "sheetBody": "Verbonden volume {number}",
+  "threadNone": "Geen"
 }

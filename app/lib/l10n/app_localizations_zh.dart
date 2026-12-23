@@ -2585,6 +2585,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String sheetBody(int number) {
     return '合并实体 $number';
   }
+
+  @override
+  String get threadNone => '无';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5164,4 +5167,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String sheetBody(int number) {
     return '合併實體 $number';
   }
+
+  @override
+  String get threadNone => '無';
 }

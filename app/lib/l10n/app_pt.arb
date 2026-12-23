@@ -745,5 +745,6 @@
   "threadPitch": "Passo",
   "threadWhole": "Todo o comprimento",
   "threadRemove": "Remover rosca",
-  "sheetBody": "Sólido unido {number}"
+  "sheetBody": "Sólido unido {number}",
+  "threadNone": "Nenhuma"
 }

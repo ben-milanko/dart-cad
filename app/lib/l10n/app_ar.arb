@@ -745,5 +745,6 @@
   "threadPitch": "الخطوة",
   "threadWhole": "الطول كاملاً",
   "threadRemove": "إزالة السن اللولبي",
-  "sheetBody": "مجسم مدمج {number}"
+  "sheetBody": "مجسم مدمج {number}",
+  "threadNone": "بدون"
 }

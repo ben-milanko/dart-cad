@@ -2668,4 +2668,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String sheetBody(int number) {
     return 'Verbundener Körper $number';
   }
+
+  @override
+  String get threadNone => 'Keins';
 }

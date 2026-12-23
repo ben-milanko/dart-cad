@@ -745,5 +745,6 @@
   "threadPitch": "Pitch",
   "threadWhole": "Whole length",
   "threadRemove": "Remove thread",
-  "sheetBody": "Joined solid {number}"
+  "sheetBody": "Joined solid {number}",
+  "threadNone": "None"
 }

@@ -745,5 +745,6 @@
   "threadPitch": "Крок",
   "threadWhole": "По всій довжині",
   "threadRemove": "Прибрати різьбу",
-  "sheetBody": "Приєднане тіло {number}"
+  "sheetBody": "Приєднане тіло {number}",
+  "threadNone": "Немає"
 }

@@ -745,5 +745,6 @@
   "threadPitch": "Hatve",
   "threadWhole": "Tüm uzunluk",
   "threadRemove": "Dişi kaldır",
-  "sheetBody": "Birleştirilmiş katı {number}"
+  "sheetBody": "Birleştirilmiş katı {number}",
+  "threadNone": "Yok"
 }
