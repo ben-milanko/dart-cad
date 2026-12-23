@@ -777,6 +777,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir delik büküme bozulacak kadar yakın.';
 
   @override
+  String get sheetSquared =>
+      'Bu parçanın duvarları sac kalınlığı boyunca eğik kesimle birleşiyor. Burada iç kenarları kadar geniş olacak şekilde dik kesildiler.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Bu üretilemez: $reason';
   }

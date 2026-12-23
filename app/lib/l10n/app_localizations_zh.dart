@@ -764,6 +764,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetProblemHoleNearBend => '有孔离折弯太近，会变形。';
 
   @override
+  String get sheetSquared => '此零件的侧壁在转角处沿板厚斜切相接。这里改为垂直切断，宽度与内侧相同。';
+
+  @override
   String sheetCantMake(String reason) {
     return '无法制作：$reason';
   }
@@ -2475,6 +2478,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProblemHoleNearBend => '有孔離折彎太近，會變形。';
+
+  @override
+  String get sheetSquared => '此零件的側壁在轉角處沿板厚斜切相接。這裡改為垂直切斷，寬度與內側相同。';
 
   @override
   String sheetCantMake(String reason) {

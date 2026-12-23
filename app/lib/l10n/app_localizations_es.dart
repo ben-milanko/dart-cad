@@ -778,6 +778,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un agujero está tan cerca de un pliegue que se deformará.';
 
   @override
+  String get sheetSquared =>
+      'Las paredes de esta pieza se unen con un corte inclinado a través de la chapa. Aquí el corte es recto, con el ancho de su lado interior.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'No se puede fabricar: $reason';
   }

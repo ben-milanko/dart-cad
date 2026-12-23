@@ -776,6 +776,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Lubang terlalu dekat dengan tekukan sehingga akan berubah bentuk.';
 
   @override
+  String get sheetSquared =>
+      'Dinding komponen ini bertemu dengan potongan miring menembus tebal pelat. Di sini dipotong tegak lurus, selebar sisi dalamnya.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Tidak dapat dibuat: $reason';
   }

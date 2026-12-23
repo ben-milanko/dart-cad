@@ -204,6 +204,7 @@
   "sheetProblemOverlap": "Le flange si sovrappongono nello sviluppo.",
   "sheetProblemHoleOutside": "Un foro supera il bordo.",
   "sheetProblemHoleNearBend": "Un foro è così vicino a una piega che si deformerà.",
+  "sheetSquared": "Le pareti di questo pezzo si uniscono con un taglio inclinato attraverso la lamiera. Qui sono tagliate a squadra, larghe quanto il loro lato interno.",
   "sheetCantMake": "Impossibile da realizzare: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Alto",

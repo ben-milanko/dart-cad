@@ -789,6 +789,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отверстие так близко к сгибу, что исказится.';
 
   @override
+  String get sheetSquared =>
+      'Стенки этой детали соединяются косым срезом по толщине листа. Здесь они обрезаны прямо, по ширине внутренней стороны.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Это невозможно изготовить: $reason';
   }

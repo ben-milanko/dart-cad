@@ -1358,6 +1358,12 @@ abstract class AppLocalizations {
   /// **'A hole is close enough to a bend to distort.'**
   String get sheetProblemHoleNearBend;
 
+  /// Sheet metal page: message when a solid from another program was opened as a part. Its corner cuts through the sheet were made square to it.
+  ///
+  /// In en, this message translates to:
+  /// **'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.'**
+  String get sheetSquared;
+
   /// Sheet metal page: a change was refused. The reason is in English.
   ///
   /// In en, this message translates to:

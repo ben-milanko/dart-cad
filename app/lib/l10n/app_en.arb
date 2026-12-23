@@ -1001,6 +1001,10 @@
   "@sheetProblemHoleNearBend": {
     "description": "Sheet metal page: warning."
   },
+  "sheetSquared": "The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.",
+  "@sheetSquared": {
+    "description": "Sheet metal page: message when a solid from another program was opened as a part. Its corner cuts through the sheet were made square to it."
+  },
   "sheetCantMake": "That can't be made: {reason}",
   "@sheetCantMake": {
     "description": "Sheet metal page: a change was refused. The reason is in English.",

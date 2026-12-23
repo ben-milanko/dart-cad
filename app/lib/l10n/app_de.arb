@@ -204,6 +204,7 @@
   "sheetProblemOverlap": "Laschen überlappen sich in der Abwicklung.",
   "sheetProblemHoleOutside": "Ein Loch reicht über die Kante hinaus.",
   "sheetProblemHoleNearBend": "Ein Loch liegt so nah an einer Biegung, dass es sich verzieht.",
+  "sheetSquared": "Die Wände dieses Teils sind an den Ecken schräg durch das Blech geschnitten. Hier sind sie rechtwinklig geschnitten, so breit wie ihre Innenseite.",
   "sheetCantMake": "Das lässt sich nicht herstellen: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Oben",

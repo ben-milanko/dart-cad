@@ -778,6 +778,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um furo está tão perto de uma dobra que vai deformar.';
 
   @override
+  String get sheetSquared =>
+      'As paredes desta peça encontram-se com um corte inclinado através da chapa. Aqui o corte é reto, com a largura do lado interior.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Não é possível fabricar: $reason';
   }
