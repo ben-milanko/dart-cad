@@ -194,6 +194,18 @@ final _all = <AppTool>[
   ),
   const AppTool('ATTSYNC', CadGlyph.updateAttributes),
   AppTool('PDFIMPORT', CadGlyph.importPdf, label: (l) => l.importPdf),
+  AppTool(
+    'PHOTOTRACE',
+    CadGlyph.tracePhoto,
+    alias: 'PT',
+    label: (l) => l.photoTitle,
+  ),
+  AppTool(
+    'PAPERTRACE',
+    CadGlyph.tracePaper,
+    alias: 'PTD',
+    label: (l) => l.paperTitle,
+  ),
   AppTool('_fonts', CadGlyph.fonts, label: (l) => l.addShxFonts),
 
   // Layers and selection.
