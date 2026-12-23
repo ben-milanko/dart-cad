@@ -170,9 +170,14 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
   other CAD programs) or STL (triangles, for 3D printing), in millimetres.
 - With a solid selected, choose Union, Subtraction or Intersection, then click
-  the other solid; or type `UNION` (`UNI`), `SUBTRACT` (`SU`) or `INTERSECT`
-  (`IN`). The originals stay in the list under the result, where their sizes
-  can still be changed, and Separate takes them apart again.
+  the other solid. The originals stay in the list under the result, where
+  their sizes can still be changed, and Separate takes them apart again.
+- Solids in separate parts are combined in the drawing: `UNION` (`UNI`) joins
+  them, `SUBTRACT` (`SU`) asks what to cut from and then what to cut away, and
+  `INTERSECT` (`IN`) keeps what they have in common. The first part takes the
+  result, in its place and with its name, and the others go. If the first part
+  is placed more than once, only the one that was picked changes. Sheet metal
+  and mirrored or stretched parts can't be combined.
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.

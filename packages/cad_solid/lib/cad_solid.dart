@@ -17,6 +17,7 @@ export 'src/mate.dart';
 export 'src/mate_solver.dart';
 export 'src/mesh.dart';
 export 'src/mesh_cut.dart';
+export 'src/part_combine.dart';
 export 'src/part_edges.dart';
 export 'src/part_features.dart';
 export 'src/part_source.dart';

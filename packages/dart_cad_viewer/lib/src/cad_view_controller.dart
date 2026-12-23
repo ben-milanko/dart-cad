@@ -704,10 +704,12 @@ class CadViewController extends ChangeNotifier {
   /// own layer isn't locked. A block reference goes by the layer it is on,
   /// not by those of the objects in the block.
   bool isSelectable(CadEntity e) =>
-      _unlocked(e) && _pick.shows(e, isLayerVisible);
+      _isPickable(e) && _pick.shows(e, isLayerVisible);
 
-  bool _unlocked(CadEntity e) =>
-      !isLayerLocked(e.props.layer) && !_hidden.contains(e);
+  bool _isPickable(CadEntity e) =>
+      !isLayerLocked(e.props.layer) &&
+      !_hidden.contains(e) &&
+      (_command?.canPick(e) ?? true);
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
@@ -2117,7 +2119,7 @@ class CadViewController extends ChangeNotifier {
   double pickRadius = 5;
 
   /// The top-level entity at [world] that can be selected, if any.
-  CadEntity? entityAt(Offset world) => _entityAt(world, _unlocked);
+  CadEntity? entityAt(Offset world) => _entityAt(world, _isPickable);
 
   /// [entityAt], counting locked layers too (for measuring).
   CadEntity? visibleEntityAt(Offset world) => _entityAt(world, null);
@@ -2149,7 +2151,7 @@ class CadViewController extends ChangeNotifier {
         b.dy,
         crossing: crossing,
         include: isLayerVisible,
-        where: _unlocked,
+        where: _isPickable,
       );
 
   List<CadEntity> _selection = [];
@@ -2168,7 +2170,7 @@ class CadViewController extends ChangeNotifier {
     final seen = Set<CadEntity>.identity()..addAll(next);
     for (final e in es) {
       // What draws nothing can't be hidden (a layout's own viewport).
-      final ok = _pick.boundsOf(e) == null ? _unlocked(e) : isSelectable(e);
+      final ok = _pick.boundsOf(e) == null ? _isPickable(e) : isSelectable(e);
       if (ok && seen.add(e)) next.add(e);
     }
     _selection = next;
@@ -2285,7 +2287,7 @@ class CadViewController extends ChangeNotifier {
       ],
       crossing: crossing,
       include: isLayerVisible,
-      where: _unlocked,
+      where: _isPickable,
     );
   }
 
@@ -2300,12 +2302,12 @@ class CadViewController extends ChangeNotifier {
   List<CadEntity> _onPath(List<Offset> path) {
     final pts = [for (final p in path) (p.dx, p.dy)];
     return _picking == _Pick.fence
-        ? _pick.selectFence(pts, include: isLayerVisible, where: _unlocked)
+        ? _pick.selectFence(pts, include: isLayerVisible, where: _isPickable)
         : _pick.selectPolygon(
             pts,
             crossing: _picking == _Pick.crossingPolygon,
             include: isLayerVisible,
-            where: _unlocked,
+            where: _isPickable,
           );
   }
 
