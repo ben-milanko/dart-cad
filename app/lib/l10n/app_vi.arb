@@ -616,5 +616,8 @@
   "sheetSection": "Mặt cắt ngang",
   "sheetSectionRound": "Tròn",
   "sheetSectionFlat": "Đáy phẳng",
-  "sheetSectionV": "Hình chữ V"
+  "sheetSectionV": "Hình chữ V",
+  "moveToNewWindow": "Chuyển sang cửa sổ mới",
+  "newWindow": "Cửa sổ mới",
+  "newView": "Khung nhìn mới của bản vẽ này"
 }

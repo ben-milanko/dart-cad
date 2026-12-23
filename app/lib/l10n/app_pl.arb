@@ -616,5 +616,8 @@
   "sheetSection": "Przekrój poprzeczny",
   "sheetSectionRound": "Okrągły",
   "sheetSectionFlat": "Płaskie dno",
-  "sheetSectionV": "W kształcie V"
+  "sheetSectionV": "W kształcie V",
+  "moveToNewWindow": "Przenieś do nowego okna",
+  "newWindow": "Nowe okno",
+  "newView": "Nowy widok tego rysunku"
 }

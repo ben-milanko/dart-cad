@@ -616,5 +616,8 @@
   "sheetSection": "Querschnitt",
   "sheetSectionRound": "Rund",
   "sheetSectionFlat": "Flacher Boden",
-  "sheetSectionV": "V-förmig"
+  "sheetSectionV": "V-förmig",
+  "moveToNewWindow": "In neues Fenster verschieben",
+  "newWindow": "Neues Fenster",
+  "newView": "Neue Ansicht der Zeichnung"
 }

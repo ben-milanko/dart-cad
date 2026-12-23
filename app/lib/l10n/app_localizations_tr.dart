@@ -2221,4 +2221,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V biçimli';
+
+  @override
+  String get moveToNewWindow => 'Yeni pencereye taşı';
+
+  @override
+  String get newWindow => 'Yeni pencere';
+
+  @override
+  String get newView => 'Bu çizimin yeni görünümü';
 }

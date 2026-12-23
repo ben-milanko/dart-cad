@@ -616,5 +616,8 @@
   "sheetSection": "Поперечное сечение",
   "sheetSectionRound": "Круглое",
   "sheetSectionFlat": "Плоское дно",
-  "sheetSectionV": "V-образное"
+  "sheetSectionV": "V-образное",
+  "moveToNewWindow": "Переместить в новое окно",
+  "newWindow": "Новое окно",
+  "newView": "Новый вид этого чертежа"
 }

@@ -537,6 +537,12 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..page()
         ..line([16, 13, 16, 25], _blue, 3)
         ..line([10, 19, 22, 19], _blue, 3);
+    case CadGlyph.newView:
+      p
+        ..shape([3, 5, 21, 5, 21, 19, 3, 19], _soft)
+        ..fill([11, 13, 29, 13, 29, 27, 11, 27], _blue, 0.25)
+        ..shape([11, 13, 29, 13, 29, 27, 11, 27], _blue);
+      if (p.big) p.line([15, 23, 25, 17]);
     case CadGlyph.viewport:
       p
         ..shape([3, 5, 29, 5, 29, 27, 3, 27])

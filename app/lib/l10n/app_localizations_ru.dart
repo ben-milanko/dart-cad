@@ -2255,4 +2255,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V-образное';
+
+  @override
+  String get moveToNewWindow => 'Переместить в новое окно';
+
+  @override
+  String get newWindow => 'Новое окно';
+
+  @override
+  String get newView => 'Новый вид этого чертежа';
 }

@@ -2253,4 +2253,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'W kształcie V';
+
+  @override
+  String get moveToNewWindow => 'Przenieś do nowego okna';
+
+  @override
+  String get newWindow => 'Nowe okno';
+
+  @override
+  String get newView => 'Nowy widok tego rysunku';
 }

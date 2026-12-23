@@ -616,5 +616,8 @@
   "sheetSection": "橫截面",
   "sheetSectionRound": "圓形",
   "sheetSectionFlat": "平底",
-  "sheetSectionV": "V 形"
+  "sheetSectionV": "V 形",
+  "moveToNewWindow": "移至新視窗",
+  "newWindow": "新增視窗",
+  "newView": "此圖面的新檢視"
 }

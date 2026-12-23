@@ -616,5 +616,8 @@
   "sheetSection": "หน้าตัด",
   "sheetSectionRound": "โค้งมน",
   "sheetSectionFlat": "ก้นแบน",
-  "sheetSectionV": "รูปตัว V"
+  "sheetSectionV": "รูปตัว V",
+  "moveToNewWindow": "ย้ายไปยังหน้าต่างใหม่",
+  "newWindow": "หน้าต่างใหม่",
+  "newView": "มุมมองใหม่ของแบบนี้"
 }

@@ -2165,6 +2165,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V 形';
+
+  @override
+  String get moveToNewWindow => '移至新窗口';
+
+  @override
+  String get newWindow => '新建窗口';
+
+  @override
+  String get newView => '此图纸的新视图';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4324,4 +4333,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetSectionV => 'V 形';
+
+  @override
+  String get moveToNewWindow => '移至新視窗';
+
+  @override
+  String get newWindow => '新增視窗';
+
+  @override
+  String get newView => '此圖面的新檢視';
 }

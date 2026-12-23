@@ -2262,4 +2262,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'على شكل V';
+
+  @override
+  String get moveToNewWindow => 'نقل إلى نافذة جديدة';
+
+  @override
+  String get newWindow => 'نافذة جديدة';
+
+  @override
+  String get newView => 'عرض جديد للرسم';
 }

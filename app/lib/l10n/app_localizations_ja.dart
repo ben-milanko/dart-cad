@@ -2173,4 +2173,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V 字形';
+
+  @override
+  String get moveToNewWindow => '新しいウィンドウに移動';
+
+  @override
+  String get newWindow => '新しいウィンドウ';
+
+  @override
+  String get newView => 'この図面の新しいビュー';
 }

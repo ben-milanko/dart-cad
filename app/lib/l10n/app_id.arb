@@ -616,5 +616,8 @@
   "sheetSection": "Penampang",
   "sheetSectionRound": "Bulat",
   "sheetSectionFlat": "Dasar rata",
-  "sheetSectionV": "Bentuk V"
+  "sheetSectionV": "Bentuk V",
+  "moveToNewWindow": "Pindahkan ke jendela baru",
+  "newWindow": "Jendela baru",
+  "newView": "Tampilan baru gambar ini"
 }

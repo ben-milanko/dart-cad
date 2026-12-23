@@ -2174,4 +2174,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'V자형';
+
+  @override
+  String get moveToNewWindow => '새 창으로 이동';
+
+  @override
+  String get newWindow => '새 창';
+
+  @override
+  String get newView => '이 도면의 새 보기';
 }

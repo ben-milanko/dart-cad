@@ -616,5 +616,8 @@
   "sheetSection": "Kesit",
   "sheetSectionRound": "Yuvarlak",
   "sheetSectionFlat": "Düz taban",
-  "sheetSectionV": "V biçimli"
+  "sheetSectionV": "V biçimli",
+  "moveToNewWindow": "Yeni pencereye taşı",
+  "newWindow": "Yeni pencere",
+  "newView": "Bu çizimin yeni görünümü"
 }

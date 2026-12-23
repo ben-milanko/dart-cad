@@ -2215,4 +2215,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'Bentuk V';
+
+  @override
+  String get moveToNewWindow => 'Pindahkan ke jendela baru';
+
+  @override
+  String get newWindow => 'Jendela baru';
+
+  @override
+  String get newView => 'Tampilan baru gambar ini';
 }

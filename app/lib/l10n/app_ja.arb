@@ -616,5 +616,8 @@
   "sheetSection": "断面形状",
   "sheetSectionRound": "丸形",
   "sheetSectionFlat": "平底",
-  "sheetSectionV": "V 字形"
+  "sheetSectionV": "V 字形",
+  "moveToNewWindow": "新しいウィンドウに移動",
+  "newWindow": "新しいウィンドウ",
+  "newView": "この図面の新しいビュー"
 }

@@ -2238,4 +2238,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetSectionV => 'En V';
+
+  @override
+  String get moveToNewWindow => 'Déplacer vers une nouvelle fenêtre';
+
+  @override
+  String get newWindow => 'Nouvelle fenêtre';
+
+  @override
+  String get newView => 'Nouvelle vue de ce dessin';
 }

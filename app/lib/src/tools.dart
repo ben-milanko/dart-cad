@@ -257,6 +257,7 @@ final _all = <AppTool>[
 
   // Layouts.
   AppTool('_newLayout', CadGlyph.newLayout, label: (l) => l.toolNewLayout),
+  AppTool('NEWVIEW', CadGlyph.newView, label: (l) => l.newView),
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
   const AppTool('VPCLIP', CadGlyph.clipViewport),
   AppTool(
