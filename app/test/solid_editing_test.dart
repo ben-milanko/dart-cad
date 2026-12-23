@@ -230,7 +230,7 @@ void main() {
     await t.tap(find.text('Whole length'));
     await settle(t);
     await _enter(t, 'Length', '12');
-    expect(first().threads.single.last.z, closeTo(18, 1e-9));
+    expect(first().threads.single.lines.single.last.z, closeTo(18, 1e-9));
     // Another thread that doesn't fit is refused.
     await _enter(t, 'Diameter', '30');
     expect(find.textContaining('does not fit a bar'), findsOne);

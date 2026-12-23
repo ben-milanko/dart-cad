@@ -170,7 +170,7 @@ class FlatPattern {
     CadLayer(bendUpLayer, color: CadIndexColor(3), linetype: 'DASHED'),
     CadLayer(bendDownLayer, color: CadIndexColor(1), linetype: 'DASHED'),
     CadLayer(formLayer, color: CadIndexColor(5)),
-    CadLayer(threadLayer, color: CadIndexColor(8)),
+    CadLayer(threadLayer, lineweight: 18),
   ];
 
   /// The linetype of the bend layers, with dashes 6 mm long in a drawing

@@ -851,7 +851,7 @@ class SolidModel extends ChangeNotifier with NamedSizes {
         ],
         lines: [
           if (blend && f.kind == SolidKind.thread)
-            for (final line in f.threads)
+            for (final line in f.threads.expand((t) => t.lines))
               [for (final p in line) around.movePoint(p)],
           if (built != null)
             for (final e in built.edges)
