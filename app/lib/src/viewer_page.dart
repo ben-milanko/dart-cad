@@ -1107,6 +1107,7 @@ class _ViewerPageState extends State<ViewerPage>
         'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
         'THREAD': () => _blendEdges(SolidKind.thread),
         for (final n in ['PRESSPULL', 'PULL']) n: _pull,
+        for (final n in ['SHELL', 'HOLLOW']) n: _hollow,
         for (final n in ['3DCLIP', 'DVIEW', 'SECTIONPLANE']) n: _cutView,
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
@@ -2100,7 +2101,21 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// Pulls or pushes a face of a solid: the one that is picked where solids
   /// are changed, which goes on afterwards.
-  void _pull() {
+  void _pull() =>
+      _onFace((c, held, then) => PressPullCommand(c, face: held, then: then));
+
+  /// Hollows a solid out, likewise.
+  void _hollow() =>
+      _onFace((c, held, then) => ShellCommand(c, face: held, then: then));
+
+  void _onFace(
+    CadCommand Function(
+      CadViewController,
+      PartFace? held,
+      void Function(CadInsert)? then,
+    )
+    make,
+  ) {
     final c = _controller!;
     final editing = _solidEditing;
     final held = editing?.pickedFace;
@@ -2108,11 +2123,7 @@ class _ViewerPageState extends State<ViewerPage>
     _editing?.close();
     _turnForPart(c);
     c.startCommand(
-      PressPullCommand(
-        c,
-        face: held,
-        then: held == null ? null : (part) => _goOnWith([part]),
-      ),
+      make(c, held, held == null ? null : (part) => _goOnWith([part])),
     );
     _focusCanvas();
   }
@@ -2887,6 +2898,7 @@ class _ViewerPageState extends State<ViewerPage>
           properties: SolidEditingPanel(
             editing: _solidEditing!,
             onPull: () => c.runCommand('PRESSPULL'),
+            onShell: () => c.runCommand('SHELL'),
             otherwise: PropertiesPanel(
               controller: c,
               fonts: _shared.systemFonts,

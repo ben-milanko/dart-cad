@@ -490,6 +490,7 @@ final _all = <AppTool>[
   const AppTool('HELIX', CadGlyph.helix),
   const AppTool('LOFT', CadGlyph.loft),
   const AppTool('PRESSPULL', CadGlyph.pressPull, alias: 'PULL'),
+  const AppTool('SHELL', CadGlyph.shell, alias: 'HOLLOW'),
   AppTool('UNION', CadGlyph.union, alias: 'UNI', label: (l) => l.solidUnion),
   AppTool(
     'SUBTRACT',
