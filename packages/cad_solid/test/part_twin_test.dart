@@ -71,6 +71,16 @@ void main() {
     expect(PartTwin.scaled(sheet, 2), isNull);
   });
 
+  test('an insert that is hardly turned is not turned', () {
+    const x = CadVec3(1, -1e-16), y = CadVec3(1e-16, 1);
+    final e = insertAt(
+      const CadEntityProps(),
+      'A',
+      const Frame3(CadVec3.zero, x, y, CadVec3.unitZ),
+    );
+    expect(e.rotation, 0);
+  });
+
   test('a view has no other hand', () {
     final view = PartSource(
       id: 'v',
