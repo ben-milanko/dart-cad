@@ -11,6 +11,7 @@ import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 
 import 'assembly_model.dart';
 import 'command_line.dart';
+import 'part_editing.dart';
 import 'parts.dart';
 import 'sheet_metal_model.dart';
 import 'solid_model.dart';
@@ -100,6 +101,9 @@ class DocumentTab with DocumentTabEntry {
   /// For putting parts together, while the panel for that is open.
   AssemblyModel? assembly;
 
+  /// For changing a part in the 3D view, once that has been wanted.
+  PartEditing? editing;
+
   final commandLine = GlobalKey<CommandLineState>();
 
   /// What the tab showed when it was last left.
@@ -136,6 +140,7 @@ class DocumentTab with DocumentTabEntry {
   void dispose() {
     preview = null;
     assembly?.dispose();
+    editing?.dispose();
     lastScene?.dispose();
     controller?.dispose();
     pdf?.viewer.dispose();
