@@ -59,10 +59,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Ce dessin contient des modifications non enregistrées.';
-
-  @override
   String get discard => 'Ignorer';
 
   @override
@@ -213,9 +209,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get layersTab => 'Calques';
-
-  @override
-  String get closeDrawing => 'Fermer le dessin';
 
   @override
   String get zoomOut => 'Zoom arrière (−)';
@@ -1751,4 +1744,78 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Sélectionnez d\'abord une fenêtre.';
+
+  @override
+  String get closeTab => 'Fermer l\'onglet';
+
+  @override
+  String get closeOtherTabs => 'Fermer les autres';
+
+  @override
+  String get closeTabsToRight => 'Fermer les onglets à droite';
+
+  @override
+  String get closeAllTabs => 'Tout fermer';
+
+  @override
+  String get sortTabsByName => 'Trier les onglets par nom';
+
+  @override
+  String get viewAllTabs => 'Afficher tous les onglets';
+
+  @override
+  String get openTabs => 'Onglets ouverts';
+
+  @override
+  String get tabs => 'Onglets';
+
+  @override
+  String get selectTabs => 'Sélectionner des onglets';
+
+  @override
+  String get searchTabs => 'Rechercher des onglets';
+
+  @override
+  String get clearTabSearch => 'Effacer la recherche';
+
+  @override
+  String get noMatchingTabs => 'Aucun onglet correspondant';
+
+  @override
+  String get closeSelectedTabs => 'Fermer la sélection';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ouvert(s)';
+  }
+
+  @override
+  String get saveCopies => 'Enregistrer des copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString documents comportent des modifications non enregistrées.',
+      one: 'Un document comporte des modifications non enregistrées.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Afficher dans le dossier';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Impossible d’afficher le fichier dans son dossier.';
 }
