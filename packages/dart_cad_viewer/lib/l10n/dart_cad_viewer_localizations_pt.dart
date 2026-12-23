@@ -2982,4 +2982,32 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Os sólidos são unidos a uma peça de chapa de cada vez. As outras peças ficaram de fora.';
+
+  @override
+  String get commandPull => 'Empurrar e puxar';
+
+  @override
+  String get helpPull =>
+      'Puxar uma face plana de um sólido para fora ou empurrá-la para dentro';
+
+  @override
+  String get promptPullFace => 'Selecione uma face plana de um sólido';
+
+  @override
+  String get promptPullDistance =>
+      'Indique quanto puxar a face, abaixo de zero para a empurrar';
+
+  @override
+  String get notePullFlat => 'Só é possível puxar faces planas de sólidos.';
+
+  @override
+  String get notePullSheet =>
+      'Não é possível puxar as faces de peças de chapa. Altere antes o comprimento das abas.';
+
+  @override
+  String get notePullLinked =>
+      'Essa peça pertence a outro arquivo. Altere-a lá.';
+
+  @override
+  String get notePullNone => 'Não há nenhum sólido nesse ponto.';
 }

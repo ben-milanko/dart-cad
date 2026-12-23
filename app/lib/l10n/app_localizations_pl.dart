@@ -2724,4 +2724,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get threadNone => 'Brak';
+
+  @override
+  String get solidPulled => 'Wyciągnięta ściana';
+
+  @override
+  String get solidPushed => 'Wciśnięta ściana';
 }

@@ -2966,4 +2966,33 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen.';
+
+  @override
+  String get commandPull => 'Drücken und Ziehen';
+
+  @override
+  String get helpPull =>
+      'Eine ebene Fläche eines Körpers herausziehen oder hineindrücken';
+
+  @override
+  String get promptPullFace => 'Ebene Fläche eines Körpers wählen';
+
+  @override
+  String get promptPullDistance =>
+      'Angeben, wie weit die Fläche herausgezogen wird, unter null zum Hineindrücken';
+
+  @override
+  String get notePullFlat =>
+      'Nur ebene Flächen von Körpern können gezogen werden.';
+
+  @override
+  String get notePullSheet =>
+      'Flächen von Blechteilen können nicht gezogen werden. Ändern Sie stattdessen die Längen der Laschen.';
+
+  @override
+  String get notePullLinked =>
+      'Dieses Teil gehört zu einer anderen Datei. Ändern Sie es dort.';
+
+  @override
+  String get notePullNone => 'An diesem Punkt ist kein Körper.';
 }

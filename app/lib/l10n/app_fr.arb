@@ -758,5 +758,7 @@
   "threadRemove": "Supprimer le filetage",
   "sheetBody": "Solide joint {number}",
   "threadNone": "Aucun",
-  "devTools": "Outils de développement"
+  "devTools": "Outils de développement",
+  "solidPulled": "Face tirée",
+  "solidPushed": "Face poussée"
 }

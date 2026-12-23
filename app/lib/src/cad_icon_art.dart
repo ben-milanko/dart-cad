@@ -1087,6 +1087,12 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([17, 29, 13, 9])
         ..line([17, 29, 19, 9])
         ..oval(16, 7, 7, 3, _ink, IconInk.top);
+    case CadGlyph.pressPull:
+      // A block whose top goes up, or down.
+      p
+        ..cube(12, 21, 9, 7, top: IconInk.top)
+        ..arrow(26, 15, 26, 3, _orange)
+        ..arrow(26, 17, 26, 29, _orange);
     case CadGlyph.union:
       p.path(
         (q) => _two(q, (a, b) => .combine(.union, a, b)),

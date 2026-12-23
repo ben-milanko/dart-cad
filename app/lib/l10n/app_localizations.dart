@@ -4687,6 +4687,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get threadNone;
+
+  /// Step in the history of a solid: a flat face of it that was pulled out.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulled face'**
+  String get solidPulled;
+
+  /// Step in the history of a solid: a flat face of it that was pushed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Pushed face'**
+  String get solidPushed;
 }
 
 class _AppLocalizationsDelegate

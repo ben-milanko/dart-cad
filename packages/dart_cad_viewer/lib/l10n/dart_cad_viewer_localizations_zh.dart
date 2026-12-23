@@ -2800,6 +2800,30 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetJoinAlone => '实体一次只能与一个钣金件合并。其他零件已忽略。';
+
+  @override
+  String get commandPull => '推拉';
+
+  @override
+  String get helpPull => '将实体的平面拉出或推入';
+
+  @override
+  String get promptPullFace => '选择实体的一个平面';
+
+  @override
+  String get promptPullDistance => '指定拉出的距离,小于零则推入';
+
+  @override
+  String get notePullFlat => '只能推拉实体的平面。';
+
+  @override
+  String get notePullSheet => '钣金件的面不能推拉。请改为修改其折边的长度。';
+
+  @override
+  String get notePullLinked => '该零件属于另一个文件。请在那里修改。';
+
+  @override
+  String get notePullNone => '该点处没有实体。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5594,4 +5618,28 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetJoinAlone => '實體一次只能與一個鈑金件合併。其他零件已略過。';
+
+  @override
+  String get commandPull => '推拉';
+
+  @override
+  String get helpPull => '將實體的平面拉出或推入';
+
+  @override
+  String get promptPullFace => '選擇實體的一個平面';
+
+  @override
+  String get promptPullDistance => '指定拉出的距離,小於零則推入';
+
+  @override
+  String get notePullFlat => '只能推拉實體的平面。';
+
+  @override
+  String get notePullSheet => '鈑金件的面不能推拉。請改為修改其凸緣的長度。';
+
+  @override
+  String get notePullLinked => '該零件屬於另一個檔案。請在那裡修改。';
+
+  @override
+  String get notePullNone => '該點處沒有實體。';
 }

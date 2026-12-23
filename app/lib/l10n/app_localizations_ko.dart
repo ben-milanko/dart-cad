@@ -2635,4 +2635,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get threadNone => '없음';
+
+  @override
+  String get solidPulled => '당긴 면';
+
+  @override
+  String get solidPushed => '민 면';
 }

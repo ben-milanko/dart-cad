@@ -2916,4 +2916,30 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Mỗi lần chỉ ghép khối đặc vào một chi tiết kim loại tấm. Các chi tiết khác đã được bỏ qua.';
+
+  @override
+  String get commandPull => 'Đẩy và kéo';
+
+  @override
+  String get helpPull => 'Kéo một mặt phẳng của khối đặc ra hoặc đẩy vào';
+
+  @override
+  String get promptPullFace => 'Chọn một mặt phẳng của khối đặc';
+
+  @override
+  String get promptPullDistance =>
+      'Chỉ định khoảng kéo mặt ra, nhỏ hơn 0 để đẩy vào';
+
+  @override
+  String get notePullFlat => 'Chỉ có thể kéo các mặt phẳng của khối đặc.';
+
+  @override
+  String get notePullSheet =>
+      'Không thể kéo mặt của chi tiết kim loại tấm. Hãy thay đổi chiều dài các mép gập.';
+
+  @override
+  String get notePullLinked => 'Chi tiết đó thuộc tệp khác. Hãy thay đổi ở đó.';
+
+  @override
+  String get notePullNone => 'Không có khối đặc nào tại điểm đó.';
 }

@@ -2933,4 +2933,31 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Тела соединяются только с одной листовой деталью за раз. Остальные детали пропущены.';
+
+  @override
+  String get commandPull => 'Вытягивание и вдавливание';
+
+  @override
+  String get helpPull => 'Вытянуть плоскую грань тела наружу или вдавить её';
+
+  @override
+  String get promptPullFace => 'Выберите плоскую грань тела';
+
+  @override
+  String get promptPullDistance =>
+      'Укажите, насколько вытянуть грань; меньше нуля — вдавить';
+
+  @override
+  String get notePullFlat => 'Вытягивать можно только плоские грани тел.';
+
+  @override
+  String get notePullSheet =>
+      'Грани листовых деталей нельзя вытягивать. Измените длину фланцев.';
+
+  @override
+  String get notePullLinked =>
+      'Эта деталь находится в другом файле. Измените её там.';
+
+  @override
+  String get notePullNone => 'В этой точке нет тела.';
 }

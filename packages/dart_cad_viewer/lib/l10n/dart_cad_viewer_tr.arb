@@ -838,5 +838,13 @@
   "keywordReload": "Yeniden yükle",
   "keywordDetach": "Ayır",
   "keywordBind": "Bağla",
-  "noteSheetJoinAlone": "Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı."
+  "noteSheetJoinAlone": "Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı.",
+  "commandPull": "İtme ve çekme",
+  "helpPull": "Bir katının düz yüzünü dışarı çeker veya içeri iter",
+  "promptPullFace": "Bir katının düz yüzünü seçin",
+  "promptPullDistance": "Yüzün ne kadar dışarı çekileceğini belirtin; içeri itmek için sıfırın altında",
+  "notePullFlat": "Yalnızca katıların düz yüzleri çekilebilir.",
+  "notePullSheet": "Sac parçaların yüzleri çekilemez. Bunun yerine kenar uzunluklarını değiştirin.",
+  "notePullLinked": "Bu parça başka bir dosyaya ait. Orada değiştirin.",
+  "notePullNone": "Bu noktada katı yok."
 }

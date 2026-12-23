@@ -19,6 +19,12 @@ sealed class PlacedDesign {
   final Frame3 _place;
   final double _scale;
 
+  /// Where [p] of the part is in the space that the insert is in.
+  CadVec3 toSpace(CadVec3 p) => _place.movePoint(p * _scale);
+
+  /// Where [p] of that space is in the part.
+  CadVec3 fromSpace(CadVec3 p) => _place.local(p) * (1 / _scale);
+
   /// What [insert] shows in [d], or null when that isn't a sheet metal part
   /// or one made of solids, or is one that it mirrors, stretches, repeats or
   /// clips.
@@ -67,7 +73,7 @@ sealed class PlacedDesign {
 
 /// The solids of a part where an insert puts them.
 class PlacedSolids extends PlacedDesign {
-  const PlacedSolids._(
+  PlacedSolids._(
     super.insert,
     super.source,
     super._place,
@@ -77,6 +83,12 @@ class PlacedSolids extends PlacedDesign {
 
   /// In the part's own coordinates.
   final List<SolidFeature> solids;
+
+  /// The same as they are shown, one perhaps rolled back.
+  late final List<SolidFeature> shown = PartSource.shown(solids, source.rolled);
+
+  /// How much larger they are in the space that the insert is in.
+  double get scale => _scale;
 
   /// [solids] in the own coordinates of [other]. Formulas go when they are
   /// scaled.
@@ -195,7 +207,7 @@ PartSource _withSteps(
   for (final s in added) {
     if (errors[s.id] case final why?) throw SheetMetalException(why);
   }
-  return _remade(
+  return remade(
     old,
     PartSource.sheetHistory(history, units: old.units),
     separate,
@@ -203,17 +215,16 @@ PartSource _withSteps(
 }
 
 /// [made] in the place of [old], or as a part of its own.
-PartSource _remade(PartSource old, PartSource made, bool separate) =>
-    PartSource(
-      id: separate ? made.id : old.id,
-      kind: made.kind,
-      data: made.data,
-      units: old.units,
-      name: old.name,
-      material: old.material,
-      density: old.density,
-      frame: old.frame,
-    );
+PartSource remade(PartSource old, PartSource made, bool separate) => PartSource(
+  id: separate ? made.id : old.id,
+  kind: made.kind,
+  data: made.data,
+  units: old.units,
+  name: old.name,
+  material: old.material,
+  density: old.density,
+  frame: old.frame,
+);
 
 /// The design of the first of [parts] with all of them combined by [kind]:
 /// a union, an intersection, or a subtraction, which cuts [tools] away from
@@ -257,7 +268,7 @@ PartSource combineParts(
     _ => _joined(SolidKind.union, all(parts)),
   };
   final old = first.source;
-  return _remade(
+  return remade(
     old,
     PartSource.solids([whole], units: old.units, parameters: names),
     separate,

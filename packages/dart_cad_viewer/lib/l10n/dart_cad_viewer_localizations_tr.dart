@@ -2917,4 +2917,31 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı.';
+
+  @override
+  String get commandPull => 'İtme ve çekme';
+
+  @override
+  String get helpPull => 'Bir katının düz yüzünü dışarı çeker veya içeri iter';
+
+  @override
+  String get promptPullFace => 'Bir katının düz yüzünü seçin';
+
+  @override
+  String get promptPullDistance =>
+      'Yüzün ne kadar dışarı çekileceğini belirtin; içeri itmek için sıfırın altında';
+
+  @override
+  String get notePullFlat => 'Yalnızca katıların düz yüzleri çekilebilir.';
+
+  @override
+  String get notePullSheet =>
+      'Sac parçaların yüzleri çekilemez. Bunun yerine kenar uzunluklarını değiştirin.';
+
+  @override
+  String get notePullLinked =>
+      'Bu parça başka bir dosyaya ait. Orada değiştirin.';
+
+  @override
+  String get notePullNone => 'Bu noktada katı yok.';
 }

@@ -2707,4 +2707,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get threadNone => 'Keins';
+
+  @override
+  String get solidPulled => 'Herausgezogene Fläche';
+
+  @override
+  String get solidPushed => 'Hineingedrückte Fläche';
 }

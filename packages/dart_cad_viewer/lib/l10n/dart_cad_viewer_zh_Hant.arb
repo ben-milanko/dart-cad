@@ -838,5 +838,13 @@
   "keywordReload": "重新載入",
   "keywordDetach": "拆離",
   "keywordBind": "併入",
-  "noteSheetJoinAlone": "實體一次只能與一個鈑金件合併。其他零件已略過。"
+  "noteSheetJoinAlone": "實體一次只能與一個鈑金件合併。其他零件已略過。",
+  "commandPull": "推拉",
+  "helpPull": "將實體的平面拉出或推入",
+  "promptPullFace": "選擇實體的一個平面",
+  "promptPullDistance": "指定拉出的距離,小於零則推入",
+  "notePullFlat": "只能推拉實體的平面。",
+  "notePullSheet": "鈑金件的面不能推拉。請改為修改其凸緣的長度。",
+  "notePullLinked": "該零件屬於另一個檔案。請在那裡修改。",
+  "notePullNone": "該點處沒有實體。"
 }

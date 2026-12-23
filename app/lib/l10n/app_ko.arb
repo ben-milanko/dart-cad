@@ -758,5 +758,7 @@
   "threadRemove": "나사산 제거",
   "sheetBody": "결합된 솔리드 {number}",
   "threadNone": "없음",
-  "devTools": "개발자 도구"
+  "devTools": "개발자 도구",
+  "solidPulled": "당긴 면",
+  "solidPushed": "민 면"
 }

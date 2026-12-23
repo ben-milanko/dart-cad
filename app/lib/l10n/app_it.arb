@@ -758,5 +758,7 @@
   "threadRemove": "Rimuovi filettatura",
   "sheetBody": "Solido unito {number}",
   "threadNone": "Nessuna",
-  "devTools": "Strumenti per sviluppatori"
+  "devTools": "Strumenti per sviluppatori",
+  "solidPulled": "Faccia tirata",
+  "solidPushed": "Faccia spinta"
 }
