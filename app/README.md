@@ -183,6 +183,11 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   and `REVOLVE` open the page.
 - Click a solid in the view or in the list to change its sizes, position and
   rotation, or to delete it. The panel shows its volume.
+- The list is the solid's history. Right-click a row to name it, to leave it
+  out (Suppress) and put it back, or to roll the solid back to it: what is
+  added then goes in at that place. A step that no longer fits after a change
+  stays in the list with the reason, and is left out of the solid until it
+  fits again.
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
   other CAD programs) or STL (triangles, for 3D printing), in millimetres.
 - With a solid selected, choose Union, Subtraction or Intersection, then click
