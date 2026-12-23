@@ -2605,4 +2605,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'المحيطان هما الجانب الخارجي';
+
+  @override
+  String get linksTitle => 'المراجع الخارجية';
+
+  @override
+  String get linksReload => 'إعادة تحميل الكل';
+
+  @override
+  String get linkOpen => 'فتح الملف';
+
+  @override
+  String get linkFind => 'البحث عن الملف…';
+
+  @override
+  String get linkBind => 'دمج في هذا الرسم';
+
+  @override
+  String get linkChanged => 'تغيّر الملف';
+
+  @override
+  String get linkMissing => 'الملف غير موجود';
+
+  @override
+  String get linkOutside => 'في مجلد لم يُفتح من قبل: استخدم البحث عن الملف';
+
+  @override
+  String get linkUnreadable => 'تتعذر قراءة الملف';
+
+  @override
+  String linksChanged(String names) {
+    return 'ملفات تغيّرت: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'أُعيد تحميل: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'ملفات مراجع لم تُحمّل: $names';
+  }
+
+  @override
+  String get linksShow => 'إظهار';
+
+  @override
+  String get linkSelf => 'لا يمكن للرسم أن يعرض نفسه.';
 }

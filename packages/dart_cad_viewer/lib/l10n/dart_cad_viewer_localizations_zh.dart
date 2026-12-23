@@ -2748,6 +2748,45 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => '两个轮廓必须都闭合或都开放。';
+
+  @override
+  String get commandXattach => '附着图形';
+
+  @override
+  String get commandXref => '外部参照';
+
+  @override
+  String get helpXref => '重新加载、拆离或绑定外部参照';
+
+  @override
+  String promptXrefPlace(String name) {
+    return '指定 $name 的位置';
+  }
+
+  @override
+  String get promptXrefName => '输入参照名称';
+
+  @override
+  String promptXrefAction(String name) {
+    return '如何处理 $name？';
+  }
+
+  @override
+  String get noteNoXrefs => '此图形未显示其他文件。';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return '尚未读取 $name 的文件。';
+  }
+
+  @override
+  String get keywordReload => '重新加载';
+
+  @override
+  String get keywordDetach => '拆离';
+
+  @override
+  String get keywordBind => '绑定';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5490,4 +5529,43 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteRuledMixed => '兩個輪廓必須都封閉或都開放。';
+
+  @override
+  String get commandXattach => '貼附圖面';
+
+  @override
+  String get commandXref => '外部參考';
+
+  @override
+  String get helpXref => '重新載入、拆離或併入外部參考';
+
+  @override
+  String promptXrefPlace(String name) {
+    return '指定 $name 的位置';
+  }
+
+  @override
+  String get promptXrefName => '輸入參考名稱';
+
+  @override
+  String promptXrefAction(String name) {
+    return '如何處理 $name？';
+  }
+
+  @override
+  String get noteNoXrefs => '此圖面未顯示其他檔案。';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return '尚未讀取 $name 的檔案。';
+  }
+
+  @override
+  String get keywordReload => '重新載入';
+
+  @override
+  String get keywordDetach => '拆離';
+
+  @override
+  String get keywordBind => '併入';
 }

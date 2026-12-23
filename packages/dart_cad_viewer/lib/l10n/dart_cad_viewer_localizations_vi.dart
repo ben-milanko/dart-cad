@@ -2863,4 +2863,43 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => 'Cả hai đường bao phải cùng kín hoặc cùng hở.';
+
+  @override
+  String get commandXattach => 'Đính kèm bản vẽ';
+
+  @override
+  String get commandXref => 'Tham chiếu ngoài';
+
+  @override
+  String get helpXref => 'Tải lại, tháo hoặc nhập tham chiếu ngoài';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Chỉ định vị trí của $name';
+  }
+
+  @override
+  String get promptXrefName => 'Nhập tên tham chiếu';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Làm gì với $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Bản vẽ này không hiển thị tệp nào khác.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'Chưa đọc tệp của $name.';
+  }
+
+  @override
+  String get keywordReload => 'Tải lại';
+
+  @override
+  String get keywordDetach => 'Tháo';
+
+  @override
+  String get keywordBind => 'Nhập';
 }

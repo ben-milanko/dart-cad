@@ -2912,4 +2912,44 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Beide omtrekken moeten gesloten zijn, of beide open.';
+
+  @override
+  String get commandXattach => 'Tekening koppelen';
+
+  @override
+  String get commandXref => 'Externe referentie';
+
+  @override
+  String get helpXref =>
+      'Een externe referentie herladen, ontkoppelen of inbinden';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Geef aan waar $name komt';
+  }
+
+  @override
+  String get promptXrefName => 'Voer de naam van de referentie in';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Wat moet er met $name gebeuren?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Deze tekening toont geen andere bestanden.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'Het bestand van $name is niet gelezen.';
+  }
+
+  @override
+  String get keywordReload => 'Herladen';
+
+  @override
+  String get keywordDetach => 'Ontkoppelen';
+
+  @override
+  String get keywordBind => 'Inbinden';
 }

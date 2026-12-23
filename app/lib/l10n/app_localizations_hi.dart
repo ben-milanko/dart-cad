@@ -2568,4 +2568,53 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'रूपरेखाएँ बाहरी ओर हैं';
+
+  @override
+  String get linksTitle => 'बाहरी संदर्भ';
+
+  @override
+  String get linksReload => 'सभी फिर से लोड करें';
+
+  @override
+  String get linkOpen => 'फ़ाइल खोलें';
+
+  @override
+  String get linkFind => 'फ़ाइल ढूँढें…';
+
+  @override
+  String get linkBind => 'इस ड्रॉइंग में मिलाएँ';
+
+  @override
+  String get linkChanged => 'फ़ाइल बदल गई है';
+
+  @override
+  String get linkMissing => 'फ़ाइल नहीं मिली';
+
+  @override
+  String get linkOutside =>
+      'ऐसे फ़ोल्डर में है जो पहले नहीं खोला गया: फ़ाइल ढूँढें का उपयोग करें';
+
+  @override
+  String get linkUnreadable => 'फ़ाइल पढ़ी नहीं जा सकती';
+
+  @override
+  String linksChanged(String names) {
+    return 'बदली हुई फ़ाइलें: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'फिर से लोड किया गया: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'लोड न हुई संदर्भ फ़ाइलें: $names';
+  }
+
+  @override
+  String get linksShow => 'दिखाएँ';
+
+  @override
+  String get linkSelf => 'ड्रॉइंग स्वयं को नहीं दिखा सकती।';
 }

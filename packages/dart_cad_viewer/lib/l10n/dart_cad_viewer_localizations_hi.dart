@@ -2864,4 +2864,43 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => 'दोनों रूपरेखाएँ बंद हों, या दोनों खुली।';
+
+  @override
+  String get commandXattach => 'ड्रॉइंग जोड़ें';
+
+  @override
+  String get commandXref => 'बाहरी संदर्भ';
+
+  @override
+  String get helpXref => 'बाहरी संदर्भ को फिर से लोड करें, अलग करें या मिलाएँ';
+
+  @override
+  String promptXrefPlace(String name) {
+    return '$name का स्थान निर्दिष्ट करें';
+  }
+
+  @override
+  String get promptXrefName => 'संदर्भ का नाम दर्ज करें';
+
+  @override
+  String promptXrefAction(String name) {
+    return '$name के साथ क्या करना है?';
+  }
+
+  @override
+  String get noteNoXrefs => 'यह ड्रॉइंग कोई दूसरी फ़ाइल नहीं दिखाती।';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return '$name की फ़ाइल पढ़ी नहीं गई है।';
+  }
+
+  @override
+  String get keywordReload => 'फिर से लोड करें';
+
+  @override
+  String get keywordDetach => 'अलग करें';
+
+  @override
+  String get keywordBind => 'मिलाएँ';
 }

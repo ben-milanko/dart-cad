@@ -2810,4 +2810,43 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => 'เส้นรอบรูปทั้งสองต้องปิดทั้งคู่หรือเปิดทั้งคู่';
+
+  @override
+  String get commandXattach => 'แนบแบบวาด';
+
+  @override
+  String get commandXref => 'การอ้างอิงภายนอก';
+
+  @override
+  String get helpXref => 'โหลดใหม่ ถอด หรือรวมการอ้างอิงภายนอก';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'ระบุตำแหน่งของ $name';
+  }
+
+  @override
+  String get promptXrefName => 'ป้อนชื่อการอ้างอิง';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'จะทำอะไรกับ $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'แบบวาดนี้ไม่ได้แสดงไฟล์อื่น';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'ยังไม่ได้อ่านไฟล์ของ $name';
+  }
+
+  @override
+  String get keywordReload => 'โหลดใหม่';
+
+  @override
+  String get keywordDetach => 'ถอด';
+
+  @override
+  String get keywordBind => 'รวม';
 }

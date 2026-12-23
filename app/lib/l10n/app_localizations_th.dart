@@ -2530,4 +2530,52 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'เส้นรอบรูปคือด้านนอก';
+
+  @override
+  String get linksTitle => 'การอ้างอิงภายนอก';
+
+  @override
+  String get linksReload => 'โหลดใหม่ทั้งหมด';
+
+  @override
+  String get linkOpen => 'เปิดไฟล์';
+
+  @override
+  String get linkFind => 'ค้นหาไฟล์…';
+
+  @override
+  String get linkBind => 'รวมเข้ากับแบบวาดนี้';
+
+  @override
+  String get linkChanged => 'ไฟล์เปลี่ยนแปลงแล้ว';
+
+  @override
+  String get linkMissing => 'ไม่พบไฟล์';
+
+  @override
+  String get linkOutside => 'อยู่ในโฟลเดอร์ที่ยังไม่เคยเปิด: ใช้ค้นหาไฟล์';
+
+  @override
+  String get linkUnreadable => 'อ่านไฟล์ไม่ได้';
+
+  @override
+  String linksChanged(String names) {
+    return 'ไฟล์ที่เปลี่ยนแปลง: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'โหลดใหม่แล้ว: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'ไฟล์อ้างอิงที่ไม่ได้โหลด: $names';
+  }
+
+  @override
+  String get linksShow => 'แสดง';
+
+  @override
+  String get linkSelf => 'แบบวาดไม่สามารถแสดงตัวเองได้';
 }

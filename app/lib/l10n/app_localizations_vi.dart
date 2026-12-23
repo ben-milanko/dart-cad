@@ -2545,4 +2545,52 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Đường bao là mặt ngoài';
+
+  @override
+  String get linksTitle => 'Tham chiếu ngoài';
+
+  @override
+  String get linksReload => 'Tải lại tất cả';
+
+  @override
+  String get linkOpen => 'Mở tệp';
+
+  @override
+  String get linkFind => 'Tìm tệp…';
+
+  @override
+  String get linkBind => 'Đưa vào bản vẽ này';
+
+  @override
+  String get linkChanged => 'Tệp đã thay đổi';
+
+  @override
+  String get linkMissing => 'Không tìm thấy tệp';
+
+  @override
+  String get linkOutside => 'Trong thư mục chưa từng mở: hãy dùng Tìm tệp';
+
+  @override
+  String get linkUnreadable => 'Không đọc được tệp';
+
+  @override
+  String linksChanged(String names) {
+    return 'Tệp đã thay đổi: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Đã tải lại: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Tệp tham chiếu chưa tải: $names';
+  }
+
+  @override
+  String get linksShow => 'Hiện';
+
+  @override
+  String get linkSelf => 'Bản vẽ không thể hiển thị chính nó.';
 }

@@ -824,5 +824,16 @@
   "promptRuledThickness": "Tentukan ketebalan pelat <{distance}>",
   "promptRuledRadius": "Tentukan radius tekukan dalam <{distance}>",
   "noteRuledOutline": "Pilih lingkaran, busur, atau polyline tanpa kurva bebas.",
-  "noteRuledMixed": "Kedua garis tepi harus sama-sama tertutup atau sama-sama terbuka."
+  "noteRuledMixed": "Kedua garis tepi harus sama-sama tertutup atau sama-sama terbuka.",
+  "commandXattach": "Lampirkan gambar",
+  "commandXref": "Referensi eksternal",
+  "helpXref": "Muat ulang, lepaskan, atau satukan referensi eksternal",
+  "promptXrefPlace": "Tentukan letak {name}",
+  "promptXrefName": "Masukkan nama referensi",
+  "promptXrefAction": "Apa yang dilakukan dengan {name}?",
+  "noteNoXrefs": "Gambar ini tidak menampilkan file lain.",
+  "noteXrefNotRead": "File {name} belum dibaca.",
+  "keywordReload": "Muat ulang",
+  "keywordDetach": "Lepaskan",
+  "keywordBind": "Satukan"
 }

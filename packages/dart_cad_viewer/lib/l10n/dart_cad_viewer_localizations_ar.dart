@@ -2836,4 +2836,43 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'يجب أن يكون المحيطان مغلقين معًا أو مفتوحين معًا.';
+
+  @override
+  String get commandXattach => 'إرفاق رسم';
+
+  @override
+  String get commandXref => 'مرجع خارجي';
+
+  @override
+  String get helpXref => 'إعادة تحميل مرجع خارجي أو فصله أو دمجه';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'حدد موضع $name';
+  }
+
+  @override
+  String get promptXrefName => 'أدخل اسم المرجع';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'ماذا تريد أن تفعل بـ $name؟';
+  }
+
+  @override
+  String get noteNoXrefs => 'لا يعرض هذا الرسم ملفات أخرى.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'لم يُقرأ ملف $name.';
+  }
+
+  @override
+  String get keywordReload => 'إعادة التحميل';
+
+  @override
+  String get keywordDetach => 'فصل';
+
+  @override
+  String get keywordBind => 'دمج';
 }

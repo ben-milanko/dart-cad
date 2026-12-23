@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Non utilisé dans le dessin} one{Placé {count} fois dans le dessin} other{Placé {count} fois dans le dessin}}",
   "sheetShellStep": "Angle par pli dans les arcs (°)",
   "sheetShellSeam": "Orientation du joint (°)",
-  "sheetShellOutside": "Les contours sont le côté extérieur"
+  "sheetShellOutside": "Les contours sont le côté extérieur",
+  "linksTitle": "Références externes",
+  "linksReload": "Tout recharger",
+  "linkOpen": "Ouvrir le fichier",
+  "linkFind": "Rechercher le fichier…",
+  "linkBind": "Intégrer à ce dessin",
+  "linkChanged": "Le fichier a changé",
+  "linkMissing": "Fichier introuvable",
+  "linkOutside": "Dans un dossier jamais ouvert : utilisez Rechercher le fichier",
+  "linkUnreadable": "Fichier illisible",
+  "linksChanged": "Fichiers modifiés : {names}",
+  "linksReloaded": "Rechargé : {names}",
+  "linksNotFound": "Fichiers référencés non chargés : {names}",
+  "linksShow": "Afficher",
+  "linkSelf": "Un dessin ne peut pas s’afficher lui-même."
 }

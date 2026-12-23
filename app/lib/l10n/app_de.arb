@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{In der Zeichnung nicht verwendet} one{Einmal in der Zeichnung platziert} other{{count}-mal in der Zeichnung platziert}}",
   "sheetShellStep": "Winkel je Biegung in Bögen (°)",
   "sheetShellSeam": "Naht zeigt nach (°)",
-  "sheetShellOutside": "Konturen sind die Außenseite"
+  "sheetShellOutside": "Konturen sind die Außenseite",
+  "linksTitle": "Externe Referenzen",
+  "linksReload": "Alle neu laden",
+  "linkOpen": "Datei öffnen",
+  "linkFind": "Datei suchen…",
+  "linkBind": "In diese Zeichnung übernehmen",
+  "linkChanged": "Datei hat sich geändert",
+  "linkMissing": "Datei nicht gefunden",
+  "linkOutside": "In einem noch nicht geöffneten Ordner: „Datei suchen“ verwenden",
+  "linkUnreadable": "Datei ist nicht lesbar",
+  "linksChanged": "Geänderte Dateien: {names}",
+  "linksReloaded": "Neu geladen: {names}",
+  "linksNotFound": "Referenzierte Dateien nicht geladen: {names}",
+  "linksShow": "Anzeigen",
+  "linkSelf": "Eine Zeichnung kann sich nicht selbst zeigen."
 }

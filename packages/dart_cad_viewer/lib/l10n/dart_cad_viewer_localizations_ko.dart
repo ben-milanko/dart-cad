@@ -2755,4 +2755,43 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => '두 윤곽이 모두 닫혀 있거나 모두 열려 있어야 합니다.';
+
+  @override
+  String get commandXattach => '도면 부착';
+
+  @override
+  String get commandXref => '외부 참조';
+
+  @override
+  String get helpXref => '외부 참조 다시 로드, 분리 또는 결합';
+
+  @override
+  String promptXrefPlace(String name) {
+    return '$name의 위치 지정';
+  }
+
+  @override
+  String get promptXrefName => '참조 이름 입력';
+
+  @override
+  String promptXrefAction(String name) {
+    return '$name을(를) 어떻게 할까요?';
+  }
+
+  @override
+  String get noteNoXrefs => '이 도면에는 다른 파일이 표시되지 않습니다.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return '$name 파일을 읽지 않았습니다.';
+  }
+
+  @override
+  String get keywordReload => '다시 로드';
+
+  @override
+  String get keywordDetach => '분리';
+
+  @override
+  String get keywordBind => '결합';
 }

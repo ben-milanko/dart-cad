@@ -824,5 +824,16 @@
   "promptRuledThickness": "Spécifiez l’épaisseur de la tôle <{distance}>",
   "promptRuledRadius": "Spécifiez le rayon de pliage intérieur <{distance}>",
   "noteRuledOutline": "Choisissez un cercle, un arc ou une polyligne sans courbes libres.",
-  "noteRuledMixed": "Les deux contours doivent être fermés, ou les deux ouverts."
+  "noteRuledMixed": "Les deux contours doivent être fermés, ou les deux ouverts.",
+  "commandXattach": "Attacher un dessin",
+  "commandXref": "Référence externe",
+  "helpXref": "Recharger, détacher ou lier une référence externe",
+  "promptXrefPlace": "Spécifiez l’emplacement de {name}",
+  "promptXrefName": "Entrez le nom de la référence",
+  "promptXrefAction": "Que faire de {name} ?",
+  "noteNoXrefs": "Ce dessin n’affiche aucun autre fichier.",
+  "noteXrefNotRead": "Le fichier de {name} n’a pas été lu.",
+  "keywordReload": "Recharger",
+  "keywordDetach": "Détacher",
+  "keywordBind": "Lier"
 }

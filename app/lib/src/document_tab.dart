@@ -11,6 +11,7 @@ import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 
 import 'assembly_model.dart';
 import 'command_line.dart';
+import 'drawing_links.dart';
 import 'part_editing.dart';
 import 'part_sketch.dart';
 import 'parts.dart';
@@ -53,6 +54,9 @@ class OpenFile {
   /// Files of pictures imported from PDFs, by lower-case name, which have to
   /// be saved with the drawing.
   final newImages = <String>{};
+
+  /// The files its drawing references, once it has been looked at.
+  DrawingLinks? links;
 
   /// The tabs that show it, in any window.
   final views = <DocumentTab>[];
@@ -203,6 +207,10 @@ class DocumentTab with DocumentTabEntry {
       return;
     }
     file.views.remove(this);
+    if (file.views.isEmpty) {
+      file.links?.dispose();
+      file.links = null;
+    }
     preview = null;
     assembly?.dispose();
     editing?.dispose();
