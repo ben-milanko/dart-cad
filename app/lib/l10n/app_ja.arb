@@ -471,5 +471,12 @@
   "lasercutFile": "レーザー切断ファイル",
   "lasercutQuantity": "数量",
   "lasercutLeftOut": "{count, plural, other{{count} 個のソリッドは 1 枚の板を曲げたものではないため除外されます。}}",
-  "lasercutNone": "ここには切断する板金部品がありません。部品を選択するか、3D 部品がある図面を開いてください。"
+  "lasercutNone": "ここには切断する板金部品がありません。部品を選択するか、3D 部品がある図面を開いてください。",
+  "visualStyle": "表示スタイル",
+  "styleRealistic": "リアリスティック",
+  "styleConceptual": "コンセプト",
+  "styleShadesOfGray": "グレーシェード",
+  "styleXRay": "X 線",
+  "styleSketchy": "スケッチ",
+  "styleNeedsViewport": "先にビューポートを選択してください。"
 }

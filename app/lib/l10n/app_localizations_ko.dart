@@ -1680,4 +1680,25 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get lasercutNone =>
       '여기에는 절단할 판금 부품이 없습니다. 부품을 선택하거나 3D 부품이 있는 도면을 여세요.';
+
+  @override
+  String get visualStyle => '비주얼 스타일';
+
+  @override
+  String get styleRealistic => '사실적';
+
+  @override
+  String get styleConceptual => '개념';
+
+  @override
+  String get styleShadesOfGray => '회색 음영';
+
+  @override
+  String get styleXRay => 'X-레이';
+
+  @override
+  String get styleSketchy => '스케치';
+
+  @override
+  String get styleNeedsViewport => '먼저 뷰포트를 선택하세요.';
 }

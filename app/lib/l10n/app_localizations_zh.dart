@@ -1674,6 +1674,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lasercutNone => '这里没有可切割的钣金零件。请选择一个零件，或打开包含三维零件的图纸。';
+
+  @override
+  String get visualStyle => '视觉样式';
+
+  @override
+  String get styleRealistic => '真实';
+
+  @override
+  String get styleConceptual => '概念';
+
+  @override
+  String get styleShadesOfGray => '灰度';
+
+  @override
+  String get styleXRay => 'X 射线';
+
+  @override
+  String get styleSketchy => '勾画';
+
+  @override
+  String get styleNeedsViewport => '请先选择一个视口。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3342,4 +3363,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get lasercutNone => '這裡沒有可切割的鈑金零件。請選取一個零件，或開啟包含 3D 零件的圖面。';
+
+  @override
+  String get visualStyle => '視覺型式';
+
+  @override
+  String get styleRealistic => '擬真';
+
+  @override
+  String get styleConceptual => '概念';
+
+  @override
+  String get styleShadesOfGray => '灰階';
+
+  @override
+  String get styleXRay => 'X 射線';
+
+  @override
+  String get styleSketchy => '手繪';
+
+  @override
+  String get styleNeedsViewport => '請先選取一個視埠。';
 }

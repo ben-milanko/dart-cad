@@ -471,5 +471,12 @@
   "lasercutFile": "Lazer kesim dosyası",
   "lasercutQuantity": "Adet",
   "lasercutLeftOut": "{count, plural, =1{1 katı dışarıda bırakıldı: tek bir sacdan bükülmemiş.} other{{count} katı dışarıda bırakıldı: tek bir sacdan bükülmemişler.}}",
-  "lasercutNone": "Burada kesilecek sac metal parça yok. Bir parça seçin veya 3D parçanın bulunduğu çizimi açın."
+  "lasercutNone": "Burada kesilecek sac metal parça yok. Bir parça seçin veya 3D parçanın bulunduğu çizimi açın.",
+  "visualStyle": "Görsel stil",
+  "styleRealistic": "Gerçekçi",
+  "styleConceptual": "Kavramsal",
+  "styleShadesOfGray": "Gri tonları",
+  "styleXRay": "X-ışını",
+  "styleSketchy": "Eskiz",
+  "styleNeedsViewport": "Önce bir görünüm penceresi seçin."
 }

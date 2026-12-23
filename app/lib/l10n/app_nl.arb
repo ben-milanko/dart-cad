@@ -471,5 +471,12 @@
   "lasercutFile": "Lasersnijbestand",
   "lasercutQuantity": "Aantal",
   "lasercutLeftOut": "{count, plural, =1{1 solid is weggelaten: die is niet uit één plaat gebogen.} other{{count} solids zijn weggelaten: die zijn niet uit één plaat gebogen.}}",
-  "lasercutNone": "Er is hier geen plaatwerkonderdeel om te snijden. Selecteer er een of ga naar de tekening met het 3D-onderdeel."
+  "lasercutNone": "Er is hier geen plaatwerkonderdeel om te snijden. Selecteer er een of ga naar de tekening met het 3D-onderdeel.",
+  "visualStyle": "Visuele stijl",
+  "styleRealistic": "Realistisch",
+  "styleConceptual": "Conceptueel",
+  "styleShadesOfGray": "Grijstinten",
+  "styleXRay": "Röntgen",
+  "styleSketchy": "Schetsmatig",
+  "styleNeedsViewport": "Selecteer eerst een viewport."
 }

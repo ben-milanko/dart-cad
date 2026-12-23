@@ -1700,4 +1700,25 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Không có chi tiết kim loại tấm nào để cắt ở đây. Hãy chọn một chi tiết hoặc mở bản vẽ có chi tiết 3D.';
+
+  @override
+  String get visualStyle => 'Kiểu hiển thị';
+
+  @override
+  String get styleRealistic => 'Chân thực';
+
+  @override
+  String get styleConceptual => 'Khái niệm';
+
+  @override
+  String get styleShadesOfGray => 'Sắc xám';
+
+  @override
+  String get styleXRay => 'Tia X';
+
+  @override
+  String get styleSketchy => 'Phác thảo';
+
+  @override
+  String get styleNeedsViewport => 'Hãy chọn một khung nhìn trước.';
 }

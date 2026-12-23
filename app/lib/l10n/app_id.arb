@@ -471,5 +471,12 @@
   "lasercutFile": "File potong laser",
   "lasercutQuantity": "Jumlah",
   "lasercutLeftOut": "{count, plural, other{{count} benda padat dilewati: tidak ditekuk dari satu pelat.}}",
-  "lasercutNone": "Tidak ada komponen pelat logam untuk dipotong di sini. Pilih salah satu, atau buka gambar yang berisi komponen 3D."
+  "lasercutNone": "Tidak ada komponen pelat logam untuk dipotong di sini. Pilih salah satu, atau buka gambar yang berisi komponen 3D.",
+  "visualStyle": "Gaya visual",
+  "styleRealistic": "Realistis",
+  "styleConceptual": "Konseptual",
+  "styleShadesOfGray": "Nuansa abu-abu",
+  "styleXRay": "Sinar-X",
+  "styleSketchy": "Sketsa",
+  "styleNeedsViewport": "Pilih viewport terlebih dahulu."
 }

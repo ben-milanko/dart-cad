@@ -1709,4 +1709,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Tidak ada komponen pelat logam untuk dipotong di sini. Pilih salah satu, atau buka gambar yang berisi komponen 3D.';
+
+  @override
+  String get visualStyle => 'Gaya visual';
+
+  @override
+  String get styleRealistic => 'Realistis';
+
+  @override
+  String get styleConceptual => 'Konseptual';
+
+  @override
+  String get styleShadesOfGray => 'Nuansa abu-abu';
+
+  @override
+  String get styleXRay => 'Sinar-X';
+
+  @override
+  String get styleSketchy => 'Sketsa';
+
+  @override
+  String get styleNeedsViewport => 'Pilih viewport terlebih dahulu.';
 }

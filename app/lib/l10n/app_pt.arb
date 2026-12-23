@@ -471,5 +471,12 @@
   "lasercutFile": "Arquivo de corte a laser",
   "lasercutQuantity": "Quantidade",
   "lasercutLeftOut": "{count, plural, one{{count} sólido foi deixado de fora: não é dobrado de uma única chapa.} other{{count} sólidos foram deixados de fora: não são dobrados de uma única chapa.}}",
-  "lasercutNone": "Não há aqui nenhuma peça de chapa para cortar. Selecione uma ou abra o desenho que contém a peça 3D."
+  "lasercutNone": "Não há aqui nenhuma peça de chapa para cortar. Selecione uma ou abra o desenho que contém a peça 3D.",
+  "visualStyle": "Estilo visual",
+  "styleRealistic": "Realista",
+  "styleConceptual": "Conceptual",
+  "styleShadesOfGray": "Tons de cinzento",
+  "styleXRay": "Raios X",
+  "styleSketchy": "Esboço",
+  "styleNeedsViewport": "Selecione primeiro uma janela de visualização."
 }

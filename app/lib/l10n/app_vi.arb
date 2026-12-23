@@ -471,5 +471,12 @@
   "lasercutFile": "Tệp cắt laser",
   "lasercutQuantity": "Số lượng",
   "lasercutLeftOut": "{count, plural, other{Bỏ qua {count} khối đặc: không được gập từ một tấm.}}",
-  "lasercutNone": "Không có chi tiết kim loại tấm nào để cắt ở đây. Hãy chọn một chi tiết hoặc mở bản vẽ có chi tiết 3D."
+  "lasercutNone": "Không có chi tiết kim loại tấm nào để cắt ở đây. Hãy chọn một chi tiết hoặc mở bản vẽ có chi tiết 3D.",
+  "visualStyle": "Kiểu hiển thị",
+  "styleRealistic": "Chân thực",
+  "styleConceptual": "Khái niệm",
+  "styleShadesOfGray": "Sắc xám",
+  "styleXRay": "Tia X",
+  "styleSketchy": "Phác thảo",
+  "styleNeedsViewport": "Hãy chọn một khung nhìn trước."
 }

@@ -151,6 +151,29 @@ void main() {
     expect(_rgb(i, 40, 60), -1);
     expect(_rgb(i, 60, 60), 0xFF0000);
 
+    i = draw(CadViewStyle.xRay);
+    // Both plates at once, and the edge below. The nearer one is picked.
+    expect(_rgb(i, 40, 60) >> 16, greaterThan(0x11));
+    expect(_rgb(i, 40, 60) >> 8 & 255, greaterThan(_rgb(i, 40, 60) >> 16));
+    expect(_rgb(i, 60, 60) >> 16, greaterThan(_rgb(i, 40, 60) >> 16));
+    expect(s.items[i.itemAt(40.5, 60.5)!].source, high);
+    expect(s.items[i.itemAt(10.5, 90.5)!].source, low);
+    i = draw(CadViewStyle.shadesOfGray);
+    final gray = _rgb(i, 40, 60);
+    expect(gray & 255, gray >> 16);
+    expect(gray, _rgb(i, 10, 90));
+
+    // Drawn by hand, and the same each time.
+    i = draw(CadViewStyle.sketchy);
+    expect(_rgb(i, 40, 60), 0x112233);
+    int lines(CadSceneImage i) => [
+      for (var y = 0; y < 100; y++)
+        for (var x = 0; x < 100; x++)
+          if (_rgb(i, x, y) != -1 && _rgb(i, x, y) != 0x112233) 1,
+    ].length;
+    expect(lines(i), greaterThan(lines(draw(CadViewStyle.hidden))));
+    expect(draw(CadViewStyle.sketchy).pixels, i.pixels);
+
     final chosen = Uint8List(s.items.length);
     for (final (k, item) in s.items.indexed) {
       if (item.source == low) chosen[k] = 1;

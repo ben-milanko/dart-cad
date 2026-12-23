@@ -192,6 +192,24 @@ void main() {
       }
     });
 
+    test('lets through in X-ray, and has no colour in greys', () {
+      List<CadPrimitive> prims(CadViewStyle style) => _view(
+        [_insert('BOX')],
+        [box],
+        style: style,
+        direction: const CadVec3(-1, -1, 1),
+      );
+      final faces = prims(CadViewStyle.xRay).whereType<CadFill>();
+      expect(faces, isNotEmpty);
+      expect(
+        faces.map((f) => f.opacity),
+        everyElement(inExclusiveRange(0, CadOpacity.opaque)),
+      );
+      final gray = _at(prims(CadViewStyle.shadesOfGray), 50, 55)!;
+      expect(gray, (gray & 255) * 0x010101);
+      expect(prims(CadViewStyle.realistic).whereType<CadSegments>(), isEmpty);
+    });
+
     test('is seen through in a wireframe', () {
       final prims = _view(
         [_insert('BOX')],

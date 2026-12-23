@@ -1730,4 +1730,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Il n\'y a ici aucune pièce de tôlerie à découper. Sélectionnez-en une ou ouvrez le dessin qui contient la pièce 3D.';
+
+  @override
+  String get visualStyle => 'Style visuel';
+
+  @override
+  String get styleRealistic => 'Réaliste';
+
+  @override
+  String get styleConceptual => 'Conceptuel';
+
+  @override
+  String get styleShadesOfGray => 'Niveaux de gris';
+
+  @override
+  String get styleXRay => 'Rayons X';
+
+  @override
+  String get styleSketchy => 'Esquisse';
+
+  @override
+  String get styleNeedsViewport => 'Sélectionnez d\'abord une fenêtre.';
 }

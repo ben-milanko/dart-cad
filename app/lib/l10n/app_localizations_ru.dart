@@ -1743,4 +1743,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get lasercutNone =>
       'Здесь нет детали из листового металла для резки. Выберите деталь или откройте чертёж, в котором есть 3D-деталь.';
+
+  @override
+  String get visualStyle => 'Визуальный стиль';
+
+  @override
+  String get styleRealistic => 'Реалистичный';
+
+  @override
+  String get styleConceptual => 'Концептуальный';
+
+  @override
+  String get styleShadesOfGray => 'Оттенки серого';
+
+  @override
+  String get styleXRay => 'Рентген';
+
+  @override
+  String get styleSketchy => 'Эскизный';
+
+  @override
+  String get styleNeedsViewport => 'Сначала выберите видовой экран.';
 }

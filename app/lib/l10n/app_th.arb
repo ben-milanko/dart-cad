@@ -471,5 +471,12 @@
   "lasercutFile": "ไฟล์ตัดเลเซอร์",
   "lasercutQuantity": "จำนวน",
   "lasercutLeftOut": "{count, plural, other{ข้ามโซลิด {count} ชิ้น เพราะไม่ได้พับจากแผ่นเดียว}}",
-  "lasercutNone": "ไม่มีชิ้นงานโลหะแผ่นให้ตัดที่นี่ เลือกชิ้นงาน หรือเปิดแบบที่มีชิ้นงาน 3D"
+  "lasercutNone": "ไม่มีชิ้นงานโลหะแผ่นให้ตัดที่นี่ เลือกชิ้นงาน หรือเปิดแบบที่มีชิ้นงาน 3D",
+  "visualStyle": "รูปแบบการแสดงผล",
+  "styleRealistic": "เสมือนจริง",
+  "styleConceptual": "เชิงแนวคิด",
+  "styleShadesOfGray": "เฉดสีเทา",
+  "styleXRay": "เอกซเรย์",
+  "styleSketchy": "แบบร่าง",
+  "styleNeedsViewport": "เลือกวิวพอร์ตก่อน"
 }

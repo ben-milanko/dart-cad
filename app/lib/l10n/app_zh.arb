@@ -471,5 +471,12 @@
   "lasercutFile": "激光切割文件",
   "lasercutQuantity": "数量",
   "lasercutLeftOut": "{count, plural, other{已略过 {count} 个实体：它们不是由一张板折弯而成的。}}",
-  "lasercutNone": "这里没有可切割的钣金零件。请选择一个零件，或打开包含三维零件的图纸。"
+  "lasercutNone": "这里没有可切割的钣金零件。请选择一个零件，或打开包含三维零件的图纸。",
+  "visualStyle": "视觉样式",
+  "styleRealistic": "真实",
+  "styleConceptual": "概念",
+  "styleShadesOfGray": "灰度",
+  "styleXRay": "X 射线",
+  "styleSketchy": "勾画",
+  "styleNeedsViewport": "请先选择一个视口。"
 }

@@ -471,5 +471,12 @@
   "lasercutFile": "Laserschnittdatei",
   "lasercutQuantity": "Menge",
   "lasercutLeftOut": "{count, plural, =1{1 Körper wird ausgelassen: Er ist nicht aus einem Blech gebogen.} other{{count} Körper werden ausgelassen: Sie sind nicht aus einem Blech gebogen.}}",
-  "lasercutNone": "Hier gibt es kein Blechteil zum Schneiden. Wählen Sie eines aus oder öffnen Sie die Zeichnung mit dem 3D-Teil."
+  "lasercutNone": "Hier gibt es kein Blechteil zum Schneiden. Wählen Sie eines aus oder öffnen Sie die Zeichnung mit dem 3D-Teil.",
+  "visualStyle": "Visueller Stil",
+  "styleRealistic": "Realistisch",
+  "styleConceptual": "Konzeptuell",
+  "styleShadesOfGray": "Graustufen",
+  "styleXRay": "Röntgen",
+  "styleSketchy": "Skizzenhaft",
+  "styleNeedsViewport": "Wählen Sie zuerst ein Ansichtsfenster aus."
 }

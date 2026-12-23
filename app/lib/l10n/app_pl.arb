@@ -471,5 +471,12 @@
   "lasercutFile": "Plik do cięcia laserem",
   "lasercutQuantity": "Ilość",
   "lasercutLeftOut": "{count, plural, =1{Pominięto 1 bryłę: nie jest wygięta z jednego arkusza.} few{Pominięto {count} bryły: nie są wygięte z jednego arkusza.} many{Pominięto {count} brył: nie są wygięte z jednego arkusza.} other{Pominięto {count} bryły: nie są wygięte z jednego arkusza.}}",
-  "lasercutNone": "Nie ma tu części z blachy do wycięcia. Zaznacz część lub otwórz rysunek, który zawiera część 3D."
+  "lasercutNone": "Nie ma tu części z blachy do wycięcia. Zaznacz część lub otwórz rysunek, który zawiera część 3D.",
+  "visualStyle": "Styl wizualny",
+  "styleRealistic": "Realistyczny",
+  "styleConceptual": "Koncepcyjny",
+  "styleShadesOfGray": "Odcienie szarości",
+  "styleXRay": "Rentgen",
+  "styleSketchy": "Szkicowy",
+  "styleNeedsViewport": "Najpierw wybierz rzutnię."
 }
