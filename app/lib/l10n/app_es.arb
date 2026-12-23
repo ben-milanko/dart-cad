@@ -521,5 +521,18 @@
   "toolFilletEdge": "Empalmar arista",
   "toolChamferEdge": "Achaflanar arista",
   "ribbonBends": "Pliegues",
-  "ribbonCutouts": "Agujeros y embutidos"
+  "ribbonCutouts": "Agujeros y embutidos",
+  "ribbonCustomize": "Personalizar la cinta",
+  "ribbonCustomizeHint": "Arrastre las herramientas y secciones a donde quiera, o haga doble clic en una herramienta para añadirla.",
+  "ribbonFindTool": "Buscar una herramienta",
+  "ribbonAdd": "Añadir a la cinta",
+  "ribbonRemove": "Quitar de la cinta",
+  "ribbonLarge": "Botón grande",
+  "ribbonMoveUp": "Subir",
+  "ribbonMoveDown": "Bajar",
+  "ribbonNewTab": "Ficha nueva",
+  "ribbonNewGroup": "Sección nueva",
+  "ribbonShowTab": "Mostrar esta ficha",
+  "ribbonHideTab": "Ocultar esta ficha",
+  "ribbonReset": "Restablecer la estándar"
 }

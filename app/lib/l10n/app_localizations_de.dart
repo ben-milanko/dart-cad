@@ -1876,4 +1876,44 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Löcher und Prägungen';
+
+  @override
+  String get ribbonCustomize => 'Multifunktionsleiste anpassen';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Werkzeuge und Abschnitte an die gewünschte Stelle ziehen oder ein Werkzeug doppelklicken, um es hinzuzufügen.';
+
+  @override
+  String get ribbonFindTool => 'Werkzeug suchen';
+
+  @override
+  String get ribbonAdd => 'Zur Multifunktionsleiste hinzufügen';
+
+  @override
+  String get ribbonRemove => 'Aus der Multifunktionsleiste entfernen';
+
+  @override
+  String get ribbonLarge => 'Große Schaltfläche';
+
+  @override
+  String get ribbonMoveUp => 'Nach oben';
+
+  @override
+  String get ribbonMoveDown => 'Nach unten';
+
+  @override
+  String get ribbonNewTab => 'Neue Registerkarte';
+
+  @override
+  String get ribbonNewGroup => 'Neuer Abschnitt';
+
+  @override
+  String get ribbonShowTab => 'Diese Registerkarte anzeigen';
+
+  @override
+  String get ribbonHideTab => 'Diese Registerkarte ausblenden';
+
+  @override
+  String get ribbonReset => 'Auf Standard zurücksetzen';
 }

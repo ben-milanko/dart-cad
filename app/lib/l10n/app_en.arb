@@ -2419,5 +2419,57 @@
   "ribbonCutouts": "Holes and stamps",
   "@ribbonCutouts": {
     "description": "Ribbon group of the sheet metal tools that cut or press the sheet: holes, stamps, louvres."
+  },
+  "ribbonCustomize": "Customize the ribbon",
+  "@ribbonCustomize": {
+    "description": "Title of the dialog that arranges the ribbon, and the button and menu item that open it."
+  },
+  "ribbonCustomizeHint": "Drag tools and sections where you want them, or double-click a tool to add it.",
+  "@ribbonCustomizeHint": {
+    "description": "Line at the top of the dialog that arranges the ribbon."
+  },
+  "ribbonFindTool": "Find a tool",
+  "@ribbonFindTool": {
+    "description": "Hint in the field that filters the list of all tools."
+  },
+  "ribbonAdd": "Add to the ribbon",
+  "@ribbonAdd": {
+    "description": "Button: put the chosen tool on the ribbon."
+  },
+  "ribbonRemove": "Remove from the ribbon",
+  "@ribbonRemove": {
+    "description": "Take a button, section or tab off the ribbon."
+  },
+  "ribbonLarge": "Large button",
+  "@ribbonLarge": {
+    "description": "Shows a ribbon button with a large icon."
+  },
+  "ribbonMoveUp": "Move up",
+  "@ribbonMoveUp": {
+    "description": "Moves a tab, section or button one place up in the list."
+  },
+  "ribbonMoveDown": "Move down",
+  "@ribbonMoveDown": {
+    "description": "Moves a tab, section or button one place down in the list."
+  },
+  "ribbonNewTab": "New tab",
+  "@ribbonNewTab": {
+    "description": "Button that adds a ribbon tab, and the name the tab starts with."
+  },
+  "ribbonNewGroup": "New section",
+  "@ribbonNewGroup": {
+    "description": "Button that adds a named group of tools to a ribbon tab, and the name it starts with."
+  },
+  "ribbonShowTab": "Show this tab",
+  "@ribbonShowTab": {
+    "description": "Tick box beside a ribbon tab."
+  },
+  "ribbonHideTab": "Hide this tab",
+  "@ribbonHideTab": {
+    "description": "Right-click menu of a ribbon tab."
+  },
+  "ribbonReset": "Reset to standard",
+  "@ribbonReset": {
+    "description": "Puts back the ribbon as it was before any change by the user."
   }
 }

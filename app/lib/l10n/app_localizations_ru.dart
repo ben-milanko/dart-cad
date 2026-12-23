@@ -1893,4 +1893,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Отверстия и штамповка';
+
+  @override
+  String get ribbonCustomize => 'Настроить ленту';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Перетащите инструменты и разделы в нужное место или дважды щёлкните инструмент, чтобы добавить его.';
+
+  @override
+  String get ribbonFindTool => 'Найти инструмент';
+
+  @override
+  String get ribbonAdd => 'Добавить на ленту';
+
+  @override
+  String get ribbonRemove => 'Убрать с ленты';
+
+  @override
+  String get ribbonLarge => 'Большая кнопка';
+
+  @override
+  String get ribbonMoveUp => 'Вверх';
+
+  @override
+  String get ribbonMoveDown => 'Вниз';
+
+  @override
+  String get ribbonNewTab => 'Новая вкладка';
+
+  @override
+  String get ribbonNewGroup => 'Новый раздел';
+
+  @override
+  String get ribbonShowTab => 'Показать эту вкладку';
+
+  @override
+  String get ribbonHideTab => 'Скрыть эту вкладку';
+
+  @override
+  String get ribbonReset => 'Вернуть стандартную';
 }

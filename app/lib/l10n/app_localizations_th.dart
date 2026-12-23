@@ -1840,4 +1840,44 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'รูและปั๊มขึ้นรูป';
+
+  @override
+  String get ribbonCustomize => 'ปรับแต่งริบบอน';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'ลากเครื่องมือและส่วนไปยังตำแหน่งที่ต้องการ หรือดับเบิลคลิกเครื่องมือเพื่อเพิ่ม';
+
+  @override
+  String get ribbonFindTool => 'ค้นหาเครื่องมือ';
+
+  @override
+  String get ribbonAdd => 'เพิ่มลงในริบบอน';
+
+  @override
+  String get ribbonRemove => 'นำออกจากริบบอน';
+
+  @override
+  String get ribbonLarge => 'ปุ่มใหญ่';
+
+  @override
+  String get ribbonMoveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get ribbonMoveDown => 'เลื่อนลง';
+
+  @override
+  String get ribbonNewTab => 'แท็บใหม่';
+
+  @override
+  String get ribbonNewGroup => 'ส่วนใหม่';
+
+  @override
+  String get ribbonShowTab => 'แสดงแท็บนี้';
+
+  @override
+  String get ribbonHideTab => 'ซ่อนแท็บนี้';
+
+  @override
+  String get ribbonReset => 'คืนค่ามาตรฐาน';
 }

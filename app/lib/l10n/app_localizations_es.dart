@@ -1875,4 +1875,44 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Agujeros y embutidos';
+
+  @override
+  String get ribbonCustomize => 'Personalizar la cinta';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Arrastre las herramientas y secciones a donde quiera, o haga doble clic en una herramienta para añadirla.';
+
+  @override
+  String get ribbonFindTool => 'Buscar una herramienta';
+
+  @override
+  String get ribbonAdd => 'Añadir a la cinta';
+
+  @override
+  String get ribbonRemove => 'Quitar de la cinta';
+
+  @override
+  String get ribbonLarge => 'Botón grande';
+
+  @override
+  String get ribbonMoveUp => 'Subir';
+
+  @override
+  String get ribbonMoveDown => 'Bajar';
+
+  @override
+  String get ribbonNewTab => 'Ficha nueva';
+
+  @override
+  String get ribbonNewGroup => 'Sección nueva';
+
+  @override
+  String get ribbonShowTab => 'Mostrar esta ficha';
+
+  @override
+  String get ribbonHideTab => 'Ocultar esta ficha';
+
+  @override
+  String get ribbonReset => 'Restablecer la estándar';
 }

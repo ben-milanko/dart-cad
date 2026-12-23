@@ -521,5 +521,18 @@
   "toolFilletEdge": "Raccorda spigolo",
   "toolChamferEdge": "Cima spigolo",
   "ribbonBends": "Pieghe",
-  "ribbonCutouts": "Fori e imbutiture"
+  "ribbonCutouts": "Fori e imbutiture",
+  "ribbonCustomize": "Personalizza la barra multifunzione",
+  "ribbonCustomizeHint": "Trascina strumenti e sezioni dove vuoi, o fai doppio clic su uno strumento per aggiungerlo.",
+  "ribbonFindTool": "Trova uno strumento",
+  "ribbonAdd": "Aggiungi alla barra multifunzione",
+  "ribbonRemove": "Rimuovi dalla barra multifunzione",
+  "ribbonLarge": "Pulsante grande",
+  "ribbonMoveUp": "Sposta su",
+  "ribbonMoveDown": "Sposta giù",
+  "ribbonNewTab": "Nuova scheda",
+  "ribbonNewGroup": "Nuova sezione",
+  "ribbonShowTab": "Mostra questa scheda",
+  "ribbonHideTab": "Nascondi questa scheda",
+  "ribbonReset": "Ripristina standard"
 }

@@ -521,5 +521,18 @@
   "toolFilletEdge": "Fillet edge",
   "toolChamferEdge": "Chamfer edge",
   "ribbonBends": "Bends",
-  "ribbonCutouts": "Holes and stamps"
+  "ribbonCutouts": "Holes and stamps",
+  "ribbonCustomize": "Customise the ribbon",
+  "ribbonCustomizeHint": "Drag tools and sections where you want them, or double-click a tool to add it.",
+  "ribbonFindTool": "Find a tool",
+  "ribbonAdd": "Add to the ribbon",
+  "ribbonRemove": "Remove from the ribbon",
+  "ribbonLarge": "Large button",
+  "ribbonMoveUp": "Move up",
+  "ribbonMoveDown": "Move down",
+  "ribbonNewTab": "New tab",
+  "ribbonNewGroup": "New section",
+  "ribbonShowTab": "Show this tab",
+  "ribbonHideTab": "Hide this tab",
+  "ribbonReset": "Reset to standard"
 }

@@ -1879,4 +1879,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Trous et emboutis';
+
+  @override
+  String get ribbonCustomize => 'Personnaliser le ruban';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Faites glisser les outils et les sections où vous voulez, ou double-cliquez sur un outil pour l’ajouter.';
+
+  @override
+  String get ribbonFindTool => 'Rechercher un outil';
+
+  @override
+  String get ribbonAdd => 'Ajouter au ruban';
+
+  @override
+  String get ribbonRemove => 'Retirer du ruban';
+
+  @override
+  String get ribbonLarge => 'Grand bouton';
+
+  @override
+  String get ribbonMoveUp => 'Monter';
+
+  @override
+  String get ribbonMoveDown => 'Descendre';
+
+  @override
+  String get ribbonNewTab => 'Nouvel onglet';
+
+  @override
+  String get ribbonNewGroup => 'Nouvelle section';
+
+  @override
+  String get ribbonShowTab => 'Afficher cet onglet';
+
+  @override
+  String get ribbonHideTab => 'Masquer cet onglet';
+
+  @override
+  String get ribbonReset => 'Rétablir le ruban standard';
 }

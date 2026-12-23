@@ -521,5 +521,18 @@
   "toolFilletEdge": "Kante abrunden",
   "toolChamferEdge": "Kante fasen",
   "ribbonBends": "Biegungen",
-  "ribbonCutouts": "Löcher und Prägungen"
+  "ribbonCutouts": "Löcher und Prägungen",
+  "ribbonCustomize": "Multifunktionsleiste anpassen",
+  "ribbonCustomizeHint": "Werkzeuge und Abschnitte an die gewünschte Stelle ziehen oder ein Werkzeug doppelklicken, um es hinzuzufügen.",
+  "ribbonFindTool": "Werkzeug suchen",
+  "ribbonAdd": "Zur Multifunktionsleiste hinzufügen",
+  "ribbonRemove": "Aus der Multifunktionsleiste entfernen",
+  "ribbonLarge": "Große Schaltfläche",
+  "ribbonMoveUp": "Nach oben",
+  "ribbonMoveDown": "Nach unten",
+  "ribbonNewTab": "Neue Registerkarte",
+  "ribbonNewGroup": "Neuer Abschnitt",
+  "ribbonShowTab": "Diese Registerkarte anzeigen",
+  "ribbonHideTab": "Diese Registerkarte ausblenden",
+  "ribbonReset": "Auf Standard zurücksetzen"
 }

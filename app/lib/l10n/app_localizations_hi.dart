@@ -1868,4 +1868,44 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'छेद और स्टैम्प';
+
+  @override
+  String get ribbonCustomize => 'रिबन कस्टमाइज़ करें';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'टूल और सेक्शन को जहाँ चाहें खींचें, या टूल जोड़ने के लिए उस पर डबल-क्लिक करें।';
+
+  @override
+  String get ribbonFindTool => 'टूल खोजें';
+
+  @override
+  String get ribbonAdd => 'रिबन में जोड़ें';
+
+  @override
+  String get ribbonRemove => 'रिबन से हटाएँ';
+
+  @override
+  String get ribbonLarge => 'बड़ा बटन';
+
+  @override
+  String get ribbonMoveUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get ribbonMoveDown => 'नीचे ले जाएँ';
+
+  @override
+  String get ribbonNewTab => 'नया टैब';
+
+  @override
+  String get ribbonNewGroup => 'नया सेक्शन';
+
+  @override
+  String get ribbonShowTab => 'यह टैब दिखाएँ';
+
+  @override
+  String get ribbonHideTab => 'यह टैब छिपाएँ';
+
+  @override
+  String get ribbonReset => 'मानक पर रीसेट करें';
 }

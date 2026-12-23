@@ -521,5 +521,18 @@
   "toolFilletEdge": "圆角边",
   "toolChamferEdge": "倒角边",
   "ribbonBends": "折弯",
-  "ribbonCutouts": "孔和冲压"
+  "ribbonCutouts": "孔和冲压",
+  "ribbonCustomize": "自定义功能区",
+  "ribbonCustomizeHint": "将工具和分组拖到所需位置，或双击工具以添加。",
+  "ribbonFindTool": "查找工具",
+  "ribbonAdd": "添加到功能区",
+  "ribbonRemove": "从功能区移除",
+  "ribbonLarge": "大按钮",
+  "ribbonMoveUp": "上移",
+  "ribbonMoveDown": "下移",
+  "ribbonNewTab": "新选项卡",
+  "ribbonNewGroup": "新分组",
+  "ribbonShowTab": "显示此选项卡",
+  "ribbonHideTab": "隐藏此选项卡",
+  "ribbonReset": "恢复标准设置"
 }

@@ -1830,4 +1830,43 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ribbonCutouts => '구멍 및 스탬프';
+
+  @override
+  String get ribbonCustomize => '리본 사용자 지정';
+
+  @override
+  String get ribbonCustomizeHint => '도구와 섹션을 원하는 위치로 끌거나 도구를 두 번 클릭하여 추가하세요.';
+
+  @override
+  String get ribbonFindTool => '도구 찾기';
+
+  @override
+  String get ribbonAdd => '리본에 추가';
+
+  @override
+  String get ribbonRemove => '리본에서 제거';
+
+  @override
+  String get ribbonLarge => '큰 버튼';
+
+  @override
+  String get ribbonMoveUp => '위로 이동';
+
+  @override
+  String get ribbonMoveDown => '아래로 이동';
+
+  @override
+  String get ribbonNewTab => '새 탭';
+
+  @override
+  String get ribbonNewGroup => '새 섹션';
+
+  @override
+  String get ribbonShowTab => '이 탭 표시';
+
+  @override
+  String get ribbonHideTab => '이 탭 숨기기';
+
+  @override
+  String get ribbonReset => '기본값으로 되돌리기';
 }

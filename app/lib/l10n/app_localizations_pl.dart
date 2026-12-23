@@ -1890,4 +1890,44 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Otwory i przetłoczenia';
+
+  @override
+  String get ribbonCustomize => 'Dostosuj wstążkę';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Przeciągnij narzędzia i sekcje w wybrane miejsce lub kliknij narzędzie dwukrotnie, aby je dodać.';
+
+  @override
+  String get ribbonFindTool => 'Znajdź narzędzie';
+
+  @override
+  String get ribbonAdd => 'Dodaj do wstążki';
+
+  @override
+  String get ribbonRemove => 'Usuń ze wstążki';
+
+  @override
+  String get ribbonLarge => 'Duży przycisk';
+
+  @override
+  String get ribbonMoveUp => 'W górę';
+
+  @override
+  String get ribbonMoveDown => 'W dół';
+
+  @override
+  String get ribbonNewTab => 'Nowa karta';
+
+  @override
+  String get ribbonNewGroup => 'Nowa sekcja';
+
+  @override
+  String get ribbonShowTab => 'Pokaż tę kartę';
+
+  @override
+  String get ribbonHideTab => 'Ukryj tę kartę';
+
+  @override
+  String get ribbonReset => 'Przywróć standardową';
 }

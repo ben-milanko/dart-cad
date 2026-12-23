@@ -1866,6 +1866,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Holes and stamps';
+
+  @override
+  String get ribbonCustomize => 'Customize the ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Drag tools and sections where you want them, or double-click a tool to add it.';
+
+  @override
+  String get ribbonFindTool => 'Find a tool';
+
+  @override
+  String get ribbonAdd => 'Add to the ribbon';
+
+  @override
+  String get ribbonRemove => 'Remove from the ribbon';
+
+  @override
+  String get ribbonLarge => 'Large button';
+
+  @override
+  String get ribbonMoveUp => 'Move up';
+
+  @override
+  String get ribbonMoveDown => 'Move down';
+
+  @override
+  String get ribbonNewTab => 'New tab';
+
+  @override
+  String get ribbonNewGroup => 'New section';
+
+  @override
+  String get ribbonShowTab => 'Show this tab';
+
+  @override
+  String get ribbonHideTab => 'Hide this tab';
+
+  @override
+  String get ribbonReset => 'Reset to standard';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3726,6 +3766,46 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get ribbonCutouts => 'Holes and stamps';
+
+  @override
+  String get ribbonCustomize => 'Customise the ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Drag tools and sections where you want them, or double-click a tool to add it.';
+
+  @override
+  String get ribbonFindTool => 'Find a tool';
+
+  @override
+  String get ribbonAdd => 'Add to the ribbon';
+
+  @override
+  String get ribbonRemove => 'Remove from the ribbon';
+
+  @override
+  String get ribbonLarge => 'Large button';
+
+  @override
+  String get ribbonMoveUp => 'Move up';
+
+  @override
+  String get ribbonMoveDown => 'Move down';
+
+  @override
+  String get ribbonNewTab => 'New tab';
+
+  @override
+  String get ribbonNewGroup => 'New section';
+
+  @override
+  String get ribbonShowTab => 'Show this tab';
+
+  @override
+  String get ribbonHideTab => 'Hide this tab';
+
+  @override
+  String get ribbonReset => 'Reset to standard';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5586,4 +5666,44 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonCutouts => 'Holes and stamps';
+
+  @override
+  String get ribbonCustomize => 'Customise the ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Drag tools and sections where you want them, or double-click a tool to add it.';
+
+  @override
+  String get ribbonFindTool => 'Find a tool';
+
+  @override
+  String get ribbonAdd => 'Add to the ribbon';
+
+  @override
+  String get ribbonRemove => 'Remove from the ribbon';
+
+  @override
+  String get ribbonLarge => 'Large button';
+
+  @override
+  String get ribbonMoveUp => 'Move up';
+
+  @override
+  String get ribbonMoveDown => 'Move down';
+
+  @override
+  String get ribbonNewTab => 'New tab';
+
+  @override
+  String get ribbonNewGroup => 'New section';
+
+  @override
+  String get ribbonShowTab => 'Show this tab';
+
+  @override
+  String get ribbonHideTab => 'Hide this tab';
+
+  @override
+  String get ribbonReset => 'Reset to standard';
 }

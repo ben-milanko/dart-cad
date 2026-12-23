@@ -1865,4 +1865,44 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Delikler ve kabartmalar';
+
+  @override
+  String get ribbonCustomize => 'Şeridi özelleştir';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Araçları ve bölümleri istediğiniz yere sürükleyin veya eklemek için bir araca çift tıklayın.';
+
+  @override
+  String get ribbonFindTool => 'Araç bul';
+
+  @override
+  String get ribbonAdd => 'Şeride ekle';
+
+  @override
+  String get ribbonRemove => 'Şeritten kaldır';
+
+  @override
+  String get ribbonLarge => 'Büyük düğme';
+
+  @override
+  String get ribbonMoveUp => 'Yukarı taşı';
+
+  @override
+  String get ribbonMoveDown => 'Aşağı taşı';
+
+  @override
+  String get ribbonNewTab => 'Yeni sekme';
+
+  @override
+  String get ribbonNewGroup => 'Yeni bölüm';
+
+  @override
+  String get ribbonShowTab => 'Bu sekmeyi göster';
+
+  @override
+  String get ribbonHideTab => 'Bu sekmeyi gizle';
+
+  @override
+  String get ribbonReset => 'Standarda sıfırla';
 }

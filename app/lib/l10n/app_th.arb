@@ -521,5 +521,18 @@
   "toolFilletEdge": "ลบมุมโค้งที่ขอบ",
   "toolChamferEdge": "ลบมุมเฉียงที่ขอบ",
   "ribbonBends": "รอยพับ",
-  "ribbonCutouts": "รูและปั๊มขึ้นรูป"
+  "ribbonCutouts": "รูและปั๊มขึ้นรูป",
+  "ribbonCustomize": "ปรับแต่งริบบอน",
+  "ribbonCustomizeHint": "ลากเครื่องมือและส่วนไปยังตำแหน่งที่ต้องการ หรือดับเบิลคลิกเครื่องมือเพื่อเพิ่ม",
+  "ribbonFindTool": "ค้นหาเครื่องมือ",
+  "ribbonAdd": "เพิ่มลงในริบบอน",
+  "ribbonRemove": "นำออกจากริบบอน",
+  "ribbonLarge": "ปุ่มใหญ่",
+  "ribbonMoveUp": "เลื่อนขึ้น",
+  "ribbonMoveDown": "เลื่อนลง",
+  "ribbonNewTab": "แท็บใหม่",
+  "ribbonNewGroup": "ส่วนใหม่",
+  "ribbonShowTab": "แสดงแท็บนี้",
+  "ribbonHideTab": "ซ่อนแท็บนี้",
+  "ribbonReset": "คืนค่ามาตรฐาน"
 }

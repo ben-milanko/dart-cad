@@ -1895,4 +1895,44 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Отвори та штампування';
+
+  @override
+  String get ribbonCustomize => 'Налаштувати стрічку';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Перетягніть інструменти та розділи в потрібне місце або двічі клацніть інструмент, щоб додати його.';
+
+  @override
+  String get ribbonFindTool => 'Знайти інструмент';
+
+  @override
+  String get ribbonAdd => 'Додати на стрічку';
+
+  @override
+  String get ribbonRemove => 'Прибрати зі стрічки';
+
+  @override
+  String get ribbonLarge => 'Велика кнопка';
+
+  @override
+  String get ribbonMoveUp => 'Угору';
+
+  @override
+  String get ribbonMoveDown => 'Униз';
+
+  @override
+  String get ribbonNewTab => 'Нова вкладка';
+
+  @override
+  String get ribbonNewGroup => 'Новий розділ';
+
+  @override
+  String get ribbonShowTab => 'Показати цю вкладку';
+
+  @override
+  String get ribbonHideTab => 'Приховати цю вкладку';
+
+  @override
+  String get ribbonReset => 'Повернути стандартну';
 }

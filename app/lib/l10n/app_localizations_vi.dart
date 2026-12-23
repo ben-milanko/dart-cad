@@ -1850,4 +1850,44 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ribbonCutouts => 'Lỗ và dập';
+
+  @override
+  String get ribbonCustomize => 'Tùy chỉnh ribbon';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Kéo công cụ và nhóm đến nơi bạn muốn, hoặc nhấp đúp vào công cụ để thêm.';
+
+  @override
+  String get ribbonFindTool => 'Tìm công cụ';
+
+  @override
+  String get ribbonAdd => 'Thêm vào ribbon';
+
+  @override
+  String get ribbonRemove => 'Xóa khỏi ribbon';
+
+  @override
+  String get ribbonLarge => 'Nút lớn';
+
+  @override
+  String get ribbonMoveUp => 'Chuyển lên';
+
+  @override
+  String get ribbonMoveDown => 'Chuyển xuống';
+
+  @override
+  String get ribbonNewTab => 'Thẻ mới';
+
+  @override
+  String get ribbonNewGroup => 'Nhóm mới';
+
+  @override
+  String get ribbonShowTab => 'Hiện thẻ này';
+
+  @override
+  String get ribbonHideTab => 'Ẩn thẻ này';
+
+  @override
+  String get ribbonReset => 'Đặt lại mặc định';
 }

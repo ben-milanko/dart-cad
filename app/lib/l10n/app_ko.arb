@@ -521,5 +521,18 @@
   "toolFilletEdge": "모서리 모깎기",
   "toolChamferEdge": "모서리 모따기",
   "ribbonBends": "굽힘",
-  "ribbonCutouts": "구멍 및 스탬프"
+  "ribbonCutouts": "구멍 및 스탬프",
+  "ribbonCustomize": "리본 사용자 지정",
+  "ribbonCustomizeHint": "도구와 섹션을 원하는 위치로 끌거나 도구를 두 번 클릭하여 추가하세요.",
+  "ribbonFindTool": "도구 찾기",
+  "ribbonAdd": "리본에 추가",
+  "ribbonRemove": "리본에서 제거",
+  "ribbonLarge": "큰 버튼",
+  "ribbonMoveUp": "위로 이동",
+  "ribbonMoveDown": "아래로 이동",
+  "ribbonNewTab": "새 탭",
+  "ribbonNewGroup": "새 섹션",
+  "ribbonShowTab": "이 탭 표시",
+  "ribbonHideTab": "이 탭 숨기기",
+  "ribbonReset": "기본값으로 되돌리기"
 }

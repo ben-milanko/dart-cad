@@ -521,5 +521,18 @@
   "toolFilletEdge": "Bo góc cạnh",
   "toolChamferEdge": "Vát góc cạnh",
   "ribbonBends": "Nếp gấp",
-  "ribbonCutouts": "Lỗ và dập"
+  "ribbonCutouts": "Lỗ và dập",
+  "ribbonCustomize": "Tùy chỉnh ribbon",
+  "ribbonCustomizeHint": "Kéo công cụ và nhóm đến nơi bạn muốn, hoặc nhấp đúp vào công cụ để thêm.",
+  "ribbonFindTool": "Tìm công cụ",
+  "ribbonAdd": "Thêm vào ribbon",
+  "ribbonRemove": "Xóa khỏi ribbon",
+  "ribbonLarge": "Nút lớn",
+  "ribbonMoveUp": "Chuyển lên",
+  "ribbonMoveDown": "Chuyển xuống",
+  "ribbonNewTab": "Thẻ mới",
+  "ribbonNewGroup": "Nhóm mới",
+  "ribbonShowTab": "Hiện thẻ này",
+  "ribbonHideTab": "Ẩn thẻ này",
+  "ribbonReset": "Đặt lại mặc định"
 }
