@@ -426,5 +426,12 @@
   "workshopBend": "折彎",
   "workshopSheet": "圖紙",
   "sketchHintTrim": "按一下直線、圓弧或圓上要剪掉的部分。",
-  "viewPerspective": "透視"
+  "viewPerspective": "透視",
+  "visualStyle": "視覺型式",
+  "styleRealistic": "擬真",
+  "styleConceptual": "概念",
+  "styleShadesOfGray": "灰階",
+  "styleXRay": "X 射線",
+  "styleSketchy": "手繪",
+  "styleNeedsViewport": "請先選取一個視埠。"
 }

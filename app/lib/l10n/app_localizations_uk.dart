@@ -1538,4 +1538,25 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Перспектива';
+
+  @override
+  String get visualStyle => 'Візуальний стиль';
+
+  @override
+  String get styleRealistic => 'Реалістичний';
+
+  @override
+  String get styleConceptual => 'Концептуальний';
+
+  @override
+  String get styleShadesOfGray => 'Відтінки сірого';
+
+  @override
+  String get styleXRay => 'Рентген';
+
+  @override
+  String get styleSketchy => 'Ескізний';
+
+  @override
+  String get styleNeedsViewport => 'Спершу виберіть видовий екран.';
 }

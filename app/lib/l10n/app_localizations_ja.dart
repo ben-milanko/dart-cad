@@ -1495,4 +1495,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewPerspective => '透視投影';
+
+  @override
+  String get visualStyle => '表示スタイル';
+
+  @override
+  String get styleRealistic => 'リアリスティック';
+
+  @override
+  String get styleConceptual => 'コンセプト';
+
+  @override
+  String get styleShadesOfGray => 'グレーシェード';
+
+  @override
+  String get styleXRay => 'X 線';
+
+  @override
+  String get styleSketchy => 'スケッチ';
+
+  @override
+  String get styleNeedsViewport => '先にビューポートを選択してください。';
 }

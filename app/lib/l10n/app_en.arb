@@ -1651,7 +1651,7 @@
   "@styleWireframe": {
     "description": "3D view style: all edges, see-through."
   },
-  "styleHidden": "Hidden line",
+  "styleHidden": "Hidden",
   "@styleHidden": {
     "description": "3D view style: only the edges that nothing covers."
   },
@@ -1993,5 +1993,33 @@
   "viewPerspective": "Perspective",
   "@viewPerspective": {
     "description": "3D view, on or off: what is further away looks smaller."
+  },
+  "visualStyle": "Visual style",
+  "@visualStyle": {
+    "description": "How 3D parts are shown (wireframe, shaded and so on): title of the list, label in the properties palette, and tooltip."
+  },
+  "styleRealistic": "Realistic",
+  "@styleRealistic": {
+    "description": "3D view style: shaded with a metal-like shine."
+  },
+  "styleConceptual": "Conceptual",
+  "@styleConceptual": {
+    "description": "3D view style: from cold to warm tones instead of dark to light."
+  },
+  "styleShadesOfGray": "Shades of gray",
+  "@styleShadesOfGray": {
+    "description": "3D view style: shaded in one grey, whatever the colours."
+  },
+  "styleXRay": "X-ray",
+  "@styleXRay": {
+    "description": "3D view style: see-through faces with every edge."
+  },
+  "styleSketchy": "Sketchy",
+  "@styleSketchy": {
+    "description": "3D view style: lines as if drawn by hand."
+  },
+  "styleNeedsViewport": "Select a viewport first.",
+  "@styleNeedsViewport": {
+    "description": "Command history: VSCURRENT on a sheet with several viewports and none chosen."
   }
 }

@@ -1525,4 +1525,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewPerspective => 'परिप्रेक्ष्य';
+
+  @override
+  String get visualStyle => 'दृश्य शैली';
+
+  @override
+  String get styleRealistic => 'यथार्थवादी';
+
+  @override
+  String get styleConceptual => 'संकल्पनात्मक';
+
+  @override
+  String get styleShadesOfGray => 'धूसर रंग';
+
+  @override
+  String get styleXRay => 'एक्स-रे';
+
+  @override
+  String get styleSketchy => 'रेखाचित्र';
+
+  @override
+  String get styleNeedsViewport => 'पहले एक व्यूपोर्ट चुनें।';
 }

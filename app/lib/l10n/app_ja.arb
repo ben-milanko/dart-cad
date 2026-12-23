@@ -426,5 +426,12 @@
   "workshopBend": "曲げ",
   "workshopSheet": "シート",
   "sketchHintTrim": "線、円弧、または円の切り取る部分をクリックします。",
-  "viewPerspective": "透視投影"
+  "viewPerspective": "透視投影",
+  "visualStyle": "表示スタイル",
+  "styleRealistic": "リアリスティック",
+  "styleConceptual": "コンセプト",
+  "styleShadesOfGray": "グレーシェード",
+  "styleXRay": "X 線",
+  "styleSketchy": "スケッチ",
+  "styleNeedsViewport": "先にビューポートを選択してください。"
 }

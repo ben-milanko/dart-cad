@@ -2261,7 +2261,7 @@ abstract class AppLocalizations {
   /// 3D view style: only the edges that nothing covers.
   ///
   /// In en, this message translates to:
-  /// **'Hidden line'**
+  /// **'Hidden'**
   String get styleHidden;
 
   /// 3D view style: coloured faces without edges.
@@ -2695,6 +2695,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Perspective'**
   String get viewPerspective;
+
+  /// How 3D parts are shown (wireframe, shaded and so on): title of the list, label in the properties palette, and tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual style'**
+  String get visualStyle;
+
+  /// 3D view style: shaded with a metal-like shine.
+  ///
+  /// In en, this message translates to:
+  /// **'Realistic'**
+  String get styleRealistic;
+
+  /// 3D view style: from cold to warm tones instead of dark to light.
+  ///
+  /// In en, this message translates to:
+  /// **'Conceptual'**
+  String get styleConceptual;
+
+  /// 3D view style: shaded in one grey, whatever the colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Shades of gray'**
+  String get styleShadesOfGray;
+
+  /// 3D view style: see-through faces with every edge.
+  ///
+  /// In en, this message translates to:
+  /// **'X-ray'**
+  String get styleXRay;
+
+  /// 3D view style: lines as if drawn by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketchy'**
+  String get styleSketchy;
+
+  /// Command history: VSCURRENT on a sheet with several viewports and none chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a viewport first.'**
+  String get styleNeedsViewport;
 }
 
 class _AppLocalizationsDelegate

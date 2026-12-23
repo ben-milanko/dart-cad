@@ -426,5 +426,12 @@
   "workshopBend": "Piega",
   "workshopSheet": "Foglio",
   "sketchHintTrim": "Fai clic sul tratto di linea, arco o cerchio da tagliare via.",
-  "viewPerspective": "Prospettiva"
+  "viewPerspective": "Prospettiva",
+  "visualStyle": "Stile di visualizzazione",
+  "styleRealistic": "Realistico",
+  "styleConceptual": "Concettuale",
+  "styleShadesOfGray": "Toni di grigio",
+  "styleXRay": "Raggi X",
+  "styleSketchy": "Schizzo",
+  "styleNeedsViewport": "Selezionare prima una finestra."
 }

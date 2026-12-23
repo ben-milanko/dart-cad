@@ -426,5 +426,12 @@
   "workshopBend": "Gięcie",
   "workshopSheet": "Arkusz",
   "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia.",
-  "viewPerspective": "Perspektywa"
+  "viewPerspective": "Perspektywa",
+  "visualStyle": "Styl wizualny",
+  "styleRealistic": "Realistyczny",
+  "styleConceptual": "Koncepcyjny",
+  "styleShadesOfGray": "Odcienie szarości",
+  "styleXRay": "Rentgen",
+  "styleSketchy": "Szkicowy",
+  "styleNeedsViewport": "Najpierw wybierz rzutnię."
 }

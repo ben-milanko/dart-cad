@@ -426,5 +426,12 @@
   "workshopBend": "Büküm",
   "workshopSheet": "Sayfa",
   "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.",
-  "viewPerspective": "Perspektif"
+  "viewPerspective": "Perspektif",
+  "visualStyle": "Görsel stil",
+  "styleRealistic": "Gerçekçi",
+  "styleConceptual": "Kavramsal",
+  "styleShadesOfGray": "Gri tonları",
+  "styleXRay": "X-ışını",
+  "styleSketchy": "Eskiz",
+  "styleNeedsViewport": "Önce bir görünüm penceresi seçin."
 }

@@ -1505,4 +1505,25 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewPerspective => 'เพอร์สเปกทีฟ';
+
+  @override
+  String get visualStyle => 'รูปแบบการแสดงผล';
+
+  @override
+  String get styleRealistic => 'เสมือนจริง';
+
+  @override
+  String get styleConceptual => 'เชิงแนวคิด';
+
+  @override
+  String get styleShadesOfGray => 'เฉดสีเทา';
+
+  @override
+  String get styleXRay => 'เอกซเรย์';
+
+  @override
+  String get styleSketchy => 'แบบร่าง';
+
+  @override
+  String get styleNeedsViewport => 'เลือกวิวพอร์ตก่อน';
 }

@@ -1526,4 +1526,25 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspectief';
+
+  @override
+  String get visualStyle => 'Visuele stijl';
+
+  @override
+  String get styleRealistic => 'Realistisch';
+
+  @override
+  String get styleConceptual => 'Conceptueel';
+
+  @override
+  String get styleShadesOfGray => 'Grijstinten';
+
+  @override
+  String get styleXRay => 'Röntgen';
+
+  @override
+  String get styleSketchy => 'Schetsmatig';
+
+  @override
+  String get styleNeedsViewport => 'Selecteer eerst een viewport.';
 }

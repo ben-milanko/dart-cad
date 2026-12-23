@@ -1248,7 +1248,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get styleWireframe => 'Wireframe';
 
   @override
-  String get styleHidden => 'Hidden line';
+  String get styleHidden => 'Hidden';
 
   @override
   String get styleShaded => 'Shaded';
@@ -1520,6 +1520,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get visualStyle => 'Visual style';
+
+  @override
+  String get styleRealistic => 'Realistic';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Shades of gray';
+
+  @override
+  String get styleXRay => 'X-ray';
+
+  @override
+  String get styleSketchy => 'Sketchy';
+
+  @override
+  String get styleNeedsViewport => 'Select a viewport first.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2762,7 +2783,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get styleWireframe => 'Wireframe';
 
   @override
-  String get styleHidden => 'Hidden line';
+  String get styleHidden => 'Hidden';
 
   @override
   String get styleShaded => 'Shaded';
@@ -3034,6 +3055,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get visualStyle => 'Visual style';
+
+  @override
+  String get styleRealistic => 'Realistic';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Shades of grey';
+
+  @override
+  String get styleXRay => 'X-ray';
+
+  @override
+  String get styleSketchy => 'Sketchy';
+
+  @override
+  String get styleNeedsViewport => 'Select a viewport first.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4276,7 +4318,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get styleWireframe => 'Wireframe';
 
   @override
-  String get styleHidden => 'Hidden line';
+  String get styleHidden => 'Hidden';
 
   @override
   String get styleShaded => 'Shaded';
@@ -4548,4 +4590,25 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get visualStyle => 'Visual style';
+
+  @override
+  String get styleRealistic => 'Realistic';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Shades of grey';
+
+  @override
+  String get styleXRay => 'X-ray';
+
+  @override
+  String get styleSketchy => 'Sketchy';
+
+  @override
+  String get styleNeedsViewport => 'Select a viewport first.';
 }

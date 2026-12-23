@@ -1525,4 +1525,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspectiva';
+
+  @override
+  String get visualStyle => 'Estilo visual';
+
+  @override
+  String get styleRealistic => 'Realista';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Tonos de gris';
+
+  @override
+  String get styleXRay => 'Rayos X';
+
+  @override
+  String get styleSketchy => 'Boceto';
+
+  @override
+  String get styleNeedsViewport => 'Seleccione primero una ventana gráfica.';
 }

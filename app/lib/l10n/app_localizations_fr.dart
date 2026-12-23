@@ -1528,4 +1528,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspective';
+
+  @override
+  String get visualStyle => 'Style visuel';
+
+  @override
+  String get styleRealistic => 'Réaliste';
+
+  @override
+  String get styleConceptual => 'Conceptuel';
+
+  @override
+  String get styleShadesOfGray => 'Niveaux de gris';
+
+  @override
+  String get styleXRay => 'Rayons X';
+
+  @override
+  String get styleSketchy => 'Esquisse';
+
+  @override
+  String get styleNeedsViewport => 'Sélectionnez d\'abord une fenêtre.';
 }

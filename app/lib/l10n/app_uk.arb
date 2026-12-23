@@ -426,5 +426,12 @@
   "workshopBend": "Згин",
   "workshopSheet": "Аркуш",
   "sketchHintTrim": "Клацніть частину лінії, дуги або кола, яку треба відрізати.",
-  "viewPerspective": "Перспектива"
+  "viewPerspective": "Перспектива",
+  "visualStyle": "Візуальний стиль",
+  "styleRealistic": "Реалістичний",
+  "styleConceptual": "Концептуальний",
+  "styleShadesOfGray": "Відтінки сірого",
+  "styleXRay": "Рентген",
+  "styleSketchy": "Ескізний",
+  "styleNeedsViewport": "Спершу виберіть видовий екран."
 }
