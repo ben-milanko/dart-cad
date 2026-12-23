@@ -864,8 +864,8 @@ void main() {
 
     var at = await pixels();
     expect(at(const Offset(200, 150)), 0xFFFFFF);
-    expect(at(const Offset(-15, 150)), 0xDFE2E6);
-    expect(at(const Offset(-10, 150)), isNot(anyOf(0xFFFFFF, 0xDFE2E6)));
+    expect(at(const Offset(-15, 150)), 0xC3C7CD);
+    expect(at(const Offset(-10, 150)), isNot(anyOf(0xFFFFFF, 0xC3C7CD)));
 
     // Zoomed far in, only paper and part of its margin are in view.
     c.zoomAt(c.toScreen(const Offset(399, 286)), 200);

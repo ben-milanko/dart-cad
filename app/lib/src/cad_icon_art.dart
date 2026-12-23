@@ -700,6 +700,11 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           _ink,
           _ink,
         );
+    case CadGlyph.backgroundColors:
+      p
+        ..fill([3, 4, 20, 4, 20, 19, 3, 19], _ink)
+        ..fill([12, 12, 29, 12, 29, 28, 12, 28], IconInk.top)
+        ..shape([12, 12, 29, 12, 29, 28, 12, 28], _blue);
     case CadGlyph.sidePanel:
       p
         ..fill([20, 5, 29, 5, 29, 27, 20, 27], _blue, 0.4)
