@@ -122,7 +122,10 @@ void main() {
       find.descendant(of: find.byType(LinkPanel), matching: f);
 
   Future<void> menu(WidgetTester t, String name, String item) async {
-    await t.tap(here(find.text(name)), buttons: kSecondaryButton);
+    await t.tap(
+      here(find.textContaining(RegExp('^$name  '))),
+      buttons: kSecondaryButton,
+    );
     await settle(t);
     await t.tap(find.text(item).last);
     await settle(t);
@@ -140,19 +143,19 @@ void main() {
 
     c.runCommand('XREF');
     await settle(t);
-    expect(here(find.text('PLATE')), findsOneWidget);
+    expect(here(find.textContaining('PLATE')), findsOneWidget);
     final link = links(t).all.single;
     expect(links(t).stateOf(link), LinkState.loaded);
 
     writePart('job/parts/plate.dxf', plate.copyWith(data: _plate(150).data));
     await t.pump(DrawingLinks.every);
     await waitFor(t, find.text('Files have changed: PLATE'));
-    expect(here(find.text('File has changed')), findsOneWidget);
+    expect(here(find.textContaining('File has changed')), findsOneWidget);
     expect(wide(c, 'PLATE|PLATE'), 100);
     await t.tap(find.text('Reload'));
     await waitUntil(t, () => wide(c, 'PLATE|PLATE') == 150);
     await settle(t);
-    expect(here(find.text('File has changed')), findsNothing);
+    expect(here(find.textContaining('File has changed')), findsNothing);
     expect(c.session.dirty, isFalse);
     // Told once.
     await t.pump(DrawingLinks.every);
@@ -187,7 +190,7 @@ void main() {
     await waitFor(t, find.textContaining('Could not read bad.dxf'));
 
     await menu(t, 'GONE', 'Detach');
-    expect(here(find.text('GONE')), findsNothing);
+    expect(here(find.textContaining('GONE')), findsNothing);
     await menu(t, 'PLATE', 'Make part of this drawing');
     expect(here(find.textContaining('shows no other files')), findsOneWidget);
     expect(partWithId(c.drawing, plate.id), isNotNull);
