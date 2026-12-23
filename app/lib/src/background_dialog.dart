@@ -11,7 +11,7 @@ Future<void> backgroundDialog(BuildContext context, CadViewController c) =>
     showDialog<void>(
       context: context,
       builder: (context) => ListenableBuilder(
-        listenable: c,
+        listenable: c.changes,
         builder: (context, _) {
           final l = appL10n(context);
           return CadAlertDialog(

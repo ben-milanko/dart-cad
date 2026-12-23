@@ -27,7 +27,7 @@ class PropertiesPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     return ListenableBuilder(
-      listenable: c,
+      listenable: c.changes,
       builder: (context, _) {
         final sel = c.selection;
         final theme = Theme.of(context);
