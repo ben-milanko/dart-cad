@@ -2539,8 +2539,10 @@ class _ViewerPageState extends State<ViewerPage> {
     if (compact || _tabs.isEmpty) return bar;
     final theme = Theme.of(context);
     final height = _strip.metrics.height;
+    // What the theme makes of the bar, which it can't say itself.
+    final barHeight = CadDensity.of(context).topBar;
     return PreferredSize(
-      preferredSize: Size.fromHeight(height + bar.preferredSize.height),
+      preferredSize: Size.fromHeight(height + barHeight),
       child: Column(
         children: [
           Material(
