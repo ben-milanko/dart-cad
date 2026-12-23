@@ -147,6 +147,7 @@ Uint8List _text(
   List<int>? raw,
   int font = 3,
   List<Uint8List> linkages = const [],
+  bool component = false,
 }) {
   final str = raw ?? [...s.codeUnits, 0];
   final strAt = is3d ? 0xCA : 0xAA;
@@ -154,6 +155,7 @@ Uint8List _text(
     type: 17,
     size: strAt + str.length,
     is3d: is3d,
+    component: component,
     linkages: linkages,
     body: (w) {
       w.u16(0x68, font);
@@ -382,6 +384,23 @@ void main() {
     expect(styles, ['Arial Narrow', 'font 28', 'font 9']);
     expect(d.textStyles.keys, ['Arial Narrow']);
     expect(d.textStyles['Arial Narrow']!.font, 'Arial Narrow');
+  });
+
+  test('bold text takes the bold file of its font', () {
+    final bold = v8Linkage(0x80D4, Uint8List(36)..[5] = 0x80);
+    final d = _read(
+      [
+        _text('Heading', font: 0x41C, linkages: [bold]),
+        _text('Heading', font: 0x41D, linkages: [bold]),
+        _text('Heading', font: 0x409, linkages: [bold]),
+      ],
+      nonModel: [_font(28, 4, 'Arial Narrow'), _font(29, 4, 'Somebody Sans')],
+    );
+    expect(
+      [for (final e in d.modelSpace) (e as CadText).style],
+      ['Arial Narrow Bold', 'Somebody Sans', 'font 9'],
+    );
+    expect(d.textStyles['Arial Narrow Bold']!.font, 'arialnb.ttf');
   });
 
   test('text mirrored both ways is turned half round', () {
@@ -833,6 +852,7 @@ void main() {
     double scale = 50,
     bool arrowsOutside = false,
     int format = 0x11,
+    List<int> records = const [],
     String text = '',
     bool is3d = false,
     int? count,
@@ -860,6 +880,7 @@ void main() {
           w.u16(at + 0x2A, i < flags.length ? flags[i] : 0xA0);
         }
         w.u32(tail + 0x2C, format);
+        w.bytesAt(tail, records);
         if (text.isNotEmpty) {
           w.bytesAt(tail + 0x60, [0xFF, 0xFE, 1, 0, ...text.codeUnits, 0]);
         }
@@ -1084,10 +1105,26 @@ void main() {
     expect(label('* TYP'), '1000 TYP');
     // A second typed text isn't guessed.
     expect(label('15m', 1), '');
-    // An unknown number format keeps its decimals.
+    // Other number formats have one decimal, zero or not.
     expect(
-      labels(dimension(type: 0x01, points: two, scale: 0.135, format: 0)),
+      labels(dimension(type: 0x01, points: two, scale: 0.137, format: 0)),
       ['2.7'],
+    );
+    expect(labels(dimension(type: 0x01, points: two, scale: 1, format: 0)), [
+      '20.0',
+    ]);
+    // The record that asks for whole units may come first.
+    expect(
+      labels(
+        dimension(
+          type: 0x01,
+          points: two,
+          scale: 1,
+          format: 0,
+          records: [0x1C, 9, 0, 0, 0x11],
+        ),
+      ),
+      ['20'],
     );
     expect(
       labels(dimension(type: 0x01, points: two, scale: double.nan)),
@@ -1898,6 +1935,64 @@ void main() {
         ['L3'],
       );
       expect([i[3].block, i[4].block], everyElement('*Model_Default'));
+    });
+
+    test('go with the size of notes on paper', () {
+      final paper = v8Linkage(
+        0x56F3,
+        Uint8List(20)..buffer.asByteData().setFloat64(4, 1, Endian.little),
+      );
+      List<Uint8List> note(List<Uint8List> linkages, {int level = 1}) => [
+        _header(
+          7,
+          1,
+          size: 0xA8,
+          level: level,
+          linkages: linkages,
+          body: (w) => w.f64s(0x98, [100, 100]),
+        ),
+        _text('Note', origin: [104, 96], component: true),
+      ];
+      Uint8List attachAt(int id, double scale, {int flags = 0x0800}) =>
+          v8Element(
+            type: 100,
+            id: id,
+            size: 0x170,
+            body: (w) => w
+              ..u16(0x3A, flags)
+              ..f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1])
+              ..f64s(0x120, [scale]),
+          );
+      final d = read(
+        [
+          attachAt(5, 0.5),
+          v8LevelMask([0, 1, 1]),
+          attachAt(6, 0.5),
+          attachAt(7, 0.5, flags: 0),
+          attachAt(8, 1),
+        ],
+        graphics: [
+          ...note([paper]),
+          ...note([]),
+        ],
+      );
+      final i = inserts(d).reversed.toList();
+      List<(double, double, double)> texts(CadInsert i) => [
+        for (final t in d.blocks[i.block]!.entities.whereType<CadText>())
+          (t.height, t.position.x, t.position.y),
+      ];
+      const small = (1.0, 104.0, 96.0), large = (2.0, 108.0, 92.0);
+      expect(texts(i[0]), [large, small]);
+      expect(hidden(d, i[0]), {'L2'});
+      expect(texts(i[1]), [large, small]);
+      expect(i[1].block, isNot(i[0].block));
+      // It scales with the rest where the reference doesn't say otherwise.
+      expect([i[2].block, i[3].block], everyElement('*Model_Default'));
+      expect(texts(i[2]), [small, small]);
+      final MapEntry(:key, :value) =
+          d.blocks[i[1].block]!.standIns.entries.single;
+      expect(d.modelSpace, contains(same(key)));
+      expect(d.blocks[i[1].block]!.entities, contains(same(value)));
     });
 
     test('stay when its frame is on the level of the design', () {

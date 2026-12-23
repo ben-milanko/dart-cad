@@ -1494,6 +1494,151 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetProfileDrives => '長さと曲げはプロファイルで決まります。';
 
   @override
+  String get assembly => 'アセンブリ';
+
+  @override
+  String assemblyPart(int number) {
+    return '部品 $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'この図面に 3D 部品はありません。';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '部品 $count 個',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => '選択';
+
+  @override
+  String get assemblyDrag => 'ドラッグ';
+
+  @override
+  String get assemblyFit => 'はめ合わせ';
+
+  @override
+  String get assemblySelectHint =>
+      '部品をクリックして選択します。Shift キーを押しながらクリックすると追加できます。';
+
+  @override
+  String get assemblyDragHint => '部品をドラッグすると、つかんだ面に沿って動きます。';
+
+  @override
+  String get assemblyFitFirst => '動かす部品の面、穴、またはエッジをクリックしてください。';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return '別の部品の合わせる場所をクリックしてください。$part が動きます。';
+  }
+
+  @override
+  String get assemblyRefused => 'これまでのはめ合わせと両立しません。';
+
+  @override
+  String get assemblyDistance => '間の距離';
+
+  @override
+  String get assemblyFlip => '反転';
+
+  @override
+  String get assemblyNoneSelected => '部品が選択されていません';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個の部品を選択中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => '移動';
+
+  @override
+  String get assemblyAngle => '角度';
+
+  @override
+  String assemblyTurn(String axis) {
+    return '$axis 軸まわりに回転';
+  }
+
+  @override
+  String get assemblyTurned => '回転';
+
+  @override
+  String get assemblyCopies => '一列にコピー';
+
+  @override
+  String get assemblyCount => 'コピーの数';
+
+  @override
+  String get assemblySpacing => '間隔';
+
+  @override
+  String get assemblyCopy => 'コピー';
+
+  @override
+  String get assemblyCheck => 'チェック';
+
+  @override
+  String get assemblyClashes => '干渉をチェック';
+
+  @override
+  String get assemblyNoClash => '重なっている部品はありません。';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 組の部品が重なっています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個の部品は表面にすき間があるため、チェック結果は確実ではありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return '深さ $depth 以上';
+  }
+
+  @override
+  String get assemblyPartsList => '部品表';
+
+  @override
+  String get assemblyItem => '番号';
+
+  @override
+  String get assemblyName => '名前';
+
+  @override
+  String get assemblyQuantity => '数量';
+
+  @override
+  String get assemblySize => '外形寸法';
+
+  @override
+  String get assemblyCopyList => 'テキストとしてコピー';
+
+  @override
   String get sheetNewPart => '新しい部品';
 
   @override

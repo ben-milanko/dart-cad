@@ -1521,6 +1521,158 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetProfileDrives => 'Uzunluğunu ve bükümünü profil belirler.';
 
   @override
+  String get assembly => 'Montaj';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Parça $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Bu çizimde 3B parça yok.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parça',
+      one: '1 parça',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Seç';
+
+  @override
+  String get assemblyDrag => 'Sürükle';
+
+  @override
+  String get assemblyFit => 'Oturt';
+
+  @override
+  String get assemblySelectHint =>
+      'Seçmek için parçalara tıklayın. Başkalarını eklemek için Shift tuşunu basılı tutun.';
+
+  @override
+  String get assemblyDragHint =>
+      'Bir parçayı, tuttuğunuz yüzey boyunca kaydırmak için sürükleyin.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Taşınacak parçanın bir yüzeyine, deliğine veya kenarına tıklayın.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Başka bir parçada gideceği yere tıklayın. $part taşınacak.';
+  }
+
+  @override
+  String get assemblyRefused => 'Bu, önceki oturtmalarla birlikte yapılamaz.';
+
+  @override
+  String get assemblyDistance => 'Aradaki mesafe';
+
+  @override
+  String get assemblyFlip => 'Ters çevir';
+
+  @override
+  String get assemblyNoneSelected => 'Parça seçilmedi';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parça seçildi',
+      one: '1 parça seçildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Taşı';
+
+  @override
+  String get assemblyAngle => 'Açı';
+
+  @override
+  String assemblyTurn(String axis) {
+    return '$axis çevresinde döndür';
+  }
+
+  @override
+  String get assemblyTurned => 'Döndür';
+
+  @override
+  String get assemblyCopies => 'Sıralı kopyalar';
+
+  @override
+  String get assemblyCount => 'Kopya sayısı';
+
+  @override
+  String get assemblySpacing => 'Aralık';
+
+  @override
+  String get assemblyCopy => 'Kopyala';
+
+  @override
+  String get assemblyCheck => 'Denetim';
+
+  @override
+  String get assemblyClashes => 'Çakışmaları denetle';
+
+  @override
+  String get assemblyNoClash => 'Çakışan parça yok.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parça çifti çakışıyor',
+      one: '1 parça çifti çakışıyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count parçanın yüzeyinde boşluklar var, bu yüzden onlar için denetim kesin değil.',
+      one: '1 parçanın yüzeyinde boşluklar var, bu yüzden onun için denetim kesin değil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'En az $depth derinlikte';
+  }
+
+  @override
+  String get assemblyPartsList => 'Parça listesi';
+
+  @override
+  String get assemblyItem => 'No.';
+
+  @override
+  String get assemblyName => 'Ad';
+
+  @override
+  String get assemblyQuantity => 'Adet';
+
+  @override
+  String get assemblySize => 'Dış ölçüler';
+
+  @override
+  String get assemblyCopyList => 'Metin olarak kopyala';
+
+  @override
   String get sheetNewPart => 'Yeni parça';
 
   @override
