@@ -2650,4 +2650,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get linkSelf => 'Чертёж не может ссылаться сам на себя.';
+
+  @override
+  String get chamferBy => 'Размер по';
+
+  @override
+  String get chamferEqual => 'Равные расстояния';
+
+  @override
+  String get chamferTwo => 'Два расстояния';
+
+  @override
+  String get chamferAngle => 'Расстояние и угол';
+
+  @override
+  String get chamferSwap => 'Поменять стороны';
+
+  @override
+  String get chamferSecond => 'Второе расстояние';
 }

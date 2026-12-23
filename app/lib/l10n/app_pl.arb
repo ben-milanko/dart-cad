@@ -733,5 +733,11 @@
   "linksReloaded": "Wczytano ponownie: {names}",
   "linksNotFound": "Niewczytane pliki odnośników: {names}",
   "linksShow": "Pokaż",
-  "linkSelf": "Rysunek nie może pokazywać sam siebie."
+  "linkSelf": "Rysunek nie może pokazywać sam siebie.",
+  "chamferBy": "Rozmiar przez",
+  "chamferEqual": "Równe odległości",
+  "chamferTwo": "Dwie odległości",
+  "chamferAngle": "Odległość i kąt",
+  "chamferSwap": "Zamień strony",
+  "chamferSecond": "Druga odległość"
 }

@@ -733,5 +733,11 @@
   "linksReloaded": "Оновлено: {names}",
   "linksNotFound": "Не завантажено файли посилань: {names}",
   "linksShow": "Показати",
-  "linkSelf": "Креслення не може посилатися саме на себе."
+  "linkSelf": "Креслення не може посилатися саме на себе.",
+  "chamferBy": "Розмір за",
+  "chamferEqual": "Рівні відстані",
+  "chamferTwo": "Дві відстані",
+  "chamferAngle": "Відстань і кут",
+  "chamferSwap": "Поміняти сторони",
+  "chamferSecond": "Друга відстань"
 }

@@ -2653,4 +2653,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkSelf => 'لا يمكن للرسم أن يعرض نفسه.';
+
+  @override
+  String get chamferBy => 'المقاس حسب';
+
+  @override
+  String get chamferEqual => 'مسافتان متساويتان';
+
+  @override
+  String get chamferTwo => 'مسافتان مختلفتان';
+
+  @override
+  String get chamferAngle => 'مسافة وزاوية';
+
+  @override
+  String get chamferSwap => 'تبديل الجانبين';
+
+  @override
+  String get chamferSecond => 'المسافة الثانية';
 }

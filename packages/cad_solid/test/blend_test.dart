@@ -43,6 +43,15 @@ bool _seam(Solid s, SolidEdge e) {
 Matcher refuses(String words) =>
     throwsA(isA<SolidException>().having((e) => e.message, 'message', words));
 
+/// The area of a flat face with straight edges.
+double areaOf(SolidFace f) {
+  var sum = CadVec3.zero;
+  for (final u in f.uses) {
+    sum = sum + u.at(0).cross(u.at(1));
+  }
+  return sum.length / 2;
+}
+
 void main() {
   final box = boxSolid(10, 10, 10);
 
@@ -64,9 +73,234 @@ void main() {
       expect(s.faces, hasLength(7));
     });
 
+    test('cuts it off at an angle to a face', () {
+      final top = box.faces.firstWhere((f) => f.normal(CadVec3.zero).z > 0.9);
+      final s = chamferEdges(box, [e], 3, angle: math.pi / 6, along: {e: top});
+      const other = 3 * 0.5773502691896257;
+      expect(volumeOf(s), closeTo(1000 - 3 * other / 2 * 10, 1e-6));
+      expect(s.locate(const CadVec3(5, 2.9, 10)), Containment.outside);
+      expect(s.locate(const CadVec3(5, 3.1, 10)), Containment.boundary);
+    });
+
+    test('cuts edges by two distances, each on a side of its own', () {
+      // The four upright edges, the first distance always on the left.
+      final upright = [
+        for (final e in box.edges)
+          if ((e.middle.z - 5).abs() < 1e-9) e,
+      ];
+      final s = chamferEdges(
+        box,
+        upright,
+        3,
+        other: 1,
+        along: {
+          for (final e in upright)
+            e: box.faces.firstWhere(
+              (f) => f.uses.any((u) => u.edge == e && !u.reversed),
+            ),
+        },
+      );
+      expect(volumeOf(s), closeTo(1000 - 4 * 15, 1e-6));
+      for (final f in s.faces) {
+        final n = f.normal(CadVec3.zero);
+        if (n.x.abs() > 0.99 || n.y.abs() > 0.99) {
+          expect(areaOf(f), closeTo((10 - 3 - 1) * 10, 1e-6));
+        }
+      }
+    });
+
+    test('carries two distances on round a rounded corner', () {
+      final corner = box.edges.firstWhere(
+        (e) => (e.middle - const CadVec3(10, 0, 5)).length < 1e-9,
+      );
+      final round = filletEdges(box, [corner], 4);
+      final start = round.edges.firstWhere(
+        (e) => (e.middle - const CadVec3(3, 0, 10)).length < 1e-9,
+      );
+      for (final up in [true, false]) {
+        final s = chamferEdges(
+          round,
+          [start],
+          2,
+          other: 1,
+          along: {
+            start: round.faces.firstWhere(
+              (f) =>
+                  f.uses.any((u) => u.edge == start) &&
+                  (f.normal(start.middle).z > 0.9) == up,
+            ),
+          },
+        );
+        // How far the rounded corner is cut back at the top and at the side.
+        final way = const CadVec3(1, -1).normalized();
+        CadVec3 corner(double back, double z) =>
+            const CadVec3(6, 4) + way * (4 - back) + CadVec3(0, 0, z);
+        final (top, side) = up ? (2.0, 1.0) : (1.0, 2.0);
+        expect(s.locate(corner(top + 0.05, 10)), Containment.boundary);
+        expect(s.locate(corner(top - 0.05, 10)), Containment.outside);
+        expect(s.locate(corner(0, 10 - side - 0.05)), Containment.boundary);
+        expect(s.locate(corner(0, 10 - side + 0.05)), Containment.outside);
+      }
+    });
+
+    test('cuts a round edge at an angle, from either face', () {
+      final post = cylinderSolid(5, 10);
+      final rims = [
+        for (final e in post.edges)
+          if (e.curve is EllipseCurve && (e.middle.z - 10).abs() < 1e-9) e,
+      ];
+      for (final up in [true, false]) {
+        final s = chamferEdges(
+          post,
+          rims,
+          1,
+          angle: math.atan(2),
+          along: {
+            for (final e in rims)
+              e: post.faces.firstWhere(
+                (f) =>
+                    f.uses.any((u) => u.edge == e) &&
+                    (f.normal(e.middle).z > 0.9) == up,
+              ),
+          },
+        );
+        final (top, side) = up ? (1.0, 2.0) : (2.0, 1.0);
+        // Less a cylinder, plus a cone with its tip cut off.
+        final r = 5 - top;
+        final volume =
+            math.pi * 25 * (10 - side) +
+            math.pi * side / 3 * (25 + 5 * r + r * r);
+        expect(volumeOf(s), closeTo(volume, 0.3));
+      }
+    });
+
+    test('cuts to a face that is round in the section', () {
+      // Half a post: its flat side meets the round one along two edges.
+      final post = intersectSolids(
+        cylinderSolid(10, 10),
+        boxSolid(40, 20, 10, frame: at(-20, 0, 0)),
+      );
+      final e = post.edges.firstWhere(
+        (e) => (e.middle - const CadVec3(10, 0, 5)).length < 1e-6,
+      );
+      final flat = post.faces.firstWhere(
+        (f) => f.surface is PlaneSurface && f.uses.any((u) => u.edge == e),
+      );
+      final s = chamferEdges(
+        post,
+        [e],
+        2,
+        angle: math.pi / 4,
+        along: {e: flat},
+      );
+      // Where y = x - 8 (from (8, 0) up at 45 degrees) meets the circle.
+      final x = (8 + math.sqrt(64 + 2 * 36)) / 2;
+      expect(s.locate(CadVec3(x, x - 8, 5)), Containment.boundary);
+      expect(s.locate(CadVec3(x + 0.05, x - 8 - 0.05, 5)), Containment.outside);
+      expect(s.locate(const CadVec3(7.9, 0, 5)), Containment.boundary);
+      expect(s.problems(), isEmpty);
+      final round = post.faces.firstWhere((f) => f.surface is CylinderSurface);
+      expect(
+        () => chamferEdges(post, [e], 2, angle: 3, along: {e: round}),
+        throwsA(isA<SolidException>()),
+      );
+      // A groove in the top, which a cut that is too steep passes by.
+      final grooved = subtractSolids(
+        box,
+        cylinderSolid(
+          3,
+          10,
+          frame: frameAt(const CadVec3(5, 0, 10), const CadVec3(0, 1)),
+        ),
+      );
+      final rim = edgeAt(grooved, 8, 5, 10);
+      final top = grooved.faces.firstWhere(
+        (f) => f.uses.any((u) => u.edge == rim) && f.surface is PlaneSurface,
+      );
+      Solid cut(double angle) =>
+          chamferEdges(grooved, [rim], 1, angle: angle, along: {rim: top});
+      expect(cut(pi / 6).problems(), isEmpty);
+      for (final steep in [1.5, 3.0]) {
+        expect(
+          () => cut(steep),
+          refuses('A cut at that angle does not reach the other face.'),
+        );
+      }
+    });
+
+    test('cuts inner and outer edges that meet by two distances', () {
+      // An L from above, and the edges round its top.
+      final l = extrude(const [
+        CadPolylineVertex(0, 0),
+        CadPolylineVertex(20, 0),
+        CadPolylineVertex(20, 10),
+        CadPolylineVertex(10, 10),
+        CadPolylineVertex(10, 20),
+        CadPolylineVertex(0, 20),
+      ], 10);
+      final top = l.faces.firstWhere((f) => f.normal(CadVec3.zero).z > 0.9);
+      final edges = [for (final u in top.uses) u.edge];
+      final s = chamferEdges(
+        l,
+        edges,
+        2,
+        other: 1,
+        along: {for (final e in edges) e: top},
+      );
+      expect(s.problems(), isEmpty);
+      // The top shrinks by the first distance.
+      final left = s.faces.firstWhere(
+        (f) => f.normal(CadVec3.zero).z > 0.99 && f.uses.first.at(0).z > 9.9,
+      );
+      expect(areaOf(left), closeTo(16 * 6 + 10 * 6, 1e-6));
+    });
+
+    test('goes on with two distances over an inner edge cut before', () {
+      final l = extrude(const [
+        CadPolylineVertex(0, 0),
+        CadPolylineVertex(20, 0),
+        CadPolylineVertex(20, 10),
+        CadPolylineVertex(10, 10),
+        CadPolylineVertex(10, 20),
+        CadPolylineVertex(0, 20),
+      ], 10);
+      final top = l.faces.firstWhere((f) => f.normal(CadVec3.zero).z > 0.9);
+      final inner = edgeAt(l, 10, 10, 5);
+      final wall = l.faces.firstWhere(
+        (f) =>
+            f.uses.any((u) => u.edge == inner) &&
+            f.normal(CadVec3.zero).x > 0.9,
+      );
+      final edges = [edgeAt(l, 15, 10, 10), edgeAt(l, 10, 15, 10)];
+      final s = chamferEdges(
+        l,
+        [inner, ...edges],
+        2,
+        other: 1,
+        along: {inner: wall, for (final e in edges) e: top},
+      );
+      expect(s.problems(), isEmpty);
+      // The inner corner is filled up 2 along the wall and 1 along the other,
+      // and the top is cut back 2 all along, also there.
+      expect(s.locate(const CadVec3(10.45, 11, 5)), Containment.inside);
+      expect(s.locate(const CadVec3(10.55, 11, 5)), Containment.outside);
+      expect(s.locate(const CadVec3(15, 7.9, 10)), Containment.boundary);
+      expect(s.locate(const CadVec3(15, 8.1, 10)), Containment.outside);
+      expect(s.locate(const CadVec3(15, 10, 8.9)), Containment.boundary);
+      final way = const CadVec3(-2, -1).normalized();
+      expect(
+        s.locate(const CadVec3(10.5, 11, 10) + way * 1.9),
+        Containment.outside,
+      );
+      expect(
+        s.locate(const CadVec3(10.5, 11, 10) + way * 2.1),
+        Containment.boundary,
+      );
+    });
+
     test('cuts it off by two distances', () {
       final top = box.faces.firstWhere((f) => f.normal(CadVec3.zero).z > 0.9);
-      final s = chamferEdges(box, [e], 3, other: 1, base: top);
+      final s = chamferEdges(box, [e], 3, other: 1, along: {e: top});
       expect(volumeOf(s), closeTo(1000 - 15, 1e-6));
       expect(
         s.locate(const CadVec3(5, 2.9, 10)),
@@ -76,7 +310,7 @@ void main() {
       final front = box.faces.firstWhere(
         (f) => f.normal(CadVec3.zero).y < -0.9,
       );
-      final t = chamferEdges(box, [e], 3, other: 1, base: front);
+      final t = chamferEdges(box, [e], 3, other: 1, along: {e: front});
       expect(t.locate(const CadVec3(5, 2.9, 10)), Containment.boundary);
       final bottom = box.faces.firstWhere(
         (f) => f.normal(CadVec3.zero).z < -0.9,
@@ -84,13 +318,16 @@ void main() {
       expect(
         () => chamferEdges(box, [e], 3, other: 1),
         refuses(
-          'Two different distances need a face to measure the first '
-          'one along.',
+          'Each edge needs a face next to it to measure the first '
+          'distance along.',
         ),
       );
       expect(
-        () => chamferEdges(box, [e], 3, other: 1, base: bottom),
-        refuses('The face to measure along is not next to every edge.'),
+        () => chamferEdges(box, [e], 3, other: 1, along: {e: bottom}),
+        refuses(
+          'Each edge needs a face next to it to measure the first '
+          'distance along.',
+        ),
       );
     });
 
@@ -391,6 +628,21 @@ void main() {
       expect(
         () => filletEdges(rod, rod.edges, 6),
         refuses('That is too large for the faces next to the edge.'),
+      );
+    });
+
+    test('angles that are none, or that miss the other face', () {
+      final e = box.edges.first;
+      final f = box.faces.firstWhere((f) => f.uses.any((u) => u.edge == e));
+      for (final v in [0.0, -1.0, math.pi, double.nan]) {
+        expect(
+          () => chamferEdges(box, [e], 1, angle: v, along: {e: f}),
+          refuses('The angle must be between 0 and 180 degrees.'),
+        );
+      }
+      expect(
+        () => chamferEdges(box, [e], 1, angle: 2, along: {e: f}),
+        refuses('A cut at that angle does not reach the other face.'),
       );
     });
 

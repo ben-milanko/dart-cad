@@ -2593,4 +2593,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get linkSelf => 'Bản vẽ không thể hiển thị chính nó.';
+
+  @override
+  String get chamferBy => 'Kích thước theo';
+
+  @override
+  String get chamferEqual => 'Khoảng cách bằng nhau';
+
+  @override
+  String get chamferTwo => 'Hai khoảng cách';
+
+  @override
+  String get chamferAngle => 'Khoảng cách và góc';
+
+  @override
+  String get chamferSwap => 'Đổi bên';
+
+  @override
+  String get chamferSecond => 'Khoảng cách thứ hai';
 }

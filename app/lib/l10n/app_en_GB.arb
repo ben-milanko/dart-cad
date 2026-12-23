@@ -733,5 +733,11 @@
   "linksReloaded": "Loaded again: {names}",
   "linksNotFound": "Referenced files not loaded: {names}",
   "linksShow": "Show",
-  "linkSelf": "A drawing can’t show itself."
+  "linkSelf": "A drawing can’t show itself.",
+  "chamferBy": "Size by",
+  "chamferEqual": "Equal distances",
+  "chamferTwo": "Two distances",
+  "chamferAngle": "Distance and angle",
+  "chamferSwap": "Swap sides",
+  "chamferSecond": "Second distance"
 }

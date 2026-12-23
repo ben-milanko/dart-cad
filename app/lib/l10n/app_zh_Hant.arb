@@ -733,5 +733,11 @@
   "linksReloaded": "已重新載入：{names}",
   "linksNotFound": "未載入的參考檔案：{names}",
   "linksShow": "顯示",
-  "linkSelf": "圖面不能參考自身。"
+  "linkSelf": "圖面不能參考自身。",
+  "chamferBy": "尺寸方式",
+  "chamferEqual": "等距離",
+  "chamferTwo": "兩個距離",
+  "chamferAngle": "距離與角度",
+  "chamferSwap": "交換兩側",
+  "chamferSecond": "第二距離"
 }

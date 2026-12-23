@@ -27,9 +27,12 @@ Solid filletEdges(Solid solid, Iterable<SolidEdge> edges, double radius) {
 
 /// [solid] with [edges] cut off flat, [distance] back along both faces.
 ///
-/// With [other], one side is cut back that much instead: [base] is the face
-/// that [distance] is measured along, and every edge must be on its
-/// surface. Distances are straight, also along curved faces.
+/// With [other], one side is cut back that much instead. With [angle], in
+/// radians, it is cut back as far as a cut at that angle to the first face
+/// goes. [along] then has the face next to each edge that [distance] is
+/// measured along; edges that carry on smoothly from one follow it.
+/// Distances are straight, also along curved faces, and so is the line that
+/// the angle is measured from.
 ///
 /// Handles the same edges as [filletEdges] and throws likewise. Corners
 /// where chamfers meet are left sharp.
@@ -38,16 +41,20 @@ Solid chamferEdges(
   Iterable<SolidEdge> edges,
   double distance, {
   double? other,
-  SolidFace? base,
+  double? angle,
+  Map<SolidEdge, SolidFace> along = const {},
 }) {
   _positive(distance, 'distance');
   if (other != null) _positive(other, 'distance');
-  if (other != null && other != distance && base == null) {
-    throw const SolidException(
-      'Two different distances need a face to measure the first one along.',
-    );
+  if (angle != null && !(angle > 0 && angle < math.pi)) {
+    throw const SolidException('The angle must be between 0 and 180 degrees.');
   }
-  return _blend(solid, edges, _Shape.flat(distance, other ?? distance, base));
+  return _blend(
+    solid,
+    edges,
+    _Shape.flat(distance, other ?? distance, angle),
+    along,
+  );
 }
 
 void _positive(double v, String name) {
@@ -57,23 +64,34 @@ void _positive(double v, String name) {
 }
 
 class _Shape {
-  _Shape.round(double this.radius) : first = 0, second = 0, base = null;
-  _Shape.flat(this.first, this.second, this.base) : radius = null;
+  _Shape.round(double this.radius) : first = 0, second = 0, angle = null;
+  _Shape.flat(this.first, this.second, this.angle) : radius = null;
 
   final double? radius;
   final double first, second;
-  final SolidFace? base;
+
+  /// Between the first face and the cut, in place of [second].
+  final double? angle;
+
+  /// Whether it matters which face comes first.
+  bool get isUneven => angle != null || first != second;
 }
 
-Solid _blend(Solid solid, Iterable<SolidEdge> edges, _Shape shape) {
+Solid _blend(
+  Solid solid,
+  Iterable<SolidEdge> edges,
+  _Shape shape, [
+  Map<SolidEdge, SolidFace> along = const {},
+]) {
   var wanted = edges.toSet();
   if (wanted.any((e) => !solid.edges.contains(e))) {
     throw const SolidException('An edge is not part of the solid.');
   }
   while (wanted.isNotEmpty) {
-    final stage = _Stage(solid, wanted, shape);
+    final stage = _Stage(solid, wanted, shape, along);
     final next = stage.run();
-    wanted = stage.later.isEmpty ? {} : stage.refind(next);
+    if (stage.later.isEmpty) return next;
+    (wanted, along) = stage.refind(next);
     solid = next;
   }
   return solid;
@@ -90,8 +108,12 @@ const _noRoom = SolidException(
 
 /// One round of blends that don't depend on each other's results.
 class _Stage {
-  _Stage(this.solid, Set<SolidEdge> wanted, this.shape)
-    : tolerance = math.max(
+  _Stage(
+    this.solid,
+    Set<SolidEdge> wanted,
+    this.shape,
+    Map<SolidEdge, SolidFace> along,
+  ) : tolerance = math.max(
         1e-7 * solid.bounds.diagonal,
         1e-12 * math.max(solid.bounds.lo.length, solid.bounds.hi.length),
       ) {
@@ -113,12 +135,32 @@ class _Stage {
     if (all.isEmpty) {
       throw const SolidException('The faces at an edge are smooth already.');
     }
+    if (shape.isUneven) {
+      for (final e in all) {
+        _base[e] = _beside[e]!
+            .map((s) => s.$1)
+            .firstWhere(
+              (f) => _continues(along[e], f, e),
+              orElse: () => throw const SolidException(
+                'Each edge needs a face next to it to measure the first '
+                'distance along.',
+              ),
+            );
+      }
+    }
     final queue = [...all];
     while (queue.isNotEmpty) {
       final e = queue.removeLast();
       for (final v in [e.start, e.end]) {
         final g = _onwards(e, v);
-        if (g != null && all.add(g)) queue.add(g);
+        if (g == null || !all.add(g)) continue;
+        if (_base[e] case final base?) {
+          final n = base.normal(v.point);
+          double off(SolidFace f) => (f.normal(v.point) - n).length;
+          final [(f, _), (h, _)] = _beside[g]!;
+          _base[g] = off(f) <= off(h) ? f : h;
+        }
+        queue.add(g);
       }
     }
     // At a corner with inner and outer edges, the odd one out goes first:
@@ -158,6 +200,19 @@ class _Stage {
   final _beside = <SolidEdge, List<(SolidFace, EdgeUse)>>{};
   final _at = <SolidVertex, List<SolidEdge>>{};
   final _parts = <SolidEdge, _Part>{};
+
+  /// The faces to measure the first distance along, where that matters.
+  final _base = <SolidEdge, SolidFace>{};
+
+  /// Whether [f], next to [e], is [base] or what is left of it.
+  bool _continues(SolidFace? base, SolidFace f, SolidEdge e) =>
+      base != null &&
+      (identical(f, base) ||
+          [0.0, 0.3, 0.5, 0.7, 1.0].every((k) {
+            final p = e.at(k);
+            return base.surface.distance(p).abs() <= tolerance &&
+                (base.normal(p) - f.normal(p)).length < 1e-6;
+          }));
 
   /// 1 for an outer edge at its end [v], -1 for an inner one, and 0 where
   /// its faces run on smoothly.
@@ -282,28 +337,17 @@ class _Stage {
 
   BlendSection _section(SolidEdge e) {
     var [a, b] = _beside[e]!;
-    var (first, second) = (shape.first, shape.second);
-    if (first != second) {
-      final base = shape.base!;
-      bool on(SolidFace f) => [0.0, 0.3, 0.5, 0.7, 1.0].every((k) {
-        final p = e.at(k);
-        return base.surface.distance(p).abs() <= tolerance &&
-            (base.normal(p) - f.normal(p)).length < 1e-6;
-      });
-      if (!on(a.$1)) (a, b) = (b, a);
-      if (!on(a.$1)) {
-        throw const SolidException(
-          'The face to measure along is not next to every edge.',
-        );
-      }
+    if (_base[e] case final base? when !identical(base, a.$1)) {
+      (a, b) = (b, a);
     }
     return BlendSection.of(
       e,
       a,
       b,
       radius: shape.radius,
-      first: first,
-      second: second,
+      first: shape.first,
+      second: shape.second,
+      angle: shape.angle,
       tolerance: tolerance,
     );
   }
@@ -626,9 +670,10 @@ class _Stage {
     }
   }
 
-  /// The edges still to do, in [next].
-  Set<SolidEdge> refind(Solid next) {
+  /// The edges still to do, in [next], and the faces they are measured along.
+  (Set<SolidEdge>, Map<SolidEdge, SolidFace>) refind(Solid next) {
     final out = <SolidEdge>{};
+    final along = <SolidEdge, SolidFace>{};
     for (final e in later) {
       final found = [
         for (final g in next.edges)
@@ -643,6 +688,11 @@ class _Stage {
       ];
       if (found.isEmpty) throw _tooLarge;
       out.addAll(found);
+      if (_base[e] case final base?) {
+        for (final g in found) {
+          along[g] = base;
+        }
+      }
     }
     if (shape.radius == null) {
       // A chamfer leaves a short edge between two that met.
@@ -654,18 +704,23 @@ class _Stage {
           for (final v in [e.start, e.end])
             if (later.any((g) => g != e && (g.start == v || g.end == v))) v,
       ];
+      final reach = _parts.values.map((p) => p.section.size).reduce(math.max);
       for (final g in next.edges) {
         if (out.contains(g) || !ends.contains(g.start)) continue;
         if (!ends.contains(g.end)) continue;
-        final near = met.any(
-          (v) =>
-              (g.middle - v.point).length <=
-              2 * math.max(shape.first, shape.second),
-        );
-        if (near) out.add(g);
+        final near = met.any((v) => (g.middle - v.point).length <= 2 * reach);
+        if (!near) continue;
+        out.add(g);
+        for (final base in _base.values.toSet()) {
+          if (next.faces.any(
+            (f) => f.uses.any((u) => u.edge == g) && _continues(base, f, g),
+          )) {
+            along[g] = base;
+          }
+        }
       }
     }
-    return out;
+    return (out, along);
   }
 }
 
