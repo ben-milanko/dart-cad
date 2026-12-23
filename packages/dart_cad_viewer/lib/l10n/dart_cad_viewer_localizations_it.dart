@@ -3157,4 +3157,49 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Lucidato a specchio';
+
+  @override
+  String get commandLight => 'Luce';
+
+  @override
+  String get helpLight => 'Scegli da dove viene la luce nella vista 3D';
+
+  @override
+  String get promptLight => 'Fai clic da dove viene la luce';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Digita quanto viene da destra, in gradi, negativo per la sinistra <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Digita la direzione in pianta, in gradi da X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Digita quanto viene dall’alto, in gradi <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Digita la luminosità in percentuale <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Prima ruota il disegno in 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'La luminosità deve essere tra il 20 e il 300 per cento.';
+
+  @override
+  String get keywordBrightness => 'Luminosità';
+
+  @override
+  String get keywordViewer => 'Osservatore';
+
+  @override
+  String get keywordModel => 'Modello';
 }

@@ -4080,5 +4080,73 @@
   "finishPolished": "Polished",
   "@finishPolished": {
     "description": "How a surface throws light back."
+  },
+  "commandLight": "Light",
+  "@commandLight": {
+    "description": "Name of the LIGHT command: where the light in the 3D view comes from."
+  },
+  "helpLight": "Choose where the light in the 3D view comes from",
+  "@helpLight": {
+    "description": "Command list: what LIGHT does."
+  },
+  "promptLight": "Click where the light comes from",
+  "@promptLight": {
+    "description": "Command prompt (LIGHT). The light follows the pointer."
+  },
+  "promptLightSide": "Type how far it comes from the right, in degrees, below zero for the left <{angle}>",
+  "@promptLightSide": {
+    "description": "Command prompt (LIGHT). The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightPlan": "Type its direction in the plan, in degrees from X <{angle}>",
+  "@promptLightPlan": {
+    "description": "Command prompt (LIGHT), for a light that stays with the model: an angle in the plan, from the X axis. The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightUp": "Type how far it comes from above, in degrees <{angle}>",
+  "@promptLightUp": {
+    "description": "Command prompt (LIGHT). The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightBrightness": "Type how bright it is, in percent <{percent}>",
+  "@promptLightBrightness": {
+    "description": "Command prompt (LIGHT). The number is what Enter takes.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "noteLightNoView": "Turn the drawing in 3D first.",
+  "@noteLightNoView": {
+    "description": "Note (LIGHT) without a 3D view."
+  },
+  "noteLightBrightness": "The brightness has to be from 20 to 300 percent.",
+  "@noteLightBrightness": {
+    "description": "Note (LIGHT) when the number is too small or too large."
+  },
+  "keywordBrightness": "Brightness",
+  "@keywordBrightness": {
+    "description": "Option (LIGHT): how bright the light is. Also a button."
+  },
+  "keywordViewer": "Viewer",
+  "@keywordViewer": {
+    "description": "Option (LIGHT): the light moves with the viewer. Also a button."
+  },
+  "keywordModel": "Model",
+  "@keywordModel": {
+    "description": "Option (LIGHT): the light stays with the model when that is turned. Also a button."
   }
 }

@@ -3098,4 +3098,48 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => 'Dipoles';
+
+  @override
+  String get commandLight => 'Cahaya';
+
+  @override
+  String get helpLight => 'Pilih dari mana cahaya di tampilan 3D datang';
+
+  @override
+  String get promptLight => 'Klik dari mana cahaya datang';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Ketik seberapa jauh dari kanan, dalam derajat, di bawah nol untuk kiri <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Ketik arahnya pada denah, dalam derajat dari X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Ketik seberapa jauh dari atas, dalam derajat <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Ketik kecerahannya, dalam persen <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Putar gambar dalam 3D dahulu.';
+
+  @override
+  String get noteLightBrightness => 'Kecerahan harus antara 20 dan 300 persen.';
+
+  @override
+  String get keywordBrightness => 'Kecerahan';
+
+  @override
+  String get keywordViewer => 'Pengamat';
+
+  @override
+  String get keywordModel => 'Model';
 }

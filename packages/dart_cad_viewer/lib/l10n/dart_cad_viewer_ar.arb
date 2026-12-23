@@ -888,5 +888,17 @@
   "finishMatte": "مطفأ",
   "finishGlossy": "لامع",
   "finishBrushed": "مصقول بالفرشاة",
-  "finishPolished": "مصقول كالمرآة"
+  "finishPolished": "مصقول كالمرآة",
+  "commandLight": "الإضاءة",
+  "helpLight": "اختيار مصدر الضوء في العرض ثلاثي الأبعاد",
+  "promptLight": "انقر حيث يأتي الضوء",
+  "promptLightSide": "اكتب مقدار مجيئه من اليمين بالدرجات، وأقل من صفر لليسار <{angle}>",
+  "promptLightPlan": "اكتب اتجاهه في المسقط بالدرجات من X <{angle}>",
+  "promptLightUp": "اكتب مقدار مجيئه من الأعلى بالدرجات <{angle}>",
+  "promptLightBrightness": "اكتب السطوع بالنسبة المئوية <{percent}>",
+  "noteLightNoView": "أدر الرسم في العرض ثلاثي الأبعاد أولاً.",
+  "noteLightBrightness": "يجب أن يكون السطوع بين 20 و300 بالمئة.",
+  "keywordBrightness": "السطوع",
+  "keywordViewer": "المشاهد",
+  "keywordModel": "النموذج"
 }

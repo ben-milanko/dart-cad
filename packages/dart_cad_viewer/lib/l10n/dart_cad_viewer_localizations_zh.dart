@@ -2958,6 +2958,50 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get finishPolished => '抛光';
+
+  @override
+  String get commandLight => '光照';
+
+  @override
+  String get helpLight => '选择三维视图中光线的来向';
+
+  @override
+  String get promptLight => '单击光线的来向';
+
+  @override
+  String promptLightSide(String angle) {
+    return '输入光线从右侧来的角度（度），左侧小于零 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '输入光线在平面图中的方向，从 X 轴起的度数 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '输入光线从上方来的角度（度） <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '输入亮度百分比 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '请先在三维中旋转图形。';
+
+  @override
+  String get noteLightBrightness => '亮度必须在 20% 到 300% 之间。';
+
+  @override
+  String get keywordBrightness => '亮度';
+
+  @override
+  String get keywordViewer => '观察者';
+
+  @override
+  String get keywordModel => '模型';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5910,4 +5954,48 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get finishPolished => '拋光';
+
+  @override
+  String get commandLight => '光源';
+
+  @override
+  String get helpLight => '選擇 3D 檢視中光線的來向';
+
+  @override
+  String get promptLight => '按一下光線的來向';
+
+  @override
+  String promptLightSide(String angle) {
+    return '輸入光線從右側來的角度（度），左側小於零 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '輸入光線在平面圖中的方向，從 X 軸起的度數 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '輸入光線從上方來的角度（度） <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '輸入亮度百分比 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '請先在 3D 中旋轉圖面。';
+
+  @override
+  String get noteLightBrightness => '亮度必須在 20% 到 300% 之間。';
+
+  @override
+  String get keywordBrightness => '亮度';
+
+  @override
+  String get keywordViewer => '觀察者';
+
+  @override
+  String get keywordModel => '模型';
 }

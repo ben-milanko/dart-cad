@@ -888,5 +888,17 @@
   "finishMatte": "Mat",
   "finishGlossy": "Glanzend",
   "finishBrushed": "Geborsteld",
-  "finishPolished": "Gepolijst"
+  "finishPolished": "Gepolijst",
+  "commandLight": "Licht",
+  "helpLight": "Kiezen waar het licht in de 3D-weergave vandaan komt",
+  "promptLight": "Klik waar het licht vandaan komt",
+  "promptLightSide": "Typ hoe ver het van rechts komt, in graden, onder nul voor links <{angle}>",
+  "promptLightPlan": "Typ de richting in het bovenaanzicht, in graden vanaf X <{angle}>",
+  "promptLightUp": "Typ hoe ver het van boven komt, in graden <{angle}>",
+  "promptLightBrightness": "Typ de helderheid in procenten <{percent}>",
+  "noteLightNoView": "Draai de tekening eerst in 3D.",
+  "noteLightBrightness": "De helderheid moet tussen 20 en 300 procent liggen.",
+  "keywordBrightness": "Helderheid",
+  "keywordViewer": "Kijker",
+  "keywordModel": "Model"
 }

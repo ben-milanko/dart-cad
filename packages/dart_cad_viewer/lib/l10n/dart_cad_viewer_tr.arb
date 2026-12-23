@@ -888,5 +888,17 @@
   "finishMatte": "Mat",
   "finishGlossy": "Parlak",
   "finishBrushed": "Fırçalanmış",
-  "finishPolished": "Cilalı"
+  "finishPolished": "Cilalı",
+  "commandLight": "Işık",
+  "helpLight": "3B görünümde ışığın nereden geldiğini seç",
+  "promptLight": "Işığın geldiği yeri tıklayın",
+  "promptLightSide": "Ne kadar sağdan geldiğini derece olarak yazın, sol için sıfırın altında <{angle}>",
+  "promptLightPlan": "Plandaki yönünü X’ten derece olarak yazın <{angle}>",
+  "promptLightUp": "Ne kadar yukarıdan geldiğini derece olarak yazın <{angle}>",
+  "promptLightBrightness": "Parlaklığını yüzde olarak yazın <{percent}>",
+  "noteLightNoView": "Önce çizimi 3B döndürün.",
+  "noteLightBrightness": "Parlaklık yüzde 20 ile 300 arasında olmalıdır.",
+  "keywordBrightness": "Parlaklık",
+  "keywordViewer": "İzleyici",
+  "keywordModel": "Model"
 }
