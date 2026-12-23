@@ -382,27 +382,84 @@ class BSpline {
   /// by straight lines and turn at most [angle] from one to the next, from
   /// the first parameter up to but without the last.
   List<double> steps(double tolerance, double angle) {
+    // How many steps it takes to come to each of a row of places. They are
+    // shared out from one corner to the next, whatever knots are between.
+    const each = 8;
+    final times = <double>[from], need = <double>[0], corners = <int>[0];
+    double rate(CadVec3 v, CadVec3 a) {
+      final l = v.length, c = v.cross(a).length;
+      if (l == 0) return 0;
+      return math.max(c / (l * l * angle), math.sqrt(c / (l * 8 * tolerance)));
+    }
+
+    // Just before [t], as another stretch can begin there.
+    (CadVec3, CadVec3, CadVec3) before(double t, double h) => at(t - 1e-9 * h);
+    for (var i = 0; i + 1 < stops.length; i++) {
+      final a = stops[i], h = stops[i + 1] - a;
+      final (_, v, w) = at(a);
+      if (i > 0) {
+        final (_, u, _) = before(a, a - stops[i - 1]);
+        if (u.cross(v).length > 1e-3 * u.length * v.length || u.dot(v) < 0) {
+          corners.add(times.length - 1);
+        }
+      }
+      var last = rate(v, w);
+      for (var k = 1; k <= each; k++) {
+        final t = k == each ? stops[i + 1] : a + h * k / each;
+        final (_, v, w) = k == each ? before(t, h) : at(t);
+        final next = rate(v, w);
+        times.add(t);
+        need.add(need.last + (last + next) / 2 * h / each);
+        last = next;
+      }
+    }
+    corners.add(times.length - 1);
+
     final out = <double>[];
-    void split(double a, double b, int depth) {
+    // What was between two places can still be too much for one step.
+    void check(double a, double b, int depth) {
       final (p, v, _) = at(a);
-      final (q, w, _) = at(b);
+      final (q, w, _) = before(b, b - a);
       final m = (a + b) / 2, d = q - p;
       final off = at(m).$1 - p;
       final l = d.length;
       final sag = l == 0 ? off.length : d.cross(off).length / l;
       final turn =
-          v.cross(w).length > math.sin(angle) * v.length * w.length ||
+          v.cross(w).length > math.sin(1.1 * angle) * v.length * w.length ||
           v.dot(w) < 0;
-      if (depth < 12 && (depth < 1 || sag > tolerance || turn)) {
-        split(a, m, depth + 1);
-        split(m, b, depth + 1);
+      if (depth < 12 && (sag > 1.1 * tolerance || turn)) {
+        check(a, m, depth + 1);
+        check(m, b, depth + 1);
       } else {
         out.add(a);
       }
     }
 
-    for (var i = 0; i + 1 < stops.length; i++) {
-      split(stops[i], stops[i + 1], 0);
+    for (var c = 0; c + 1 < corners.length; c++) {
+      var k = corners[c];
+      final end = corners[c + 1], first = need[k], all = need[end] - first;
+      final n = math.max(2, (all - 1e-6).ceil());
+      var a = times[k];
+      for (var i = 1; i <= n; i++) {
+        final double b;
+        if (i == n) {
+          b = times[end];
+        } else if (all == 0) {
+          b = times[corners[c]] + (times[end] - times[corners[c]]) * i / n;
+        } else {
+          final want = first + all * i / n;
+          while (need[k + 1] < want) {
+            k++;
+          }
+          b =
+              times[k] +
+              (times[k + 1] - times[k]) *
+                  (want - need[k]) /
+                  (need[k + 1] - need[k]);
+        }
+        check(a, b, 0);
+        a = b;
+      }
     }
     return out;
   }
