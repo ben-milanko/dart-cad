@@ -33,7 +33,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 및 V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 및 V8, STEP, SAT, PDF';
 
   @override
   String get recentFiles => '최근 파일';
@@ -152,7 +153,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF, DGN, STEP 또는 PDF 파일이 아닙니다';
+  String get notADrawing => 'DWG, DXF, DGN, STEP, SAT 또는 PDF 파일이 아닙니다';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +166,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG, DXF, DGN, STEP 또는 PDF 파일을 놓아서 열기';
+  String get dropToOpen => 'DWG, DXF, DGN, STEP, SAT 또는 PDF 파일을 놓아서 열기';
 
   @override
   String get info => '정보';
@@ -2507,10 +2508,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get solidSquareEnd => '위쪽 직각';
 
   @override
-  String get stepAdd => 'STEP 파일 추가';
+  String get stepAdd => 'STEP/SAT 파일 추가';
 
   @override
-  String get stepFileType => 'STEP 파일';
+  String get stepFileType => 'STEP/SAT 파일';
 
   @override
   String get blockNameTaken => '그 이름의 블록이 이미 있습니다.';

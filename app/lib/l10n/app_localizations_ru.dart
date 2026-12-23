@@ -33,7 +33,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 и V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 и V8, STEP, SAT, PDF';
 
   @override
   String get recentFiles => 'Недавние';
@@ -160,7 +161,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Это не файл DWG, DXF, DGN, STEP или PDF';
+  String get notADrawing => 'Это не файл DWG, DXF, DGN, STEP, SAT или PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -174,7 +175,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Перетащите файл DWG, DXF, DGN, STEP или PDF, чтобы открыть его';
+      'Перетащите файл DWG, DXF, DGN, STEP, SAT или PDF, чтобы открыть его';
 
   @override
   String get info => 'Сведения';
@@ -2595,10 +2596,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get solidSquareEnd => 'Перпендикулярно вверху';
 
   @override
-  String get stepAdd => 'Добавить файл STEP';
+  String get stepAdd => 'Добавить файл STEP/SAT';
 
   @override
-  String get stepFileType => 'Файлы STEP';
+  String get stepFileType => 'Файлы STEP/SAT';
 
   @override
   String get blockNameTaken => 'Блок с таким именем уже есть.';

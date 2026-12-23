@@ -33,7 +33,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 और V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 और V8, STEP, SAT, PDF';
 
   @override
   String get recentFiles => 'हाल की';
@@ -156,7 +157,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF, DGN, STEP या PDF फ़ाइल नहीं है';
+  String get notADrawing => 'DWG, DXF, DGN, STEP, SAT या PDF फ़ाइल नहीं है';
 
   @override
   String couldNotRead(String name, String error) {
@@ -170,7 +171,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'खोलने के लिए DWG, DXF, DGN, STEP या PDF फ़ाइल छोड़ें';
+      'खोलने के लिए DWG, DXF, DGN, STEP, SAT या PDF फ़ाइल छोड़ें';
 
   @override
   String get info => 'जानकारी';
@@ -2564,10 +2565,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get solidSquareEnd => 'ऊपर लंबवत';
 
   @override
-  String get stepAdd => 'STEP फ़ाइल जोड़ें';
+  String get stepAdd => 'STEP/SAT फ़ाइल जोड़ें';
 
   @override
-  String get stepFileType => 'STEP फ़ाइलें';
+  String get stepFileType => 'STEP/SAT फ़ाइलें';
 
   @override
   String get blockNameTaken => 'इस नाम का ब्लॉक पहले से है।';
