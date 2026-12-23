@@ -515,7 +515,7 @@ class _Panel extends StatelessWidget {
                   key: step.id,
                 ),
               ),
-              OtherShape() => _named(step, number, row),
+              UnfoldShape() || OtherShape() => _named(step, number, row),
             },
           ),
           header(l.sheetFlatPattern),

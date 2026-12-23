@@ -275,6 +275,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
       FormShape() => l.sheetStamp(n),
       CutShape() => l.sheetCut(n),
+      UnfoldShape() => l.sheetFlat,
       OtherShape(:final type) => type,
     };
   }
@@ -287,6 +288,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     FormShape(form: SheetLouvre()) => Icons.blinds_outlined,
     FormShape() => Icons.album_outlined,
     CutShape() => Icons.content_cut,
+    UnfoldShape() => Icons.unfold_more,
     OtherShape() => Icons.extension_outlined,
   };
 
@@ -309,7 +311,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       FormShape(form: SheetLouvre(:final length, :final width)) =>
         '${number.format(length)} × ${number.format(width)}',
       CutShape(:final cut) => solidKindName(context, cut.solid.kind),
-      OtherShape() => null,
+      UnfoldShape() || OtherShape() => null,
     };
   }
 }

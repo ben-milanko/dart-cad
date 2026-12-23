@@ -301,6 +301,21 @@ void main() {
         () => cutSheetPart(unbent, [_solids(open, open.modelSpace[1])]),
         says('unbent'),
       );
+      final flat = PartSource.sheetHistory(
+        SheetHistory([
+          ...sheet.history.steps,
+          const SheetStep(id: 9, on: 0, shape: UnfoldShape()),
+        ]),
+      ).block('S')!;
+      final laid = _drawing([flat, d.block('A')!], d.modelSpace);
+      expect(
+        () => cutSheetPart(
+          PlacedDesign.of(laid, laid.modelSpace.first as CadInsert)!
+              as PlacedSheet,
+          [_solids(laid, laid.modelSpace[1])],
+        ),
+        says('unbent'),
+      );
     });
   });
 
