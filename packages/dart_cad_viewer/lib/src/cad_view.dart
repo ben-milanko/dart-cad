@@ -33,7 +33,7 @@ import 'cad_view_controller.dart';
 ///
 /// Keys (when focused): Home zooms to extents, + and - zoom, arrows pan,
 /// Escape cancels, Enter/Space repeats or finishes a command, Delete
-/// erases the selection, F3 toggles object snap and F8 ortho. Other
+/// erases the selection, F3 toggles object snap, F7 the grid and F8 ortho. Other
 /// printable keys go to [onType] (a command line); without one, F, M and
 /// Z are shortcuts for extents, measure and zoom window.
 ///
@@ -1519,7 +1519,7 @@ class _Painter extends CustomPainter {
       shape == null ? canvas.clipRect(window) : canvas.clipPath(shape);
     }
     final g = grid;
-    if (g != null && rotation == 0) _grid(canvas, size, g);
+    if (g != null) _grid(canvas, size, g);
     canvas.save();
     _place(canvas, size, origin, center, scale, rotation);
     canvas.drawPicture(picture);
@@ -1620,34 +1620,40 @@ class _Painter extends CustomPainter {
 
   /// Grid lines, every fifth stronger (AutoCAD's major lines).
   void _grid(Canvas canvas, Size size, double g) {
-    final x0 = center.dx - size.width / 2 / scale;
-    final y0 = center.dy - size.height / 2 / scale;
-    final x1 = center.dx + size.width / 2 / scale;
-    final y1 = center.dy + size.height / 2 / scale;
-    final minor = Paint()
-      ..color = gridColor.withValues(alpha: 0.06)
-      ..strokeWidth = 1;
-    final major = Paint()
-      ..color = gridColor.withValues(alpha: 0.13)
-      ..strokeWidth = 1;
-    double sx(double x) => (x - center.dx) * scale + size.width / 2;
-    double sy(double y) => -(y - center.dy) * scale + size.height / 2;
+    final mid = size.center(Offset.zero);
+    // Turned, the lines have to reach the corners.
+    final reach = rotation == 0 ? mid : Offset(mid.distance, mid.distance);
+    final minor = <Offset>[], major = <Offset>[];
+    // Whole pixels, or some lines come out blurred and fainter than others.
+    double sharp(double v) => rotation == 0 ? v.floorToDouble() + 0.5 : v;
+    final x0 = center.dx - reach.dx / scale, x1 = center.dx + reach.dx / scale;
     for (var i = (x0 / g).floor(); i * g <= x1; i++) {
-      final x = sx(i * g);
-      canvas.drawLine(
-        Offset(x, 0),
-        Offset(x, size.height),
-        i % 5 == 0 ? major : minor,
-      );
+      final x = sharp((i * g - center.dx) * scale + mid.dx) - mid.dx;
+      (i % 5 == 0 ? major : minor)
+        ..add(Offset(x, -reach.dy))
+        ..add(Offset(x, reach.dy));
     }
+    final y0 = center.dy - reach.dy / scale, y1 = center.dy + reach.dy / scale;
     for (var j = (y0 / g).floor(); j * g <= y1; j++) {
-      final y = sy(j * g);
-      canvas.drawLine(
-        Offset(0, y),
-        Offset(size.width, y),
-        j % 5 == 0 ? major : minor,
+      final y = sharp(-(j * g - center.dy) * scale + mid.dy) - mid.dy;
+      (j % 5 == 0 ? major : minor)
+        ..add(Offset(-reach.dx, y))
+        ..add(Offset(reach.dx, y));
+    }
+    canvas
+      ..save()
+      ..translate(mid.dx, mid.dy)
+      ..rotate(-rotation);
+    for (final (lines, alpha) in [(minor, 0.07), (major, 0.16)]) {
+      canvas.drawPoints(
+        ui.PointMode.lines,
+        lines,
+        Paint()
+          ..color = gridColor.withValues(alpha: alpha)
+          ..strokeWidth = 1,
       );
     }
+    canvas.restore();
   }
 
   @override
