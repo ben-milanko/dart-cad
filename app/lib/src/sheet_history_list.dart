@@ -134,7 +134,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
             )
           : Icon(Icons.error_outline, size: 16, color: theme.colorScheme.error),
       title: Text(
-        group ? '$name ($of)' : name,
+        group ? '$name ×$of' : name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(

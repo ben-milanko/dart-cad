@@ -387,6 +387,22 @@ class SheetMetalModel extends ChangeNotifier {
     _go(next, {_step});
   }
 
+  /// Changes every shape in the selected group, as one step to undo.
+  void updateGroup(SheetShape Function(SheetShape) f) {
+    final run = _history.run(_step);
+    var next = _history;
+    try {
+      for (final s in run) {
+        next = next.reshape(s.id, f(s.shape));
+      }
+    } on SheetMetalException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      return;
+    }
+    _go(next, {for (final s in run) s.id});
+  }
+
   void rename(int id, String name) => _go(_history.rename(id, name), const {});
 
   /// Leaves out a step, or [all] of its group, or puts it back.
