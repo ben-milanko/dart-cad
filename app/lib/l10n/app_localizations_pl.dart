@@ -2224,4 +2224,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Przywróć standardową';
+
+  @override
+  String get namedSizes => 'Nazwane wymiary';
+
+  @override
+  String get namedSizesHint =>
+      'Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.';
+
+  @override
+  String get namedSizesFormula => 'Wymiar lub wzór';
+
+  @override
+  String get namedSizesValue => 'Wartość';
 }

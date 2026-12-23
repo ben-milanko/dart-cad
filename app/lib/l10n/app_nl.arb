@@ -607,5 +607,9 @@
   "ribbonNewGroup": "Nieuwe sectie",
   "ribbonShowTab": "Dit tabblad tonen",
   "ribbonHideTab": "Dit tabblad verbergen",
-  "ribbonReset": "Standaard herstellen"
+  "ribbonReset": "Standaard herstellen",
+  "namedSizes": "Benoemde maten",
+  "namedSizesHint": "Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.",
+  "namedSizesFormula": "Maat of formule",
+  "namedSizesValue": "Waarde"
 }

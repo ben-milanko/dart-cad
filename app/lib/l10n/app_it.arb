@@ -607,5 +607,9 @@
   "ribbonNewGroup": "Nuova sezione",
   "ribbonShowTab": "Mostra questa scheda",
   "ribbonHideTab": "Nascondi questa scheda",
-  "ribbonReset": "Ripristina standard"
+  "ribbonReset": "Ripristina standard",
+  "namedSizes": "Misure con nome",
+  "namedSizesHint": "Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.",
+  "namedSizesFormula": "Misura o formula",
+  "namedSizesValue": "Valore"
 }

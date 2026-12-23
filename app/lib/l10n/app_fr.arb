@@ -607,5 +607,9 @@
   "ribbonNewGroup": "Nouvelle section",
   "ribbonShowTab": "Afficher cet onglet",
   "ribbonHideTab": "Masquer cet onglet",
-  "ribbonReset": "Rétablir le ruban standard"
+  "ribbonReset": "Rétablir le ruban standard",
+  "namedSizes": "Cotes nommées",
+  "namedSizesHint": "Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.",
+  "namedSizesFormula": "Cote ou formule",
+  "namedSizesValue": "Valeur"
 }

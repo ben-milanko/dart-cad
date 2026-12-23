@@ -2197,4 +2197,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Standaard herstellen';
+
+  @override
+  String get namedSizes => 'Benoemde maten';
+
+  @override
+  String get namedSizesHint =>
+      'Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.';
+
+  @override
+  String get namedSizesFormula => 'Maat of formule';
+
+  @override
+  String get namedSizesValue => 'Waarde';
 }

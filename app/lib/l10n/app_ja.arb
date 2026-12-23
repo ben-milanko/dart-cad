@@ -607,5 +607,9 @@
   "ribbonNewGroup": "新しいセクション",
   "ribbonShowTab": "このタブを表示",
   "ribbonHideTab": "このタブを非表示",
-  "ribbonReset": "標準に戻す"
+  "ribbonReset": "標準に戻す",
+  "namedSizes": "名前付き寸法",
+  "namedSizesHint": "寸法には数値、名前、または width / 2 - 1.5 のような式を使えます。ここで変更すると、使っている箇所すべてに反映されます。",
+  "namedSizesFormula": "寸法または式",
+  "namedSizesValue": "値"
 }
