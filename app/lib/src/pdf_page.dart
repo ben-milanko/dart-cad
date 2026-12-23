@@ -4,11 +4,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_solid/cad_solid.dart' show unitsPerMm;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
-import 'package:dart_pdf_editor/dart_pdf_editor.dart'
-    show PdfReader, PdfReaderFeatures, PdfViewerController;
-import 'package:dart_pdf_printing/dart_pdf_printing.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf_document/pdf_document.dart';
 
@@ -80,118 +76,24 @@ Future<CadDrawing> _read(
   options: job.options,
 );
 
-/// Shows a PDF, to read, print, and import from: closes with the
-/// [PdfImportChoices] when asked to import.
-class PdfPageView extends StatefulWidget {
-  const PdfPageView({
-    super.key,
-    required this.document,
-    required this.bytes,
-    required this.name,
-    this.id,
-    this.openDrawing,
-    this.intoOpen = false,
-  });
-
-  final PdfDocument document;
-  final Uint8List bytes;
-  final String name;
-
-  /// Remembers how far it was read, when the file can be found again.
-  final String? id;
-
-  /// Name of the drawing that can be added to, if any.
-  final String? openDrawing;
-
-  /// Offers adding to that drawing first.
-  final bool intoOpen;
-
-  @override
-  State<PdfPageView> createState() => _PdfPageViewState();
-}
-
-class _PdfPageViewState extends State<PdfPageView> {
-  final _viewer = PdfViewerController();
-
-  @override
-  void dispose() {
-    _viewer.dispose();
-    super.dispose();
-  }
-
-  Future<void> _import() async {
-    final choices = await showDialog<PdfImportChoices>(
-      context: context,
-      builder: (context) => _ImportDialog(
-        document: widget.document,
-        page: _viewer.currentPage,
-        openDrawing: widget.openDrawing,
-        intoOpen: widget.intoOpen,
-      ),
-    );
-    if (choices != null && mounted) Navigator.pop(context, choices);
-  }
-
-  Future<void> _print() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l = appL10n(context);
-    try {
-      await printPdfWithPreview(
-        context,
-        document: widget.document,
-        title: widget.name,
-        currentPage: _viewer.currentPage,
-      );
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(l.couldNotPrint('$e'))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = appL10n(context);
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyP, meta: true): _print,
-        const SingleActivator(LogicalKeyboardKey.keyP, control: true): _print,
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.name, overflow: TextOverflow.ellipsis),
-          actions: [
-            IconButton(
-              tooltip: l.print,
-              icon: const Icon(Icons.print_outlined),
-              onPressed: _print,
-            ),
-            const SizedBox(width: 8),
-            if (compact)
-              IconButton.filled(
-                tooltip: l.importPdf,
-                icon: const Icon(Icons.architecture),
-                onPressed: _import,
-              )
-            else
-              FilledButton.icon(
-                icon: const Icon(Icons.architecture),
-                label: Text(l.importPdfAsDrawing),
-                onPressed: _import,
-              ),
-            const SizedBox(width: 12),
-          ],
-        ),
-        body: PdfReader(
-          bytes: widget.bytes,
-          documentId: widget.id,
-          controller: _viewer,
-          // What is typed in a form couldn't be saved here.
-          features: const PdfReaderFeatures(fillForms: false),
-        ),
-      ),
-    );
-  }
-}
+/// Asks what to import from [document], which is open at [page]. It can go
+/// into [openDrawing], if that names a drawing, and does unless told
+/// otherwise when [intoOpen].
+Future<PdfImportChoices?> askPdfImport(
+  BuildContext context, {
+  required PdfDocument document,
+  required int page,
+  String? openDrawing,
+  bool intoOpen = false,
+}) => showDialog<PdfImportChoices>(
+  context: context,
+  builder: (context) => _ImportDialog(
+    document: document,
+    page: page,
+    openDrawing: openDrawing,
+    intoOpen: intoOpen,
+  ),
+);
 
 class _ImportDialog extends StatefulWidget {
   const _ImportDialog({

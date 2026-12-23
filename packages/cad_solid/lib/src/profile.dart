@@ -67,6 +67,15 @@ Loop reverseLoop(Loop loop) => [
     ),
 ];
 
+/// The outline [loop] with left and right swapped. It starts at the same
+/// corner and goes round the same way as before.
+Loop mirrorLoop(Loop loop) {
+  final back = reverseLoop([
+    for (final v in loop) CadPolylineVertex(0 - v.x, v.y, bulge: 0 - v.bulge),
+  ]);
+  return back.isEmpty ? back : [back.last, ...back..removeLast()];
+}
+
 /// Signed area, arcs included: positive when counter-clockwise.
 double loopArea(Loop loop) {
   var area = 0.0;

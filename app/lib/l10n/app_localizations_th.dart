@@ -59,9 +59,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'แบบนี้มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก';
-
-  @override
   String get discard => 'ละทิ้ง';
 
   @override
@@ -208,9 +205,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get layersTab => 'เลเยอร์';
-
-  @override
-  String get closeDrawing => 'ปิดแบบ';
 
   @override
   String get zoomOut => 'ซูมออก (−)';
@@ -1760,6 +1754,78 @@ class AppLocalizationsTh extends AppLocalizations {
   String get solidSketchHint => 'วาดเส้นรอบรูปปิดหนึ่งเส้นขึ้นไป';
 
   @override
+  String get closeTab => 'ปิดแท็บ';
+
+  @override
+  String get closeOtherTabs => 'ปิดอันอื่น';
+
+  @override
+  String get closeTabsToRight => 'ปิดแท็บทางขวา';
+
+  @override
+  String get closeAllTabs => 'ปิดทั้งหมด';
+
+  @override
+  String get sortTabsByName => 'เรียงแท็บตามชื่อ';
+
+  @override
+  String get viewAllTabs => 'ดูแท็บทั้งหมด';
+
+  @override
+  String get openTabs => 'แท็บที่เปิด';
+
+  @override
+  String get tabs => 'แท็บ';
+
+  @override
+  String get selectTabs => 'เลือกแท็บ';
+
+  @override
+  String get searchTabs => 'ค้นหาแท็บ';
+
+  @override
+  String get clearTabSearch => 'ล้างการค้นหา';
+
+  @override
+  String get noMatchingTabs => 'ไม่มีแท็บที่ตรงกัน';
+
+  @override
+  String get closeSelectedTabs => 'ปิดที่เลือก';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'เปิดอยู่ $countString';
+  }
+
+  @override
+  String get saveCopies => 'บันทึกสำเนา';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เอกสาร $countString รายการมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก',
+      one: 'เอกสารมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'แสดงในโฟลเดอร์';
+
+  @override
+  String get couldNotShowInFolder => 'ไม่สามารถแสดงไฟล์ในโฟลเดอร์ได้';
+
+  @override
   String get sheetAddBend => 'เพิ่มรอยพับ';
 
   @override
@@ -1775,4 +1841,37 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get partSaveFile => 'บันทึกเป็นไฟล์ชิ้นงาน…';
+
+  @override
+  String get dockLeft => 'ยึดทางซ้าย';
+
+  @override
+  String get dockRight => 'ยึดทางขวา';
+
+  @override
+  String get dockTop => 'ยึดด้านบน';
+
+  @override
+  String get dockBottom => 'ยึดด้านล่าง';
+
+  @override
+  String get dockFloat => 'ทำให้ลอย';
+
+  @override
+  String get dockCollapse => 'ยุบ';
+
+  @override
+  String get dockExpand => 'ขยาย';
+
+  @override
+  String get dockReset => 'รีเซ็ตการจัดวางแผง';
+
+  @override
+  String get panels => 'แผง';
+
+  @override
+  String get commandLinePanel => 'บรรทัดคำสั่ง';
+
+  @override
+  String get solidThroughAll => 'ทะลุทั้งหมด';
 }
