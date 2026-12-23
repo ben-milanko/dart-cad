@@ -286,6 +286,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get darkBackground => 'गहरी पृष्ठभूमि';
 
   @override
+  String get backgroundColors => 'पृष्ठभूमि के रंग';
+
+  @override
+  String get colorTypedHint =>
+      'कोई रंग चुनें या लिखें, जैसे #F5F0E1 या 245,240,225। ड्रॉइंग और प्रिंट नहीं बदलते।';
+
+  @override
+  String get colorBlack => 'काला';
+
+  @override
+  String get colorCream => 'क्रीम';
+
+  @override
   String get displayMenu => 'डिस्प्ले';
 
   @override
@@ -1827,6 +1840,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get saveCopies => 'प्रतियाँ सहेजें';
+
+  @override
+  String get saveChangesTitle => 'परिवर्तन सहेजें?';
+
+  @override
+  String get dontSave => 'न सहेजें';
+
+  @override
+  String get saveAll => 'सभी सहेजें';
 
   @override
   String discardMany(int count) {

@@ -286,6 +286,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get darkBackground => 'Donkere achtergrond';
 
   @override
+  String get backgroundColors => 'Achtergrondkleuren';
+
+  @override
+  String get colorTypedHint =>
+      'Kies een kleur of typ er een, zoals #F5F0E1 of 245,240,225. Tekeningen en afdrukken veranderen niet.';
+
+  @override
+  String get colorBlack => 'Zwart';
+
+  @override
+  String get colorCream => 'Crème';
+
+  @override
   String get displayMenu => 'Weergave';
 
   @override
@@ -1829,6 +1842,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get saveCopies => 'Kopieën opslaan';
+
+  @override
+  String get saveChangesTitle => 'Wijzigingen opslaan?';
+
+  @override
+  String get dontSave => 'Niet opslaan';
+
+  @override
+  String get saveAll => 'Alles opslaan';
 
   @override
   String discardMany(int count) {

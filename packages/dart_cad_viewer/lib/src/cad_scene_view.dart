@@ -15,7 +15,7 @@ import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
-import 'view_compass.dart';
+import 'orbit_marks.dart';
 
 /// Model space of a drawing in 3D: from where and how it is seen. The
 /// drawing, its layers and the selection are those of [drawing], so that a
@@ -26,6 +26,24 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   final CadViewController drawing;
+
+  /// Tells when something changes that menus and buttons show: the style,
+  /// perspective, [tool], or which of the usual views this is. Unlike this
+  /// controller it keeps quiet while the view turns, moves and zooms, which
+  /// is for every frame.
+  Listenable get settings => _settings;
+  final _settings = ValueNotifier<Object?>(null);
+
+  @override
+  void notifyListeners() {
+    _settings.value = (
+      _style,
+      _perspective,
+      _tool,
+      _usualViews.indexWhere(looksFrom),
+    );
+    super.notifyListeners();
+  }
 
   static const _quarter = math.pi / 4;
 
@@ -44,6 +62,10 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   static const back = OrbitCamera(yaw: math.pi / 2, pitch: 0);
   static const right = OrbitCamera.right;
   static const left = OrbitCamera(yaw: math.pi, pitch: 0);
+  static final _usualViews = [
+    ...[top, bottom, front, back, right, left],
+    ...[southWest, southEast, northEast, northWest],
+  ];
 
   CadViewStyle _style = CadViewStyle.shadedWithEdges;
   CadViewStyle get style => _style;
@@ -531,7 +553,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       if (!fits) area = view;
       final c = _camera;
       final key = (
-        (c.rightAxis, c.upAxis, c.scale, _style, drawing.darkBackground),
+        (c.rightAxis, c.upAxis, c.scale, _style, drawing.background),
         (by.a, by.b, by.d, by.e),
         fits ? null : (by.tx, by.ty, by.tz, c.target, _eye, _size),
       );
@@ -620,9 +642,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     });
   }
 
-  Color get _background => drawing.darkBackground
-      ? const Color(0xFF1E2127)
-      : const Color(0xFFFFFFFF);
+  Color get _background => Color(0xFF000000 | drawing.background);
   Color get _foreground => drawing.darkBackground
       ? const Color(0xFFFFFFFF)
       : const Color(0xFF000000);
@@ -956,6 +976,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   void dispose() {
     drawing.removeListener(_drawingChanged);
     _dropGhost();
+    _settings.dispose();
     super.dispose();
   }
 }
@@ -1132,6 +1153,7 @@ typedef _Shot = ({
   int look,
   int moves,
   int marks,
+  CadVec3? centre,
 });
 
 class _CadSceneViewState extends State<CadSceneView>
@@ -1267,7 +1289,7 @@ class _CadSceneViewState extends State<CadSceneView>
     final scene = _c.scene;
     final selection = _d.selection;
     final layers = [for (final l in scene.layers) _d.isLayerVisible(l)];
-    final now = [scene, _d.darkBackground, _d.selectionVersion, ...layers];
+    final now = [scene, _d.background, _d.selectionVersion, ...layers];
     if (listEquals(now, _lookedAt)) return;
     _lookedAt = now;
     _look++;
@@ -1300,6 +1322,7 @@ class _CadSceneViewState extends State<CadSceneView>
       look: _look,
       moves: _c.scene.moves,
       marks: _c._shown,
+      centre: _c.orbitCentre,
     );
     if (shot == _shown) return;
     _drawing = shot;
@@ -1322,7 +1345,11 @@ class _CadSceneViewState extends State<CadSceneView>
       visible: _visible,
       selected: _selected,
       tints: _tinted(),
-      marks: _c.marks,
+      marks: [
+        ..._c.marks,
+        if (shot.centre case final at?)
+          ...orbitMarks(at, shot.camera, eye: shot.eye),
+      ],
       lineWidth: math.max(1, fine.round()),
       mostOfScans: _moving ? _scanShare : 4000000,
     );
@@ -1749,10 +1776,6 @@ class _CadSceneViewState extends State<CadSceneView>
                           background: _background,
                           foreground: _foreground,
                           texts: _paintTexts,
-                          centre: switch (_c.orbitCentre) {
-                            final p? => _c.project(p),
-                            null => null,
-                          },
                         ),
                       ),
                     ),
@@ -1773,11 +1796,7 @@ class _ScenePainter extends CustomPainter {
     required this.background,
     required this.foreground,
     required this.texts,
-    this.centre,
   });
-
-  /// Where what the view is turning about is.
-  final Offset? centre;
 
   final ui.Image? image;
   final Color background, foreground;
@@ -1796,21 +1815,6 @@ class _ScenePainter extends CustomPainter {
         Paint()..filterQuality = FilterQuality.medium,
       );
     texts(canvas);
-    if (centre case final at?) _orbitMark(canvas, at);
-  }
-
-  /// A ring round the point the view turns about, with an edge that shows on
-  /// anything.
-  void _orbitMark(Canvas canvas, Offset at) {
-    for (final (color, more) in [(background, 2.0), (sceneHighlight, 0.0)]) {
-      final line = Paint()
-        ..color = color
-        ..strokeWidth = 2 + more
-        ..style = PaintingStyle.stroke;
-      canvas
-        ..drawCircle(at, 9, line)
-        ..drawCircle(at, 2.5 + more / 2, Paint()..color = color);
-    }
   }
 
   @override

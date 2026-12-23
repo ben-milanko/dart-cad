@@ -33,6 +33,7 @@ class CadSceneMark {
     this.triangles = const [],
     this.lines = const [],
     required this.color,
+    this.colors,
     this.opacity = 0.4,
     this.lineWidth = 2,
     this.through = false,
@@ -46,6 +47,9 @@ class CadSceneMark {
 
   /// 0xRRGGBB.
   final int color;
+
+  /// One for each of the [triangles], in place of [color].
+  final List<int>? colors;
 
   /// Of the [triangles], up to 1.
   final double opacity;
@@ -564,7 +568,7 @@ class CadSceneRenderer {
           i + 3,
           i + 6,
           0,
-          pixel,
+          mark.colors == null ? pixel : _pack(mark.colors![i ~/ 9]),
           alpha: math.min(255, (mark.opacity * 256).round()),
           // It lies on a face, more often than not.
           lift: mark.through ? double.infinity : 0.5,

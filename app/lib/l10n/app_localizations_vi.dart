@@ -283,6 +283,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get darkBackground => 'Nền tối';
 
   @override
+  String get backgroundColors => 'Màu nền';
+
+  @override
+  String get colorTypedHint =>
+      'Chọn một màu hoặc nhập màu, như #F5F0E1 hoặc 245,240,225. Bản vẽ và bản in không đổi.';
+
+  @override
+  String get colorBlack => 'Đen';
+
+  @override
+  String get colorCream => 'Kem';
+
+  @override
   String get displayMenu => 'Hiển thị';
 
   @override
@@ -1810,6 +1823,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get saveCopies => 'Lưu bản sao';
+
+  @override
+  String get saveChangesTitle => 'Lưu thay đổi?';
+
+  @override
+  String get dontSave => 'Không lưu';
+
+  @override
+  String get saveAll => 'Lưu tất cả';
 
   @override
   String discardMany(int count) {

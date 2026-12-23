@@ -1930,7 +1930,7 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'يمكن أن يكون المسار خطًا أو قوسًا أو دائرة أو خطًا متعددًا ثنائي الأبعاد.';
+      'يمكن أن يكون المسار خطًا أو منحنى أو لولبًا أو خطًا متعددًا ثنائي الأبعاد. الخطوط المتعددة ثلاثية الأبعاد والخطوط المائلة غير مدعومة بعد.';
 
   @override
   String get promptLoftSection =>
@@ -2177,4 +2177,78 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'لا يتم تغيير مقياس قطع الصفائح المعدنية: غيّر أبعادها بدلاً من ذلك';
+
+  @override
+  String get noteDimAtAngle =>
+      'هذا المنظر مائل، لذا فالقياس هو قياس الورقة. اختر النقطتين على حواف النموذج للحصول على القياس الحقيقي.';
+
+  @override
+  String get commandHelix => 'لولب';
+
+  @override
+  String get helpHelix => 'رسم لولب لسحب نابض أو سن لولبي على طوله';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'حدد نصف القطر العلوي <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'حدد القطر العلوي <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'حدد ارتفاع اللولب <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'حدد عدد اللفات <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'حدد ارتفاع كل لفة <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'يمكن أن يحتوي اللولب على 500 لفة كحد أقصى.';
+
+  @override
+  String get keywordTurns => 'اللفات';
+
+  @override
+  String get keywordPitch => 'الخطوة';
+
+  @override
+  String get keywordLeftHand => 'يساري';
+
+  @override
+  String get keywordRightHand => 'يميني';
+
+  @override
+  String get noteFitsRefuse => 'التركيبات لا تسمح بذلك، لم يتم نقل أي شيء';
+
+  @override
+  String get noteFitsShort => 'منعته التركيبات من الوصول إلى هناك';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع المركبة التي انتقلت معه: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع التي فقدت تركيباتها: $countString';
+  }
 }

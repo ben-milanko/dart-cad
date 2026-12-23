@@ -251,7 +251,7 @@ void main() {
   });
 
   testWidgets('solids too, in inches and without a title', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 1000));
+    final c = await newDrawing(t, size: const Size(700, 1600));
     c.drawing.units = CadUnits.inches;
     c.runCommand('BOX');
     await _leave(t);

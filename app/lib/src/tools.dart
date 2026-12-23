@@ -329,6 +329,11 @@ final _all = <AppTool>[
   ),
   AppTool('_dark', CadGlyph.darkBackground, label: (l) => l.darkBackground),
   AppTool(
+    'BACKGROUND',
+    CadGlyph.backgroundColors,
+    label: (l) => l.backgroundColors,
+  ),
+  AppTool(
     '_panel',
     CadGlyph.sidePanel,
     label: (l) => l.propertiesAndLayers,
@@ -421,6 +426,7 @@ final _all = <AppTool>[
   const AppTool('EXTRUDE', CadGlyph.extrude, alias: 'EXT'),
   const AppTool('REVOLVE', CadGlyph.revolve, alias: 'REV'),
   const AppTool('SWEEP', CadGlyph.sweep),
+  const AppTool('HELIX', CadGlyph.helix),
   const AppTool('LOFT', CadGlyph.loft),
   AppTool('UNION', CadGlyph.union, alias: 'UNI', label: (l) => l.solidUnion),
   AppTool(

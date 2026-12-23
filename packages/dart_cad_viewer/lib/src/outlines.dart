@@ -49,7 +49,5 @@ CadVec3 lowerLeft(Iterable<Loop> loops) {
 }
 
 /// [loop] with [origin] moved to zero.
-Loop movedLoop(Loop loop, CadVec3 origin) => [
-  for (final v in loop)
-    CadPolylineVertex(v.x - origin.x, v.y - origin.y, bulge: v.bulge),
-];
+Loop movedLoop(Loop loop, CadVec3 origin) =>
+    mapLoop(loop, (p) => p - CadVec3(origin.x, origin.y));

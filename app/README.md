@@ -183,8 +183,13 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
     with a negative angle.
   - `REVOLVE` (`REV`) turns them about an axis, given by two points or by a
     line (Object).
-  - `SWEEP` takes them along a line, arc, circle or polyline, upright and with
-    their middle on the path, or with another point (Base).
+  - `SWEEP` takes them along a line, arc, circle, ellipse, polyline, spline or
+    helix, upright and with their middle on the path, or with another point
+    (Base).
+  - `HELIX` draws the line of a spring or a thread to sweep along: its middle,
+    the radius at the bottom and at the top, and its height. Turns or Pitch
+    says how often it goes round, Left winds it the other way. After the sweep
+    its radii, height and turns are sizes of the solid.
   - `LOFT` goes from one outline to the next, picked from the bottom up. In a
     flat drawing it asks how far apart they are. Point ends it in a tip.
 
@@ -220,14 +225,22 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   whatever the thickness, until that is switched off. Both stay in the list. It follows the face when the solid under it
   changes, and dimensions from the face's edges keep their size. When the face
   is gone, it stays where it was and the panel says so.
-- Leaving the page puts the solids in the drawing as one part (see below).
+- Solids are changed where they stand in the drawing, in the 3D view: the panel
+  has the list and the sizes, each change is one step to undo in the drawing,
+  and there is nothing to save apart. Escape lets go of what is picked and then
+  ends it, as Finish and any command that works on the drawing do. A
+  double-click on another part goes on with that one. The menu beside Finish
+  has the files and the workshop drawing. Several solids made together are one
+  part (see below).
+- Small windows and DGN drawings have a page for them instead. Leaving that puts
+  the solids in the drawing, where it can hold them.
 
 ## Parts in the drawing
 
 A part made with the solid or the sheet metal tools is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Double-click one, or select it and type `SM` or `3D`, to change it: every copy
-follows. Sheet metal parts are changed where they stand (see below). A sheet metal part made in nanoCAD works too: `SM` opens it
+follows. Both are changed where they stand. A sheet metal part made in nanoCAD works too: `SM` opens it
 with its thickness, bends and holes, found from its shape, under the names and
 in the order of nanoCAD's own history, and once you change it, it takes the
 place of the nanoCAD part. Steps that are only part of the outline, such as
@@ -265,8 +278,9 @@ nanoCAD.
 - Drag slides a part along the face it is taken by.
 - Fit (`ASSEMBLY`) brings two parts together: click a face, hole or edge on the
   part to move, then where it goes on another.
-- Fits stay in the drawing. Moving a part takes what is fitted to it along, and
-  so does changing its shape. The list under Fits shows them: click one to
+- Fits stay in the drawing. Moving or turning a part takes what is fitted to it
+  along, also with `MOVE`, the handles or any other command, and so does
+  changing its shape. Mirrored or scaled parts lose their fits. The list under Fits shows them: click one to
   flip it or set the distance between the two, or remove it.
 - Fixed in place keeps the selected parts where they are when others are fitted
   to them or moved.
@@ -294,6 +308,8 @@ the menu for panels on View.
 - Right-click a step to rename, suppress or delete it, or to roll the part back
   to it; a line marks the last step that is left. Right-click a part to
   edit, rename, hide or delete it. The eye hides a part too.
+- Solids list what was added, taken away and rounded, one step after another,
+  and take the same changes. Position, below the steps, is where the whole is.
 - Every change can be undone like any other. One that can't be made says why
   and leaves the part as it was.
 - Sheet metal parts made in nanoCAD work the same. The first change makes them
@@ -414,8 +430,8 @@ writing in it, as a cutter may cut whatever is drawn.
 
 ## Workshop drawings
 
-Make workshop drawing, in the File menu of the sheet metal and solids pages,
-adds a layout with the part's front, top, right and isometric views, and a
+Make workshop drawing, on the ribbon for sheet metal and in the menu beside
+Finish for solids, adds a layout with the part's front, top, right and isometric views, and a
 section if you want one. Overall sizes, the sizes and positions of holes and
 bend radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title

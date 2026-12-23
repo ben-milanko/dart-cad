@@ -332,7 +332,8 @@ class CadPictureRecorder {
 
   Color _solid(int c) {
     if (colorOverride case final o?) {
-      return c & translucentBit != 0 || c == foregroundTranslucent
+      // The colours that aren't RGB are negative, with every bit set.
+      return c >= 0 && c & translucentBit != 0 || c == foregroundTranslucent
           ? o.withAlpha(0x40)
           : o;
     }

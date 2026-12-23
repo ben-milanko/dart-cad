@@ -1981,7 +1981,7 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Een pad kan een lijn, een boog, een cirkel of een 2D-polylijn zijn.';
+      'Een pad kan een lijn, een kromme, een helix of een 2D-polylijn zijn. 3D-polylijnen en hellende lijnen werken nog niet.';
 
   @override
   String get promptLoftSection =>
@@ -2242,4 +2242,80 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten';
+
+  @override
+  String get noteDimAtAngle =>
+      'Deze weergave staat schuin, dus de maat is die op het blad. Kies beide punten op randen van het model voor de ware maat.';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix =>
+      'Teken een helix om een veer of schroefdraad langs te sweepen';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Geef de bovenste straal op <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Geef de bovenste diameter op <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Geef de hoogte van de helix op <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Geef het aantal windingen op <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Geef de hoogte van elke winding op <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Een helix kan hoogstens 500 windingen hebben.';
+
+  @override
+  String get keywordTurns => 'Windingen';
+
+  @override
+  String get keywordPitch => 'Spoed';
+
+  @override
+  String get keywordLeftHand => 'Linksom';
+
+  @override
+  String get keywordRightHand => 'Rechtsom';
+
+  @override
+  String get noteFitsRefuse =>
+      'De passingen laten dat niet toe, er is niets verplaatst';
+
+  @override
+  String get noteFitsShort => 'Door de passingen kwam het niet helemaal daar';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Meebewogen passende onderdelen: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Onderdelen die hun passingen kwijt zijn: $countString';
+  }
 }
