@@ -4,6 +4,8 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'file_access.dart';
+
 /// The files that were open in each window, to open again on the next launch
 /// (not on the web, where files have no path to reopen).
 class OpenSession {
@@ -12,12 +14,13 @@ class OpenSession {
   static const _key = 'openWindows';
 
   /// Loads the windows without the files that can no longer be read.
-  static Future<OpenSession> load() async {
+  static Future<OpenSession> load([FileAccess? access]) async {
     if (kIsWeb) return OpenSession._(null);
     try {
       final prefs = SharedPreferencesAsync();
       final session = OpenSession._(prefs);
       final all = await prefs.getStringList(_key) ?? const <String>[];
+      var moved = false;
       for (final text in all) {
         final {
           'files': List<dynamic> files,
@@ -30,15 +33,28 @@ class OpenSession {
           'layout': null,
           ...jsonDecode(text) as Map<String, dynamic>,
         };
+        final found = await Future.wait([
+          for (final p in files.cast<String>())
+            access?.restore(p) ?? Future.value(p),
+        ]);
+        moved = moved || !listEquals(found, files);
         final paths = [
-          for (final p in files.cast<String>().toSet())
+          for (final p in found.toSet())
             if (await _readable(p)) p,
         ];
         if (paths.isEmpty && all.length > 1) continue;
         session.windows.add(
-          SessionWindow._(session, paths, shown, place, layout?.cast()),
+          SessionWindow._(
+            session,
+            paths,
+            shown == null ? null : await access?.restore(shown) ?? shown,
+            place,
+            layout?.cast(),
+          ),
         );
       }
+      // The next launch looks for them by these names.
+      if (moved) session._save();
       return session;
     } catch (_) {
       return OpenSession._(null);
