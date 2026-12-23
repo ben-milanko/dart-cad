@@ -109,6 +109,7 @@ class ToolPalette extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     Widget button(PaletteItem it) {
       final active = c.command?.name == it.command;
       return Tooltip(
@@ -116,8 +117,8 @@ class ToolPalette extends StatelessWidget {
         waitDuration: const Duration(milliseconds: 300),
         child: IconButton(
           isSelected: active,
-          style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
-          icon: it.iconWidget(),
+          style: IconButton.styleFrom(visualDensity: sizes.tight),
+          icon: it.iconWidget(sizes.dense ? sizes.icon + 2 : 20),
           onPressed: () {
             c.runCommand(it.command);
             onUsed?.call();
@@ -131,16 +132,16 @@ class ToolPalette extends StatelessWidget {
       child: ListenableBuilder(
         listenable: c,
         builder: (context, _) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: EdgeInsets.symmetric(vertical: sizes.dense ? 2 : 6),
           child: Column(
             children: [
               _Label(appL10n(context).paletteDraw, theme),
               for (final it in drawItems) button(it),
               if (c.layout != null)
                 for (final it in layoutItems) button(it),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
-                child: SizedBox(width: 28, child: Divider(height: 1)),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: sizes.dense ? 3 : 6),
+                child: const SizedBox(width: 28, child: Divider(height: 1)),
               ),
               _Label(appL10n(context).paletteModify, theme),
               for (final it in modifyItems) button(it),

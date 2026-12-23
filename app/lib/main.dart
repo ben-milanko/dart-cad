@@ -1,3 +1,5 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_l10n.dart';
@@ -43,14 +45,17 @@ class _DartCadAppState extends State<DartCadApp> {
 
   static const _seed = Color(0xFF2F6FDE);
 
-  static ThemeData _theme(Brightness b) => ThemeData(
-    colorSchemeSeed: _seed,
-    brightness: b,
-    visualDensity: VisualDensity.adaptivePlatformDensity,
-    tooltipTheme: const TooltipThemeData(
-      waitDuration: Duration(milliseconds: 400),
-    ),
-  );
+  static ThemeData _theme(Brightness b) =>
+      CadDensity.forPlatform(defaultTargetPlatform).applyTo(
+        ThemeData(
+          colorSchemeSeed: _seed,
+          brightness: b,
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+          tooltipTheme: const TooltipThemeData(
+            waitDuration: Duration(milliseconds: 400),
+          ),
+        ),
+      );
 
   @override
   void dispose() {

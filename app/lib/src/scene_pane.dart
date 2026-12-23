@@ -109,7 +109,7 @@ class ViewBar extends StatelessWidget {
               ),
               if (scene != null)
                 TextButton.icon(
-                  style: _compact,
+                  style: _compact(context),
                   icon: const Icon(Icons.close, size: 16),
                   label: Text(l.backToPlan),
                   onPressed: onPlan,
@@ -122,8 +122,8 @@ class ViewBar extends StatelessWidget {
   }
 }
 
-const _compact = ButtonStyle(
-  visualDensity: VisualDensity.compact,
+ButtonStyle _compact(BuildContext context) => ButtonStyle(
+  visualDensity: CadDensity.of(context).tight,
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
 );
 
@@ -145,7 +145,7 @@ class _Menu extends StatelessWidget {
     menuChildren: items,
     builder: (context, menu, _) {
       final button = TextButton.icon(
-        style: _compact,
+        style: _compact(context),
         icon: Icon(icon, size: 16),
         label: Text(label),
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),

@@ -3,6 +3,7 @@ library;
 
 export 'l10n/dart_cad_viewer_localizations.dart';
 export 'src/cad_commands.dart';
+export 'src/cad_density.dart';
 export 'src/cad_document.dart';
 export 'src/cad_find.dart';
 export 'src/cad_find_bar.dart';

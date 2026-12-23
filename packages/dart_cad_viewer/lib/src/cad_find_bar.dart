@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import 'cad_density.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
@@ -99,7 +100,7 @@ class _CadFindBarState extends State<CadFindBar> {
       color: theme.colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 2, 2),
         child: ListenableBuilder(
           listenable: _c,
           builder: (context, _) {
@@ -160,7 +161,7 @@ class _CadFindBarState extends State<CadFindBar> {
                   IconButton(
                     tooltip: tip,
                     icon: Icon(icon, size: 20),
-                    visualDensity: VisualDensity.compact,
+                    visualDensity: CadDensity.of(context).tight,
                     onPressed: go,
                   ),
               ],
