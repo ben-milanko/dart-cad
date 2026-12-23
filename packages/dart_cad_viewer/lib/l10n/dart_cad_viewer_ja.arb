@@ -712,5 +712,6 @@
   "keywordPath": "パス",
   "keywordSmooth": "滑らか",
   "keywordStraight": "直線",
-  "keywordNormal": "端を直角に"
+  "keywordNormal": "端を直角に",
+  "noteDimsLost": "{count, plural, other{レイアウトの寸法 {count} 個がモデルと合わなくなりました。赤で示されています。端点を正しい位置にドラッグしてください。}}"
 }

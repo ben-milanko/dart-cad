@@ -712,5 +712,6 @@
   "keywordPath": "Path",
   "keywordSmooth": "Smooth",
   "keywordStraight": "Straight",
-  "keywordNormal": "Square ends"
+  "keywordNormal": "Square ends",
+  "noteDimsLost": "{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}"
 }

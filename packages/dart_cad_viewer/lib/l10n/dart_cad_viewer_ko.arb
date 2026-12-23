@@ -712,5 +712,6 @@
   "keywordPath": "경로",
   "keywordSmooth": "부드럽게",
   "keywordStraight": "직선",
-  "keywordNormal": "끝을 직각으로"
+  "keywordNormal": "끝을 직각으로",
+  "noteDimsLost": "{count, plural, other{레이아웃의 치수 {count}개가 더 이상 모델과 맞지 않습니다. 빨간색으로 표시되어 있으니 끝점을 올바른 위치로 끌어 놓으세요.}}"
 }

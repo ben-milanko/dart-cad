@@ -2464,4 +2464,21 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Перпендикулярні кінці';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count розміру на аркушах більше не відповідають моделі. Їх позначено червоним: перетягніть їхні кінці на потрібні місця.',
+      many:
+          '$count розмірів на аркушах більше не відповідають моделі. Їх позначено червоним: перетягніть їхні кінці на потрібні місця.',
+      few:
+          '$count розміри на аркушах більше не відповідають моделі. Їх позначено червоним: перетягніть їхні кінці на потрібні місця.',
+      one:
+          '$count розмір на аркуші більше не відповідає моделі. Його позначено червоним: перетягніть його кінці на потрібні місця.',
+    );
+    return '$_temp0';
+  }
 }

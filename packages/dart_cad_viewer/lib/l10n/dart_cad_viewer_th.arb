@@ -712,5 +712,6 @@
   "keywordPath": "เส้นทาง",
   "keywordSmooth": "เรียบ",
   "keywordStraight": "ตรง",
-  "keywordNormal": "ปลายตั้งฉาก"
+  "keywordNormal": "ปลายตั้งฉาก",
+  "noteDimsLost": "{count, plural, other{ขนาด {count} รายการบนเลย์เอาต์ไม่ตรงกับโมเดลแล้ว ทำเครื่องหมายสีแดงไว้: ลากปลายไปยังตำแหน่งที่ถูกต้อง}}"
 }

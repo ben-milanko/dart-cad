@@ -2445,6 +2445,18 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4884,6 +4896,18 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7323,4 +7347,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
 }

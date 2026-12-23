@@ -2367,4 +2367,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => '끝을 직각으로';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '레이아웃의 치수 $count개가 더 이상 모델과 맞지 않습니다. 빨간색으로 표시되어 있으니 끝점을 올바른 위치로 끌어 놓으세요.',
+    );
+    return '$_temp0';
+  }
 }

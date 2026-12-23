@@ -712,5 +712,6 @@
   "keywordPath": "Đường dẫn",
   "keywordSmooth": "Trơn",
   "keywordStraight": "Thẳng",
-  "keywordNormal": "Hai đầu vuông góc"
+  "keywordNormal": "Hai đầu vuông góc",
+  "noteDimsLost": "{count, plural, other{{count} kích thước trên bố cục không còn khớp với mô hình. Chúng được đánh dấu đỏ: hãy kéo các đầu đến đúng vị trí.}}"
 }

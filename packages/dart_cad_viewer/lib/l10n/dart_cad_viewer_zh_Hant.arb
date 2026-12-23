@@ -712,5 +712,6 @@
   "keywordPath": "路徑",
   "keywordSmooth": "平滑",
   "keywordStraight": "直紋",
-  "keywordNormal": "端部垂直"
+  "keywordNormal": "端部垂直",
+  "noteDimsLost": "{count, plural, other{配置中有 {count} 個標註不再與模型相符，已用紅色標出：請將其端點拖到正確位置。}}"
 }

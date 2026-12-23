@@ -4414,6 +4414,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Square ends'**
   String get keywordNormal;
+
+  /// Command history after an edit of the model, about dimensions on layouts that can no longer tell what they measure. They are drawn in red with a question mark for their size.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}'**
+  String noteDimsLost(int count);
 }
 
 class _DartCadViewerLocalizationsDelegate

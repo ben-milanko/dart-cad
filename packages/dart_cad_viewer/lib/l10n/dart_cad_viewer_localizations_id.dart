@@ -2466,4 +2466,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Ujung tegak lurus';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensi pada tata letak tidak lagi cocok dengan model. Semuanya ditandai merah: seret ujungnya ke tempat yang benar.',
+      one: '1 dimensi pada tata letak tidak lagi cocok dengan model. Dimensi itu ditandai merah: seret ujungnya ke tempat yang benar.',
+    );
+    return '$_temp0';
+  }
 }

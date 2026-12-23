@@ -712,5 +712,6 @@
   "keywordPath": "Yol",
   "keywordSmooth": "Yumuşak",
   "keywordStraight": "Düz",
-  "keywordNormal": "Dik uçlar"
+  "keywordNormal": "Dik uçlar",
+  "noteDimsLost": "{count, plural, =1{Bir yerleşimdeki 1 ölçü artık modele uymuyor. Kırmızıyla işaretlendi: uçlarını doğru yere sürükleyin.} other{Yerleşimlerdeki {count} ölçü artık modele uymuyor. Kırmızıyla işaretlendiler: uçlarını doğru yere sürükleyin.}}"
 }
