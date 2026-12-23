@@ -62,10 +62,10 @@ class FreeEdge extends PartEdge {
 /// stays the same when only the sizes of the part change. Edges where a flat
 /// face runs into a curved one are [PartEdge.tangent].
 List<PartEdge> partEdges(TriMesh mesh) {
-  final sharp = mesh.creases();
+  final sharp = mesh.sharpEdges;
   return [
     ..._edges(mesh, sharp, tangent: false),
-    ..._edges(mesh, _tangents(mesh, sharp.toSet()), tangent: true),
+    ..._edges(mesh, _tangents(mesh, sharp), tangent: true),
   ];
 }
 
@@ -81,7 +81,7 @@ List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {
     }
   }
   return [
-    for (final MapEntry(:key, :value) in mesh.edgeTriangles().entries)
+    for (final MapEntry(:key, :value) in mesh.edgeTriangles.entries)
       if (value.length == 2 && !sharp.contains(key))
         if ((mesh.faces[value[0]], mesh.faces[value[1]]) case (final a, final b)
             when a != b && curved.contains(a) != curved.contains(b))
@@ -92,9 +92,10 @@ List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {
 
 Iterable<PartEdge> _edges(
   TriMesh mesh,
-  List<(int, int)> pairs, {
+  Iterable<(int, int)> edges, {
   required bool tangent,
 }) sync* {
+  final pairs = edges.toList();
   final at = <int, List<int>>{};
   for (final (i, (a, b)) in pairs.indexed) {
     (at[a] ??= []).add(i);

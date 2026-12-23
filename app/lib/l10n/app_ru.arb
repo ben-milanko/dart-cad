@@ -588,6 +588,7 @@
   "toolCopyClip": "Копировать в буфер",
   "toolList": "Список",
   "toolCoordinates": "Координаты",
+  "toolCalculator": "Калькулятор",
   "toolFind": "Найти",
   "toolNewLayout": "Новый лист",
   "toolModelSpace": "Модель в видовом экране",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Нет подходящих деталей или шагов.",
   "historyEditPart": "Изменить деталь",
   "historyHide": "Скрыть",
-  "historyShow": "Показать"
+  "historyShow": "Показать",
+  "scanAdd": "Добавить 3D-скан",
+  "scanFileType": "3D-сканы",
+  "ribbonScans": "3D-сканы"
 }

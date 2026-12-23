@@ -1400,6 +1400,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get helpId => 'बिंदु के निर्देशांक बताएँ';
 
   @override
+  String get helpCal => 'गणना करें';
+
+  @override
+  String get promptExpression => 'गणना लिखें';
+
+  @override
   String get keywordHorizontal => 'क्षैतिज';
 
   @override

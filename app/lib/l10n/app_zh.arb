@@ -588,6 +588,7 @@
   "toolCopyClip": "复制到剪贴板",
   "toolList": "列表",
   "toolCoordinates": "坐标",
+  "toolCalculator": "计算器",
   "toolFind": "查找",
   "toolNewLayout": "新建布局",
   "toolModelSpace": "视口中的模型",
@@ -660,5 +661,8 @@
   "historyNoMatch": "没有匹配的零件或步骤。",
   "historyEditPart": "编辑零件",
   "historyHide": "隐藏",
-  "historyShow": "显示"
+  "historyShow": "显示",
+  "scanAdd": "添加三维扫描",
+  "scanFileType": "三维扫描",
+  "ribbonScans": "三维扫描"
 }

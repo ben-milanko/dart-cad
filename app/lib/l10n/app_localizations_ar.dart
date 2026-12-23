@@ -2174,6 +2174,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCoordinates => 'الإحداثيات';
 
   @override
+  String get toolCalculator => 'الآلة الحاسبة';
+
+  @override
   String get toolFind => 'بحث';
 
   @override
@@ -2409,4 +2412,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyShow => 'إظهار';
+
+  @override
+  String get scanAdd => 'إضافة مسح ثلاثي الأبعاد';
+
+  @override
+  String get scanFileType => 'عمليات المسح ثلاثية الأبعاد';
+
+  @override
+  String get ribbonScans => 'عمليات المسح ثلاثية الأبعاد';
 }
