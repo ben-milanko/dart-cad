@@ -163,6 +163,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('PDFIMPORT'),
       _large('PHOTOTRACE'),
       _large('PAPERTRACE'),
+      _large('STEPIMPORT'),
       _large('SCANATTACH'),
       _large('_fonts'),
     ]),

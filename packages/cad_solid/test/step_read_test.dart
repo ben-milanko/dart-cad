@@ -754,7 +754,8 @@ void main() {
       ]) {
         expect(
           area(flat, [(o, a, null), (a, b, curve), (b, o, null)]),
-          closeTo(under, 0.1),
+          // Lines within 0.02 of a curve about 8 long.
+          closeTo(under, 0.16),
         );
       }
     });
