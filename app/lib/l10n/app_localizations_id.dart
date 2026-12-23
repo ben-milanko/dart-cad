@@ -1155,7 +1155,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.';
+      'Cetakan tekan, kisi, atau alur terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.';
 
   @override
   String get paperPortrait => 'Potret';
@@ -2195,6 +2195,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get themeDark => 'Gelap';
+
+  @override
+  String get sheetAddBead => 'Alur';
+
+  @override
+  String sheetBead(int number) {
+    return 'Alur $number';
+  }
+
+  @override
+  String get sheetSection => 'Penampang';
+
+  @override
+  String get sheetSectionRound => 'Bulat';
+
+  @override
+  String get sheetSectionFlat => 'Dasar rata';
+
+  @override
+  String get sheetSectionV => 'Bentuk V';
 
   @override
   String partEditing(String name) {

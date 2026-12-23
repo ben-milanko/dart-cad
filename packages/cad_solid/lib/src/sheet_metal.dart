@@ -2000,10 +2000,7 @@ class SheetMetalPart {
     final holes = [
       for (final h in piece.holes) flattenLoop(h, tolerance: tolerance),
     ];
-    final rims = [
-      for (final g in piece.forms)
-        flattenLoop(g.footprint, tolerance: tolerance),
-    ];
+    final rims = [for (final g in piece.forms) g.rim(tolerance: tolerance)];
     final cut = [...holes, for (final r in rims) reverseLoop(r)];
     final points = [...outer, for (final h in cut) ...h];
     final tris = triangulate(outer, cut);
@@ -2361,7 +2358,7 @@ class SheetMetalPart {
     (h) => _nearBend(piece, flattenLoop(h, tolerance: tolerance)),
   );
 
-  /// Whether a stamp or louvre runs into anything: its own bends start at
+  /// Whether a stamp, louvre or bead runs into anything: its own bends start at
   /// its outline, so the sheet round it has to be flat and whole.
   bool _formNoRoom(_Piece piece, double tolerance) {
     if (piece.forms.isEmpty) return false;
@@ -2372,7 +2369,7 @@ class SheetMetalPart {
       for (final h in piece.holes) flattenLoop(h, tolerance: tolerance),
     ];
     for (final g in piece.forms) {
-      final rim = flattenLoop(g.footprint, tolerance: tolerance);
+      final rim = g.rim(tolerance: tolerance);
       bool holds(Loop a, Loop b) => loopContains(a, b.first.x, b.first.y);
       if (loopReachesOutside(rim, outline) ||
           _nearBend(piece, rim) ||

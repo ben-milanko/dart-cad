@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Đáy hở",
   "sheetMakeStamp": "Chuyển thành dập nổi",
   "sheetDeleteForm": "Xóa",
-  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.",
+  "sheetProblemFormNoRoom": "Một hình dập, khe chớp hoặc gân dập quá gần cạnh, đường gấp, lỗ hoặc hình khác.",
   "paperPortrait": "Dọc",
   "paperLandscape": "Ngang",
   "solidUnion": "Hợp",
@@ -611,5 +611,11 @@
   "theme": "Giao diện",
   "themeLight": "Sáng",
   "themeDark": "Tối",
+  "sheetAddBead": "Gân dập",
+  "sheetBead": "Gân dập {number}",
+  "sheetSection": "Mặt cắt ngang",
+  "sheetSectionRound": "Tròn",
+  "sheetSectionFlat": "Đáy phẳng",
+  "sheetSectionV": "Hình chữ V",
   "partEditing": "Đang chỉnh sửa {name}"
 }

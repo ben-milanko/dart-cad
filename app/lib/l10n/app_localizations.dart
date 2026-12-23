@@ -2042,7 +2042,7 @@ abstract class AppLocalizations {
   /// **'Louvre {number}'**
   String sheetLouvre(int number);
 
-  /// Number field: how far a stamp or louvre goes out of the sheet.
+  /// Number field: how far a stamp, louvre or bead goes out of the sheet.
   ///
   /// In en, this message translates to:
   /// **'Depth'**
@@ -2066,7 +2066,7 @@ abstract class AppLocalizations {
   /// **'Make it a stamp'**
   String get sheetMakeStamp;
 
-  /// Tooltip of the button that removes a stamp or louvre.
+  /// Tooltip of the button that removes a stamp, louvre or bead.
   ///
   /// In en, this message translates to:
   /// **'Delete'**
@@ -2075,7 +2075,7 @@ abstract class AppLocalizations {
   /// Warning under the flat pattern.
   ///
   /// In en, this message translates to:
-  /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
+  /// **'A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.'**
   String get sheetProblemFormNoRoom;
 
   /// Page setup of a layout: the paper stands upright.
@@ -3799,6 +3799,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
+
+  /// Sheet metal tool: presses a long groove with round ends into the selected piece, to stiffen it.
+  ///
+  /// In en, this message translates to:
+  /// **'Bead'**
+  String get sheetAddBead;
+
+  /// List entry: a bead, a long groove pressed into the sheet to stiffen it.
+  ///
+  /// In en, this message translates to:
+  /// **'Bead {number}'**
+  String sheetBead(int number);
+
+  /// Dropdown: the shape of a bead's cross-section.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-section'**
+  String get sheetSection;
+
+  /// Choice for the cross-section of a bead: one arc from side to side.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get sheetSectionRound;
+
+  /// Choice for the cross-section of a bead: two walls with a flat bottom between them.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat bottom'**
+  String get sheetSectionFlat;
+
+  /// Choice for the cross-section of a bead: two walls that meet in a bend, like the letter V.
+  ///
+  /// In en, this message translates to:
+  /// **'V-shaped'**
+  String get sheetSectionV;
 
   /// Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.
   ///

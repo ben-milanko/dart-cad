@@ -1159,7 +1159,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Un embouti ou une persienne est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre.';
+      'Un embouti, une persienne ou une nervure est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre élément.';
 
   @override
   String get paperPortrait => 'Portrait';
@@ -2218,6 +2218,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get themeDark => 'Sombre';
+
+  @override
+  String get sheetAddBead => 'Nervure';
+
+  @override
+  String sheetBead(int number) {
+    return 'Nervure $number';
+  }
+
+  @override
+  String get sheetSection => 'Section';
+
+  @override
+  String get sheetSectionRound => 'Ronde';
+
+  @override
+  String get sheetSectionFlat => 'Fond plat';
+
+  @override
+  String get sheetSectionV => 'En V';
 
   @override
   String partEditing(String name) {
