@@ -984,6 +984,12 @@ class _Panel extends StatelessWidget {
           f.endMiter * 180 / math.pi,
           (v) => f.copyWith(endMiter: _miter(v)),
         ),
+      if (!shaped)
+        number(
+          l.sheetCornerRadius,
+          f.cornerRadius,
+          (v) => f.copyWith(cornerRadius: v),
+        ),
       choice(
         l.sheetRelief,
         f.relief.shape,
