@@ -464,6 +464,46 @@ void main() {
     expect(s.sizes[SolidSize.height], 30);
   });
 
+  testWidgets('gives a chamfer a second distance', (t) async {
+    const block = SolidFeature(
+      kind: SolidKind.box,
+      sizes: {SolidSize.length: 50, SolidSize.width: 20, SolidSize.height: 10},
+    );
+    final solid = block.build();
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.solids([
+            SolidFeature(
+              kind: SolidKind.chamfer,
+              sizes: const {SolidSize.distance: 2},
+              parts: const [block],
+              edges: [EdgeMark.of(solid, solid.edges.first)],
+            ),
+          ]).block('P')!,
+        ],
+        entities: [_place('P')],
+      ),
+    );
+    SolidFeature chamfer() =>
+        PartSource.decode(c.drawing.block('P')!.source)!.solids!.single;
+    await _open(t, 'P');
+    await _menu(t, 'Chamfer 2', 'Two distances');
+    expect(chamfer().extra, SolidSize.secondDistance);
+    await _open(t, 'Chamfer 2');
+    await _type(t, 'Second distance', '3');
+    expect(chamfer().sizes[SolidSize.secondDistance], 3);
+    final side = chamfer().edges.single.side!;
+    await _menu(t, 'Chamfer 2', 'Swap sides');
+    expect(side.dot(chamfer().edges.single.side!), closeTo(0, 1e-9));
+    await _menu(t, 'Chamfer 2', 'Equal distances');
+    expect(chamfer().sizes, {SolidSize.distance: 2});
+    c.undo();
+    await settle(t);
+    expect(chamfer().sizes[SolidSize.secondDistance], 3);
+  });
+
   testWidgets('lists and changes the steps of a solid', (t) async {
     SolidFeature drill(double x) => SolidFeature(
       kind: SolidKind.cylinder,

@@ -2625,4 +2625,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get linkSelf => 'Un disegno non può mostrare sé stesso.';
+
+  @override
+  String get chamferBy => 'Dimensione per';
+
+  @override
+  String get chamferEqual => 'Distanze uguali';
+
+  @override
+  String get chamferTwo => 'Due distanze';
+
+  @override
+  String get chamferAngle => 'Distanza e angolo';
+
+  @override
+  String get chamferSwap => 'Scambia i lati';
+
+  @override
+  String get chamferSecond => 'Seconda distanza';
 }

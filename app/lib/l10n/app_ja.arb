@@ -733,5 +733,11 @@
   "linksReloaded": "再読み込みしました: {names}",
   "linksNotFound": "読み込めなかった参照ファイル: {names}",
   "linksShow": "表示",
-  "linkSelf": "図面自身は参照できません。"
+  "linkSelf": "図面自身は参照できません。",
+  "chamferBy": "サイズの指定",
+  "chamferEqual": "等距離",
+  "chamferTwo": "2 つの距離",
+  "chamferAngle": "距離と角度",
+  "chamferSwap": "側を入れ替え",
+  "chamferSecond": "2 番目の距離"
 }

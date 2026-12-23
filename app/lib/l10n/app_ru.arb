@@ -733,5 +733,11 @@
   "linksReloaded": "Обновлено: {names}",
   "linksNotFound": "Не загружены файлы ссылок: {names}",
   "linksShow": "Показать",
-  "linkSelf": "Чертёж не может ссылаться сам на себя."
+  "linkSelf": "Чертёж не может ссылаться сам на себя.",
+  "chamferBy": "Размер по",
+  "chamferEqual": "Равные расстояния",
+  "chamferTwo": "Два расстояния",
+  "chamferAngle": "Расстояние и угол",
+  "chamferSwap": "Поменять стороны",
+  "chamferSecond": "Второе расстояние"
 }

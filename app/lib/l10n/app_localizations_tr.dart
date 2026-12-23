@@ -2615,4 +2615,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get linkSelf => 'Bir çizim kendisini gösteremez.';
+
+  @override
+  String get chamferBy => 'Boyut ölçütü';
+
+  @override
+  String get chamferEqual => 'Eşit mesafeler';
+
+  @override
+  String get chamferTwo => 'İki mesafe';
+
+  @override
+  String get chamferAngle => 'Mesafe ve açı';
+
+  @override
+  String get chamferSwap => 'Tarafları değiştir';
+
+  @override
+  String get chamferSecond => 'İkinci mesafe';
 }

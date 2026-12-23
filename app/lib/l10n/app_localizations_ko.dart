@@ -2558,4 +2558,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get linkSelf => '도면은 자기 자신을 참조할 수 없습니다.';
+
+  @override
+  String get chamferBy => '크기 지정 방식';
+
+  @override
+  String get chamferEqual => '같은 거리';
+
+  @override
+  String get chamferTwo => '두 거리';
+
+  @override
+  String get chamferAngle => '거리와 각도';
+
+  @override
+  String get chamferSwap => '면 바꾸기';
+
+  @override
+  String get chamferSecond => '두 번째 거리';
 }

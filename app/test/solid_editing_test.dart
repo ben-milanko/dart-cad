@@ -148,6 +148,49 @@ void main() {
     expect(_editing(t).edges.picked(), isEmpty);
   });
 
+  testWidgets('chamfers take two distances, or an angle', (t) async {
+    final c = await _open(t);
+    await _click(t, _at(t, const CadVec3(30, 20, 20)));
+    await _click(t, _at(t, const CadVec3(30, 0, 20)));
+    c.runCommand('CHAMFEREDGE');
+    await settle(t);
+    await _draw(t);
+    SolidFeature chamfer() => _inDrawing(c).single;
+    expect(chamfer().sizes, {SolidSize.distance: 2});
+    expect(find.text('Second distance'), findsNothing);
+    expect(find.byTooltip('Swap sides'), findsNothing);
+
+    Future<void> choose(String now, String next) async {
+      await t.tap(find.text(now));
+      await settle(t);
+      await t.tap(find.text(next).last);
+      await settle(t);
+      await _draw(t);
+    }
+
+    await choose('Equal distances', 'Two distances');
+    await _enter(t, 'Second distance', '6');
+    expect(chamfer().volume, closeTo(60 * 40 * 20 - 60 * 6, 1e-6));
+    final side = chamfer().edges.single.side!;
+    await t.tap(find.byTooltip('Swap sides'));
+    await settle(t);
+    final other = chamfer().edges.single.side!;
+    expect(side.dot(other), closeTo(0, 1e-9));
+
+    await choose('Two distances', 'Distance and angle');
+    expect(find.text('Second distance'), findsNothing);
+    await _enter(t, 'Angle', '45');
+    expect(chamfer().volume, closeTo(60 * 40 * 20 - 60 * 2, 1e-6));
+    expect(chamfer().edges.single.side, other);
+    // A cut that can't be made is refused.
+    await _enter(t, 'Angle', '100');
+    expect(find.textContaining('does not reach the other face'), findsOne);
+    expect(chamfer().numbers['angle'], closeTo(45, 1e-9));
+
+    await choose('Distance and angle', 'Equal distances');
+    expect(chamfer().sizes, {SolidSize.distance: 2});
+  });
+
   testWidgets('shapes are added and combined', (t) async {
     final c = await _open(t, [_box(0), _box(100)]);
     c.runCommand('CYLINDER');

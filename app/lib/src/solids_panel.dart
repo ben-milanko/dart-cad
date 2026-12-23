@@ -6,7 +6,9 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
 import 'cad_icons.dart';
+import 'filter_dropdown.dart';
 import 'named_sizes.dart';
 import 'part_widgets.dart';
 import 'solid_model.dart';
@@ -75,6 +77,7 @@ List<Widget> solidFields(
           SolidSize.tube => l.solidTubeRadius,
           SolidSize.angle => l.propAngle,
           SolidSize.distance => cadL10n(context).keywordDistance,
+          SolidSize.secondDistance => l.chamferSecond,
           SolidSize.taper => cadL10n(context).keywordTaper,
         }, size.name),
     if (s.kind == SolidKind.extrusion && !s.through) ...[
@@ -100,6 +103,38 @@ List<Widget> solidFields(
       number('${l.propRotation} Y', 'rotationY'),
       number('${l.propRotation} Z', 'rotationZ'),
     ],
+  ];
+}
+
+/// What to call the ways to say how large a chamfer is, by its
+/// [SolidFeature.extra].
+Map<SolidSize?, String> _chamferWays(AppLocalizations l) => {
+  null: l.chamferEqual,
+  SolidSize.secondDistance: l.chamferTwo,
+  SolidSize.angle: l.chamferAngle,
+};
+
+/// What a menu offers for the chamfer [s], done with [change].
+List<Widget> chamferItems(
+  BuildContext context,
+  SolidFeature s,
+  void Function(SolidFeature Function(SolidFeature)) change,
+) {
+  final l = appL10n(context);
+  return [
+    for (final MapEntry(key: way, value: label) in _chamferWays(l).entries)
+      CadMenuItem(
+        label,
+        () => change((s) => s.withExtra(way)),
+        icon: s.extra == way ? Icons.check : null,
+      ),
+    if (s.extra != null)
+      CadMenuItem(
+        l.chamferSwap,
+        () => change((s) => s.withOtherSide()),
+        icon: Icons.swap_horiz,
+      ),
+    const CadMenuDivider(),
   ];
 }
 
@@ -141,6 +176,7 @@ List<Widget> solidContextItems(
   final step = history.indexWhere((s) => listEquals(s.path, path.sublist(1)));
   final rolled = m.rolled?.$1 == path.first;
   return [
+    if (on.kind == SolidKind.chamfer) ...chamferItems(context, on, m.update),
     if (whole)
       for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
         CadMenuItem(
@@ -485,6 +521,33 @@ class SolidsPanel extends StatelessWidget {
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
         choice(l.solidThroughAll, s.through, (v) => s.copyWith(through: v)),
+      if (s.kind == SolidKind.chamfer)
+        PanelRow(
+          l.chamferBy,
+          Row(
+            children: [
+              Expanded(
+                child: FilterDropdown<SolidSize?>(
+                  key: ValueKey('chamfer ${path.join('.')}'),
+                  value: s.extra,
+                  choices: [
+                    for (final MapEntry(:key, :value) in _chamferWays(
+                      l,
+                    ).entries)
+                      DropdownChoice(key, value),
+                  ],
+                  onChanged: (way) => m.update((s) => s.withExtra(way)),
+                ),
+              ),
+              if (s.extra != null)
+                IconButton(
+                  tooltip: l.chamferSwap,
+                  icon: const Icon(Icons.swap_horiz),
+                  onPressed: () => m.update((s) => s.withOtherSide()),
+                ),
+            ],
+          ),
+        ),
       ...solidFields(context, s, field),
       if (s.coil case final coil?)
         choice(
