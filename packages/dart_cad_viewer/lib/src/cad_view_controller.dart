@@ -1256,11 +1256,20 @@ class CadViewController extends ChangeNotifier {
             : osnapOn
             ? osnapModes
             : const <CadOsnapMode>{};
+        // The pieces of a round edge have no ends of their own: its middle
+        // counts, wherever on it the pointer is.
+        final round = lens.circleOf(hit);
+        if (round != null && modes.contains(CadOsnapMode.center)) {
+          final p = round.center;
+          _roundCenter = (p, contentVersion);
+          (snap, mode) = (Offset(p.x, p.y), CadOsnapMode.center);
+          mark = lens.project(p);
+          if (first) height = p.z;
+        }
         var near = reach;
         for (final (m, p) in [
-          (CadOsnapMode.endpoint, a),
-          (CadOsnapMode.endpoint, b),
-          (CadOsnapMode.midpoint, (a + b) * 0.5),
+          for (final p in round?.ends ?? [a, b]) (CadOsnapMode.endpoint, p),
+          if (round == null) (CadOsnapMode.midpoint, (a + b) * 0.5),
         ]) {
           final at = lens.project(p);
           final d = (at - screen).distance;
@@ -1285,6 +1294,19 @@ class CadViewController extends ChangeNotifier {
       // On top of something level.
       height = hit!.point.z;
     }
+    // From the edge of a hole into its middle, where nothing is drawn.
+    if (_roundCenter case (final p, final version)
+        when !off &&
+            version == contentVersion &&
+            (only == null
+                ? osnapOn && osnapModes.contains(CadOsnapMode.center)
+                : only == CadOsnapMode.center)) {
+      final at = lens.project(p);
+      if ((at - screen).distance <= reach) {
+        (snap, mode, mark) = (Offset(p.x, p.y), CadOsnapMode.center, at);
+        if (first) height = p.z;
+      }
+    }
     final world = lens.onPlane(screen, height) ?? toWorld(screen);
     // What nothing is drawn at, such as the middle of a circle. Among parts
     // that could be anything above or below.
@@ -1297,6 +1319,10 @@ class CadViewController extends ChangeNotifier {
     }
     return (world: world, snap: snap, mode: mode, mark: mark, height: height);
   }
+
+  /// The middle of the round edge last pointed at in space, and the
+  /// [contentVersion] it is of.
+  (CadVec3, int)? _roundCenter;
 
   /// The direction [angle] of the drawing at [at], on the screen.
   Offset directionOnScreen(Offset at, double angle) {
