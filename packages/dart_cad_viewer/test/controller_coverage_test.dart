@@ -249,7 +249,7 @@ void main() {
     expect(p.dx / g, closeTo((p.dx / g).roundToDouble(), 1e-9));
     c.toggleGridSnap();
     c.toggleGrid();
-    expect(c.gridOn, isTrue);
+    expect(c.gridOn, isFalse);
     c.toggleOsnap();
     expect(c.osnapOn, isTrue);
     // With osnap modes all off, vertices still snap.
