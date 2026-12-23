@@ -2163,4 +2163,8 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'ชิ้นงานโลหะแผ่นจะไม่ถูกปรับขนาด: ให้แก้ไขขนาดของชิ้นงานแทน';
+
+  @override
+  String get noteDimAtAngle =>
+      'มุมมองนี้เอียง ขนาดจึงเป็นขนาดบนแผ่นงาน เลือกจุดทั้งสองบนขอบของโมเดลเพื่อให้ได้ขนาดจริง';
 }

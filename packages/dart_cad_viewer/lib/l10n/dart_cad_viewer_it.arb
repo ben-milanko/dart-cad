@@ -641,5 +641,6 @@
   "keywordThickness": "Spessore",
   "noteScanNothingCut": "Nessuna linea trovata in quel punto. Provare un’altra altezza o posizione.",
   "noteScanCut": "{count, plural, =1{1 contorno disegnato} other{{count} contorni disegnati}} sul layer Scan slice",
-  "noteSheetMetalSize": "I pezzi in lamiera non vengono scalati: modificarne invece le misure"
+  "noteSheetMetalSize": "I pezzi in lamiera non vengono scalati: modificarne invece le misure",
+  "noteDimAtAngle": "Questa vista è inclinata, quindi la misura è quella sul foglio. Scegli entrambi i punti su spigoli del modello per la misura reale."
 }

@@ -2210,4 +2210,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें';
+
+  @override
+  String get noteDimAtAngle =>
+      'यह दृश्य तिरछा है, इसलिए माप शीट का है। सही माप के लिए दोनों बिंदु मॉडल के किनारों पर चुनें।';
 }

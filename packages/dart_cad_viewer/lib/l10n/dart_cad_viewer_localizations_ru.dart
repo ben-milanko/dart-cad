@@ -2215,4 +2215,8 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Детали из листового металла не масштабируются: измените их размеры';
+
+  @override
+  String get noteDimAtAngle =>
+      'Этот вид наклонный, поэтому указан размер на листе. Чтобы получить истинный размер, укажите обе точки на рёбрах модели.';
 }

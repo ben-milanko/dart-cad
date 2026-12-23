@@ -327,6 +327,103 @@ void main() {
     expect(s.sizes[SolidSize.height], 30);
   });
 
+  testWidgets('lists and changes the steps of a solid', (t) async {
+    SolidFeature drill(double x) => SolidFeature(
+      kind: SolidKind.cylinder,
+      sizes: const {SolidSize.radius: 3, SolidSize.height: 40},
+      position: CadVec3(x, 10, -5),
+    );
+    const block = SolidFeature(
+      kind: SolidKind.box,
+      sizes: {SolidSize.length: 50, SolidSize.width: 20, SolidSize.height: 10},
+    );
+    final edge = block.build().edges.first;
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.solids([
+            SolidFeature(
+              kind: SolidKind.subtraction,
+              sizes: const {},
+              parts: [
+                SolidFeature(
+                  kind: SolidKind.fillet,
+                  sizes: const {SolidSize.radius: 2},
+                  parts: const [block],
+                  edges: [EdgeMark.of(block.build(), edge)],
+                ),
+                drill(15),
+                drill(35),
+              ],
+            ),
+          ]).block('P')!,
+        ],
+        entities: [_place('P')],
+      ),
+    );
+    PartSource source() => PartSource.decode(c.drawing.block('P')!.source)!;
+    List<SolidStep> steps() => source().solids!.single.history;
+    await _open(t, 'P');
+    expect(find.text('Box 1'), findsOneWidget);
+    expect(find.text('Fillet 2'), findsOneWidget);
+    expect(find.text('Cylinder 3'), findsOneWidget);
+    expect(find.text('Subtraction'), findsNWidgets(2));
+
+    // What a step takes away is outlined where it is.
+    await t.tap(find.text('Cylinder 4'));
+    await settle(t);
+    final xs = [
+      for (final line in c.outlines)
+        for (final p in line) p.x,
+    ];
+    expect(xs.reduce(math.min), closeTo(32, 0.1));
+    expect(xs.reduce(math.max), closeTo(38, 0.1));
+    await t.tap(find.text('Fillet 2'));
+    await settle(t);
+    expect(c.outlines, isEmpty);
+
+    // Its size, but not where it is: that is the whole solid's.
+    await _open(t, 'Fillet 2');
+    expect(find.text('X'), findsNothing);
+    await _type(t, 'Radius', '3');
+    expect(steps()[1].feature.sizes[SolidSize.radius], 3);
+    await _open(t, 'Fillet 2');
+    await _open(t, 'Position');
+    await _type(t, 'X', '7');
+    expect(source().solids!.single.position.x, 7);
+    await _open(t, 'Position');
+
+    await _menu(t, 'Cylinder 3', 'Rename');
+    await t.enterText(find.byType(TextField).last, 'Drain');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(steps()[2].name, 'Drain');
+
+    // Dragged to where the other hole is.
+    await t.timedDrag(
+      find.text('Cylinder 4'),
+      t.getCenter(find.text('Drain')) - t.getCenter(find.text('Cylinder 4')),
+      const Duration(milliseconds: 300),
+    );
+    await settle(t);
+    expect([for (final s in steps()) s.name], ['', '', '', 'Drain']);
+
+    await _menu(t, 'Drain', 'Suppress');
+    expect(steps()[3].suppressed, isTrue);
+    await _menu(t, 'Drain', 'Unsuppress');
+    expect(steps()[3].suppressed, isFalse);
+    await _menu(t, 'Fillet 2', 'Roll back to here');
+    expect(source().rolled, (0, 2));
+    await _menu(t, 'Fillet 2', 'Show the whole part');
+    expect(source().rolled, isNull);
+    await _menu(t, 'Drain', 'Delete');
+    expect(steps(), hasLength(3));
+    c.undo();
+    await settle(t);
+    expect(steps(), hasLength(4));
+  });
+
   testWidgets('parts in a block are under it, copies are numbered', (t) async {
     CadInsert? edited;
     await _show(

@@ -641,5 +641,6 @@
   "keywordThickness": "Thickness",
   "noteScanNothingCut": "No lines found there. Try another height or place.",
   "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice",
-  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead"
+  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
+  "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size."
 }
