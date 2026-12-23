@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -115,77 +116,92 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     final sizes = group ? null : _sizes(l, step.shape);
     final shown = run.any((s) => m.contains(s) || s.shape is OtherShape);
     final open = _open.contains(step.group);
-    final name = _name(l, step, inside: inside);
-    return ListTile(
-      dense: true,
-      visualDensity: const VisualDensity(vertical: -4),
-      minVerticalPadding: 0,
-      contentPadding: EdgeInsetsDirectional.only(
-        start: inside ? 32 : 12,
-        end: 4,
-      ),
-      horizontalTitleGap: 8,
-      minLeadingWidth: 16,
-      selected: step.id == m.step.id && m.wholeGroup == group,
-      selectedTileColor: theme.colorScheme.secondaryContainer,
-      leading: problem == null
-          ? Opacity(
-              opacity: shown ? 1 : 0.4,
-              child: Icon(_icon(step.shape), size: 16),
-            )
-          : Icon(Icons.error_outline, size: 16, color: theme.colorScheme.error),
-      title: Text(
-        group ? '$name ×$of' : name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: shown || problem != null ? null : theme.disabledColor,
-          decoration: run.every((s) => s.suppressed)
-              ? TextDecoration.lineThrough
-              : null,
+    final name = _stepName(l, m, step, inside: inside);
+    void select() => group ? m.selectGroup(step) : m.step = step;
+    return CadContextMenu(
+      items: () {
+        select();
+        return sheetStepItems(context, m, step, all: group, inside: inside);
+      },
+      child: ListTile(
+        dense: true,
+        visualDensity: const VisualDensity(vertical: -4),
+        minVerticalPadding: 0,
+        contentPadding: EdgeInsetsDirectional.only(
+          start: inside ? 32 : 12,
+          end: 4,
         ),
-      ),
-      subtitle: problem != null
-          ? Text(problem, style: TextStyle(color: theme.colorScheme.error))
-          : null,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (step.shape is OtherShape)
-            Tooltip(
-              message: l.sheetOtherStep,
-              child: const Icon(Icons.lock_outline, size: 16),
-            )
-          else if (sizes != null)
-            Text(sizes, style: theme.textTheme.bodySmall),
-          if (group)
-            IconButton(
-              tooltip: open
-                  ? MaterialLocalizations.of(context).expandedIconTapHint
-                  : MaterialLocalizations.of(context).collapsedIconTapHint,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-              icon: Icon(open ? Icons.expand_less : Icons.expand_more),
-              onPressed: () => setState(
-                () => open ? _open.remove(step.group) : _open.add(step.group!),
+        horizontalTitleGap: 8,
+        minLeadingWidth: 16,
+        selected: step.id == m.step.id && m.wholeGroup == group,
+        selectedTileColor: theme.colorScheme.secondaryContainer,
+        leading: problem == null
+            ? Opacity(
+                opacity: shown ? 1 : 0.4,
+                child: Icon(_icon(step.shape), size: 16),
+              )
+            : Icon(
+                Icons.error_outline,
+                size: 16,
+                color: theme.colorScheme.error,
               ),
-            ),
-          _menu(context, l, step, name, run: run, inside: inside),
-          if (step.on != null && !inside)
-            ReorderableDragStartListener(
-              index: _rowOf(step),
-              child: const MouseRegion(
-                cursor: SystemMouseCursors.grab,
-                child: Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.drag_indicator, size: 16),
+        title: Text(
+          group ? '$name ×$of' : name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: shown || problem != null ? null : theme.disabledColor,
+            decoration: run.every((s) => s.suppressed)
+                ? TextDecoration.lineThrough
+                : null,
+          ),
+        ),
+        subtitle: problem != null
+            ? Text(problem, style: TextStyle(color: theme.colorScheme.error))
+            : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (step.shape is OtherShape)
+              Tooltip(
+                message: l.sheetOtherStep,
+                child: const Icon(Icons.lock_outline, size: 16),
+              )
+            else if (sizes != null)
+              Text(sizes, style: theme.textTheme.bodySmall),
+            if (group)
+              IconButton(
+                tooltip: open
+                    ? MaterialLocalizations.of(context).expandedIconTapHint
+                    : MaterialLocalizations.of(context).collapsedIconTapHint,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 28,
+                  height: 28,
+                ),
+                icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                onPressed: () => setState(
+                  () =>
+                      open ? _open.remove(step.group) : _open.add(step.group!),
                 ),
               ),
-            ),
-        ],
+            _menu(context, l, step, name, all: group, inside: inside),
+            if (step.on != null && !inside)
+              ReorderableDragStartListener(
+                index: _rowOf(step),
+                child: const MouseRegion(
+                  cursor: SystemMouseCursors.grab,
+                  child: Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(Icons.drag_indicator, size: 16),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        onTap: select,
       ),
-      onTap: () => group ? m.selectGroup(step) : m.step = step,
     );
   }
 
@@ -204,53 +220,11 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     AppLocalizations l,
     SheetStep step,
     String name, {
-    required List<SheetStep> run,
+    required bool all,
     required bool inside,
   }) {
-    final all = run.length > 1;
-    final suppressed = run.every((s) => s.suppressed);
-    final last = m.history.indexOf(run.last.id) + 1;
     return MenuAnchor(
-      menuChildren: [
-        if (!inside)
-          MenuItemButton(
-            leadingIcon: const Icon(Icons.edit_outlined, size: 16),
-            onPressed: () async {
-              final typed = await promptText(
-                context,
-                title: l.sheetRename,
-                initial: name,
-              );
-              if (typed != null && typed != name) m.rename(step.id, typed);
-            },
-            child: Text(l.sheetRename),
-          ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.history, size: 16),
-          onPressed: last == (m.end ?? m.history.steps.length)
-              ? null
-              : () => m.rollBack(run.last.id),
-          child: Text(l.sheetRollBack),
-        ),
-        if (step.on != null) ...[
-          if (step.shape is! OtherShape)
-            MenuItemButton(
-              leadingIcon: Icon(
-                suppressed
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                size: 18,
-              ),
-              onPressed: () => m.suppress(step.id, !suppressed, all: all),
-              child: Text(suppressed ? l.sheetPutBack : l.sheetLeaveOut),
-            ),
-          MenuItemButton(
-            leadingIcon: const Icon(Icons.delete_outline, size: 16),
-            onPressed: () => m.remove(step.id, all: all),
-            child: Text(l.sheetDeleteForm),
-          ),
-        ],
-      ],
+      menuChildren: sheetStepItems(context, m, step, all: all, inside: inside),
       builder: (context, menu, _) => IconButton(
         tooltip: '${l.sheetFeatureMenu}: $name',
         visualDensity: VisualDensity.compact,
@@ -260,21 +234,6 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
       ),
     );
-  }
-
-  /// What to call [step]; [inside] its group, not by the group's name.
-  String _name(AppLocalizations l, SheetStep step, {bool inside = false}) {
-    if (step.name.isNotEmpty && !inside) return step.name;
-    final n = m.numberOf(step);
-    return switch (step.shape) {
-      BaseShape() => l.sheetBase,
-      FlangeShape(flange: SheetFlange(jog: _?)) => l.sheetJog(n),
-      FlangeShape() => l.sheetFlange(n),
-      HoleShape() => l.sheetHole(n),
-      FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
-      FormShape() => l.sheetStamp(n),
-      OtherShape(:final type) => type,
-    };
   }
 
   static IconData _icon(SheetShape shape) => switch (shape) {
@@ -308,4 +267,80 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       OtherShape() => null,
     };
   }
+}
+
+/// What to call [step] of [m]; [inside] its group, not by the group's name.
+String _stepName(
+  AppLocalizations l,
+  SheetMetalModel m,
+  SheetStep step, {
+  bool inside = false,
+}) {
+  if (step.name.isNotEmpty && !inside) return step.name;
+  final n = m.numberOf(step);
+  return switch (step.shape) {
+    BaseShape() => l.sheetBase,
+    FlangeShape(flange: SheetFlange(jog: _?)) => l.sheetJog(n),
+    FlangeShape() => l.sheetFlange(n),
+    HoleShape() => l.sheetHole(n),
+    FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
+    FormShape() => l.sheetStamp(n),
+    OtherShape(:final type) => type,
+  };
+}
+
+/// What a menu offers for [step] of [m], or for its group when [all].
+/// [inside] when it is shown within that.
+List<Widget> sheetStepItems(
+  BuildContext context,
+  SheetMetalModel m,
+  SheetStep step, {
+  required bool all,
+  bool inside = false,
+}) {
+  final l = appL10n(context);
+  final name = _stepName(l, m, step, inside: inside);
+  final run = all ? m.history.run(step.id) : [step];
+  final suppressed = run.every((s) => s.suppressed);
+  final last = m.history.indexOf(run.last.id) + 1;
+  return [
+    if (!inside)
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.edit_outlined, size: 16),
+        onPressed: () async {
+          final typed = await promptText(
+            context,
+            title: l.sheetRename,
+            initial: name,
+          );
+          if (typed != null && typed != name) m.rename(step.id, typed);
+        },
+        child: Text(l.sheetRename),
+      ),
+    MenuItemButton(
+      leadingIcon: const Icon(Icons.history, size: 16),
+      onPressed: last == (m.end ?? m.history.steps.length)
+          ? null
+          : () => m.rollBack(run.last.id),
+      child: Text(l.sheetRollBack),
+    ),
+    if (step.on != null) ...[
+      if (step.shape is! OtherShape)
+        MenuItemButton(
+          leadingIcon: Icon(
+            suppressed
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            size: 18,
+          ),
+          onPressed: () => m.suppress(step.id, !suppressed, all: all),
+          child: Text(suppressed ? l.sheetPutBack : l.sheetLeaveOut),
+        ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.delete_outline, size: 16),
+        onPressed: () => m.remove(step.id, all: all),
+        child: Text(l.sheetDeleteForm),
+      ),
+    ],
+  ];
 }

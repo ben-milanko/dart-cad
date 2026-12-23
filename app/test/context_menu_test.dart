@@ -6,6 +6,8 @@ import 'package:dartcad/main.dart';
 import 'package:dartcad/src/command_line.dart';
 import 'package:dartcad/src/control_click.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/sheet_metal_model.dart';
+import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/sketch_model.dart';
 import 'package:dartcad/src/sketch_page.dart';
 import 'package:dartcad/src/sketch_view.dart';
@@ -356,6 +358,66 @@ void main() {
     await _menu(t, t.getCenter(find.text('Sphere 2')));
     await _pick(t, 'Delete solid');
     expect(m.solids.single.kind, SolidKind.box);
+  });
+
+  testWidgets('sheet metal, in the view and in the history', (t) async {
+    setWindow(t, const Size(1200, 900));
+    final m = SheetMetalModel.fromEntities([
+      CadPolyline(
+        const CadEntityProps(),
+        closed: true,
+        vertices: rectangleLoop(0, 0, 100, 60),
+      ),
+    ], CadUnits.millimeters)!;
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: SheetMetalPage(
+          model: m,
+          name: 'x',
+          onOpen: (_) {},
+          onPlace: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    await settle(t);
+    final view = find.byType(CadPartView);
+    final c = t.widget<CadPartView>(view).controller;
+    // Somewhere on an edge, and somewhere on none.
+    final size = t.getSize(view);
+    Offset? on;
+    for (var x = 20.0; x < size.width && on == null; x += 4) {
+      final p = Offset(x, size.height / 2);
+      if (c.edgeAt(p) != null) on = p;
+    }
+    final corner = t.getTopLeft(view);
+
+    // A tool that waits for an edge doesn't take the right-click.
+    await t.tap(find.text('Add hem'));
+    await settle(t);
+    await _menu(t, corner + on!);
+    expect(m.part.flanges, isEmpty);
+    await _pick(t, 'Add flange');
+    expect(m.part.flanges, hasLength(1));
+
+    await _menu(t, t.getCenter(find.text('Flange 1')));
+    await _pick(t, 'Suppress');
+    expect(m.part.flanges, isEmpty);
+    await _menu(t, t.getCenter(find.text('Flange 1')));
+    await _pick(t, 'Unsuppress');
+    expect(m.part.flanges, hasLength(1));
+
+    await _menu(t, t.getCenter(find.text('Base')));
+    expect(m.step.shape, isA<BaseShape>());
+    await t.tapAt(corner + const Offset(5, 200));
+    await settle(t);
+    await _menu(t, corner + const Offset(5, 200));
+    await _pick(t, 'Louvre');
+    expect(m.step.shape, isA<FormShape>());
+    await _menu(t, corner + const Offset(5, 200));
+    await _pick(t, 'Delete');
+    expect(m.part.forms, isEmpty);
   });
 
   testWidgets('a sketch', (t) async {

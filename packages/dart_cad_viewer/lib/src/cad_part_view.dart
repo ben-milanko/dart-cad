@@ -231,8 +231,8 @@ class CadPartView extends StatefulWidget {
   /// the selection. Not called for one that picked a line.
   final ValueChanged<Offset>? onTap;
 
-  /// Called with where a right-click was, in the view and on screen, after
-  /// it has selected an edge it was on.
+  /// Called with where a right-click was, in the view and on screen. It
+  /// selects nothing by itself.
   final void Function(Offset local, Offset global)? onContextMenu;
 
   @override
@@ -451,8 +451,6 @@ class _CadPartViewState extends State<CadPartView> {
                     widget.onTap?.call(d.localPosition);
                   },
                   onSecondaryTapUp: (d) {
-                    final edge = _c.edgeAt(d.localPosition);
-                    if (edge != null) _c.selected = edge;
                     widget.onContextMenu?.call(
                       d.localPosition,
                       d.globalPosition,
