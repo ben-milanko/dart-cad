@@ -555,7 +555,8 @@ class _ViewerPageState extends State<ViewerPage> {
     }
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
-      addWorkshopDrawing(context, c, part, options);
+      final kept = partWithId(c.drawing, _part?.source.id);
+      addWorkshopDrawing(context, c, part, options, follow: kept?.id);
     }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
@@ -646,7 +647,8 @@ class _ViewerPageState extends State<ViewerPage> {
     }
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
-      addWorkshopDrawing(context, c, part, options);
+      final kept = partWithId(c.drawing, _solids?.source.id);
+      addWorkshopDrawing(context, c, part, options, follow: kept?.id);
     }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
