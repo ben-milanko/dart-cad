@@ -786,26 +786,31 @@ class _DxfWriter {
     _table(o, 'VPORT', t['VPORT']!, 1, () {
       _record(o, 'VPORT', 0x29, t['VPORT']!, 'AcDbViewportTableRecord');
       final lo = ext?.$1 ?? CadVec3.zero, hi = ext?.$2 ?? const CadVec3(1, 1);
-      final h = (hi.y - lo.y) > 0 ? (hi.y - lo.y) * 1.1 : 1.0;
+      final v =
+          d.modelView ??
+          CadModelView(
+            center: CadVec3((lo.x + hi.x) / 2, (lo.y + hi.y) / 2),
+            height: (hi.y - lo.y) > 0 ? (hi.y - lo.y) * 1.1 : 1.0,
+          );
       o
         ..raw(2, '*Active')
         ..i(70, 0)
         ..pt2(10, 0, 0)
         ..pt2(11, 1, 1)
-        ..pt2(12, (lo.x + hi.x) / 2, (lo.y + hi.y) / 2)
+        ..pt2(12, v.center.x, v.center.y)
         ..pt2(13, 0, 0)
         ..pt2(14, 10, 10)
         ..pt2(15, 10, 10)
-        ..pt(16, CadVec3.unitZ)
-        ..pt(17, CadVec3.zero)
-        ..d(40, h)
-        ..d(41, 1.5)
+        ..pt(16, v.direction)
+        ..pt(17, v.target)
+        ..d(40, v.height)
+        ..d(41, v.aspect)
         ..d(42, 50)
         ..d(43, 0)
         ..d(44, 0)
         ..d(50, 0)
-        ..d(51, 0)
-        ..i(71, 0)
+        ..d(51, v.twist * radToDeg)
+        ..i(71, v.perspective ? 1 : 0)
         ..i(72, 1000)
         ..i(73, 1)
         ..i(74, 3)
@@ -813,6 +818,8 @@ class _DxfWriter {
         ..i(76, 0)
         ..i(77, 0)
         ..i(78, 0);
+      if (v.style != CadViewStyle.wireframe) o.i(281, v.style.renderMode);
+      _ownStyle(o, v.style);
     });
 
     final lt = t['LTYPE']!;
@@ -911,9 +918,12 @@ class _DxfWriter {
       (0x12, 'ACAD'),
       if (d.layers.values.any((l) => l.opacity != CadOpacity.opaque))
         (_alloc(), 'AcCmTransparency'),
-      if (d.blocks.values.any(
-        (b) => b.entities.any((e) => e is CadViewport && _hasOwnStyle(e)),
-      ))
+      if (_hasOwnStyle(d.modelView?.style ?? CadViewStyle.wireframe) ||
+          d.blocks.values.any(
+            (b) => b.entities.any(
+              (e) => e is CadViewport && _hasOwnStyle(e.style),
+            ),
+          ))
         (_alloc(), viewStyleApp),
       if (_sheetLinks.isNotEmpty) (_alloc(), sheetLinkApp),
     ];
@@ -2000,7 +2010,7 @@ class _DxfWriter {
     if (shape != null) o.h(340, shape);
     o
       ..raw(1, '')
-      ..i(281, renderModeOf(e.style))
+      ..i(281, e.style.renderMode)
       ..i(71, 1)
       ..i(74, 0)
       ..pt(110, CadVec3.zero)
@@ -2008,16 +2018,19 @@ class _DxfWriter {
       ..pt(112, const CadVec3(0, 1, 0))
       ..i(79, 0)
       ..d(146, 0);
-    if (_hasOwnStyle(e)) {
-      o
-        ..raw(1001, viewStyleApp)
-        ..raw(1000, e.style.name);
-    }
+    _ownStyle(o, e.style);
   }
 
-  /// Whether the render mode alone doesn't say how [v] shows parts.
-  static bool _hasOwnStyle(CadViewport v) =>
-      viewStyleOfMode(renderModeOf(v.style)) != v.style;
+  void _ownStyle(_Out o, CadViewStyle style) {
+    if (!_hasOwnStyle(style)) return;
+    o
+      ..raw(1001, viewStyleApp)
+      ..raw(1000, style.name);
+  }
+
+  /// Whether the render mode alone doesn't tell [style].
+  static bool _hasOwnStyle(CadViewStyle style) =>
+      CadViewStyle.ofRenderMode(style.renderMode) != style;
 
   void _hatch(_Out o, CadHatch e, int owner, bool paper) {
     final linked = _linked.containsKey(e);

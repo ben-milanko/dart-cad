@@ -7,6 +7,7 @@ import 'entities.dart';
 import 'feature.dart';
 import 'format.dart';
 import 'geometry.dart';
+import 'model_view.dart';
 import 'page_setup.dart';
 
 class CadLayer {
@@ -264,6 +265,7 @@ class CadDrawing {
     List<CadDiagnostic>? diagnostics,
     this.units = CadUnits.unitless,
     this.initialLayout,
+    this.modelView,
     this.modelUnitsPerMm,
     this.linetypeScale = 1,
     Map<String, Uint8List>? images,
@@ -306,6 +308,9 @@ class CadDrawing {
   /// space (a DGN whose sheets reference its design model opens on the
   /// first sheet, as that is what gets plotted).
   String? initialLayout;
+
+  /// How model space was last looked at, when the file says.
+  CadModelView? modelView;
 
   /// Model-space units per plotted millimetre, or null when unknown (see
   /// [CadLayout.unitsPerMm]).
