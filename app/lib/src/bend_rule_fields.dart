@@ -148,6 +148,7 @@ class BendRuleFields extends StatelessWidget {
 
   /// Whether [bend] has a flat length or a K-factor of its own.
   bool _given(FlatBend bend) => switch (bend.fold) {
+    final i? when bend.path.isEmpty && i >= part.folds.length => false,
     final i? =>
       (bend.path.isEmpty ? part.folds : part.flangeAt(bend.path).folds)[i]
               .allowance !=

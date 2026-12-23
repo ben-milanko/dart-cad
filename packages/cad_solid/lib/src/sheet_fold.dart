@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'frame.dart';
 import 'profile.dart';
+import 'ruled_shell.dart';
 import 'sheet_form.dart';
 import 'sheet_metal.dart';
 import 'sheet_stiffener.dart';
@@ -140,6 +141,7 @@ class SheetRegion {
     required List<SheetForm> forms,
     required List<(int?, SheetFlange)> flanges,
     required List<SheetFold> folds,
+    List<ShellBend> shell = const [],
     required String name,
   }) => SheetRegion._(
     loop: loop,
@@ -147,7 +149,19 @@ class SheetRegion {
     holes: holes,
     forms: forms,
     flanges: [for (final (i, f) in flanges) (index: i, flange: f, past: null)],
-    lines: [for (final (i, f) in folds.indexed) _FoldLine.of(i, f, loop, name)],
+    lines: [
+      for (final (i, f) in folds.indexed) _FoldLine.of(i, f, loop, name),
+      for (final (i, b) in shell.indexed)
+        _FoldLine(
+          folds.length + i,
+          b.fold,
+          b.x,
+          b.y,
+          b.dx,
+          b.dy,
+          reach: b.length,
+        ),
+    ],
     moves: const [],
   );
 
@@ -162,6 +176,7 @@ class SheetRegion {
   final List<_FoldLine> _lines;
 
   /// Which fold of the piece it is past, for the region a fold turns up.
+  /// Those of a [RuledShell] come after the piece's own.
   final int? fold;
 
   bool get folds => _lines.isNotEmpty;
@@ -216,8 +231,9 @@ class SheetRegion {
     }
 
     // Where the outline leaves what stays and where it comes back.
-    final (out, back) = line.crossing(loop, half, name);
-    if (line.crossing(loop, -half, name) != (out, back)) {
+    // A corner may lie on either side of the bend.
+    final (out, back) = line.crossing(loop, half - _close, name);
+    if (line.crossing(loop, _close - half, name) != (out, back)) {
       throw SheetMetalException(
         'The bend line on $name is too close to a corner',
       );
@@ -262,6 +278,7 @@ class SheetRegion {
       stayOn.addAll(stayOn.sublist(0, k));
       stayOn.removeRange(0, k);
     }
+    _dropShort(stay, stayOn);
     final move = _Move(
       inner.x + line.dy * allowance,
       inner.y - line.dx * allowance,
@@ -274,9 +291,19 @@ class SheetRegion {
       for (final k in between(out, back)) (loop[k], sources[k]),
     ];
     final goOn = [-1, out, ...between(out, back)];
+    _dropShort(go, goOn);
 
+    final (staying, going) = line.reach == null
+        ? (null, null)
+        : ([for (final (v, _) in stay) v], [for (final (v, _) in go) v]);
     bool past(Loop shape, String what) {
-      final sides = [for (final v in flattenLoop(shape)) line.side(v)];
+      final points = flattenLoop(shape);
+      if (staying != null) {
+        bool within(Loop l) => points.every((v) => loopContains(l, v.x, v.y));
+        if (within(staying)) return false;
+        if (within(going!)) return true;
+      }
+      final sides = [for (final v in points) line.side(v)];
       if (sides.every((s) => s >= half - 1e-9)) return false;
       if (sides.every((s) => s <= 1e-9 - half)) return true;
       throw SheetMetalException('$what is in the way of the bend on $name');
@@ -336,16 +363,28 @@ class SheetRegion {
           ? formsGo.add(g.moved(move.point, move.turn))
           : formsStay.add(g);
     }
+    final gone = {...between(out, back)};
+    // Whether the point [v] of side i turns up; null on the bend.
+    bool? turns(int i, CadPolylineVertex v) {
+      if (i != out && i != back) return gone.contains(i);
+      final side = line.side(v);
+      return side >= half - _close
+          ? false
+          : side <= _close - half
+          ? true
+          : null;
+    }
+
     final (linesStay, linesGo) = (<_FoldLine>[], <_FoldLine>[]);
     for (final l in _lines.skip(1)) {
       final (i, j) = l.crossing(loop, 0, name);
-      final a = line.side(l.on(loop, i)), b = line.side(l.on(loop, j));
-      if (a >= half && b >= half) {
-        linesStay.add(l);
-      } else if (a <= -half && b <= -half) {
-        linesGo.add(l.moved(move));
-      } else {
-        throw SheetMetalException('Two bends cross on $name');
+      switch ((turns(i, l.on(loop, i)), turns(j, l.on(loop, j)))) {
+        case (false, false):
+          linesStay.add(l);
+        case (true, true):
+          linesGo.add(l.moved(move));
+        default:
+          throw SheetMetalException('Two bends cross on $name');
       }
     }
 
@@ -392,6 +431,22 @@ class SheetRegion {
     );
   }
 
+  static const _close = 1e-8;
+
+  /// Takes out the sides that a corner next to the bend leaves no length.
+  static void _dropShort(
+    List<(CadPolylineVertex, ({int edge, double from}))> path,
+    List<int> on,
+  ) {
+    for (var i = path.length - 1; i > 0; i--) {
+      if (_distance(path[i].$1, path[(i + 1) % path.length].$1) > 10 * _close) {
+        continue;
+      }
+      path.removeAt(i);
+      on.removeAt(i);
+    }
+  }
+
   static BendEnd? _end(double flare) =>
       flare.abs() < 1e-9 ? null : BendEnd(flare: flare);
 }
@@ -416,7 +471,15 @@ class _Move {
 
 /// Where a fold is: a line with what stays on its left.
 class _FoldLine {
-  const _FoldLine(this.index, this.fold, this.x, this.y, this.dx, this.dy);
+  const _FoldLine(
+    this.index,
+    this.fold,
+    this.x,
+    this.y,
+    this.dx,
+    this.dy, {
+    this.reach,
+  });
 
   factory _FoldLine.of(int index, SheetFold fold, Loop loop, String name) {
     final e = fold.edge, n = loop.length;
@@ -444,12 +507,17 @@ class _FoldLine {
   final SheetFold fold;
   final double x, y, dx, dy;
 
-  _FoldLine get reversed => _FoldLine(index, fold, x, y, -dx, -dy);
+  /// How far it goes either way from [x], [y], when it doesn't go on for
+  /// ever: a blank that curls round comes back across the line of its bends.
+  final double? reach;
+
+  _FoldLine get reversed =>
+      _FoldLine(index, fold, x, y, -dx, -dy, reach: reach);
 
   _FoldLine moved(_Move m) {
     final p = m.point(CadPolylineVertex(x, y));
     final q = m.point(CadPolylineVertex(x + dx, y + dy));
-    return _FoldLine(index, fold, p.x, p.y, q.x - p.x, q.y - p.y);
+    return _FoldLine(index, fold, p.x, p.y, q.x - p.x, q.y - p.y, reach: reach);
   }
 
   /// How far [v] is to the left of the line.
@@ -481,6 +549,12 @@ class _FoldLine {
         );
       }
       if (before == after) continue;
+      if (reach case final reach?) {
+        final p = side(a) - level, q = side(b) - level, t = p / (p - q);
+        final along =
+            (a.x + (b.x - a.x) * t - x) * dx + (a.y + (b.y - a.y) * t - y) * dy;
+        if (along.abs() > reach) continue;
+      }
       if ((before ? out : back) != null) {
         throw SheetMetalException('The bend line on $name crosses it twice');
       }

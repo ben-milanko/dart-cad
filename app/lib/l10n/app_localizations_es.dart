@@ -2572,4 +2572,13 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Giro por pliegue en arcos (°)';
+
+  @override
+  String get sheetShellSeam => 'La unión mira a (°)';
+
+  @override
+  String get sheetShellOutside => 'Los contornos son el lado exterior';
 }

@@ -2501,4 +2501,13 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => '호에서 굽힘당 각도 (°)';
+
+  @override
+  String get sheetShellSeam => '이음매 방향 (°)';
+
+  @override
+  String get sheetShellOutside => '윤곽이 판의 바깥쪽';
 }

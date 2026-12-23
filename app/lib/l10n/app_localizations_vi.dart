@@ -2536,4 +2536,13 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Góc mỗi lần uốn ở cung tròn (°)';
+
+  @override
+  String get sheetShellSeam => 'Hướng của mối nối (°)';
+
+  @override
+  String get sheetShellOutside => 'Đường bao là mặt ngoài';
 }

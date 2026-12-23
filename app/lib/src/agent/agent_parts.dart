@@ -233,9 +233,7 @@ PartSource designPart(
         for (final MapEntry(:key, :value) in build.errors.entries)
           'step $key: $value',
       ];
-      made = source.copyWith(
-        data: PartSource.sheetHistory(history, end: source.sheetEnd).data,
-      );
+      made = source.withHistory(history, end: source.sheetEnd);
     case PartSource.solidsKind:
       final names = source.parameters;
       final solids = [

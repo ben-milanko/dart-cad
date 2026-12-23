@@ -2824,4 +2824,44 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'जो पुर्ज़े अब नहीं हैं, उनके दृश्य वैसे ही छोड़ दिए गए। बाकी अप टू डेट हैं।';
+
+  @override
+  String get commandRuledShell => 'रूल्ड शेल';
+
+  @override
+  String get helpRuledShell => 'डक्ट की तरह, दो रूपरेखाओं के बीच शीट मोड़ें';
+
+  @override
+  String get keywordInside => 'अंदर';
+
+  @override
+  String get keywordOutside => 'बाहर';
+
+  @override
+  String get promptRuledLower => 'निचली रूपरेखा चुनें, बंद या खुली';
+
+  @override
+  String get promptRuledUpper => 'ऊपरी रूपरेखा चुनें';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'निचली रूपरेखा से ऊपरी रूपरेखा की ऊँचाई निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'शीट की मोटाई निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'अंदरूनी मोड़ त्रिज्या निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'कोई वृत्त, चाप या बिना मुक्त वक्र वाली पॉलीलाइन चुनें।';
+
+  @override
+  String get noteRuledMixed => 'दोनों रूपरेखाएँ बंद हों, या दोनों खुली।';
 }

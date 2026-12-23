@@ -777,4 +777,100 @@ void main() {
       expect(c.entities, hasLength(4));
     });
   });
+
+  group('SMRULED', () {
+    (SheetMetalPart, PartSource, CadInsert) made(CadViewController c) {
+      final insert = c.entities.last as CadInsert;
+      final source = PartSource.decode(c.drawing.block(insert.block)!.source)!;
+      return (source.sheetMetal!, source, insert);
+    }
+
+    void stands(CadViewController c, double low, double high) {
+      final (_, source, insert) = made(c);
+      final (lo, hi) = source.mesh()!.bounds;
+      expect(lo.z + insert.position.z, closeTo(low, 0.01));
+      expect(hi.z + insert.position.z, closeTo(high, 2));
+      expect(lo.x + insert.position.x, closeTo(0, 2.01));
+    }
+
+    test('asks how high in a flat drawing', () {
+      final c = _ctl([
+        _square(0, 0, 200),
+        const CadCircle(_p, center: CadVec3(100, 100), radius: 60),
+        const CadLine(_p, start: CadVec3(250, 0), end: CadVec3(300, 0)),
+        const CadPoint(_p, position: CadVec3(250, 100)),
+      ]);
+      _type(c, ['SMRULED']);
+      _click(c, 250, 100);
+      expect(c.history.last, startsWith('Pick a circle'));
+      _click(c, 100, 0);
+      _click(c, 100, 0); // the same again
+      expect(c.command!.prompt, contains('upper'));
+      _click(c, 270, 0);
+      expect(c.history.last, startsWith('Both outlines'));
+      _type(c, ['U']);
+      expect(c.command!.prompt, contains('lower'));
+      _click(c, 100, 0);
+      _click(c, 160, 100);
+      expect(c.command!.prompt, contains('height'));
+      c.command!.point(Offset.zero);
+      expect(c.command!.keywords, isEmpty);
+      expect(c.command!.value(0), isFalse);
+      _type(c, ['150']);
+      expect(c.command, isNull);
+      expect(c.selection.single, isA<CadInsert>());
+      final (part, _, _) = made(c);
+      expect((part.thickness, part.radius), (2, 2));
+      expect(part.shell!.height, 150);
+      expect(part.flatPattern().bends, hasLength(16));
+      stands(c, 0, 151);
+      c.session.undo();
+      expect(c.entities, hasLength(4));
+    });
+
+    test('takes the heights that were drawn, and its options', () {
+      // The upper one first.
+      final c = _ctl([_square(0, 0, 100, z: 45), _square(0, 0, 200, z: 5)]);
+      _type(c, ['SMRULED', 'T', '']);
+      expect(c.command!.value(5), isFalse);
+      _type(c, ['T']);
+      expect(c.command!.prompt, contains('thickness'));
+      expect(c.command!.value(0), isFalse);
+      _type(c, ['1.5', 'R']);
+      expect(c.command!.prompt, contains('radius <1.5'));
+      expect(c.command!.value(-1), isFalse);
+      _type(c, ['3', 'O', 'I', 'O']);
+      _click(c, 50, 100);
+      _click(c, 150, 0);
+      expect(c.command, isNull);
+      final (part, _, insert) = made(c);
+      expect((part.thickness, part.radius), (1.5, 3));
+      expect(part.shell!.outside, isTrue);
+      expect(part.shell!.height, 40);
+      expect(insert.position.z, 5);
+    });
+
+    test('offers a height, and says what can\'t be made', () {
+      final c = _ctl([
+        const CadLine(_p, start: CadVec3(0, 0), end: CadVec3(100, 0)),
+        const CadLine(_p, start: CadVec3(0, 50), end: CadVec3(100, 50)),
+        const CadLine(_p, start: CadVec3(150, 0), end: CadVec3(150, 90)),
+      ]);
+      _type(c, ['SMRULED']);
+      _click(c, 20, 0);
+      _click(c, 150, 60);
+      _type(c, ['30']);
+      expect(c.history.last, contains('same directions'));
+      expect(c.entities, hasLength(3));
+      _type(c, ['SMRULED']);
+      _click(c, 50, 0);
+      _click(c, 50, 50);
+      _type(c, ['']);
+      final (part, _, _) = made(c);
+      expect(part.shell!.height, 100);
+      expect(part.shell!.closed, isFalse);
+      _type(c, ['SMRULED', '']);
+      expect(c.command, isNull);
+    });
+  });
 }

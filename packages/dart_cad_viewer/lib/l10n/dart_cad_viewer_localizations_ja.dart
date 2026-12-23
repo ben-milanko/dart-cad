@@ -2715,4 +2715,43 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteViewsKept => 'なくなったパーツのビューはそのまま残しました。ほかのビューは最新です。';
+
+  @override
+  String get commandRuledShell => 'ルールドシェル';
+
+  @override
+  String get helpRuledShell => 'ダクトのように、2 つの輪郭の間で板を曲げる';
+
+  @override
+  String get keywordInside => '内側';
+
+  @override
+  String get keywordOutside => '外側';
+
+  @override
+  String get promptRuledLower => '下の輪郭を選択（閉じたもの、または開いたもの）';
+
+  @override
+  String get promptRuledUpper => '上の輪郭を選択';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return '下の輪郭から上の輪郭までの高さを指定 <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return '板厚を指定 <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return '内側の曲げ半径を指定 <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline => '円、円弧、または自由曲線を含まないポリラインを選んでください。';
+
+  @override
+  String get noteRuledMixed => '輪郭は両方とも閉じているか、両方とも開いている必要があります。';
 }

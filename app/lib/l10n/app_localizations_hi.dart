@@ -2559,4 +2559,13 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'चापों में प्रति मोड़ कोण (°)';
+
+  @override
+  String get sheetShellSeam => 'जोड़ की दिशा (°)';
+
+  @override
+  String get sheetShellOutside => 'रूपरेखाएँ बाहरी ओर हैं';
 }
