@@ -18,7 +18,8 @@ class SketchPage extends StatefulWidget {
     super.key,
     required this.model,
     required this.onFinish,
-    this.starts = false,
+    this.startHint,
+    this.ground = const [],
   });
 
   final SketchModel model;
@@ -27,9 +28,12 @@ class SketchPage extends StatefulWidget {
   /// closes the page.
   final String? Function(Sketch) onFinish;
 
-  /// Whether a new part starts from the sketch: what can be drawn for one is
-  /// explained until something is.
-  final bool starts;
+  /// What to draw, shown until something is, where something new starts from
+  /// the sketch.
+  final String? startHint;
+
+  /// What it is drawn on, shown behind it: lines through these points.
+  final List<List<(double, double)>> ground;
 
   @override
   State<SketchPage> createState() => _SketchPageState();
@@ -146,7 +150,10 @@ class _SketchPageState extends State<SketchPage> {
             null => null,
           };
     final hint = switch (_m.tool) {
-      _ when widget.starts && _m.sketch.curves.isEmpty => l.sketchHintNew,
+      _
+          when widget.startHint != null &&
+              _m.sketch.curves.every((c) => c.construction) =>
+        widget.startHint!,
       SketchTool.select => l.sketchHintSelect,
       SketchTool.line => l.sketchHintLine,
       SketchTool.rectangle => l.sketchHintRectangle,
@@ -164,6 +171,7 @@ class _SketchPageState extends State<SketchPage> {
             key: _view,
             model: _m,
             format: format,
+            ground: widget.ground,
             focusNode: _focus,
             onContextMenu: (at) => _menu.currentState?.open(at, _items()),
           ),

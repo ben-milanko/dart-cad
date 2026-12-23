@@ -1751,4 +1751,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get copyHistory => 'Sao chép lịch sử';
+
+  @override
+  String get solidFaceAdd => 'Thêm trên mặt';
+
+  @override
+  String get solidFaceCut => 'Cắt từ mặt';
+
+  @override
+  String get solidPickFace => 'Nhấp vào một mặt phẳng để vẽ phác trên đó.';
+
+  @override
+  String get solidFaceGone =>
+      'Mặt dùng để vẽ phác không còn nữa, nên phần này giữ nguyên vị trí.';
+
+  @override
+  String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
 }

@@ -488,5 +488,10 @@
   "sheetOtherStep": "Tidak dapat diubah di sini",
   "sheetToolbar": "Bilah alat pelat logam",
   "snapNextPoint": "Snap untuk titik berikutnya",
-  "copyHistory": "Salin riwayat"
+  "copyHistory": "Salin riwayat",
+  "solidFaceAdd": "Tambah pada muka",
+  "solidFaceCut": "Potong dari muka",
+  "solidPickFace": "Klik muka datar untuk membuat sketsa di atasnya.",
+  "solidFaceGone": "Muka tempat sketsa ini dibuat sudah tidak ada, jadi posisinya tetap.",
+  "solidSketchHint": "Gambar satu atau beberapa garis luar tertutup."
 }

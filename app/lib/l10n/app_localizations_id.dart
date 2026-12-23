@@ -1760,4 +1760,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get copyHistory => 'Salin riwayat';
+
+  @override
+  String get solidFaceAdd => 'Tambah pada muka';
+
+  @override
+  String get solidFaceCut => 'Potong dari muka';
+
+  @override
+  String get solidPickFace =>
+      'Klik muka datar untuk membuat sketsa di atasnya.';
+
+  @override
+  String get solidFaceGone =>
+      'Muka tempat sketsa ini dibuat sudah tidak ada, jadi posisinya tetap.';
+
+  @override
+  String get solidSketchHint =>
+      'Gambar satu atau beberapa garis luar tertutup.';
 }

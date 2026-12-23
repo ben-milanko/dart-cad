@@ -488,5 +488,10 @@
   "sheetOtherStep": "Não pode ser alterado aqui",
   "sheetToolbar": "Barra de chapa metálica",
   "snapNextPoint": "Snap para o próximo ponto",
-  "copyHistory": "Copiar histórico"
+  "copyHistory": "Copiar histórico",
+  "solidFaceAdd": "Adicionar na face",
+  "solidFaceCut": "Cortar da face",
+  "solidPickFace": "Clique em uma face plana para esboçar nela.",
+  "solidFaceGone": "A face em que isto foi esboçado não existe mais, por isso fica onde estava.",
+  "solidSketchHint": "Desenhe um ou mais contornos fechados."
 }

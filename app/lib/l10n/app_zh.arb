@@ -488,5 +488,10 @@
   "sheetOtherStep": "无法在此更改",
   "sheetToolbar": "钣金工具栏",
   "snapNextPoint": "下一点的捕捉",
-  "copyHistory": "复制历史记录"
+  "copyHistory": "复制历史记录",
+  "solidFaceAdd": "在面上添加",
+  "solidFaceCut": "从面上切除",
+  "solidPickFace": "单击一个平面以在其上绘制草图。",
+  "solidFaceGone": "绘制此草图的面已不存在，因此它保持在原来的位置。",
+  "solidSketchHint": "绘制一个或多个闭合轮廓。"
 }

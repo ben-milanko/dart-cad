@@ -488,5 +488,10 @@
   "sheetOtherStep": "لا يمكن تغييره هنا",
   "sheetToolbar": "شريط أدوات الصفائح المعدنية",
   "snapNextPoint": "التقاط للنقطة التالية",
-  "copyHistory": "نسخ السجل"
+  "copyHistory": "نسخ السجل",
+  "solidFaceAdd": "إضافة على الوجه",
+  "solidFaceCut": "قص من الوجه",
+  "solidPickFace": "انقر على وجه مستوٍ للرسم عليه.",
+  "solidFaceGone": "الوجه الذي رُسم عليه هذا لم يعد موجودًا، لذا يبقى في مكانه.",
+  "solidSketchHint": "ارسم محيطًا مغلقًا واحدًا أو أكثر."
 }

@@ -1796,4 +1796,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get copyHistory => 'Копіювати історію';
+
+  @override
+  String get solidFaceAdd => 'Додати на грань';
+
+  @override
+  String get solidFaceCut => 'Вирізати з грані';
+
+  @override
+  String get solidPickFace =>
+      'Клацніть пласку грань, щоб малювати на ній ескіз.';
+
+  @override
+  String get solidFaceGone =>
+      'Грані, на якій був цей ескіз, більше немає, тому він лишається на своєму місці.';
+
+  @override
+  String get solidSketchHint => 'Намалюйте один або кілька замкнених контурів.';
 }
