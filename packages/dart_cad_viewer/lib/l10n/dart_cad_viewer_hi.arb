@@ -824,5 +824,16 @@
   "promptRuledThickness": "शीट की मोटाई निर्दिष्ट करें <{distance}>",
   "promptRuledRadius": "अंदरूनी मोड़ त्रिज्या निर्दिष्ट करें <{distance}>",
   "noteRuledOutline": "कोई वृत्त, चाप या बिना मुक्त वक्र वाली पॉलीलाइन चुनें।",
-  "noteRuledMixed": "दोनों रूपरेखाएँ बंद हों, या दोनों खुली।"
+  "noteRuledMixed": "दोनों रूपरेखाएँ बंद हों, या दोनों खुली।",
+  "commandXattach": "ड्रॉइंग जोड़ें",
+  "commandXref": "बाहरी संदर्भ",
+  "helpXref": "बाहरी संदर्भ को फिर से लोड करें, अलग करें या मिलाएँ",
+  "promptXrefPlace": "{name} का स्थान निर्दिष्ट करें",
+  "promptXrefName": "संदर्भ का नाम दर्ज करें",
+  "promptXrefAction": "{name} के साथ क्या करना है?",
+  "noteNoXrefs": "यह ड्रॉइंग कोई दूसरी फ़ाइल नहीं दिखाती।",
+  "noteXrefNotRead": "{name} की फ़ाइल पढ़ी नहीं गई है।",
+  "keywordReload": "फिर से लोड करें",
+  "keywordDetach": "अलग करें",
+  "keywordBind": "मिलाएँ"
 }

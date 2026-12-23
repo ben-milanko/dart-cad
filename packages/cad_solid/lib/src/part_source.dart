@@ -376,7 +376,8 @@ List<CadFace> meshFaces(
   ];
 }
 
-/// The blocks of [d] that have a source this version knows.
+/// The blocks of [d] that have a source this version knows, also those in
+/// files it references.
 Iterable<(CadBlock, PartSource)> partsOf(CadDrawing d) sync* {
   for (final b in d.blocks.values) {
     if (PartSource.decode(b.source) case final s?) yield (b, s);
@@ -405,6 +406,7 @@ typedef PartBuilder = PartRebuild? Function(
 /// Everything in [d] to replace so that the part with the id of [changed]
 /// becomes that: its own blocks, and with [builders], by
 /// [PartSource.kind], whatever is made from it, and from that in turn.
+/// What belongs to a file that [d] references stays as it is.
 /// Throws what [PartSource.mesh] and the builders do.
 ({
   List<CadBlock> blocks,
@@ -433,7 +435,7 @@ changePart(
       builders[s.kind]?.call(old, s, (id) => sources[id], (id) => newest[id]);
 
   for (final (old, s) in parts) {
-    if (s.id != changed.id) continue;
+    if (s.id != changed.id || old.fromXref) continue;
     final props = old.entities.firstOrNull?.props ?? const CadEntityProps();
     final own = changed.block(old.name, props: props, basePoint: old.basePoint);
     if (own != null) {
@@ -447,7 +449,7 @@ changePart(
   final touched = {changed.id};
   final waiting = [
     for (final p in parts)
-      if (p.$2.id != changed.id) p,
+      if (p.$2.id != changed.id && !p.$1.fromXref) p,
   ];
   bool reaches(PartSource s, Set<String> seen) => s.uses.any(
     (id) =>

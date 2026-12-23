@@ -824,5 +824,16 @@
   "promptRuledThickness": "Precise el espesor de la chapa <{distance}>",
   "promptRuledRadius": "Precise el radio interior de plegado <{distance}>",
   "noteRuledOutline": "Designe un círculo, un arco o una polilínea sin curvas libres.",
-  "noteRuledMixed": "Ambos contornos deben ser cerrados, o ambos abiertos."
+  "noteRuledMixed": "Ambos contornos deben ser cerrados, o ambos abiertos.",
+  "commandXattach": "Enlazar dibujo",
+  "commandXref": "Referencia externa",
+  "helpXref": "Recargar, desenlazar o unir una referencia externa",
+  "promptXrefPlace": "Precise dónde va {name}",
+  "promptXrefName": "Indique el nombre de la referencia",
+  "promptXrefAction": "¿Qué hacer con {name}?",
+  "noteNoXrefs": "Este dibujo no muestra otros archivos.",
+  "noteXrefNotRead": "No se ha leído el archivo de {name}.",
+  "keywordReload": "Recargar",
+  "keywordDetach": "Desenlazar",
+  "keywordBind": "Unir"
 }

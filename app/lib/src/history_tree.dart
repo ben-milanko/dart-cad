@@ -40,6 +40,7 @@ class HistoryTree extends StatefulWidget {
     this.editing,
     this.solids,
     this.onEdit,
+    this.onOpenLink,
   });
 
   final CadViewController controller;
@@ -55,6 +56,9 @@ class HistoryTree extends StatefulWidget {
   /// others, at the step with the id given, with a tool to go on with if any.
   final void Function(List<CadInsert> path, int? step, [SheetTool? tool])?
   onEdit;
+
+  /// Opens the file that a reference shows.
+  final void Function(CadBlock link)? onOpenLink;
 
   /// Whether [c]'s drawing has anything to list.
   static bool hasParts(CadViewController c) => _TreeState.of(c).read(c);
@@ -741,7 +745,13 @@ class _HistoryTreeState extends State<HistoryTree> {
 
   // --- changing ---
 
-  bool get _canEdit => c.editable && keepsParts(c.drawing);
+  /// Whether [p] can be changed here. One in a file that the drawing
+  /// references is changed in that file.
+  bool _canEdit(_Part p) =>
+      c.editable &&
+      keepsParts(c.drawing) &&
+      !p.block.isXref &&
+      !p.block.fromXref;
 
   /// A model of [part] whose changes go into the drawing, or aren't made and
   /// say why.
@@ -950,8 +960,15 @@ class _HistoryTreeState extends State<HistoryTree> {
     final design = part.parts.isEmpty ? part.design(c.drawing) : null;
     final m = design?.sheet;
     final edit = widget.onEdit;
+    final link = linkedIn(c.drawing, part.path);
     return [
-      if (node.run.isNotEmpty && _canEdit) ...[
+      if (link != null && widget.onOpenLink != null)
+        CadMenuItem(
+          l.linkOpen,
+          () => widget.onOpenLink!(link),
+          icon: Icons.open_in_new,
+        ),
+      if (node.run.isNotEmpty && _canEdit(part)) ...[
         ...sheetStepItems(
           context,
           _editable(part),
@@ -961,15 +978,16 @@ class _HistoryTreeState extends State<HistoryTree> {
         ),
         const CadMenuDivider(),
       ],
-      if (node.solid != null && _canEdit) ..._solidItems(node, design!.solids!),
-      if (_canEdit && m?.end != null)
+      if (node.solid != null && _canEdit(part))
+        ..._solidItems(node, design!.solids!),
+      if (_canEdit(part) && m?.end != null)
         CadMenuItem(
           l.sheetShowWhole,
           () => _edit(part, (m) => m.rollBack(null)),
           icon: Icons.unfold_more,
         ),
       if (edit != null &&
-          _canEdit &&
+          _canEdit(part) &&
           node.run.isNotEmpty &&
           node.run.every(
             (s) => switch (s.shape) {
@@ -982,14 +1000,14 @@ class _HistoryTreeState extends State<HistoryTree> {
           () => edit(part.path, node.run.first.id, SheetTool.addEdge),
           leading: const CadIcon(CadGlyph.addEdge),
         ),
-      if (edit != null && _canEdit && design?.source != null)
+      if (edit != null && _canEdit(part) && design?.source != null)
         CadMenuItem(
           l.historyEditPart,
           () => edit(part.path, node.run.firstOrNull?.id),
           icon: Icons.view_in_ar,
         ),
       if (node.isPart) ...[
-        if (_canEdit)
+        if (_canEdit(part))
           CadMenuItem(
             l.sheetRename,
             () => _rename(node),
@@ -1023,13 +1041,17 @@ class _HistoryTreeState extends State<HistoryTree> {
     final l = appL10n(context);
     final source = _sourceOf(p.block);
     // Those of other programs can have names nobody gave them.
-    final given = nameOfPart(p.block);
+    final given = p.block.fromXref
+        ? nameOfPart(p.block)?.split('|').last
+        : nameOfPart(p.block);
     final name = given ?? '${l.sheetPart} ${_state.parts.indexOf(p) + 1}';
     return _Node(
       p.key,
       p.number > 1 && given != null ? '$name (${p.number})' : name,
       part: p,
-      icon: p.parts.isNotEmpty
+      icon: p.block.isXref
+          ? Icons.link
+          : p.parts.isNotEmpty
           ? Icons.account_tree_outlined
           : source?.kind == PartSource.solidsKind
           ? Icons.view_in_ar
@@ -1204,14 +1226,14 @@ class _HistoryTreeState extends State<HistoryTree> {
       part: p,
       choice: o,
       detail: chosen == null ? appL10n(context).varies : choices[chosen],
-      pick: _canEdit ? (i) => edit((m) => set(m, i)) : null,
+      pick: _canEdit(p) ? (i) => edit((m) => set(m, i)) : null,
     ),
     FlangeToggle(:final value, :final set) => _Node(
       '$under${o.label}',
       o.label,
       part: p,
       on: value,
-      turn: _canEdit ? (v) => edit((m) => set(m, v)) : null,
+      turn: _canEdit(p) ? (v) => edit((m) => set(m, v)) : null,
     ),
   };
 
@@ -1234,10 +1256,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     s.label,
     part: p,
     value: s.value,
-    set: _canEdit ? (v) => edit((m) => s.set(m, v)) : null,
+    set: _canEdit(p) ? (v) => edit((m) => s.set(m, v)) : null,
     formula: s.formula,
     calculate: switch (s.setFormula) {
-      final calculate? when _canEdit => (typed) => edit(
+      final calculate? when _canEdit(p) => (typed) => edit(
         (m) => calculate(m, typed),
       ),
       _ => null,
@@ -1669,7 +1691,7 @@ class _HistoryTreeState extends State<HistoryTree> {
               message: appL10n(context).sheetOtherStep,
               child: Icon(Icons.lock_outline, size: sizes.icon * 0.75),
             ),
-          if (chosen && node.isPart && _canEdit)
+          if (chosen && node.isPart && _canEdit(node.part))
             IconButton(
               tooltip: appL10n(context).sheetRename,
               padding: EdgeInsets.zero,
@@ -1747,7 +1769,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     );
 
     final movable =
-        _canEdit &&
+        _canEdit(node.part) &&
         sizes.dense &&
         switch (node.solid) {
           final at? => at.index > 0,

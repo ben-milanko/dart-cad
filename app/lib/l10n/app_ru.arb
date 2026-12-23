@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Не используется в чертеже} one{Вставлен в чертёж {count} раз} few{Вставлен в чертёж {count} раза} many{Вставлен в чертёж {count} раз} other{Вставлен в чертёж {count} раза}}",
   "sheetShellStep": "Угол одного сгиба на дугах (°)",
   "sheetShellSeam": "Направление стыка (°)",
-  "sheetShellOutside": "Контуры — наружная сторона"
+  "sheetShellOutside": "Контуры — наружная сторона",
+  "linksTitle": "Внешние ссылки",
+  "linksReload": "Обновить все",
+  "linkOpen": "Открыть файл",
+  "linkFind": "Найти файл…",
+  "linkBind": "Внедрить в этот чертёж",
+  "linkChanged": "Файл изменился",
+  "linkMissing": "Файл не найден",
+  "linkOutside": "В папке, которую ещё не открывали: используйте «Найти файл»",
+  "linkUnreadable": "Файл не читается",
+  "linksChanged": "Изменились файлы: {names}",
+  "linksReloaded": "Обновлено: {names}",
+  "linksNotFound": "Не загружены файлы ссылок: {names}",
+  "linksShow": "Показать",
+  "linkSelf": "Чертёж не может ссылаться сам на себя."
 }

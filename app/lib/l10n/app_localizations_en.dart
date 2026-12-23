@@ -2563,6 +2563,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Outlines are the outer side';
+
+  @override
+  String get linksTitle => 'External references';
+
+  @override
+  String get linksReload => 'Reload all';
+
+  @override
+  String get linkOpen => 'Open file';
+
+  @override
+  String get linkFind => 'Find file…';
+
+  @override
+  String get linkBind => 'Make part of this drawing';
+
+  @override
+  String get linkChanged => 'File has changed';
+
+  @override
+  String get linkMissing => 'File not found';
+
+  @override
+  String get linkOutside => 'In a folder not opened before: use Find file';
+
+  @override
+  String get linkUnreadable => 'File can’t be read';
+
+  @override
+  String linksChanged(String names) {
+    return 'Files have changed: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Loaded again: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Referenced files not loaded: $names';
+  }
+
+  @override
+  String get linksShow => 'Show';
+
+  @override
+  String get linkSelf => 'A drawing can’t show itself.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5120,6 +5168,54 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetShellOutside => 'Outlines are the outer side';
+
+  @override
+  String get linksTitle => 'External references';
+
+  @override
+  String get linksReload => 'Reload all';
+
+  @override
+  String get linkOpen => 'Open file';
+
+  @override
+  String get linkFind => 'Find file…';
+
+  @override
+  String get linkBind => 'Make part of this drawing';
+
+  @override
+  String get linkChanged => 'File has changed';
+
+  @override
+  String get linkMissing => 'File not found';
+
+  @override
+  String get linkOutside => 'In a folder not opened before: use Find file';
+
+  @override
+  String get linkUnreadable => 'File can’t be read';
+
+  @override
+  String linksChanged(String names) {
+    return 'Files have changed: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Loaded again: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Referenced files not loaded: $names';
+  }
+
+  @override
+  String get linksShow => 'Show';
+
+  @override
+  String get linkSelf => 'A drawing can’t show itself.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7677,4 +7773,52 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetShellOutside => 'Outlines are the outer side';
+
+  @override
+  String get linksTitle => 'External references';
+
+  @override
+  String get linksReload => 'Reload all';
+
+  @override
+  String get linkOpen => 'Open file';
+
+  @override
+  String get linkFind => 'Find file…';
+
+  @override
+  String get linkBind => 'Make part of this drawing';
+
+  @override
+  String get linkChanged => 'File has changed';
+
+  @override
+  String get linkMissing => 'File not found';
+
+  @override
+  String get linkOutside => 'In a folder not opened before: use Find file';
+
+  @override
+  String get linkUnreadable => 'File can’t be read';
+
+  @override
+  String linksChanged(String names) {
+    return 'Files have changed: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Loaded again: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Referenced files not loaded: $names';
+  }
+
+  @override
+  String get linksShow => 'Show';
+
+  @override
+  String get linkSelf => 'A drawing can’t show itself.';
 }

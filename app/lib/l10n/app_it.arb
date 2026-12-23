@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Non usato nel disegno} one{Inserito una volta nel disegno} other{Inserito {count} volte nel disegno}}",
   "sheetShellStep": "Angolo per piega negli archi (°)",
   "sheetShellSeam": "Orientamento della giunzione (°)",
-  "sheetShellOutside": "I contorni sono il lato esterno"
+  "sheetShellOutside": "I contorni sono il lato esterno",
+  "linksTitle": "Riferimenti esterni",
+  "linksReload": "Ricarica tutto",
+  "linkOpen": "Apri file",
+  "linkFind": "Trova file…",
+  "linkBind": "Incorpora in questo disegno",
+  "linkChanged": "Il file è cambiato",
+  "linkMissing": "File non trovato",
+  "linkOutside": "In una cartella mai aperta: usare Trova file",
+  "linkUnreadable": "File illeggibile",
+  "linksChanged": "File modificati: {names}",
+  "linksReloaded": "Ricaricato: {names}",
+  "linksNotFound": "File di riferimento non caricati: {names}",
+  "linksShow": "Mostra",
+  "linkSelf": "Un disegno non può mostrare sé stesso."
 }
