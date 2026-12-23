@@ -1492,6 +1492,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewPerspective => '透视';
+
+  @override
+  String get visualStyle => '视觉样式';
+
+  @override
+  String get styleRealistic => '真实';
+
+  @override
+  String get styleConceptual => '概念';
+
+  @override
+  String get styleShadesOfGray => '灰度';
+
+  @override
+  String get styleXRay => 'X 射线';
+
+  @override
+  String get styleSketchy => '勾画';
+
+  @override
+  String get styleNeedsViewport => '请先选择一个视口。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2978,4 +2999,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewPerspective => '透視';
+
+  @override
+  String get visualStyle => '視覺型式';
+
+  @override
+  String get styleRealistic => '擬真';
+
+  @override
+  String get styleConceptual => '概念';
+
+  @override
+  String get styleShadesOfGray => '灰階';
+
+  @override
+  String get styleXRay => 'X 射線';
+
+  @override
+  String get styleSketchy => '手繪';
+
+  @override
+  String get styleNeedsViewport => '請先選取一個視埠。';
 }

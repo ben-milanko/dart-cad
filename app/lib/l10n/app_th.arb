@@ -426,5 +426,12 @@
   "workshopBend": "รอยพับ",
   "workshopSheet": "แผ่น",
   "sketchHintTrim": "คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก",
-  "viewPerspective": "เพอร์สเปกทีฟ"
+  "viewPerspective": "เพอร์สเปกทีฟ",
+  "visualStyle": "รูปแบบการแสดงผล",
+  "styleRealistic": "เสมือนจริง",
+  "styleConceptual": "เชิงแนวคิด",
+  "styleShadesOfGray": "เฉดสีเทา",
+  "styleXRay": "เอกซเรย์",
+  "styleSketchy": "แบบร่าง",
+  "styleNeedsViewport": "เลือกวิวพอร์ตก่อน"
 }

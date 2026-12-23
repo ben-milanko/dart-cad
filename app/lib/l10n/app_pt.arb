@@ -426,5 +426,12 @@
   "workshopBend": "Dobra",
   "workshopSheet": "Folha",
   "sketchHintTrim": "Clique no trecho de uma linha, um arco ou um círculo que deseja cortar.",
-  "viewPerspective": "Perspetiva"
+  "viewPerspective": "Perspetiva",
+  "visualStyle": "Estilo visual",
+  "styleRealistic": "Realista",
+  "styleConceptual": "Conceptual",
+  "styleShadesOfGray": "Tons de cinzento",
+  "styleXRay": "Raios X",
+  "styleSketchy": "Esboço",
+  "styleNeedsViewport": "Selecione primeiro uma janela de visualização."
 }

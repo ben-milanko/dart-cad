@@ -1526,4 +1526,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspetiva';
+
+  @override
+  String get visualStyle => 'Estilo visual';
+
+  @override
+  String get styleRealistic => 'Realista';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Tons de cinzento';
+
+  @override
+  String get styleXRay => 'Raios X';
+
+  @override
+  String get styleSketchy => 'Esboço';
+
+  @override
+  String get styleNeedsViewport =>
+      'Selecione primeiro uma janela de visualização.';
 }

@@ -426,5 +426,12 @@
   "workshopBend": "절곡",
   "workshopSheet": "시트",
   "sketchHintTrim": "선, 호 또는 원에서 잘라낼 부분을 클릭하세요.",
-  "viewPerspective": "원근 투영"
+  "viewPerspective": "원근 투영",
+  "visualStyle": "비주얼 스타일",
+  "styleRealistic": "사실적",
+  "styleConceptual": "개념",
+  "styleShadesOfGray": "회색 음영",
+  "styleXRay": "X-레이",
+  "styleSketchy": "스케치",
+  "styleNeedsViewport": "먼저 뷰포트를 선택하세요."
 }

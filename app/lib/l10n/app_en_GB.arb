@@ -354,7 +354,7 @@
   "viewBack": "Back",
   "viewLeft": "Left",
   "styleWireframe": "Wireframe",
-  "styleHidden": "Hidden line",
+  "styleHidden": "Hidden",
   "styleShaded": "Shaded",
   "styleShadedWithEdges": "Shaded with edges",
   "importPdf": "Import PDF…",
@@ -426,5 +426,12 @@
   "workshopBend": "Bend",
   "workshopSheet": "Sheet",
   "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
-  "viewPerspective": "Perspective"
+  "viewPerspective": "Perspective",
+  "visualStyle": "Visual style",
+  "styleRealistic": "Realistic",
+  "styleConceptual": "Conceptual",
+  "styleShadesOfGray": "Shades of grey",
+  "styleXRay": "X-ray",
+  "styleSketchy": "Sketchy",
+  "styleNeedsViewport": "Select a viewport first."
 }

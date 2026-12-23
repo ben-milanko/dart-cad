@@ -1519,4 +1519,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspektif';
+
+  @override
+  String get visualStyle => 'Gaya visual';
+
+  @override
+  String get styleRealistic => 'Realistis';
+
+  @override
+  String get styleConceptual => 'Konseptual';
+
+  @override
+  String get styleShadesOfGray => 'Nuansa abu-abu';
+
+  @override
+  String get styleXRay => 'Sinar-X';
+
+  @override
+  String get styleSketchy => 'Sketsa';
+
+  @override
+  String get styleNeedsViewport => 'Pilih viewport terlebih dahulu.';
 }

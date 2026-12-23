@@ -426,5 +426,12 @@
   "workshopBend": "मोड़",
   "workshopSheet": "शीट",
   "sketchHintTrim": "रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।",
-  "viewPerspective": "परिप्रेक्ष्य"
+  "viewPerspective": "परिप्रेक्ष्य",
+  "visualStyle": "दृश्य शैली",
+  "styleRealistic": "यथार्थवादी",
+  "styleConceptual": "संकल्पनात्मक",
+  "styleShadesOfGray": "धूसर रंग",
+  "styleXRay": "एक्स-रे",
+  "styleSketchy": "रेखाचित्र",
+  "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।"
 }

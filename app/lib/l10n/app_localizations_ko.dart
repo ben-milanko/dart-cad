@@ -1497,4 +1497,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get viewPerspective => '원근 투영';
+
+  @override
+  String get visualStyle => '비주얼 스타일';
+
+  @override
+  String get styleRealistic => '사실적';
+
+  @override
+  String get styleConceptual => '개념';
+
+  @override
+  String get styleShadesOfGray => '회색 음영';
+
+  @override
+  String get styleXRay => 'X-레이';
+
+  @override
+  String get styleSketchy => '스케치';
+
+  @override
+  String get styleNeedsViewport => '먼저 뷰포트를 선택하세요.';
 }

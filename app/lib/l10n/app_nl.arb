@@ -426,5 +426,12 @@
   "workshopBend": "Zetting",
   "workshopSheet": "Blad",
   "sketchHintTrim": "Klik op het stuk van een lijn, boog of cirkel dat weg moet.",
-  "viewPerspective": "Perspectief"
+  "viewPerspective": "Perspectief",
+  "visualStyle": "Visuele stijl",
+  "styleRealistic": "Realistisch",
+  "styleConceptual": "Conceptueel",
+  "styleShadesOfGray": "Grijstinten",
+  "styleXRay": "Röntgen",
+  "styleSketchy": "Schetsmatig",
+  "styleNeedsViewport": "Selecteer eerst een viewport."
 }

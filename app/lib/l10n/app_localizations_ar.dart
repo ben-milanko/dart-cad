@@ -1536,4 +1536,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewPerspective => 'منظور';
+
+  @override
+  String get visualStyle => 'النمط المرئي';
+
+  @override
+  String get styleRealistic => 'واقعي';
+
+  @override
+  String get styleConceptual => 'تصوري';
+
+  @override
+  String get styleShadesOfGray => 'تدرجات الرمادي';
+
+  @override
+  String get styleXRay => 'أشعة سينية';
+
+  @override
+  String get styleSketchy => 'رسم يدوي';
+
+  @override
+  String get styleNeedsViewport => 'حدد إطار عرض أولاً.';
 }

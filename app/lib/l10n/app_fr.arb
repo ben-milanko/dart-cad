@@ -426,5 +426,12 @@
   "workshopBend": "Pli",
   "workshopSheet": "Feuille",
   "sketchHintTrim": "Cliquez sur la partie d'une ligne, d'un arc ou d'un cercle à supprimer.",
-  "viewPerspective": "Perspective"
+  "viewPerspective": "Perspective",
+  "visualStyle": "Style visuel",
+  "styleRealistic": "Réaliste",
+  "styleConceptual": "Conceptuel",
+  "styleShadesOfGray": "Niveaux de gris",
+  "styleXRay": "Rayons X",
+  "styleSketchy": "Esquisse",
+  "styleNeedsViewport": "Sélectionnez d'abord une fenêtre."
 }

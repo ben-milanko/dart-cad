@@ -426,5 +426,12 @@
   "workshopBend": "Uốn",
   "workshopSheet": "Tờ",
   "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.",
-  "viewPerspective": "Phối cảnh"
+  "viewPerspective": "Phối cảnh",
+  "visualStyle": "Kiểu hiển thị",
+  "styleRealistic": "Chân thực",
+  "styleConceptual": "Khái niệm",
+  "styleShadesOfGray": "Sắc xám",
+  "styleXRay": "Tia X",
+  "styleSketchy": "Phác thảo",
+  "styleNeedsViewport": "Hãy chọn một khung nhìn trước."
 }

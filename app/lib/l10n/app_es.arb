@@ -426,5 +426,12 @@
   "workshopBend": "Pliegue",
   "workshopSheet": "Hoja",
   "sketchHintTrim": "Haga clic en el tramo de una línea, un arco o un círculo que quiera recortar.",
-  "viewPerspective": "Perspectiva"
+  "viewPerspective": "Perspectiva",
+  "visualStyle": "Estilo visual",
+  "styleRealistic": "Realista",
+  "styleConceptual": "Conceptual",
+  "styleShadesOfGray": "Tonos de gris",
+  "styleXRay": "Rayos X",
+  "styleSketchy": "Boceto",
+  "styleNeedsViewport": "Seleccione primero una ventana gráfica."
 }

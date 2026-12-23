@@ -1536,4 +1536,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Перспектива';
+
+  @override
+  String get visualStyle => 'Визуальный стиль';
+
+  @override
+  String get styleRealistic => 'Реалистичный';
+
+  @override
+  String get styleConceptual => 'Концептуальный';
+
+  @override
+  String get styleShadesOfGray => 'Оттенки серого';
+
+  @override
+  String get styleXRay => 'Рентген';
+
+  @override
+  String get styleSketchy => 'Эскизный';
+
+  @override
+  String get styleNeedsViewport => 'Сначала выберите видовой экран.';
 }

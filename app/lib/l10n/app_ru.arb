@@ -426,5 +426,12 @@
   "workshopBend": "Сгиб",
   "workshopSheet": "Лист",
   "sketchHintTrim": "Щёлкните часть линии, дуги или окружности, которую нужно отрезать.",
-  "viewPerspective": "Перспектива"
+  "viewPerspective": "Перспектива",
+  "visualStyle": "Визуальный стиль",
+  "styleRealistic": "Реалистичный",
+  "styleConceptual": "Концептуальный",
+  "styleShadesOfGray": "Оттенки серого",
+  "styleXRay": "Рентген",
+  "styleSketchy": "Эскизный",
+  "styleNeedsViewport": "Сначала выберите видовой экран."
 }

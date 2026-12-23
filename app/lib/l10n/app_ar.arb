@@ -426,5 +426,12 @@
   "workshopBend": "الثنية",
   "workshopSheet": "اللوحة",
   "sketchHintTrim": "انقر على الجزء المراد قصه من خط أو قوس أو دائرة.",
-  "viewPerspective": "منظور"
+  "viewPerspective": "منظور",
+  "visualStyle": "النمط المرئي",
+  "styleRealistic": "واقعي",
+  "styleConceptual": "تصوري",
+  "styleShadesOfGray": "تدرجات الرمادي",
+  "styleXRay": "أشعة سينية",
+  "styleSketchy": "رسم يدوي",
+  "styleNeedsViewport": "حدد إطار عرض أولاً."
 }
