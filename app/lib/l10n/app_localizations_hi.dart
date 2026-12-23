@@ -674,6 +674,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
+  String get editNeedsText => 'पहले कोई टेक्स्ट चुनें।';
+
+  @override
   String get cut => 'काटें';
 
   @override
@@ -1763,6 +1766,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'शीट मेटल टूलबार';
+
+  @override
+  String get snapNextPoint => 'अगले बिंदु के लिए स्नैप';
+
+  @override
+  String get copyHistory => 'इतिहास कॉपी करें';
 
   @override
   String get solidFaceAdd => 'फलक पर जोड़ें';

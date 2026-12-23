@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// Opens a menu at the pointer when [child] is right-clicked, or from code
 /// with [CadContextMenuState.open].
 ///
-/// The menu is as dense as desktop CAD programs have theirs: only a mouse
-/// opens it.
+/// Its sizes come from the theme (see CadDensity).
 class CadContextMenu extends StatefulWidget {
   const CadContextMenu({super.key, this.items, required this.child});
 
@@ -36,57 +35,19 @@ class CadContextMenuState extends State<CadContextMenu> {
   @override
   Widget build(BuildContext context) {
     final make = widget.items;
-    return CadMenuDensity(
-      child: MenuAnchor(
-        controller: _menu,
-        consumeOutsideTap: true,
-        // Lets go of what the menu was for.
-        onClose: () => _items = const [],
-        menuChildren: _items,
-        child: make == null
-            ? widget.child
-            : GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onSecondaryTapUp: (d) => open(d.globalPosition, make()),
-                child: widget.child,
-              ),
-      ),
-    );
-  }
-}
-
-/// Makes the menus below it low and narrow, for more to fit.
-class CadMenuDensity extends StatelessWidget {
-  const CadMenuDensity({super.key, required this.child});
-  final Widget child;
-
-  static const _row = 26.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme.bodySmall;
-    return MenuButtonTheme(
-      data: MenuButtonThemeData(
-        style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, _row)),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 10),
-          ),
-          textStyle: WidgetStatePropertyAll(text),
-          iconSize: const WidgetStatePropertyAll(16),
-          visualDensity: VisualDensity.standard,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-      ),
-      child: MenuTheme(
-        data: const MenuThemeData(
-          style: MenuStyle(
-            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4)),
-            visualDensity: VisualDensity.standard,
-          ),
-        ),
-        child: child,
-      ),
+    return MenuAnchor(
+      controller: _menu,
+      consumeOutsideTap: true,
+      // Lets go of what the menu was for.
+      onClose: () => _items = const [],
+      menuChildren: _items,
+      child: make == null
+          ? widget.child
+          : GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onSecondaryTapUp: (d) => open(d.globalPosition, make()),
+              child: widget.child,
+            ),
     );
   }
 }
@@ -127,6 +88,25 @@ class _CadSubmenuState extends State<CadSubmenu> {
       menuChildren: widget.items,
       child: widget.child,
     ),
+  );
+}
+
+/// An item of a [CadContextMenu].
+class CadMenuItem extends StatelessWidget {
+  const CadMenuItem(this.label, this.onPressed, {super.key, this.icon});
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => MenuItemButton(
+    leadingIcon: SizedBox(
+      width: 16,
+      child: icon == null ? null : Icon(icon, size: 16),
+    ),
+    onPressed: onPressed,
+    child: Text(label),
   );
 }
 

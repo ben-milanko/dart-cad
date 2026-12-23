@@ -673,6 +673,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
 
   @override
+  String get editNeedsText => 'Önce bir metin seçin.';
+
+  @override
   String get cut => 'Kes';
 
   @override
@@ -1760,6 +1763,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Sac metal araç çubuğu';
+
+  @override
+  String get snapNextPoint => 'Sonraki nokta için kenetleme';
+
+  @override
+  String get copyHistory => 'Geçmişi kopyala';
 
   @override
   String get solidFaceAdd => 'Yüzeye ekle';

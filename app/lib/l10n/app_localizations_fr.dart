@@ -675,6 +675,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sélectionnez d\'abord un bloc qui a des attributs.';
 
   @override
+  String get editNeedsText => 'Sélectionnez d\'abord un texte.';
+
+  @override
   String get cut => 'Couper';
 
   @override
@@ -1774,6 +1777,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barre d\'outils de tôlerie';
+
+  @override
+  String get snapNextPoint => 'Accrochage pour le point suivant';
+
+  @override
+  String get copyHistory => 'Copier l’historique';
 
   @override
   String get solidFaceAdd => 'Ajouter sur la face';

@@ -672,6 +672,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override
+  String get editNeedsText => 'Pilih dulu sebuah teks.';
+
+  @override
   String get cut => 'Potong';
 
   @override
@@ -1754,6 +1757,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Bilah alat pelat logam';
+
+  @override
+  String get snapNextPoint => 'Snap untuk titik berikutnya';
+
+  @override
+  String get copyHistory => 'Salin riwayat';
 
   @override
   String get solidFaceAdd => 'Tambah pada muka';

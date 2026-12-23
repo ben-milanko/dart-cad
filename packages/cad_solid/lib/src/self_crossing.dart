@@ -5,7 +5,14 @@ import 'solid.dart';
 /// A point where the skin of [solid] goes through itself, or null when it
 /// doesn't: where an edge goes through a face it isn't part of. Faces that
 /// only touch don't count.
-CadVec3? selfCrossing(Solid solid, {double? tolerance}) {
+CadVec3? selfCrossing(Solid solid, {double? tolerance}) =>
+    findCrossing(solid, tolerance: tolerance)?.at;
+
+/// As [selfCrossing], with the edge and the face it goes through.
+({CadVec3 at, SolidEdge edge, SolidFace face})? findCrossing(
+  Solid solid, {
+  double? tolerance,
+}) {
   final near = tolerance ?? 1e-6 * solid.bounds.diagonal;
   final own = <SolidEdge, Set<SolidFace>>{};
   for (final f in solid.faces) {
@@ -33,7 +40,7 @@ CadVec3? selfCrossing(Solid solid, {double? tolerance}) {
           case Containment.outside:
             continue;
           case Containment.inside:
-            return p;
+            return (at: p, edge: e, face: f);
           case Containment.boundary:
             // Out over the edge of the face as well. The faces beside this
             // edge still go through it if they do so next to here.
@@ -44,7 +51,9 @@ CadVec3? selfCrossing(Solid solid, {double? tolerance}) {
               var q = p + g.normal(p).cross(way) * (20 * near);
               final n = f.surface.normal(q);
               q = q - along * (f.surface.distance(q) / n.dot(along));
-              if (f.locate(q, near) == Containment.inside) return q;
+              if (f.locate(q, near) == Containment.inside) {
+                return (at: q, edge: e, face: f);
+              }
             }
         }
       }

@@ -354,6 +354,15 @@ class _SolidsPageState extends State<SolidsPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       onSave: _save,
       onTap: _tapped,
+      contextItems: (at) {
+        final face = _view.faceAt(at);
+        final solid = face == null ? null : _m.solidAt(face);
+        // Edges picked on it stay picked.
+        if (_m.selected?.firstOrNull != solid || _m.pending != null) {
+          _m.selected = solid == null ? null : [solid];
+        }
+        return _solidItems(context, _m, _view);
+      },
       menu: [
         PartMenuItem(Icons.folder_open, l.solidOpen, _open),
         PartMenuItem(Icons.save_outlined, l.solidSave, any ? _save : null),
@@ -384,6 +393,43 @@ class _SolidsPageState extends State<SolidsPage> {
       ),
     );
   }
+}
+
+/// What can be done to the selected solid, or what can be added when there
+/// is none.
+List<Widget> _solidItems(
+  BuildContext context,
+  SolidModel m,
+  CadPartController view,
+) {
+  final l = appL10n(context);
+  final path = m.selected;
+  if (path == null) {
+    return [
+      for (final kind in SolidKind.values)
+        if (!kind.hasOutline && !kind.hasParts)
+          CadMenuItem(_kindName(context, kind), () => m.add(kind)),
+    ];
+  }
+  final whole = path.length == 1;
+  final blend =
+      m.canSeparate &&
+      m.rows.firstWhere((r) => listEquals(r.$1, path)).$2.kind.isBlend;
+  return [
+    if (whole)
+      for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+        CadMenuItem(
+          _kindName(context, kind),
+          view.picked.isEmpty ? null : () => m.blend(kind, view.picked),
+        ),
+    if (whole && m.solids.length > 1)
+      for (final kind in SolidKind.values)
+        if (kind.operation != null)
+          CadMenuItem(_kindName(context, kind), () => m.pending = kind),
+    if (m.canSeparate)
+      CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
+    CadMenuItem(l.solidDelete, m.deleteSelected, icon: Icons.delete_outline),
+  ];
 }
 
 /// The solids' numbers.
@@ -422,7 +468,7 @@ class _Panel extends StatelessWidget {
         children: [
           PanelHeader(l.solidAdd),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -449,7 +495,9 @@ class _Panel extends StatelessWidget {
           ),
           if (sketch == null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: CadDensity.of(context).padding,
+              ),
               child: Text(
                 l.solidOutlineHint,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -459,36 +507,42 @@ class _Panel extends StatelessWidget {
             ),
           if (m.solids.isNotEmpty) PanelHeader(l.solids),
           for (final (i, (path, s)) in m.rows.indexed) ...[
-            ListTile(
+            CadContextMenu(
               key: ValueKey('solid $i'),
-              dense: true,
-              contentPadding: EdgeInsetsDirectional.only(
-                start: 16.0 * path.length,
-                end: 16,
+              items: () {
+                if (!listEquals(path, m.selected)) m.selected = path;
+                return _solidItems(context, m, view);
+              },
+              child: ListTile(
+                dense: true,
+                contentPadding: EdgeInsetsDirectional.only(
+                  start: 16.0 * path.length,
+                  end: 16,
+                ),
+                selected: listEquals(path, m.selected),
+                title: Text('${_kindName(context, s.kind)} ${i + 1}'),
+                trailing: listEquals(path, m.selected)
+                    ? IconButton(
+                        tooltip: l.solidDelete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: m.deleteSelected,
+                      )
+                    : null,
+                onTap: () => m.pending != null && path.length == 1
+                    ? m.combineWith(path.single)
+                    : m.selected = path,
               ),
-              selected: listEquals(path, m.selected),
-              title: Text('${_kindName(context, s.kind)} ${i + 1}'),
-              trailing: listEquals(path, m.selected)
-                  ? IconButton(
-                      tooltip: l.solidDelete,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: m.deleteSelected,
-                    )
-                  : null,
-              onTap: () => m.pending != null && path.length == 1
-                  ? m.combineWith(path.single)
-                  : m.selected = path,
             ),
             if (listEquals(path, m.selected)) ...[
               if (path.length == 1 && m.solids.length > 1 || m.canSeparate)
                 _combine(context, theme, path, s),
               if (path.length == 1 && m.pending == null) ...[
-                _edges(theme),
+                _edges(context, theme),
                 _faces(context, theme),
               ],
               if (s.canSketch)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  padding: panelInsets(context),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: OutlinedButton(
@@ -499,7 +553,7 @@ class _Panel extends StatelessWidget {
                 ),
               if (s.face?.lost ?? false)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  padding: panelInsets(context),
                   child: Text(
                     l.solidFaceGone,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -516,8 +570,8 @@ class _Panel extends StatelessWidget {
   }
 
   /// Buttons to round the picked edges or cut them off.
-  Widget _edges(ThemeData theme) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+  Widget _edges(BuildContext context, ThemeData theme) => Padding(
+    padding: panelInsets(context),
     child: ListenableBuilder(
       listenable: view,
       builder: (context, _) => Wrap(
@@ -546,7 +600,7 @@ class _Panel extends StatelessWidget {
     final l = appL10n(context);
     final sketch = onSketchOnFace;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: panelInsets(context),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -573,7 +627,7 @@ class _Panel extends StatelessWidget {
     List<int> path,
     SolidFeature s,
   ) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    padding: panelInsets(context),
     child: Wrap(
       spacing: 8,
       runSpacing: 8,
