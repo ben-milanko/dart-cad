@@ -462,6 +462,40 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
       _layer(p, 22, _soft, 0.4);
       _layer(p, 14, _soft, 0.4);
       p.line([4, 28, 28, 4], _red, 3);
+    case CadGlyph.layerOn:
+      _layer(p, 23, _blue, 0.5);
+      p
+        ..circle(16, 9, 5, _orange)
+        ..disc(16, 9, 4, _orange, 0.5);
+      if (p.big) {
+        p
+          ..line([5, 9, 8, 9], _orange)
+          ..line([24, 9, 27, 9], _orange);
+      }
+    case CadGlyph.layerFreeze || CadGlyph.layerThaw:
+      final thaw = glyph == CadGlyph.layerThaw;
+      _layer(p, 24, thaw ? _blue : _soft, thaw ? 0.5 : 0.4);
+      p
+        ..line([16, 1, 16, 17], thaw ? _soft : _blue)
+        ..line([9, 5, 23, 13], thaw ? _soft : _blue)
+        ..line([9, 13, 23, 5], thaw ? _soft : _blue);
+      if (thaw) p.arrow(27, 17, 27, 3, _orange);
+    case CadGlyph.layerLock || CadGlyph.layerUnlock:
+      final open = glyph == CadGlyph.layerUnlock;
+      _layer(p, 24, open ? _blue : _soft, open ? 0.5 : 0.4);
+      p
+        ..arc(open ? 21 : 16, 8, 4, 180, 180, _ink)
+        ..fill([9, 9, 23, 9, 23, 19, 9, 19], _orange, 0.5)
+        ..shape([9, 9, 23, 9, 23, 19, 9, 19], _orange);
+    case CadGlyph.layerCurrent:
+      _layer(p, 22, _soft, 0.4);
+      _layer(p, 14, _blue, 0.6);
+      p.line([18, 23, 22, 28, 30, 17], _orange, 3);
+    case CadGlyph.toCurrentLayer:
+      _layer(p, 24, _blue, 0.6);
+      p
+        ..circle(8, 7, 4, _ink)
+        ..arrow(18, 4, 18, 19, _orange);
     case CadGlyph.historyTree:
       p
         ..line([7, 9, 7, 26, 15, 26], _soft)
