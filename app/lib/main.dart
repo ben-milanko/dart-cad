@@ -104,6 +104,8 @@ class _DartCadAppState extends State<DartCadApp> {
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => appL10n(context).appTitle,
           debugShowCheckedModeBanner: false,
+          // For pictures of the window with its dialogs.
+          builder: (context, child) => RepaintBoundary(child: child),
           theme: appTheme(Brightness.light),
           darkTheme: appTheme(Brightness.dark),
           themeMode: _preferences.getEnum(themeModeKey, ThemeMode.values),

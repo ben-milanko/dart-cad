@@ -25,6 +25,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'agent/agent_access.dart';
+import 'agent/agent_dialogs.dart';
 import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
@@ -102,6 +104,9 @@ class SharedTools extends ChangeNotifier {
   final saver = SafeSaver();
   final fonts = ShxFonts();
 
+  /// The way in for agents, one for all windows.
+  final agents = AgentAccess();
+
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   final clipboard = ValueNotifier<CadClipboard?>(null);
 
@@ -147,7 +152,8 @@ class ViewerPage extends StatefulWidget {
   State<ViewerPage> createState() => _ViewerPageState();
 }
 
-class _ViewerPageState extends State<ViewerPage> implements TabWindow {
+class _ViewerPageState extends State<ViewerPage>
+    implements TabWindow, AgentWindow {
   final _scaffold = GlobalKey<ScaffoldState>();
   late final _tabs = DocumentTabs<DocumentTab>()..addListener(_tabsChanged);
   final _strip = DocumentTabStripController(
@@ -246,6 +252,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
     _shared.addListener(_filesChanged);
+    _shared.agents.add(this, _preferences);
     _adding = true;
     final session = widget.session;
     for (final path in session?.paths ?? const <String>[]) {
@@ -267,6 +274,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   @override
   void dispose() {
     if (widget.window?.page == this) widget.window!.page = null;
+    _shared.agents.remove(this);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
@@ -282,6 +290,35 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     _pageFocus.dispose();
     super.dispose();
   }
+
+  // ---- For agents
+
+  @override
+  bool get isFront => widget.window?.isActive ?? true;
+
+  @override
+  List<DocumentTab> get openTabs => _tabs.tabs;
+
+  @override
+  DocumentTab? get shownTab => _tab;
+
+  @override
+  void showTab(DocumentTab tab) => _tabs.activate(_tabs.indexOf(tab));
+
+  @override
+  Map<String, ToolAction> get toolActions => switch (_controller) {
+    final c? => _ribbonActions(c),
+    null => {'_new': ToolAction(_newDrawing), '_open': ToolAction(_pick)},
+  };
+
+  @override
+  bool get isBusy =>
+      _makingPdf || (_tab?.reading ?? false) || _tab?.loading != null;
+
+  @override
+  RenderRepaintBoundary? get drawingBoundary =>
+      (_tab?.pdf?.canvas ?? _canvas).currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
 
   bool get _unsaved => _tabs.tabs.any((t) => t.isDirty);
 
@@ -3208,6 +3245,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                   onPrint: c == null && tab?.pdf == null ? null : _print,
                   onFind: c == null ? null : _find,
                   onAddFonts: _addFonts,
+                  onAgents: AgentAccess.isSupported
+                      ? () => showAgentDialog(context, _shared.agents)
+                      : null,
                   language: widget.language,
                 ),
                 const SizedBox(width: 8),
@@ -3659,10 +3699,14 @@ class _FileMenu extends StatelessWidget {
     this.onExportPdf,
     this.onPrint,
     this.onFind,
+    this.onAgents,
     this.language,
   });
   final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
+
+  /// Null where agents can't connect.
+  final VoidCallback? onAgents;
 
   /// Null where the app has one window.
   final VoidCallback? onNewWindow;
@@ -3779,6 +3823,12 @@ class _FileMenu extends StatelessWidget {
           onPressed: onAddFonts,
           child: Text(l.addShxFonts),
         ),
+        if (onAgents != null)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.smart_toy_outlined, size: 18),
+            onPressed: onAgents,
+            child: Text(l.agents),
+          ),
         const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],
