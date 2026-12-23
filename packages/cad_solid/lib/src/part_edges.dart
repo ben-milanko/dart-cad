@@ -64,8 +64,12 @@ class FreeEdge extends PartEdge {
 List<PartEdge> partEdges(TriMesh mesh) {
   final sharp = mesh.sharpEdges;
   return [
-    ..._edges(mesh.points, sharp, tangent: false),
-    ..._edges(mesh.points, _tangents(mesh, sharp), tangent: true),
+    ..._edges(mesh.points, _inOrder(mesh, sharp), tangent: false),
+    ..._edges(
+      mesh.points,
+      _inOrder(mesh, _tangents(mesh, sharp)),
+      tangent: true,
+    ),
   ];
 }
 
@@ -162,7 +166,7 @@ Iterable<PartEdge> _edges(
   Iterable<(int, int)> edges, {
   required bool tangent,
 }) sync* {
-  final pairs = _inOrder(mesh, edges);
+  final pairs = edges.toList();
   final at = <int, List<int>>{};
   for (final (i, (a, b)) in pairs.indexed) {
     (at[a] ??= []).add(i);
