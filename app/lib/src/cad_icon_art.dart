@@ -592,6 +592,26 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([17, 9, 26, 9, 26, 15, 17, 15], _blue, 0.25)
         ..shape([17, 9, 26, 9, 26, 15, 17, 15], _blue)
         ..shape([17, 18, 26, 18, 26, 24, 17, 24], _blue);
+    case CadGlyph.fourViews:
+      p
+        ..shape([3, 4, 15, 4, 15, 15, 3, 15], _blue)
+        ..shape([17, 4, 29, 4, 29, 15, 17, 15], _blue)
+        ..shape([3, 17, 15, 17, 15, 28, 3, 28], _blue)
+        ..shape([17, 17, 29, 17, 29, 28, 17, 28], _blue);
+      if (p.big) {
+        p
+          ..line([6, 9.5, 12, 9.5], _soft)
+          ..line([6, 22.5, 12, 22.5], _soft)
+          ..line([23, 20, 23, 25], _soft)
+          ..cube(23, 9.5, 3.5, 3);
+      }
+    case CadGlyph.alignViewports:
+      p
+        ..shape([3, 8, 13, 8, 13, 24, 3, 24], _blue)
+        ..shape([19, 5, 29, 5, 29, 21, 19, 21], _soft)
+        ..line([1, 16, 31, 16])
+        ..node(8, 16)
+        ..node(24, 16);
     case CadGlyph.viewportSettings:
       p
         ..fill([4, 5, 28, 5, 28, 19, 4, 19], _blue, 0.25)
@@ -722,6 +742,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..arrow(11, 21, 3, 29)
         ..arrow(21, 21, 29, 29)
         ..shape([12, 12, 20, 12, 20, 20, 12, 20]);
+    case CadGlyph.zoomSelection:
+      p
+        ..shape([4, 5, 18, 5, 18, 17, 4, 17])
+        ..disc(4, 5, 2, _orange)
+        ..disc(18, 5, 2, _orange)
+        ..disc(4, 17, 2, _orange);
+      _lens(p, 19, 18, 7);
     case CadGlyph.zoomIn:
       _lens(p, 13, 13, 9);
       p
@@ -1273,6 +1300,25 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
     case CadGlyph.scanSlice:
       _dots(p);
       p.shape([1, 19, 16, 26, 31, 19, 16, 12], _red, 2);
+    case CadGlyph.scanFit:
+      // A bent sheet over the points it was found in.
+      _dots(p);
+      p
+        ..fill([3, 21, 16, 28, 29, 21, 16, 14], _soft)
+        ..shape([3, 21, 16, 28, 29, 21, 16, 14], _orange, 2)
+        ..fill([16, 14, 29, 21, 29, 10, 16, 3], _soft)
+        ..shape([16, 14, 29, 21, 29, 10, 16, 3], _orange, 2);
+    case CadGlyph.scanCompare:
+      // The points of a face against its line, near and far.
+      p.line([3, 20, 29, 20], _ink, 2.5);
+      for (final (i, y) in const [20.0, 15.0, 9.0, 15.0, 24.0].indexed) {
+        p.disc(
+          4 + i * 6,
+          y,
+          2.6,
+          const [_blue, _blue, _red, _orange, _blue][i],
+        );
+      }
     case CadGlyph.lasercut:
       p
         ..fill([11, 2, 21, 2, 18, 11, 14, 11], _soft)

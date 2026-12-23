@@ -1177,6 +1177,13 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Précédent';
 
   @override
+  String get keywordExtents => 'Etendu';
+
+  @override
+  String get promptZoom =>
+      'Tracez un cadre ou tapez une échelle, par exemple 2x';
+
+  @override
   String get keywordFence => 'Trajet';
 
   @override
@@ -2565,6 +2572,122 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get keywordSteppedSection => 'Coupe brisée';
 
   @override
+  String get commandScanFit => 'Ajuster une pièce au scan';
+
+  @override
+  String get helpScanFit =>
+      'Ajuster une pièce de tôlerie modifiable à son scan 3D';
+
+  @override
+  String get commandScanCompare => 'Comparer le scan aux pièces';
+
+  @override
+  String get helpScanCompare =>
+      'Montrer en couleur l\'écart entre un scan 3D et les pièces';
+
+  @override
+  String get keywordRound => 'Arrondir';
+
+  @override
+  String get keywordOtherside => 'Autre côté';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Appuyez sur Entrée pour ajuster une pièce de tôlerie au scan, cotes arrondies à $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Cliquez sur le scan auquel ajuster une pièce de tôlerie, cotes arrondies à $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Tapez à combien arrondir les cotes, ou 0 pour les garder telles que mesurées';
+
+  @override
+  String get promptScanFitThickness =>
+      'Tapez l\'épaisseur de la tôle, ou appuyez sur Entrée pour la mesurer';
+
+  @override
+  String get promptScanFitting =>
+      'Recherche des faces planes, des plis et des trous…';
+
+  @override
+  String get promptScanComparing =>
+      'Mesure de l\'écart entre le scan et les pièces…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Tôle de $thickness d\'épaisseur (mesurée $measured), plis : $bends, trous : $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Tôle de $thickness d\'épaisseur, plis : $bends, trous : $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'La moitié du scan est à moins de $half de la pièce, 95 % à moins de $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Pas encore éprouvé sur de vrais scans. Vérifiez les cotes sur la vraie pièce avant de fabriquer quoi que ce soit.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Le scan ne montre pas de quel côté se trouve la matière. Si c\'est faux, annulez et utilisez « Autre côté ».';
+
+  @override
+  String get noteScanOtherSideOn => 'La matière va de l\'autre côté du scan';
+
+  @override
+  String get noteScanOtherSideOff => 'La matière va du côté probable du scan';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Morceaux plans laissés de côté, faute de pli pour les relier : $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Lacunes du scan comblées : $count. Vérifiez qu\'aucune n\'est un trou.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Les bords de la tôle sont à peine dans le scan, son contour est donc moins sûr';
+
+  @override
+  String get noteScanOneSide =>
+      'Un seul côté de la tôle est dans le scan, son épaisseur ne peut donc pas être mesurée';
+
+  @override
+  String get noteScanNoSheet => 'Aucune tôle plane trouvée dans le scan';
+
+  @override
+  String get noteScanNoFit => 'Aucune pièce de tôlerie ne correspond au scan';
+
+  @override
+  String get noteScanNoPart => 'Aucune pièce n\'est près du scan';
+
+  @override
+  String get scanLegendInside => 'Dedans';
+
+  @override
+  String get scanLegendOutside => 'Dehors';
+
+  @override
+  String get scanLegendFar => 'Le gris n\'est près d\'aucune pièce';
+
+  @override
   String get commandViewEdit => 'Modifier la vue';
 
   @override
@@ -2589,6 +2712,38 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Axes';
+
+  @override
+  String get commandFourViews => 'Quatre vues';
+
+  @override
+  String get helpVports =>
+      'Vues de face, de dessus, de côté et de coin du modèle dans une présentation';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Premier coin des quatre vues ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Il n\'y a rien à montrer dans le modèle, ou pas de place pour les vues.';
+
+  @override
+  String get commandAlignViewport => 'Aligner les fenêtres';
+
+  @override
+  String get helpVpalign => 'Aligner ce que montre une fenêtre sur une autre';
+
+  @override
+  String get promptAlignViewportTo => 'Fenêtre sur laquelle aligner';
+
+  @override
+  String get promptAlignViewport => 'Fenêtre à aligner';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Ces deux vues n\'ont aucune direction commune pour les aligner.';
 
   @override
   String get commandViewDetail => 'Vue de détail';

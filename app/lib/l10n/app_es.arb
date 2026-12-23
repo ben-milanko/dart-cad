@@ -54,6 +54,7 @@
   "zoomIn": "Acercar (+)",
   "zoomExtentsHome": "Zoom extensión (Home)",
   "zoomExtents": "Zoom extensión",
+  "zoomSelection": "Zoom a la selección",
   "propertiesAndLayers": "Propiedades y capas",
   "fileMenu": "Archivo",
   "openFile": "Abrir…",

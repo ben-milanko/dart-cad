@@ -54,6 +54,7 @@
   "zoomIn": "Yakınlaştır (+)",
   "zoomExtentsHome": "Kapsama yakınlaştır (Home)",
   "zoomExtents": "Kapsama yakınlaştır",
+  "zoomSelection": "Seçime yakınlaştır",
   "propertiesAndLayers": "Özellikler ve katmanlar",
   "fileMenu": "Dosya",
   "openFile": "Aç…",

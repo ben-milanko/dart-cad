@@ -177,6 +177,30 @@ void main() {
     expect(b.x - a.x, closeTo(a.y - b.y, 1e-9));
   });
 
+  test('rough outlines keep their straight sides when the noise is known', () {
+    const square = [
+      CadPolylineVertex(0, 0),
+      CadPolylineVertex(60, 0),
+      CadPolylineVertex(60, 40),
+      CadPolylineVertex(0, 40),
+    ];
+    final fit = fitOutlines([
+      sampled(square, step: 0.5, noise: 0.25),
+    ], const OutlineFitOptions(noise: 0.2));
+    final v = fit.outlines.single.vertices;
+    expect(v, hasLength(4));
+    expect(v.every((p) => p.bulge == 0), isTrue);
+    final long = [
+      for (var i = 0; i < 4; i++)
+        math.sqrt(
+          math.pow(v[(i + 1) % 4].x - v[i].x, 2) +
+              math.pow(v[(i + 1) % 4].y - v[i].y, 2),
+        ),
+    ]..sort();
+    expect(long.first, closeTo(40, 0.15));
+    expect(long.last, closeTo(60, 0.15));
+  });
+
   test('nothing in, nothing out', () {
     expect(fitOutlines([]).outlines, isEmpty);
   });

@@ -1169,6 +1169,13 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Previo';
 
   @override
+  String get keywordExtents => 'Extensión';
+
+  @override
+  String get promptZoom =>
+      'Arrastre un rectángulo o escriba una escala, como 2x';
+
+  @override
   String get keywordFence => 'Borde';
 
   @override
@@ -2549,6 +2556,123 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordSteppedSection => 'Sección escalonada';
 
   @override
+  String get commandScanFit => 'Ajustar pieza al escaneo';
+
+  @override
+  String get helpScanFit =>
+      'Ajustar una pieza de chapa editable a su escaneo 3D';
+
+  @override
+  String get commandScanCompare => 'Comparar escaneo con piezas';
+
+  @override
+  String get helpScanCompare =>
+      'Mostrar en color a qué distancia está un escaneo 3D de las piezas';
+
+  @override
+  String get keywordRound => 'Redondear';
+
+  @override
+  String get keywordOtherside => 'Otro lado';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Pulse Intro para ajustar una pieza de chapa al escaneo, con medidas redondeadas a $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Haga clic en el escaneo al que ajustar una pieza de chapa, con medidas redondeadas a $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Escriba a cuánto redondear las medidas, o 0 para dejarlas como se midieron';
+
+  @override
+  String get promptScanFitThickness =>
+      'Escriba el espesor de la chapa, o pulse Intro para medirlo';
+
+  @override
+  String get promptScanFitting => 'Buscando caras planas, pliegues y agujeros…';
+
+  @override
+  String get promptScanComparing =>
+      'Midiendo la distancia del escaneo a las piezas…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Chapa de $thickness de espesor (medido $measured), pliegues: $bends, agujeros: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Chapa de $thickness de espesor, pliegues: $bends, agujeros: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'La mitad del escaneo está a menos de $half de la pieza, el 95 % a menos de $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Aún no probado con escaneos reales. Compruebe las medidas en la pieza real antes de fabricar nada.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'El escaneo no muestra de qué lado está el material. Si es incorrecto, deshaga y use «Otro lado».';
+
+  @override
+  String get noteScanOtherSideOn => 'El material va al otro lado del escaneo';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'El material va al lado probable del escaneo';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Trozos planos omitidos por no encontrar un pliegue que los una: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Huecos del escaneo rellenados: $count. Compruebe que ninguno sea un agujero.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Los bordes de la chapa apenas están en el escaneo, así que su contorno es menos seguro';
+
+  @override
+  String get noteScanOneSide =>
+      'Solo un lado de la chapa está en el escaneo, así que no se puede medir su espesor';
+
+  @override
+  String get noteScanNoSheet =>
+      'No se encontró ninguna chapa plana en el escaneo';
+
+  @override
+  String get noteScanNoFit => 'Ninguna pieza de chapa se ajusta al escaneo';
+
+  @override
+  String get noteScanNoPart => 'Ninguna pieza está cerca del escaneo';
+
+  @override
+  String get scanLegendInside => 'Dentro';
+
+  @override
+  String get scanLegendOutside => 'Fuera';
+
+  @override
+  String get scanLegendFar => 'El gris no está cerca de ninguna pieza';
+
+  @override
   String get commandViewEdit => 'Editar vista';
 
   @override
@@ -2572,6 +2696,39 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Ejes';
+
+  @override
+  String get commandFourViews => 'Cuatro vistas';
+
+  @override
+  String get helpVports =>
+      'Vistas frontal, superior, lateral y desde una esquina del modelo en una presentación';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Primera esquina de las cuatro vistas ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'No hay nada que mostrar en el modelo, o no hay sitio para las vistas.';
+
+  @override
+  String get commandAlignViewport => 'Alinear ventanas gráficas';
+
+  @override
+  String get helpVpalign =>
+      'Alinear lo que muestra una ventana gráfica con otra';
+
+  @override
+  String get promptAlignViewportTo => 'Ventana gráfica con la que alinear';
+
+  @override
+  String get promptAlignViewport => 'Ventana gráfica que se alinea';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Estas dos vistas no tienen ninguna dirección en común para alinearlas.';
 
   @override
   String get commandViewDetail => 'Vista de detalle';
