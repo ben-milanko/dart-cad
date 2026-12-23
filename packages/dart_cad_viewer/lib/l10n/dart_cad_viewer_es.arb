@@ -335,6 +335,8 @@
   "keywordAll": "Todo",
   "keywordLast": "Último",
   "keywordPrevious": "Previo",
+  "keywordExtents": "Extensión",
+  "promptZoom": "Arrastre un rectángulo o escriba una escala, como 2x",
   "keywordFence": "Borde",
   "keywordBase": "Base",
   "keywordExit": "Salir",

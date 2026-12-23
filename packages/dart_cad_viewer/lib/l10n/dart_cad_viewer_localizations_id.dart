@@ -1158,6 +1158,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Sebelumnya';
 
   @override
+  String get keywordExtents => 'Batas';
+
+  @override
+  String get promptZoom => 'Seret kotak, atau ketik skala seperti 2x';
+
+  @override
   String get keywordFence => 'Pagar';
 
   @override

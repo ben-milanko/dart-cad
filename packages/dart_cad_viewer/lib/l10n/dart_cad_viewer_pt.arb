@@ -335,6 +335,8 @@
   "keywordAll": "Tudo",
   "keywordLast": "Último",
   "keywordPrevious": "Anterior",
+  "keywordExtents": "Extensão",
+  "promptZoom": "Arraste uma caixa ou digite uma escala, como 2x",
   "keywordFence": "Cerca",
   "keywordBase": "Base",
   "keywordExit": "Sair",

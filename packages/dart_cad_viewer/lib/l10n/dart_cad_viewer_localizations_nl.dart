@@ -1163,6 +1163,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Vorige';
 
   @override
+  String get keywordExtents => 'Alles tonen';
+
+  @override
+  String get promptZoom => 'Sleep een kader of typ een schaal, zoals 2x';
+
+  @override
   String get keywordFence => 'Hek';
 
   @override

@@ -54,6 +54,7 @@
   "zoomIn": "Увеличить (+)",
   "zoomExtentsHome": "Показать до границ (Home)",
   "zoomExtents": "Показать до границ",
+  "zoomSelection": "Показать выбранное",
   "propertiesAndLayers": "Свойства и слои",
   "fileMenu": "Файл",
   "openFile": "Открыть…",

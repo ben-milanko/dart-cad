@@ -1151,6 +1151,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Previous';
 
   @override
+  String get keywordExtents => 'Extents';
+
+  @override
+  String get promptZoom => 'Drag a box, or type a scale such as 2x';
+
+  @override
   String get keywordFence => 'Fence';
 
   @override
@@ -3567,6 +3573,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get keywordPrevious => 'Previous';
 
   @override
+  String get keywordExtents => 'Extents';
+
+  @override
+  String get promptZoom => 'Drag a box, or type a scale such as 2x';
+
+  @override
   String get keywordFence => 'Fence';
 
   @override
@@ -5981,6 +5993,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordExtents => 'Extents';
+
+  @override
+  String get promptZoom => 'Drag a box, or type a scale such as 2x';
 
   @override
   String get keywordFence => 'Fence';

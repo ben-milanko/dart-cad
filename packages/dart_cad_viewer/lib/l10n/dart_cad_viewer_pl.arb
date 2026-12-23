@@ -335,6 +335,8 @@
   "keywordAll": "Wszystko",
   "keywordLast": "Ostatni",
   "keywordPrevious": "Poprzedni",
+  "keywordExtents": "Zakres",
+  "promptZoom": "Przeciągnij ramkę lub wpisz skalę, np. 2x",
   "keywordFence": "Krawędź",
   "keywordBase": "Baza",
   "keywordExit": "Zakończ",

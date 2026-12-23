@@ -335,6 +335,8 @@
   "keywordAll": "Alle",
   "keywordLast": "Letztes",
   "keywordPrevious": "Vorher",
+  "keywordExtents": "Grenzen",
+  "promptZoom": "Rahmen aufziehen oder Faktor eingeben, z. B. 2x",
   "keywordFence": "Zaun",
   "keywordBase": "Basispunkt",
   "keywordExit": "Exit",

@@ -1135,6 +1135,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get keywordPrevious => 'ก่อนหน้า';
 
   @override
+  String get keywordExtents => 'ขอบเขต';
+
+  @override
+  String get promptZoom => 'ลากกรอบ หรือพิมพ์มาตราส่วน เช่น 2x';
+
+  @override
   String get keywordFence => 'เส้นรั้ว';
 
   @override

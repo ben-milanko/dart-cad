@@ -219,6 +219,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get zoomExtents => '범위 줌';
 
   @override
+  String get zoomSelection => '선택 항목으로 줌';
+
+  @override
   String get propertiesAndLayers => '특성 및 도면층';
 
   @override

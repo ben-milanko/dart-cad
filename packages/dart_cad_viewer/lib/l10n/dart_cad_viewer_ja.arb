@@ -335,6 +335,8 @@
   "keywordAll": "すべて",
   "keywordLast": "最後",
   "keywordPrevious": "直前",
+  "keywordExtents": "オブジェクト範囲",
+  "promptZoom": "ドラッグで範囲を指定、または 2x のように倍率を入力",
   "keywordFence": "フェンス",
   "keywordBase": "基点",
   "keywordExit": "終了",
