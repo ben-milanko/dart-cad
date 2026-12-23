@@ -620,5 +620,19 @@
   "moveToNewWindow": "Sposta in una nuova finestra",
   "newWindow": "Nuova finestra",
   "newView": "Nuova vista di questo disegno",
-  "partEditing": "Modifica di {name}"
+  "partEditing": "Modifica di {name}",
+  "paperTitle": "Ricalca un disegno",
+  "paperStepTake": "Apri una scansione, o una foto scattata dall'alto con tutti e quattro gli angoli del foglio.",
+  "paperStepSize": "Scegli il formato del foglio, o inserisci la lunghezza reale di una linea.",
+  "paperOther": "Altro",
+  "paperCorners": "Sposta gli angoli",
+  "paperUseCorners": "Usa questi angoli",
+  "paperCornersHelp": "Trascina ogni maniglia vicino a un angolo del foglio. Poi si allinea al bordo.",
+  "paperSmooth": "Raddrizza linee tremolanti",
+  "paperLetters": "Mantieni le lettere",
+  "paperLength": "Lunghezza",
+  "paperDiameter": "Diametro",
+  "paperRadius": "Raggio",
+  "paperSizeHelp": "Fai clic su una linea e inserisci la sua lunghezza reale per impostare la scala.",
+  "paperNoLines": "Nessuna linea trovata. Prova a cambiare l'oscurità del bordo."
 }

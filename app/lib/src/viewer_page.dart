@@ -42,6 +42,8 @@ import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
 import 'open_session.dart';
+import 'paper_page.dart';
+import 'paper_trace.dart';
 import 'part_editing.dart';
 import 'part_editing_bar.dart';
 import 'parts.dart';
@@ -826,6 +828,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       for (final t in SheetTool.values) t.command: () => _sheetTool(t),
       'SKETCH': _sketchNewPart,
       for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
+      for (final n in ['PAPERTRACE', 'PTD']) n: _tracePaper,
       'LC': _lasercut,
       // The edges are picked on the page.
       for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
@@ -1346,6 +1349,44 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     if (drawn == null || !mounted || _controller != c) return;
     _part = drawn;
     await _showSheetMetal(c, null);
+  }
+
+  /// Traces a drawing on paper from a photo or scan, into this one.
+  Future<void> _tracePaper() async {
+    final c = _controller;
+    if (c == null) return;
+    final m = PaperTraceModel();
+    try {
+      final add = await Navigator.of(context)
+          .push(MaterialPageRoute<bool>(builder: (context) => PaperPage(m)));
+      if (add != true || !mounted || _controller != c) return;
+      final d = c.drawing;
+      final by = unitsPerMm(d.units);
+      final dashes = d.linetypes.keys
+          .where((n) => n.toUpperCase() == 'DASHED')
+          .firstOrNull;
+      final entities = m.entities(
+        by,
+        CadEntityProps(layer: c.currentLayer),
+        CadEntityProps(
+          layer: c.currentLayer,
+          linetype: CadLinetypeRef.named(dashes ?? 'DASHED'),
+        ),
+      );
+      final size = m.bounds(by);
+      _placeBeside(
+        c,
+        rectangleLoop(size.minX, size.minY, size.width, size.height),
+        entities,
+        label: _l.paperTitle,
+        define: CadDefinitions(
+          linetypes: [if (dashes == null) FlatPattern.dashed(by)],
+        ),
+      );
+      _focusCanvas();
+    } finally {
+      m.dispose();
+    }
   }
 
   /// Lasercut files are made from the drawing, which can hold many parts. The
@@ -3334,6 +3375,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         leadingIcon: const Icon(Icons.photo_outlined, size: 18),
         onPressed: _tracePhoto,
         child: Text('${_l.photoTitle} (PT)'),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.document_scanner_outlined, size: 18),
+        onPressed: _tracePaper,
+        child: Text('${_l.paperTitle} (PTD)'),
       ),
     ],
     builder: (context, menu, _) => IconButton(

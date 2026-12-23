@@ -2252,4 +2252,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String partEditing(String name) {
     return 'Modification de $name';
   }
+
+  @override
+  String get paperTitle => 'Tracer un dessin';
+
+  @override
+  String get paperStepTake =>
+      'Ouvrez un scan, ou une photo prise d\'en haut avec les quatre coins du papier.';
+
+  @override
+  String get paperStepSize =>
+      'Choisissez le format du papier, ou entrez la longueur réelle d\'une ligne.';
+
+  @override
+  String get paperOther => 'Autre';
+
+  @override
+  String get paperCorners => 'Déplacer les coins';
+
+  @override
+  String get paperUseCorners => 'Utiliser ces coins';
+
+  @override
+  String get paperCornersHelp =>
+      'Faites glisser chaque poignée près d\'un coin du papier. Elle se cale ensuite sur le bord.';
+
+  @override
+  String get paperSmooth => 'Lisser les lignes tremblées';
+
+  @override
+  String get paperLetters => 'Garder les lettres';
+
+  @override
+  String get paperLength => 'Longueur';
+
+  @override
+  String get paperDiameter => 'Diamètre';
+
+  @override
+  String get paperRadius => 'Rayon';
+
+  @override
+  String get paperSizeHelp =>
+      'Cliquez sur une ligne et entrez sa longueur réelle pour fixer l\'échelle.';
+
+  @override
+  String get paperNoLines =>
+      'Aucune ligne trouvée. Modifiez la noirceur des bords.';
 }

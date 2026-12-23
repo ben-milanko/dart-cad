@@ -2247,4 +2247,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String partEditing(String name) {
     return 'Editando $name';
   }
+
+  @override
+  String get paperTitle => 'Calcar un dibujo';
+
+  @override
+  String get paperStepTake =>
+      'Abra un escaneo, o una foto tomada desde arriba con las cuatro esquinas del papel.';
+
+  @override
+  String get paperStepSize =>
+      'Elija el tamaño del papel o introduzca la longitud real de una línea.';
+
+  @override
+  String get paperOther => 'Otro';
+
+  @override
+  String get paperCorners => 'Mover esquinas';
+
+  @override
+  String get paperUseCorners => 'Usar estas esquinas';
+
+  @override
+  String get paperCornersHelp =>
+      'Arrastre cada control cerca de una esquina del papel. Luego se ajusta al borde.';
+
+  @override
+  String get paperSmooth => 'Suavizar líneas temblorosas';
+
+  @override
+  String get paperLetters => 'Conservar letras';
+
+  @override
+  String get paperLength => 'Longitud';
+
+  @override
+  String get paperDiameter => 'Diámetro';
+
+  @override
+  String get paperRadius => 'Radio';
+
+  @override
+  String get paperSizeHelp =>
+      'Haga clic en una línea e introduzca su longitud real para fijar la escala.';
+
+  @override
+  String get paperNoLines =>
+      'No se encontraron líneas. Pruebe a cambiar la oscuridad del borde.';
 }

@@ -2229,4 +2229,51 @@ class AppLocalizationsId extends AppLocalizations {
   String partEditing(String name) {
     return 'Mengedit $name';
   }
+
+  @override
+  String get paperTitle => 'Jiplak gambar';
+
+  @override
+  String get paperStepTake =>
+      'Buka hasil pindai, atau foto dari atas yang memuat keempat sudut kertas.';
+
+  @override
+  String get paperStepSize =>
+      'Pilih ukuran kertas, atau masukkan panjang sebenarnya dari satu garis.';
+
+  @override
+  String get paperOther => 'Lainnya';
+
+  @override
+  String get paperCorners => 'Pindahkan sudut';
+
+  @override
+  String get paperUseCorners => 'Gunakan sudut ini';
+
+  @override
+  String get paperCornersHelp =>
+      'Seret setiap pegangan ke dekat sudut kertas. Lalu pegangan menempel ke tepi kertas.';
+
+  @override
+  String get paperSmooth => 'Haluskan garis goyah';
+
+  @override
+  String get paperLetters => 'Pertahankan huruf';
+
+  @override
+  String get paperLength => 'Panjang';
+
+  @override
+  String get paperDiameter => 'Diameter';
+
+  @override
+  String get paperRadius => 'Radius';
+
+  @override
+  String get paperSizeHelp =>
+      'Klik sebuah garis dan masukkan panjang sebenarnya untuk menentukan skala.';
+
+  @override
+  String get paperNoLines =>
+      'Tidak ada garis yang ditemukan. Coba ubah kegelapan tepi.';
 }

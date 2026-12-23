@@ -162,6 +162,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('insert.import', (l) => l.importButton, [
       _large('PDFIMPORT'),
       _large('PHOTOTRACE'),
+      _large('PAPERTRACE'),
       _large('_fonts'),
     ]),
   ]),

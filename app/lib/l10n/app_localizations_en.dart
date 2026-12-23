@@ -2235,6 +2235,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String partEditing(String name) {
     return 'Editing $name';
   }
+
+  @override
+  String get paperTitle => 'Trace a drawing';
+
+  @override
+  String get paperStepTake =>
+      'Open a scan, or a photo taken from above with all four corners of the paper in it.';
+
+  @override
+  String get paperStepSize =>
+      'Choose the paper size, or enter the true length of one line.';
+
+  @override
+  String get paperOther => 'Other';
+
+  @override
+  String get paperCorners => 'Move corners';
+
+  @override
+  String get paperUseCorners => 'Use these corners';
+
+  @override
+  String get paperCornersHelp =>
+      'Drag each handle near a corner of the paper. It then moves to the paper\'s edge.';
+
+  @override
+  String get paperSmooth => 'Smooth wobbly lines';
+
+  @override
+  String get paperLetters => 'Keep letters';
+
+  @override
+  String get paperLength => 'Length';
+
+  @override
+  String get paperDiameter => 'Diameter';
+
+  @override
+  String get paperRadius => 'Radius';
+
+  @override
+  String get paperSizeHelp =>
+      'Click a line and enter its true length to set the scale.';
+
+  @override
+  String get paperNoLines => 'No lines were found. Try the edge darkness.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4464,6 +4510,52 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String partEditing(String name) {
     return 'Editing $name';
   }
+
+  @override
+  String get paperTitle => 'Trace a drawing';
+
+  @override
+  String get paperStepTake =>
+      'Open a scan, or a photo taken from above with all four corners of the paper in it.';
+
+  @override
+  String get paperStepSize =>
+      'Choose the paper size, or enter the true length of one line.';
+
+  @override
+  String get paperOther => 'Other';
+
+  @override
+  String get paperCorners => 'Move corners';
+
+  @override
+  String get paperUseCorners => 'Use these corners';
+
+  @override
+  String get paperCornersHelp =>
+      'Drag each handle near a corner of the paper. It then moves to the paper\'s edge.';
+
+  @override
+  String get paperSmooth => 'Smooth wobbly lines';
+
+  @override
+  String get paperLetters => 'Keep letters';
+
+  @override
+  String get paperLength => 'Length';
+
+  @override
+  String get paperDiameter => 'Diameter';
+
+  @override
+  String get paperRadius => 'Radius';
+
+  @override
+  String get paperSizeHelp =>
+      'Click a line and enter its true length to set the scale.';
+
+  @override
+  String get paperNoLines => 'No lines were found. Try the edge darkness.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6693,4 +6785,50 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String partEditing(String name) {
     return 'Editing $name';
   }
+
+  @override
+  String get paperTitle => 'Trace a drawing';
+
+  @override
+  String get paperStepTake =>
+      'Open a scan, or a photo taken from above with all four corners of the paper in it.';
+
+  @override
+  String get paperStepSize =>
+      'Choose the paper size, or enter the true length of one line.';
+
+  @override
+  String get paperOther => 'Other';
+
+  @override
+  String get paperCorners => 'Move corners';
+
+  @override
+  String get paperUseCorners => 'Use these corners';
+
+  @override
+  String get paperCornersHelp =>
+      'Drag each handle near a corner of the paper. It then moves to the paper\'s edge.';
+
+  @override
+  String get paperSmooth => 'Smooth wobbly lines';
+
+  @override
+  String get paperLetters => 'Keep letters';
+
+  @override
+  String get paperLength => 'Length';
+
+  @override
+  String get paperDiameter => 'Diameter';
+
+  @override
+  String get paperRadius => 'Radius';
+
+  @override
+  String get paperSizeHelp =>
+      'Click a line and enter its true length to set the scale.';
+
+  @override
+  String get paperNoLines => 'No lines were found. Try the edge darkness.';
 }
