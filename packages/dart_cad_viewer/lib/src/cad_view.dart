@@ -7,6 +7,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -184,6 +185,7 @@ class _CadViewState extends State<CadView> {
   void initState() {
     super.initState();
     _c.addListener(_changed);
+    _lifecycle = AppLifecycleListener(onStateChange: _appStateChanged);
   }
 
   @override
@@ -207,6 +209,7 @@ class _CadViewState extends State<CadView> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _c.removeListener(_changed);
     _content.dispose();
     _sheet.dispose();
@@ -217,6 +220,51 @@ class _CadViewState extends State<CadView> {
   }
 
   void _changed() => setState(() {});
+
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether the app was left with the system's pointer hidden.
+  bool _leftHidden = false;
+
+  /// Switching to another app can come without the mouse leaving, and
+  /// coming back without it entering. The crosshair waits for the mouse to
+  /// move, with the system's pointer showing until then.
+  void _appStateChanged(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      if (_mouseInside) _mouseLeft(window: true);
+    } else if (_leftHidden) {
+      _leftHidden = false;
+      // A pointer set while another app is in front may not have taken.
+      _showSystemPointer();
+    }
+  }
+
+  void _mouseAt(Offset position) {
+    _leftHidden = false;
+    if (!_mouseInside) setState(() => _mouseInside = true);
+    _c.hover(position);
+  }
+
+  /// The mouse has left the canvas, and the whole window (or the app) with
+  /// [window].
+  void _mouseLeft({required bool window}) {
+    if (window && _cursor == SystemMouseCursors.none) {
+      _leftHidden = true;
+      _showSystemPointer();
+    }
+    if (_mouseInside) setState(() => _mouseInside = false);
+    _c.hover(null);
+  }
+
+  /// Flutter forgets a mouse that leaves the window without putting its
+  /// pointer back, and macOS then brings back the last one set: the hidden
+  /// one, with no crosshair in its place.
+  static void _showSystemPointer() {
+    SystemChannels.mouseCursor.invokeMethod<void>('activateSystemCursor', {
+      'device': 0,
+      'kind': SystemMouseCursors.basic.kind,
+    });
+  }
 
   Color get _background =>
       _c.darkBackground ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF);
@@ -589,8 +637,11 @@ class _CadViewState extends State<CadView> {
 
   MouseCursor get _cursor {
     if (_c.tool == CadTool.pan) return SystemMouseCursors.basic;
-    // The overlay draws AutoCAD's crosshair and pick box instead.
-    if (_c.tool == CadTool.select) return SystemMouseCursors.none;
+    // The overlay draws AutoCAD's crosshair and pick box instead. Hidden
+    // only while it does, so that there is always one or the other.
+    if (_c.tool == CadTool.select) {
+      return _mouseInside ? SystemMouseCursors.none : SystemMouseCursors.basic;
+    }
     return SystemMouseCursors.precise;
   }
 
@@ -611,15 +662,12 @@ class _CadViewState extends State<CadView> {
           _ensureGhost();
           return MouseRegion(
             cursor: _cursor,
-            onEnter: (_) => _mouseInside = true,
-            onHover: (e) {
-              _mouseInside = true;
-              _c.hover(e.localPosition);
-            },
-            onExit: (_) {
-              _mouseInside = false;
-              _c.hover(null);
-            },
+            // Entering isn't enough for the crosshair: that also happens when
+            // something over a still mouse goes away, in the middle of a frame.
+            onHover: (e) => _mouseAt(e.localPosition),
+            onExit: (_) => _mouseLeft(
+              window: !RendererBinding.instance.mouseTracker.mouseIsConnected,
+            ),
             child: Listener(
               onPointerDown: (e) {
                 Focus.of(context).requestFocus();
@@ -815,6 +863,8 @@ class _OverlayPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
     final pointer = c.pointer.value;
+    // Not over the panels beside it.
+    canvas.clipRect(Offset.zero & size);
 
     if (c.editedBlock case final block?) {
       // Where the block's insertion point is.
@@ -832,6 +882,7 @@ class _OverlayPainter extends CustomPainter {
       canvas.clipRect(window);
     }
     if (c.finding) _found(canvas, size);
+    _outlines(canvas);
     // Under a window it would look selected.
     if (box.value == null) _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
@@ -859,6 +910,19 @@ class _OverlayPainter extends CustomPainter {
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
+
+  void _outlines(Canvas canvas) {
+    final c = controller;
+    if (c.outlines.isEmpty) return;
+    final path = Path();
+    for (final line in c.outlines) {
+      path.addPolygon([
+        for (final p in line)
+          c.lens?.project(p) ?? c.toScreen(Offset(p.x, p.y)),
+      ], false);
+    }
+    canvas.drawPath(path, _stroke(accent, 2.5));
+  }
 
   /// Draws primitives in screen space (small sets: hover, grip previews).
   void _objects(Canvas canvas, Iterable<CadEntity> es, Paint paint) {

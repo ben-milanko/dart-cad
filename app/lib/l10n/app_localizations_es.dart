@@ -2362,4 +2362,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'La línea $line no es un pliegue.';
   }
+
+  @override
+  String get history3d => 'Piezas e historial';
+
+  @override
+  String get historyFilterHint => 'Filtrar piezas y pasos';
+
+  @override
+  String get historyNone => 'Este dibujo no tiene piezas 3D.';
+
+  @override
+  String get historyNoMatch => 'Ninguna pieza ni paso coincide.';
+
+  @override
+  String get historyEditPart => 'Editar pieza';
+
+  @override
+  String get historyHide => 'Ocultar';
+
+  @override
+  String get historyShow => 'Mostrar';
 }

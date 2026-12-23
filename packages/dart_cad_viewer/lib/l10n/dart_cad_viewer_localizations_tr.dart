@@ -2193,4 +2193,8 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Scan slice katmanına $count dış hat çizildi';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
 }

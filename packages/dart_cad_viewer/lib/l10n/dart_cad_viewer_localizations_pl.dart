@@ -2207,4 +2207,8 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Obrysy narysowane na warstwie Scan slice: $count';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
 }
