@@ -2159,4 +2159,52 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordPolar => 'ध्रुवीय';
+
+  @override
+  String get commandScanSlice => 'Slice scan';
+
+  @override
+  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+
+  @override
+  String get promptScanSlice =>
+      'Click the scan at the height to cut it, or type the height';
+
+  @override
+  String get promptScanSliceFrom =>
+      'Click a point the upright cut goes through';
+
+  @override
+  String get promptScanSliceTo => 'Click a second point for the upright cut';
+
+  @override
+  String get promptScanThickness =>
+      'Type how thick a slice of points to use, or press Enter for automatic';
+
+  @override
+  String get promptScanCutting => 'Finding lines and arcs…';
+
+  @override
+  String get keywordUpright => 'Upright';
+
+  @override
+  String get keywordLevel => 'Level';
+
+  @override
+  String get keywordThickness => 'Thickness';
+
+  @override
+  String get noteScanNothingCut =>
+      'No lines found there. Try another height or place.';
+
+  @override
+  String noteScanCut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outlines drawn',
+      one: '1 outline drawn',
+    );
+    return '$_temp0 on the layer Scan slice';
+  }
 }

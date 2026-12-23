@@ -5,16 +5,17 @@ import 'dart:ui' show Offset;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
-import 'package:cad_scan/cad_scan.dart' show lieOf;
+import 'package:cad_scan/cad_scan.dart' show ScanSlice, lieOf, sliceScan;
 import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart' show compute;
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_ghost.dart';
 import 'cad_l10n.dart';
-import 'cad_scans.dart' show surfaceOf;
 import 'cad_handles.dart';
 import 'cad_hold.dart';
+import 'cad_scan_slice.dart';
+import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
 import 'outlines.dart';
 
@@ -298,6 +299,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
       'SCANALIGN' => ScanAlignCommand(c),
+      'SCANSLICE' => ScanSliceCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -404,6 +406,7 @@ const commandHelp = <(String, String, String)>[
   ('SUBTRACT', 'SU', 'Cut solids away from others'),
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),
   ('SCANALIGN', '', 'Put a 3D scan level, square and at zero'),
+  ('SCANSLICE', '', 'Cut a 3D scan into lines, arcs and circles'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
