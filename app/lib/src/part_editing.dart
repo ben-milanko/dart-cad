@@ -3,7 +3,6 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
 import 'parts.dart';
@@ -134,7 +133,6 @@ class PartEditing extends ChangeNotifier {
     _edge = _over = null;
     _edges = null;
     _placeIn = null;
-    _lastTap = null;
   }
 
   @override
@@ -433,19 +431,9 @@ class PartEditing extends ChangeNotifier {
     _mark();
   }
 
-  (Offset, DateTime)? _lastTap;
-
   void _tap(Offset at) {
     final m = _model!;
     if (_place == null) return;
-    final now = DateTime.now();
-    final again = switch (_lastTap) {
-      (final from, final since) =>
-        now.difference(since) < kDoubleTapTimeout &&
-            (from - at).distance < kDoubleTapSlop,
-      null => false,
-    };
-    _lastTap = again ? null : (at, now);
     final edge = _edgeAt(at, _reach);
     if (_tool case final tool?) {
       if (edge != null) _useOn(tool, edge);
@@ -462,11 +450,13 @@ class PartEditing extends ChangeNotifier {
       if (m.stepNear(_inPart(hit!.point)) case final step?) m.step = step;
       return;
     }
-    if (again && place != null) {
-      _openOther(place.path);
-      return;
-    }
     m.step = m.history.steps.first;
+  }
+
+  void _doubleTap(Offset at) {
+    if (_place == null || _tool != null || _edge != null) return;
+    final place = _scene!.pick(at)?.place;
+    if (place != null && !_isOnPart(place)) _openOther(place.path);
   }
 
   /// Picks the edge at [at], or else the step there, for a menu about it. A
@@ -533,6 +523,9 @@ class _EditTool extends CadSceneTool {
 
   @override
   void tap(Offset at) => editing._tap(at);
+
+  @override
+  void doubleTap(Offset at) => editing._doubleTap(at);
 
   @override
   void hover(Offset? at) => editing._hover(at);
