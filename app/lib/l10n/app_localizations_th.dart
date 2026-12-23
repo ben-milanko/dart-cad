@@ -686,12 +686,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetKFactor => 'ค่า K';
 
   @override
-  String get sheetFlanges => 'ปีกพับ';
-
-  @override
-  String get sheetPickEdge => 'คลิกขอบของชิ้นงานเพื่อเพิ่มปีกพับ';
-
-  @override
   String get sheetAddFlange => 'เพิ่มปีกพับ';
 
   @override
@@ -702,9 +696,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
     return 'ปีกพับ $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'ลบปีกพับ';
 
   @override
   String get sheetDirection => 'ทิศทาง';
@@ -898,9 +889,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetMeasureTangent => 'ปลายรอยพับ';
 
   @override
-  String get sheetHoles => 'รู';
-
-  @override
   String sheetHole(int number) {
     return 'รู $number';
   }
@@ -910,9 +898,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'รูสี่เหลี่ยม';
-
-  @override
-  String get sheetDeleteHole => 'ลบรู';
 
   @override
   String get sheetWidth => 'ความกว้าง';
@@ -1130,9 +1115,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'เพิ่มขนาดชิ้นงาน';
-
-  @override
-  String get sheetForms => 'รอยปั๊มและบานเกล็ด';
 
   @override
   String get sheetRoundStamp => 'รอยปั๊มกลม';
@@ -1717,4 +1699,40 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'ปิด';
+
+  @override
+  String get sheetNewPart => 'ชิ้นส่วนใหม่';
+
+  @override
+  String get sheetHistory => 'ประวัติ';
+
+  @override
+  String get sheetExport => 'ส่งออก';
+
+  @override
+  String get sheetClickEdge => 'คลิกขอบของชิ้นส่วน';
+
+  @override
+  String get sheetRename => 'เปลี่ยนชื่อ';
+
+  @override
+  String get sheetRollBack => 'ย้อนกลับมาที่นี่';
+
+  @override
+  String get sheetShowWhole => 'แสดงชิ้นส่วนทั้งหมด';
+
+  @override
+  String get sheetLeaveOut => 'ระงับ';
+
+  @override
+  String get sheetPutBack => 'ยกเลิกการระงับ';
+
+  @override
+  String get sheetFeatureMenu => 'ตัวเลือก';
+
+  @override
+  String get sheetOtherStep => 'เปลี่ยนที่นี่ไม่ได้';
+
+  @override
+  String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
 }

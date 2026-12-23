@@ -50,6 +50,29 @@ void main() {
     expect(s.lastChange, isNull);
   });
 
+  test('an edit can swap entities elsewhere in the same step', () {
+    const c = CadPoint(props, position: CadVec3(2, 0));
+    const e = CadPoint(props, position: CadVec3(3, 0));
+    final sheet = CadBlock('SHEET', entities: [a]);
+    final d = CadDrawing(blocks: {'SHEET': sheet}, modelSpace: [b, c]);
+    final s = CadEditSession(d);
+    s.change(
+      d.modelSpace,
+      remove: [c],
+      elsewhere: {
+        d.modelSpace: {b: e},
+        sheet.entities: {a: b},
+      },
+    );
+    expect(d.modelSpace, [e]);
+    expect(sheet.entities, [b]);
+    expect(originalEntity(e), same(originalEntity(b)));
+    s.undo();
+    expect(d.modelSpace, [b, c]);
+    expect(sheet.entities, [a]);
+    expect(s.canUndo, isFalse);
+  });
+
   test('a copied block keeps its design', () {
     final from = CadDrawing(
       blocks: {
