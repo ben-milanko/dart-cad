@@ -1136,6 +1136,30 @@ class CadViewController extends ChangeNotifier {
     return back.isNotEmpty;
   }
 
+  /// Selects what is on [layer] in the current space. An object in a block
+  /// isn't: the block is by the layer it is on itself.
+  void selectLayer(String layer) {
+    final u = layer.toUpperCase();
+    final on = [
+      for (final e in entities)
+        if (e.props.layer.toUpperCase() == u && isSelectable(e)) e,
+    ];
+    select(on);
+    if (on.isEmpty) note(strings.noteNothingOnLayer(layer));
+  }
+
+  /// Zooms to the objects with anything on [layer], also inside of blocks.
+  void zoomToLayer(String layer) {
+    final match = matchLayer(layer);
+    final on = [
+      for (final e in entities)
+        if (primitivesMatching(_pick.primitivesOf(e), match).isNotEmpty) e,
+    ];
+    if (!isLayerVisible(layer) || !zoomToObjects(on)) {
+      note(strings.noteNothingOnLayer(layer));
+    }
+  }
+
   /// Shows only [layer] in the current space.
   void soloLayer(String layer) {
     final u = layer.toUpperCase();
@@ -1688,7 +1712,11 @@ class CadViewController extends ChangeNotifier {
   /// The edge of [activeViewport] on the screen, when it is cut to a shape.
   List<Offset>? get activeViewportShape {
     final v = _inside;
-    if (v == null || v.boundary == null) return null;
+    return v == null || v.boundary == null ? null : viewportOnScreen(v);
+  }
+
+  /// The edge of [v], a viewport of the sheet, on the screen.
+  List<Offset> viewportOnScreen(CadViewport v) {
     final ring = viewportOutline(v);
     return [
       for (var i = 0; i < ring.length; i += 2)

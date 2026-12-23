@@ -2571,4 +2571,15 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteViewportsNotInLine => 'この 2 つのビューには、そろえられる共通の方向がありません。';
+
+  @override
+  String get selectLayerObjects => 'このレイヤーのオブジェクトを選択';
+
+  @override
+  String get zoomToLayer => 'レイヤーにズーム';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'レイヤー $layer には、ここで表示または選択できるものがありません。';
+  }
 }

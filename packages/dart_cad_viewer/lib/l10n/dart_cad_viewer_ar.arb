@@ -770,5 +770,8 @@
   "helpVpalign": "محاذاة ما يعرضه إطار عرض مع إطار آخر",
   "promptAlignViewportTo": "إطار العرض المراد المحاذاة معه",
   "promptAlignViewport": "إطار العرض المراد محاذاته",
-  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة."
+  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.",
+  "selectLayerObjects": "تحديد كائناتها",
+  "zoomToLayer": "تكبير إلى الطبقة",
+  "noteNothingOnLayer": "لا يوجد على الطبقة {layer} ما يمكن عرضه أو تحديده هنا."
 }

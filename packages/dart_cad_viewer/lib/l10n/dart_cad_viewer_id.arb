@@ -770,5 +770,8 @@
   "helpVpalign": "Ratakan isi viewport dengan viewport lain",
   "promptAlignViewportTo": "Viewport acuan",
   "promptAlignViewport": "Viewport yang akan diratakan",
-  "noteViewportsNotInLine": "Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan."
+  "noteViewportsNotInLine": "Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan.",
+  "selectLayerObjects": "Pilih objeknya",
+  "zoomToLayer": "Perbesar ke lapisan",
+  "noteNothingOnLayer": "Tidak ada yang bisa ditampilkan atau dipilih di lapisan {layer} di sini."
 }

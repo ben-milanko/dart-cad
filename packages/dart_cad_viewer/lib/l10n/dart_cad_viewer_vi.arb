@@ -770,5 +770,8 @@
   "helpVpalign": "Căn nội dung của khung nhìn theo khung nhìn khác",
   "promptAlignViewportTo": "Khung nhìn dùng làm chuẩn",
   "promptAlignViewport": "Khung nhìn cần căn chỉnh",
-  "noteViewportsNotInLine": "Hai hình chiếu này không có hướng chung để căn chỉnh."
+  "noteViewportsNotInLine": "Hai hình chiếu này không có hướng chung để căn chỉnh.",
+  "selectLayerObjects": "Chọn các đối tượng của lớp",
+  "zoomToLayer": "Thu phóng đến lớp",
+  "noteNothingOnLayer": "Không có gì trên lớp {layer} để hiển thị hoặc chọn ở đây."
 }

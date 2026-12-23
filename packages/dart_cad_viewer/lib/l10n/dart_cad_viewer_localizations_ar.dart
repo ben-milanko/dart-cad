@@ -2646,4 +2646,15 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.';
+
+  @override
+  String get selectLayerObjects => 'تحديد كائناتها';
+
+  @override
+  String get zoomToLayer => 'تكبير إلى الطبقة';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'لا يوجد على الطبقة $layer ما يمكن عرضه أو تحديده هنا.';
+  }
 }
