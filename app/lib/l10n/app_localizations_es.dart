@@ -673,6 +673,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Seleccione primero un bloque que tenga atributos.';
 
   @override
+  String get editNeedsText => 'Seleccione primero un texto.';
+
+  @override
   String get cut => 'Cortar';
 
   @override
@@ -1770,6 +1773,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra de chapa metálica';
+
+  @override
+  String get snapNextPoint => 'Referencia para el siguiente punto';
+
+  @override
+  String get copyHistory => 'Copiar historial';
+
+  @override
+  String get solidFaceAdd => 'Añadir en la cara';
+
+  @override
+  String get solidFaceCut => 'Cortar desde la cara';
+
+  @override
+  String get solidPickFace =>
+      'Haz clic en una cara plana para dibujar un croquis en ella.';
+
+  @override
+  String get solidFaceGone =>
+      'La cara en la que se dibujó esto ya no existe, así que se queda donde estaba.';
+
+  @override
+  String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
 
   @override
   String get sheetAddBend => 'Añadir pliegue';

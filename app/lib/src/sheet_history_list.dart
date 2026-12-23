@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'part_widgets.dart' show panelInsets;
 import 'sheet_metal_model.dart';
 import 'text_prompt.dart';
 
@@ -86,7 +87,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
         ),
         if (end != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: FilledButton.tonal(

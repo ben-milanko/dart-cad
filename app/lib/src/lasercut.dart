@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -170,7 +171,7 @@ class _LasercutDialogState extends State<_LasercutDialog> {
       );
     }
 
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(l.lasercutFile),
       content: SizedBox(
         width: 460,

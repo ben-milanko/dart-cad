@@ -572,5 +572,8 @@
   "promptSolidsToCutFrom": "Chọn các khối bị cắt (Enter khi xong)",
   "promptSolidsToCutAway": "Chọn các khối cần trừ đi (Enter khi xong)",
   "noteNeedsSolids": "Chưa chọn đủ khối.",
-  "noteNotSolids": "Đã bỏ qua: {count}. Không thể kết hợp chi tiết kim loại tấm, chi tiết bị lật gương hoặc kéo giãn và các đối tượng khác."
+  "noteNotSolids": "Đã bỏ qua: {count}. Không thể kết hợp chi tiết kim loại tấm, chi tiết bị lật gương hoặc kéo giãn và các đối tượng khác.",
+  "noteSeenFromEdge": "Hãy xoay khung nhìn một chút: mặt phẳng vẽ đang được nhìn từ cạnh",
+  "showAllLayers": "Hiện tất cả lớp",
+  "hideAllLayers": "Ẩn tất cả lớp"
 }
