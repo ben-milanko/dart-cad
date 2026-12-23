@@ -492,6 +492,58 @@ void main() {
       await t.pumpWidget(const SizedBox());
     }, variant: _desktop);
 
+    testWidgets('gives a chamfer a second distance or an angle', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      const block = SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          SolidSize.length: 60,
+          SolidSize.width: 40,
+          SolidSize.height: 20,
+        },
+      );
+      final solid = block.build();
+      final made = await a.call('change_part', {
+        'kind': 'solids',
+        'design': jsonDecode(
+          jsonEncode(
+            PartSource.solids([
+              SolidFeature(
+                kind: SolidKind.chamfer,
+                sizes: const {SolidSize.distance: 2},
+                parts: const [block],
+                edges: [EdgeMark.of(solid, solid.edges.first)],
+              ),
+            ]).data,
+          ),
+        ),
+      });
+      Future<Map<String, dynamic>> set(String size, num value) async {
+        final changed = await a.call('change_part', {
+          'part': made['part'],
+          'sizes': [
+            {'step': '0', 'size': size, 'value': value},
+          ],
+        });
+        return (changed['steps'] as List).first['sizes']
+            as Map<String, dynamic>;
+      }
+
+      expect(await set('secondDistance', 5), containsPair('distance', 2));
+      final angled = await set('angle', 30);
+      expect(angled, containsPair('angle', 30));
+      expect(angled, isNot(contains('secondDistance')));
+      final no = await a.answer('change_part', {
+        'part': made['part'],
+        'sizes': [
+          {'step': '0', 'size': 'taper', 'value': 1},
+        ],
+      });
+      expect(no.json['error'], contains('secondDistance'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
     testWidgets('changes solids', (t) async {
       final a = await _Agent.start(t);
       await a.run('_new');

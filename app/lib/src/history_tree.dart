@@ -27,7 +27,7 @@ import 'sheet_metal_model.dart';
 import 'sheet_toolbar.dart';
 import 'solid_model.dart';
 import 'solid_editing.dart';
-import 'solids_panel.dart' show solidFields, solidKindName;
+import 'solids_panel.dart' show chamferItems, solidFields, solidKindName;
 import 'text_prompt.dart';
 
 /// The 3D parts of a drawing and how each was made: its steps, and under
@@ -916,6 +916,12 @@ class _HistoryTreeState extends State<HistoryTree> {
     void edit(void Function(SolidModel) change) =>
         _editSolid(node.part, owner, change);
     return [
+      if (step.feature.kind == SolidKind.chamfer)
+        ...chamferItems(
+          context,
+          step.feature,
+          (change) => edit((m) => m.update(change)),
+        ),
       CadMenuItem(
         l.sheetRename,
         () => _rename(node),
