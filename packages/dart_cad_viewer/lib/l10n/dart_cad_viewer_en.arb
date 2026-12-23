@@ -2566,7 +2566,7 @@
   "@promptSweepPath": {
     "description": "Command prompt (SWEEP)."
   },
-  "notePathUnsupported": "A path can be a line, an arc, a circle or a 2D polyline.",
+  "notePathUnsupported": "A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don't work yet.",
   "@notePathUnsupported": {
     "description": "Note when SWEEP is given another kind of object as its path."
   },
@@ -2890,5 +2890,106 @@
   "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.",
   "@noteDimAtAngle": {
     "description": "Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model."
+  },
+  "commandHelix": "Helix",
+  "@commandHelix": {
+    "description": "Name of the command HELIX, which draws a helix (the line of a spring)."
+  },
+  "helpHelix": "Draw a helix, to sweep a spring or a thread along",
+  "@helpHelix": {
+    "description": "Help line for the command HELIX."
+  },
+  "promptHelixTopRadius": "Specify top radius <{radius}>",
+  "@promptHelixTopRadius": {
+    "description": "Command prompt (HELIX): the radius at the upper end. The value in <> is what Enter takes.",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixTopDiameter": "Specify top diameter <{diameter}>",
+  "@promptHelixTopDiameter": {
+    "description": "Command prompt (HELIX, Diameter option): the diameter at the upper end. The value in <> is what Enter takes.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixHeight": "Specify height of helix <{height}>",
+  "@promptHelixHeight": {
+    "description": "Command prompt (HELIX): the height of the whole helix. The value in <> is what Enter takes.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixTurns": "Specify number of turns <{turns}>",
+  "@promptHelixTurns": {
+    "description": "Command prompt (HELIX, Turns option): how many times it goes round. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "turns": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixPitch": "Specify height of each turn <{pitch}>",
+  "@promptHelixPitch": {
+    "description": "Command prompt (HELIX, Pitch option): how far each turn goes up. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "pitch": {
+        "type": "String"
+      }
+    }
+  },
+  "noteHelixTurns": "A helix can have up to 500 turns.",
+  "@noteHelixTurns": {
+    "description": "Note when the height and the pitch given to HELIX make too many turns."
+  },
+  "keywordTurns": "Turns",
+  "@keywordTurns": {
+    "description": "Command option (HELIX) and size of a sweep: how many times a helix goes round."
+  },
+  "keywordPitch": "Pitch",
+  "@keywordPitch": {
+    "description": "Command option (HELIX): how far each turn goes up."
+  },
+  "keywordLeftHand": "Left-hand",
+  "@keywordLeftHand": {
+    "description": "Command option (HELIX): wind it the left-hand way."
+  },
+  "keywordRightHand": "Right-hand",
+  "@keywordRightHand": {
+    "description": "Command option (HELIX): wind it the right-hand way."
+  },
+  "noteFitsRefuse": "The fits don't allow that, so nothing moved",
+  "@noteFitsRefuse": {
+    "description": "Note after moving or turning a part in 3D: parts it is fitted to are fixed in place, so it can't go there."
+  },
+  "noteFitsShort": "The fits kept it from going all the way there",
+  "@noteFitsShort": {
+    "description": "Note after moving or turning a part in 3D: it went only as far as what it is fitted to allows."
+  },
+  "noteFitsAlong": "Fitted parts moved along: {count}",
+  "@noteFitsAlong": {
+    "description": "Note after moving or turning a part in 3D: how many parts fitted to it went with it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteFitsLost": "Parts that lost their fits: {count}",
+  "@noteFitsLost": {
+    "description": "Note after mirroring or scaling parts that were fitted to others: they are other parts now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

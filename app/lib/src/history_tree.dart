@@ -4,6 +4,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,8 @@ import 'parts.dart';
 import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
 import 'solid_model.dart';
-import 'solids_page.dart' show solidFields, solidKindName;
+import 'solid_editing.dart';
+import 'solids_panel.dart' show solidFields, solidKindName;
 import 'text_prompt.dart';
 
 /// The 3D parts of a drawing and how each was made: its steps, and under
@@ -27,6 +29,7 @@ class HistoryTree extends StatefulWidget {
     super.key,
     required this.controller,
     this.editing,
+    this.solids,
     this.onEdit,
   });
 
@@ -35,6 +38,9 @@ class HistoryTree extends StatefulWidget {
   /// The part being changed in the view. Choosing its steps here goes on with
   /// that.
   final PartEditing? editing;
+
+  /// The same for solids.
+  final SolidEditing? solids;
 
   /// Opens a part to edit it: the last of the references, inside of the
   /// others, at the step with the id given.
@@ -283,6 +289,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     super.initState();
     c.addListener(_changed);
     widget.editing?.addListener(_editingChanged);
+    widget.solids?.addListener(_editingChanged);
     _state.filter.addListener(_filtered);
     _note();
   }
@@ -293,6 +300,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     if (old.editing != widget.editing) {
       old.editing?.removeListener(_editingChanged);
       widget.editing?.addListener(_editingChanged);
+    }
+    if (old.solids != widget.solids) {
+      old.solids?.removeListener(_editingChanged);
+      widget.solids?.addListener(_editingChanged);
     }
     if (identical(old.controller, c)) return;
     old.controller.removeListener(_changed);
@@ -307,6 +318,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   void dispose() {
     c.removeListener(_changed);
     widget.editing?.removeListener(_editingChanged);
+    widget.solids?.removeListener(_editingChanged);
     _state.filter.removeListener(_filtered);
     _scroll.dispose();
     super.dispose();
@@ -464,6 +476,17 @@ class _HistoryTreeState extends State<HistoryTree> {
         : null;
   }
 
+  /// The same for solids.
+  SolidModel? _editedSolids(_Part? part) {
+    final editing = widget.solids;
+    return part != null && identical(editing?.part, part.path.last)
+        ? editing!.model
+        : null;
+  }
+
+  bool _isEdited(_Part part) =>
+      _edited(part) != null || _editedSolids(part) != null;
+
   /// The row of the part that was last opened for that.
   String? _opened;
 
@@ -471,30 +494,48 @@ class _HistoryTreeState extends State<HistoryTree> {
   void _editingChanged() {
     if (_choosing || !mounted) return;
     _state.read(c);
-    final part = _all().where((p) => _edited(p) != null).firstOrNull;
+    final part = _all().where(_isEdited).firstOrNull;
     if (part?.key != _opened) {
       _opened = part?.key;
       // Its steps are what is worked on now.
       if (part != null) _state.open.add(part.key);
     }
-    if (part != null) {
-      final m = _edited(part)!;
+    if (_editedSolids(part) case final m?) {
+      final on = m.selected;
+      // More than one step can have what is selected.
+      if (on == null || !listEquals(_chosenSolid(part!), on)) {
+        _follow(
+          !_state.open.contains(part!.key)
+              ? part.key
+              : _nodesOf(part)
+                        .where(
+                          (n) => on != null && listEquals(n.solid?.owner, on),
+                        )
+                        .lastOrNull
+                        ?.key ??
+                    part.key,
+        );
+      }
+    } else if (_edited(part) case final m?) {
       final run = m.history.run(m.step.id);
       final one = run.length == 1;
-      final all = _stepKey(part, run, false);
+      final all = _stepKey(part!, run, false);
       final key = !_state.open.contains(part.key)
           ? part.key
           : one || m.wholeGroup || !_state.open.contains(all)
           ? all
           : _stepKey(part, [m.step], true);
-      // One of its sizes can be chosen.
-      if (!'${_state.chosen}:'.startsWith('$key:')) {
-        _state.chosen = key;
-        _reveal();
-      }
+      _follow(key);
     }
     _outline();
     setState(() {});
+  }
+
+  /// Chooses the row [key], unless one of its sizes is.
+  void _follow(String key) {
+    if ('${_state.chosen}:'.startsWith('$key:')) return;
+    _state.chosen = key;
+    _reveal();
   }
 
   // --- from here to the drawing ---
@@ -505,6 +546,8 @@ class _HistoryTreeState extends State<HistoryTree> {
     // Selecting it would end the work on it.
     if (_edited(node.part) case final m?) {
       if (_chosenStep(node.part) case final step?) _select(m, step);
+    } else if (_editedSolids(node.part) case final m?) {
+      m.selected = _chosenSolid(node.part);
     } else {
       c.select([node.part.path.first]);
     }
@@ -521,7 +564,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     // The view marks the step of the part it is working on.
     if (part == null ||
         key == part.key ||
-        _edited(part) != null ||
+        _isEdited(part) ||
         c.selection.isEmpty) {
       c.outlines = const [];
       return;
@@ -577,6 +620,9 @@ class _HistoryTreeState extends State<HistoryTree> {
       )
       .lastOrNull;
 
+  /// What the chosen step of [part] is of, by [SolidModel.selected].
+  List<int>? _chosenSolid(_Part part) => _chosenStep(part)?.solid?.owner;
+
   static void _select(SheetMetalModel m, _Node node) {
     final step = m.history.step(node.run.first.id);
     node.run.length > 1 ? m.selectGroup(step) : m.step = step;
@@ -630,6 +676,11 @@ class _HistoryTreeState extends State<HistoryTree> {
     List<int> path,
     void Function(SolidModel) change,
   ) => _try(() {
+    if (_editedSolids(part) case final m?) {
+      m.selected = path;
+      change(m);
+      return m.error;
+    }
     final m = SolidModel.from(part.design(c.drawing).source!)..selected = path;
     change(m);
     if (m.error case final why?) return why;
@@ -669,9 +720,9 @@ class _HistoryTreeState extends State<HistoryTree> {
       final source = node.part.design(c.drawing).source!;
       final named = source.copyWith(name: typed);
       // Without selecting it, which would end the work on it.
-      _edited(node.part) == null
-          ? keepPart(c, named, label: l.sheetRename)
-          : putPart(c, named, label: l.sheetRename);
+      _isEdited(node.part)
+          ? putPart(c, named, label: l.sheetRename)
+          : keepPart(c, named, label: l.sheetRename);
       return null;
     });
   }

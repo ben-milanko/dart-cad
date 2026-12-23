@@ -40,25 +40,10 @@ CadInsert moveInsert(CadDrawing d, CadInsert e, Frame3 from, Frame3 to) {
     rotation: next.rotation,
     normal: next.normal,
     attributes: [
-      for (final a in e.attributes) transformEntity(a, _matrix(by)) as CadText,
+      for (final a in e.attributes) transformEntity(a, by.matrix) as CadText,
     ],
   );
 }
-
-CadMatrix _matrix(Frame3 f) => CadMatrix(
-  f.x.x,
-  f.y.x,
-  f.z.x,
-  f.origin.x,
-  f.x.y,
-  f.y.y,
-  f.z.y,
-  f.origin.y,
-  f.x.z,
-  f.y.z,
-  f.z.z,
-  f.origin.z,
-);
 
 /// Two parts fitted together.
 class PartFit {

@@ -720,6 +720,117 @@ class SolidModel extends ChangeNotifier with NamedSizes {
     }, null);
   }
 
+  /// Differs after each change of what a drawing keeps.
+  Object get version => (_solids, _rolled, _parameters);
+
+  /// Shows the solids as a drawing has them after an edit there, such as
+  /// undoing one of these. The drawing is what remembers those. [error] is
+  /// why it had to go back. Throws like [SolidModel.from].
+  void adopt(PartSource source, {String? error}) {
+    _set(source.solids!, source.rolled);
+    _source = source;
+    _parameters = source.parameters;
+    _undo.clear();
+    _redo.clear();
+    if (_selected case final path? when !_exists(path)) _selected = null;
+    _pending = null;
+    _error = error;
+    _saved = true;
+    notifyListeners();
+  }
+
+  bool _exists(List<int> path) {
+    var list = _solids;
+    for (final i in path) {
+      if (i >= list.length) return false;
+      list = list[i].parts;
+    }
+    return true;
+  }
+
+  /// The solid that is shown at [p], or nearest to it, and which of its faces
+  /// that is. Null when none is.
+  (int, int)? faceNear(CadVec3 p) {
+    (int, int)? best;
+    var least = double.infinity;
+    for (final (i, s) in _shown.indexed) {
+      final m = meshOf(s);
+      for (var t = 0; t < m.triangles.length; t += 3) {
+        final away = _awayFrom(
+          p,
+          m.points[m.triangles[t]],
+          m.points[m.triangles[t + 1]],
+          m.points[m.triangles[t + 2]],
+        );
+        if (away < least) {
+          least = away;
+          best = (i, m.faces[t ~/ 3]);
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Face number [face] of shown solid number [solid], three corners each.
+  List<CadVec3> trianglesOf(int solid, int face) {
+    final m = meshOf(_shown[solid]);
+    return [
+      for (var i = 0; i < m.triangles.length; i++)
+        if (m.faces[i ~/ 3] == face) m.points[m.triangles[i]],
+    ];
+  }
+
+  /// What the solids that the one at [path] is part of do to its place.
+  Frame3 _around(List<int> path) {
+    var f = Frame3.world;
+    for (var n = path.length - 1; n > 0; n--) {
+      f = at(path.sublist(0, n)).frame.moveFrame(f);
+    }
+    return f;
+  }
+
+  /// Where the solid at [path] is drawn, in the whole.
+  Frame3 frameAt(List<int> path) => _around(path).moveFrame(at(path).frame);
+
+  /// Around what is at [path], where that is in the whole: also of what was
+  /// cut away. None when it can't be made.
+  List<List<CadVec3>> linesAt(List<int> path) {
+    final s = at(path);
+    if (s.isOut) return const [];
+    final Solid solid;
+    try {
+      solid = s.build();
+    } on SolidException {
+      return const [];
+    }
+    final around = _around(path);
+    return [
+      for (final e in solid.edges)
+        if (!solid.seams.contains(e))
+          [for (final p in lineOf(e)) around.movePoint(p)],
+    ];
+  }
+
+  /// How far [p] is from the triangle [a], [b], [c].
+  static double _awayFrom(CadVec3 p, CadVec3 a, CadVec3 b, CadVec3 c) {
+    final n = (b - a).cross(c - a);
+    if (n.length > 0 &&
+        [
+          (a, b),
+          (b, c),
+          (c, a),
+        ].every((e) => (e.$2 - e.$1).cross(p - e.$1).dot(n) >= 0)) {
+      return (p - a).dot(n).abs() / n.length;
+    }
+    double toLine(CadVec3 a, CadVec3 b) {
+      final d = b - a, l = d.dot(d);
+      final t = l == 0 ? 0.0 : ((p - a).dot(d) / l).clamp(0.0, 1.0);
+      return (a + d * t - p).length;
+    }
+
+    return math.min(toLine(a, b), math.min(toLine(b, c), toLine(c, a)));
+  }
+
   void undo() => _step(_undo, _redo);
   void redo() => _step(_redo, _undo);
 

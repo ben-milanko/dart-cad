@@ -685,27 +685,15 @@ class _LayerDropdown extends StatelessWidget {
       hint: appL10n(context).varies,
       choices: [
         for (final n in names)
-          DropdownChoice(n, n, leading: _Swatch(c.drawing.layer(n)?.color.rgb)),
+          DropdownChoice(
+            n,
+            n,
+            leading: ColorSwatchBox(c.drawing.layer(n)?.color.rgb),
+          ),
       ],
       onChanged: onChanged,
     );
   }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch(this.rgb);
-  final int? rgb;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 12,
-    height: 12,
-    decoration: BoxDecoration(
-      color: rgb == null ? null : Color(0xFF000000 | rgb!),
-      border: Border.all(color: Theme.of(context).colorScheme.outline),
-      borderRadius: BorderRadius.circular(2),
-    ),
-  );
 }
 
 class _ColorDropdown extends StatelessWidget {
@@ -740,7 +728,7 @@ class _ColorDropdown extends StatelessWidget {
       hint: appL10n(context).varies,
       choices: [
         for (final (col, name) in entries)
-          DropdownChoice(col, name, leading: _Swatch(col.rgb)),
+          DropdownChoice(col, name, leading: ColorSwatchBox(col.rgb)),
       ],
       onChanged: onChanged,
     );

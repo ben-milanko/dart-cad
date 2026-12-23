@@ -285,6 +285,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get darkBackground => 'Dark background';
 
   @override
+  String get backgroundColors => 'Background colors';
+
+  @override
+  String get colorTypedHint =>
+      'Pick a color, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCream => 'Cream';
+
+  @override
   String get displayMenu => 'Display';
 
   @override
@@ -1827,6 +1840,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveCopies => 'Save copies';
 
   @override
+  String get saveChangesTitle => 'Save changes?';
+
+  @override
+  String get dontSave => 'Don\'t save';
+
+  @override
+  String get saveAll => 'Save all';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2659,6 +2681,19 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get darkBackground => 'Dark background';
+
+  @override
+  String get backgroundColors => 'Background colours';
+
+  @override
+  String get colorTypedHint =>
+      'Pick a colour, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCream => 'Cream';
 
   @override
   String get displayMenu => 'Display';
@@ -4201,6 +4236,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get saveCopies => 'Save copies';
+
+  @override
+  String get saveChangesTitle => 'Save changes?';
+
+  @override
+  String get dontSave => 'Don\'t save';
+
+  @override
+  String get saveAll => 'Save all';
 
   @override
   String discardMany(int count) {
@@ -5037,6 +5081,19 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get darkBackground => 'Dark background';
 
   @override
+  String get backgroundColors => 'Background colours';
+
+  @override
+  String get colorTypedHint =>
+      'Pick a colour, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don\'t change.';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCream => 'Cream';
+
+  @override
   String get displayMenu => 'Display';
 
   @override
@@ -6577,6 +6634,15 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get saveCopies => 'Save copies';
+
+  @override
+  String get saveChangesTitle => 'Save changes?';
+
+  @override
+  String get dontSave => 'Don\'t save';
+
+  @override
+  String get saveAll => 'Save all';
 
   @override
   String discardMany(int count) {

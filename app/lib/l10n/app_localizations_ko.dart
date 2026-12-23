@@ -281,6 +281,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get darkBackground => '어두운 배경';
 
   @override
+  String get backgroundColors => '배경색';
+
+  @override
+  String get colorTypedHint =>
+      '색을 고르거나 #F5F0E1 또는 245,240,225처럼 입력하세요. 도면과 인쇄물은 바뀌지 않습니다.';
+
+  @override
+  String get colorBlack => '검은색';
+
+  @override
+  String get colorCream => '크림색';
+
+  @override
   String get displayMenu => '표시';
 
   @override
@@ -1789,6 +1802,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveCopies => '사본 저장';
+
+  @override
+  String get saveChangesTitle => '변경 내용을 저장하시겠습니까?';
+
+  @override
+  String get dontSave => '저장 안 함';
+
+  @override
+  String get saveAll => '모두 저장';
 
   @override
   String discardMany(int count) {

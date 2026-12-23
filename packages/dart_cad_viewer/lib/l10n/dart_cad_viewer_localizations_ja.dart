@@ -1895,7 +1895,8 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptSweepPath => 'スイープのパスを選択';
 
   @override
-  String get notePathUnsupported => 'パスには線分、円弧、円、2D ポリラインを使用できます。';
+  String get notePathUnsupported =>
+      'パスには線分、曲線、らせん、2D ポリラインを使用できます。3D ポリラインと傾いた線分はまだ使用できません。';
 
   @override
   String get promptLoftSection => '閉じた輪郭を下から順に選択（終わったら Enter）';
@@ -2131,4 +2132,74 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'このビューは斜めなので、寸法はシート上の長さです。実際の寸法にするには、両方の点をモデルのエッジ上で指定してください。';
+
+  @override
+  String get commandHelix => 'らせん';
+
+  @override
+  String get helpHelix => 'ばねやねじ山をスイープするためのらせんを作図します';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '上端の半径を指定 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '上端の直径を指定 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'らせんの高さを指定 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '巻き数を指定 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '1 巻きの高さを指定 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'らせんは 500 巻きまでです。';
+
+  @override
+  String get keywordTurns => '巻き数';
+
+  @override
+  String get keywordPitch => 'ピッチ';
+
+  @override
+  String get keywordLeftHand => '左巻き';
+
+  @override
+  String get keywordRightHand => '右巻き';
+
+  @override
+  String get noteFitsRefuse => 'はめ合わせの条件によりできません。何も移動していません';
+
+  @override
+  String get noteFitsShort => 'はめ合わせの条件により、そこまでは移動できませんでした';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一緒に移動したはめ合わせ部品: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'はめ合わせを失った部品: $countString';
+  }
 }

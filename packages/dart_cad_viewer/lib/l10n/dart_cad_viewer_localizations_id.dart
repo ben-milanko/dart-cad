@@ -1967,7 +1967,7 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Jalur dapat berupa garis, busur, lingkaran, atau polilini 2D.';
+      'Jalur dapat berupa garis, kurva, heliks, atau polilini 2D. Polilini 3D dan garis miring belum bisa.';
 
   @override
   String get promptLoftSection =>
@@ -2222,4 +2222,76 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
+
+  @override
+  String get commandHelix => 'Heliks';
+
+  @override
+  String get helpHelix =>
+      'Gambar heliks, untuk menyapu pegas atau ulir di sepanjangnya';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Tentukan radius atas <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Tentukan diameter atas <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Tentukan tinggi heliks <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Tentukan jumlah lilitan <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Tentukan tinggi tiap lilitan <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Heliks dapat memiliki hingga 500 lilitan.';
+
+  @override
+  String get keywordTurns => 'Lilitan';
+
+  @override
+  String get keywordPitch => 'Jarak ulir';
+
+  @override
+  String get keywordLeftHand => 'Kiri';
+
+  @override
+  String get keywordRightHand => 'Kanan';
+
+  @override
+  String get noteFitsRefuse =>
+      'Pemasangan tidak mengizinkannya, tidak ada yang dipindahkan';
+
+  @override
+  String get noteFitsShort => 'Pemasangan menahannya sebelum sampai di sana';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Komponen terpasang yang ikut pindah: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Komponen yang kehilangan pemasangannya: $countString';
+  }
 }

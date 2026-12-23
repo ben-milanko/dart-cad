@@ -281,6 +281,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get darkBackground => '暗い背景';
 
   @override
+  String get backgroundColors => '背景色';
+
+  @override
+  String get colorTypedHint =>
+      '色を選ぶか、#F5F0E1 や 245,240,225 のように入力します。図面と印刷は変わりません。';
+
+  @override
+  String get colorBlack => '黒';
+
+  @override
+  String get colorCream => 'クリーム';
+
+  @override
   String get displayMenu => '表示';
 
   @override
@@ -1788,6 +1801,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get saveCopies => 'コピーを保存';
+
+  @override
+  String get saveChangesTitle => '変更を保存しますか?';
+
+  @override
+  String get dontSave => '保存しない';
+
+  @override
+  String get saveAll => 'すべて保存';
 
   @override
   String discardMany(int count) {

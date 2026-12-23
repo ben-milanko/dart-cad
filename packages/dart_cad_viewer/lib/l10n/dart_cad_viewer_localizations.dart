@@ -3554,7 +3554,7 @@ abstract class DartCadViewerLocalizations {
   /// Note when SWEEP is given another kind of object as its path.
   ///
   /// In en, this message translates to:
-  /// **'A path can be a line, an arc, a circle or a 2D polyline.'**
+  /// **'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.'**
   String get notePathUnsupported;
 
   /// Command prompt (LOFT), repeated until Enter. The first outline is at the bottom.
@@ -3994,6 +3994,102 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.'**
   String get noteDimAtAngle;
+
+  /// Name of the command HELIX, which draws a helix (the line of a spring).
+  ///
+  /// In en, this message translates to:
+  /// **'Helix'**
+  String get commandHelix;
+
+  /// Help line for the command HELIX.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a helix, to sweep a spring or a thread along'**
+  String get helpHelix;
+
+  /// Command prompt (HELIX): the radius at the upper end. The value in <> is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify top radius <{radius}>'**
+  String promptHelixTopRadius(String radius);
+
+  /// Command prompt (HELIX, Diameter option): the diameter at the upper end. The value in <> is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify top diameter <{diameter}>'**
+  String promptHelixTopDiameter(String diameter);
+
+  /// Command prompt (HELIX): the height of the whole helix. The value in <> is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of helix <{height}>'**
+  String promptHelixHeight(String height);
+
+  /// Command prompt (HELIX, Turns option): how many times it goes round. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify number of turns <{turns}>'**
+  String promptHelixTurns(String turns);
+
+  /// Command prompt (HELIX, Pitch option): how far each turn goes up. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of each turn <{pitch}>'**
+  String promptHelixPitch(String pitch);
+
+  /// Note when the height and the pitch given to HELIX make too many turns.
+  ///
+  /// In en, this message translates to:
+  /// **'A helix can have up to 500 turns.'**
+  String get noteHelixTurns;
+
+  /// Command option (HELIX) and size of a sweep: how many times a helix goes round.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns'**
+  String get keywordTurns;
+
+  /// Command option (HELIX): how far each turn goes up.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get keywordPitch;
+
+  /// Command option (HELIX): wind it the left-hand way.
+  ///
+  /// In en, this message translates to:
+  /// **'Left-hand'**
+  String get keywordLeftHand;
+
+  /// Command option (HELIX): wind it the right-hand way.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-hand'**
+  String get keywordRightHand;
+
+  /// Note after moving or turning a part in 3D: parts it is fitted to are fixed in place, so it can't go there.
+  ///
+  /// In en, this message translates to:
+  /// **'The fits don\'t allow that, so nothing moved'**
+  String get noteFitsRefuse;
+
+  /// Note after moving or turning a part in 3D: it went only as far as what it is fitted to allows.
+  ///
+  /// In en, this message translates to:
+  /// **'The fits kept it from going all the way there'**
+  String get noteFitsShort;
+
+  /// Note after moving or turning a part in 3D: how many parts fitted to it went with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitted parts moved along: {count}'**
+  String noteFitsAlong(int count);
+
+  /// Note after mirroring or scaling parts that were fitted to others: they are other parts now.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts that lost their fits: {count}'**
+  String noteFitsLost(int count);
 }
 
 class _DartCadViewerLocalizationsDelegate
