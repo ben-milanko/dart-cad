@@ -2814,4 +2814,76 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Come il layer';
+
+  @override
+  String get undoRenameBlock => 'Rinomina blocco';
+
+  @override
+  String get undoDeleteBlock => 'Elimina blocco';
+
+  @override
+  String get selectBlockCopies => 'Seleziona le sue copie';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom sulle sue copie';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Il blocco \"$name\" non ha qui copie da mostrare o selezionare.';
+  }
+
+  @override
+  String get commandViewDetail => 'Vista di dettaglio';
+
+  @override
+  String get helpViewDetail =>
+      'Disegna una parte di una vista 2D in scala maggiore';
+
+  @override
+  String get promptDetailCenter => 'Specificare il centro del dettaglio';
+
+  @override
+  String get promptDetailRadius => 'Specificare il raggio del dettaglio';
+
+  @override
+  String get promptDetailPosition =>
+      'Specificare la posizione della vista di dettaglio';
+
+  @override
+  String get commandViewBreak => 'Vista interrotta';
+
+  @override
+  String get helpViewBreak =>
+      'Omettere la parte centrale di una vista 2D lunga';
+
+  @override
+  String get promptBreakStart => 'Specificare l’inizio dell’interruzione';
+
+  @override
+  String get promptBreakEnd => 'Specificare la fine dell’interruzione';
+
+  @override
+  String get noteBreakTooShort =>
+      'L’interruzione è troppo corta per omettere qualcosa';
+
+  @override
+  String get keywordRestoreView => 'Ripristina';
+
+  @override
+  String get commandViewUpdate => 'Aggiorna viste';
+
+  @override
+  String get helpViewUpdate =>
+      'Ridisegna le viste 2D dopo la modifica delle parti';
+
+  @override
+  String get promptUpdateViews =>
+      'Selezionare viste 2D o premere Invio per tutte';
+
+  @override
+  String get noteViewsUpdated => 'Le viste sono aggiornate';
+
+  @override
+  String get noteViewsKept =>
+      'Le viste di parti che non esistono più sono rimaste com’erano. Le altre sono aggiornate.';
 }

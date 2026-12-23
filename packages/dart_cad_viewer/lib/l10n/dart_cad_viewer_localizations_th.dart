@@ -2698,4 +2698,72 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'เหมือนเลเยอร์';
+
+  @override
+  String get undoRenameBlock => 'เปลี่ยนชื่อบล็อก';
+
+  @override
+  String get undoDeleteBlock => 'ลบบล็อก';
+
+  @override
+  String get selectBlockCopies => 'เลือกสำเนาของบล็อก';
+
+  @override
+  String get zoomToBlockCopies => 'ซูมไปที่สำเนาของบล็อก';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'ที่นี่ไม่มีสำเนาของบล็อก \"$name\" ให้แสดงหรือเลือก';
+  }
+
+  @override
+  String get commandViewDetail => 'มุมมองขยาย';
+
+  @override
+  String get helpViewDetail =>
+      'เขียนบางส่วนของมุมมอง 2D ด้วยมาตราส่วนที่ใหญ่ขึ้น';
+
+  @override
+  String get promptDetailCenter => 'ระบุจุดศูนย์กลางของส่วนขยาย';
+
+  @override
+  String get promptDetailRadius => 'ระบุรัศมีของส่วนขยาย';
+
+  @override
+  String get promptDetailPosition => 'ระบุตำแหน่งของมุมมองขยาย';
+
+  @override
+  String get commandViewBreak => 'ตัดย่อมุมมอง';
+
+  @override
+  String get helpViewBreak => 'ละส่วนกลางของมุมมอง 2D ที่ยาว';
+
+  @override
+  String get promptBreakStart => 'ระบุจุดเริ่มของการตัดย่อ';
+
+  @override
+  String get promptBreakEnd => 'ระบุจุดสิ้นสุดของการตัดย่อ';
+
+  @override
+  String get noteBreakTooShort => 'ช่วงตัดย่อสั้นเกินกว่าจะละส่วนใดได้';
+
+  @override
+  String get keywordRestoreView => 'คืนค่า';
+
+  @override
+  String get commandViewUpdate => 'อัปเดตมุมมอง';
+
+  @override
+  String get helpViewUpdate => 'เขียนมุมมอง 2D ใหม่หลังจากชิ้นส่วนเปลี่ยนแปลง';
+
+  @override
+  String get promptUpdateViews =>
+      'เลือกมุมมอง 2D หรือกด Enter เพื่อเลือกทั้งหมด';
+
+  @override
+  String get noteViewsUpdated => 'มุมมองเป็นปัจจุบันแล้ว';
+
+  @override
+  String get noteViewsKept =>
+      'มุมมองของชิ้นส่วนที่ไม่มีแล้วถูกคงไว้ตามเดิม ส่วนมุมมองอื่นเป็นปัจจุบันแล้ว';
 }

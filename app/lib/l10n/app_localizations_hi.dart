@@ -924,6 +924,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetEdgeOptions => 'किनारे के विकल्प';
 
   @override
+  String get sheetRadiusType => 'त्रिज्या का प्रकार';
+
+  @override
+  String get sheetRadiusInside => 'भीतरी';
+
+  @override
+  String get sheetRadiusOutside => 'बाहरी';
+
+  @override
+  String get sheetAngleType => 'कोण का प्रकार';
+
+  @override
+  String get sheetAngleBend => 'मोड़ कोण';
+
+  @override
+  String get sheetAngleIncluded => 'बीच का कोण';
+
+  @override
+  String get sheetBendTangent => 'मोड़ की स्पर्शरेखा पर';
+
+  @override
+  String get sheetStartExtension => 'आरंभ विस्तार';
+
+  @override
+  String get sheetEndExtension => 'अंत विस्तार';
+
+  @override
+  String get sheetAsPart => 'पुर्ज़े के अनुसार';
+
+  @override
   String get sheetAddEdge => 'एक और किनारा मोड़ें';
 
   @override
@@ -2505,4 +2535,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP फ़ाइलें';
+
+  @override
+  String get blockNameTaken => 'इस नाम का ब्लॉक पहले से है।';
+
+  @override
+  String get blocksFilter => 'ब्लॉक खोजें';
+
+  @override
+  String get blocksNoMatch => 'कोई ब्लॉक मेल नहीं खाता।';
+
+  @override
+  String get blockOptions => 'ब्लॉक के विकल्प';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ड्रॉइंग में $count बार रखा गया',
+      one: 'ड्रॉइंग में $count बार रखा गया',
+      zero: 'ड्रॉइंग में उपयोग नहीं हुआ',
+    );
+    return '$_temp0';
+  }
 }

@@ -3627,5 +3627,94 @@
   "colorAsLayer": "Same as the layer",
   "@colorAsLayer": {
     "description": "Choice of color: the viewport shows the layer in its own color."
+  },
+  "undoRenameBlock": "Rename block",
+  "@undoRenameBlock": {
+    "description": "Block menu, title of the dialog it opens and Undo label: gives a block another name."
+  },
+  "undoDeleteBlock": "Delete block",
+  "@undoDeleteBlock": {
+    "description": "Block menu and Undo label: deletes the definition of a block that is used nowhere."
+  },
+  "selectBlockCopies": "Select its copies",
+  "@selectBlockCopies": {
+    "description": "Block menu: selects every placed copy of the block in the space shown."
+  },
+  "zoomToBlockCopies": "Zoom to its copies",
+  "@zoomToBlockCopies": {
+    "description": "Block menu: zooms the drawing to show the placed copies of the block."
+  },
+  "noteBlockNotHere": "Block \"{name}\" has no copy here to show or select.",
+  "@noteBlockNotHere": {
+    "description": "Command history when the copies of a block are asked for and none can be shown or selected in the space shown.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commandViewDetail": "Detail view",
+  "@commandViewDetail": {
+    "description": "Command name (VIEWDETAIL): a part of a 2D view drawn again at a larger scale."
+  },
+  "helpViewDetail": "Draw a part of a 2D view at a larger scale",
+  "@helpViewDetail": {
+    "description": "Command list: what VIEWDETAIL does."
+  },
+  "promptDetailCenter": "Specify center of the detail",
+  "@promptDetailCenter": {
+    "description": "Command prompt (VIEWDETAIL): the middle of the circle on the view."
+  },
+  "promptDetailRadius": "Specify radius of the detail",
+  "@promptDetailRadius": {
+    "description": "Command prompt (VIEWDETAIL)."
+  },
+  "promptDetailPosition": "Specify position of the detail view",
+  "@promptDetailPosition": {
+    "description": "Command prompt (VIEWDETAIL): where the larger view goes."
+  },
+  "commandViewBreak": "Break view",
+  "@commandViewBreak": {
+    "description": "Command name (VIEWBREAK): leave out the middle of a 2D view of something long."
+  },
+  "helpViewBreak": "Leave out the middle of a long 2D view",
+  "@helpViewBreak": {
+    "description": "Command list: what VIEWBREAK does."
+  },
+  "promptBreakStart": "Specify where the break starts",
+  "@promptBreakStart": {
+    "description": "Command prompt (VIEWBREAK): what is between the start and the end is left out of the view."
+  },
+  "promptBreakEnd": "Specify where the break ends",
+  "@promptBreakEnd": {
+    "description": "Command prompt (VIEWBREAK)."
+  },
+  "noteBreakTooShort": "The break is too short to leave anything out",
+  "@noteBreakTooShort": {
+    "description": "Command note (VIEWBREAK)."
+  },
+  "keywordRestoreView": "Restore",
+  "@keywordRestoreView": {
+    "description": "Command option (VIEWBREAK): show again what was left out of the view."
+  },
+  "commandViewUpdate": "Update views",
+  "@commandViewUpdate": {
+    "description": "Command name (VIEWUPDATE): draw 2D views of 3D parts again."
+  },
+  "helpViewUpdate": "Draw 2D views again after parts were changed",
+  "@helpViewUpdate": {
+    "description": "Command list: what VIEWUPDATE does."
+  },
+  "promptUpdateViews": "Select 2D views, or press Enter for all of them",
+  "@promptUpdateViews": {
+    "description": "Command prompt (VIEWUPDATE)."
+  },
+  "noteViewsUpdated": "The views are up to date",
+  "@noteViewsUpdated": {
+    "description": "Command note (VIEWUPDATE)."
+  },
+  "noteViewsKept": "Views of parts that are gone were left as they were. The others are up to date.",
+  "@noteViewsKept": {
+    "description": "Command note (VIEWUPDATE)."
   }
 }

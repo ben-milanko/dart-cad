@@ -296,6 +296,39 @@ void main() {
     expect(text.x, closeTo(at(230, 60).x, 1e-6));
   });
 
+  test('a dimension stays on a notch that moves past another', () {
+    SheetMetalPart plate(double low) => SheetMetalPart(
+      outline: [
+        for (final (x, y) in [
+          (0.0, 0.0), (low, 0.0), (low, 8.0), (low + 10, 8.0), //
+          (low + 10, 0.0), (100.0, 0.0), (100.0, 60.0), (70.0, 60.0),
+          (70.0, 50.0), (60.0, 50.0), (60.0, 60.0), (0.0, 60.0),
+        ])
+          CadPolylineVertex(x, y),
+      ],
+      thickness: 2,
+      radius: 2,
+    );
+    final s = Sheet(plate(20));
+    final v = s.paper.whereType<CadInsert>().firstWhere(
+      (i) => i.block == 'Top',
+    );
+    CadVec3 at(double x, double y) => v.position + CadVec3(x, y) * v.scale.x;
+    s.paper.add(
+      CadDimension(
+        const CadEntityProps(),
+        kind: CadDimensionKind.aligned,
+        points: [at(0, 0), at(20, 8), at(10, 20)],
+        style: CadDimStyle('Workshop', {CadDimVar.lengthFactor: 1 / v.scale.x}),
+      ).redrawn()!,
+    );
+    s.change(plate(80));
+    expect(
+      s.sizes,
+      contains('aligned  ${math.sqrt(80 * 80 + 8 * 8).toStringAsFixed(3)}'),
+    );
+  });
+
   test('works on a view that was turned and scaled', () {
     final s = Sheet(tray());
     final i = s.paper.indexWhere((e) => e is CadInsert && e.block == 'Top');

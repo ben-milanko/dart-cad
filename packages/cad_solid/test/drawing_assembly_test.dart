@@ -92,6 +92,23 @@ void main() {
     expect(PartSource.decode(again.source)!.id, s.id);
   });
 
+  test('a block it knows can be called something else', () {
+    final d = drawing();
+    final a = DrawingAssembly.of(d);
+    expect(a.renaming('NONE', 'B'), isNull);
+    expect(const DrawingAssembly(Assembly(), {}).renaming('P', 'B'), isNull);
+    final now = a.renaming('p', 'Bolt')!;
+    final kept = PartSource.decode(now.source)!;
+    expect(kept.id, partsOf(d).last.$2.id);
+    final again = Assembly.fromJson(kept.data);
+    expect([for (final p in again.parts) p.block]..sort(), [
+      'A',
+      'Bolt',
+      'Bolt',
+    ]);
+    expect(again.mates, hasLength(1));
+  });
+
   test('parts moved by something else stay where they are', () {
     final d = drawing();
     final m = d.modelSpace;

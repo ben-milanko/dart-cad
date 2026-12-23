@@ -249,6 +249,16 @@
   "sheetMeasureInside": "內側面",
   "sheetBendOffset": "偏移",
   "sheetEdgeOptions": "邊選項",
+  "sheetRadiusType": "半徑類型",
+  "sheetRadiusInside": "內側",
+  "sheetRadiusOutside": "外側",
+  "sheetAngleType": "角度類型",
+  "sheetAngleBend": "折彎角度",
+  "sheetAngleIncluded": "夾角",
+  "sheetBendTangent": "與折彎相切",
+  "sheetStartExtension": "起點延伸",
+  "sheetEndExtension": "終點延伸",
+  "sheetAsPart": "與零件相同",
   "sheetAddEdge": "再折彎一條邊",
   "sheetHole": "孔 {number}",
   "sheetRoundHole": "圓孔",
@@ -701,5 +711,10 @@
   "solidSquareStart": "底部垂直",
   "solidSquareEnd": "頂部垂直",
   "stepAdd": "加入 STEP 檔案",
-  "stepFileType": "STEP 檔案"
+  "stepFileType": "STEP 檔案",
+  "blockNameTaken": "已有同名的圖塊。",
+  "blocksFilter": "尋找圖塊",
+  "blocksNoMatch": "沒有相符的圖塊。",
+  "blockOptions": "圖塊選項",
+  "blockPlaced": "{count, plural, =0{圖面中未使用} other{在圖面中放置了 {count} 次}}"
 }

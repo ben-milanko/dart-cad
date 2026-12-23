@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Powierzchnie wewnętrzne",
   "sheetBendOffset": "Przesunięcie",
   "sheetEdgeOptions": "Opcje krawędzi",
+  "sheetRadiusType": "Rodzaj promienia",
+  "sheetRadiusInside": "Wewnętrzny",
+  "sheetRadiusOutside": "Zewnętrzny",
+  "sheetAngleType": "Rodzaj kąta",
+  "sheetAngleBend": "Kąt gięcia",
+  "sheetAngleIncluded": "Kąt między ściankami",
+  "sheetBendTangent": "Stycznie do gięcia",
+  "sheetStartExtension": "Przedłużenie początku",
+  "sheetEndExtension": "Przedłużenie końca",
+  "sheetAsPart": "Jak część",
   "sheetAddEdge": "Zegnij kolejną krawędź",
   "sheetHole": "Otwór {number}",
   "sheetRoundHole": "Otwór okrągły",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Prostopadle na dole",
   "solidSquareEnd": "Prostopadle na górze",
   "stepAdd": "Dodaj plik STEP",
-  "stepFileType": "Pliki STEP"
+  "stepFileType": "Pliki STEP",
+  "blockNameTaken": "Istnieje już blok o tej nazwie.",
+  "blocksFilter": "Znajdź blok",
+  "blocksNoMatch": "Żaden blok nie pasuje.",
+  "blockOptions": "Opcje bloku",
+  "blockPlaced": "{count, plural, =0{Nieużywany na rysunku} one{Wstawiony raz na rysunku} few{Wstawiony {count} razy na rysunku} many{Wstawiony {count} razy na rysunku} other{Wstawiony {count} razy na rysunku}}"
 }

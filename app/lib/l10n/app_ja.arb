@@ -249,6 +249,16 @@
   "sheetMeasureInside": "内側の面",
   "sheetBendOffset": "オフセット",
   "sheetEdgeOptions": "エッジのオプション",
+  "sheetRadiusType": "半径の種類",
+  "sheetRadiusInside": "内側",
+  "sheetRadiusOutside": "外側",
+  "sheetAngleType": "角度の種類",
+  "sheetAngleBend": "曲げ角度",
+  "sheetAngleIncluded": "挟み角",
+  "sheetBendTangent": "曲げに接する",
+  "sheetStartExtension": "始点の延長",
+  "sheetEndExtension": "終点の延長",
+  "sheetAsPart": "部品と同じ",
   "sheetAddEdge": "別のエッジも曲げる",
   "sheetHole": "穴 {number}",
   "sheetRoundHole": "丸穴",
@@ -701,5 +711,10 @@
   "solidSquareStart": "下端を直角に",
   "solidSquareEnd": "上端を直角に",
   "stepAdd": "STEP ファイルを追加",
-  "stepFileType": "STEP ファイル"
+  "stepFileType": "STEP ファイル",
+  "blockNameTaken": "その名前のブロックは既にあります。",
+  "blocksFilter": "ブロックを検索",
+  "blocksNoMatch": "一致するブロックはありません。",
+  "blockOptions": "ブロックのオプション",
+  "blockPlaced": "{count, plural, =0{図面で使われていません} other{図面に{count}か所配置}}"
 }

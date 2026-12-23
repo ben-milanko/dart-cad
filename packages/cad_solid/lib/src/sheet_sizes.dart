@@ -168,10 +168,14 @@ Map<String, ShapeSize> _flange(SheetFlange f) {
   return {
     if (!driven) ...{
       'length': size(f.length, f.withLength),
-      'angle': size(f.angle / _degree, (v) => f.copyWith(angle: v * _degree)),
+      'angle': size(
+        f.shownAngle / _degree,
+        (v) => f.withShownAngle(v * _degree),
+      ),
     },
     if (f.jog case final jog?) 'jog': size(jog, (v) => f.copyWith(jog: v)),
     'radius': size(f.radius, (v) => f.copyWith(radius: v)),
+    'kFactor': size(f.kFactor, (v) => f.copyWith(kFactor: () => v)),
     'cornerRadius': size(f.cornerRadius, (v) => f.copyWith(cornerRadius: v)),
     if (!driven && f.jog == null)
       'offset': size(f.offset, (v) => f.copyWith(offset: v)),
@@ -185,6 +189,11 @@ Map<String, ShapeSize> _flange(SheetFlange f) {
       f.endMiter / _degree,
       (v) => f.copyWith(endMiter: miter(v)),
     ),
+    'startExtension': size(
+      f.startExtension,
+      (v) => f.copyWith(startExtension: v),
+    ),
+    'endExtension': size(f.endExtension, (v) => f.copyWith(endExtension: v)),
     'reliefWidth': size(
       f.relief.width,
       (v) => f.copyWith(

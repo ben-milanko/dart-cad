@@ -2807,4 +2807,74 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Igual que la capa';
+
+  @override
+  String get undoRenameBlock => 'Cambiar nombre del bloque';
+
+  @override
+  String get undoDeleteBlock => 'Eliminar bloque';
+
+  @override
+  String get selectBlockCopies => 'Seleccionar sus copias';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom a sus copias';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'El bloque \"$name\" no tiene aquí ninguna copia que mostrar o seleccionar.';
+  }
+
+  @override
+  String get commandViewDetail => 'Vista de detalle';
+
+  @override
+  String get helpViewDetail =>
+      'Dibujar una parte de una vista 2D a mayor escala';
+
+  @override
+  String get promptDetailCenter => 'Precise el centro del detalle';
+
+  @override
+  String get promptDetailRadius => 'Precise el radio del detalle';
+
+  @override
+  String get promptDetailPosition =>
+      'Precise la posición de la vista de detalle';
+
+  @override
+  String get commandViewBreak => 'Vista interrumpida';
+
+  @override
+  String get helpViewBreak => 'Omitir la parte central de una vista 2D larga';
+
+  @override
+  String get promptBreakStart => 'Precise el inicio de la interrupción';
+
+  @override
+  String get promptBreakEnd => 'Precise el final de la interrupción';
+
+  @override
+  String get noteBreakTooShort =>
+      'La interrupción es demasiado corta para omitir algo';
+
+  @override
+  String get keywordRestoreView => 'Restaurar';
+
+  @override
+  String get commandViewUpdate => 'Actualizar vistas';
+
+  @override
+  String get helpViewUpdate =>
+      'Volver a dibujar las vistas 2D tras cambiar las piezas';
+
+  @override
+  String get promptUpdateViews => 'Designe vistas 2D o pulse Intro para todas';
+
+  @override
+  String get noteViewsUpdated => 'Las vistas están actualizadas';
+
+  @override
+  String get noteViewsKept =>
+      'Las vistas de piezas que ya no existen se dejaron como estaban. Las demás están actualizadas.';
 }

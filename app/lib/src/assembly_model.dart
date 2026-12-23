@@ -8,9 +8,18 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/widgets.dart';
 
+import 'parts.dart';
+
 /// A solid part placed in model space.
 class ScenePart {
-  ScenePart(this.insert, this.mesh, this.place, this.number, this.design);
+  ScenePart(
+    this.insert,
+    this.mesh,
+    this.place,
+    this.number,
+    this.design,
+    this.name,
+  );
 
   final CadInsert insert;
 
@@ -24,8 +33,8 @@ class ScenePart {
   /// The number of the first part that has the same shape.
   final int design;
 
-  /// Name of its block, unless a program made that up.
-  String? get name => insert.block.startsWith('*') ? null : insert.block;
+  /// See [nameOfPart].
+  final String? name;
 }
 
 /// [e] of [d], which is at [from], at [to].
@@ -104,7 +113,9 @@ class AssemblyModel extends ChangeNotifier {
           .where((p) => p.mesh == mesh || sameShape(p.mesh, mesh) != null)
           .firstOrNull;
       final n = out.length + 1;
-      out.add(ScenePart(e, mesh, place, n, same?.number ?? n));
+      out.add(
+        ScenePart(e, mesh, place, n, same?.number ?? n, nameOfPart(block)),
+      );
     }
     return out;
   }();

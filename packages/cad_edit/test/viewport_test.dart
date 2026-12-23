@@ -347,19 +347,9 @@ void main() {
     expect(zoomViewport(_view, 0, 0, double.nan), same(_view));
   });
 
-  test('only plan views that are on can be worked in', () {
-    expect(isPlanViewport(_view), isTrue);
-    expect(isPlanViewport(copyViewport(_view, on: false)), isFalse);
-    const side = CadViewport(
-      CadEntityProps(),
-      center: CadVec3(0, 0),
-      width: 1,
-      height: 1,
-      viewCenter: CadVec3(0, 0),
-      viewHeight: 1,
-      viewDirection: CadVec3(1, 0, 0),
-    );
-    expect(isPlanViewport(side), isFalse);
+  test('only views that are on can be worked in', () {
+    expect(showsModel(_view), isTrue);
+    expect(showsModel(copyViewport(_view, on: false)), isFalse);
   });
 
   test('a view turned to another side keeps its middle and scale', () {

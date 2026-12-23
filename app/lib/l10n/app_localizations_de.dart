@@ -926,6 +926,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetEdgeOptions => 'Kantenoptionen';
 
   @override
+  String get sheetRadiusType => 'Radiusart';
+
+  @override
+  String get sheetRadiusInside => 'Innen';
+
+  @override
+  String get sheetRadiusOutside => 'Außen';
+
+  @override
+  String get sheetAngleType => 'Winkelart';
+
+  @override
+  String get sheetAngleBend => 'Biegewinkel';
+
+  @override
+  String get sheetAngleIncluded => 'Öffnungswinkel';
+
+  @override
+  String get sheetBendTangent => 'Tangential zur Biegung';
+
+  @override
+  String get sheetStartExtension => 'Verlängerung am Anfang';
+
+  @override
+  String get sheetEndExtension => 'Verlängerung am Ende';
+
+  @override
+  String get sheetAsPart => 'Wie das Teil';
+
+  @override
   String get sheetAddEdge => 'Weitere Kante biegen';
 
   @override
@@ -2518,4 +2548,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP-Dateien';
+
+  @override
+  String get blockNameTaken => 'Es gibt bereits einen Block mit diesem Namen.';
+
+  @override
+  String get blocksFilter => 'Block suchen';
+
+  @override
+  String get blocksNoMatch => 'Kein Block passt.';
+
+  @override
+  String get blockOptions => 'Blockoptionen';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-mal in der Zeichnung platziert',
+      one: 'Einmal in der Zeichnung platziert',
+      zero: 'In der Zeichnung nicht verwendet',
+    );
+    return '$_temp0';
+  }
 }

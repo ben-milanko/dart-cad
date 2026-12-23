@@ -12,8 +12,12 @@ class CadSceneKeeper {
   _State? _state;
 
   /// Model space of [drawing] as it is now, as [CadScene.of] gives it.
-  CadScene of(CadDrawing drawing, {Set<CadEntity> hidden = const {}}) {
-    final state = _State(drawing, _state);
+  CadScene of(
+    CadDrawing drawing, {
+    Set<CadEntity> hidden = const {},
+    CadViewport? through,
+  }) {
+    final state = _State(drawing, through, _state);
     final changed = _state == null ? null : state.changedSince(_state!);
     final kept = CadKept(
       _kept,
@@ -27,6 +31,8 @@ class CadSceneKeeper {
       drawing,
       spatial: true,
       hidden: hidden,
+      frozenLayers: through?.frozenLayers ?? const [],
+      layerLooks: through?.layerLooks ?? const {},
     ).buildModel(kept: kept);
     _state = state;
     _kept = kept;
@@ -45,9 +51,16 @@ Iterable<String> _blocksOf(CadEntity e) => switch (e) {
 /// What the look of an object depends on besides itself. Definitions are
 /// immutable but for the entities of a block, so comparing is quick.
 class _State {
-  _State(CadDrawing d, _State? was)
+  _State(CadDrawing d, CadViewport? through, _State? was)
     : _shared = [
         d,
+        'frozen',
+        ...?through?.frozenLayers,
+        'looks',
+        for (final MapEntry(:key, :value)
+            in through?.layerLooks.entries ??
+                const <MapEntry<String, CadLayerLook>>[]) ...[key, value],
+        'drawing',
         d.fonts,
         d.fonts.length,
         ...d.layers.values,

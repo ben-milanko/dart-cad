@@ -493,6 +493,34 @@ void main() {
       expect(l.floating, isEmpty);
     });
 
+    test('a panel can be closed until it is asked for', () {
+      DockLayout make([Object? json]) => DockLayout(
+        defaults: {
+          DockSide.end: [
+            ['props', 'blocks'],
+          ],
+        },
+        closedAtFirst: const {'blocks'},
+        json: json,
+      );
+      final l = make();
+      expect(l.isOpen('blocks'), isFalse);
+      expect(l.isOpen('props'), isTrue);
+      l.show('blocks');
+      expect(make(l.toJson()).isOpen('blocks'), isTrue);
+      l.reset();
+      expect(l.isOpen('blocks'), isFalse);
+      // From before there was such a panel.
+      final old = DockLayout(
+        defaults: {
+          DockSide.end: [
+            ['props'],
+          ],
+        },
+      );
+      expect(make(old.toJson()).isOpen('blocks'), isFalse);
+    });
+
     testWidgets('a press on a tab shows its panel at once', (t) async {
       final l = await show(t);
       final drawing = t.widget(find.text('drawing 0'));

@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/widgets.dart';
 
@@ -58,6 +60,16 @@ CadMatch matchLayer(String name) {
 CadMatch matchObjects(Iterable<CadEntity> objects) {
   final all = Set<CadEntity>.identity()..addAll(objects);
   return (_, source) => all.contains(source);
+}
+
+/// Every reference in [drawing] that shows the block [name], itself or
+/// somewhere inside, also seen through viewports.
+CadMatch matchBlock(CadDrawing drawing, String name) {
+  final showing = blocksShowing(drawing, name);
+  final known = <String, bool>{};
+  return (_, source) =>
+      source is CadInsert &&
+      (known[source.block] ??= showing.contains(source.block.toUpperCase()));
 }
 
 /// The parts of [primitives] that [match] accepts.
@@ -153,7 +165,8 @@ class _CadHighlightRegionState extends State<CadHighlightRegion> {
 /// is no second.
 class SecondClick {
   Object? _on;
-  final _since = Stopwatch();
+  // Follows a widget test's own time, so a slow computer changes nothing.
+  final _since = clock.stopwatch();
 
   /// Whether a click on [what] now is the second of two.
   bool call(Object what) {

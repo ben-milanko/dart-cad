@@ -64,6 +64,7 @@ enum CadGlyph {
   // Blocks and files brought in.
   block,
   insert,
+  blockPanel,
   editBlock,
   closeBlock,
   attribute,
@@ -228,7 +229,10 @@ enum CadGlyph {
   viewBase,
   viewProjected,
   viewSection,
+  viewDetail,
+  viewBreak,
   viewEdit,
+  viewUpdate,
   flatLines,
   exportStep,
   exportStl,

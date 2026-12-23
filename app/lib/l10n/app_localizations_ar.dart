@@ -936,6 +936,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetEdgeOptions => 'خيارات الحافة';
 
   @override
+  String get sheetRadiusType => 'نوع نصف القطر';
+
+  @override
+  String get sheetRadiusInside => 'داخلي';
+
+  @override
+  String get sheetRadiusOutside => 'خارجي';
+
+  @override
+  String get sheetAngleType => 'نوع الزاوية';
+
+  @override
+  String get sheetAngleBend => 'زاوية الثني';
+
+  @override
+  String get sheetAngleIncluded => 'الزاوية المحصورة';
+
+  @override
+  String get sheetBendTangent => 'مماس للثني';
+
+  @override
+  String get sheetStartExtension => 'امتداد البداية';
+
+  @override
+  String get sheetEndExtension => 'امتداد النهاية';
+
+  @override
+  String get sheetAsPart => 'مثل القطعة';
+
+  @override
   String get sheetAddEdge => 'ثني حافة أخرى';
 
   @override
@@ -2539,4 +2569,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stepFileType => 'ملفات STEP';
+
+  @override
+  String get blockNameTaken => 'توجد كتلة بهذا الاسم بالفعل.';
+
+  @override
+  String get blocksFilter => 'البحث عن كتلة';
+
+  @override
+  String get blocksNoMatch => 'لا توجد كتلة مطابقة.';
+
+  @override
+  String get blockOptions => 'خيارات الكتلة';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'موضوعة $count مرة في الرسم',
+      many: 'موضوعة $count مرة في الرسم',
+      few: 'موضوعة $count مرات في الرسم',
+      two: 'موضوعة مرتين في الرسم',
+      one: 'موضوعة مرة واحدة في الرسم',
+      zero: 'غير مستخدمة في الرسم',
+    );
+    return '$_temp0';
+  }
 }

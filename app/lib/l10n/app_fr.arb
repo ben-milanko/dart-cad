@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Faces intérieures",
   "sheetBendOffset": "Décalage",
   "sheetEdgeOptions": "Options de l'arête",
+  "sheetRadiusType": "Type de rayon",
+  "sheetRadiusInside": "Intérieur",
+  "sheetRadiusOutside": "Extérieur",
+  "sheetAngleType": "Type d'angle",
+  "sheetAngleBend": "Angle de pliage",
+  "sheetAngleIncluded": "Angle entre les faces",
+  "sheetBendTangent": "Tangent au pli",
+  "sheetStartExtension": "Prolongement au début",
+  "sheetEndExtension": "Prolongement à la fin",
+  "sheetAsPart": "Comme la pièce",
   "sheetAddEdge": "Plier une autre arête",
   "sheetHole": "Trou {number}",
   "sheetRoundHole": "Trou rond",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Perpendiculaire en bas",
   "solidSquareEnd": "Perpendiculaire en haut",
   "stepAdd": "Ajouter un fichier STEP",
-  "stepFileType": "Fichiers STEP"
+  "stepFileType": "Fichiers STEP",
+  "blockNameTaken": "Il existe déjà un bloc portant ce nom.",
+  "blocksFilter": "Rechercher un bloc",
+  "blocksNoMatch": "Aucun bloc ne correspond.",
+  "blockOptions": "Options du bloc",
+  "blockPlaced": "{count, plural, =0{Non utilisé dans le dessin} one{Placé {count} fois dans le dessin} other{Placé {count} fois dans le dessin}}"
 }

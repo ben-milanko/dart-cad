@@ -182,6 +182,7 @@ final _all = <AppTool>[
   // Blocks, and what is brought in.
   const AppTool('BLOCK', CadGlyph.block, alias: 'B'),
   const AppTool('INSERT', CadGlyph.insert, alias: 'I'),
+  AppTool('BLOCKS', CadGlyph.blockPanel, label: (l) => l.infoBlocks),
   const AppTool('BEDIT', CadGlyph.editBlock, alias: 'BE'),
   AppTool(
     'BCLOSE',
@@ -285,7 +286,10 @@ final _all = <AppTool>[
   const AppTool('VIEWBASE', CadGlyph.viewBase),
   const AppTool('VIEWPROJ', CadGlyph.viewProjected),
   const AppTool('VIEWSECTION', CadGlyph.viewSection),
+  const AppTool('VIEWDETAIL', CadGlyph.viewDetail),
+  const AppTool('VIEWBREAK', CadGlyph.viewBreak),
   const AppTool('VIEWEDIT', CadGlyph.viewEdit),
+  const AppTool('VIEWUPDATE', CadGlyph.viewUpdate),
   const AppTool('FLATSHOT', CadGlyph.flatLines, alias: 'FSHOT'),
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
   const AppTool('VPCLIP', CadGlyph.clipViewport),
@@ -547,7 +551,8 @@ final drawItems = _named(
 
 /// Commands for layouts only.
 final layoutItems = _named(
-  'MVIEW VPORTS VPALIGN VPCLIP VPSET VPLAYER VIEWBASE VIEWPROJ VIEWSECTION VIEWEDIT',
+  'MVIEW VPORTS VPALIGN VPCLIP VPSET VPLAYER VIEWBASE VIEWPROJ VIEWSECTION '
+  'VIEWDETAIL VIEWBREAK VIEWEDIT VIEWUPDATE',
 );
 
 final modifyItems = _named(

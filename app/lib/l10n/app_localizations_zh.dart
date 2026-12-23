@@ -908,6 +908,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetEdgeOptions => '边选项';
 
   @override
+  String get sheetRadiusType => '半径类型';
+
+  @override
+  String get sheetRadiusInside => '内侧';
+
+  @override
+  String get sheetRadiusOutside => '外侧';
+
+  @override
+  String get sheetAngleType => '角度类型';
+
+  @override
+  String get sheetAngleBend => '折弯角度';
+
+  @override
+  String get sheetAngleIncluded => '夹角';
+
+  @override
+  String get sheetBendTangent => '与折弯相切';
+
+  @override
+  String get sheetStartExtension => '起点延伸';
+
+  @override
+  String get sheetEndExtension => '终点延伸';
+
+  @override
+  String get sheetAsPart => '与零件相同';
+
+  @override
   String get sheetAddEdge => '再折弯一条边';
 
   @override
@@ -2437,6 +2467,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP 文件';
+
+  @override
+  String get blockNameTaken => '已有同名的块。';
+
+  @override
+  String get blocksFilter => '查找块';
+
+  @override
+  String get blocksNoMatch => '没有匹配的块。';
+
+  @override
+  String get blockOptions => '块选项';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在图形中放置了 $count 次',
+      zero: '图形中未使用',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3337,6 +3390,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetEdgeOptions => '邊選項';
+
+  @override
+  String get sheetRadiusType => '半徑類型';
+
+  @override
+  String get sheetRadiusInside => '內側';
+
+  @override
+  String get sheetRadiusOutside => '外側';
+
+  @override
+  String get sheetAngleType => '角度類型';
+
+  @override
+  String get sheetAngleBend => '折彎角度';
+
+  @override
+  String get sheetAngleIncluded => '夾角';
+
+  @override
+  String get sheetBendTangent => '與折彎相切';
+
+  @override
+  String get sheetStartExtension => '起點延伸';
+
+  @override
+  String get sheetEndExtension => '終點延伸';
+
+  @override
+  String get sheetAsPart => '與零件相同';
 
   @override
   String get sheetAddEdge => '再折彎一條邊';
@@ -4868,4 +4951,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get stepFileType => 'STEP 檔案';
+
+  @override
+  String get blockNameTaken => '已有同名的圖塊。';
+
+  @override
+  String get blocksFilter => '尋找圖塊';
+
+  @override
+  String get blocksNoMatch => '沒有相符的圖塊。';
+
+  @override
+  String get blockOptions => '圖塊選項';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在圖面中放置了 $count 次',
+      zero: '圖面中未使用',
+    );
+    return '$_temp0';
+  }
 }
