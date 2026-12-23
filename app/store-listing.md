@@ -161,7 +161,8 @@ uses British spelling.
 
 - Formats: DWG R13 to 2018 (`AC1012`–`AC1032`), DXF R12 to 2018 (ASCII
   and binary), DGN V7 and V8. Pre-R13 DWG does not open; don't claim
-  "every DWG". SHX fonts are not mapped (text uses the system font).
+  "every DWG". SHX fonts the user lacks are drawn in stroked fonts of
+  our own that resemble them.
 - Saving: DXF only, AutoCAD 2000 (`AC1015`) format. DWG and DGN open for
   editing and save as a DXF copy. Never claim DWG or DGN writing.
 - DGN reference attachments are read from the drawing's folder on desktop

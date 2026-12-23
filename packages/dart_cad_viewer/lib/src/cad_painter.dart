@@ -380,7 +380,7 @@ class CadPictureRecorder {
           devicePixelRatio *
           math.max(tallest, broadest * t.widthFactor);
       glyphs = widest <= maxGlyphDevicePixels;
-      if (px * 2 < minTextPixels || !glyphs && t.strokeFonts == null) return;
+      if (px * 2 < minTextPixels || !glyphs && !t.hasStrokes) return;
     }
     // Lay out at a fixed size and scale, so tiny or huge drawing units
     // don't hit font-size limits.
