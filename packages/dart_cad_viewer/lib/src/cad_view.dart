@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_commands.dart' show GripCommand;
 import 'cad_l10n.dart';
 import 'cad_painter.dart';
 import 'cad_scene_view.dart';
@@ -53,6 +54,7 @@ class CadView extends StatefulWidget {
     this.onType,
     this.keyInterceptor,
     this.onContextMenu,
+    this.onCommandMenu,
     this.onSnapMenu,
     this.onEntityDoubleTap,
     this.focusNode,
@@ -84,6 +86,11 @@ class CadView extends StatefulWidget {
   /// Right-click with no command running, at a global position. What is
   /// there has been selected by then.
   final ValueChanged<Offset>? onContextMenu;
+
+  /// Right-click with the button held a moment while a command runs, or any
+  /// right-click while a grip is being moved: the place to offer what can be
+  /// done then. A quick right-click is Enter.
+  final ValueChanged<Offset>? onCommandMenu;
 
   /// Shift and right-click while a command waits for a point: the place to
   /// offer a snap for it (see [CadViewController.snapOnce]).
@@ -137,7 +144,16 @@ class _CadViewState extends State<CadView> {
   Offset? _downAt;
   PointerDeviceKind _downKind = PointerDeviceKind.mouse;
   int _downButtons = 0;
-  Duration _downTime = Duration.zero;
+  Duration _downTime = Duration.zero, _upTime = Duration.zero;
+
+  /// How long the right button is held for a menu instead of Enter, as in
+  /// AutoCAD.
+  static const _menuHold = Duration(milliseconds: 250);
+
+  // Synthesised events (tests) carry no timestamp.
+  static Duration _timeOf(PointerEvent e) => e.timeStamp != Duration.zero
+      ? e.timeStamp
+      : SchedulerBinding.instance.currentSystemFrameTimeStamp;
   bool _mouseInside = false;
 
   /// Where the cursor sits relative to a dragging finger: above it, so
@@ -417,8 +433,13 @@ class _CadViewState extends State<CadView> {
     if (!_c.editable) return;
     if (_shift && _c.takesPoint && widget.onSnapMenu != null) {
       widget.onSnapMenu!(d.globalPosition);
-    } else if (_c.command != null) {
-      _c.enter();
+    } else if (_c.command case final cmd?) {
+      if (widget.onCommandMenu != null &&
+          (cmd is GripCommand || _upTime - _downTime >= _menuHold)) {
+        widget.onCommandMenu!(d.globalPosition);
+      } else {
+        _c.enter();
+      }
     } else if (widget.onContextMenu != null) {
       _c.undoFirstClick();
       if (_c.tool == CadTool.select || _c.tool == CadTool.pan) {
@@ -557,10 +578,7 @@ class _CadViewState extends State<CadView> {
                 _downKind = e.kind;
                 _downButtons = e.buttons;
                 _turning = widget.turnable && CadOrbitArea.isOrbit(e);
-                // Synthesised events (tests) carry no timestamp.
-                _downTime = e.timeStamp != Duration.zero
-                    ? e.timeStamp
-                    : SchedulerBinding.instance.currentSystemFrameTimeStamp;
+                _downTime = _timeOf(e);
                 _c.snapRadius = e.kind == PointerDeviceKind.touch ? 24 : 10;
                 _c.pickRadius = e.kind == PointerDeviceKind.touch ? 14 : 5;
                 _c.gripRadius = e.kind == PointerDeviceKind.touch ? 9 : 5;
@@ -578,6 +596,7 @@ class _CadViewState extends State<CadView> {
                   }
                 }
               },
+              onPointerUp: (e) => _upTime = _timeOf(e),
               onPointerPanZoomStart: (_) =>
                   _turning = widget.turnable && _shift,
               onPointerSignal: (e) {

@@ -1,3 +1,4 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -131,29 +132,43 @@ class StartView extends StatelessWidget {
                             ),
                           ),
                           for (final p in paths)
-                            ListTile(
-                              dense: true,
-                              leading: Icon(switch (p
-                                  .toLowerCase()
-                                  .split('.')
-                                  .last) {
-                                'dgn' => Icons.map_outlined,
-                                'pdf' => Icons.picture_as_pdf_outlined,
-                                _ => Icons.description_outlined,
-                              }),
-                              title: Text(
-                                baseName(p),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                parentLabel(p),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              onTap: () => onOpenRecent(p),
-                              trailing: IconButton(
-                                tooltip: l.removeFromList,
-                                icon: const Icon(Icons.close, size: 18),
-                                onPressed: () => recents.remove(p),
+                            CadContextMenu(
+                              items: () => [
+                                CadMenuItem(
+                                  l.openDrawing,
+                                  () => onOpenRecent(p),
+                                  icon: Icons.folder_open,
+                                ),
+                                CadMenuItem(
+                                  l.removeFromList,
+                                  () => recents.remove(p),
+                                  icon: Icons.close,
+                                ),
+                              ],
+                              child: ListTile(
+                                dense: true,
+                                leading: Icon(switch (p
+                                    .toLowerCase()
+                                    .split('.')
+                                    .last) {
+                                  'dgn' => Icons.map_outlined,
+                                  'pdf' => Icons.picture_as_pdf_outlined,
+                                  _ => Icons.description_outlined,
+                                }),
+                                title: Text(
+                                  baseName(p),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                subtitle: Text(
+                                  parentLabel(p),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                onTap: () => onOpenRecent(p),
+                                trailing: IconButton(
+                                  tooltip: l.removeFromList,
+                                  icon: const Icon(Icons.close, size: 18),
+                                  onPressed: () => recents.remove(p),
+                                ),
                               ),
                             ),
                         ],
