@@ -500,22 +500,22 @@ abstract class AppLocalizations {
   /// **'Save as DGN…'**
   String get saveAsDgn;
 
-  /// File menu item: picks AutoCAD font files (.shx) to draw text with.
+  /// File menu item: picks font files (.shx, .ttf, .otf) to draw text with.
   ///
   /// In en, this message translates to:
-  /// **'Add SHX fonts…'**
+  /// **'Add fonts…'**
   String get addShxFonts;
 
   /// Brief message after adding font files.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}'**
+  /// **'{count, plural, =1{1 font added} other{{count} fonts added}}'**
   String shxFontsAdded(int count);
 
   /// Brief message when none of the files picked can be used.
   ///
   /// In en, this message translates to:
-  /// **'None of those files is an SHX font'**
+  /// **'None of those files is a font'**
   String get noShxFonts;
 
   /// File menu submenu: the app language.
@@ -1057,12 +1057,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Position'**
   String get propPosition;
-
-  /// Properties row: text style.
-  ///
-  /// In en, this message translates to:
-  /// **'Style'**
-  String get propStyle;
 
   /// Properties row: block name.
   ///
@@ -1945,6 +1939,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the sheet'**
   String get viewportLeave;
+
+  /// Title of the window that edits text styles (font, height, width), and its button on the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Text styles'**
+  String get textStyles;
+
+  /// Properties row and window: the text style of a text or of new text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text style'**
+  String get textStyle;
+
+  /// Tooltip of the button beside the text style, and the Undo label of changing styles.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text styles'**
+  String get textStyleEdit;
+
+  /// Properties row: the font a text is drawn in.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get propFont;
+
+  /// In the list of fonts: text whose style names no font.
+  ///
+  /// In en, this message translates to:
+  /// **'Default font'**
+  String get fontDefault;
+
+  /// First choice in the list of fonts in a browser. The browser then asks whether the page may see the installed fonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this computer’s fonts…'**
+  String get fontsOfComputer;
+
+  /// Tick box: the bold version of a font.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get fontBold;
+
+  /// Tick box: the italic version of a font.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get fontItalic;
+
+  /// Text style: a height that all its text gets. With 0 the height is asked for each text.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed height (0: ask)'**
+  String get textFixedHeight;
+
+  /// Text style: how wide its letters are drawn, 1 being the usual width.
+  ///
+  /// In en, this message translates to:
+  /// **'Width factor'**
+  String get textWidthFactor;
+
+  /// Text style: angle in degrees that its letters lean to the right.
+  ///
+  /// In en, this message translates to:
+  /// **'Slant (°)'**
+  String get textSlant;
 
   /// Title of the dialog that edits dimension styles (how dimensions look).
   ///
@@ -4603,6 +4663,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove thread'**
   String get threadRemove;
+
+  /// Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools'**
+  String get devTools;
 
   /// List entry: a solid, such as a welded stud, joined to a sheet metal part.
   ///

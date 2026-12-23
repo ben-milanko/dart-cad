@@ -6,7 +6,8 @@ import 'dart:ui' show AppExitResponse;
 import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
-import 'package:cad_graphics/cad_graphics.dart' show CadDisplayListBuilder;
+import 'package:cad_graphics/cad_graphics.dart'
+    show CadDisplayListBuilder, outlineFontsOf;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_scan/cad_scan.dart' show scanFormatOf;
@@ -40,9 +41,12 @@ import 'command_line.dart';
 import 'command_menu.dart';
 import 'command_sheet.dart';
 import 'corner_bar.dart';
+import 'device_fonts.dart' show fontFolders;
 import 'dim_style_dialog.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
+import 'devtools.dart';
+import 'devtools_panel.dart';
 import 'document_tab.dart';
 import 'drawing_links.dart';
 import 'drawing_menu.dart';
@@ -95,8 +99,10 @@ import 'solid_files.dart';
 import 'solids_page.dart';
 import 'solids_panel.dart';
 import 'start_view.dart';
+import 'system_fonts.dart';
 import 'tab_widgets.dart';
 import 'text_prompt.dart';
+import 'text_style_dialog.dart';
 import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
@@ -129,6 +135,9 @@ class SharedTools extends ChangeNotifier {
   /// One, so that two saves of the same file can't mix.
   final saver = SafeSaver();
   final fonts = ShxFonts();
+
+  /// All that text can be put in, [fonts] among them.
+  late final systemFonts = SystemFonts(fonts);
 
   /// The way in for agents, one for all windows.
   final agents = AgentAccess();
@@ -240,6 +249,7 @@ class _ViewerPageState extends State<ViewerPage>
   String? _pageError;
   String? get _error => _tab == null ? _pageError : _tab!.error;
   set _error(String? error) {
+    if (error != null) DevTools.instance.add(error, isError: true);
     if (_tab case final tab?) {
       tab.error = error;
     } else {
@@ -282,16 +292,17 @@ class _ViewerPageState extends State<ViewerPage>
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers', 'viewports', 'blocks', 'links'],
+          ['properties', 'layers', 'viewports', 'blocks', 'links', 'devtools'],
         ],
         DockSide.bottom: [
           ['command'],
         ],
       },
-      closedAtFirst: const {'blocks', 'links'},
+      closedAtFirst: const {'blocks', 'links', 'devtools'},
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
+    HardwareKeyboard.instance.addHandler(_devToolsKey);
     _shared.addListener(_filesChanged);
     _shared.agents.add(this, _preferences);
     OpenedFiles.add(this);
@@ -316,6 +327,7 @@ class _ViewerPageState extends State<ViewerPage>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_devToolsKey);
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
     OpenedFiles.remove(this);
@@ -1060,6 +1072,7 @@ class _ViewerPageState extends State<ViewerPage>
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
+        'DEVTOOLS': () => _dock.show('devtools'),
         if (keepsParts(c.drawing)) ...{
           for (final n in ['XATTACH', 'XA', 'ATTACH']) n: _attachLinks,
           for (final n in ['XREF', 'XR', 'EXTERNALREFERENCES'])
@@ -1113,6 +1126,7 @@ class _ViewerPageState extends State<ViewerPage>
         for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
         for (final n in ['PLOT', 'PRINT']) n: _print,
         for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
+        for (final n in ['STYLE', 'ST', 'DDSTYLE']) n: _editTextStyles,
         for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
         'BACKGROUND': _editBackgrounds,
         for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
@@ -1379,6 +1393,12 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
+  }
+
+  void _editTextStyles() {
+    if (_controller case final c?) {
+      editTextStylesDialog(context, c, _shared.systemFonts);
+    }
   }
 
   void _editBackgrounds() {
@@ -2505,11 +2525,14 @@ class _ViewerPageState extends State<ViewerPage>
       // The progress shows before the drawing is copied to the other thread.
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return null;
+      final language = Localizations.localeOf(context).toLanguageTag();
+      final own = await _shared.fonts.folder();
       return await makePdf(
         c,
         choices,
         title: _nameAs('pdf'),
-        language: Localizations.localeOf(context).toLanguageTag(),
+        language: language,
+        fontFolders: kIsWeb ? null : [?own, ...fontFolders()],
       );
     } finally {
       if (mounted) setState(() => _makingPdf = false);
@@ -2795,7 +2818,10 @@ class _ViewerPageState extends State<ViewerPage>
           onProfile: () => _profileHere(_editing!),
           properties: SolidEditingPanel(
             editing: _solidEditing!,
-            otherwise: PropertiesPanel(controller: c),
+            otherwise: PropertiesPanel(
+              controller: c,
+              fonts: _shared.systemFonts,
+            ),
           ),
         ),
       ),
@@ -2850,6 +2876,11 @@ class _ViewerPageState extends State<ViewerPage>
           builder: (_) => AssemblyPanel(model: assembly),
         ),
       DockPanel(
+        id: 'devtools',
+        title: _l.devTools,
+        builder: (_) => DevToolsPanel(tab: tab),
+      ),
+      DockPanel(
         id: 'command',
         title: _l.commandLinePanel,
         builder: (_) => CommandLine(
@@ -2861,6 +2892,82 @@ class _ViewerPageState extends State<ViewerPage>
       ),
     ];
   }
+
+  /// F12, wherever the focus is.
+  bool _devToolsKey(KeyEvent e) {
+    if (e is! KeyDownEvent ||
+        e.logicalKey != LogicalKeyboardKey.f12 ||
+        !isFront ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return false;
+    }
+    _toggleDevTools();
+    return true;
+  }
+
+  void _toggleDevTools() {
+    final tab = _tab;
+    final docked = tab?.controller != null && !_compact;
+    final shown = docked
+        ? _dock.isShown('devtools', {for (final p in _panelsOf(tab!)) p.id})
+        : _dock.isOpen('devtools');
+    shown ? _dock.close('devtools') : _dock.show('devtools');
+  }
+
+  /// The developer tools where there are no docks for them: beside the start
+  /// page or a PDF, or below anything on a small screen.
+  Widget _withDevTools(Widget page, {required bool docked}) =>
+      ListenableBuilder(
+        listenable: _dock,
+        child: page,
+        builder: (context, page) {
+          final open = !docked && _dock.isOpen('devtools');
+          final theme = Theme.of(context);
+          return Flex(
+            direction: _compact ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(key: const ValueKey('beside'), child: page!),
+              if (open)
+                SizedBox(
+                  width: _compact ? null : 320,
+                  height: _compact
+                      ? MediaQuery.sizeOf(context).height * 0.45
+                      : null,
+                  child: Material(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 8,
+                                ),
+                                child: Text(
+                                  _l.devTools,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: _l.close,
+                              icon: const Icon(Icons.close),
+                              onPressed: () => _dock.close('devtools'),
+                            ),
+                          ],
+                        ),
+                        Expanded(child: DevToolsPanel(tab: _tab)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
 
   /// F2: room for more of the history, or as little as at first again.
   void _toggleHistory() {
@@ -2990,10 +3097,13 @@ class _ViewerPageState extends State<ViewerPage>
         ..reading = true
         ..error = null;
     });
+    final clock = Stopwatch()..start();
+    final log = DevTools.instance;
     final Uint8List bytes;
     try {
       bytes = await tab.read!();
-    } catch (e) {
+    } catch (e, stack) {
+      log.addError(e, stack, 'reading $name');
       if (tab.fromLastRun && e is! PathNotFoundException) {
         // Showing it again tries again, now or on the next launch.
         if (!mounted || !_tabs.contains(tab)) return;
@@ -3047,6 +3157,7 @@ class _ViewerPageState extends State<ViewerPage>
             .where((d) => d.level == CadDiagnosticLevel.error)
             .length;
         tab.fill(_controllerFor(drawing));
+        unawaited(_shared.systemFonts.prepare(outlineFontsOf(drawing)));
         _shared.files.add(tab.file);
         _openAsSaved(tab);
         unawaited(_startLinks(tab));
@@ -3063,10 +3174,15 @@ class _ViewerPageState extends State<ViewerPage>
         );
       }
       return;
-    } catch (e) {
+    } catch (e, stack) {
+      log.addError(e, stack, 'opening $name');
       if (mounted) _notOpened(tab, _l.couldNotRead(name, '$e'));
       return;
     }
+    log.add(
+      'Opened $name, ${(bytes.length / 1024).ceil()} KB, '
+      'in ${clock.elapsedMilliseconds} ms',
+    );
     tab
       ..read = null
       ..reading = false
@@ -3664,16 +3780,21 @@ class _ViewerPageState extends State<ViewerPage>
     return failed;
   }
 
-  /// Lets the user pick SHX fonts, for this drawing and later ones.
+  /// Lets the user pick fonts, for this drawing and later ones.
   Future<void> _addFonts() async {
     final List<XFile> picked;
     try {
       picked = await openFiles(
-        acceptedTypeGroups: const [
+        acceptedTypeGroups: [
           XTypeGroup(
-            label: 'SHX',
-            extensions: ['shx', 'SHX'],
-            uniformTypeIdentifiers: ['public.data'],
+            label: 'SHX, TTF, OTF',
+            extensions: [
+              for (final e in ['shx', 'ttf', 'otf', 'ttc']) ...[
+                e,
+                e.toUpperCase(),
+              ],
+            ],
+            uniformTypeIdentifiers: const ['public.data'],
           ),
         ],
       );
@@ -3695,6 +3816,16 @@ class _ViewerPageState extends State<ViewerPage>
     if (!mounted) return;
     for (final t in _tabs.tabs) {
       t.controller?.addFonts(find);
+    }
+    if (count > 0) {
+      unawaited(
+        _shared.systemFonts.reload().then(
+          (_) => _shared.systemFonts.prepare({
+            for (final t in _tabs.tabs)
+              if (t.controller case final c?) ...outlineFontsOf(c.drawing),
+          }),
+        ),
+      );
     }
     notify(
       context,
@@ -4205,7 +4336,10 @@ class _ViewerPageState extends State<ViewerPage>
               end: _wideActions(c),
             ),
           ),
-        Expanded(key: const ValueKey('page'), child: body),
+        Expanded(
+          key: const ValueKey('page'),
+          child: _withDevTools(body, docked: c != null && !compact),
+        ),
       ],
     );
 
@@ -4415,6 +4549,7 @@ class _ViewerPageState extends State<ViewerPage>
     onAgents: AgentAccess.isSupported
         ? () => showAgentDialog(context, _shared.agents)
         : null,
+    onDevTools: _toggleDevTools,
     language: widget.language,
   );
 
@@ -4689,6 +4824,7 @@ class _ViewerPageState extends State<ViewerPage>
         enabled: _controller?.space is CadLayoutSpace,
       ),
       'BLOCKS': _frontAction('blocks'),
+      'DEVTOOLS': _frontAction('devtools'),
       'XREF': _frontAction('links', enabled: keepsParts(c.drawing)),
       'XATTACH': ToolAction(
         _attachLinks,
@@ -4893,12 +5029,13 @@ class _FileMenu extends StatelessWidget {
     this.onPrint,
     this.onFind,
     this.onAgents,
+    required this.onDevTools,
     this.language,
   });
 
   /// Shows its name, as the first tab of a ribbon does.
   final bool named;
-  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
+  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts, onDevTools;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
 
   /// Null where agents can't connect.
@@ -5025,6 +5162,12 @@ class _FileMenu extends StatelessWidget {
             onPressed: onAgents,
             child: Text(l.agents),
           ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.speed, size: 18),
+          shortcut: const SingleActivator(LogicalKeyboardKey.f12),
+          onPressed: onDevTools,
+          child: Text(l.devTools),
+        ),
         const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],

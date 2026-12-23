@@ -935,6 +935,12 @@ class _DxfWriter {
           // What such text is shown in.
           ..str(3, s?.font ?? 'arial.ttf')
           ..str(4, s?.bigFont ?? '');
+        if (s != null && s.typeface.isNotEmpty) {
+          o
+            ..raw(1001, 'ACAD')
+            ..str(1000, s.typeface)
+            ..i(1071, (s.bold ? 0x2000000 : 0) | (s.italic ? 0x1000000 : 0));
+        }
       }
     });
 

@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'cad_diagnostics.dart';
 import 'cad_ghost.dart';
 import 'cad_highlight.dart';
 import 'cad_lens.dart';
@@ -177,10 +178,13 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene get scene {
     if (_scene case final s?) return s;
     _list = drawing.displayList;
-    return _scene = _keeper.of(
-      drawing.drawing,
-      hidden: drawing.hiddenObjects,
-      through: _through,
+    return _scene = CadDiagnostics.time<CadScene>(
+      '3D scene',
+      () => _keeper.of(
+        drawing.drawing,
+        hidden: drawing.hiddenObjects,
+        through: _through,
+      ),
     );
   }
 
@@ -1359,6 +1363,7 @@ class _CadSceneViewState extends State<CadSceneView>
       ..addListener(_changed)
       .._picker = _pick
       .._entityPicker = _entityAt;
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
     openSceneGpu().then((open) {
       if (mounted && open != null) setState(() => _gpu = open());
     });
@@ -1386,12 +1391,19 @@ class _CadSceneViewState extends State<CadSceneView>
       ..removeListener(_changed)
       .._picker = null
       .._entityPicker = null;
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _settle?.cancel();
     _ticker.dispose();
     _image?.dispose();
     _gpu?.dispose();
     _dropTexts();
     super.dispose();
+  }
+
+  /// A font was added that text may have been waiting for.
+  void _fontsChanged() {
+    CadPictureRecorder.clearLayoutCache();
+    if (mounted) setState(() {});
   }
 
   void _dropTexts() {
@@ -1466,6 +1478,7 @@ class _CadSceneViewState extends State<CadSceneView>
       _c._standIn?.place,
       _d.background,
       _d.selectionVersion,
+      CadPictureRecorder.fontsVersion,
       ...layers,
     ];
     if (listEquals(now, _lookedAt)) return;
@@ -1586,25 +1599,30 @@ class _CadSceneViewState extends State<CadSceneView>
         standIn: standIn,
       );
       try {
-        image = _gpu!.draw(
-          of(
-            shot.scene,
-            visible: _visible,
-            selected: _selected,
-            tints: tints,
-            marks: _marksOf(shot),
-            standIn: switch (shot.standIn) {
-              null => null,
-              final s => of(
-                s,
-                visible: _standInVisible(s),
-                tints: tints == null ? null : _tintItems(s),
-              ),
-            },
+        image = CadDiagnostics.time(
+          '3D picture, graphics card',
+          () => _gpu!.draw(
+            of(
+              shot.scene,
+              visible: _visible,
+              selected: _selected,
+              tints: tints,
+              marks: _marksOf(shot),
+              standIn: switch (shot.standIn) {
+                null => null,
+                final s => of(
+                  s,
+                  visible: _standInVisible(s),
+                  tints: tints == null ? null : _tintItems(s),
+                ),
+              },
+            ),
           ),
         );
+        CadDiagnostics.sceneOnGpu = true;
       } catch (e) {
         debugPrint('3D view: the graphics card gave up ($e)');
+        CadDiagnostics.noGpu = 'it gave up: $e';
         _gpu = null;
         _draw();
         return;
@@ -1695,19 +1713,23 @@ class _CadSceneViewState extends State<CadSceneView>
     final h = math.max(1, (_size.height * ratio).round());
     final clock = Stopwatch()..start();
     final plain = _plain();
-    final picture = plain.renderer.render(
-      _c._view(shot.camera, fine),
-      w * k,
-      h * k,
-      style: shot.style,
-      eye: shot.eye == null ? null : shot.eye! * fine,
-      colors: _colors,
-      visible: plain.visible,
-      selected: plain.selected,
-      tints: plain.tints,
-      marks: _marksOf(shot),
-      lineWidth: math.max(1, fine.round()),
-      mostOfScans: _moving ? _scanShare : 4000000,
+    CadDiagnostics.sceneOnGpu = false;
+    final picture = CadDiagnostics.time(
+      '3D picture, processor',
+      () => plain.renderer.render(
+        _c._view(shot.camera, fine),
+        w * k,
+        h * k,
+        style: shot.style,
+        eye: shot.eye == null ? null : shot.eye! * fine,
+        colors: _colors,
+        visible: plain.visible,
+        selected: plain.selected,
+        tints: plain.tints,
+        marks: _marksOf(shot),
+        lineWidth: math.max(1, fine.round()),
+        mostOfScans: _moving ? _scanShare : 4000000,
+      ),
     );
     if (_moving) {
       final ms = clock.elapsedMicroseconds / 1000;

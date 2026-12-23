@@ -240,7 +240,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveAsDgn => 'DGN으로 저장…';
 
   @override
-  String get addShxFonts => 'SHX 글꼴 추가…';
+  String get addShxFonts => '글꼴 추가…';
 
   @override
   String shxFontsAdded(int count) {
@@ -251,13 +251,13 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'SHX 글꼴 $countString개를 추가했습니다',
+      other: '글꼴 $countString개를 추가했습니다',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '선택한 파일 중 SHX 글꼴이 없습니다';
+  String get noShxFonts => '선택한 파일 중 글꼴이 없습니다';
 
   @override
   String get language => '언어';
@@ -607,9 +607,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get propPosition => '위치';
-
-  @override
-  String get propStyle => '스타일';
 
   @override
   String get propName => '이름';
@@ -1075,6 +1072,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get viewportLeave => '시트로 돌아가기';
+
+  @override
+  String get textStyles => '문자 스타일';
+
+  @override
+  String get textStyle => '문자 스타일';
+
+  @override
+  String get textStyleEdit => '문자 스타일 편집';
+
+  @override
+  String get propFont => '글꼴';
+
+  @override
+  String get fontDefault => '기본 글꼴';
+
+  @override
+  String get fontsOfComputer => '이 컴퓨터의 글꼴 사용…';
+
+  @override
+  String get fontBold => '굵게';
+
+  @override
+  String get fontItalic => '기울임꼴';
+
+  @override
+  String get textFixedHeight => '고정 높이(0: 묻기)';
+
+  @override
+  String get textWidthFactor => '폭 비율';
+
+  @override
+  String get textSlant => '기울기(°)';
 
   @override
   String get dimStyles => '치수 스타일';
@@ -2591,6 +2621,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get threadRemove => '나사산 제거';
+
+  @override
+  String get devTools => '개발자 도구';
 
   @override
   String sheetBody(int number) {

@@ -1035,6 +1035,43 @@ void main() {
       expect(d.layers['Other']!.opacity, CadOpacity.opaque);
     });
 
+    test('typeface of a text style', () {
+      const face = [71, 0x22, 0, 0, 3]; // bold and italic
+      List<int> data(String name, DwgVersion version) => version.isR2007Plus
+          ? [
+              0,
+              ...[name.length, 0],
+              for (final c in name.codeUnits) ...[c, 0],
+            ]
+          : [0, name.length, 0, 30, ...name.codeUnits];
+      for (final v in [DwgVersion.r2000, DwgVersion.r2018]) {
+        final b = DwgBuild(v)..standardTables();
+        b
+          ..style(
+            0x60,
+            'A',
+            font: 'a.ttf',
+            eed: [...data('Corbel', v), ...face],
+          )
+          ..style(
+            0x61,
+            'B',
+            font: 'b.shx',
+            eed: [...data('Corbel', v), ...face],
+          )
+          ..style(0x62, 'C', font: 'c.ttf', eed: data('Corbel', v))
+          ..style(0x63, 'D', font: 'd.ttf', eed: [...data('', v), ...face])
+          ..style(0x64, 'E', font: 'e.ttf', eed: [0, 200]);
+        final styles = build(b).textStyles;
+        final a = styles['A']!;
+        expect((a.typeface, a.bold, a.italic), ('Corbel', true, true));
+        for (final n in ['B', 'C', 'D', 'E']) {
+          final s = styles[n]!;
+          expect((s.typeface, s.bold, s.italic), ('', false, false));
+        }
+      }
+    });
+
     test('colour methods', () {
       expect(colorFrom(5, 0xC0000000), CadColor.byLayer);
       expect(colorFrom(5, 0xC1000000), CadColor.byBlock);

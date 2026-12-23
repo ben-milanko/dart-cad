@@ -23,6 +23,7 @@ export 'src/pick.dart';
 export 'src/purge.dart';
 export 'src/region.dart';
 export 'src/tangent_circle.dart';
+export 'src/text_style.dart';
 export 'src/viewport.dart';
 export 'src/viewport_points.dart';
 export 'src/viewport_snaps.dart';
