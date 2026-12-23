@@ -87,13 +87,15 @@ class DockFloat extends DockTarget {
 class DockLayout extends ChangeNotifier {
   /// [defaults] lists for each side its groups, each a list of panel ids.
   /// Without [preferences] nothing is saved. [json] is a layout from
-  /// [toJson] to start with instead of the saved one.
+  /// [toJson] to start with instead of the saved one, and [onSave] gets each
+  /// that is saved.
   DockLayout({
     required this.defaults,
     this.closedAtFirst = const {},
     this.preferences,
     this.key = 'dock',
     Object? json,
+    this.onSave,
   }) {
     _restore(json ?? preferences?.getJson(key));
   }
@@ -103,6 +105,8 @@ class DockLayout extends ChangeNotifier {
   /// Those of [defaults] that are closed until they are asked for.
   final Set<String> closedAtFirst;
   final Preferences? preferences;
+
+  final void Function(Map<String, Object?> json)? onSave;
 
   /// Where in [preferences] it is saved.
   final String key;
@@ -146,7 +150,11 @@ class DockLayout extends ChangeNotifier {
   /// Shows a change that is still going on, such as a drag.
   void changing() => notifyListeners();
 
-  void _saveQuietly() => preferences?.setJson(key, toJson());
+  void _saveQuietly() {
+    final json = toJson();
+    preferences?.setJson(key, json);
+    onSave?.call(json);
+  }
 
   // Finding panels.
 
@@ -278,7 +286,7 @@ class DockLayout extends ChangeNotifier {
 
   // Saving.
 
-  Object toJson() {
+  Map<String, Object?> toJson() {
     Map<String, Object?> group(DockGroup g) => {
       'panels': g.panels,
       'active': ?g.active,

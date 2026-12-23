@@ -335,6 +335,26 @@ void main() {
     expect([for (final p in session.paths) baseName(p)], titles(t));
   });
 
+  testWidgets('a window has its own panels again', (t) async {
+    setWindow(t, const Size(1400, 900));
+    final session = SessionWindow.memory([dxf('one.dxf', 1)])
+      ..layout = {
+        'closed': ['properties', 'layers'],
+      };
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), session: session),
+    );
+    await waitFor(t, find.byType(CadView));
+    expect(find.text('No selection'), findsNothing);
+    t.widget<Ribbon>(find.byType(Ribbon)).actions()['_panel']!.run();
+    await settle(t);
+    expect(find.text('No selection'), findsOneWidget);
+    expect(
+      session.layout!['closed'],
+      isNot(anyOf(contains('properties'), contains('layers'))),
+    );
+  });
+
   testWidgets('opens the last files again, each when it is shown', (t) async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
