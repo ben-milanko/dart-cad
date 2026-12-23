@@ -491,7 +491,7 @@ class _Panel extends StatelessWidget {
           SheetHistoryList(
             m,
             details: (step) => switch (step.shape) {
-              _ when m.wholeGroup => _named(step, number, row),
+              _ when m.wholeGroup => _group(l, step, number, field, row),
               BaseShape() => [_sketchButton(l)],
               FlangeShape(:final flange) => [
                 ..._flange(context, flange, corners, field, row),
@@ -586,6 +586,101 @@ class _Panel extends StatelessWidget {
         }),
       ),
   ];
+
+  /// The sizes that everything in the selected group has in common, to change
+  /// all of them at once, and those that came with [step] to read.
+  List<Widget> _group(
+    AppLocalizations l,
+    SheetStep step,
+    NumberFormat format,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    Widget Function(String, Widget) row,
+  ) {
+    final given = _named(step, format, row);
+    final shapes = [for (final s in m.history.run(step.id)) s.shape];
+    final fields = <Widget>[];
+    void number<T>(
+      String label,
+      Iterable<T> all,
+      double Function(T) value,
+      SheetShape Function(SheetShape, double) apply,
+    ) {
+      final v = value(all.first);
+      if (all.any((a) => (value(a) - v).abs() > 1e-6 * (1 + v.abs()))) return;
+      fields.add(
+        field(
+          label,
+          v,
+          (v) => m.updateGroup((s) => apply(s, v)),
+          key: 'group ${step.id}',
+        ),
+      );
+    }
+
+    if (shapes.every((s) => s is FlangeShape)) {
+      final flanges = [for (final s in shapes.cast<FlangeShape>()) s.flange];
+      if (flanges.any((f) => f.jog != null || f.line != null)) return given;
+      SheetShape Function(SheetShape, double) flange(
+        SheetFlange Function(SheetFlange, double) apply,
+      ) =>
+          (s, v) => FlangeShape(apply((s as FlangeShape).flange, v));
+      if (flanges.every((f) => f.measure == flanges.first.measure)) {
+        number(
+          l.propLength,
+          flanges,
+          (f) => f.length,
+          flange((f, v) => f.withLength(v)),
+        );
+      }
+      number(
+        l.propAngle,
+        flanges,
+        (f) => f.angle * 180 / math.pi,
+        flange((f, v) => f.copyWith(angle: v * math.pi / 180)),
+      );
+      number(
+        l.propRadius,
+        flanges,
+        (f) => f.radius ?? m.part.radius,
+        flange((f, v) => f.copyWith(radius: v)),
+      );
+      // They have the same names as those that can be changed.
+      return fields.isEmpty ? given : fields;
+    } else if (shapes.every((s) => s is HoleShape)) {
+      final sizes = [
+        for (final s in shapes.cast<HoleShape>()) HoleSize.of(s.outline),
+      ];
+      SheetShape hole(SheetShape s, {double? width, double? height}) {
+        final outline = (s as HoleShape).outline;
+        return HoleShape(
+          HoleSize.of(outline).apply(outline, width: width, height: height),
+        );
+      }
+
+      if (sizes.every((s) => s.round)) {
+        number(
+          l.propDiameter,
+          sizes,
+          (s) => s.width,
+          (s, v) => hole(s, width: v),
+        );
+      } else if (sizes.every((s) => s.resizable && !s.round)) {
+        number(
+          l.sheetWidth,
+          sizes,
+          (s) => s.width,
+          (s, v) => hole(s, width: v),
+        );
+        number(
+          l.propHeight,
+          sizes,
+          (s) => s.height,
+          (s, v) => hole(s, height: v),
+        );
+      }
+    }
+    return [...fields, ...given];
+  }
 
   Widget _sketchButton(AppLocalizations l) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
