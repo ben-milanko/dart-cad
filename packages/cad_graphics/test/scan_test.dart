@@ -125,6 +125,29 @@ void main() {
     });
   }
 
+  test('colours of a comparison show just behind a face', () {
+    for (final faces in [false, true]) {
+      final scan = wall(z: -0.4, color: 0x0000FF, faces: faces);
+      const face = CadFace(
+        props,
+        corners: [
+          CadVec3.zero,
+          CadVec3(100, 0),
+          CadVec3(100, 100),
+          CadVec3(0, 100),
+        ],
+      );
+      final scene = CadScene.of(drawingOf(scan, more: const [face]));
+      int seen() =>
+          pixel(CadSceneRenderer(scene).render(down, 200, 200), 100, 100);
+      expect(seen(), isNot(0xFFFF0000));
+      scan.shades = Uint32List(scan.pointCount)
+        ..fillRange(0, scan.pointCount, 0xFF0000);
+      expect(seen() & 0xFFFF00, 0);
+      expect(seen() & 0xFF, greaterThan(100)); // red as bytes
+    }
+  });
+
   test('steep and in perspective, a surface is picked where it is', () {
     final scene = CadScene.of(drawingOf(wall(faces: true, side: 5)));
     // Turned about X by 60 degrees.

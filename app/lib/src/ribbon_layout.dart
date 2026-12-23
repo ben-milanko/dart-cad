@@ -225,6 +225,8 @@ final List<RibbonTab> ribbonTabs = [
       _large('SCANATTACH'),
       _large('SCANALIGN'),
       _large('SCANSLICE'),
+      _large('SCANFIT'),
+      _large('SCANCOMPARE'),
     ]),
     RibbonGroup('3d.navigate', (l) => l.ribbonNavigate, [
       _large('3DORBIT'),

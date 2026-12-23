@@ -63,6 +63,7 @@ import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'ribbon.dart';
 import 'safe_save.dart';
+import 'scan_legend.dart';
 import 'scan_open.dart';
 import 'scene_pane.dart';
 import 'sheet_context_menu.dart';
@@ -3525,6 +3526,21 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                             ),
                                                       ),
                                                     ],
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                  left: 12,
+                                                  right: 12,
+                                                  bottom:
+                                                      _editing == null &&
+                                                          _solidEditing == null
+                                                      ? 12
+                                                      : 64,
+                                                  child: Center(
+                                                    child: ScanLegend(
+                                                      controller: c,
+                                                      onClosed: _focusCanvas,
+                                                    ),
                                                   ),
                                                 ),
                                                 if (_sketching
