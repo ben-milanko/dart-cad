@@ -30,7 +30,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 i V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 i V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Ostatnie';
@@ -156,7 +156,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'To nie jest plik DWG, DXF, DGN ani PDF';
+  String get notADrawing => 'To nie jest plik DWG, DXF, DGN, STEP ani PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -169,7 +169,8 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Upuść plik DWG, DXF, DGN lub PDF, aby go otworzyć';
+  String get dropToOpen =>
+      'Upuść plik DWG, DXF, DGN, STEP lub PDF, aby go otworzyć';
 
   @override
   String get info => 'Info';
@@ -917,6 +918,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Koniec gięcia';
+
+  @override
+  String get sheetMeasureInside => 'Powierzchnie wewnętrzne';
+
+  @override
+  String get sheetBendOffset => 'Przesunięcie';
+
+  @override
+  String get sheetEdgeOptions => 'Opcje krawędzi';
+
+  @override
+  String get sheetAddEdge => 'Zegnij kolejną krawędź';
 
   @override
   String sheetHole(int number) {
@@ -2511,4 +2524,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'Prostopadle na górze';
+
+  @override
+  String get stepAdd => 'Dodaj plik STEP';
+
+  @override
+  String get stepFileType => 'Pliki STEP';
 }

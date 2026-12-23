@@ -163,6 +163,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('PDFIMPORT'),
       _large('PHOTOTRACE'),
       _large('PAPERTRACE'),
+      _large('STEPIMPORT'),
       _large('SCANATTACH'),
       _large('_fonts'),
     ]),
@@ -247,7 +248,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('SMJOG'),
       _large('SMBEND'),
       _large('SMSTIFFENER'),
-      _large('SMCORNERS'),
+      ..._small('SMADDEDGE SMCORNERS'),
     ]),
     RibbonGroup('sheet.cutouts', (l) => l.ribbonCutouts, [
       _large('SMHOLE'),

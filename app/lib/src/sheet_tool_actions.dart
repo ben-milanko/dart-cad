@@ -38,6 +38,8 @@ extension SheetToolActions on SheetMetalModel {
         addHem(e.path, e.edge, along: e);
       case SheetTool.jog:
         addJog(e.path, e.edge);
+      case SheetTool.addEdge:
+        bendAlso(e);
       case SheetTool.bend:
         addBend(e.path, e.edge);
       default:

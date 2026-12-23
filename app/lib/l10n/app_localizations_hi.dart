@@ -30,7 +30,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 और V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 और V8, STEP, PDF';
 
   @override
   String get recentFiles => 'हाल की';
@@ -153,7 +153,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF, DGN या PDF फ़ाइल नहीं है';
+  String get notADrawing => 'DWG, DXF, DGN, STEP या PDF फ़ाइल नहीं है';
 
   @override
   String couldNotRead(String name, String error) {
@@ -166,7 +166,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'खोलने के लिए DWG, DXF, DGN या PDF फ़ाइल छोड़ें';
+  String get dropToOpen =>
+      'खोलने के लिए DWG, DXF, DGN, STEP या PDF फ़ाइल छोड़ें';
 
   @override
   String get info => 'जानकारी';
@@ -909,6 +910,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'मोड़ का अंत';
+
+  @override
+  String get sheetMeasureInside => 'भीतरी सतहें';
+
+  @override
+  String get sheetBendOffset => 'ऑफ़सेट';
+
+  @override
+  String get sheetEdgeOptions => 'किनारे के विकल्प';
+
+  @override
+  String get sheetAddEdge => 'एक और किनारा मोड़ें';
 
   @override
   String sheetHole(int number) {
@@ -2483,4 +2496,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'ऊपर लंबवत';
+
+  @override
+  String get stepAdd => 'STEP फ़ाइल जोड़ें';
+
+  @override
+  String get stepFileType => 'STEP फ़ाइलें';
 }

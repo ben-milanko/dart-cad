@@ -30,7 +30,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 e V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 e V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Recenti';
@@ -152,7 +152,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Non è un file DWG, DXF, DGN o PDF';
+  String get notADrawing => 'Non è un file DWG, DXF, DGN, STEP o PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +165,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Trascina un file DWG, DXF, DGN o PDF per aprirlo';
+  String get dropToOpen =>
+      'Trascina un file DWG, DXF, DGN, STEP o PDF per aprirlo';
 
   @override
   String get info => 'Info';
@@ -907,6 +908,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Fine della piega';
+
+  @override
+  String get sheetMeasureInside => 'Facce interne';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Opzioni del bordo';
+
+  @override
+  String get sheetAddEdge => 'Piega un altro bordo';
 
   @override
   String sheetHole(int number) {
@@ -2492,4 +2505,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'Perpendicolare in alto';
+
+  @override
+  String get stepAdd => 'Aggiungi un file STEP';
+
+  @override
+  String get stepFileType => 'File STEP';
 }
