@@ -497,5 +497,12 @@
   "sheetBend": "รอยพับ {number}",
   "sheetFromEdge": "ระยะจากขอบ",
   "partFinishTip": "ใส่ชิ้นงานลงในแบบแล้วกลับไป",
-  "partSaveFile": "บันทึกเป็นไฟล์ชิ้นงาน…"
+  "partSaveFile": "บันทึกเป็นไฟล์ชิ้นงาน…",
+  "history3d": "ชิ้นงานและประวัติ",
+  "historyFilterHint": "กรองชิ้นงานและขั้นตอน",
+  "historyNone": "แบบนี้ไม่มีชิ้นงาน 3 มิติ",
+  "historyNoMatch": "ไม่มีชิ้นงานหรือขั้นตอนที่ตรงกัน",
+  "historyEditPart": "แก้ไขชิ้นงาน",
+  "historyHide": "ซ่อน",
+  "historyShow": "แสดง"
 }

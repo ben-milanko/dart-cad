@@ -20,6 +20,26 @@ import 'workshop_drawing.dart';
 /// Extension of a saved set of solids.
 const solidsExtension = 'dcsolid';
 
+/// What a solid of [kind] is called.
+String solidKindName(BuildContext context, SolidKind kind) =>
+    _kindName(context, kind);
+
+/// What [size] is called.
+String solidSizeName(BuildContext context, SolidSize size) {
+  final l = appL10n(context);
+  return switch (size) {
+    SolidSize.length => l.propLength,
+    SolidSize.width => l.sheetWidth,
+    SolidSize.height => l.propHeight,
+    SolidSize.radius => l.propRadius,
+    SolidSize.topRadius => l.solidTopRadius,
+    SolidSize.tube => l.solidTubeRadius,
+    SolidSize.angle => l.propAngle,
+    SolidSize.distance => cadL10n(context).keywordDistance,
+    SolidSize.taper => cadL10n(context).keywordTaper,
+  };
+}
+
 String _kindName(BuildContext context, SolidKind kind) {
   final l = appL10n(context);
   return switch (kind) {
@@ -697,17 +717,7 @@ class _Panel extends StatelessWidget {
       for (final size in SolidSize.values)
         if (s.sizes[size] case final v?)
           field(
-            switch (size) {
-              SolidSize.length => l.propLength,
-              SolidSize.width => l.sheetWidth,
-              SolidSize.height => l.propHeight,
-              SolidSize.radius => l.propRadius,
-              SolidSize.topRadius => l.solidTopRadius,
-              SolidSize.tube => l.solidTubeRadius,
-              SolidSize.angle => l.propAngle,
-              SolidSize.distance => cadL10n(context).keywordDistance,
-              SolidSize.taper => cadL10n(context).keywordTaper,
-            },
+            solidSizeName(context, size),
             size.isAngle ? v / degree : v,
             (v) => s.copyWith(
               sizes: {...s.sizes, size: size.isAngle ? v * degree : v},

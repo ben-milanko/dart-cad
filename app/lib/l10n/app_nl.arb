@@ -497,5 +497,12 @@
   "sheetBend": "Buiging {number}",
   "sheetFromEdge": "Afstand tot de rand",
   "partFinishTip": "Onderdeel in de tekening zetten en teruggaan",
-  "partSaveFile": "Opslaan in een onderdeelbestand…"
+  "partSaveFile": "Opslaan in een onderdeelbestand…",
+  "history3d": "Onderdelen en geschiedenis",
+  "historyFilterHint": "Onderdelen en stappen filteren",
+  "historyNone": "Deze tekening heeft geen 3D-onderdelen.",
+  "historyNoMatch": "Geen onderdeel of stap komt overeen.",
+  "historyEditPart": "Onderdeel bewerken",
+  "historyHide": "Verbergen",
+  "historyShow": "Tonen"
 }

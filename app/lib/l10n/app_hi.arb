@@ -497,5 +497,12 @@
   "sheetBend": "मोड़ {number}",
   "sheetFromEdge": "किनारे से दूरी",
   "partFinishTip": "पुर्ज़े को ड्रॉइंग में रखें और वापस जाएँ",
-  "partSaveFile": "पुर्ज़ा फ़ाइल में सहेजें…"
+  "partSaveFile": "पुर्ज़ा फ़ाइल में सहेजें…",
+  "history3d": "पुर्ज़े और इतिहास",
+  "historyFilterHint": "पुर्ज़े और चरण फ़िल्टर करें",
+  "historyNone": "इस ड्रॉइंग में कोई 3D पुर्ज़ा नहीं है।",
+  "historyNoMatch": "कोई पुर्ज़ा या चरण मेल नहीं खाता।",
+  "historyEditPart": "पुर्ज़ा संपादित करें",
+  "historyHide": "छिपाएँ",
+  "historyShow": "दिखाएँ"
 }

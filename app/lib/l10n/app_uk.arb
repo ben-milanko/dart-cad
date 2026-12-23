@@ -497,5 +497,12 @@
   "sheetBend": "Згин {number}",
   "sheetFromEdge": "Відстань від ребра",
   "partFinishTip": "Помістити деталь у креслення та повернутися",
-  "partSaveFile": "Зберегти у файл деталі…"
+  "partSaveFile": "Зберегти у файл деталі…",
+  "history3d": "Деталі та історія",
+  "historyFilterHint": "Фільтр деталей і кроків",
+  "historyNone": "У цьому кресленні немає 3D-деталей.",
+  "historyNoMatch": "Немає відповідних деталей чи кроків.",
+  "historyEditPart": "Редагувати деталь",
+  "historyHide": "Сховати",
+  "historyShow": "Показати"
 }

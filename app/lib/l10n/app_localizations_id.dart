@@ -1792,4 +1792,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Simpan ke file komponen…';
+
+  @override
+  String get history3d => 'Komponen dan riwayat';
+
+  @override
+  String get historyFilterHint => 'Filter komponen dan langkah';
+
+  @override
+  String get historyNone => 'Gambar ini tidak memiliki komponen 3D.';
+
+  @override
+  String get historyNoMatch => 'Tidak ada komponen atau langkah yang cocok.';
+
+  @override
+  String get historyEditPart => 'Edit komponen';
+
+  @override
+  String get historyHide => 'Sembunyikan';
+
+  @override
+  String get historyShow => 'Tampilkan';
 }

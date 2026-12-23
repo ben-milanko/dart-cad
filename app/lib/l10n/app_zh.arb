@@ -497,5 +497,12 @@
   "sheetBend": "折弯 {number}",
   "sheetFromEdge": "到边的距离",
   "partFinishTip": "将零件放入图纸并返回",
-  "partSaveFile": "保存为零件文件…"
+  "partSaveFile": "保存为零件文件…",
+  "history3d": "零件与历史",
+  "historyFilterHint": "筛选零件和步骤",
+  "historyNone": "此图纸没有三维零件。",
+  "historyNoMatch": "没有匹配的零件或步骤。",
+  "historyEditPart": "编辑零件",
+  "historyHide": "隐藏",
+  "historyShow": "显示"
 }

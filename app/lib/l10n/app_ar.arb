@@ -497,5 +497,12 @@
   "sheetBend": "ثنية {number}",
   "sheetFromEdge": "المسافة من الحافة",
   "partFinishTip": "وضع القطعة في الرسم والرجوع",
-  "partSaveFile": "حفظ في ملف قطعة…"
+  "partSaveFile": "حفظ في ملف قطعة…",
+  "history3d": "القطع والسجل",
+  "historyFilterHint": "تصفية القطع والخطوات",
+  "historyNone": "لا يحتوي هذا الرسم على قطع ثلاثية الأبعاد.",
+  "historyNoMatch": "لا توجد قطعة أو خطوة مطابقة.",
+  "historyEditPart": "تعديل القطعة",
+  "historyHide": "إخفاء",
+  "historyShow": "إظهار"
 }

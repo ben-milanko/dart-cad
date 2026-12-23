@@ -1781,4 +1781,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Lưu vào tệp chi tiết…';
+
+  @override
+  String get history3d => 'Chi tiết và lịch sử';
+
+  @override
+  String get historyFilterHint => 'Lọc chi tiết và bước';
+
+  @override
+  String get historyNone => 'Bản vẽ này không có chi tiết 3D.';
+
+  @override
+  String get historyNoMatch => 'Không có chi tiết hoặc bước nào khớp.';
+
+  @override
+  String get historyEditPart => 'Sửa chi tiết';
+
+  @override
+  String get historyHide => 'Ẩn';
+
+  @override
+  String get historyShow => 'Hiện';
 }

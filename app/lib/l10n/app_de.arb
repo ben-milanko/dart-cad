@@ -497,5 +497,12 @@
   "sheetBend": "Biegung {number}",
   "sheetFromEdge": "Abstand von der Kante",
   "partFinishTip": "Teil in die Zeichnung übernehmen und zurückgehen",
-  "partSaveFile": "In einer Teiledatei speichern…"
+  "partSaveFile": "In einer Teiledatei speichern…",
+  "history3d": "Teile und Verlauf",
+  "historyFilterHint": "Teile und Schritte filtern",
+  "historyNone": "Diese Zeichnung enthält keine 3D-Teile.",
+  "historyNoMatch": "Kein Teil oder Schritt passt.",
+  "historyEditPart": "Teil bearbeiten",
+  "historyHide": "Ausblenden",
+  "historyShow": "Einblenden"
 }

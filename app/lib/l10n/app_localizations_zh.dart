@@ -1754,6 +1754,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get partSaveFile => '保存为零件文件…';
+
+  @override
+  String get history3d => '零件与历史';
+
+  @override
+  String get historyFilterHint => '筛选零件和步骤';
+
+  @override
+  String get historyNone => '此图纸没有三维零件。';
+
+  @override
+  String get historyNoMatch => '没有匹配的零件或步骤。';
+
+  @override
+  String get historyEditPart => '编辑零件';
+
+  @override
+  String get historyHide => '隐藏';
+
+  @override
+  String get historyShow => '显示';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3502,4 +3523,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get partSaveFile => '儲存為零件檔案…';
+
+  @override
+  String get history3d => '零件與歷程';
+
+  @override
+  String get historyFilterHint => '篩選零件和步驟';
+
+  @override
+  String get historyNone => '此圖面沒有 3D 零件。';
+
+  @override
+  String get historyNoMatch => '沒有相符的零件或步驟。';
+
+  @override
+  String get historyEditPart => '編輯零件';
+
+  @override
+  String get historyHide => '隱藏';
+
+  @override
+  String get historyShow => '顯示';
 }

@@ -112,10 +112,10 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     final group = of > 1;
     final run = group ? m.history.run(step.id) : [step];
     final problem = run.map((s) => m.problems[s.id]).nonNulls.firstOrNull;
-    final sizes = group ? null : _sizes(l, step.shape);
+    final sizes = group ? null : SheetStepLook.sizes(l, m.units, step.shape);
     final shown = run.any((s) => m.contains(s) || s.shape is OtherShape);
     final open = _open.contains(step.group);
-    final name = _name(l, step, inside: inside);
+    final name = SheetStepLook.name(m, l, step, inside: inside);
     return ListTile(
       dense: true,
       visualDensity: const VisualDensity(vertical: -4),
@@ -131,7 +131,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       leading: problem == null
           ? Opacity(
               opacity: shown ? 1 : 0.4,
-              child: Icon(_icon(step.shape), size: 16),
+              child: Icon(SheetStepLook.icon(step.shape), size: 16),
             )
           : Icon(Icons.error_outline, size: 16, color: theme.colorScheme.error),
       title: Text(
@@ -261,9 +261,17 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       ),
     );
   }
+}
 
+/// How the steps of a part are shown, here and in the tree of the drawing.
+abstract final class SheetStepLook {
   /// What to call [step]; [inside] its group, not by the group's name.
-  String _name(AppLocalizations l, SheetStep step, {bool inside = false}) {
+  static String name(
+    SheetMetalModel m,
+    AppLocalizations l,
+    SheetStep step, {
+    bool inside = false,
+  }) {
     if (step.name.isNotEmpty && !inside) return step.name;
     final n = m.numberOf(step);
     return switch (step.shape) {
@@ -279,7 +287,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     };
   }
 
-  static IconData _icon(SheetShape shape) => switch (shape) {
+  static IconData icon(SheetShape shape) => switch (shape) {
     BaseShape() => Icons.crop_landscape,
     FlangeShape(flange: SheetFlange(jog: _?)) => Icons.stairs_outlined,
     FlangeShape() => Icons.turn_left,
@@ -291,10 +299,11 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     OtherShape() => Icons.extension_outlined,
   };
 
-  String? _sizes(AppLocalizations l, SheetShape shape) {
+  /// The sizes that tell it from others, or null.
+  static String? sizes(AppLocalizations l, CadUnits units, SheetShape shape) {
     final number = NumberFormat.decimalPatternDigits(
       locale: l.localeName,
-      decimalDigits: m.units == CadUnits.inches ? 4 : 2,
+      decimalDigits: units == CadUnits.inches ? 4 : 2,
     );
     final angle = NumberFormat('0.#', l.localeName);
     String size(HoleSize s) => s.round

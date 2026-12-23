@@ -497,5 +497,12 @@
   "sheetBend": "굽힘 {number}",
   "sheetFromEdge": "모서리로부터의 거리",
   "partFinishTip": "부품을 도면에 넣고 돌아가기",
-  "partSaveFile": "부품 파일로 저장…"
+  "partSaveFile": "부품 파일로 저장…",
+  "history3d": "부품 및 기록",
+  "historyFilterHint": "부품 및 단계 필터",
+  "historyNone": "이 도면에는 3D 부품이 없습니다.",
+  "historyNoMatch": "일치하는 부품이나 단계가 없습니다.",
+  "historyEditPart": "부품 편집",
+  "historyHide": "숨기기",
+  "historyShow": "표시"
 }

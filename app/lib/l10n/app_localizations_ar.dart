@@ -1829,4 +1829,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get partSaveFile => 'حفظ في ملف قطعة…';
+
+  @override
+  String get history3d => 'القطع والسجل';
+
+  @override
+  String get historyFilterHint => 'تصفية القطع والخطوات';
+
+  @override
+  String get historyNone => 'لا يحتوي هذا الرسم على قطع ثلاثية الأبعاد.';
+
+  @override
+  String get historyNoMatch => 'لا توجد قطعة أو خطوة مطابقة.';
+
+  @override
+  String get historyEditPart => 'تعديل القطعة';
+
+  @override
+  String get historyHide => 'إخفاء';
+
+  @override
+  String get historyShow => 'إظهار';
 }

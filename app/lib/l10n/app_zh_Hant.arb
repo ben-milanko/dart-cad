@@ -497,5 +497,12 @@
   "sheetBend": "折彎 {number}",
   "sheetFromEdge": "到邊的距離",
   "partFinishTip": "將零件放入圖面並返回",
-  "partSaveFile": "儲存為零件檔案…"
+  "partSaveFile": "儲存為零件檔案…",
+  "history3d": "零件與歷程",
+  "historyFilterHint": "篩選零件和步驟",
+  "historyNone": "此圖面沒有 3D 零件。",
+  "historyNoMatch": "沒有相符的零件或步驟。",
+  "historyEditPart": "編輯零件",
+  "historyHide": "隱藏",
+  "historyShow": "顯示"
 }
