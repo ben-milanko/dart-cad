@@ -5,6 +5,7 @@ import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/command_line.dart';
+import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/properties_panel.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/tools.dart';
@@ -37,13 +38,72 @@ void main() {
     await settle(t);
     expect(find.byType(PropertiesPanel), findsOneWidget);
 
-    // Hide and show the side panel.
-    await t.tap(find.byTooltip('Properties and layers'));
+    // Hide and show a panel, and both with the keyboard.
+    for (final there in [false, true]) {
+      await t.tap(find.byTooltip('Panels'));
+      await settle(t);
+      await t.tap(find.widgetWithText(CadMenuItem, 'Properties'));
+      await settle(t);
+      expect(
+        find.byType(PropertiesPanel),
+        there ? findsOneWidget : findsNothing,
+      );
+    }
+    for (final there in [false, true]) {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyL);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await settle(t);
+      expect(
+        find.byType(PropertiesPanel),
+        there ? findsOneWidget : findsNothing,
+      );
+    }
+  });
+
+  testWidgets('typing opens the command line when it is closed', (t) async {
+    final c = await newDrawing(t);
+    await t.tap(find.byTooltip('Panels'));
     await settle(t);
-    expect(find.byType(PropertiesPanel), findsNothing);
-    await t.tap(find.byTooltip('Properties and layers'));
+    await t.tap(find.widgetWithText(CadMenuItem, 'Command line'));
     await settle(t);
+    expect(find.byType(CommandLine), findsNothing);
+    for (final k in [LogicalKeyboardKey.keyL, LogicalKeyboardKey.space]) {
+      await t.sendKeyEvent(
+        k,
+        character: k == LogicalKeyboardKey.space ? ' ' : 'l',
+      );
+      await settle(t);
+    }
+    expect(find.byType(CommandLine), findsOneWidget);
+    expect(c.command?.name, 'LINE');
+  });
+
+  testWidgets('panels and aids are as they were left', (t) async {
+    final p = Preferences.memory();
+    var c = await newDrawing(t, preferences: p);
+    c.toggleOrtho();
+    c.darkBackground = false;
+    await t.drag(find.text('Layers').last, const Offset(-600, 100));
+    await settle(t);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Theme'));
+    await settle(t);
+    await t.tap(find.text('Dark'));
+    await settle(t);
+    await t.pumpWidget(const SizedBox());
+
+    c = await newDrawing(t, preferences: p);
+    expect(c.orthoOn, isTrue);
+    expect(c.darkBackground, isFalse);
+    // Both show now that they aren't stacked.
+    expect(find.byType(CadLayerList), findsOneWidget);
     expect(find.byType(PropertiesPanel), findsOneWidget);
+    expect(
+      Theme.of(t.element(find.byType(CadView))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets('zoom buttons, tool selector and tool hints', (t) async {
@@ -792,15 +852,33 @@ void main() {
   });
 
   testWidgets('the ribbon fits a medium width', (t) async {
-    // The status bar overflows at this width with the side panel open in
-    // the test font (wider than real fonts); see the skipped test below.
     await newDrawing(t, size: const Size(1600, 700));
     t.view.physicalSize = const Size(990, 700);
-    await t.pump();
-    t.takeException();
-    await t.tap(find.byTooltip('Properties and layers'));
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(find.byType(PropertiesPanel), findsOneWidget);
+  });
+
+  testWidgets('panels are ticked and shown from the ribbon', (t) async {
+    await newDrawing(t);
+    await ribbonTab(t, 'View');
+    final button = find.byTooltip('Properties and layers');
+    Future<void> choose(String panel) async {
+      await t.tapAt(t.getTopRight(button) + const Offset(6, 8));
+      await settle(t);
+      await t.tap(find.widgetWithText(ToolMenuItem, panel));
+      await settle(t);
+    }
+
+    await choose('Command line');
+    expect(find.byType(CommandLine), findsNothing);
+    await choose('Command line');
+    expect(find.byType(CommandLine), findsOneWidget);
+    await t.tap(button);
     await settle(t);
     expect(find.byType(PropertiesPanel), findsNothing);
+    await choose('Reset panel layout');
+    expect(find.byType(PropertiesPanel), findsOneWidget);
   });
 
   testWidgets('double-click on text edits it in a dialog', (t) async {

@@ -607,5 +607,8 @@
   "ribbonNewGroup": "नया सेक्शन",
   "ribbonShowTab": "यह टैब दिखाएँ",
   "ribbonHideTab": "यह टैब छिपाएँ",
-  "ribbonReset": "मानक पर रीसेट करें"
+  "ribbonReset": "मानक पर रीसेट करें",
+  "theme": "थीम",
+  "themeLight": "हल्की",
+  "themeDark": "गहरी"
 }

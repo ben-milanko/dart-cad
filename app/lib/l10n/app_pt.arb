@@ -607,5 +607,8 @@
   "ribbonNewGroup": "Nova seção",
   "ribbonShowTab": "Mostrar esta guia",
   "ribbonHideTab": "Ocultar esta guia",
-  "ribbonReset": "Restaurar o padrão"
+  "ribbonReset": "Restaurar o padrão",
+  "theme": "Tema",
+  "themeLight": "Claro",
+  "themeDark": "Escuro"
 }

@@ -2197,4 +2197,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Standaard herstellen';
+
+  @override
+  String get theme => 'Thema';
+
+  @override
+  String get themeLight => 'Licht';
+
+  @override
+  String get themeDark => 'Donker';
 }

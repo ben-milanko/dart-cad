@@ -47,7 +47,6 @@ void main() {
       t.getSize(find.widgetWithIcon(IconButton, Icons.undo)),
       Size.square(sizes.button),
     );
-    expect(t.getSize(find.byType(SegmentedButton<int>)).height, sizes.button);
     await t.tap(find.text('Layers').last);
     await settle(t);
     // Each state of a layer has a button of its own.

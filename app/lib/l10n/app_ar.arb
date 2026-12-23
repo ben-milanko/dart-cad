@@ -607,5 +607,8 @@
   "ribbonNewGroup": "قسم جديد",
   "ribbonShowTab": "إظهار علامة التبويب هذه",
   "ribbonHideTab": "إخفاء علامة التبويب هذه",
-  "ribbonReset": "إعادة إلى الوضع القياسي"
+  "ribbonReset": "إعادة إلى الوضع القياسي",
+  "theme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن"
 }
