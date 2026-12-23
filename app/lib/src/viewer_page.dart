@@ -3406,7 +3406,10 @@ class _ViewerPageState extends State<ViewerPage>
 
   /// Over the drawing, or over the page when there is none.
   Widget _notices() => ListenableBuilder(
-    listenable: Listenable.merge([_editing, _preferences]),
+    listenable: Listenable.merge([
+      _editing,
+      _preferences.changesOf(_viewBarKey),
+    ]),
     builder: (context, _) {
       final c = _controller;
       final bar = _compact ? null : _preferences.get<String>(_viewBarKey);
@@ -3808,33 +3811,35 @@ class _ViewerPageState extends State<ViewerPage>
     body = Column(
       children: [
         if (c != null && ribbon)
-          Ribbon(
-            controller: c,
-            actions: () => _ribbonActions(c),
-            beforeRun: _focusCanvas,
-            listen: Listenable.merge([
-              _scene?.settings,
-              _dock,
-              _shared.clipboard,
-            ]),
-            start: [
-              const SizedBox(width: 4),
-              _fileMenu(c),
-              const SizedBox(width: 4),
-              IconButton(
-                tooltip: tipWithShortcut(l.save, LogicalKeyboardKey.keyS),
-                icon: CadIcon(tools['_save']!.glyph),
-                onPressed: _save,
-              ),
-              _UndoRedo(
-                controller: c,
-                sketching: _sketching!,
-                onUndo: _undo,
-                onRedo: _redo,
-              ),
-              const SizedBox(width: 8),
-            ],
-            end: _wideActions(c),
+          RepaintBoundary(
+            child: Ribbon(
+              controller: c,
+              actions: () => _ribbonActions(c),
+              beforeRun: _focusCanvas,
+              listen: Listenable.merge([
+                _scene?.settings,
+                _dock,
+                _shared.clipboard,
+              ]),
+              start: [
+                const SizedBox(width: 4),
+                _fileMenu(c),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: tipWithShortcut(l.save, LogicalKeyboardKey.keyS),
+                  icon: CadIcon(tools['_save']!.glyph),
+                  onPressed: _save,
+                ),
+                _UndoRedo(
+                  controller: c,
+                  sketching: _sketching!,
+                  onUndo: _undo,
+                  onRedo: _redo,
+                ),
+                const SizedBox(width: 8),
+              ],
+              end: _wideActions(c),
+            ),
           ),
         Expanded(key: const ValueKey('page'), child: body),
       ],
@@ -4637,7 +4642,7 @@ class _ThemeMenu extends StatelessWidget {
     final l = appL10n(context);
     final preferences = Preferences.of(context);
     return ListenableBuilder(
-      listenable: preferences,
+      listenable: preferences.changesOf(themeModeKey),
       builder: (context, _) {
         final now =
             preferences.getEnum(themeModeKey, ThemeMode.values) ??
