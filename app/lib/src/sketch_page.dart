@@ -13,13 +13,22 @@ import 'sketch_view.dart';
 
 /// Draws and constrains the sketch behind a part.
 class SketchPage extends StatefulWidget {
-  const SketchPage({super.key, required this.model, required this.onFinish});
+  const SketchPage({
+    super.key,
+    required this.model,
+    required this.onFinish,
+    this.starts = false,
+  });
 
   final SketchModel model;
 
   /// Takes the finished sketch. Returns why it can't be used, or null, which
   /// closes the page.
   final String? Function(Sketch) onFinish;
+
+  /// Whether a new part starts from the sketch: what can be drawn for one is
+  /// explained until something is.
+  final bool starts;
 
   @override
   State<SketchPage> createState() => _SketchPageState();
@@ -84,6 +93,7 @@ class _SketchPageState extends State<SketchPage> {
             null => null,
           };
     final hint = switch (_m.tool) {
+      _ when widget.starts && _m.sketch.curves.isEmpty => l.sketchHintNew,
       SketchTool.select => l.sketchHintSelect,
       SketchTool.line => l.sketchHintLine,
       SketchTool.rectangle => l.sketchHintRectangle,

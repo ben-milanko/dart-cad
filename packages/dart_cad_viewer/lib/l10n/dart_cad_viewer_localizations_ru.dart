@@ -1864,4 +1864,84 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'Нет такого круга, который касается этих объектов.';
+
+  @override
+  String get commandExtrude => 'Выдавить';
+
+  @override
+  String get commandRevolve => 'Вращать';
+
+  @override
+  String get commandSweep => 'Сдвиг';
+
+  @override
+  String get commandLoft => 'По сечениям';
+
+  @override
+  String get helpExtrude => 'Создать тело, выдавив контур вверх';
+
+  @override
+  String get helpRevolve => 'Создать тело, повернув контур вокруг оси';
+
+  @override
+  String get helpSweep => 'Создать тело, проведя контур вдоль траектории';
+
+  @override
+  String get helpLoft =>
+      'Создать тело между контурами, лежащими друг над другом';
+
+  @override
+  String get keywordTaper => 'Сужение';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Высота выдавливания <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Угол сужения <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Начало оси';
+
+  @override
+  String get promptAxisEnd => 'Конец оси';
+
+  @override
+  String get promptAxisObject => 'Выберите отрезок как ось';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Угол вращения <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Выберите траекторию сдвига';
+
+  @override
+  String get notePathUnsupported =>
+      'Траекторией может быть отрезок, дуга, круг или 2D-полилиния.';
+
+  @override
+  String get promptLoftSection =>
+      'Выберите замкнутые контуры снизу вверх (Enter для завершения)';
+
+  @override
+  String get promptLoftTip => 'Точка, в которой заканчивается тело';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Высота контура $number над предыдущим <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Нужен замкнутый контур: круг, замкнутая полилиния либо соединяющиеся отрезки и дуги.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Не удаётся создать тело: $reason';
+  }
 }

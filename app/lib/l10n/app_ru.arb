@@ -426,5 +426,10 @@
   "workshopBend": "Сгиб",
   "workshopSheet": "Лист",
   "sketchHintTrim": "Щёлкните часть линии, дуги или окружности, которую нужно отрезать.",
-  "viewPerspective": "Перспектива"
+  "viewPerspective": "Перспектива",
+  "sketchHintNew": "Начертите замкнутый контур пластины или открытый вид сбоку детали, которую нужно согнуть.",
+  "sheetProfile": "Профиль",
+  "sheetEditProfile": "Изменить профиль",
+  "sheetProfileFlip": "Лист с другой стороны линии",
+  "sheetProfileDrives": "Длину и сгиб задаёт профиль."
 }

@@ -426,5 +426,10 @@
   "workshopBend": "الثنية",
   "workshopSheet": "اللوحة",
   "sketchHintTrim": "انقر على الجزء المراد قصه من خط أو قوس أو دائرة.",
-  "viewPerspective": "منظور"
+  "viewPerspective": "منظور",
+  "sketchHintNew": "ارسم محيطًا مغلقًا للوح، أو المنظر الجانبي المفتوح لقطعة لثنيها منه.",
+  "sheetProfile": "المقطع",
+  "sheetEditProfile": "تحرير المقطع",
+  "sheetProfileFlip": "الصفيحة على الجانب الآخر من الخط",
+  "sheetProfileDrives": "يحدد المقطع طولها وثنيتها."
 }

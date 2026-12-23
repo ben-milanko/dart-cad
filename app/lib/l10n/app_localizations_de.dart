@@ -1532,4 +1532,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspektive';
+
+  @override
+  String get sketchHintNew =>
+      'Zeichnen Sie einen geschlossenen Umriss für eine Platte oder die offene Seitenansicht eines Teils, aus der es gebogen wird.';
+
+  @override
+  String get sheetProfile => 'Profil';
+
+  @override
+  String get sheetEditProfile => 'Profil bearbeiten';
+
+  @override
+  String get sheetProfileFlip => 'Blech auf der anderen Seite der Linie';
+
+  @override
+  String get sheetProfileDrives => 'Das Profil bestimmt Länge und Biegung.';
 }

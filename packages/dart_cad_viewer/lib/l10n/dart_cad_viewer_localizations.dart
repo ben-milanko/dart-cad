@@ -3376,6 +3376,138 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'No such circle touches these objects.'**
   String get noteNoTangentCircle;
+
+  /// Name of the EXTRUDE command and of the solid it makes: an outline raised straight up.
+  ///
+  /// In en, this message translates to:
+  /// **'Extrude'**
+  String get commandExtrude;
+
+  /// Name of the REVOLVE command and of the solid it makes: an outline turned about an axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolve'**
+  String get commandRevolve;
+
+  /// Name of the SWEEP command and of the solid it makes: an outline taken along a path.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweep'**
+  String get commandSweep;
+
+  /// Name of the LOFT command and of the solid it makes: from one outline to others above it.
+  ///
+  /// In en, this message translates to:
+  /// **'Loft'**
+  String get commandLoft;
+
+  /// Command list: what EXTRUDE does.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a solid by raising an outline'**
+  String get helpExtrude;
+
+  /// Command list: what REVOLVE does.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a solid by turning an outline about an axis'**
+  String get helpRevolve;
+
+  /// Command list: what SWEEP does.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a solid by taking an outline along a path'**
+  String get helpSweep;
+
+  /// Command list: what LOFT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a solid between outlines above each other'**
+  String get helpLoft;
+
+  /// Command option (EXTRUDE) and size of a solid: the angle its sides lean inwards by.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper'**
+  String get keywordTaper;
+
+  /// Command prompt (EXTRUDE). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of extrusion <{height}>'**
+  String promptExtrudeHeight(String height);
+
+  /// Command prompt (EXTRUDE): how much the sides lean inwards. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle of taper <{angle}>'**
+  String promptTaperAngle(String angle);
+
+  /// Command prompt (REVOLVE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start of axis'**
+  String get promptAxisStart;
+
+  /// Command prompt (REVOLVE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify end of axis'**
+  String get promptAxisEnd;
+
+  /// Command prompt (REVOLVE, Object option), and the note when something else is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a line as axis'**
+  String get promptAxisObject;
+
+  /// Command prompt (REVOLVE). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle of revolution <{angle}>'**
+  String promptRevolveAngle(String angle);
+
+  /// Command prompt (SWEEP).
+  ///
+  /// In en, this message translates to:
+  /// **'Select the path to sweep along'**
+  String get promptSweepPath;
+
+  /// Note when SWEEP is given another kind of object as its path.
+  ///
+  /// In en, this message translates to:
+  /// **'A path can be a line, an arc, a circle or a 2D polyline.'**
+  String get notePathUnsupported;
+
+  /// Command prompt (LOFT), repeated until Enter. The first outline is at the bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Select closed outlines from the bottom up (Enter when done)'**
+  String get promptLoftSection;
+
+  /// Command prompt (LOFT, Point option): the solid comes to a point there.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify point where the solid ends'**
+  String get promptLoftTip;
+
+  /// Command prompt (LOFT): the distance from the outline before. The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of outline {number} above the one before <{distance}>'**
+  String promptLoftHeight(String number, String distance);
+
+  /// Note when what is picked has no closed outline to make a solid from.
+  ///
+  /// In en, this message translates to:
+  /// **'A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.'**
+  String get noteNeedsOutline;
+
+  /// Note when a solid can't be made. The reason is a sentence in English.
+  ///
+  /// In en, this message translates to:
+  /// **'The solid can\'t be made: {reason}'**
+  String noteSolidFailed(String reason);
 }
 
 class _DartCadViewerLocalizationsDelegate

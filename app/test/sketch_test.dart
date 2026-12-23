@@ -891,4 +891,94 @@ void main() {
     expect(part.part.cutouts, hasLength(1));
     expect(find.byType(SketchPage), findsNothing);
   });
+
+  testWidgets('a part folded from its side view', (t) async {
+    t.view
+      ..physicalSize = const Size(1200, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final drawn = SketchModel(Sketch.empty)..tool = SketchTool.line;
+    for (final (x, y) in [
+      (0.0, 40.0),
+      (0.0, 0.0),
+      (100.0, 0.0),
+      (100.0, 30.0),
+    ]) {
+      drawn.tap(x, y, 1);
+    }
+    final part = SheetMetalModel.fromSketch(drawn.sketch, CadUnits.millimeters);
+    expect(part.dirty, isTrue);
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: part,
+          name: 'part',
+          onOpen: (_) {},
+          onPlace: (_) {},
+          onDraw: (_, _) {},
+        ),
+      ),
+    );
+    await settle(t);
+    expect(part.part.flanges, hasLength(2));
+    await t.enterText(find.widgetWithText(TextField, '100').first, '250');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(part.part.profile!.width, 250);
+    final before = part.part.outline[1].x;
+    await t.tap(find.text('Sheet on the other side of the line'));
+    await settle(t);
+    expect(part.part.profile!.flip, isTrue);
+    expect(part.part.outline[1].x, greaterThan(before));
+
+    // What the profile sets can't be typed.
+    expect(find.text('The profile sets its length and bend.'), findsNothing);
+    await t.tap(find.text('Flange 1'));
+    await settle(t);
+    expect(find.text('The profile sets its length and bend.'), findsOneWidget);
+    expect(find.text('Direction'), findsNothing);
+    expect(find.text('Radius'), findsWidgets);
+
+    await t.tap(find.text('Edit profile'));
+    await t.pumpAndSettle();
+    final m = t.widget<SketchPage>(find.byType(SketchPage)).model;
+    final base = part.part.profile!.base;
+    m
+      ..select(base)
+      ..deleteSelected();
+    await t.tap(find.text('Finish'));
+    await t.pump();
+    expect(find.textContaining('more than one piece'), findsOneWidget);
+    m.undo();
+    expect(m.sketch.curves, hasLength(3));
+    m
+      ..tool = SketchTool.fillet
+      ..tap(0, 0, 1);
+    await t.tap(find.text('Finish'));
+    await t.pumpAndSettle();
+    expect(find.byType(SketchPage), findsNothing);
+    final round = part.part.flanges.singleWhere((f) => f.radius != null);
+    expect(round.radius, closeTo(5, 1e-9));
+
+    // Deleting a flange takes its line out of the profile.
+    part.selected = [part.part.flanges.indexOf(round)];
+    await settle(t);
+    part.deleteSelected();
+    await settle(t);
+    expect(part.part.flanges, hasLength(1));
+    expect(part.part.profile!.sketch.chain(), hasLength(2));
+  });
+
+  testWidgets('an empty sketch says what a part can start from', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: SketchPage(
+          model: SketchModel(Sketch.empty)..tool = SketchTool.rectangle,
+          onFinish: (_) => null,
+          starts: true,
+        ),
+      ),
+    );
+    expect(find.textContaining('open side view'), findsOneWidget);
+  });
 }
