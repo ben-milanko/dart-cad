@@ -2443,6 +2443,46 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get keywordNwIso => 'СЗ изометрия';
 
   @override
+  String get promptExtrudeFrom =>
+      'Укажите точку, затем насколько вбок смещается другой конец';
+
+  @override
+  String get promptExtrudeTo => 'Укажите, куда от этой точки идёт другой конец';
+
+  @override
+  String get promptExtrudePath =>
+      'Выберите наклонный отрезок или кривую, вдоль которой выдавить';
+
+  @override
+  String get keywordPath => 'Траектория';
+
+  @override
+  String get keywordSmooth => 'Плавно';
+
+  @override
+  String get keywordStraight => 'Прямо';
+
+  @override
+  String get keywordNormal => 'Перпендикулярные концы';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count размера на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      many:
+          '$count размеров на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      few:
+          '$count размера на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      one:
+          '$count размер на листе больше не соответствует модели. Он отмечен красным: перетащите его концы на нужные места.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'Разрез';
 
   @override

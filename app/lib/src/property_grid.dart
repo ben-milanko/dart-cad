@@ -1,6 +1,10 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Marks the label of a [PropertyRow] among what is read out, for agents to
+/// tell which value is whose.
+const propertyLabel = 'propertyLabel';
+
 /// A label with a value beside it, as in the property lists of AutoCAD and
 /// nanoCAD: with a mouse a ruled row whose value lights up when it can be
 /// changed, and with a finger the same without the lines.
@@ -53,6 +57,8 @@ class _PropertyRowState extends State<PropertyRow> {
         child: label,
       );
     }
+    // Not run together with those of the other rows.
+    label = Semantics(container: true, identifier: propertyLabel, child: label);
     final value = DefaultTextStyle.merge(
       style: theme.textTheme.bodyMedium?.copyWith(
         color: widget.fixed && sizes.dense ? scheme.onSurfaceVariant : null,
@@ -61,7 +67,7 @@ class _PropertyRowState extends State<PropertyRow> {
         constraints: BoxConstraints(minHeight: sizes.dense ? sizes.row : 32),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: widget.child,
+          child: Semantics(container: true, child: widget.child),
         ),
       ),
     );

@@ -707,7 +707,14 @@ class SolidFeature {
           name: name,
           suppressed: suppressed,
           through: through,
-          formulas: _still(f.sizes, f.position, f.rotation, f.sections, f.coil),
+          formulas: _still(
+            f.sizes,
+            f.position,
+            f.rotation,
+            f.sections,
+            f.coil,
+            f.lean,
+          ),
         )
         .withProblem(problem);
   }
@@ -1461,6 +1468,7 @@ class SolidFeature {
           rotation ?? this.rotation,
           sections ?? this.sections,
           coil ?? this.coil,
+          lean ?? this.lean,
         ),
   );
 
@@ -1471,9 +1479,17 @@ class SolidFeature {
     CadVec3 rotation,
     List<LoftSection> sections,
     Coil? coil,
+    CadVec3 lean,
   ) {
     if (formulas.isEmpty) return formulas;
-    final now = _numbersOf(sizes, position, rotation, sections, coil);
+    final now = _numbersOf(
+      sizes,
+      position,
+      rotation,
+      sections,
+      coil,
+      kind == SolidKind.extrusion ? lean : null,
+    );
     return {
       for (final MapEntry(:key, :value) in formulas.entries)
         if ((numbers[key], now[key]) case (final double a, final double b)
@@ -1493,17 +1509,24 @@ class SolidFeature {
     'rotationZ',
   };
 
+  /// With [lean] for an extrusion only.
   static Map<String, double> _numbersOf(
     Map<SolidSize, double> sizes,
     CadVec3 position,
     CadVec3 rotation,
     List<LoftSection> sections,
     Coil? coil,
+    CadVec3? lean,
   ) => {
     for (final MapEntry(key: size, :value) in sizes.entries)
       size.name: size.isAngle ? value / _degree : value,
     for (final (i, s) in sections.indexed) 'section$i': s.height,
     ...?coil?._numbers,
+    if (lean != null) ...{
+      'slant': math.atan(CadVec3(lean.x, lean.y).length) / _degree,
+      if (lean.x != 0 || lean.y != 0)
+        'slantDirection': math.atan2(lean.y, lean.x) / _degree,
+    },
     'x': position.x,
     'y': position.y,
     'z': position.z,
@@ -1514,8 +1537,14 @@ class SolidFeature {
 
   /// All that sets its size and place, as the user sees it: angles are in
   /// degrees.
-  Map<String, double> get numbers =>
-      _numbersOf(sizes, position, rotation, sections, coil);
+  Map<String, double> get numbers => _numbersOf(
+    sizes,
+    position,
+    rotation,
+    sections,
+    coil,
+    kind == SolidKind.extrusion ? lean : null,
+  );
 
   /// This with another one of its [numbers].
   SolidFeature withNumber(String name, double value) {
@@ -1527,6 +1556,20 @@ class SolidFeature {
       'rotationX' => copyWith(rotation: CadVec3(angle, r.y, r.z)),
       'rotationY' => copyWith(rotation: CadVec3(r.x, angle, r.z)),
       'rotationZ' => copyWith(rotation: CadVec3(r.x, r.y, angle)),
+      'slant' => () {
+        if (!(value >= 0 && value < 90)) {
+          throw const SolidException(
+            'The slant must be from 0 to less than 90 degrees.',
+          );
+        }
+        final d = math.atan2(lean.y, lean.x), far = math.tan(angle);
+        return copyWith(lean: CadVec3(far * math.cos(d), far * math.sin(d)));
+      }(),
+      'slantDirection' => copyWith(
+        lean:
+            CadVec3(math.cos(angle), math.sin(angle)) *
+            CadVec3(lean.x, lean.y).length,
+      ),
       _ when name.startsWith('coil') => copyWith(
         coil: coil!._withNumber(name, value),
       ),

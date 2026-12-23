@@ -15,6 +15,7 @@ export 'src/drawing_assembly.dart';
 export 'src/drawing_view.dart';
 export 'src/flat_pattern.dart';
 export 'src/fold_profile.dart';
+export 'src/follow_edges.dart';
 export 'src/formula.dart';
 export 'src/frame.dart';
 export 'src/lasercut.dart';

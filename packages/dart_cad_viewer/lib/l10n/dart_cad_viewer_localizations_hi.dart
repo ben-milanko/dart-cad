@@ -2438,6 +2438,41 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get keywordNwIso => 'उत्तर-पश्चिम आइसोमेट्रिक';
 
   @override
+  String get promptExtrudeFrom =>
+      'एक बिंदु बताएँ, फिर दूसरा सिरा बगल में कितना खिसकता है';
+
+  @override
+  String get promptExtrudeTo => 'बताएँ कि उस बिंदु से दूसरा सिरा कहाँ जाता है';
+
+  @override
+  String get promptExtrudePath => 'अनुसरण के लिए तिरछी रेखा या वक्र चुनें';
+
+  @override
+  String get keywordPath => 'पथ';
+
+  @override
+  String get keywordSmooth => 'चिकना';
+
+  @override
+  String get keywordStraight => 'सीधा';
+
+  @override
+  String get keywordNormal => 'लंबवत सिरे';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'लेआउट के $count आयाम अब मॉडल से मेल नहीं खाते। वे लाल रंग में चिह्नित हैं: उनके सिरों को सही जगह पर खींचें।',
+      one:
+          'लेआउट का $count आयाम अब मॉडल से मेल नहीं खाता। वह लाल रंग में चिह्नित है: उसके सिरों को सही जगह पर खींचें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'काट दृश्य';
 
   @override

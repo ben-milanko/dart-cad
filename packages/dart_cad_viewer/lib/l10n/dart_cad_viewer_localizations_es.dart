@@ -2482,6 +2482,42 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Isométrico noroeste';
 
   @override
+  String get promptExtrudeFrom =>
+      'Precise un punto y luego cuánto se desplaza de lado el otro extremo';
+
+  @override
+  String get promptExtrudeTo =>
+      'Precise adónde va el otro extremo desde ese punto';
+
+  @override
+  String get promptExtrudePath =>
+      'Seleccione una línea inclinada o una curva que seguir';
+
+  @override
+  String get keywordPath => 'Trayectoria';
+
+  @override
+  String get keywordSmooth => 'Suave';
+
+  @override
+  String get keywordStraight => 'Recto';
+
+  @override
+  String get keywordNormal => 'Extremos perpendiculares';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count cotas de presentaciones ya no corresponden al modelo. Están marcadas en rojo: arrastre sus extremos a su sitio.',
+      one: '1 cota de una presentación ya no corresponde al modelo. Está marcada en rojo: arrastre sus extremos a su sitio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'Vista en sección';
 
   @override

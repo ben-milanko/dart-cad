@@ -689,5 +689,10 @@
   "viewportsOnLayout": "Ouvrez une présentation pour voir ses fenêtres.",
   "viewportShowAll": "Afficher tout le modèle",
   "viewportWorkInside": "Travailler dedans",
-  "ribbonViews2d": "Vues 2D"
+  "ribbonViews2d": "Vues 2D",
+  "solidSlant": "Inclinaison",
+  "solidSlantDirection": "Direction de l’inclinaison",
+  "solidSmooth": "Côtés lisses",
+  "solidSquareStart": "Perpendiculaire en bas",
+  "solidSquareEnd": "Perpendiculaire en haut"
 }

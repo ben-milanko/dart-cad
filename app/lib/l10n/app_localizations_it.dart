@@ -2477,4 +2477,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Lavora all\'interno';
+
+  @override
+  String get solidSlant => 'Inclinazione';
+
+  @override
+  String get solidSlantDirection => 'Direzione dell’inclinazione';
+
+  @override
+  String get solidSmooth => 'Lati lisci';
+
+  @override
+  String get solidSquareStart => 'Perpendicolare in basso';
+
+  @override
+  String get solidSquareEnd => 'Perpendicolare in alto';
 }

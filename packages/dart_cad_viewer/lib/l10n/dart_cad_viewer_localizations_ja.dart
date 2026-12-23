@@ -2349,6 +2349,37 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordNwIso => '北西等角図';
 
   @override
+  String get promptExtrudeFrom => '点を指定し、次に反対側の端が横にどれだけずれるかを指定';
+
+  @override
+  String get promptExtrudeTo => 'その点から反対側の端がどこへ行くかを指定';
+
+  @override
+  String get promptExtrudePath => 'たどる傾いた線分または曲線を選択';
+
+  @override
+  String get keywordPath => 'パス';
+
+  @override
+  String get keywordSmooth => '滑らか';
+
+  @override
+  String get keywordStraight => '直線';
+
+  @override
+  String get keywordNormal => '端を直角に';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'レイアウトの寸法 $count 個がモデルと合わなくなりました。赤で示されています。端点を正しい位置にドラッグしてください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => '断面ビュー';
 
   @override
