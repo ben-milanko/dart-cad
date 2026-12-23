@@ -830,6 +830,8 @@ void main() {
     expect(partsOf(c.drawing).single.$2.sheetMetal!.holes, hasLength(1));
 
     // Lasercut files come from the drawing, without opening the part.
+    // The tree of parts beside it leaves the toolbar less room: it scrolls.
+    await t.ensureVisible(find.text('Lasercut file'));
     await t.tap(find.text('Lasercut file'));
     await settle(t);
     expect(find.byType(SheetMetalPage), findsNothing);
@@ -838,6 +840,7 @@ void main() {
     await settle(t);
 
     // A new one, with a part selected, is drawn from nothing.
+    await t.ensureVisible(find.text('New part'));
     await t.tap(find.text('New part'));
     await leave(t);
     expect(find.byType(SketchPage), findsOneWidget);
