@@ -2,6 +2,8 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 
+import 'assembly_model.dart';
+
 /// Whether [d] can keep parts: a DGN file has no place for their design.
 bool keepsParts(CadDrawing d) =>
     d.format != CadFormat.dgnV7 && d.format != CadFormat.dgnV8;
@@ -35,11 +37,14 @@ bool _shown(CadDrawing d, String block) =>
 
 /// Another program's solid, and the part that has its shape.
 class RecognizedPart {
-  const RecognizedPart(this.block, this.part);
+  const RecognizedPart(this.block, this.part, {this.squared = false});
 
   /// What the drawing has until the part is changed.
   final CadBlock block;
   final PartSource part;
+
+  /// See [SheetRecognition.squared].
+  final bool squared;
 
   /// Whether [d] still shows the solid, and not the part.
   bool isIn(CadDrawing d) =>
@@ -76,6 +81,7 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
       ),
       units: d.units,
     ).copyWith(frame: frame),
+    squared: found.squared,
   );
 }
 
@@ -100,7 +106,20 @@ void keepPart(
         solid.name,
         props: props ?? const CadEntityProps(),
       );
-      c.session.redefine([?block], label: label);
+      final follows = block == null
+          ? null
+          : DrawingAssembly.of(d).follow(
+              d,
+              (p) => p.block?.toUpperCase() == block.name.toUpperCase()
+                  ? block
+                  : null,
+              (e, from, to) => moveInsert(d, e, from, to),
+            );
+      c.session.redefine(
+        [?block, ?follows?.block],
+        replace: follows?.replace ?? const {},
+        label: label,
+      );
     }
     if (c.selection.isEmpty) {
       final shown = c.entities.where(
@@ -113,7 +132,17 @@ void keepPart(
   final old = partWithId(d, part.id);
   if (old != null) {
     if (old.encode() != part.encode()) {
-      final change = changePart(d, part, builders: workshopBuilders(d));
+      final change = changePart(
+        d,
+        part,
+        builders: {
+          ...workshopBuilders(d),
+          ...assemblyBuilders(
+            d,
+            move: (e, from, to) => moveInsert(d, e, from, to),
+          ),
+        },
+      );
       c.session.redefine(change.blocks, replace: change.replace, label: label);
     }
     if (c.selection.isEmpty) {

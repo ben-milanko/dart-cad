@@ -7,7 +7,9 @@ import 'entities.dart';
 import 'feature.dart';
 import 'format.dart';
 import 'geometry.dart';
+import 'model_view.dart';
 import 'page_setup.dart';
+import 'scan.dart';
 
 class CadLayer {
   const CadLayer(
@@ -138,6 +140,7 @@ class CadBlock {
     this.readSurfaces,
     this.readHistory,
     this.source,
+    this.scan,
   }) : entities = entities ?? [];
 
   final String name;
@@ -198,6 +201,12 @@ class CadBlock {
   /// them; nothing here reads it. Change that and make the entities again
   /// rather than change them. DXF files keep it.
   final String? source;
+
+  /// The 3D scan this shows in place of the [entities], in views in space.
+  /// Files only name it, so the readers leave this empty and whoever opens
+  /// the drawing fills it. A copy of this block for elsewhere takes it
+  /// along.
+  CadScan? scan;
 
   bool get isAnonymous => name.startsWith('*');
 }
@@ -264,6 +273,7 @@ class CadDrawing {
     List<CadDiagnostic>? diagnostics,
     this.units = CadUnits.unitless,
     this.initialLayout,
+    this.modelView,
     this.modelUnitsPerMm,
     this.linetypeScale = 1,
     Map<String, Uint8List>? images,
@@ -306,6 +316,9 @@ class CadDrawing {
   /// space (a DGN whose sheets reference its design model opens on the
   /// first sheet, as that is what gets plotted).
   String? initialLayout;
+
+  /// How model space was last looked at, when the file says.
+  CadModelView? modelView;
 
   /// Model-space units per plotted millimetre, or null when unknown (see
   /// [CadLayout.unitsPerMm]).

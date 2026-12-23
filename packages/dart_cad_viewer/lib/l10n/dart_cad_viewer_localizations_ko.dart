@@ -332,6 +332,39 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandMove => '이동';
 
   @override
+  String get commandCut => '잘라내기';
+
+  @override
+  String get commandCopyBase => '기준점을 사용하여 복사';
+
+  @override
+  String get commandPaste => '붙여넣기';
+
+  @override
+  String get commandPasteOriginal => '원래 좌표에 붙여넣기';
+
+  @override
+  String get keywordOriginal => '원래 위치';
+
+  @override
+  String get noteClipboardEmpty => '복사한 항목이 없습니다';
+
+  @override
+  String get helpCopyclip => '객체를 클립보드로 복사';
+
+  @override
+  String get helpCutclip => '객체를 클립보드로 이동';
+
+  @override
+  String get helpCopybase => '기준점을 지정하여 객체를 클립보드로 복사';
+
+  @override
+  String get helpPasteclip => '복사한 항목을 포인터 위치에 붙여넣기';
+
+  @override
+  String get helpPasteorig => '복사한 항목을 원래 위치에 붙여넣기';
+
+  @override
   String get commandCopy => '복사';
 
   @override
@@ -1899,9 +1932,6 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptSolidsToCombine => '결합할 솔리드 선택 (끝나면 Enter)';
 
   @override
-  String get promptSolidsToCutFrom => '잘라낼 대상 솔리드 선택 (끝나면 Enter)';
-
-  @override
   String get promptSolidsToCutAway => '빼낼 솔리드 선택 (끝나면 Enter)';
 
   @override
@@ -1924,4 +1954,10 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => '모든 도면층 숨기기';
+
+  @override
+  String get promptPartsToCutFrom => '잘라낼 대상 솔리드 또는 판금 부품 하나 선택 (끝나면 Enter)';
+
+  @override
+  String get noteSheetAlone => '판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다.';
 }

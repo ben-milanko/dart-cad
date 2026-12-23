@@ -763,6 +763,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetProblemHoleNearBend => '구멍이 굽힘에 너무 가까워 변형됩니다.';
 
   @override
+  String get sheetSquared =>
+      '이 부품의 벽은 판 두께 방향으로 비스듬히 잘려 모서리에서 만납니다. 여기서는 안쪽 너비에 맞춰 직각으로 잘랐습니다.';
+
+  @override
   String sheetCantMake(String reason) {
     return '만들 수 없습니다: $reason';
   }
@@ -1859,6 +1863,144 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidThroughAll => '전체 관통';
+
+  @override
+  String get assemblyFits => '맞춤';
+
+  @override
+  String get assemblyRemoveFit => '맞춤 제거';
+
+  @override
+  String get assemblyFixed => '제자리에 고정';
+
+  @override
+  String get photoTitle => '사진 따라 그리기';
+
+  @override
+  String get photoSheet => '마커 시트';
+
+  @override
+  String get photoFile => '사진';
+
+  @override
+  String get photoStepPrint => '마커 시트를 실제 크기로 인쇄합니다.';
+
+  @override
+  String get photoStepLay =>
+      '부품을 사각형 안쪽에 평평하게 놓고 사방에서 부드러운 빛을 비춥니다. 짙은 그림자는 가장자리를 어긋나게 합니다.';
+
+  @override
+  String get photoStepTake => '모든 사각형이 보이도록 위에서 촬영합니다.';
+
+  @override
+  String get photoRulerAcross => '자, 가로';
+
+  @override
+  String get photoRulerDown => '자, 세로';
+
+  @override
+  String get photoRulerHelp =>
+      '프린터는 크기를 정확히 지키지 못할 때가 많습니다. 인쇄된 두 선을 재고 자의 값을 입력하세요.';
+
+  @override
+  String get photoEdge => '가장자리 어둡기';
+
+  @override
+  String get photoRound => '치수 반올림 단위';
+
+  @override
+  String get photoLeaveOut => '구멍을 클릭하면 제외됩니다.';
+
+  @override
+  String get photoMakePart => '판금 부품 만들기';
+
+  @override
+  String get photoPlace => '도면에 추가';
+
+  @override
+  String get photoUnreadable => '이 그림은 여기서 열 수 없습니다. JPEG나 PNG를 사용해 보세요.';
+
+  @override
+  String get photoNoSheet => '마커 시트를 찾지 못했습니다. 사각형이 네 개 이상 선명하고 온전히 보여야 합니다.';
+
+  @override
+  String get photoNotFlat => '사각형이 맞지 않습니다. 시트를 평평하게 놓고 다시 촬영하세요.';
+
+  @override
+  String get photoNoPart => '시트에서 부품을 찾지 못했습니다. 가장자리 어둡기를 바꿔 보세요.';
+
+  @override
+  String get photoCutOff => '부품이 사각형을 덮고 있습니다. 더 큰 시트를 쓰거나 부품을 가운데로 옮기세요.';
+
+  @override
+  String sheetCut(int number) {
+    return '잘라내기 $number';
+  }
+
+  @override
+  String get scanOpen => '열기';
+
+  @override
+  String get scanUnits => '파일의 단위';
+
+  @override
+  String get scanUp => '위쪽';
+
+  @override
+  String scanSize(String size) {
+    return '크기: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '점 $countString개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '삼각형 $countString개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '점이 너무 많아 $countString개 중 1개만 표시합니다.';
+  }
+
+  @override
+  String get scanCompressed => '압축된 LAZ 스캔은 열 수 없습니다. LAS로 내보내세요.';
+
+  @override
+  String get scanEmpty => '파일에 점이 없습니다.';
+
+  @override
+  String get scanUnreadable => '파일이 손상되었거나 DartCAD가 모르는 종류의 스캔입니다.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return '이 스캔을 도면과 같은 폴더에 보관하세요: $files';
+  }
 
   @override
   String get history3d => '부품 및 기록';

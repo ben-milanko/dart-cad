@@ -334,6 +334,40 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get commandMove => 'Mover';
 
   @override
+  String get commandCut => 'Recortar';
+
+  @override
+  String get commandCopyBase => 'Copiar com ponto base';
+
+  @override
+  String get commandPaste => 'Colar';
+
+  @override
+  String get commandPasteOriginal => 'Colar nas coordenadas originais';
+
+  @override
+  String get keywordOriginal => 'Original';
+
+  @override
+  String get noteClipboardEmpty => 'Nada foi copiado';
+
+  @override
+  String get helpCopyclip => 'Copia objetos para a área de transferência';
+
+  @override
+  String get helpCutclip => 'Move objetos para a área de transferência';
+
+  @override
+  String get helpCopybase =>
+      'Copia objetos para a área de transferência com um ponto base';
+
+  @override
+  String get helpPasteclip => 'Cola o que foi copiado no ponteiro';
+
+  @override
+  String get helpPasteorig => 'Cola o que foi copiado onde estava';
+
+  @override
   String get commandCopy => 'Copiar';
 
   @override
@@ -1995,10 +2029,6 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
       'Selecione os sólidos a combinar (Enter ao terminar)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Selecione os sólidos dos quais subtrair (Enter ao terminar)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Selecione os sólidos a subtrair (Enter ao terminar)';
 
@@ -2023,4 +2053,12 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Ocultar todas as camadas';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Selecione sólidos ou uma peça de chapa de onde cortar (Enter ao terminar)';
+
+  @override
+  String get noteSheetAlone =>
+      'A chapa é cortada uma peça de cada vez. As outras peças foram ignoradas.';
 }

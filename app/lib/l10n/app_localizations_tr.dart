@@ -773,6 +773,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir delik büküme bozulacak kadar yakın.';
 
   @override
+  String get sheetSquared =>
+      'Bu parçanın duvarları sac kalınlığı boyunca eğik kesimle birleşiyor. Burada iç kenarları kadar geniş olacak şekilde dik kesildiler.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Bu üretilemez: $reason';
   }
@@ -1895,6 +1899,154 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Tümünün içinden';
+
+  @override
+  String get assemblyFits => 'Oturtmalar';
+
+  @override
+  String get assemblyRemoveFit => 'Oturtmayı kaldır';
+
+  @override
+  String get assemblyFixed => 'Yerinde sabit';
+
+  @override
+  String get photoTitle => 'Fotoğraftan çiz';
+
+  @override
+  String get photoSheet => 'İşaret sayfası';
+
+  @override
+  String get photoFile => 'Fotoğraf';
+
+  @override
+  String get photoStepPrint => 'İşaret sayfasını tam boyutta yazdırın.';
+
+  @override
+  String get photoStepLay =>
+      'Parçayı karelerin arasına düz koyun, ışık her yandan yumuşak gelsin. Sert gölgeler kenarları kaydırır.';
+
+  @override
+  String get photoStepTake =>
+      'Fotoğrafı yukarıdan, tüm kareler görünecek şekilde çekin.';
+
+  @override
+  String get photoRulerAcross => 'Cetvel, enine';
+
+  @override
+  String get photoRulerDown => 'Cetvel, boyuna';
+
+  @override
+  String get photoRulerHelp =>
+      'Yazıcılar boyutu nadiren korur. Basılı iki çizgiyi ölçüp cetveldeki değeri girin.';
+
+  @override
+  String get photoEdge => 'Kenar koyuluğu';
+
+  @override
+  String get photoRound => 'Ölçüleri yuvarla';
+
+  @override
+  String get photoLeaveOut => 'Dışarıda bırakmak için bir deliğe tıklayın.';
+
+  @override
+  String get photoMakePart => 'Sac parça oluştur';
+
+  @override
+  String get photoPlace => 'Çizime ekle';
+
+  @override
+  String get photoUnreadable =>
+      'Bu resim burada açılamıyor. JPEG veya PNG deneyin.';
+
+  @override
+  String get photoNoSheet =>
+      'İşaret sayfası bulunamadı. En az dört kare net ve tam görünür olmalı.';
+
+  @override
+  String get photoNotFlat =>
+      'Kareler hizalı değil. Sayfayı düz koyup fotoğrafı yeniden çekin.';
+
+  @override
+  String get photoNoPart =>
+      'Sayfada parça bulunamadı. Kenar koyuluğunu değiştirin.';
+
+  @override
+  String get photoCutOff =>
+      'Parça karelerin üzerine taşıyor. Daha büyük bir sayfa kullanın veya parçayı ortaya alın.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Kesim $number';
+  }
+
+  @override
+  String get scanOpen => 'Aç';
+
+  @override
+  String get scanUnits => 'Dosyadaki birimler';
+
+  @override
+  String get scanUp => 'Yukarı';
+
+  @override
+  String scanSize(String size) {
+    return 'Boyut: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nokta',
+      one: '1 nokta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString üçgen',
+      one: '1 üçgen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Çok fazla nokta var, bu yüzden her $countString noktadan 1’i gösteriliyor.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Sıkıştırılmış LAZ taramaları açılamaz. LAS olarak dışa aktarın.';
+
+  @override
+  String get scanEmpty => 'İçinde nokta yok.';
+
+  @override
+  String get scanUnreadable =>
+      'Dosya hasarlı veya DartCAD’in bildiği bir tarama türü değil.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Bu taramayı çizimle aynı klasörde tutun: $files';
+  }
 
   @override
   String get history3d => 'Parçalar ve geçmiş';

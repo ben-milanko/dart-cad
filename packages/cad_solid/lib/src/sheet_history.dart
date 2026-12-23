@@ -25,6 +25,7 @@ class BaseShape extends SheetShape {
         forms: const [],
         folds: const [],
         flanges: const [],
+        cuts: const [],
       );
 
   final SheetMetalPart part;
@@ -56,6 +57,14 @@ class FormShape extends SheetShape {
   const FormShape(this.form);
 
   final SheetForm form;
+}
+
+/// A solid cut out of the folded part. It is on the base, but goes through
+/// all that it meets, after every other step.
+class CutShape extends SheetShape {
+  const CutShape(this.cut);
+
+  final SheetCut cut;
 }
 
 /// A bend across a piece. What is past it stays on the piece.
@@ -151,6 +160,7 @@ class SheetStep {
         'item': loopToJson(outline),
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
+      CutShape(:final cut) => {'type': 'cut', 'item': cut.toJson()},
       FoldShape(:final fold) => {'type': 'fold', 'item': fold.toJson()},
       UnfoldShape() => {'type': 'unfold'},
       OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
@@ -176,6 +186,7 @@ class SheetStep {
         'flange' => FlangeShape(SheetFlange.fromJson(item)),
         'hole' => HoleShape(loopFromJson(item)),
         'form' => FormShape(SheetForm.fromJson(item)),
+        'cut' => CutShape(SheetCut.fromJson(item)),
         'fold' => FoldShape(SheetFold.fromJson(item)),
         'unfold' => const UnfoldShape(),
         final type => OtherShape(type, data: item),
@@ -197,7 +208,7 @@ class SheetStep {
 }
 
 /// Where a step is in a built part: the piece it made or is on, and for a
-/// hole, stamp, louvre or bend across it its place in that piece's list.
+/// hole, stamp, louvre, bend across it or cut its place in the list of those.
 typedef SheetPlace = ({List<int> path, int? index});
 
 /// What is on a piece.
@@ -344,6 +355,9 @@ class SheetBuild {
   }) {
     final place = places[step.id];
     if (place == null) return const [];
+    if (step.shape is CutShape) {
+      return part.cutOutlines(place.index!, fold: fold, tolerance: tolerance);
+    }
     if (step.shape is FoldShape) {
       final loop = part.foldedAt(place.path, place.index!, fold: fold);
       final up = (loop[1] - loop[0]).cross(loop[2] - loop[1]);
@@ -418,10 +432,15 @@ class SheetHistory {
     }
 
     fill(0, _onBase(part));
+    for (final c in part.cuts) {
+      steps.add(SheetStep(id: steps.length, on: 0, shape: CutShape(c)));
+    }
     return SheetHistory(steps);
   }
 
   final List<SheetStep> steps;
+
+  SheetMetalPart get _base => (steps.first.shape as BaseShape).part;
 
   /// The history of [SheetMetalPart.mirrored], step for step.
   SheetHistory get mirrored => SheetHistory([
@@ -433,6 +452,7 @@ class SheetHistory {
           FlangeShape(:final flange) => FlangeShape(flange.turnedOver),
           FormShape(:final form) => FormShape(form.turnedOver),
           FoldShape(:final fold) => FoldShape(fold.turnedOver),
+          CutShape(:final cut) => CutShape(cut.mirrored(_base.thickness)),
           HoleShape() || UnfoldShape() || OtherShape() => s.shape,
         },
         on: s.on,
@@ -530,18 +550,26 @@ class SheetHistory {
                 unbent: unfolds.isEmpty ? null : true,
               ),
             );
-          case BaseShape() || UnfoldShape() || OtherShape():
+          case BaseShape() || CutShape() || UnfoldShape() || OtherShape():
         }
       }
       return (holes: holes, forms: forms, folds: folds, flanges: flanges);
     }
 
     final own = on(steps.first.id, const []);
-    final whole = (steps.first.shape as BaseShape).part.copyWith(
+    final cuts = <SheetCut>[];
+    for (final s in steps) {
+      if (s.shape case CutShape(:final cut) when use.contains(s.id)) {
+        places[s.id] = (path: const [], index: cuts.length);
+        cuts.add(cut);
+      }
+    }
+    final whole = _base.copyWith(
       holes: own.holes,
       forms: own.forms,
       folds: own.folds,
       flanges: own.flanges,
+      cuts: cuts,
     );
     // A profile only drives the part while all its flanges are there: without
     // some, it would drop their lines.
@@ -566,7 +594,7 @@ class SheetHistory {
       }).isEmpty;
 
   /// The history after [before], which it made, was changed into [after]:
-  /// pieces, holes and forms may have changed in place, been added at the
+  /// pieces, holes, forms and cuts may have changed in place, been added at the
   /// end of their list or been removed, as the methods of [SheetMetalPart]
   /// do. What is new becomes steps after the first [count]. Throws a
   /// [SheetMetalException] for another profile while flanges that come from
@@ -585,6 +613,7 @@ class SheetHistory {
       final kind = switch (step(id).shape) {
         HoleShape() => 'hole ${p.index}',
         FormShape() => 'form ${p.index}',
+        CutShape() => 'cut ${p.index}',
         FoldShape() => 'fold ${p.index}',
         _ => '',
       };
@@ -596,19 +625,23 @@ class SheetHistory {
     final lost = <SheetStep>[];
     var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
 
-    void set(int id, SheetShape shape) {
+    // [shape] as [was] is bent, when it is only unbent as the whole part is.
+    SheetShape bent(SheetShape shape, [SheetShape? was]) {
+      if (before.unfolds.isEmpty) return shape;
+      return switch (shape) {
+        FlangeShape(:final flange) => FlangeShape(
+          flange.copyWith(unbent: was is FlangeShape && was.flange.unbent),
+        ),
+        FoldShape(:final fold) => FoldShape(
+          fold.copyWith(unbent: was is FoldShape && was.fold.unbent),
+        ),
+        _ => shape,
+      };
+    }
+
+    void set(int id, SheetShape made) {
       final s = now[id]!;
-      if (before.unfolds.isNotEmpty) {
-        // They are only unbent as the whole part is.
-        shape = switch ((shape, s.shape)) {
-          (FlangeShape(:final flange), FlangeShape(flange: final own)) =>
-            FlangeShape(flange.copyWith(unbent: own.unbent)),
-          (FoldShape(:final fold), FoldShape(fold: final own)) => FoldShape(
-            fold.copyWith(unbent: own.unbent),
-          ),
-          _ => shape,
-        };
-      }
+      final shape = bent(made, s.shape);
       if (jsonEncode(s.toJson()['item']) !=
           jsonEncode(s.copyWith(shape: shape).toJson()['item'])) {
         now[id] = s.copyWith(shape: shape);
@@ -628,7 +661,7 @@ class SheetHistory {
           set(ids[i], shape(list[i]));
         }
         for (final v in list.skip(old.length)) {
-          added.add(SheetStep(id: next++, on: on, shape: shape(v)));
+          added.add(SheetStep(id: next++, on: on, shape: bent(shape(v))));
         }
         return;
       }
@@ -649,12 +682,12 @@ class SheetHistory {
                   .where((s) => s.shape.runtimeType == shape.runtimeType)
                   .firstOrNull;
         if (from == null) {
-          added.add(SheetStep(id: next++, on: on, shape: shape));
+          added.add(SheetStep(id: next++, on: on, shape: bent(shape)));
         } else {
           lost.remove(from);
           gone.remove(from.id);
           moved.add(from.id);
-          added.add(from.copyWith(on: on, shape: shape));
+          added.add(from.copyWith(on: on, shape: bent(shape, from.shape)));
         }
       }
 
@@ -669,7 +702,7 @@ class SheetHistory {
       }
       for (final g in f.flanges) {
         final id = next++;
-        added.add(SheetStep(id: id, on: on, shape: FlangeShape(g)));
+        added.add(SheetStep(id: id, on: on, shape: bent(FlangeShape(g))));
         fill(id, g);
       }
     }
@@ -701,7 +734,7 @@ class SheetHistory {
       }
       if (removing) return;
       for (final f in list.flanges.skip(old.flanges.length)) {
-        final step = SheetStep(id: next++, on: id, shape: FlangeShape(f));
+        final step = SheetStep(id: next++, on: id, shape: bent(FlangeShape(f)));
         added.add(step);
         fill(step.id, f);
       }
@@ -711,6 +744,13 @@ class SheetHistory {
     set(steps.first.id, BaseShape(after));
     _followEdges(part, after, before, now);
     piece(const [], _onBase(part), _onBase(after));
+    match(
+      part.cuts,
+      after.cuts,
+      [for (var i = 0; i < part.cuts.length; i++) byPlace[('', 'cut $i')]!],
+      steps.first.id,
+      CutShape.new,
+    );
     // Steps on a hole's new piece have to come after it.
     final at = count ?? steps.length;
     return SheetHistory([

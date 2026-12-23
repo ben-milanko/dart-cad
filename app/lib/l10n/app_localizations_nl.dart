@@ -774,6 +774,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een gat ligt zo dicht bij een buiging dat het vervormt.';
 
   @override
+  String get sheetSquared =>
+      'De wanden van dit onderdeel sluiten aan met een schuine snede door de plaat. Hier zijn ze recht afgesneden, zo breed als hun binnenzijde.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Dit kan niet worden gemaakt: $reason';
   }
@@ -1900,6 +1904,154 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Door alles';
+
+  @override
+  String get assemblyFits => 'Passingen';
+
+  @override
+  String get assemblyRemoveFit => 'Passing verwijderen';
+
+  @override
+  String get assemblyFixed => 'Vastgezet';
+
+  @override
+  String get photoTitle => 'Foto overtrekken';
+
+  @override
+  String get photoSheet => 'Markeringsblad';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Druk het markeringsblad op ware grootte af.';
+
+  @override
+  String get photoStepLay =>
+      'Leg het onderdeel plat tussen de vierkanten, in zacht licht van alle kanten. Harde schaduwen verschuiven randen.';
+
+  @override
+  String get photoStepTake =>
+      'Neem de foto van bovenaf, met alle vierkanten in beeld.';
+
+  @override
+  String get photoRulerAcross => 'Liniaal, breedte';
+
+  @override
+  String get photoRulerDown => 'Liniaal, hoogte';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers houden zich zelden aan de maat. Meet de twee gedrukte lijnen en vul in wat de liniaal aangeeft.';
+
+  @override
+  String get photoEdge => 'Donkerte van rand';
+
+  @override
+  String get photoRound => 'Maten afronden op';
+
+  @override
+  String get photoLeaveOut => 'Klik op een gat om het weg te laten.';
+
+  @override
+  String get photoMakePart => 'Plaatwerkdeel maken';
+
+  @override
+  String get photoPlace => 'Aan tekening toevoegen';
+
+  @override
+  String get photoUnreadable =>
+      'Deze afbeelding kan hier niet worden geopend. Probeer een JPEG of PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Het markeringsblad is niet gevonden. Minstens vier vierkanten moeten scherp en helemaal zichtbaar zijn.';
+
+  @override
+  String get photoNotFlat =>
+      'De vierkanten kloppen niet met elkaar. Leg het blad plat en neem de foto opnieuw.';
+
+  @override
+  String get photoNoPart =>
+      'Er is geen onderdeel op het blad gevonden. Pas de donkerte van de rand aan.';
+
+  @override
+  String get photoCutOff =>
+      'Het onderdeel ligt over de vierkanten. Gebruik een groter blad of leg het onderdeel in het midden.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Uitsnede $number';
+  }
+
+  @override
+  String get scanOpen => 'Openen';
+
+  @override
+  String get scanUnits => 'Eenheden in het bestand';
+
+  @override
+  String get scanUp => 'Boven';
+
+  @override
+  String scanSize(String size) {
+    return 'Afmetingen: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString punten',
+      one: '1 punt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString driehoeken',
+      one: '1 driehoek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Er zijn te veel punten, dus 1 op de $countString wordt getoond.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Gecomprimeerde LAZ-scans kunnen niet worden geopend. Exporteer de scan als LAS.';
+
+  @override
+  String get scanEmpty => 'Er staan geen punten in.';
+
+  @override
+  String get scanUnreadable =>
+      'Het bestand is beschadigd of geen soort scan die DartCAD kent.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Bewaar deze scan in dezelfde map als de tekening: $files';
+  }
 
   @override
   String get history3d => 'Onderdelen en geschiedenis';
