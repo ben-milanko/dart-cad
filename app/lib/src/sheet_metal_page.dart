@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'lasercut.dart';
@@ -350,7 +351,7 @@ class _Panel extends StatelessWidget {
           if (part.profile case final p?) ...[
             header(l.sheetProfile),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: panelInsets(context),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
@@ -366,7 +367,7 @@ class _Panel extends StatelessWidget {
               (v) => m.change((part) => part.withProfile(width: v)),
               key: 'profile',
             ),
-            SwitchListTile(
+            OnOffTile(
               dense: true,
               title: Text(l.sheetProfileFlip),
               value: p.flip,
@@ -375,7 +376,7 @@ class _Panel extends StatelessWidget {
           ],
           header(l.sheetFlanges),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: edge == null
                 ? Text(
                     l.sheetPickEdge,
@@ -414,7 +415,7 @@ class _Panel extends StatelessWidget {
           ),
           if (corners.any((c) => c.joint.style == CornerStyle.open))
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: panelInsets(context),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: OutlinedButton(
@@ -458,7 +459,7 @@ class _Panel extends StatelessWidget {
           ],
           header(l.sheetHoles),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -485,7 +486,7 @@ class _Panel extends StatelessWidget {
             ..._hole(context, i, HoleSize.of(h), number, field),
           header(l.sheetForms),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -626,7 +627,7 @@ class _Panel extends StatelessWidget {
           ),
         ],
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: panelInsets(context),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(
@@ -749,14 +750,11 @@ class _Panel extends StatelessWidget {
         },
         row(
           l.sheetDirection,
-          DropdownButton<bool>(
-            isExpanded: true,
-            isDense: true,
-            underline: const SizedBox.shrink(),
+          FilterDropdown<bool>(
             value: form.down,
-            items: [
-              DropdownMenuItem(value: false, child: Text(l.sheetUp)),
-              DropdownMenuItem(value: true, child: Text(l.sheetDown)),
+            choices: [
+              DropdownChoice(false, l.sheetUp),
+              DropdownChoice(true, l.sheetDown),
             ],
             onChanged: (v) => m.updateForm(
               (_) => switch (form) {
@@ -767,7 +765,7 @@ class _Panel extends StatelessWidget {
           ),
         ),
         if (form is SheetStamp)
-          SwitchListTile(
+          OnOffTile(
             dense: true,
             title: Text(l.sheetOpenBottom),
             value: form.open,
@@ -800,21 +798,13 @@ class _Panel extends StatelessWidget {
       ValueChanged<T> set,
     ) => row(
       label,
-      DropdownButton<T>(
-        isExpanded: true,
-        isDense: true,
-        underline: const SizedBox.shrink(),
+      FilterDropdown<T>(
         value: value,
-        items: [
+        choices: [
           for (final MapEntry(key: v, value: text) in options.entries)
-            DropdownMenuItem(
-              value: v,
-              child: Text(text, overflow: TextOverflow.ellipsis),
-            ),
+            DropdownChoice(v, text),
         ],
-        onChanged: (v) {
-          if (v != null) set(v);
-        },
+        onChanged: set,
       ),
     );
     Widget choice<T>(
@@ -859,7 +849,7 @@ class _Panel extends StatelessWidget {
     return [
       if (driven)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          padding: panelInsets(context),
           child: Text(
             l.sheetProfileDrives,
             style: Theme.of(context).textTheme.bodySmall,
@@ -964,7 +954,7 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ],
-      SwitchListTile(
+      OnOffTile(
         dense: true,
         title: Text(l.sheetUnbend),
         value: f.unbent,

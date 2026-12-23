@@ -2,6 +2,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cad_density.dart';
+import 'cad_dialog.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
@@ -227,7 +228,7 @@ class _LayerNameDialogState extends State<_LayerNameDialog> {
   @override
   Widget build(BuildContext context) {
     final s = cadL10n(context);
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(widget.title),
       content: TextField(
         controller: _text,

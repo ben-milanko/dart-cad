@@ -189,7 +189,7 @@ class _ViewerPageState extends State<ViewerPage> {
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        return AlertDialog(
+        return CadAlertDialog(
           title: Text(l.discardTitle),
           content: Text(
             name == null ? l.discardBodyUntitled : l.discardBody(name),
@@ -238,7 +238,7 @@ class _ViewerPageState extends State<ViewerPage> {
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        return AlertDialog(
+        return CadAlertDialog(
           title: Text(l.overwriteTitle(name)),
           content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
           actions: [
