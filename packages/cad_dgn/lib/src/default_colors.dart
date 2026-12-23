@@ -267,7 +267,9 @@ const List<int> defaultDgnColors = [
 /// A colour-table entry as a [CadColor]. White is MicroStation's usual
 /// foreground (index 0 in the default table), so it follows the viewer's
 /// foreground like AutoCAD's colour 7 instead of vanishing on white paper.
+/// The last index is the background, whatever colour the table has there.
 CadColor dgnColor(List<int> table, int index) {
+  if (index == 255) return CadColor.background;
   if (index < 0 || index >= table.length) return const CadIndexColor(7);
   final rgb = table[index] & 0xFFFFFF;
   return rgb == 0xFFFFFF ? const CadIndexColor(7) : CadTrueColor(rgb);
