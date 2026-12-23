@@ -805,12 +805,20 @@
   "promptTextStyle": "Enter text style name <{name}>",
   "@promptTextStyle": {
     "description": "Command prompt of TEXT and MTEXT after choosing Style; the name of the style in use is in angle brackets.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "noteNoTextStyle": "There is no text style called {name}",
   "@noteNoTextStyle": {
     "description": "Command line note when the text style that was typed doesn't exist.",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "promptEnterText": "Enter text",
   "@promptEnterText": {
@@ -3852,5 +3860,37 @@
   "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out.",
   "@noteSheetJoinAlone": {
     "description": "Note when more than one sheet metal part was picked to join solids to."
+  },
+  "commandPull": "Push and pull",
+  "@commandPull": {
+    "description": "Name of the PRESSPULL command, which pulls a face of a solid out or pushes it in."
+  },
+  "helpPull": "Pull a flat face of a solid out, or push it in",
+  "@helpPull": {
+    "description": "Command list: what PRESSPULL does."
+  },
+  "promptPullFace": "Select a flat face of a solid",
+  "@promptPullFace": {
+    "description": "Command prompt (PRESSPULL)."
+  },
+  "promptPullDistance": "Specify how far to pull the face out, below zero to push it in",
+  "@promptPullDistance": {
+    "description": "Command prompt (PRESSPULL). A number below zero pushes the face into the solid."
+  },
+  "notePullFlat": "Only the flat faces of solids can be pulled.",
+  "@notePullFlat": {
+    "description": "Note (PRESSPULL) when what was clicked is round, or no solid."
+  },
+  "notePullSheet": "Faces of sheet metal parts can't be pulled. Change the lengths of their flanges instead.",
+  "@notePullSheet": {
+    "description": "Note (PRESSPULL) when a sheet metal part was clicked."
+  },
+  "notePullLinked": "That part belongs to another file. Change it there.",
+  "@notePullLinked": {
+    "description": "Note (PRESSPULL) when the part clicked belongs to an external reference."
+  },
+  "notePullNone": "There is no solid at that point.",
+  "@notePullNone": {
+    "description": "Note (PRESSPULL) when no solid is at the point that was typed."
   }
 }

@@ -838,5 +838,13 @@
   "keywordReload": "Wczytaj ponownie",
   "keywordDetach": "Odłącz",
   "keywordBind": "Zwiąż",
-  "noteSheetJoinAlone": "Bryły łączy się z jedną częścią blaszaną naraz. Pozostałe części pominięto."
+  "noteSheetJoinAlone": "Bryły łączy się z jedną częścią blaszaną naraz. Pozostałe części pominięto.",
+  "commandPull": "Wciskanie i wyciąganie",
+  "helpPull": "Wyciągnij płaską ścianę bryły albo wciśnij ją",
+  "promptPullFace": "Wybierz płaską ścianę bryły",
+  "promptPullDistance": "Podaj, jak daleko wyciągnąć ścianę; poniżej zera, aby ją wcisnąć",
+  "notePullFlat": "Można wyciągać tylko płaskie ściany brył.",
+  "notePullSheet": "Ścian części blaszanych nie można wyciągać. Zmień zamiast tego długość ich kołnierzy.",
+  "notePullLinked": "Ta część należy do innego pliku. Zmień ją tam.",
+  "notePullNone": "W tym punkcie nie ma bryły."
 }

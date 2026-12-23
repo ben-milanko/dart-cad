@@ -2624,6 +2624,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get threadNone => '无';
+
+  @override
+  String get solidPulled => '拉出的面';
+
+  @override
+  String get solidPushed => '推入的面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5242,4 +5248,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get threadNone => '無';
+
+  @override
+  String get solidPulled => '拉出的面';
+
+  @override
+  String get solidPushed => '推入的面';
 }

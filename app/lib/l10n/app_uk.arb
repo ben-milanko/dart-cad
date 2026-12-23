@@ -758,5 +758,7 @@
   "threadRemove": "Прибрати різьбу",
   "sheetBody": "Приєднане тіло {number}",
   "threadNone": "Немає",
-  "devTools": "Інструменти розробника"
+  "devTools": "Інструменти розробника",
+  "solidPulled": "Витягнута грань",
+  "solidPushed": "Вдавлена грань"
 }

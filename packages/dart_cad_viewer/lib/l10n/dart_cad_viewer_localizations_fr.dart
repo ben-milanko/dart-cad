@@ -2994,4 +2994,33 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Les solides sont joints à une seule pièce de tôlerie à la fois. Les autres pièces ont été laissées de côté.';
+
+  @override
+  String get commandPull => 'Pousser et tirer';
+
+  @override
+  String get helpPull =>
+      'Tirer une face plane d’un solide vers l’extérieur, ou la pousser vers l’intérieur';
+
+  @override
+  String get promptPullFace => 'Sélectionnez une face plane d’un solide';
+
+  @override
+  String get promptPullDistance =>
+      'Indiquez de combien tirer la face, sous zéro pour la pousser';
+
+  @override
+  String get notePullFlat =>
+      'Seules les faces planes des solides peuvent être tirées.';
+
+  @override
+  String get notePullSheet =>
+      'Les faces des pièces de tôlerie ne peuvent pas être tirées. Modifiez plutôt la longueur de leurs plis.';
+
+  @override
+  String get notePullLinked =>
+      'Cette pièce appartient à un autre fichier. Modifiez-la là-bas.';
+
+  @override
+  String get notePullNone => 'Il n’y a pas de solide à ce point.';
 }

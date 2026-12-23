@@ -2917,4 +2917,30 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'ठोस एक बार में एक ही शीट मेटल पार्ट से जोड़े जाते हैं। बाकी पार्ट छोड़ दिए गए।';
+
+  @override
+  String get commandPull => 'धकेलना और खींचना';
+
+  @override
+  String get helpPull => 'ठोस के समतल फलक को बाहर खींचें या अंदर धकेलें';
+
+  @override
+  String get promptPullFace => 'ठोस का एक समतल फलक चुनें';
+
+  @override
+  String get promptPullDistance =>
+      'बताएँ कि फलक को कितना बाहर खींचना है, अंदर धकेलने के लिए शून्य से कम';
+
+  @override
+  String get notePullFlat => 'केवल ठोस के समतल फलक खींचे जा सकते हैं।';
+
+  @override
+  String get notePullSheet =>
+      'शीट मेटल पार्ट के फलक नहीं खींचे जा सकते। इसके बजाय उनके फ्लैंज की लंबाई बदलें।';
+
+  @override
+  String get notePullLinked => 'यह पार्ट दूसरी फ़ाइल का है। इसे वहीं बदलें।';
+
+  @override
+  String get notePullNone => 'उस बिंदु पर कोई ठोस नहीं है।';
 }

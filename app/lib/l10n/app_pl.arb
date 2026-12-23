@@ -758,5 +758,7 @@
   "threadRemove": "Usuń gwint",
   "sheetBody": "Dołączona bryła {number}",
   "threadNone": "Brak",
-  "devTools": "Narzędzia deweloperskie"
+  "devTools": "Narzędzia deweloperskie",
+  "solidPulled": "Wyciągnięta ściana",
+  "solidPushed": "Wciśnięta ściana"
 }

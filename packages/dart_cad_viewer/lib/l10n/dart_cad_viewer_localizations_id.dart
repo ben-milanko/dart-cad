@@ -2933,4 +2933,30 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteSheetJoinAlone =>
       'Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati.';
+
+  @override
+  String get commandPull => 'Dorong dan tarik';
+
+  @override
+  String get helpPull => 'Tarik muka datar solid ke luar, atau dorong ke dalam';
+
+  @override
+  String get promptPullFace => 'Pilih muka datar sebuah solid';
+
+  @override
+  String get promptPullDistance =>
+      'Tentukan seberapa jauh muka ditarik keluar, di bawah nol untuk mendorongnya';
+
+  @override
+  String get notePullFlat => 'Hanya muka datar solid yang dapat ditarik.';
+
+  @override
+  String get notePullSheet =>
+      'Muka komponen pelat logam tidak dapat ditarik. Ubah panjang flensanya saja.';
+
+  @override
+  String get notePullLinked => 'Komponen itu milik berkas lain. Ubah di sana.';
+
+  @override
+  String get notePullNone => 'Tidak ada solid di titik itu.';
 }

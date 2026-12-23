@@ -2683,4 +2683,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get threadNone => 'Tidak ada';
+
+  @override
+  String get solidPulled => 'Muka ditarik';
+
+  @override
+  String get solidPushed => 'Muka didorong';
 }

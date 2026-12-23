@@ -838,5 +838,13 @@
   "keywordReload": "Neu laden",
   "keywordDetach": "Lösen",
   "keywordBind": "Binden",
-  "noteSheetJoinAlone": "Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen."
+  "noteSheetJoinAlone": "Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen.",
+  "commandPull": "Drücken und Ziehen",
+  "helpPull": "Eine ebene Fläche eines Körpers herausziehen oder hineindrücken",
+  "promptPullFace": "Ebene Fläche eines Körpers wählen",
+  "promptPullDistance": "Angeben, wie weit die Fläche herausgezogen wird, unter null zum Hineindrücken",
+  "notePullFlat": "Nur ebene Flächen von Körpern können gezogen werden.",
+  "notePullSheet": "Flächen von Blechteilen können nicht gezogen werden. Ändern Sie stattdessen die Längen der Laschen.",
+  "notePullLinked": "Dieses Teil gehört zu einer anderen Datei. Ändern Sie es dort.",
+  "notePullNone": "An diesem Punkt ist kein Körper."
 }

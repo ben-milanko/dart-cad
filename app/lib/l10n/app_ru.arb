@@ -758,5 +758,7 @@
   "threadRemove": "Убрать резьбу",
   "sheetBody": "Присоединённое тело {number}",
   "threadNone": "Нет",
-  "devTools": "Инструменты разработчика"
+  "devTools": "Инструменты разработчика",
+  "solidPulled": "Вытянутая грань",
+  "solidPushed": "Вдавленная грань"
 }

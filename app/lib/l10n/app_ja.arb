@@ -758,5 +758,7 @@
   "threadRemove": "ねじを削除",
   "sheetBody": "結合ソリッド {number}",
   "threadNone": "なし",
-  "devTools": "開発者ツール"
+  "devTools": "開発者ツール",
+  "solidPulled": "引き出した面",
+  "solidPushed": "押し込んだ面"
 }
