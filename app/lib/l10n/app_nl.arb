@@ -744,5 +744,6 @@
   "threadSize": "Draadmaat",
   "threadPitch": "Spoed",
   "threadWhole": "Hele lengte",
-  "threadRemove": "Schroefdraad verwijderen"
+  "threadRemove": "Schroefdraad verwijderen",
+  "devTools": "Hulpprogramma’s voor ontwikkelaars"
 }

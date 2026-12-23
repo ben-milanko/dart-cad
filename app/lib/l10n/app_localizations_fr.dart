@@ -2666,4 +2666,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get threadRemove => 'Supprimer le filetage';
+
+  @override
+  String get devTools => 'Outils de développement';
 }

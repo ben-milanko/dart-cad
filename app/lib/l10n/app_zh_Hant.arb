@@ -744,5 +744,6 @@
   "threadSize": "螺紋規格",
   "threadPitch": "螺距",
   "threadWhole": "全長",
-  "threadRemove": "移除螺紋"
+  "threadRemove": "移除螺紋",
+  "devTools": "開發人員工具"
 }

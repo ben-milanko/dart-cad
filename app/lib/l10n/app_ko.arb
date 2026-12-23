@@ -744,5 +744,6 @@
   "threadSize": "나사 크기",
   "threadPitch": "피치",
   "threadWhole": "전체 길이",
-  "threadRemove": "나사산 제거"
+  "threadRemove": "나사산 제거",
+  "devTools": "개발자 도구"
 }

@@ -744,5 +744,6 @@
   "threadSize": "Tamaño de rosca",
   "threadPitch": "Paso",
   "threadWhole": "Toda la longitud",
-  "threadRemove": "Quitar rosca"
+  "threadRemove": "Quitar rosca",
+  "devTools": "Herramientas para desarrolladores"
 }

@@ -65,6 +65,7 @@ enum CadGlyph {
   block,
   insert,
   blockPanel,
+  devTools,
   linkFile,
   linkPanel,
   editBlock,

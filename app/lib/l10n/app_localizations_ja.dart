@@ -2589,4 +2589,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get threadRemove => 'ねじを削除';
+
+  @override
+  String get devTools => '開発者ツール';
 }

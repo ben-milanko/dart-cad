@@ -3423,5 +3423,9 @@
   "threadRemove": "Remove thread",
   "@threadRemove": {
     "description": "Button and menu item: takes the screw thread off a solid."
+  },
+  "devTools": "Developer tools",
+  "@devTools": {
+    "description": "Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English."
   }
 }

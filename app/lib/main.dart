@@ -6,6 +6,8 @@ import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/devtools.dart';
+import 'src/devtools_panel.dart';
 import 'src/drawing_links.dart';
 import 'src/file_access.dart';
 import 'src/notices.dart';
@@ -23,6 +25,7 @@ const _startupFile = String.fromEnvironment('CAD_FILE');
 /// that was double-clicked.
 Future<void> main(List<String> args) async {
   DartCadBinding.ensureInitialized();
+  DevTools.instance.install();
   // The browser's own menu would cover the app's.
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   final access = await FileAccess.load();
@@ -133,8 +136,9 @@ class _DartCadAppState extends State<DartCadApp> {
           // WidgetsApp re-resolves as soon as the choice changes.
           locale: _language.locale,
           // The boundary is for pictures of the window with its dialogs.
-          builder: (context, child) =>
-              NoticeScope(child: RepaintBoundary(child: child)),
+          builder: (context, child) => NoticeScope(
+            child: RepaintBoundary(child: DevToolsOverlay(child: child!)),
+          ),
           home: ViewerPage(
             recents: widget.recents,
             language: _language,

@@ -2665,4 +2665,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get threadRemove => 'Remover rosca';
+
+  @override
+  String get devTools => 'Ferramentas do desenvolvedor';
 }
