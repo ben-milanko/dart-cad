@@ -83,6 +83,16 @@ class CadLayerChange {
   final Map<CadEntity, CadEntity> replaced;
 }
 
+/// What goes along with an edit: blocks, and entities to swap by the list they
+/// are in.
+typedef CadEditAlong = ({
+  List<CadBlock> blocks,
+  Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace,
+});
+
+/// Says what goes along with an edit. [edit] is what that does to the model.
+typedef CadEditCompanion = CadEditAlong Function(CadModelEdit Function() edit);
+
 /// Undoable edits to a drawing. Entities are immutable, so an edit swaps
 /// entity objects in a space's list; the session records enough to put
 /// them back.
@@ -100,6 +110,35 @@ class CadEditSession {
   /// dimensions on sheets that measure it. Whoever knows about 3D parts sets
   /// one that does (see [followParts]).
   CadPointFollower followPoint = followInBlock;
+
+  /// What else an edit changes, for things that are made from others, such as
+  /// 2D views of the parts in the model and what is written on them. It is
+  /// asked before each edit, and what it answers is part of the same step.
+  CadEditCompanion? companion;
+
+  /// Called after each step, undo and redo, before anyone hears of it. It can
+  /// put blocks in the drawing that only show something else in it as that is
+  /// now, which no step has to remember. True when it did.
+  bool Function()? settle;
+
+  /// Puts [blocks] in the drawing in place of those with their names, as
+  /// [settle] can. This is no step, and leaves the drawing as saved as it was.
+  void refresh(Iterable<CadBlock> blocks) {
+    for (final b in blocks) {
+      drawing.blocks[b.name] = b;
+    }
+    drawing.invalidateIndexes();
+    lastChange = null;
+    lastLayerChange = null;
+    lastFollowed = const {};
+    lastLost = 0;
+    _changed();
+  }
+
+  void _settled() {
+    if (settle?.call() ?? false) lastChange = null;
+    _changed();
+  }
 
   /// How many dimensions the latest edit marked, because it can't be told
   /// what they measure now (see [markLost]).
@@ -274,7 +313,7 @@ class CadEditSession {
     _redo.clear();
     s.before = _revision;
     s.after = _revision = ++_lastRevision;
-    _changed();
+    _settled();
   }
 
   bool undo() {
@@ -288,7 +327,7 @@ class CadEditSession {
     s.undo();
     _redo.add(s);
     _revision = s.before;
-    _changed();
+    _settled();
     return true;
   }
 
@@ -303,7 +342,7 @@ class CadEditSession {
     s.redo();
     _undo.add(s);
     _revision = s.after;
-    _changed();
+    _settled();
     return true;
   }
 
@@ -357,6 +396,21 @@ class CadEditSession {
     CadMatrix? moved,
   }) {
     lastLost = 0;
+    if (companion case final ask?) {
+      final along = ask(
+        () => _modelEdit(
+          list,
+          replace: replace,
+          remove: {...remove},
+          add: [...add],
+          elsewhere: elsewhere,
+          blocks: [...blocks, ...define.blocks],
+          plan: _plan(list, replace: replace, remove: remove, add: add),
+        ),
+      );
+      elsewhere = _withAlong(along, elsewhere);
+      blocks = [...along.blocks, ...blocks];
+    }
     if (elsewhere[list] case final here?) replace = {...here, ...replace};
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
     final gone = Set<CadEntity>.identity()..addAll(remove);
@@ -495,6 +549,16 @@ class CadEditSession {
     String label = 'Edit',
     Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace = const {},
   }) {
+    lastFollowed = const {};
+    lastLost = 0;
+    if (companion case final ask?
+        when blocks.isNotEmpty || replace.isNotEmpty) {
+      final along = ask(
+        () => _modelEdit(null, elsewhere: replace, blocks: blocks),
+      );
+      replace = _withAlong(along, replace);
+      blocks = [...along.blocks, ...blocks];
+    }
     final plans = [
       for (final MapEntry(key: list, value: swaps) in replace.entries)
         ?_plan(
@@ -509,8 +573,6 @@ class CadEditSession {
     for (final swaps in replace.values) {
       swaps.forEach(recordReplacement);
     }
-    lastFollowed = const {};
-    lastLost = 0;
     plans.addAll(_sheetPlans(null, elsewhere: replace, blocks: blocks));
     final old = {for (final b in blocks) b.name: drawing.blocks[b.name]};
     _push(
@@ -636,6 +698,53 @@ class CadEditSession {
         : (list: list, removed: removed, inserted: inserted);
   }
 
+  /// [elsewhere] with what [along] swaps, where the edit doesn't itself.
+  Map<List<CadEntity>, Map<CadEntity, CadEntity>> _withAlong(
+    CadEditAlong along,
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere,
+  ) {
+    if (along.replace.isEmpty) return elsewhere;
+    final out = Map<List<CadEntity>, Map<CadEntity, CadEntity>>.identity()
+      ..addAll(elsewhere);
+    along.replace.forEach((list, swaps) {
+      swaps.forEach((was, now) {
+        if (was is CadDimension && now is CadDimension) {
+          _counted(Map.identity()..[was] = now);
+        }
+      });
+      out[list] = Map.identity()
+        ..addAll(swaps)
+        ..addAll(out[list] ?? const {});
+    });
+    return out;
+  }
+
+  /// What an edit of [list] does to the model; see [_sheetPlans].
+  CadModelEdit _modelEdit(
+    List<CadEntity>? list, {
+    Map<CadEntity, CadEntity> replace = const {},
+    Set<CadEntity> remove = const {},
+    List<CadEntity> add = const [],
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
+    List<CadBlock> blocks = const [],
+    _Plan? plan,
+  }) {
+    final inModel = identical(list, drawing.modelSpace);
+    return CadModelEdit(
+      replace: inModel
+          ? (Map.identity()
+              ..addAll(elsewhere[list] ?? const {})
+              ..addAll(replace))
+          : elsewhere[drawing.modelSpace] ?? const {},
+      remove: inModel ? (Set.identity()..addAll(remove)) : const {},
+      add: inModel ? add : const [],
+      blocks: {
+        ..._blocksAfter(list, plan, elsewhere),
+        for (final b in blocks) b.name.toUpperCase(): b,
+      },
+    );
+  }
+
   /// What an edit does to the dimensions on sheets that measure the model
   /// through a viewport. [list] is what it edits, null when that is only
   /// [elsewhere] and [blocks]; its [plan] says what becomes of it.
@@ -650,15 +759,14 @@ class CadEditSession {
     _Plan? plan,
   }) sync* {
     if (drawing.layouts.isEmpty) return;
-    final inModel = identical(list, drawing.modelSpace);
-    final edit = CadModelEdit(
-      replace: inModel ? replace : elsewhere[drawing.modelSpace] ?? const {},
-      remove: inModel ? remove : const {},
-      add: inModel ? add : const [],
-      blocks: {
-        ..._blocksAfter(list, plan, elsewhere),
-        for (final b in blocks) b.name.toUpperCase(): b,
-      },
+    final edit = _modelEdit(
+      list,
+      replace: replace,
+      remove: remove,
+      add: add,
+      elsewhere: elsewhere,
+      blocks: blocks,
+      plan: plan,
     );
     if (edit.isEmpty) return;
     for (final l in drawing.layouts) {

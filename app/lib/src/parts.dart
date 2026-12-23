@@ -134,7 +134,6 @@ bool putPart(
       part,
       builders: {
         ...workshopBuilders(d),
-        ...modelViewBuilders(d),
         ...assemblyBuilders(
           d,
           move: (e, from, to) => moveInsert(d, e, from, to),
