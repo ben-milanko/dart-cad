@@ -244,7 +244,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get saveAsDgn => 'Opslaan als DGN…';
 
   @override
-  String get addShxFonts => 'SHX-lettertypen toevoegen…';
+  String get addShxFonts => 'Lettertypen toevoegen…';
 
   @override
   String shxFontsAdded(int count) {
@@ -255,14 +255,14 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX-lettertypen toegevoegd',
-      one: '1 SHX-lettertype toegevoegd',
+      other: '$countString lettertypen toegevoegd',
+      one: '1 lettertype toegevoegd',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Geen van deze bestanden is een SHX-lettertype';
+  String get noShxFonts => 'Geen van deze bestanden is een lettertype';
 
   @override
   String get language => 'Taal';
@@ -616,9 +616,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get propPosition => 'Positie';
-
-  @override
-  String get propStyle => 'Stijl';
 
   @override
   String get propName => 'Naam';
@@ -1087,6 +1084,39 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Terug naar het blad';
+
+  @override
+  String get textStyles => 'Tekststijlen';
+
+  @override
+  String get textStyle => 'Tekststijl';
+
+  @override
+  String get textStyleEdit => 'Tekststijlen bewerken';
+
+  @override
+  String get propFont => 'Lettertype';
+
+  @override
+  String get fontDefault => 'Standaardlettertype';
+
+  @override
+  String get fontsOfComputer => 'Lettertypen van deze computer gebruiken…';
+
+  @override
+  String get fontBold => 'Vet';
+
+  @override
+  String get fontItalic => 'Cursief';
+
+  @override
+  String get textFixedHeight => 'Vaste hoogte (0: vragen)';
+
+  @override
+  String get textWidthFactor => 'Breedtefactor';
+
+  @override
+  String get textSlant => 'Helling (°)';
 
   @override
   String get dimStyles => 'Maatstijlen';

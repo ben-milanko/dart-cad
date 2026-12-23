@@ -626,6 +626,16 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Spécifiez l\'angle de rotation du texte <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Entrez le nom du style de texte <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Aucun style de texte ne s’appelle $name';
+  }
+
+  @override
   String get promptEnterText => 'Entrez le texte';
 
   @override

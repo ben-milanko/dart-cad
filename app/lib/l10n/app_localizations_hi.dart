@@ -245,7 +245,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveAsDgn => 'DGN के रूप में सहेजें…';
 
   @override
-  String get addShxFonts => 'SHX फ़ॉन्ट जोड़ें…';
+  String get addShxFonts => 'फ़ॉन्ट जोड़ें…';
 
   @override
   String shxFontsAdded(int count) {
@@ -256,14 +256,14 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX फ़ॉन्ट जोड़े गए',
-      one: '$countString SHX फ़ॉन्ट जोड़ा गया',
+      other: '$countString फ़ॉन्ट जोड़े गए',
+      one: '$countString फ़ॉन्ट जोड़ा गया',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'इनमें से कोई भी फ़ाइल SHX फ़ॉन्ट नहीं है';
+  String get noShxFonts => 'इनमें से कोई भी फ़ाइल फ़ॉन्ट नहीं है';
 
   @override
   String get language => 'भाषा';
@@ -617,9 +617,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get propPosition => 'स्थिति';
-
-  @override
-  String get propStyle => 'शैली';
 
   @override
   String get propName => 'नाम';
@@ -1088,6 +1085,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'शीट पर वापस जाएँ';
+
+  @override
+  String get textStyles => 'टेक्स्ट शैलियाँ';
+
+  @override
+  String get textStyle => 'टेक्स्ट शैली';
+
+  @override
+  String get textStyleEdit => 'टेक्स्ट शैलियाँ संपादित करें';
+
+  @override
+  String get propFont => 'फ़ॉन्ट';
+
+  @override
+  String get fontDefault => 'डिफ़ॉल्ट फ़ॉन्ट';
+
+  @override
+  String get fontsOfComputer => 'इस कंप्यूटर के फ़ॉन्ट इस्तेमाल करें…';
+
+  @override
+  String get fontBold => 'बोल्ड';
+
+  @override
+  String get fontItalic => 'इटैलिक';
+
+  @override
+  String get textFixedHeight => 'निश्चित ऊँचाई (0: पूछें)';
+
+  @override
+  String get textWidthFactor => 'चौड़ाई गुणक';
+
+  @override
+  String get textSlant => 'झुकाव (°)';
 
   @override
   String get dimStyles => 'डाइमेंशन शैलियाँ';

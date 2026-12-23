@@ -802,6 +802,16 @@
   "@promptTextRotation": {
     "description": "Command prompt (TEXT)."
   },
+  "promptTextStyle": "Enter text style name <{name}>",
+  "@promptTextStyle": {
+    "description": "Command prompt of TEXT and MTEXT after choosing Style; the name of the style in use is in angle brackets.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "noteNoTextStyle": "There is no text style called {name}",
+  "@noteNoTextStyle": {
+    "description": "Command line note when the text style that was typed doesn't exist.",
+    "placeholders": {"name": {"type": "String"}}
+  },
   "promptEnterText": "Enter text",
   "@promptEnterText": {
     "description": "Command prompt (TEXT): type the text."
