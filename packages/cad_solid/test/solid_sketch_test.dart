@@ -342,6 +342,33 @@ void main() {
       expect(boxOf(tall.followFaces()).$2.z, closeTo(16, 1e-9));
     });
 
+    test('scales with its sizes, and still follows', () {
+      final b = box(30, 20, 10);
+      final top = faceTowards(b, up);
+      final (:frame, :sketch) = b.sketchOn(top)!;
+      var s = hole(sketch, 10, 5, 3);
+      (s, _) = s.constrain(SketchRule.radius, [s.curves.last.id])!;
+      (s, _) = s.constrain(
+        SketchRule.angle,
+        [s.frameLines[0], s.frameLines[1]],
+        label: (3, 3),
+      )!;
+      final boss = b.withSketchOn(top, frame, s, height: 4);
+      var f = boss.scaled(2).followFaces();
+      expect(f.volume, closeTo(boss.volume * 8, 1));
+      expect(f.parts.last.sketch!.solve().sketch.size, closeTo(60, 1e-9));
+      f = changed(f, 0, (p) => resized(p, SolidSize.height, 50));
+      expect(boxOf(f).$2.z, closeTo(58, 1e-9));
+      final many = extrusion(rectangleLoop(0, 0, 1, 1)).withSketch(
+        Sketch.fromLoops([
+          rectangleLoop(0, 0, 20, 10),
+          circleLoop(50, 5, 3),
+          circleLoop(50, 5, 1),
+        ]),
+      );
+      expect(many.scaled(2).volume, closeTo(many.volume * 8, 1e-6));
+    });
+
     test('refuses a size that would break the sketch', () {
       final b = box(30, 20, 10);
       final top = faceTowards(b, up);

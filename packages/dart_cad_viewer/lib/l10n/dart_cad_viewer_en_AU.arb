@@ -561,5 +561,16 @@
   "promptLoftTip": "Specify point where the solid ends",
   "promptLoftHeight": "Specify height of outline {number} above the one before <{distance}>",
   "noteNeedsOutline": "A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.",
-  "noteSolidFailed": "The solid can't be made: {reason}"
+  "noteSolidFailed": "The solid can't be made: {reason}",
+  "commandUnion": "Union",
+  "commandSubtract": "Subtract",
+  "commandIntersect": "Intersect",
+  "helpUnion": "Join solids into one",
+  "helpSubtract": "Cut solids away from others",
+  "helpIntersect": "Keep only what solids have in common",
+  "promptSolidsToCombine": "Select solids to combine (Enter when done)",
+  "promptSolidsToCutFrom": "Select solids to cut from (Enter when done)",
+  "promptSolidsToCutAway": "Select solids to cut away (Enter when done)",
+  "noteNeedsSolids": "Not enough solids were selected.",
+  "noteNotSolids": "Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can't be combined."
 }

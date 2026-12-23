@@ -561,5 +561,16 @@
   "promptLoftTip": "솔리드가 끝나는 점 지정",
   "promptLoftHeight": "이전 윤곽 위로 윤곽 {number}의 높이 지정 <{distance}>",
   "noteNeedsOutline": "닫힌 윤곽이 필요합니다: 원, 닫힌 폴리선 또는 서로 이어진 선과 호.",
-  "noteSolidFailed": "솔리드를 만들 수 없습니다: {reason}"
+  "noteSolidFailed": "솔리드를 만들 수 없습니다: {reason}",
+  "commandUnion": "합집합",
+  "commandSubtract": "차집합",
+  "commandIntersect": "교집합",
+  "helpUnion": "솔리드를 하나로 합치기",
+  "helpSubtract": "다른 솔리드에서 솔리드 빼기",
+  "helpIntersect": "솔리드의 공통 부분만 남기기",
+  "promptSolidsToCombine": "결합할 솔리드 선택 (끝나면 Enter)",
+  "promptSolidsToCutFrom": "잘라낼 대상 솔리드 선택 (끝나면 Enter)",
+  "promptSolidsToCutAway": "빼낼 솔리드 선택 (끝나면 Enter)",
+  "noteNeedsSolids": "선택한 솔리드가 부족합니다.",
+  "noteNotSolids": "제외됨: {count}. 판금 부품, 대칭되거나 늘어난 부품 및 다른 객체는 결합할 수 없습니다."
 }
