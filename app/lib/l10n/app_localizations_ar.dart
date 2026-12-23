@@ -2177,6 +2177,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCoordinates => 'الإحداثيات';
 
   @override
+  String get toolCalculator => 'الآلة الحاسبة';
+
+  @override
   String get toolFind => 'بحث';
 
   @override
@@ -2391,4 +2394,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'السطر $line ليس ثنية.';
   }
+
+  @override
+  String get history3d => 'القطع والسجل';
+
+  @override
+  String get historyFilterHint => 'تصفية القطع والخطوات';
+
+  @override
+  String get historyNone => 'لا يحتوي هذا الرسم على قطع ثلاثية الأبعاد.';
+
+  @override
+  String get historyNoMatch => 'لا توجد قطعة أو خطوة مطابقة.';
+
+  @override
+  String get historyEditPart => 'تعديل القطعة';
+
+  @override
+  String get historyHide => 'إخفاء';
+
+  @override
+  String get historyShow => 'إظهار';
+
+  @override
+  String get scanAdd => 'إضافة مسح ثلاثي الأبعاد';
+
+  @override
+  String get scanFileType => 'عمليات المسح ثلاثية الأبعاد';
+
+  @override
+  String get ribbonScans => 'عمليات المسح ثلاثية الأبعاد';
 }

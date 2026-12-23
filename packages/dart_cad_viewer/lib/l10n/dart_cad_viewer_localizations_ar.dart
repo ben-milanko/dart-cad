@@ -1386,6 +1386,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get helpId => 'عرض إحداثيات نقطة';
 
   @override
+  String get helpCal => 'حساب عملية';
+
+  @override
+  String get promptExpression => 'اكتب عملية حسابية';
+
+  @override
   String get keywordHorizontal => 'أفقي';
 
   @override
@@ -2167,6 +2173,14 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'عدد الحدود المرسومة على الطبقة Scan slice: $count';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'لا يتم تغيير مقياس قطع الصفائح المعدنية: غيّر أبعادها بدلاً من ذلك';
+
+  @override
+  String get noteDimAtAngle =>
+      'هذا المنظر مائل، لذا فالقياس هو قياس الورقة. اختر النقطتين على حواف النموذج للحصول على القياس الحقيقي.';
 
   @override
   String get commandViewBase => 'مسقط ثنائي الأبعاد';

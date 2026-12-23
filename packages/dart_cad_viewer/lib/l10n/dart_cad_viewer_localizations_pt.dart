@@ -1418,6 +1418,12 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get helpId => 'Mostrar as coordenadas de um ponto';
 
   @override
+  String get helpCal => 'Fazer um cálculo';
+
+  @override
+  String get promptExpression => 'Digite um cálculo';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -2246,6 +2252,14 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
     );
     return '$_temp0 na camada Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Peças de chapa não são dimensionadas: altere as medidas delas';
+
+  @override
+  String get noteDimAtAngle =>
+      'Esta vista está inclinada, então a medida é a da folha. Escolha os dois pontos em arestas do modelo para obter a medida real.';
 
   @override
   String get commandViewBase => 'Vista 2D';

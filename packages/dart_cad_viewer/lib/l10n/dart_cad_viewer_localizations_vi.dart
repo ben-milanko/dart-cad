@@ -1395,6 +1395,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpId => 'Hiện tọa độ của một điểm';
 
   @override
+  String get helpCal => 'Thực hiện phép tính';
+
+  @override
+  String get promptExpression => 'Nhập phép tính';
+
+  @override
   String get keywordHorizontal => 'Ngang';
 
   @override
@@ -2197,6 +2203,14 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Đã vẽ $count đường bao trên lớp Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng';
+
+  @override
+  String get noteDimAtAngle =>
+      'Khung nhìn này nghiêng nên kích thước là kích thước trên trang giấy. Hãy chọn cả hai điểm trên cạnh của mô hình để có kích thước thật.';
 
   @override
   String get commandViewBase => 'Hình chiếu 2D';

@@ -588,6 +588,7 @@
   "toolCopyClip": "複製到剪貼簿",
   "toolList": "清單",
   "toolCoordinates": "座標",
+  "toolCalculator": "計算機",
   "toolFind": "尋找",
   "toolNewLayout": "新增配置",
   "toolModelSpace": "視埠中的模型",
@@ -654,5 +655,15 @@
   "exportCsv": "匯出 CSV…",
   "sheetBendTableColumns": "第一行必須是欄名: Thickness、Radius、Angle，以及 K-factor、Allowance 或 Deduction。",
   "sheetBendTableLine": "第 {line} 行不是折彎。",
+  "history3d": "零件與歷程",
+  "historyFilterHint": "篩選零件和步驟",
+  "historyNone": "此圖面沒有 3D 零件。",
+  "historyNoMatch": "沒有相符的零件或步驟。",
+  "historyEditPart": "編輯零件",
+  "historyHide": "隱藏",
+  "historyShow": "顯示",
+  "scanAdd": "加入 3D 掃描",
+  "scanFileType": "3D 掃描",
+  "ribbonScans": "3D 掃描",
   "ribbonViews2d": "2D 視圖"
 }

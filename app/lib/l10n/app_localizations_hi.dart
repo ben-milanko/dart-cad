@@ -2138,6 +2138,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get toolCoordinates => 'निर्देशांक';
 
   @override
+  String get toolCalculator => 'कैलकुलेटर';
+
+  @override
   String get toolFind => 'खोजें';
 
   @override
@@ -2355,4 +2358,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'पंक्ति $line कोई मोड़ नहीं है।';
   }
+
+  @override
+  String get history3d => 'पुर्ज़े और इतिहास';
+
+  @override
+  String get historyFilterHint => 'पुर्ज़े और चरण फ़िल्टर करें';
+
+  @override
+  String get historyNone => 'इस ड्रॉइंग में कोई 3D पुर्ज़ा नहीं है।';
+
+  @override
+  String get historyNoMatch => 'कोई पुर्ज़ा या चरण मेल नहीं खाता।';
+
+  @override
+  String get historyEditPart => 'पुर्ज़ा संपादित करें';
+
+  @override
+  String get historyHide => 'छिपाएँ';
+
+  @override
+  String get historyShow => 'दिखाएँ';
+
+  @override
+  String get scanAdd => '3D स्कैन जोड़ें';
+
+  @override
+  String get scanFileType => '3D स्कैन';
+
+  @override
+  String get ribbonScans => '3D स्कैन';
 }

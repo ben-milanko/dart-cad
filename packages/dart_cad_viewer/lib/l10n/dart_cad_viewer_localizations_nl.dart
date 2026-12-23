@@ -1413,6 +1413,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpId => 'Coördinaten van een punt tonen';
 
   @override
+  String get helpCal => 'Een berekening uitvoeren';
+
+  @override
+  String get promptExpression => 'Typ een berekening';
+
+  @override
   String get keywordHorizontal => 'Horizontaal';
 
   @override
@@ -2232,6 +2238,14 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
     );
     return '$_temp0 getekend op de laag Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten';
+
+  @override
+  String get noteDimAtAngle =>
+      'Deze weergave staat schuin, dus de maat is die op het blad. Kies beide punten op randen van het model voor de ware maat.';
 
   @override
   String get commandViewBase => '2D-aanzicht';

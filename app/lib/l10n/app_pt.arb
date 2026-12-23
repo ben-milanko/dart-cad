@@ -588,6 +588,7 @@
   "toolCopyClip": "Copiar para a área de transferência",
   "toolList": "Lista",
   "toolCoordinates": "Coordenadas",
+  "toolCalculator": "Calculadora",
   "toolFind": "Localizar",
   "toolNewLayout": "Novo layout",
   "toolModelSpace": "Modelo na janela",
@@ -654,5 +655,15 @@
   "exportCsv": "Exportar CSV…",
   "sheetBendTableColumns": "A primeira linha deve nomear as colunas: Thickness, Radius, Angle e K-factor, Allowance ou Deduction.",
   "sheetBendTableLine": "A linha {line} não é uma dobra.",
+  "history3d": "Peças e histórico",
+  "historyFilterHint": "Filtrar peças e etapas",
+  "historyNone": "Este desenho não tem peças 3D.",
+  "historyNoMatch": "Nenhuma peça ou etapa corresponde.",
+  "historyEditPart": "Editar peça",
+  "historyHide": "Ocultar",
+  "historyShow": "Mostrar",
+  "scanAdd": "Adicionar digitalização 3D",
+  "scanFileType": "Digitalizações 3D",
+  "ribbonScans": "Digitalizações 3D",
   "ribbonViews2d": "Vistas 2D"
 }

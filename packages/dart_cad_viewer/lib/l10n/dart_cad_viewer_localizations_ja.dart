@@ -1358,6 +1358,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get helpId => '点の座標を表示';
 
   @override
+  String get helpCal => '計算する';
+
+  @override
+  String get promptExpression => '計算式を入力';
+
+  @override
   String get keywordHorizontal => '水平';
 
   @override
@@ -2118,6 +2124,13 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '画層 Scan slice に輪郭を$count個作図しました';
   }
+
+  @override
+  String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
+
+  @override
+  String get noteDimAtAngle =>
+      'このビューは斜めなので、寸法はシート上の長さです。実際の寸法にするには、両方の点をモデルのエッジ上で指定してください。';
 
   @override
   String get commandViewBase => '2D ビュー';

@@ -2081,6 +2081,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolCoordinates => '坐标';
 
   @override
+  String get toolCalculator => '计算器';
+
+  @override
   String get toolFind => '查找';
 
   @override
@@ -2291,6 +2294,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return '第 $line 行不是折弯。';
   }
+
+  @override
+  String get history3d => '零件与历史';
+
+  @override
+  String get historyFilterHint => '筛选零件和步骤';
+
+  @override
+  String get historyNone => '此图纸没有三维零件。';
+
+  @override
+  String get historyNoMatch => '没有匹配的零件或步骤。';
+
+  @override
+  String get historyEditPart => '编辑零件';
+
+  @override
+  String get historyHide => '隐藏';
+
+  @override
+  String get historyShow => '显示';
+
+  @override
+  String get scanAdd => '添加三维扫描';
+
+  @override
+  String get scanFileType => '三维扫描';
+
+  @override
+  String get ribbonScans => '三维扫描';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4366,6 +4399,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toolCoordinates => '座標';
 
   @override
+  String get toolCalculator => '計算機';
+
+  @override
   String get toolFind => '尋找';
 
   @override
@@ -4576,4 +4612,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String sheetBendTableLine(int line) {
     return '第 $line 行不是折彎。';
   }
+
+  @override
+  String get history3d => '零件與歷程';
+
+  @override
+  String get historyFilterHint => '篩選零件和步驟';
+
+  @override
+  String get historyNone => '此圖面沒有 3D 零件。';
+
+  @override
+  String get historyNoMatch => '沒有相符的零件或步驟。';
+
+  @override
+  String get historyEditPart => '編輯零件';
+
+  @override
+  String get historyHide => '隱藏';
+
+  @override
+  String get historyShow => '顯示';
+
+  @override
+  String get scanAdd => '加入 3D 掃描';
+
+  @override
+  String get scanFileType => '3D 掃描';
+
+  @override
+  String get ribbonScans => '3D 掃描';
 }

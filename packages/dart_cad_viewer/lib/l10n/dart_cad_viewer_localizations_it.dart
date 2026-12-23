@@ -1422,6 +1422,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get helpId => 'Mostrare le coordinate di un punto';
 
   @override
+  String get helpCal => 'Eseguire un calcolo';
+
+  @override
+  String get promptExpression => 'Digitare un calcolo';
+
+  @override
   String get keywordHorizontal => 'Orizzontale';
 
   @override
@@ -2250,6 +2256,14 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
     );
     return '$_temp0 sul layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'I pezzi in lamiera non vengono scalati: modificarne invece le misure';
+
+  @override
+  String get noteDimAtAngle =>
+      'Questa vista è inclinata, quindi la misura è quella sul foglio. Scegli entrambi i punti su spigoli del modello per la misura reale.';
 
   @override
   String get commandViewBase => 'Vista 2D';

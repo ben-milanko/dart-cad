@@ -635,11 +635,13 @@ CadInsert insertAt(
   final z = place.z.normalized();
   final (ax, ay, n) = ocsAxes(z);
   final at = place.movePoint(basePoint);
+  final turn = math.atan2(place.x.dot(ay), place.x.dot(ax));
   return CadInsert(
     props,
     block: block,
     position: CadVec3(at.dot(ax), at.dot(ay), at.dot(n)),
-    rotation: math.atan2(place.x.dot(ay), place.x.dot(ax)),
+    // A hair below nothing would be shown as 360 degrees.
+    rotation: turn.abs() < 1e-12 ? 0 : turn,
     normal: z,
   );
 }

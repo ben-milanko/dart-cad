@@ -1373,6 +1373,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get helpId => 'บอกพิกัดของจุด';
 
   @override
+  String get helpCal => 'คำนวณ';
+
+  @override
+  String get promptExpression => 'พิมพ์การคำนวณ';
+
+  @override
   String get keywordHorizontal => 'แนวนอน';
 
   @override
@@ -2153,6 +2159,14 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'วาดเส้นขอบ $count เส้นบนเลเยอร์ Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'ชิ้นงานโลหะแผ่นจะไม่ถูกปรับขนาด: ให้แก้ไขขนาดของชิ้นงานแทน';
+
+  @override
+  String get noteDimAtAngle =>
+      'มุมมองนี้เอียง ขนาดจึงเป็นขนาดบนแผ่นงาน เลือกจุดทั้งสองบนขอบของโมเดลเพื่อให้ได้ขนาดจริง';
 
   @override
   String get commandViewBase => 'มุมมอง 2D';

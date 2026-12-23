@@ -1430,6 +1430,12 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get helpId => 'Afficher les coordonnées d\'un point';
 
   @override
+  String get helpCal => 'Effectuer un calcul';
+
+  @override
+  String get promptExpression => 'Entrez un calcul';
+
+  @override
   String get keywordHorizontal => 'Horizontale';
 
   @override
@@ -2258,6 +2264,14 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
     );
     return '$_temp0 sur le calque Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
+
+  @override
+  String get noteDimAtAngle =>
+      'Cette vue est inclinée : la cote est celle de la feuille. Choisissez les deux points sur des arêtes du modèle pour obtenir la vraie dimension.';
 
   @override
   String get commandViewBase => 'Vue 2D';

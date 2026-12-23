@@ -44,6 +44,10 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
   says which surface is for what. Settings in a panel are `PropertyRow`s
   under a `PropertyHeading` or `PropertySection` (`property_grid.dart`), with
   `OnOff` for a yes or no, and bars over a drawing are `FloatingBar`.
+- Never use Flutter's snack bars. `notify` (`app/lib/src/notices.dart`) shows
+  a small notice over the drawing, and a page of its own needs a
+  `NoticeLayer` for them. What a command needs or found goes to the command
+  line: `_say` in `viewer_page.dart`, or `CadViewController.note`.
 - `dart:io` is not allowed anywhere in `lib/` (web support).
 - `cad_model` is format-neutral: no DWG handles or DGN element types leak
   into it. Keep format-specific data as an opaque extension on the entity

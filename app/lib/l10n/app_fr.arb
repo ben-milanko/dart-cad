@@ -588,6 +588,7 @@
   "toolCopyClip": "Copier dans le presse-papiers",
   "toolList": "Liste",
   "toolCoordinates": "Coordonnées",
+  "toolCalculator": "Calculatrice",
   "toolFind": "Rechercher",
   "toolNewLayout": "Nouvelle présentation",
   "toolModelSpace": "Objet dans la fenêtre",
@@ -654,5 +655,15 @@
   "exportCsv": "Exporter en CSV…",
   "sheetBendTableColumns": "La première ligne doit nommer les colonnes : Thickness, Radius, Angle et K-factor, Allowance ou Deduction.",
   "sheetBendTableLine": "La ligne {line} n'est pas un pli.",
+  "history3d": "Pièces et historique",
+  "historyFilterHint": "Filtrer les pièces et les étapes",
+  "historyNone": "Ce dessin ne contient aucune pièce 3D.",
+  "historyNoMatch": "Aucune pièce ni étape ne correspond.",
+  "historyEditPart": "Modifier la pièce",
+  "historyHide": "Masquer",
+  "historyShow": "Afficher",
+  "scanAdd": "Ajouter un scan 3D",
+  "scanFileType": "Scans 3D",
+  "ribbonScans": "Scans 3D",
   "ribbonViews2d": "Vues 2D"
 }

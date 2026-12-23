@@ -72,6 +72,9 @@ enum CadGlyph {
   importPdf,
   tracePhoto,
   tracePaper,
+  scan,
+  scanAlign,
+  scanSlice,
   fonts,
   // Layers and selection.
   layers,
@@ -88,6 +91,7 @@ enum CadGlyph {
   area,
   list,
   id,
+  calculator,
   info,
   // Layouts.
   newLayout,
@@ -177,6 +181,7 @@ enum CadGlyph {
   mate,
   clash,
   partsList,
+  historyTree,
   // Sheet metal.
   sheetMetal,
   newSheetMetal,

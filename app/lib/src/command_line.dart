@@ -57,7 +57,7 @@ class CommandLineState extends State<CommandLine> {
   bool handleKey(KeyEvent e) {
     final k = e.logicalKey;
     final text = _text.text;
-    final inText = _c.command?.acceptsText ?? false;
+    final inText = _c.takesText;
     if (k == LogicalKeyboardKey.f2) {
       _toggleHistory();
       return true;
@@ -145,8 +145,7 @@ class CommandLineState extends State<CommandLine> {
       widget.onDone?.call();
       return KeyEventResult.handled;
     }
-    if (e.logicalKey == LogicalKeyboardKey.space &&
-        !(_c.command?.acceptsText ?? false)) {
+    if (e.logicalKey == LogicalKeyboardKey.space && !_c.takesText) {
       _submit();
       return KeyEventResult.handled;
     }
@@ -292,12 +291,11 @@ class CommandLineState extends State<CommandLine> {
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                if (cmd != null)
-                                  for (final k in cmd.options)
-                                    CommandOption(
-                                      keywordLabel(k, strings),
-                                      onPressed: () => _submit(k),
-                                    ),
+                                for (final k in _c.commandOptions)
+                                  CommandOption(
+                                    keywordLabel(k, strings),
+                                    onPressed: () => _submit(k),
+                                  ),
                                 for (final (name, alias, _) in sugg)
                                   CommandOption(
                                     alias.isEmpty ? name : '$name ($alias)',

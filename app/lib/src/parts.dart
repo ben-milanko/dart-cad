@@ -80,27 +80,8 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
 }
 
 RecognizedPart _recognize(CadBlock block, CadUnits units) {
-  final found = recognizeSheetMetal(
-    block.surfaces,
-    tolerance: 0.01 * unitsPerMm(units),
-    history: block.history,
-  );
-  final part = found.part;
-  if (part == null) throw SheetMetalException(found.problem!.reason);
-  final frame = found.frame!;
-  return RecognizedPart(
-    block,
-    PartSource.sheetHistory(
-      sheetHistoryFrom(
-        part,
-        frame,
-        block.history,
-        tolerance: 0.02 * unitsPerMm(units),
-      ),
-      units: units,
-    ).copyWith(frame: frame),
-    squared: found.squared,
-  );
+  final (part, :squared) = recognizeBlock(block, units);
+  return RecognizedPart(block, part, squared: squared);
 }
 
 /// Changes [part] in the drawing of [c] as one step to undo: in place of the
