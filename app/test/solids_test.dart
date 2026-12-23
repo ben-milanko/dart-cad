@@ -10,9 +10,11 @@ import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/solid_model.dart';
 import 'package:dartcad/src/solids_page.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -345,6 +347,112 @@ void main() {
     expect(find.text('≈ 32,000'), findsOneWidget);
     await _enter(t, 'Height 2', '-1');
     expect(find.textContaining("can't be made"), findsOneWidget);
+  });
+
+  testWidgets('sketches change solids and are drawn on their faces', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1600));
+    c.runCommand('SOLIDS');
+    await _leave(t);
+    Offset at(double x, double y) =>
+        t.getTopLeft(find.byType(SketchView)) +
+        t.state<SketchViewState>(find.byType(SketchView)).toScreen(x, y);
+    Future<void> click(double x, double y) async {
+      await t.tapAt(at(x, y), kind: PointerDeviceKind.mouse);
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<void> press(Finder what) async {
+      await t.ensureVisible(what);
+      await t.tap(what);
+      await settle(t);
+      await settle(t);
+    }
+
+    // A plate from a sketch, which is refused while it is empty.
+    await press(find.text('Sketch'));
+    expect(find.text('Draw one or more closed outlines.'), findsOneWidget);
+    await press(find.text('Finish'));
+    expect(find.textContaining('no closed outline'), findsOneWidget);
+    await click(0, 0);
+    await click(60, 40);
+    await press(find.text('Finish'));
+    expect(find.text('Extrusion 1'), findsOneWidget);
+    expect(find.text('24,000.00'), findsOneWidget);
+
+    // Its sketch opens again.
+    await press(find.text('Edit sketch'));
+    await press(find.byTooltip('Circle'));
+    await click(15, 20);
+    await click(20, 20);
+    await press(find.text('Finish'));
+    expect(find.textContaining('23,214.6'), findsOneWidget);
+
+    // Nothing is picked yet.
+    Finder button(String label) => find.widgetWithText(OutlinedButton, label);
+    expect(t.widget<OutlinedButton>(button('Add on face')).enabled, isFalse);
+    final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    final corner = t.getTopLeft(find.byType(CadPartView));
+    await t.tapAt(corner + view.toScreen(const CadVec3(40, 20, 10)));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(view.faceColor!(1), 0x64b5f6);
+    expect(view.faceColor!(0), 0xffb74d);
+
+    await press(button('Cut from face'));
+    await press(find.byTooltip('Circle'));
+    expect(t.widget<SketchView>(find.byType(SketchView)).ground, hasLength(2));
+    await click(45, 20);
+    await click(50, 20);
+    await press(find.text('Finish'));
+    expect(find.text('Subtraction 1'), findsOneWidget);
+    expect(find.text('Extrusion 3'), findsOneWidget);
+    // The face says where it is.
+    expect(find.text('Rotation X'), findsNothing);
+    await _enter(t, 'Height', '-4');
+
+    // Thicker: the hole stays 4 mm deep.
+    await press(find.text('Extrusion 2'));
+    await _enter(t, 'Height', '20');
+    final m = t.widget<SolidsPage>(find.byType(SolidsPage)).model;
+    expect(m.solids.single.parts.last.position.z, closeTo(20, 1e-9));
+
+    // Another hole through the same face goes in the same list.
+    await t.tapAt(corner + view.toScreen(const CadVec3(30, 5, 20)));
+    await t.pump(const Duration(milliseconds: 400));
+    await press(button('Cut from face'));
+    await press(find.byTooltip('Circle'));
+    await click(30, 30);
+    await click(33, 30);
+    await press(find.text('Finish'));
+    expect(m.solids.single.parts, hasLength(3));
+
+    // Editing it shows the face behind it.
+    await press(find.text('Edit sketch'));
+    expect(t.widget<SketchView>(find.byType(SketchView)).ground, isNotEmpty);
+    await t.pageBack();
+    await settle(t);
+    await settle(t);
+
+    // Without what it is on it stays and says so.
+    m.selected = [0, 0];
+    m.deleteSelected();
+    m.selected = [0, 1];
+    await settle(t);
+    expect(find.textContaining('is gone'), findsOneWidget);
+    expect(find.text('Rotation X'), findsOneWidget);
+    expect(m.groundUnder([0, 1]), isEmpty);
+    m.undo();
+
+    // A curved face can't be drawn on.
+    m
+      ..selected = [0]
+      ..add(SolidKind.sphere);
+    await settle(t);
+    final (lo, hi) = m.meshOf(m.solids.last).bounds;
+    await t.tapAt(corner + view.toScreen((lo + hi) * 0.5));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(m.selected, [1]);
+    expect(t.widget<OutlinedButton>(button('Add on face')).enabled, isFalse);
+    expect(find.text('Click a flat face to sketch on it.'), findsOneWidget);
   });
 
   testWidgets('union, subtract and intersect on the page', (t) async {
