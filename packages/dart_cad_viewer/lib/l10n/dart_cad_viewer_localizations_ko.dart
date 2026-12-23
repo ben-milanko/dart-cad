@@ -1800,4 +1800,80 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => '이 객체들에 접하는 그런 원이 없습니다.';
+
+  @override
+  String get commandExtrude => '돌출';
+
+  @override
+  String get commandRevolve => '회전체';
+
+  @override
+  String get commandSweep => '스윕';
+
+  @override
+  String get commandLoft => '로프트';
+
+  @override
+  String get helpExtrude => '윤곽을 들어 올려 솔리드 만들기';
+
+  @override
+  String get helpRevolve => '윤곽을 축 둘레로 돌려 솔리드 만들기';
+
+  @override
+  String get helpSweep => '윤곽을 경로를 따라 이동해 솔리드 만들기';
+
+  @override
+  String get helpLoft => '위아래로 놓인 윤곽 사이에 솔리드 만들기';
+
+  @override
+  String get keywordTaper => '테이퍼';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return '돌출 높이 지정 <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return '테이퍼 각도 지정 <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => '축의 시작점 지정';
+
+  @override
+  String get promptAxisEnd => '축의 끝점 지정';
+
+  @override
+  String get promptAxisObject => '축으로 쓸 선 선택';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return '회전체 각도 지정 <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => '스윕 경로 선택';
+
+  @override
+  String get notePathUnsupported => '경로로 선, 호, 원 또는 2D 폴리선을 쓸 수 있습니다.';
+
+  @override
+  String get promptLoftSection => '닫힌 윤곽을 아래에서 위로 선택 (끝나면 Enter)';
+
+  @override
+  String get promptLoftTip => '솔리드가 끝나는 점 지정';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return '이전 윤곽 위로 윤곽 $number의 높이 지정 <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline => '닫힌 윤곽이 필요합니다: 원, 닫힌 폴리선 또는 서로 이어진 선과 호.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return '솔리드를 만들 수 없습니다: $reason';
+  }
 }

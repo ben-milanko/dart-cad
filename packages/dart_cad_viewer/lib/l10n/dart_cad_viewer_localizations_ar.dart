@@ -1834,4 +1834,83 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'لا توجد دائرة كهذه تلامس هذه الكائنات.';
+
+  @override
+  String get commandExtrude => 'بثق';
+
+  @override
+  String get commandRevolve => 'تدوير حول محور';
+
+  @override
+  String get commandSweep => 'سحب على مسار';
+
+  @override
+  String get commandLoft => 'وصل المقاطع';
+
+  @override
+  String get helpExtrude => 'إنشاء مجسم برفع محيط';
+
+  @override
+  String get helpRevolve => 'إنشاء مجسم بتدوير محيط حول محور';
+
+  @override
+  String get helpSweep => 'إنشاء مجسم بسحب محيط على مسار';
+
+  @override
+  String get helpLoft => 'إنشاء مجسم بين محيطات بعضها فوق بعض';
+
+  @override
+  String get keywordTaper => 'استدقاق';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'حدد ارتفاع البثق <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'حدد زاوية الاستدقاق <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'حدد بداية المحور';
+
+  @override
+  String get promptAxisEnd => 'حدد نهاية المحور';
+
+  @override
+  String get promptAxisObject => 'حدد خطًا ليكون المحور';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'حدد زاوية التدوير حول المحور <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'حدد مسار السحب';
+
+  @override
+  String get notePathUnsupported =>
+      'يمكن أن يكون المسار خطًا أو قوسًا أو دائرة أو خطًا متعددًا ثنائي الأبعاد.';
+
+  @override
+  String get promptLoftSection =>
+      'حدد محيطات مغلقة من الأسفل إلى الأعلى (Enter عند الانتهاء)';
+
+  @override
+  String get promptLoftTip => 'حدد النقطة التي ينتهي عندها المجسم';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'حدد ارتفاع المحيط $number فوق السابق <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'يلزم محيط مغلق: دائرة أو خط متعدد مغلق أو خطوط وأقواس متصلة.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'لا يمكن إنشاء المجسم: $reason';
+  }
 }
