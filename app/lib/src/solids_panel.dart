@@ -56,6 +56,13 @@ String solidKindName(BuildContext context, SolidKind kind) {
   };
 }
 
+/// What to call [s] when it has no name: what was done to a face, or its kind.
+String solidOwnName(BuildContext context, SolidFeature s) {
+  if (!s.pulled) return solidKindName(context, s.kind);
+  final l = appL10n(context);
+  return s.sizes[SolidSize.height]! < 0 ? l.solidPushed : l.solidPulled;
+}
+
 /// The sizes and the place of [s] to change, each made by [field] from what it
 /// is called on the page and among the [SolidFeature.numbers], and its value.
 List<Widget> solidFields(
@@ -75,6 +82,7 @@ List<Widget> solidFields(
           SolidSize.pitch => l.threadPitch,
           SolidSize.length => l.propLength,
           SolidSize.width => l.sheetWidth,
+          SolidSize.height when s.pulled => cadL10n(context).keywordDistance,
           SolidSize.height => l.propHeight,
           SolidSize.radius => l.propRadius,
           SolidSize.topRadius => l.solidTopRadius,
@@ -196,7 +204,7 @@ typedef EdgePicks = ({Listenable changes, Set<int> Function() picked});
 String solidRowName(BuildContext context, SolidModel m, List<int> path) {
   final i = m.rows.indexWhere((r) => listEquals(r.$1, path));
   final s = m.rows[i].$2;
-  return s.name.isEmpty ? '${solidKindName(context, s.kind)} ${i + 1}' : s.name;
+  return s.name.isEmpty ? '${solidOwnName(context, s)} ${i + 1}' : s.name;
 }
 
 /// What can be done to the selected solid, or what can be added when there
@@ -286,6 +294,7 @@ class SolidsPanel extends StatelessWidget {
     required this.onNewSketch,
     required this.onEditSketch,
     required this.onSketchOnFace,
+    this.onPull,
   });
 
   final SolidModel m;
@@ -301,6 +310,10 @@ class SolidsPanel extends StatelessWidget {
   /// Adds to the picked face, or cuts from it when told so. Null when none
   /// is picked.
   final ValueChanged<bool>? onSketchOnFace;
+
+  /// Pulls the picked face out, or pushes it in. Null where that can't be
+  /// done.
+  final VoidCallback? onPull;
 
   @override
   Widget build(BuildContext context) {
@@ -509,6 +522,11 @@ class SolidsPanel extends StatelessWidget {
               onPressed: sketch == null ? null : () => sketch(cut),
               child: Text(label),
             ),
+          if (onPull case final pull?)
+            OutlinedButton(
+              onPressed: sketch == null ? null : pull,
+              child: Text(cadL10n(context).commandPull),
+            ),
           if (sketch == null)
             Text(l.solidPickFace, style: theme.textTheme.bodySmall),
         ],
@@ -574,6 +592,7 @@ class SolidsPanel extends StatelessWidget {
     final mm = unitsPerMm(m.units);
     return [
       if (s.face != null &&
+          !s.pulled &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
         choice(l.solidThroughAll, s.through, (v) => s.copyWith(through: v)),
       if (s.kind == SolidKind.thread) ...[

@@ -214,6 +214,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('REVOLVE'),
       _large('SWEEP'),
       _large('LOFT'),
+      _large('PRESSPULL'),
       ..._small('HELIX'),
     ]),
     RibbonGroup(
