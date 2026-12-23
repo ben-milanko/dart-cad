@@ -409,6 +409,8 @@
   "helpDonut": "Anello o disco pieno",
   "helpList": "Mostrare layer, posizione e dimensioni di oggetti",
   "helpId": "Mostrare le coordinate di un punto",
+  "helpCal": "Eseguire un calcolo",
+  "promptExpression": "Digitare un calcolo",
   "keywordHorizontal": "Orizzontale",
   "keywordVertical": "Verticale",
   "keywordBisect": "Bisettrice",

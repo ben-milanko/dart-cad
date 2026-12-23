@@ -2138,6 +2138,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toolCoordinates => 'Coördinaten';
 
   @override
+  String get toolCalculator => 'Rekenmachine';
+
+  @override
   String get toolFind => 'Zoeken';
 
   @override
@@ -2376,4 +2379,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get historyShow => 'Tonen';
+
+  @override
+  String get scanAdd => '3D-scan toevoegen';
+
+  @override
+  String get scanFileType => '3D-scans';
+
+  @override
+  String get ribbonScans => '3D-scans';
 }

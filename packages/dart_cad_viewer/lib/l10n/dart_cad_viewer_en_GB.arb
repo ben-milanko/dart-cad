@@ -409,6 +409,8 @@
   "helpDonut": "Filled ring or disc",
   "helpList": "Tell the layer, position and size of objects",
   "helpId": "Tell the coordinates of a point",
+  "helpCal": "Work out a sum",
+  "promptExpression": "Type a sum",
   "keywordHorizontal": "Horizontal",
   "keywordVertical": "Vertical",
   "keywordBisect": "Bisect",

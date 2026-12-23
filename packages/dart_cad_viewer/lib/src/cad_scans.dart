@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cad_edit/cad_edit.dart' show CadDefinitions;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_scan/cad_scan.dart';
@@ -101,13 +102,43 @@ CadBlock scanBlock(
 
 /// A new drawing, in millimetres, of a scan from [file].
 CadDrawing scanDrawing(String file, CadScan scan, CadScanSetup setup) {
-  const units = CadUnits.millimeters;
+  final d = CadDrawing(
+    units: CadUnits.millimeters,
+    layers: {'0': const CadLayer('0')},
+  );
+  final (insert, define) = scanInsert(d, file, scan, setup);
+  return CadDrawing(
+    units: d.units,
+    layers: {...d.layers, for (final l in define.layers) l.name: l},
+    blocks: {for (final b in define.blocks) b.name: b},
+    modelSpace: [insert],
+  );
+}
+
+/// What to add to [drawing] to show a scan from [file] in it. It goes where
+/// its own coordinates put it, unless that is clear of [used], what is drawn
+/// already: then it goes beside that.
+(CadInsert, CadDefinitions) scanInsert(
+  CadDrawing drawing,
+  String file,
+  CadScan scan,
+  CadScanSetup setup, {
+  CadBounds? used,
+}) {
+  final units = drawing.units == CadUnits.unitless
+      ? CadUnits.millimeters
+      : drawing.units;
   final dot = file.lastIndexOf('.');
-  final name = (dot > 0 ? file.substring(0, dot) : file).replaceAll(
+  final own = (dot > 0 ? file.substring(0, dot) : file).replaceAll(
     // What the names of blocks can't have.
     RegExp(r'[<>/\\":;?*|,=`]'),
     '_',
   );
+  final taken = {for (final n in drawing.blocks.keys) n.toLowerCase()};
+  var name = own;
+  for (var i = 2; taken.contains(name.toLowerCase()); i++) {
+    name = '$own $i';
+  }
   final block = scanBlock(
     name,
     setup.apply(scan, units),
@@ -115,20 +146,31 @@ CadDrawing scanDrawing(String file, CadScan scan, CadScanSetup setup) {
     setup: setup,
     units: units,
   );
-  return CadDrawing(
-    units: units,
-    layers: {
-      '0': const CadLayer('0'),
-      'Scan': const CadLayer('Scan', color: CadIndexColor(8)),
-    },
-    blocks: {name: block},
-    modelSpace: [
-      CadInsert(
-        const CadEntityProps(layer: 'Scan'),
-        block: name,
-        position: CadVec3.zero,
-      ),
-    ],
+  var position = CadVec3.zero;
+  if (used != null && !used.isEmpty) {
+    final shown = block.scan!;
+    final (low, high) = shown.box;
+    final a = low + shown.origin, b = high + shown.origin;
+    if (a.x > used.maxX ||
+        b.x < used.minX ||
+        a.y > used.maxY ||
+        b.y < used.minY) {
+      position = CadVec3(used.maxX + (b.x - a.x) * 0.1 - a.x, used.minY - a.y);
+    }
+  }
+  return (
+    CadInsert(
+      const CadEntityProps(layer: 'Scan'),
+      block: name,
+      position: position,
+    ),
+    CadDefinitions(
+      blocks: [block],
+      layers: [
+        if (!drawing.layers.containsKey('Scan'))
+          const CadLayer('Scan', color: CadIndexColor(8)),
+      ],
+    ),
   );
 }
 

@@ -588,6 +588,7 @@
   "toolCopyClip": "Copier dans le presse-papiers",
   "toolList": "Liste",
   "toolCoordinates": "Coordonnées",
+  "toolCalculator": "Calculatrice",
   "toolFind": "Rechercher",
   "toolNewLayout": "Nouvelle présentation",
   "toolModelSpace": "Objet dans la fenêtre",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Aucune pièce ni étape ne correspond.",
   "historyEditPart": "Modifier la pièce",
   "historyHide": "Masquer",
-  "historyShow": "Afficher"
+  "historyShow": "Afficher",
+  "scanAdd": "Ajouter un scan 3D",
+  "scanFileType": "Scans 3D",
+  "ribbonScans": "Scans 3D"
 }

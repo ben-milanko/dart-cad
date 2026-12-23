@@ -409,6 +409,8 @@
   "helpDonut": "Anillo o disco relleno",
   "helpList": "Mostrar capa, posición y tamaño de objetos",
   "helpId": "Mostrar las coordenadas de un punto",
+  "helpCal": "Calcular una operación",
+  "promptExpression": "Escriba una operación",
   "keywordHorizontal": "Horizontal",
   "keywordVertical": "Vertical",
   "keywordBisect": "Bisectriz",

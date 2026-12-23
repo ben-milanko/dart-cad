@@ -117,4 +117,42 @@ void main() {
     controller.setLayerVisible('Scan', false);
     expect(scene.showsScan, isFalse);
   });
+
+  test('a scan is added where it belongs', () {
+    final scan = CadScan(
+      points: Float32List.fromList([10, 10, 0, 14, 10, 0, 14, 12, 3]),
+    );
+    const setup = CadScanSetup(units: CadUnits.meters, yUp: false);
+    CadVec3 at(CadDrawing d, [CadBounds? used]) =>
+        scanInsert(d, 'a/b.ply', scan, setup, used: used).$1.position;
+    final d = CadDrawing(units: CadUnits.meters);
+    expect(at(d), CadVec3.zero);
+    expect(at(d, CadBounds()), CadVec3.zero);
+    // Over what is there: they share coordinates.
+    final over = CadBounds()
+      ..add(0, 0)
+      ..add(11, 11);
+    expect(at(d, over), CadVec3.zero);
+    final apart = CadBounds()
+      ..add(-5, -5)
+      ..add(0, 0);
+    final to = at(d, apart);
+    expect(to.x + 10, closeTo(0.4, 1e-6));
+    expect(to.y + 10, closeTo(-5, 1e-6));
+
+    // In the units of the drawing, which has a layer for them already.
+    final (insert, define) = scanInsert(
+      CadDrawing(
+        layers: {'Scan': const CadLayer('Scan')},
+        blocks: {'A_B': CadBlock('A_B', entities: const [])},
+      ),
+      'a/b.ply',
+      scan,
+      setup,
+    );
+    expect(insert.block, 'a_b 2');
+    expect(define.layers, isEmpty);
+    final (low, high) = define.blocks.single.scan!.box;
+    expect((high - low).x, closeTo(4000, 0.01));
+  });
 }

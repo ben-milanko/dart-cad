@@ -588,6 +588,7 @@
   "toolCopyClip": "Naar klembord kopiëren",
   "toolList": "Lijst",
   "toolCoordinates": "Coördinaten",
+  "toolCalculator": "Rekenmachine",
   "toolFind": "Zoeken",
   "toolNewLayout": "Nieuwe layout",
   "toolModelSpace": "Model in viewport",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Geen onderdeel of stap komt overeen.",
   "historyEditPart": "Onderdeel bewerken",
   "historyHide": "Verbergen",
-  "historyShow": "Tonen"
+  "historyShow": "Tonen",
+  "scanAdd": "3D-scan toevoegen",
+  "scanFileType": "3D-scans",
+  "ribbonScans": "3D-scans"
 }

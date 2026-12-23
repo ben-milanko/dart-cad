@@ -1405,6 +1405,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get helpId => 'Tampilkan koordinat titik';
 
   @override
+  String get helpCal => 'Menghitung sebuah perhitungan';
+
+  @override
+  String get promptExpression => 'Ketik perhitungan';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
