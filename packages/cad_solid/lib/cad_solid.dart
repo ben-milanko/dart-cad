@@ -30,6 +30,7 @@ export 'src/model_view.dart';
 export 'src/part_combine.dart' hide remade;
 export 'src/part_edges.dart';
 export 'src/part_features.dart';
+export 'src/part_material.dart';
 export 'src/part_source.dart';
 export 'src/outline_entities.dart';
 export 'src/part_twin.dart';

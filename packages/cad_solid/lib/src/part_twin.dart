@@ -94,6 +94,7 @@ class PartTwin {
     name: part.name,
     material: part.material,
     density: part.density,
+    look: part.look,
   );
 
   /// Has its own coordinates for those of its block.
