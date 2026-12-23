@@ -480,6 +480,7 @@ class CadDisplayListBuilder {
     CadByBlock() => ctx.color,
     CadByLayer() => _layerColor(layer),
     CadIndexColor(:final index) => index == 7 ? foregroundColor : c.rgb,
+    CadBackgroundColor() => backgroundColor,
     CadTrueColor(:final rgb) => rgb,
   };
 
@@ -488,6 +489,7 @@ class CadDisplayListBuilder {
     if (l == null) return foregroundColor;
     final c = l.color;
     if (c is CadIndexColor && c.index == 7) return foregroundColor;
+    if (c is CadBackgroundColor) return backgroundColor;
     return c.rgb ?? foregroundColor;
   }
 
@@ -1246,8 +1248,11 @@ class CadDisplayListBuilder {
           ],
         );
         if (solid || patternLines.isEmpty) {
-          _toBack = true;
+          // In the background's colour it is a mask, which stays in turn.
+          final from = _out.length;
+          _toBack = !solid || color != backgroundColor;
           fill(solid ? color : _translucent(color));
+          if (!_toBack) _masks.addAll(_out.skip(from));
           _toBack = false;
           return;
         }
