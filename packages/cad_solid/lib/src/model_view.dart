@@ -165,6 +165,10 @@ class ModelView {
     this.tangent = true,
     this.hatch = 3,
     this.dashes = 1,
+    this.cut = const [],
+    this.half = false,
+    this.label = '',
+    this.textHeight = 3.5,
   });
 
   /// The [PartSource.kind] of its block.
@@ -187,6 +191,22 @@ class ModelView {
   /// linetype.
   final double dashes;
 
+  /// The corners of the line it is cut along, points of the model; see
+  /// [SectionPath.through]. None for a view that isn't a section.
+  final List<CadVec3> cut;
+
+  /// Whether the cut ends at the last of [cut].
+  final bool half;
+
+  /// The letter of a section: A for the view with A-A below it.
+  final String label;
+
+  /// Of what is below it.
+  final double textHeight;
+
+  /// The layer of the lines that show where a section is cut, and of its name.
+  static const cutLayer = 'SECTION';
+
   ModelView copyWith({
     Frame3? look,
     List<ViewedPart>? shows,
@@ -200,6 +220,10 @@ class ModelView {
     tangent: tangent ?? this.tangent,
     hatch: hatch,
     dashes: dashes ?? this.dashes,
+    cut: cut,
+    half: half,
+    label: label,
+    textHeight: textHeight,
   );
 
   /// The one [text], the source of a block, holds, or null.
@@ -239,12 +263,102 @@ class ModelView {
   }
 
   /// Draws [pieces] this way, at their own size.
-  List<CadEntity> draw(Iterable<ModelPiece> pieces) => drawnView(
-    projectPieces(pieces, look),
-    hidden: hidden,
-    tangent: tangent,
-    hatch: hatch,
-    dashes: dashes,
+  List<CadEntity> draw(Iterable<ModelPiece> pieces) {
+    final lines = drawnView(
+      projectPieces(
+        pieces,
+        look,
+        path: cut.length < 2
+            ? null
+            : SectionPath.through(cut, look.z, half: half),
+      ),
+      hidden: hidden,
+      tangent: tangent,
+      hatch: hatch,
+      dashes: dashes,
+    );
+    if (label.isEmpty) return lines;
+    final (lo, hi) = piecesBox(pieces, look);
+    final at = CadVec3((lo.x + hi.x) / 2, lo.y - 2 * textHeight);
+    return [
+      ...lines,
+      CadText(
+        const CadEntityProps(layer: cutLayer),
+        text: '$label-$label',
+        position: at,
+        alignPoint: at,
+        height: textHeight,
+        hAlign: CadTextHAlign.center,
+        vAlign: CadTextVAlign.top,
+      ),
+    ];
+  }
+
+  /// The line that shows on the view [on] where this section is cut, with
+  /// arrows the way it looks and its letter at both ends, in that view's
+  /// coordinates.
+  List<CadEntity> cutLine(Frame3 on) {
+    const thin = CadEntityProps(layer: cutLayer);
+    final h = textHeight;
+    CadVec3 flat(CadVec3 p) {
+      final q = on.local(p);
+      return CadVec3(q.x, q.y);
+    }
+
+    final points = [for (final p in cut) flat(p)];
+    final into = CadVec3(-look.z.dot(on.x), -look.z.dot(on.y)).normalized();
+    return [
+      CadPolyline(
+        thin.copyWith(
+          linetype: const CadLinetypeRef.named('CENTER'),
+          linetypeScale: dashes,
+        ),
+        vertices: [for (final p in points) CadPolylineVertex(p.x, p.y)],
+      ),
+      for (final (end, next) in [
+        (points.first, points[1]),
+        (points.last, points[points.length - 2]),
+      ])
+        ...() {
+          final out = (end - next).normalized();
+          final tip = end + into * (2.5 * h);
+          final text = end + out * (1.2 * h) + into * (1.2 * h);
+          return [
+            CadPolyline(
+              thin,
+              vertices: [
+                CadPolylineVertex(end.x, end.y),
+                CadPolylineVertex(
+                  end.x + into.x * 1.3 * h,
+                  end.y + into.y * 1.3 * h,
+                  startWidth: 0.6 * h,
+                ),
+                CadPolylineVertex(tip.x, tip.y),
+              ],
+            ),
+            CadText(
+              thin,
+              text: label,
+              position: text,
+              alignPoint: text,
+              height: h,
+              hAlign: CadTextHAlign.center,
+              vAlign: CadTextVAlign.middle,
+            ),
+          ];
+        }(),
+    ];
+  }
+
+  /// The layer and linetype of what sections add to those of any view.
+  static const cutLayers = [CadLayer(cutLayer, lineweight: 25)];
+
+  static CadLinetype chain([double unitsPerMm = 1]) => CadLinetype(
+    'CENTER',
+    description: '____ _ ____ _',
+    pattern: [
+      for (final v in const [8.0, -1.5, 1.5, -1.5]) v * unitsPerMm,
+    ],
   );
 
   /// The source of its block, to be made again when one of the designs [uses]
@@ -267,6 +381,14 @@ class ModelView {
     'tangent': tangent,
     'hatch': hatch,
     'dashes': dashes,
+    if (cut.isNotEmpty) ...{
+      'cut': [
+        for (final p in cut) [p.x, p.y, p.z],
+      ],
+      'half': half,
+      'label': label,
+      'text': textHeight,
+    },
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -285,8 +407,17 @@ class ModelView {
             hatch > 0 &&
             dashes > 0) {
       final shows = json['shows'] ?? const <Object?>[];
+      final cut = json['cut'] ?? const <Object?>[];
+      final text = json['text'] ?? 3.5;
       CadVec3 at(int i) => _vector(look.sublist(i, i + 3));
-      if (shows is List<Object?>) {
+      if (shows is List<Object?> &&
+          cut is List<Object?> &&
+          cut.length != 1 &&
+          cut.every(
+            (p) => p is List && p.length == 3 && p.every((v) => v is num),
+          ) &&
+          text is num &&
+          text > 0) {
         return ModelView(
           look: Frame3(at(0), at(3), at(6), at(3).cross(at(6))),
           shows: [for (final p in shows) ViewedPart.fromJson(p)],
@@ -294,6 +425,10 @@ class ModelView {
           tangent: tangent,
           hatch: hatch.toDouble(),
           dashes: dashes.toDouble(),
+          cut: [for (final p in cut) _vector(p! as List<Object?>)],
+          half: json['half'] == true,
+          label: '${json['label'] ?? ''}',
+          textHeight: text.toDouble(),
         );
       }
     }

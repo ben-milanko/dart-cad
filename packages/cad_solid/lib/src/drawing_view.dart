@@ -131,18 +131,12 @@ List<CadEntity> drawnView(
   required double hatch,
   double dashes = 1,
 }) => [
-  for (final r in v.regions)
+  for (final (i, r) in v.regions.indexed)
     CadHatch(
       const CadEntityProps(layer: DrawingView.hatchLayer),
       loops: [r.outer, ...r.holes],
       pattern: 'ANSI31',
-      patternLines: [
-        CadHatchLine(
-          angle: math.pi / 4,
-          base: CadVec3.zero,
-          offset: CadVec3(-hatch * math.sqrt1_2, hatch * math.sqrt1_2),
-        ),
-      ],
+      patternLines: [_hatching(hatch, v.owners.elementAtOrNull(i) ?? 0)],
     ),
   for (final (kind, layer, shown) in [
     (ViewLine.hidden, DrawingView.hiddenLayer, hidden),
@@ -181,6 +175,18 @@ CadEntity _withProps(CadEntity e, CadEntityProps p) => switch (e) {
   CadPolyline() => CadPolyline(p, vertices: e.vertices, closed: e.closed),
   _ => e,
 };
+
+/// Lines about [apart] for the part with this [number]: those after it lean
+/// the other way or are closer together, so that they can be told apart.
+CadHatchLine _hatching(double apart, int number) {
+  final d = apart * const [1, 0.6, 1.5][number ~/ 2 % 3] * math.sqrt1_2;
+  final left = number.isOdd;
+  return CadHatchLine(
+    angle: left ? 3 * math.pi / 4 : math.pi / 4,
+    base: CadVec3.zero,
+    offset: left ? CadVec3(-d, -d) : CadVec3(-d, d),
+  );
+}
 
 /// The flat pattern as a view: its cuts and bend lines, each bend with the
 /// number it has in the bend table, in letters [text] high.

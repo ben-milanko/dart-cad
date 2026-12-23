@@ -2481,4 +2481,32 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Розріз';
+
+  @override
+  String get helpViewSection => 'Розрізати деталі по лінії на 2D-вигляді';
+
+  @override
+  String get promptSectionStart => 'Укажіть початок лінії розрізу';
+
+  @override
+  String get promptSectionNext => 'Укажіть наступну точку лінії розрізу';
+
+  @override
+  String get promptSectionMiddle =>
+      'Укажіть, де розріз закінчується посередині деталей';
+
+  @override
+  String get promptSectionPosition => 'Укажіть розташування розрізу';
+
+  @override
+  String get keywordFullSection => 'Повний розріз';
+
+  @override
+  String get keywordHalfSection => 'Половинний розріз';
+
+  @override
+  String get keywordSteppedSection => 'Ступінчастий розріз';
 }

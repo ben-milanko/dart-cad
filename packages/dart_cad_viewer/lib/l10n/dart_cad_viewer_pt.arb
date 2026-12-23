@@ -713,5 +713,14 @@
   "keywordSmooth": "Suave",
   "keywordStraight": "Reto",
   "keywordNormal": "Extremidades perpendiculares",
-  "noteDimsLost": "{count, plural, =1{1 cota de um layout já não corresponde ao modelo. Ela está marcada em vermelho: arraste as extremidades para o lugar certo.} other{{count} cotas de layouts já não correspondem ao modelo. Elas estão marcadas em vermelho: arraste as extremidades para o lugar certo.}}"
+  "noteDimsLost": "{count, plural, =1{1 cota de um layout já não corresponde ao modelo. Ela está marcada em vermelho: arraste as extremidades para o lugar certo.} other{{count} cotas de layouts já não correspondem ao modelo. Elas estão marcadas em vermelho: arraste as extremidades para o lugar certo.}}",
+  "commandViewSection": "Vista em corte",
+  "helpViewSection": "Cortar as peças ao longo de uma linha em uma vista 2D",
+  "promptSectionStart": "Especifique o início da linha de corte",
+  "promptSectionNext": "Especifique o próximo ponto da linha de corte",
+  "promptSectionMiddle": "Especifique onde o corte termina, no meio das peças",
+  "promptSectionPosition": "Especifique a posição da vista em corte",
+  "keywordFullSection": "Corte total",
+  "keywordHalfSection": "Meio corte",
+  "keywordSteppedSection": "Corte em desvio"
 }

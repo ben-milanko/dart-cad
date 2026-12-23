@@ -713,5 +713,14 @@
   "keywordSmooth": "เรียบ",
   "keywordStraight": "ตรง",
   "keywordNormal": "ปลายตั้งฉาก",
-  "noteDimsLost": "{count, plural, other{ขนาด {count} รายการบนเลย์เอาต์ไม่ตรงกับโมเดลแล้ว ทำเครื่องหมายสีแดงไว้: ลากปลายไปยังตำแหน่งที่ถูกต้อง}}"
+  "noteDimsLost": "{count, plural, other{ขนาด {count} รายการบนเลย์เอาต์ไม่ตรงกับโมเดลแล้ว ทำเครื่องหมายสีแดงไว้: ลากปลายไปยังตำแหน่งที่ถูกต้อง}}",
+  "commandViewSection": "มุมมองตัด",
+  "helpViewSection": "ตัดชิ้นส่วนตามเส้นบนมุมมอง 2D",
+  "promptSectionStart": "ระบุจุดเริ่มของเส้นตัด",
+  "promptSectionNext": "ระบุจุดถัดไปของเส้นตัด",
+  "promptSectionMiddle": "ระบุตำแหน่งที่การตัดสิ้นสุดตรงกลางชิ้นส่วน",
+  "promptSectionPosition": "ระบุตำแหน่งของมุมมองตัด",
+  "keywordFullSection": "ภาพตัดเต็ม",
+  "keywordHalfSection": "ภาพตัดครึ่ง",
+  "keywordSteppedSection": "ภาพตัดเยื้อง"
 }

@@ -2464,4 +2464,33 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Kesit görünüşü';
+
+  @override
+  String get helpViewSection =>
+      'Parçaları 2B görünüşteki bir çizgi boyunca kes';
+
+  @override
+  String get promptSectionStart => 'Kesme çizgisinin başlangıcını belirtin';
+
+  @override
+  String get promptSectionNext => 'Kesme çizgisinin sonraki noktasını belirtin';
+
+  @override
+  String get promptSectionMiddle =>
+      'Kesmenin parçaların ortasında nerede bittiğini belirtin';
+
+  @override
+  String get promptSectionPosition => 'Kesit görünüşünün konumunu belirtin';
+
+  @override
+  String get keywordFullSection => 'Tam kesit';
+
+  @override
+  String get keywordHalfSection => 'Yarım kesit';
+
+  @override
+  String get keywordSteppedSection => 'Kademeli kesit';
 }

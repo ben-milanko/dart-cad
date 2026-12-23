@@ -713,5 +713,14 @@
   "keywordSmooth": "Gładko",
   "keywordStraight": "Prosto",
   "keywordNormal": "Prostopadłe końce",
-  "noteDimsLost": "{count, plural, one{{count} wymiar na układzie nie pasuje już do modelu. Jest oznaczony na czerwono: przeciągnij jego końce we właściwe miejsce.} few{{count} wymiary na układach nie pasują już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.} many{{count} wymiarów na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.} other{{count} wymiaru na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.}}"
+  "noteDimsLost": "{count, plural, one{{count} wymiar na układzie nie pasuje już do modelu. Jest oznaczony na czerwono: przeciągnij jego końce we właściwe miejsce.} few{{count} wymiary na układach nie pasują już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.} many{{count} wymiarów na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.} other{{count} wymiaru na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.}}",
+  "commandViewSection": "Przekrój",
+  "helpViewSection": "Przetnij części wzdłuż linii na widoku 2D",
+  "promptSectionStart": "Określ początek linii cięcia",
+  "promptSectionNext": "Określ następny punkt linii cięcia",
+  "promptSectionMiddle": "Określ, gdzie kończy się cięcie, w środku części",
+  "promptSectionPosition": "Określ położenie przekroju",
+  "keywordFullSection": "Przekrój pełny",
+  "keywordHalfSection": "Półprzekrój",
+  "keywordSteppedSection": "Przekrój stopniowy"
 }

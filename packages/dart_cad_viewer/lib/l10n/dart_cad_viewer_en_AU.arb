@@ -713,5 +713,14 @@
   "keywordSmooth": "Smooth",
   "keywordStraight": "Straight",
   "keywordNormal": "Square ends",
-  "noteDimsLost": "{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}"
+  "noteDimsLost": "{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}",
+  "commandViewSection": "Section view",
+  "helpViewSection": "Cut the parts along a line on a 2D view",
+  "promptSectionStart": "Specify start of the cutting line",
+  "promptSectionNext": "Specify next point of the cutting line",
+  "promptSectionMiddle": "Specify where the cut ends, in the middle of the parts",
+  "promptSectionPosition": "Specify position of the section view",
+  "keywordFullSection": "Full section",
+  "keywordHalfSection": "Half section",
+  "keywordSteppedSection": "Stepped section"
 }
