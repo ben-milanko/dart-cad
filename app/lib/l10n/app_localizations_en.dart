@@ -772,6 +772,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A hole is close enough to a bend to distort.';
 
   @override
+  String get sheetSquared =>
+      'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'That can\'t be made: $reason';
   }
@@ -1895,6 +1899,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Through all';
+
+  @override
+  String get assemblyFits => 'Fits';
+
+  @override
+  String get assemblyRemoveFit => 'Remove fit';
+
+  @override
+  String get assemblyFixed => 'Fixed in place';
+
+  @override
+  String get photoTitle => 'Trace a photo';
+
+  @override
+  String get photoSheet => 'Marker sheet';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint => 'Print the marker sheet at full size.';
+
+  @override
+  String get photoStepLay =>
+      'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.';
+
+  @override
+  String get photoStepTake =>
+      'Take the photo from above, with all the squares in it.';
+
+  @override
+  String get photoRulerAcross => 'Ruler, across';
+
+  @override
+  String get photoRulerDown => 'Ruler, down';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.';
+
+  @override
+  String get photoEdge => 'Edge darkness';
+
+  @override
+  String get photoRound => 'Round sizes to';
+
+  @override
+  String get photoLeaveOut => 'Click a hole to leave it out.';
+
+  @override
+  String get photoMakePart => 'Make sheet metal part';
+
+  @override
+  String get photoPlace => 'Add to drawing';
+
+  @override
+  String get photoUnreadable =>
+      'This picture can\'t be opened here. Try a JPEG or PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.';
+
+  @override
+  String get photoNotFlat =>
+      'The squares don\'t line up. Lay the sheet flat and take the photo again.';
+
+  @override
+  String get photoNoPart =>
+      'No part was found on the sheet. Try the edge darkness.';
+
+  @override
+  String get photoCutOff =>
+      'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
+
+  @override
+  String get scanOpen => 'Open';
+
+  @override
+  String get scanUnits => 'Units in the file';
+
+  @override
+  String get scanUp => 'Up';
+
+  @override
+  String scanSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '1 triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'There are too many points, so 1 in $countString is shown.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Compressed LAZ scans can’t be opened. Export it as LAS.';
+
+  @override
+  String get scanEmpty => 'There are no points in it.';
+
+  @override
+  String get scanUnreadable =>
+      'It is damaged, or not a kind of scan DartCAD knows.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Keep this scan in the same folder as the drawing: $files';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2661,6 +2813,10 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
       'A hole is close enough to a bend to distort.';
 
   @override
+  String get sheetSquared =>
+      'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'That can\'t be made: $reason';
   }
@@ -3784,6 +3940,154 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidThroughAll => 'Through all';
+
+  @override
+  String get assemblyFits => 'Fits';
+
+  @override
+  String get assemblyRemoveFit => 'Remove fit';
+
+  @override
+  String get assemblyFixed => 'Fixed in place';
+
+  @override
+  String get photoTitle => 'Trace a photo';
+
+  @override
+  String get photoSheet => 'Marker sheet';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint => 'Print the marker sheet at full size.';
+
+  @override
+  String get photoStepLay =>
+      'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.';
+
+  @override
+  String get photoStepTake =>
+      'Take the photo from above, with all the squares in it.';
+
+  @override
+  String get photoRulerAcross => 'Ruler, across';
+
+  @override
+  String get photoRulerDown => 'Ruler, down';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.';
+
+  @override
+  String get photoEdge => 'Edge darkness';
+
+  @override
+  String get photoRound => 'Round sizes to';
+
+  @override
+  String get photoLeaveOut => 'Click a hole to leave it out.';
+
+  @override
+  String get photoMakePart => 'Make sheet metal part';
+
+  @override
+  String get photoPlace => 'Add to drawing';
+
+  @override
+  String get photoUnreadable =>
+      'This picture can\'t be opened here. Try a JPEG or PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.';
+
+  @override
+  String get photoNotFlat =>
+      'The squares don\'t line up. Lay the sheet flat and take the photo again.';
+
+  @override
+  String get photoNoPart =>
+      'No part was found on the sheet. Try the edge darkness.';
+
+  @override
+  String get photoCutOff =>
+      'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
+
+  @override
+  String get scanOpen => 'Open';
+
+  @override
+  String get scanUnits => 'Units in the file';
+
+  @override
+  String get scanUp => 'Up';
+
+  @override
+  String scanSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '1 triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'There are too many points, so 1 in $countString is shown.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Compressed LAZ scans can’t be opened. Export it as LAS.';
+
+  @override
+  String get scanEmpty => 'There are no points in it.';
+
+  @override
+  String get scanUnreadable =>
+      'It is damaged, or not a kind of scan DartCAD knows.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Keep this scan in the same folder as the drawing: $files';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4550,6 +4854,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
       'A hole is close enough to a bend to distort.';
 
   @override
+  String get sheetSquared =>
+      'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'That can\'t be made: $reason';
   }
@@ -5673,4 +5981,152 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidThroughAll => 'Through all';
+
+  @override
+  String get assemblyFits => 'Fits';
+
+  @override
+  String get assemblyRemoveFit => 'Remove fit';
+
+  @override
+  String get assemblyFixed => 'Fixed in place';
+
+  @override
+  String get photoTitle => 'Trace a photo';
+
+  @override
+  String get photoSheet => 'Marker sheet';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint => 'Print the marker sheet at full size.';
+
+  @override
+  String get photoStepLay =>
+      'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.';
+
+  @override
+  String get photoStepTake =>
+      'Take the photo from above, with all the squares in it.';
+
+  @override
+  String get photoRulerAcross => 'Ruler, across';
+
+  @override
+  String get photoRulerDown => 'Ruler, down';
+
+  @override
+  String get photoRulerHelp =>
+      'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.';
+
+  @override
+  String get photoEdge => 'Edge darkness';
+
+  @override
+  String get photoRound => 'Round sizes to';
+
+  @override
+  String get photoLeaveOut => 'Click a hole to leave it out.';
+
+  @override
+  String get photoMakePart => 'Make sheet metal part';
+
+  @override
+  String get photoPlace => 'Add to drawing';
+
+  @override
+  String get photoUnreadable =>
+      'This picture can\'t be opened here. Try a JPEG or PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.';
+
+  @override
+  String get photoNotFlat =>
+      'The squares don\'t line up. Lay the sheet flat and take the photo again.';
+
+  @override
+  String get photoNoPart =>
+      'No part was found on the sheet. Try the edge darkness.';
+
+  @override
+  String get photoCutOff =>
+      'The part runs over the squares. Use a larger sheet, or move the part to the middle.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
+
+  @override
+  String get scanOpen => 'Open';
+
+  @override
+  String get scanUnits => 'Units in the file';
+
+  @override
+  String get scanUp => 'Up';
+
+  @override
+  String scanSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '1 triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'There are too many points, so 1 in $countString is shown.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Compressed LAZ scans can’t be opened. Export it as LAS.';
+
+  @override
+  String get scanEmpty => 'There are no points in it.';
+
+  @override
+  String get scanUnreadable =>
+      'It is damaged, or not a kind of scan DartCAD knows.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Keep this scan in the same folder as the drawing: $files';
+  }
 }

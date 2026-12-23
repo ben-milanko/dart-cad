@@ -785,6 +785,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отверстие так близко к сгибу, что исказится.';
 
   @override
+  String get sheetSquared =>
+      'Стенки этой детали соединяются косым срезом по толщине листа. Здесь они обрезаны прямо, по ширине внутренней стороны.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Это невозможно изготовить: $reason';
   }
@@ -1924,4 +1928,157 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Насквозь';
+
+  @override
+  String get assemblyFits => 'Стыковки';
+
+  @override
+  String get assemblyRemoveFit => 'Убрать стыковку';
+
+  @override
+  String get assemblyFixed => 'Закреплено на месте';
+
+  @override
+  String get photoTitle => 'Обвести фото';
+
+  @override
+  String get photoSheet => 'Лист с метками';
+
+  @override
+  String get photoFile => 'Фото';
+
+  @override
+  String get photoStepPrint =>
+      'Напечатайте лист с метками в натуральную величину.';
+
+  @override
+  String get photoStepLay =>
+      'Положите деталь плашмя между квадратами при мягком свете со всех сторон. Резкие тени сдвигают края.';
+
+  @override
+  String get photoStepTake =>
+      'Снимите сверху так, чтобы были видны все квадраты.';
+
+  @override
+  String get photoRulerAcross => 'Линейка, поперёк';
+
+  @override
+  String get photoRulerDown => 'Линейка, вдоль';
+
+  @override
+  String get photoRulerHelp =>
+      'Принтеры редко точно соблюдают размер. Измерьте две напечатанные линии и введите показания линейки.';
+
+  @override
+  String get photoEdge => 'Темнота края';
+
+  @override
+  String get photoRound => 'Округлять размеры до';
+
+  @override
+  String get photoLeaveOut => 'Щёлкните отверстие, чтобы исключить его.';
+
+  @override
+  String get photoMakePart => 'Создать деталь из листа';
+
+  @override
+  String get photoPlace => 'Добавить в чертёж';
+
+  @override
+  String get photoUnreadable =>
+      'Это изображение нельзя открыть здесь. Попробуйте JPEG или PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Лист с метками не найден. Не менее четырёх квадратов должны быть резкими и видны целиком.';
+
+  @override
+  String get photoNotFlat =>
+      'Квадраты не совпадают. Положите лист ровно и снимите ещё раз.';
+
+  @override
+  String get photoNoPart =>
+      'На листе не найдено детали. Измените темноту края.';
+
+  @override
+  String get photoCutOff =>
+      'Деталь заходит на квадраты. Возьмите лист побольше или сдвиньте деталь к середине.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Вырез $number';
+  }
+
+  @override
+  String get scanOpen => 'Открыть';
+
+  @override
+  String get scanUnits => 'Единицы в файле';
+
+  @override
+  String get scanUp => 'Верх';
+
+  @override
+  String scanSize(String size) {
+    return 'Размер: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString точки',
+      many: '$countString точек',
+      few: '$countString точки',
+      one: '$countString точка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString треугольника',
+      many: '$countString треугольников',
+      few: '$countString треугольника',
+      one: '$countString треугольник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Точек слишком много, поэтому показана 1 из $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Сжатые сканы LAZ открыть нельзя. Экспортируйте скан в LAS.';
+
+  @override
+  String get scanEmpty => 'В файле нет точек.';
+
+  @override
+  String get scanUnreadable =>
+      'Файл повреждён или это неизвестный DartCAD вид скана.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Храните этот скан в одной папке с чертежом: $files';
+  }
 }

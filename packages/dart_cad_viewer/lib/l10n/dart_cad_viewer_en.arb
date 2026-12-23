@@ -428,6 +428,50 @@
   "@commandMove": {
     "description": "Modify command display name."
   },
+  "commandCut": "Cut",
+  "@commandCut": {
+    "description": "Name of the CUTCLIP command and its Undo label."
+  },
+  "commandCopyBase": "Copy with base point",
+  "@commandCopyBase": {
+    "description": "Name of the COPYBASE command, in menus: copies the selection to the clipboard, held by a point chosen first."
+  },
+  "commandPaste": "Paste",
+  "@commandPaste": {
+    "description": "Name of the PASTECLIP command and its Undo label."
+  },
+  "commandPasteOriginal": "Paste to original coordinates",
+  "@commandPasteOriginal": {
+    "description": "Name of the PASTEORIG command, in menus: pastes at the coordinates copied from."
+  },
+  "keywordOriginal": "Original",
+  "@keywordOriginal": {
+    "description": "Option of PASTECLIP: paste at the coordinates copied from."
+  },
+  "noteClipboardEmpty": "Nothing has been copied",
+  "@noteClipboardEmpty": {
+    "description": "Note when PASTECLIP has nothing to paste."
+  },
+  "helpCopyclip": "Copy objects to the clipboard",
+  "@helpCopyclip": {
+    "description": "Command help (COPYCLIP)."
+  },
+  "helpCutclip": "Move objects to the clipboard",
+  "@helpCutclip": {
+    "description": "Command help (CUTCLIP)."
+  },
+  "helpCopybase": "Copy objects to the clipboard, held by a base point",
+  "@helpCopybase": {
+    "description": "Command help (COPYBASE)."
+  },
+  "helpPasteclip": "Paste what was copied, at the pointer",
+  "@helpPasteclip": {
+    "description": "Command help (PASTECLIP)."
+  },
+  "helpPasteorig": "Paste what was copied, where it was",
+  "@helpPasteorig": {
+    "description": "Command help (PASTEORIG)."
+  },
   "commandCopy": "Copy",
   "@commandCopy": {
     "description": "Modify command display name."
@@ -2579,10 +2623,6 @@
   "@promptSolidsToCombine": {
     "description": "Command prompt (UNION, INTERSECT)."
   },
-  "promptSolidsToCutFrom": "Select solids to cut from (Enter when done)",
-  "@promptSolidsToCutFrom": {
-    "description": "Command prompt (SUBTRACT), the first: the solids that stay."
-  },
   "promptSolidsToCutAway": "Select solids to cut away (Enter when done)",
   "@promptSolidsToCutAway": {
     "description": "Command prompt (SUBTRACT), the second: the solids that go."
@@ -2612,5 +2652,13 @@
   "hideAllLayers": "Hide all layers",
   "@hideAllLayers": {
     "description": "Layer list menu."
+  },
+  "promptPartsToCutFrom": "Select solids or a sheet metal part to cut from (Enter when done)",
+  "@promptPartsToCutFrom": {
+    "description": "Prompt of the SUBTRACT command for what to cut from: solids, or one sheet metal part."
+  },
+  "noteSheetAlone": "Sheet metal is cut one part at a time. The other parts were left out.",
+  "@noteSheetAlone": {
+    "description": "Note when a sheet metal part was picked together with others to cut from."
   }
 }
