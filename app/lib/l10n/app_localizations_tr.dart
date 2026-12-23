@@ -1862,4 +1862,34 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Parça dosyasına kaydet…';
+
+  @override
+  String get dockLeft => 'Sola sabitle';
+
+  @override
+  String get dockRight => 'Sağa sabitle';
+
+  @override
+  String get dockTop => 'Üste sabitle';
+
+  @override
+  String get dockBottom => 'Alta sabitle';
+
+  @override
+  String get dockFloat => 'Kayan yap';
+
+  @override
+  String get dockCollapse => 'Daralt';
+
+  @override
+  String get dockExpand => 'Genişlet';
+
+  @override
+  String get dockReset => 'Panel düzenini sıfırla';
+
+  @override
+  String get panels => 'Paneller';
+
+  @override
+  String get commandLinePanel => 'Komut satırı';
 }

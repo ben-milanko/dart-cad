@@ -513,5 +513,15 @@
   "sheetBend": "굽힘 {number}",
   "sheetFromEdge": "모서리로부터의 거리",
   "partFinishTip": "부품을 도면에 넣고 돌아가기",
-  "partSaveFile": "부품 파일로 저장…"
+  "partSaveFile": "부품 파일로 저장…",
+  "dockLeft": "왼쪽에 고정",
+  "dockRight": "오른쪽에 고정",
+  "dockTop": "위쪽에 고정",
+  "dockBottom": "아래쪽에 고정",
+  "dockFloat": "부동",
+  "dockCollapse": "접기",
+  "dockExpand": "펼치기",
+  "dockReset": "패널 배치 재설정",
+  "panels": "패널",
+  "commandLinePanel": "명령행"
 }

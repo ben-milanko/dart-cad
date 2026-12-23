@@ -513,5 +513,15 @@
   "sheetBend": "Gięcie {number}",
   "sheetFromEdge": "Odległość od krawędzi",
   "partFinishTip": "Umieść część na rysunku i wróć",
-  "partSaveFile": "Zapisz do pliku części…"
+  "partSaveFile": "Zapisz do pliku części…",
+  "dockLeft": "Zadokuj po lewej",
+  "dockRight": "Zadokuj po prawej",
+  "dockTop": "Zadokuj u góry",
+  "dockBottom": "Zadokuj u dołu",
+  "dockFloat": "Odłącz",
+  "dockCollapse": "Zwiń",
+  "dockExpand": "Rozwiń",
+  "dockReset": "Przywróć układ paneli",
+  "panels": "Panele",
+  "commandLinePanel": "Wiersz poleceń"
 }

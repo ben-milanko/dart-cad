@@ -513,5 +513,15 @@
   "sheetBend": "Nếp uốn {number}",
   "sheetFromEdge": "Khoảng cách từ cạnh",
   "partFinishTip": "Đưa chi tiết vào bản vẽ và quay lại",
-  "partSaveFile": "Lưu vào tệp chi tiết…"
+  "partSaveFile": "Lưu vào tệp chi tiết…",
+  "dockLeft": "Gắn bên trái",
+  "dockRight": "Gắn bên phải",
+  "dockTop": "Gắn phía trên",
+  "dockBottom": "Gắn phía dưới",
+  "dockFloat": "Để nổi",
+  "dockCollapse": "Thu gọn",
+  "dockExpand": "Mở rộng",
+  "dockReset": "Đặt lại bố cục bảng",
+  "panels": "Bảng",
+  "commandLinePanel": "Dòng lệnh"
 }

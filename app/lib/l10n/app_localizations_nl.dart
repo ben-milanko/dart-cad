@@ -1867,4 +1867,34 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Opslaan in een onderdeelbestand…';
+
+  @override
+  String get dockLeft => 'Links vastzetten';
+
+  @override
+  String get dockRight => 'Rechts vastzetten';
+
+  @override
+  String get dockTop => 'Boven vastzetten';
+
+  @override
+  String get dockBottom => 'Onder vastzetten';
+
+  @override
+  String get dockFloat => 'Zwevend maken';
+
+  @override
+  String get dockCollapse => 'Samenvouwen';
+
+  @override
+  String get dockExpand => 'Uitvouwen';
+
+  @override
+  String get dockReset => 'Indeling van panelen herstellen';
+
+  @override
+  String get panels => 'Panelen';
+
+  @override
+  String get commandLinePanel => 'Opdrachtregel';
 }

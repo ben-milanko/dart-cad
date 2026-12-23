@@ -513,5 +513,15 @@
   "sheetBend": "Згин {number}",
   "sheetFromEdge": "Відстань від ребра",
   "partFinishTip": "Помістити деталь у креслення та повернутися",
-  "partSaveFile": "Зберегти у файл деталі…"
+  "partSaveFile": "Зберегти у файл деталі…",
+  "dockLeft": "Закріпити ліворуч",
+  "dockRight": "Закріпити праворуч",
+  "dockTop": "Закріпити вгорі",
+  "dockBottom": "Закріпити внизу",
+  "dockFloat": "Зробити плаваючою",
+  "dockCollapse": "Згорнути",
+  "dockExpand": "Розгорнути",
+  "dockReset": "Скинути розташування панелей",
+  "panels": "Панелі",
+  "commandLinePanel": "Командний рядок"
 }

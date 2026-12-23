@@ -513,5 +513,15 @@
   "sheetBend": "折彎 {number}",
   "sheetFromEdge": "到邊的距離",
   "partFinishTip": "將零件放入圖面並返回",
-  "partSaveFile": "儲存為零件檔案…"
+  "partSaveFile": "儲存為零件檔案…",
+  "dockLeft": "停駐在左側",
+  "dockRight": "停駐在右側",
+  "dockTop": "停駐在頂端",
+  "dockBottom": "停駐在底部",
+  "dockFloat": "浮動",
+  "dockCollapse": "收合",
+  "dockExpand": "展開",
+  "dockReset": "重設面板配置",
+  "panels": "面板",
+  "commandLinePanel": "指令行"
 }

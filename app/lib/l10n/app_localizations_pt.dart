@@ -1876,4 +1876,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Salvar em um arquivo de peça…';
+
+  @override
+  String get dockLeft => 'Encaixar à esquerda';
+
+  @override
+  String get dockRight => 'Encaixar à direita';
+
+  @override
+  String get dockTop => 'Encaixar na parte superior';
+
+  @override
+  String get dockBottom => 'Encaixar na parte inferior';
+
+  @override
+  String get dockFloat => 'Tornar flutuante';
+
+  @override
+  String get dockCollapse => 'Recolher';
+
+  @override
+  String get dockExpand => 'Expandir';
+
+  @override
+  String get dockReset => 'Redefinir layout dos painéis';
+
+  @override
+  String get panels => 'Painéis';
+
+  @override
+  String get commandLinePanel => 'Linha de comando';
 }

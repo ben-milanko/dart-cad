@@ -513,5 +513,15 @@
   "sheetBend": "曲げ {number}",
   "sheetFromEdge": "エッジからの距離",
   "partFinishTip": "部品を図面に入れて戻る",
-  "partSaveFile": "部品ファイルに保存…"
+  "partSaveFile": "部品ファイルに保存…",
+  "dockLeft": "左にドッキング",
+  "dockRight": "右にドッキング",
+  "dockTop": "上にドッキング",
+  "dockBottom": "下にドッキング",
+  "dockFloat": "フローティング",
+  "dockCollapse": "折りたたむ",
+  "dockExpand": "展開",
+  "dockReset": "パネルの配置をリセット",
+  "panels": "パネル",
+  "commandLinePanel": "コマンド ライン"
 }

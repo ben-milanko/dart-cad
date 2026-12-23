@@ -513,5 +513,15 @@
   "sheetBend": "मोड़ {number}",
   "sheetFromEdge": "किनारे से दूरी",
   "partFinishTip": "पुर्ज़े को ड्रॉइंग में रखें और वापस जाएँ",
-  "partSaveFile": "पुर्ज़ा फ़ाइल में सहेजें…"
+  "partSaveFile": "पुर्ज़ा फ़ाइल में सहेजें…",
+  "dockLeft": "बाईं ओर डॉक करें",
+  "dockRight": "दाईं ओर डॉक करें",
+  "dockTop": "ऊपर डॉक करें",
+  "dockBottom": "नीचे डॉक करें",
+  "dockFloat": "फ़्लोट करें",
+  "dockCollapse": "संक्षिप्त करें",
+  "dockExpand": "विस्तृत करें",
+  "dockReset": "पैनल लेआउट रीसेट करें",
+  "panels": "पैनल",
+  "commandLinePanel": "कमांड लाइन"
 }

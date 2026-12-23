@@ -513,5 +513,15 @@
   "sheetBend": "Buiging {number}",
   "sheetFromEdge": "Afstand tot de rand",
   "partFinishTip": "Onderdeel in de tekening zetten en teruggaan",
-  "partSaveFile": "Opslaan in een onderdeelbestand…"
+  "partSaveFile": "Opslaan in een onderdeelbestand…",
+  "dockLeft": "Links vastzetten",
+  "dockRight": "Rechts vastzetten",
+  "dockTop": "Boven vastzetten",
+  "dockBottom": "Onder vastzetten",
+  "dockFloat": "Zwevend maken",
+  "dockCollapse": "Samenvouwen",
+  "dockExpand": "Uitvouwen",
+  "dockReset": "Indeling van panelen herstellen",
+  "panels": "Panelen",
+  "commandLinePanel": "Opdrachtregel"
 }

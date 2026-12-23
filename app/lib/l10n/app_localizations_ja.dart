@@ -1824,4 +1824,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get partSaveFile => '部品ファイルに保存…';
+
+  @override
+  String get dockLeft => '左にドッキング';
+
+  @override
+  String get dockRight => '右にドッキング';
+
+  @override
+  String get dockTop => '上にドッキング';
+
+  @override
+  String get dockBottom => '下にドッキング';
+
+  @override
+  String get dockFloat => 'フローティング';
+
+  @override
+  String get dockCollapse => '折りたたむ';
+
+  @override
+  String get dockExpand => '展開';
+
+  @override
+  String get dockReset => 'パネルの配置をリセット';
+
+  @override
+  String get panels => 'パネル';
+
+  @override
+  String get commandLinePanel => 'コマンド ライン';
 }

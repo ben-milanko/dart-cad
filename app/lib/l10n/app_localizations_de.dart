@@ -1876,4 +1876,34 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get partSaveFile => 'In einer Teiledatei speichern…';
+
+  @override
+  String get dockLeft => 'Links andocken';
+
+  @override
+  String get dockRight => 'Rechts andocken';
+
+  @override
+  String get dockTop => 'Oben andocken';
+
+  @override
+  String get dockBottom => 'Unten andocken';
+
+  @override
+  String get dockFloat => 'Schweben lassen';
+
+  @override
+  String get dockCollapse => 'Einklappen';
+
+  @override
+  String get dockExpand => 'Ausklappen';
+
+  @override
+  String get dockReset => 'Fensterlayout zurücksetzen';
+
+  @override
+  String get panels => 'Paletten';
+
+  @override
+  String get commandLinePanel => 'Befehlszeile';
 }
