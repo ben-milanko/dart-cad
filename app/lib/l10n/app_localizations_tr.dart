@@ -60,10 +60,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Bu çizimde kaydedilmemiş değişiklikler var.';
-
-  @override
   String get discard => 'At';
 
   @override
@@ -214,9 +210,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get layersTab => 'Katmanlar';
-
-  @override
-  String get closeDrawing => 'Çizimi kapat';
 
   @override
   String get zoomOut => 'Uzaklaştır (−)';
@@ -1786,4 +1779,76 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Bir veya daha fazla kapalı dış hat çizin.';
+
+  @override
+  String get closeTab => 'Sekmeyi kapat';
+
+  @override
+  String get closeOtherTabs => 'Diğerlerini kapat';
+
+  @override
+  String get closeTabsToRight => 'Sağdaki sekmeleri kapat';
+
+  @override
+  String get closeAllTabs => 'Tümünü kapat';
+
+  @override
+  String get sortTabsByName => 'Sekmeleri ada göre sırala';
+
+  @override
+  String get viewAllTabs => 'Tüm sekmeleri görüntüle';
+
+  @override
+  String get openTabs => 'Açık sekmeler';
+
+  @override
+  String get tabs => 'Sekmeler';
+
+  @override
+  String get selectTabs => 'Sekmeleri seç';
+
+  @override
+  String get searchTabs => 'Sekmelerde ara';
+
+  @override
+  String get clearTabSearch => 'Aramayı temizle';
+
+  @override
+  String get noMatchingTabs => 'Eşleşen sekme yok';
+
+  @override
+  String get closeSelectedTabs => 'Seçilenleri kapat';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString açık';
+  }
+
+  @override
+  String get saveCopies => 'Kopyaları kaydet';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString belgede kaydedilmemiş değişiklikler var.',
+      one: 'Bir belgede kaydedilmemiş değişiklikler var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Klasörde göster';
+
+  @override
+  String get couldNotShowInFolder => 'Dosya klasöründe gösterilemedi.';
 }
