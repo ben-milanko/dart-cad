@@ -116,6 +116,7 @@ class CadSkin extends CadFill {
     this.points,
     this.faces, {
     this.whole = false,
+    this.hiddenEdges,
   }) : super(layer, color, const []);
 
   /// Whether this is one face of a part, flat or curved, and all of it.
@@ -127,6 +128,11 @@ class CadSkin extends CadFill {
 
   /// Corners of each face, as indexes into [points]. Convex.
   final List<List<int>> faces;
+
+  /// For each of [faces], the sides within a curved or flat surface: bit k for
+  /// the one from corner k on. The others are sharp, however little they
+  /// turn. Null when that isn't known.
+  final List<int>? hiddenEdges;
 }
 
 /// A 3D scan, for a 3D view. Nothing in plan.
