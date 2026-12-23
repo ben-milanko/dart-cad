@@ -61,16 +61,122 @@ class FreeEdge extends PartEdge {
 /// The edges of [mesh] worth drawing, as lines and arcs, in an order that
 /// stays the same when only the sizes of the part change. Edges where a flat
 /// face runs into a curved one are [PartEdge.tangent].
-List<PartEdge> partEdges(TriMesh mesh) {
+///
+/// [drawn] has the true edges when they are known apart from the mesh, which
+/// can be too coarse to tell that something is round.
+List<PartEdge> partEdges(TriMesh mesh, {List<CadEntity> drawn = const []}) {
   final sharp = mesh.sharpEdges;
+  List<PartEdge> edges(List<(int, int)> all, {required bool tangent}) {
+    final (round, rest) = _roundOnes(mesh.points, all, drawn, tangent: tangent);
+    return [...round, ..._edges(mesh.points, rest, tangent: tangent)];
+  }
+
   return [
-    ..._edges(mesh.points, _inOrder(mesh, sharp), tangent: false),
-    ..._edges(
-      mesh.points,
-      _inOrder(mesh, _tangents(mesh, sharp)),
-      tangent: true,
-    ),
+    ...edges(_inOrder(mesh, sharp), tangent: false),
+    ...edges(_inOrder(mesh, _tangents(mesh, sharp)), tangent: true),
   ];
+}
+
+/// Those of [edges] that are along the circles and arcs of [drawn], and the
+/// others.
+(List<PartEdge>, List<(int, int)>) _roundOnes(
+  List<CadVec3> points,
+  List<(int, int)> edges,
+  List<CadEntity> drawn, {
+  required bool tangent,
+}) {
+  final circles = [
+    for (final e in drawn)
+      if (e is CadCircle && e.radius > 1e-6)
+        _circle(ocsToWcs(e.normal, e.center), e.radius, e.normal)
+      else if (e is CadArc && e.radius > 1e-6)
+        _circle(ocsToWcs(e.normal, e.center), e.radius, e.normal),
+  ];
+  if (circles.isEmpty) return (const [], edges);
+  final left = {...edges};
+  final at = <int, List<(int, int)>>{};
+  for (final e in edges) {
+    (at[e.$1] ??= []).add(e);
+    (at[e.$2] ??= []).add(e);
+  }
+  final byX = at.keys.toList()
+    ..sort((a, b) => points[a].x.compareTo(points[b].x));
+  final out = <PartEdge>[];
+  for (final (frame, radius) in circles) {
+    final near = 1e-5 * (1 + radius);
+    // The first point that isn't left of the circle.
+    var low = 0, high = byX.length;
+    while (low < high) {
+      final middle = (low + high) >> 1;
+      if (points[byX[middle]].x < frame.origin.x - radius - near) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    final angles = <int, double>{};
+    for (var i = low; i < byX.length; i++) {
+      final p = points[byX[i]];
+      if (p.x > frame.origin.x + radius + near) break;
+      if ((p - frame.origin).length > radius + near) continue;
+      final q = frame.local(p);
+      if (q.z.abs() > near) continue;
+      if ((math.sqrt(q.x * q.x + q.y * q.y) - radius).abs() > near) continue;
+      angles[byX[i]] = math.atan2(q.y, q.x);
+    }
+    // From each point the step that goes on round, an eighth of a turn
+    // at most: longer ones go straight across.
+    final next = <int, int>{};
+    for (final a in angles.keys) {
+      for (final e in at[a]!) {
+        final b = e.$1 == a ? e.$2 : e.$1;
+        if (!angles.containsKey(b) || !left.contains(e)) continue;
+        final by = (angles[b]! - angles[a]!) % (2 * math.pi);
+        if (by > 1e-9 && by < math.pi / 4 + 1e-6) next[a] = b;
+      }
+    }
+    final ends = next.values.toSet();
+    final starts = [...next.keys.where((a) => !ends.contains(a)), ...next.keys];
+    for (final start in starts) {
+      final chain = [start];
+      for (var b = next.remove(start); b != null; b = next.remove(b)) {
+        chain.add(b);
+      }
+      if (chain.length < 2) continue;
+      var sweep = 0.0;
+      for (var i = 1; i < chain.length; i++) {
+        final a = chain[i - 1], b = chain[i];
+        sweep += (angles[b]! - angles[a]!) % (2 * math.pi);
+        left.remove(a < b ? (a, b) : (b, a));
+        left.remove(a < b ? (b, a) : (a, b));
+      }
+      final x = (points[start] - frame.origin).normalized();
+      out.add(
+        RoundEdge(
+          points: [for (final p in chain) points[p]],
+          tangent: tangent,
+          frame: Frame3(frame.origin, x, frame.z.cross(x), frame.z),
+          radius: radius,
+          sweep: math.min(sweep, 2 * math.pi),
+        ),
+      );
+    }
+  }
+  return (
+    out,
+    [
+      for (final e in edges)
+        if (left.contains(e)) e,
+    ],
+  );
+}
+
+(Frame3, double) _circle(CadVec3 center, double radius, CadVec3 normal) {
+  final z = normal.normalized();
+  final x = (z.x.abs() < 0.9 ? const CadVec3(1, 0) : const CadVec3(0, 1))
+      .cross(z)
+      .normalized();
+  return (Frame3(center, x, z.cross(x), z), radius);
 }
 
 /// [edges] moved from the world's axes to those of [to].
