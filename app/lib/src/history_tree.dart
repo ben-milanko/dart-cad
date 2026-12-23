@@ -4,6 +4,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -237,8 +238,8 @@ class _Node {
   final List<SheetStep> run;
   final bool inside;
 
-  /// The solid it is for, by [SolidModel.selected].
-  final List<int>? solid;
+  /// The step of a solid it is for.
+  final _SolidStep? solid;
 
   /// Not in the part, suppressed, not to be changed, and the last step that
   /// a part rolled back has.
@@ -256,6 +257,17 @@ class _Node {
   final List<_Node> Function()? children;
 
   bool get isPart => key == part.key;
+}
+
+/// Step [index] of solid number [solid] of a part.
+class _SolidStep {
+  const _SolidStep(this.solid, this.index, this.step);
+
+  final int solid, index;
+  final SolidStep step;
+
+  /// By [SolidModel.selected]: where its name is kept, and its sizes.
+  List<int> get owner => [solid, ...step.owner];
 }
 
 class _HistoryTreeState extends State<HistoryTree> {
@@ -489,12 +501,21 @@ class _HistoryTreeState extends State<HistoryTree> {
       if (part != null) _state.open.add(part.key);
     }
     if (_editedSolids(part) case final m?) {
-      _follow(
-        [
-          part!.key,
-          if (_state.open.contains(part.key)) ...?m.selected?.map((i) => '$i'),
-        ].join(':'),
-      );
+      final on = m.selected;
+      // More than one step can have what is selected.
+      if (on == null || !listEquals(_chosenSolid(part!), on)) {
+        _follow(
+          !_state.open.contains(part!.key)
+              ? part.key
+              : _nodesOf(part)
+                        .where(
+                          (n) => on != null && listEquals(n.solid?.owner, on),
+                        )
+                        .lastOrNull
+                        ?.key ??
+                    part.key,
+        );
+      }
     } else if (_edited(part) case final m?) {
       final run = m.history.run(m.step.id);
       final one = run.length == 1;
@@ -549,21 +570,42 @@ class _HistoryTreeState extends State<HistoryTree> {
       return;
     }
     final design = part.design(c.drawing);
-    final m = design.sheet;
-    if (m == null) {
-      c.outlines = const [];
-      return;
-    }
     final node = _chosenStep(part);
-    final matrix = part.matrix(c.drawing), frame = design.source!.frame;
     if (node == null) {
       c.outlines = const [];
       return;
     }
-    _select(m, node);
+    final List<List<CadVec3>> lines;
+    if (node.solid case final at?) {
+      lines = _linesOf(design.solids!, at);
+    } else {
+      final m = design.sheet!;
+      _select(m, node);
+      lines = m.outlineOfStep();
+    }
+    final matrix = part.matrix(c.drawing), frame = design.source!.frame;
     c.outlines = [
-      for (final line in m.outlineOfStep())
+      for (final line in lines)
         [for (final p in line) matrix.map(frame.movePoint(p))],
+    ];
+  }
+
+  /// The edges of what a step of a solid adds or takes away, or none for one
+  /// that rounds or cuts edges.
+  static List<List<CadVec3>> _linesOf(SolidModel m, _SolidStep at) {
+    if (_isBlend(at.step)) return const [];
+    final path = [at.solid, ...at.step.path];
+    final solid = at.step.feature.build();
+    final frames = [
+      for (var i = path.length - 1; i > 0; i--) m.at(path.sublist(0, i)).frame,
+    ];
+    return [
+      for (final e in solid.edges)
+        if (!solid.seams.contains(e))
+          [
+            for (final p in m.lineOf(e))
+              frames.fold(p, (p, frame) => frame.movePoint(p)),
+          ],
     ];
   }
 
@@ -572,18 +614,14 @@ class _HistoryTreeState extends State<HistoryTree> {
   _Node? _chosenStep(_Part part) => _nodesOf(part)
       .expand(_withAll)
       .where(
-        (n) => n.run.isNotEmpty && '${_state.chosen}:'.startsWith('${n.key}:'),
+        (n) =>
+            (n.run.isNotEmpty || n.solid != null) &&
+            '${_state.chosen}:'.startsWith('${n.key}:'),
       )
       .lastOrNull;
 
-  /// The same for the solids of [part].
-  List<int>? _chosenSolid(_Part part) => _nodesOf(part)
-      .expand(_withAll)
-      .where(
-        (n) => n.solid != null && '${_state.chosen}:'.startsWith('${n.key}:'),
-      )
-      .lastOrNull
-      ?.solid;
+  /// What the chosen step of [part] is of, by [SolidModel.selected].
+  List<int>? _chosenSolid(_Part part) => _chosenStep(part)?.solid?.owner;
 
   static void _select(SheetMetalModel m, _Node node) {
     final step = m.history.step(node.run.first.id);
@@ -672,6 +710,9 @@ class _HistoryTreeState extends State<HistoryTree> {
       initial: node.label,
     );
     if (typed == null || typed == node.label || !mounted) return;
+    if (node.solid case final at?) {
+      return _editSolid(node.part, at.owner, (m) => m.rename(at.owner, typed));
+    }
     if (!node.isPart) {
       return _edit(node.part, (m) => m.rename(node.run.first.id, typed));
     }
@@ -698,6 +739,12 @@ class _HistoryTreeState extends State<HistoryTree> {
 
   /// Puts the step of [from] where that of [to] is.
   void _move(_Node from, _Node to) {
+    if ((from.solid, to.solid) case (final a?, final b?)) {
+      _editSolid(from.part, a.owner, (m) {
+        m.moveStep(a.solid, a.index, b.index);
+      });
+      return;
+    }
     final m = from.part.design(c.drawing).sheet!;
     final down =
         m.history.indexOf(from.run.first.id) <
@@ -710,12 +757,62 @@ class _HistoryTreeState extends State<HistoryTree> {
     _edit(from.part, (m) => m.move(from.run.first.id, at + (down ? 1 : 0)));
   }
 
-  bool _canMove(_Node from, _Node to) =>
-      identical(from.part, to.part) &&
-      from.key != to.key &&
-      to.run.isNotEmpty &&
-      !to.inside &&
-      to.run.first.on != null;
+  bool _canMove(_Node from, _Node to) {
+    if (!identical(from.part, to.part) || from.key == to.key) return false;
+    if ((from.solid, to.solid) case (final a?, final b?)) {
+      if (a.solid != b.solid) return false;
+      final m = from.part.design(c.drawing).solids!;
+      final (first, last) = m.solids[a.solid].stepRange(a.index);
+      return b.index >= first && b.index <= last;
+    }
+    return to.run.isNotEmpty && !to.inside && to.run.first.on != null;
+  }
+
+  /// What a menu offers for the step of a solid that [node] is for.
+  List<Widget> _solidItems(_Node node, SolidModel m) {
+    final l = appL10n(context);
+    final _SolidStep(:solid, :index, :step, :owner) = node.solid!;
+    final history = m.solids[solid].history;
+    final end = m.rolled?.$1 == solid ? m.rolled!.$2 : history.length;
+    void edit(void Function(SolidModel) change) =>
+        _editSolid(node.part, owner, change);
+    return [
+      CadMenuItem(
+        l.sheetRename,
+        () => _rename(node),
+        icon: Icons.edit_outlined,
+      ),
+      if (history.length > 1)
+        CadMenuItem(
+          l.sheetRollBack,
+          index + 1 == end
+              ? null
+              : () => edit((m) => m.rollBack(solid, index + 1)),
+          icon: Icons.history,
+        ),
+      if (end < history.length)
+        CadMenuItem(
+          l.sheetShowWhole,
+          () => edit((m) => m.rollBack(solid, null)),
+          icon: Icons.unfold_more,
+        ),
+      if (index > 0) ...[
+        CadMenuItem(
+          step.suppressed ? l.sheetPutBack : l.sheetLeaveOut,
+          () => edit((m) => m.suppress(owner, !step.suppressed)),
+          icon: step.suppressed
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+        ),
+        CadMenuItem(
+          l.sheetDeleteForm,
+          () => edit((m) => m.removeStep(solid, index)),
+          icon: Icons.delete_outline,
+        ),
+      ],
+      const CadMenuDivider(),
+    ];
+  }
 
   List<Widget> _items(_Node node) {
     final l = appL10n(context);
@@ -735,6 +832,7 @@ class _HistoryTreeState extends State<HistoryTree> {
         ),
         const CadMenuDivider(),
       ],
+      if (node.solid != null && _canEdit) ..._solidItems(node, design!.solids!),
       if (_canEdit && m?.end != null)
         CadMenuItem(
           l.sheetShowWhole,
@@ -811,7 +909,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     if (design.sheet case final m?) return _sheetNodes(p, m);
     if (design.solids case final m?) {
       return [
-        for (final (i, s) in m.solids.indexed) _solidNode(p, s, [i]),
+        for (final (i, s) in m.solids.indexed) ..._solidNodes(p, m, i, s),
       ];
     }
     final number = _number;
@@ -964,9 +1062,11 @@ class _HistoryTreeState extends State<HistoryTree> {
     void Function(M, String name, double v) set, {
     required Map<String, String> formulas,
     required void Function(M, String name, String typed) calculate,
+    bool Function(String name)? only,
   }) {
     final out = <PartSize<M>>[];
     solidFields(context, s, (label, name, value) {
+      if (only != null && !only(name)) return const SizedBox.shrink();
       out.add(
         PartSize(
           label,
@@ -981,48 +1081,149 @@ class _HistoryTreeState extends State<HistoryTree> {
     return out;
   }
 
-  _Node _solidNode(_Part p, SolidFeature s, List<int> path) {
+  /// The steps of solid number [i], and then where the whole of it is.
+  List<_Node> _solidNodes(_Part p, SolidModel m, int i, SolidFeature solid) {
     final l = appL10n(context);
-    final key = '${p.key}:${path.join('.')}';
+    final history = solid.history;
+    final end = m.rolled?.$1 == i ? m.rolled!.$2 : null;
+    // One solid after another, so that each has a number of its own.
+    final before = [for (final s in m.solids.take(i)) s.history.length]
+        .fold(0, (a, b) => a + b);
+    final several = history.length > 1;
+    return [
+      for (final (n, step) in history.indexed)
+        _Node(
+          '${p.key}:$i-$n',
+          step.name.isNotEmpty
+              ? step.name
+              : '${solidKindName(context, _ownKind(step))} ${before + n + 1}',
+          part: p,
+          icon: switch (step.combined) {
+            SolidKind.union => Icons.add_circle_outline,
+            SolidKind.subtraction => Icons.remove_circle_outline,
+            SolidKind.intersection => Icons.join_inner,
+            _ when _isBlend(step) => Icons.rounded_corner,
+            _ => Icons.view_in_ar,
+          },
+          detail: switch (step.combined) {
+            final how? => solidKindName(context, how),
+            null => null,
+          },
+          problem: step.problem,
+          solid: _SolidStep(i, n, step),
+          struck: step.suppressed,
+          dim: end != null && n >= end || step.feature.isOut,
+          last: end == n + 1,
+          children: () => _featureNodes(
+            p,
+            '${p.key}:$i-$n',
+            step.feature,
+            [i, ...step.path],
+            // One that blends has all before it in it, which are steps too,
+            // and is where those are.
+            alone: !_isBlend(step),
+          ),
+        ),
+      if (several)
+        _Node(
+          '${p.key}:$i-place',
+          l.propPosition,
+          part: p,
+          icon: Icons.open_with,
+          children: () => _solidSizeNodes(p, '${p.key}:$i-place', solid, [
+            i,
+          ], only: _isPlace),
+        ),
+    ];
+  }
+
+  /// Whether [s] rounds or cuts edges of what came before.
+  static bool _isBlend(SolidStep s) =>
+      s.combined == null && s.feature.kind.isBlend;
+
+  /// What a step is under the blends it has of its own.
+  static SolidKind _ownKind(SolidStep s) {
+    var f = s.feature;
+    if (_isBlend(s)) return f.kind;
+    while (f.kind.isBlend) {
+      f = f.parts.single;
+    }
+    return f.kind;
+  }
+
+  static bool _isPlace(String name) =>
+      const {'x', 'y', 'z'}.contains(name) || name.startsWith('rotation');
+
+  List<_Node> _solidSizeNodes(
+    _Part p,
+    String key,
+    SolidFeature s,
+    List<int> path, {
+    bool Function(String name)? only,
+  }) => _sizeNodes(
+    p,
+    key,
+    _solidSizes<SolidModel>(
+      s,
+      (m, name, v) => m.update((s) => s.withNumber(name, v)),
+      formulas: s.formulas,
+      calculate: (m, name, typed) => m.setFormula(name, typed),
+      only: only,
+    ),
+    (change) => _editSolid(p, path, change),
+  );
+
+  /// The sketch and the sizes of [s], and when it is [alone] also its place
+  /// and what it is made of.
+  List<_Node> _featureNodes(
+    _Part p,
+    String key,
+    SolidFeature s,
+    List<int> path, {
+    bool alone = true,
+  }) {
+    final l = appL10n(context);
     final sketch = solidSketchSizes<SolidModel>(
       l,
       s,
       names: (m) => m.parameters,
       apply: (m, drawn, names) => m.applySketch(path, drawn, parameters: names),
     );
-    void edit(void Function(SolidModel) change) => _editSolid(p, path, change);
-    return _Node(
-      key,
-      '${solidKindName(context, s.kind)} ${path.last + 1}',
-      part: p,
-      icon: s.kind.hasParts ? Icons.join_full_outlined : Icons.view_in_ar,
-      solid: path,
-      children: () => [
-        if (sketch != null)
-          _Node(
-            '$key:sketch',
-            l.sketch,
-            part: p,
-            icon: Icons.draw_outlined,
-            children: sketch.isEmpty
-                ? null
-                : () => _sizeNodes(p, '$key:sketch', sketch, edit),
-          ),
-        ..._sizeNodes(
-          p,
-          key,
-          _solidSizes<SolidModel>(
-            s,
-            (m, name, v) => m.update((s) => s.withNumber(name, v)),
-            formulas: s.formulas,
-            calculate: (m, name, typed) => m.setFormula(name, typed),
-          ),
-          edit,
+    return [
+      if (sketch != null)
+        _Node(
+          '$key:sketch',
+          l.sketch,
+          part: p,
+          icon: Icons.draw_outlined,
+          children: sketch.isEmpty
+              ? null
+              : () => _sizeNodes(
+                  p,
+                  '$key:sketch',
+                  sketch,
+                  (change) => _editSolid(p, path, change),
+                ),
         ),
+      ..._solidSizeNodes(
+        p,
+        key,
+        s,
+        path,
+        only: alone ? null : (name) => !_isPlace(name),
+      ),
+      if (alone)
         for (final (i, part) in s.parts.indexed)
-          _solidNode(p, part, [...path, i]),
-      ],
-    );
+          _Node(
+            '$key:part$i',
+            part.name.isNotEmpty
+                ? part.name
+                : '${solidKindName(context, part.kind)} ${i + 1}',
+            part: p,
+            icon: Icons.view_in_ar,
+            children: () => _featureNodes(p, '$key:part$i', part, [...path, i]),
+          ),
+    ];
   }
 
   /// The rows to show, each with how deep it is.
@@ -1322,9 +1523,11 @@ class _HistoryTreeState extends State<HistoryTree> {
     final movable =
         _canEdit &&
         sizes.dense &&
-        node.run.isNotEmpty &&
-        !node.inside &&
-        node.run.first.on != null;
+        switch (node.solid) {
+          final at? => at.index > 0,
+          null =>
+            node.run.isNotEmpty && !node.inside && node.run.first.on != null,
+        };
     final target = DragTarget<_Node>(
       onWillAcceptWithDetails: (d) => _canMove(d.data, node),
       onAcceptWithDetails: (d) => _move(d.data, node),
