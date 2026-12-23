@@ -6,6 +6,7 @@ export 'src/assembly.dart';
 export 'src/b_spline.dart';
 export 'src/bend_rule.dart';
 export 'src/block_mesh.dart';
+export 'src/block_names.dart';
 export 'src/blend.dart' show chamferEdges, filletEdges;
 export 'src/boolean.dart';
 export 'src/center_lines.dart';

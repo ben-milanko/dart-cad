@@ -2446,4 +2446,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP ファイル';
+
+  @override
+  String get blockNameTaken => 'その名前のブロックは既にあります。';
 }

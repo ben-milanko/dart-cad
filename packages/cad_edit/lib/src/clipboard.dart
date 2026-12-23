@@ -1,5 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 
+import 'blocks.dart';
 import 'hatch_link.dart';
 
 /// Table entries an edit adds to a drawing along with its entities.
@@ -231,7 +232,7 @@ class CadClipboard {
             style(a.style);
           }
           final name = place(e.block);
-          if (name != e.block) return _reference(e, name);
+          if (name != e.block) return referenceTo(e, name);
         case CadDimension():
           final arrows = _arrowBlocks(e.style)
               .map((code, name) => MapEntry(code, place(name)));
@@ -309,19 +310,3 @@ class CadClipboard {
   static final _numbered = RegExp(r'^(PART(?=\d+$)|.*_(?=\d\d?$))(\d+)$');
   static final _anonymous = RegExp(r'^\*([A-Za-z])\d*$');
 }
-
-/// [e] as a reference to [block].
-CadInsert _reference(CadInsert e, String block) => CadInsert(
-  e.props,
-  block: block,
-  position: e.position,
-  scale: e.scale,
-  rotation: e.rotation,
-  columns: e.columns,
-  rows: e.rows,
-  columnSpacing: e.columnSpacing,
-  rowSpacing: e.rowSpacing,
-  attributes: e.attributes,
-  normal: e.normal,
-  clip: e.clip,
-);

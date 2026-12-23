@@ -2538,4 +2538,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get stepFileType => 'Файли STEP';
+
+  @override
+  String get blockNameTaken => 'Блок із такою назвою вже є.';
 }

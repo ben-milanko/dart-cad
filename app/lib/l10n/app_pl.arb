@@ -701,5 +701,6 @@
   "solidSquareStart": "Prostopadle na dole",
   "solidSquareEnd": "Prostopadle na górze",
   "stepAdd": "Dodaj plik STEP",
-  "stepFileType": "Pliki STEP"
+  "stepFileType": "Pliki STEP",
+  "blockNameTaken": "Istnieje już blok o tej nazwie."
 }
