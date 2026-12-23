@@ -473,7 +473,7 @@ void main() {
     final c = await _open(t);
     c.runCommand('SMDRAWING');
     await settle(t);
-    await t.enterText(find.widgetWithText(TextField, 'Title'), 'Bracket');
+    await t.enterText(inRow<TextField>('Title'), 'Bracket');
     await t.tap(find.text('OK'));
     await settle(t);
     await settle(t);

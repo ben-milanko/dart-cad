@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'filter_dropdown.dart';
-import 'part_widgets.dart' show OnOffTile;
+import 'part_widgets.dart' show PanelToggle;
+import 'property_grid.dart';
 import 'text_prompt.dart';
 
 /// Chooses the style new dimensions get, and edits or adds styles: all in
@@ -122,123 +123,116 @@ class _DimStyleDialogState extends State<_DimStyleDialog> {
     return CadAlertDialog(
       title: Text(l.dimStyles),
       content: SizedBox(
-        width: 460,
+        width: 380,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _Choice<String>(
-                      label: l.dimStyle,
-                      value: _current,
-                      items: {
-                        for (final MapEntry(:key, :value) in _styles.entries)
-                          key: value.name,
-                      },
-                      error: _taken ? l.dimStyleTaken : null,
-                      onChanged: (v) => setState(() {
-                        _current = v;
-                        _taken = false;
-                      }),
+              PropertyRow(
+                l.dimStyle,
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilterDropdown<String>(
+                        value: _current,
+                        choices: [
+                          for (final MapEntry(:key, :value) in _styles.entries)
+                            DropdownChoice(key, value.name),
+                        ],
+                        onChanged: (v) => setState(() {
+                          _current = v;
+                          _taken = false;
+                        }),
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: l.dimStyleNew,
-                    icon: const Icon(Icons.add),
-                    onPressed: _add,
-                  ),
-                ],
+                    IconButton(
+                      tooltip: l.dimStyleNew,
+                      visualDensity: CadDensity.of(context).tight,
+                      icon: const Icon(Icons.add, size: 18),
+                      onPressed: _add,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
+              if (_taken)
+                Text(
+                  l.dimStyleTaken,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.error),
+                ),
+              const SizedBox(height: 8),
               _Preview(style: s, drawing: widget.c.drawing),
-              _Pair(
-                number(l.dimTextHeight, CadDimVar.textHeight, zero: false),
-                number(l.dimArrowSize, CadDimVar.arrowSize),
+              const SizedBox(height: 8),
+              number(l.dimTextHeight, CadDimVar.textHeight, zero: false),
+              number(l.dimArrowSize, CadDimVar.arrowSize),
+              _Choice<int>(
+                label: l.dimDecimals,
+                value: s.integer(CadDimVar.decimals).clamp(0, 8),
+                items: {for (var i = 0; i <= 8; i++) i: '$i'},
+                onChanged: (v) => _set({CadDimVar.decimals: v}),
               ),
-              _Pair(
-                _Choice<int>(
-                  label: l.dimDecimals,
-                  value: s.integer(CadDimVar.decimals).clamp(0, 8),
-                  items: {for (var i = 0; i <= 8; i++) i: '$i'},
-                  onChanged: (v) => _set({CadDimVar.decimals: v}),
-                ),
-                OnOffTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: Text(l.dimTrailingZeros),
-                  // Bit 8 leaves them out.
-                  value: s.integer(CadDimVar.zeros) & 8 == 0,
-                  onChanged: (v) => _set({
-                    CadDimVar.zeros:
-                        s.integer(CadDimVar.zeros) & ~8 | (v ? 0 : 8),
-                  }),
-                ),
+              PanelToggle(
+                l.dimTrailingZeros,
+                // Bit 8 leaves them out.
+                s.integer(CadDimVar.zeros) & 8 == 0,
+                (v) => _set({
+                  CadDimVar.zeros:
+                      s.integer(CadDimVar.zeros) & ~8 | (v ? 0 : 8),
+                }),
+                share: 0.4,
               ),
-              _Pair(
-                _Field(
-                  key: ValueKey((_current, 'prefix')),
-                  label: l.dimPrefix,
-                  value: prefix,
-                  onChanged: (v) => around(v, _around(_style).$2),
-                ),
-                _Field(
-                  key: ValueKey((_current, 'suffix')),
-                  label: l.dimSuffix,
-                  value: suffix,
-                  onChanged: (v) => around(_around(_style).$1, v),
-                ),
+              _Field(
+                key: ValueKey((_current, 'prefix')),
+                label: l.dimPrefix,
+                value: prefix,
+                onChanged: (v) => around(v, _around(_style).$2),
               ),
-              _Pair(
-                number(l.dimScale, CadDimVar.scale),
-                number(l.dimFactor, CadDimVar.lengthFactor, zero: false),
+              _Field(
+                key: ValueKey((_current, 'suffix')),
+                label: l.dimSuffix,
+                value: suffix,
+                onChanged: (v) => around(_around(_style).$1, v),
               ),
-              _Pair(
-                _Choice<String>(
-                  label: l.dimArrowheads,
-                  value: ticks ? '/' : block,
-                  items: {
-                    '': l.dimArrow,
-                    '/': l.dimTick,
-                    // One the drawing brought along.
-                    if (block.isNotEmpty) block: block,
+              number(l.dimScale, CadDimVar.scale),
+              number(l.dimFactor, CadDimVar.lengthFactor, zero: false),
+              _Choice<String>(
+                label: l.dimArrowheads,
+                value: ticks ? '/' : block,
+                items: {
+                  '': l.dimArrow,
+                  '/': l.dimTick,
+                  // One the drawing brought along.
+                  if (block.isNotEmpty) block: block,
+                },
+                onChanged: (v) => _set({
+                  CadDimVar.tickSize: v == '/' ? _tick(s) : 0.0,
+                  if (v.isEmpty) ...{
+                    CadDimVar.block: '',
+                    CadDimVar.separateArrows: 0,
                   },
-                  onChanged: (v) => _set({
-                    CadDimVar.tickSize: v == '/' ? _tick(s) : 0.0,
-                    if (v.isEmpty) ...{
-                      CadDimVar.block: '',
-                      CadDimVar.separateArrows: 0,
-                    },
-                  }),
-                ),
-                _Choice<int>(
-                  label: l.dimTextPlace,
-                  value: place == 0 || place == 4 ? place : 1,
-                  items: {
-                    1: l.dimTextAbove,
-                    0: l.dimTextInLine,
-                    4: l.dimTextBelow,
-                  },
-                  onChanged: (v) => _set({CadDimVar.textAbove: v}),
-                ),
+                }),
               ),
-              _Pair(
-                _Choice<bool>(
-                  label: l.dimTextTurn,
-                  value: level,
-                  items: {false: l.dimTextAlong, true: l.dimTextLevel},
-                  onChanged: (v) => _set({
-                    CadDimVar.levelInside: v ? 1 : 0,
-                    CadDimVar.levelOutside: v ? 1 : 0,
-                  }),
-                ),
-                const SizedBox.shrink(),
+              _Choice<int>(
+                label: l.dimTextPlace,
+                value: place == 0 || place == 4 ? place : 1,
+                items: {
+                  1: l.dimTextAbove,
+                  0: l.dimTextInLine,
+                  4: l.dimTextBelow,
+                },
+                onChanged: (v) => _set({CadDimVar.textAbove: v}),
               ),
-              _Pair(
-                number(l.dimLineGap, CadDimVar.extensionOffset),
-                number(l.dimLinePast, CadDimVar.extensionPast),
+              _Choice<bool>(
+                label: l.dimTextTurn,
+                value: level,
+                items: {false: l.dimTextAlong, true: l.dimTextLevel},
+                onChanged: (v) => _set({
+                  CadDimVar.levelInside: v ? 1 : 0,
+                  CadDimVar.levelOutside: v ? 1 : 0,
+                }),
               ),
+              number(l.dimLineGap, CadDimVar.extensionOffset),
+              number(l.dimLinePast, CadDimVar.extensionPast),
             ],
           ),
         ),
@@ -378,47 +372,29 @@ class _PreviewState extends State<_Preview> {
   }
 }
 
-/// Two settings side by side.
-class _Pair extends StatelessWidget {
-  const _Pair(this.first, this.second);
-  final Widget first, second;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Row(
-      children: [
-        Expanded(child: first),
-        SizedBox(width: CadDensity.of(context).dialogPadding),
-        Expanded(child: second),
-      ],
-    ),
-  );
-}
-
 class _Choice<T> extends StatelessWidget {
   const _Choice({
     required this.label,
     required this.value,
     required this.items,
     required this.onChanged,
-    this.error,
   });
   final String label;
-  final String? error;
   final T value;
   final Map<T, String> items;
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => FilterDropdown<T>(
-    decoration: InputDecoration(labelText: label, errorText: error),
-    value: value,
-    choices: [
-      for (final MapEntry(:key, :value) in items.entries)
-        DropdownChoice(key, value),
-    ],
-    onChanged: onChanged,
+  Widget build(BuildContext context) => PropertyRow(
+    label,
+    FilterDropdown<T>(
+      value: value,
+      choices: [
+        for (final MapEntry(:key, :value) in items.entries)
+          DropdownChoice(key, value),
+      ],
+      onChanged: onChanged,
+    ),
   );
 }
 
@@ -449,16 +425,20 @@ class _FieldState extends State<_Field> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    keyboardType: widget.number
-        ? const TextInputType.numberWithOptions(decimal: true)
-        : null,
-    inputFormatters: widget.number
-        ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
-        : null,
-    decoration: InputDecoration(labelText: widget.label, isDense: true),
-    onChanged: widget.onChanged,
+  Widget build(BuildContext context) => PropertyRow(
+    widget.label,
+    TextField(
+      controller: _text,
+      style: Theme.of(context).textTheme.bodyMedium,
+      keyboardType: widget.number
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : null,
+      inputFormatters: widget.number
+          ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
+          : null,
+      decoration: propertyField(context),
+      onChanged: widget.onChanged,
+    ),
   );
 }
 
