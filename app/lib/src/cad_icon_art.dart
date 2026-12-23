@@ -1293,11 +1293,24 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..shape([3, 4, 14, 4, 14, 10, 3, 10])
         ..line([14, 22, 21, 22], _orange)
         ..line([8, 17, 8, 10], _orange);
+    case CadGlyph.viewSection:
+      p
+        ..shape([6, 9, 26, 9, 26, 26, 6, 26])
+        ..line([6, 19, 16, 9], _blue)
+        ..line([7, 26, 24, 9], _blue)
+        ..line([16, 26, 26, 16], _blue)
+        ..line([2, 4, 30, 4], _orange)
+        ..line([2, 4, 2, 9], _orange)
+        ..line([30, 4, 30, 9], _orange);
     case CadGlyph.flatLines:
       p
         ..cube(16, 9, 7, 6)
         ..arrow(16, 17, 16, 23, _orange)
         ..line([4, 28, 28, 28], _blue, 3);
+    case CadGlyph.importStep:
+      p
+        ..cube(12, 15, 9, 10)
+        ..arrow(31, 27, 17, 27, _blue);
     case CadGlyph.exportStep:
       p
         ..cube(12, 15, 9, 10)

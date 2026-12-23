@@ -247,7 +247,9 @@ Map<CadEntity, CadDimension> followObjects(
                   d.style.number(CadDimVar.lengthFactor) * rescaled,
             }),
     );
-    out[d] = still.every((s) => s) ? linked : _withPoints(linked, points);
+    out[d] = still.every((s) => s)
+        ? linked
+        : withMeasuredPoints(linked, points);
   }
   return out;
 }
@@ -292,7 +294,7 @@ bool _same(CadVec3 a, CadVec3 b) =>
 
 /// [d] measuring between [points], with its line and text in the same place
 /// beside them.
-CadDimension _withPoints(CadDimension d, List<CadVec3> points) {
+CadDimension withMeasuredPoints(CadDimension d, List<CadVec3> points) {
   final from = d.points, to = [...points];
   final text = d.textPosition;
   final measured = linkablePoints(d).toList();

@@ -92,13 +92,96 @@ abstract class _OutlineCommand extends _SelectionCommand with _MakesSolids {
     ];
     if (_addSolids(made)) finish();
   }
+
+  /// Makes a solid of each outline along [e], with [base] on it, and finishes
+  /// when that works.
+  void _sweep(CadEntity e, CadVec3 base) {
+    final way = _along(e, CadVec3(base.x, base.y, _z));
+    if (way == null) {
+      c.note(s.notePathUnsupported);
+      return;
+    }
+    final made = [
+      for (final o in _outlines)
+        way(movedLoop(o.outline, base), [
+          for (final h in o.holes) movedLoop(h, base),
+        ]),
+    ];
+    if (_addSolids(made)) finish();
+  }
+
+  /// What takes an outline and its holes along [e], from the end nearer to
+  /// [base], and where that starts. Null when [e] is no path. A helix is
+  /// always followed from its own start, so that its sizes can be changed.
+  static (SolidFeature, CadVec3) Function(Loop, List<Loop>)? _along(
+    CadEntity e,
+    CadVec3 base,
+  ) {
+    final curve = e is CadSpline ? BSpline.fromEntity(e) : null;
+    if (curve == null ? null : Coil.of(curve) case (final coil, final at)?) {
+      final turn = Frame3(CadVec3.zero, at.x, at.y, at.z);
+      return (outline, holes) => (
+        SolidFeature(
+          kind: SolidKind.sweep,
+          sizes: const {},
+          outline: outline,
+          holes: holes,
+          coil: coil,
+        ).moved(turn),
+        at.origin,
+      );
+    }
+    if (sweepPathOf(e, from: base) case (:final path, :final closed)?) {
+      final start = CadVec3(path.first.x, path.first.y);
+      return (outline, holes) => (
+        SolidFeature(
+          kind: SolidKind.sweep,
+          sizes: const {},
+          outline: outline,
+          holes: holes,
+          path: movedLoop(path, start),
+          pathClosed: closed,
+        ),
+        CadVec3(start.x, start.y, _MakesSolids._heightOf(e)),
+      );
+    }
+    if (curve == null) return null;
+    final back = (curve.end - base).length < (curve.start - base).length;
+    final rail = back ? curve.reversed : curve, start = rail.start;
+    return (outline, holes) => (
+      SolidFeature(
+        kind: SolidKind.sweep,
+        sizes: const {},
+        outline: outline,
+        holes: holes,
+        rail: rail.map((p) => p - start),
+      ),
+      start,
+    );
+  }
+
+  CadVec3 _middle() {
+    final b = CadBounds();
+    for (final o in _outlines) {
+      for (final p in flattenLoop(o.outline)) {
+        b.add(p.x, p.y);
+      }
+    }
+    return CadVec3((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+  }
 }
+
+enum _ExtrudeAsk { height, taper, direction, path }
 
 class ExtrudeCommand extends _OutlineCommand {
   ExtrudeCommand(super.c);
 
   double _taper = 0;
-  bool _askTaper = false;
+  var _ask = _ExtrudeAsk.height;
+
+  /// Where the direction starts, and how far sideways the far end is.
+  Offset? _from;
+  Offset _shift = Offset.zero;
 
   @override
   String get name => 'EXTRUDE';
@@ -106,51 +189,102 @@ class ExtrudeCommand extends _OutlineCommand {
   double get _height => c.extrudeHeight ?? 10 * _mm;
 
   @override
-  String get selectedPrompt => _askTaper
-      ? s.promptTaperAngle(c.formatAngle(_taper * 180 / math.pi))
-      : s.promptExtrudeHeight(c.formatLength(_height));
+  String get selectedPrompt => switch (_ask) {
+    _ExtrudeAsk.taper => s.promptTaperAngle(
+      c.formatAngle(_taper * 180 / math.pi),
+    ),
+    _ExtrudeAsk.direction =>
+      _from == null ? s.promptExtrudeFrom : s.promptExtrudeTo,
+    _ExtrudeAsk.path => s.promptExtrudePath,
+    _ExtrudeAsk.height => s.promptExtrudeHeight(c.formatLength(_height)),
+  };
 
   @override
-  List<String> get keywords =>
-      selecting || _askTaper ? const [] : const ['Taper'];
+  List<String> get keywords => selecting || _ask != _ExtrudeAsk.height
+      ? const []
+      : const ['Taper', 'Direction', 'Path'];
+
+  @override
+  bool get picksObjects => !selecting && _ask == _ExtrudeAsk.path;
+
+  @override
+  Offset? get base => _ask == _ExtrudeAsk.direction ? _from : null;
 
   @override
   bool keyword(String k) {
-    if (k != 'T' || keywords.isEmpty) return false;
-    _askTaper = true;
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    _ask = switch (k) {
+      'T' => _ExtrudeAsk.taper,
+      'D' => _ExtrudeAsk.direction,
+      _ => _ExtrudeAsk.path,
+    };
     return true;
+  }
+
+  @override
+  void point(Offset p) {
+    switch (_ask) {
+      case _ExtrudeAsk.direction:
+        final from = _from;
+        if (from == null) {
+          _from = p;
+          return;
+        }
+        _shift = p - from;
+        _from = null;
+        _ask = _ExtrudeAsk.height;
+      case _ExtrudeAsk.path:
+        final e = c.entityAt(p);
+        if (e == null) return;
+        if (e case CadLine(:final start, :final end) when start.z != end.z) {
+          final m = _middle(), at = CadVec3(m.x, m.y, _z);
+          final back = (end - at).length < (start - at).length;
+          final way = back ? start - end : end - start;
+          _raise(way.z, CadVec3(way.x / way.z, way.y / way.z));
+        } else {
+          _sweep(e, _middle());
+        }
+      default:
+    }
   }
 
   @override
   bool value(double v) {
     if (selecting) return false;
-    if (_askTaper) {
-      if (v.abs() >= 90) return false;
-      _taper = v * math.pi / 180;
-      _askTaper = false;
-      return true;
+    switch (_ask) {
+      case _ExtrudeAsk.taper:
+        if (v.abs() >= 90) return false;
+        _taper = v * math.pi / 180;
+        _ask = _ExtrudeAsk.height;
+      case _ExtrudeAsk.height:
+        if (v == 0) return false;
+        c.extrudeHeight = v;
+        _raise(v, CadVec3(_shift.dx / v, _shift.dy / v));
+      default:
+        return false;
     }
-    if (v == 0) return false;
-    c.extrudeHeight = v;
-    _each(
-      (o, _) => SolidFeature(
-        kind: SolidKind.extrusion,
-        sizes: {SolidSize.height: v, SolidSize.taper: _taper},
-        outline: o.outline,
-        holes: o.holes,
-      ),
-    );
     return true;
   }
+
+  void _raise(double height, CadVec3 lean) => _each(
+    (o, _) => SolidFeature(
+      kind: SolidKind.extrusion,
+      sizes: {SolidSize.height: height, SolidSize.taper: _taper},
+      lean: lean,
+      outline: o.outline,
+      holes: o.holes,
+    ),
+  );
 
   @override
   void enter() {
     if (selecting) {
       super.enter();
-    } else if (_askTaper) {
-      _askTaper = false;
-    } else {
+    } else if (_ask == _ExtrudeAsk.height) {
       value(_height);
+    } else {
+      _from = null;
+      _ask = _ExtrudeAsk.height;
     }
   }
 }
@@ -280,79 +414,7 @@ class SweepCommand extends _OutlineCommand {
     }
     final e = c.entityAt(p);
     if (e == null) return;
-    final base = _base ?? _middle();
-    final way = _along(e, CadVec3(base.x, base.y, _z));
-    if (way == null) {
-      c.note(s.notePathUnsupported);
-      return;
-    }
-    final made = [
-      for (final o in _outlines)
-        way(movedLoop(o.outline, base), [
-          for (final h in o.holes) movedLoop(h, base),
-        ]),
-    ];
-    if (_addSolids(made)) finish();
-  }
-
-  /// What takes an outline and its holes along [e], from the end nearer to
-  /// [base], and where that starts. Null when [e] is no path. A helix is
-  /// always followed from its own start, so that its sizes can be changed.
-  static (SolidFeature, CadVec3) Function(Loop, List<Loop>)? _along(
-    CadEntity e,
-    CadVec3 base,
-  ) {
-    final curve = e is CadSpline ? BSpline.fromEntity(e) : null;
-    if (curve == null ? null : Coil.of(curve) case (final coil, final at)?) {
-      final turn = Frame3(CadVec3.zero, at.x, at.y, at.z);
-      return (outline, holes) => (
-        SolidFeature(
-          kind: SolidKind.sweep,
-          sizes: const {},
-          outline: outline,
-          holes: holes,
-          coil: coil,
-        ).moved(turn),
-        at.origin,
-      );
-    }
-    if (sweepPathOf(e, from: base) case (:final path, :final closed)?) {
-      final start = CadVec3(path.first.x, path.first.y);
-      return (outline, holes) => (
-        SolidFeature(
-          kind: SolidKind.sweep,
-          sizes: const {},
-          outline: outline,
-          holes: holes,
-          path: movedLoop(path, start),
-          pathClosed: closed,
-        ),
-        CadVec3(start.x, start.y, _MakesSolids._heightOf(e)),
-      );
-    }
-    if (curve == null) return null;
-    final back = (curve.end - base).length < (curve.start - base).length;
-    final rail = back ? curve.reversed : curve, start = rail.start;
-    return (outline, holes) => (
-      SolidFeature(
-        kind: SolidKind.sweep,
-        sizes: const {},
-        outline: outline,
-        holes: holes,
-        rail: rail.map((p) => p - start),
-      ),
-      start,
-    );
-  }
-
-  CadVec3 _middle() {
-    final b = CadBounds();
-    for (final o in _outlines) {
-      for (final p in flattenLoop(o.outline)) {
-        b.add(p.x, p.y);
-      }
-    }
-    return CadVec3((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+    _sweep(e, _base ?? _middle());
   }
 }
 
@@ -552,6 +614,10 @@ class LoftCommand extends CadCommand with _MakesSolids {
   final _heights = <double>[];
   bool _tip = false, _asking = false;
 
+  /// Whether the sides are curved, and whether they start and end square to
+  /// the outlines then.
+  bool _smooth = false, _square = false;
+
   @override
   String get name => 'LOFT';
 
@@ -569,7 +635,12 @@ class LoftCommand extends CadCommand with _MakesSolids {
   @override
   List<String> get keywords => _asking || _tip || _ended
       ? const []
-      : ['Point', if (_sections.isNotEmpty) 'Undo'];
+      : [
+          'Point',
+          _smooth ? 'Straight' : 'Smooth',
+          if (_smooth) _square ? 'Free' : 'Normal',
+          if (_sections.isNotEmpty) 'Undo',
+        ];
 
   /// A tip above the others is the last.
   bool get _ended => _sections.length > 1 && _sections.last.$2 == null;
@@ -580,11 +651,16 @@ class LoftCommand extends CadCommand with _MakesSolids {
   @override
   bool keyword(String k) {
     if (!keywords.any((name) => keyFor(name) == k)) return false;
-    if (k == 'P') {
-      _tip = true;
-    } else {
-      _sections.removeLast();
-      _show();
+    switch (k) {
+      case 'P':
+        _tip = true;
+      case 'S':
+        _smooth = !_smooth;
+      case 'N' || 'F':
+        _square = k == 'N';
+      default:
+        _sections.removeLast();
+        _show();
     }
     return true;
   }
@@ -650,6 +726,8 @@ class LoftCommand extends CadCommand with _MakesSolids {
             for (final (i, (loop, _)) in _sections.indexed)
               (outline: movedLoop(loop, at), height: _heights[i]),
           ],
+          smooth: _smooth,
+          upright: (_smooth && _square, _smooth && _square),
         ),
         CadVec3(at.x, at.y, first == null ? 0 : _MakesSolids._heightOf(first)),
       ),
