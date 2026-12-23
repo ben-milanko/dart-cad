@@ -110,9 +110,15 @@ CadVec3 _within(Loop loop) {
 }
 
 /// [loop] with arcs over half a turn cut in two.
-Loop halfTurns(Loop loop) => [
+Loop halfTurns(Loop loop) => _halved(loop, 1 + 1e-12);
+
+/// [loop], from [halfTurns], with arcs over a third of a turn cut in two.
+Loop thirdTurns(Loop loop) => _halved(loop, math.tan(math.pi / 6) + 1e-9);
+
+/// [loop] with arcs of a higher bulge than [most] cut in two.
+Loop _halved(Loop loop, double most) => [
   for (var i = 0; i < loop.length; i++)
-    if (loop[i].bulge.abs() <= 1 + 1e-12)
+    if (loop[i].bulge.abs() <= most)
       loop[i]
     else
       ...() {

@@ -2296,4 +2296,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return '$line 行目は曲げではありません。';
   }
+
+  @override
+  String get history3d => '部品と履歴';
+
+  @override
+  String get historyFilterHint => '部品と手順を絞り込み';
+
+  @override
+  String get historyNone => 'この図面には3D部品がありません。';
+
+  @override
+  String get historyNoMatch => '一致する部品や手順はありません。';
+
+  @override
+  String get historyEditPart => '部品を編集';
+
+  @override
+  String get historyHide => '非表示';
+
+  @override
+  String get historyShow => '表示';
 }

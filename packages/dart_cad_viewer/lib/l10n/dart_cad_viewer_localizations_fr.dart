@@ -2258,4 +2258,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
     );
     return '$_temp0 sur le calque Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
 }

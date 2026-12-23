@@ -222,6 +222,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('3d.navigate', (l) => l.ribbonNavigate, [
       _large('3DORBIT'),
       _large('PLAN'),
+      _large('3DHISTORY'),
     ]),
   ]),
   RibbonTab('sheet', (l) => l.sheetMetal, [
@@ -247,6 +248,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('SMDRAWING'),
       _large('LASERCUT'),
       _large('SMEXPORT'),
+      ..._small('3DHISTORY'),
     ]),
   ]),
   RibbonTab('view', (l) => l.ribbonView, [
@@ -275,7 +277,13 @@ final List<RibbonTab> ribbonTabs = [
       ..._small('_lineweights _dark NEWVIEW'),
       const RibbonItem(
         '_panel',
-        more: ['_properties', '_layers', '_commandLine', '_resetPanels'],
+        more: [
+          '_properties',
+          '_layers',
+          '3DHISTORY',
+          '_commandLine',
+          '_resetPanels',
+        ],
       ),
     ]),
   ]),

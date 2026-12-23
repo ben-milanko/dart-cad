@@ -2365,4 +2365,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'Zeile $line ist keine Biegung.';
   }
+
+  @override
+  String get history3d => 'Teile und Verlauf';
+
+  @override
+  String get historyFilterHint => 'Teile und Schritte filtern';
+
+  @override
+  String get historyNone => 'Diese Zeichnung enthält keine 3D-Teile.';
+
+  @override
+  String get historyNoMatch => 'Kein Teil oder Schritt passt.';
+
+  @override
+  String get historyEditPart => 'Teil bearbeiten';
+
+  @override
+  String get historyHide => 'Ausblenden';
+
+  @override
+  String get historyShow => 'Einblenden';
 }

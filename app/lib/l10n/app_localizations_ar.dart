@@ -2388,4 +2388,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String sheetBendTableLine(int line) {
     return 'السطر $line ليس ثنية.';
   }
+
+  @override
+  String get history3d => 'القطع والسجل';
+
+  @override
+  String get historyFilterHint => 'تصفية القطع والخطوات';
+
+  @override
+  String get historyNone => 'لا يحتوي هذا الرسم على قطع ثلاثية الأبعاد.';
+
+  @override
+  String get historyNoMatch => 'لا توجد قطعة أو خطوة مطابقة.';
+
+  @override
+  String get historyEditPart => 'تعديل القطعة';
+
+  @override
+  String get historyHide => 'إخفاء';
+
+  @override
+  String get historyShow => 'إظهار';
 }
