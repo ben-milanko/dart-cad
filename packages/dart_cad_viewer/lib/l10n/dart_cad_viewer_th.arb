@@ -335,6 +335,8 @@
   "keywordAll": "ทั้งหมด",
   "keywordLast": "ล่าสุด",
   "keywordPrevious": "ก่อนหน้า",
+  "keywordExtents": "ขอบเขต",
+  "promptZoom": "ลากกรอบ หรือพิมพ์มาตราส่วน เช่น 2x",
   "keywordFence": "เส้นรั้ว",
   "keywordBase": "ฐาน",
   "keywordExit": "ออก",

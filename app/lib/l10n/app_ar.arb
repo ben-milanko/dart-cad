@@ -54,6 +54,7 @@
   "zoomIn": "تكبير (+)",
   "zoomExtentsHome": "تكبير إلى الحدود (Home)",
   "zoomExtents": "تكبير إلى الحدود",
+  "zoomSelection": "تكبير إلى التحديد",
   "propertiesAndLayers": "الخصائص والطبقات",
   "fileMenu": "ملف",
   "openFile": "فتح…",

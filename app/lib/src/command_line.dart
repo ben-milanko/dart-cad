@@ -106,10 +106,30 @@ class CommandLineState extends State<CommandLine> {
     widget.onDone?.call();
   }
 
+  /// ZOOM's options that have a name of their own, to be typed in one go.
+  static const _zooms = [
+    ('Extents', 'ZE'),
+    ('Previous', 'ZP'),
+    ('Object', 'ZO'),
+  ];
+
+  /// Those of [_zooms] that start with what's typed.
+  List<(String, String)> _zoomSuggestions(String t) {
+    final q = t.trim().toUpperCase();
+    if (q.isEmpty || _c.command != null || _zooming) return const [];
+    return [
+      for (final z in _zooms)
+        if (z.$2.startsWith(q)) z,
+    ];
+  }
+
+  /// Whether what is typed answers ZOOM, and so is no command.
+  bool get _zooming => _c.tool == CadTool.zoomWindow;
+
   /// Command names matching what's typed, for the suggestion row.
   List<(String, String, String)> _suggestions(String t) {
     final q = t.trim().toUpperCase();
-    if (q.isEmpty || _c.command != null) return const [];
+    if (q.isEmpty || _c.command != null || _zooming) return const [];
     return [
       for (final h in commandHelp)
         if (h.$1.startsWith(q) || (h.$2.isNotEmpty && h.$2.startsWith(q))) h,
@@ -176,7 +196,7 @@ class CommandLineState extends State<CommandLine> {
       child: ListenableBuilder(
         listenable: Listenable.merge([_c, _text]),
         builder: (context, _) {
-          final cmd = _c.command;
+          final running = _c.commandName;
           final strings = cadL10n(context), l = appL10n(context);
           final hist = _c.history;
           // Always one line, so that the drawing above stays put when the
@@ -188,9 +208,9 @@ class CommandLineState extends State<CommandLine> {
                   if (_c.drawing.format != CadFormat.unknown)
                     describeDrawing(_c.drawing, strings),
                 ].join(' · ');
-          final prompt = cmd == null
+          final prompt = running == null
               ? l.typeACommand
-              : '${cmd.name}  ${_c.commandPrompt}';
+              : '$running  ${_c.commandPrompt}';
           final sugg = _suggestions(_text.text);
           final side = EdgeInsets.symmetric(horizontal: sizes.padding);
           final lines = SelectionArea(
@@ -293,10 +313,11 @@ class CommandLineState extends State<CommandLine> {
                                     ? EdgeInsets.zero
                                     : null,
                                 hintText: prompt,
-                                hintStyle: cmd == null
+                                hintStyle: running == null
                                     ? mono
                                     : mono?.copyWith(color: scheme.onSurface),
-                                prefixText: cmd == null || _text.text.isEmpty
+                                prefixText:
+                                    running == null || _text.text.isEmpty
                                     ? null
                                     : '${_c.commandPrompt}: ',
                                 prefixStyle: mono,
@@ -318,6 +339,13 @@ class CommandLineState extends State<CommandLine> {
                                   CommandOption(
                                     keywordLabel(k, strings),
                                     onPressed: () => _submit(k),
+                                  ),
+                                for (final (option, name) in _zoomSuggestions(
+                                  _text.text,
+                                ))
+                                  CommandOption(
+                                    '${keywordLabel(option, strings)} ($name)',
+                                    onPressed: () => _submit(name),
                                   ),
                                 for (final (name, alias, _) in sugg)
                                   CommandOption(

@@ -54,6 +54,7 @@
   "zoomIn": "Phóng to (+)",
   "zoomExtentsHome": "Thu phóng toàn bộ (Home)",
   "zoomExtents": "Thu phóng toàn bộ",
+  "zoomSelection": "Thu phóng theo vùng chọn",
   "propertiesAndLayers": "Thuộc tính và lớp",
   "fileMenu": "Tệp",
   "openFile": "Mở…",

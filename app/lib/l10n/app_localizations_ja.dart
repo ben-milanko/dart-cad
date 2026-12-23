@@ -219,6 +219,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get zoomExtents => 'オブジェクト範囲ズーム';
 
   @override
+  String get zoomSelection => '選択範囲にズーム';
+
+  @override
   String get propertiesAndLayers => 'プロパティと画層';
 
   @override

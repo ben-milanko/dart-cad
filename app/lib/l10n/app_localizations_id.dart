@@ -223,6 +223,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get zoomExtents => 'Zoom batas';
 
   @override
+  String get zoomSelection => 'Zoom ke pilihan';
+
+  @override
   String get propertiesAndLayers => 'Properti dan lapisan';
 
   @override

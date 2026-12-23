@@ -4099,7 +4099,9 @@ class _ViewerPageState extends State<ViewerPage>
   void _zoomExtents(CadViewController c) =>
       switch (_sketching?.sketch?.view.currentState) {
         final sketch? => sketch.fit(),
-        null => _scene != null ? _scene!.fit() : c.zoomExtents(),
+        // Until it has its first picture the drawing doesn't know of it.
+        null when _scene != null && c.lens == null => _scene!.fit(),
+        null => c.zoomExtents(),
       };
 
   /// The ribbon's buttons that aren't commands: the window does them, and a
@@ -4140,6 +4142,10 @@ class _ViewerPageState extends State<ViewerPage>
       '_zoomIn': ToolAction(() => _zoom(c, 1.25)),
       '_zoomOut': ToolAction(() => _zoom(c, 0.8)),
       '_zoomExtents': ToolAction(() => _zoomExtents(c)),
+      '_zoomSelection': ToolAction(
+        () => c.runCommand('ZO'),
+        enabled: has || c.editable && c.command == null,
+      ),
       '_find': ToolAction(_find, on: c.finding),
       '_info': ToolAction(_info),
       '_selectAll': ToolAction(c.selectAll),
@@ -4904,14 +4910,14 @@ class _ToolHint extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (c.tool == CadTool.measure && c.editable)
+                  for (final k in c.commandOptions)
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: theme.colorScheme.onInverseSurface,
                         visualDensity: CadDensity.of(context).tight,
                       ),
-                      onPressed: () => c.runCommand('AREA'),
-                      child: Text(l.propArea),
+                      onPressed: () => c.commandInput(k),
+                      child: Text(keywordLabel(k, cadL10n(context))),
                     ),
                   IconButton(
                     tooltip: l.doneEsc,

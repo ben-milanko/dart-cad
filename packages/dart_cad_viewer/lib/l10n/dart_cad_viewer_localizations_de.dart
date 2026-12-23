@@ -1164,6 +1164,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Vorher';
 
   @override
+  String get keywordExtents => 'Grenzen';
+
+  @override
+  String get promptZoom => 'Rahmen aufziehen oder Faktor eingeben, z. B. 2x';
+
+  @override
   String get keywordFence => 'Zaun';
 
   @override

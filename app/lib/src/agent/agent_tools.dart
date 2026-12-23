@@ -545,15 +545,15 @@ class AgentTools {
 
   /// The command that is running, and what it waits for.
   Map<String, Object?> _running(CadViewController c) {
-    final cmd = c.command;
+    final cmd = c.command, name = c.commandName, options = c.commandOptions;
     return {
-      if (cmd != null)
+      if (name != null)
         'running': {
-          'command': cmd.name,
+          'command': name,
           'wants': c.commandPrompt,
-          if (cmd.options.isNotEmpty) 'options': cmd.options,
-          if (cmd.selecting) 'selected': c.selection.length,
-          'found': ?cmd.result,
+          if (options.isNotEmpty) 'options': options,
+          if (cmd?.selecting ?? false) 'selected': c.selection.length,
+          'found': ?cmd?.result,
         },
     };
   }

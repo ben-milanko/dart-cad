@@ -1177,6 +1177,13 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Précédent';
 
   @override
+  String get keywordExtents => 'Etendu';
+
+  @override
+  String get promptZoom =>
+      'Tracez un cadre ou tapez une échelle, par exemple 2x';
+
+  @override
   String get keywordFence => 'Trajet';
 
   @override

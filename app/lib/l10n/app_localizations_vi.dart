@@ -221,6 +221,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get zoomExtents => 'Thu phóng toàn bộ';
 
   @override
+  String get zoomSelection => 'Thu phóng theo vùng chọn';
+
+  @override
   String get propertiesAndLayers => 'Thuộc tính và lớp';
 
   @override

@@ -1150,6 +1150,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Önceki';
 
   @override
+  String get keywordExtents => 'Kapsam';
+
+  @override
+  String get promptZoom => 'Bir kutu sürükleyin veya 2x gibi bir ölçek yazın';
+
+  @override
   String get keywordFence => 'Çit';
 
   @override

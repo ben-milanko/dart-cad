@@ -1160,6 +1160,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Предыдущий';
 
   @override
+  String get keywordExtents => 'Границы';
+
+  @override
+  String get promptZoom => 'Обведите рамку или введите масштаб, например 2x';
+
+  @override
   String get keywordFence => 'Линия';
 
   @override
