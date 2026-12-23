@@ -46,6 +46,9 @@ sealed class SheetForm {
     double turn,
   );
 
+  /// The same form pressed the other way.
+  SheetForm get turnedOver;
+
   Map<String, Object?> toJson();
 
   Map<String, Object?> get _sizes => {
@@ -138,6 +141,9 @@ class SheetStamp extends SheetForm {
   );
 
   @override
+  SheetStamp get turnedOver => copyWith(down: !down);
+
+  @override
   SheetStamp moved(
     CadPolylineVertex Function(CadPolylineVertex) move,
     double turn,
@@ -217,6 +223,9 @@ class SheetLouvre extends SheetForm {
     cornerRadius: cornerRadius ?? this.cornerRadius,
     down: down ?? this.down,
   );
+
+  @override
+  SheetLouvre get turnedOver => copyWith(down: !down);
 
   @override
   SheetLouvre moved(
