@@ -1976,4 +1976,14 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
     return 'Đã bỏ qua: $countString. Không thể kết hợp chi tiết kim loại tấm, chi tiết bị lật gương hoặc kéo giãn và các đối tượng khác.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Hãy xoay khung nhìn một chút: mặt phẳng vẽ đang được nhìn từ cạnh';
+
+  @override
+  String get showAllLayers => 'Hiện tất cả lớp';
+
+  @override
+  String get hideAllLayers => 'Ẩn tất cả lớp';
 }

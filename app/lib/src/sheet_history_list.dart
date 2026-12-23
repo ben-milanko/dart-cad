@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'part_widgets.dart' show panelInsets;
 import 'sheet_metal_model.dart';
 import 'text_prompt.dart';
 
@@ -86,7 +87,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
         ),
         if (end != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: FilledButton.tonal(
@@ -272,6 +273,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       HoleShape() => l.sheetHole(n),
       FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
       FormShape() => l.sheetStamp(n),
+      UnfoldShape() => l.sheetFlat,
       OtherShape(:final type) => type,
     };
   }
@@ -283,6 +285,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
     HoleShape() => Icons.circle_outlined,
     FormShape(form: SheetLouvre()) => Icons.blinds_outlined,
     FormShape() => Icons.album_outlined,
+    UnfoldShape() => Icons.unfold_more,
     OtherShape() => Icons.extension_outlined,
   };
 
@@ -304,7 +307,7 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
       FormShape(form: SheetStamp(:final outline)) => size(HoleSize.of(outline)),
       FormShape(form: SheetLouvre(:final length, :final width)) =>
         '${number.format(length)} × ${number.format(width)}',
-      OtherShape() => null,
+      UnfoldShape() || OtherShape() => null,
     };
   }
 }

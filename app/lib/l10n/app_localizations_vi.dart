@@ -666,6 +666,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override
+  String get editNeedsText => 'Hãy chọn trước một văn bản.';
+
+  @override
   String get cut => 'Cắt';
 
   @override
@@ -1745,6 +1748,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Thanh công cụ kim loại tấm';
+
+  @override
+  String get snapNextPoint => 'Bắt điểm cho điểm tiếp theo';
+
+  @override
+  String get copyHistory => 'Sao chép lịch sử';
+
+  @override
+  String get solidFaceAdd => 'Thêm trên mặt';
+
+  @override
+  String get solidFaceCut => 'Cắt từ mặt';
+
+  @override
+  String get solidPickFace => 'Nhấp vào một mặt phẳng để vẽ phác trên đó.';
+
+  @override
+  String get solidFaceGone =>
+      'Mặt dùng để vẽ phác không còn nữa, nên phần này giữ nguyên vị trí.';
+
+  @override
+  String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
 
   @override
   String get assemblyFits => 'Các mối ghép';

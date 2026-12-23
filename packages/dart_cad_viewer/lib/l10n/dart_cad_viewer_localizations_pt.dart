@@ -2013,4 +2013,14 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
     return 'Deixados de fora: $countString. Peças de chapa, peças espelhadas ou esticadas e outros objetos não podem ser combinados.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Rode um pouco a vista: o plano de desenho é visto de lado';
+
+  @override
+  String get showAllLayers => 'Mostrar todas as camadas';
+
+  @override
+  String get hideAllLayers => 'Ocultar todas as camadas';
 }

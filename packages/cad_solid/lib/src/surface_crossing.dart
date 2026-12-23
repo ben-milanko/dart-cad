@@ -318,7 +318,7 @@ class _Tracer {
   List<CrossingCurve> trace(List<CadVec3> seeds) {
     final curves = <CrossingCurve>[];
     for (final p in [...seeds, ..._search()]) {
-      if (!region.contains(p, margin)) continue;
+      if (!region.contains(p, margin) || _nearAxis(p)) continue;
       final start = ontoBoth(a.surface, b.surface, p);
       if (start == null) continue;
       if (curves.any(
@@ -532,6 +532,14 @@ class _Tracer {
     return CrossingCurve(a.surface, b.surface, points, closed: false);
   }
 
+  /// Whether [p] is so far inside a bend that its end, which has no
+  /// direction on the axis, isn't there any more.
+  bool _nearAxis(CadVec3 p) => [a.surface, b.surface].any((s) {
+    if (s is! BendEndSurface) return false;
+    final q = s.toChart(p);
+    return q.length < s.inner / 2;
+  });
+
   /// Points from [start] to where the crossing leaves the region or comes
   /// back round.
   (List<CadVec3>, bool) _walk(CadVec3 start, double way) {
@@ -584,7 +592,7 @@ class _Tracer {
       p = q;
       final turn = e.dot(d);
       d = e;
-      if (!region.contains(p, margin)) return (out, false);
+      if (!region.contains(p, margin) || _nearAxis(p)) return (out, false);
       if (turn > 0.9992) h = math.min(h * 1.5, reach / 16);
     }
     throw const SolidException(

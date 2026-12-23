@@ -35,6 +35,9 @@ class _Rec {
   /// AutoCAD's own xdata (1001 ACAD), without that tag.
   List<DxfTag> acadXdata = const [];
 
+  /// What DartCAD says a dimension on a sheet measures ([sheetLinkApp]).
+  List<DxfTag> sheetLinks = const [];
+
   /// The opacity of a layer, which has no group of its own but is xdata.
   int layerOpacity = CadOpacity.opaque;
 
@@ -179,6 +182,9 @@ class _DxfReader {
   /// What says which objects each dimension is attached to.
   final _dimensionLinks = <_Rec>[];
 
+  /// What each dimension on a sheet measures in the model.
+  final _sheetLinks = Map<CadDimension, List<DxfTag>>.identity();
+
   /// For each viewport cut to a shape, the handle of the object with it.
   final _viewportShapes = Map<CadEntity, String>.identity();
 
@@ -240,6 +246,7 @@ class _DxfReader {
         case 'DIMASSOC':
           _dimensionLinks.add(_Rec(r.type, r.after('AcDbDimAssoc'), this));
           _keepHandles = true;
+        case 'DIMENSION' when r.sheetLinks.isNotEmpty:
         case 'LEADER' when _noteOf(r) != 0:
           _keepHandles = true;
         case 'HATCH' when r.i(71) & 1 != 0:
@@ -436,7 +443,12 @@ class _DxfReader {
     for (final t in tags) {
       if (t.code == 1001) {
         xdata = true;
-        acad = t.value.trim().toUpperCase() == 'ACAD' ? r.acadXdata = [] : null;
+        acad = switch (t.value.trim().toUpperCase()) {
+          'ACAD' => r.acadXdata = [],
+          sheetLinkApp when type == 'DIMENSION' => r.sheetLinks = [],
+          _ => null,
+        };
+        transparency = ownStyle = false;
         if (acad != null) continue;
         transparency = t.value.trim().toUpperCase() == 'ACCMTRANSPARENCY';
         ownStyle = t.value.trim().toUpperCase() == viewStyleApp;
@@ -832,6 +844,7 @@ class _DxfReader {
           return const [];
         }
         _dimensionBlocks[e] = block;
+        if (r.sheetLinks.isNotEmpty) _sheetLinks[e] = r.sheetLinks;
         return [e];
       case 'VIEWPORT':
         return [_viewport(r, p)];
@@ -1655,7 +1668,8 @@ class _DxfReader {
       if (shape == null || !v.canBeCutTo(shape) || !used.add(shape)) {
         continue;
       }
-      entities[i] = v.withBoundary(shape);
+      final cut = entities[i] = v.withBoundary(shape);
+      if (_entityHandles[v] case final h?) _entityHandles[cut] = h;
     }
     entities.removeWhere(used.contains);
   }
@@ -1834,6 +1848,7 @@ class _DxfReader {
         if (next == null) continue;
         linked++;
         list[i] = next;
+        if (_sheetLinks[d] case final more?) _sheetLinks[next] = more;
         if (_dimensionBlocks.remove(d) case final block?) {
           _dimensionBlocks[next] = block;
         }
@@ -1841,6 +1856,43 @@ class _DxfReader {
     }
     if (linked < _dimensionLinks.length) {
       _omit('DIMASSOC', _dimensionLinks.length - linked);
+    }
+  }
+
+  /// Attaches dimensions on sheets to what they measure in the model, where
+  /// that is still so.
+  void _linkSheets() {
+    if (_sheetLinks.isEmpty) return;
+    Map<String, CadEntity> byHandle(List<CadEntity> list) => {
+      for (final e in list) ?_entityHandles[e]?.toUpperCase(): e,
+    };
+    final model = byHandle(_model);
+    for (final list in _contents.values) {
+      Map<String, CadEntity>? sheet;
+      for (final (i, d) in list.indexed) {
+        final tags = _sheetLinks[d];
+        if (tags == null || d is! CadDimension) continue;
+        sheet ??= byHandle(list);
+        final links = d.links.length == d.points.length
+            ? [...d.links]
+            : List<CadDimensionLink?>.filled(d.points.length, null);
+        for (var k = 0; k + 2 < tags.length; k += 3) {
+          final at = int.tryParse(tags[k].value.trim()) ?? -1;
+          final v = sheet[tags[k + 1].value.trim().toUpperCase()];
+          final e = model[tags[k + 2].value.trim().toUpperCase()];
+          if (at < 0 || at >= links.length || e == null) continue;
+          if (v is! CadViewport || !v.isPlan) continue;
+          links[at] = CadDimensionLink.find(
+            e,
+            v.toModel(d.points[at]),
+          )?.through(v);
+        }
+        if (links.nonNulls.isEmpty) continue;
+        final next = list[i] = d.copyWith(links: links);
+        if (_dimensionBlocks.remove(d) case final block?) {
+          _dimensionBlocks[next] = block;
+        }
+      }
     }
   }
 
@@ -1969,6 +2021,7 @@ class _DxfReader {
     _linkDimensions();
     [_model, ..._contents.values].forEach(_linkLeaders);
     _contents.values.forEach(_cutViewports);
+    _linkSheets();
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
     for (final b in _blockDefs) {

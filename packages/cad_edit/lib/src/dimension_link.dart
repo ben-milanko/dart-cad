@@ -68,8 +68,31 @@ CadDimension attachDimension(
   return d.copyWith(links: links);
 }
 
+/// [d], a dimension on a sheet, attached to those of [objects] in the model
+/// that have a point where one of its shows in [v]. What it is attached to
+/// already stays.
+CadDimension attachThroughViewport(
+  CadDimension d,
+  CadViewport v,
+  List<CadEntity> objects,
+) {
+  if (_radial(d) || !v.isPlan || !d.normal.isUnitZ) return d;
+  final seen = attachDimension(
+    d.copyWith(points: [for (final p in d.points) v.toModel(p)]),
+    objects,
+  ).links;
+  if (seen.isEmpty) return d;
+  return d.copyWith(
+    links: [
+      for (final (i, l) in seen.indexed)
+        d.links.elementAtOrNull(i) ?? l?.through(v),
+    ],
+  );
+}
+
 /// [d] attached to what [to] has for the objects it is attached to, and to
-/// nothing where that has none.
+/// nothing where that has none. Through a viewport it stays attached to the
+/// same objects unless [to] has others.
 CadDimension relinkDimension(
   CadDimension d,
   CadEntity? Function(CadEntity object) to,
@@ -77,6 +100,15 @@ CadDimension relinkDimension(
   if (d.links.isEmpty || d.links.length != d.points.length) return d;
   final links = <CadDimensionLink?>[];
   for (final (i, l) in d.links.indexed) {
+    if (l?.viewport case final v?) {
+      final view = to(v) ?? v;
+      links.add(
+        view is CadViewport
+            ? _linkAt(to(l!.object) ?? l.object, l.through(view), d.points[i])
+            : null,
+      );
+      continue;
+    }
     final e = l == null ? null : to(l.object);
     links.add(e == null ? null : _linkAt(e, l!, d.points[i]) ?? l.on(e));
   }
@@ -85,7 +117,11 @@ CadDimension relinkDimension(
 
 /// A link like [l] to the point of [e] that is at [p].
 CadDimensionLink? _linkAt(CadEntity e, CadDimensionLink l, CadVec3 p) =>
-    CadDimensionLink.find(e, p, along: l.at == CadLinkPoint.along);
+    CadDimensionLink.find(
+      e,
+      l.viewport?.toModel(p) ?? p,
+      along: l.at == CadLinkPoint.along,
+    )?.through(l.viewport);
 
 /// What an edit does to the dimensions of [list] that are attached to
 /// objects it changes, or that it moves off them: replacements by identity,
@@ -93,7 +129,9 @@ CadDimensionLink? _linkAt(CadEntity e, CadDimensionLink l, CadVec3 p) =>
 /// [add] are the edit's; [moved] is the transform it applies, if it is one.
 ///
 /// The points follow the objects. A point that the edit moves by itself,
-/// and one whose object is erased, is no longer attached.
+/// and one whose object is erased, is no longer attached. The edit can be of
+/// the model, for dimensions of a sheet [list] that are attached through a
+/// viewport, or of that viewport.
 Map<CadEntity, CadDimension> followObjects(
   List<CadEntity> list, {
   required Map<CadEntity, CadEntity> replace,
@@ -104,6 +142,30 @@ Map<CadEntity, CadDimension> followObjects(
   final out = Map<CadEntity, CadDimension>.identity();
   // Pieces of what the edit cuts up or joins can have the point now.
   late final made = [...add, ...replace.values];
+  bool edited(CadEntity e) => replace.containsKey(e) || remove.contains(e);
+
+  /// [l], whose object the edit changes, as it is after. It was at [at], and
+  /// the edit left its point of the dimension at [placed].
+  CadDimensionLink? follow(CadDimensionLink l, CadVec3 at, CadVec3 placed) {
+    CadDimensionLink? now;
+    final next = replace[l.object];
+    if (next == null || add.isNotEmpty) {
+      for (final e in [?next, ...made]) {
+        now ??= _linkAt(e, l, at);
+      }
+    }
+    if (next != null) {
+      // Moved together. A mirrored arc has its ends the other way round,
+      // and a turned circle other angles.
+      if (!_same(placed, at)) now ??= _linkAt(next, l, placed);
+      if (moved != null && l.at != CadLinkPoint.along) {
+        now ??= _linkAt(next, l, moved.map(at));
+      }
+      now ??= l.on(next);
+    }
+    return now;
+  }
+
   for (final was in list) {
     if (was is! CadDimension ||
         was.links.length != was.points.length ||
@@ -114,10 +176,11 @@ Map<CadEntity, CadDimension> followObjects(
     if (d is! CadDimension || d.points.length != was.points.length) continue;
     bool changed(CadDimensionLink? l) =>
         l != null &&
-        (replace.containsKey(l.object) || remove.contains(l.object));
+        (edited(l.object) || (l.viewport != null && edited(l.viewport!)));
     if (identical(d.points, was.points) && !was.links.any(changed)) continue;
 
     final links = [...was.links], points = [...d.points];
+    (CadViewport, CadViewport)? reviewed;
     for (final (i, l) in was.links.indexed) {
       if (l == null) continue;
       final at = l.point;
@@ -126,28 +189,39 @@ Map<CadEntity, CadDimension> followObjects(
         now = null;
       } else if (!changed(l)) {
         now = _same(d.points[i], at) ? l : null;
+      } else if (l.viewport case final v?) {
+        final view = remove.contains(v) ? null : replace[v] ?? v;
+        if (view is CadViewport && view.isPlan) {
+          final shown = l.through(null), there = shown.point!;
+          now = (edited(l.object) ? follow(shown, there, there) : shown)
+              ?.through(view);
+          if (!identical(v, view)) reviewed = (v, view);
+        }
       } else {
-        final next = replace[l.object];
-        if (next == null || add.isNotEmpty) {
-          for (final e in [?next, ...made]) {
-            now ??= _linkAt(e, l, at);
-          }
-        }
-        if (next != null) {
-          // Moved together. A mirrored arc has its ends the other way round,
-          // and a turned circle other angles.
-          if (!_same(d.points[i], at)) now ??= _linkAt(next, l, d.points[i]);
-          if (moved != null && l.at != CadLinkPoint.along) {
-            now ??= _linkAt(next, l, moved.map(at));
-          }
-          now ??= l.on(next);
-        }
+        now = follow(l, at, d.points[i]);
       }
       links[i] = now;
       points[i] = now?.point ?? points[i];
     }
+    var rescaled = 1.0;
+    if (reviewed case (final v, final view)?) {
+      rescaled = v.scale / view.scale;
+      for (final i in linkablePoints(d)) {
+        // One that was put somewhere in the view stays there in the model.
+        if (was.links[i] == null && _same(d.points[i], was.points[i])) {
+          points[i] = view.toSheet(v.toModel(points[i]));
+        }
+      }
+    }
     final linked = d.copyWith(
       links: links.any((l) => l != null) ? links : const [],
+      // It gives the size of the model whatever the scale it shows at.
+      style: (rescaled - 1).abs() < 1e-12
+          ? null
+          : d.style.withValues({
+              CadDimVar.lengthFactor:
+                  d.style.number(CadDimVar.lengthFactor) * rescaled,
+            }),
     );
     final still = [
       for (var i = 0; i < points.length; i++) _same(points[i], d.points[i]),

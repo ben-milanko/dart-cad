@@ -10,13 +10,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'cad_lens.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
 
 /// Model space of a drawing in 3D: from where and how it is seen. The
 /// drawing, its layers and the selection are those of [drawing], so that a
 /// change made in either view shows in both.
-class CadSceneController extends ChangeNotifier {
+class CadSceneController extends ChangeNotifier implements CadLens {
   CadSceneController(this.drawing) {
     drawing.addListener(_drawingChanged);
   }
@@ -138,17 +139,320 @@ class CadSceneController extends ChangeNotifier {
   /// pixels away: the triangle or line, its point in the drawing and the
   /// block reference it is part of. With [lines], a line within reach goes
   /// before the face it is on. Null for text, and when nothing is there.
+  @override
   CadSceneHit? pick(Offset at, {double reach = 5, bool lines = false}) =>
       _picker?.call(at, reach, lines);
 
   Size _size = Size.zero;
   bool _fitted = false;
 
+  // --- as a lens for the drawing ---
+
+  CadEntity? Function(Offset at, double reach)? _entityPicker;
+
+  @override
+  CadEntity? entityAt(Offset screen, double reach) =>
+      _entityPicker?.call(screen, reach);
+
+  @override
+  double get scale => _camera.scale;
+
+  @override
+  Offset project(CadVec3 p) {
+    final d = p - _camera.target;
+    final s = _camera.scale, eye = _eye;
+    var x = d.dot(_camera.rightAxis) * s, y = -d.dot(_camera.upAxis) * s;
+    if (eye != null) {
+      // Not from behind the eye, where everything is upside down.
+      final k = eye / math.max(eye - d.dot(_camera.backAxis) * s, eye * 0.02);
+      x *= k;
+      y *= k;
+    }
+    return Offset(_size.width / 2 + x, _size.height / 2 + y);
+  }
+
+  @override
+  CadVec3 facing(Offset screen) {
+    final d = screen - _size.center(Offset.zero);
+    return _camera.target +
+        _camera.rightAxis * (d.dx / _camera.scale) -
+        _camera.upAxis * (d.dy / _camera.scale);
+  }
+
+  @override
+  Offset? onPlane(Offset screen, double height) {
+    final at = facing(screen), back = _camera.backAxis;
+    final eye = _eye;
+    final ray = eye == null
+        ? back
+        : _camera.target + back * (eye / _camera.scale) - at;
+    // Within two degrees of its edge.
+    if (ray.z.abs() < 0.035 * ray.length) return null;
+    final t = (height - at.z) / ray.z;
+    // Beyond the horizon, or behind the eye.
+    if (eye != null && t >= 0.98) return null;
+    final p = at + ray * t;
+    return Offset(p.x, p.y);
+  }
+
+  Map<CadEntity, List<CadSceneItem>>? _itemsBySource;
+  CadScene? _sourcesOf;
+
+  List<CadSceneItem> _itemsOf(CadEntity e) {
+    final scene = this.scene;
+    if (_sourcesOf != scene) {
+      _sourcesOf = scene;
+      final all = _itemsBySource = Map.identity();
+      for (final i in scene.items) {
+        if (i.source case final source?) (all[source] ??= []).add(i);
+      }
+    }
+    return _itemsBySource![e] ?? const [];
+  }
+
+  /// Gives the lines [items] show on the screen to [line], outlines of
+  /// filled areas and boxes round text included, as if moved by [by].
+  void _edges(
+    CadScene scene,
+    Iterable<CadSceneItem> items,
+    CadMatrix? by,
+    void Function(double ax, double ay, double bx, double by) line,
+  ) {
+    final o = scene.origin;
+    final eye = _eye;
+    final whole = _viewOf(_camera, 1, o);
+    final cx = _size.width / 2, cy = _size.height / 2;
+    for (final i in items) {
+      var m = whole * (i.moved ?? CadMatrix.identity);
+      if (by != null) {
+        m =
+            m *
+            CadMatrix.translation(-o.x, -o.y, -o.z) *
+            by *
+            CadMatrix.translation(o.x, o.y, o.z);
+      }
+      void from(CadVec3 p, CadVec3 q) {
+        var a = m.map(p), b = m.map(q);
+        if (eye != null) {
+          final most = eye * 0.98;
+          if (a.z > most && b.z > most) return;
+          if (a.z > most) a = b + (a - b) * ((most - b.z) / (a.z - b.z));
+          if (b.z > most) b = a + (b - a) * ((most - a.z) / (b.z - a.z));
+          final k = eye / (eye - a.z), l = eye / (eye - b.z);
+          a = CadVec3(cx + (a.x - cx) * k, cy + (a.y - cy) * k);
+          b = CadVec3(cx + (b.x - cx) * l, cy + (b.y - cy) * l);
+        }
+        line(a.x, a.y, b.x, b.y);
+      }
+
+      void ring(List<CadVec3> ps) {
+        for (var k = 0; k < ps.length; k++) {
+          from(ps[k], ps[(k + 1) % ps.length]);
+        }
+      }
+
+      CadVec3 at(Float64List l, int k) =>
+          CadVec3(l[k * 3], l[k * 3 + 1], l[k * 3 + 2]);
+      final (l0, l1) = i.lines;
+      for (var k = l0; k < l1; k++) {
+        from(at(scene.lines, k * 2), at(scene.lines, k * 2 + 1));
+      }
+      final (r0, r1) = i.rings;
+      for (var k = r0; k < r1; k++) {
+        ring([
+          for (var c = scene.rings[k * 2]; c < scene.rings[k * 2 + 1]; c++)
+            at(scene.corners, c),
+        ]);
+      }
+      if (i.primitive case CadTextRun(
+        :final bounds,
+        spatial: CadSpatial(:final plane?),
+      )) {
+        ring([
+          for (final (x, y) in [
+            (bounds.minX, bounds.minY),
+            (bounds.maxX, bounds.minY),
+            (bounds.maxX, bounds.maxY),
+            (bounds.minX, bounds.maxY),
+          ])
+            plane.map(CadVec3(x, y)) - o,
+        ]);
+      }
+    }
+  }
+
+  @override
+  Float32List edgesOf(Iterable<CadEntity> es, [CadMatrix? by]) {
+    final out = <double>[];
+    _edges(
+      scene,
+      es.expand(_itemsOf).where(_shows),
+      by,
+      (ax, ay, bx, by) => out
+        ..add(ax)
+        ..add(ay)
+        ..add(bx)
+        ..add(by),
+    );
+    return Float32List.fromList(out);
+  }
+
+  @override
+  Float32List edgesOfNew(List<CadEntity> es) {
+    final out = <double>[];
+    final made = CadScene.from(
+      CadDisplayListBuilder(
+        drawing.drawing,
+        spatial: true,
+      ).buildEntities(es, around: drawing.displayList.bounds),
+    );
+    _edges(
+      made,
+      made.items,
+      null,
+      (ax, ay, bx, by) => out
+        ..add(ax)
+        ..add(ay)
+        ..add(bx)
+        ..add(by),
+    );
+    return Float32List.fromList(out);
+  }
+
+  @override
+  List<CadEntity> within(
+    List<Offset> shape, {
+    bool crossing = false,
+    bool open = false,
+  }) {
+    if (shape.length < 2) return const [];
+    bool inside(double x, double y) {
+      var into = false;
+      for (var i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+        final a = shape[i], b = shape[j];
+        if ((a.dy > y) != (b.dy > y) &&
+            x < (b.dx - a.dx) * (y - a.dy) / (b.dy - a.dy) + a.dx) {
+          into = !into;
+        }
+      }
+      return into;
+    }
+
+    bool crosses(double ax, double ay, double bx, double by) {
+      final dx = bx - ax, dy = by - ay;
+      for (var i = open ? 1 : 0; i < shape.length; i++) {
+        final p = shape[(i - 1) % shape.length];
+        final e = shape[i] - p;
+        final det = dx * e.dy - dy * e.dx;
+        if (det == 0) continue;
+        final x = p.dx - ax, y = p.dy - ay;
+        final t = (x * e.dy - y * e.dx) / det, s = (x * dy - y * dx) / det;
+        if (t >= 0 && t <= 1 && s >= 0 && s <= 1) return true;
+      }
+      return false;
+    }
+
+    // Everything of an object has to be inside, or any of it.
+    final out = <CadEntity>[];
+    for (final e in drawing.entities) {
+      final items = _itemsOf(e).where(_shows);
+      var any = false, all = true, hit = false;
+      for (final i in items) {
+        if (crossing ? hit : !all) break;
+        _edges(scene, [i], null, (ax, ay, bx, by) {
+          any = true;
+          if (crossing) {
+            hit = hit || !open && inside(ax, ay) || crosses(ax, ay, bx, by);
+          } else {
+            all = all && inside(ax, ay) && inside(bx, by);
+          }
+        });
+      }
+      if (any && (crossing ? hit : all)) out.add(e);
+    }
+    return out;
+  }
+
+  @override
+  double heightOf(CadEntity e, double x, double y) {
+    if (e is CadInsert) return e.position.z;
+    final scene = this.scene, o = scene.origin;
+    final px = x - o.x, py = y - o.y;
+    var near = double.infinity, z = 0.0;
+    for (final i in _itemsOf(e)) {
+      void look(Float64List from, int first, int last) {
+        for (var k = first * 3; k < last * 3; k += 3) {
+          final dx = from[k] - px, dy = from[k + 1] - py;
+          final d = dx * dx + dy * dy;
+          if (d < near) (near, z) = (d, from[k + 2] + o.z);
+        }
+      }
+
+      look(scene.lines, i.lines.$1 * 2, i.lines.$2 * 2);
+      look(scene.corners, i.corners.$1, i.corners.$2);
+      if (i.primitive
+          case CadTextRun(
+            x: final tx,
+            y: final ty,
+            spatial: CadSpatial(:final plane?),
+          )
+          when near.isInfinite) {
+        z = plane.map(CadVec3(tx, ty)).z;
+      }
+    }
+    return z;
+  }
+
+  @override
+  void panBy(Offset delta) => camera = _camera.pan(delta.dx, delta.dy);
+
+  @override
+  void zoomAt(Offset focus, double factor) {
+    final at = focus - _size.center(Offset.zero);
+    camera = _camera.zoom(factor, at.dx, at.dy);
+  }
+
+  @override
+  void zoomToRect(Rect rect) => camera = _camera.copyWith(
+    target: facing(rect.center),
+    scale:
+        _camera.scale *
+        math.min(_size.width / rect.width, _size.height / rect.height),
+  );
+
+  @override
+  void zoomExtents() => fit();
+
+  @override
+  void turnBy(Offset delta, Offset about) {
+    if (about != _turnedAbout) {
+      _turnedAbout = about;
+      _turnPivot = pointAt(about);
+    }
+    turn(delta.dx, delta.dy, about: _turnPivot);
+  }
+
+  Offset? _turnedAbout;
+  CadVec3? _turnPivot;
+
+  /// The point in space of what is seen at [at], or null.
+  CadVec3? pointAt(Offset at) => pick(at, reach: 0)?.point;
+
   bool _shows(CadSceneItem i) => i.primitive.isShown(drawing.isLayerVisible);
 
   /// Whether there are parts with faces, which styles show in different
   /// ways.
-  bool get hasParts => scene.items.any((i) => i.primitive is CadSkin);
+  @override
+  bool get hasParts {
+    if (_partsOf != scene) {
+      _partsOf = scene;
+      _hasParts = scene.items.any((i) => i.primitive is CadSkin);
+    }
+    return _hasParts;
+  }
+
+  CadScene? _partsOf;
+  bool _hasParts = false;
 
   /// Whether this looks from the direction of [c].
   bool looksFrom(OrbitCamera c) =>
@@ -281,9 +585,13 @@ class CadSceneController extends ChangeNotifier {
 
   /// From the scene's coordinates to a picture [ratio] times the size of
   /// the view.
-  CadMatrix _view(OrbitCamera c, double ratio) {
+  CadMatrix _view(OrbitCamera c, double ratio) =>
+      _viewOf(c, ratio, scene.origin);
+
+  /// [_view] from coordinates relative to [origin].
+  CadMatrix _viewOf(OrbitCamera c, double ratio, CadVec3 origin) {
     final r = c.rightAxis, u = c.upAxis, b = c.backAxis;
-    final s = c.scale * ratio, at = scene.origin - c.target;
+    final s = c.scale * ratio, at = origin - c.target;
     return CadMatrix(
       r.x * s,
       r.y * s,
@@ -408,8 +716,12 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
       _from = null;
       final c = _turning = widget.turn();
       if (c == null) return;
-      final at = c.drawing.toWorld(from);
-      _pivot = CadVec3(at.dx, at.dy, c.camera.target.z);
+      if (c.drawing.lens != null) {
+        _pivot = c.pointAt(from);
+      } else {
+        final at = c.drawing.toWorld(from);
+        _pivot = CadVec3(at.dx, at.dy, c.camera.target.z);
+      }
     }
     _turning?.turn(by.dx, by.dy, about: _pivot);
   }
@@ -485,7 +797,8 @@ class _CadSceneViewState extends State<CadSceneView> {
     super.initState();
     _c
       ..addListener(_changed)
-      .._picker = _pick;
+      .._picker = _pick
+      .._entityPicker = _entityAt;
   }
 
   @override
@@ -494,10 +807,12 @@ class _CadSceneViewState extends State<CadSceneView> {
     if (old.controller != _c) {
       old.controller
         ..removeListener(_changed)
-        .._picker = null;
+        .._picker = null
+        .._entityPicker = null;
       _c
         ..addListener(_changed)
-        .._picker = _pick;
+        .._picker = _pick
+        .._entityPicker = _entityAt;
       _lookedAt = null;
     }
   }
@@ -506,7 +821,8 @@ class _CadSceneViewState extends State<CadSceneView> {
   void dispose() {
     _c
       ..removeListener(_changed)
-      .._picker = null;
+      .._picker = null
+      .._entityPicker = null;
     _settle?.cancel();
     _image?.dispose();
     _dropTexts();
