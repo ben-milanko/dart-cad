@@ -672,6 +672,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override
+  String get editNeedsText => 'Pilih dulu sebuah teks.';
+
+  @override
   String get cut => 'Potong';
 
   @override
@@ -1751,6 +1754,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetOtherStep => 'Tidak dapat diubah di sini';
+
+  @override
+  String get snapNextPoint => 'Snap untuk titik berikutnya';
+
+  @override
+  String get copyHistory => 'Salin riwayat';
+
+  @override
+  String get solidFaceAdd => 'Tambah pada muka';
+
+  @override
+  String get solidFaceCut => 'Potong dari muka';
+
+  @override
+  String get solidPickFace =>
+      'Klik muka datar untuk membuat sketsa di atasnya.';
+
+  @override
+  String get solidFaceGone =>
+      'Muka tempat sketsa ini dibuat sudah tidak ada, jadi posisinya tetap.';
+
+  @override
+  String get solidSketchHint =>
+      'Gambar satu atau beberapa garis luar tertutup.';
 
   @override
   String get ribbonHome => 'Beranda';

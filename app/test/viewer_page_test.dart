@@ -831,6 +831,29 @@ void main() {
     expect(c.entities.whereType<CadText>().single.text, 'World');
   });
 
+  testWidgets('DDEDIT edits the selected text', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 0)], select: true);
+    c.runCommand('DDEDIT');
+    await settle(t);
+    expect(find.text('Select a text first.'), findsOneWidget);
+
+    c.addEntities([
+      const CadText(
+        CadEntityProps(),
+        text: 'Kitchen',
+        position: CadVec3(10, 10),
+        height: 10,
+      ),
+    ], select: true);
+    c.runCommand('ED');
+    await settle(t);
+    await t.enterText(find.widgetWithText(TextField, 'Kitchen').last, 'Bath');
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect((c.entities.last as CadText).text, 'Bath');
+  });
+
   testWidgets('ATTEDIT and a double-click edit block attributes', (t) async {
     final c = await newDrawing(t);
     Future<void> run(String command) async {

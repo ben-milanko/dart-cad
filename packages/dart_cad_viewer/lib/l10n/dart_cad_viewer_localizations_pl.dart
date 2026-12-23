@@ -1990,4 +1990,14 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
     return 'Pominięto: $countString. Nie można łączyć części z blachy, części odbitych lub rozciągniętych ani innych obiektów.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi';
+
+  @override
+  String get showAllLayers => 'Pokaż wszystkie warstwy';
+
+  @override
+  String get hideAllLayers => 'Ukryj wszystkie warstwy';
 }

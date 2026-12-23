@@ -278,6 +278,37 @@ class Sketch {
     return s._withoutNeedless();
   }
 
+  /// This, [by] times as large about the origin, its sizes too.
+  Sketch scaled(double by) => _with(
+    points: {
+      for (final p in points) p.id: SketchPoint(p.id, p.x * by, p.y * by),
+    },
+    curves: {
+      for (final c in curves)
+        c.id: c is SketchCircle
+            ? SketchCircle(
+                c.id,
+                c.center,
+                c.radius * by,
+                construction: c.construction,
+              )
+            : c,
+    },
+    constraints: {
+      for (final c in constraints)
+        c.id: c.copyWith(
+          value: switch (c.value) {
+            final v? when c.rule != SketchRule.angle => v * by,
+            _ => null,
+          },
+          label: switch (c.label) {
+            (final x, final y) => (x * by, y * by),
+            null => null,
+          },
+        ),
+    },
+  );
+
   /// Drops the constraints that say what others already do.
   Sketch _withoutNeedless() {
     var s = this;
