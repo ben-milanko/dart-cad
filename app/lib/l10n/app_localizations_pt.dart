@@ -2718,4 +2718,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Parar de cortar';
+
+  @override
+  String get shellRemove => 'Preencher de novo';
 }

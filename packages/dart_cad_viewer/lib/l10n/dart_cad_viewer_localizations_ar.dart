@@ -2934,4 +2934,27 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'عكس';
+
+  @override
+  String get commandShell => 'تفريغ';
+
+  @override
+  String get helpShell => 'تفريغ مجسم مع ترك بعض وجوهه مفتوحة';
+
+  @override
+  String get promptShellFaces => 'انقر على وجوه المجسم التي تبقى مفتوحة';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'انقر على وجوه أخرى تبقى مفتوحة، أو اكتب سماكة الجدران، أقل من صفر لجدران من الخارج <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'يجب أن تكون كل الوجوه على مجسم واحد.';
+
+  @override
+  String get noteShellSheet => 'لا يمكن تفريغ قطع الصفائح المعدنية.';
+
+  @override
+  String get keywordClosed => 'مغلق';
 }

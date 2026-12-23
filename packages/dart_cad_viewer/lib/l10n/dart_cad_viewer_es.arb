@@ -852,5 +852,12 @@
   "promptCutFace": "Haga clic en una cara para cortar a lo largo de ella, o dentro de un agujero para cortar por su centro",
   "promptCutAt": "Haga clic o escriba dónde cortar",
   "noteCutNothing": "No hay nada en 3D que cortar.",
-  "keywordFlip": "Invertir"
+  "keywordFlip": "Invertir",
+  "commandShell": "Vaciar",
+  "helpShell": "Vaciar un sólido dejando abiertas algunas de sus caras",
+  "promptShellFaces": "Haga clic en las caras de un sólido que quedarán abiertas",
+  "promptShellWall": "Haga clic en más caras abiertas o escriba el espesor de las paredes, menor que cero para paredes por fuera <{thickness}>",
+  "noteShellOther": "Todas las caras tienen que ser del mismo sólido.",
+  "noteShellSheet": "Las piezas de chapa no se pueden vaciar.",
+  "keywordClosed": "Cerrado"
 }

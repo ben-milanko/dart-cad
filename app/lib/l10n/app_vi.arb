@@ -761,5 +761,6 @@
   "devTools": "Công cụ cho nhà phát triển",
   "solidPulled": "Mặt kéo ra",
   "solidPushed": "Mặt đẩy vào",
-  "cutViewOff": "Ngừng cắt mở"
+  "cutViewOff": "Ngừng cắt mở",
+  "shellRemove": "Lấp đầy lại"
 }

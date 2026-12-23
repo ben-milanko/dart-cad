@@ -852,5 +852,12 @@
   "promptCutFace": "按一下一個面以沿其剖開,或按一下孔的內壁以從其中心剖開",
   "promptCutAt": "按一下或輸入剖切位置",
   "noteCutNothing": "3D 中沒有可剖開的內容。",
-  "keywordFlip": "翻轉"
+  "keywordFlip": "翻轉",
+  "commandShell": "薄殼",
+  "helpShell": "將實體挖空,並讓某些面敞開",
+  "promptShellFaces": "按一下實體上要敞開的面",
+  "promptShellWall": "按一下更多要敞開的面,或輸入壁厚,小於零則壁在外側 <{thickness}>",
+  "noteShellOther": "所有面必須屬於同一個實體。",
+  "noteShellSheet": "鈑金零件不能挖空。",
+  "keywordClosed": "封閉"
 }

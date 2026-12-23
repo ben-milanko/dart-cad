@@ -761,5 +761,6 @@
   "devTools": "أدوات المطوّر",
   "solidPulled": "وجه مسحوب",
   "solidPushed": "وجه مدفوع",
-  "cutViewOff": "إيقاف القص"
+  "cutViewOff": "إيقاف القص",
+  "shellRemove": "ملؤه من جديد"
 }

@@ -2692,4 +2692,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Berhenti memotong';
+
+  @override
+  String get shellRemove => 'Isi kembali';
 }

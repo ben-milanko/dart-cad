@@ -2962,4 +2962,27 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Lật';
+
+  @override
+  String get commandShell => 'Khoét rỗng';
+
+  @override
+  String get helpShell => 'Khoét rỗng khối đặc, để hở một số mặt';
+
+  @override
+  String get promptShellFaces => 'Nhấp vào các mặt của khối đặc sẽ để hở';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Nhấp thêm mặt để hở, hoặc nhập độ dày thành, nhỏ hơn 0 để thành ở bên ngoài <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Mọi mặt phải thuộc cùng một khối đặc.';
+
+  @override
+  String get noteShellSheet => 'Không thể khoét rỗng chi tiết kim loại tấm.';
+
+  @override
+  String get keywordClosed => 'Kín';
 }

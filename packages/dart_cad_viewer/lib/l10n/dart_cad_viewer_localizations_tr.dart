@@ -2963,4 +2963,28 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Ters çevir';
+
+  @override
+  String get commandShell => 'İçini boşalt';
+
+  @override
+  String get helpShell =>
+      'Bazı yüzleri açık bırakarak bir katının içini boşaltır';
+
+  @override
+  String get promptShellFaces => 'Bir katının açık kalacak yüzlerine tıklayın';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Açık kalacak başka yüzlere tıklayın veya duvar kalınlığını yazın; dışarıdaki duvarlar için sıfırın altında <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Tüm yüzler aynı katıda olmalı.';
+
+  @override
+  String get noteShellSheet => 'Sac parçaların içi boşaltılamaz.';
+
+  @override
+  String get keywordClosed => 'Kapalı';
 }

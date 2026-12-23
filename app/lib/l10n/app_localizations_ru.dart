@@ -2736,4 +2736,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cutViewOff => 'Убрать разрез';
+
+  @override
+  String get shellRemove => 'Снова заполнить';
 }

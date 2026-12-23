@@ -3043,4 +3043,31 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'Inverser';
+
+  @override
+  String get commandShell => 'Évider';
+
+  @override
+  String get helpShell =>
+      'Évider un solide en laissant certaines faces ouvertes';
+
+  @override
+  String get promptShellFaces =>
+      'Cliquez sur les faces d’un solide à laisser ouvertes';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Cliquez sur d’autres faces à laisser ouvertes, ou saisissez l’épaisseur des parois, négative pour des parois à l’extérieur <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Toutes les faces doivent appartenir au même solide.';
+
+  @override
+  String get noteShellSheet =>
+      'Les pièces de tôlerie ne peuvent pas être évidées.';
+
+  @override
+  String get keywordClosed => 'Fermé';
 }

@@ -852,5 +852,12 @@
   "promptCutFace": "Nhấp vào một mặt để cắt dọc theo nó, hoặc bên trong lỗ để cắt qua giữa lỗ",
   "promptCutAt": "Nhấp hoặc nhập vị trí cắt",
   "noteCutNothing": "Không có gì trong 3D để cắt.",
-  "keywordFlip": "Lật"
+  "keywordFlip": "Lật",
+  "commandShell": "Khoét rỗng",
+  "helpShell": "Khoét rỗng khối đặc, để hở một số mặt",
+  "promptShellFaces": "Nhấp vào các mặt của khối đặc sẽ để hở",
+  "promptShellWall": "Nhấp thêm mặt để hở, hoặc nhập độ dày thành, nhỏ hơn 0 để thành ở bên ngoài <{thickness}>",
+  "noteShellOther": "Mọi mặt phải thuộc cùng một khối đặc.",
+  "noteShellSheet": "Không thể khoét rỗng chi tiết kim loại tấm.",
+  "keywordClosed": "Kín"
 }

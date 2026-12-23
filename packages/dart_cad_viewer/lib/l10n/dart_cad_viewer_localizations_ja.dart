@@ -2848,4 +2848,27 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => '反転';
+
+  @override
+  String get commandShell => 'シェル';
+
+  @override
+  String get helpShell => '一部の面を開いたままソリッドを中空にする';
+
+  @override
+  String get promptShellFaces => '開いたままにするソリッドの面をクリック';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'さらに開く面をクリックするか、壁の厚さを入力(負の値で外側に壁) <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'すべての面が同じソリッドのものである必要があります。';
+
+  @override
+  String get noteShellSheet => '板金部品は中空にできません。';
+
+  @override
+  String get keywordClosed => '閉じる';
 }

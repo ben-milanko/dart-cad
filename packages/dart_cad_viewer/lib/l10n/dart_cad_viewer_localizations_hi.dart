@@ -2962,4 +2962,28 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'पलटें';
+
+  @override
+  String get commandShell => 'खोखला करें';
+
+  @override
+  String get helpShell => 'कुछ फलक खुले छोड़कर ठोस को खोखला करें';
+
+  @override
+  String get promptShellFaces =>
+      'ठोस के जो फलक खुले छोड़ने हैं उन पर क्लिक करें';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'और खुले फलकों पर क्लिक करें, या दीवारों की मोटाई लिखें, बाहर की दीवारों के लिए शून्य से कम <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'सभी फलक एक ही ठोस पर होने चाहिए।';
+
+  @override
+  String get noteShellSheet => 'शीट मेटल के पुर्ज़े खोखले नहीं किए जा सकते।';
+
+  @override
+  String get keywordClosed => 'बंद';
 }

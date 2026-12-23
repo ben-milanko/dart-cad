@@ -2908,4 +2908,27 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => 'กลับด้าน';
+
+  @override
+  String get commandShell => 'ทำให้กลวง';
+
+  @override
+  String get helpShell => 'ทำให้ทรงตันกลวงโดยเปิดบางหน้าไว้';
+
+  @override
+  String get promptShellFaces => 'คลิกหน้าของทรงตันที่จะเปิดไว้';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'คลิกหน้าที่จะเปิดเพิ่ม หรือพิมพ์ความหนาผนัง ต่ำกว่าศูนย์สำหรับผนังด้านนอก <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'ทุกหน้าต้องอยู่บนทรงตันเดียวกัน';
+
+  @override
+  String get noteShellSheet => 'ชิ้นงานโลหะแผ่นทำให้กลวงไม่ได้';
+
+  @override
+  String get keywordClosed => 'ปิด';
 }

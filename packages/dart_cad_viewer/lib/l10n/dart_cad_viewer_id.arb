@@ -852,5 +852,12 @@
   "promptCutFace": "Klik muka untuk memotong sepanjang muka itu, atau bagian dalam lubang untuk memotong lewat tengahnya",
   "promptCutAt": "Klik atau ketik tempat memotong",
   "noteCutNothing": "Tidak ada yang bisa dipotong dalam 3D.",
-  "keywordFlip": "Balik"
+  "keywordFlip": "Balik",
+  "commandShell": "Kosongkan",
+  "helpShell": "Kosongkan bagian dalam benda padat dengan beberapa muka tetap terbuka",
+  "promptShellFaces": "Klik muka benda padat yang dibiarkan terbuka",
+  "promptShellWall": "Klik muka terbuka lainnya, atau ketik tebal dinding, di bawah nol untuk dinding di luar <{thickness}>",
+  "noteShellOther": "Semua muka harus pada satu benda padat.",
+  "noteShellSheet": "Komponen pelat logam tidak dapat dikosongkan.",
+  "keywordClosed": "Tertutup"
 }

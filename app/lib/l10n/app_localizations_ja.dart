@@ -2642,4 +2642,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cutViewOff => '断面表示を終了';
+
+  @override
+  String get shellRemove => '中空を元に戻す';
 }

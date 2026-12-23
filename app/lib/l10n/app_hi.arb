@@ -761,5 +761,6 @@
   "devTools": "डेवलपर टूल",
   "solidPulled": "खींचा गया फलक",
   "solidPushed": "धकेला गया फलक",
-  "cutViewOff": "काटना बंद करें"
+  "cutViewOff": "काटना बंद करें",
+  "shellRemove": "फिर से भरें"
 }

@@ -2850,4 +2850,27 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordFlip => '뒤집기';
+
+  @override
+  String get commandShell => '쉘';
+
+  @override
+  String get helpShell => '일부 면을 열어 둔 채 솔리드 속을 비우기';
+
+  @override
+  String get promptShellFaces => '열어 둘 솔리드 면을 클릭';
+
+  @override
+  String promptShellWall(String thickness) {
+    return '열어 둘 면을 더 클릭하거나 벽 두께를 입력(바깥쪽 벽은 0보다 작게) <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => '모든 면이 한 솔리드에 있어야 합니다.';
+
+  @override
+  String get noteShellSheet => '판금 부품은 속을 비울 수 없습니다.';
+
+  @override
+  String get keywordClosed => '닫힘';
 }
