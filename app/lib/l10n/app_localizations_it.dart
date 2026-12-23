@@ -2658,4 +2658,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get threadRemove => 'Rimuovi filettatura';
+
+  @override
+  String sheetBody(int number) {
+    return 'Solido unito $number';
+  }
 }

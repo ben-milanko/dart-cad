@@ -3423,5 +3423,14 @@
   "threadRemove": "Remove thread",
   "@threadRemove": {
     "description": "Button and menu item: takes the screw thread off a solid."
+  },
+  "sheetBody": "Joined solid {number}",
+  "@sheetBody": {
+    "description": "List entry: a solid, such as a welded stud, joined to a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

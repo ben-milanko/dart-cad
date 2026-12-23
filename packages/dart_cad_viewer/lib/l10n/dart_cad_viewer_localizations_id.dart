@@ -2919,4 +2919,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Satukan';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati.';
 }

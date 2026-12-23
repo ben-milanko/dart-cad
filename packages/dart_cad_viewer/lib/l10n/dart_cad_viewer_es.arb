@@ -835,5 +835,6 @@
   "noteXrefNotRead": "No se ha leído el archivo de {name}.",
   "keywordReload": "Recargar",
   "keywordDetach": "Desenlazar",
-  "keywordBind": "Unir"
+  "keywordBind": "Unir",
+  "noteSheetJoinAlone": "Los sólidos se unen a una sola pieza de chapa cada vez. Las demás piezas se dejaron fuera."
 }

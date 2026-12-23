@@ -2794,4 +2794,8 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => '결합';
+
+  @override
+  String get noteSheetJoinAlone =>
+      '솔리드는 한 번에 하나의 판금 부품에만 결합됩니다. 다른 부품은 제외되었습니다.';
 }

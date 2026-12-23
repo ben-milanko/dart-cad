@@ -2849,4 +2849,8 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'รวม';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'เชื่อมของแข็งเข้ากับชิ้นงานโลหะแผ่นได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
 }

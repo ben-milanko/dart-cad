@@ -2680,4 +2680,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get threadRemove => 'Usuń gwint';
+
+  @override
+  String sheetBody(int number) {
+    return 'Dołączona bryła $number';
+  }
 }

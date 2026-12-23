@@ -835,5 +835,6 @@
   "noteXrefNotRead": "{name} のファイルは読み込まれていません。",
   "keywordReload": "再読み込み",
   "keywordDetach": "アタッチ解除",
-  "keywordBind": "バインド"
+  "keywordBind": "バインド",
+  "noteSheetJoinAlone": "ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。"
 }

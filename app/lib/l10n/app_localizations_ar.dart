@@ -2686,4 +2686,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get threadRemove => 'إزالة السن اللولبي';
+
+  @override
+  String sheetBody(int number) {
+    return 'مجسم مدمج $number';
+  }
 }

@@ -2611,4 +2611,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get threadRemove => 'ลบเกลียว';
+
+  @override
+  String sheetBody(int number) {
+    return 'ของแข็งที่เชื่อม $number';
+  }
 }

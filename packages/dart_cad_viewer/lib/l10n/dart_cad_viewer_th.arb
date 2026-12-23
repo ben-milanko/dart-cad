@@ -835,5 +835,6 @@
   "noteXrefNotRead": "ยังไม่ได้อ่านไฟล์ของ {name}",
   "keywordReload": "โหลดใหม่",
   "keywordDetach": "ถอด",
-  "keywordBind": "รวม"
+  "keywordBind": "รวม",
+  "noteSheetJoinAlone": "เชื่อมของแข็งเข้ากับชิ้นงานโลหะแผ่นได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป"
 }

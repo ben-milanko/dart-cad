@@ -2644,6 +2644,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get threadRemove => 'Remove thread';
+
+  @override
+  String sheetBody(int number) {
+    return 'Joined solid $number';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5282,6 +5287,11 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get threadRemove => 'Remove thread';
+
+  @override
+  String sheetBody(int number) {
+    return 'Joined solid $number';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7920,4 +7930,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get threadRemove => 'Remove thread';
+
+  @override
+  String sheetBody(int number) {
+    return 'Joined solid $number';
+  }
 }

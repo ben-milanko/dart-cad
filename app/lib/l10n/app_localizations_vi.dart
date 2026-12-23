@@ -2626,4 +2626,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get threadRemove => 'Bỏ ren';
+
+  @override
+  String sheetBody(int number) {
+    return 'Khối ghép $number';
+  }
 }

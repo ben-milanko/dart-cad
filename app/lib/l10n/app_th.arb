@@ -744,5 +744,6 @@
   "threadSize": "ขนาดเกลียว",
   "threadPitch": "ระยะพิตช์",
   "threadWhole": "ตลอดความยาว",
-  "threadRemove": "ลบเกลียว"
+  "threadRemove": "ลบเกลียว",
+  "sheetBody": "ของแข็งที่เชื่อม {number}"
 }

@@ -744,5 +744,6 @@
   "threadSize": "Taille du filetage",
   "threadPitch": "Pas",
   "threadWhole": "Toute la longueur",
-  "threadRemove": "Supprimer le filetage"
+  "threadRemove": "Supprimer le filetage",
+  "sheetBody": "Solide joint {number}"
 }

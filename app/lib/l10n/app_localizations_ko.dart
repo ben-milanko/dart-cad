@@ -2591,4 +2591,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get threadRemove => '나사산 제거';
+
+  @override
+  String sheetBody(int number) {
+    return '결합된 솔리드 $number';
+  }
 }

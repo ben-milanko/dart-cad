@@ -2589,4 +2589,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get threadRemove => 'ねじを削除';
+
+  @override
+  String sheetBody(int number) {
+    return '結合ソリッド $number';
+  }
 }

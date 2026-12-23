@@ -835,5 +835,6 @@
   "noteXrefNotRead": "{name} 파일을 읽지 않았습니다.",
   "keywordReload": "다시 로드",
   "keywordDetach": "분리",
-  "keywordBind": "결합"
+  "keywordBind": "결합",
+  "noteSheetJoinAlone": "솔리드는 한 번에 하나의 판금 부품에만 결합됩니다. 다른 부품은 제외되었습니다."
 }

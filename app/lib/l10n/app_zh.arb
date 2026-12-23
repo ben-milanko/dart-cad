@@ -744,5 +744,6 @@
   "threadSize": "螺纹规格",
   "threadPitch": "螺距",
   "threadWhole": "全长",
-  "threadRemove": "移除螺纹"
+  "threadRemove": "移除螺纹",
+  "sheetBody": "合并实体 {number}"
 }

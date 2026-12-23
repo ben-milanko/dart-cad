@@ -2793,4 +2793,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'バインド';
+
+  @override
+  String get noteSheetJoinAlone => 'ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。';
 }
