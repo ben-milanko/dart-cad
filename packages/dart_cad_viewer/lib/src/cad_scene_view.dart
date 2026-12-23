@@ -785,7 +785,9 @@ class _CadSceneViewState extends State<CadSceneView> {
     final picture = _picture;
     if (picture == null) return null;
     final k = _fine;
-    return picture.pointAt((at.dx * k).floor(), (at.dy * k).floor());
+    return picture.pointAt((at.dx * k).floor(), (at.dy * k).floor()) ??
+        // See-through faces have no depth.
+        picture.pick(at.dx * k, at.dy * k)?.point;
   }
 
   void _scaleEnd(ScaleEndDetails d) {

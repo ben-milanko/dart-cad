@@ -215,7 +215,6 @@
   "sheetOpenPart": "Otwórz część…",
   "sheetSavePart": "Zapisz część…",
   "sheetPlaceFlat": "Wstaw rozwinięcie do rysunku",
-  "sheetExportFlat": "Eksportuj rozwinięcie (DXF)…",
   "sheetExportStl": "Eksportuj zagiętą część (STL)…",
   "sheetPartFileType": "Części z blachy",
   "exportPdf": "Eksportuj jako PDF…",
@@ -467,5 +466,17 @@
   "assemblyName": "Nazwa",
   "assemblyQuantity": "Ilość",
   "assemblySize": "Wymiary gabarytowe",
-  "assemblyCopyList": "Kopiuj jako tekst"
+  "assemblyCopyList": "Kopiuj jako tekst",
+  "lasercutMenu": "Utwórz plik do cięcia laserem…",
+  "lasercutFile": "Plik do cięcia laserem",
+  "lasercutQuantity": "Ilość",
+  "lasercutLeftOut": "{count, plural, =1{Pominięto 1 bryłę: nie jest wygięta z jednego arkusza.} few{Pominięto {count} bryły: nie są wygięte z jednego arkusza.} many{Pominięto {count} brył: nie są wygięte z jednego arkusza.} other{Pominięto {count} bryły: nie są wygięte z jednego arkusza.}}",
+  "lasercutNone": "Nie ma tu części z blachy do wycięcia. Zaznacz część lub otwórz rysunek, który zawiera część 3D.",
+  "visualStyle": "Styl wizualny",
+  "styleRealistic": "Realistyczny",
+  "styleConceptual": "Koncepcyjny",
+  "styleShadesOfGray": "Odcienie szarości",
+  "styleXRay": "Rentgen",
+  "styleSketchy": "Szkicowy",
+  "styleNeedsViewport": "Najpierw wybierz rzutnię."
 }

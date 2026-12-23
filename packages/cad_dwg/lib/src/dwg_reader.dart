@@ -637,9 +637,14 @@ class DwgDrawingBuilder {
       o.readTV(); // description
       // As in DXF group 70. The others are wireframes, or custom ones.
       style = switch (o.data.readBL()) {
-        0 || 2 || 7 || 8 || 27 => CadViewStyle.shaded,
-        1 || 3 || 9 || 23 || 26 => CadViewStyle.shadedWithEdges,
-        6 || 24 => CadViewStyle.hidden,
+        0 || 2 || 7 || 27 => CadViewStyle.shaded,
+        1 || 3 || 26 => CadViewStyle.shadedWithEdges,
+        6 => CadViewStyle.hidden,
+        8 => CadViewStyle.realistic,
+        9 => CadViewStyle.conceptual,
+        23 => CadViewStyle.shadesOfGray,
+        24 => CadViewStyle.sketchy,
+        25 => CadViewStyle.xRay,
         _ => CadViewStyle.wireframe,
       };
     }, handle);

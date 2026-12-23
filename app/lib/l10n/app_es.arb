@@ -215,7 +215,6 @@
   "sheetOpenPart": "Abrir pieza…",
   "sheetSavePart": "Guardar pieza…",
   "sheetPlaceFlat": "Insertar desarrollo en el dibujo",
-  "sheetExportFlat": "Exportar desarrollo (DXF)…",
   "sheetExportStl": "Exportar pieza plegada (STL)…",
   "sheetPartFileType": "Piezas de chapa",
   "exportPdf": "Exportar como PDF…",
@@ -467,5 +466,17 @@
   "assemblyName": "Nombre",
   "assemblyQuantity": "Cantidad",
   "assemblySize": "Medidas totales",
-  "assemblyCopyList": "Copiar como texto"
+  "assemblyCopyList": "Copiar como texto",
+  "lasercutMenu": "Crear archivo de corte láser…",
+  "lasercutFile": "Archivo de corte láser",
+  "lasercutQuantity": "Cantidad",
+  "lasercutLeftOut": "{count, plural, =1{Se omite 1 sólido: no está plegado a partir de una sola chapa.} other{Se omiten {count} sólidos: no están plegados a partir de una sola chapa.}}",
+  "lasercutNone": "Aquí no hay ninguna pieza de chapa que cortar. Seleccione una o vaya al dibujo que contiene la pieza 3D.",
+  "visualStyle": "Estilo visual",
+  "styleRealistic": "Realista",
+  "styleConceptual": "Conceptual",
+  "styleShadesOfGray": "Tonos de gris",
+  "styleXRay": "Rayos X",
+  "styleSketchy": "Boceto",
+  "styleNeedsViewport": "Seleccione primero una ventana gráfica."
 }

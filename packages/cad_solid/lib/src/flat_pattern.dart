@@ -105,33 +105,30 @@ class FlatPattern {
   double get area =>
       holes.fold(loopArea(outline), (sum, h) => sum - loopArea(h).abs());
 
-  /// The cuts, bend lines and forms as drawing entities. Cuts are closed
-  /// polylines, as cutting software expects.
-  List<CadEntity> entities() => [
-    CadPolyline(
-      const CadEntityProps(layer: outlineLayer),
-      vertices: outline,
-      closed: true,
-    ),
-    for (final h in holes)
-      CadPolyline(
-        const CadEntityProps(layer: holeLayer),
-        vertices: h,
-        closed: true,
-      ),
-    for (final b in bends)
-      CadLine(
-        CadEntityProps(layer: b.down ? bendDownLayer : bendUpLayer),
-        start: b.start,
-        end: b.end,
-      ),
-    for (final f in forms)
-      CadPolyline(
-        const CadEntityProps(layer: formLayer),
-        vertices: f.outline,
-        closed: true,
-      ),
-  ];
+  /// The cuts, bend lines and forms as drawing entities, closed shapes to
+  /// go on drawing with: circles and polylines. `lasercutDrawing` makes the
+  /// file to cut from.
+  List<CadEntity> entities() {
+    CadEntity cut(Loop loop, String layer) {
+      final props = CadEntityProps(layer: layer);
+      return switch (loopEntities(loop, props)) {
+        [final CadCircle circle] => circle,
+        _ => CadPolyline(props, vertices: loop, closed: true),
+      };
+    }
+
+    return [
+      cut(outline, outlineLayer),
+      for (final h in holes) cut(h, holeLayer),
+      for (final b in bends)
+        CadLine(
+          CadEntityProps(layer: b.down ? bendDownLayer : bendUpLayer),
+          start: b.start,
+          end: b.end,
+        ),
+      for (final f in forms) cut(f.outline, formLayer),
+    ];
+  }
 
   /// The layers [entities] uses, with bends dashed.
   static const layers = [
@@ -148,19 +145,5 @@ class FlatPattern {
     'DASHED',
     description: '__ __ __',
     pattern: [6 * unitsPerMm, -3 * unitsPerMm],
-  );
-
-  /// A drawing of its own, ready to save as DXF.
-  CadDrawing toDrawing({
-    CadUnits units = CadUnits.millimeters,
-    double unitsPerMm = 1,
-  }) => CadDrawing(
-    units: units,
-    layers: {'0': const CadLayer('0'), for (final l in layers) l.name: l},
-    linetypes: {
-      'Continuous': const CadLinetype('Continuous'),
-      'DASHED': dashed(unitsPerMm),
-    },
-    modelSpace: entities(),
   );
 }

@@ -814,9 +814,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetPlaceFlat => 'Insertar desarrollo en el dibujo';
 
   @override
-  String get sheetExportFlat => 'Exportar desarrollo (DXF)…';
-
-  @override
   String get sheetExportStl => 'Exportar pieza plegada (STL)…';
 
   @override
@@ -1700,4 +1697,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Copiar como texto';
+
+  @override
+  String get lasercutMenu => 'Crear archivo de corte láser…';
+
+  @override
+  String get lasercutFile => 'Archivo de corte láser';
+
+  @override
+  String get lasercutQuantity => 'Cantidad';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se omiten $countString sólidos: no están plegados a partir de una sola chapa.',
+      one: 'Se omite 1 sólido: no está plegado a partir de una sola chapa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Aquí no hay ninguna pieza de chapa que cortar. Seleccione una o vaya al dibujo que contiene la pieza 3D.';
+
+  @override
+  String get visualStyle => 'Estilo visual';
+
+  @override
+  String get styleRealistic => 'Realista';
+
+  @override
+  String get styleConceptual => 'Conceptual';
+
+  @override
+  String get styleShadesOfGray => 'Tonos de gris';
+
+  @override
+  String get styleXRay => 'Rayos X';
+
+  @override
+  String get styleSketchy => 'Boceto';
+
+  @override
+  String get styleNeedsViewport => 'Seleccione primero una ventana gráfica.';
 }
