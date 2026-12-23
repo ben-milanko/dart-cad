@@ -547,5 +547,16 @@
   "photoNotFlat": "Les carrés ne s'alignent pas. Posez la feuille à plat et reprenez la photo.",
   "photoNoPart": "Aucune pièce trouvée sur la feuille. Modifiez la noirceur des bords.",
   "photoCutOff": "La pièce dépasse sur les carrés. Prenez une feuille plus grande ou placez la pièce au milieu.",
-  "sheetCut": "Découpe {number}"
+  "sheetCut": "Découpe {number}",
+  "scanOpen": "Ouvrir",
+  "scanUnits": "Unités du fichier",
+  "scanUp": "Haut",
+  "scanSize": "Taille : {size}",
+  "scanPoints": "{count, plural, one{{count} point} other{{count} points}}",
+  "scanTriangles": "{count, plural, one{{count} triangle} other{{count} triangles}}",
+  "scanThinned": "Il y a trop de points : 1 sur {count} est affiché.",
+  "scanCompressed": "Les scans LAZ compressés ne peuvent pas être ouverts. Exportez-le en LAS.",
+  "scanEmpty": "Il ne contient aucun point.",
+  "scanUnreadable": "Il est endommagé ou d’un type de scan que DartCAD ne connaît pas.",
+  "scanKeepBeside": "Gardez ce scan dans le même dossier que le dessin : {files}"
 }

@@ -547,5 +547,16 @@
   "photoNotFlat": "四角の位置が合いません。シートを平らに置いて撮り直してください。",
   "photoNoPart": "シート上に部品が見つかりません。エッジの濃さを変えてみてください。",
   "photoCutOff": "部品が四角にかかっています。大きいシートを使うか、部品を中央に移してください。",
-  "sheetCut": "切り取り {number}"
+  "sheetCut": "切り取り {number}",
+  "scanOpen": "開く",
+  "scanUnits": "ファイルの単位",
+  "scanUp": "上方向",
+  "scanSize": "サイズ: {size}",
+  "scanPoints": "{count, plural, other{{count} 点}}",
+  "scanTriangles": "{count, plural, other{{count} 個の三角形}}",
+  "scanThinned": "点が多すぎるため、{count} 点につき 1 点を表示しています。",
+  "scanCompressed": "圧縮された LAZ スキャンは開けません。LAS として書き出してください。",
+  "scanEmpty": "点が含まれていません。",
+  "scanUnreadable": "ファイルが破損しているか、DartCAD が対応していない種類のスキャンです。",
+  "scanKeepBeside": "このスキャンを図面と同じフォルダーに置いてください: {files}"
 }

@@ -547,5 +547,16 @@
   "photoNotFlat": "The squares don't line up. Lay the sheet flat and take the photo again.",
   "photoNoPart": "No part was found on the sheet. Try the edge darkness.",
   "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle.",
-  "sheetCut": "Cut {number}"
+  "sheetCut": "Cut {number}",
+  "scanOpen": "Open",
+  "scanUnits": "Units in the file",
+  "scanUp": "Up",
+  "scanSize": "Size: {size}",
+  "scanPoints": "{count, plural, =1{1 point} other{{count} points}}",
+  "scanTriangles": "{count, plural, =1{1 triangle} other{{count} triangles}}",
+  "scanThinned": "There are too many points, so 1 in {count} is shown.",
+  "scanCompressed": "Compressed LAZ scans can’t be opened. Export it as LAS.",
+  "scanEmpty": "There are no points in it.",
+  "scanUnreadable": "It is damaged, or not a kind of scan DartCAD knows.",
+  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}"
 }

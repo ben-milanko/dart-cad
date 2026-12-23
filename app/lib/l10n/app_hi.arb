@@ -547,5 +547,16 @@
   "photoNotFlat": "वर्ग मेल नहीं खाते। शीट को सपाट रखें और फिर से फ़ोटो लें।",
   "photoNoPart": "शीट पर कोई पार्ट नहीं मिला। किनारे का गहरापन बदलकर देखें।",
   "photoCutOff": "पार्ट वर्गों के ऊपर आ रहा है। बड़ी शीट लें या पार्ट को बीच में रखें।",
-  "sheetCut": "कट {number}"
+  "sheetCut": "कट {number}",
+  "scanOpen": "खोलें",
+  "scanUnits": "फ़ाइल की इकाइयाँ",
+  "scanUp": "ऊपर",
+  "scanSize": "आकार: {size}",
+  "scanPoints": "{count, plural, one{{count} बिंदु} other{{count} बिंदु}}",
+  "scanTriangles": "{count, plural, one{{count} त्रिभुज} other{{count} त्रिभुज}}",
+  "scanThinned": "बिंदु बहुत ज़्यादा हैं, इसलिए हर {count} में से 1 दिखाया गया है।",
+  "scanCompressed": "कंप्रेस किए गए LAZ स्कैन नहीं खुल सकते। इसे LAS के रूप में एक्सपोर्ट करें।",
+  "scanEmpty": "इसमें कोई बिंदु नहीं है।",
+  "scanUnreadable": "फ़ाइल खराब है या ऐसा स्कैन है जिसे DartCAD नहीं जानता।",
+  "scanKeepBeside": "इस स्कैन को ड्रॉइंग वाले फ़ोल्डर में ही रखें: {files}"
 }

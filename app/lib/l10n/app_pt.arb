@@ -547,5 +547,16 @@
   "photoNotFlat": "Os quadrados não se alinham. Deixe a folha plana e tire a foto de novo.",
   "photoNoPart": "Nenhuma peça foi encontrada na folha. Tente mudar a escuridão da borda.",
   "photoCutOff": "A peça cobre os quadrados. Use uma folha maior ou mova a peça para o meio.",
-  "sheetCut": "Corte {number}"
+  "sheetCut": "Corte {number}",
+  "scanOpen": "Abrir",
+  "scanUnits": "Unidades do arquivo",
+  "scanUp": "Para cima",
+  "scanSize": "Tamanho: {size}",
+  "scanPoints": "{count, plural, one{{count} ponto} other{{count} pontos}}",
+  "scanTriangles": "{count, plural, one{{count} triângulo} other{{count} triângulos}}",
+  "scanThinned": "Há pontos demais, então 1 em cada {count} é mostrado.",
+  "scanCompressed": "Não é possível abrir digitalizações LAZ compactadas. Exporte como LAS.",
+  "scanEmpty": "Não há pontos no arquivo.",
+  "scanUnreadable": "Está danificado ou não é um tipo de digitalização que o DartCAD conhece.",
+  "scanKeepBeside": "Mantenha esta digitalização na mesma pasta do desenho: {files}"
 }

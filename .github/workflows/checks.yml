@@ -63,7 +63,7 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           status=0
-          for package in cad_model cad_dwg cad_dgn cad_dxf cad_graphics cad_edit cad_pdf cad_solid cad_trace; do
+          for package in cad_model cad_dwg cad_dgn cad_dxf cad_graphics cad_edit cad_pdf cad_scan cad_solid cad_trace; do
             echo "::group::$package"
             (cd "packages/$package" && dart test -r failures-only) || {
               status=1

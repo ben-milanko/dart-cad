@@ -547,5 +547,16 @@
   "photoNotFlat": "方块对不齐。请将纸放平后重新拍照。",
   "photoNoPart": "纸上未找到零件。请尝试调整边缘深浅。",
   "photoCutOff": "零件盖住了方块。请使用更大的纸，或将零件移到中间。",
-  "sheetCut": "切割 {number}"
+  "sheetCut": "切割 {number}",
+  "scanOpen": "打开",
+  "scanUnits": "文件中的单位",
+  "scanUp": "向上",
+  "scanSize": "尺寸：{size}",
+  "scanPoints": "{count, plural, other{{count} 个点}}",
+  "scanTriangles": "{count, plural, other{{count} 个三角形}}",
+  "scanThinned": "点太多，因此每 {count} 个点显示 1 个。",
+  "scanCompressed": "无法打开压缩的 LAZ 扫描。请导出为 LAS。",
+  "scanEmpty": "文件中没有点。",
+  "scanUnreadable": "文件已损坏，或不是 DartCAD 支持的扫描类型。",
+  "scanKeepBeside": "请将此扫描与图纸放在同一文件夹中：{files}"
 }

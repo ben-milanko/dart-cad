@@ -547,5 +547,16 @@
   "photoNotFlat": "Квадрати не збігаються. Покладіть аркуш рівно й зніміть ще раз.",
   "photoNoPart": "На аркуші не знайдено деталі. Змініть темність краю.",
   "photoCutOff": "Деталь заходить на квадрати. Візьміть більший аркуш або посуньте деталь до середини.",
-  "sheetCut": "Виріз {number}"
+  "sheetCut": "Виріз {number}",
+  "scanOpen": "Відкрити",
+  "scanUnits": "Одиниці у файлі",
+  "scanUp": "Верх",
+  "scanSize": "Розмір: {size}",
+  "scanPoints": "{count, plural, one{{count} точка} few{{count} точки} many{{count} точок} other{{count} точки}}",
+  "scanTriangles": "{count, plural, one{{count} трикутник} few{{count} трикутники} many{{count} трикутників} other{{count} трикутника}}",
+  "scanThinned": "Точок забагато, тому показано 1 з {count}.",
+  "scanCompressed": "Стиснені скани LAZ відкрити не можна. Експортуйте скан у LAS.",
+  "scanEmpty": "У файлі немає точок.",
+  "scanUnreadable": "Файл пошкоджено або це невідомий DartCAD вид скану.",
+  "scanKeepBeside": "Зберігайте цей скан в одній папці з кресленням: {files}"
 }

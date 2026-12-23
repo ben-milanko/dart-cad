@@ -547,5 +547,16 @@
   "photoNotFlat": "De vierkanten kloppen niet met elkaar. Leg het blad plat en neem de foto opnieuw.",
   "photoNoPart": "Er is geen onderdeel op het blad gevonden. Pas de donkerte van de rand aan.",
   "photoCutOff": "Het onderdeel ligt over de vierkanten. Gebruik een groter blad of leg het onderdeel in het midden.",
-  "sheetCut": "Uitsnede {number}"
+  "sheetCut": "Uitsnede {number}",
+  "scanOpen": "Openen",
+  "scanUnits": "Eenheden in het bestand",
+  "scanUp": "Boven",
+  "scanSize": "Afmetingen: {size}",
+  "scanPoints": "{count, plural, =1{1 punt} other{{count} punten}}",
+  "scanTriangles": "{count, plural, =1{1 driehoek} other{{count} driehoeken}}",
+  "scanThinned": "Er zijn te veel punten, dus 1 op de {count} wordt getoond.",
+  "scanCompressed": "Gecomprimeerde LAZ-scans kunnen niet worden geopend. Exporteer de scan als LAS.",
+  "scanEmpty": "Er staan geen punten in.",
+  "scanUnreadable": "Het bestand is beschadigd of geen soort scan die DartCAD kent.",
+  "scanKeepBeside": "Bewaar deze scan in dezelfde map als de tekening: {files}"
 }

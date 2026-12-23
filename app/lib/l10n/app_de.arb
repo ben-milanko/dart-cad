@@ -547,5 +547,16 @@
   "photoNotFlat": "Die Quadrate passen nicht zusammen. Legen Sie das Blatt flach hin und fotografieren Sie erneut.",
   "photoNoPart": "Auf dem Blatt wurde kein Teil gefunden. Ändern Sie die Kantendunkelheit.",
   "photoCutOff": "Das Teil ragt über die Quadrate. Nehmen Sie ein größeres Blatt oder legen Sie das Teil in die Mitte.",
-  "sheetCut": "Ausschnitt {number}"
+  "sheetCut": "Ausschnitt {number}",
+  "scanOpen": "Öffnen",
+  "scanUnits": "Einheiten in der Datei",
+  "scanUp": "Oben",
+  "scanSize": "Größe: {size}",
+  "scanPoints": "{count, plural, =1{1 Punkt} other{{count} Punkte}}",
+  "scanTriangles": "{count, plural, =1{1 Dreieck} other{{count} Dreiecke}}",
+  "scanThinned": "Es sind zu viele Punkte, daher wird 1 von {count} angezeigt.",
+  "scanCompressed": "Komprimierte LAZ-Scans können nicht geöffnet werden. Exportieren Sie den Scan als LAS.",
+  "scanEmpty": "Die Datei enthält keine Punkte.",
+  "scanUnreadable": "Die Datei ist beschädigt oder keine Art von Scan, die DartCAD kennt.",
+  "scanKeepBeside": "Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: {files}"
 }

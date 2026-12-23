@@ -1979,4 +1979,73 @@ class AppLocalizationsNl extends AppLocalizations {
   String sheetCut(int number) {
     return 'Uitsnede $number';
   }
+
+  @override
+  String get scanOpen => 'Openen';
+
+  @override
+  String get scanUnits => 'Eenheden in het bestand';
+
+  @override
+  String get scanUp => 'Boven';
+
+  @override
+  String scanSize(String size) {
+    return 'Afmetingen: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString punten',
+      one: '1 punt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString driehoeken',
+      one: '1 driehoek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Er zijn te veel punten, dus 1 op de $countString wordt getoond.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Gecomprimeerde LAZ-scans kunnen niet worden geopend. Exporteer de scan als LAS.';
+
+  @override
+  String get scanEmpty => 'Er staan geen punten in.';
+
+  @override
+  String get scanUnreadable =>
+      'Het bestand is beschadigd of geen soort scan die DartCAD kent.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Bewaar deze scan in dezelfde map als de tekening: $files';
+  }
 }

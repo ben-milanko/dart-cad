@@ -1945,4 +1945,70 @@ class AppLocalizationsTh extends AppLocalizations {
   String sheetCut(int number) {
     return 'รอยตัด $number';
   }
+
+  @override
+  String get scanOpen => 'เปิด';
+
+  @override
+  String get scanUnits => 'หน่วยในไฟล์';
+
+  @override
+  String get scanUp => 'ทิศขึ้น';
+
+  @override
+  String scanSize(String size) {
+    return 'ขนาด: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString จุด',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString สามเหลี่ยม',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'มีจุดมากเกินไป จึงแสดง 1 จุดจากทุก $countString จุด';
+  }
+
+  @override
+  String get scanCompressed => 'เปิดสแกน LAZ ที่บีบอัดไม่ได้ ให้ส่งออกเป็น LAS';
+
+  @override
+  String get scanEmpty => 'ไม่มีจุดในไฟล์';
+
+  @override
+  String get scanUnreadable =>
+      'ไฟล์เสียหายหรือไม่ใช่สแกนชนิดที่ DartCAD รู้จัก';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'เก็บสแกนนี้ไว้ในโฟลเดอร์เดียวกับแบบ: $files';
+  }
 }

@@ -7,6 +7,7 @@ import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
+import 'package:cad_scan/cad_scan.dart' show scanFormatOf;
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_pdf_editor/dart_pdf_editor.dart'
@@ -44,6 +45,7 @@ import 'photo_page.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'safe_save.dart';
+import 'scan_open.dart';
 import 'scene_pane.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
@@ -755,8 +757,9 @@ class _ViewerPageState extends State<ViewerPage> {
     if (scene == null) return c.zoomExtents();
     scene.turnTo(CadSceneController.top);
     if (await scene.turning == false) return;
-    // The panel works on the turned view.
-    if (mounted && _scene == scene && _assembly == null) _closeScene();
+    // The panel works on the turned view, and the plan can't show a scan.
+    if (!mounted || _scene != scene || _assembly != null) return;
+    if (!scene.showsScan) _closeScene();
   }
 
   /// For putting parts together, while the panel for that is open.
@@ -849,6 +852,8 @@ class _ViewerPageState extends State<ViewerPage> {
     final scene = _scene;
     // The panel works on the turned view, from the top too.
     if (scene == null || !scene.isPlan || _assembly != null) return;
+    // The plan can't show one.
+    if (scene.showsScan) return;
     if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
   }
 
@@ -1655,6 +1660,10 @@ class _ViewerPageState extends State<ViewerPage> {
     List<String> lostImages = const [],
   }) {
     if (!mounted) return;
+    final drawing = tab.controller?.drawing;
+    final scans = drawing == null
+        ? const <String>[]
+        : scansNotBeside(drawing, path);
     if (_tabs.contains(tab)) {
       if (dgn == null || dgn.unsaved.isEmpty) {
         tab.controller!.session.markSaved(revision);
@@ -1671,6 +1680,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (dgn != null) ..._dgnLosses(dgn),
       if (lostImages.isNotEmpty)
         _l.picturesNotSaved(lostImages.take(5).join(', ')),
+      if (scans.isNotEmpty) _l.scanKeepBeside(scans.take(5).join(', ')),
     ]);
   }
 
@@ -1775,7 +1785,7 @@ class _ViewerPageState extends State<ViewerPage> {
   });
 
   Future<void> _pick() async {
-    const extensions = ['dwg', 'dxf', 'dgn', 'pdf'];
+    final extensions = ['dwg', 'dxf', 'dgn', 'pdf', ...scanExtensions];
     final group = XTypeGroup(
       label: _l.drawingsFileType,
       extensions: [
@@ -1866,12 +1876,21 @@ class _ViewerPageState extends State<ViewerPage> {
         if (!mounted || !_tabs.contains(tab)) return;
         tab.pdf = OpenPdf(document, bytes);
       } else {
-        final drawing = await openCadDrawing(
-          bytes,
-          loadReference: await _fonts.loader(
-            path == null || kIsWeb ? null : siblingReader(path),
-          ),
-        );
+        final CadDrawing drawing;
+        if (scanFormatOf(name) != null) {
+          if (!mounted) return;
+          final scan = await openScanDrawing(context, name, bytes);
+          if (!mounted || !_tabs.contains(tab)) return;
+          if (scan == null) return _notOpened(tab);
+          drawing = scan;
+        } else {
+          drawing = await openCadDrawing(
+            bytes,
+            loadReference: await _fonts.loader(
+              path == null || kIsWeb ? null : siblingReader(path),
+            ),
+          );
+        }
         if (!mounted || !_tabs.contains(tab)) return;
         final errors = drawing.diagnostics
             .where((d) => d.level == CadDiagnosticLevel.error)
@@ -1901,15 +1920,24 @@ class _ViewerPageState extends State<ViewerPage> {
       ..opener = null;
     if (path != null) widget.recents.add(path);
     if (tab == _tab) {
-      if (tab.controller != null) _lastDrawing = tab;
+      if (tab.controller case final c?) {
+        _lastDrawing = tab;
+        // The plan only has the box around a scan. It has to be laid out
+        // first, for the view in space to know how much fits.
+        if (c.drawing.blocks.values.any((b) => b.scan != null)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && tab == _tab) _openScene();
+          });
+        }
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
   }
 
-  /// Takes away the tab of a file that couldn't be opened and says why where
+  /// Takes away the tab of a file that couldn't be opened and says [why] where
   /// it was opened from.
-  void _notOpened(DocumentTab tab, String why) {
+  void _notOpened(DocumentTab tab, [String? why]) {
     if (!_tabs.contains(tab)) return;
     final opener = tab.opener;
     final shown = tab == _tab;

@@ -13,6 +13,7 @@ workspace:
   - packages/cad_graphics
   - packages/cad_edit
   - packages/cad_pdf
+  - packages/cad_scan
   - packages/cad_solid
   - packages/cad_trace
   - packages/dart_cad_viewer

@@ -303,6 +303,20 @@ class CadSceneController extends ChangeNotifier implements CadLens {
             at(scene.corners, c),
         ]);
       }
+      if (i.scanMatrix != null) {
+        // The box around a scan.
+        final a = i.low, b = i.high;
+        CadVec3 corner(int k) => CadVec3(
+          k & 1 == 0 ? a.x : b.x,
+          k & 2 == 0 ? a.y : b.y,
+          k & 4 == 0 ? a.z : b.z,
+        );
+        for (var k = 0; k < 8; k++) {
+          for (final side in [1, 2, 4]) {
+            if (k & side == 0) from(corner(k), corner(k | side));
+          }
+        }
+      }
       if (i.primitive case CadTextRun(
         :final bounds,
         spatial: CadSpatial(:final plane?),
@@ -636,10 +650,16 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   bool get hasParts {
     if (_partsOf != scene) {
       _partsOf = scene;
-      _hasParts = scene.items.any((i) => i.primitive is CadSkin);
+      _hasParts = scene.items.any(
+        (i) => i.primitive is CadSkin || i.primitive is CadScanSkin,
+      );
     }
     return _hasParts;
   }
+
+  /// Whether a 3D scan is showing, which the plan can't.
+  bool get showsScan =>
+      scene.items.any((i) => i.primitive is CadScanSkin && _shows(i));
 
   CadScene? _partsOf;
   bool _hasParts = false;
@@ -753,7 +773,8 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   /// With [parts], just those when there are any: flat drawing around one
   /// would make it tiny.
   OrbitCamera _fit(OrbitCamera c, {bool parts = false}) {
-    bool isPart(CadSceneItem i) => i.primitive is CadSkin && _shows(i);
+    bool isPart(CadSceneItem i) =>
+        (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
     final include = parts && scene.items.any(isPart) ? isPart : _shows;
     final box = scene.box(include);
     if (box == null || _size.isEmpty) return c;
@@ -1032,6 +1053,9 @@ class _CadSceneViewState extends State<CadSceneView>
   /// How finely to draw while moving: less when this machine can't keep up.
   double _coarse = 1;
 
+  /// How many points of a scan to draw while moving, in the same way.
+  int _scanShare = 400000;
+
   Size _size = Size.zero;
   double _ratio = 1;
 
@@ -1199,12 +1223,15 @@ class _CadSceneViewState extends State<CadSceneView>
       tints: _tinted(),
       marks: _c.marks,
       lineWidth: math.max(1, fine.round()),
+      mostOfScans: _moving ? _scanShare : 4000000,
     );
     if (_moving) {
       final ms = clock.elapsedMicroseconds / 1000;
       if (ms > 22) {
         _coarse = math.max(0.4, _coarse * 0.8);
+        _scanShare = math.max(100000, _scanShare * 3 ~/ 4);
       } else if (ms < 8) {
+        _scanShare = math.min(1000000, _scanShare * 5 ~/ 4);
         _coarse = math.min(math.max(1, _ratio), _coarse * 1.15);
       }
     }
