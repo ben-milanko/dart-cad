@@ -2401,4 +2401,71 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'أيزومتري شمالي غربي';
+
+  @override
+  String get promptExtrudeFrom =>
+      'حدد نقطة، ثم مقدار انزياح الطرف الآخر جانبيًا';
+
+  @override
+  String get promptExtrudeTo => 'حدد إلى أين يذهب الطرف الآخر من تلك النقطة';
+
+  @override
+  String get promptExtrudePath => 'حدد خطًا مائلاً أو منحنى لاتباعه';
+
+  @override
+  String get keywordPath => 'المسار';
+
+  @override
+  String get keywordSmooth => 'أملس';
+
+  @override
+  String get keywordStraight => 'مستقيم';
+
+  @override
+  String get keywordNormal => 'أطراف متعامدة';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count بُعد في التخطيطات لم تعد تطابق النموذج. هي معلّمة بالأحمر: اسحب أطرافها إلى موضعها الصحيح.',
+      many:
+          '$count بُعدًا في التخطيطات لم تعد تطابق النموذج. هي معلّمة بالأحمر: اسحب أطرافها إلى موضعها الصحيح.',
+      few:
+          '$count أبعاد في التخطيطات لم تعد تطابق النموذج. هي معلّمة بالأحمر: اسحب أطرافها إلى موضعها الصحيح.',
+      two: 'بُعدان في التخطيطات لم يعودا يطابقان النموذج. هما معلّمان بالأحمر: اسحب أطرافهما إلى موضعها الصحيح.',
+      one: 'بُعد واحد في تخطيط لم يعد يطابق النموذج. هو معلّم بالأحمر: اسحب طرفيه إلى موضعهما الصحيح.',
+      zero: 'لا توجد أبعاد غير مطابقة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'مسقط مقطعي';
+
+  @override
+  String get helpViewSection => 'قطع القطع على طول خط في مسقط ثنائي الأبعاد';
+
+  @override
+  String get promptSectionStart => 'حدد بداية خط القطع';
+
+  @override
+  String get promptSectionNext => 'حدد النقطة التالية لخط القطع';
+
+  @override
+  String get promptSectionMiddle => 'حدد مكان انتهاء القطع في وسط القطع';
+
+  @override
+  String get promptSectionPosition => 'حدد موضع المسقط المقطعي';
+
+  @override
+  String get keywordFullSection => 'مقطع كامل';
+
+  @override
+  String get keywordHalfSection => 'نصف مقطع';
+
+  @override
+  String get keywordSteppedSection => 'مقطع متدرج';
 }

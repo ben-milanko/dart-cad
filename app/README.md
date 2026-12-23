@@ -4,6 +4,15 @@ The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
 (R12–2018) and MicroStation DGN (V7 and V8) drawings, and imports PDFs, on macOS, Windows,
 Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 
+## Parts from other programs
+
+STEP files (.step and .stp) open like a drawing, in the 3D view and in
+millimetres: each part is a block, and assemblies keep their structure, names
+and colours. Import > Add a STEP file (`STEPIMPORT`) puts them in the open
+drawing instead, in its units. Parts that are sheet metal can be changed
+with a double-click. Of others there is only the shape. What can't be read
+is left out, and the command line says so.
+
 ## Opening and saving
 
 Open a drawing with the button, Cmd/Ctrl+O, or by dropping a file on the
@@ -181,7 +190,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   another are holes, each outline makes a part of its own, and what was drawn
   stays:
   - `EXTRUDE` (`EXT`) raises them. Taper leans the sides inwards, or outwards
-    with a negative angle.
+    with a negative angle. Direction asks for two points that show how far
+    sideways the far end goes, and Path follows a sloping line, or sweeps
+    along a curve.
   - `REVOLVE` (`REV`) turns them about an axis, given by two points or by a
     line (Object).
   - `SWEEP` takes them along a line, arc, circle, ellipse, polyline, spline or
@@ -193,6 +204,8 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
     its radii, height and turns are sizes of the solid.
   - `LOFT` goes from one outline to the next, picked from the bottom up. In a
     flat drawing it asks how far apart they are. Point ends it in a tip.
+    Smooth curves the sides through all outlines, and Square ends starts and
+    ends them at a right angle.
 
   Select the part and type `3D` to change its sizes. In a
   DGN drawing, which can't hold parts, select the outlines first and `EXTRUDE`
@@ -457,7 +470,10 @@ desktop only.
   by typing, and gets back what was added, changed or refused. It can read the
   objects of the drawing with their sizes, and look at the drawing or the whole
   window.
+- It can also use dialogs, panels, menus and pages, and click and drag in the
+  view. Questions such as whether to discard changes are left to you.
 - What it does shows in the window as it happens, and is undone as usual.
+- It opens, saves and exports files by their path, in place of the file dialog.
 - It is off until you turn it on, takes connections from this computer only,
   and needs the key in that command. New key shuts out whoever had the old one.
 - Before an agent replaces a file, the app asks you. An agent can't answer that.

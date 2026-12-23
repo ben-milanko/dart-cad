@@ -5,6 +5,7 @@ import 'clipboard.dart';
 import 'dimension.dart';
 import 'dimension_link.dart';
 import 'entity_ops.dart';
+import 'follow_parts.dart';
 import 'hatch_link.dart';
 import 'leader.dart';
 
@@ -89,6 +90,15 @@ class CadEditSession {
   final CadDrawing drawing;
   final int maxUndo;
 
+  /// How a point of a block is found again when that changes, for the
+  /// dimensions on sheets that measure it. Whoever knows about 3D parts sets
+  /// one that does (see [followParts]).
+  CadPointFollower followPoint = followInBlock;
+
+  /// How many dimensions the latest edit marked, because it can't be told
+  /// what they measure now (see [markLost]).
+  int lastLost = 0;
+
   final _undo = <_Step>[];
   final _redo = <_Step>[];
   int _revision = 0, _savedRevision = 0, _lastRevision = 0;
@@ -99,6 +109,11 @@ class CadEditSession {
   /// drawing.
   void addListener(void Function() listener) => _listeners.add(listener);
   void removeListener(void Function() listener) => _listeners.remove(listener);
+
+  /// The 3D parts as they are, for [followParts]. Kept while only views of
+  /// them change.
+  CadScene? _parts;
+  CadScene _partsNow() => _parts ??= sceneOfParts(drawing);
 
   void _changed() {
     for (final listener in [..._listeners]) {
@@ -157,13 +172,9 @@ class CadEditSession {
   }) {
     final at = list.indexWhere((e) => identical(e, old));
     if (at < 0) return;
+    lastLost = 0;
     final followed = old is CadViewport
-        ? followObjects(
-            list,
-            replace: Map.identity()..[old] = next,
-            remove: const {},
-            add: const [],
-          )
+        ? _followView(list, Map.identity()..[old] = next)
         : const <CadEntity, CadEntity>{};
     final was = {at: old}, now = {at: next};
     if (followed.isNotEmpty) {
@@ -215,7 +226,40 @@ class CadEditSession {
     _changed();
   }
 
+  /// What changing viewports of the sheet [list] does to its dimensions.
+  Map<CadEntity, CadEntity> _followView(
+    List<CadEntity> list,
+    Map<CadEntity, CadEntity> views,
+  ) {
+    final linked = followObjects(
+      list,
+      replace: views,
+      remove: const {},
+      add: const [],
+    );
+    return linked..addAll(
+      _counted(
+        followParts(
+          drawing,
+          list,
+          parts: _partsNow,
+          replace: {...views, ...linked},
+          follow: followPoint,
+        ),
+      ),
+    );
+  }
+
+  /// [followed], with those it marks in [lastLost].
+  Map<CadEntity, CadDimension> _counted(Map<CadEntity, CadDimension> followed) {
+    for (final MapEntry(:key, :value) in followed.entries) {
+      if (isLost(value) && !(key is CadDimension && isLost(key))) lastLost++;
+    }
+    return followed;
+  }
+
   void _push(_Step s) {
+    _parts = null;
     lastChange = s.forward;
     lastLayerChange = s.layersForward;
     s.redo();
@@ -230,6 +274,8 @@ class CadEditSession {
   bool undo() {
     if (_undo.isEmpty) return false;
     final s = _undo.removeLast();
+    _parts = null;
+    lastLost = 0;
     lastFollowed = const {};
     lastChange = s.backward;
     lastLayerChange = s.layersBackward;
@@ -243,6 +289,8 @@ class CadEditSession {
   bool redo() {
     if (_redo.isEmpty) return false;
     final s = _redo.removeLast();
+    _parts = null;
+    lastLost = 0;
     lastFollowed = const {};
     lastChange = s.forward;
     lastLayerChange = s.layersForward;
@@ -302,6 +350,7 @@ class CadEditSession {
     Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
     CadMatrix? moved,
   }) {
+    lastLost = 0;
     if (elsewhere[list] case final here?) replace = {...here, ...replace};
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
     final gone = Set<CadEntity>.identity()..addAll(remove);
@@ -334,6 +383,20 @@ class CadEditSession {
           moved: moved,
         ),
       );
+    if (swap.keys.any((e) => e is CadViewport)) {
+      followed.addAll(
+        _counted(
+          followParts(
+            drawing,
+            list,
+            parts: _partsNow,
+            replace: {...swap, ...followed},
+            skip: (e) => swap.containsKey(e) || gone.contains(e),
+            follow: followPoint,
+          ),
+        ),
+      );
+    }
     if (followed.isNotEmpty) {
       replace = swap
         ..updateAll((_, e) => followed[e] ?? e)
@@ -352,6 +415,8 @@ class CadEditSession {
     );
     if (own == null) return;
     replace.forEach(recordReplacement);
+    // New definitions come and go with the entities using them.
+    final newBlocks = [...blocks, ...define.blocks];
     final plans = [
       own,
       ..._viewPlans(list, replace, remove, add, behind),
@@ -371,6 +436,8 @@ class CadEditSession {
         add: added,
         moved: moved,
         elsewhere: elsewhere,
+        blocks: newBlocks,
+        plan: own,
       ),
     ];
     for (final swaps in elsewhere.values) {
@@ -378,8 +445,6 @@ class CadEditSession {
     }
     final out = [for (final (_, e) in own.removed) e];
     final into = [for (final (_, e) in own.inserted) e];
-    // New definitions come and go with the entities using them.
-    final newBlocks = [...blocks, ...define.blocks];
     final (addDefinitions, removeDefinitions) = _definitions(newBlocks, define);
 
     // Other entities may already use a name that had no definition, except
@@ -439,6 +504,8 @@ class CadEditSession {
       swaps.forEach(recordReplacement);
     }
     lastFollowed = const {};
+    lastLost = 0;
+    plans.addAll(_sheetPlans(null, elsewhere: replace, blocks: blocks));
     final old = {for (final b in blocks) b.name: drawing.blocks[b.name]};
     _push(
       _Step(
@@ -563,31 +630,66 @@ class CadEditSession {
         : (list: list, removed: removed, inserted: inserted);
   }
 
-  /// What an edit of the model does to the dimensions on sheets that are
-  /// attached to it through a viewport.
+  /// What an edit does to the dimensions on sheets that measure the model
+  /// through a viewport. [list] is what it edits, null when that is only
+  /// [elsewhere] and [blocks]; its [plan] says what becomes of it.
   Iterable<_Plan> _sheetPlans(
-    List<CadEntity> list, {
-    required Map<CadEntity, CadEntity> replace,
-    required Set<CadEntity> remove,
-    required List<CadEntity> add,
+    List<CadEntity>? list, {
+    Map<CadEntity, CadEntity> replace = const {},
+    Set<CadEntity> remove = const {},
+    List<CadEntity> add = const [],
     CadMatrix? moved,
     Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
+    List<CadBlock> blocks = const [],
+    _Plan? plan,
   }) sync* {
-    if (!identical(list, drawing.modelSpace)) return;
+    if (drawing.layouts.isEmpty) return;
+    final inModel = identical(list, drawing.modelSpace);
+    final edit = CadModelEdit(
+      replace: inModel ? replace : elsewhere[drawing.modelSpace] ?? const {},
+      remove: inModel ? remove : const {},
+      add: inModel ? add : const [],
+      blocks: {
+        ..._blocksAfter(list, plan, elsewhere),
+        for (final b in blocks) b.name.toUpperCase(): b,
+      },
+    );
+    if (edit.isEmpty) return;
     for (final l in drawing.layouts) {
       final sheet = drawing.block(l.block)?.entities;
-      if (sheet == null || !sheet.any(_seesModel)) continue;
-      final followed = followObjects(
-        sheet,
-        replace: replace,
-        remove: remove,
-        add: add,
-        moved: moved,
-      );
+      if (sheet == null || !sheet.any((e) => e is CadViewport)) continue;
       // The edit has its own for these.
-      if (elsewhere[sheet] case final own?) {
-        followed.removeWhere((e, _) => own.containsKey(e));
-      }
+      final own = {
+        ...?elsewhere[sheet],
+        if (identical(list, sheet)) ...replace,
+      };
+      final followed = Map<CadEntity, CadEntity>.identity()
+        ..addAll(
+          sheet.any(_seesModel)
+              ? followObjects(
+                  sheet,
+                  replace: edit.replace,
+                  remove: edit.remove,
+                  add: edit.add,
+                  moved: moved,
+                )
+              : const {},
+        );
+      followed
+        ..addAll(
+          _counted(
+            followParts(
+              drawing,
+              sheet,
+              parts: _partsNow,
+              edit: edit,
+              replace: followed,
+              skip: own.containsKey,
+              follow: followPoint,
+            ),
+          ),
+        )
+        ..removeWhere((e, _) => own.containsKey(e));
       followed.forEach(recordReplacement);
       final plan = _plan(
         sheet,
@@ -597,6 +699,39 @@ class CadEditSession {
       );
       if (plan != null) yield plan;
     }
+  }
+
+  /// The blocks whose entities an edit changes, as they will be.
+  Map<String, CadBlock> _blocksAfter(
+    List<CadEntity>? list,
+    _Plan? plan,
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere,
+  ) {
+    final sheets = {for (final l in drawing.layouts) l.block.toUpperCase()};
+    final out = <String, CadBlock>{};
+    for (final b in drawing.blocks.values) {
+      final key = b.name.toUpperCase();
+      if (sheets.contains(key)) continue;
+      final own = plan != null && identical(b.entities, list);
+      final swaps = own ? null : elsewhere[b.entities];
+      if (!own && (swaps == null || swaps.isEmpty)) continue;
+      final after = [...b.entities];
+      if (own) {
+        _apply(after, plan.removed, plan.inserted);
+      } else {
+        for (final (i, e) in after.indexed) {
+          after[i] = swaps![e] ?? e;
+        }
+      }
+      out[key] = CadBlock(
+        b.name,
+        basePoint: b.basePoint,
+        entities: after,
+        readSurfaces: b.readSurfaces,
+        source: b.source,
+      );
+    }
+    return out;
   }
 
   static bool _seesModel(CadEntity e) =>

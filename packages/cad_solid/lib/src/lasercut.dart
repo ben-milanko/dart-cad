@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 
 import 'flat_pattern.dart';
+import 'foreign_solid.dart';
 import 'mesh.dart';
 import 'part_source.dart';
 import 'profile.dart';
@@ -386,7 +387,7 @@ String lasercutFileName(String drawing, double thickness, String material) {
 /// Whether [b] draws one part.
 bool _isPart(CadBlock b) => switch (PartSource.decode(b.source)?.kind) {
   PartSource.sheetMetalKind || PartSource.solidsKind => true,
-  _ => b.hasSurfaces && !_isFlat(b.surfaces),
+  _ => isForeignSolid(b) && !_isFlat(surfacesOf(b)),
 };
 
 /// The flat pattern of the part [b] draws, and its design if it has one.
@@ -399,7 +400,7 @@ bool _isPart(CadBlock b) => switch (PartSource.decode(b.source)?.kind) {
     final mesh = source?.mesh();
     final units = source?.units ?? d.units;
     final part = recognizeSheetMetal(
-      mesh == null ? b.surfaces : _facesOf(mesh),
+      mesh == null ? surfacesOf(b) : _facesOf(mesh),
       tolerance: 0.01 * unitsPerMm(units),
     ).part;
     return part == null ? null : (part.flatPattern(), source);

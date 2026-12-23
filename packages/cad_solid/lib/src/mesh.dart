@@ -187,6 +187,12 @@ class TriMesh {
     return (lo, hi);
   }
 
+  /// From corner to corner of the box around it.
+  late final double size = () {
+    final (lo, hi) = bounds;
+    return (hi - lo).length;
+  }();
+
   /// Every edge, as a pair of [points] indexes with the lower first, with
   /// the triangles on it.
   late final Map<(int, int), List<int>> edgeTriangles = () {

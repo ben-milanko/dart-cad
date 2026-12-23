@@ -309,6 +309,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
       'VIEWBASE' => ModelViewCommand.base(c),
       'VIEWPROJ' => ModelViewCommand.beside(c),
+      'VIEWSECTION' => SectionViewCommand(c),
       'FSHOT' || 'FLATSHOT' => ModelViewCommand.flat(c),
       'SCANALIGN' => ScanAlignCommand(c),
       'SCANSLICE' => ScanSliceCommand(c),
@@ -417,6 +418,7 @@ const commandHelp = <(String, String, String)>[
   ('PURGE', 'PU', 'Remove blocks, layers and styles that nothing uses'),
   ('VIEWBASE', '', 'Draw 3D parts from one side, then the sides next to it'),
   ('VIEWPROJ', '', 'Draw the sides next to a 2D view'),
+  ('VIEWSECTION', '', 'Cut the parts along a line on a 2D view'),
   ('FLATSHOT', 'FSHOT', 'Draw 3D parts as seen now, as plain lines'),
   ('EXTRUDE', 'EXT', 'Make a solid by raising an outline'),
   ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
@@ -4636,7 +4638,7 @@ class GripCommand extends CadCommand {
 
   CadEntity _moved(Offset p) {
     final to = _at + (p - _base);
-    return moveGrip(entity, grip, to.dx, to.dy);
+    return c.withGripAt(entity, grip, to);
   }
 
   void _apply(CadEntity e) {
@@ -4677,7 +4679,7 @@ class GripCommand extends CadCommand {
     final d = _at - center;
     if (v <= 0 || d.distance == 0) return false;
     final to = center + d / d.distance * v;
-    _apply(moveGrip(entity, grip, to.dx, to.dy));
+    _apply(c.withGripAt(entity, grip, to));
     return true;
   }
 

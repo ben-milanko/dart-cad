@@ -1,6 +1,6 @@
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
-import 'package:cad_solid/cad_solid.dart' show PartSource;
+import 'package:cad_solid/cad_solid.dart' show PartSource, isForeignSolid;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -160,7 +160,7 @@ class DrawingMenu {
           icon: const Icon(Icons.view_in_ar, size: 16),
         )
       // Another program's solid may be sheet metal too.
-      else if (part != null || (block?.hasSurfaces ?? false))
+      else if (part != null || block != null && isForeignSolid(block))
         _item(
           _l.editPart,
           () => c.runCommand('SHEETMETAL'),

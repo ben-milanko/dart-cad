@@ -30,7 +30,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 dan V8, PDF';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 dan V8, STEP, PDF';
 
   @override
   String get recentFiles => 'Terbaru';
@@ -152,7 +152,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Bukan file DWG, DXF, DGN, atau PDF';
+  String get notADrawing => 'Bukan file DWG, DXF, DGN, STEP, atau PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -166,7 +166,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Letakkan file DWG, DXF, DGN, atau PDF untuk membukanya';
+      'Letakkan file DWG, DXF, DGN, STEP, atau PDF untuk membukanya';
 
   @override
   String get info => 'Info';
@@ -2459,4 +2459,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Bekerja di dalamnya';
+
+  @override
+  String get solidSlant => 'Kemiringan';
+
+  @override
+  String get solidSlantDirection => 'Arah kemiringan';
+
+  @override
+  String get solidSmooth => 'Sisi halus';
+
+  @override
+  String get solidSquareStart => 'Tegak lurus di bawah';
+
+  @override
+  String get solidSquareEnd => 'Tegak lurus di atas';
+
+  @override
+  String get stepAdd => 'Tambahkan file STEP';
+
+  @override
+  String get stepFileType => 'File STEP';
 }
