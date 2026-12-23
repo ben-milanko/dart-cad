@@ -733,5 +733,11 @@
   "linksReloaded": "Dimuat ulang: {names}",
   "linksNotFound": "File referensi tidak dimuat: {names}",
   "linksShow": "Tampilkan",
-  "linkSelf": "Gambar tidak dapat menampilkan dirinya sendiri."
+  "linkSelf": "Gambar tidak dapat menampilkan dirinya sendiri.",
+  "chamferBy": "Ukuran menurut",
+  "chamferEqual": "Jarak sama",
+  "chamferTwo": "Dua jarak",
+  "chamferAngle": "Jarak dan sudut",
+  "chamferSwap": "Tukar sisi",
+  "chamferSecond": "Jarak kedua"
 }

@@ -2617,4 +2617,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get linkSelf => 'ड्रॉइंग स्वयं को नहीं दिखा सकती।';
+
+  @override
+  String get chamferBy => 'आकार का आधार';
+
+  @override
+  String get chamferEqual => 'बराबर दूरियाँ';
+
+  @override
+  String get chamferTwo => 'दो दूरियाँ';
+
+  @override
+  String get chamferAngle => 'दूरी और कोण';
+
+  @override
+  String get chamferSwap => 'पक्ष बदलें';
+
+  @override
+  String get chamferSecond => 'दूसरी दूरी';
 }

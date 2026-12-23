@@ -733,5 +733,11 @@
   "linksReloaded": "Recargado: {names}",
   "linksNotFound": "Archivos referenciados no cargados: {names}",
   "linksShow": "Mostrar",
-  "linkSelf": "Un dibujo no puede mostrarse a sí mismo."
+  "linkSelf": "Un dibujo no puede mostrarse a sí mismo.",
+  "chamferBy": "Tamaño por",
+  "chamferEqual": "Distancias iguales",
+  "chamferTwo": "Dos distancias",
+  "chamferAngle": "Distancia y ángulo",
+  "chamferSwap": "Intercambiar lados",
+  "chamferSecond": "Segunda distancia"
 }

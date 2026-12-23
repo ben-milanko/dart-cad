@@ -2578,4 +2578,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get linkSelf => 'แบบวาดไม่สามารถแสดงตัวเองได้';
+
+  @override
+  String get chamferBy => 'กำหนดขนาดโดย';
+
+  @override
+  String get chamferEqual => 'ระยะเท่ากัน';
+
+  @override
+  String get chamferTwo => 'สองระยะ';
+
+  @override
+  String get chamferAngle => 'ระยะและมุม';
+
+  @override
+  String get chamferSwap => 'สลับด้าน';
+
+  @override
+  String get chamferSecond => 'ระยะที่สอง';
 }
