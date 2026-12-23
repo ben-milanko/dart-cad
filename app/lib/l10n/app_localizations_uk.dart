@@ -2339,6 +2339,54 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ribbonRotateAxis => 'Поворот навколо прямої';
 
   @override
+  String get namedSizes => 'Іменовані розміри';
+
+  @override
+  String get namedSizesHint =>
+      'Розмір може бути числом, ім’ям або формулою, наприклад width / 2 - 1.5. Змініть його тут, і все, що його використовує, зміниться слідом.';
+
+  @override
+  String get namedSizesFormula => 'Розмір або формула';
+
+  @override
+  String get namedSizesValue => 'Значення';
+
+  @override
+  String get sheetBendRule => 'Розгортати за';
+
+  @override
+  String get sheetOtherBends => 'Інші згини';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Редагувати таблицю згинів ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Згинів, яких немає в таблиці: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Виміряні згини для кожної товщини, внутрішнього радіуса й кута. Проміжні радіуси та кути обчислюються.';
+
+  @override
+  String get importCsv => 'Імпортувати CSV…';
+
+  @override
+  String get exportCsv => 'Експортувати CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Рядок $line не є згином.';
+  }
+
+  @override
   String get history3d => 'Деталі та історія';
 
   @override

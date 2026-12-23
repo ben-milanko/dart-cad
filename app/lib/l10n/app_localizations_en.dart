@@ -2303,6 +2303,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ribbonRotateAxis => 'Rotate about line';
 
   @override
+  String get namedSizes => 'Named sizes';
+
+  @override
+  String get namedSizesHint =>
+      'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.';
+
+  @override
+  String get namedSizesFormula => 'Size or formula';
+
+  @override
+  String get namedSizesValue => 'Value';
+
+  @override
+  String get sheetBendRule => 'Unfold by';
+
+  @override
+  String get sheetOtherBends => 'Other bends';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit bend table ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Bends not in the table: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String get exportCsv => 'Export CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Line $line is not a bend.';
+  }
+
+  @override
   String get history3d => 'Parts and history';
 
   @override
@@ -4619,6 +4667,54 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get ribbonRotateAxis => 'Rotate about line';
 
   @override
+  String get namedSizes => 'Named sizes';
+
+  @override
+  String get namedSizesHint =>
+      'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.';
+
+  @override
+  String get namedSizesFormula => 'Size or formula';
+
+  @override
+  String get namedSizesValue => 'Value';
+
+  @override
+  String get sheetBendRule => 'Unfold by';
+
+  @override
+  String get sheetOtherBends => 'Other bends';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit bend table ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Bends not in the table: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String get exportCsv => 'Export CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Line $line is not a bend.';
+  }
+
+  @override
   String get history3d => 'Parts and history';
 
   @override
@@ -6933,6 +7029,54 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonRotateAxis => 'Rotate about line';
+
+  @override
+  String get namedSizes => 'Named sizes';
+
+  @override
+  String get namedSizesHint =>
+      'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.';
+
+  @override
+  String get namedSizesFormula => 'Size or formula';
+
+  @override
+  String get namedSizesValue => 'Value';
+
+  @override
+  String get sheetBendRule => 'Unfold by';
+
+  @override
+  String get sheetOtherBends => 'Other bends';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit bend table ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Bends not in the table: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String get exportCsv => 'Export CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Line $line is not a bend.';
+  }
 
   @override
   String get history3d => 'Parts and history';

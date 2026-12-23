@@ -2314,6 +2314,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ribbonRotateAxis => 'Ruota attorno a una retta';
 
   @override
+  String get namedSizes => 'Misure con nome';
+
+  @override
+  String get namedSizesHint =>
+      'Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.';
+
+  @override
+  String get namedSizesFormula => 'Misura o formula';
+
+  @override
+  String get namedSizesValue => 'Valore';
+
+  @override
+  String get sheetBendRule => 'Sviluppa secondo';
+
+  @override
+  String get sheetOtherBends => 'Altre pieghe';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Modifica tabella pieghe ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Pieghe non presenti nella tabella: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Pieghe misurate per ogni spessore, raggio interno e angolo. I raggi e gli angoli intermedi vengono calcolati.';
+
+  @override
+  String get importCsv => 'Importa CSV…';
+
+  @override
+  String get exportCsv => 'Esporta CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'La prima riga deve indicare le colonne: Thickness, Radius, Angle e K-factor, Allowance o Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'La riga $line non è una piega.';
+  }
+
+  @override
   String get history3d => 'Parti e cronologia';
 
   @override

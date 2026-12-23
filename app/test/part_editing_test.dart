@@ -142,7 +142,7 @@ void main() {
       await settle(t);
     }
 
-    await toggle('PART1');
+    // It was opened to work on.
     await t.tapAt(t.getCenter(row('Flange 1')), buttons: kSecondaryButton);
     await settle(t);
     await t.tap(find.text('Edit part'));
@@ -178,6 +178,22 @@ void main() {
     await settle(t);
     expect(_inDrawing(c).flanges.single.length, 20);
 
+    // Formulas do as well.
+    final length = find.descendant(
+      of: find.ancestor(of: row('Length'), matching: find.byType(Row)).first,
+      matching: find.byType(TextField),
+    );
+    await t.enterText(length, 'wall = 60 / 2');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 30);
+    expect(model.step.formulas['length'], contains('wall'));
+    await t.enterText(length, '22');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 22);
+    expect(model.step.formulas, isEmpty);
+
     // A step that a tool adds is chosen there too.
     c.runCommand('SMHOLE');
     await settle(t);
@@ -188,6 +204,35 @@ void main() {
     await t.tap(row('PART2'));
     await settle(t);
     expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('names go into the drawing with the part', (t) async {
+    final c = await _open(t);
+    final m = _editing(t).model!;
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    await _enter(t, 'Length', 'wall = 60 / 2');
+    expect(_inDrawing(c).flanges.single.length, 30);
+    PartSource source() => partIn(c.drawing, [c.entities.first])!;
+    expect(source().sheetHistory!.parameters.names, ['wall']);
+
+    await t.tap(find.text('Named sizes'));
+    await settle(t);
+    await t.enterText(find.byKey(const ValueKey('formula wall')), '35');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    await t.tap(find.text('Close'));
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 35);
+
+    // The drawing's undo takes the name's size back too.
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 30);
+    expect(m.parameters.valueOf('wall'), 30);
+    c.undo();
+    await settle(t);
+    expect(m.parameters.isEmpty, isTrue);
+    expect(source().sheetHistory!.parameters.isEmpty, isTrue);
   });
 
   testWidgets('tools go on the edge that is clicked', (t) async {

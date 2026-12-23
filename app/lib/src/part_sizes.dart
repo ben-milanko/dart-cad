@@ -4,12 +4,17 @@ import 'package:cad_solid/cad_solid.dart';
 
 import '../l10n/app_localizations.dart';
 import 'sheet_metal_model.dart';
-
-const _degree = math.pi / 180;
+import 'sketch_model.dart';
 
 /// A size of a step of a part, to show and to change.
 class PartSize<M> {
-  const PartSize(this.label, this.value, this.set);
+  const PartSize(
+    this.label,
+    this.value,
+    this.set, {
+    this.formula,
+    this.setFormula,
+  });
 
   final String label;
 
@@ -18,325 +23,131 @@ class PartSize<M> {
 
   /// Gives it another value in a model of the part.
   final void Function(M, double) set;
+
+  /// What it is calculated from, and what has a model calculate it from what
+  /// was typed.
+  final String? formula;
+  final void Function(M, String)? setFormula;
 }
 
-typedef _ShapeSize = ({
-  String label,
-  double value,
-  SheetShape Function(SheetShape, double) set,
-});
-
 /// The sizes of the steps [run] of [m]: one step, or a group, of which those
-/// that are the same in all of it.
+/// that are the same in all of it. Those of a cut are its solid's.
 List<PartSize<SheetMetalModel>> sheetSizes(
   AppLocalizations l,
   SheetMetalModel m,
   List<SheetStep> run,
 ) {
   final first = run.first;
-  if (first.shape case BaseShape(:final part)) {
-    return [
-      PartSize(
-        l.sheetThickness,
-        part.thickness,
-        (m, v) => m.change((p) => p.copyWith(thickness: v)),
-      ),
-      PartSize(
-        l.sheetBendRadius,
-        part.radius,
-        (m, v) => m.change((p) => p.copyWith(radius: v)),
-      ),
-      if (part.rule case KFactorRule(:final k))
-        PartSize(
-          l.sheetKFactor,
-          k,
-          (m, v) => m.change((p) => p.copyWith(rule: KFactorRule(v))),
-        ),
-      if (part.profile case final p?)
-        PartSize(
-          l.sheetWidth,
-          p.width,
-          (m, v) => m.change((p) => p.withProfile(width: v)),
-        ),
-    ];
+  final part = m.part;
+  final all = [for (final s in run) sizesOf(s.shape)];
+  double? value(Map<String, ShapeSize> sizes, String name) {
+    final size = sizes[name];
+    return size == null
+        ? null
+        : size.value ?? (name == 'radius' ? part.radius : null);
   }
-  final all = [for (final s in run) _shapeSizes(l, m.part, s.shape)];
-  bool same(_ShapeSize a) => all.every(
-    (sizes) => sizes.any(
-      (b) =>
-          a.label == b.label &&
-          (a.value - b.value).abs() <= 1e-6 * (1 + a.value.abs()),
-    ),
-  );
+
   return [
-    for (final s in all.first)
-      if (same(s))
-        PartSize(s.label, s.value, (m, v) {
-          m.step = m.history.step(first.id);
-          if (run.length == 1) {
-            m.reshape((shape) => s.set(shape, v));
-          } else {
-            m.updateGroup((shape) => s.set(shape, v));
-          }
-        }),
+    for (final (name, label) in _names(l, first.shape, part))
+      if (value(all.first, name) case final v?)
+        if (all.every((sizes) {
+          final other = value(sizes, name);
+          return other != null && (v - other).abs() <= 1e-6 * (1 + v.abs());
+        }))
+          PartSize(
+            label,
+            v,
+            (m, v) {
+              _select(m, run);
+              SheetShape set(SheetShape s) => sizesOf(s)[name]!.apply(v);
+              run.length > 1 ? m.updateGroup(set) : m.reshape(set);
+            },
+            formula: run.every((s) => s.formulas[name] == first.formulas[name])
+                ? first.formulas[name]
+                : null,
+            setFormula: (m, typed) {
+              _select(m, run);
+              m.setFormula(name, typed);
+            },
+          ),
   ];
 }
 
-List<_ShapeSize> _shapeSizes(
+void _select(SheetMetalModel m, List<SheetStep> run) {
+  final step = m.history.step(run.first.id);
+  run.length > 1 ? m.selectGroup(step) : m.step = step;
+}
+
+/// The sizes to show of [shape], by their names in [sizesOf], and what to
+/// call them.
+List<(String, String)> _names(
   AppLocalizations l,
-  SheetMetalPart part,
   SheetShape shape,
-) => switch (shape) {
-  FlangeShape(:final flange) => _flange(l, part, flange),
-  HoleShape(:final outline) => _outline(
-    l,
-    outline,
-    (_, loop) => HoleShape(loop),
-  ),
-  FoldShape(:final fold) => [
-    for (final (label, value, set) in [
-      (
-        l.sheetFromEdge,
-        fold.distance,
-        (SheetFold f, double v) => f.copyWith(distance: v),
-      ),
-      (
-        l.propRotation,
-        fold.rotation / _degree,
-        (SheetFold f, double v) => f.copyWith(rotation: v * _degree),
-      ),
-      (
-        l.propAngle,
-        fold.angle / _degree,
-        (SheetFold f, double v) => f.copyWith(angle: v * _degree),
-      ),
-      (
-        l.sheetBendRadius,
-        fold.radius ?? part.radius,
-        (SheetFold f, double v) => f.copyWith(radius: v),
-      ),
-    ])
-      (
-        label: label,
-        value: value,
-        set: (s, v) => FoldShape(set((s as FoldShape).fold, v)),
-      ),
-  ],
-  FormShape(:final SheetStamp form) => [
-    ..._outline(
-      l,
-      form.outline,
-      (s, loop) => FormShape(
-        ((s as FormShape).form as SheetStamp).copyWith(outline: loop),
-      ),
-    ),
-    ..._press<SheetStamp>(l, part, form, [
-      (l.sheetDepth, form.depth, (f, v) => f.copyWith(depth: v)),
-      (
-        l.propAngle,
-        form.angle / _degree,
-        (f, v) => f.copyWith(angle: v * _degree),
-      ),
-      (
-        l.sheetBendRadius,
-        form.radius ?? part.radius,
-        (f, v) => f.copyWith(radius: v),
-      ),
-      if (!HoleSize.of(form.outline).round)
-        (
-          l.sheetCornerRadius,
-          form.cornerRadius,
-          (f, v) => f.copyWith(cornerRadius: v),
-        ),
-    ]),
-  ],
-  FormShape(:final SheetLouvre form) => _press<SheetLouvre>(l, part, form, [
-    ('X', form.x, (f, v) => f.copyWith(x: v)),
-    ('Y', form.y, (f, v) => f.copyWith(y: v)),
-    (
-      l.propRotation,
-      form.rotation / _degree,
-      (f, v) => f.copyWith(rotation: v * _degree),
-    ),
-    (l.propLength, form.length, (f, v) => f.copyWith(length: v)),
-    (l.sheetWidth, form.width, (f, v) => f.copyWith(width: v)),
-    (l.sheetDepth, form.depth, (f, v) => f.copyWith(depth: v)),
-    (
-      l.propAngle,
-      form.angle / _degree,
-      (f, v) => f.copyWith(angle: v * _degree),
-    ),
-    (
-      l.sheetBendRadius,
-      form.radius ?? part.radius,
-      (f, v) => f.copyWith(radius: v),
-    ),
-    (
-      l.sheetCornerRadius,
-      form.cornerRadius,
-      (f, v) => f.copyWith(cornerRadius: v),
-    ),
-  ]),
-  FormShape(:final SheetBead form) => _press<SheetBead>(l, part, form, [
-    if (form.straight case final s?) ...[
-      ('X', s.x, (f, v) => f.place(x: v)),
-      ('Y', s.y, (f, v) => f.place(y: v)),
-      (
-        l.propRotation,
-        s.rotation / _degree,
-        (f, v) => f.place(rotation: v * _degree),
-      ),
-      (l.propLength, s.length, (f, v) => f.place(length: v)),
-    ],
-    (l.sheetWidth, form.width, (f, v) => f.place(width: v)),
-    (l.sheetDepth, form.depth, (f, v) => f.copyWith(depth: v)),
-    if (form.section == BeadSection.flat)
-      (
-        l.propAngle,
-        form.angle / _degree,
-        (f, v) => f.copyWith(angle: v * _degree),
-      ),
-    (
-      l.sheetBendRadius,
-      form.radius ?? part.radius,
-      (f, v) => f.copyWith(radius: v),
-    ),
-    if (form.path.length > 2)
-      (
-        l.sheetCornerRadius,
-        form.cornerRadius,
-        (f, v) => f.copyWith(cornerRadius: v),
-      ),
-  ]),
-  StiffenerShape(:final stiffener) => [
-    for (final (label, value, set) in [
-      (
-        l.sheetAlongBend,
-        stiffener.position,
-        (SheetStiffener s, double v) => s.copyWith(position: v),
-      ),
-      (
-        l.sheetWidth,
-        stiffener.width,
-        (SheetStiffener s, double v) => s.copyWith(width: v),
-      ),
-      (
-        l.sheetStiffenerLength,
-        stiffener.length,
-        (SheetStiffener s, double v) => s.copyWith(length: v),
-      ),
-    ])
-      (
-        label: label,
-        value: value,
-        set: (s, v) => StiffenerShape(set((s as StiffenerShape).stiffener, v)),
-      ),
-  ],
-  // Its solid has more than one kind of size: see [HistoryTree].
-  CutShape() || BaseShape() || UnfoldShape() || OtherShape() => const [],
-};
-
-List<_ShapeSize> _press<F extends SheetForm>(
-  AppLocalizations l,
   SheetMetalPart part,
-  F form,
-  List<(String, double, SheetForm Function(F, double))> sizes,
-) => [
-  for (final (label, value, set) in sizes)
-    (
-      label: label,
-      value: value,
-      set: (s, v) => FormShape(set((s as FormShape).form as F, v)),
-    ),
-];
-
-/// Where a hole or a stamp is and how large.
-List<_ShapeSize> _outline(
-  AppLocalizations l,
-  Loop outline,
-  SheetShape Function(SheetShape, Loop) into,
 ) {
-  final size = HoleSize.of(outline);
-  _ShapeSize one(
-    String label,
-    double value,
-    Loop Function(HoleSize, Loop, double) set,
-  ) => (
-    label: label,
-    value: value,
-    set: (s, v) {
-      final own = switch (s) {
-        HoleShape(:final outline) => outline,
-        FormShape(form: SheetStamp(:final outline)) => outline,
-        _ => outline,
-      };
-      return into(s, set(HoleSize.of(own), own, v));
-    },
-  );
-  return [
-    one('X', size.x, (h, o, v) => h.apply(o, x: v)),
-    one('Y', size.y, (h, o, v) => h.apply(o, y: v)),
-    if (size.round)
-      one(l.propDiameter, size.width, (h, o, v) => h.apply(o, width: v))
-    else if (size.resizable) ...[
-      one(l.sheetWidth, size.width, (h, o, v) => h.apply(o, width: v)),
-      one(l.propHeight, size.height, (h, o, v) => h.apply(o, height: v)),
+  // Where a hole or a stamp is and how large.
+  List<(String, String)> outline(Loop loop) => [
+    ('x', 'X'),
+    ('y', 'Y'),
+    ('width', HoleSize.of(loop).round ? l.propDiameter : l.sheetWidth),
+    ('height', l.propHeight),
+  ];
+  return switch (shape) {
+    BaseShape() => [
+      ('thickness', l.sheetThickness),
+      ('radius', l.sheetBendRadius),
+      ('kFactor', l.sheetKFactor),
+      ('width', l.sheetWidth),
     ],
-  ];
-}
-
-/// What a flange has. Its insets and so on only when it has any: they are
-/// given on its own panel.
-List<_ShapeSize> _flange(
-  AppLocalizations l,
-  SheetMetalPart part,
-  SheetFlange f,
-) {
-  // Its profile says the rest.
-  final line = f.line;
-  return [
-    for (final (label, value, set) in [
-      if (f.jog case final jog?)
-        (l.propHeight, jog, (SheetFlange f, double v) => f.copyWith(jog: v)),
-      if (line == null) ...[
-        (l.propLength, f.length, (SheetFlange f, double v) => f.withLength(v)),
-        (
-          l.propAngle,
-          f.angle / _degree,
-          (SheetFlange f, double v) => f.copyWith(angle: v * _degree),
-        ),
-      ],
-      if (line == null || part.profile?.rounds(line) != true)
-        (
-          l.propRadius,
-          f.radius ?? part.radius,
-          (SheetFlange f, double v) => f.copyWith(radius: v),
-        ),
-      if (f.startInset != 0)
-        (
-          l.sheetStartInset,
-          f.startInset,
-          (SheetFlange f, double v) => f.copyWith(startInset: v),
-        ),
-      if (f.endInset != 0)
-        (
-          l.sheetEndInset,
-          f.endInset,
-          (SheetFlange f, double v) => f.copyWith(endInset: v),
-        ),
-      if (f.cornerRadius != 0)
-        (
-          l.sheetCornerRadius,
-          f.cornerRadius,
-          (SheetFlange f, double v) => f.copyWith(cornerRadius: v),
-        ),
-    ])
-      (
-        label: label,
-        value: value,
-        set: (s, v) => FlangeShape(set((s as FlangeShape).flange, v)),
-      ),
-  ];
+    // Its insets and so on only when it has any: they are given on its own
+    // panel.
+    FlangeShape(:final flange) => [
+      ('jog', l.propHeight),
+      ('length', l.propLength),
+      ('angle', l.propAngle),
+      // Its profile says the rest.
+      if (flange.line == null || part.profile?.rounds(flange.line!) != true)
+        ('radius', l.propRadius),
+      if (flange.startInset != 0) ('startInset', l.sheetStartInset),
+      if (flange.endInset != 0) ('endInset', l.sheetEndInset),
+      if (flange.cornerRadius != 0) ('cornerRadius', l.sheetCornerRadius),
+    ],
+    HoleShape(outline: final loop) => outline(loop),
+    FoldShape() => [
+      ('distance', l.sheetFromEdge),
+      ('rotation', l.propRotation),
+      ('angle', l.propAngle),
+      ('radius', l.sheetBendRadius),
+    ],
+    FormShape(:final form) => [
+      ...switch (form) {
+        SheetStamp(outline: final loop) => outline(loop),
+        SheetLouvre() || SheetBead() => [
+          ('x', 'X'),
+          ('y', 'Y'),
+          ('rotation', l.propRotation),
+          ('length', l.propLength),
+          ('width', l.sheetWidth),
+        ],
+      },
+      ('depth', l.sheetDepth),
+      if (form is! SheetBead || form.section == BeadSection.flat)
+        ('angle', l.propAngle),
+      ('radius', l.sheetBendRadius),
+      if (switch (form) {
+        SheetStamp(outline: final loop) => !HoleSize.of(loop).round,
+        SheetLouvre() => true,
+        SheetBead(:final path) => path.length > 2,
+      })
+        ('cornerRadius', l.sheetCornerRadius),
+    ],
+    StiffenerShape() => [
+      ('position', l.sheetAlongBend),
+      ('width', l.sheetWidth),
+      ('length', l.sheetStiffenerLength),
+    ],
+    CutShape() || UnfoldShape() || OtherShape() => const [],
+  };
 }
 
 /// The dimensions of the sketch that shapes the piece [step] makes, or null
@@ -352,44 +163,69 @@ List<PartSize<SheetMetalModel>>? sketchSizes(
     _ => null,
   };
   if (sketch == null) return null;
-  return _dimensions(l, sketch, (m, id, v) {
+  return _dimensions(l, sketch, (m, change) {
     m.step = m.history.step(step.id);
-    m.applySketch(m.sketch.setValue(id, v));
+    final (drawn, names) = change(m.parameters);
+    m.applySketch(drawn, parameters: names);
   });
 }
+
+/// The dimensions of the sketch of [solid], or null when it has none.
+/// [apply] gives a model another version of it, with the named sizes there
+/// are then.
+List<PartSize<M>>? solidSketchSizes<M>(
+  AppLocalizations l,
+  SolidFeature solid, {
+  required Parameters Function(M) names,
+  required void Function(M, Sketch, Parameters?) apply,
+}) => switch (solid.sketch) {
+  null => null,
+  final sketch => _dimensions(l, sketch, (m, change) {
+    final (drawn, next) = change(names(m));
+    apply(m, drawn, next);
+  }),
+};
+
+/// Another version of a sketch, and the named sizes when those change too.
+typedef _SketchChange = (Sketch, Parameters?) Function(Parameters names);
 
 List<PartSize<M>> _dimensions<M>(
   AppLocalizations l,
   Sketch sketch,
-  void Function(M, int id, double v) set,
-) => [
-  for (final c in sketch.constraints)
-    if (c.rule.isDimension && c.value != null)
-      PartSize(
-        switch (c.rule) {
-          SketchRule.distanceX => 'X',
-          SketchRule.distanceY => 'Y',
-          SketchRule.radius => l.propRadius,
-          SketchRule.diameter => l.propDiameter,
-          SketchRule.angle => l.propAngle,
-          _ => l.propLength,
-        },
-        c.rule == SketchRule.angle ? c.value! / _degree : c.value!,
-        (m, v) => set(m, c.id, c.rule == SketchRule.angle ? v * _degree : v),
-      ),
-];
-
-/// The dimensions of the sketch of [solid], or null when it has none.
-/// [change] gives a model another version of it.
-List<PartSize<M>>? solidSketchSizes<M>(
-  AppLocalizations l,
-  SolidFeature solid,
-  void Function(M, Sketch) change,
-) => switch (solid.sketch) {
-  null => null,
-  final sketch => _dimensions(
-    l,
-    sketch,
-    (m, id, v) => change(m, sketch.setValue(id, v)),
-  ),
-};
+  void Function(M, _SketchChange) change,
+) {
+  const degree = math.pi / 180;
+  return [
+    for (final c in sketch.constraints)
+      if (c.rule.isDimension && c.value != null)
+        PartSize(
+          switch (c.rule) {
+            SketchRule.distanceX => 'X',
+            SketchRule.distanceY => 'Y',
+            SketchRule.radius => l.propRadius,
+            SketchRule.diameter => l.propDiameter,
+            SketchRule.angle => l.propAngle,
+            _ => l.propLength,
+          },
+          c.rule == SketchRule.angle ? c.value! / degree : c.value!,
+          (m, v) => change(
+            m,
+            (_) => (
+              sketch.setValue(
+                c.id,
+                c.rule == SketchRule.angle ? v * degree : v,
+              ),
+              null,
+            ),
+          ),
+          formula: c.formula,
+          setFormula: (m, typed) => change(m, (names) {
+            final s = SketchModel(sketch, parameters: names);
+            if (!s.setFormula(c.id, typed)) {
+              throw SketchException(s.error ?? l.sketchConflict);
+            }
+            return (s.sketch, s.parameters);
+          }),
+        ),
+  ];
+}

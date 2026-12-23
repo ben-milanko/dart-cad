@@ -214,6 +214,8 @@ class _Node {
     this.last = false,
     this.value,
     this.set,
+    this.formula,
+    this.calculate,
     this.children,
   });
 
@@ -240,6 +242,10 @@ class _Node {
   /// A size to change.
   final double? value;
   final ValueChanged<double>? set;
+
+  /// What the size is calculated from, and what takes another formula.
+  final String? formula;
+  final ValueChanged<String>? calculate;
 
   /// Null when it can't have any.
   final List<_Node> Function()? children;
@@ -447,11 +453,19 @@ class _HistoryTreeState extends State<HistoryTree> {
         : null;
   }
 
+  /// The row of the part that was last opened for that.
+  String? _opened;
+
   /// Follows the step chosen there.
   void _editingChanged() {
     if (_choosing || !mounted) return;
     _state.read(c);
     final part = _all().where((p) => _edited(p) != null).firstOrNull;
+    if (part?.key != _opened) {
+      _opened = part?.key;
+      // Its steps are what is worked on now.
+      if (part != null) _state.open.add(part.key);
+    }
     if (part != null) {
       final m = _edited(part)!;
       final run = m.history.run(m.step.id);
@@ -832,14 +846,20 @@ class _HistoryTreeState extends State<HistoryTree> {
         final sizes = [
           ...sheetSizes(l, m, run),
           if (step.shape case CutShape(:final cut) when !all)
-            for (final (label, value, apply) in _solidSizes(cut.solid))
-              PartSize<SheetMetalModel>(label, value, (m, v) {
+            ..._solidSizes<SheetMetalModel>(
+              cut.solid,
+              (m, name, v) {
                 m.step = m.history.step(step.id);
-                m.updateCut(apply(v));
-              }),
+                m.updateCut(cut.solid.withNumber(name, v));
+              },
+              formulas: step.formulas,
+              calculate: (m, name, typed) {
+                m.step = m.history.step(step.id);
+                m.setFormula(name, typed);
+              },
+            ),
         ];
-        void Function(PartSize<SheetMetalModel>, double) set() =>
-            (s, v) => _edit(p, (m) => s.set(m, v));
+        void edit(void Function(SheetMetalModel) change) => _edit(p, change);
         return [
           if (sketch != null)
             _Node(
@@ -849,9 +869,9 @@ class _HistoryTreeState extends State<HistoryTree> {
               icon: Icons.draw_outlined,
               children: sketch.isEmpty
                   ? null
-                  : () => _sizeNodes(p, '$key:sketch', sketch, set()),
+                  : () => _sizeNodes(p, '$key:sketch', sketch, edit),
             ),
-          ..._sizeNodes(p, key, sizes, set()),
+          ..._sizeNodes(p, key, sizes, edit),
           // What the program that made it called the rest.
           for (final (i, s) in step.sizes.indexed)
             if (sizes.isEmpty)
@@ -872,7 +892,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     _Part p,
     String under,
     List<PartSize<M>> sizes,
-    void Function(PartSize<M>, double) set,
+    void Function(void Function(M)) edit,
   ) => [
     for (final (i, s) in sizes.indexed)
       _Node(
@@ -880,17 +900,35 @@ class _HistoryTreeState extends State<HistoryTree> {
         s.label,
         part: p,
         value: s.value,
-        set: _canEdit ? (v) => set(s, v) : null,
+        set: _canEdit ? (v) => edit((m) => s.set(m, v)) : null,
+        formula: s.formula,
+        calculate: switch (s.setFormula) {
+          final calculate? when _canEdit => (typed) => edit(
+            (m) => calculate(m, typed),
+          ),
+          _ => null,
+        },
       ),
   ];
 
   /// What can be changed about [s], as on the page of solids.
-  List<(String, double, SolidFeature Function(double))> _solidSizes(
+  List<PartSize<M>> _solidSizes<M>(
     SolidFeature s,
-  ) {
-    final out = <(String, double, SolidFeature Function(double))>[];
-    solidFields(context, s, (label, value, apply) {
-      out.add((label, value, apply));
+    void Function(M, String name, double v) set, {
+    required Map<String, String> formulas,
+    required void Function(M, String name, String typed) calculate,
+  }) {
+    final out = <PartSize<M>>[];
+    solidFields(context, s, (label, name, value) {
+      out.add(
+        PartSize(
+          label,
+          value,
+          (m, v) => set(m, name, v),
+          formula: formulas[name],
+          setFormula: (m, typed) => calculate(m, name, typed),
+        ),
+      );
       return const SizedBox.shrink();
     });
     return out;
@@ -902,10 +940,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     final sketch = solidSketchSizes<SolidModel>(
       l,
       s,
-      (m, drawn) => m.applySketch(path, drawn),
+      names: (m) => m.parameters,
+      apply: (m, drawn, names) => m.applySketch(path, drawn, parameters: names),
     );
-    void set(PartSize<SolidModel> size, double v) =>
-        _editSolid(p, path, (m) => size.set(m, v));
+    void edit(void Function(SolidModel) change) => _editSolid(p, path, change);
     return _Node(
       key,
       '${solidKindName(context, s.kind)} ${path.last + 1}',
@@ -921,16 +959,19 @@ class _HistoryTreeState extends State<HistoryTree> {
             icon: Icons.draw_outlined,
             children: sketch.isEmpty
                 ? null
-                : () => _sizeNodes(p, '$key:sketch', sketch, set),
+                : () => _sizeNodes(p, '$key:sketch', sketch, edit),
           ),
-        ..._sizeNodes(p, key, [
-          for (final (label, value, apply) in _solidSizes(s))
-            PartSize<SolidModel>(
-              label,
-              value,
-              (m, v) => m.update((_) => apply(v)),
-            ),
-        ], set),
+        ..._sizeNodes(
+          p,
+          key,
+          _solidSizes<SolidModel>(
+            s,
+            (m, name, v) => m.update((s) => s.withNumber(name, v)),
+            formulas: s.formulas,
+            calculate: (m, name, typed) => m.setFormula(name, typed),
+          ),
+          edit,
+        ),
         for (final (i, part) in s.parts.indexed)
           _solidNode(p, part, [...path, i]),
       ],
@@ -1157,6 +1198,8 @@ class _HistoryTreeState extends State<HistoryTree> {
                 label: node.label,
                 value: node.value!,
                 onSubmit: set,
+                formula: node.formula,
+                onFormula: node.calculate,
               ),
             )
           else if (node.detail ??

@@ -6,77 +6,12 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 
+import 'named_sizes.dart';
+
 export 'package:dart_cad_viewer/dart_cad_viewer.dart' show partOutline;
 
-/// A hole as its position and size, for editing.
-class HoleSize {
-  const HoleSize._(
-    this.x,
-    this.y,
-    this.width,
-    this.height, {
-    required this.round,
-    required this.resizable,
-  });
-
-  factory HoleSize.of(Loop loop) {
-    if (loop.length == 2 && loop.every((v) => v.bulge.abs() == 1)) {
-      final [a, b] = loop;
-      final dx = b.x - a.x, dy = b.y - a.y;
-      final d = math.sqrt(dx * dx + dy * dy);
-      return HoleSize._(
-        (a.x + b.x) / 2,
-        (a.y + b.y) / 2,
-        d,
-        d,
-        round: true,
-        resizable: true,
-      );
-    }
-    final b = CadBounds();
-    for (final v in flattenLoop(loop)) {
-      b.add(v.x, v.y);
-    }
-    return HoleSize._(
-      (b.minX + b.maxX) / 2,
-      (b.minY + b.maxY) / 2,
-      b.width,
-      b.height,
-      round: false,
-      resizable: loop.every((v) => v.bulge == 0),
-    );
-  }
-
-  /// The middle, and the overall size.
-  final double x, y, width, height;
-
-  /// A circle, of diameter [width].
-  final bool round;
-
-  /// False for a shape with arcs, which stretching would distort.
-  final bool resizable;
-
-  /// [loop], which this is the size of, moved or stretched.
-  Loop apply(Loop loop, {double? x, double? y, double? width, double? height}) {
-    final w = width ?? this.width, h = height ?? this.height;
-    if (!(w > 0) || !(h > 0)) {
-      throw SheetMetalException('A hole must be larger than zero');
-    }
-    if (round) return circleLoop(x ?? this.x, y ?? this.y, w / 2);
-    final sx = w / this.width, sy = h / this.height;
-    return [
-      for (final v in loop)
-        CadPolylineVertex(
-          (x ?? this.x) + (v.x - this.x) * sx,
-          (y ?? this.y) + (v.y - this.y) * sy,
-          bulge: v.bulge,
-        ),
-    ];
-  }
-}
-
 /// A sheet metal part being edited, with its own undo.
-class SheetMetalModel extends ChangeNotifier {
+class SheetMetalModel extends ChangeNotifier with NamedSizes {
   SheetMetalModel(
     SheetMetalPart part, {
     CadUnits units = CadUnits.millimeters,
@@ -201,7 +136,7 @@ class SheetMetalModel extends ChangeNotifier {
   late FlatPattern _flat;
   FlatPattern get flat => _flat;
 
-  /// Why the latest change was refused, in English, or null.
+  @override
   String? get error => _error;
   String? _error;
 
@@ -381,14 +316,25 @@ class SheetMetalModel extends ChangeNotifier {
   }
 
   /// Applies [change], or keeps the part and sets [error] when the result
-  /// can't be made. Returns whether it was applied.
-  bool change(SheetMetalPart Function(SheetMetalPart) change) {
+  /// can't be made. Returns whether it was applied. With [parameters], those
+  /// are taken over first.
+  bool change(
+    SheetMetalPart Function(SheetMetalPart) change, {
+    Parameters? parameters,
+  }) {
     final SheetHistory next;
     try {
-      next = _history.edited(_build, change(part), count: _end);
+      var history = _history, build = _build;
+      if (parameters != null && !identical(parameters, history.parameters)) {
+        history = history.withParameters(parameters, tolerance: _tolerance);
+        build = history.build(count: _end, tolerance: _tolerance);
+      }
+      next = history.edited(build, change(build.part), count: _end);
     } on SheetMetalException catch (e) {
-      _error = e.message;
-      notifyListeners();
+      refuse(e.message);
+      return false;
+    } on FormulaException catch (e) {
+      refuse(e.message);
       return false;
     }
     final old = {for (final s in _history.steps) s.id: s};
@@ -396,6 +342,65 @@ class SheetMetalModel extends ChangeNotifier {
       for (final s in next.steps)
         if (!identical(s, old[s.id])) s.id,
     });
+  }
+
+  @override
+  Parameters get parameters => _history.parameters;
+
+  @override
+  void refuse(String why) {
+    _error = why;
+    notifyListeners();
+  }
+
+  /// Goes over to what [make] gives, unless it or one of the steps in
+  /// [edited] can't be.
+  bool _try(SheetHistory Function() make, Set<int> edited) {
+    final SheetHistory next;
+    try {
+      next = make();
+    } on SheetMetalException catch (e) {
+      refuse(e.message);
+      return false;
+    } on FormulaException catch (e) {
+      refuse(e.message);
+      return false;
+    }
+    return _go(next, edited);
+  }
+
+  @override
+  bool applyParameters(Parameters next) => _try(
+    () => _history.withParameters(next, tolerance: _tolerance),
+    const {},
+  );
+
+  @override
+  bool renameParameter(String from, String to) =>
+      _try(() => _history.withNameChanged(from, to), const {});
+
+  /// Calculates a size of the selected step, or of all in its group, from
+  /// what was typed, or a size of the step [of]; see [sizesOf]. A new name
+  /// can come with it, as in `flange = width / 2`.
+  bool setFormula(String size, String typed, {int? of}) {
+    final ids = {
+      if (of != null)
+        of
+      else if (_whole)
+        for (final s in _history.run(_step)) s.id
+      else
+        _step,
+    };
+    return _try(() {
+      final (formula, names) = parameters.typed(typed);
+      var next = identical(names, parameters)
+          ? _history
+          : _history.withParameters(names, tolerance: _tolerance);
+      for (final id in ids) {
+        next = next.withFormula(id, size, formula);
+      }
+      return next;
+    }, ids);
   }
 
   /// Changes what the selected step makes, also when it isn't in the part.
@@ -454,7 +459,12 @@ class SheetMetalModel extends ChangeNotifier {
     Sketch sketch,
     CadUnits units, {
     double thickness = 2,
+    Parameters parameters = Parameters.none,
   }) {
+    SheetMetalModel model(SheetMetalPart part) => SheetMetalModel.of(
+      SheetHistory(SheetHistory.of(part).steps, parameters: parameters),
+      units: units,
+    ).._started = true;
     final mm = unitsPerMm(units);
     if (sketch.isChain) {
       final part = foldSheet(
@@ -463,7 +473,7 @@ class SheetMetalModel extends ChangeNotifier {
         thickness: thickness * mm,
         rule: _nanoRule,
       );
-      return SheetMetalModel(part, units: units).._started = true;
+      return model(part);
     }
     // Any plate will do for the sketch to take the place of.
     final part = SheetMetalPart(
@@ -471,8 +481,7 @@ class SheetMetalModel extends ChangeNotifier {
       thickness: thickness * mm,
       rule: _nanoRule,
     );
-    return SheetMetalModel(part.withSketch(sketch), units: units)
-      .._started = true;
+    return model(part.withSketch(sketch));
   }
 
   /// The sketch of the selected piece, or a new one for it.
@@ -480,18 +489,24 @@ class SheetMetalModel extends ChangeNotifier {
 
   /// Shapes the selected piece with [sketch]. False when it can't be, which
   /// [error] explains.
-  bool applySketch(Sketch sketch) {
+  bool applySketch(Sketch sketch, {Parameters? parameters}) {
     // The hole being edited may become part of the sketch.
     final path = selected;
-    final done = change((p) => p.withSketch(sketch, path: path));
+    final done = change(
+      (p) => p.withSketch(sketch, path: path),
+      parameters: parameters,
+    );
     if (done) selected = path;
     return done;
   }
 
   /// Folds the part from [sketch] in place of its profile. False when it
   /// can't be, which [error] explains.
-  bool applyProfile(Sketch sketch) {
-    final done = change((p) => p.withProfile(sketch: sketch));
+  bool applyProfile(Sketch sketch, {Parameters? parameters}) {
+    final done = change(
+      (p) => p.withProfile(sketch: sketch),
+      parameters: parameters,
+    );
     // The pieces may be others now.
     if (done) selected = const [];
     return done;

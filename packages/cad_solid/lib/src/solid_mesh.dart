@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'mesh.dart';
 import 'profile.dart';
@@ -59,7 +60,7 @@ TriMesh meshSolid(
     final tangled = <SolidEdge>{};
     for (final f in solid.faces) {
       if (f.uses.every((u) => cuts[u.edge]!.length == 2)) continue;
-      final flat = _FlatFace(f, rings(f), points);
+      final flat = _FlatFace(f, rings(f), points, tolerance, angle);
       if (flat.tangled) {
         tangled.addAll([
           for (final u in f.uses)
@@ -75,7 +76,7 @@ TriMesh meshSolid(
   }
 
   for (final (i, f) in solid.faces.indexed) {
-    final flat = _FlatFace(f, rings(f), points)..fill(tolerance, angle);
+    final flat = _FlatFace(f, rings(f), points, tolerance, angle)..fill();
     final names = [...flat.names, for (final p in flat.added) add(p)];
     for (final t in flat.triangles) {
       final (a, b, c) = (names[t[0]], names[t[1]], names[t[2]]);
@@ -174,7 +175,13 @@ List<double> edgeStops(
 
 /// A face laid flat for filling with triangles.
 class _FlatFace {
-  _FlatFace(this.face, List<List<int>> rings, List<CadVec3> points) {
+  _FlatFace(
+    this.face,
+    List<List<int>> rings,
+    List<CadVec3> points,
+    this.tolerance,
+    this.angle,
+  ) {
     final s = face.surface;
     for (final ring in rings) {
       final loop = <CadPolylineVertex>[];
@@ -205,6 +212,11 @@ class _FlatFace {
       final tall = ys.reduce(math.max) - ys.reduce(math.min);
       final wide = s is ExtrudedSurface ? s.curve.length / math.pi : 1;
       if (tall > 0) _squash = 0.05 * wide / tall;
+    } else if (_steps case (final dx, final dy)) {
+      // As many steps both ways in a square.
+      _squash = dx / dy;
+    }
+    if (_squash != 1) {
       for (final (i, r) in _rings.indexed) {
         _rings[i] = [for (final v in r) CadPolylineVertex(v.x, v.y * _squash)];
       }
@@ -216,6 +228,7 @@ class _FlatFace {
   }
 
   final SolidFace face;
+  final double tolerance, angle;
 
   /// The mesh point each outline point is.
   final names = <int>[];
@@ -270,7 +283,7 @@ class _FlatFace {
     return false;
   }
 
-  void fill(double tolerance, double angle) {
+  void fill() {
     final t = triangulate(_rings.first, _rings.skip(1).toList());
     for (var i = 0; i < t.length; i += 3) {
       _put(triangles.length, [t[i], t[i + 1], t[i + 2]]);
@@ -278,8 +291,8 @@ class _FlatFace {
     final s = face.surface;
     if (s is PlaneSurface) return;
     _settle([..._sides.keys]);
-    _seed(tolerance, angle);
-    _refine(tolerance, angle);
+    _seed();
+    _refine();
   }
 
   static const _k = 1 << 26;
@@ -365,27 +378,45 @@ class _FlatFace {
     _settle([a * _k + b, b * _k + c, c * _k + a]);
   }
 
-  /// An even grid of points on faces that curve both ways.
-  void _seed(double tolerance, double angle) {
+  /// How far apart points can be in the chart of a face that curves both
+  /// ways, along its x and its y.
+  late final (double, double)? _steps = () {
     final s = face.surface;
     double step(double r) => math.min(
       angle,
       r <= tolerance ? angle : 2 * math.acos(1 - tolerance / r),
     );
-    final double dx, dy;
     switch (s) {
       case SphereSurface():
-        dx = dy = step(s.radius) * s.radius;
+        final d = step(s.radius) * s.radius;
+        return (d, d);
       case TorusSurface():
-        dx = step(s.radius + s.tube) * s.radius;
-        dy = step(s.tube) * s.tube;
+        return (step(s.radius + s.tube) * s.radius, step(s.tube) * s.tube);
       case TurnedSurface(:final curve) when !s.hasPole:
         final widest = curve.poles.fold(0.0, (r, p) => math.max(r, p.x));
-        dx = step(widest) * s.wide;
-        dy = curve.length / curve.steps(tolerance, angle).length;
+        return (
+          step(widest) * s.wide,
+          curve.length / curve.steps(tolerance, angle).length,
+        );
+      case SplineSurface():
+        // As fine as the finest of a few lines across and along it.
+        int most(Iterable<BSpline> lines) =>
+            [for (final l in lines) l.steps(tolerance, angle).length]
+                .reduce(math.max);
+        return (
+          (s.toU - s.fromU) * s.paceU / most(s.across(4)),
+          (s.toV - s.fromV) * s.paceV / most(s.along(4)),
+        );
       default:
-        return;
+        return null;
     }
+  }();
+
+  /// An even grid of points on faces that curve both ways.
+  void _seed() {
+    final steps = _steps;
+    if (steps == null) return;
+    final dx = steps.$1, dy = steps.$2 * _squash;
     final box = CadBounds();
     for (final p in _pts) {
       box.add(p.x, p.y);
@@ -442,7 +473,7 @@ class _FlatFace {
   }
 
   /// Splits sides that cut across the surface too far below it.
-  void _refine(double tolerance, double angle) {
+  void _refine() {
     final limit = math.cos(angle * 1.05);
     final s = face.surface;
     final normals = <int, CadVec3>{};

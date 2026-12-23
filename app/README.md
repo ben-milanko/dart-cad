@@ -55,7 +55,8 @@ them once.
   for its model and a sheet side by side. Views share edits and undo.
 - The button at the end of the row shows them all, to search, select, close
   or save copies of. On phones the button at the top left does.
-- On desktop, the files open last time open again.
+- On desktop, the files open last time open again, in the macOS sandbox too:
+  opening a file keeps leave to read and save it.
 
 ## PDFs
 
@@ -289,7 +290,7 @@ the menu for panels on View.
 - Choosing a row selects the part and outlines what the step made. Clicking a
   part in the drawing chooses it in the tree, or the step that was clicked
   where the part is open.
-- Type a size to change it. Drag a step to put it earlier or later.
+- Type a size or a formula to change it. Drag a step to put it earlier or later.
 - Right-click a step to rename, suppress or delete it, or to roll the part back
   to it; a line marks the last step that is left. Right-click a part to
   edit, rename, hide or delete it. The eye hides a part too.
@@ -297,6 +298,22 @@ the menu for panels on View.
   and leaves the part as it was.
 - Sheet metal parts made in nanoCAD work the same. The first change makes them
   parts of DartCAD. Its other solids list their steps to read only.
+
+## Named sizes and formulas
+
+Type a formula in any size of a sheet metal part, a solid or a sketch, such as
+`width / 2 - 1.5`. The size follows when one of its names changes, and ƒ marks
+it. Typing a plain number takes the formula away.
+
+- Named sizes, at the top of the panel, is the table of names. Change, rename,
+  add or delete them there. A name in use can't be deleted.
+- `flange = width / 2` typed in a size makes the name and uses it at once.
+- Formulas take `+ - * / ^`, brackets, `pi` and `sqrt`, `abs`, `sin`, `cos`,
+  `tan`, `asin`, `acos`, `atan`, `round`, `floor`, `ceil`, `min` and `max`.
+  Angles are in degrees. Names can't have spaces and are case-sensitive.
+- The names belong to the part and are saved with it. Sketches use those of
+  their part. Solids that are combined share theirs; when the same name has
+  another size in each, the ones brought in keep plain numbers.
 
 ## Sheet metal
 
