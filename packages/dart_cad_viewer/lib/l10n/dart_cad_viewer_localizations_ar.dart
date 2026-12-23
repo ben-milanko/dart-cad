@@ -2401,4 +2401,22 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'أيزومتري شمالي غربي';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count بُعد في التخطيطات لم تعد تطابق النموذج. هي معلّمة بالأحمر: اسحب أطرافها إلى موضعها الصحيح.',
+      many:
+          '$count بُعدًا في التخطيطات لم تعد تطابق النموذج. هي معلّمة بالأحمر: اسحب أطرافها إلى موضعها الصحيح.',
+      few:
+          '$count أبعاد في التخطيطات لم تعد تطابق النموذج. هي معلّمة بالأحمر: اسحب أطرافها إلى موضعها الصحيح.',
+      two: 'بُعدان في التخطيطات لم يعودا يطابقان النموذج. هما معلّمان بالأحمر: اسحب أطرافهما إلى موضعها الصحيح.',
+      one: 'بُعد واحد في تخطيط لم يعد يطابق النموذج. هو معلّم بالأحمر: اسحب طرفيه إلى موضعهما الصحيح.',
+      zero: 'لا توجد أبعاد غير مطابقة.',
+    );
+    return '$_temp0';
+  }
 }

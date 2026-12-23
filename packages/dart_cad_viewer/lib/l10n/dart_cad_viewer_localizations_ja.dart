@@ -2347,4 +2347,14 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => '北西等角図';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'レイアウトの寸法 $count 個がモデルと合わなくなりました。赤で示されています。端点を正しい位置にドラッグしてください。',
+    );
+    return '$_temp0';
+  }
 }

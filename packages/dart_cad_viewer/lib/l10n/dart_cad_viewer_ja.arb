@@ -705,5 +705,6 @@
   "keywordSwIso": "南西等角図",
   "keywordSeIso": "南東等角図",
   "keywordNeIso": "北東等角図",
-  "keywordNwIso": "北西等角図"
+  "keywordNwIso": "北西等角図",
+  "noteDimsLost": "{count, plural, other{レイアウトの寸法 {count} 個がモデルと合わなくなりました。赤で示されています。端点を正しい位置にドラッグしてください。}}"
 }

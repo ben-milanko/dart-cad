@@ -2342,6 +2342,16 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => '西北等轴测';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '布局中有 $count 个标注不再与模型相符，已用红色标出：请将其端点拖到正确位置。',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4678,4 +4688,14 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordNwIso => '西北等角';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '配置中有 $count 個標註不再與模型相符，已用紅色標出：請將其端點拖到正確位置。',
+    );
+    return '$_temp0';
+  }
 }

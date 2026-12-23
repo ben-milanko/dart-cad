@@ -2386,4 +2386,15 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ขนาด $count รายการบนเลย์เอาต์ไม่ตรงกับโมเดลแล้ว ทำเครื่องหมายสีแดงไว้: ลากปลายไปยังตำแหน่งที่ถูกต้อง',
+    );
+    return '$_temp0';
+  }
 }

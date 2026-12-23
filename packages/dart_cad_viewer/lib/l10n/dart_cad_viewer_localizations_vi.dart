@@ -2432,4 +2432,15 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Trục đo tây bắc';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count kích thước trên bố cục không còn khớp với mô hình. Chúng được đánh dấu đỏ: hãy kéo các đầu đến đúng vị trí.',
+    );
+    return '$_temp0';
+  }
 }

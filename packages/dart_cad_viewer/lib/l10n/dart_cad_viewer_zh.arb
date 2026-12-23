@@ -705,5 +705,6 @@
   "keywordSwIso": "西南等轴测",
   "keywordSeIso": "东南等轴测",
   "keywordNeIso": "东北等轴测",
-  "keywordNwIso": "西北等轴测"
+  "keywordNwIso": "西北等轴测",
+  "noteDimsLost": "{count, plural, other{布局中有 {count} 个标注不再与模型相符，已用红色标出：请将其端点拖到正确位置。}}"
 }

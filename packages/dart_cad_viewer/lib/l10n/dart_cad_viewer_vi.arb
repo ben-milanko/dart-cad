@@ -705,5 +705,6 @@
   "keywordSwIso": "Trục đo tây nam",
   "keywordSeIso": "Trục đo đông nam",
   "keywordNeIso": "Trục đo đông bắc",
-  "keywordNwIso": "Trục đo tây bắc"
+  "keywordNwIso": "Trục đo tây bắc",
+  "noteDimsLost": "{count, plural, other{{count} kích thước trên bố cục không còn khớp với mô hình. Chúng được đánh dấu đỏ: hãy kéo các đầu đến đúng vị trí.}}"
 }

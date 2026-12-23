@@ -705,5 +705,6 @@
   "keywordSwIso": "Isometrisch zuidwest",
   "keywordSeIso": "Isometrisch zuidoost",
   "keywordNeIso": "Isometrisch noordoost",
-  "keywordNwIso": "Isometrisch noordwest"
+  "keywordNwIso": "Isometrisch noordwest",
+  "noteDimsLost": "{count, plural, =1{1 maat op een lay-out klopt niet meer met het model. Die is rood gemarkeerd: sleep de uiteinden naar de juiste plek.} other{{count} maten op lay-outs kloppen niet meer met het model. Ze zijn rood gemarkeerd: sleep de uiteinden naar de juiste plek.}}"
 }
