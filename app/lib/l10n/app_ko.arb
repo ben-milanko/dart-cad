@@ -486,5 +486,7 @@
   "sheetPutBack": "억제 해제",
   "sheetFeatureMenu": "옵션",
   "sheetOtherStep": "여기서 변경할 수 없음",
-  "sheetToolbar": "판금 도구 모음"
+  "sheetToolbar": "판금 도구 모음",
+  "snapNextPoint": "다음 점의 스냅",
+  "copyHistory": "기록 복사"
 }

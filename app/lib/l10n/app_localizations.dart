@@ -3055,6 +3055,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal toolbar'**
   String get sheetToolbar;
+
+  /// Menu during a command: a submenu of object snaps, used for the next point only.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap for next point'**
+  String get snapNextPoint;
+
+  /// Command line menu: copies the lines of the command history as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy history'**
+  String get copyHistory;
 }
 
 class _AppLocalizationsDelegate

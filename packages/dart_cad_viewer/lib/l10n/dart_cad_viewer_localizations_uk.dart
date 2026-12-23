@@ -1990,4 +1990,10 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Трохи поверніть вид: площину креслення видно з ребра';
+
+  @override
+  String get showAllLayers => 'Показати всі шари';
+
+  @override
+  String get hideAllLayers => 'Приховати всі шари';
 }

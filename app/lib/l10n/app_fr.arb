@@ -486,5 +486,7 @@
   "sheetPutBack": "Rétablir",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Non modifiable ici",
-  "sheetToolbar": "Barre d'outils de tôlerie"
+  "sheetToolbar": "Barre d'outils de tôlerie",
+  "snapNextPoint": "Accrochage pour le point suivant",
+  "copyHistory": "Copier l’historique"
 }

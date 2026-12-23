@@ -486,5 +486,7 @@
   "sheetPutBack": "Unsuppress",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Can't be changed here",
-  "sheetToolbar": "Sheet metal toolbar"
+  "sheetToolbar": "Sheet metal toolbar",
+  "snapNextPoint": "Snap for next point",
+  "copyHistory": "Copy history"
 }

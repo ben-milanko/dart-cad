@@ -2011,4 +2011,10 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Drehen Sie die Ansicht etwas: Die Zeichenebene ist nur von der Kante zu sehen';
+
+  @override
+  String get showAllLayers => 'Alle Layer anzeigen';
+
+  @override
+  String get hideAllLayers => 'Alle Layer ausblenden';
 }

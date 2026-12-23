@@ -486,5 +486,7 @@
   "sheetPutBack": "Aktifkan kembali",
   "sheetFeatureMenu": "Opsi",
   "sheetOtherStep": "Tidak dapat diubah di sini",
-  "sheetToolbar": "Bilah alat pelat logam"
+  "sheetToolbar": "Bilah alat pelat logam",
+  "snapNextPoint": "Snap untuk titik berikutnya",
+  "copyHistory": "Salin riwayat"
 }

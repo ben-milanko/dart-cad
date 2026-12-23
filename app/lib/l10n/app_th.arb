@@ -486,5 +486,7 @@
   "sheetPutBack": "ยกเลิกการระงับ",
   "sheetFeatureMenu": "ตัวเลือก",
   "sheetOtherStep": "เปลี่ยนที่นี่ไม่ได้",
-  "sheetToolbar": "แถบเครื่องมือโลหะแผ่น"
+  "sheetToolbar": "แถบเครื่องมือโลหะแผ่น",
+  "snapNextPoint": "สแนปสำหรับจุดถัดไป",
+  "copyHistory": "คัดลอกประวัติ"
 }

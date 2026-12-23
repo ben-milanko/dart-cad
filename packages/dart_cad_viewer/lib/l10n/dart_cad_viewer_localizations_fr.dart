@@ -2029,4 +2029,10 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Tournez un peu la vue : le plan de dessin est vu par la tranche';
+
+  @override
+  String get showAllLayers => 'Afficher tous les calques';
+
+  @override
+  String get hideAllLayers => 'Masquer tous les calques';
 }

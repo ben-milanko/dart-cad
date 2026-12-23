@@ -1974,6 +1974,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Turn the view a little: the drawing plane is seen from its edge';
+
+  @override
+  String get showAllLayers => 'Show all layers';
+
+  @override
+  String get hideAllLayers => 'Hide all layers';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3942,6 +3948,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteSeenFromEdge =>
       'Turn the view a little: the drawing plane is seen from its edge';
+
+  @override
+  String get showAllLayers => 'Show all layers';
+
+  @override
+  String get hideAllLayers => 'Hide all layers';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5910,4 +5922,10 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteSeenFromEdge =>
       'Turn the view a little: the drawing plane is seen from its edge';
+
+  @override
+  String get showAllLayers => 'Show all layers';
+
+  @override
+  String get hideAllLayers => 'Hide all layers';
 }

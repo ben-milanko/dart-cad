@@ -1771,4 +1771,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Blech-Werkzeugleiste';
+
+  @override
+  String get snapNextPoint => 'Fang für nächsten Punkt';
+
+  @override
+  String get copyHistory => 'Verlauf kopieren';
 }

@@ -1987,4 +1987,10 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'दृश्य को थोड़ा घुमाएँ: आरेखण तल किनारे से दिख रहा है';
+
+  @override
+  String get showAllLayers => 'सभी लेयर दिखाएँ';
+
+  @override
+  String get hideAllLayers => 'सभी लेयर छिपाएँ';
 }

@@ -1958,4 +1958,10 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get noteSeenFromEdge => 'أدر العرض قليلاً: مستوى الرسم يظهر من حافته';
+
+  @override
+  String get showAllLayers => 'إظهار كل الطبقات';
+
+  @override
+  String get hideAllLayers => 'إخفاء كل الطبقات';
 }

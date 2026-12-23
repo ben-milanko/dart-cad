@@ -1,6 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cad_context_menu.dart';
 import 'cad_density.dart';
 import 'cad_dialog.dart';
 import 'cad_l10n.dart';
@@ -131,18 +132,38 @@ class _CadLayerListState extends State<CadLayerList> {
                 ),
               ),
             Expanded(
-              child: layers.isEmpty
-                  ? Center(
-                      child: Text(
-                        all.isEmpty ? s.noLayers : s.noLayersMatch,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: layers.length,
-                      itemBuilder: (context, i) =>
-                          _LayerRow(controller: c, name: layers[i]),
+              child: CadContextMenu(
+                items: () => [
+                  if (c.editable)
+                    CadMenuItem(
+                      s.newLayer,
+                      () => _newLayer(this.context, c),
+                      icon: Icons.add,
                     ),
+                  CadMenuItem(
+                    s.showAllLayers,
+                    () => c.setAllLayersVisible(true),
+                    icon: Icons.visibility_outlined,
+                  ),
+                  CadMenuItem(
+                    s.hideAllLayers,
+                    () => c.setAllLayersVisible(false),
+                    icon: Icons.visibility_off_outlined,
+                  ),
+                ],
+                child: layers.isEmpty
+                    ? Center(
+                        child: Text(
+                          all.isEmpty ? s.noLayers : s.noLayersMatch,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: layers.length,
+                        itemBuilder: (context, i) =>
+                            _LayerRow(controller: c, name: layers[i]),
+                      ),
+              ),
             ),
           ],
         );
@@ -274,6 +295,93 @@ class _LayerRow extends StatefulWidget {
 class _LayerRowState extends State<_LayerRow> {
   bool _hover = false;
 
+  /// What the row's button and a right-click on it offer.
+  List<Widget> _items(BuildContext context) {
+    final c = widget.controller;
+    final name = widget.name;
+    final theme = Theme.of(context);
+    final s = cadL10n(context);
+    if (!c.editable) {
+      return [
+        CadMenuItem(
+          s.showOnlyThisLayer,
+          () => c.soloLayer(name),
+          icon: Icons.center_focus_strong,
+        ),
+      ];
+    }
+    final current = c.currentLayer.toUpperCase() == name.toUpperCase();
+    final locked = c.isLayerLocked(name);
+    final frozen = c.isLayerFrozen(name);
+    final hidden = c.isFrozenInViewport(name);
+    return [
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.check_circle_outline, size: 18),
+        onPressed: current ? null : () => c.currentLayer = name,
+        child: Text(s.makeLayerCurrent),
+      ),
+      MenuItemButton(
+        leadingIcon: Icon(
+          locked ? Icons.lock_open : Icons.lock_outline,
+          size: 18,
+        ),
+        onPressed: () => c.setLayerLocked(name, !locked),
+        child: Text(locked ? s.unlockLayer : s.lockLayer),
+      ),
+      MenuItemButton(
+        leadingIcon: Icon(
+          frozen ? Icons.wb_sunny_outlined : Icons.ac_unit,
+          size: 18,
+        ),
+        onPressed: current && !frozen
+            ? null
+            : () => c.setLayerFrozen(name, !frozen),
+        child: Text(frozen ? s.thawLayer : s.freezeLayer),
+      ),
+      if (c.activeViewport != null)
+        MenuItemButton(
+          leadingIcon: Icon(
+            hidden ? Icons.wb_sunny_outlined : Icons.ac_unit,
+            size: 18,
+          ),
+          onPressed: () => c.setFrozenInViewport(name, !hidden),
+          child: Text(hidden ? s.thawInViewport : s.freezeInViewport),
+        ),
+      SubmenuButton(
+        leadingIcon: const Icon(Icons.palette_outlined, size: 18),
+        menuChildren: [
+          for (final aci in _layerColors)
+            MenuItemButton(
+              leadingIcon: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: Color(0xFF000000 | CadIndexColor(aci).rgb),
+                  border: Border.all(color: theme.colorScheme.outline),
+                ),
+              ),
+              onPressed: () => c.setLayerColor(name, CadIndexColor(aci)),
+              child: Text(colorLabel(CadIndexColor(aci), s)!),
+            ),
+        ],
+        child: Text(s.layerColor),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.center_focus_strong, size: 18),
+        onPressed: () => c.soloLayer(name),
+        child: Text(s.showOnlyThisLayer),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.edit_outlined, size: 18),
+        onPressed: c.canRenameLayer(name)
+            ? () => _renameLayer(context, c, name)
+            : null,
+        child: Text(s.renameLayer),
+      ),
+      _DeleteLayerItem(controller: c, name: name),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
@@ -285,185 +393,111 @@ class _LayerRowState extends State<_LayerRow> {
         c.editable && c.currentLayer.toUpperCase() == name.toUpperCase();
     final locked = c.isLayerLocked(name);
     final frozen = c.isLayerFrozen(name);
-    final hidden = c.isFrozenInViewport(name);
     final sizes = CadDensity.of(context);
     final s = cadL10n(context);
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: InkWell(
-        onTap: () => c.setLayerVisible(name, !visible),
-        onLongPress: () => c.soloLayer(name),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Checkbox(
-                value: visible,
-                onChanged: (v) => c.setLayerVisible(name, v ?? true),
-                visualDensity: sizes.dense ? null : VisualDensity.compact,
-              ),
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: layer?.uiColor ?? const Color(0xFFFFFFFF),
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: theme.colorScheme.outline),
+    return CadContextMenu(
+      items: () => _items(context),
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: InkWell(
+          onTap: () => c.setLayerVisible(name, !visible),
+          onLongPress: () => c.soloLayer(name),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                Checkbox(
+                  value: visible,
+                  onChanged: (v) => c.setLayerVisible(name, v ?? true),
+                  visualDensity: sizes.dense ? null : VisualDensity.compact,
                 ),
-              ),
-              SizedBox(width: sizes.dense ? 6 : 10),
-              Expanded(
-                child: Tooltip(
-                  message: name,
-                  waitDuration: const Duration(milliseconds: 600),
-                  // Long-press solos the layer on touch screens.
-                  triggerMode: TooltipTriggerMode.manual,
-                  child: Text(
-                    name,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: current ? FontWeight.w700 : null,
-                      color: visible
-                          ? null
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: layer?.uiColor ?? const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: theme.colorScheme.outline),
                   ),
                 ),
-              ),
-              if (current)
-                Tooltip(
-                  message: s.currentLayerTooltip,
-                  child: Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              if (locked)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
+                SizedBox(width: sizes.dense ? 6 : 10),
+                Expanded(
                   child: Tooltip(
-                    message: s.lockedLayerTooltip,
-                    child: Icon(
-                      Icons.lock_outline,
-                      size: 16,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              if (frozen)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: Tooltip(
-                    message: s.frozenLayerTooltip,
-                    child: Icon(
-                      Icons.ac_unit,
-                      size: 16,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              // With a mouse the name has the room until it is wanted.
-              if (_hover || !sizes.dense)
-                Opacity(
-                  opacity: _hover ? 1 : 0,
-                  child: IconButton(
-                    tooltip: s.showOnlyThisLayer,
-                    icon: const Icon(Icons.center_focus_strong, size: 18),
-                    visualDensity: CadDensity.of(context).tight,
-                    onPressed: () => c.soloLayer(name),
-                  ),
-                ),
-              if (c.editable)
-                MenuAnchor(
-                  menuChildren: [
-                    MenuItemButton(
-                      leadingIcon: const Icon(
-                        Icons.check_circle_outline,
-                        size: 18,
-                      ),
-                      onPressed: current ? null : () => c.currentLayer = name,
-                      child: Text(s.makeLayerCurrent),
-                    ),
-                    MenuItemButton(
-                      leadingIcon: Icon(
-                        locked ? Icons.lock_open : Icons.lock_outline,
-                        size: 18,
-                      ),
-                      onPressed: () => c.setLayerLocked(name, !locked),
-                      child: Text(locked ? s.unlockLayer : s.lockLayer),
-                    ),
-                    MenuItemButton(
-                      leadingIcon: Icon(
-                        frozen ? Icons.wb_sunny_outlined : Icons.ac_unit,
-                        size: 18,
-                      ),
-                      onPressed: current && !frozen
-                          ? null
-                          : () => c.setLayerFrozen(name, !frozen),
-                      child: Text(frozen ? s.thawLayer : s.freezeLayer),
-                    ),
-                    if (c.activeViewport != null)
-                      MenuItemButton(
-                        leadingIcon: Icon(
-                          hidden ? Icons.wb_sunny_outlined : Icons.ac_unit,
-                          size: 18,
-                        ),
-                        onPressed: () => c.setFrozenInViewport(name, !hidden),
-                        child: Text(
-                          hidden ? s.thawInViewport : s.freezeInViewport,
-                        ),
-                      ),
-                    SubmenuButton(
-                      leadingIcon: const Icon(Icons.palette_outlined, size: 18),
-                      menuChildren: [
-                        for (final aci in _layerColors)
-                          MenuItemButton(
-                            leadingIcon: Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: Color(
-                                  0xFF000000 | CadIndexColor(aci).rgb,
-                                ),
-                                border: Border.all(
-                                  color: theme.colorScheme.outline,
-                                ),
+                    message: name,
+                    waitDuration: const Duration(milliseconds: 600),
+                    // Long-press solos the layer on touch screens.
+                    triggerMode: TooltipTriggerMode.manual,
+                    child: Text(
+                      name,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: current ? FontWeight.w700 : null,
+                        color: visible
+                            ? null
+                            : theme.colorScheme.onSurface.withValues(
+                                alpha: 0.5,
                               ),
-                            ),
-                            onPressed: () =>
-                                c.setLayerColor(name, CadIndexColor(aci)),
-                            child: Text(colorLabel(CadIndexColor(aci), s)!),
-                          ),
-                      ],
-                      child: Text(s.layerColor),
-                    ),
-                    MenuItemButton(
-                      leadingIcon: const Icon(
-                        Icons.center_focus_strong,
-                        size: 18,
                       ),
-                      onPressed: () => c.soloLayer(name),
-                      child: Text(s.showOnlyThisLayer),
                     ),
-                    MenuItemButton(
-                      leadingIcon: const Icon(Icons.edit_outlined, size: 18),
-                      onPressed: c.canRenameLayer(name)
-                          ? () => _renameLayer(context, c, name)
-                          : null,
-                      child: Text(s.renameLayer),
-                    ),
-                    _DeleteLayerItem(controller: c, name: name),
-                  ],
-                  builder: (context, menu, _) => IconButton(
-                    tooltip: s.layerOptions,
-                    icon: const Icon(Icons.more_vert, size: 18),
-                    visualDensity: CadDensity.of(context).tight,
-                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                   ),
                 ),
-            ],
+                if (current)
+                  Tooltip(
+                    message: s.currentLayerTooltip,
+                    child: Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                if (locked)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Tooltip(
+                      message: s.lockedLayerTooltip,
+                      child: Icon(
+                        Icons.lock_outline,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                if (frozen)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Tooltip(
+                      message: s.frozenLayerTooltip,
+                      child: Icon(
+                        Icons.ac_unit,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                // With a mouse the name has the room until it is wanted.
+                if (_hover || !sizes.dense)
+                  Opacity(
+                    opacity: _hover ? 1 : 0,
+                    child: IconButton(
+                      tooltip: s.showOnlyThisLayer,
+                      icon: const Icon(Icons.center_focus_strong, size: 18),
+                      visualDensity: CadDensity.of(context).tight,
+                      onPressed: () => c.soloLayer(name),
+                    ),
+                  ),
+                if (c.editable)
+                  MenuAnchor(
+                    menuChildren: _items(context),
+                    builder: (context, menu, _) => IconButton(
+                      tooltip: s.layerOptions,
+                      icon: const Icon(Icons.more_vert, size: 18),
+                      visualDensity: CadDensity.of(context).tight,
+                      onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

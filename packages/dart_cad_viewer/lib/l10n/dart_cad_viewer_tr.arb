@@ -573,5 +573,7 @@
   "promptSolidsToCutAway": "Çıkarılacak katıları seçin (bitince Enter)",
   "noteNeedsSolids": "Yeterli sayıda katı seçilmedi.",
   "noteNotSolids": "Dışarıda bırakılan: {count}. Sac parçalar, aynalanmış veya esnetilmiş parçalar ve diğer nesneler birleştirilemez.",
-  "noteSeenFromEdge": "Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor"
+  "noteSeenFromEdge": "Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor",
+  "showAllLayers": "Tüm katmanları göster",
+  "hideAllLayers": "Tüm katmanları gizle"
 }

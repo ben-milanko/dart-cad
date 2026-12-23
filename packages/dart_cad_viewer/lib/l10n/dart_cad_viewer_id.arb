@@ -573,5 +573,7 @@
   "promptSolidsToCutAway": "Pilih benda padat yang akan dikurangkan (Enter jika selesai)",
   "noteNeedsSolids": "Benda padat yang dipilih tidak cukup.",
   "noteNotSolids": "Dilewati: {count}. Part pelat logam, part yang dicerminkan atau diregangkan, dan objek lain tidak dapat digabungkan.",
-  "noteSeenFromEdge": "Putar tampilan sedikit: bidang gambar terlihat dari tepinya"
+  "noteSeenFromEdge": "Putar tampilan sedikit: bidang gambar terlihat dari tepinya",
+  "showAllLayers": "Tampilkan semua lapisan",
+  "hideAllLayers": "Sembunyikan semua lapisan"
 }

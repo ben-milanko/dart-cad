@@ -573,5 +573,7 @@
   "promptSolidsToCutAway": "Wybierz bryły do odjęcia (Enter kończy)",
   "noteNeedsSolids": "Wybrano za mało brył.",
   "noteNotSolids": "Pominięto: {count}. Nie można łączyć części z blachy, części odbitych lub rozciągniętych ani innych obiektów.",
-  "noteSeenFromEdge": "Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi"
+  "noteSeenFromEdge": "Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi",
+  "showAllLayers": "Pokaż wszystkie warstwy",
+  "hideAllLayers": "Ukryj wszystkie warstwy"
 }

@@ -486,5 +486,7 @@
   "sheetPutBack": "取消抑制",
   "sheetFeatureMenu": "選項",
   "sheetOtherStep": "無法在此變更",
-  "sheetToolbar": "鈑金工具列"
+  "sheetToolbar": "鈑金工具列",
+  "snapNextPoint": "下一點的鎖點",
+  "copyHistory": "複製歷史記錄"
 }

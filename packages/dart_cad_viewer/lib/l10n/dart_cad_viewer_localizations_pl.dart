@@ -1994,4 +1994,10 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSeenFromEdge =>
       'Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi';
+
+  @override
+  String get showAllLayers => 'Pokaż wszystkie warstwy';
+
+  @override
+  String get hideAllLayers => 'Ukryj wszystkie warstwy';
 }

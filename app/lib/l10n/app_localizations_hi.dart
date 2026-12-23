@@ -1763,4 +1763,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'शीट मेटल टूलबार';
+
+  @override
+  String get snapNextPoint => 'अगले बिंदु के लिए स्नैप';
+
+  @override
+  String get copyHistory => 'इतिहास कॉपी करें';
 }

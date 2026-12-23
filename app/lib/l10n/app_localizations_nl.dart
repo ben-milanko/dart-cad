@@ -1765,4 +1765,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Werkbalk plaatwerk';
+
+  @override
+  String get snapNextPoint => 'Snap voor volgend punt';
+
+  @override
+  String get copyHistory => 'Geschiedenis kopiëren';
 }

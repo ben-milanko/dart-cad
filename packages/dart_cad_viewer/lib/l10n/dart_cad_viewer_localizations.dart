@@ -3580,6 +3580,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Turn the view a little: the drawing plane is seen from its edge'**
   String get noteSeenFromEdge;
+
+  /// Layer list menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all layers'**
+  String get showAllLayers;
+
+  /// Layer list menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide all layers'**
+  String get hideAllLayers;
 }
 
 class _DartCadViewerLocalizationsDelegate

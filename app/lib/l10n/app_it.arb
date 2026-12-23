@@ -486,5 +486,7 @@
   "sheetPutBack": "Annulla soppressione",
   "sheetFeatureMenu": "Opzioni",
   "sheetOtherStep": "Non modificabile qui",
-  "sheetToolbar": "Barra della lamiera"
+  "sheetToolbar": "Barra della lamiera",
+  "snapNextPoint": "Snap per il punto successivo",
+  "copyHistory": "Copia cronologia"
 }
