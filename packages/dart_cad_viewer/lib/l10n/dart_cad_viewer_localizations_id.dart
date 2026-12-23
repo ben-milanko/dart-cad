@@ -1950,4 +1950,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Solid tidak dapat dibuat: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Putar tampilan sedikit: bidang gambar terlihat dari tepinya';
 }

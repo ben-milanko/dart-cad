@@ -561,5 +561,6 @@
   "promptLoftTip": "Katının bittiği noktayı belirtin",
   "promptLoftHeight": "{number}. konturun öncekinin üzerindeki yüksekliğini belirtin <{distance}>",
   "noteNeedsOutline": "Kapalı bir kontur gerekli: daire, kapalı çoklu çizgi veya birleşen çizgi ve yaylar.",
-  "noteSolidFailed": "Katı oluşturulamıyor: {reason}"
+  "noteSolidFailed": "Katı oluşturulamıyor: {reason}",
+  "noteSeenFromEdge": "Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor"
 }

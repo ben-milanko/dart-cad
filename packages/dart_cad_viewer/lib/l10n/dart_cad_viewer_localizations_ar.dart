@@ -1913,4 +1913,7 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'لا يمكن إنشاء المجسم: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge => 'أدر العرض قليلاً: مستوى الرسم يظهر من حافته';
 }

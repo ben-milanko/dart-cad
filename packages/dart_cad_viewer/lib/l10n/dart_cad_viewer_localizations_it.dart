@@ -1976,4 +1976,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Impossibile creare il solido: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Ruotare un po\' la vista: il piano di disegno è visto di taglio';
 }

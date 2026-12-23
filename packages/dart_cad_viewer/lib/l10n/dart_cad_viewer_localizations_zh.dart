@@ -1874,6 +1874,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return '无法创建实体：$reason';
   }
+
+  @override
+  String get noteSeenFromEdge => '请稍微旋转视图：当前从侧边看绘图平面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3742,4 +3745,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String noteSolidFailed(String reason) {
     return '無法建立實體：$reason';
   }
+
+  @override
+  String get noteSeenFromEdge => '請稍微旋轉視圖：目前從側邊看繪圖平面';
 }

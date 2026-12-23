@@ -561,5 +561,6 @@
   "promptLoftTip": "指定實體收尾的點",
   "promptLoftHeight": "指定輪廓 {number} 高出前一個輪廓的距離 <{distance}>",
   "noteNeedsOutline": "需要封閉輪廓：圓、封閉聚合線，或首尾相接的線和弧。",
-  "noteSolidFailed": "無法建立實體：{reason}"
+  "noteSolidFailed": "無法建立實體：{reason}",
+  "noteSeenFromEdge": "請稍微旋轉視圖：目前從側邊看繪圖平面"
 }

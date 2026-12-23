@@ -561,5 +561,6 @@
   "promptLoftTip": "Especifique o ponto onde o sólido termina",
   "promptLoftHeight": "Especifique a altura do contorno {number} acima do anterior <{distance}>",
   "noteNeedsOutline": "É necessário um contorno fechado: um círculo, uma polilinha fechada, ou linhas e arcos que se encontram.",
-  "noteSolidFailed": "Não é possível criar o sólido: {reason}"
+  "noteSolidFailed": "Não é possível criar o sólido: {reason}",
+  "noteSeenFromEdge": "Rode um pouco a vista: o plano de desenho é visto de lado"
 }

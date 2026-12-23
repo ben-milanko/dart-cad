@@ -79,6 +79,10 @@ abstract class CadCommand {
   /// counts, so no object snap, ortho or grid moves it.
   bool get picksInside => false;
 
+  /// Whether what it draws lies as high as the first point clicked, when the
+  /// drawing is turned in space. Everything is drawn level.
+  bool get atHeight => false;
+
   bool _done = false;
 
   /// Finished or cancelled; the controller drops it.
@@ -317,6 +321,9 @@ class LineCommand extends CadCommand {
   int _made = 0;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'LINE';
 
   @override
@@ -408,6 +415,9 @@ class PolylineCommand extends CadCommand {
   // radians, counter-clockwise.
   double? _angle, _direction, _radius;
   Offset? _center, _second;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'PLINE';
@@ -818,6 +828,9 @@ class CircleCommand extends CadCommand {
   bool get _hasCenter => _by == _CircleBy.center && _pts.isNotEmpty;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'CIRCLE';
 
   @override
@@ -1057,6 +1070,9 @@ class ArcCommand extends CadCommand {
   final _pts = <Offset>[];
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'ARC';
 
   @override
@@ -1138,6 +1154,9 @@ class RectangleCommand extends CadCommand {
   /// Counter-clockwise from the x axis, in radians.
   double _rotation = 0;
   double _area = 0, _width = 0, _height = 0;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'RECTANG';
@@ -1378,6 +1397,9 @@ class EllipseCommand extends CadCommand {
   Offset? _first, _center, _axisEnd;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'ELLIPSE';
 
   @override
@@ -1454,6 +1476,9 @@ class PolygonCommand extends CadCommand {
   bool _byEdge = false;
   bool? _circumscribed;
   Offset? _at;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'POLYGON';
@@ -1560,6 +1585,9 @@ class PointCommand extends CadCommand {
   PointCommand(super.c);
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'POINT';
 
   @override
@@ -1577,6 +1605,9 @@ class TextCommand extends CadCommand {
   Offset? _at;
   double? _height;
   double? _rotation;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'TEXT';
@@ -1972,6 +2003,9 @@ class InsertCommand extends _NamedBlockCommand {
   final _values = <CadAttributeDefinition, String>{};
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'INSERT';
 
   @override
@@ -2089,6 +2123,9 @@ class MTextCommand extends CadCommand {
   bool _askHeight = false;
   (Offset, double)? _box;
   final _lines = <String>[];
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'MTEXT';
@@ -3308,6 +3345,9 @@ class DimensionCommand extends CadCommand {
   Offset? _p1, _p2;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => aligned ? 'DIMALIGNED' : 'DIMLINEAR';
 
   /// The other kinds of dimension, as AutoCAD's DIM offers them. Angular
@@ -3403,6 +3443,9 @@ class LeaderCommand extends CadCommand {
   final _pts = <Offset>[];
   final _lines = <String>[];
   bool _splined = false, _writing = false;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'LEADER';
@@ -3512,6 +3555,9 @@ abstract class _PlacedDimensionCommand extends CadCommand {
     _look.add(c, e);
     finish();
   }
+
+  @override
+  bool get atHeight => true;
 
   @override
   List<CadEntity> preview(Offset cursor) =>
@@ -3743,6 +3789,9 @@ class NextDimensionCommand extends CadCommand {
   /// ones before it are there for Undo.
   final _from = <(CadDimension, bool)>[];
   bool _selecting = false;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => baseline ? 'DIMBASELINE' : 'DIMCONTINUE';

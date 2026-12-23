@@ -561,5 +561,6 @@
   "promptLoftTip": "솔리드가 끝나는 점 지정",
   "promptLoftHeight": "이전 윤곽 위로 윤곽 {number}의 높이 지정 <{distance}>",
   "noteNeedsOutline": "닫힌 윤곽이 필요합니다: 원, 닫힌 폴리선 또는 서로 이어진 선과 호.",
-  "noteSolidFailed": "솔리드를 만들 수 없습니다: {reason}"
+  "noteSolidFailed": "솔리드를 만들 수 없습니다: {reason}",
+  "noteSeenFromEdge": "뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다"
 }

@@ -3508,6 +3508,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'The solid can\'t be made: {reason}'**
   String noteSolidFailed(String reason);
+
+  /// Said when a point is clicked while the drawing is turned in space so far that its plane shows as a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the view a little: the drawing plane is seen from its edge'**
+  String get noteSeenFromEdge;
 }
 
 class _DartCadViewerLocalizationsDelegate

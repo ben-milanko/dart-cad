@@ -561,5 +561,6 @@
   "promptLoftTip": "Specificare il punto in cui termina il solido",
   "promptLoftHeight": "Specificare altezza del contorno {number} sopra il precedente <{distance}>",
   "noteNeedsOutline": "Serve un contorno chiuso: un cerchio, una polilinea chiusa o linee e archi che si toccano.",
-  "noteSolidFailed": "Impossibile creare il solido: {reason}"
+  "noteSolidFailed": "Impossibile creare il solido: {reason}",
+  "noteSeenFromEdge": "Ruotare un po' la vista: il piano di disegno è visto di taglio"
 }

@@ -1944,4 +1944,8 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Не удаётся создать тело: $reason';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Немного поверните вид: плоскость чертежа видна с ребра';
 }

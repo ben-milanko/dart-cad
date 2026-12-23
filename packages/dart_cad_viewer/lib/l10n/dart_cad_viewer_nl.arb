@@ -561,5 +561,6 @@
   "promptLoftTip": "Geef punt op waar het lichaam eindigt",
   "promptLoftHeight": "Geef hoogte van omtrek {number} boven de vorige op <{distance}>",
   "noteNeedsOutline": "Er is een gesloten omtrek nodig: een cirkel, een gesloten polylijn, of lijnen en bogen die op elkaar aansluiten.",
-  "noteSolidFailed": "Het lichaam kan niet worden gemaakt: {reason}"
+  "noteSolidFailed": "Het lichaam kan niet worden gemaakt: {reason}",
+  "noteSeenFromEdge": "Draai de weergave iets: het tekenvlak is vanaf de rand te zien"
 }
