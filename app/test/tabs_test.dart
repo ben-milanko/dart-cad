@@ -16,6 +16,7 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/tab_widgets.dart';
+import 'package:dartcad/src/start_view.dart';
 import 'package:dartcad/src/viewer_page.dart';
 import 'package:dartcad/src/windows.dart';
 import 'package:flutter/foundation.dart';
@@ -388,6 +389,9 @@ void main() {
     await waitFor(t, find.textContaining('Could not read two.dxf'));
     expect(titles(t), ['one.dxf', 'two.dxf']);
     expect(session.paths, [one, two]);
+    // Not "Opening" any more, and there is a button to pick it again.
+    expect(find.textContaining('Opening'), findsNothing);
+    expect(find.byType(StartView), findsOne);
 
     // Shown again once it is back, it opens.
     await t.tap(tab('one.dxf'));
