@@ -26,6 +26,7 @@ export 'src/projection.dart';
 export 'src/render.dart';
 export 'src/self_crossing.dart';
 export 'src/sheet_form.dart';
+export 'src/sheet_history.dart';
 export 'src/sheet_metal.dart';
 export 'src/sheet_recognize.dart';
 export 'src/sheet_solid.dart';
