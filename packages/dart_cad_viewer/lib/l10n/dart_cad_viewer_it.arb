@@ -193,6 +193,8 @@
   "promptTextStart": "Specificare punto iniziale del testo",
   "promptTextHeight": "Specificare altezza <{height}>",
   "promptTextRotation": "Specificare angolo di rotazione del testo <0>",
+  "promptTextStyle": "Immettere il nome dello stile di testo <{name}>",
+  "noteNoTextStyle": "Non esiste uno stile di testo chiamato {name}",
   "promptEnterText": "Immettere testo",
   "promptAttributeTag": "Immettere l'etichetta dell'attributo (il nome, senza spazi)",
   "promptAttributeQuestion": "Immettere la domanda da porre all'inserimento del blocco, o premere Enter per nessuna",

@@ -245,7 +245,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAsDgn => 'Enregistrer en DGN…';
 
   @override
-  String get addShxFonts => 'Ajouter des polices SHX…';
+  String get addShxFonts => 'Ajouter des polices…';
 
   @override
   String shxFontsAdded(int count) {
@@ -256,14 +256,14 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString polices SHX ajoutées',
-      one: '$countString police SHX ajoutée',
+      other: '$countString polices ajoutées',
+      one: '$countString police ajoutée',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Aucun de ces fichiers n’est une police SHX';
+  String get noShxFonts => 'Aucun de ces fichiers n’est une police';
 
   @override
   String get language => 'Langue';
@@ -617,9 +617,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get propPosition => 'Position';
-
-  @override
-  String get propStyle => 'Style';
 
   @override
   String get propName => 'Nom';
@@ -1089,6 +1086,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Revenir à la feuille';
+
+  @override
+  String get textStyles => 'Styles de texte';
+
+  @override
+  String get textStyle => 'Style de texte';
+
+  @override
+  String get textStyleEdit => 'Modifier les styles de texte';
+
+  @override
+  String get propFont => 'Police';
+
+  @override
+  String get fontDefault => 'Police par défaut';
+
+  @override
+  String get fontsOfComputer => 'Utiliser les polices de cet ordinateur…';
+
+  @override
+  String get fontBold => 'Gras';
+
+  @override
+  String get fontItalic => 'Italique';
+
+  @override
+  String get textFixedHeight => 'Hauteur fixe (0 : demander)';
+
+  @override
+  String get textWidthFactor => 'Facteur de largeur';
+
+  @override
+  String get textSlant => 'Inclinaison (°)';
 
   @override
   String get dimStyles => 'Styles de cote';

@@ -1,5 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/properties_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,9 +114,17 @@ void main() {
       of: find.byType(PropertiesPanel),
       matching: find.text(text),
     );
+    // The text style is called Standard too.
+    Future<void> chooseStyle(String to) async {
+      await t.tap(inRow<FilterDropdown<String>>('Dimension style'));
+      await settle(t);
+      await t.tap(find.text(to).last);
+      await settle(t);
+    }
+
     c.select([...c.entities]);
     await settle(t);
-    await choose(t, 'Standard', 'Whole');
+    await chooseStyle('Whole');
     expect(c.entities.map(shown), ['10', '10']);
     expect(c.selection, hasLength(2));
     c.undo();
@@ -125,7 +134,7 @@ void main() {
     c.clearSelection();
     await settle(t);
     expect(row('Dimension style'), findsOneWidget);
-    await choose(t, 'Standard', 'Whole');
+    await chooseStyle('Whole');
     draw(c, 40);
     expect(shown(c.entities.last), '10');
     c.select([c.entities.first, c.entities.last]);

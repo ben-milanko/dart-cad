@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Chỉ định góc xoay văn bản <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Nhập tên kiểu chữ <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Không có kiểu chữ nào tên là $name';
+  }
+
+  @override
   String get promptEnterText => 'Nhập văn bản';
 
   @override

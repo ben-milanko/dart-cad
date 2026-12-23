@@ -193,6 +193,8 @@
   "promptTextStart": "Tentukan titik awal teks",
   "promptTextHeight": "Tentukan tinggi <{height}>",
   "promptTextRotation": "Tentukan sudut rotasi teks <0>",
+  "promptTextStyle": "Masukkan nama gaya teks <{name}>",
+  "noteNoTextStyle": "Tidak ada gaya teks bernama {name}",
   "promptEnterText": "Masukkan teks",
   "promptAttributeTag": "Masukkan tag atribut (namanya, tanpa spasi)",
   "promptAttributeQuestion": "Masukkan pertanyaan saat blok disisipkan, atau tekan Enter jika tidak ada",

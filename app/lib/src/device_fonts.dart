@@ -28,11 +28,10 @@ List<String> fontFolders() {
   };
 }
 
-/// The fonts in [folders]. Looks at every font file there, so call it off
-/// the UI thread. [language] as in [CadFontLibrary.new].
-CadFontLibrary deviceFonts(List<String> folders, {String language = ''}) {
+/// What each font file in [folders] holds. Looks at every one there, so call
+/// it off the UI thread.
+Map<String, List<CadFontFace>> scanFonts(List<String> folders) {
   final files = <String, List<CadFontFace>>{};
-  final kinds = RegExp(r'\.(ttf|otf|ttc|otc)$', caseSensitive: false);
   for (final folder in folders) {
     final List<FileSystemEntity> found;
     try {
@@ -42,7 +41,7 @@ CadFontLibrary deviceFonts(List<String> folders, {String language = ''}) {
       continue; // Not there, or not for us to read.
     }
     for (final f in found.whereType<File>()) {
-      if (!kinds.hasMatch(f.path)) continue;
+      if (!isOutlineFontFile(f.path)) continue;
       RandomAccessFile? open;
       try {
         final file = open = f.openSync();
@@ -57,10 +56,20 @@ CadFontLibrary deviceFonts(List<String> folders, {String language = ''}) {
       }
     }
   }
-  return CadFontLibrary(files, _read, language: language);
+  return files;
 }
 
-Uint8List? _read(String path) {
+final _outline = RegExp(r'\.(ttf|otf|ttc|otc)$', caseSensitive: false);
+
+/// Whether [name] is that of a TrueType or OpenType file.
+bool isOutlineFontFile(String name) => _outline.hasMatch(name);
+
+/// The fonts in [folders] for a PDF. As slow as [scanFonts]. [language] as in
+/// [CadFontLibrary.new].
+CadFontLibrary deviceFonts(List<String> folders, {String language = ''}) =>
+    CadFontLibrary(scanFonts(folders), readFontFile, language: language);
+
+Uint8List? readFontFile(String path) {
   try {
     return File(path).readAsBytesSync();
   } on FileSystemException {

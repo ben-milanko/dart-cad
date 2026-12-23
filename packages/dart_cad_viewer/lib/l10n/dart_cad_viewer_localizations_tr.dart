@@ -618,6 +618,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Metnin döndürme açısını belirtin <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Yazı stili adını girin <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name adında bir yazı stili yok';
+  }
+
+  @override
   String get promptEnterText => 'Metni girin';
 
   @override

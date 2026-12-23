@@ -193,6 +193,8 @@
   "promptTextStart": "ระบุจุดเริ่มต้นของข้อความ",
   "promptTextHeight": "ระบุความสูง <{height}>",
   "promptTextRotation": "ระบุมุมหมุนของข้อความ <0>",
+  "promptTextStyle": "ป้อนชื่อสไตล์ข้อความ <{name}>",
+  "noteNoTextStyle": "ไม่มีสไตล์ข้อความชื่อ {name}",
   "promptEnterText": "ป้อนข้อความ",
   "promptAttributeTag": "ป้อนแท็กของแอตทริบิวต์ (ชื่อ ไม่มีช่องว่าง)",
   "promptAttributeQuestion": "ป้อนคำถามที่จะถามเมื่อแทรกบล็อก หรือกด Enter หากไม่มี",

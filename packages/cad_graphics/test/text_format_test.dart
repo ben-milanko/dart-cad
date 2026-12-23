@@ -194,6 +194,40 @@ void main() {
       expect(resolveCadFont('Gothic').family, 'Gothic'); // a name, not a file
     });
 
+    test('a family can say which face it is', () {
+      final f = resolveCadFont('Arial Narrow|b1|i0');
+      expect((f.family, f.bold, f.italic), ('Arial Narrow', true, false));
+      expect(f.condensed, isTrue);
+      expect(f.fallback, isNotEmpty);
+      // Not a file, whatever it is called.
+      expect(resolveCadFont('Simplex|b0|i1').family, 'Simplex');
+      expect(resolveCadFont('Simplex|b0|i1').italic, isTrue);
+    });
+
+    test('outline fonts of a drawing', () {
+      CadMText text(String t) => CadMText(
+        const CadEntityProps(),
+        text: t,
+        position: CadVec3.zero,
+        height: 1,
+      );
+      final d = CadDrawing(
+        textStyles: {
+          'A': const CadTextStyle('A', font: 'romans.shx'),
+          'B': const CadTextStyle('B', font: 'txt'),
+          'C': const CadTextStyle('C', font: 'arialbd.ttf'),
+          'D': const CadTextStyle('D', font: 'x.ttf', typeface: 'Corbel'),
+          'E': const CadTextStyle('E'),
+          'F': const CadTextStyle('F', font: 'own.shx'),
+        },
+        modelSpace: [text(r'{\fTahoma|b0|i0;a}\Fgdt.shx;b'), text('plain')],
+        blocks: {
+          'B': CadBlock('B', entities: [text(r'\fVerdana;c')]),
+        },
+      );
+      expect(outlineFontsOf(d), {'Arial', 'Corbel', 'Tahoma', 'Verdana'});
+    });
+
     test('stroked fonts use the default or a lookalike', () {
       for (final n in ['', 'txt', 'romans.shx', 'custom.shx', 'Simplex']) {
         expect(resolveCadFont(n).family, isNull, reason: n);

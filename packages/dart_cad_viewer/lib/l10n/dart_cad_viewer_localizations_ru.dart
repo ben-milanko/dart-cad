@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Угол поворота текста <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Введите имя текстового стиля <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Нет текстового стиля с именем $name';
+  }
+
+  @override
   String get promptEnterText => 'Введите текст';
 
   @override
