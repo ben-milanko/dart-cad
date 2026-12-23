@@ -1,55 +1,36 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../l10n/app_l10n.dart';
-import '../l10n/app_localizations.dart';
+import 'tools.dart';
 
-/// A sheet metal tool. The main window and the sheet metal page both show
-/// them, in this order. To add one: a line here, its label below, and what
-/// it does in the page's `_use`.
+/// A sheet metal tool, in the order the sheet metal page shows them. To add
+/// one: a line here, its name and icon in `tools.dart`, its place on the
+/// ribbon in `ribbon_layout.dart`, and what it does in the page's `_use`.
 enum SheetTool {
-  newPart('SMNEW', Icons.note_add_outlined),
-  sketch('SMSKETCH', Icons.draw_outlined),
-  flange('SMFLANGE', Icons.turn_left, onEdge: true),
-  hem('SMHEM', Icons.u_turn_left, onEdge: true),
-  jog('SMJOG', Icons.stairs_outlined, onEdge: true),
-  corners('SMCORNERS', Icons.rounded_corner),
-  roundHole('SMHOLE', Icons.circle_outlined),
-  rectangularHole('SMCUTOUT', Icons.rectangle_outlined),
-  roundStamp('SMSTAMP', Icons.album_outlined),
-  rectangularStamp('SMSTAMPRECT', Icons.branding_watermark_outlined),
-  louvre('SMLOUVRE', Icons.blinds_outlined),
-  flat('SMFLAT', Icons.add_to_photos_outlined),
-  drawing('SMDRAWING', Icons.architecture),
-  lasercut('LASERCUT', Icons.content_cut),
-  export('SMEXPORT', Icons.file_upload_outlined);
+  newPart('SMNEW'),
+  sketch('SMSKETCH'),
+  flange('SMFLANGE', onEdge: true),
+  hem('SMHEM', onEdge: true),
+  jog('SMJOG', onEdge: true),
+  corners('SMCORNERS'),
+  roundHole('SMHOLE'),
+  rectangularHole('SMCUTOUT'),
+  roundStamp('SMSTAMP'),
+  rectangularStamp('SMSTAMPRECT'),
+  louvre('SMLOUVRE'),
+  flat('SMFLAT'),
+  drawing('SMDRAWING'),
+  lasercut('LASERCUT'),
+  export('SMEXPORT');
 
-  const SheetTool(this.command, this.icon, {this.onEdge = false});
+  const SheetTool(this.command, {this.onEdge = false});
 
   /// Its name for the command line.
   final String command;
-  final IconData icon;
 
   /// Takes a click on an edge of the part to say where.
   final bool onEdge;
 
-  String label(AppLocalizations l) => switch (this) {
-    newPart => l.sheetNewPart,
-    sketch => l.sketchEdit,
-    flange => l.sheetAddFlange,
-    hem => l.sheetAddHem,
-    jog => l.sheetAddJog,
-    corners => l.sheetCloseCorners,
-    roundHole => l.sheetRoundHole,
-    rectangularHole => l.sheetRectangularHole,
-    roundStamp => l.sheetRoundStamp,
-    rectangularStamp => l.sheetRectangularStamp,
-    louvre => l.sheetAddLouvre,
-    flat => l.sheetFlatPattern,
-    drawing => l.workshopDrawing,
-    lasercut => l.lasercutFile,
-    export => l.sheetExport,
-  };
+  AppTool get tool => tools[command]!;
 }
 
 /// A strip of sheet metal tools, each with its name.
@@ -71,7 +52,6 @@ class SheetToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = appL10n(context);
     final theme = Theme.of(context);
     return Material(
       color: theme.colorScheme.surfaceContainerLow,
@@ -84,7 +64,12 @@ class SheetToolbar extends StatelessWidget {
           child: Row(
             children: [
               for (final t in tools)
-                _button(theme, t, t.label(l), !disabled.contains(t)),
+                _button(
+                  theme,
+                  t,
+                  t.tool.labelIn(context),
+                  !disabled.contains(t),
+                ),
             ],
           ),
         ),
@@ -117,7 +102,10 @@ class SheetToolbar extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(tool.icon, size: 16, color: color),
+                Opacity(
+                  opacity: enabled ? 1 : 0.38,
+                  child: tool.tool.iconWidget(),
+                ),
                 const SizedBox(height: 1),
                 Text(
                   label,
@@ -137,38 +125,5 @@ class SheetToolbar extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Whether the main window shows the toolbar, persisted.
-class SheetToolbarChoice extends ValueNotifier<bool> {
-  SheetToolbarChoice() : super(true) {
-    _load();
-  }
-
-  static const _key = 'sheetToolbar';
-  SharedPreferencesAsync? _prefs;
-
-  Future<void> _load() async {
-    try {
-      final prefs = _prefs = SharedPreferencesAsync();
-      final saved = await prefs.getBool(_key);
-      if (!_disposed && saved != null) value = saved;
-    } catch (_) {
-      // No storage: shown each time.
-    }
-  }
-
-  void toggle() {
-    value = !value;
-    _prefs?.setBool(_key, value).catchError((_) {});
-  }
-
-  bool _disposed = false;
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
   }
 }

@@ -1,0 +1,275 @@
+// The ribbon: every tool runs, tabs come and go, and it fits.
+//
+//   cd app && RIBBON=out fvm flutter test test/ribbon_test.dart
+//
+// also writes pictures of each tab, light and dark, to the folder out.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/l10n/app_localizations_en.dart';
+import 'package:dartcad/src/cad_icons.dart';
+import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/ribbon.dart';
+import 'package:dartcad/src/ribbon_layout.dart';
+import 'package:dartcad/src/tools.dart';
+import 'package:dartcad/main.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+final _out = Platform.environment['RIBBON'];
+final _en = AppLocalizationsEn();
+final _desktop = TargetPlatformVariant.only(.linux);
+
+Finder _inRibbon(Finder f) =>
+    find.descendant(of: find.byType(Ribbon), matching: f);
+
+/// Every command a tab has, those in menus included.
+Iterable<String> _commands(RibbonTab tab) => [
+  for (final g in tab.groups)
+    for (final i in g.items) ...[i.command, ...i.more],
+];
+
+void main() {
+  // Whether labels fit depends on the font.
+  setUpAll(() async {
+    final fonts =
+        '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+        'material_fonts';
+    for (final (family, file) in [
+      ('Roboto', 'Roboto-Regular.ttf'),
+      ('monospace', 'Roboto-Regular.ttf'),
+      ('MaterialIcons', 'MaterialIcons-Regular.otf'),
+    ]) {
+      final bytes = File('$fonts/$file').readAsBytesSync();
+      await (FontLoader(
+        family,
+      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
+  test('every tool is on the ribbon, and every button is a tool', () {
+    final shown = {for (final t in ribbonTabs) ..._commands(t)};
+    expect(shown.difference(tools.keys.toSet()), isEmpty);
+    expect(tools.keys.toSet().difference(shown), isEmpty);
+    final glyphs = [for (final t in tools.values) t.glyph];
+    // Copying objects and copying to the clipboard look alike.
+    expect(glyphs.toSet().length, glyphs.length - 1);
+  });
+
+  testWidgets('every tool is known to the window or to the drawing', (t) async {
+    final c = await newDrawing(t);
+    final actions = t.widget<Ribbon>(find.byType(Ribbon)).actions();
+    for (final tool in tools.values) {
+      if (actions.containsKey(tool.command)) continue;
+      expect(
+        tool.command,
+        isNot(startsWith('_')),
+        reason: 'the window does not do ${tool.command}',
+      );
+      for (final name in [tool.command, if (tool.alias != '') tool.alias]) {
+        final known =
+            c.hostCommands.containsKey(name) ||
+            commandFor(name, c) != null ||
+            const {'MSPACE', 'MS', 'PSPACE', 'PS'}.contains(name);
+        expect(known, isTrue, reason: '$name does nothing');
+      }
+    }
+  });
+
+  testWidgets('buttons run commands and show the running one', (t) async {
+    final c = await newDrawing(t);
+    await t.tap(_inRibbon(find.text('Line')));
+    await settle(t);
+    expect(c.command?.name, 'LINE');
+    // What the window does leaves the command running.
+    await ribbonTab(t, 'View');
+    await t.tap(find.byTooltip('Zoom in (+)'));
+    await settle(t);
+    expect(c.command?.name, 'LINE');
+    c.cancel();
+
+    // From the menu beside a button.
+    await ribbonTab(t, 'Home');
+    await t.tap(_inRibbon(find.byIcon(Icons.arrow_drop_down)).first);
+    await settle(t);
+    await t.tap(find.text('Construction Line'));
+    await settle(t);
+    expect(c.command?.name, 'XLINE');
+    c.cancel();
+    await settle(t);
+  });
+
+  testWidgets('tabs for layouts and blocks come and go', (t) async {
+    final c = await newDrawing(t);
+    expect(_inRibbon(find.text('Layout')), findsNothing);
+    c.newLayout();
+    await settle(t);
+    await ribbonTab(t, 'Layout');
+    await t.tap(find.text('Viewport'));
+    await settle(t);
+    expect(c.command?.name, 'MVIEW');
+    c.cancel();
+    c.space = const CadModelSpace();
+    await settle(t);
+    expect(_inRibbon(find.text('Layout')), findsNothing);
+    expect(_inRibbon(find.text('Line')), findsOneWidget);
+  });
+
+  testWidgets('folds away, and shows a tab for one tool', (t) async {
+    final c = await newDrawing(t);
+    await t.tap(find.byTooltip('Collapse the ribbon'));
+    await settle(t);
+    expect(find.text('Rectangle'), findsNothing);
+    await ribbonTab(t, 'Home');
+    await t.tap(find.text('Rectangle'));
+    await settle(t);
+    expect(c.command?.name, 'RECTANG');
+    expect(find.text('Rectangle'), findsNothing);
+    c.cancel();
+    await t.tap(find.byTooltip('Expand the ribbon'));
+    await settle(t);
+    expect(find.text('Rectangle'), findsOneWidget);
+    // Twice on a tab does the same.
+    final home = _inRibbon(find.text('Home'));
+    await t.tap(home);
+    await t.pump(const Duration(milliseconds: 50));
+    await t.tap(home);
+    await settle(t);
+    expect(find.text('Rectangle'), findsNothing);
+  });
+
+  testWidgets('groups without room become a button with a menu', (t) async {
+    final c = await newDrawing(t, size: const Size(760, 700));
+    expect(find.text('Area'), findsNothing);
+    await t.tap(_inRibbon(find.text('Utilities')));
+    await settle(t);
+    await t.tap(find.text('Area'));
+    await settle(t);
+    expect(c.command?.name, 'AREA');
+    expect(find.text('Area'), findsNothing);
+    c.cancel();
+    await settle(t);
+  });
+
+  testWidgets('views and styles from the ribbon', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 50)]);
+    await settle(t);
+    await ribbonTab(t, 'View');
+    await t.tap(find.byTooltip('Southwest isometric'));
+    await settle(t);
+    expect(find.byType(CadSceneView), findsOneWidget);
+    await t.tap(_inRibbon(find.text('Back\nto plan')));
+    await settle(t);
+    expect(find.byType(CadSceneView), findsNothing);
+    final dark = c.darkBackground;
+    await t.tap(find.byTooltip('Dark background'));
+    await settle(t);
+    expect(c.darkBackground, !dark);
+  });
+
+  testWidgets('tooltips say what a tool does', (t) async {
+    await newDrawing(t);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(t.getCenter(_inRibbon(find.text('Rectangle'))));
+    await t.pump(const Duration(seconds: 1));
+    expect(
+      find.text('Rectangle (REC)\nRectangle by two corners'),
+      findsOneWidget,
+    );
+    expect(
+      tools['_zoomIn']!.labelIn(t.element(find.byType(Ribbon))),
+      'Zoom in',
+    );
+  });
+
+  testWidgets('roomier for fingers', (t) async {
+    await newDrawing(t);
+    expect(
+      t
+          .getSize(find.byTooltip('Rectangle (REC)\nRectangle by two corners'))
+          .height,
+      CadDensity.of(t.element(find.byType(Ribbon))).row,
+    );
+  }, variant: const TargetPlatformVariant({.windows, .android}));
+
+  testWidgets(
+    'pictures',
+    (t) async {
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      for (final b in Brightness.values) {
+        for (final width in [1440.0, 1000.0]) {
+          t.platformDispatcher.platformBrightnessTestValue = b;
+          await t.pumpWidget(const SizedBox());
+          t.view
+            ..physicalSize = Size(width * 2, 1400)
+            ..devicePixelRatio = 2;
+          addTearDown(t.view.reset);
+          await t.pumpWidget(
+            RepaintBoundary(
+              key: const ValueKey('picture'),
+              child: DartCadApp(recents: RecentFiles.memory()),
+            ),
+          );
+          await t.tap(find.text('New drawing'));
+          await settle(t);
+          final c = controllerOf(t);
+          c.addEntities([
+            line(0, 0, 200, 0),
+            line(200, 0, 200, 120),
+            CadCircle(
+              const CadEntityProps(layer: '0'),
+              center: const CadVec3(100, 60),
+              radius: 40,
+            ),
+          ]);
+          c.newLayout();
+          await settle(t);
+          for (final tab in ribbonTabs) {
+            if (tab.context == .block) continue;
+            c.space = tab.context == .layout
+                ? c.spaces.last
+                : const CadModelSpace();
+            await settle(t);
+            await ribbonTab(t, tab.label(_en));
+            await settle(t);
+            await t.runAsync(() async {
+              final image = await t
+                  .renderObject<RenderRepaintBoundary>(
+                    find.byKey(const ValueKey('picture')),
+                  )
+                  .toImage(pixelRatio: 2);
+              final png = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              File('$_out/${b.name}-${width.toInt()}-${tab.label(_en)}.png')
+                ..parent.createSync(recursive: true)
+                ..writeAsBytesSync(png!.buffer.asUint8List());
+              image.dispose();
+            });
+          }
+        }
+      }
+    },
+    skip: _out == null,
+    variant: _desktop,
+  );
+
+  testWidgets('icons take the size they are given', (t) async {
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Center(child: CadIcon(CadGlyph.line, size: CadIcon.large)),
+      ),
+    );
+    expect(t.getSize(find.byType(CadIcon)), const Size.square(32));
+  });
+}

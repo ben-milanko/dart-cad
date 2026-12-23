@@ -149,13 +149,14 @@ void main() {
     expect(scene.camera.pitch, 0);
     expect(find.text('Front'), findsOne);
     final fitted = scene.camera.scale;
+    await ribbonTab(t, 'View');
     await t.tap(find.byTooltip('Zoom in (+)'));
     await _draw(t);
     expect(scene.camera.scale, greaterThan(fitted));
     await t.tap(find.byTooltip('Zoom extents (Home)'));
     await _draw(t);
     expect(scene.camera.scale, closeTo(fitted, 1e-9));
-    await t.tap(find.text('Back to plan'));
+    await t.tap(find.text('Back to plan').last);
     await settle(t);
     expect(_plan, findsOne);
 

@@ -101,6 +101,8 @@ void main() {
     expect(c.undoLabel, 'Move');
     expect(m.selected.single.number, 3);
 
+    await t.ensureVisible(find.text('Turn about X'));
+    await t.pump();
     await t.tap(find.text('Turn about X'));
     await settle(t);
     expect(m.parts[2].place.z.y.abs(), closeTo(1, 1e-9));
@@ -259,8 +261,18 @@ void main() {
         return null;
       },
     );
+    await t.scrollUntilVisible(
+      find.text('Parts list'),
+      -50,
+      scrollable: find
+          .descendant(
+            of: find.byType(AssemblyPanel),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await t.ensureVisible(find.text('Parts list'));
-    await settle(t);
+    await t.pump();
     await t.tap(find.text('Parts list'));
     await settle(t);
     await t.tap(find.text('Copy as text'));

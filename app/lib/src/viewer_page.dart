@@ -25,6 +25,7 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'command_line.dart';
+import 'command_sheet.dart';
 import 'dim_style_dialog.dart';
 import 'drawing_menu.dart';
 import 'info_dialog.dart';
@@ -35,6 +36,7 @@ import 'pdf_export.dart';
 import 'pdf_page.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
+import 'ribbon.dart';
 import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
@@ -48,7 +50,7 @@ import 'shx_fonts.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
-import 'tool_palette.dart';
+import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
 import 'workshop_drawing.dart';
@@ -105,7 +107,6 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// A PDF is being made.
   bool _makingPdf = false;
-  final _sheetTools = SheetToolbarChoice();
   bool _showLayers = true;
   bool _dragging = false;
 
@@ -150,7 +151,6 @@ class _ViewerPageState extends State<ViewerPage> {
     _lastScene?.dispose();
     _controller?.dispose();
     _canvasFocus.dispose();
-    _sheetTools.dispose();
     super.dispose();
   }
 
@@ -1685,26 +1685,9 @@ class _ViewerPageState extends State<ViewerPage> {
                   : Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (!compact && c.editable) ...[
-                          SizedBox(
-                            width: sizes.palette,
-                            child: ToolPalette(
-                              controller: c,
-                              onUsed: _focusCanvas,
-                            ),
-                          ),
-                          const VerticalDivider(width: 1),
-                        ],
                         Expanded(
                           child: Column(
                             children: [
-                              if (!compact && c.editable)
-                                ValueListenableBuilder(
-                                  valueListenable: _sheetTools,
-                                  builder: (context, shown, _) => shown
-                                      ? SheetToolbar(onTool: _sheetTool)
-                                      : const SizedBox.shrink(),
-                                ),
                               Expanded(
                                 child: AssemblyBeside(
                                   model: _assembly,
@@ -1958,6 +1941,20 @@ class _ViewerPageState extends State<ViewerPage> {
       ],
     );
 
+    if (c != null && !compact && c.editable) {
+      body = Column(
+        children: [
+          Ribbon(
+            controller: c,
+            actions: () => _ribbonActions(c),
+            beforeRun: _focusCanvas,
+            listen: _scene,
+          ),
+          Expanded(child: body),
+        ],
+      );
+    }
+
     if (!compact || kIsWeb) {
       body = DropTarget(
         onDragEntered: (_) => setState(() => _dragging = true),
@@ -2041,8 +2038,7 @@ class _ViewerPageState extends State<ViewerPage> {
             actions: [
               if (c != null && c.editable)
                 _UndoRedo(controller: c, onUndo: _undo, onRedo: _redo),
-              if (c != null && !compact)
-                ..._wideActions(c, roomy: width >= 1000),
+              if (c != null && !compact) ..._wideActions(c),
               if (c != null && compact) ..._compactActions(c),
               _FileMenu(
                 onNew: _newDrawing,
@@ -2109,14 +2105,6 @@ class _ViewerPageState extends State<ViewerPage> {
         onPressed: _sheetMetal,
         child: Text('${_l.sheetMetal} (SM)'),
       ),
-      if (MediaQuery.sizeOf(context).width >= _compactWidth)
-        MenuItemButton(
-          leadingIcon: _sheetTools.value
-              ? const Icon(Icons.check, size: 18)
-              : const SizedBox(width: 18),
-          onPressed: () => setState(_sheetTools.toggle),
-          child: Text(_l.sheetToolbar),
-        ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.content_cut, size: 18),
         onPressed: _lasercut,
@@ -2142,34 +2130,103 @@ class _ViewerPageState extends State<ViewerPage> {
   void _zoomExtents(CadViewController c) =>
       _scene != null ? _scene!.fit() : c.zoomExtents();
 
-  List<Widget> _wideActions(CadViewController c, {required bool roomy}) => [
-    _ToolSelector(controller: c),
-    const SizedBox(width: 8),
-    if (roomy) ...[
-      IconButton(
-        tooltip: _l.zoomOut,
-        icon: const Icon(Icons.zoom_out),
-        onPressed: () => _zoom(c, 0.8),
+  /// The ribbon's buttons that aren't commands: the window does them, and a
+  /// running command goes on.
+  Map<String, ToolAction> _ribbonActions(CadViewController c) {
+    final scene = _scene;
+    // Turning the plan has to wait for these.
+    final free =
+        c.command == null &&
+        !c.finding &&
+        c.tool != CadTool.measure &&
+        c.tool != CadTool.zoomWindow;
+    final inModel = c.space is CadModelSpace;
+    ToolAction tool(CadTool t) => ToolAction(
+      () => c.tool = c.tool == t ? c.defaultTool : t,
+      on: c.tool == t && (t != CadTool.select || c.command == null),
+    );
+    ToolAction from(OrbitCamera view) => ToolAction(
+      () => _seeModel((s) => s.fit(view)),
+      on:
+          inModel &&
+          (scene == null
+              ? view == CadSceneController.top
+              : scene.looksFrom(view)),
+      enabled: free,
+    );
+    ToolAction style(CadViewStyle v) => ToolAction(
+      () => _setStyle(v),
+      on: inModel && (scene?.style ?? CadViewStyle.wireframe) == v,
+      enabled: free && (inModel || c.viewportsToStyle.isNotEmpty),
+    );
+    final has = c.selection.isNotEmpty;
+    return {
+      '_select': tool(CadTool.select),
+      '_pan': tool(CadTool.pan),
+      '_zoomWindow': tool(CadTool.zoomWindow),
+      '_measure': tool(CadTool.measure),
+      '_zoomIn': ToolAction(() => _zoom(c, 1.25)),
+      '_zoomOut': ToolAction(() => _zoom(c, 0.8)),
+      '_zoomExtents': ToolAction(() => _zoomExtents(c)),
+      '_find': ToolAction(_find, on: c.finding),
+      '_info': ToolAction(_info),
+      '_selectAll': ToolAction(c.selectAll),
+      '_cut': ToolAction(_cut, enabled: has),
+      '_copy': ToolAction(_copy, enabled: has),
+      '_paste': ToolAction(_paste, enabled: _clipboard != null),
+      'UNISOLATEOBJECTS': ToolAction(
+        () => c.runCommand('UNISOLATEOBJECTS'),
+        enabled: c.hiddenCount > 0,
       ),
-      IconButton(
-        tooltip: _l.zoomIn,
-        icon: const Icon(Icons.zoom_in),
-        onPressed: () => _zoom(c, 1.25),
+      '_fonts': ToolAction(_addFonts),
+      '_newLayout': ToolAction(c.newLayout),
+      '_new': ToolAction(_newDrawing),
+      '_open': ToolAction(_pick),
+      '_save': ToolAction(_save),
+      '_saveDxf': ToolAction(() => _saveCopy('dxf')),
+      '_lineweights': ToolAction(
+        () => c.showLineweights = !c.showLineweights,
+        on: c.showLineweights,
+        enabled: c.displayList.unitsPerMm != null,
       ),
+      '_dark': ToolAction(
+        () => c.darkBackground = !c.darkBackground,
+        on: c.darkBackground,
+      ),
+      '_panel': ToolAction(() => _toggleLayers(false), on: _showLayers),
+      '3DORBIT': ToolAction(_openScene, on: scene != null),
+      'PLAN': ToolAction(_closeScene, enabled: scene != null),
+      'TOP': from(CadSceneController.top),
+      'BOTTOM': from(CadSceneController.bottom),
+      'FRONT': from(CadSceneController.front),
+      'BACK': from(CadSceneController.back),
+      'LEFT': from(CadSceneController.left),
+      'RIGHT': from(CadSceneController.right),
+      'SWISO': from(CadSceneController.southWest),
+      'SEISO': from(CadSceneController.southEast),
+      'NEISO': from(CadSceneController.northEast),
+      'NWISO': from(CadSceneController.northWest),
+      for (final MapEntry(:key, :value) in viewStyleCommands.entries)
+        key: style(value),
+      'PERSPECTIVE': ToolAction(
+        () => _seeModel((s) => s.perspective = !s.perspective),
+        on: scene?.perspective ?? false,
+        enabled: free,
+      ),
+    };
+  }
+
+  List<Widget> _wideActions(CadViewController c) => [
+    if (!c.editable) ...[
+      _ToolSelector(controller: c),
+      const SizedBox(width: 8),
+      IconButton(
+        tooltip: _l.zoomExtentsHome,
+        icon: const Icon(Icons.fit_screen),
+        onPressed: () => _zoomExtents(c),
+      ),
+      _DisplayMenu(controller: c),
     ],
-    IconButton(
-      tooltip: _l.zoomExtentsHome,
-      icon: const Icon(Icons.fit_screen),
-      onPressed: () => _zoomExtents(c),
-    ),
-    if (roomy)
-      IconButton(
-        tooltip: cadL10n(context).findHint,
-        icon: const Icon(Icons.find_in_page_outlined),
-        onPressed: _find,
-      ),
-    if (c.editable) _threeDButton(),
-    _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
       tooltip: _l.propertiesAndLayers,

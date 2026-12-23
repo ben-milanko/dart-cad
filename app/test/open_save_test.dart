@@ -723,9 +723,8 @@ void main() {
     await t.pump();
     expect(c.displayList.unitsPerMm, isNotNull);
     final on = c.showLineweights;
-    await t.tap(find.byTooltip('Display'));
-    await settle(t);
-    await t.tap(find.text('Show lineweights'));
+    await ribbonTab(t, 'View');
+    await t.tap(find.byTooltip('Show lineweights'));
     await settle(t);
     expect(c.showLineweights, !on);
   });
