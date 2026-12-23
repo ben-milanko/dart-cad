@@ -559,5 +559,9 @@
   "scanCompressed": "無法開啟壓縮的 LAZ 掃描。請匯出為 LAS。",
   "scanEmpty": "檔案中沒有點。",
   "scanUnreadable": "檔案已損毀，或不是 DartCAD 支援的掃描類型。",
-  "scanKeepBeside": "請將此掃描與圖面放在同一資料夾中：{files}"
+  "scanKeepBeside": "請將此掃描與圖面放在同一資料夾中：{files}",
+  "namedSizes": "命名尺寸",
+  "namedSizesHint": "尺寸可以是數字、名稱或公式，例如 width / 2 - 1.5。在此處變更後，所有使用它的地方都會隨之變更。",
+  "namedSizesFormula": "尺寸或公式",
+  "namedSizesValue": "值"
 }

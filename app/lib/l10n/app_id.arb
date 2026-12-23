@@ -559,5 +559,9 @@
   "scanCompressed": "Pindaian LAZ terkompresi tidak dapat dibuka. Ekspor sebagai LAS.",
   "scanEmpty": "Tidak ada titik di dalamnya.",
   "scanUnreadable": "File rusak atau bukan jenis pindaian yang dikenal DartCAD.",
-  "scanKeepBeside": "Simpan pindaian ini di folder yang sama dengan gambar: {files}"
+  "scanKeepBeside": "Simpan pindaian ini di folder yang sama dengan gambar: {files}",
+  "namedSizes": "Ukuran bernama",
+  "namedSizesHint": "Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.",
+  "namedSizesFormula": "Ukuran atau rumus",
+  "namedSizesValue": "Nilai"
 }

@@ -559,5 +559,9 @@
   "scanCompressed": "لا يمكن فتح مسوحات LAZ المضغوطة. صدّر المسح بصيغة LAS.",
   "scanEmpty": "لا توجد نقاط في الملف.",
   "scanUnreadable": "الملف تالف أو ليس نوع مسح يعرفه DartCAD.",
-  "scanKeepBeside": "احتفظ بهذا المسح في مجلد الرسم نفسه: {files}"
+  "scanKeepBeside": "احتفظ بهذا المسح في مجلد الرسم نفسه: {files}",
+  "namedSizes": "مقاسات مسمّاة",
+  "namedSizesHint": "يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.",
+  "namedSizesFormula": "المقاس أو الصيغة",
+  "namedSizesValue": "القيمة"
 }
