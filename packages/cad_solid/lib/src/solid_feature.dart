@@ -25,10 +25,15 @@ enum SolidSize {
   radius,
   topRadius,
   tube,
-  angle,
 
   /// How far back a chamfer cuts.
   distance,
+
+  /// How far back it cuts along the other face, where that differs.
+  secondDistance,
+
+  /// How far a revolution turns, or what a chamfer cuts off the first face at.
+  angle,
 
   /// How far the sides of an extrusion lean in, as an angle.
   taper;
@@ -64,7 +69,8 @@ enum SolidKind {
   subtraction({}, SolidOperation.subtract),
   intersection({}, SolidOperation.intersect),
 
-  /// Another solid with some of its edges rounded, or cut off flat.
+  /// Another solid with some of its edges rounded, or cut off flat. A
+  /// chamfer can also have one of [chamferExtras].
   fillet({SolidSize.radius}),
   chamfer({SolidSize.distance});
 
@@ -73,6 +79,13 @@ enum SolidKind {
 
   /// How [SolidFeature.parts] are combined, for a kind made from them.
   final SolidOperation? operation;
+
+  /// The sizes that say how a chamfer cuts the second face when that isn't
+  /// as far back as the first. It has one of these at most.
+  static const chamferExtras = {SolidSize.secondDistance, SolidSize.angle};
+
+  /// The sizes it can have besides [sizes].
+  Set<SolidSize> get extras => this == chamfer ? chamferExtras : const {};
 
   /// Whether it changes the edges of a single one of [SolidFeature.parts].
   bool get isBlend => this == fillet || this == chamfer;
@@ -88,7 +101,7 @@ enum SolidKind {
 /// An edge to round or cut off, in a way that finds it again after the solid
 /// it is on has changed.
 class EdgeMark {
-  const EdgeMark(this.middle, this.index, this.count);
+  const EdgeMark(this.middle, this.index, this.count, [this.side]);
 
   factory EdgeMark.of(Solid solid, SolidEdge edge) => EdgeMark(
     edge.middle,
@@ -103,14 +116,42 @@ class EdgeMark {
   /// when only [middle] tells which it is.
   final int index, count;
 
-  /// This in the numbers and the place that [edge] has on [solid] now.
-  EdgeMark _on(Solid solid, SolidEdge edge) {
-    final now = EdgeMark.of(solid, edge);
+  /// The direction out of the face, halfway along the edge, that the first
+  /// distance of a chamfer is measured along. Only needed where it matters.
+  final CadVec3? side;
+
+  EdgeMark _along(CadVec3? side) => EdgeMark(middle, index, count, side);
+
+  /// This in the numbers and the place that [edge] has on [solid] now, with
+  /// [face] as its [side].
+  EdgeMark _on(Solid solid, SolidEdge edge, SolidFace? face) {
+    final now = EdgeMark.of(solid, edge)._along(face?.normal(edge.middle));
+    final (a, b) = (side, now.side);
     return now.index == index &&
             now.count == count &&
-            (now.middle - middle).length < 1e-9
+            (now.middle - middle).length < 1e-9 &&
+            (a == null ? b == null : b != null && (a - b).length < 1e-9)
         ? this
         : now;
+  }
+
+  /// Which of the faces of [solid] next to [edge] is on this [side].
+  SolidFace? _face(Solid solid, SolidEdge edge) {
+    final way = side;
+    if (way == null) return null;
+    double off(SolidFace f) => (f.normal(edge.middle) - way).length;
+    return _beside(solid, edge).reduce((a, b) => off(b) < off(a) ? b : a);
+  }
+
+  /// The two faces next to [edge], first the one that goes round along it.
+  static List<SolidFace> _beside(Solid solid, SolidEdge edge) {
+    final out = <SolidFace>[];
+    for (final f in solid.faces) {
+      for (final u in f.uses) {
+        if (u.edge == edge) out.insert(u.reversed ? out.length : 0, f);
+      }
+    }
+    return out;
   }
 
   /// The edge with this number on a solid that was only moved or stretched,
@@ -134,8 +175,14 @@ class EdgeMark {
     return EdgeMark.of(
       after,
       after.edges.reduce((a, b) => off(b) < off(a) ? b : a),
-    );
+    )._along(_sideIn(plane));
   }
+
+  /// The [side] mirrored in [plane].
+  CadVec3? _sideIn(MirrorPlane plane) => switch (side) {
+    final d? => plane.vector(d),
+    null => null,
+  };
 }
 
 extension on Sketch {
@@ -378,7 +425,8 @@ class SolidFeature {
 
   final SolidKind kind;
 
-  /// One for each of [SolidKind.sizes]. Angles are in radians.
+  /// One for each of [SolidKind.sizes], and maybe one of [SolidKind.extras].
+  /// Angles are in radians.
   final Map<SolidSize, double> sizes;
 
   /// For an extrusion or a revolution, in its own XY plane. For a sweep,
@@ -598,9 +646,73 @@ class SolidFeature {
         return _placed(
           kind == SolidKind.fillet
               ? filletEdges(part, found, size(SolidSize.radius))
-              : chamferEdges(part, found, size(SolidSize.distance)),
+              : chamferEdges(
+                  part,
+                  found,
+                  size(SolidSize.distance),
+                  other: sizes[SolidSize.secondDistance],
+                  angle: sizes[SolidSize.angle],
+                  along: _firstFaces(part),
+                ),
         );
       }(),
+    };
+  }
+
+  /// Which of [SolidKind.extras] it has.
+  SolidSize? get extra => kind.extras.where(sizes.containsKey).firstOrNull;
+
+  /// This chamfer with another [extra], or with none to go as far back along
+  /// both faces. It starts out as it was, where the faces are square.
+  SolidFeature withExtra(SolidSize? next) {
+    final first = sizes[SolidSize.distance]!, angle = sizes[SolidSize.angle];
+    final second =
+        sizes[SolidSize.secondDistance] ??
+        (angle == null || angle >= math.pi / 2
+            ? first
+            : first * math.tan(angle));
+    return copyWith(
+      sizes: {
+        SolidSize.distance: first,
+        if (next == SolidSize.secondDistance)
+          SolidSize.secondDistance: second
+        else if (next == SolidSize.angle)
+          SolidSize.angle: math.atan2(second, first),
+      },
+    );
+  }
+
+  /// This chamfer with its first distance along the other face at each edge.
+  SolidFeature withOtherSide() {
+    final solid = parts.single.build();
+    final faces = _firstFaces(solid);
+    return copyWith(
+      edges: [
+        for (final m in edges)
+          () {
+            final e = m.find(solid);
+            final [a, b] = EdgeMark._beside(solid, e);
+            return m._on(solid, e, identical(a, faces[e]) ? b : a);
+          }(),
+      ],
+    );
+  }
+
+  /// The face that the first distance goes along, for each of the [edges] on
+  /// [solid]. Where that was never said it is one that all of them share, or
+  /// else the one that goes round along the edge, so that upright edges all
+  /// have theirs on the same hand.
+  Map<SolidEdge, SolidFace> _firstFaces(Solid solid) {
+    final found = {for (final m in edges) m.find(solid): m};
+    final beside = [for (final e in found.keys) EdgeMark._beside(solid, e)];
+    final shared = beside.isEmpty
+        ? null
+        : beside.first
+              .where((f) => beside.every((b) => b.contains(f)))
+              .firstOrNull;
+    return {
+      for (final (i, MapEntry(key: e, value: m)) in found.entries.indexed)
+        e: m._face(solid, e) ?? shared ?? beside[i].first,
     };
   }
 
@@ -690,7 +802,10 @@ class SolidFeature {
       position: position * by,
       rotation: rotation,
       parts: [for (final p in parts) p.scaled(by)],
-      edges: [for (final e in edges) EdgeMark(e.middle * by, e.index, e.count)],
+      edges: [
+        for (final e in edges)
+          EdgeMark(e.middle * by, e.index, e.count, e.side),
+      ],
       name: name,
       suppressed: suppressed,
       problem: problem,
@@ -741,7 +856,12 @@ class SolidFeature {
         edges: [
           for (final e in edges)
             parts.single.isOut
-                ? EdgeMark(inside.point(e.middle), e.index, -1)
+                ? EdgeMark(
+                    inside.point(e.middle),
+                    e.index,
+                    -1,
+                    e._sideIn(inside),
+                  )
                 : e._mirrored(
                     parts.single.build(),
                     next.single.build(),
@@ -1153,7 +1273,14 @@ class SolidFeature {
     if (suppressed || part.isOut) return f;
     try {
       final solid = part.build();
-      final now = [for (final e in edges) e._on(solid, e.find(solid))];
+      final first = extra == null ? null : _firstFaces(solid);
+      final now = [
+        for (final m in edges)
+          () {
+            final e = m.find(solid);
+            return m._on(solid, e, first?[e] ?? m._face(solid, e));
+          }(),
+      ];
       final same = now.indexed.every((e) => identical(e.$2, edges[e.$1]));
       return (same ? f : f.copyWith(edges: now))..build();
     } on SolidException catch (e) {
@@ -1581,7 +1708,17 @@ class SolidFeature {
       ),
       _ => () {
         final size = SolidSize.values.byName(name);
-        return copyWith(sizes: {...sizes, size: size.isAngle ? angle : value});
+        // One of the extras takes the place of another.
+        final extras = kind.extras.contains(size)
+            ? kind.extras
+            : const <SolidSize>{};
+        return copyWith(
+          sizes: {
+            for (final MapEntry(:key, :value) in sizes.entries)
+              if (!extras.contains(key)) key: value,
+            size: size.isAngle ? angle : value,
+          },
+        );
       }(),
     };
   }
@@ -1728,7 +1865,13 @@ class SolidFeature {
     if (kind.hasParts) 'parts': [for (final p in parts) p.toJson()],
     if (kind.isBlend)
       'edges': [
-        for (final e in edges) [..._toList(e.middle), e.index, e.count],
+        for (final e in edges)
+          [
+            ..._toList(e.middle),
+            e.index,
+            e.count,
+            if (e.side case final s?) ..._toList(s),
+          ],
       ],
     if (name.isNotEmpty) 'name': name,
     if (suppressed) 'suppressed': true,
@@ -1755,6 +1898,8 @@ class SolidFeature {
             // Extrusions were saved without a taper at first.
             s: ((sizes[s.name] ?? (s == SolidSize.taper ? 0 : null)) as num)
                 .toDouble(),
+          for (final s in kind.extras)
+            if (sizes[s.name] case final num v) s: v.toDouble(),
         },
         outline: hasOne ? loopFromJson(m['outline']) : const [],
         holes: [
@@ -1814,6 +1959,7 @@ class SolidFeature {
                 _fromList(e),
                 ((e as List)[3] as num).toInt(),
                 (e[4] as num).toInt(),
+                e.length > 5 ? _fromList(e.sublist(5)) : null,
               ),
         ],
         name: m['name'] as String? ?? '',
