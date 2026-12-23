@@ -174,6 +174,7 @@ class SheetFlange {
     this.measure = FlangeLength.outside,
     this.startMiter = 0,
     this.endMiter = 0,
+    this.cornerRadius = 0,
     this.bendStart,
     this.bendEnd,
     this.endCorner = const CornerJoint(),
@@ -213,6 +214,10 @@ class SheetFlange {
   /// is the side nearer the start of the parent's edge.
   final double startMiter, endMiter;
 
+  /// Rounds the two corners at the far edge. A corner that another flange
+  /// reaches stays as it is.
+  final double cornerRadius;
+
   /// The ends of the bend; square when null. The flat piece starts as wide
   /// as the bend ends. A corner can't be closed at an end that has one, and
   /// they have no effect on a jog.
@@ -228,8 +233,8 @@ class SheetFlange {
   /// The flat piece's shape where it isn't a rectangle, in the piece's
   /// coordinates and counter-clockwise. Its first edge runs along the bend,
   /// from (0, 0) or before it to the bend's other end or past it. [length],
-  /// [measure], the miters and [endCorner] have no effect on a flange with
-  /// one, and the corners beside it can't be closed: [withLength] changes how
+  /// [measure], the miters, [cornerRadius] and [endCorner] have no effect on
+  /// a flange with one, and the corners beside it can't be closed: [withLength] changes how
   /// long it is. On a jog it is the shape of the piece beyond.
   final Loop? outline;
 
@@ -303,6 +308,7 @@ class SheetFlange {
     measure: measure ?? this.measure,
     startMiter: startMiter,
     endMiter: endMiter,
+    cornerRadius: cornerRadius,
     bendStart: bendStart,
     bendEnd: bendEnd,
     endCorner: endCorner,
@@ -347,6 +353,7 @@ class SheetFlange {
     'measure': measure.name,
     'startMiter': startMiter,
     'endMiter': endMiter,
+    if (cornerRadius != 0) 'cornerRadius': cornerRadius,
     'bendStart': ?bendStart?.toJson(),
     'bendEnd': ?bendEnd?.toJson(),
     if (endCorner.style != CornerStyle.open)
@@ -385,6 +392,7 @@ class SheetFlange {
       measure: FlangeLength.values.byName(m['measure'] as String),
       startMiter: _number(m['startMiter']),
       endMiter: _number(m['endMiter']),
+      cornerRadius: maybe(m['cornerRadius']) ?? 0,
       bendStart: BendEnd._from(m['bendStart']),
       bendEnd: BendEnd._from(m['bendEnd']),
       endCorner: switch (m['endCorner']) {
@@ -433,6 +441,7 @@ class SheetFlange {
     measure: FlangeLength.tangent,
     startMiter: startMiter,
     endMiter: endMiter,
+    cornerRadius: cornerRadius,
     bendStart: bendStart,
     bendEnd: bendEnd,
     endCorner: endCorner,
@@ -480,6 +489,7 @@ class SheetFlange {
     FlangeLength? measure,
     double? startMiter,
     double? endMiter,
+    double? cornerRadius,
     BendEnd? bendStart,
     BendEnd? bendEnd,
     CornerJoint? endCorner,
@@ -504,6 +514,7 @@ class SheetFlange {
     measure: measure ?? this.measure,
     startMiter: startMiter ?? this.startMiter,
     endMiter: endMiter ?? this.endMiter,
+    cornerRadius: cornerRadius ?? this.cornerRadius,
     bendStart: bendStart ?? this.bendStart,
     bendEnd: bendEnd ?? this.bendEnd,
     endCorner: endCorner ?? this.endCorner,
@@ -1173,6 +1184,7 @@ class SheetMetalPart {
     double ownRadius = 0,
     double ownStart = 0,
     double ownEnd = 0,
+    double cornerRadius = 0,
   }) {
     final n = loop.length;
     final byEdge = <int, List<_Bend>>{};
@@ -1260,6 +1272,23 @@ class SheetMetalPart {
       }
     }
 
+    // How deep a relief can cut into edge i from the corner at its start or
+    // its end, for one that takes the corner with it. It needs a square
+    // corner, and a flange beyond it that comes all the way or stays clear.
+    double cornerRoom(int i, {required bool start}) {
+      final j = start ? (i + n - 1) % n : (i + 1) % n;
+      if (attached && (i == 0 || j == 0)) return 0;
+      if (loop[i].bulge != 0 || loop[j].bulge != 0) return 0;
+      final (p, q) = start ? (edges[j], edges[i]) : (edges[i], edges[j]);
+      if (p.ux * q.uy - p.uy * q.ux < 1 - 1e-9) return 0;
+      final beyond = byEdge[j];
+      if (beyond == null) return edges[j].length;
+      final f = start ? beyond.last.flange : beyond.first.flange;
+      final bare = start ? f.endInset : f.startInset;
+      if (bare < 1e-9) return edges[j].length;
+      return bare - (start ? beyond.last : beyond.first).reliefWidth(thickness);
+    }
+
     final path = <_Step>[];
     for (var i = 0; i < n; i++) {
       final e = edges[i];
@@ -1287,11 +1316,20 @@ class SheetMetalPart {
         startAttached: attached && i == 1,
         endAttached: attached && i == n - 1,
         startShift: startShift[i],
+        startRoom: cornerRoom(i, start: true),
+        endRoom: cornerRoom(i, start: false),
         name: 'edge $i of $name',
       );
     }
     if (attached) path.add(_Step(corners[0].last.x, corners[0].last.y));
     _dropRepeats(path);
+    _dropCutCorners(path);
+    if (cornerRadius != 0) {
+      for (final i in const [2, 3]) {
+        _roundCorner(path, corners[i].last, cornerRadius, name);
+      }
+      _dropRepeats(path);
+    }
     final outline = [for (final s in path) s.vertex];
     if (loopArea(outline) <= 0 || loopsCross(flattenLoop(outline))) {
       throw SheetMetalException('The bends leave no material on $name');
@@ -1413,6 +1451,8 @@ class SheetMetalPart {
   }
 
   /// Adds edge [e]'s flanges and reliefs to [path], after its start corner.
+  /// A strip at a corner that is no wider than its relief goes with it, if
+  /// the relief is less deep than [startRoom] or [endRoom].
   void _edgePath(
     List<_Step> path,
     _Edge e,
@@ -1422,6 +1462,8 @@ class SheetMetalPart {
     required bool startAttached,
     required bool endAttached,
     required double startShift,
+    required double startRoom,
+    required double endRoom,
     required String name,
   }) {
     void add(double u, double v) {
@@ -1449,9 +1491,7 @@ class SheetMetalPart {
     for (final b in bends) {
       final f = b.flange;
       final r = f.relief;
-      final reliefWidth = r.shape == ReliefShape.none
-          ? 0.0
-          : r.width ?? thickness;
+      final reliefWidth = b.reliefWidth(thickness);
       final depth = b.shift + (r.depth ?? thickness + b.radius);
       if (r.shape != ReliefShape.none && (reliefWidth <= 0 || depth <= 0)) {
         throw SheetMetalException('A bend relief needs a width and a depth');
@@ -1483,13 +1523,17 @@ class SheetMetalPart {
             : p.width ?? thickness;
         if (gap < before + reliefWidth + 1e-6 && before + reliefWidth > 0) {
           if (previous == null) {
-            throw SheetMetalException(
-              'The strip beside the flange on $name is no wider than its '
-              'bend relief',
-            );
+            if (depth > startRoom - 1e-6) {
+              throw SheetMetalException(
+                'The strip beside the flange on $name is no wider than its '
+                'bend relief',
+              );
+            }
+            notch(u, start, depth, false);
+          } else {
+            final deep = math.max(depth, previous.reliefDepth(thickness));
+            notch(u, start, deep, round);
           }
-          final deep = math.max(depth, previous.reliefDepth(thickness));
-          notch(u, start, deep, round);
         } else {
           if (before > 0) {
             notch(
@@ -1529,14 +1573,17 @@ class SheetMetalPart {
     final gap = to - u;
     if (gap > 1e-6) {
       final r = previous!.flange.relief;
-      final width = r.shape == ReliefShape.none ? 0.0 : r.width ?? thickness;
-      if (width > 0) {
-        if (gap < width + 1e-6) {
+      final width = previous.reliefWidth(thickness);
+      if (width > 0 && gap < width + 1e-6) {
+        final depth = previous.reliefDepth(thickness);
+        if (depth > endRoom - 1e-6) {
           throw SheetMetalException(
             'The strip beside the flange on $name is no wider than its '
             'bend relief',
           );
         }
+        notch(u, to, depth, false);
+      } else if (width > 0) {
         notch(
           u,
           u + width,
@@ -1656,6 +1703,7 @@ class SheetMetalPart {
                 holes: f.cutouts,
                 forms: f.forms,
                 flanges: f.flanges,
+                cornerRadius: f.cornerRadius,
               ),
             ]
           : f.flanges,
@@ -1664,6 +1712,7 @@ class SheetMetalPart {
       ownRadius: b.radius,
       ownStart: left,
       ownEnd: right,
+      cornerRadius: own == null && !jog ? f.cornerRadius : 0,
       name: 'the flange on $on',
     );
   }
@@ -1696,6 +1745,61 @@ class SheetMetalPart {
         i++;
       }
     }
+  }
+
+  /// Drops corners that a relief cut off, where the outline runs out to one
+  /// and back again. Along a bend it stays: the flange goes on past the piece.
+  static void _dropCutCorners(List<_Step> path) {
+    for (var i = 0; i < path.length && path.length > 3;) {
+      final a = path[(i + path.length - 1) % path.length];
+      final b = path[i], c = path[(i + 1) % path.length];
+      final (px, py) = (b.x - a.x, b.y - a.y);
+      final (qx, qy) = (c.x - b.x, c.y - b.y);
+      final back =
+          a.bend == null &&
+          b.bend == null &&
+          a.bulge == 0 &&
+          b.bulge == 0 &&
+          px * qx + py * qy < 0 &&
+          (px * qy - py * qx).abs() < 1e-9 * (px * px + py * py);
+      back ? path.removeAt(i) : i++;
+    }
+  }
+
+  /// Rounds the corner of [path] at [at], if it is there and no flange
+  /// reaches it.
+  static void _roundCorner(
+    List<_Step> path,
+    CadPolylineVertex at,
+    double radius,
+    String name,
+  ) {
+    if (!(radius > 0) || !radius.isFinite) {
+      throw SheetMetalException('A corner radius can\'t be negative');
+    }
+    final i = path.indexWhere(
+      (s) => (s.x - at.x).abs() < 1e-7 && (s.y - at.y).abs() < 1e-7,
+    );
+    if (i < 0) return;
+    final a = path[(i + path.length - 1) % path.length];
+    final b = path[i], c = path[(i + 1) % path.length];
+    if (a.bend != null || b.bend != null) return;
+    final before = _Edge(a.vertex, b.vertex), after = _Edge(b.vertex, c.vertex);
+    final turn = math.atan2(
+      before.ux * after.uy - before.uy * after.ux,
+      before.ux * after.ux + before.uy * after.uy,
+    );
+    final back = radius * math.tan(turn / 2);
+    if (back > math.min(before.length, after.length) + 1e-7) {
+      throw SheetMetalException(
+        'A corner radius of ${radius.toStringAsFixed(2)} doesn\'t fit on $name',
+      );
+    }
+    final p = before.at(before.length - back, 0), q = after.at(back, 0);
+    path.replaceRange(i, i + 1, [
+      _Step(p.x, p.y)..bulge = math.tan(turn / 4),
+      _Step(q.x, q.y),
+    ]);
   }
 
   // --- folded ---
@@ -2316,6 +2420,11 @@ class _Bend {
 
   BendEnd _end(BendEnd? e) =>
       e == null || flange.jog != null ? const BendEnd() : e;
+
+  double reliefWidth(double thickness) => switch (flange.relief) {
+    BendRelief(shape: ReliefShape.none) => 0,
+    final r => r.width ?? thickness,
+  };
 
   double reliefDepth(double thickness) =>
       shift + (flange.relief.depth ?? thickness + radius);
