@@ -913,6 +913,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetMeasureTangent => 'Fin du pli';
 
   @override
+  String get sheetMeasureInside => 'Faces intérieures';
+
+  @override
+  String get sheetBendOffset => 'Décalage';
+
+  @override
+  String get sheetEdgeOptions => 'Options de l\'arête';
+
+  @override
+  String get sheetAddEdge => 'Plier une autre arête';
+
+  @override
   String sheetHole(int number) {
     return 'Trou $number';
   }
