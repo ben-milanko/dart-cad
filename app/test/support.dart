@@ -1,5 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_pdf_tabs/dart_pdf_tabs.dart' show MiddleEllipsisText;
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:flutter/gestures.dart';
@@ -28,6 +29,12 @@ Future<CadViewController> newDrawing(
 
 CadViewController controllerOf(WidgetTester t) =>
     t.widget<CadView>(find.byType(CadView)).controller;
+
+/// The document tab named [title].
+Finder tab(String title) => find.byWidgetPredicate(
+  (w) => w is MiddleEllipsisText && w.data == title,
+  description: 'tab $title',
+);
 
 /// Pumps a few frames (pumpAndSettle can spin on a blinking cursor).
 Future<void> settle(WidgetTester t) async {

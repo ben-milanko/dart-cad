@@ -59,9 +59,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'يحتوي هذا الرسم على تغييرات لم تُحفظ.';
-
-  @override
   String get discard => 'تجاهل';
 
   @override
@@ -216,9 +213,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get layersTab => 'الطبقات';
-
-  @override
-  String get closeDrawing => 'إغلاق الرسم';
 
   @override
   String get zoomOut => 'تصغير (−)';
@@ -814,9 +808,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetOpenPart => 'فتح قطعة…';
 
   @override
-  String get sheetSavePart => 'حفظ القطعة…';
-
-  @override
   String get sheetPlaceFlat => 'وضع المخطط المفرود في الرسم';
 
   @override
@@ -1024,9 +1015,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidOpen => 'فتح مجسمات…';
-
-  @override
-  String get solidSave => 'حفظ المجسمات…';
 
   @override
   String get solidExportStep => 'تصدير STEP…';
@@ -1818,6 +1806,128 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'ارسم محيطًا مغلقًا واحدًا أو أكثر.';
+
+  @override
+  String get closeTab => 'إغلاق علامة التبويب';
+
+  @override
+  String get closeOtherTabs => 'إغلاق الأخرى';
+
+  @override
+  String get closeTabsToRight => 'إغلاق علامات التبويب التالية';
+
+  @override
+  String get closeAllTabs => 'إغلاق الكل';
+
+  @override
+  String get sortTabsByName => 'ترتيب علامات التبويب حسب الاسم';
+
+  @override
+  String get viewAllTabs => 'عرض جميع علامات التبويب';
+
+  @override
+  String get openTabs => 'علامات التبويب المفتوحة';
+
+  @override
+  String get tabs => 'علامات التبويب';
+
+  @override
+  String get selectTabs => 'تحديد علامات التبويب';
+
+  @override
+  String get searchTabs => 'البحث في علامات التبويب';
+
+  @override
+  String get clearTabSearch => 'مسح البحث';
+
+  @override
+  String get noMatchingTabs => 'لا توجد علامات تبويب مطابقة';
+
+  @override
+  String get closeSelectedTabs => 'إغلاق المحدد';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString مفتوحة';
+  }
+
+  @override
+  String get saveCopies => 'حفظ نسخ';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString مستند يحتوي على تغييرات غير محفوظة.',
+      many: '$countString مستندًا يحتوي على تغييرات غير محفوظة.',
+      few: '$countString مستندات تحتوي على تغييرات غير محفوظة.',
+      two: 'يحتوي مستندان على تغييرات غير محفوظة.',
+      one: 'يحتوي مستند على تغييرات غير محفوظة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'إظهار في المجلد';
+
+  @override
+  String get couldNotShowInFolder => 'تعذّر إظهار الملف في مجلده.';
+
+  @override
+  String get sheetAddBend => 'إضافة ثنية';
+
+  @override
+  String sheetBend(int number) {
+    return 'ثنية $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'المسافة من الحافة';
+
+  @override
+  String get partFinishTip => 'وضع القطعة في الرسم والرجوع';
+
+  @override
+  String get partSaveFile => 'حفظ في ملف قطعة…';
+
+  @override
+  String get dockLeft => 'إرساء إلى اليسار';
+
+  @override
+  String get dockRight => 'إرساء إلى اليمين';
+
+  @override
+  String get dockTop => 'إرساء في الأعلى';
+
+  @override
+  String get dockBottom => 'إرساء في الأسفل';
+
+  @override
+  String get dockFloat => 'تعويم';
+
+  @override
+  String get dockCollapse => 'طي';
+
+  @override
+  String get dockExpand => 'توسيع';
+
+  @override
+  String get dockReset => 'إعادة تعيين تخطيط اللوحات';
+
+  @override
+  String get panels => 'اللوحات';
+
+  @override
+  String get commandLinePanel => 'سطر الأوامر';
 
   @override
   String get solidThroughAll => 'عبر الكل';

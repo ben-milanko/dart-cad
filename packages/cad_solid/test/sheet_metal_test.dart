@@ -158,6 +158,147 @@ void main() {
     checkSolid(tray);
   });
 
+  test('a strip no wider than its relief goes with it', () {
+    // End flanges set in between two walls, as on a bracket: the bends of
+    // the walls run on past the notches.
+    SheetMetalPart bracket(double gap) => plate(
+      flanges: [
+        for (final edge in [1, 3]) SheetFlange(edge: edge, length: 40),
+        for (final edge in [0, 2])
+          SheetFlange(
+            edge: edge,
+            length: 15,
+            startInset: gap,
+            endInset: gap,
+            position: FlangePosition.materialInside,
+          ),
+      ],
+    );
+    final p = bracket(1);
+    checkSolid(p);
+    final flat = p.flatPattern();
+    // The bends start 5 in and the reliefs go 5 past that.
+    final wall = ba + 35, end = ba + 10;
+    expect(
+      flat.area,
+      closeTo(100 * 60 + 2 * 60 * wall + 2 * 98 * (end - 5) - 4 * 10, 1e-6),
+    );
+    expect(meshSolid(solidOfSheetMetal(p)).volume, closeTo(p.mesh().volume, 2));
+    // The gap is there when folded, and gets a strip once it has room.
+    checkSolid(bracket(2));
+    expect(
+      p.flatPattern().outline.length,
+      lessThan(bracket(2.5).flatPattern().outline.length),
+    );
+
+    // Without a wall beside it, the corner of the plate goes.
+    for (final f in const [
+      SheetFlange(edge: 0, length: 20, startInset: 1),
+      SheetFlange(edge: 0, length: 20, endInset: 1),
+    ]) {
+      final p = plate(flanges: [f]);
+      checkSolid(p);
+      expect(p.flatPattern().area, closeTo(6000 + 99 * (ba + 15) - 5, 1e-6));
+      expect(p.folded().outline, hasLength(6));
+    }
+
+    // Two flanges that would each cut the other's bend still need room, and
+    // so does one at a corner that isn't square.
+    expect(
+      plate(
+        flanges: const [
+          SheetFlange(edge: 0, length: 20, endInset: 1),
+          SheetFlange(edge: 1, length: 20, startInset: 3),
+        ],
+      ).flatPattern,
+      failsWith('strip'),
+    );
+    expect(
+      SheetMetalPart(
+        outline: const [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(100, 0),
+          CadPolylineVertex(120, 60),
+          CadPolylineVertex(0, 60),
+        ],
+        thickness: 2,
+        flanges: const [SheetFlange(edge: 0, length: 20, endInset: 1)],
+      ).flatPattern,
+      failsWith('strip'),
+    );
+    // Nor can a lip cut into the bend its wall hangs from.
+    expect(
+      plate(
+        flanges: const [
+          SheetFlange(
+            edge: 0,
+            length: 40,
+            flanges: [SheetFlange(edge: 1, length: 20, startInset: 1)],
+          ),
+        ],
+      ).flatPattern,
+      failsWith('strip'),
+    );
+  });
+
+  test('rounds the far corners of a flange', () {
+    final cut = (4 - math.pi) / 2; // two corners of radius 1
+    SheetMetalPart wall(SheetFlange f) => plate(flanges: [f]);
+    const f = SheetFlange(edge: 0, length: 20, cornerRadius: 5);
+    final p = wall(f);
+    checkSolid(p);
+    expect(
+      p.flatPattern().area,
+      closeTo(6000 + 100 * (ba + 15) - 25 * cut, 1e-6),
+    );
+    expect(p.flatPattern().bends.single.length, 100);
+    expect(meshSolid(solidOfSheetMetal(p)).volume, closeTo(p.mesh().volume, 1));
+    expect(SheetFlange.fromJson(f.toJson()).cornerRadius, 5);
+    expect(
+      const SheetFlange(edge: 0, length: 9).toJson(),
+      isNot(contains('cornerRadius')),
+    );
+
+    // All the way across, on a miter, and past a jog.
+    checkSolid(
+      wall(
+        const SheetFlange(
+          edge: 1,
+          length: 40,
+          startInset: 20,
+          endInset: 20,
+          cornerRadius: 10,
+        ),
+      ),
+    );
+    checkSolid(
+      wall(f.copyWith(startMiter: math.pi / 6, endMiter: -math.pi / 9)),
+    );
+    final jog = wall(f.copyWith(jog: 12));
+    checkSolid(jog);
+    expect(
+      wall(f.copyWith(jog: 12, cornerRadius: 0)).flatPattern().area -
+          jog.flatPattern().area,
+      closeTo(25 * cut, 1e-6),
+    );
+
+    // A lip along the far edge takes both corners.
+    final lip = wall(
+      f.copyWith(flanges: const [SheetFlange(edge: 2, length: 10)]),
+    );
+    checkSolid(lip);
+    expect(
+      lip.flatPattern().area,
+      closeTo(6000 + 100 * (2 * ba + 15 + 5), 1e-6),
+    );
+
+    expect(wall(f.copyWith(cornerRadius: 16)).flatPattern, failsWith('fit'));
+    expect(
+      wall(f.copyWith(cornerRadius: -1)).flatPattern,
+      failsWith('negative'),
+    );
+  });
+
   test('a flange part-way along an edge gets reliefs', () {
     SheetMetalPart tab(BendRelief relief) => plate(
       flanges: [
@@ -388,8 +529,16 @@ void main() {
       const SheetFlange(edge: 0, length: 20, startInset: 60, endInset: 40),
       'No room',
     );
-    fails(const SheetFlange(edge: 0, length: 20, startInset: 1), 'strip');
-    fails(const SheetFlange(edge: 0, length: 20, endInset: 1), 'strip');
+    // As deep as the edge beside it is long.
+    const deep = BendRelief(depth: 60);
+    fails(
+      const SheetFlange(edge: 0, length: 20, startInset: 1, relief: deep),
+      'strip',
+    );
+    fails(
+      const SheetFlange(edge: 0, length: 20, endInset: 1, relief: deep),
+      'strip',
+    );
     fails(
       const SheetFlange(edge: 0, length: 90, startMiter: 0.6, endMiter: 0.6),
       'miters',

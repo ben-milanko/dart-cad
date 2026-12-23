@@ -218,12 +218,6 @@ abstract class AppLocalizations {
   /// **'{name} has changes that haven\'t been saved.'**
   String discardBody(String name);
 
-  /// Body of the unsaved changes dialog for a drawing with no name.
-  ///
-  /// In en, this message translates to:
-  /// **'This drawing has changes that haven\'t been saved.'**
-  String get discardBodyUntitled;
-
   /// Button: drop unsaved changes.
   ///
   /// In en, this message translates to:
@@ -439,12 +433,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Layers'**
   String get layersTab;
-
-  /// Tooltip of the close button.
-  ///
-  /// In en, this message translates to:
-  /// **'Close drawing'**
-  String get closeDrawing;
 
   /// Toolbar tooltip; the key is in brackets.
   ///
@@ -1400,12 +1388,6 @@ abstract class AppLocalizations {
   /// **'Open part…'**
   String get sheetOpenPart;
 
-  /// Sheet metal page menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Save part…'**
-  String get sheetSavePart;
-
   /// Sheet metal page menu, and Undo label in the drawing.
   ///
   /// In en, this message translates to:
@@ -1801,12 +1783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open solids…'**
   String get solidOpen;
-
-  /// Menu item: saves the solids to a file.
-  ///
-  /// In en, this message translates to:
-  /// **'Save solids…'**
-  String get solidSave;
 
   /// Menu item: exports the solids as a STEP file.
   ///
@@ -3103,6 +3079,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw one or more closed outlines.'**
   String get solidSketchHint;
+
+  /// Tooltip of a document tab's close button, and in the menu a right-click on the tab opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab'**
+  String get closeTab;
+
+  /// In the menu of a document tab: closes every tab but this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Close other tabs'**
+  String get closeOtherTabs;
+
+  /// In the menu of a document tab: closes the tabs after this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tabs to the right'**
+  String get closeTabsToRight;
+
+  /// In the menu of a document tab: closes every tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Close all tabs'**
+  String get closeAllTabs;
+
+  /// In the menu of a document tab: puts the tabs in order of file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort tabs by name'**
+  String get sortTabsByName;
+
+  /// Tooltip of the button at the end of the tabs that shows them all with pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'View all tabs'**
+  String get viewAllTabs;
+
+  /// Tooltip of the button with the number of open tabs on phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tabs'**
+  String get openTabs;
+
+  /// Heading of the view of all open tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get tabs;
+
+  /// Tooltip in the view of all tabs: starts selecting several.
+  ///
+  /// In en, this message translates to:
+  /// **'Select tabs'**
+  String get selectTabs;
+
+  /// Hint in the search field of the view of all tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tabs'**
+  String get searchTabs;
+
+  /// Tooltip of the button that clears that search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearTabSearch;
+
+  /// Shown when no tab matches the search.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tabs'**
+  String get noMatchingTabs;
+
+  /// Tooltip in the view of all tabs: closes the selected ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Close selected'**
+  String get closeSelectedTabs;
+
+  /// Below the view of all tabs: how many are open.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String tabsOpenCount(int count);
+
+  /// Tooltip in the view of all tabs: saves a copy of each selected document in a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save copies'**
+  String get saveCopies;
+
+  /// Asked when closing several documents with unsaved changes at once.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{A document has unsaved changes.} other{{count} documents have unsaved changes.}}'**
+  String discardMany(int count);
+
+  /// In the menu of a document tab: shows its file in Finder or the file manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get showInFolder;
+
+  /// Shown when that failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not show the file in its folder.'**
+  String get couldNotShowInFolder;
+
+  /// Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bend'**
+  String get sheetAddBend;
+
+  /// List entry: a bend across a piece of sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend {number}'**
+  String sheetBend(int number);
+
+  /// Number field: how far the bend line is from the edge it is measured from.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from edge'**
+  String get sheetFromEdge;
+
+  /// Tooltip of the Finish button on the page of a 3D part.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the part in the drawing and go back'**
+  String get partFinishTip;
+
+  /// Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a part file…'**
+  String get partSaveFile;
+
+  /// Menu item on a panel's title: docks it to the left side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock left'**
+  String get dockLeft;
+
+  /// Menu item on a panel's title: docks it to the right side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock right'**
+  String get dockRight;
+
+  /// Menu item on a panel's title: docks it along the top, below the toolbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock at top'**
+  String get dockTop;
+
+  /// Menu item on a panel's title: docks it along the bottom of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock at bottom'**
+  String get dockBottom;
+
+  /// Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Float'**
+  String get dockFloat;
+
+  /// Button and menu item: shrinks a panel to its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get dockCollapse;
+
+  /// Button and menu item: shows a panel again that was shrunk to its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get dockExpand;
+
+  /// Menu item: puts every panel back where it was at first.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset panel layout'**
+  String get dockReset;
+
+  /// Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels'**
+  String get panels;
+
+  /// Name of the panel where commands are typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Command line'**
+  String get commandLinePanel;
 
   /// Switch for a cut in a solid: it goes all the way through, whatever the thickness
   ///
