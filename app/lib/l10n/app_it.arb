@@ -755,6 +755,7 @@
   "threadPitch": "Passo",
   "threadWhole": "Tutta la lunghezza",
   "threadRemove": "Rimuovi filettatura",
-  "devTools": "Strumenti per sviluppatori",
-  "sheetBody": "Solido unito {number}"
+  "sheetBody": "Solido unito {number}",
+  "threadNone": "Nessuna",
+  "devTools": "Strumenti per sviluppatori"
 }

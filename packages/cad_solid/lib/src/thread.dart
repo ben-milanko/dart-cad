@@ -78,6 +78,20 @@ class ThreadSize {
     ThreadSize(48, 3),
   ];
 
+  /// The one with a coarse pitch that is [diameter] wide, and what a
+  /// millimetre is there: a drawing can be in millimetres, inches, metres or
+  /// centimetres. Null when there is none.
+  static (ThreadSize, double)? coarseOf(double diameter) {
+    for (final mm in const [1, 1 / 25.4, 0.001, 0.1]) {
+      for (final t in metric) {
+        if (t.coarse && (t.diameter * mm - diameter).abs() < 1e-3 * diameter) {
+          return (t, mm.toDouble());
+        }
+      }
+    }
+    return null;
+  }
+
   /// The one with these sizes in millimetres, or null.
   static ThreadSize? of(double diameter, double pitch) => metric
       .where(
@@ -94,6 +108,11 @@ String _short(double v) =>
 /// A round face that a thread can go on, from one of its ends.
 class ThreadSeat {
   const ThreadSeat._(this.frame, this.radius, this.length, this.inside);
+
+  /// A round hole through a sheet, [length] deep along the Z axis of [frame]
+  /// from its origin.
+  const ThreadSeat.hole(this.frame, {required this.radius, this.length = 0})
+    : inside = true;
 
   /// The round face next to [rim] on [solid], from there on. Throws a
   /// [SolidException] when there is none.

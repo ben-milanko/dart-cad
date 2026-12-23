@@ -2688,4 +2688,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String sheetBody(int number) {
     return 'जुड़ा ठोस $number';
   }
+
+  @override
+  String get threadNone => 'कोई नहीं';
 }

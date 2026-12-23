@@ -755,6 +755,7 @@
   "threadPitch": "Pas",
   "threadWhole": "Toute la longueur",
   "threadRemove": "Supprimer le filetage",
-  "devTools": "Outils de développement",
-  "sheetBody": "Solide joint {number}"
+  "sheetBody": "Solide joint {number}",
+  "threadNone": "Aucun",
+  "devTools": "Outils de développement"
 }

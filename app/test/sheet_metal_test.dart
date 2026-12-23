@@ -12,6 +12,7 @@ import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
 import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/part_widgets.dart';
+import 'package:dartcad/src/part_sizes.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sheet_history_list.dart';
@@ -251,6 +252,40 @@ void main() {
       expect(m.error, contains('6.00'));
       m.undo();
       expect(m.part.holes, hasLength(1));
+    });
+
+    test('threads of a hole, and of a group', () {
+      final m = _model();
+      m.addHole(round: true);
+      m.updateHole(x: 150);
+      expect(m.thread, isNull);
+      m.addThread();
+      expect(m.thread!.name, 'M12');
+      m.setThread(const ThreadSize(9, 1));
+      expect(m.thread!.name, 'M9x1');
+      m.addJog(const [], 1);
+      expect(m.error, isNull);
+      expect(m.part.taps.single.path, [0]);
+
+      final holes = SheetHistory.of(
+        SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 50),
+          thickness: 2,
+          holes: [circleLoop(20, 20, 5), circleLoop(60, 20, 5)],
+        ),
+      );
+      final json = holes.toJson();
+      for (final s in (json['steps']! as List).skip(1)) {
+        (s as Map)['group'] = 1;
+      }
+      final g = SheetMetalModel.of(SheetHistory.fromJson(json));
+      selectRun(g, g.history.steps.sublist(1));
+      expect(g.canThread, isTrue);
+      g.addThread();
+      expect(g.part.taps, hasLength(2));
+      expect(g.thread!.name, 'M12');
+      g.setThread(null);
+      expect(g.part.taps, isEmpty);
     });
 
     test('forms are added, changed, refused and removed', () {

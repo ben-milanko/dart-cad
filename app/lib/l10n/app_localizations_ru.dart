@@ -2721,4 +2721,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String sheetBody(int number) {
     return 'Присоединённое тело $number';
   }
+
+  @override
+  String get threadNone => 'Нет';
 }

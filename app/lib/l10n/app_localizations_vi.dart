@@ -2664,4 +2664,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String sheetBody(int number) {
     return 'Khối ghép $number';
   }
+
+  @override
+  String get threadNone => 'Không có';
 }

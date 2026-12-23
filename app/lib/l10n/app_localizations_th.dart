@@ -2649,4 +2649,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String sheetBody(int number) {
     return 'ของแข็งที่เชื่อม $number';
   }
+
+  @override
+  String get threadNone => 'ไม่มี';
 }

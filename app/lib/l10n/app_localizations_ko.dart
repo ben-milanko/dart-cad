@@ -2629,4 +2629,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String sheetBody(int number) {
     return '결합된 솔리드 $number';
   }
+
+  @override
+  String get threadNone => '없음';
 }

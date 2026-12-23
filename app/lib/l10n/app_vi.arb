@@ -755,6 +755,7 @@
   "threadPitch": "Bước ren",
   "threadWhole": "Toàn bộ chiều dài",
   "threadRemove": "Bỏ ren",
-  "devTools": "Công cụ cho nhà phát triển",
-  "sheetBody": "Khối ghép {number}"
+  "sheetBody": "Khối ghép {number}",
+  "threadNone": "Không có",
+  "devTools": "Công cụ cho nhà phát triển"
 }
