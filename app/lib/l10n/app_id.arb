@@ -524,5 +524,8 @@
   "dockReset": "Atur ulang tata letak panel",
   "panels": "Panel",
   "commandLinePanel": "Baris perintah",
-  "solidThroughAll": "Tembus semua"
+  "solidThroughAll": "Tembus semua",
+  "assemblyFits": "Pemasangan",
+  "assemblyRemoveFit": "Lepas pemasangan",
+  "assemblyFixed": "Tetap di tempat"
 }

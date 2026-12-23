@@ -524,5 +524,8 @@
   "dockReset": "Đặt lại bố cục bảng",
   "panels": "Bảng",
   "commandLinePanel": "Dòng lệnh",
-  "solidThroughAll": "Xuyên suốt"
+  "solidThroughAll": "Xuyên suốt",
+  "assemblyFits": "Các mối ghép",
+  "assemblyRemoveFit": "Bỏ mối ghép",
+  "assemblyFixed": "Cố định tại chỗ"
 }

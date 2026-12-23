@@ -1891,4 +1891,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Tembus semua';
+
+  @override
+  String get assemblyFits => 'Pemasangan';
+
+  @override
+  String get assemblyRemoveFit => 'Lepas pemasangan';
+
+  @override
+  String get assemblyFixed => 'Tetap di tempat';
 }

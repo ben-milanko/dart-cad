@@ -524,5 +524,8 @@
   "dockReset": "पैनल लेआउट रीसेट करें",
   "panels": "पैनल",
   "commandLinePanel": "कमांड लाइन",
-  "solidThroughAll": "पूरे आर-पार"
+  "solidThroughAll": "पूरे आर-पार",
+  "assemblyFits": "बैठाए गए पुर्ज़े",
+  "assemblyRemoveFit": "जोड़ हटाएँ",
+  "assemblyFixed": "अपनी जगह स्थिर"
 }

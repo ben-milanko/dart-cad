@@ -524,5 +524,8 @@
   "dockReset": "Przywróć układ paneli",
   "panels": "Panele",
   "commandLinePanel": "Wiersz poleceń",
-  "solidThroughAll": "Przez wszystko"
+  "solidThroughAll": "Przez wszystko",
+  "assemblyFits": "Dopasowania",
+  "assemblyRemoveFit": "Usuń dopasowanie",
+  "assemblyFixed": "Unieruchomione"
 }

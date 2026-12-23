@@ -1931,4 +1931,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'عبر الكل';
+
+  @override
+  String get assemblyFits => 'التركيبات';
+
+  @override
+  String get assemblyRemoveFit => 'إزالة التركيب';
+
+  @override
+  String get assemblyFixed => 'مثبتة في مكانها';
 }

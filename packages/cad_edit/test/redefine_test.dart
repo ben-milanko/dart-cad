@@ -35,6 +35,21 @@ void main() {
     expect(d.block('old')!.source, 'y');
   });
 
+  test('a block that only keeps a source needs no new picture', () {
+    final d = CadDrawing(modelSpace: [a]);
+    final s = CadEditSession(d);
+    void put(CadBlock block, CadEntity from, CadEntity to) =>
+        s.change(d.modelSpace, replace: {from: to}, blocks: [block]);
+    put(CadBlock('KEPT', source: 'x'), a, b);
+    expect(s.lastChange, isNotNull);
+    expect(d.block('kept')!.source, 'x');
+    expect(unusedDefinitions(d).blocks, isEmpty);
+    put(CadBlock('KEPT', entities: const [a]), b, a);
+    expect(s.lastChange, isNull);
+    put(CadBlock('KEPT', source: 'x'), a, b);
+    expect(s.lastChange, isNull);
+  });
+
   test('an edit can swap entities elsewhere in the same step', () {
     const c = CadPoint(props, position: CadVec3(2, 0));
     const e = CadPoint(props, position: CadVec3(3, 0));

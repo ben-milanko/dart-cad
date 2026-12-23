@@ -524,5 +524,8 @@
   "dockReset": "重置面板布局",
   "panels": "面板",
   "commandLinePanel": "命令行",
-  "solidThroughAll": "完全贯穿"
+  "solidThroughAll": "完全贯穿",
+  "assemblyFits": "配合",
+  "assemblyRemoveFit": "删除配合",
+  "assemblyFixed": "固定位置"
 }

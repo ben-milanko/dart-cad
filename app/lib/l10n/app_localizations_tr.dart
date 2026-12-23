@@ -1895,4 +1895,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Tümünün içinden';
+
+  @override
+  String get assemblyFits => 'Oturtmalar';
+
+  @override
+  String get assemblyRemoveFit => 'Oturtmayı kaldır';
+
+  @override
+  String get assemblyFixed => 'Yerinde sabit';
 }

@@ -524,5 +524,8 @@
   "dockReset": "Panel düzenini sıfırla",
   "panels": "Paneller",
   "commandLinePanel": "Komut satırı",
-  "solidThroughAll": "Tümünün içinden"
+  "solidThroughAll": "Tümünün içinden",
+  "assemblyFits": "Oturtmalar",
+  "assemblyRemoveFit": "Oturtmayı kaldır",
+  "assemblyFixed": "Yerinde sabit"
 }

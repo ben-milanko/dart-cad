@@ -524,5 +524,8 @@
   "dockReset": "Скинути розташування панелей",
   "panels": "Панелі",
   "commandLinePanel": "Командний рядок",
-  "solidThroughAll": "Наскрізь"
+  "solidThroughAll": "Наскрізь",
+  "assemblyFits": "Стикування",
+  "assemblyRemoveFit": "Прибрати стикування",
+  "assemblyFixed": "Закріплено на місці"
 }

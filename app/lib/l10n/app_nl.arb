@@ -524,5 +524,8 @@
   "dockReset": "Indeling van panelen herstellen",
   "panels": "Panelen",
   "commandLinePanel": "Opdrachtregel",
-  "solidThroughAll": "Door alles"
+  "solidThroughAll": "Door alles",
+  "assemblyFits": "Passingen",
+  "assemblyRemoveFit": "Passing verwijderen",
+  "assemblyFixed": "Vastgezet"
 }

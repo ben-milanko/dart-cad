@@ -524,5 +524,8 @@
   "dockReset": "รีเซ็ตการจัดวางแผง",
   "panels": "แผง",
   "commandLinePanel": "บรรทัดคำสั่ง",
-  "solidThroughAll": "ทะลุทั้งหมด"
+  "solidThroughAll": "ทะลุทั้งหมด",
+  "assemblyFits": "การประกบ",
+  "assemblyRemoveFit": "ยกเลิกการประกบ",
+  "assemblyFixed": "ตรึงอยู่กับที่"
 }

@@ -524,5 +524,8 @@
   "dockReset": "Restablecer disposición de paneles",
   "panels": "Paneles",
   "commandLinePanel": "Línea de comandos",
-  "solidThroughAll": "A través de todo"
+  "solidThroughAll": "A través de todo",
+  "assemblyFits": "Encajes",
+  "assemblyRemoveFit": "Quitar encaje",
+  "assemblyFixed": "Fija en su sitio"
 }

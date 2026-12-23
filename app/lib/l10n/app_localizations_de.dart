@@ -1909,4 +1909,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Durch alles';
+
+  @override
+  String get assemblyFits => 'Anfügungen';
+
+  @override
+  String get assemblyRemoveFit => 'Anfügung lösen';
+
+  @override
+  String get assemblyFixed => 'Fixiert';
 }
