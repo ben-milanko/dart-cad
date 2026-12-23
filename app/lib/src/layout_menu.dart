@@ -4,6 +4,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
 import 'pdf_export.dart';
 
 /// Menu items for what can be done to [layout]. [context] must outlive the
@@ -88,7 +89,7 @@ class _NameDialogState extends State<_NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => CadAlertDialog(
     title: Text(cadL10n(context).renameLayout),
     content: SizedBox(
       width: 360,
@@ -174,7 +175,7 @@ class _PaperDialogState extends State<_PaperDialog> {
   @override
   Widget build(BuildContext context) {
     final l = appL10n(context);
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(cadL10n(context).pageSetup),
       content: SizedBox(
         width: 360,
@@ -182,17 +183,15 @@ class _PaperDialogState extends State<_PaperDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<String>(
-              initialValue: _paper,
-              isExpanded: true,
+            FilterDropdown<String>(
+              value: _paper,
               decoration: InputDecoration(labelText: l.pdfPaper),
-              items: [
-                for (final name in _sizes.keys)
-                  DropdownMenuItem(value: name, child: Text(name)),
+              choices: [
+                for (final name in _sizes.keys) DropdownChoice(name, name),
               ],
-              onChanged: (v) => setState(() => _paper = v ?? _paper),
+              onChanged: (v) => setState(() => _paper = v),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: CadDensity.of(context).padding),
             SegmentedButton<bool>(
               segments: [
                 ButtonSegment(

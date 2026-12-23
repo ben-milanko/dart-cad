@@ -664,6 +664,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override
+  String get editNeedsText => 'เลือกข้อความก่อน';
+
+  @override
   String get cut => 'ตัด';
 
   @override
@@ -1735,6 +1738,28 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
+
+  @override
+  String get snapNextPoint => 'สแนปสำหรับจุดถัดไป';
+
+  @override
+  String get copyHistory => 'คัดลอกประวัติ';
+
+  @override
+  String get solidFaceAdd => 'เพิ่มบนผิวหน้า';
+
+  @override
+  String get solidFaceCut => 'ตัดจากผิวหน้า';
+
+  @override
+  String get solidPickFace => 'คลิกผิวหน้าเรียบเพื่อสเก็ตช์บนนั้น';
+
+  @override
+  String get solidFaceGone =>
+      'ผิวหน้าที่ใช้สเก็ตช์ไม่มีอยู่แล้ว จึงคงอยู่ที่ตำแหน่งเดิม';
+
+  @override
+  String get solidSketchHint => 'วาดเส้นรอบรูปปิดหนึ่งเส้นขึ้นไป';
 
   @override
   String get assemblyFits => 'การประกบ';

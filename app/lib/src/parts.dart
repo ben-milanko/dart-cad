@@ -62,6 +62,7 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
   final found = recognizeSheetMetal(
     block.surfaces,
     tolerance: 0.01 * unitsPerMm(d.units),
+    history: block.history,
   );
   final part = found.part;
   if (part == null) throw SheetMetalException(found.problem!.reason);

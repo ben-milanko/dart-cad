@@ -7,6 +7,7 @@ import 'frame.dart';
 import 'mesh.dart';
 import 'profile.dart';
 import 'sheet_metal.dart';
+import 'sheet_trace.dart';
 
 /// Why [recognizeSheetMetal] found no part.
 enum SheetRecognitionProblem {
@@ -59,17 +60,87 @@ class SheetRecognition {
 /// within [tolerance]. How it was drawn, and how much its bends stretch,
 /// can't be seen: [rule] says the latter. It is 0.4 of the thickness unless
 /// given, as in nanoCAD.
+///
+/// A solid that was unfolded still has the strips that were its bends. Only
+/// its [history] tells which way they went, and with that the part has its
+/// flanges, all of them [SheetFlange.unbent].
 SheetRecognition recognizeSheetMetal(
   List<CadSurface> surfaces, {
   BendRule rule = const KFactorRule(0.4),
   double tolerance = 0.01,
+  List<CadFeature> history = const [],
 }) {
   try {
-    return _Recognizer(surfaces, rule, tolerance).run();
+    final found = _Recognizer(surfaces, rule, tolerance).run();
+    if (found.part!.flanges.isEmpty &&
+        history.any((s) => s.kind == CadFeatureKind.bend)) {
+      return _unfolded(surfaces, rule, tolerance, history) ?? found;
+    }
+    return found;
   } on _Unfit catch (e) {
     return SheetRecognition._failed(e.problem);
   } on SheetMetalException {
     return const SheetRecognition._failed(SheetRecognitionProblem.otherShape);
+  }
+}
+
+/// The part whose flat shape is a solid, or null when [history] doesn't say
+/// how it was folded.
+SheetRecognition? _unfolded(
+  List<CadSurface> surfaces,
+  BendRule rule,
+  double tolerance,
+  List<CadFeature> history,
+) {
+  try {
+    CadVec3? middle;
+    // The second time it starts from the same piece as the history.
+    for (var again = false; ; again = true) {
+      final found = _Recognizer(
+        surfaces,
+        rule,
+        tolerance,
+        steps: [
+          for (final s in history)
+            if (s.kind == CadFeatureKind.bend) s,
+        ],
+        root: middle,
+      ).run();
+      final part = found.part!, frame = found.frame!;
+      final trace = traceBends(part, frame, history, flat: true);
+      if (trace == null) return null;
+      if (!again && trace.base.isNotEmpty) {
+        final outline = part.outlineAt(trace.base);
+        final at = part.frameAt(trace.base);
+        final sum = outline.fold(
+          CadVec3.zero,
+          (s, v) => s + at.at(v.x, v.y, part.thickness),
+        );
+        middle = frame.movePoint(sum * (1 / outline.length));
+        continue;
+      }
+      final bends = {
+        for (final list in trace.bends.values)
+          for (final b in list) b.path.join('.'): b,
+      };
+      List<SheetFlange> bent(List<SheetFlange> flanges, List<int> path) => [
+        for (final (i, f) in flanges.indexed)
+          if (bends[[...path, i].join('.')] case final b?)
+            f.copyWith(
+              down: b.down,
+              angle: b.angle,
+              radius: b.radius,
+              flanges: bent(f.flanges, [...path, i]),
+            ),
+      ];
+      return SheetRecognition._(
+        part.copyWith(flanges: bent(part.flanges, const [])),
+        frame,
+      );
+    }
+  } on Exception {
+    // It is still a plate.
+    return null;
   }
 }
 
@@ -104,6 +175,10 @@ class _Face {
   CadVec3? normal;
   _Cylinder? cylinder;
 
+  /// What was bent before it was unfolded, when this is a flat bend: its
+  /// angle and inside radius.
+  ({double angle, double radius})? strip;
+
   /// The edges round it, each closed, material on the left. An edge is
   /// named by its first point; [_Recognizer.across] gives the other face.
   List<List<int>> loops = const [];
@@ -130,11 +205,23 @@ class _Fold {
 }
 
 class _Recognizer {
-  _Recognizer(this.surfaces, this.rule, this.tolerance);
+  _Recognizer(
+    this.surfaces,
+    this.rule,
+    this.tolerance, {
+    this.steps = const [],
+    this.root,
+  });
 
   final List<CadSurface> surfaces;
   final BendRule rule;
   final double tolerance;
+
+  /// The bends of the history of an unfolded part.
+  final List<CadFeature> steps;
+
+  /// The middle of the corners of the piece to start from.
+  final CadVec3? root;
 
   late final TriMesh mesh;
   List<CadVec3> get points => mesh.points;
@@ -152,22 +239,26 @@ class _Recognizer {
     _weld();
     _classify();
     _pairFaces();
-    final top = under.keys.reduce((a, b) => a.area >= b.area ? a : b);
-    var root = top;
+    final pieces = under.keys.where((f) => f.strip == null);
+    if (pieces.isEmpty) throw const _Unfit(SheetRecognitionProblem.noSheet);
+    final top = root == null
+        ? pieces.reduce((a, b) => a.area >= b.area ? a : b)
+        : pieces.reduce((a, b) => _off(a) <= _off(b) ? a : b);
+    var start = top;
     // Most bends going up reads best.
     final folds = _folds(top);
     if (folds.where((f) => f.down).length * 2 > folds.length) {
-      root = under[top]!;
+      start = under[top]!;
     }
-    final side = _sides(root, _outer(root)).firstWhere(
+    final side = _sides(start, _outer(start)).firstWhere(
       (s) => s.points.length == 2,
-      orElse: () => _sides(root, _outer(root)).first,
+      orElse: () => _sides(start, _outer(start)).first,
     );
     // Along that side, or the first bit of a round one.
     final a = points[side.points[0]], b = points[side.points[1]];
-    final normal = root.normal!;
+    final normal = start.normal!;
     final frame = frameAt(a - normal * thickness, normal, b - a);
-    final piece = _piece(root, frame, null);
+    final piece = _piece(start, frame, null);
     var common = thickness, width = 0.0;
     radii.forEach((r, w) {
       if (w > width) (common, width) = (r, w);
@@ -182,6 +273,13 @@ class _Recognizer {
     );
     _compare(part, frame);
     return SheetRecognition._(part, frame);
+  }
+
+  /// How far the corners of [face] are from being round [root].
+  double _off(_Face face) {
+    final rim = _outer(face);
+    final sum = rim.fold(CadVec3.zero, (s, i) => s + points[i]);
+    return (sum * (1 / rim.length) - root!).length;
   }
 
   void _weld() {
@@ -231,6 +329,7 @@ class _Recognizer {
         face.cylinder = _cylinder(face, next);
       }
     }
+    if (steps.isNotEmpty) _findStrips(parts);
     // A face stored in pieces becomes one.
     final into = <_Face, _Face>{};
     _Face whole(_Face f) {
@@ -303,7 +402,49 @@ class _Recognizer {
     return next;
   }
 
+  /// Marks the flat faces that are as wide as one of the bends in [steps]
+  /// is long, with more of the sheet along both sides.
+  void _findStrips(List<_Face> parts) {
+    final beside = <_Face, List<(int, int)>>{};
+    for (final MapEntry(key: (a, b), value: f) in across.entries) {
+      final n = f.normal, m = _beyond(a, b).normal;
+      if (n != null && m != null && n.dot(m) > 1 - 1e-7) {
+        (beside[f] ??= []).add((a, b));
+      }
+    }
+    beside.forEach((face, edges) {
+      // All of it is flat, so it is as thick as it goes back.
+      final n = face.normal!, top = points[face.corners.first.first];
+      final thick = points.fold(0.0, (m, p) => math.max(m, n.dot(top - p)));
+      if (thick <= tolerance) return;
+      for (final (a, b) in edges) {
+        final along = (points[b] - points[a]).normalized();
+        final out = along.cross(face.normal!);
+        final reach = [
+          for (final t in face.corners)
+            for (final i in t) (points[i] - points[a]).dot(out),
+        ];
+        final width = -reach.reduce(math.min);
+        if (reach.any((d) => d > tolerance)) continue;
+        final opposite = edges.any((e) {
+          final (c, d) = e;
+          return (points[d] - points[c]).normalized().dot(along) < -1 + 1e-6 &&
+              ((points[c] - points[a]).dot(out) + width).abs() < tolerance;
+        });
+        if (!opposite) continue;
+        for (final s in steps) {
+          final r = unfoldedRadius(s, width, thick, tolerance * 2);
+          if (r != null) {
+            face.strip = (angle: bendAngle(s)!, radius: r);
+            return;
+          }
+        }
+      }
+    });
+  }
+
   bool _continues(_Face a, _Face b) {
+    if (a.strip != null || b.strip != null) return false;
     final n = a.normal, m = b.normal;
     if (n != null && m != null) return n.dot(m) > 1 - 1e-7;
     final c = b.cylinder;
@@ -471,6 +612,14 @@ class _Recognizer {
   ];
 
   _Fold? _fold(_Face face, _Side side) {
+    if (side.other.strip case final strip?) {
+      for (final s in _sides(side.other, _outer(side.other))) {
+        final far = s.other;
+        if (far == face || far.normal!.dot(face.normal!) < 0.5) continue;
+        return _Fold(side, strip.angle, strip.radius, far, down: false);
+      }
+      return null;
+    }
     final c = side.other.cylinder;
     if (c == null || c.axis.dot(face.normal!).abs() > 1e-5) return null;
     if (_out(c, side).dot(face.normal!) < 1 - 1e-4) return null;
@@ -615,6 +764,7 @@ class _Recognizer {
 
   SheetFlange _flange(_Face face, _Fold fold, int edge) {
     final a = points[fold.side.points.first], b = points[fold.side.points.last];
+    final flat = fold.side.other.strip != null;
     final x = (a - b).normalized(), normal = fold.far.normal!;
     final width = (a - b).length;
     // The side of the far piece that its bend is on.
@@ -622,7 +772,9 @@ class _Recognizer {
       final d = points[s.points.last] - points[s.points.first];
       return d.length > tolerance &&
           d.normalized().dot(x) > 1 - 1e-6 &&
-          _same(s.other.cylinder, fold.side.other.cylinder!);
+          (flat
+              ? s.other == fold.side.other
+              : _same(s.other.cylinder, fold.side.other.cylinder!));
     }).firstOrNull;
     if (near == null) throw const _Unfit(SheetRecognitionProblem.otherShape);
     final p = points[near.points.first];
@@ -633,7 +785,8 @@ class _Recognizer {
       normal,
     );
     final piece = _piece(fold.far, frame, near);
-    final start = _end(fold, b + x * width, x), end = _end(fold, b, x * -1);
+    final start = flat ? null : _end(fold, b + x * width, x);
+    final end = flat ? null : _end(fold, b, x * -1);
     double past(BendEnd? e) => e?.at(1, fold.angle, fold.radius) ?? 0;
     // How much longer the bend is on average.
     double extra(BendEnd? e) => e == null
@@ -642,11 +795,12 @@ class _Recognizer {
               e.flare / 2 +
               e.miter * fold.radius * (1 - math.cos(fold.angle)) / fold.angle;
     final outer = fold.radius + thickness;
-    volume +=
-        (width + extra(start) + extra(end)) *
-        fold.angle *
-        (outer * outer - fold.radius * fold.radius) /
-        2;
+    volume += flat
+        ? fold.side.other.area * thickness
+        : (width + extra(start) + extra(end)) *
+              fold.angle *
+              (outer * outer - fold.radius * fold.radius) /
+              2;
     bendTops.add(fold.side.other);
     radii[fold.radius] = (radii[fold.radius] ?? 0) + width;
     final o = piece.outline;
@@ -662,11 +816,12 @@ class _Recognizer {
     final top = o.fold(0.0, (y, v) => math.max(y, v.y));
     return SheetFlange(
       edge: edge,
-      length: plain ? _tidy(height + setback) : top,
-      measure: plain ? FlangeLength.outside : FlangeLength.tangent,
+      length: plain && !flat ? _tidy(height + setback) : top,
+      measure: plain && !flat ? FlangeLength.outside : FlangeLength.tangent,
       angle: fold.angle,
       radius: fold.radius,
       down: fold.down,
+      unbent: flat,
       relief: BendRelief.none,
       startMiter: plain ? math.atan2(o[1].x - o[2].x, height) : 0,
       endMiter: plain ? math.atan2(o[3].x - o[0].x, height) : 0,
@@ -797,7 +952,11 @@ class _Recognizer {
     final bends = {
       for (final top in bendTops)
         for (final f in faces)
-          if (f == top || _behind(top.cylinder!, f.cylinder)) f,
+          if (f == top ||
+              (top.strip == null
+                  ? _behind(top.cylinder!, f.cylinder)
+                  : f == under[top]))
+            f,
     };
     // More than two faces meet along an edge where two walls just touch, so
     // [across] doesn't have them all.

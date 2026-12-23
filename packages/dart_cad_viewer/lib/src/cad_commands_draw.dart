@@ -28,6 +28,9 @@ class XlineCommand extends CadCommand {
   (Offset, double)? _beside;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => ray ? 'RAY' : 'XLINE';
 
   @override
@@ -248,6 +251,9 @@ class SplineCommand extends CadCommand {
   Offset? _start;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'SPLINE';
 
   bool get _fit => !c.splineByControls;
@@ -407,6 +413,9 @@ class DonutCommand extends CadCommand {
   DonutCommand(super.c);
 
   double? _inner, _outer;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'DONUT';
@@ -572,6 +581,9 @@ class CloudCommand extends CadCommand {
     final unit = math.pow(10, (math.log(about) / math.ln10).floor());
     return (about / unit).round() * unit.toDouble();
   }
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'REVCLOUD';

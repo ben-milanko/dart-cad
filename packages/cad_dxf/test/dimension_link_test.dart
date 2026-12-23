@@ -191,4 +191,167 @@ void main() {
     expect(broken.modelSpace.whereType<CadDimension>().single.links, isEmpty);
     expect(broken.omitted['DIMASSOC'], 1);
   });
+
+  group('on a sheet', () {
+    const view = CadViewport(
+      _p,
+      center: CadVec3(150, 100),
+      width: 200,
+      height: 100,
+      viewCenter: CadVec3.zero,
+      viewHeight: 200,
+    );
+    const paper = CadViewport(
+      _p,
+      center: CadVec3(150, 100),
+      width: 300,
+      height: 200,
+      viewCenter: CadVec3.zero,
+      viewHeight: 200,
+    );
+    const edge = CadLine(_p, start: CadVec3(150, 100), end: CadVec3(150, 180));
+    final hatch = CadHatch(
+      _p,
+      loops: [_box.vertices],
+      solid: true,
+      boundary: const [_box],
+      loopSources: const [
+        [0],
+      ],
+    );
+    CadDimension across(
+      CadViewport v, {
+      List<CadEntity?> on = const [_line, _box, null],
+    }) {
+      final points = [
+        v.toSheet(CadVec3.zero),
+        v.toSheet(const CadVec3(100, 90)),
+        const CadVec3(0, 80),
+      ];
+      return CadDimension(
+        _p,
+        kind: CadDimensionKind.linear,
+        points: points,
+        links: [
+          for (final (i, e) in on.indexed)
+            if (e == null)
+              null
+            else if (identical(e, edge))
+              CadDimensionLink.find(e, points[i])
+            else
+              CadDimensionLink.find(e, v.toModel(points[i]))!.through(v),
+        ],
+        style: const CadDimStyle('Standard', {CadDimVar.lengthFactor: 2}),
+      ).redrawn()!;
+    }
+
+    CadDrawing sheets(List<List<CadEntity>> lists) => CadDrawing(
+      modelSpace: [_line, hatch, _box],
+      layouts: [
+        for (final (i, _) in lists.indexed)
+          CadLayout('S$i', block: '*Paper_Space${i == 0 ? '' : i - 1}'),
+      ],
+      blocks: {
+        for (final (i, l) in lists.indexed)
+          '*Paper_Space${i == 0 ? '' : i - 1}': CadBlock(
+            '*Paper_Space${i == 0 ? '' : i - 1}',
+            entities: [paper, ...l],
+          ),
+      },
+    );
+    List<CadEntity> entities(CadDrawing d, int i) =>
+        d.block(d.layouts[i].block)!.entities;
+    CadDimension dim(CadDrawing d, [int i = 0]) =>
+        entities(d, i).whereType<CadDimension>().single;
+
+    test('it stays attached to the model, on every sheet', () {
+      final other = view.withBoundary(
+        const CadCircle(_p, center: CadVec3(150, 100), radius: 50),
+      );
+      final back = readDxf(
+        encodeDxf(
+          sheets([
+            [view, across(view)],
+            [
+              other,
+              edge,
+              across(other, on: const [edge, _box, null]),
+            ],
+          ]),
+        ),
+      );
+      final first = dim(back);
+      expect(first.links[0]!.object, same(back.modelSpace.first));
+      expect(
+        first.links[1]!.object,
+        same(back.modelSpace.whereType<CadPolyline>().single),
+      );
+      expect(first.links[1]!.viewport, same(entities(back, 0)[1]));
+      expect(first.links[1]!.point, isNotNull);
+      expect(first.links[2], isNull);
+      expect(first.picture, isNotEmpty);
+      expect(back.omitted, isEmpty);
+      expect(
+        (back.modelSpace.whereType<CadHatch>().single).boundary.single,
+        same(back.modelSpace.whereType<CadPolyline>().single),
+      );
+
+      final second = dim(back, 1);
+      expect(second.links[0]!.viewport, isNull);
+      expect(second.links[0]!.object, isA<CadLine>());
+      expect(
+        second.links[1]!.viewport,
+        same(entities(back, 1).whereType<CadViewport>().last),
+      );
+      expect(second.links[1]!.viewport!.boundary, isNotNull);
+
+      final again = dim(readDxf(encodeDxf(back)));
+      expect(again.links.nonNulls, hasLength(2));
+    });
+
+    test('not where the viewport or the object is somewhere else', () {
+      for (final d in [
+        sheets([
+          [across(view)],
+        ]),
+        sheets([
+          [view, across(view)],
+        ])..modelSpace.clear(),
+      ]) {
+        final bytes = encodeDxf(d);
+        expect(_tags(bytes), isNot(contains(('1001', 'DARTCAD_LINK'))));
+        expect(dim(readDxf(bytes)).links, isEmpty);
+      }
+    });
+
+    test('what no longer fits is left alone', () {
+      final bytes = encodeDxf(
+        sheets([
+          [view, across(view)],
+        ]),
+      );
+      final tags = _tags(bytes);
+      final at = tags.indexOf(('1001', 'DARTCAD_LINK'));
+      List<CadDimensionLink?> links(void Function(List<(String, String)>) f) {
+        final t = [...tags];
+        f(t);
+        final text = [for (final (c, v) in t) '$c\n$v\n'].join();
+        return dim(readDxf(Uint8List.fromList(text.codeUnits))).links;
+      }
+
+      expect(links((_) {}).nonNulls, hasLength(2));
+      // A place there isn't, a viewport that is none, an object that is
+      // gone, and a line that has moved.
+      expect(links((t) => t[at + 1] = ('1070', '9')).nonNulls, hasLength(1));
+      expect(links((t) => t[at + 2] = t[at + 3]).nonNulls, hasLength(1));
+      expect(links((t) => t[at + 3] = ('1005', 'FFFF')).nonNulls, hasLength(1));
+      expect(
+        links((t) {
+          t[at + 1] = ('1070', 'x');
+          t[at + 4] = ('1070', '-1');
+        }),
+        isEmpty,
+      );
+    });
+  });
 }

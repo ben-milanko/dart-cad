@@ -33,8 +33,9 @@ class _Step {
   /// [CadEditSession.revision] on either side of the step.
   late final int before, after;
 
-  /// For a step [CadEditSession.adjust] made: the entity it started from.
-  CadEntity? adjusted;
+  /// For a step [CadEditSession.adjust] made: the entities it started from,
+  /// by their place in the list, first the one it was for.
+  Map<int, CadEntity>? adjusted;
 }
 
 /// What a step takes out of [list] and puts into it, with positions as
@@ -132,7 +133,8 @@ class CadEditSession {
   }
 
   /// Puts [next] in the place of [old], for changes that come many a second
-  /// (the view of a viewport being zoomed). A run of them is one step to
+  /// (the view of a viewport being zoomed). Dimensions attached through a
+  /// viewport follow. A run of them is one step to
   /// undo, unless [merge] is false. With [step] false there is none, so that a command that is
   /// running can still take back its own last one.
   void adjust(
@@ -145,33 +147,54 @@ class CadEditSession {
   }) {
     final at = list.indexWhere((e) => identical(e, old));
     if (at < 0) return;
-    lastFollowed = const {};
+    final followed = old is CadViewport
+        ? followObjects(
+            list,
+            replace: Map.identity()..[old] = next,
+            remove: const {},
+            add: const [],
+          )
+        : const <CadEntity, CadEntity>{};
+    final was = {at: old}, now = {at: next};
+    if (followed.isNotEmpty) {
+      for (final (i, e) in list.indexed) {
+        if (followed[e] case final d?) {
+          was[i] = e;
+          now[i] = d;
+        }
+      }
+    }
+    lastFollowed = followed;
     lastLayerChange = null;
-    lastChange = CadEditChange(list, [old], [next]);
-    list[at] = next;
+    lastChange = CadEditChange(list, [...was.values], [...now.values]);
+    now.forEach((i, e) => list[i] = e);
     if (!step) {
       _adjusted = true;
       onChange?.call();
       return;
     }
-    var from = old, before = _revision;
+    var from = was, before = _revision;
     if (_undo.lastOrNull case final last?
         when merge &&
             _redo.isEmpty &&
             last.adjusted != null &&
             identical(last.forward!.list, list) &&
-            identical(last.forward!.added.single, old)) {
-      from = last.adjusted!;
+            identical(last.forward!.added.first, old)) {
+      from = {...last.adjusted!};
+      was.forEach((i, e) => from[i] ??= e);
+      for (final i in from.keys) {
+        now[i] ??= list[i];
+      }
       before = last.before;
       _undo.removeLast();
     }
     _undo.add(
       _Step(
           label,
-          () => list[at] = next,
-          () => list[at] = from,
-          CadEditChange(list, [from], [next]),
-          CadEditChange(list, [next], [from]),
+          () => now.forEach((i, e) => list[i] = e),
+          () => from.forEach((i, e) => list[i] = e),
+          CadEditChange(list, [...from.values], [...now.values]),
+          CadEditChange(list, [...now.values], [...from.values]),
         )
         ..adjusted = from
         ..before = before
@@ -331,6 +354,14 @@ class CadEditSession {
             add: const [],
             behind: const [],
           ),
+      ..._sheetPlans(
+        list,
+        replace: swap,
+        remove: gone,
+        add: added,
+        moved: moved,
+        elsewhere: elsewhere,
+      ),
     ];
     for (final swaps in elsewhere.values) {
       swaps.forEach(recordReplacement);
@@ -521,6 +552,45 @@ class CadEditSession {
         ? null
         : (list: list, removed: removed, inserted: inserted);
   }
+
+  /// What an edit of the model does to the dimensions on sheets that are
+  /// attached to it through a viewport.
+  Iterable<_Plan> _sheetPlans(
+    List<CadEntity> list, {
+    required Map<CadEntity, CadEntity> replace,
+    required Set<CadEntity> remove,
+    required List<CadEntity> add,
+    CadMatrix? moved,
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
+  }) sync* {
+    if (!identical(list, drawing.modelSpace)) return;
+    for (final l in drawing.layouts) {
+      final sheet = drawing.block(l.block)?.entities;
+      if (sheet == null || !sheet.any(_seesModel)) continue;
+      final followed = followObjects(
+        sheet,
+        replace: replace,
+        remove: remove,
+        add: add,
+        moved: moved,
+      );
+      // The edit has its own for these.
+      if (elsewhere[sheet] case final own?) {
+        followed.removeWhere((e, _) => own.containsKey(e));
+      }
+      followed.forEach(recordReplacement);
+      final plan = _plan(
+        sheet,
+        replace: followed,
+        remove: const [],
+        add: const [],
+      );
+      if (plan != null) yield plan;
+    }
+  }
+
+  static bool _seesModel(CadEntity e) =>
+      e is CadDimension && e.links.any((l) => l?.viewport != null);
 
   /// The same edit in every block that is a view of [list] (see
   /// [CadBlock.viewOf]), less what is on the layers the view hides and with
@@ -940,7 +1010,11 @@ class CadEditSession {
     for (final list in _lists) {
       for (final e in list) {
         if (e is CadDimension &&
-            e.links.any((l) => forward.containsKey(l?.object))) {
+            e.links.any(
+              (l) =>
+                  forward.containsKey(l?.object) ||
+                  forward.containsKey(l?.viewport),
+            )) {
           forward[e] = relinkDimension(
             (forward[e] ?? e) as CadDimension,
             (o) => forward[o] ?? o,
