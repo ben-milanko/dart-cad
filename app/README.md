@@ -170,9 +170,14 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
   other CAD programs) or STL (triangles, for 3D printing), in millimetres.
 - With a solid selected, choose Union, Subtraction or Intersection, then click
-  the other solid; or type `UNION` (`UNI`), `SUBTRACT` (`SU`) or `INTERSECT`
-  (`IN`). The originals stay in the list under the result, where their sizes
-  can still be changed, and Separate takes them apart again.
+  the other solid. The originals stay in the list under the result, where
+  their sizes can still be changed, and Separate takes them apart again.
+- Solids in separate parts are combined in the drawing: `UNION` (`UNI`) joins
+  them, `SUBTRACT` (`SU`) asks what to cut from and then what to cut away, and
+  `INTERSECT` (`IN`) keeps what they have in common. The first part takes the
+  result, in its place and with its name, and the others go. If the first part
+  is placed more than once, only the one that was picked changes. Sheet metal
+  and mirrored or stretched parts can't be combined.
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.
@@ -218,6 +223,9 @@ outline into a folded part:
   piece, the longest one the base, and each corner a bend. Edit profile changes
   the side view later, along with the width and the side of the line the sheet
   is on. In a sketch, Trim cuts a line, arc or circle back to what crosses it.
+- Edit sketch opens the selected piece, the base or a flange, with its outline to
+  notch, cut or round. A flange's outline keeps to its length and the edge it
+  is on, and has to run along its bend.
 - The sheet metal toolbar has every tool, above the drawing and on the page. Each
   is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`, `SMEXPORT` and so
   on). The 3D menu hides the toolbar in the main window.
@@ -228,9 +236,6 @@ outline into a folded part:
   Several flanges or holes made by one step are one row, such as
   "Cutout (7) ×2": select it to change the sizes they share together, or open
   it to change one.
-- Edit sketch opens the selected piece, the base or a flange, with its outline to
-  notch, cut or round. A flange's outline keeps to its length and the edge it
-  is on, and has to run along its bend.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
