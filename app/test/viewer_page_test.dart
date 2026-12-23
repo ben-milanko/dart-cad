@@ -25,8 +25,7 @@ void main() {
     expect(find.byType(Ribbon), findsOneWidget);
     expect(find.byType(CommandLine), findsOneWidget);
     expect(find.byType(PropertiesPanel), findsOneWidget);
-    expect(find.text('Untitled'), findsOneWidget);
-    expect(find.text('New drawing'), findsWidgets);
+    expect(tab('Untitled'), findsOneWidget);
     expect(find.text('Model'), findsOneWidget);
     expect(c.drawing.units, CadUnits.millimeters);
 
@@ -206,7 +205,7 @@ void main() {
     c.addEntities([line(0, 0, 10, 10)], label: 'Line');
     await settle(t);
     expect(find.byTooltip('Undo Line'), findsOneWidget);
-    expect(find.text('Untitled •'), findsOneWidget);
+    expect(isUnsaved(t, 'Untitled'), isTrue);
     await t.tap(find.byTooltip('Undo Line'));
     await t.pump();
     expect(c.entities, isEmpty);

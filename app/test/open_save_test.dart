@@ -89,7 +89,7 @@ void main() {
     final path = write('plan.dxf', encodeDxf(_sample()));
     final recents = RecentFiles.memory();
     final c = await open(t, path, recents: recents);
-    expect(find.text('plan.dxf'), findsOneWidget);
+    expect(tab('plan.dxf'), findsOneWidget);
     expect(find.textContaining('DXF'), findsWidgets);
     expect(recents.paths, [path]);
     expect(c.spaces, hasLength(2));
@@ -116,12 +116,12 @@ void main() {
     final c = await open(t, path);
     c.addEntities([line(5, 5, 6, 6)]);
     await t.pump();
-    expect(find.text('plan.dxf •'), findsOneWidget);
+    expect(isUnsaved(t, 'plan.dxf'), isTrue);
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Save'));
     await waitFor(t, find.text('Saved plan.dxf'));
-    expect(find.text('plan.dxf'), findsOneWidget);
+    expect(isUnsaved(t, 'plan.dxf'), isFalse);
     expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
     await t.pumpWidget(const SizedBox());
     debugDefaultTargetPlatformOverride = null;
@@ -375,7 +375,7 @@ void main() {
       await waitFor(t, find.text('Saved plan.dxf'));
       expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
       expect(c.session.dirty, isTrue);
-      expect(find.text('plan.dxf •'), findsOneWidget);
+      expect(isUnsaved(t, 'plan.dxf'), isTrue);
 
       // Undoing it leaves what was written.
       c.undo();
@@ -398,7 +398,7 @@ void main() {
       c.addEntities([line(5, 5, 6, 6)]);
       await waitFor(t, find.text('Saved plan.dxf'));
       expect(c.session.dirty, isTrue);
-      expect(find.text('Untitled •'), findsOneWidget);
+      expect(isUnsaved(t, 'Untitled'), isTrue);
       await t.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
     });
@@ -562,7 +562,9 @@ void main() {
     await t.tap(find.text('Open drawing'));
     await waitFor(t, find.byType(CadView));
     await settle(t);
-    expect(find.text('picked.dxf'), findsOneWidget);
+    expect(tab('picked.dxf'), findsOneWidget);
+    // The status bar tells the format.
+    expect(find.textContaining(RegExp('^DXF .* layers')), findsOneWidget);
     expect(recents.paths, [path]);
 
     // Picker cancelled: nothing changes.
@@ -570,7 +572,7 @@ void main() {
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Open…'));
-    await waitFor(t, find.text('picked.dxf'));
+    await waitFor(t, tab('picked.dxf'));
   });
 
   testWidgets('opens a recent file from the start view', (t) async {
@@ -580,7 +582,7 @@ void main() {
     await t.tap(find.text('recent.dxf'));
     await waitFor(t, find.byType(CadView));
     await settle(t);
-    expect(find.text('recent.dxf'), findsOneWidget);
+    expect(tab('recent.dxf'), findsOneWidget);
   });
 
   testWidgets('a missing file is dropped from the recent list', (t) async {
@@ -636,7 +638,7 @@ void main() {
     final path = write('host.dgn', host);
     write('OTHER.DGN', other);
     await open(t, path);
-    expect(find.text('host.dgn'), findsOneWidget);
+    expect(tab('host.dgn'), findsOneWidget);
   });
 
   group('a DGN', () {
@@ -905,7 +907,7 @@ void main() {
       await send(t, 'performOperation', [path]);
       await waitFor(t, find.byType(CadView));
       await settle(t);
-      expect(find.text('dropped.dxf'), findsOneWidget);
+      expect(tab('dropped.dxf'), findsOneWidget);
     });
   });
 }

@@ -127,9 +127,13 @@ void main() {
     expect(find.byType(SketchPage), findsNothing);
     Finder tip(String text) => find.byTooltip(text);
     final bar = find.byType(SketchToolBar);
-    VoidCallback? button(IconData icon) =>
-        t.widget<IconButton>(find.widgetWithIcon(IconButton, icon)).onPressed;
-    expect(tip('Undo (⌘Z)'), findsOne);
+    VoidCallback? button(String text) => t
+        .widget<IconButton>(
+          find.byWidgetPredicate((w) => w is IconButton && w.tooltip == text),
+        )
+        .onPressed;
+    const undo = 'Undo (⌘Z)', redo = 'Redo (⇧⌘Z)';
+    expect(tip(undo), findsOne);
     await t.tap(find.descendant(of: bar, matching: tip('Line')));
     await settle(t);
     final middle = t.getCenter(find.byType(SketchView));
@@ -137,11 +141,11 @@ void main() {
     await settle(t);
     await t.tapAt(middle + const Offset(120, 0));
     await settle(t);
-    expect(button(Icons.undo), isNotNull);
-    expect(button(Icons.redo), isNull);
+    expect(button(undo), isNotNull);
+    expect(button(redo), isNull);
     await _cmd(t, LogicalKeyboardKey.keyZ);
-    expect(button(Icons.redo), isNotNull);
+    expect(button(redo), isNotNull);
     await _cmd(t, LogicalKeyboardKey.keyY);
-    expect(button(Icons.redo), isNull);
+    expect(button(redo), isNull);
   }, variant: _mac);
 }

@@ -1,7 +1,9 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
-import 'package:dart_pdf_tabs/dart_pdf_tabs.dart' show MiddleEllipsisText;
+import 'package:dart_pdf_tabs/dart_pdf_tabs.dart'
+    show DocumentTabStrip, MiddleEllipsisText;
 import 'package:dartcad/main.dart';
+import 'package:dartcad/src/document_tab.dart';
 import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
@@ -52,6 +54,15 @@ Finder tab(String title) => find.byWidgetPredicate(
   (w) => w is MiddleEllipsisText && w.data == title,
   description: 'tab $title',
 );
+
+/// Whether the document tab named [title] shows changes that aren't saved.
+bool isUnsaved(WidgetTester t, String title) => t
+    .widget<DocumentTabStrip<DocumentTab>>(
+      find.byType(DocumentTabStrip<DocumentTab>),
+    )
+    .tabs
+    .singleWhere((tab) => tab.title == title)
+    .isDirty;
 
 /// Pumps a few frames (pumpAndSettle can spin on a blinking cursor).
 Future<void> settle(WidgetTester t) async {
