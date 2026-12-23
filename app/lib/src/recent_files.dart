@@ -66,6 +66,9 @@ class RecentFiles extends ChangeNotifier {
   Future<String> restore(String path) =>
       _access?.restore(path) ?? Future.value(path);
 
+  /// Waits until all files are kept, before the app ends.
+  Future<void> settled() async => _access?.settled();
+
   void remove(String path) {
     if (_paths.remove(path)) _save();
   }

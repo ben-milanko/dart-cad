@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -111,6 +112,26 @@ void main() {
     await pumpEventQueue();
     expect(made, 1);
     expect(await bookmarks(), {'/a.dwg': 'new'});
+  });
+
+  test('waits for a file that was just saved, but not for ever', () async {
+    stored({});
+    final made = Completer<String>();
+    messenger.setMockMethodCallHandler(channel, (_) => made.future);
+    final recents = await RecentFiles.load(await FileAccess.load());
+    await recents.settled();
+    recents.add('/a.dwg');
+    var settled = false;
+    final wait = recents.settled().then((_) => settled = true);
+    await pumpEventQueue();
+    expect(settled, isFalse);
+    made.complete('new');
+    await wait;
+    expect(await bookmarks(), {'/a.dwg': 'new'});
+
+    messenger.setMockMethodCallHandler(channel, (_) => Completer().future);
+    recents.add('/slow.dwg');
+    await recents.settled();
   });
 
   test('without a usable bookmark the path is tried', () async {
