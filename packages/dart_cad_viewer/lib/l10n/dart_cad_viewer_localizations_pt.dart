@@ -1170,6 +1170,12 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Anterior';
 
   @override
+  String get keywordExtents => 'Extensão';
+
+  @override
+  String get promptZoom => 'Arraste uma caixa ou digite uma escala, como 2x';
+
+  @override
   String get keywordFence => 'Cerca';
 
   @override
@@ -2549,4 +2555,192 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Corte em desvio';
+
+  @override
+  String get commandScanFit => 'Ajustar peça à digitalização';
+
+  @override
+  String get helpScanFit =>
+      'Ajustar uma peça de chapa editável à sua digitalização 3D';
+
+  @override
+  String get commandScanCompare => 'Comparar digitalização com peças';
+
+  @override
+  String get helpScanCompare =>
+      'Mostrar em cores a distância entre uma digitalização 3D e as peças';
+
+  @override
+  String get keywordRound => 'Arredondar';
+
+  @override
+  String get keywordOtherside => 'Outro lado';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Pressione Enter para ajustar uma peça de chapa à digitalização, com medidas arredondadas para $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Clique na digitalização à qual ajustar uma peça de chapa, com medidas arredondadas para $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Digite para quanto arredondar as medidas, ou 0 para mantê-las como medidas';
+
+  @override
+  String get promptScanFitThickness =>
+      'Digite a espessura da chapa, ou pressione Enter para medi-la';
+
+  @override
+  String get promptScanFitting => 'Procurando faces planas, dobras e furos…';
+
+  @override
+  String get promptScanComparing =>
+      'Medindo a distância da digitalização às peças…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Chapa com $thickness de espessura (medida $measured), dobras: $bends, furos: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Chapa com $thickness de espessura, dobras: $bends, furos: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Metade da digitalização está a até $half da peça, 95% a até $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Ainda não comprovado com digitalizações reais. Confira as medidas na peça real antes de fabricar algo.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'A digitalização não mostra de que lado está o material. Se estiver errado, desfaça e use “Outro lado”.';
+
+  @override
+  String get noteScanOtherSideOn =>
+      'O material vai para o outro lado da digitalização';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'O material vai para o lado provável da digitalização';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Pedaços planos deixados de fora por não haver dobra que os una: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Falhas da digitalização preenchidas: $count. Confira se nenhuma é um furo.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'As bordas da chapa quase não estão na digitalização, por isso o contorno é menos certo';
+
+  @override
+  String get noteScanOneSide =>
+      'Só um lado da chapa está na digitalização, por isso a espessura não pode ser medida';
+
+  @override
+  String get noteScanNoSheet =>
+      'Nenhuma chapa plana encontrada na digitalização';
+
+  @override
+  String get noteScanNoFit => 'Nenhuma peça de chapa se ajusta à digitalização';
+
+  @override
+  String get noteScanNoPart => 'Nenhuma peça está perto da digitalização';
+
+  @override
+  String get scanLegendInside => 'Dentro';
+
+  @override
+  String get scanLegendOutside => 'Fora';
+
+  @override
+  String get scanLegendFar => 'Cinza não está perto de uma peça';
+
+  @override
+  String get commandViewEdit => 'Editar vista';
+
+  @override
+  String get helpViewEdit => 'Alterar as linhas e a escala das vistas 2D';
+
+  @override
+  String get promptSelectViews => 'Selecione vistas 2D';
+
+  @override
+  String get promptEditView =>
+      'Escolha o que alterar ou pressione Enter para terminar';
+
+  @override
+  String get noteNoViews =>
+      'Não há nenhuma vista 2D de peças 3D entre estes objetos';
+
+  @override
+  String get noteCenterLinesOn => 'As linhas de centro serão mostradas';
+
+  @override
+  String get noteCenterLinesOff => 'As linhas de centro não serão mostradas';
+
+  @override
+  String get keywordCenterLines => 'Linhas de centro';
+
+  @override
+  String get commandFourViews => 'Quatro vistas';
+
+  @override
+  String get helpVports =>
+      'Vistas frontal, superior, lateral e de canto do modelo em um layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Primeiro canto das quatro vistas ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Não há nada para mostrar no modelo, ou não há espaço para as vistas.';
+
+  @override
+  String get commandAlignViewport => 'Alinhar janelas de visualização';
+
+  @override
+  String get helpVpalign =>
+      'Alinhar o que uma janela de visualização mostra com outra';
+
+  @override
+  String get promptAlignViewportTo => 'Janela de visualização de referência';
+
+  @override
+  String get promptAlignViewport => 'Janela de visualização a alinhar';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Estas duas vistas não têm nenhuma direção em comum para alinhar.';
+
+  @override
+  String get selectLayerObjects => 'Selecionar seus objetos';
+
+  @override
+  String get zoomToLayer => 'Aplicar zoom à camada';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Não há nada na camada $layer para mostrar ou selecionar aqui.';
+  }
 }

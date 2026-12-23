@@ -173,6 +173,8 @@ Map<String, ShapeSize> _flange(SheetFlange f) {
     if (f.jog case final jog?) 'jog': size(jog, (v) => f.copyWith(jog: v)),
     'radius': size(f.radius, (v) => f.copyWith(radius: v)),
     'cornerRadius': size(f.cornerRadius, (v) => f.copyWith(cornerRadius: v)),
+    if (!driven && f.jog == null)
+      'offset': size(f.offset, (v) => f.copyWith(offset: v)),
     'startInset': size(f.startInset, (v) => f.copyWith(startInset: v)),
     'endInset': size(f.endInset, (v) => f.copyWith(endInset: v)),
     'startMiter': size(

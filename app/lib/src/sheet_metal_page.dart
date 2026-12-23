@@ -67,7 +67,6 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     edges: _m.edges(),
   );
   SheetMetalPart? _shownPart;
-  double _shownFold = 1;
 
   /// A file problem, as opposed to the model's own refusals.
   String? _problem;
@@ -87,14 +86,15 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
 
   void _attach() {
     _shownPart = _m.part;
-    _shownFold = _m.fold;
     _m.addListener(_changed);
+    _m.folding.addListener(_folded);
     _view.addListener(_picked);
     _highlight();
   }
 
   void _detach() {
     _m.removeListener(_changed);
+    _m.folding.removeListener(_folded);
     _view.dispose();
   }
 
@@ -105,13 +105,20 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   }
 
   void _changed() {
-    if (_m.part != _shownPart || _m.fold != _shownFold) {
+    if (_m.part != _shownPart) {
       _shownPart = _m.part;
-      _shownFold = _m.fold;
       _view.show(_m.mesh(), edges: _m.edges());
     }
     _highlight();
     setState(() {});
+  }
+
+  void _folded() {
+    _view.show(
+      _m.fold == 1 ? _m.mesh() : _m.foldingMesh.mesh(_m.fold),
+      edges: _m.edges(),
+    );
+    _highlight();
   }
 
   void _highlight() => _view.highlight = _m.outlineOfStep();
@@ -121,6 +128,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
 
   void _use(SheetTool tool) {
     if (tool.onEdge) {
+      if (tool == SheetTool.addEdge) {
+        if (!_m.canBendAlso()) return;
+        // That is one of the flange that gets another.
+        _view.selected = null;
+      }
       if (_view.selected case final e?) {
         _useOn(tool, e);
       } else {
@@ -146,7 +158,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   }
 
   void _useOn(SheetTool tool, SheetEdge e) {
-    _tool = null;
+    // Any number of edges can follow each other.
+    if (tool != SheetTool.addEdge) _tool = null;
     _m.useOn(tool, e);
     _view.selected = null;
   }
@@ -320,6 +333,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
           if (_m.part.corners.every((c) => c.joint.style != CornerStyle.open))
             SheetTool.corners,
           if (_m.bendToStiffen == null) SheetTool.stiffener,
+          if (_m.step.shape is! FlangeShape) SheetTool.addEdge,
         },
         onTool: _use,
       ),
@@ -327,14 +341,14 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       footer: Row(
         children: [
           Text(l.sheetFlat),
-          Expanded(
-            child: Slider(value: _m.fold, onChanged: (v) => _m.fold = v),
-          ),
+          Expanded(child: FoldSlider(_m)),
           Text(l.sheetFolded),
         ],
       ),
       panel: SheetMetalPanel(
         _m,
+        addingEdge: _tool == SheetTool.addEdge,
+        onAddEdge: () => _use(SheetTool.addEdge),
         onSketch: _editSketch,
         onProfile: () => editSheetProfile(context, _m),
       ),

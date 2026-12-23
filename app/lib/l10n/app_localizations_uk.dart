@@ -228,6 +228,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get zoomExtents => 'Показати до меж';
 
   @override
+  String get zoomSelection => 'Показати вибране';
+
+  @override
   String get propertiesAndLayers => 'Властивості й шари';
 
   @override
@@ -923,6 +926,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Кінець згину';
+
+  @override
+  String get sheetMeasureInside => 'Внутрішні грані';
+
+  @override
+  String get sheetBendOffset => 'Зміщення';
+
+  @override
+  String get sheetEdgeOptions => 'Параметри ребра';
+
+  @override
+  String get sheetAddEdge => 'Зігнути ще одне ребро';
 
   @override
   String sheetHole(int number) {

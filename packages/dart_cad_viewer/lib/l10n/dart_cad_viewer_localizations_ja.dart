@@ -1124,6 +1124,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordPrevious => '直前';
 
   @override
+  String get keywordExtents => 'オブジェクト範囲';
+
+  @override
+  String get promptZoom => 'ドラッグで範囲を指定、または 2x のように倍率を入力';
+
+  @override
   String get keywordFence => 'フェンス';
 
   @override
@@ -2405,4 +2411,175 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '階段断面';
+
+  @override
+  String get commandScanFit => '部品をスキャンに合わせる';
+
+  @override
+  String get helpScanFit => '編集できる板金部品をその3Dスキャンに合わせる';
+
+  @override
+  String get commandScanCompare => 'スキャンを部品と比較';
+
+  @override
+  String get helpScanCompare => '3Dスキャンが部品からどれだけ離れているかを色で表示';
+
+  @override
+  String get keywordRound => '丸め';
+
+  @override
+  String get keywordOtherside => '反対側';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Enterキーを押すと、寸法を$sizeに丸めて板金部品をスキャンに合わせます';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return '板金部品を合わせるスキャンをクリックしてください。寸法は$sizeに丸めます';
+  }
+
+  @override
+  String get promptScanFitRound => '寸法を丸める単位を入力してください。0なら測定値のままにします';
+
+  @override
+  String get promptScanFitThickness => '板の厚さを入力するか、Enterキーを押して測定してください';
+
+  @override
+  String get promptScanFitting => '平らな面、曲げ、穴を探しています…';
+
+  @override
+  String get promptScanComparing => 'スキャンから部品までを測定しています…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return '板厚$thickness（測定値$measured）、曲げ：$bends、穴：$holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return '板厚$thickness、曲げ：$bends、穴：$holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'スキャンの半分は部品から$half以内、95%は$most以内です';
+  }
+
+  @override
+  String get noteScanUnproven => '実際のスキャンではまだ実証されていません。何かを作る前に実物の寸法を確認してください。';
+
+  @override
+  String get noteScanSideUnknown =>
+      'スキャンからは材料がどちら側にあるかわかりません。違う場合は元に戻して「反対側」を使ってください。';
+
+  @override
+  String get noteScanOtherSideOn => '材料をスキャンの反対側に置きます';
+
+  @override
+  String get noteScanOtherSideOff => '材料をスキャンの可能性の高い側に置きます';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'つながる曲げが見つからず除外した平らな部分：$count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return '埋めたスキャンの欠け：$count。穴が含まれていないか確認してください。';
+  }
+
+  @override
+  String get noteScanFewEdges => '板の縁がスキャンにほとんどないため、輪郭の確かさは低くなります';
+
+  @override
+  String get noteScanOneSide => 'スキャンに板の片面しかないため、厚さを測定できません';
+
+  @override
+  String get noteScanNoSheet => 'スキャンに平らな板が見つかりません';
+
+  @override
+  String get noteScanNoFit => 'スキャンに合う板金部品がありません';
+
+  @override
+  String get noteScanNoPart => 'スキャンの近くに部品がありません';
+
+  @override
+  String get scanLegendInside => '内側';
+
+  @override
+  String get scanLegendOutside => '外側';
+
+  @override
+  String get scanLegendFar => '灰色は部品の近くにありません';
+
+  @override
+  String get commandViewEdit => 'ビューを編集';
+
+  @override
+  String get helpViewEdit => '2D ビューの線と尺度を変更';
+
+  @override
+  String get promptSelectViews => '2D ビューを選択';
+
+  @override
+  String get promptEditView => '変更する項目を選択するか、Enter キーで終了';
+
+  @override
+  String get noteNoViews => 'この中に 3D パーツの 2D ビューはありません';
+
+  @override
+  String get noteCenterLinesOn => '中心線を表示します';
+
+  @override
+  String get noteCenterLinesOff => '中心線を表示しません';
+
+  @override
+  String get keywordCenterLines => '中心線';
+
+  @override
+  String get commandFourViews => '4 つのビュー';
+
+  @override
+  String get helpVports => 'レイアウトにモデルの正面、上面、側面、斜めのビューを配置';
+
+  @override
+  String promptFourViews(String projection) {
+    return '4 つのビューの最初のコーナー ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow => 'モデルに表示するものがないか、ビューを置く場所がありません。';
+
+  @override
+  String get commandAlignViewport => 'ビューポートの位置合わせ';
+
+  @override
+  String get helpVpalign => 'ビューポートの表示内容を別のビューポートにそろえる';
+
+  @override
+  String get promptAlignViewportTo => '位置合わせの基準にするビューポート';
+
+  @override
+  String get promptAlignViewport => '位置を合わせるビューポート';
+
+  @override
+  String get noteViewportsNotInLine => 'この 2 つのビューには、そろえられる共通の方向がありません。';
+
+  @override
+  String get selectLayerObjects => 'このレイヤーのオブジェクトを選択';
+
+  @override
+  String get zoomToLayer => 'レイヤーにズーム';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'レイヤー $layer には、ここで表示または選択できるものがありません。';
+  }
 }

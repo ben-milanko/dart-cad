@@ -47,6 +47,7 @@ import 'export_file.dart';
 import 'file_drop.dart';
 import 'history_tree.dart';
 import 'info_dialog.dart';
+import 'inset_border.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
 import 'notices.dart';
@@ -57,7 +58,7 @@ import 'part_editing.dart';
 import 'part_editing_bar.dart';
 import 'part_sketch.dart';
 import 'part_sketch_view.dart';
-import 'part_widgets.dart' show askDiscard;
+import 'part_widgets.dart' show askChoice, askDiscard;
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -67,6 +68,7 @@ import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'ribbon.dart';
 import 'safe_save.dart';
+import 'scan_legend.dart';
 import 'scan_open.dart';
 import 'scene_pane.dart';
 import 'sheet_context_menu.dart';
@@ -1083,6 +1085,15 @@ class _ViewerPageState extends State<ViewerPage>
       for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
       for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
       'BACKGROUND': _editBackgrounds,
+      for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
+      for (final n in ['PROPERTIES', 'PROPS', 'PR', 'MO', 'CH'])
+        n: () => _openPanel('properties'),
+      for (final n in ['NEW', 'QNEW']) n: _newDrawing,
+      'OPEN': _pick,
+      for (final n in ['REGEN', 'RE', 'REGENALL', 'REA']) n: c.regenerate,
+      for (final n in ['SAVE', 'QSAVE']) n: _save,
+      'SAVEAS': _saveAs,
+      'CLOSE': _closeTab,
       // AutoCAD's names, old and new.
       for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
         name: _editAttributes,
@@ -1247,18 +1258,10 @@ class _ViewerPageState extends State<ViewerPage>
       return;
     }
     if (c.viewportsToStyle.isEmpty) return c.note(_l.styleNeedsViewport);
-    final style = await showDialog<CadViewStyle>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(_l.visualStyle),
-        children: [
-          for (final s in viewStyles)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, s),
-              child: Text(viewStyleName(_l, s)),
-            ),
-        ],
-      ),
+    final style = await askChoice(
+      context,
+      title: _l.visualStyle,
+      choices: [for (final s in viewStyles) (viewStyleName(_l, s), s)],
     );
     if (style != null && mounted && c == _controller) _setStyle(style);
   }
@@ -1462,8 +1465,9 @@ class _ViewerPageState extends State<ViewerPage>
   Future<void> _editFromTree(
     CadViewController c,
     List<CadInsert> path,
-    int? step,
-  ) async {
+    int? step, [
+    SheetTool? tool,
+  ]) async {
     final inside = path.sublist(0, path.length - 1);
     var here = false;
     try {
@@ -1484,6 +1488,8 @@ class _ViewerPageState extends State<ViewerPage>
       await _openPart(c, of: path.last, recognize: true);
       return;
     }
+    // Not one that was waiting already, which would stop.
+    if (tool != null && _editing!.tool != tool) _editing!.use(tool);
     _showProperties();
     _focusCanvas();
   }
@@ -2170,10 +2176,46 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _focusCanvas() => _canvasFocus.requestFocus();
 
+  /// The function keys do the same wherever the focus is, and Escape gives up
+  /// what is going on in the drawing from anywhere but a text field.
+  bool _drawingKey(KeyEvent e) {
+    final c = _controller;
+    final keys = HardwareKeyboard.instance;
+    if (e is! KeyDownEvent ||
+        c == null ||
+        _sketching?.sketch != null ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isAltPressed) {
+      return false;
+    }
+    if (toggleAidByKey(c, e.logicalKey)) return true;
+    final line = _tab?.commandLine.currentState;
+    if (e.logicalKey == LogicalKeyboardKey.f2) {
+      return line?.handleKey(e) ?? false;
+    }
+    if (e.logicalKey != LogicalKeyboardKey.escape || _inTextField()) {
+      return false;
+    }
+    final used =
+        (line?.handleKey(e) ?? false) ||
+        _scene != null &&
+            (_editing!.handleKey(e) || _solidEditing!.handleKey(e));
+    if (!used) c.cancel();
+    _focusCanvas();
+    return true;
+  }
+
   /// Letters and digits go to the command line from anywhere but a text
   /// field: a list or a button in a panel keeps the focus once it is used.
   KeyEventResult _onPageKey(FocusNode node, KeyEvent e) {
     final keys = HardwareKeyboard.instance;
+    // The drawing leaves keys held with Cmd, Ctrl or Alt to the page.
+    if (!_inTextField() &&
+        (_tab?.commandLine.currentState?.handleErase(e) ?? false)) {
+      return KeyEventResult.handled;
+    }
+    if (_drawingKey(e)) return KeyEventResult.handled;
     if (e is! KeyDownEvent ||
         _controller == null ||
         _compact ||
@@ -2712,7 +2754,7 @@ class _ViewerPageState extends State<ViewerPage>
             controller: c,
             editing: _editing,
             solids: _solidEditing,
-            onEdit: (path, step) => _editFromTree(c, path, step),
+            onEdit: (path, step, [tool]) => _editFromTree(c, path, step, tool),
           ),
         ),
       if (tab.assembly case final assembly?)
@@ -3373,6 +3415,9 @@ class _ViewerPageState extends State<ViewerPage>
   /// What the button for panels shows and hides together, the first in front.
   static const _sidePanels = {'layers', 'properties'};
 
+  /// Shows the side panel [id], in front of any other.
+  void _openPanel(String id) => _compact ? _toggleLayers(true) : _dock.show(id);
+
   /// Whether the tree of parts was asked for in a narrow window, where it
   /// would leave little of the drawing beside the other panels.
   bool _partsAsked = false;
@@ -3698,6 +3743,21 @@ class _ViewerPageState extends State<ViewerPage>
                                                     ],
                                                   ),
                                                 ),
+                                                Positioned(
+                                                  left: 12,
+                                                  right: 12,
+                                                  bottom:
+                                                      _editing == null &&
+                                                          _solidEditing == null
+                                                      ? 12
+                                                      : 64,
+                                                  child: Center(
+                                                    child: ScanLegend(
+                                                      controller: c,
+                                                      onClosed: _focusCanvas,
+                                                    ),
+                                                  ),
+                                                ),
                                                 if (_sketching
                                                     case final sketching?)
                                                   Positioned.fill(
@@ -3933,6 +3993,39 @@ class _ViewerPageState extends State<ViewerPage>
         const SingleActivator(LogicalKeyboardKey.keyF, control: true): _find,
         const _DrawingKey(LogicalKeyboardKey.keyV, meta: true): _paste,
         const _DrawingKey(LogicalKeyboardKey.keyV, control: true): _paste,
+        // Safari's and Finder's keys for the tab before and after.
+        for (final (key, by) in const [
+          (LogicalKeyboardKey.bracketLeft, -1),
+          (LogicalKeyboardKey.braceLeft, -1),
+          (LogicalKeyboardKey.bracketRight, 1),
+          (LogicalKeyboardKey.braceRight, 1),
+        ])
+          SingleActivator(key, meta: true, shift: true): () => _stepTab(by),
+        if (c != null && !compact)
+          ...onShortcut(
+            LogicalKeyboardKey.digit1,
+            _panelAction('properties').run,
+          ),
+        // A browser zooms the page with these.
+        if (c != null && !kIsWeb) ...{
+          for (final key in const [
+            LogicalKeyboardKey.equal,
+            LogicalKeyboardKey.add,
+            LogicalKeyboardKey.numpadAdd,
+          ])
+            for (final shift in const [false, true])
+              ...onShortcut(key, () => _zoom(c, 1.25), shift: shift),
+          for (final key in const [
+            LogicalKeyboardKey.minus,
+            LogicalKeyboardKey.numpadSubtract,
+          ])
+            ...onShortcut(key, () => _zoom(c, 0.8)),
+          for (final key in const [
+            LogicalKeyboardKey.digit0,
+            LogicalKeyboardKey.numpad0,
+          ])
+            ...onShortcut(key, () => _zoomExtents(c)),
+        },
       },
       child: Focus(
         canRequestFocus: false,
@@ -4200,7 +4293,9 @@ class _ViewerPageState extends State<ViewerPage>
   void _zoomExtents(CadViewController c) =>
       switch (_sketching?.sketch?.view.currentState) {
         final sketch? => sketch.fit(),
-        null => _scene != null ? _scene!.fit() : c.zoomExtents(),
+        // Until it has its first picture the drawing doesn't know of it.
+        null when _scene != null && c.lens == null => _scene!.fit(),
+        null => c.zoomExtents(),
       };
 
   /// The ribbon's buttons that aren't commands: the window does them, and a
@@ -4241,6 +4336,10 @@ class _ViewerPageState extends State<ViewerPage>
       '_zoomIn': ToolAction(() => _zoom(c, 1.25)),
       '_zoomOut': ToolAction(() => _zoom(c, 0.8)),
       '_zoomExtents': ToolAction(() => _zoomExtents(c)),
+      '_zoomSelection': ToolAction(
+        () => c.runCommand('ZO'),
+        enabled: has || c.editable && c.command == null,
+      ),
       '_find': ToolAction(_find, on: c.finding),
       '_info': ToolAction(_info),
       '_selectAll': ToolAction(c.selectAll),
@@ -5005,14 +5104,14 @@ class _ToolHint extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (c.tool == CadTool.measure && c.editable)
+                  for (final k in c.commandOptions)
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: theme.colorScheme.onInverseSurface,
                         visualDensity: CadDensity.of(context).tight,
                       ),
-                      onPressed: () => c.runCommand('AREA'),
-                      child: Text(l.propArea),
+                      onPressed: () => c.commandInput(k),
+                      child: Text(keywordLabel(k, cadL10n(context))),
                     ),
                   IconButton(
                     tooltip: l.doneEsc,
@@ -5287,36 +5386,41 @@ class _Toggle extends StatelessWidget {
     final sizes = CadDensity.of(context);
     return Tooltip(
       message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        onSecondaryTapUp: onMenu == null
-            ? null
-            : (d) => onMenu!(d.globalPosition),
-        onLongPress: onMenu == null
-            ? null
-            : () {
-                final box = context.findRenderObject()! as RenderBox;
-                onMenu!(box.localToGlobal(Offset.zero));
-              },
-        borderRadius: BorderRadius.circular(sizes.radius),
-        child: Container(
-          margin: EdgeInsets.symmetric(
-            horizontal: 1,
-            vertical: sizes.dense ? 2 : 4,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? theme.colorScheme.primaryContainer : null,
-            borderRadius: BorderRadius.circular(sizes.radius),
-          ),
-          child: Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: on
-                  ? theme.colorScheme.onPrimaryContainer
-                  : theme.colorScheme.onSurfaceVariant,
-              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: sizes.dense ? 1 : 3),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Ink(
+            decoration: ShapeDecoration(
+              color: on ? theme.colorScheme.primaryContainer : null,
+              shape: const InsetBorder(),
+            ),
+            child: InkWell(
+              customBorder: const InsetBorder(),
+              onTap: onTap,
+              onSecondaryTapUp: onMenu == null
+                  ? null
+                  : (d) => onMenu!(d.globalPosition),
+              onLongPress: onMenu == null
+                  ? null
+                  : () {
+                      final box = context.findRenderObject()! as RenderBox;
+                      onMenu!(box.localToGlobal(Offset.zero));
+                    },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: Center(
+                  child: Text(
+                    label,
+                    // Not bold when on, which would move those beside it.
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: on
+                          ? theme.colorScheme.onPrimaryContainer
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -5485,6 +5589,8 @@ class _KeepInViewState extends State<_KeepInView> {
 /// One space of the drawing. A layout has a menu, on right-click or a long
 /// press, and by the arrow once it is open.
 class _SpaceTab extends StatelessWidget {
+  static final _tabTwice = SecondClick();
+
   const _SpaceTab({required this.controller, required this.space});
   final CadViewController controller;
   final CadSpace space;
@@ -5499,18 +5605,31 @@ class _SpaceTab extends StatelessWidget {
         : theme.colorScheme.onSurfaceVariant;
     final sizes = CadDensity.of(context);
     final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
+    final side = sizes.dense ? 9.0 : 12.0;
+    final arrow = sizes.icon.clamp(14, 18).toDouble();
     return MenuAnchor(
       menuChildren: layout == null ? [] : layoutMenuItems(context, c, layout),
       builder: (context, menu, _) {
         void toggle() => menu.isOpen ? menu.close() : menu.open();
         final open = layout == null ? null : toggle;
         return InkWell(
-          onTap: () => c.space = space,
+          onTap: () {
+            // As in AutoCAD. The first click has opened it.
+            if (_tabTwice((c, space)) && layout != null) {
+              renameLayoutDialog(context, c, layout);
+            } else {
+              c.space = space;
+            }
+          },
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
             height: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 9 : 12),
+            padding: EdgeInsetsDirectional.only(
+              start: side,
+              // Room for the arrow, so that nothing moves when it comes.
+              end: layout == null ? side : 2,
+            ),
             // A line above the one that is open, whose sheet is above it.
             decoration: BoxDecoration(
               color: current ? theme.colorScheme.surfaceContainerLowest : null,
@@ -5528,19 +5647,18 @@ class _SpaceTab extends StatelessWidget {
               children: [
                 Text(
                   spaceLabel(space, cadL10n(context)),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: color,
-                    fontWeight: current ? FontWeight.w600 : null,
-                  ),
+                  style: theme.textTheme.labelMedium?.copyWith(color: color),
                 ),
-                if (current && layout != null)
+                if (!current && layout != null)
+                  SizedBox(width: arrow)
+                else if (layout != null)
                   InkWell(
                     onTap: open,
                     child: Tooltip(
                       message: cadL10n(context).layoutMenu,
                       child: Icon(
                         Icons.arrow_drop_down,
-                        size: sizes.icon.clamp(14, 18),
+                        size: arrow,
                         color: color,
                       ),
                     ),

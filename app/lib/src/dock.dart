@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'cut_text.dart';
 import 'dock_layout.dart';
 
 /// A panel that can be docked, stacked, floated and closed.
@@ -666,17 +667,12 @@ class _DockAreaState extends State<DockArea> {
                                           )
                                         : null,
                                   ),
-                                  child: Text(
+                                  child: CutText(
                                     _panel(id).title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: id == front
                                           ? scheme.onSurface
                                           : scheme.onSurfaceVariant,
-                                      fontWeight: id == front
-                                          ? FontWeight.w600
-                                          : null,
                                     ),
                                   ),
                                 ),

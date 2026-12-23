@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
@@ -23,6 +24,7 @@ import 'surface.dart';
 import 'triangulate.dart';
 
 part 'sheet_cut.dart';
+part 'sheet_folding.dart';
 part 'sheet_ribs.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
@@ -57,6 +59,9 @@ enum FlangeLength {
   /// dimension on a drawing. Past 90 degrees, from the outermost point of
   /// the bend.
   outside,
+
+  /// The same between the inside faces.
+  inside,
 }
 
 enum ReliefShape {
@@ -184,6 +189,7 @@ class SheetFlange {
     this.startInset = 0,
     this.endInset = 0,
     this.position = FlangePosition.bendOutside,
+    this.offset = 0,
     this.measure = FlangeLength.outside,
     this.startMiter = 0,
     this.endMiter = 0,
@@ -223,6 +229,10 @@ class SheetFlange {
   /// Distance from each end of the edge, following the outline.
   final double startInset, endInset;
   final FlangePosition position;
+
+  /// How much further out than [position] puts it the bend is, or further in
+  /// where negative. Has no effect on a jog.
+  final double offset;
   final FlangeLength measure;
 
   /// Angles, radians, that narrow the flange towards its far edge. "Start"
@@ -321,6 +331,7 @@ class SheetFlange {
     startInset: startInset,
     endInset: endInset,
     position: position,
+    offset: offset,
     measure: measure ?? this.measure,
     startMiter: startMiter,
     endMiter: endMiter,
@@ -374,6 +385,7 @@ class SheetFlange {
     'startInset': startInset,
     'endInset': endInset,
     'position': position.name,
+    if (offset != 0) 'offset': offset,
     'measure': measure.name,
     'startMiter': startMiter,
     'endMiter': endMiter,
@@ -416,6 +428,7 @@ class SheetFlange {
       startInset: _number(m['startInset']),
       endInset: _number(m['endInset']),
       position: FlangePosition.values.byName(m['position'] as String),
+      offset: maybe(m['offset']) ?? 0,
       measure: FlangeLength.values.byName(m['measure'] as String),
       startMiter: _number(m['startMiter']),
       endMiter: _number(m['endMiter']),
@@ -490,6 +503,30 @@ class SheetFlange {
     line: line,
   );
 
+  /// A flange like this one on another [edge], set in by [startInset] and
+  /// [endInset] more. It has nothing on it, and no shape of its own: one with
+  /// an [outline] gives it its length.
+  SheetFlange onEdge(int edge, {double startInset = 0, double endInset = 0}) =>
+      SheetFlange(
+        edge: edge,
+        length: outline == null ? length : _height(outline!),
+        angle: angle,
+        radius: radius,
+        down: down,
+        startInset: this.startInset + startInset,
+        endInset: this.endInset + endInset,
+        position: position,
+        offset: offset,
+        measure: outline == null ? measure : FlangeLength.tangent,
+        startMiter: startMiter,
+        endMiter: endMiter,
+        cornerRadius: cornerRadius,
+        relief: relief,
+        allowance: allowance,
+        unbent: unbent,
+        jog: jog,
+      );
+
   /// This flange bent the other way, with all that is on it.
   SheetFlange get turnedOver => copyWith(
     down: !down,
@@ -528,6 +565,7 @@ class SheetFlange {
     double? startInset,
     double? endInset,
     FlangePosition? position,
+    double? offset,
     FlangeLength? measure,
     double? startMiter,
     double? endMiter,
@@ -555,6 +593,7 @@ class SheetFlange {
     startInset: startInset ?? this.startInset,
     endInset: endInset ?? this.endInset,
     position: position ?? this.position,
+    offset: offset ?? this.offset,
     measure: measure ?? this.measure,
     startMiter: startMiter ?? this.startMiter,
     endMiter: endMiter ?? this.endMiter,
@@ -1205,6 +1244,16 @@ class SheetMetalPart {
     return b.build();
   }
 
+  /// [mesh] for showing the part being folded, many times a second. Its bends
+  /// are as finely divided as when folded, and it has no stiffeners.
+  SheetFolding folding({double tolerance = 0.05}) {
+    final last = _folding[this];
+    if (last != null && last._tolerance == tolerance) return last;
+    return _folding[this] = SheetFolding._(this, tolerance);
+  }
+
+  static final _folding = Expando<SheetFolding>();
+
   late final Solid _solid = solidOfSheetMetal(this);
 
   /// Throws a [SheetMetalException] when the part can't be made.
@@ -1649,8 +1698,9 @@ class SheetMetalPart {
       final f = b.flange;
       final r = f.relief;
       final reliefWidth = b.reliefWidth(thickness);
-      final depth = b.shift + (r.depth ?? thickness + b.radius);
-      if (r.shape != ReliefShape.none && (reliefWidth <= 0 || depth <= 0)) {
+      final depth = b.reliefDepth(thickness);
+      if (r.shape != ReliefShape.none &&
+          ((r.width ?? thickness) <= 0 || depth + math.max(0, -b.shift) <= 0)) {
         throw SheetMetalException('A bend relief needs a width and a depth');
       }
       final margin = thickness + reliefWidth;
@@ -1675,9 +1725,7 @@ class SheetMetalPart {
         // Bare edge before this flange, with a relief for it and for the
         // flange before.
         final p = previous?.flange.relief;
-        final before = p == null || p.shape == ReliefShape.none
-            ? 0.0
-            : p.width ?? thickness;
+        final before = previous?.reliefWidth(thickness) ?? 0.0;
         if (gap < before + reliefWidth + 1e-6 && before + reliefWidth > 0) {
           if (previous == null) {
             if (depth > startRoom - 1e-6) {
@@ -1791,15 +1839,21 @@ class SheetMetalPart {
     // Past 90 degrees the bend's outermost point, not the flange, is what
     // lines up with the edge.
     final reach = f.angle < math.pi / 2 ? math.tan(f.angle / 2) : 1.0;
-    final shift = switch (f.position) {
-      FlangePosition.bendOutside => 0.0,
-      FlangePosition.materialOutside => r * reach,
-      FlangePosition.materialInside => (r + thickness) * reach,
-    };
+    if (!f.offset.isFinite) {
+      throw SheetMetalException('The offset of a bend has to be a number');
+    }
+    final shift =
+        switch (f.position) {
+          FlangePosition.bendOutside => 0.0,
+          FlangePosition.materialOutside => r * reach,
+          FlangePosition.materialInside => (r + thickness) * reach,
+        } -
+        f.offset;
     final flat = switch (f.measure) {
       _ when outline != null => length,
       FlangeLength.tangent => f.length,
       FlangeLength.outside => f.length - (r + thickness) * reach,
+      FlangeLength.inside => f.length - r * reach,
     };
     if (!(flat > 1e-6)) {
       throw SheetMetalException(
@@ -2033,6 +2087,7 @@ class SheetMetalPart {
     double tolerance,
     double fold,
   ) {
+    b.nextPlace();
     // Flattened outline, remembering which segments continue into a bend.
     final outer = <CadPolylineVertex>[];
     final bends = <int, _Bend>{};
@@ -2137,10 +2192,12 @@ class SheetMetalPart {
     _BendCurve curve,
     double tolerance,
   ) {
+    b.nextPlace();
     final t = thickness;
+    // The same number at every stage of folding.
     final steps = curve.flat
         ? 1
-        : arcSteps(curve.radius + t, curve.angle, tolerance);
+        : arcSteps(bend.radius + t, bend.flange.angle, tolerance);
     // Points at the end and at the start of the parent's edge.
     CadVec3 p(int i, double h) =>
         curve.at(-bend.pastEnd(i / steps), i / steps, h);
@@ -2733,8 +2790,11 @@ class _Bend {
   BendEnd _end(BendEnd? e) =>
       e == null || flange.jog != null ? const BendEnd() : e;
 
+  /// None where the bend is so far outside the edge that a relief wouldn't
+  /// reach the piece.
   double reliefWidth(double thickness) => switch (flange.relief) {
     BendRelief(shape: ReliefShape.none) => 0,
+    _ when reliefDepth(thickness) <= 0 => 0,
     final r => r.width ?? thickness,
   };
 

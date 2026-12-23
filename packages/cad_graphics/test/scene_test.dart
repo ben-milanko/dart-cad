@@ -104,19 +104,50 @@ void main() {
     expect(s.box((_) => false), isNull);
   });
 
-  test('a block can be shown another way than the drawing has it', () {
+  test('a part can be shown another way than the drawing has it', () {
     final d = CadDrawing(
       blocks: {'P': _plate('P', 10, 0), 'Q': _plate('Q', 10, 0)},
       modelSpace: const [
-        CadInsert(_p, block: 'P', position: CadVec3.zero),
-        CadInsert(_p, block: 'Q', position: CadVec3(20, 0)),
+        CadInsert(_p, block: 'P', position: CadVec3(5, 5)),
+        CadInsert(_red, block: 'Q', position: CadVec3(20, 0)),
+        CadLine(_p, start: CadVec3.zero, end: CadVec3(1, 0)),
       ],
     );
-    double top(CadScene s, int i) =>
-        s.box((x) => identical(x.source, d.modelSpace[i]))!.$2.z + s.origin.z;
-    final s = CadScene.of(d, standIn: _plate('p', 10, 5));
-    expect([top(s, 0), top(s, 1)], [5, 0]);
-    expect(top(CadScene.of(d), 0), 0);
+    final s = CadScene.of(d);
+    final place = s.itemsOf(d.modelSpace[1]).first.place!;
+    // One triangle, 5 above where the plate was.
+    CadScene? put(CadPlace at) => s.standIn(
+      at,
+      points: Float64List.fromList([20, 0, 5, 30, 0, 5, 20, 10, 5]),
+      faces: Int32List.fromList([0, 1, 2]),
+      edges: Int32List.fromList([0, 1, 2, 0]),
+      normals: Float64List.fromList([0, 0, 1]),
+      normalOf: Int32List(3),
+    );
+    final other = put(place)!;
+    expect(other.origin, s.origin);
+    expect(other.items.map((i) => i.place), everyElement(place));
+    expect(other.items.first.source, d.modelSpace[1]);
+    expect(other.items.first.primitive.color, 0xFF0000);
+    expect(other.items.map((i) => i.ofPart), [false, true]);
+    expect(other.box((_) => true)!.$1 + s.origin, const CadVec3(20, 0, 5));
+    expect(other.normals, [0, 0, 1, 0, 0, 1, 0, 0, 1]);
+    expect(other.lineCount, 2);
+    // Nothing here is of that.
+    expect(put(CadPlace(d.modelSpace[1] as CadInsert, place.matrix)), isNull);
+
+    // Together with the rest it is what is on top.
+    final all = s.joined(other);
+    expect(all.items.length, s.items.length + 2);
+    expect(all.faceCount, s.faceCount + 1);
+    final picture = CadSceneRenderer(all).render(_above(all), 100, 100);
+    final at = _above(all).map(const CadVec3(22, 2, 5) - all.origin);
+    final hit = picture.pick(at.x, at.y)!;
+    expect(hit.point.z, closeTo(5, 1e-6));
+    expect(all.items.indexOf(hit.item), s.items.length);
+    expect(hit.triangle!.$2, const CadVec3(30, 0, 5));
+    final (l0, l1) = all.items.last.lines;
+    expect((l0, l1), (s.lineCount, s.lineCount + 2));
   });
 
   test('what is nearer covers what is behind it, in each style', () {

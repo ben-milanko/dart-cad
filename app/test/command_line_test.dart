@@ -116,6 +116,207 @@ void main() {
     expect(c.history, isNotEmpty);
   });
 
+  group('Backspace takes away', () {
+    Future<void> erase(WidgetTester t, LogicalKeyboardKey hold) async {
+      await t.sendKeyDownEvent(hold);
+      await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await t.sendKeyUpEvent(hold);
+      await t.pump();
+    }
+
+    const alt = LogicalKeyboardKey.altLeft;
+    for (final (platform, word, line) in [
+      (TargetPlatform.macOS, alt, LogicalKeyboardKey.metaLeft),
+      (TargetPlatform.windows, LogicalKeyboardKey.controlLeft, alt),
+    ]) {
+      testWidgets(
+        'a word or the line from the drawing',
+        variant: TargetPlatformVariant.only(platform),
+        (t) async {
+          final c = await newDrawing(t);
+          await type(t, 'line');
+          await erase(t, word);
+          expect(fieldText(t), '');
+          await type(t, 'line');
+          await erase(t, line);
+          expect(fieldText(t), '');
+
+          // One word of several, and then all of them.
+          await type(t, 'text 0,0 5 0 ');
+          expect(c.takesText, isTrue);
+          await type(t, 'pump room two');
+          await erase(t, word);
+          expect(fieldText(t), 'pump room ');
+          await type(t, 'x');
+          expect(fieldText(t), 'pump room x');
+          await erase(t, line);
+          expect(fieldText(t), '');
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await t.pump();
+
+          // With nothing typed, what is selected stays.
+          await type(t, 'line 0,0 10,0 ');
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          c.selectAll();
+          await t.pump();
+          expect(c.selection, hasLength(1));
+          await erase(t, word);
+          await erase(t, line);
+          expect(c.entities, hasLength(1));
+          expect(c.selection, hasLength(1));
+
+          // The turned view leaves the keys alone too.
+          c.runCommand('3DO');
+          await t.pump();
+          await type(t, 'line');
+          await erase(t, word);
+          expect(fieldText(t), '');
+        },
+      );
+    }
+
+    testWidgets(
+      'a word or the line in the focused field',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (t) async {
+        await newDrawing(t);
+        final field = find.descendant(
+          of: find.byType(CommandLine),
+          matching: find.byType(TextField),
+        );
+        await t.tap(field);
+        await t.enterText(field, 'pump room');
+        await t.pump();
+        await erase(t, alt);
+        expect(fieldText(t), 'pump ');
+        await t.enterText(field, 'pump room');
+        await t.pump();
+        await erase(t, LogicalKeyboardKey.metaLeft);
+        expect(fieldText(t), '');
+      },
+    );
+  });
+
+  testWidgets('Up and Down bring back what was typed', (t) async {
+    final c = await newDrawing(t);
+    const up = LogicalKeyboardKey.arrowUp, down = LogicalKeyboardKey.arrowDown;
+    Future<void> press(LogicalKeyboardKey k) async {
+      await t.sendKeyEvent(k);
+      await t.pump();
+    }
+
+    // Nothing yet, and the drawing stays put.
+    final centre = c.toWorld(Offset.zero);
+    await press(up);
+    expect(fieldText(t), '');
+
+    await type(t, 'line 0,0 10,0 ');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await type(t, 'ci');
+    await press(up);
+    expect(fieldText(t), '10,0');
+    await press(up);
+    await press(up);
+    expect(fieldText(t), 'line');
+    await press(up);
+    expect(fieldText(t), 'line');
+    await press(down);
+    expect(fieldText(t), '0,0');
+    await press(down);
+    await press(down);
+    expect(fieldText(t), 'ci', reason: 'what was being typed');
+    await press(down);
+    expect(fieldText(t), 'ci');
+    expect(c.toWorld(Offset.zero), centre);
+
+    // Changed, it is something new, and the list starts at its end again.
+    await press(up);
+    await type(t, '5');
+    expect(fieldText(t), '10,05');
+    await press(up);
+    expect(fieldText(t), '10,0');
+    await press(up);
+    await press(up);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect(c.command?.name, 'LINE');
+
+    // Shift moves the drawing, as the keys did alone.
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await press(up);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(fieldText(t), '');
+    expect(c.toWorld(Offset.zero), isNot(centre));
+
+    // The same in the field itself.
+    await t.tap(
+      find.descendant(
+        of: find.byType(CommandLine),
+        matching: find.byType(TextField),
+      ),
+    );
+    await press(up);
+    expect(fieldText(t), 'line');
+  });
+
+  testWidgets('Tab completes a command, then offers the next', (t) async {
+    final c = await newDrawing(t);
+    Future<void> tab({bool back = false}) async {
+      if (back) await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      if (back) await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await t.pump();
+    }
+
+    await type(t, 'mi');
+    await tab();
+    expect(fieldText(t), 'MIRROR');
+    expect(find.text('MIRROR3D (3DMIRROR)'), findsOneWidget);
+    await tab();
+    expect(fieldText(t), 'MIRROR3D');
+    await tab();
+    expect(fieldText(t), 'MIRROR');
+    await tab(back: true);
+    expect(fieldText(t), 'MIRROR3D');
+    await tab(back: true);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    expect(c.command?.name, 'MIRROR');
+    // Nothing to complete within a command, and the keys stay here.
+    await type(t, 'x');
+    await tab();
+    expect(fieldText(t), 'x');
+  });
+
+  testWidgets("the app's own commands are suggested, a full name first", (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    await type(t, 'bo');
+    expect(find.text('BOX'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await type(t, 'la');
+    final first = t.widgetList<CommandOption>(find.byType(CommandOption)).first;
+    expect(first.label, 'LAYER (LA)');
+    await type(t, ' ');
+    expect(c.history.last, 'Command: LA');
+  });
+
+  testWidgets('names typed in AutoCAD and nanoCAD are known', (t) async {
+    final c = await newDrawing(t);
+    for (final name in ['LA', 'PR', 'MO', 'CH', 'RE', 'NEW', 'CLOSE']) {
+      expect(c.hostCommands, contains(name));
+    }
+    await type(t, 're ');
+    expect(c.history.last, 'Command: RE');
+    await type(t, 'new ');
+    await settle(t);
+    expect(tab('Untitled 2'), findsOneWidget);
+    await type(t, 'close ');
+    await settle(t);
+    expect(tab('Untitled 2'), findsNothing);
+  });
+
   testWidgets('keyword chips and Enter/Space with nothing typed', (t) async {
     final c = await newDrawing(t);
     await type(t, 'line ');

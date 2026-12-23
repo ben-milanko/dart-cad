@@ -1,9 +1,11 @@
 // What agents (MCP) can do in the app.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/agent/agent_access.dart';
@@ -277,6 +279,191 @@ void main() {
       expect(t.takeException(), isNull, reason: command);
     }
   }, variant: _desktop);
+
+  group('parts', () {
+    Map<String, Object?> design() => PartSource.sheetHistory(
+      SheetHistory.of(
+        SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 60),
+          thickness: 2,
+          flanges: const [SheetFlange(edge: 2, length: 20, angle: math.pi / 2)],
+        ),
+      ),
+    ).data;
+
+    testWidgets('makes, reads and changes sheet metal', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final made = await a.call('change_part', {
+        'design': jsonDecode(jsonEncode(design())),
+        'name': 'Bracket',
+        'at': [0, 0],
+      });
+      expect(made['name'], 'Bracket');
+      expect(made['added'], [containsPair('kind', 'insert')]);
+      final [_, flange] = made['steps'] as List;
+      expect(flange['type'], 'flange');
+      expect(flange['sizes'], containsPair('length', 20));
+      expect(flange['sizes'], containsPair('angle', 90));
+
+      final object = (made['added'] as List).single['id'];
+      final changed = await a.call('change_part', {
+        'part': object,
+        'named_sizes': {'height': 30},
+        'sizes': [
+          {'step': flange['step'], 'size': 'length', 'value': 'height + 5'},
+          {'step': '0', 'size': 'thickness', 'value': 3},
+        ],
+      });
+      expect(changed, isNot(contains('error')));
+      final read = await a.call('get_part', {'part': 'bracket'});
+      expect(read['steps'][1]['sizes'], containsPair('length', 35));
+      expect(read['steps'][1]['formulas'], {'length': 'height + 5'});
+      expect(read['steps'][0]['sizes'], containsPair('thickness', 3));
+      expect(read['named_sizes'], [
+        {'name': 'height', 'formula': '30', 'value': 30},
+      ]);
+
+      // By its name alone the formula follows.
+      final named = await a.call('change_part', {
+        'part': made['part'],
+        'named_sizes': {'height': 40},
+      });
+      expect(named['steps'][1]['sizes'], containsPair('length', 45));
+
+      // What can't be changes nothing.
+      for (final (inputs, why) in [
+        (
+          [
+            {'step': '9', 'size': 'length', 'value': 1},
+          ],
+          'no step 9',
+        ),
+        (
+          [
+            {'step': '1', 'size': 'girth', 'value': 1},
+          ],
+          'It has: length',
+        ),
+        (
+          [
+            {'step': '0', 'size': 'thickness', 'value': 1},
+            {'step': '1', 'size': 'length', 'value': 'nothing * 2'},
+          ],
+          'nothing',
+        ),
+      ]) {
+        final no = await a.answer('change_part', {
+          'part': object,
+          'sizes': inputs,
+        });
+        expect(no.json['error'], contains(why));
+      }
+      expect(await a.call('get_part', {'part': object}), {
+        for (final MapEntry(:key, :value) in named.entries)
+          if (key != 'notices') key: value,
+      });
+
+      // Each change is one step to undo.
+      await a.run('U');
+      await a.run('U');
+      final undone = await a.call('get_part', {'part': object});
+      expect(undone['steps'][1]['sizes'], containsPair('length', 20));
+      expect((await a.call('get_part'))['parts'], [
+        allOf(
+          containsPair('name', 'Bracket'),
+          containsPair('objects', [object]),
+        ),
+      ]);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('changes a solid of another program', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final part = PartSource.sheetMetal(
+        SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+      );
+      a.c.session.change(
+        a.c.entities,
+        add: [CadInsert(a.c.newProps, block: 'SOLID', position: CadVec3.zero)],
+        blocks: [
+          CadBlock(
+            'SOLID',
+            readSurfaces: () {
+              final m = part.mesh()!;
+              return [
+                for (final face in m.faces.toSet())
+                  CadSurface(
+                    const CadEntityProps(),
+                    points: m.points,
+                    faces: [
+                      for (var i = 0; i < m.triangleCount; i++)
+                        if (m.faces[i] == face)
+                          m.triangles.sublist(i * 3, i * 3 + 3),
+                    ],
+                  ),
+              ];
+            },
+          ),
+        ],
+        label: 'Solid',
+      );
+      await settle(t);
+      final read = await a.call('get_part', {'part': 1});
+      expect('$read', contains('made_in_another_program'));
+      final changed = await a.call('change_part', {
+        'part': 1,
+        'sizes': [
+          {'step': '0', 'size': 'thickness', 'value': 3},
+        ],
+      });
+      expect(changed, isNot(contains('error')));
+      final now = await a.call('get_part', {'part': 1});
+      expect(now, isNot(contains('made_in_another_program')));
+      expect('${now['steps']}', contains('thickness: 3'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('changes solids', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final data = PartSource.solids(const [
+        SolidFeature(
+          kind: SolidKind.box,
+          sizes: {
+            SolidSize.length: 60,
+            SolidSize.width: 40,
+            SolidSize.height: 20,
+          },
+        ),
+      ]).data;
+      final made = await a.call('change_part', {
+        'kind': 'solids',
+        'design': jsonDecode(jsonEncode(data)),
+      });
+      final changed = await a.call('change_part', {
+        'part': made['part'],
+        'sizes': [
+          {'step': '0', 'size': 'height', 'value': 25},
+          {'step': '0', 'size': 'rotationZ', 'value': 90},
+        ],
+      });
+      expect(changed['steps'].single['sizes'], containsPair('height', 25));
+      expect(changed['steps'].single['sizes'], containsPair('rotationZ', 90));
+      final whole = await a.call('get_part', {
+        'part': made['part'],
+        'design': true,
+      });
+      expect(whole['design'], contains('solids'));
+      final broken = await a.answer('change_part', {
+        'part': made['part'],
+        'design': {'solids': 'none'},
+      });
+      expect(broken.json['error'], contains('Nothing was changed'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+  });
 
   group('screen', () {
     List<Map<String, dynamic>> controls(Map<String, dynamic> answer) => [

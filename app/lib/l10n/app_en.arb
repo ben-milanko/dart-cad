@@ -311,6 +311,10 @@
   "@zoomExtents": {
     "description": "Toolbar tooltip (phones)."
   },
+  "zoomSelection": "Zoom to selection",
+  "@zoomSelection": {
+    "description": "Ribbon button and menu item: zooms to show the selected objects."
+  },
   "propertiesAndLayers": "Properties and layers",
   "@propertiesAndLayers": {
     "description": "Toolbar tooltip: shows or hides the side panel."
@@ -1184,6 +1188,22 @@
   "sheetMeasureTangent": "End of bend",
   "@sheetMeasureTangent": {
     "description": "Length measured from the end of the bend, the flat part only."
+  },
+  "sheetMeasureInside": "Inside faces",
+  "@sheetMeasureInside": {
+    "description": "Length measured from where the inside faces of the plate and the flange would meet."
+  },
+  "sheetBendOffset": "Offset",
+  "@sheetBendOffset": {
+    "description": "Number field: how much further out, or in when negative, the bend is than its position puts it."
+  },
+  "sheetEdgeOptions": "Edge options",
+  "@sheetEdgeOptions": {
+    "description": "Row in the tree of parts that opens to the less common settings of a flange: where its length is measured from, its position, insets, corners and relief."
+  },
+  "sheetAddEdge": "Bend another edge",
+  "@sheetAddEdge": {
+    "description": "Sheet metal tool and button: the selected flange also bends the edges clicked next, with the same sizes."
   },
   "sheetHole": "Hole {number}",
   "@sheetHole": {

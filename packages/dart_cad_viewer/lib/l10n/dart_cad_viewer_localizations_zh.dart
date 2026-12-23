@@ -1124,6 +1124,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get keywordPrevious => '上一个';
 
   @override
+  String get keywordExtents => '范围';
+
+  @override
+  String get promptZoom => '拖出一个框，或输入比例，例如 2x';
+
+  @override
   String get keywordFence => '栏选';
 
   @override
@@ -2400,6 +2406,176 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '阶梯剖';
+
+  @override
+  String get commandScanFit => '将零件拟合到扫描';
+
+  @override
+  String get helpScanFit => '将可编辑的钣金零件拟合到其三维扫描';
+
+  @override
+  String get commandScanCompare => '将扫描与零件比较';
+
+  @override
+  String get helpScanCompare => '用颜色显示三维扫描与零件的距离';
+
+  @override
+  String get keywordRound => '取整';
+
+  @override
+  String get keywordOtherside => '另一侧';
+
+  @override
+  String promptScanFit(String size) {
+    return '按 Enter 键将钣金零件拟合到扫描，尺寸取整到 $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return '单击要拟合钣金零件的扫描，尺寸取整到 $size';
+  }
+
+  @override
+  String get promptScanFitRound => '键入尺寸取整的单位，或键入 0 保留测量值';
+
+  @override
+  String get promptScanFitThickness => '键入板厚，或按 Enter 键进行测量';
+
+  @override
+  String get promptScanFitting => '正在查找平面、折弯和孔…';
+
+  @override
+  String get promptScanComparing => '正在测量扫描到零件的距离…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return '钣金厚 $thickness（测得 $measured），折弯：$bends，孔：$holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return '钣金厚 $thickness，折弯：$bends，孔：$holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return '扫描的一半距零件不超过 $half，95% 不超过 $most';
+  }
+
+  @override
+  String get noteScanUnproven => '尚未在真实扫描上得到验证。制作任何东西之前，请在实物上核对尺寸。';
+
+  @override
+  String get noteScanSideUnknown => '扫描无法显示材料在哪一侧。如果不对，请撤销并使用“另一侧”。';
+
+  @override
+  String get noteScanOtherSideOn => '材料放在扫描的另一侧';
+
+  @override
+  String get noteScanOtherSideOff => '材料放在扫描的可能一侧';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return '因未找到相连折弯而略去的平面块：$count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return '已填补的扫描缺口：$count。请确认其中没有孔。';
+  }
+
+  @override
+  String get noteScanFewEdges => '扫描中几乎没有板的边缘，因此轮廓不太确定';
+
+  @override
+  String get noteScanOneSide => '扫描中只有板的一面，因此无法测量厚度';
+
+  @override
+  String get noteScanNoSheet => '扫描中未找到平板';
+
+  @override
+  String get noteScanNoFit => '没有与扫描相符的钣金零件';
+
+  @override
+  String get noteScanNoPart => '扫描附近没有零件';
+
+  @override
+  String get scanLegendInside => '内侧';
+
+  @override
+  String get scanLegendOutside => '外侧';
+
+  @override
+  String get scanLegendFar => '灰色表示不在零件附近';
+
+  @override
+  String get commandViewEdit => '编辑视图';
+
+  @override
+  String get helpViewEdit => '更改二维视图的线和比例';
+
+  @override
+  String get promptSelectViews => '选择二维视图';
+
+  @override
+  String get promptEditView => '选择要更改的内容，或按 Enter 键结束';
+
+  @override
+  String get noteNoViews => '这些对象中没有三维零件的二维视图';
+
+  @override
+  String get noteCenterLinesOn => '将显示中心线';
+
+  @override
+  String get noteCenterLinesOff => '将不显示中心线';
+
+  @override
+  String get keywordCenterLines => '中心线';
+
+  @override
+  String get commandFourViews => '四个视图';
+
+  @override
+  String get helpVports => '在布局上显示模型的前视、俯视、侧视和角视图';
+
+  @override
+  String promptFourViews(String projection) {
+    return '四个视图的第一个角点（$projection）';
+  }
+
+  @override
+  String get noteNothingToShow => '模型中没有可显示的内容，或没有放置视图的空间。';
+
+  @override
+  String get commandAlignViewport => '对齐视口';
+
+  @override
+  String get helpVpalign => '将视口显示的内容与另一视口对齐';
+
+  @override
+  String get promptAlignViewportTo => '作为对齐基准的视口';
+
+  @override
+  String get promptAlignViewport => '要对齐的视口';
+
+  @override
+  String get noteViewportsNotInLine => '这两个视图没有可对齐的共同方向。';
+
+  @override
+  String get selectLayerObjects => '选择其中的对象';
+
+  @override
+  String get zoomToLayer => '缩放到图层';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '图层 $layer 上没有可在此显示或选择的内容。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3516,6 +3692,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordPrevious => '前次';
+
+  @override
+  String get keywordExtents => '實際範圍';
+
+  @override
+  String get promptZoom => '拖曳出方框，或輸入比例，例如 2x';
 
   @override
   String get keywordFence => '籬選';
@@ -4794,4 +4976,174 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordSteppedSection => '階梯剖';
+
+  @override
+  String get commandScanFit => '將零件擬合到掃描';
+
+  @override
+  String get helpScanFit => '將可編輯的鈑金零件擬合到其 3D 掃描';
+
+  @override
+  String get commandScanCompare => '將掃描與零件比較';
+
+  @override
+  String get helpScanCompare => '以顏色顯示 3D 掃描與零件的距離';
+
+  @override
+  String get keywordRound => '取整';
+
+  @override
+  String get keywordOtherside => '另一側';
+
+  @override
+  String promptScanFit(String size) {
+    return '按 Enter 鍵將鈑金零件擬合到掃描，尺寸取整到 $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return '按一下要擬合鈑金零件的掃描，尺寸取整到 $size';
+  }
+
+  @override
+  String get promptScanFitRound => '輸入尺寸取整的單位，或輸入 0 保留測量值';
+
+  @override
+  String get promptScanFitThickness => '輸入板厚，或按 Enter 鍵進行測量';
+
+  @override
+  String get promptScanFitting => '正在尋找平面、折彎和孔…';
+
+  @override
+  String get promptScanComparing => '正在測量掃描到零件的距離…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return '鈑金厚 $thickness（測得 $measured），折彎：$bends，孔：$holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return '鈑金厚 $thickness，折彎：$bends，孔：$holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return '掃描的一半距零件不超過 $half，95% 不超過 $most';
+  }
+
+  @override
+  String get noteScanUnproven => '尚未在真實掃描上得到驗證。製作任何東西之前，請在實物上核對尺寸。';
+
+  @override
+  String get noteScanSideUnknown => '掃描無法顯示材料在哪一側。如果不對，請復原並使用「另一側」。';
+
+  @override
+  String get noteScanOtherSideOn => '材料放在掃描的另一側';
+
+  @override
+  String get noteScanOtherSideOff => '材料放在掃描的可能一側';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return '因未找到相連折彎而略去的平面塊：$count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return '已填補的掃描缺口：$count。請確認其中沒有孔。';
+  }
+
+  @override
+  String get noteScanFewEdges => '掃描中幾乎沒有板的邊緣，因此輪廓不太確定';
+
+  @override
+  String get noteScanOneSide => '掃描中只有板的一面，因此無法測量厚度';
+
+  @override
+  String get noteScanNoSheet => '掃描中找不到平板';
+
+  @override
+  String get noteScanNoFit => '沒有與掃描相符的鈑金零件';
+
+  @override
+  String get noteScanNoPart => '掃描附近沒有零件';
+
+  @override
+  String get scanLegendInside => '內側';
+
+  @override
+  String get scanLegendOutside => '外側';
+
+  @override
+  String get scanLegendFar => '灰色表示不在零件附近';
+
+  @override
+  String get commandViewEdit => '編輯視圖';
+
+  @override
+  String get helpViewEdit => '變更 2D 視圖的線和比例';
+
+  @override
+  String get promptSelectViews => '選取 2D 視圖';
+
+  @override
+  String get promptEditView => '選擇要變更的內容，或按 Enter 鍵結束';
+
+  @override
+  String get noteNoViews => '這些物件中沒有 3D 零件的 2D 視圖';
+
+  @override
+  String get noteCenterLinesOn => '將顯示中心線';
+
+  @override
+  String get noteCenterLinesOff => '將不顯示中心線';
+
+  @override
+  String get keywordCenterLines => '中心線';
+
+  @override
+  String get commandFourViews => '四個視圖';
+
+  @override
+  String get helpVports => '在配置上顯示模型的前視、上視、側視和角視圖';
+
+  @override
+  String promptFourViews(String projection) {
+    return '四個視圖的第一個角點（$projection）';
+  }
+
+  @override
+  String get noteNothingToShow => '模型中沒有可顯示的內容，或沒有放置視圖的空間。';
+
+  @override
+  String get commandAlignViewport => '對齊視埠';
+
+  @override
+  String get helpVpalign => '將視埠顯示的內容與另一視埠對齊';
+
+  @override
+  String get promptAlignViewportTo => '作為對齊基準的視埠';
+
+  @override
+  String get promptAlignViewport => '要對齊的視埠';
+
+  @override
+  String get noteViewportsNotInLine => '這兩個視圖沒有可對齊的共同方向。';
+
+  @override
+  String get selectLayerObjects => '選取其中的物件';
+
+  @override
+  String get zoomToLayer => '縮放到圖層';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '圖層 $layer 上沒有可在此顯示或選取的內容。';
+  }
 }

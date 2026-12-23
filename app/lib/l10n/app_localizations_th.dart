@@ -219,6 +219,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get zoomExtents => 'ซูมทั้งหมด';
 
   @override
+  String get zoomSelection => 'ซูมไปยังสิ่งที่เลือก';
+
+  @override
   String get propertiesAndLayers => 'คุณสมบัติและเลเยอร์';
 
   @override
@@ -898,6 +901,18 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'ปลายรอยพับ';
+
+  @override
+  String get sheetMeasureInside => 'ผิวด้านใน';
+
+  @override
+  String get sheetBendOffset => 'ระยะเยื้อง';
+
+  @override
+  String get sheetEdgeOptions => 'ตัวเลือกขอบ';
+
+  @override
+  String get sheetAddEdge => 'พับขอบอื่นเพิ่ม';
 
   @override
   String sheetHole(int number) {
