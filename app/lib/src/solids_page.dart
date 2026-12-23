@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'notices.dart';
 import 'part_widgets.dart';
 import 'solid_files.dart';
 import 'solid_model.dart';
@@ -171,12 +172,7 @@ class _SolidsPageState extends State<SolidsPage> {
       if (name == null) return;
       if (file == SolidFile.own) _m.markSaved(saving);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_l.saved(name)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      notify(context, _l.saved(name), kind: NoticeKind.done);
     } catch (e) {
       if (mounted) {
         setState(() => _problem = _l.couldNotSave(widget.name, '$e'));

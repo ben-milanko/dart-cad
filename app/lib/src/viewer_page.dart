@@ -42,6 +42,7 @@ import 'history_tree.dart';
 import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
+import 'notices.dart';
 import 'open_session.dart';
 import 'paper_page.dart';
 import 'paper_trace.dart';
@@ -617,9 +618,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     if (action == null || !mounted || !_tabs.contains(tab)) return;
     switch (action) {
       case _TabAction.showInFolder:
-        if (!await showInFolder(tab.path!) && mounted) {
-          _tell([_l.couldNotShowInFolder]);
-        }
+        await _showInFolder(tab.path!);
       case _TabAction.newWindow:
         widget.window!.windows.move(widget.window!, tab);
       case _TabAction.newView:
@@ -1205,9 +1204,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         .where((e) => e.attributes.isNotEmpty)
         .firstOrNull;
     if (block == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.attributesNeedBlock)));
+      _say(_l.attributesNeedBlock);
       return;
     }
     editAttributesDialog(context, c, block);
@@ -1227,9 +1224,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         )
         .firstOrNull;
     if (text == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.editNeedsText)));
+      _say(_l.editNeedsText);
       return;
     }
     editEntityDialog(context, c, text);
@@ -1294,9 +1289,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         if (found != null) _recognized = found;
         part = found?.part;
         if (found != null && found.squared) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(_l.sheetSquared)));
+          notify(context, _l.sheetSquared);
         }
       }
       if (part == null) return false;
@@ -1314,9 +1307,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       }
     } catch (e) {
       if (!mounted) return true;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.sheetCantMake('$e'))));
+      notify(context, _l.sheetCantMake('$e'), kind: NoticeKind.problem);
     }
     return true;
   }
@@ -1369,9 +1360,6 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     } else if (await _openPart(c, tool: tool, recognize: true) || !mounted) {
       return;
     }
-    void needsOutline(String text) => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
     if (c.selection.isEmpty) {
       if (_part == null) {
         // Nothing to start from: draw it.
@@ -1389,11 +1377,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       try {
         next = SheetMetalModel.fromEntities(c.selection, c.drawing.units);
       } on SheetMetalException catch (e) {
-        needsOutline(_l.sheetCantMake(e.message));
+        _say(_l.sheetCantMake(e.message));
         return;
       }
       if (next == null) {
-        needsOutline(_l.sheetNeedsOutline);
+        _say(_l.sheetNeedsOutline);
         return;
       }
       if (_part?.dirty ?? false) {
@@ -1590,7 +1578,12 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         ? lasercutParts(d, d.modelSpace)
         : chosen;
     if (parts.isEmpty) {
-      _tell([_l.lasercutNone, if (leftOut > 0) _l.lasercutLeftOut(leftOut)]);
+      _say(
+        [
+          _l.lasercutNone,
+          if (leftOut > 0) _l.lasercutLeftOut(leftOut),
+        ].join(' '),
+      );
       return;
     }
     final name = baseNameWithoutExtension(_name ?? _l.untitled);
@@ -1798,9 +1791,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final picked = _selectedPart(c);
     final sketch = SolidSketch.from(c.selection);
     if (sketch == null && (kind?.hasOutline ?? false)) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_l.solidNeedsOutline)));
+      _say(_l.solidNeedsOutline);
       return;
     }
     if (partIn(c.drawing, c.selection) case final part?
@@ -1900,7 +1891,8 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           _solids = next;
           await _showSolids(c, null);
         } on SolidFileException catch (e) {
-          _tell([e.message]);
+          if (!mounted) return;
+          notify(context, e.message, kind: NoticeKind.problem);
         }
       },
       onExport: (file) async {
@@ -2205,7 +2197,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       } else if (!await _handOver(pdf.bytes, name, 'application/pdf')) {
         return;
       }
-      if (mounted) _tell([_l.saved(name), ..._leftOut(pdf)]);
+      if (mounted) _tell([_l.saved(name), ..._leftOut(pdf)], path: path);
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
@@ -2270,12 +2262,35 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       ),
   ];
 
-  void _tell(List<String> lines) => ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(lines.join('\n')),
-      duration: Duration(seconds: lines.length > 1 ? 10 : 2),
-    ),
+  /// Tells that something is done, and in further [lines] what to know about
+  /// it, which stays until it is dismissed. [path] is the file it made.
+  void _tell(List<String> lines, {String? path}) => notify(
+    context,
+    lines.join('\n'),
+    kind: lines.length > 1 ? NoticeKind.problem : NoticeKind.done,
+    action: path == null || !_desktop
+        ? null
+        : (_l.showInFolder, () => _showInFolder(path)),
   );
+
+  Future<void> _showInFolder(String path) async {
+    if (!await showInFolder(path) && mounted) {
+      notify(context, _l.couldNotShowInFolder, kind: NoticeKind.problem);
+    }
+  }
+
+  /// What a command needs or found: on the command line, or in a notice
+  /// where that can't be seen.
+  void _say(String text) {
+    final tab = _tab, c = _controller;
+    if (tab == null || c == null) return notify(context, text);
+    final panels = _compact ? const <DockPanel>[] : _panelsOf(tab);
+    if (_dock.isShown('command', {for (final p in panels) p.id})) {
+      c.note(text);
+    } else {
+      notify(context, text);
+    }
+  }
 
   /// Writes the drawing in the format of [path]'s extension.
   Future<void> _writeTo(DocumentTab tab, String path) async {
@@ -2362,7 +2377,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       if (lostImages.isNotEmpty)
         _l.picturesNotSaved(lostImages.take(5).join(', ')),
       if (scans.isNotEmpty) _l.scanKeepBeside(scans.take(5).join(', ')),
-    ]);
+    ], path: path);
   }
 
   void _undo() {
@@ -2892,7 +2907,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final entities = read.modelSpace;
     if (entities.isEmpty) {
       setState(() => tab.error = error);
-      _tell([_l.importPdfNothing(name)]);
+      notify(context, _l.importPdfNothing(name));
       return;
     }
     final DocumentTab target;
@@ -3010,10 +3025,10 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     for (final t in _tabs.tabs) {
       t.controller?.addFonts(find);
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(count == 0 ? _l.noShxFonts : _l.shxFontsAdded(count)),
-      ),
+    notify(
+      context,
+      count == 0 ? _l.noShxFonts : _l.shxFontsAdded(count),
+      kind: count == 0 ? NoticeKind.info : NoticeKind.done,
     );
   }
 
@@ -3045,6 +3060,30 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
     on: _dock.isOpen(id),
   );
+
+  /// Over the drawing, or over the page when there is none.
+  Widget _notices() => ListenableBuilder(
+    listenable: Listenable.merge([_editing, _preferences]),
+    builder: (context, _) {
+      final c = _controller;
+      final bar = _compact ? null : _preferences.get<String>(_viewBarKey);
+      return NoticeLayer(
+        problem: _error,
+        onDismiss: () => setState(() => _error = null),
+        action: c != null && problemCount(c.drawing) > 0
+            ? (_l.info, _info)
+            : null,
+        // Clear of what else can be at the bottom.
+        lift: _editing?.isOpen ?? false
+            ? 48
+            : c != null && (bar == 'bottomEnd' || bar == 'bottomCenter')
+            ? 36
+            : 0,
+      );
+    },
+  );
+
+  static const _viewBarKey = 'viewBar';
 
   bool get _compact => MediaQuery.sizeOf(context).width < _compactWidth;
 
@@ -3215,7 +3254,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                         ? const SizedBox.shrink()
                                                         : CornerBar(
                                                             preferenceKey:
-                                                                'viewBar',
+                                                                _viewBarKey,
                                                             movable: !compact,
                                                             child: ViewBar(
                                                               scene: _scene,
@@ -3347,6 +3386,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                       ),
                                                     ),
                                                   ),
+                                                Positioned.fill(
+                                                  child: _notices(),
+                                                ),
                                                 // Only where its menu is measured from.
                                                 Positioned.fill(
                                                   child: CadContextMenu(
@@ -3372,45 +3414,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
             if (c != null && !compact) _StatusBar(controller: c),
           ],
         ),
-        if (_error != null)
-          Positioned(
-            left: 16,
-            right: 16,
-            top: 16,
-            child: Material(
-              elevation: 3,
-              borderRadius: BorderRadius.circular(12),
-              color: theme.colorScheme.errorContainer,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      color: theme.colorScheme.onErrorContainer,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
-                      ),
-                    ),
-                    if (c != null && problemCount(c.drawing) > 0)
-                      TextButton(onPressed: _info, child: Text(l.info)),
-                    IconButton(
-                      tooltip: l.dismiss,
-                      icon: const Icon(Icons.close),
-                      color: theme.colorScheme.onErrorContainer,
-                      onPressed: () => setState(() => _error = null),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        if (c == null) Positioned.fill(child: _notices()),
         if (loading != null || _makingPdf)
           Positioned.fill(
             child: ColoredBox(
