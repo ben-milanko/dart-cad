@@ -54,7 +54,8 @@ List<Widget> solidFields(
   final p = s.position, r = s.rotation;
   return [
     for (final size in SolidSize.values)
-      if (s.sizes[size] case final v?)
+      if (s.sizes[size] case final v?
+          when !(s.through && size == SolidSize.height))
         field(
           switch (size) {
             SolidSize.length => l.propLength,
@@ -121,6 +122,7 @@ class SolidsPage extends StatefulWidget {
     required this.name,
     required this.onOpen,
     required this.onDraw,
+    this.onSave,
     this.sketch,
   });
 
@@ -137,6 +139,10 @@ class SolidsPage extends StatefulWidget {
 
   /// What was selected in the drawing, if it can be extruded.
   final SolidSketch? sketch;
+
+  /// Saves the drawing with the part in it, and tells what went wrong. Null
+  /// for a drawing that can't keep parts.
+  final Future<String?> Function()? onSave;
 
   @override
   State<SolidsPage> createState() => _SolidsPageState();
@@ -406,6 +412,14 @@ class _SolidsPageState extends State<SolidsPage> {
     Navigator.pop(context);
   }
 
+  Future<void> _saveDrawing() async {
+    final save = widget.onSave;
+    if (save == null) return _save();
+    setState(() => _problem = null);
+    final problem = await save();
+    if (mounted) setState(() => _problem = problem);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -417,7 +431,8 @@ class _SolidsPageState extends State<SolidsPage> {
       message: _problem ?? (error == null ? null : l.sheetCantMake(error)),
       onUndo: _m.canUndo ? _m.undo : null,
       onRedo: _m.canRedo ? _m.redo : null,
-      onSave: _save,
+      keeps: widget.onSave != null,
+      onSave: _saveDrawing,
       onTap: _tapped,
       contextItems: (at) {
         final face = _view.faceAt(at);
@@ -430,7 +445,7 @@ class _SolidsPageState extends State<SolidsPage> {
       },
       menu: [
         PartMenuItem(Icons.folder_open, l.solidOpen, _open),
-        PartMenuItem(Icons.save_outlined, l.solidSave, any ? _save : null),
+        PartMenuItem(Icons.save_outlined, l.partSaveFile, any ? _save : null),
         const Divider(height: 1),
         PartMenuItem(
           Icons.architecture,
@@ -743,6 +758,14 @@ class _Panel extends StatelessWidget {
     );
     final l = appL10n(context);
     return [
+      if (s.face != null &&
+          m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
+        SwitchListTile(
+          dense: true,
+          title: Text(l.solidThroughAll),
+          value: s.through,
+          onChanged: (v) => m.update((_) => s.copyWith(through: v)),
+        ),
       ...solidFields(context, s, field),
       PanelRow(
         l.solidVolume,

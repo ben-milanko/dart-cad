@@ -290,6 +290,128 @@ void main() {
     });
   });
 
+  group('with a bend across the piece', () {
+    // The right 40 of a plate turned up, or the bend shown flat.
+    SheetMetalPart folded({bool down = false, bool unbent = false}) =>
+        SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 60),
+          thickness: 2,
+          folds: [SheetFold(edge: 1, distance: 40, down: down, unbent: unbent)],
+        );
+    // Through the wall that the bend turned up, and a slot across the bend.
+    List<SheetCut> cuts(bool down) => [
+      rod(
+        CadVec3(50, 15, down ? -20 : 20),
+        5,
+        20,
+        turn: const CadVec3(0, math.pi / 2),
+      ),
+      box(CadVec3(45, 35, down ? -13 : -5), 30, 10, 20),
+    ];
+
+    for (final down in [false, true]) {
+      test('goes through what is past it, ${down ? 'down' : 'up'}', () {
+        final p = cut(folded(down: down), cuts(down));
+        final f = p.flatPattern();
+        expect(f.holes, hasLength(2));
+        // The round one is past the bend, the slot is on both sides of it.
+        double low(Loop l) => l.map((v) => v.x).reduce(math.min);
+        double high(Loop l) => l.map((v) => v.x).reduce(math.max);
+        final round = f.holes.singleWhere((h) => h.length == 2);
+        expect(low(round), greaterThan(60));
+        expect(high(round) - low(round), closeTo(10, 1e-6));
+        final slot = f.holes.singleWhere((h) => h.length != 2);
+        expect(low(slot), closeTo(45, 1e-6));
+        expect(high(slot), greaterThan(62));
+        final solid = solidOfSheetMetal(p);
+        expect(solid.problems(), isEmpty);
+        expect(
+          meshSolid(solid, tolerance: 0.005).volume,
+          closeTo(p.mesh(tolerance: 0.005).volume, 0.8),
+        );
+
+        // Unfolded, the holes stay where they were cut.
+        final open = p.copyWith(
+          folds: [for (final f in p.folds) f.copyWith(unbent: true)],
+        );
+        expect(open.mesh().isClosed, isTrue);
+        expect(open.mesh().bounds.$2.z, closeTo(2, 1e-9));
+        expect(flatArea(open.flatPattern()), closeTo(flatArea(f), 1e-9));
+        expect(
+          meshSolid(solidOfSheetMetal(open), tolerance: 0.005).volume,
+          closeTo(2 * flatArea(f), 0.8),
+        );
+      });
+    }
+
+    test('keeps its step when the part is unfolded', () {
+      final h = SheetHistory.of(folded().copyWith(cuts: cuts(false)));
+      final all = SheetHistory([
+        ...h.steps,
+        const SheetStep(id: 99, on: 0, shape: UnfoldShape()),
+      ]);
+      for (final x in [all, all.mirrored]) {
+        final b = x.build();
+        expect(b.errors, isEmpty);
+        expect(b.part.cuts, hasLength(2));
+        expect(b.part.mesh().isClosed, isTrue);
+        expect(b.part.mesh().bounds.$2.z, closeTo(2, 1e-9));
+        expect(b.part.flatPattern().holes, hasLength(2));
+        for (final s in x.steps.where((s) => s.shape is CutShape)) {
+          expect(b.outline(s), isNotEmpty);
+        }
+      }
+    });
+  });
+
+  test('is mirrored with its part', () {
+    // Leaves a tab: a notch right through the solid, whatever its height.
+    final block = box(const CadVec3(50, 10, -5), 30, 20, 20).solid;
+    final top = block.build().faces.indexWhere(
+      (f) => f.normal(CadVec3.zero).z > 0.99,
+    );
+    final (:frame, sketch: _) = block.sketchOn(top)!;
+    final hollow = SheetCut(
+      block
+          .withSketchOn(
+            top,
+            frame,
+            Sketch.fromLoops([circleLoop(0, 9, 4)]),
+            height: 1,
+            cut: true,
+            through: true,
+          )
+          .followFaces(),
+    );
+    final p = cut(bracket(angle: 2), [
+      rod(const CadVec3(20, 52, -5), 3, 60, turn: const CadVec3(0.2, 0.1)),
+      box(const CadVec3(70, 50, 0.5), 10, 30, 20, turn: 0.3),
+      hollow,
+    ]);
+    final other = cut(bracket(angle: 2), p.cuts).mirrored;
+    final a = p.mesh(tolerance: 0.005), b = other.mesh(tolerance: 0.005);
+    expect(b.isClosed, isTrue);
+    expect(b.volume, closeTo(a.volume, 0.05));
+    // Turned over in the middle of the base.
+    expect(b.bounds.$1.z, closeTo(2 - a.bounds.$2.z, 1e-6));
+    expect(b.bounds.$2.z, closeTo(2 - a.bounds.$1.z, 1e-6));
+    final (f, g) = (p.flatPattern(), other.flatPattern());
+    expect(flatArea(g), closeTo(flatArea(f), 0.01));
+    expect(g.holes.length, f.holes.length);
+    expect(
+      meshSolid(solidOfSheetMetal(other), tolerance: 0.005).volume,
+      closeTo(b.volume, 0.8),
+    );
+    final notched = other.cuts.last.solid;
+    expect(notched.parts.last.through, isTrue);
+    expect(notched.followFaces().volume, closeTo(hollow.solid.volume, 1e-3));
+    final h = SheetHistory.of(p);
+    expect(
+      jsonEncode(h.mirrored.build().part.toJson()),
+      jsonEncode(p.mirrored.toJson()),
+    );
+  });
+
   for (final miter in [1.0, -0.5]) {
     test('goes through a bend with mitred ends, $miter', () {
       final p = SheetMetalPart(

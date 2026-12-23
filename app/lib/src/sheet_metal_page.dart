@@ -35,6 +35,7 @@ class SheetMetalPage extends StatefulWidget {
     required this.onOpen,
     required this.onPlace,
     required this.onDraw,
+    this.onSave,
     this.tool,
   });
 
@@ -54,6 +55,10 @@ class SheetMetalPage extends StatefulWidget {
 
   /// The tool to start with.
   final SheetTool? tool;
+
+  /// Saves the drawing with the part in it, and tells what went wrong. Null
+  /// for a drawing that can't keep parts.
+  final Future<String?> Function()? onSave;
 
   @override
   State<SheetMetalPage> createState() => _SheetMetalPageState();
@@ -153,7 +158,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         _askExport();
       // The main window starts one, before this page.
       case SheetTool.newPart:
-      case SheetTool.flange || SheetTool.hem || SheetTool.jog:
+      case SheetTool.flange || SheetTool.hem:
+      case SheetTool.jog || SheetTool.bend:
     }
   }
 
@@ -161,11 +167,13 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     _tool = null;
     switch (tool) {
       case SheetTool.hem:
-        _m.addHem(e.path, e.edge);
+        _m.addHem(e.path, e.edge, along: e);
       case SheetTool.jog:
         _m.addJog(e.path, e.edge);
+      case SheetTool.bend:
+        _m.addBend(e.path, e.edge);
       default:
-        _m.addFlange(e.path, e.edge);
+        _m.addFlange(e.path, e.edge, along: e);
     }
     _view.selected = null;
   }
@@ -361,6 +369,14 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     Navigator.pop(context);
   }
 
+  Future<void> _saveDrawing() async {
+    final save = widget.onSave;
+    if (save == null) return _savePart();
+    setState(() => _problem = null);
+    final problem = await save();
+    if (mounted) setState(() => _problem = problem);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -371,10 +387,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       message: _problem ?? (error == null ? null : l.sheetCantMake(error)),
       onUndo: _m.canUndo ? _m.undo : null,
       onRedo: _m.canRedo ? _m.redo : null,
-      onSave: _savePart,
+      keeps: widget.onSave != null,
+      onSave: _saveDrawing,
       menu: [
         PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
-        PartMenuItem(Icons.save_outlined, l.sheetSavePart, _savePart),
+        PartMenuItem(Icons.save_outlined, l.partSaveFile, _savePart),
         const Divider(height: 1),
         PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
@@ -504,6 +521,7 @@ class _Panel extends StatelessWidget {
                 HoleSize.of(outline),
                 field,
               ),
+              FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
               CutShape(:final cut) => solidFields(
                 context,
@@ -556,7 +574,12 @@ class _Panel extends StatelessWidget {
                   for (final b in flat.bends)
                     DataRow(
                       cells: [
-                        DataCell(Text('${m.numberOf(m.stepAt(b.path))}')),
+                        DataCell(
+                          Text(switch (m.numberOf(m.stepOfBend(b))) {
+                            final n when b.fold != null => l.sheetBend(n),
+                            final n => '$n',
+                          }),
+                        ),
                         DataCell(
                           Text(
                             '${deg(b.angle)} ${b.down ? l.sheetDown : l.sheetUp}',
@@ -821,13 +844,10 @@ class _Panel extends StatelessWidget {
       },
       row(
         l.sheetDirection,
-        FilterDropdown<bool>(
-          value: form.down,
-          choices: [
-            DropdownChoice(false, l.sheetUp),
-            DropdownChoice(true, l.sheetDown),
-          ],
-          onChanged: (v) => m.updateForm(
+        _upOrDown(
+          l,
+          form.down,
+          (v) => m.updateForm(
             (_) => switch (form) {
               SheetStamp() => form.copyWith(down: v),
               SheetLouvre() => form.copyWith(down: v),
@@ -836,12 +856,73 @@ class _Panel extends StatelessWidget {
         ),
       ),
       if (form is SheetStamp)
-        SwitchListTile(
+        OnOffTile(
           dense: true,
           title: Text(l.sheetOpenBottom),
           value: form.open,
           onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
         ),
+    ];
+  }
+
+  static Widget _upOrDown(
+    AppLocalizations l,
+    bool down,
+    ValueChanged<bool> set,
+  ) => FilterDropdown<bool>(
+    value: down,
+    choices: [
+      DropdownChoice(false, l.sheetUp),
+      DropdownChoice(true, l.sheetDown),
+    ],
+    onChanged: set,
+  );
+
+  /// The sizes of a bend across a piece.
+  List<Widget> _bend(
+    AppLocalizations l,
+    SheetFold f,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    Widget Function(String, Widget) row,
+  ) {
+    const degree = math.pi / 180;
+    Widget number(
+      String label,
+      double value,
+      SheetFold Function(double) apply,
+    ) => field(
+      label,
+      value,
+      (v) => m.updateBend((_) => apply(v)),
+      key: m.step.id,
+    );
+    return [
+      number(l.sheetFromEdge, f.distance, (v) => f.copyWith(distance: v)),
+      number(
+        l.propRotation,
+        f.rotation / degree,
+        (v) => f.copyWith(rotation: v * degree),
+      ),
+      number(
+        l.propAngle,
+        f.angle / degree,
+        (v) => f.copyWith(angle: v * degree),
+      ),
+      number(
+        l.sheetBendRadius,
+        f.radius ?? m.part.radius,
+        (v) => f.copyWith(radius: v),
+      ),
+      row(
+        l.sheetDirection,
+        _upOrDown(l, f.down, (v) => m.updateBend((_) => f.copyWith(down: v))),
+      ),
+      OnOffTile(
+        dense: true,
+        title: Text(l.sheetUnbend),
+        value: f.unbent,
+        onChanged: (v) => m.updateBend((_) => f.copyWith(unbent: v)),
+      ),
     ];
   }
 
@@ -984,6 +1065,12 @@ class _Panel extends StatelessWidget {
           l.sheetEndMiter,
           f.endMiter * 180 / math.pi,
           (v) => f.copyWith(endMiter: _miter(v)),
+        ),
+      if (!shaped)
+        number(
+          l.sheetCornerRadius,
+          f.cornerRadius,
+          (v) => f.copyWith(cornerRadius: v),
         ),
       choice(
         l.sheetRelief,

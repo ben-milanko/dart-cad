@@ -206,16 +206,17 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('going back leaves the drawing alone', (t) async {
+  testWidgets('closing the PDF leaves the drawing alone', (t) async {
     final c = await newDrawing(t);
     final f = File('${dir.path}/plan.pdf')..writeAsBytesSync(_pdf([const []]));
     messenger.setMockMethodCallHandler(_fileSelector, (_) async => [f.path]);
     c.runCommand('PDFIMPORT');
     await waitFor(t, find.byType(PdfReader));
     await settle(t);
-    await t.tap(find.byTooltip('Back'));
+    // The drawing's tab is the first.
+    await t.tap(find.byKey(const ValueKey('tab-close-1')));
     await settle(t);
-    await settle(t);
+    expect(find.byType(PdfReader), findsNothing);
     expect(controllerOf(t), c);
     // An empty page.
     c.runCommand('PDFIMPORT');

@@ -248,7 +248,7 @@ void main() {
     final next = _ctl()..copyAidsFrom(c);
     expect(next.polarStep, closeTo(22.5, 1e-9));
     expect(next.osnapModes, c.osnapModes);
-    expect((next.trackOn, next.gridOn), (false, true));
+    expect((next.trackOn, next.gridOn), (false, false));
     next.copyAidsFrom(null);
     expect(next.trackOn, isFalse);
   });

@@ -59,9 +59,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => 'Este dibujo tiene cambios sin guardar.';
-
-  @override
   String get discard => 'Descartar';
 
   @override
@@ -211,9 +208,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get layersTab => 'Capas';
-
-  @override
-  String get closeDrawing => 'Cerrar dibujo';
 
   @override
   String get zoomOut => 'Alejar (−)';
@@ -801,9 +795,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetOpenPart => 'Abrir pieza…';
 
   @override
-  String get sheetSavePart => 'Guardar pieza…';
-
-  @override
   String get sheetPlaceFlat => 'Insertar desarrollo en el dibujo';
 
   @override
@@ -1011,9 +1002,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidOpen => 'Abrir sólidos…';
-
-  @override
-  String get solidSave => 'Guardar sólidos…';
 
   @override
   String get solidExportStep => 'Exportar STEP…';
@@ -1796,6 +1784,129 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
+
+  @override
+  String get closeTab => 'Cerrar pestaña';
+
+  @override
+  String get closeOtherTabs => 'Cerrar las demás';
+
+  @override
+  String get closeTabsToRight => 'Cerrar pestañas a la derecha';
+
+  @override
+  String get closeAllTabs => 'Cerrar todo';
+
+  @override
+  String get sortTabsByName => 'Ordenar pestañas por nombre';
+
+  @override
+  String get viewAllTabs => 'Ver todas las pestañas';
+
+  @override
+  String get openTabs => 'Pestañas abiertas';
+
+  @override
+  String get tabs => 'Pestañas';
+
+  @override
+  String get selectTabs => 'Seleccionar pestañas';
+
+  @override
+  String get searchTabs => 'Buscar pestañas';
+
+  @override
+  String get clearTabSearch => 'Borrar búsqueda';
+
+  @override
+  String get noMatchingTabs => 'No hay pestañas que coincidan';
+
+  @override
+  String get closeSelectedTabs => 'Cerrar seleccionadas';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString abiertas';
+  }
+
+  @override
+  String get saveCopies => 'Guardar copias';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documentos tienen cambios sin guardar.',
+      one: 'Un documento tiene cambios sin guardar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Mostrar en la carpeta';
+
+  @override
+  String get couldNotShowInFolder =>
+      'No se pudo mostrar el archivo en su carpeta.';
+
+  @override
+  String get sheetAddBend => 'Añadir pliegue';
+
+  @override
+  String sheetBend(int number) {
+    return 'Pliegue $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distancia a la arista';
+
+  @override
+  String get partFinishTip => 'Poner la pieza en el dibujo y volver';
+
+  @override
+  String get partSaveFile => 'Guardar en un archivo de pieza…';
+
+  @override
+  String get dockLeft => 'Anclar a la izquierda';
+
+  @override
+  String get dockRight => 'Anclar a la derecha';
+
+  @override
+  String get dockTop => 'Anclar arriba';
+
+  @override
+  String get dockBottom => 'Anclar abajo';
+
+  @override
+  String get dockFloat => 'Hacer flotante';
+
+  @override
+  String get dockCollapse => 'Contraer';
+
+  @override
+  String get dockExpand => 'Expandir';
+
+  @override
+  String get dockReset => 'Restablecer disposición de paneles';
+
+  @override
+  String get panels => 'Paneles';
+
+  @override
+  String get commandLinePanel => 'Línea de comandos';
+
+  @override
+  String get solidThroughAll => 'A través de todo';
 
   @override
   String sheetCut(int number) {
