@@ -689,5 +689,10 @@
   "viewportsOnLayout": "Open een lay-out om de viewports te zien.",
   "viewportShowAll": "Hele model tonen",
   "viewportWorkInside": "Erin werken",
-  "ribbonViews2d": "2D-aanzichten"
+  "ribbonViews2d": "2D-aanzichten",
+  "solidSlant": "Helling",
+  "solidSlantDirection": "Hellingsrichting",
+  "solidSmooth": "Vloeiende zijden",
+  "solidSquareStart": "Haaks aan de onderkant",
+  "solidSquareEnd": "Haaks aan de bovenkant"
 }

@@ -2445,6 +2445,47 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Izometria płn.-zach.';
 
   @override
+  String get promptExtrudeFrom =>
+      'Podaj punkt, a potem jak daleko w bok przesuwa się drugi koniec';
+
+  @override
+  String get promptExtrudeTo =>
+      'Podaj, dokąd od tego punktu idzie drugi koniec';
+
+  @override
+  String get promptExtrudePath =>
+      'Wybierz pochyłą linię lub krzywą, wzdłuż której wyciągnąć';
+
+  @override
+  String get keywordPath => 'Ścieżka';
+
+  @override
+  String get keywordSmooth => 'Gładko';
+
+  @override
+  String get keywordStraight => 'Prosto';
+
+  @override
+  String get keywordNormal => 'Prostopadłe końce';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count wymiaru na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.',
+      many:
+          '$count wymiarów na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.',
+      few:
+          '$count wymiary na układach nie pasują już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.',
+      one:
+          '$count wymiar na układzie nie pasuje już do modelu. Jest oznaczony na czerwono: przeciągnij jego końce we właściwe miejsce.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'Przekrój';
 
   @override

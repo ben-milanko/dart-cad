@@ -2471,6 +2471,42 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get keywordNwIso => 'Isometrisch noordwest';
 
   @override
+  String get promptExtrudeFrom =>
+      'Geef een punt op, en dan hoe ver het andere uiteinde opzij gaat';
+
+  @override
+  String get promptExtrudeTo =>
+      'Geef op waar het andere uiteinde heen gaat vanaf dat punt';
+
+  @override
+  String get promptExtrudePath =>
+      'Selecteer een hellende lijn of een kromme om te volgen';
+
+  @override
+  String get keywordPath => 'Pad';
+
+  @override
+  String get keywordSmooth => 'Vloeiend';
+
+  @override
+  String get keywordStraight => 'Recht';
+
+  @override
+  String get keywordNormal => 'Haakse uiteinden';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count maten op lay-outs kloppen niet meer met het model. Ze zijn rood gemarkeerd: sleep de uiteinden naar de juiste plek.',
+      one: '1 maat op een lay-out klopt niet meer met het model. Die is rood gemarkeerd: sleep de uiteinden naar de juiste plek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'Doorsnede';
 
   @override

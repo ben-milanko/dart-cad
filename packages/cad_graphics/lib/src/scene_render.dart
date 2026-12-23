@@ -116,11 +116,16 @@ class CadSceneImage {
     this._scene,
     this._view,
     this._eye,
+    this._mx,
+    this._my,
   );
 
   final CadScene _scene;
   final CadMatrix _view;
   final double? _eye;
+
+  /// The pixel the eye is straight before.
+  final double _mx, _my;
 
   final int width, height;
 
@@ -173,7 +178,7 @@ class CadSceneImage {
       // What the pixel looks along, from its place at the depth of the
       // target: straight ahead, or away from the eye.
       final from = CadVec3(cx, cy);
-      final eye = CadVec3(width / 2, height / 2, _eye ?? 0);
+      final eye = CadVec3(_mx, _my, _eye ?? 0);
       final ray = _eye == null ? const CadVec3(0, 0, 1) : eye - from;
       final f = _scene.faces, c = _scene.corners;
       final most = (_eye ?? double.infinity) * _near;
@@ -273,8 +278,8 @@ class CadSceneImage {
     if (_eye case final eye?) {
       z = d / (1 + d / eye);
       final k = 1 - z / eye;
-      px = width / 2 + (px - width / 2) * k;
-      py = height / 2 + (py - height / 2) * k;
+      px = _mx + (px - _mx) * k;
+      py = _my + (py - _my) * k;
     }
     return _view.inverted().map(CadVec3(px, py, z)) + _scene.origin;
   }
@@ -299,11 +304,8 @@ class CadSceneImage {
       q = a + (b - a) * t1;
       wa = 1 - p.z / eye;
       wb = 1 - q.z / eye;
-      CadVec3 seen(CadVec3 p, double w) => CadVec3(
-        width / 2 + (p.x - width / 2) / w,
-        height / 2 + (p.y - height / 2) / w,
-        p.z / w,
-      );
+      CadVec3 seen(CadVec3 p, double w) =>
+          CadVec3(_mx + (p.x - _mx) / w, _my + (p.y - _my) / w, p.z / w);
       p = seen(p, wa);
       q = seen(q, wb);
     }
@@ -378,6 +380,10 @@ class CadSceneRenderer {
   /// its middle, that many pixels in front of where [view] gives a Z of 0.
   /// What is there keeps its size.
   ///
+  /// A picture can be a part of a bigger one, to find out what is at one place
+  /// without drawing all of it: [middle] is then the middle of the bigger
+  /// one, from the top left corner of this.
+  ///
   /// Of each scan no more than about [mostOfScans] points or triangles are
   /// drawn: fewer is quicker, and looks thinner or coarser.
   CadSceneImage render(
@@ -392,6 +398,7 @@ class CadSceneRenderer {
     int lineWidth = 1,
     List<CadSceneMark> marks = const [],
     double? eye,
+    (double, double)? middle,
     int mostOfScans = 1 << 30,
   }) {
     final n = width * height;
@@ -407,6 +414,8 @@ class CadSceneRenderer {
     _w = width;
     _h = height;
     _eye = eye ?? 0;
+    _mx = middle?.$1 ?? width / 2;
+    _my = middle?.$2 ?? height / 2;
     _line = lineWidth;
 
     final items = scene.items;
@@ -509,6 +518,8 @@ class CadSceneRenderer {
       scene,
       view,
       eye,
+      _mx,
+      _my,
     );
   }
 
@@ -536,7 +547,7 @@ class CadSceneRenderer {
   }
 
   /// See [render]; 0 for a parallel view.
-  double _eye = 0;
+  double _eye = 0, _mx = 0, _my = 0;
 
   /// Whether [_view] holds corners as they are in space, because some are
   /// too near the eye to be on the picture.
@@ -671,12 +682,12 @@ class CadSceneRenderer {
       if (z + rz > _eye * _near) return true;
       // Its box is somewhere between these two sizes.
       final k = 1 / (1 - (z + rz) / _eye), far = 1 / (1 - (z - rz) / _eye);
-      x -= _w / 2;
-      y -= _h / 2;
+      x -= _mx;
+      y -= _my;
       rx = rx * k + x.abs() * (k - far);
       ry = ry * k + y.abs() * (k - far);
-      x = _w / 2 + x * k;
-      y = _h / 2 + y * k;
+      x = _mx + x * k;
+      y = _my + y * k;
     }
     return x + rx >= 0 && x - rx <= _w && y + ry >= 0 && y - ry <= _h;
   }
@@ -710,8 +721,8 @@ class CadSceneRenderer {
 
   void _divide(Float64List v, int i) {
     final k = 1 / (1 - v[i + 2] / _eye);
-    v[i] = _w / 2 + (v[i] - _w / 2) * k;
-    v[i + 1] = _h / 2 + (v[i + 1] - _h / 2) * k;
+    v[i] = _mx + (v[i] - _mx) * k;
+    v[i + 1] = _my + (v[i + 1] - _my) * k;
     v[i + 2] *= k;
   }
 

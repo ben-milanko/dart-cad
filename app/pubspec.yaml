@@ -30,6 +30,7 @@ dependencies:
   dart_pdf_tabs: ^0.1.1
   desktop_drop: ^0.8.4
   file_selector: ^1.1.0
+  file_selector_platform_interface: ^2.7.0
   # Localized message formatting (ICU plurals/select, NumberFormat) and the
   # generated AppLocalizations bundle.
   intl: ^0.20.2

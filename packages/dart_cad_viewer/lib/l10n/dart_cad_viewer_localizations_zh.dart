@@ -2344,6 +2344,37 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get keywordNwIso => '西北等轴测';
 
   @override
+  String get promptExtrudeFrom => '指定一点,然后指定另一端向侧面偏移多远';
+
+  @override
+  String get promptExtrudeTo => '指定另一端从该点到哪里';
+
+  @override
+  String get promptExtrudePath => '选择要沿其拉伸的倾斜直线或曲线';
+
+  @override
+  String get keywordPath => '路径';
+
+  @override
+  String get keywordSmooth => '平滑';
+
+  @override
+  String get keywordStraight => '直纹';
+
+  @override
+  String get keywordNormal => '端部垂直';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '布局中有 $count 个标注不再与模型相符，已用红色标出：请将其端点拖到正确位置。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => '剖视图';
 
   @override
@@ -4729,6 +4760,37 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordNwIso => '西北等角';
+
+  @override
+  String get promptExtrudeFrom => '指定一點,然後指定另一端向側面偏移多遠';
+
+  @override
+  String get promptExtrudeTo => '指定另一端從該點到哪裡';
+
+  @override
+  String get promptExtrudePath => '選取要沿其擠出的傾斜線或曲線';
+
+  @override
+  String get keywordPath => '路徑';
+
+  @override
+  String get keywordSmooth => '平滑';
+
+  @override
+  String get keywordStraight => '直紋';
+
+  @override
+  String get keywordNormal => '端部垂直';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '配置中有 $count 個標註不再與模型相符，已用紅色標出：請將其端點拖到正確位置。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandViewSection => '剖視圖';

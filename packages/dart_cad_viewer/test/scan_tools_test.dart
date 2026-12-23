@@ -91,7 +91,14 @@ void main() {
   testWidgets('a scan is lined up by three clicks', (t) async {
     final (c, scene) = await _show(t, _scanned());
     Future<void> click(CadVec3 p) async {
-      c.tapAt(scene.project(_now(c, p)));
+      final now = _now(c, p);
+      // Picking goes by what is drawn, which comes later than the move.
+      for (var i = 0; i < 50; i++) {
+        final hit = scene.pick(scene.project(now));
+        if (hit != null && (hit.point - now).length < 100) break;
+        await _drawn(t);
+      }
+      c.tapAt(scene.project(now));
       await _drawn(t);
     }
 

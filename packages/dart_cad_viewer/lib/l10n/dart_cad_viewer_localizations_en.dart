@@ -2424,6 +2424,41 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get keywordNwIso => 'NW isometric';
 
   @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'Section view';
 
   @override
@@ -4893,6 +4928,41 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get keywordNwIso => 'NW isometric';
 
   @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandViewSection => 'Section view';
 
   @override
@@ -7360,6 +7430,41 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordNwIso => 'NW isometric';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Specify a point, then how far sideways the other end goes';
+
+  @override
+  String get promptExtrudeTo =>
+      'Specify where the other end goes from that point';
+
+  @override
+  String get promptExtrudePath => 'Select a sloping line or a curve to follow';
+
+  @override
+  String get keywordPath => 'Path';
+
+  @override
+  String get keywordSmooth => 'Smooth';
+
+  @override
+  String get keywordStraight => 'Straight';
+
+  @override
+  String get keywordNormal => 'Square ends';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.',
+      one: '1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandViewSection => 'Section view';
