@@ -842,6 +842,12 @@ class _CadSceneViewState extends State<CadSceneView> {
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent e) {
+    // Cmd+Z comes with the letter z on a Mac: it is a shortcut of the page
+    // around this, not something typed.
+    final keys = HardwareKeyboard.instance;
+    if (keys.isMetaPressed || keys.isControlPressed || keys.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
     if (widget.keyInterceptor?.call(e) ?? false) {
       return KeyEventResult.handled;
     }
