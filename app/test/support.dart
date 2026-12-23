@@ -1,4 +1,5 @@
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_pdf_tabs/dart_pdf_tabs.dart'
     show DocumentTabStrip, MiddleEllipsisText;
@@ -138,3 +139,29 @@ Finder inRow<T extends Widget>(String label) => find.descendant(
   of: find.widgetWithText(PropertyRow, label),
   matching: find.byType(T),
 );
+
+/// The faces of [part] as another program's solid has them, flat or round
+/// ones by themselves, moved to [at].
+List<CadSurface> surfacesLike(SheetMetalPart part, Frame3 at) {
+  final mesh = part.mesh(tolerance: 0.05);
+  final faces = <Object, List<List<int>>>{};
+  final last = <int, CadVec3>{};
+  for (var i = 0; i < mesh.triangleCount; i++) {
+    final t = mesh.triangles.sublist(i * 3, i * 3 + 3);
+    final [a, b, c] = [for (final k in t) mesh.points[k]];
+    final n = (b - a).cross(c - a).normalized();
+    final face = mesh.faces[i];
+    // The walls round a flat piece are one face there.
+    final turns = (last[face] ?? n).dot(n) < 0.5;
+    final key = turns || faces[(face, null)] == null && last[face] != null
+        ? (face, '${n.x.round()} ${n.y.round()} ${n.z.round()}')
+        : (face, null);
+    (faces[key] ??= []).add(t);
+    last[face] ??= n;
+  }
+  final points = [for (final p in mesh.points) at.movePoint(p)];
+  return [
+    for (final f in faces.values)
+      CadSurface(const CadEntityProps(), points: points, faces: f),
+  ];
+}

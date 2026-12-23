@@ -2448,4 +2448,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP 파일';
+
+  @override
+  String get blockNameTaken => '그 이름의 블록이 이미 있습니다.';
 }

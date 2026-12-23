@@ -701,5 +701,6 @@
   "solidSquareStart": "Перпендикулярно внизу",
   "solidSquareEnd": "Перпендикулярно вверху",
   "stepAdd": "Добавить файл STEP",
-  "stepFileType": "Файлы STEP"
+  "stepFileType": "Файлы STEP",
+  "blockNameTaken": "Блок с таким именем уже есть."
 }

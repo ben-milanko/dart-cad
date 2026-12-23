@@ -701,5 +701,6 @@
   "solidSquareStart": "아래쪽 직각",
   "solidSquareEnd": "위쪽 직각",
   "stepAdd": "STEP 파일 추가",
-  "stepFileType": "STEP 파일"
+  "stepFileType": "STEP 파일",
+  "blockNameTaken": "그 이름의 블록이 이미 있습니다."
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -307,6 +308,102 @@ void main() {
     expect(c.drawing.modelSpace, isEmpty);
     expect(find.text('This drawing has no 3D parts.'), findsOneWidget);
     expect(HistoryTree.hasParts(c), isFalse);
+  });
+
+  group('renames', () {
+    Future<void> name(WidgetTester t, String row, String to) async {
+      await t.tap(find.text(row).first);
+      await settle(t);
+      await t.tap(find.byTooltip('Rename'));
+      await settle(t);
+      await t.enterText(find.byType(TextField).last, to);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+    }
+
+    testWidgets("another program's part, which stays as it is", (t) async {
+      final surfaces = surfacesLike(_bracket().build().part, Frame3.world);
+      final c = await _show(
+        t,
+        _drawing(
+          blocks: [
+            CadBlock(
+              '*U1',
+              entities: [line(0, 0, 100, 60)],
+              readSurfaces: () => surfaces,
+            ),
+          ],
+          entities: [_place('*U1'), _place('*U1', 200)],
+        ),
+      );
+      expect(find.text('Part 1'), findsOneWidget);
+      await name(t, 'Part 1', ' Side ');
+      expect(find.text('Side'), findsOneWidget);
+      expect(find.text('Side (2)'), findsOneWidget);
+      final block = c.drawing.block('*U1')!;
+      expect(isForeignSolid(block), isTrue);
+      expect(surfacesOf(block), surfaces);
+      expect(c.selection, [c.entities.first]);
+      final saved = readDxf(encodeDxf(c.drawing));
+      expect(nameOfPart(saved.block('*U1')!), 'Side');
+
+      // The part it becomes when it is changed has the name.
+      await _open(t, 'Side');
+      await _open(t, 'Flange 1');
+      await _type(t, 'Length', '30');
+      final source = PartSource.decode(c.drawing.block('*U1')!.source)!;
+      expect(source.kind, PartSource.sheetMetalKind);
+      expect(source.name, 'Side');
+
+      c.undo();
+      c.undo();
+      await settle(t);
+      expect(find.text('Part 1'), findsOneWidget);
+      expect(c.session.canUndo, isFalse);
+    });
+
+    testWidgets('a block with parts in it', (t) async {
+      final c = await _show(
+        t,
+        _drawing(
+          blocks: [
+            PartSource.sheetHistory(_bracket()).block('B')!,
+            CadBlock('RACK', entities: [_place('B')]),
+          ],
+          entities: [_place('RACK'), _place('RACK', 1000)],
+        ),
+      );
+      await name(t, 'RACK', 'b');
+      expect(
+        find.textContaining('There is already a block with that name.'),
+        findsOneWidget,
+      );
+      await name(t, 'RACK', 'a*b');
+      expect(find.textContaining('contain any of'), findsOneWidget);
+      expect(c.session.canUndo, isFalse);
+
+      // Not with the number of the copy in it.
+      await _open(t, 'RACK (2)');
+      expect(find.text('B (2)'), findsOneWidget);
+      await t.tap(find.text('RACK (2)'));
+      await settle(t);
+      await t.tap(find.byTooltip('Rename'));
+      await settle(t);
+      expect(find.widgetWithText(TextField, 'RACK'), findsOneWidget);
+      await t.enterText(find.byType(TextField).last, 'Frame');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+      expect(find.text('Frame (2)'), findsOneWidget);
+      // Still open, and still chosen.
+      expect(find.text('B (2)'), findsOneWidget);
+      expect(find.byTooltip('Rename'), findsOneWidget);
+      expect(find.textContaining('contain any of'), findsNothing);
+      expect(c.drawing.block('RACK'), isNull);
+      expect(c.selection, [c.entities.last]);
+      c.undo();
+      await settle(t);
+      expect(find.text('RACK (2)'), findsOneWidget);
+    });
   });
 
   testWidgets('filters by part, step and size', (t) async {

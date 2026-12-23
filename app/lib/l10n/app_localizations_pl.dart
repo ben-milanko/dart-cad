@@ -2533,4 +2533,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stepFileType => 'Pliki STEP';
+
+  @override
+  String get blockNameTaken => 'Istnieje już blok o tej nazwie.';
 }

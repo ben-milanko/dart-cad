@@ -2505,4 +2505,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP फ़ाइलें';
+
+  @override
+  String get blockNameTaken => 'इस नाम का ब्लॉक पहले से है।';
 }

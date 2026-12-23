@@ -701,5 +701,6 @@
   "solidSquareStart": "Perpendicolare in basso",
   "solidSquareEnd": "Perpendicolare in alto",
   "stepAdd": "Aggiungi un file STEP",
-  "stepFileType": "File STEP"
+  "stepFileType": "File STEP",
+  "blockNameTaken": "Esiste già un blocco con quel nome."
 }

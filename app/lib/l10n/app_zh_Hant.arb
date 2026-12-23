@@ -701,5 +701,6 @@
   "solidSquareStart": "底部垂直",
   "solidSquareEnd": "頂部垂直",
   "stepAdd": "加入 STEP 檔案",
-  "stepFileType": "STEP 檔案"
+  "stepFileType": "STEP 檔案",
+  "blockNameTaken": "已有同名的圖塊。"
 }
