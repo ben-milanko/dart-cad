@@ -188,6 +188,11 @@ class _DxfReader {
   /// For each viewport cut to a shape, the handle of the object with it.
   final _viewportShapes = Map<CadEntity, String>.identity();
 
+  /// By handle.
+  final _visualStyles = <String, CadViewStyle>{};
+
+  CadModelView? _modelView;
+
   /// Handles by entity, kept only when there is a draw order to apply or a
   /// hatch or dimension follows something.
   final _entityHandles = Map<CadEntity, String>.identity();
@@ -237,6 +242,10 @@ class _DxfReader {
           final style = _mlineStyle(r);
           _mlineStyles[style.name.toUpperCase()] = style;
           if (r.handle case final h?) _mlineStyles['#$h'] = style;
+        case 'VISUALSTYLE':
+          if (r.handle case final h?) {
+            _visualStyles[h] = CadViewStyle.ofVisualStyle(r.i(70, 4));
+          }
         case 'WIPEOUTVARIABLES':
           _wipeoutFrames = r.i(70, 1) != 0;
         case 'RASTERVARIABLES':
@@ -556,6 +565,8 @@ class _DxfReader {
           if (r.handle case final h?) _styleByHandle[h] = name;
         case 'DIMSTYLE':
           _dimStyleRecs.add(r);
+        case 'VPORT':
+          _readModelView(r);
         case 'VIEW' || 'UCS':
           _omit(r.type);
         case 'BLOCK_RECORD':
@@ -1646,7 +1657,7 @@ class _DxfReader {
       ],
       on: r.i(90) & 0x20000 == 0,
       locked: r.i(90) & 0x4000 != 0,
-      style: r.viewStyle ?? viewStyleOfMode(r.i(281)),
+      style: _viewStyle(r),
     );
     // Cut to the shape of another object.
     if (r.i(90) & 0x10000 != 0) {
@@ -1655,6 +1666,32 @@ class _DxfReader {
       }
     }
     return viewport;
+  }
+
+  /// How a view shows parts: newer files name a visual style, older ones
+  /// just have a number.
+  CadViewStyle _viewStyle(_Rec r) =>
+      r.viewStyle ??
+      _visualStyles[r.raw(348)?.trim().toUpperCase()] ??
+      CadViewStyle.ofRenderMode(r.i(281));
+
+  /// How model space was last looked at. With the window split into tiles
+  /// there is a record for each, and the first will do.
+  void _readModelView(_Rec r) {
+    if (_modelView != null || r.s(2)?.toUpperCase() != '*ACTIVE') return;
+    final height = r.d(40), aspect = r.d(41);
+    final direction = r.p(16, CadVec3.unitZ);
+    if (!(height > 0) || direction.length == 0) return;
+    _modelView = CadModelView(
+      target: r.p(17),
+      direction: direction,
+      twist: r.d(51) * degToRad,
+      center: CadVec3(r.d(12), r.d(22)),
+      height: height,
+      aspect: aspect > 0 ? aspect : 1.5,
+      style: _viewStyle(r),
+      perspective: r.i(71) & 1 != 0,
+    );
   }
 
   /// Gives the viewports in [entities] the objects they are cut to.
@@ -2170,6 +2207,7 @@ class _DxfReader {
           ? CadUnits.values[insunits]
           : CadUnits.unitless,
       initialLayout: initial,
+      modelView: _modelView,
       linetypeScale: ltscale > 0 ? ltscale : 1,
       codePage: CadCodePage.named(_headerString(r'$DWGCODEPAGE', 3) ?? ''),
       omitted: _omitted,

@@ -3,6 +3,7 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,8 @@ import 'workshop_drawing.dart';
 /// Extension of a saved set of solids.
 const solidsExtension = 'dcsolid';
 
-String _kindName(BuildContext context, SolidKind kind) {
+/// What to call a solid of this [kind].
+String solidKindName(BuildContext context, SolidKind kind) {
   final l = appL10n(context);
   return switch (kind) {
     SolidKind.box => l.solidBox,
@@ -41,6 +43,46 @@ String _kindName(BuildContext context, SolidKind kind) {
   };
 }
 
+/// The sizes and the place of [s] to change, each made by [field] from what it
+/// is called on the page and among the [SolidFeature.numbers], and its value.
+List<Widget> solidFields(
+  BuildContext context,
+  SolidFeature s,
+  Widget Function(String label, String name, double value) field,
+) {
+  final l = appL10n(context);
+  final numbers = s.numbers;
+  Widget number(String label, String name) =>
+      field(label, name, numbers[name]!);
+  return [
+    for (final size in SolidSize.values)
+      if (s.sizes.containsKey(size) && !(s.through && size == SolidSize.height))
+        number(switch (size) {
+          SolidSize.length => l.propLength,
+          SolidSize.width => l.sheetWidth,
+          SolidSize.height => l.propHeight,
+          SolidSize.radius => l.propRadius,
+          SolidSize.topRadius => l.solidTopRadius,
+          SolidSize.tube => l.solidTubeRadius,
+          SolidSize.angle => l.propAngle,
+          SolidSize.distance => cadL10n(context).keywordDistance,
+          SolidSize.taper => cadL10n(context).keywordTaper,
+        }, size.name),
+    // The first outline of a loft is at the bottom.
+    for (var i = 1; i < s.sections.length; i++)
+      number('${l.propHeight} ${i + 1}', 'section$i'),
+    // The face it is sketched on says where it is.
+    if (s.face?.lost ?? true) ...[
+      number('X', 'x'),
+      number('Y', 'y'),
+      number('Z', 'z'),
+      number('${l.propRotation} X', 'rotationX'),
+      number('${l.propRotation} Y', 'rotationY'),
+      number('${l.propRotation} Z', 'rotationZ'),
+    ],
+  ];
+}
+
 /// The name of solid number [solid], or its kind and place in the whole list.
 String _solidName(BuildContext context, SolidModel m, int solid) =>
     _rowName(context, m, [solid]);
@@ -48,7 +90,7 @@ String _solidName(BuildContext context, SolidModel m, int solid) =>
 String _rowName(BuildContext context, SolidModel m, List<int> path) {
   final i = m.rows.indexWhere((r) => listEquals(r.$1, path));
   final s = m.rows[i].$2;
-  return s.name.isEmpty ? '${_kindName(context, s.kind)} ${i + 1}' : s.name;
+  return s.name.isEmpty ? '${solidKindName(context, s.kind)} ${i + 1}' : s.name;
 }
 
 /// Makes solids from basic shapes and from a drawing's outlines: the 3D
@@ -377,6 +419,7 @@ class _SolidsPageState extends State<SolidsPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       keeps: widget.onSave != null,
       onSave: _saveDrawing,
+      onOpen: _open,
       onTap: _tapped,
       contextItems: (at) {
         final face = _view.faceAt(at);
@@ -388,8 +431,19 @@ class _SolidsPageState extends State<SolidsPage> {
         return _solidItems(context, _m, _view);
       },
       menu: [
-        PartMenuItem(Icons.folder_open, l.solidOpen, _open),
-        PartMenuItem(Icons.save_outlined, l.partSaveFile, any ? _save : null),
+        PartMenuItem(
+          Icons.folder_open,
+          l.solidOpen,
+          _open,
+          shortcut: LogicalKeyboardKey.keyO,
+        ),
+        PartMenuItem(
+          Icons.save_outlined,
+          l.partSaveFile,
+          any ? _save : null,
+          // With a drawing to keep it in, the keys save that.
+          shortcut: widget.onSave == null ? LogicalKeyboardKey.keyS : null,
+        ),
         const Divider(height: 1),
         PartMenuItem(
           Icons.architecture,
@@ -432,7 +486,7 @@ List<Widget> _solidItems(
     return [
       for (final kind in SolidKind.values)
         if (!kind.hasOutline && !kind.hasParts)
-          CadMenuItem(_kindName(context, kind), () => m.add(kind)),
+          CadMenuItem(solidKindName(context, kind), () => m.add(kind)),
     ];
   }
   final whole = path.length == 1;
@@ -445,13 +499,13 @@ List<Widget> _solidItems(
     if (whole)
       for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
         CadMenuItem(
-          _kindName(context, kind),
+          solidKindName(context, kind),
           view.picked.isEmpty ? null : () => m.blend(kind, view.picked),
         ),
     if (whole && m.solids.length > 1)
       for (final kind in SolidKind.values)
         if (kind.operation != null)
-          CadMenuItem(_kindName(context, kind), () => m.pending = kind),
+          CadMenuItem(solidKindName(context, kind), () => m.pending = kind),
     if (m.canSeparate)
       CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
     CadMenuItem(l.sheetRename, () async {
@@ -532,7 +586,7 @@ class _Panel extends StatelessWidget {
                   if (!kind.hasOutline && !kind.hasParts)
                     OutlinedButton(
                       onPressed: () => m.add(kind),
-                      child: Text(_kindName(context, kind)),
+                      child: Text(solidKindName(context, kind)),
                     ),
                 OutlinedButton(onPressed: onNewSketch, child: Text(l.sketch)),
                 if (sketch != null) ...[
@@ -666,7 +720,7 @@ class _Panel extends StatelessWidget {
               onPressed: view.picked.isEmpty
                   ? null
                   : () => m.blend(kind, view.picked),
-              child: Text(_kindName(context, kind)),
+              child: Text(solidKindName(context, kind)),
             ),
           if (view.picked.isEmpty)
             Text(
@@ -719,7 +773,7 @@ class _Panel extends StatelessWidget {
           for (final kind in SolidKind.values)
             if (kind.operation != null)
               ChoiceChip(
-                label: Text(_kindName(context, kind)),
+                label: Text(solidKindName(context, kind)),
                 selected: m.pending == kind,
                 onSelected: (on) => m.pending = on ? kind : null,
               ),
@@ -749,10 +803,9 @@ class _Panel extends StatelessWidget {
     SolidFeature s,
     NumberFormat number,
   ) {
-    final numbers = s.numbers;
-    Widget field(String label, String name) => PanelNumber(
+    Widget field(String label, String name, double value) => PanelNumber(
       label,
-      numbers[name]!,
+      value,
       (v) => m.update((s) => s.withNumber(name, v)),
       key: ValueKey((label, path.join('.'), s.kind)),
       formula: s.formulas[name],
@@ -762,38 +815,12 @@ class _Panel extends StatelessWidget {
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
-        SwitchListTile(
-          dense: true,
-          title: Text(l.solidThroughAll),
-          value: s.through,
-          onChanged: (v) => m.update((_) => s.copyWith(through: v)),
+        PanelToggle(
+          l.solidThroughAll,
+          s.through,
+          (v) => m.update((_) => s.copyWith(through: v)),
         ),
-      for (final size in SolidSize.values)
-        if (s.sizes.containsKey(size) &&
-            !(s.through && size == SolidSize.height))
-          field(switch (size) {
-            SolidSize.length => l.propLength,
-            SolidSize.width => l.sheetWidth,
-            SolidSize.height => l.propHeight,
-            SolidSize.radius => l.propRadius,
-            SolidSize.topRadius => l.solidTopRadius,
-            SolidSize.tube => l.solidTubeRadius,
-            SolidSize.angle => l.propAngle,
-            SolidSize.distance => cadL10n(context).keywordDistance,
-            SolidSize.taper => cadL10n(context).keywordTaper,
-          }, size.name),
-      // The first outline of a loft is at the bottom.
-      for (var i = 1; i < s.sections.length; i++)
-        field('${l.propHeight} ${i + 1}', 'section$i'),
-      // The face it is sketched on says where it is.
-      if (s.face?.lost ?? true) ...[
-        field('X', 'x'),
-        field('Y', 'y'),
-        field('Z', 'z'),
-        field('${l.propRotation} X', 'rotationX'),
-        field('${l.propRotation} Y', 'rotationY'),
-        field('${l.propRotation} Z', 'rotationZ'),
-      ],
+      ...solidFields(context, s, field),
       if (!s.isOut)
         PanelRow(
           l.solidVolume,

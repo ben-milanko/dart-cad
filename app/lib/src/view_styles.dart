@@ -110,10 +110,38 @@ ButtonStyle compactButton(BuildContext context) {
     textStyle: WidgetStatePropertyAll(
       sizes.dense ? texts.labelMedium : texts.labelLarge,
     ),
-    shape: const WidgetStatePropertyAll(
-      RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(4)),
-      ),
+    // The drawing is what should stand out.
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? null
+          : Theme.of(context).colorScheme.onSurface,
+    ),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(sizes.radius)),
     ),
   );
+}
+
+/// A small bar of buttons over a drawing.
+class FloatingBar extends StatelessWidget {
+  const FloatingBar({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow.withValues(alpha: 0.92),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(CadDensity.of(context).radius),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: children,
+      ),
+    );
+  }
 }

@@ -438,11 +438,12 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   }
 
   /// Starts a plate of the outline in [sketch], or when it is an open run of
-  /// lines a part folded along them, 100 mm wide. Either is 2 mm thick.
-  /// Throws a [SheetMetalException] when it is neither.
+  /// lines a part folded along them, 100 mm wide. Either is [thickness]
+  /// millimetres thick. Throws a [SheetMetalException] when it is neither.
   factory SheetMetalModel.fromSketch(
     Sketch sketch,
     CadUnits units, {
+    double thickness = 2,
     Parameters parameters = Parameters.none,
   }) {
     SheetMetalModel model(SheetMetalPart part) => SheetMetalModel.of(
@@ -454,7 +455,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
       final part = foldSheet(
         sketch,
         width: 100 * mm,
-        thickness: 2 * mm,
+        thickness: thickness * mm,
         rule: _nanoRule,
       );
       return model(part);
@@ -462,7 +463,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     // Any plate will do for the sketch to take the place of.
     final part = SheetMetalPart(
       outline: rectangleLoop(0, 0, mm, mm),
-      thickness: 2 * mm,
+      thickness: thickness * mm,
       rule: _nanoRule,
     );
     return model(part.withSketch(sketch));
@@ -712,6 +713,10 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
       _reshape((_) => FormShape(f(form)));
     }
   }
+
+  /// Changes the solid that the selected cut takes away.
+  void updateCut(SolidFeature solid) =>
+      _reshape((_) => CutShape(SheetCut(solid)));
 
   /// Applies [f] to the selected flange.
   void updateSelected(SheetFlange Function(SheetFlange) f) {

@@ -6,6 +6,8 @@ import 'package:cad_graphics/cad_graphics.dart' show shxFontFiles;
 import 'package:cad_model/cad_model.dart';
 import 'package:flutter/foundation.dart';
 
+import 'cad_scans.dart';
+
 /// Thrown when bytes can't be opened as any supported drawing format.
 class CadOpenException implements Exception {
   CadOpenException(this.message, {this.notCad = false});
@@ -28,7 +30,7 @@ typedef CadReferenceLoader = Uint8List? Function(String fileName);
 /// Opens drawing bytes, detecting the format.
 ///
 /// A drawing can show other files: DGN reference attachments, DWG and DXF
-/// xrefs, images and SHX fonts. They come from [references], keyed by file name (any
+/// xrefs, images, 3D scans and SHX fonts. They come from [references], keyed by file name (any
 /// case), and failing that from [loadReference]. Those not found are left
 /// out, and an info diagnostic lists them.
 ///
@@ -103,6 +105,7 @@ CadDrawing parseCadDrawing(
         return _read(data);
       });
       _attachImages(drawing, find);
+      attachScans(drawing, find);
       addShxFonts(drawing, find);
       return drawing;
   }

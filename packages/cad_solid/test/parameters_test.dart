@@ -412,14 +412,15 @@ void main() {
           box(40).withFormula('length', 'width', names),
         ], parameters: names);
         final block = s.block('A')!;
-        return PlacedSolids.of(
-          CadDrawing(blocks: {'A': block}),
-          CadInsert(
-            const CadEntityProps(),
-            block: 'A',
-            position: CadVec3(x, 0),
-          ),
-        )!;
+        return PlacedDesign.of(
+              CadDrawing(blocks: {'A': block}),
+              CadInsert(
+                const CadEntityProps(),
+                block: 'A',
+                position: CadVec3(x, 0),
+              ),
+            )!
+            as PlacedSolids;
       }
 
       final a = placed(names, 0);
@@ -428,6 +429,42 @@ void main() {
       final whole = combineParts(SolidKind.union, [a, b, c]);
       expect(whole.parameters.names, ['width', 'flange', 'tilt', 'b']);
       expect(whole.solids!.single.allFormulas, ['width', 'width']);
+    });
+
+    test('a cut in sheet metal takes formulas of the sheet', () {
+      final sheet = SheetHistory(
+        history().steps.take(1).toList(),
+        parameters: names,
+      );
+      final d = CadDrawing(
+        blocks: {
+          'S': PartSource.sheetHistory(sheet).block('S')!,
+          'A': PartSource.solids([
+            box(
+              5,
+              at: const CadVec3(5, 5, -5),
+            ).withFormula('length', 'q', names.set('q', '5')),
+          ], parameters: names.set('q', '5')).block('A')!,
+        },
+      );
+      PlacedDesign placed(String block) => PlacedDesign.of(
+        d,
+        CadInsert(const CadEntityProps(), block: block, position: CadVec3.zero),
+      )!;
+      final made = cutSheetPart(placed('S') as PlacedSheet, [
+        placed('A') as PlacedSolids,
+      ]).sheetHistory!;
+      final cut = made.steps.last;
+      expect(made.parameters.names, names.names);
+      expect((cut.shape as CutShape).cut.solid.allFormulas, isEmpty);
+      final h = again(made.withFormula(cut.id, 'length', 'width / 4'));
+      double hole(SheetHistory h) =>
+          loopArea(h.build().part.flatPattern().holes.single).abs();
+      expect(hole(h), closeTo(100, 1e-6));
+      expect(
+        hole(h.withParameters(names.set('width', '60'))),
+        closeTo(150, 1e-6),
+      );
     });
   });
 }

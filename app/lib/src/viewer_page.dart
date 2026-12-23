@@ -7,6 +7,7 @@ import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
+import 'package:cad_scan/cad_scan.dart' show scanFormatOf;
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_pdf_editor/dart_pdf_editor.dart'
@@ -40,23 +41,26 @@ import 'open_session.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
+import 'photo_page.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
-import 'scene_pane.dart';
 import 'safe_save.dart';
+import 'scan_open.dart';
+import 'scene_pane.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
 import 'sheet_toolbar.dart';
+import 'shortcuts.dart';
+import 'show_in_folder.dart';
+import 'shx_fonts.dart';
+import 'sibling_files.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'solid_model.dart';
 import 'solids_page.dart';
-import 'shx_fonts.dart';
-import 'show_in_folder.dart';
-import 'sibling_files.dart';
-import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tab_widgets.dart';
+import 'text_prompt.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
@@ -168,7 +172,7 @@ class _ViewerPageState extends State<ViewerPage> {
   final _drawingMenu = GlobalKey<CadContextMenuState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
-  CadClipboard? _clipboard;
+  final _clipboard = ValueNotifier<CadClipboard?>(null);
 
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
@@ -205,6 +209,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _strip.dispose();
     _canvasFocus.dispose();
     _pageFocus.dispose();
+    _clipboard.dispose();
     _sheetTools.dispose();
     super.dispose();
   }
@@ -509,9 +514,7 @@ class _ViewerPageState extends State<ViewerPage> {
         if (asIs) {
           bytes = await File(path).readAsBytes();
         } else if (c != null) {
-          bytes = extension == 'dgn'
-              ? _encodeDgn(c).bytes
-              : encodeDxf(c.drawing);
+          bytes = extension == 'dgn' ? _encodeDgn(c).bytes : _encodeDxf(tab);
         } else if (tab.pdf?.bytes ?? await tab.read?.call() case final b?) {
           bytes = b;
         } else {
@@ -609,10 +612,12 @@ class _ViewerPageState extends State<ViewerPage> {
           darkBackground: _lastDrawing?.controller?.darkBackground ?? true,
           strings: cadL10n(context),
         )
+        ..clipboard = _clipboard
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
           for (final t in SheetTool.values) t.command: () => _sheetTool(t),
           'SKETCH': _sketchNewPart,
+          for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
           'LC': _lasercut,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
@@ -642,7 +647,7 @@ class _ViewerPageState extends State<ViewerPage> {
             ('NEISO', CadSceneController.northEast),
             ('NWISO', CadSceneController.northWest),
           ])
-            name: () => _seeModel((s) => s.fit(matrix)),
+            name: () => _seeModel((s) => s.turnTo(matrix)),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -699,6 +704,23 @@ class _ViewerPageState extends State<ViewerPage> {
     if (_scene == scene) scene.drawing.lens = scene;
   }
 
+  /// Turns a drawing with parts the way it was last looked at, once it has
+  /// been laid out.
+  void _openAsSaved(DocumentTab tab) {
+    final c = tab.controller!;
+    final view = c.drawing.modelView;
+    if (view == null || view.isPlan) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || tab != _tab || _scene != null || _needsPlan(c)) {
+        return;
+      }
+      final scene = tab.lastScene ??= CadSceneController(c);
+      if (!scene.hasParts) return;
+      _turnPlan()?.lookLike(view);
+      _backIfPlan();
+    });
+  }
+
   void _openScene() {
     final c = _controller;
     if (c == null || _scene != null) return;
@@ -722,7 +744,22 @@ class _ViewerPageState extends State<ViewerPage> {
     // Turned away from the top, parts are shaded unless told otherwise.
     if (fromPlan && !scene.isPlan && !scene.perspective) scene.style = style;
     _backIfPlan();
+    scene.turning?.then((there) {
+      if (there && mounted && _scene == scene) _backIfPlan();
+    });
     _focusCanvas();
+  }
+
+  /// Everything, from straight above.
+  Future<void> _resetView() async {
+    final c = _controller, scene = _scene;
+    if (c == null) return;
+    if (scene == null) return c.zoomExtents();
+    scene.turnTo(CadSceneController.top);
+    if (await scene.turning == false) return;
+    // The panel works on the turned view, and the plan can't show a scan.
+    if (!mounted || _scene != scene || _assembly != null) return;
+    if (!scene.showsScan) _closeScene();
   }
 
   /// For putting parts together, while the panel for that is open.
@@ -740,6 +777,8 @@ class _ViewerPageState extends State<ViewerPage> {
       turn: _l.assemblyTurned,
       copy: _l.assemblyCopy,
       fit: _l.assemblyFit,
+      removeFit: _l.assemblyRemoveFit,
+      fixed: _l.assemblyFixed,
     ));
     if (mode != null) m.mode = mode;
     setState(() {});
@@ -813,6 +852,8 @@ class _ViewerPageState extends State<ViewerPage> {
     final scene = _scene;
     // The panel works on the turned view, from the top too.
     if (scene == null || !scene.isPlan || _assembly != null) return;
+    // The plan can't show one.
+    if (scene.showsScan) return;
     if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
   }
 
@@ -922,6 +963,11 @@ class _ViewerPageState extends State<ViewerPage> {
         final found = recognizePart(c.drawing, c.selection);
         if (found != null) _recognized = found;
         part = found?.part;
+        if (found != null && found.squared) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(_l.sheetSquared)));
+        }
       }
       if (part == null) return false;
       if (part.kind == PartSource.sheetMetalKind) {
@@ -1010,6 +1056,47 @@ class _ViewerPageState extends State<ViewerPage> {
       if (!mounted || _controller != c) return;
     }
     final drawn = await _sketchPart(c.drawing.units);
+    if (drawn == null || !mounted || _controller != c) return;
+    _part = drawn;
+    await _showSheetMetal(c, null);
+  }
+
+  /// Traces a flat part from a photo, for a new sheet metal part or as lines
+  /// in the drawing.
+  Future<void> _tracePhoto() async {
+    final c = _controller;
+    if (c == null) return;
+    final traced = await Navigator.of(context).push(
+      MaterialPageRoute<PhotoResult>(builder: (context) => const PhotoPage()),
+    );
+    if (traced == null || !mounted || _controller != c) return;
+    final units = c.drawing.units;
+    if (!traced.makePart) {
+      final by = unitsPerMm(units);
+      final loops = [
+        for (final loop in traced.loops)
+          [
+            for (final v in loop)
+              CadPolylineVertex(v.x * by, v.y * by, bulge: v.bulge),
+          ],
+      ];
+      final props = CadEntityProps(layer: c.currentLayer);
+      _placeBeside(c, loops.first, [
+        for (final loop in loops)
+          CadPolyline(props, vertices: loop, closed: true),
+      ], label: _l.photoTitle);
+      _focusCanvas();
+      return;
+    }
+    if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
+      if (!await _confirmDiscard([_tab!])) return;
+      if (!mounted || _controller != c) return;
+    }
+    final drawn = await _sketchPart(
+      units,
+      from: Sketch.fromLoops(traced.loops).scaled(unitsPerMm(units)),
+      thickness: traced.thickness,
+    );
     if (drawn == null || !mounted || _controller != c) return;
     _part = drawn;
     await _showSheetMetal(c, null);
@@ -1106,11 +1193,18 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  /// A new part from a sketch drawn from nothing, or null.
-  Future<SheetMetalModel?> _sketchPart(CadUnits units) async {
+  /// A new part from a sketch drawn from nothing, or [from] one, or null.
+  /// [thickness] is in millimetres.
+  Future<SheetMetalModel?> _sketchPart(
+    CadUnits units, {
+    Sketch? from,
+    double thickness = 2,
+  }) async {
     SheetMetalModel? made;
-    final model = SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
-      ..tool = SketchTool.rectangle;
+    final model = SketchModel(
+      from ?? Sketch.empty,
+      unitsPerMm: unitsPerMm(units),
+    )..tool = from == null ? SketchTool.rectangle : SketchTool.select;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SketchPage(
@@ -1121,6 +1215,7 @@ class _ViewerPageState extends State<ViewerPage> {
               made = SheetMetalModel.fromSketch(
                 s,
                 units,
+                thickness: thickness,
                 parameters: model.parameters,
               );
               return null;
@@ -1200,25 +1295,15 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  /// Adds [flat] to the right of everything in the drawing, selected.
   void _placeFlat(CadViewController c, FlatPattern flat) {
     final d = c.drawing;
-    final used = c.displayList.bounds;
-    final size = CadBounds();
-    for (final v in flattenLoop(flat.outline)) {
-      size.add(v.x, v.y);
-    }
-    final m = used.isEmpty
-        ? CadTransforms.move(-size.minX, -size.minY)
-        : CadTransforms.move(
-            used.maxX + size.width * 0.1 - size.minX,
-            used.minY - size.minY,
-          );
-    final out = [for (final e in flat.entities()) transformEntity(e, m)];
-    final layers = {for (final e in out) e.props.layer};
-    c.session.change(
-      c.entities,
-      add: out,
+    final entities = flat.entities();
+    final layers = {for (final e in entities) e.props.layer};
+    _placeBeside(
+      c,
+      flat.outline,
+      entities,
+      label: _l.sheetPlaceFlat,
       define: CadDefinitions(
         layers: [
           for (final l in FlatPattern.layers)
@@ -1229,8 +1314,31 @@ class _ViewerPageState extends State<ViewerPage> {
             FlatPattern.dashed(unitsPerMm(d.units)),
         ],
       ),
-      label: _l.sheetPlaceFlat,
     );
+  }
+
+  /// Adds [entities], which [outline] goes round, to the right of everything
+  /// in the drawing, selected.
+  void _placeBeside(
+    CadViewController c,
+    Loop outline,
+    Iterable<CadEntity> entities, {
+    required String label,
+    CadDefinitions define = const CadDefinitions(),
+  }) {
+    final used = c.displayList.bounds;
+    final size = CadBounds();
+    for (final v in flattenLoop(outline)) {
+      size.add(v.x, v.y);
+    }
+    final m = used.isEmpty
+        ? CadTransforms.move(-size.minX, -size.minY)
+        : CadTransforms.move(
+            used.maxX + size.width * 0.1 - size.minX,
+            used.minY - size.minY,
+          );
+    final out = [for (final e in entities) transformEntity(e, m)];
+    c.session.change(c.entities, add: out, define: define, label: label);
     c.select(out);
     c.zoomExtents();
   }
@@ -1327,7 +1435,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (!_desktop) {
         final revision = c.session.revision;
         final save = dgn ? _encodeDgn(c) : null;
-        final bytes = save?.bytes ?? encodeDxf(c.drawing);
+        final bytes = save?.bytes ?? _encodeDxf(tab);
         if (await _handOver(bytes, name, 'image/vnd.$extension')) {
           _saved(
             tab,
@@ -1358,6 +1466,22 @@ class _ViewerPageState extends State<ViewerPage> {
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
+  }
+
+  /// Keeps how model space is looked at now, for it to open that way again.
+  Uint8List _encodeDxf(DocumentTab tab) {
+    final c = tab.controller!;
+    final size = c.viewportSize;
+    if (c.space is CadModelSpace && c.scale > 0 && !size.isEmpty) {
+      c.drawing.modelView =
+          tab.scene?.modelView ??
+          CadModelView(
+            center: CadVec3(c.center.dx, c.center.dy),
+            height: size.height / c.scale,
+            aspect: size.width / size.height,
+          );
+    }
+    return encodeDxf(c.drawing);
   }
 
   static DgnSave _encodeDgn(CadViewController c) =>
@@ -1513,7 +1637,7 @@ class _ViewerPageState extends State<ViewerPage> {
           case _OverwriteChoice.overwrite:
         }
       }
-      await _saver.write(path, save?.bytes ?? encodeDxf(c.drawing));
+      await _saver.write(path, save?.bytes ?? _encodeDxf(tab));
       if (replacing) {
         if (dgn) {
           tab.dgnWarned = warning;
@@ -1547,6 +1671,10 @@ class _ViewerPageState extends State<ViewerPage> {
     List<String> lostImages = const [],
   }) {
     if (!mounted) return;
+    final drawing = tab.controller?.drawing;
+    final scans = drawing == null
+        ? const <String>[]
+        : scansNotBeside(drawing, path);
     if (_tabs.contains(tab)) {
       if (dgn == null || dgn.unsaved.isEmpty) {
         tab.controller!.session.markSaved(revision);
@@ -1563,6 +1691,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (dgn != null) ..._dgnLosses(dgn),
       if (lostImages.isNotEmpty)
         _l.picturesNotSaved(lostImages.take(5).join(', ')),
+      if (scans.isNotEmpty) _l.scanKeepBeside(scans.take(5).join(', ')),
     ]);
   }
 
@@ -1579,53 +1708,32 @@ class _ViewerPageState extends State<ViewerPage> {
   void _copy() {
     final c = _controller;
     if (c == null || c.selection.isEmpty) return;
-    _clipboard = CadClipboard(c.drawing, c.selection);
+    _clipboard.value = CadClipboard(c.drawing, c.selection);
   }
 
   void _cut() {
     final clip = _controller?.cut(label: _l.cut);
-    if (clip != null) _clipboard = clip;
+    if (clip != null) _clipboard.value = clip;
+  }
+
+  void _copyBase() {
+    _controller?.runCommand('COPYBASE');
+    _focusCanvas();
   }
 
   void _find() {
     _controller?.openFind();
   }
 
-  /// Pastes the clipboard so its extents' lower-left corner lands at the
-  /// cursor (or in place when the cursor isn't over the drawing, or that is
-  /// seen from its edge).
+  /// Has what was copied follow the pointer, to be placed by a click. [at]
+  /// is where on the drawing the pointer is, when it was over a menu.
   void _paste({Offset? at}) {
     final c = _controller;
-    final clip = _clipboard;
-    if (c == null || clip == null) return;
-    if (c.pointer.value case final p?) {
-      at ??= c.lens == null ? p.world : _onDrawing(c, p.screen);
-    }
-    var dx = 0.0, dy = 0.0;
-    if (at != null) {
-      var minX = double.infinity, minY = double.infinity;
-      for (final e in clip.entities) {
-        for (final g in gripsOf(e)) {
-          if (g.x < minX) minX = g.x;
-          if (g.y < minY) minY = g.y;
-        }
-      }
-      if (minX.isFinite) {
-        dx = at.dx - minX;
-        dy = at.dy - minY;
-      }
-    }
-    c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
+    if (c == null || !c.editable || _clipboard.value == null) return;
+    c.runCommand('PASTECLIP');
+    if (at != null) c.hover(at);
+    _focusCanvas();
   }
-
-  /// The point of the drawing under [screen], or null where the drawing is
-  /// seen from its edge.
-  static Offset? _onDrawing(CadViewController c, Offset? screen) =>
-      screen == null
-      ? null
-      : c.lens == null
-      ? c.toWorld(screen)
-      : c.lens!.onPlane(screen, 0);
 
   /// Offers a snap for the next point only.
   void _snapMenu(Offset global) {
@@ -1657,11 +1765,9 @@ class _ViewerPageState extends State<ViewerPage> {
   void _contextMenu(Offset global) {
     final c = _controller, scene = _scene;
     if (c == null) return;
-    // Paste goes where the menu was opened, not where its item was clicked.
+    // What is pasted shows where the menu was opened until the pointer moves.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
-    final at = canvas == null
-        ? null
-        : _onDrawing(c, canvas.globalToLocal(global));
+    final at = canvas?.globalToLocal(global);
     final compact = MediaQuery.sizeOf(context).width < _compactWidth;
     _drawingMenu.currentState?.open(
       global,
@@ -1669,9 +1775,10 @@ class _ViewerPageState extends State<ViewerPage> {
         context: context,
         controller: c,
         scene: scene,
-        canPaste: _clipboard != null,
+        canPaste: _clipboard.value != null,
         onCut: _cut,
         onCopy: _copy,
+        onCopyBase: _copyBase,
         onPaste: () => _paste(at: at),
         onZoomExtents: () => _zoomExtents(c),
         onChangeView: _changeView,
@@ -1689,7 +1796,7 @@ class _ViewerPageState extends State<ViewerPage> {
   });
 
   Future<void> _pick() async {
-    const extensions = ['dwg', 'dxf', 'dgn', 'pdf'];
+    final extensions = ['dwg', 'dxf', 'dgn', 'pdf', ...scanExtensions];
     final group = XTypeGroup(
       label: _l.drawingsFileType,
       extensions: [
@@ -1780,17 +1887,27 @@ class _ViewerPageState extends State<ViewerPage> {
         if (!mounted || !_tabs.contains(tab)) return;
         tab.pdf = OpenPdf(document, bytes);
       } else {
-        final drawing = await openCadDrawing(
-          bytes,
-          loadReference: await _fonts.loader(
-            path == null || kIsWeb ? null : siblingReader(path),
-          ),
-        );
+        final CadDrawing drawing;
+        if (scanFormatOf(name) != null) {
+          if (!mounted) return;
+          final scan = await openScanDrawing(context, name, bytes);
+          if (!mounted || !_tabs.contains(tab)) return;
+          if (scan == null) return _notOpened(tab);
+          drawing = scan;
+        } else {
+          drawing = await openCadDrawing(
+            bytes,
+            loadReference: await _fonts.loader(
+              path == null || kIsWeb ? null : siblingReader(path),
+            ),
+          );
+        }
         if (!mounted || !_tabs.contains(tab)) return;
         final errors = drawing.diagnostics
             .where((d) => d.level == CadDiagnosticLevel.error)
             .length;
         tab.fill(_controllerFor(drawing));
+        _openAsSaved(tab);
         if (errors > 0) tab.error = _l.partsUnreadable(errors);
       }
     } on CosPasswordException {
@@ -1814,15 +1931,24 @@ class _ViewerPageState extends State<ViewerPage> {
       ..opener = null;
     if (path != null) widget.recents.add(path);
     if (tab == _tab) {
-      if (tab.controller != null) _lastDrawing = tab;
+      if (tab.controller case final c?) {
+        _lastDrawing = tab;
+        // The plan only has the box around a scan. It has to be laid out
+        // first, for the view in space to know how much fits.
+        if (c.drawing.blocks.values.any((b) => b.scan != null)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && tab == _tab) _openScene();
+          });
+        }
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
   }
 
-  /// Takes away the tab of a file that couldn't be opened and says why where
+  /// Takes away the tab of a file that couldn't be opened and says [why] where
   /// it was opened from.
-  void _notOpened(DocumentTab tab, String why) {
+  void _notOpened(DocumentTab tab, [String? why]) {
     if (!_tabs.contains(tab)) return;
     final opener = tab.opener;
     final shown = tab == _tab;
@@ -2241,6 +2367,39 @@ class _ViewerPageState extends State<ViewerPage> {
                                                   ),
                                                 ),
                                                 Positioned(
+                                                  left: 6,
+                                                  bottom: 6,
+                                                  child: ListenableBuilder(
+                                                    listenable: c,
+                                                    builder: (context, _) =>
+                                                        _needsPlan(c) ||
+                                                            compact &&
+                                                                c.command !=
+                                                                    null
+                                                        ? const SizedBox.shrink()
+                                                        : ViewCompass(
+                                                            scene: _scene,
+                                                            darkBackground: c
+                                                                .darkBackground,
+                                                            onLook: (view) =>
+                                                                _changeView(
+                                                                  (s) =>
+                                                                      s.turnTo(
+                                                                        view,
+                                                                      ),
+                                                                ),
+                                                            onReset: _resetView,
+                                                            nameOf: (view) =>
+                                                                viewName(
+                                                                  _l,
+                                                                  view,
+                                                                ),
+                                                            resetName:
+                                                                _l.backToPlan,
+                                                          ),
+                                                  ),
+                                                ),
+                                                Positioned(
                                                   top: 12,
                                                   left: 12,
                                                   right: 12,
@@ -2487,6 +2646,10 @@ class _ViewerPageState extends State<ViewerPage> {
             _controller?.selectAll(),
         const _DrawingKey(LogicalKeyboardKey.keyC, meta: true): _copy,
         const _DrawingKey(LogicalKeyboardKey.keyC, control: true): _copy,
+        const _DrawingKey(LogicalKeyboardKey.keyC, meta: true, shift: true):
+            _copyBase,
+        const _DrawingKey(LogicalKeyboardKey.keyC, control: true, shift: true):
+            _copyBase,
         const _DrawingKey(LogicalKeyboardKey.keyX, meta: true): _cut,
         const _DrawingKey(LogicalKeyboardKey.keyX, control: true): _cut,
         const SingleActivator(LogicalKeyboardKey.keyF, meta: true): _find,
@@ -2684,6 +2847,11 @@ class _ViewerPageState extends State<ViewerPage> {
         onPressed: _lasercut,
         child: Text('${_l.lasercutMenu} (LC)'),
       ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.photo_outlined, size: 18),
+        onPressed: _tracePhoto,
+        child: Text('${_l.photoTitle} (PT)'),
+      ),
     ],
     builder: (context, menu, _) => IconButton(
       tooltip: '3D',
@@ -2726,7 +2894,10 @@ class _ViewerPageState extends State<ViewerPage> {
     ),
     if (roomy)
       IconButton(
-        tooltip: cadL10n(context).findHint,
+        tooltip: tipWithShortcut(
+          cadL10n(context).findHint,
+          LogicalKeyboardKey.keyF,
+        ),
         icon: const Icon(Icons.find_in_page_outlined),
         onPressed: _find,
       ),
@@ -2734,7 +2905,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
-      tooltip: _l.propertiesAndLayers,
+      tooltip: tipWithShortcut(_l.propertiesAndLayers, LogicalKeyboardKey.keyL),
       icon: const Icon(Icons.view_sidebar_outlined),
       selectedIcon: const Icon(Icons.view_sidebar),
       isSelected: _showLayers,
@@ -2835,14 +3006,21 @@ class _UndoRedo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: controller.canUndo
-                ? l.undoNamed(controller.undoLabel ?? '')
-                : l.undo,
+            tooltip: tipWithShortcut(
+              controller.canUndo
+                  ? l.undoNamed(controller.undoLabel ?? '')
+                  : l.undo,
+              LogicalKeyboardKey.keyZ,
+            ),
             icon: const Icon(Icons.undo),
             onPressed: controller.canUndo ? onUndo : null,
           ),
           IconButton(
-            tooltip: s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
+            tooltip: tipWithShortcut(
+              s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
+              LogicalKeyboardKey.keyZ,
+              shift: true,
+            ),
             icon: const Icon(Icons.redo),
             onPressed: s.canRedo ? onRedo : null,
           ),
@@ -3162,9 +3340,12 @@ class _InfoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = problemCount(controller.drawing);
     return IconButton(
-      tooltip: n == 0
-          ? appL10n(context).drawingInfo
-          : appL10n(context).drawingInfoMessages(n),
+      tooltip: tipWithShortcut(
+        n == 0
+            ? appL10n(context).drawingInfo
+            : appL10n(context).drawingInfoMessages(n),
+        LogicalKeyboardKey.keyI,
+      ),
       onPressed: onPressed,
       icon: Badge(
         isLabelVisible: n > 0,
@@ -3399,7 +3580,7 @@ class _StatusBar extends StatelessWidget {
     );
     return Container(
       height: sizes.statusBar,
-      padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 4 : 12),
+      padding: EdgeInsetsDirectional.only(end: sizes.dense ? 4 : 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         border: Border(top: BorderSide(color: theme.dividerColor)),
@@ -3423,10 +3604,7 @@ class _StatusBar extends StatelessWidget {
                         ),
                         child: _SpaceTabs(controller: c),
                       ),
-                      SizedBox(
-                        height: 12,
-                        child: VerticalDivider(width: sizes.dense ? 9 : 17),
-                      ),
+                      SizedBox(width: sizes.padding),
                       if (c.activeViewport != null) _ViewportBar(controller: c),
                       Flexible(
                         child: Text(
@@ -3602,17 +3780,17 @@ class _Toggle extends StatelessWidget {
                 final box = context.findRenderObject()! as RenderBox;
                 onMenu!(box.localToGlobal(Offset.zero));
               },
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(sizes.radius),
         child: Container(
           margin: EdgeInsets.symmetric(
-            horizontal: sizes.dense ? 1 : 2,
+            horizontal: 1,
             vertical: sizes.dense ? 2 : 4,
           ),
-          padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 5 : 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? theme.colorScheme.primaryContainer : null,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(sizes.radius),
           ),
           child: Text(
             label,
@@ -3620,7 +3798,7 @@ class _Toggle extends StatelessWidget {
               color: on
                   ? theme.colorScheme.onPrimaryContainer
                   : theme.colorScheme.onSurfaceVariant,
-              fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
         ),
@@ -3726,13 +3904,10 @@ class _SpaceTabs extends StatelessWidget {
         children: [
           // A block being edited is open beside them.
           for (final s in [if (c.editedBlock != null) c.space, ...spaces])
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 2),
-              child: _KeepInView(
-                key: ValueKey(s),
-                current: s == c.space,
-                child: _SpaceTab(controller: c, space: s),
-              ),
+            _KeepInView(
+              key: ValueKey(s),
+              current: s == c.space,
+              child: _SpaceTab(controller: c, space: s),
             ),
           if (c.editable)
             IconButton(
@@ -3802,7 +3977,7 @@ class _SpaceTab extends StatelessWidget {
     final theme = Theme.of(context);
     final current = space == c.space;
     final color = current
-        ? theme.colorScheme.onSecondaryContainer
+        ? theme.colorScheme.onSurface
         : theme.colorScheme.onSurfaceVariant;
     final sizes = CadDensity.of(context);
     final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
@@ -3812,18 +3987,24 @@ class _SpaceTab extends StatelessWidget {
         void toggle() => menu.isOpen ? menu.close() : menu.open();
         final open = layout == null ? null : toggle;
         return InkWell(
-          borderRadius: BorderRadius.circular(4),
           onTap: () => c.space = space,
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: sizes.dense ? 7 : 10,
-              vertical: sizes.dense ? 1 : 3,
-            ),
+            height: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 9 : 12),
+            // A line above the one that is open, whose sheet is above it.
             decoration: BoxDecoration(
-              color: current ? theme.colorScheme.secondaryContainer : null,
-              borderRadius: BorderRadius.circular(4),
+              color: current ? theme.colorScheme.surfaceContainerLowest : null,
+              border: BorderDirectional(
+                top: BorderSide(
+                  width: 2,
+                  color: current
+                      ? theme.colorScheme.primary
+                      : Colors.transparent,
+                ),
+                end: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
