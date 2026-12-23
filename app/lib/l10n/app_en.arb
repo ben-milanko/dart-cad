@@ -1990,6 +1990,190 @@
   "@sheetProfileDrives": {
     "description": "Shown for a flange whose sizes come from the part's profile"
   },
+  "assembly": "Assembly",
+  "@assembly": {
+    "description": "Button over the 3D view, and heading of the panel it opens, for putting the 3D parts of a drawing together."
+  },
+  "assemblyPart": "Part {number}",
+  "@assemblyPart": {
+    "description": "Assembly panel: what a 3D part without a name is called.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyNoParts": "There are no 3D parts in this drawing.",
+  "@assemblyNoParts": {
+    "description": "Assembly panel: shown in place of the tools."
+  },
+  "assemblyParts": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@assemblyParts": {
+    "description": "Assembly panel: how many 3D parts the drawing has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblySelect": "Select",
+  "@assemblySelect": {
+    "description": "Assembly panel: clicking in the 3D view selects parts. One of three modes; keep it short."
+  },
+  "assemblyDrag": "Drag",
+  "@assemblyDrag": {
+    "description": "Assembly panel: dragging in the 3D view moves parts. One of three modes; keep it short."
+  },
+  "assemblyFit": "Fit",
+  "@assemblyFit": {
+    "description": "Assembly panel: picking places on two parts brings them together. One of three modes; keep it short."
+  },
+  "assemblySelectHint": "Click parts to select them. Hold Shift to add more.",
+  "@assemblySelectHint": {
+    "description": "Assembly panel: what to do in Select mode."
+  },
+  "assemblyDragHint": "Drag a part to slide it along the face you take it by.",
+  "@assemblyDragHint": {
+    "description": "Assembly panel: what to do in Drag mode."
+  },
+  "assemblyFitFirst": "Click a face, hole or edge on the part to move.",
+  "@assemblyFitFirst": {
+    "description": "Assembly panel: first step of Fit mode."
+  },
+  "assemblyFitSecond": "Click where it goes on another part. {part} will move.",
+  "@assemblyFitSecond": {
+    "description": "Assembly panel: second step of Fit mode.",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "assemblyRefused": "That can't be done together with the fits before it.",
+  "@assemblyRefused": {
+    "description": "Assembly panel: a part can't be fitted there without breaking what it was fitted to just before."
+  },
+  "assemblyDistance": "Distance between",
+  "@assemblyDistance": {
+    "description": "Assembly panel: how far apart the last fit keeps the two places."
+  },
+  "assemblyFlip": "Flip",
+  "@assemblyFlip": {
+    "description": "Assembly panel button: turns the part that was just fitted the other way round."
+  },
+  "assemblyNoneSelected": "No parts selected",
+  "@assemblyNoneSelected": {
+    "description": "Assembly panel: heading over the fields that move and turn selected parts."
+  },
+  "assemblySelected": "{count, plural, =1{1 part selected} other{{count} parts selected}}",
+  "@assemblySelected": {
+    "description": "Assembly panel: heading over the fields that move and turn selected parts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyMove": "Move",
+  "@assemblyMove": {
+    "description": "Assembly panel button, and Undo label: moves the selected parts by the distances typed."
+  },
+  "assemblyAngle": "Angle",
+  "@assemblyAngle": {
+    "description": "Assembly panel: degrees to turn the selected parts by."
+  },
+  "assemblyTurn": "Turn about {axis}",
+  "@assemblyTurn": {
+    "description": "Assembly panel buttons: turn the selected parts about the X, Y or Z axis.",
+    "placeholders": {
+      "axis": {
+        "type": "String"
+      }
+    }
+  },
+  "assemblyTurned": "Turn",
+  "@assemblyTurned": {
+    "description": "Undo label: parts were turned."
+  },
+  "assemblyCopies": "Copies in a row",
+  "@assemblyCopies": {
+    "description": "Assembly panel: heading over the fields for making copies of parts."
+  },
+  "assemblyCount": "Number of copies",
+  "@assemblyCount": {
+    "description": "Assembly panel: how many copies to add."
+  },
+  "assemblySpacing": "Spacing",
+  "@assemblySpacing": {
+    "description": "Assembly panel: the distance from each copy to the next, in X, Y and Z."
+  },
+  "assemblyCopy": "Copy",
+  "@assemblyCopy": {
+    "description": "Assembly panel button, and Undo label: adds copies of the selected parts."
+  },
+  "assemblyCheck": "Check",
+  "@assemblyCheck": {
+    "description": "Assembly panel: heading over the clash check and the parts list."
+  },
+  "assemblyClashes": "Check for clashes",
+  "@assemblyClashes": {
+    "description": "Assembly panel button: finds parts that overlap."
+  },
+  "assemblyNoClash": "No parts overlap.",
+  "@assemblyNoClash": {
+    "description": "Assembly panel: result of the clash check."
+  },
+  "assemblyClashCount": "{count, plural, =1{1 pair of parts overlaps} other{{count} pairs of parts overlap}}",
+  "@assemblyClashCount": {
+    "description": "Assembly panel: result of the clash check, over a list of the pairs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyUnsure": "{count, plural, =1{1 part has gaps in its surface, so the check is not certain for it.} other{{count} parts have gaps in their surface, so the check is not certain for them.}}",
+  "@assemblyUnsure": {
+    "description": "Assembly panel: under the result of the clash check.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyDepth": "At least {depth} deep",
+  "@assemblyDepth": {
+    "description": "Assembly panel: how far two overlapping parts reach into each other. {depth} is a length with its unit.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "assemblyPartsList": "Parts list",
+  "@assemblyPartsList": {
+    "description": "Assembly panel button and title of the dialog it opens, with a table of the parts and how many there are of each."
+  },
+  "assemblyItem": "Item",
+  "@assemblyItem": {
+    "description": "Parts list: heading of the column of numbers."
+  },
+  "assemblyName": "Name",
+  "@assemblyName": {
+    "description": "Parts list: heading of the column of part names."
+  },
+  "assemblyQuantity": "Quantity",
+  "@assemblyQuantity": {
+    "description": "Parts list: heading of the column that says how many there are of a part."
+  },
+  "assemblySize": "Overall size",
+  "@assemblySize": {
+    "description": "Parts list: heading of the column with length × width × height."
+  },
+  "assemblyCopyList": "Copy as text",
+  "@assemblyCopyList": {
+    "description": "Parts list button: puts the table on the clipboard, for pasting into a spreadsheet."
+  },
   "sheetNewPart": "New part",
   "@sheetNewPart": {
     "description": "Sheet metal tool: starts a new part."
