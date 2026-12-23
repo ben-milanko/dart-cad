@@ -195,6 +195,38 @@ class _DxfWriter {
   /// that follow objects, and for those objects, which name each other.
   final _linked = Map<CadEntity, int>.identity();
 
+  /// What dimensions on sheets are attached to in the model: for each, the
+  /// place of the point, the viewport and the object.
+  final _sheetLinks =
+      Map<CadDimension, List<(int, CadEntity, CadEntity)>>.identity();
+
+  /// The handles of the viewports and objects in [_sheetLinks], settled
+  /// before anything is written.
+  final _seen = Map<CadEntity, int>.identity();
+
+  void _findSheetLinks() {
+    if (_paper.isEmpty) return;
+    final model = Set<CadEntity>.identity()..addAll(_model.entities);
+    for (final b in _paper) {
+      final sheet = Set<CadEntity>.identity()..addAll(b.entities);
+      for (final d in sheet) {
+        if (d is! CadDimension || d.links.length != d.points.length) continue;
+        final links = [
+          for (final (i, l) in d.links.indexed)
+            if (l?.viewport case final v?)
+              if (sheet.contains(v) && model.contains(l!.object))
+                (i, v, l.object),
+        ];
+        if (links.isEmpty) continue;
+        _sheetLinks[d] = links;
+        for (final (_, v, object) in links) {
+          _seen[v] ??= _alloc();
+          _seen[object] ??= _alloc();
+        }
+      }
+    }
+  }
+
   /// What follows an object, by handle: hatches, and the links of
   /// dimensions.
   final _followers = Map<CadEntity, List<int>>.identity();
@@ -312,6 +344,7 @@ class _DxfWriter {
     }
     const hModelLayout = 0x22;
 
+    _findSheetLinks();
     final entities = _Out();
     _writeEntities(entities, _model.entities, _model.record, false);
     if (_paper.isNotEmpty) {
@@ -882,6 +915,7 @@ class _DxfWriter {
         (b) => b.entities.any((e) => e is CadViewport && _hasOwnStyle(e)),
       ))
         (_alloc(), viewStyleApp),
+      if (_sheetLinks.isNotEmpty) (_alloc(), sheetLinkApp),
     ];
     _table(o, 'APPID', t['APPID']!, apps.length, () {
       for (final (handle, name) in apps) {
@@ -1005,7 +1039,9 @@ class _DxfWriter {
   var _definitions = 0;
 
   void _linkHatches(List<CadEntity> entities) {
-    _linked.clear();
+    _linked
+      ..clear()
+      ..addAll(_seen);
     _followers.clear();
     _dimensionDicts.clear();
     final here = Set<CadEntity>.identity()..addAll(entities);
@@ -1016,7 +1052,7 @@ class _DxfWriter {
           !h.boundary.every(here.contains)) {
         continue;
       }
-      final handle = _linked[h] = _alloc();
+      final handle = _linked[h] ??= _alloc();
       for (final i in {...h.loopSources.expand((l) => l)}) {
         final e = h.boundary[i];
         _linked[e] ??= _alloc();
@@ -1027,13 +1063,13 @@ class _DxfWriter {
       if (l is! CadLeader || !here.contains(l.note)) continue;
       final note = l.note!;
       _linked[note] ??= _alloc();
-      (_followers[note] ??= []).add(_linked[l] = _alloc());
+      (_followers[note] ??= []).add(_linked[l] ??= _alloc());
     }
     for (final d in here) {
       if (d is! CadDimension || d.links.length != d.points.length) continue;
       final links = [
         for (final (i, l) in d.links.indexed)
-          if (l != null && here.contains(l.object))
+          if (l != null && l.viewport == null && here.contains(l.object))
             if (l.point case final p?
                 when (p - d.points[i]).length <= CadDimensionLink.tolerance(p))
               (_linkIndex(d.kind, i), l, _linked[l.object] ??= _alloc()),
@@ -1050,7 +1086,7 @@ class _DxfWriter {
     for (final v in here) {
       if (v case CadViewport(:final boundary?)) {
         final handle = _linked[v] ??= _alloc();
-        _linked[boundary] = _alloc();
+        _linked[boundary] ??= _alloc();
         _followers[boundary] = [handle];
       }
     }
@@ -1705,6 +1741,15 @@ class _DxfWriter {
         },
       ...e.style.values,
     });
+    if (_sheetLinks[e] case final links?) {
+      o.raw(1001, sheetLinkApp);
+      for (final (i, v, object) in links) {
+        o
+          ..i(1070, i)
+          ..raw(1005, _hex(_seen[v]!))
+          ..raw(1005, _hex(_seen[object]!));
+      }
+    }
   }
 
   void _wipeout(_Out o, CadWipeout e, int owner, bool paper) {

@@ -674,6 +674,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
+  String get editNeedsText => 'पहले कोई टेक्स्ट चुनें।';
+
+  @override
   String get cut => 'काटें';
 
   @override
@@ -1763,6 +1766,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'शीट मेटल टूलबार';
+
+  @override
+  String get snapNextPoint => 'अगले बिंदु के लिए स्नैप';
+
+  @override
+  String get copyHistory => 'इतिहास कॉपी करें';
+
+  @override
+  String get solidFaceAdd => 'फलक पर जोड़ें';
+
+  @override
+  String get solidFaceCut => 'फलक से काटें';
+
+  @override
+  String get solidPickFace => 'स्केच बनाने के लिए किसी समतल फलक पर क्लिक करें।';
+
+  @override
+  String get solidFaceGone =>
+      'जिस फलक पर यह स्केच था वह अब नहीं है, इसलिए यह अपनी जगह पर ही रहेगा।';
+
+  @override
+  String get solidSketchHint => 'एक या अधिक बंद रूपरेखाएँ बनाएँ।';
 
   @override
   String get sheetAddBend => 'मोड़ जोड़ें';

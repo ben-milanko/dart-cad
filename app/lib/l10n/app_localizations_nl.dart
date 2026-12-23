@@ -674,6 +674,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
 
   @override
+  String get editNeedsText => 'Selecteer eerst een tekst.';
+
+  @override
   String get cut => 'Knippen';
 
   @override
@@ -1765,6 +1768,28 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Werkbalk plaatwerk';
+
+  @override
+  String get snapNextPoint => 'Snap voor volgend punt';
+
+  @override
+  String get copyHistory => 'Geschiedenis kopiëren';
+
+  @override
+  String get solidFaceAdd => 'Toevoegen op vlak';
+
+  @override
+  String get solidFaceCut => 'Uit vlak snijden';
+
+  @override
+  String get solidPickFace => 'Klik op een plat vlak om erop te schetsen.';
+
+  @override
+  String get solidFaceGone =>
+      'Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.';
+
+  @override
+  String get solidSketchHint => 'Teken een of meer gesloten contouren.';
 
   @override
   String get sheetAddBend => 'Buiging toevoegen';

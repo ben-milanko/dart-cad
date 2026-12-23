@@ -240,9 +240,17 @@ class CadDensity extends ThemeExtension<CadDensity> {
         dense: true,
         minTileHeight: menuRow,
         minVerticalPadding: 2,
-        horizontalTitleGap: padding,
+        // The density above takes 8 of it.
+        horizontalTitleGap: padding + 6,
         minLeadingWidth: icon,
-        contentPadding: EdgeInsets.symmetric(horizontal: dialogPadding),
+        contentPadding: EdgeInsets.symmetric(horizontal: padding),
+      ),
+      dataTableTheme: theme.dataTableTheme.copyWith(
+        headingRowHeight: menuRow,
+        dataRowMinHeight: row,
+        dataRowMaxHeight: row,
+        columnSpacing: padding * 2,
+        horizontalMargin: padding,
       ),
       chipTheme: theme.chipTheme.copyWith(
         padding: const EdgeInsets.symmetric(horizontal: 2),

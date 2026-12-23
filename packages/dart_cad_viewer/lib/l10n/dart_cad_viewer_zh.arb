@@ -572,5 +572,8 @@
   "promptSolidsToCutFrom": "选择要从中减去的实体（完成后按 Enter）",
   "promptSolidsToCutAway": "选择要减去的实体（完成后按 Enter）",
   "noteNeedsSolids": "选择的实体不够。",
-  "noteNotSolids": "已略过：{count}。钣金件、镜像或拉伸变形的零件以及其他对象无法组合。"
+  "noteNotSolids": "已略过：{count}。钣金件、镜像或拉伸变形的零件以及其他对象无法组合。",
+  "noteSeenFromEdge": "请稍微旋转视图：当前从侧边看绘图平面",
+  "showAllLayers": "显示所有图层",
+  "hideAllLayers": "隐藏所有图层"
 }
