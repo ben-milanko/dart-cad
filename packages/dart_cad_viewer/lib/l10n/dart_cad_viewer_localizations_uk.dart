@@ -2765,4 +2765,73 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Як у шару';
+
+  @override
+  String get undoRenameBlock => 'Перейменувати блок';
+
+  @override
+  String get undoDeleteBlock => 'Видалити блок';
+
+  @override
+  String get selectBlockCopies => 'Вибрати його копії';
+
+  @override
+  String get zoomToBlockCopies => 'Показати його копії';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Тут немає копій блоку \"$name\", які можна показати або вибрати.';
+  }
+
+  @override
+  String get commandViewDetail => 'Виносний елемент';
+
+  @override
+  String get helpViewDetail =>
+      'Накреслити частину 2D-вигляду в більшому масштабі';
+
+  @override
+  String get promptDetailCenter => 'Укажіть центр виносного елемента';
+
+  @override
+  String get promptDetailRadius => 'Укажіть радіус виносного елемента';
+
+  @override
+  String get promptDetailPosition => 'Укажіть розташування виносного елемента';
+
+  @override
+  String get commandViewBreak => 'Вигляд із розривом';
+
+  @override
+  String get helpViewBreak => 'Прибрати середину довгого 2D-вигляду';
+
+  @override
+  String get promptBreakStart => 'Укажіть початок розриву';
+
+  @override
+  String get promptBreakEnd => 'Укажіть кінець розриву';
+
+  @override
+  String get noteBreakTooShort => 'Розрив закороткий, щоб щось прибрати';
+
+  @override
+  String get keywordRestoreView => 'Відновити';
+
+  @override
+  String get commandViewUpdate => 'Оновити вигляди';
+
+  @override
+  String get helpViewUpdate =>
+      'Накреслити 2D-вигляди знову після зміни деталей';
+
+  @override
+  String get promptUpdateViews =>
+      'Виберіть 2D-вигляди або натисніть Enter, щоб вибрати всі';
+
+  @override
+  String get noteViewsUpdated => 'Вигляди оновлено';
+
+  @override
+  String get noteViewsKept =>
+      'Вигляди деталей, яких більше немає, залишено без змін. Решту оновлено.';
 }

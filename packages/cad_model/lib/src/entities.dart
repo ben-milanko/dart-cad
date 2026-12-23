@@ -783,6 +783,7 @@ class CadLeader extends CadEntity {
     CadVec3? normal,
     CadVec3? horizontal,
     double? arrowSize,
+    String? arrowBlock,
   }) => CadLeader(
     props ?? this.props,
     vertices: vertices ?? this.vertices,
@@ -792,7 +793,7 @@ class CadLeader extends CadEntity {
     normal: normal ?? this.normal,
     horizontal: horizontal ?? this.horizontal,
     arrowSize: arrowSize ?? this.arrowSize,
-    arrowBlock: arrowBlock,
+    arrowBlock: arrowBlock ?? this.arrowBlock,
     note: note,
     underlined: underlined,
   );

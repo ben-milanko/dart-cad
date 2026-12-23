@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Mặt trong",
   "sheetBendOffset": "Độ dịch",
   "sheetEdgeOptions": "Tùy chọn cạnh",
+  "sheetRadiusType": "Loại bán kính",
+  "sheetRadiusInside": "Trong",
+  "sheetRadiusOutside": "Ngoài",
+  "sheetAngleType": "Loại góc",
+  "sheetAngleBend": "Góc uốn",
+  "sheetAngleIncluded": "Góc giữa hai mặt",
+  "sheetBendTangent": "Tiếp tuyến với chỗ uốn",
+  "sheetStartExtension": "Phần mở rộng đầu",
+  "sheetEndExtension": "Phần mở rộng cuối",
+  "sheetAsPart": "Như chi tiết",
   "sheetAddEdge": "Uốn thêm cạnh khác",
   "sheetHole": "Lỗ {number}",
   "sheetRoundHole": "Lỗ tròn",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Vuông góc ở đáy",
   "solidSquareEnd": "Vuông góc ở đỉnh",
   "stepAdd": "Thêm tệp STEP",
-  "stepFileType": "Tệp STEP"
+  "stepFileType": "Tệp STEP",
+  "blockNameTaken": "Đã có khối mang tên đó.",
+  "blocksFilter": "Tìm khối",
+  "blocksNoMatch": "Không có khối nào khớp.",
+  "blockOptions": "Tùy chọn khối",
+  "blockPlaced": "{count, plural, =0{Không dùng trong bản vẽ} other{Được đặt {count} lần trong bản vẽ}}"
 }

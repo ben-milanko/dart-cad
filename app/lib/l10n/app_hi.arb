@@ -249,6 +249,16 @@
   "sheetMeasureInside": "भीतरी सतहें",
   "sheetBendOffset": "ऑफ़सेट",
   "sheetEdgeOptions": "किनारे के विकल्प",
+  "sheetRadiusType": "त्रिज्या का प्रकार",
+  "sheetRadiusInside": "भीतरी",
+  "sheetRadiusOutside": "बाहरी",
+  "sheetAngleType": "कोण का प्रकार",
+  "sheetAngleBend": "मोड़ कोण",
+  "sheetAngleIncluded": "बीच का कोण",
+  "sheetBendTangent": "मोड़ की स्पर्शरेखा पर",
+  "sheetStartExtension": "आरंभ विस्तार",
+  "sheetEndExtension": "अंत विस्तार",
+  "sheetAsPart": "पुर्ज़े के अनुसार",
   "sheetAddEdge": "एक और किनारा मोड़ें",
   "sheetHole": "छेद {number}",
   "sheetRoundHole": "गोल छेद",
@@ -701,5 +711,10 @@
   "solidSquareStart": "नीचे लंबवत",
   "solidSquareEnd": "ऊपर लंबवत",
   "stepAdd": "STEP फ़ाइल जोड़ें",
-  "stepFileType": "STEP फ़ाइलें"
+  "stepFileType": "STEP फ़ाइलें",
+  "blockNameTaken": "इस नाम का ब्लॉक पहले से है।",
+  "blocksFilter": "ब्लॉक खोजें",
+  "blocksNoMatch": "कोई ब्लॉक मेल नहीं खाता।",
+  "blockOptions": "ब्लॉक के विकल्प",
+  "blockPlaced": "{count, plural, =0{ड्रॉइंग में उपयोग नहीं हुआ} one{ड्रॉइंग में {count} बार रखा गया} other{ड्रॉइंग में {count} बार रखा गया}}"
 }

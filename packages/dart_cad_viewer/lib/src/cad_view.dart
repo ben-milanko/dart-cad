@@ -210,6 +210,7 @@ class _CadViewState extends State<CadView> {
   void initState() {
     super.initState();
     _c.addListener(_changed);
+    if (_c.isViewportTilted) _followSoon();
     _lifecycle = AppLifecycleListener(onStateChange: _appStateChanged);
   }
 
@@ -227,6 +228,8 @@ class _CadViewState extends State<CadView> {
     if (old.controller != widget.controller) {
       old.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
+      if (_turned case final scene?) _forget(old.controller, scene);
+      if (_c.isViewportTilted) _followSoon();
       widget.controller.strings = cadL10n(context);
       _selKey = null;
     }
@@ -236,6 +239,7 @@ class _CadViewState extends State<CadView> {
   void dispose() {
     _lifecycle.dispose();
     _c.removeListener(_changed);
+    if (_turned case final scene?) _forget(_c, scene);
     _content.dispose();
     _sheet.dispose();
     _selPicture?.dispose();
@@ -245,7 +249,38 @@ class _CadViewState extends State<CadView> {
     super.dispose();
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    _followViewport();
+    if (mounted) setState(() {});
+  }
+
+  /// Shows what the viewport being worked in does, when that isn't seen from
+  /// straight above.
+  CadSceneController? _turned;
+
+  void _followViewport() {
+    final scene = _turned;
+    if (_c.isViewportTilted) {
+      if (scene == null) {
+        _c.lens = _turned = CadSceneController.inViewport(_c);
+      }
+    } else if (scene != null) {
+      _forget(_c, scene);
+    }
+  }
+
+  void _forget(CadViewController c, CadSceneController scene) {
+    _turned = null;
+    c.dropViewportLens(scene);
+    // What shows it is there until the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Not in the middle of building, as others listen too.
+  void _followSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _followViewport();
+  });
 
   late final AppLifecycleListener _lifecycle;
 
@@ -402,6 +437,7 @@ class _CadViewState extends State<CadView> {
       // again on every tick.
       final step = (math.log(v.scale) / math.ln2 * 4).round() / 4;
       viewScale = math.pow(2, step).toDouble();
+      if (_c.isViewportTilted) return;
     }
     if (_record(
       _content,
@@ -651,7 +687,8 @@ class _CadViewState extends State<CadView> {
         if (_c.lens case final lens?
             when d.pointerCount == 1 &&
                 _downKind == PointerDeviceKind.touch &&
-                _c.tool == CadTool.select) {
+                _c.tool == CadTool.select &&
+                !_c.activeViewportLocked) {
           lens.turnBy(by, _turnedFrom ??= _downAt ?? _lastFocal);
         } else {
           _c.panBy(by, at: _downAt);
@@ -673,6 +710,7 @@ class _CadViewState extends State<CadView> {
     if (_turnedFrom != null) {
       _turnedFrom = null;
       _c.lens?.stopTurning();
+      _c.straightenViewport();
       widget.onTurned?.call();
     }
     final box = _box.value;
@@ -719,7 +757,8 @@ class _CadViewState extends State<CadView> {
           final size = constraints.biggest;
           _c.attachViewport(size);
           // Turned in space, what is under this shows the drawing.
-          final turned = _c.lens != null;
+          final inViewport = _c.isViewportTilted;
+          final turned = _c.lens != null && !inViewport;
           if (!turned) _ensurePictures();
           _ensureGhost();
           return MouseRegion(
@@ -791,9 +830,13 @@ class _CadViewState extends State<CadView> {
                         child: CustomPaint(
                           size: size,
                           painter: _Painter(
-                            picture: _content.picture!,
-                            selection: _ensureSelectionPicture(),
-                            grid: _c.gridOn ? _c.gridSpacing : null,
+                            picture: inViewport ? null : _content.picture,
+                            selection: inViewport
+                                ? null
+                                : _ensureSelectionPicture(),
+                            grid: _c.gridOn && !inViewport
+                                ? _c.gridSpacing
+                                : null,
                             gridColor: _c.darkBackground
                                 ? const Color(0xFFFFFFFF)
                                 : const Color(0xFF000000),
@@ -812,6 +855,39 @@ class _CadViewState extends State<CadView> {
                             background: _background,
                             paper: _c.paper,
                             desk: _desk,
+                          ),
+                        ),
+                      ),
+                    if (_turned case final scene? when inViewport)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ExcludeFocus(
+                            child: CustomPaint(
+                              // Half of the edge is under the picture.
+                              foregroundPainter: _WindowEdge(
+                                _c.activeViewportShape ??
+                                    _corners(_c.activeViewportRect!),
+                                _c.darkBackground
+                                    ? const Color(0xFFFFFFFF)
+                                    : const Color(0xFF000000),
+                              ),
+                              child: ClipPath(
+                                clipper: _WindowClipper(
+                                  _c.activeViewportShape ??
+                                      _corners(_c.activeViewportRect!),
+                                ),
+                                child: CadSceneView(
+                                  key: ObjectKey(scene),
+                                  controller: scene,
+                                  autofocus: false,
+                                  onReady: () {
+                                    if (_turned == scene) {
+                                      _c.viewportPictured = true;
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -855,6 +931,47 @@ class _CadViewState extends State<CadView> {
       ),
     );
   }
+}
+
+List<Offset> _corners(Rect r) => [
+  r.topLeft,
+  r.topRight,
+  r.bottomRight,
+  r.bottomLeft,
+];
+
+class _WindowClipper extends CustomClipper<Path> {
+  const _WindowClipper(this.shape);
+
+  final List<Offset> shape;
+
+  @override
+  Path getClip(Size size) => Path()..addPolygon(shape, true);
+
+  @override
+  bool shouldReclip(_WindowClipper old) => !listEquals(old.shape, shape);
+}
+
+class _WindowEdge extends CustomPainter {
+  const _WindowEdge(this.shape, this.color);
+
+  final List<Offset> shape;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..clipRect(Offset.zero & size)
+    ..drawPath(
+      Path()..addPolygon(shape, true),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = color,
+    );
+
+  @override
+  bool shouldRepaint(_WindowEdge old) =>
+      old.color != color || !listEquals(old.shape, shape);
 }
 
 /// Applies the view transform for pictures recorded in the local frame
@@ -1854,7 +1971,8 @@ class _Painter extends CustomPainter {
   final ({CadBounds sheet, CadBounds printable})? paper;
   final Color desk;
 
-  final ui.Picture picture;
+  /// Null where a 3D view shows the drawing instead.
+  final ui.Picture? picture;
   final ui.Picture? selection;
 
   /// Grid spacing in drawing units, or null for no grid.
@@ -1904,7 +2022,7 @@ class _Painter extends CustomPainter {
     if (g != null) _grid(canvas, size, g);
     canvas.save();
     _place(canvas, size, origin, center, scale, rotation);
-    canvas.drawPicture(picture);
+    if (picture != null) canvas.drawPicture(picture!);
     if (selection != null) canvas.drawPicture(selection!);
     canvas.restore();
     if (window != null) {

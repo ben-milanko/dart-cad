@@ -47,6 +47,18 @@ class _TextPromptState extends State<_TextPrompt> {
   late final _text = TextEditingController(text: widget.initial);
 
   @override
+  void initState() {
+    super.initState();
+    // Typing puts another name in place of the one there.
+    if (widget.maxLines == 1) {
+      _text.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: widget.initial.length,
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _text.dispose();
     super.dispose();

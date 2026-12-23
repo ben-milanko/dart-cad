@@ -292,6 +292,100 @@ void main() {
     });
   });
 
+  group('a part made of faces', () {
+    const corner = CadVec3(1, -1, 1);
+    final c = _corners(CadVec3.zero, const CadVec3(40, 30, 20));
+    // Some with a third corner twice, as triangles are kept.
+    final faces = [
+      for (final s in _sides)
+        for (final t in [
+          [s[0], s[1], s[2]],
+          [s[0], s[2], s[3]],
+        ])
+          CadFace(
+            _p,
+            corners: [c[t[0]], c[t[1]], c[t[2]], c[t[2]]],
+            hiddenEdges: 15,
+          ),
+    ];
+    final edges = _box(CadVec3.zero, const CadVec3(40, 30, 20)).entities;
+    final block = CadBlock('FACES', entities: [...faces, ...edges]);
+
+    test('is covered and shaded like a solid', () {
+      for (final style in [
+        CadViewStyle.shaded,
+        CadViewStyle.shadedWithEdges,
+        CadViewStyle.hidden,
+      ]) {
+        final ours = _view(
+          [_insert('FACES')],
+          [block],
+          style: style,
+          direction: corner,
+        );
+        final solid = _view(
+          [_insert('BOX')],
+          [_box(CadVec3.zero, const CadVec3(40, 30, 20))],
+          style: style,
+          direction: corner,
+        );
+        expect(ours.whereType<CadFill>(), isNotEmpty);
+        for (var x = 0.5; x < 100; x += 3) {
+          for (var y = 0.5; y < 100; y += 3) {
+            expect(_at(ours, x, y), _at(solid, x, y), reason: '$style $x $y');
+          }
+        }
+        double drawn(List<CadPrimitive> prims) {
+          var length = 0.0;
+          for (final p in prims.whereType<CadSegments>()) {
+            final s = p.points;
+            for (var i = 0; i + 3 < s.length; i += 4) {
+              length += math.sqrt(
+                math.pow(s[i + 2] - s[i], 2) + math.pow(s[i + 3] - s[i + 1], 2),
+              );
+            }
+          }
+          return length;
+        }
+
+        expect(drawn(solid) > 0, style.hasEdges);
+        expect(drawn(ours), closeTo(drawn(solid), 1e-3), reason: '$style');
+      }
+    });
+
+    test('is seen through in a wireframe', () {
+      final prims = _view(
+        [_insert('FACES')],
+        [block],
+        style: CadViewStyle.wireframe,
+        direction: corner,
+      );
+      expect(prims.whereType<CadFill>(), isEmpty);
+      expect(prims, hasLength(12));
+    });
+
+    test('loose in the model covers what is behind it, with its edges', () {
+      const top = CadFace(
+        CadEntityProps(color: CadTrueColor(0x808080)),
+        corners: [
+          CadVec3(-20, -20, 9),
+          CadVec3(20, -20, 9),
+          CadVec3(20, 20, 9),
+          CadVec3(-20, 20, 9),
+        ],
+      );
+      final prims = _view(
+        [top, _insert('FACES')],
+        [block],
+        style: CadViewStyle.shadedWithEdges,
+      );
+      expect(prims.whereType<CadSegments>(), isNotEmpty);
+      // The box is higher, so it is what shows where both are.
+      expect(_at(prims, 55, 55), isNot(_at(prims, 45, 45)));
+      expect(_at(prims, 45, 45), isNotNull);
+    });
+  });
+
   test('closed outlines keep their last side', () {
     final block = CadBlock(
       'RING',

@@ -2640,6 +2640,71 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => '与图层相同';
+
+  @override
+  String get undoRenameBlock => '重命名块';
+
+  @override
+  String get undoDeleteBlock => '删除块';
+
+  @override
+  String get selectBlockCopies => '选择其副本';
+
+  @override
+  String get zoomToBlockCopies => '缩放到其副本';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '此处没有可显示或选择的块\"$name\"的副本。';
+  }
+
+  @override
+  String get commandViewDetail => '局部放大图';
+
+  @override
+  String get helpViewDetail => '以更大比例绘制二维视图的一部分';
+
+  @override
+  String get promptDetailCenter => '指定局部放大区域的中心';
+
+  @override
+  String get promptDetailRadius => '指定局部放大区域的半径';
+
+  @override
+  String get promptDetailPosition => '指定局部放大图的位置';
+
+  @override
+  String get commandViewBreak => '断开视图';
+
+  @override
+  String get helpViewBreak => '省略长二维视图的中间部分';
+
+  @override
+  String get promptBreakStart => '指定断开的起点';
+
+  @override
+  String get promptBreakEnd => '指定断开的终点';
+
+  @override
+  String get noteBreakTooShort => '断开长度太短，无法省略任何内容';
+
+  @override
+  String get keywordRestoreView => '恢复';
+
+  @override
+  String get commandViewUpdate => '更新视图';
+
+  @override
+  String get helpViewUpdate => '零件更改后重新绘制二维视图';
+
+  @override
+  String get promptUpdateViews => '选择二维视图，或按 Enter 键选择全部';
+
+  @override
+  String get noteViewsUpdated => '视图已是最新';
+
+  @override
+  String get noteViewsKept => '已不存在的零件的视图保持原样，其他视图已是最新。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5274,4 +5339,69 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get colorAsLayer => '與圖層相同';
+
+  @override
+  String get undoRenameBlock => '重新命名圖塊';
+
+  @override
+  String get undoDeleteBlock => '刪除圖塊';
+
+  @override
+  String get selectBlockCopies => '選取其副本';
+
+  @override
+  String get zoomToBlockCopies => '縮放至其副本';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '此處沒有可顯示或選取的圖塊「$name」副本。';
+  }
+
+  @override
+  String get commandViewDetail => '局部放大圖';
+
+  @override
+  String get helpViewDetail => '以較大比例繪製 2D 視圖的一部分';
+
+  @override
+  String get promptDetailCenter => '指定局部放大區域的中心';
+
+  @override
+  String get promptDetailRadius => '指定局部放大區域的半徑';
+
+  @override
+  String get promptDetailPosition => '指定局部放大圖的位置';
+
+  @override
+  String get commandViewBreak => '斷開視圖';
+
+  @override
+  String get helpViewBreak => '省略長 2D 視圖的中間部分';
+
+  @override
+  String get promptBreakStart => '指定斷開的起點';
+
+  @override
+  String get promptBreakEnd => '指定斷開的終點';
+
+  @override
+  String get noteBreakTooShort => '斷開長度太短，無法省略任何內容';
+
+  @override
+  String get keywordRestoreView => '還原';
+
+  @override
+  String get commandViewUpdate => '更新視圖';
+
+  @override
+  String get helpViewUpdate => '零件變更後重新繪製 2D 視圖';
+
+  @override
+  String get promptUpdateViews => '選取 2D 視圖，或按 Enter 鍵選取全部';
+
+  @override
+  String get noteViewsUpdated => '視圖已是最新';
+
+  @override
+  String get noteViewsKept => '已不存在的零件的視圖保持原樣，其他視圖已是最新。';
 }

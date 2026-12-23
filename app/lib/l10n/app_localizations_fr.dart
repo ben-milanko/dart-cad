@@ -925,6 +925,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetEdgeOptions => 'Options de l\'arête';
 
   @override
+  String get sheetRadiusType => 'Type de rayon';
+
+  @override
+  String get sheetRadiusInside => 'Intérieur';
+
+  @override
+  String get sheetRadiusOutside => 'Extérieur';
+
+  @override
+  String get sheetAngleType => 'Type d\'angle';
+
+  @override
+  String get sheetAngleBend => 'Angle de pliage';
+
+  @override
+  String get sheetAngleIncluded => 'Angle entre les faces';
+
+  @override
+  String get sheetBendTangent => 'Tangent au pli';
+
+  @override
+  String get sheetStartExtension => 'Prolongement au début';
+
+  @override
+  String get sheetEndExtension => 'Prolongement à la fin';
+
+  @override
+  String get sheetAsPart => 'Comme la pièce';
+
+  @override
   String get sheetAddEdge => 'Plier une autre arête';
 
   @override
@@ -2521,4 +2551,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stepFileType => 'Fichiers STEP';
+
+  @override
+  String get blockNameTaken => 'Il existe déjà un bloc portant ce nom.';
+
+  @override
+  String get blocksFilter => 'Rechercher un bloc';
+
+  @override
+  String get blocksNoMatch => 'Aucun bloc ne correspond.';
+
+  @override
+  String get blockOptions => 'Options du bloc';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placé $count fois dans le dessin',
+      one: 'Placé $count fois dans le dessin',
+      zero: 'Non utilisé dans le dessin',
+    );
+    return '$_temp0';
+  }
 }

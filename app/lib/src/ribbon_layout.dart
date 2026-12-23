@@ -156,6 +156,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('INSERT'),
       _large('BLOCK'),
       _large('BEDIT'),
+      _large('BLOCKS'),
     ]),
     RibbonGroup(
       'insert.attributes',
@@ -227,7 +228,9 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('3d.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),
-      ..._small('VIEWPROJ VIEWSECTION VIEWEDIT FLATSHOT'),
+      ..._small(
+        'VIEWPROJ VIEWSECTION VIEWDETAIL VIEWBREAK VIEWEDIT VIEWUPDATE FLATSHOT',
+      ),
     ]),
     RibbonGroup('3d.scan', (l) => l.ribbonScans, [
       _large('SCANATTACH'),
@@ -301,6 +304,7 @@ final List<RibbonTab> ribbonTabs = [
           '_layers',
           '3DHISTORY',
           'VIEWPORTS',
+          'BLOCKS',
           '_commandLine',
           '_resetPanels',
         ],
@@ -331,7 +335,10 @@ final List<RibbonTab> ribbonTabs = [
       _large('VIEWBASE'),
       _large('VIEWPROJ'),
       _large('VIEWSECTION'),
+      _large('VIEWDETAIL'),
+      _large('VIEWBREAK'),
       _large('VIEWEDIT'),
+      _large('VIEWUPDATE'),
     ]),
     RibbonGroup('layout.print', (l) => l.printTitle, [
       _large('PLOT'),

@@ -911,6 +911,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetEdgeOptions => '모서리 옵션';
 
   @override
+  String get sheetRadiusType => '반지름 유형';
+
+  @override
+  String get sheetRadiusInside => '안쪽';
+
+  @override
+  String get sheetRadiusOutside => '바깥쪽';
+
+  @override
+  String get sheetAngleType => '각도 유형';
+
+  @override
+  String get sheetAngleBend => '굽힘 각도';
+
+  @override
+  String get sheetAngleIncluded => '사잇각';
+
+  @override
+  String get sheetBendTangent => '굽힘에 접함';
+
+  @override
+  String get sheetStartExtension => '시작 연장';
+
+  @override
+  String get sheetEndExtension => '끝 연장';
+
+  @override
+  String get sheetAsPart => '부품과 동일';
+
+  @override
   String get sheetAddEdge => '다른 모서리도 굽히기';
 
   @override
@@ -2448,4 +2478,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP 파일';
+
+  @override
+  String get blockNameTaken => '그 이름의 블록이 이미 있습니다.';
+
+  @override
+  String get blocksFilter => '블록 찾기';
+
+  @override
+  String get blocksNoMatch => '일치하는 블록이 없습니다.';
+
+  @override
+  String get blockOptions => '블록 옵션';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도면에 $count번 배치됨',
+      zero: '도면에서 사용되지 않음',
+    );
+    return '$_temp0';
+  }
 }

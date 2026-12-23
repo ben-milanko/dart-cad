@@ -205,6 +205,38 @@ void main() {
     expectKept(keeper.of(d), es[9], false);
   });
 
+  test('a viewport that shows layers its own way gathers all again', () {
+    CadViewport seen({
+      List<String> frozen = const [],
+      Map<String, CadLayerLook> looks = const {},
+    }) => CadViewport(
+      _p,
+      center: CadVec3.zero,
+      width: 10,
+      height: 10,
+      viewCenter: CadVec3.zero,
+      viewHeight: 10,
+      frozenLayers: frozen,
+      layerLooks: looks,
+    );
+    const red = CadLayerLook(color: CadIndexColor(1));
+    for (final v in [
+      seen(frozen: ['A']),
+      seen(frozen: ['A'], looks: {'0': red}),
+      seen(looks: {'A': red}),
+      null,
+    ]) {
+      final after = keeper.of(d, through: v), all = CadScene.of(d, through: v);
+      _expectSame(after, all);
+      expect(
+        [for (final i in after.items) i.primitive.color],
+        [for (final i in all.items) i.primitive.color],
+      );
+    }
+    before = keeper.of(d, through: seen());
+    expectKept(keeper.of(d, through: seen()), d.modelSpace[9], true);
+  });
+
   test('starts from another point when everything went far away', () {
     d.modelSpace
       ..clear()

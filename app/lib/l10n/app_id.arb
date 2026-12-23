@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Permukaan dalam",
   "sheetBendOffset": "Offset",
   "sheetEdgeOptions": "Opsi tepi",
+  "sheetRadiusType": "Jenis radius",
+  "sheetRadiusInside": "Dalam",
+  "sheetRadiusOutside": "Luar",
+  "sheetAngleType": "Jenis sudut",
+  "sheetAngleBend": "Sudut tekukan",
+  "sheetAngleIncluded": "Sudut apit",
+  "sheetBendTangent": "Menyinggung tekukan",
+  "sheetStartExtension": "Perpanjangan awal",
+  "sheetEndExtension": "Perpanjangan akhir",
+  "sheetAsPart": "Seperti komponen",
   "sheetAddEdge": "Tekuk tepi lain",
   "sheetHole": "Lubang {number}",
   "sheetRoundHole": "Lubang bundar",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Tegak lurus di bawah",
   "solidSquareEnd": "Tegak lurus di atas",
   "stepAdd": "Tambahkan file STEP",
-  "stepFileType": "File STEP"
+  "stepFileType": "File STEP",
+  "blockNameTaken": "Sudah ada blok dengan nama itu.",
+  "blocksFilter": "Cari blok",
+  "blocksNoMatch": "Tidak ada blok yang cocok.",
+  "blockOptions": "Opsi blok",
+  "blockPlaced": "{count, plural, =0{Tidak dipakai dalam gambar} other{Ditempatkan {count} kali dalam gambar}}"
 }

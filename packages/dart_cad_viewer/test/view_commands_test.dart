@@ -1,4 +1,5 @@
-// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWEDIT and FLATSHOT.
+// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWDETAIL, VIEWBREAK,
+// VIEWEDIT, VIEWUPDATE and FLATSHOT.
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -265,6 +266,174 @@ void main() {
     });
   });
 
+  group('VIEWDETAIL', () {
+    test('a circle on a view at a larger scale', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', 'O', 'T', 'S', '1:2', '0,-200', '']);
+      c.select([_views(c).single]);
+      _type(c, ['VIEWDETAIL']);
+      expect(c.commandPrompt, 'Specify center of the detail');
+      expect(c.commandInput('5'), isFalse);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      // The middle of the hole.
+      _type(c, ['-7.5,-200']);
+      expect(c.command!.preview(const Offset(-7.5, -190)), hasLength(1));
+      expect(c.command!.ghost, isNull);
+      expect(c.command!.readout(Offset.zero), isNull);
+      _type(c, ['4']);
+      expect(c.command!.base, isNull);
+      expect(c.command!.readout(Offset.zero), '1:1');
+      c.hover(c.toScreen(const Offset(100, -200)));
+      expect(c.command!.ghost!.entities, isNotEmpty);
+      _type(c, ['S', '', 'S', '5:1', '100,-200']);
+      expect(c.command, isNull);
+      final [_, detail, mark] = _views(c);
+      expect(detail.position, const CadVec3(100, -200));
+      expect(detail.scale.x, 5);
+      final v = _view(c, detail);
+      expect(
+        (v.look.origin - const CadVec3(15, 20, 15)).length,
+        lessThan(1e-9),
+      );
+      expect(v.detail, closeTo(8, 1e-9));
+      // Only the hole, and the circle round it.
+      expect(_size(c, detail), _is(80, 80));
+      expect(_on(c, detail, DrawingView.visibleLayer), 1);
+      expect(mark.position, const CadVec3(0, -200));
+      expect(mark.scale.x, 0.5);
+      // Letters are as high on both.
+      double letters(CadInsert i) =>
+          i.scale.x *
+          c.drawing.block(i.block)!.entities.whereType<CadText>().single.height;
+      expect(letters(mark), closeTo(letters(detail), 1e-9));
+      c.undo();
+      expect(_views(c), hasLength(1));
+    });
+
+    test('of a section on a sheet, and at another scale later', () {
+      final c = _ctl()..newLayout();
+      _type(c, ['VIEWBASE', 'O', 'T', 'S', '1:1', '100,100', '']);
+      c.select([_views(c).single]);
+      _type(c, ['VIEWSECTION', '50,100', '150,100', '100,40']);
+      final section = _views(c)[1];
+      c.select([section]);
+      _type(c, ['VIEWDETAIL', '100,40', '106,40', '200,40']);
+      final detail = _views(c)[3];
+      expect(detail.scale.x, closeTo(2 * section.scale.x, 1e-9));
+      final v = _view(c, detail);
+      expect(v.label, 'B');
+      expect(v.cut, hasLength(2));
+      expect(_on(c, detail, DrawingView.hatchLayer), greaterThan(0));
+      String title() => c.drawing
+          .block(detail.block)!
+          .entities
+          .whereType<CadText>()
+          .single
+          .text;
+      expect(title(), 'B (2:1)');
+      c.select([detail]);
+      _type(c, ['VIEWEDIT', 'S', '5:1', '']);
+      expect(title(), 'B (5:1)');
+    });
+
+    test('of a view that is clicked, or of none', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', '0,-200', '']);
+      c.clearSelection();
+      _type(c, ['VIEWDETAIL']);
+      expect(c.commandPrompt, 'Select a 2D view');
+      c.tapAt(c.toScreen(const Offset(-30, -200)));
+      _type(c, ['0,-200', '0,-200']);
+      expect(c.commandPrompt, 'Specify radius of the detail');
+      _type(c, ['']);
+      expect(c.command, isNull);
+    });
+  });
+
+  group('VIEWBREAK', () {
+    /// The model from above at half its size, with its middle at 0, -200.
+    CadViewController top() {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', 'O', 'T', 'S', '1:2', '0,-200', '']);
+      return c..select([_views(c).single]);
+    }
+
+    test('leaves out the middle, and puts it back', () {
+      final c = top();
+      _type(c, ['VIEWBREAK']);
+      expect(c.commandPrompt, 'Specify where the break starts');
+      expect(c.command!.keywords, isEmpty);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      // The model is 60 wide, so this is from 26 to 38 of it.
+      _type(c, ['-2,-205']);
+      expect(c.command!.preview(const Offset(4, -205)), hasLength(2));
+      expect(c.command!.preview(const Offset(-2, -190)), hasLength(2));
+      _type(c, ['4,-204']);
+      expect(c.command, isNull);
+      final view = _view(c, _views(c).single);
+      expect(view.breaks.single.from, closeTo(-4, 1e-9));
+      expect(view.breaks.single.to, closeTo(8, 1e-9));
+      expect(_size(c, _views(c).single).$1, closeTo((60 - 12 + 3) / 2, 1e-6));
+      // Points on it are those of the part, wherever they are drawn.
+      _type(c, ['VIEWBREAK']);
+      expect(c.command!.keywords, ['Restore']);
+      expect(c.commandInput('R'), isTrue);
+      expect(_view(c, _views(c).single).breaks, isEmpty);
+      expect(_size(c, _views(c).single), _is(30, 20));
+      c.undo();
+      expect(_view(c, _views(c).single).breaks, hasLength(1));
+    });
+
+    test('takes sections and details on it along', () {
+      final c = top();
+      _type(c, ['VIEWSECTION', '-20,-200', '20,-200', '0,-250']);
+      c.select([_views(c).first]);
+      _type(c, ['VIEWDETAIL', '-7.5,-200', '4', '100,-200']);
+      List<double> middle() => [
+        for (final i in _views(c))
+          if (i.block.endsWith('CUT'))
+            for (final e in c.drawing.block(i.block)!.entities)
+              if (e is CadCircle)
+                e.center.x
+              else if (e is CadPolyline && e.vertices.length == 2)
+                e.vertices.last.x - e.vertices.first.x,
+      ];
+      double letters(String block) =>
+          c.drawing.block(block)!.entities.whereType<CadText>().first.height;
+      final high = [letters('VIEW2 CUT'), letters('VIEW3 CUT')];
+      expect(middle()[0], closeTo(80, 1e-9));
+      expect(middle()[1], closeTo(-15, 1e-9));
+      c.select([_views(c).first]);
+      _type(c, ['VIEWBREAK', '-2,-205', '4,-205']);
+      expect(middle()[0], closeTo(80 - 9, 1e-9));
+      expect(middle()[1], closeTo(-15 + 4.5, 1e-9));
+      expect(letters('VIEW2 CUT'), closeTo(high[0], 1e-9));
+      expect(letters('VIEW3 CUT'), closeTo(high[1], 1e-9));
+
+      // A detail of what is there now is of the same hole.
+      c.select([_views(c).first]);
+      _type(c, ['VIEWDETAIL', '-5.25,-200', '4', '100,-100']);
+      final again = _views(c).lastWhere((i) => !i.block.endsWith('CUT'));
+      expect(_view(c, again).look.origin.x, closeTo(15, 1e-9));
+      expect(_view(c, again).breaks, isEmpty);
+    });
+
+    test('of a view that is clicked, or too short', () {
+      final c = top()..clearSelection();
+      _type(c, ['VIEWBREAK']);
+      expect(c.commandPrompt, 'Select a 2D view');
+      c.tapAt(c.toScreen(const Offset(300, 300)));
+      expect(c.commandPrompt, 'Select a 2D view');
+      c.tapAt(c.toScreen(const Offset(-15, -200)));
+      _type(c, ['0,-200', '0.1,-200']);
+      expect(c.commandPrompt, 'Specify where the break ends');
+      _type(c, ['0,-194']);
+      expect(_view(c, _views(c).single).breaks.single.level, isTrue);
+      _type(c, ['VIEWBREAK', '']);
+      expect(c.command, isNull);
+    });
+  });
+
   group('VIEWEDIT', () {
     test('changes the lines of several views', () {
       final c = _ctl();
@@ -347,6 +516,57 @@ void main() {
       expect(c.drawing.block('VIEW1'), same(was));
       c.eraseSelection();
       _type(c, ['H']);
+      expect(c.command, isNull);
+    });
+  });
+
+  group('VIEWUPDATE', () {
+    void move(CadViewController c, int i, CadVec3 to) {
+      final e = c.entities[i] as CadInsert;
+      c.session.change(
+        c.entities,
+        replace: {e: CadInsert(e.props, block: e.block, position: to)},
+      );
+    }
+
+    test('draws all views again after a part was moved', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', '0,-200', '']);
+      c.select([c.entities[1]]);
+      _type(c, ['VIEWBASE', '200,-200', '']);
+      c.clearSelection();
+      move(c, 1, const CadVec3(60, 10, 0));
+      expect(_size(c, _views(c)[0]), _is(60, 30));
+      _type(c, ['VIEWUPDATE']);
+      expect(c.commandPrompt, contains('Enter for all'));
+      _type(c, ['']);
+      expect(c.command, isNull);
+      expect(_size(c, _views(c)[0]), _is(80, 20));
+      expect(
+        _view(c, _views(c)[1]).shows.single.position,
+        const CadVec3(60, 10, 0),
+      );
+      // In one step.
+      c.undo();
+      expect(_size(c, _views(c)[0]), _is(60, 30));
+    });
+
+    test('leaves those of parts that are gone', () {
+      final c = _ctl();
+      c.select([c.entities[1]]);
+      _type(c, ['VIEWBASE', '0,-200', '']);
+      c.clearSelection();
+      _type(c, ['VIEWBASE', '', '200,-200', '']);
+      c.select([c.entities[1]]);
+      c.eraseSelection();
+      _type(c, ['VIEWUPDATE', '']);
+      expect(_size(c, _views(c)[0]), _is(20, 10));
+      expect(_size(c, _views(c)[1]), _is(60, 20));
+    });
+
+    test('when there are none', () {
+      final c = _ctl();
+      _type(c, ['VIEWUPDATE', '']);
       expect(c.command, isNull);
     });
   });

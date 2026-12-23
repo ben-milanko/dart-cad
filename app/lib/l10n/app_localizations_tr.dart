@@ -921,6 +921,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetEdgeOptions => 'Kenar seçenekleri';
 
   @override
+  String get sheetRadiusType => 'Yarıçap türü';
+
+  @override
+  String get sheetRadiusInside => 'İç';
+
+  @override
+  String get sheetRadiusOutside => 'Dış';
+
+  @override
+  String get sheetAngleType => 'Açı türü';
+
+  @override
+  String get sheetAngleBend => 'Büküm açısı';
+
+  @override
+  String get sheetAngleIncluded => 'Yüzeyler arası açı';
+
+  @override
+  String get sheetBendTangent => 'Büküme teğet';
+
+  @override
+  String get sheetStartExtension => 'Başlangıç uzantısı';
+
+  @override
+  String get sheetEndExtension => 'Bitiş uzantısı';
+
+  @override
+  String get sheetAsPart => 'Parça gibi';
+
+  @override
   String get sheetAddEdge => 'Başka bir kenarı bük';
 
   @override
@@ -2503,4 +2533,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP dosyaları';
+
+  @override
+  String get blockNameTaken => 'Bu adda bir blok zaten var.';
+
+  @override
+  String get blocksFilter => 'Blok bul';
+
+  @override
+  String get blocksNoMatch => 'Eşleşen blok yok.';
+
+  @override
+  String get blockOptions => 'Blok seçenekleri';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Çizime $count kez yerleştirildi',
+      one: 'Çizime $count kez yerleştirildi',
+      zero: 'Çizimde kullanılmıyor',
+    );
+    return '$_temp0';
+  }
 }

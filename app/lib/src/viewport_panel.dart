@@ -344,7 +344,7 @@ class _ViewportRow extends StatelessWidget {
                       }
                     },
                   ),
-                if (isPlanViewport(v))
+                if (showsModel(v))
                   TextButton.icon(
                     icon: Icon(
                       inside == null ? Icons.login : Icons.logout,

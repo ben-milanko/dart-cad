@@ -1,6 +1,8 @@
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
+import 'blocks.dart';
+
 import 'clipboard.dart';
 import 'dimension.dart';
 import 'dimension_link.dart';
@@ -61,6 +63,7 @@ class CadLayerChange {
   const CadLayerChange({
     this.redraw = true,
     this.renamed,
+    this.renamedBlock,
     this.replaced = const {},
   });
 
@@ -71,6 +74,9 @@ class CadLayerChange {
 
   /// The old and new name of a renamed layer.
   final (String, String)? renamed;
+
+  /// The old and new name of a renamed block.
+  final (String, String)? renamedBlock;
 
   /// Entities swapped for ones that name the layer's new state, by
   /// identity.
@@ -1162,39 +1168,7 @@ class CadEditSession {
         forward[e] = n;
       }
     }
-    // Hatches, dimensions and leaders still follow the same objects.
-    for (final list in _lists) {
-      for (final e in list) {
-        if (e is CadDimension &&
-            e.links.any(
-              (l) =>
-                  forward.containsKey(l?.object) ||
-                  forward.containsKey(l?.viewport),
-            )) {
-          forward[e] = relinkDimension(
-            (forward[e] ?? e) as CadDimension,
-            (o) => forward[o] ?? o,
-          );
-        }
-        if (e case CadLeader(:final note?) when forward.containsKey(note)) {
-          forward[e] = ((forward[e] ?? e) as CadLeader).withNote(forward[note]);
-        }
-        if (e is! CadHatch || !e.boundary.any(forward.containsKey)) continue;
-        final h = hatchWithBoundary((forward[e] ?? e) as CadHatch, [
-          for (final b in e.boundary) forward[b] ?? b,
-        ]);
-        forward[e] = h;
-      }
-    }
-    for (final list in _lists) {
-      for (var i = 0; i < list.length; i++) {
-        final n = forward[list[i]];
-        if (n == null) continue;
-        backward[n] = list[i];
-        recordReplacement(list[i], n);
-        swaps.add((list, i, list[i], n));
-      }
-    }
+    _replaceEverywhere(forward, backward, swaps);
     // Where the definition is, to keep the table's order.
     final at = drawing.layers.keys.toList().indexOf(old.name);
     void table(CadLayer? out, CadLayer? into) {
@@ -1237,6 +1211,123 @@ class CadEditSession {
           renamed: next == null ? null : (next.name, old.name),
           replaced: backward,
         ),
+      ),
+    );
+  }
+
+  /// Fills [swaps] with the places of what [forward] replaces, and
+  /// [backward] with the way back.
+  void _replaceEverywhere(
+    Map<CadEntity, CadEntity> forward,
+    Map<CadEntity, CadEntity> backward,
+    List<(List<CadEntity>, int, CadEntity, CadEntity)> swaps,
+  ) {
+    // Hatches, dimensions and leaders still follow the same objects.
+    for (final list in _lists) {
+      for (final e in list) {
+        if (e is CadDimension &&
+            e.links.any(
+              (l) =>
+                  forward.containsKey(l?.object) ||
+                  forward.containsKey(l?.viewport),
+            )) {
+          forward[e] = relinkDimension(
+            (forward[e] ?? e) as CadDimension,
+            (o) => forward[o] ?? o,
+          );
+        }
+        if (e case CadLeader(:final note?) when forward.containsKey(note)) {
+          forward[e] = ((forward[e] ?? e) as CadLeader).withNote(forward[note]);
+        }
+        if (e is! CadHatch || !e.boundary.any(forward.containsKey)) continue;
+        final h = hatchWithBoundary((forward[e] ?? e) as CadHatch, [
+          for (final b in e.boundary) forward[b] ?? b,
+        ]);
+        forward[e] = h;
+      }
+    }
+    for (final list in _lists) {
+      for (var i = 0; i < list.length; i++) {
+        final n = forward[list[i]];
+        if (n == null) continue;
+        backward[n] = list[i];
+        recordReplacement(list[i], n);
+        swaps.add((list, i, list[i], n));
+      }
+    }
+  }
+
+  /// Calls the block [from] by the name [to], which must be free, in
+  /// everything that refers to it. [also] are blocks that keep the name in
+  /// their own way: they take the place of those with their names.
+  void renameBlock(
+    String from,
+    String to, {
+    List<CadBlock> also = const [],
+    String label = 'Rename block',
+  }) {
+    final block = drawing.block(from);
+    if (block == null || block.name == to) return;
+    final same = drawing.block(to);
+    if (same != null && !identical(same, block)) {
+      throw ArgumentError.value(to, 'to', 'There is a block with that name');
+    }
+    lastFollowed = const {};
+    final old = block.name.toUpperCase();
+    final forward = Map<CadEntity, CadEntity>.identity();
+    final backward = Map<CadEntity, CadEntity>.identity();
+    final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
+    for (final e in allEntities) {
+      final n = forward[e] ?? withBlockRenamed(e, old, to);
+      if (!identical(n, e)) forward[e] = n;
+    }
+    _replaceEverywhere(forward, backward, swaps);
+    final before = Map.of(drawing.blocks);
+    final others = {for (final b in also) b.name: b};
+    final after = {
+      for (final MapEntry(:key, value: b) in before.entries)
+        if (identical(b, block))
+          to: b.copyWith(name: to)
+        else
+          key: switch (others.remove(b.name) ?? b) {
+            final v when v.viewOf?.toUpperCase() == old => v.copyWith(
+              viewOf: to,
+            ),
+            final v => v,
+          },
+    }..addAll(others);
+    final stylesBefore = Map.of(drawing.dimStyles);
+    final stylesAfter = {
+      for (final MapEntry(:key, :value) in stylesBefore.entries)
+        key: withArrowRenamed(value, old, to),
+    };
+    void table(Map<String, CadBlock> blocks, Map<String, CadDimStyle> styles) {
+      drawing.blocks
+        ..clear()
+        ..addAll(blocks);
+      drawing.dimStyles
+        ..clear()
+        ..addAll(styles);
+      drawing.invalidateIndexes();
+    }
+
+    _push(
+      _Step.layers(
+        label,
+        () {
+          for (final (list, i, _, n) in swaps) {
+            list[i] = n;
+          }
+          table(after, stylesAfter);
+        },
+        () {
+          for (final (list, i, e, _) in swaps) {
+            list[i] = e;
+          }
+          table(before, stylesBefore);
+        },
+        CadLayerChange(renamedBlock: (block.name, to), replaced: forward),
+        CadLayerChange(renamedBlock: (to, block.name), replaced: backward),
       ),
     );
   }

@@ -2794,4 +2794,75 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Zelfde als de laag';
+
+  @override
+  String get undoRenameBlock => 'Blok hernoemen';
+
+  @override
+  String get undoDeleteBlock => 'Blok verwijderen';
+
+  @override
+  String get selectBlockCopies => 'Kopieën selecteren';
+
+  @override
+  String get zoomToBlockCopies => 'Zoomen naar kopieën';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Blok \"$name\" heeft hier geen kopie om te tonen of te selecteren.';
+  }
+
+  @override
+  String get commandViewDetail => 'Detailaanzicht';
+
+  @override
+  String get helpViewDetail =>
+      'Een deel van een 2D-aanzicht op grotere schaal tekenen';
+
+  @override
+  String get promptDetailCenter => 'Geef het middelpunt van het detail op';
+
+  @override
+  String get promptDetailRadius => 'Geef de straal van het detail op';
+
+  @override
+  String get promptDetailPosition =>
+      'Geef de positie van het detailaanzicht op';
+
+  @override
+  String get commandViewBreak => 'Aanzicht onderbreken';
+
+  @override
+  String get helpViewBreak => 'Het midden van een lang 2D-aanzicht weglaten';
+
+  @override
+  String get promptBreakStart => 'Geef op waar de onderbreking begint';
+
+  @override
+  String get promptBreakEnd => 'Geef op waar de onderbreking eindigt';
+
+  @override
+  String get noteBreakTooShort =>
+      'De onderbreking is te kort om iets weg te laten';
+
+  @override
+  String get keywordRestoreView => 'Herstellen';
+
+  @override
+  String get commandViewUpdate => 'Aanzichten bijwerken';
+
+  @override
+  String get helpViewUpdate =>
+      '2D-aanzichten opnieuw tekenen nadat onderdelen zijn gewijzigd';
+
+  @override
+  String get promptUpdateViews =>
+      'Selecteer 2D-aanzichten of druk op Enter voor alle';
+
+  @override
+  String get noteViewsUpdated => 'De aanzichten zijn bijgewerkt';
+
+  @override
+  String get noteViewsKept =>
+      'Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt.';
 }

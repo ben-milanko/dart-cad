@@ -2767,4 +2767,72 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Taki jak warstwa';
+
+  @override
+  String get undoRenameBlock => 'Zmień nazwę bloku';
+
+  @override
+  String get undoDeleteBlock => 'Usuń blok';
+
+  @override
+  String get selectBlockCopies => 'Zaznacz jego kopie';
+
+  @override
+  String get zoomToBlockCopies => 'Powiększ do jego kopii';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Blok \"$name\" nie ma tu kopii do pokazania ani zaznaczenia.';
+  }
+
+  @override
+  String get commandViewDetail => 'Widok szczegółu';
+
+  @override
+  String get helpViewDetail => 'Narysuj część widoku 2D w większej skali';
+
+  @override
+  String get promptDetailCenter => 'Określ środek szczegółu';
+
+  @override
+  String get promptDetailRadius => 'Określ promień szczegółu';
+
+  @override
+  String get promptDetailPosition => 'Określ położenie widoku szczegółu';
+
+  @override
+  String get commandViewBreak => 'Przerwij widok';
+
+  @override
+  String get helpViewBreak => 'Pomiń środek długiego widoku 2D';
+
+  @override
+  String get promptBreakStart => 'Określ początek przerwania';
+
+  @override
+  String get promptBreakEnd => 'Określ koniec przerwania';
+
+  @override
+  String get noteBreakTooShort =>
+      'Przerwanie jest za krótkie, aby cokolwiek pominąć';
+
+  @override
+  String get keywordRestoreView => 'Przywróć';
+
+  @override
+  String get commandViewUpdate => 'Zaktualizuj widoki';
+
+  @override
+  String get helpViewUpdate => 'Narysuj widoki 2D ponownie po zmianie części';
+
+  @override
+  String get promptUpdateViews =>
+      'Wybierz widoki 2D lub naciśnij Enter, aby wybrać wszystkie';
+
+  @override
+  String get noteViewsUpdated => 'Widoki są aktualne';
+
+  @override
+  String get noteViewsKept =>
+      'Widoki części, których już nie ma, pozostawiono bez zmian. Pozostałe są aktualne.';
 }

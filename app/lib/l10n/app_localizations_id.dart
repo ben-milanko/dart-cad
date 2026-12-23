@@ -920,6 +920,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetEdgeOptions => 'Opsi tepi';
 
   @override
+  String get sheetRadiusType => 'Jenis radius';
+
+  @override
+  String get sheetRadiusInside => 'Dalam';
+
+  @override
+  String get sheetRadiusOutside => 'Luar';
+
+  @override
+  String get sheetAngleType => 'Jenis sudut';
+
+  @override
+  String get sheetAngleBend => 'Sudut tekukan';
+
+  @override
+  String get sheetAngleIncluded => 'Sudut apit';
+
+  @override
+  String get sheetBendTangent => 'Menyinggung tekukan';
+
+  @override
+  String get sheetStartExtension => 'Perpanjangan awal';
+
+  @override
+  String get sheetEndExtension => 'Perpanjangan akhir';
+
+  @override
+  String get sheetAsPart => 'Seperti komponen';
+
+  @override
   String get sheetAddEdge => 'Tekuk tepi lain';
 
   @override
@@ -2495,4 +2525,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stepFileType => 'File STEP';
+
+  @override
+  String get blockNameTaken => 'Sudah ada blok dengan nama itu.';
+
+  @override
+  String get blocksFilter => 'Cari blok';
+
+  @override
+  String get blocksNoMatch => 'Tidak ada blok yang cocok.';
+
+  @override
+  String get blockOptions => 'Opsi blok';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ditempatkan $count kali dalam gambar',
+      zero: 'Tidak dipakai dalam gambar',
+    );
+    return '$_temp0';
+  }
 }

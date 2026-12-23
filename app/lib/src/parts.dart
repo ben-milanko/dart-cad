@@ -1,3 +1,4 @@
+import 'package:cad_edit/cad_edit.dart' show blockNameOf;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -200,4 +201,41 @@ void keepPart(
   c.session.change(c.entities, add: [insert], blocks: [block], label: label);
   if (c.selection.isEmpty) c.select([insert]);
   c.zoomExtents();
+}
+
+/// What [block] is called when it shows a part or holds some, or null when
+/// only the program that made it knows it by its name.
+String? nameOfPart(CadBlock block) =>
+    switch (PartSource.decode(block.source)?.name) {
+      final n? when n.isNotEmpty => n,
+      _ => block.isAnonymous ? null : block.name,
+    };
+
+/// Calls [block], which is another program's solid or has parts in it, by
+/// [name] as one step to undo. The solid stays as it is and only remembers
+/// the name. Others are blocks with that name from then on, so no other
+/// block can have it and [blockNameOf] must take it.
+void renamePart(
+  CadViewController c,
+  CadBlock block,
+  String name, {
+  required String label,
+}) {
+  final d = c.drawing;
+  if (isForeignSolid(block)) {
+    final source =
+        PartSource.decode(block.source) ??
+        PartSource.imported(from: d.format.name, faces: const []);
+    c.session.redefine([
+      block.copyWith(source: source.copyWith(name: name.trim()).encode()),
+    ], label: label);
+    return;
+  }
+  final to = blockNameOf(name)!;
+  c.session.renameBlock(
+    block.name,
+    to,
+    also: designsNaming(d, block.name, to),
+    label: label,
+  );
 }
