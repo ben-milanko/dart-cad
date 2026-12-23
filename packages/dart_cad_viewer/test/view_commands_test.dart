@@ -529,26 +529,30 @@ void main() {
       );
     }
 
-    test('draws all views again after a part was moved', () {
+    test('draws all views again with the layers that show now', () {
       final c = _ctl();
       _type(c, ['VIEWBASE', '', '0,-200', '']);
       c.select([c.entities[1]]);
       _type(c, ['VIEWBASE', '200,-200', '']);
       c.clearSelection();
+      // By themselves they follow what moves.
       move(c, 1, const CadVec3(60, 10, 0));
-      expect(_size(c, _views(c)[0]), _is(60, 30));
-      _type(c, ['VIEWUPDATE']);
-      expect(c.commandPrompt, contains('Enter for all'));
-      _type(c, ['']);
-      expect(c.command, isNull);
       expect(_size(c, _views(c)[0]), _is(80, 20));
       expect(
         _view(c, _views(c)[1]).shows.single.position,
         const CadVec3(60, 10, 0),
       );
+      c.session.putLayer(const CadLayer('OFF'));
+      expect(_size(c, _views(c)[0]), _is(80, 20));
+      _type(c, ['VIEWUPDATE']);
+      expect(c.commandPrompt, contains('Enter for all'));
+      _type(c, ['']);
+      expect(c.command, isNull);
+      expect(_size(c, _views(c)[0]), _is(560, 20));
+      expect(_size(c, _views(c)[1]), _is(20, 10));
       // In one step.
       c.undo();
-      expect(_size(c, _views(c)[0]), _is(60, 30));
+      expect(_size(c, _views(c)[0]), _is(80, 20));
     });
 
     test('leaves those of parts that are gone', () {

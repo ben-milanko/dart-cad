@@ -887,6 +887,7 @@ class _ViewerPageState extends State<ViewerPage>
         if (asIs) {
           bytes = await File(path).readAsBytes();
         } else if (c != null) {
+          await c.viewsDrawn;
           bytes = extension == 'dgn' ? _encodeDgn(c).bytes : _encodeDxf(tab);
         } else if (tab.pdf?.bytes ?? await tab.read?.call() case final b?) {
           bytes = b;
@@ -2309,6 +2310,7 @@ class _ViewerPageState extends State<ViewerPage>
         suggested ?? '${baseNameWithoutExtension(tab.file.title)}.$extension';
     try {
       if (!_desktop) {
+        await c.viewsDrawn;
         final revision = c.session.revision;
         final save = dgn ? _encodeDgn(c) : null;
         final bytes = save?.bytes ?? _encodeDxf(tab);
@@ -2453,6 +2455,7 @@ class _ViewerPageState extends State<ViewerPage>
   ) async {
     setState(() => _makingPdf = true);
     try {
+      await c.viewsDrawn;
       // The progress shows before the drawing is copied to the other thread.
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return null;
@@ -2516,6 +2519,7 @@ class _ViewerPageState extends State<ViewerPage>
     final name = baseName(path);
     final dgn = path.toLowerCase().endsWith('.dgn');
     try {
+      await c.viewsDrawn;
       final revision = c.session.revision;
       final save = dgn ? _encodeDgn(c) : null;
       final original = dgn ? tab.file.dgnPath : tab.file.lossyPath;
