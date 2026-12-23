@@ -470,6 +470,7 @@ class SheetFlange {
   SheetFlange get turnedOver => copyWith(
     down: !down,
     forms: [for (final f in forms) f.turnedOver],
+    folds: [for (final f in folds) f.turnedOver],
     flanges: [for (final f in flanges) f.turnedOver],
   );
 
@@ -682,6 +683,7 @@ class SheetMetalPart {
   /// base's sheet; [mirroredFrame] says where it goes.
   SheetMetalPart get mirrored => copyWith(
     forms: [for (final f in forms) f.turnedOver],
+    folds: [for (final f in folds) f.turnedOver],
     flanges: [for (final f in flanges) f.turnedOver],
     profile: profile?.turnedOver,
   );

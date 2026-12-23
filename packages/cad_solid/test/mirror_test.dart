@@ -519,6 +519,42 @@ void main() {
       expect(jsonEncode(other.mirrored.toJson()), jsonEncode(whole.toJson()));
     });
 
+    test('with bends along a line, folded and unfolded', () {
+      final part = SheetMetalPart(
+        outline: rectangleLoop(0, 0, 80, 50),
+        thickness: 2,
+        radius: 3,
+        folds: const [SheetFold(edge: 0, distance: 15, angle: 0.8)],
+        flanges: const [
+          SheetFlange(
+            edge: 2,
+            length: 40,
+            folds: [SheetFold(edge: 2, distance: 12, angle: 1, down: true)],
+          ),
+        ],
+      );
+      final other = part.mirrored;
+      expect(other.folds.single.down, isTrue);
+      expect(other.flanges.single.folds.single.down, isFalse);
+      expectMirrored(
+        part.mesh().points,
+        other.mesh().points.map(
+          other.mirroredFrame(Frame3.world, planes.last).movePoint,
+        ),
+        planes.last,
+      );
+      final history = SheetHistory([
+        ...SheetHistory.of(part).steps,
+        const SheetStep(id: 99, on: 0, shape: UnfoldShape()),
+      ]);
+      for (final count in [null, history.steps.length - 1]) {
+        expect(
+          jsonEncode(history.mirrored.build(count: count).part.toJson()),
+          jsonEncode(history.build(count: count).part.mirrored.toJson()),
+        );
+      }
+    });
+
     test('folded from a profile, which still drives it', () {
       var s = Sketch.empty;
       final ids = <int>[];
