@@ -8,7 +8,9 @@ import 'frame.dart';
 import 'profile.dart';
 import 'solid.dart';
 import 'solid_build.dart';
+import 'solid_loft.dart';
 import 'solid_mesh.dart';
+import 'solid_sweep.dart';
 
 /// A number that sets the size of a [SolidFeature].
 enum SolidSize {
@@ -22,6 +24,12 @@ enum SolidSize {
 
   /// How far back a chamfer cuts.
   distance,
+
+  /// How far the sides of an extrusion lean in, as an angle.
+  taper;
+
+  /// Whether it is an angle, not a length.
+  bool get isAngle => this == angle || this == taper;
 }
 
 /// The ways to make a solid, with the sizes each one takes.
@@ -33,11 +41,17 @@ enum SolidKind {
   sphere({SolidSize.radius}),
   torus({SolidSize.radius, SolidSize.tube}),
 
-  /// An outline moved up.
-  extrusion({SolidSize.height}),
+  /// An outline moved up, or down for a height below zero.
+  extrusion({SolidSize.height, SolidSize.taper}),
 
   /// An outline turned about a line in its plane.
   revolution({SolidSize.angle}),
+
+  /// An outline taken along a path, square to it.
+  sweep({}),
+
+  /// From one outline to the next above it.
+  loft({}),
 
   /// Other solids joined, the first one less the rest, and what all of them
   /// have in common.
@@ -61,8 +75,9 @@ enum SolidKind {
   /// Whether it is made from other solids.
   bool get hasParts => operation != null || isBlend;
 
-  /// Whether it is made from an outline.
-  bool get hasOutline => this == extrusion || this == revolution;
+  /// Whether it is made from an outline, or several for a loft.
+  bool get hasOutline =>
+      this == extrusion || this == revolution || this == sweep || this == loft;
 }
 
 /// An edge to round or cut off, in a way that finds it again after the solid
@@ -105,6 +120,9 @@ class SolidFeature {
     this.outline = const [],
     this.holes = const [],
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
+    this.path = const [],
+    this.pathClosed = false,
+    this.sections = const [],
     this.position = CadVec3.zero,
     this.rotation = CadVec3.zero,
     this.parts = const [],
@@ -116,12 +134,21 @@ class SolidFeature {
   /// One for each of [SolidKind.sizes]. Angles are in radians.
   final Map<SolidSize, double> sizes;
 
-  /// For an extrusion or a revolution, in its own XY plane.
+  /// For an extrusion or a revolution, in its own XY plane. For a sweep,
+  /// what is seen looking back from the end of the path, its own Z axis up
+  /// and the path through zero.
   final Loop outline;
   final List<Loop> holes;
 
   /// Two points on the line a revolution turns about.
   final (CadVec3, CadVec3) axis;
+
+  /// What a sweep follows, in its own XY plane.
+  final Loop path;
+  final bool pathClosed;
+
+  /// The outlines of a loft, from the lowest up. A single point makes a tip.
+  final List<LoftSection> sections;
 
   /// Where its own origin goes.
   final CadVec3 position;
@@ -216,8 +243,11 @@ class SolidFeature {
         outline,
         size(SolidSize.height),
         holes: holes,
+        taper: size(SolidSize.taper),
         frame: frame,
       ),
+      SolidKind.sweep => _sweep(),
+      SolidKind.loft => loft(sections, frame: frame),
       SolidKind.revolution => revolve(
         outline,
         holes: holes,
@@ -239,6 +269,14 @@ class SolidFeature {
         );
       }(),
     };
+  }
+
+  Solid _sweep() {
+    final own = frame;
+    final way = outlinePath(path, closed: pathClosed, frame: own);
+    // Throws when there is no path.
+    final z = sweepFrame(way).z;
+    return sweep(outline, way, holes: holes, side: own.z.cross(z));
   }
 
   /// [parts] with this combination's own place added to theirs, as they are
@@ -269,7 +307,11 @@ class SolidFeature {
 
   /// Whether [volume] is calculated exactly, or measured on a fine mesh, a
   /// few parts in 100,000 off, as it is for one made from others.
-  bool get isVolumeExact => !kind.hasParts;
+  bool get isVolumeExact =>
+      !kind.hasParts &&
+      kind != SolidKind.sweep &&
+      kind != SolidKind.loft &&
+      (sizes[SolidSize.taper] ?? 0) == 0;
 
   static final _measured = Expando<Object>();
 
@@ -283,11 +325,7 @@ class SolidFeature {
     double net(double Function(Loop) of) =>
         holes.fold(of(outline).abs(), (sum, h) => sum - of(h).abs());
     switch (kind) {
-      case SolidKind.union ||
-          SolidKind.subtraction ||
-          SolidKind.intersection ||
-          SolidKind.fillet ||
-          SolidKind.chamfer:
+      case _ when !isVolumeExact:
         return (_measured[this] ??= () {
               final solid = build();
               return meshSolid(
@@ -323,6 +361,14 @@ class SolidFeature {
               return along.x * (my - from.y * a) - along.y * (mx - from.x * a);
             }) *
             size(SolidSize.angle).abs();
+      case SolidKind.sweep ||
+          SolidKind.loft ||
+          SolidKind.union ||
+          SolidKind.subtraction ||
+          SolidKind.intersection ||
+          SolidKind.fillet ||
+          SolidKind.chamfer:
+        throw StateError('$kind is measured');
     }
   }
 
@@ -331,12 +377,16 @@ class SolidFeature {
     CadVec3? position,
     CadVec3? rotation,
     List<SolidFeature>? parts,
+    List<LoftSection>? sections,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
     outline: outline,
     holes: holes,
     axis: axis,
+    path: path,
+    pathClosed: pathClosed,
+    sections: sections ?? this.sections,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
     parts: parts ?? this.parts,
@@ -347,12 +397,21 @@ class SolidFeature {
   Map<String, Object?> toJson() => {
     'kind': kind.name,
     'sizes': {for (final e in sizes.entries) e.key.name: e.value},
-    if (kind.hasOutline) ...{
+    if (kind == SolidKind.loft)
+      'sections': [
+        for (final s in sections)
+          {'outline': loopToJson(s.outline), 'height': s.height},
+      ]
+    else if (kind.hasOutline) ...{
       'outline': loopToJson(outline),
       'holes': [for (final h in holes) loopToJson(h)],
     },
     if (kind == SolidKind.revolution)
       'axis': [axis.$1.x, axis.$1.y, axis.$2.x, axis.$2.y],
+    if (kind == SolidKind.sweep) ...{
+      'path': loopToJson(path),
+      'pathClosed': pathClosed,
+    },
     'position': _toList(position),
     'rotation': _toList(rotation),
     if (kind.hasParts) 'parts': [for (final p in parts) p.toJson()],
@@ -369,6 +428,7 @@ class SolidFeature {
       final m = json as Map<String, Object?>;
       final kind = SolidKind.values.byName(m['kind'] as String);
       final sizes = m['sizes'] as Map<String, Object?>;
+      final hasOne = kind.hasOutline && kind != SolidKind.loft;
       final axis = switch (m['axis']) {
         final List<Object?> a => [for (final v in a) (v as num).toDouble()],
         _ => const [0.0, 0.0, 0.0, 1.0],
@@ -376,12 +436,26 @@ class SolidFeature {
       return SolidFeature(
         kind: kind,
         sizes: {
-          for (final s in kind.sizes) s: (sizes[s.name] as num).toDouble(),
+          for (final s in kind.sizes)
+            // Extrusions were saved without a taper at first.
+            s: ((sizes[s.name] ?? (s == SolidSize.taper ? 0 : null)) as num)
+                .toDouble(),
         },
-        outline: kind.hasOutline ? loopFromJson(m['outline']) : const [],
+        outline: hasOne ? loopFromJson(m['outline']) : const [],
         holes: [
-          if (kind.hasOutline)
+          if (hasOne)
             for (final h in m['holes'] as List) loopFromJson(h),
+        ],
+        path: kind == SolidKind.sweep ? loopFromJson(m['path']) : const [],
+        pathClosed: kind == SolidKind.sweep && m['pathClosed'] as bool,
+        sections: [
+          if (kind == SolidKind.loft)
+            for (final s
+                in (m['sections'] as List).cast<Map<String, Object?>>())
+              (
+                outline: loopFromJson(s['outline']),
+                height: (s['height'] as num).toDouble(),
+              ),
         ],
         axis: (CadVec3(axis[0], axis[1]), CadVec3(axis[2], axis[3])),
         position: _fromList(m['position']),

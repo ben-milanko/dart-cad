@@ -33,6 +33,9 @@ Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
   }
   final last = sections.length - 1;
   bool isTip(int i) => (i == 0 || i == last) && sections[i].outline.length == 1;
+  if (last == 1 && isTip(0) && isTip(1)) {
+    throw const SolidException('A loft needs an outline between its points.');
+  }
   final loops = _matched([
     for (final (i, s) in sections.indexed)
       if (!isTip(i)) checkedOutlines(s.outline, const []).single,
