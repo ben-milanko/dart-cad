@@ -2659,4 +2659,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devTools => 'Công cụ cho nhà phát triển';
+
+  @override
+  String sheetBody(int number) {
+    return 'Khối ghép $number';
+  }
 }

@@ -837,5 +837,6 @@
   "noteXrefNotRead": "Het bestand van {name} is niet gelezen.",
   "keywordReload": "Herladen",
   "keywordDetach": "Ontkoppelen",
-  "keywordBind": "Inbinden"
+  "keywordBind": "Inbinden",
+  "noteSheetJoinAlone": "Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten."
 }

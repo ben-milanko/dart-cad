@@ -2983,4 +2983,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Unisci';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse.';
 }

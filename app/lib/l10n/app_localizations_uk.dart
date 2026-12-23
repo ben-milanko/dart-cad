@@ -2718,4 +2718,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get devTools => 'Інструменти розробника';
+
+  @override
+  String sheetBody(int number) {
+    return 'Приєднане тіло $number';
+  }
 }

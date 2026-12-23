@@ -2978,4 +2978,8 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Vincular';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Os sólidos são unidos a uma peça de chapa de cada vez. As outras peças ficaram de fora.';
 }

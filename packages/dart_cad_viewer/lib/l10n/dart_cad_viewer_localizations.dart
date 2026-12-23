@@ -5169,6 +5169,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Bind'**
   String get keywordBind;
+
+  /// Note when more than one sheet metal part was picked to join solids to.
+  ///
+  /// In en, this message translates to:
+  /// **'Solids are joined to one sheet metal part at a time. The other parts were left out.'**
+  String get noteSheetJoinAlone;
 }
 
 class _DartCadViewerLocalizationsDelegate

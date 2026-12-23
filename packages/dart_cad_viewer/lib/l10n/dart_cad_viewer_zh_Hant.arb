@@ -837,5 +837,6 @@
   "noteXrefNotRead": "尚未讀取 {name} 的檔案。",
   "keywordReload": "重新載入",
   "keywordDetach": "拆離",
-  "keywordBind": "併入"
+  "keywordBind": "併入",
+  "noteSheetJoinAlone": "實體一次只能與一個鈑金件合併。其他零件已略過。"
 }

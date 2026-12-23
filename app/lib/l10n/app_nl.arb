@@ -755,5 +755,6 @@
   "threadPitch": "Spoed",
   "threadWhole": "Hele lengte",
   "threadRemove": "Schroefdraad verwijderen",
-  "devTools": "Hulpprogramma’s voor ontwikkelaars"
+  "devTools": "Hulpprogramma’s voor ontwikkelaars",
+  "sheetBody": "Verbonden volume {number}"
 }

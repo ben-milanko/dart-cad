@@ -837,5 +837,6 @@
   "noteXrefNotRead": "Le fichier de {name} n’a pas été lu.",
   "keywordReload": "Recharger",
   "keywordDetach": "Détacher",
-  "keywordBind": "Lier"
+  "keywordBind": "Lier",
+  "noteSheetJoinAlone": "Les solides sont joints à une seule pièce de tôlerie à la fois. Les autres pièces ont été laissées de côté."
 }

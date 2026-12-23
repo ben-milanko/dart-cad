@@ -4669,6 +4669,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Developer tools'**
   String get devTools;
+
+  /// List entry: a solid, such as a welded stud, joined to a sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined solid {number}'**
+  String sheetBody(int number);
 }
 
 class _AppLocalizationsDelegate

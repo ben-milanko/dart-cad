@@ -2699,4 +2699,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devTools => 'Outils de développement';
+
+  @override
+  String sheetBody(int number) {
+    return 'Solide joint $number';
+  }
 }

@@ -2698,4 +2698,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get devTools => 'Ferramentas do desenvolvedor';
+
+  @override
+  String sheetBody(int number) {
+    return 'Sólido unido $number';
+  }
 }

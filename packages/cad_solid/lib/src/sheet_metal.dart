@@ -24,6 +24,7 @@ import 'solid_mesh.dart';
 import 'surface.dart';
 import 'triangulate.dart';
 
+part 'sheet_body.dart';
 part 'sheet_cut.dart';
 part 'sheet_folding.dart';
 part 'sheet_ribs.dart';
@@ -762,6 +763,7 @@ class SheetMetalPart {
     this.profile,
     this.shell,
     this.cuts = const [],
+    this.bodies = const [],
   }) : outline = _outline(
          shell
                  ?.layout(
@@ -830,11 +832,17 @@ class SheetMetalPart {
   /// Solids cut out of the folded part, after everything else.
   final List<SheetCut> cuts;
 
+  /// Solids joined to the folded part.
+  final List<SheetBody> bodies;
+
   late final _Piece _solved = _solve();
 
   /// The flat pattern with the [cuts] in it, if there are any.
   late final List<_Rib> _ribs = _findRibs();
   late final _CutFlat? _cut = cuts.isEmpty ? null : _cutFlat();
+
+  /// The [bodies] on the folded part.
+  late final List<Solid> _bodies = _placedBodies();
 
   static Loop _outline(Loop loop) {
     _noSplines([loop]);
@@ -878,6 +886,7 @@ class SheetMetalPart {
     FoldProfile? profile,
     RuledShell? shell,
     List<SheetCut>? cuts,
+    List<SheetBody>? bodies,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
     thickness: thickness ?? this.thickness,
@@ -891,6 +900,7 @@ class SheetMetalPart {
     profile: profile ?? this.profile,
     shell: shell ?? this.shell,
     cuts: cuts ?? this.cuts,
+    bodies: bodies ?? this.bodies,
   );
 
   /// The opposite hand of this part: the same blank, bent the other way.
@@ -904,6 +914,7 @@ class SheetMetalPart {
     profile: profile?.turnedOver,
     shell: shell?.turnedOver,
     cuts: [for (final c in cuts) c.mirrored(thickness)],
+    bodies: [for (final b in bodies) b.mirrored(thickness)],
   );
 
   /// Where [mirrored] has to be to look like this part at [place] mirrored
@@ -1366,6 +1377,28 @@ class SheetMetalPart {
   /// bend is part-way.
   /// The stiffeners are only in the folded part.
   TriMesh mesh({double tolerance = 0.05, double fold = 1}) {
+    if (bodies.isEmpty) return _sheetMesh(tolerance, fold);
+    try {
+      return _withBodies(tolerance, fold, () => _sheetMesh(tolerance, fold));
+    } on SolidException catch (e) {
+      throw SheetMetalException('The solid can\'t be joined: ${e.message}');
+    }
+  }
+
+  /// The part with its [bodies], or null when the sheet can't be made exact.
+  late final Solid? _whole = () {
+    final Solid sheet;
+    try {
+      sheet = _solid;
+    } on SolidException {
+      return null;
+    } on SheetMetalException {
+      return null;
+    }
+    return _join(sheet);
+  }();
+
+  TriMesh _sheetMesh(double tolerance, double fold) {
     if (_ribbed && fold >= 1) {
       try {
         return meshSolid(_solid, tolerance: tolerance);
@@ -1390,12 +1423,14 @@ class SheetMetalPart {
 
   static final _folding = Expando<SheetFolding>();
 
-  late final Solid _solid = solidOfSheetMetal(this);
+  /// Without the [bodies].
+  late final Solid _solid = solidOfSheet(this);
 
   /// Throws a [SheetMetalException] when the part can't be made.
   void check({double tolerance = 0.05}) {
     // Whether the walls of stamps fit only shows when they are built.
-    if (flatPattern(tolerance: tolerance).forms.isNotEmpty) {
+    if (flatPattern(tolerance: tolerance).forms.isNotEmpty ||
+        bodies.isNotEmpty) {
       mesh(tolerance: tolerance);
     }
   }
@@ -1455,6 +1490,7 @@ class SheetMetalPart {
     'profile': ?profile?.toJson(),
     'shell': ?shell?.toJson(),
     if (cuts.isNotEmpty) 'cuts': [for (final c in cuts) c.toJson()],
+    if (bodies.isNotEmpty) 'bodies': [for (final b in bodies) b.toJson()],
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1487,6 +1523,10 @@ class SheetMetalPart {
         },
         cuts: [
           for (final c in m['cuts'] as List? ?? const []) SheetCut.fromJson(c),
+        ],
+        bodies: [
+          for (final b in m['bodies'] as List? ?? const [])
+            SheetBody.fromJson(b),
         ],
       );
     } on TypeError {

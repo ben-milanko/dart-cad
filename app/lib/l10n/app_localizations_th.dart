@@ -2644,4 +2644,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devTools => 'เครื่องมือสำหรับนักพัฒนา';
+
+  @override
+  String sheetBody(int number) {
+    return 'ของแข็งที่เชื่อม $number';
+  }
 }

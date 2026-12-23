@@ -961,9 +961,9 @@ class CombineSolidsCommand extends _SelectionCommand {
       e is CadInsert && c.drawing.block(e.block)?.source != null;
 
   /// The parts picked, with a note when something was that can't be used.
-  /// Sheet metal can only be cut from.
+  /// Solids can be joined to sheet metal and cut out of it.
   List<PlacedDesign> _picked() {
-    final sheets = kind == SolidKind.subtraction && _from == null;
+    final sheets = kind != SolidKind.intersection && _from == null;
     final before = {for (final p in _from ?? const []) p.insert};
     final found = [
       for (final e in c.selection)
@@ -978,6 +978,11 @@ class CombineSolidsCommand extends _SelectionCommand {
     if (others > 0) c.note(s.noteNotSolids(others));
     final sheet = parts.whereType<PlacedSheet>().firstOrNull;
     if (sheet == null || parts.length == 1) return parts;
+    if (kind == SolidKind.union) {
+      final solids = parts.whereType<PlacedSolids>();
+      if (solids.length < parts.length - 1) c.note(s.noteSheetJoinAlone);
+      return [sheet, ...solids];
+    }
     c.note(s.noteSheetAlone);
     return [sheet];
   }
@@ -996,6 +1001,16 @@ class CombineSolidsCommand extends _SelectionCommand {
       return _again();
     }
     final solids = [...picked.whereType<PlacedSolids>()];
+    final sheet = [if (from == null) ...picked.whereType<PlacedSheet>()];
+    if (sheet.isNotEmpty && solids.isNotEmpty) {
+      if (_combine([...sheet, ...solids], const [])) {
+        c.clearSelection();
+        finish();
+      } else {
+        _again();
+      }
+      return;
+    }
     if (from == null
         ? solids.fold(0, (n, p) => n + p.solids.length) < 2
         : picked.isEmpty) {
@@ -1019,6 +1034,11 @@ class CombineSolidsCommand extends _SelectionCommand {
     final alone = timesShown(d, old.name) == 1;
     try {
       final source = switch (parts.first) {
+        final PlacedSheet sheet when kind == SolidKind.union => joinToSheetPart(
+          sheet,
+          [...parts.whereType<PlacedSolids>()],
+          separate: !alone,
+        ),
         final PlacedSheet sheet => cutSheetPart(sheet, tools, separate: !alone),
         PlacedSolids() => combineParts(
           kind,

@@ -837,5 +837,6 @@
   "noteXrefNotRead": "File {name} belum dibaca.",
   "keywordReload": "Muat ulang",
   "keywordDetach": "Lepaskan",
-  "keywordBind": "Satukan"
+  "keywordBind": "Satukan",
+  "noteSheetJoinAlone": "Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati."
 }

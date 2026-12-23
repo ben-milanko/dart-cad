@@ -172,6 +172,13 @@ Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
         (v) => CutShape(SheetCut(cut.solid.withNumber(name, v))),
       ),
   },
+  BodyShape(:final body) => {
+    for (final MapEntry(key: name, :value) in body.solid.numbers.entries)
+      name: ShapeSize(
+        value,
+        (v) => BodyShape(body.copyWith(solid: body.solid.withNumber(name, v))),
+      ),
+  },
   _ => const {},
 };
 

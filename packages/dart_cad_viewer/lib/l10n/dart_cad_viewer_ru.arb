@@ -837,5 +837,6 @@
   "noteXrefNotRead": "Файл {name} не прочитан.",
   "keywordReload": "Обновить",
   "keywordDetach": "Удалить ссылку",
-  "keywordBind": "Внедрить"
+  "keywordBind": "Внедрить",
+  "noteSheetJoinAlone": "Тела соединяются только с одной листовой деталью за раз. Остальные детали пропущены."
 }

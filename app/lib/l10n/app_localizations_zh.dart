@@ -2613,6 +2613,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devTools => '开发者工具';
+
+  @override
+  String sheetBody(int number) {
+    return '合并实体 $number';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5220,4 +5225,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get devTools => '開發人員工具';
+
+  @override
+  String sheetBody(int number) {
+    return '合併實體 $number';
+  }
 }

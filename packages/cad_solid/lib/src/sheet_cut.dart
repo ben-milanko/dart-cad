@@ -492,11 +492,8 @@ extension _Cutting on SheetMetalPart {
               for (final (i, cell) in cells.indexed)
                 _meeting(tool, cell, frames[i]),
             ];
-            if (out.every((r) => r.isEmpty)) {
-              throw SheetMetalException(
-                'The solid does not go through the sheet',
-              );
-            }
+            // It can also cut a joined solid.
+            if (bodies.isEmpty && out.every((r) => r.isEmpty)) throw _missed;
             return out;
           }(),
       ];

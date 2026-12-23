@@ -2683,4 +2683,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get devTools => 'डेवलपर टूल';
+
+  @override
+  String sheetBody(int number) {
+    return 'जुड़ा ठोस $number';
+  }
 }

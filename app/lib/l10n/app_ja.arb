@@ -755,5 +755,6 @@
   "threadPitch": "ピッチ",
   "threadWhole": "全長",
   "threadRemove": "ねじを削除",
-  "devTools": "開発者ツール"
+  "devTools": "開発者ツール",
+  "sheetBody": "結合ソリッド {number}"
 }

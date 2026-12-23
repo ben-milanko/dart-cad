@@ -755,5 +755,6 @@
   "threadPitch": "Jarak ulir",
   "threadWhole": "Seluruh panjang",
   "threadRemove": "Hapus ulir",
-  "devTools": "Alat pengembang"
+  "devTools": "Alat pengembang",
+  "sheetBody": "Solid gabungan {number}"
 }

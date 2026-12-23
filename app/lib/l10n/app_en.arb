@@ -3470,5 +3470,14 @@
   "devTools": "Developer tools",
   "@devTools": {
     "description": "Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English."
+  },
+  "sheetBody": "Joined solid {number}",
+  "@sheetBody": {
+    "description": "List entry: a solid, such as a welded stud, joined to a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -755,5 +755,6 @@
   "threadPitch": "Шаг",
   "threadWhole": "По всей длине",
   "threadRemove": "Убрать резьбу",
-  "devTools": "Инструменты разработчика"
+  "devTools": "Инструменты разработчика",
+  "sheetBody": "Присоединённое тело {number}"
 }

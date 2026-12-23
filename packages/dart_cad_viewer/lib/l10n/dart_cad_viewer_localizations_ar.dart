@@ -2885,4 +2885,8 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'دمج';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'تُدمج المجسمات مع قطعة صفائح معدنية واحدة في كل مرة. تم استبعاد القطع الأخرى.';
 }

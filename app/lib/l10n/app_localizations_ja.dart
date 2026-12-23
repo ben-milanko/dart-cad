@@ -2622,4 +2622,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get devTools => '開発者ツール';
+
+  @override
+  String sheetBody(int number) {
+    return '結合ソリッド $number';
+  }
 }

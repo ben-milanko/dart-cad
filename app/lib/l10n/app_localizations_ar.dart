@@ -2719,4 +2719,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get devTools => 'أدوات المطوّر';
+
+  @override
+  String sheetBody(int number) {
+    return 'مجسم مدمج $number';
+  }
 }
