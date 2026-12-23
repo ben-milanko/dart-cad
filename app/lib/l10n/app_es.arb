@@ -760,5 +760,6 @@
   "threadNone": "Ninguna",
   "devTools": "Herramientas para desarrolladores",
   "solidPulled": "Cara extraída",
-  "solidPushed": "Cara empujada"
+  "solidPushed": "Cara empujada",
+  "cutViewOff": "Dejar de cortar"
 }

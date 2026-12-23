@@ -2943,4 +2943,23 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'उस बिंदु पर कोई ठोस नहीं है।';
+
+  @override
+  String get commandCutView => 'काटकर देखें';
+
+  @override
+  String get helpCutView => 'अंदर देखने के लिए 3D दृश्य को एक तल से काटें';
+
+  @override
+  String get promptCutFace =>
+      'किसी फलक के साथ काटने के लिए उस पर क्लिक करें, या बीच से काटने के लिए छेद के अंदर';
+
+  @override
+  String get promptCutAt => 'कहाँ काटना है, क्लिक करें या लिखें';
+
+  @override
+  String get noteCutNothing => '3D में काटने के लिए कुछ नहीं है।';
+
+  @override
+  String get keywordFlip => 'पलटें';
 }

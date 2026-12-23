@@ -760,5 +760,6 @@
   "threadNone": "Немає",
   "devTools": "Інструменти розробника",
   "solidPulled": "Витягнута грань",
-  "solidPushed": "Вдавлена грань"
+  "solidPushed": "Вдавлена грань",
+  "cutViewOff": "Прибрати розріз"
 }

@@ -760,5 +760,6 @@
   "threadNone": "Không có",
   "devTools": "Công cụ cho nhà phát triển",
   "solidPulled": "Mặt kéo ra",
-  "solidPushed": "Mặt đẩy vào"
+  "solidPushed": "Mặt đẩy vào",
+  "cutViewOff": "Ngừng cắt mở"
 }

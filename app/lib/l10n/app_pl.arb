@@ -760,5 +760,6 @@
   "threadNone": "Brak",
   "devTools": "Narzędzia deweloperskie",
   "solidPulled": "Wyciągnięta ściana",
-  "solidPushed": "Wciśnięta ściana"
+  "solidPushed": "Wciśnięta ściana",
+  "cutViewOff": "Wyłącz przekrój"
 }

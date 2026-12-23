@@ -2735,4 +2735,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidPushed => 'Вдавлена грань';
+
+  @override
+  String get cutViewOff => 'Прибрати розріз';
 }

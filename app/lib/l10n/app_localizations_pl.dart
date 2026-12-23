@@ -2730,4 +2730,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidPushed => 'Wciśnięta ściana';
+
+  @override
+  String get cutViewOff => 'Wyłącz przekrój';
 }

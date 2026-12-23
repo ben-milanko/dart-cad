@@ -2832,4 +2832,22 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => '그 점에는 솔리드가 없습니다.';
+
+  @override
+  String get commandCutView => '단면 보기';
+
+  @override
+  String get helpCutView => '3D 뷰를 평면으로 잘라 내부 보기';
+
+  @override
+  String get promptCutFace => '자를 면을 클릭하거나, 구멍 안쪽을 클릭해 그 중심으로 자르기';
+
+  @override
+  String get promptCutAt => '자를 위치를 클릭하거나 입력';
+
+  @override
+  String get noteCutNothing => '3D에 자를 것이 없습니다.';
+
+  @override
+  String get keywordFlip => '뒤집기';
 }

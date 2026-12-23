@@ -760,5 +760,6 @@
   "threadNone": "無",
   "devTools": "開發人員工具",
   "solidPulled": "拉出的面",
-  "solidPushed": "推入的面"
+  "solidPushed": "推入的面",
+  "cutViewOff": "停止剖開"
 }

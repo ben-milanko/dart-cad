@@ -760,5 +760,6 @@
   "threadNone": "Нет",
   "devTools": "Инструменты разработчика",
   "solidPulled": "Вытянутая грань",
-  "solidPushed": "Вдавленная грань"
+  "solidPushed": "Вдавленная грань",
+  "cutViewOff": "Убрать разрез"
 }

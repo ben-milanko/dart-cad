@@ -846,5 +846,11 @@
   "notePullFlat": "只能推拉實體的平面。",
   "notePullSheet": "鈑金件的面不能推拉。請改為修改其凸緣的長度。",
   "notePullLinked": "該零件屬於另一個檔案。請在那裡修改。",
-  "notePullNone": "該點處沒有實體。"
+  "notePullNone": "該點處沒有實體。",
+  "commandCutView": "剖開視圖",
+  "helpCutView": "用平面剖開 3D 視圖以查看內部",
+  "promptCutFace": "按一下一個面以沿其剖開,或按一下孔的內壁以從其中心剖開",
+  "promptCutAt": "按一下或輸入剖切位置",
+  "noteCutNothing": "3D 中沒有可剖開的內容。",
+  "keywordFlip": "翻轉"
 }

@@ -760,5 +760,6 @@
   "threadNone": "Geen",
   "devTools": "Hulpprogramma’s voor ontwikkelaars",
   "solidPulled": "Uitgetrokken vlak",
-  "solidPushed": "Ingeduwd vlak"
+  "solidPushed": "Ingeduwd vlak",
+  "cutViewOff": "Niet meer opensnijden"
 }

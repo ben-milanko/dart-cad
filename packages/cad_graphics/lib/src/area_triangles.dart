@@ -66,6 +66,26 @@ Float64List areaTriangles(CadScene scene, CadSceneItem item) {
     out.addAll(p);
   }
 
+  /// What is inside between a side and its [_Side.mate], for as many rows as
+  /// they were next to each other.
+  void fill(_Side a) {
+    final b = a.mate;
+    if (b == null) return;
+    a.mate = null;
+    final y0 = a.since, y1 = a.until;
+    final a0 = a.at(y0), a1 = a.at(y1), b0 = b.at(y0), b1 = b.at(y1);
+    if (b0 > a0) {
+      corner(a0, y0);
+      corner(b0, y0);
+      corner(b1, y1);
+    }
+    if (b1 > a1) {
+      corner(a0, y0);
+      corner(b1, y1);
+      corner(a1, y1);
+    }
+  }
+
   /// What is inside from the row [y0] to [y1], that all of [here] cross.
   void band(double y0, double y1, List<_Side> here, int splits) {
     for (final s in here) {
@@ -95,16 +115,13 @@ Float64List areaTriangles(CadScene scene, CadSceneItem item) {
     }
     for (var i = 0; i + 1 < here.length; i += 2) {
       final a = here[i], b = here[i + 1];
-      if (b.x0 > a.x0) {
-        corner(a.x0, y0);
-        corner(b.x0, y0);
-        corner(b.x1, y1);
+      if (a.mate != b || a.until != y0) {
+        fill(a);
+        a
+          ..mate = b
+          ..since = y0;
       }
-      if (b.x1 > a.x1) {
-        corner(a.x0, y0);
-        corner(b.x1, y1);
-        corner(a.x1, y1);
-      }
+      a.until = y1;
     }
   }
 
@@ -119,6 +136,7 @@ Float64List areaTriangles(CadScene scene, CadSceneItem item) {
     }
     band(y0, y1, here, 16);
   }
+  sides.forEach(fill);
   return Float64List.fromList(out);
 }
 
@@ -128,6 +146,10 @@ class _Side {
 
   final double x, top, end, bottom;
   double x0 = 0, x1 = 0;
+
+  /// The next one, and from which row to which.
+  _Side? mate;
+  double since = 0, until = 0;
 
   double at(double y) => y == bottom
       ? end

@@ -846,5 +846,11 @@
   "notePullFlat": "Yalnızca katıların düz yüzleri çekilebilir.",
   "notePullSheet": "Sac parçaların yüzleri çekilemez. Bunun yerine kenar uzunluklarını değiştirin.",
   "notePullLinked": "Bu parça başka bir dosyaya ait. Orada değiştirin.",
-  "notePullNone": "Bu noktada katı yok."
+  "notePullNone": "Bu noktada katı yok.",
+  "commandCutView": "Keserek göster",
+  "helpCutView": "İçini görmek için 3D görünümü bir düzlemle keser",
+  "promptCutFace": "Boyunca kesmek için bir yüze, ortasından kesmek için bir deliğin içine tıklayın",
+  "promptCutAt": "Kesilecek yeri tıklayın veya yazın",
+  "noteCutNothing": "3D’de kesilecek bir şey yok.",
+  "keywordFlip": "Ters çevir"
 }

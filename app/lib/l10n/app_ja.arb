@@ -760,5 +760,6 @@
   "threadNone": "なし",
   "devTools": "開発者ツール",
   "solidPulled": "引き出した面",
-  "solidPushed": "押し込んだ面"
+  "solidPushed": "押し込んだ面",
+  "cutViewOff": "断面表示を終了"
 }

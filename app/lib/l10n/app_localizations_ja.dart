@@ -2639,4 +2639,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidPushed => '押し込んだ面';
+
+  @override
+  String get cutViewOff => '断面表示を終了';
 }

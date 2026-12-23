@@ -760,5 +760,6 @@
   "threadNone": "Tidak ada",
   "devTools": "Alat pengembang",
   "solidPulled": "Muka ditarik",
-  "solidPushed": "Muka didorong"
+  "solidPushed": "Muka didorong",
+  "cutViewOff": "Berhenti memotong"
 }

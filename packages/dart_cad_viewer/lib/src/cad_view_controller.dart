@@ -2559,7 +2559,9 @@ class CadViewController extends ChangeNotifier {
       return;
     }
     final p = _pointerAt(screen);
-    pointer.value = _dwell(p) ? _pointerAt(screen) : p;
+    final now = _dwell(p) ? _pointerAt(screen) : p;
+    if (_tool == CadTool.select) _command?.moved(now);
+    pointer.value = now;
   }
 
   // --- object snap tracking ---
@@ -2809,7 +2811,9 @@ class CadViewController extends ChangeNotifier {
     if (_wantsPoint) {
       final seen = lens == null ? null : _snapInSpace(lens, screen);
       final world = seen?.world ?? toWorld(screen);
-      final (snap, mode) = seen == null
+      final (snap, mode) = !(_command?.snaps ?? true)
+          ? (null, null)
+          : seen == null
           ? _snapAt(world)
           : (seen.snap, seen.mode);
       if (_command?.hold case final hold?) {
@@ -5271,7 +5275,10 @@ class CadViewController extends ChangeNotifier {
     _pointGiven();
     _height = 0;
     if (_command == null) return;
-    if (!_command!.done) _log(strings.historyCancel);
+    if (!_command!.done) {
+      _log(strings.historyCancel);
+      _command!.cancelled();
+    }
     _command = null;
   }
 

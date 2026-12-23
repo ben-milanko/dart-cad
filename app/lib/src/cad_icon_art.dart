@@ -1093,6 +1093,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..cube(12, 21, 9, 7, top: IconInk.top)
         ..arrow(26, 15, 26, 3, _orange)
         ..arrow(26, 17, 26, 29, _orange);
+    case CadGlyph.cutView:
+      // A box with the front of it cut away, and what is inside.
+      p
+        ..shape([3, 13, 20, 13, 20, 29, 3, 29], _orange)
+        ..shape([7, 17, 16, 17, 16, 25, 7, 25])
+        ..line([3, 13, 12, 4, 29, 4, 20, 13])
+        ..line([29, 4, 29, 20, 20, 29]);
     case CadGlyph.union:
       p.path(
         (q) => _two(q, (a, b) => .combine(.union, a, b)),

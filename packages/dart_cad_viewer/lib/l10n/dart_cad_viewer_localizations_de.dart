@@ -2995,4 +2995,24 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get notePullNone => 'An diesem Punkt ist kein Körper.';
+
+  @override
+  String get commandCutView => 'Aufschneiden';
+
+  @override
+  String get helpCutView =>
+      'Die 3D-Ansicht mit einer Ebene aufschneiden, um hineinzusehen';
+
+  @override
+  String get promptCutFace =>
+      'Auf eine Fläche klicken, um entlang ihr zu schneiden, oder in eine Bohrung, um durch ihre Mitte zu schneiden';
+
+  @override
+  String get promptCutAt => 'Schnittstelle anklicken oder eingeben';
+
+  @override
+  String get noteCutNothing => 'In 3D gibt es nichts zum Aufschneiden.';
+
+  @override
+  String get keywordFlip => 'Umkehren';
 }

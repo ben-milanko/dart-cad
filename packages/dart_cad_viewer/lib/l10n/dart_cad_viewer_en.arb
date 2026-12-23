@@ -3892,5 +3892,29 @@
   "notePullNone": "There is no solid at that point.",
   "@notePullNone": {
     "description": "Note (PRESSPULL) when no solid is at the point that was typed."
+  },
+  "commandCutView": "Cut open",
+  "@commandCutView": {
+    "description": "Name of the 3DCLIP command, which cuts the 3D view open with a plane to look inside. Also the title of a small bar."
+  },
+  "helpCutView": "Cut the 3D view open with a plane, to look inside",
+  "@helpCutView": {
+    "description": "Command list: what 3DCLIP does."
+  },
+  "promptCutFace": "Click a face to cut along, or the inside of a hole to cut through its middle",
+  "@promptCutFace": {
+    "description": "Command prompt (3DCLIP)."
+  },
+  "promptCutAt": "Click or type where to cut",
+  "@promptCutAt": {
+    "description": "Command prompt (3DCLIP): where the plane goes, by a click or a number."
+  },
+  "noteCutNothing": "There is nothing in 3D to cut open.",
+  "@noteCutNothing": {
+    "description": "Note (3DCLIP) when there is nothing in the 3D view."
+  },
+  "keywordFlip": "Flip",
+  "@keywordFlip": {
+    "description": "Option: take away the other side instead. Also a button."
   }
 }
