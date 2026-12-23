@@ -1524,4 +1524,162 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Prospettiva';
+
+  @override
+  String get assembly => 'Assieme';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Parte $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Questo disegno non contiene parti 3D.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parti',
+      many: '$count parti',
+      one: '1 parte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Seleziona';
+
+  @override
+  String get assemblyDrag => 'Trascina';
+
+  @override
+  String get assemblyFit => 'Accoppia';
+
+  @override
+  String get assemblySelectHint =>
+      'Fai clic sulle parti per selezionarle. Tieni premuto Maiusc per aggiungerne altre.';
+
+  @override
+  String get assemblyDragHint =>
+      'Trascina una parte per farla scorrere lungo la faccia da cui la prendi.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Fai clic su una faccia, un foro o uno spigolo della parte da spostare.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Fai clic sul punto di un’altra parte in cui deve andare. Verrà spostata $part.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'Non è possibile insieme agli accoppiamenti precedenti.';
+
+  @override
+  String get assemblyDistance => 'Distanza tra i due';
+
+  @override
+  String get assemblyFlip => 'Capovolgi';
+
+  @override
+  String get assemblyNoneSelected => 'Nessuna parte selezionata';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parti selezionate',
+      many: '$count parti selezionate',
+      one: '1 parte selezionata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Sposta';
+
+  @override
+  String get assemblyAngle => 'Angolo';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Ruota attorno a $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Ruota';
+
+  @override
+  String get assemblyCopies => 'Copie in fila';
+
+  @override
+  String get assemblyCount => 'Numero di copie';
+
+  @override
+  String get assemblySpacing => 'Spaziatura';
+
+  @override
+  String get assemblyCopy => 'Copia';
+
+  @override
+  String get assemblyCheck => 'Controllo';
+
+  @override
+  String get assemblyClashes => 'Cerca interferenze';
+
+  @override
+  String get assemblyNoClash => 'Nessuna parte si sovrappone.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count coppie di parti si sovrappongono',
+      many: '$count coppie di parti si sovrappongono',
+      one: '1 coppia di parti si sovrappone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count parti hanno lacune nella superficie, quindi per esse il controllo non è certo.',
+      many:
+          '$count parti hanno lacune nella superficie, quindi per esse il controllo non è certo.',
+      one: '1 parte ha lacune nella superficie, quindi per essa il controllo non è certo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Profondità di almeno $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'Distinta parti';
+
+  @override
+  String get assemblyItem => 'N.';
+
+  @override
+  String get assemblyName => 'Nome';
+
+  @override
+  String get assemblyQuantity => 'Quantità';
+
+  @override
+  String get assemblySize => 'Dimensioni d’ingombro';
+
+  @override
+  String get assemblyCopyList => 'Copia come testo';
 }
