@@ -2062,4 +2062,51 @@ class AppLocalizationsDe extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: $files';
   }
+
+  @override
+  String get paperTitle => 'Zeichnung nachzeichnen';
+
+  @override
+  String get paperStepTake =>
+      'Öffnen Sie einen Scan oder ein Foto von oben, auf dem alle vier Ecken des Papiers zu sehen sind.';
+
+  @override
+  String get paperStepSize =>
+      'Wählen Sie die Papiergröße oder geben Sie die wahre Länge einer Linie ein.';
+
+  @override
+  String get paperOther => 'Andere';
+
+  @override
+  String get paperCorners => 'Ecken verschieben';
+
+  @override
+  String get paperUseCorners => 'Diese Ecken verwenden';
+
+  @override
+  String get paperCornersHelp =>
+      'Ziehen Sie jeden Griff in die Nähe einer Papierecke. Er springt dann an den Papierrand.';
+
+  @override
+  String get paperSmooth => 'Wacklige Linien glätten';
+
+  @override
+  String get paperLetters => 'Buchstaben behalten';
+
+  @override
+  String get paperLength => 'Länge';
+
+  @override
+  String get paperDiameter => 'Durchmesser';
+
+  @override
+  String get paperRadius => 'Radius';
+
+  @override
+  String get paperSizeHelp =>
+      'Klicken Sie auf eine Linie und geben Sie ihre wahre Länge ein, um den Maßstab festzulegen.';
+
+  @override
+  String get paperNoLines =>
+      'Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit.';
 }

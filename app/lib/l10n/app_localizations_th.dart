@@ -2015,4 +2015,50 @@ class AppLocalizationsTh extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'เก็บสแกนนี้ไว้ในโฟลเดอร์เดียวกับแบบ: $files';
   }
+
+  @override
+  String get paperTitle => 'ลอกแบบจากกระดาษ';
+
+  @override
+  String get paperStepTake =>
+      'เปิดภาพสแกน หรือภาพถ่ายจากด้านบนที่เห็นมุมกระดาษครบทั้งสี่มุม';
+
+  @override
+  String get paperStepSize =>
+      'เลือกขนาดกระดาษ หรือป้อนความยาวจริงของเส้นหนึ่งเส้น';
+
+  @override
+  String get paperOther => 'อื่นๆ';
+
+  @override
+  String get paperCorners => 'ย้ายมุม';
+
+  @override
+  String get paperUseCorners => 'ใช้มุมเหล่านี้';
+
+  @override
+  String get paperCornersHelp =>
+      'ลากจุดจับแต่ละจุดไปใกล้มุมกระดาษ แล้วจุดจับจะเข้าไปชิดขอบกระดาษ';
+
+  @override
+  String get paperSmooth => 'ทำเส้นที่สั่นให้เรียบ';
+
+  @override
+  String get paperLetters => 'เก็บตัวอักษร';
+
+  @override
+  String get paperLength => 'ความยาว';
+
+  @override
+  String get paperDiameter => 'เส้นผ่านศูนย์กลาง';
+
+  @override
+  String get paperRadius => 'รัศมี';
+
+  @override
+  String get paperSizeHelp =>
+      'คลิกเส้นหนึ่งแล้วป้อนความยาวจริงเพื่อกำหนดมาตราส่วน';
+
+  @override
+  String get paperNoLines => 'ไม่พบเส้น ลองปรับความเข้มของขอบ';
 }

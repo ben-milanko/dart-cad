@@ -559,5 +559,19 @@
   "scanCompressed": "Komprimierte LAZ-Scans können nicht geöffnet werden. Exportieren Sie den Scan als LAS.",
   "scanEmpty": "Die Datei enthält keine Punkte.",
   "scanUnreadable": "Die Datei ist beschädigt oder keine Art von Scan, die DartCAD kennt.",
-  "scanKeepBeside": "Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: {files}"
+  "scanKeepBeside": "Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: {files}",
+  "paperTitle": "Zeichnung nachzeichnen",
+  "paperStepTake": "Öffnen Sie einen Scan oder ein Foto von oben, auf dem alle vier Ecken des Papiers zu sehen sind.",
+  "paperStepSize": "Wählen Sie die Papiergröße oder geben Sie die wahre Länge einer Linie ein.",
+  "paperOther": "Andere",
+  "paperCorners": "Ecken verschieben",
+  "paperUseCorners": "Diese Ecken verwenden",
+  "paperCornersHelp": "Ziehen Sie jeden Griff in die Nähe einer Papierecke. Er springt dann an den Papierrand.",
+  "paperSmooth": "Wacklige Linien glätten",
+  "paperLetters": "Buchstaben behalten",
+  "paperLength": "Länge",
+  "paperDiameter": "Durchmesser",
+  "paperRadius": "Radius",
+  "paperSizeHelp": "Klicken Sie auf eine Linie und geben Sie ihre wahre Länge ein, um den Maßstab festzulegen.",
+  "paperNoLines": "Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit."
 }

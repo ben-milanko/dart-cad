@@ -559,5 +559,19 @@
   "scanCompressed": "Não é possível abrir digitalizações LAZ compactadas. Exporte como LAS.",
   "scanEmpty": "Não há pontos no arquivo.",
   "scanUnreadable": "Está danificado ou não é um tipo de digitalização que o DartCAD conhece.",
-  "scanKeepBeside": "Mantenha esta digitalização na mesma pasta do desenho: {files}"
+  "scanKeepBeside": "Mantenha esta digitalização na mesma pasta do desenho: {files}",
+  "paperTitle": "Traçar um desenho",
+  "paperStepTake": "Abra uma digitalização, ou uma foto tirada de cima com os quatro cantos do papel.",
+  "paperStepSize": "Escolha o tamanho do papel ou digite o comprimento real de uma linha.",
+  "paperOther": "Outro",
+  "paperCorners": "Mover cantos",
+  "paperUseCorners": "Usar estes cantos",
+  "paperCornersHelp": "Arraste cada alça para perto de um canto do papel. Depois ela se ajusta à borda.",
+  "paperSmooth": "Suavizar linhas trêmulas",
+  "paperLetters": "Manter letras",
+  "paperLength": "Comprimento",
+  "paperDiameter": "Diâmetro",
+  "paperRadius": "Raio",
+  "paperSizeHelp": "Clique em uma linha e digite o comprimento real para definir a escala.",
+  "paperNoLines": "Nenhuma linha foi encontrada. Tente mudar a escuridão da borda."
 }

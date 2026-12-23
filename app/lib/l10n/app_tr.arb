@@ -559,5 +559,19 @@
   "scanCompressed": "Sıkıştırılmış LAZ taramaları açılamaz. LAS olarak dışa aktarın.",
   "scanEmpty": "İçinde nokta yok.",
   "scanUnreadable": "Dosya hasarlı veya DartCAD’in bildiği bir tarama türü değil.",
-  "scanKeepBeside": "Bu taramayı çizimle aynı klasörde tutun: {files}"
+  "scanKeepBeside": "Bu taramayı çizimle aynı klasörde tutun: {files}",
+  "paperTitle": "Çizimden aktar",
+  "paperStepTake": "Bir tarama veya kâğıdın dört köşesi görünecek şekilde yukarıdan çekilmiş bir fotoğraf açın.",
+  "paperStepSize": "Kâğıt boyutunu seçin veya bir çizginin gerçek uzunluğunu girin.",
+  "paperOther": "Diğer",
+  "paperCorners": "Köşeleri taşı",
+  "paperUseCorners": "Bu köşeleri kullan",
+  "paperCornersHelp": "Her tutamağı kâğıdın bir köşesinin yakınına sürükleyin. Sonra kâğıdın kenarına oturur.",
+  "paperSmooth": "Titrek çizgileri düzelt",
+  "paperLetters": "Harfleri koru",
+  "paperLength": "Uzunluk",
+  "paperDiameter": "Çap",
+  "paperRadius": "Yarıçap",
+  "paperSizeHelp": "Ölçeği belirlemek için bir çizgiye tıklayıp gerçek uzunluğunu girin.",
+  "paperNoLines": "Çizgi bulunamadı. Kenar koyuluğunu değiştirin."
 }

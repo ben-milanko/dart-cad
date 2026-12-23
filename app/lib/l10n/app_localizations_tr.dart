@@ -2047,4 +2047,50 @@ class AppLocalizationsTr extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Bu taramayı çizimle aynı klasörde tutun: $files';
   }
+
+  @override
+  String get paperTitle => 'Çizimden aktar';
+
+  @override
+  String get paperStepTake =>
+      'Bir tarama veya kâğıdın dört köşesi görünecek şekilde yukarıdan çekilmiş bir fotoğraf açın.';
+
+  @override
+  String get paperStepSize =>
+      'Kâğıt boyutunu seçin veya bir çizginin gerçek uzunluğunu girin.';
+
+  @override
+  String get paperOther => 'Diğer';
+
+  @override
+  String get paperCorners => 'Köşeleri taşı';
+
+  @override
+  String get paperUseCorners => 'Bu köşeleri kullan';
+
+  @override
+  String get paperCornersHelp =>
+      'Her tutamağı kâğıdın bir köşesinin yakınına sürükleyin. Sonra kâğıdın kenarına oturur.';
+
+  @override
+  String get paperSmooth => 'Titrek çizgileri düzelt';
+
+  @override
+  String get paperLetters => 'Harfleri koru';
+
+  @override
+  String get paperLength => 'Uzunluk';
+
+  @override
+  String get paperDiameter => 'Çap';
+
+  @override
+  String get paperRadius => 'Yarıçap';
+
+  @override
+  String get paperSizeHelp =>
+      'Ölçeği belirlemek için bir çizgiye tıklayıp gerçek uzunluğunu girin.';
+
+  @override
+  String get paperNoLines => 'Çizgi bulunamadı. Kenar koyuluğunu değiştirin.';
 }

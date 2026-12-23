@@ -559,5 +559,19 @@
   "scanCompressed": "Compressed LAZ scans can’t be opened. Export it as LAS.",
   "scanEmpty": "There are no points in it.",
   "scanUnreadable": "It is damaged, or not a kind of scan DartCAD knows.",
-  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}"
+  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}",
+  "paperTitle": "Trace a drawing",
+  "paperStepTake": "Open a scan, or a photo taken from above with all four corners of the paper in it.",
+  "paperStepSize": "Choose the paper size, or enter the true length of one line.",
+  "paperOther": "Other",
+  "paperCorners": "Move corners",
+  "paperUseCorners": "Use these corners",
+  "paperCornersHelp": "Drag each handle near a corner of the paper. It then moves to the paper's edge.",
+  "paperSmooth": "Smooth wobbly lines",
+  "paperLetters": "Keep letters",
+  "paperLength": "Length",
+  "paperDiameter": "Diameter",
+  "paperRadius": "Radius",
+  "paperSizeHelp": "Click a line and enter its true length to set the scale.",
+  "paperNoLines": "No lines were found. Try the edge darkness."
 }
