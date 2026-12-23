@@ -1633,6 +1633,13 @@ class _V8Writer {
     return -1;
   }
 
+  /// Whether [style] was made here. The file can only keep fonts it has.
+  bool _isOwnStyle(String style) =>
+      style != 'Standard' &&
+      drawing.textStyles.containsKey(style) &&
+      !reader._textStyles.containsKey(style) &&
+      !reader._referenceTextStyles.containsKey(style);
+
   /// Whether [style] is the bold one of a font.
   bool _isBold(String style) => reader._boldStyles.containsValue(style);
 
@@ -1702,6 +1709,7 @@ class _V8Writer {
         ? Uint8List.sublistView(e.b, 0xAA, 0xAA + e.u16(0x6E))
         : _string(plain);
     final font = _font(t.style);
+    if (font < 0 && _isOwnStyle(t.style)) _count(simplified, 'STYLE');
     final body = Uint8List(0xAA + string.length)
       ..setRange(0, 0xA8, n.bytes)
       ..setRange(0xAA, 0xAA + string.length, string);
@@ -2286,6 +2294,7 @@ class _V8Writer {
     final (at, width) = _textPlace(t, plain);
     final size = s.scale / DgnV8Reader._textUnit;
     final font = _font(t.style);
+    if (font < 0 && _isOwnStyle(t.style)) _count(simplified, 'STYLE');
     final z = s.is3d;
     final settings = _Bytes(Uint8List(40));
     settings

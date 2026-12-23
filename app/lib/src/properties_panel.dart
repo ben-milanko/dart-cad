@@ -12,16 +12,25 @@ import '../l10n/app_localizations.dart';
 import 'dim_style_dialog.dart';
 import 'filter_dropdown.dart';
 import 'property_grid.dart';
+import 'system_fonts.dart';
 import 'text_prompt.dart';
+import 'text_style_dialog.dart';
 import 'viewport_panel.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
 /// (layer, colour, linetype, lineweight) and the geometry of a single
 /// object, all editable. With nothing selected it sets the current layer.
 class PropertiesPanel extends StatelessWidget {
-  const PropertiesPanel({super.key, required this.controller});
+  const PropertiesPanel({
+    super.key,
+    required this.controller,
+    required this.fonts,
+  });
 
   final CadViewController controller;
+
+  /// What text can be put in.
+  final SystemFonts fonts;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +55,10 @@ class PropertiesPanel extends StatelessWidget {
                 onChanged: (l) => c.currentLayer = l,
               ),
             ),
-            if (c.editable) PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
+            if (c.editable) ...[
+              PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
+              ...textStyleRows(context, c, fonts),
+            ],
             if (c.editable)
               Padding(
                 padding: EdgeInsets.all(sizes.padding),
@@ -99,6 +111,8 @@ class PropertiesPanel extends StatelessWidget {
                   l.dimStyle,
                   DimStyleRow(controller: c, dimensions: sel.cast()),
                 ),
+              if (sel.every((e) => e is CadText || e is CadMText))
+                ...textStyleRows(context, c, fonts, texts: sel),
             ]),
             if (sel.length == 1) ..._geometry(c, sel.single, l),
           ]);
@@ -455,7 +469,6 @@ class PropertiesPanel extends StatelessWidget {
             (v) => copyText(e, rotation: v * math.pi / 180),
           ),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
-          ro(l.propStyle, e.style),
         ]);
       case CadMText():
         out.addAll([
@@ -464,24 +477,11 @@ class PropertiesPanel extends StatelessWidget {
             PropertyTextField(
               value: e.text,
               multiline: true,
-              onSubmit: (v) => c.replaceEntity(
-                e,
-                CadMText(
-                  e.props,
-                  text: v,
-                  position: e.position,
-                  height: e.height,
-                  xAxis: e.xAxis,
-                  width: e.width,
-                  attachment: e.attachment,
-                  style: e.style,
-                  normal: e.normal,
-                ),
-                label: l.editText,
-              ),
+              onSubmit: (v) =>
+                  c.replaceEntity(e, copyMText(e, text: v), label: l.editText),
             ),
           ),
-          ro(l.propHeight, c.formatMeasurement(e.height)),
+          num(l.propHeight, e.height, (v) => copyMText(e, height: v.abs())),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
         ]);
       case CadInsert(:final position, :final scale):
@@ -1081,17 +1081,7 @@ Future<void> editTextDialog(
     e,
     e is CadText
         ? copyText(e, text: result)
-        : CadMText(
-            e.props,
-            text: result,
-            position: (e as CadMText).position,
-            height: e.height,
-            xAxis: e.xAxis,
-            width: e.width,
-            attachment: e.attachment,
-            style: e.style,
-            normal: e.normal,
-          ),
+        : copyMText(e as CadMText, text: result),
     label: label,
   );
 }

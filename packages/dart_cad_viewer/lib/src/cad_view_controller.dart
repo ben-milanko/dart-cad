@@ -1622,6 +1622,12 @@ class CadViewController extends ChangeNotifier {
     return count;
   }
 
+  /// Draws the same again, when what it is drawn with has changed.
+  void redraw() {
+    _contentVersion++;
+    notifyListeners();
+  }
+
   /// Draws everything afresh from the drawing (AutoCAD's REGEN).
   void regenerate() {
     _rebuildList();
@@ -4036,6 +4042,89 @@ class CadViewController extends ChangeNotifier {
   set textHeight(double v) => _onSheet ? _sheetTextHeight = v : _textHeight = v;
   double? _textHeight, _sheetTextHeight;
 
+  String? _textStyle;
+
+  /// The style new text gets: the one chosen, else Standard, which a drawing
+  /// need not define.
+  CadTextStyle get textStyle =>
+      textStyleNamed(drawing, _textStyle ?? '') ??
+      textStyleNamed(drawing, 'Standard') ??
+      const CadTextStyle('Standard');
+
+  /// Makes the style called [name] the one new text gets.
+  void useTextStyle(String name) {
+    _textStyle = name;
+    notifyListeners();
+  }
+
+  /// Defines or changes text styles, with every text in them.
+  void setTextStyles(Iterable<CadTextStyle> styles, {String? label}) =>
+      session.setTextStyles(styles, label: label ?? strings.undoEdit);
+
+  /// Puts [texts] in [font], or with none the text drawn from now on. As a
+  /// text only names a style, this looks for one in that font that is the
+  /// same otherwise, and adds it where there is none.
+  void setTextFont(
+    CadFontChoice font, {
+    List<CadEntity> texts = const [],
+    String? label,
+  }) {
+    final styles = <String, CadTextStyle>{};
+    final added = <CadTextStyle>[];
+    CadTextStyle inFont(CadTextStyle like) {
+      final style = textStyleInFont(drawing, font, like: like);
+      return added.where((s) => s.name == style.name).firstOrNull ?? style;
+    }
+
+    final undefined = const CadTextStyle('Standard');
+    if (texts.isEmpty) {
+      final style = inFont(textStyle);
+      if (textStyleNamed(drawing, style.name) == null) {
+        setTextStyles([style], label: label);
+      }
+      return useTextStyle(style.name);
+    }
+    final changes = <CadEntity, CadEntity>{};
+    for (final e in texts) {
+      final name = switch (e) {
+        CadText(:final style) || CadMText(:final style) => style,
+        _ => null,
+      };
+      if (name == null) continue;
+      final style = styles[name.toUpperCase()] ??= () {
+        final old = textStyleNamed(drawing, name) ?? undefined;
+        var style = inFont(old);
+        // Two styles that differ can't both become the first new one.
+        if (textStyleNamed(drawing, style.name) == null) {
+          final taken = added.where((s) => s.name == style.name);
+          if (taken.any(
+            (s) =>
+                s.height != old.height ||
+                s.widthFactor != old.widthFactor ||
+                s.oblique != old.oblique,
+          )) {
+            style = font
+                .applyTo(old)
+                .copyWith(name: '${style.name} (${old.name})', fromXref: false);
+          }
+          if (!added.any((s) => s.name == style.name)) added.add(style);
+        }
+        return style;
+      }();
+      // A text can be wider or more slanted than its style.
+      changes[e] = switch (e) {
+        CadText() => copyText(e, style: style.name),
+        CadMText() => withTextStyle(e, style, plain: true),
+        _ => e,
+      };
+    }
+    replaceEntities(
+      changes,
+      label: label,
+      define: CadDefinitions(textStyles: added),
+    );
+  }
+
   /// The style new dimensions get: the one chosen, or that of the last
   /// dimension in the space. Null when there is neither, and they are sized
   /// to suit [textHeight].
@@ -4846,7 +4935,11 @@ class CadViewController extends ChangeNotifier {
     replaceEntities({old: next}, label: label);
   }
 
-  void replaceEntities(Map<CadEntity, CadEntity> changes, {String? label}) {
+  void replaceEntities(
+    Map<CadEntity, CadEntity> changes, {
+    String? label,
+    CadDefinitions define = const CadDefinitions(),
+  }) {
     if (changes.isEmpty) return;
     final swap = Map<CadEntity, CadEntity>.identity()
       ..addAll(changes)
@@ -4870,6 +4963,7 @@ class CadViewController extends ChangeNotifier {
       entities,
       replace: swap,
       blocks: [?fits?.assembly.block(drawing)],
+      define: define,
       label: label ?? strings.undoEdit,
     );
     _noteFits(fits, chosen);

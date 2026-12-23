@@ -4,6 +4,8 @@ import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/properties_panel.dart';
+import 'package:dartcad/src/shx_fonts.dart';
+import 'package:dartcad/src/system_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +95,13 @@ Future<CadViewController> _pump(
       home: Scaffold(
         body: Row(
           children: [
-            SizedBox(width: 440, child: PropertiesPanel(controller: c)),
+            SizedBox(
+              width: 440,
+              child: PropertiesPanel(
+                controller: c,
+                fonts: SystemFonts(ShxFonts(), folders: const []),
+              ),
+            ),
             const Expanded(child: TextField(key: Key('elsewhere'))),
           ],
         ),
@@ -282,7 +290,8 @@ void main() {
     final c = await _pump(t);
     c.select([_first<CadText>(c)]);
     await t.pump();
-    expect(find.text('Style'), findsOneWidget);
+    expect(find.text('Text style'), findsOneWidget);
+    expect(find.text('Font'), findsOneWidget);
     await _submit(t, 'Contents', 'New');
     expect(_first<CadText>(c).text, 'New');
     // Unchanged submit does nothing; blur with a change commits.

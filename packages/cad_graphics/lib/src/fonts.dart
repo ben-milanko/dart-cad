@@ -120,9 +120,22 @@ const _strokedNames = {
 final _separators = RegExp(r'[\\/]');
 final _extension = RegExp(r'\.(shx|ttf|ttc|otf)$');
 
+final _face = RegExp(r'^([^|]*[^|\s][^|]*)\|b([01])\|i([01])$');
+
 /// Maps a text style's font file (`arialbd.ttf`, `romans.shx`) or an MTEXT
 /// font name (`Arial`) to a family.
 CadFont resolveCadFont(String name) {
+  // A family with its face, as in MTEXT.
+  if (_face.firstMatch(name) case final m?) {
+    final family = m[1]!.trim(), key = family.toLowerCase();
+    return CadFont(
+      family,
+      fallback: _fallbacks[key] ?? const [],
+      bold: m[2] == '1',
+      italic: m[3] == '1',
+      condensed: key == 'arial narrow',
+    );
+  }
   // MTEXT may name a big font too, after a comma.
   var base = name.split(',').first.split(_separators).last.trim();
   // A leading @ is the font turned for vertical writing.

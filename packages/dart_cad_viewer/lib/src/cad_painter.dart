@@ -486,12 +486,19 @@ class CadPictureRecorder {
   /// Number of cached text layouts (for tests).
   static int get cachedLayouts => _layouts.length;
 
+  /// Changes when what was recorded may have been in other fonts than there
+  /// are now.
+  static int get fontsVersion => _fontsVersion;
+  static int _fontsVersion = 0;
+
   /// Drops every cached text layout.
   static void clearLayoutCache() {
     for (final l in _layouts.values) {
       l.dispose();
     }
     _layouts.clear();
+    CadTextLayout.forgetFonts();
+    _fontsVersion++;
   }
 
   CadTextLayout _layout(CadTextRun t, double k) {
