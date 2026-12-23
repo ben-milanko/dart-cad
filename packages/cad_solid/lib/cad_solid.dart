@@ -19,6 +19,7 @@ export 'src/fold_profile.dart';
 export 'src/follow_edges.dart';
 export 'src/formula.dart';
 export 'src/foreign_solid.dart';
+export 'src/foreign_view.dart';
 export 'src/frame.dart';
 export 'src/lasercut.dart';
 export 'src/mate.dart';

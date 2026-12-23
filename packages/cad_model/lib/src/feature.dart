@@ -1,4 +1,5 @@
 import 'entities.dart';
+import 'geometry.dart';
 
 /// What a [CadFeature] does to the solid.
 enum CadFeatureKind {
@@ -64,4 +65,32 @@ class CadFeature {
 
   @override
   String toString() => '$name $sizes';
+}
+
+/// How a 2D view of solids that another program drew looks at them, as far as
+/// its file tells.
+class CadSolidView {
+  const CadSolidView({
+    required this.origin,
+    required this.x,
+    required this.y,
+    required this.solids,
+    this.isSection = false,
+    this.isWhole = true,
+  });
+
+  /// The point of the model that is at the base point of the block, and the
+  /// directions there of the X and Y of the block. For a section it is on the
+  /// plane that cuts.
+  final CadVec3 origin, x, y;
+
+  /// The names of the blocks of the solids it is of.
+  final List<String> solids;
+
+  /// Whether it shows what is behind a plane that cuts the solids.
+  final bool isSection;
+
+  /// False when it names more solids than [solids], which the drawing hides or
+  /// doesn't have.
+  final bool isWhole;
 }

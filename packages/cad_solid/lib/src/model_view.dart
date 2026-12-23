@@ -7,6 +7,7 @@ import 'block_mesh.dart';
 import 'center_lines.dart';
 import 'drawing_view.dart';
 import 'frame.dart';
+import 'part_edges.dart';
 import 'part_source.dart';
 import 'projection.dart';
 import 'solid_outline.dart';
@@ -88,7 +89,12 @@ List<ModelPiece> _ownPieces(CadBlock block) {
         _designPieces(source) ?? _facePieces(block.entities);
   }
   return block.hasSurfaces
-      ? _kept[block] ??= [ModelPiece(meshOfBlock(block, (_) => null))]
+      ? _kept[block] ??= () {
+          final mesh = meshOfBlock(block, (_) => null);
+          return [
+            ModelPiece(mesh, edges: partEdges(mesh, drawn: block.entities)),
+          ];
+        }()
       : _facePieces(block.entities);
 }
 
@@ -179,6 +185,7 @@ class ModelView {
     this.scaleNote = '',
     this.breaks = const [],
     this.textHeight = 3.5,
+    this.plain = false,
   });
 
   /// The [PartSource.kind] of its block.
@@ -232,6 +239,11 @@ class ModelView {
   /// Of what is below it.
   final double textHeight;
 
+  /// Whether its lines look as its block does wherever that is, as those of a
+  /// view another program drew do, in place of being on layers for each kind.
+  /// Hidden lines still have dashes.
+  final bool plain;
+
   /// The layer of the lines that show where a section is cut, and of its name.
   static const cutLayer = 'SECTION';
 
@@ -261,6 +273,7 @@ class ModelView {
     scaleNote: scaleNote ?? this.scaleNote,
     breaks: breaks ?? this.breaks,
     textHeight: textHeight ?? this.textHeight,
+    plain: plain,
   );
 
   /// The one [text], the source of a block, holds, or null.
@@ -324,6 +337,7 @@ class ModelView {
         tangent: tangent,
         hatch: hatch,
         dashes: dashes,
+        plain: plain,
       ),
       if (centers)
         ...centerLines(
@@ -493,6 +507,7 @@ class ModelView {
     if (detail != null) ...{'detail': detail, 'scale': scaleNote},
     if (breaks.isNotEmpty) 'breaks': [for (final b in breaks) b.toJson()],
     if (label.isNotEmpty) ...{'label': label, 'text': textHeight},
+    if (plain) 'plain': true,
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -541,6 +556,7 @@ class ModelView {
           scaleNote: '${json['scale'] ?? ''}',
           breaks: [for (final b in breaks) ViewBreak.fromJson(b)],
           textHeight: text.toDouble(),
+          plain: json['plain'] == true,
         );
       }
     }

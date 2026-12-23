@@ -200,6 +200,7 @@ class CadBlock {
     this.standIns = const {},
     this.readSurfaces,
     this.readHistory,
+    this.readView,
     this.source,
     this.scan,
   }) : entities = entities ?? [];
@@ -227,6 +228,13 @@ class CadBlock {
   /// The steps that another program made this solid in, first to last, when
   /// its file tells. Read when first asked for.
   late final List<CadFeature> history = readHistory?.call() ?? const [];
+
+  /// Reads [view].
+  final CadSolidView? Function()? readView;
+
+  /// How this looks at solids of the drawing, when it is a 2D view of them
+  /// that another program drew and its file tells. Read when first asked for.
+  late final CadSolidView? view = readView?.call();
 
   /// Whether this stands for another drawing, the file at [xrefPath]. Its
   /// [entities] are that drawing's when a host loaded it, else empty; they
@@ -285,6 +293,7 @@ class CadBlock {
     standIns: standIns,
     readSurfaces: readSurfaces,
     readHistory: readHistory,
+    readView: readView,
     source: source ?? this.source,
     scan: scan,
   );

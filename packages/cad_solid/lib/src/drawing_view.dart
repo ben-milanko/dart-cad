@@ -123,17 +123,21 @@ class DrawingView {
 /// The lines of [v] on the [DrawingView.layers], with those that are [hidden]
 /// or [tangent] when they are to show, and its cut material hatched with lines
 /// [hatch] apart. The dashes of hidden lines are [dashes] times as long as
-/// those of the linetype.
+/// those of the linetype. [plain] ones aren't on the layers, but look as the
+/// block they are in does.
 List<CadEntity> drawnView(
   PartView v, {
   required bool hidden,
   required bool tangent,
   required double hatch,
   double dashes = 1,
+  bool plain = false,
 }) => [
   for (final (i, r) in v.regions.indexed)
     CadHatch(
-      const CadEntityProps(layer: DrawingView.hatchLayer),
+      plain
+          ? _plain.copyWith(lineweight: 20)
+          : const CadEntityProps(layer: DrawingView.hatchLayer),
       loops: [r.outer, ...r.holes],
       pattern: 'ANSI31',
       patternLines: [_hatching(hatch, v.owners.elementAtOrNull(i) ?? 0)],
@@ -145,14 +149,25 @@ List<CadEntity> drawnView(
   ])
     if (shown)
       for (final e in v.lines[kind] ?? const <CadEntity>[])
-        _withProps(
-          e,
-          CadEntityProps(
+        _withProps(e, switch (kind) {
+          _ when !plain => CadEntityProps(
             layer: layer,
             linetypeScale: kind == ViewLine.hidden ? dashes : 1,
           ),
-        ),
+          ViewLine.hidden => _plain.copyWith(
+            linetype: const CadLinetypeRef.named('HIDDEN'),
+            linetypeScale: dashes,
+          ),
+          _ => _plain,
+        }),
 ];
+
+const _plain = CadEntityProps(
+  color: CadColor.byBlock,
+  linetype: CadLinetypeRef.named('Continuous'),
+  lineweight: CadLineweight.byBlock,
+  opacity: CadOpacity.byBlock,
+);
 
 CadEntity _withProps(CadEntity e, CadEntityProps p) => switch (e) {
   CadLine() => CadLine(p, start: e.start, end: e.end),
