@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../packages/cad_solid/test/support/slanted_tray.dart';
 import 'support.dart';
 
 const _fileSelector = MethodChannel('plugins.flutter.io/file_selector');
@@ -1481,6 +1482,18 @@ void main() {
     await removeFlange();
     expect(c.drawing.block('*U1')!.source, isNotNull);
     expect(partsOf(c.drawing), hasLength(1));
+  });
+
+  testWidgets('says when it cut the walls of a solid square', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 2400));
+    c.session.redefine([CadBlock('*U1', readSurfaces: slantedTray)]);
+    const insert = CadInsert(_props, block: '*U1', position: CadVec3.zero);
+    c.addEntities([insert]);
+    c.select([insert]);
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.text('Flange 4'), findsOneWidget);
+    expect(find.textContaining('they are cut square'), findsOneWidget);
   });
 
   testWidgets('stretches a flange with a shape of its own', (t) async {

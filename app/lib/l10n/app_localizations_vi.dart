@@ -768,6 +768,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một lỗ quá gần đường uốn nên sẽ bị biến dạng.';
 
   @override
+  String get sheetSquared =>
+      'Các thành của chi tiết này gặp nhau bằng vết cắt xiên qua chiều dày tấm. Ở đây chúng được cắt vuông góc, rộng bằng mặt trong.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Không thể chế tạo: $reason';
   }

@@ -963,6 +963,11 @@ class _ViewerPageState extends State<ViewerPage> {
         final found = recognizePart(c.drawing, c.selection);
         if (found != null) _recognized = found;
         part = found?.part;
+        if (found != null && found.squared) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(_l.sheetSquared)));
+        }
       }
       if (part == null) return false;
       if (part.kind == PartSource.sheetMetalKind) {

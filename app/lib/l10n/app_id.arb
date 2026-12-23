@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Flensa bertumpuk pada pola bentangan.",
   "sheetProblemHoleOutside": "Lubang melewati tepi.",
   "sheetProblemHoleNearBend": "Lubang terlalu dekat dengan tekukan sehingga akan berubah bentuk.",
+  "sheetSquared": "Dinding komponen ini bertemu dengan potongan miring menembus tebal pelat. Di sini dipotong tegak lurus, selebar sisi dalamnya.",
   "sheetCantMake": "Tidak dapat dibuat: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Atas",

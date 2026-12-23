@@ -783,6 +783,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Otwór jest tak blisko gięcia, że się odkształci.';
 
   @override
+  String get sheetSquared =>
+      'Ściany tej części stykają się skośnym cięciem przez grubość blachy. Tutaj są cięte prosto, na szerokość ich wewnętrznej strony.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Nie można tego wykonać: $reason';
   }

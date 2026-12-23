@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Zagięcia nakładają się w rozwinięciu.",
   "sheetProblemHoleOutside": "Otwór wychodzi poza krawędź.",
   "sheetProblemHoleNearBend": "Otwór jest tak blisko gięcia, że się odkształci.",
+  "sheetSquared": "Ściany tej części stykają się skośnym cięciem przez grubość blachy. Tutaj są cięte prosto, na szerokość ich wewnętrznej strony.",
   "sheetCantMake": "Nie można tego wykonać: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Góra",

@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "法兰在展开图中重叠。",
   "sheetProblemHoleOutside": "有孔超出边缘。",
   "sheetProblemHoleNearBend": "有孔离折弯太近，会变形。",
+  "sheetSquared": "此零件的侧壁在转角处沿板厚斜切相接。这里改为垂直切断，宽度与内侧相同。",
   "sheetCantMake": "无法制作：{reason}",
   "sheetView3d": "三维",
   "sheetViewTop": "俯视",

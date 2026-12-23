@@ -775,6 +775,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'एक छेद मोड़ के इतना पास है कि विकृत हो जाएगा।';
 
   @override
+  String get sheetSquared =>
+      'इस पार्ट की दीवारें शीट की मोटाई में तिरछे कट से मिलती हैं। यहाँ वे सीधी काटी गई हैं, अपनी भीतरी तरफ़ जितनी चौड़ी।';
+
+  @override
   String sheetCantMake(String reason) {
     return 'यह नहीं बनाया जा सकता: $reason';
   }

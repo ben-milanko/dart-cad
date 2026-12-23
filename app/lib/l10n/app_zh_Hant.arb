@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "凸緣在展開圖中重疊。",
   "sheetProblemHoleOutside": "有孔超出邊緣。",
   "sheetProblemHoleNearBend": "有孔離折彎太近，會變形。",
+  "sheetSquared": "此零件的側壁在轉角處沿板厚斜切相接。這裡改為垂直切斷，寬度與內側相同。",
   "sheetCantMake": "無法製作：{reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "上視",

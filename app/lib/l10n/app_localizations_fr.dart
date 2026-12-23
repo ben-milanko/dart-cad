@@ -776,6 +776,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un trou est assez proche d\'un pli pour se déformer.';
 
   @override
+  String get sheetSquared =>
+      'Les parois de cette pièce se rejoignent par une coupe en biais dans l’épaisseur de la tôle. Ici, elles sont coupées d’équerre, à la largeur de leur côté intérieur.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Réalisation impossible : $reason';
   }

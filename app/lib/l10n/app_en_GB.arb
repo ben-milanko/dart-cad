@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Flanges overlap in the flat pattern.",
   "sheetProblemHoleOutside": "A hole reaches past the edge.",
   "sheetProblemHoleNearBend": "A hole is close enough to a bend to distort.",
+  "sheetSquared": "The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.",
   "sheetCantMake": "That can't be made: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Top",

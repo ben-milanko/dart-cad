@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "As abas se sobrepõem na planificação.",
   "sheetProblemHoleOutside": "Um furo ultrapassa a borda.",
   "sheetProblemHoleNearBend": "Um furo está tão perto de uma dobra que vai deformar.",
+  "sheetSquared": "As paredes desta peça encontram-se com um corte inclinado através da chapa. Aqui o corte é reto, com a largura do lado interior.",
   "sheetCantMake": "Não é possível fabricar: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Superior",
