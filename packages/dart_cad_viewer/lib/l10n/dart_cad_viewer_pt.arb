@@ -569,7 +569,7 @@
   "promptAxisObject": "Selecione uma linha como eixo",
   "promptRevolveAngle": "Especifique o ângulo de revolução <{angle}>",
   "promptSweepPath": "Selecione o caminho da varredura",
-  "notePathUnsupported": "Um caminho pode ser uma linha, um arco, um círculo ou uma polilinha 2D.",
+  "notePathUnsupported": "Um caminho pode ser uma linha, uma curva, uma hélice ou uma polilinha 2D. Polilinhas 3D e linhas inclinadas ainda não funcionam.",
   "promptLoftSection": "Selecione contornos fechados de baixo para cima (Enter ao terminar)",
   "promptLoftTip": "Especifique o ponto onde o sólido termina",
   "promptLoftHeight": "Especifique a altura do contorno {number} acima do anterior <{distance}>",
@@ -642,5 +642,17 @@
   "noteScanNothingCut": "Nenhuma linha encontrada ali. Tente outra altura ou outro lugar.",
   "noteScanCut": "{count, plural, =1{1 contorno desenhado} other{{count} contornos desenhados}} na camada Scan slice",
   "noteSheetMetalSize": "Peças de chapa não são dimensionadas: altere as medidas delas",
-  "noteDimAtAngle": "Esta vista está inclinada, então a medida é a da folha. Escolha os dois pontos em arestas do modelo para obter a medida real."
+  "noteDimAtAngle": "Esta vista está inclinada, então a medida é a da folha. Escolha os dois pontos em arestas do modelo para obter a medida real.",
+  "commandHelix": "Hélice",
+  "helpHelix": "Desenhar uma hélice para varrer uma mola ou uma rosca ao longo dela",
+  "promptHelixTopRadius": "Especifique o raio superior <{radius}>",
+  "promptHelixTopDiameter": "Especifique o diâmetro superior <{diameter}>",
+  "promptHelixHeight": "Especifique a altura da hélice <{height}>",
+  "promptHelixTurns": "Especifique o número de voltas <{turns}>",
+  "promptHelixPitch": "Especifique a altura de cada volta <{pitch}>",
+  "noteHelixTurns": "Uma hélice pode ter até 500 voltas.",
+  "keywordTurns": "Voltas",
+  "keywordPitch": "Passo",
+  "keywordLeftHand": "À esquerda",
+  "keywordRightHand": "À direita"
 }

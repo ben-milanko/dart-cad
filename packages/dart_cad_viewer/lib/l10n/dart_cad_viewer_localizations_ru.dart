@@ -1962,7 +1962,7 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Траекторией может быть отрезок, дуга, круг или 2D-полилиния.';
+      'Траекторией может быть отрезок, кривая, спираль или 2D-полилиния. 3D-полилинии и наклонные отрезки пока не поддерживаются.';
 
   @override
   String get promptLoftSection =>
@@ -2219,4 +2219,51 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Этот вид наклонный, поэтому указан размер на листе. Чтобы получить истинный размер, укажите обе точки на рёбрах модели.';
+
+  @override
+  String get commandHelix => 'Спираль';
+
+  @override
+  String get helpHelix =>
+      'Начертить винтовую линию, чтобы сдвинуть вдоль неё пружину или резьбу';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Укажите верхний радиус <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Укажите верхний диаметр <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Укажите высоту спирали <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Укажите число витков <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Укажите высоту каждого витка <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'У спирали может быть до 500 витков.';
+
+  @override
+  String get keywordTurns => 'Витки';
+
+  @override
+  String get keywordPitch => 'Шаг';
+
+  @override
+  String get keywordLeftHand => 'Левая';
+
+  @override
+  String get keywordRightHand => 'Правая';
 }

@@ -569,7 +569,7 @@
   "promptAxisObject": "選取一條線作為軸",
   "promptRevolveAngle": "指定繞軸迴轉的角度 <{angle}>",
   "promptSweepPath": "選取掃掠路徑",
-  "notePathUnsupported": "路徑可以是線、弧、圓或 2D 聚合線。",
+  "notePathUnsupported": "路徑可以是線、曲線、螺旋或 2D 聚合線。3D 聚合線和傾斜的線尚不支援。",
   "promptLoftSection": "由下往上選取封閉輪廓（完成後按 Enter）",
   "promptLoftTip": "指定實體收尾的點",
   "promptLoftHeight": "指定輪廓 {number} 高出前一個輪廓的距離 <{distance}>",
@@ -642,5 +642,17 @@
   "noteScanNothingCut": "那裡找不到線條。請嘗試其他高度或位置。",
   "noteScanCut": "已在圖層 Scan slice 上繪製 {count} 個輪廓",
   "noteSheetMetalSize": "鈑金零件不會縮放：請改為修改其尺寸",
-  "noteDimAtAngle": "此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。"
+  "noteDimAtAngle": "此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。",
+  "commandHelix": "螺旋",
+  "helpHelix": "繪製螺旋線,以便沿其掃掠彈簧或螺紋",
+  "promptHelixTopRadius": "指定頂部半徑 <{radius}>",
+  "promptHelixTopDiameter": "指定頂部直徑 <{diameter}>",
+  "promptHelixHeight": "指定螺旋高度 <{height}>",
+  "promptHelixTurns": "指定圈數 <{turns}>",
+  "promptHelixPitch": "指定每圈高度 <{pitch}>",
+  "noteHelixTurns": "螺旋最多可有 500 圈。",
+  "keywordTurns": "圈數",
+  "keywordPitch": "螺距",
+  "keywordLeftHand": "左旋",
+  "keywordRightHand": "右旋"
 }

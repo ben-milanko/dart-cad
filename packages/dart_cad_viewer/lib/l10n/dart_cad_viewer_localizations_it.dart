@@ -1993,7 +1993,7 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Un percorso può essere una linea, un arco, un cerchio o una polilinea 2D.';
+      'Un percorso può essere una linea, una curva, un’elica o una polilinea 2D. Le polilinee 3D e le linee inclinate non funzionano ancora.';
 
   @override
   String get promptLoftSection =>
@@ -2264,4 +2264,51 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Questa vista è inclinata, quindi la misura è quella sul foglio. Scegli entrambi i punti su spigoli del modello per la misura reale.';
+
+  @override
+  String get commandHelix => 'Elica';
+
+  @override
+  String get helpHelix =>
+      'Disegna un’elica lungo cui estrudere una molla o una filettatura';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specifica il raggio superiore <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specifica il diametro superiore <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specifica l’altezza dell’elica <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specifica il numero di giri <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specifica l’altezza di ogni giro <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Un’elica può avere fino a 500 giri.';
+
+  @override
+  String get keywordTurns => 'Giri';
+
+  @override
+  String get keywordPitch => 'Passo';
+
+  @override
+  String get keywordLeftHand => 'Sinistrorsa';
+
+  @override
+  String get keywordRightHand => 'Destrorsa';
 }

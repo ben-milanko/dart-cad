@@ -224,6 +224,66 @@ class Coil {
   /// Whether it goes round clockwise on its way up, seen from above.
   final bool leftHand;
 
+  /// The helix that [curve] is, however it was moved, turned or evenly scaled
+  /// since [Coil.curve] made it, and where: about the Z axis of the frame.
+  /// Null when it isn't one.
+  static (Coil, Frame3)? of(BSpline curve) {
+    final all = curve.to - curve.from;
+    final (p, v, a) = curve.at(curve.from);
+    // It goes round evenly, so the second derivatives lie square to the axis.
+    final (_, _, later) = curve.at(curve.from + math.min(1.5, all));
+    var spin = a.cross(later);
+    if (!(spin.length > 0) || !spin.length.isFinite) return null;
+    spin = spin.normalized();
+    if ((spin.z.abs() - 1).abs() < 1e-9) spin = CadVec3(0, 0, spin.z.sign);
+    // The way up in the drawing is up, when there is one.
+    final leftHand = (spin.z.abs() > 1e-9 ? spin.z : v.dot(spin)) < 0;
+    final up = leftHand ? spin * -1 : spin;
+    final round = spin.cross(v - up * v.dot(up));
+    // From the axis to the start.
+    final out = a - round * 2;
+    final x = (out - up * out.dot(up)).normalized();
+    final frame = Frame3(p - out, x, up.cross(x), up);
+    final end = curve.end - frame.origin, height = end.dot(up);
+    final coil = Coil(
+      radius: out.length,
+      topRadius: (end - up * height).length,
+      height: height,
+      turns: all / (2 * math.pi),
+      leftHand: leftHand,
+    );
+    final HelixCurve same;
+    try {
+      same = coil.curve(frame);
+    } on SolidException {
+      return null;
+    }
+    final near = 1e-6 * (coil.radius + coil.topRadius + height.abs());
+    final n = 16 + (8 * coil.turns).ceil();
+    for (var i = 0; i <= n; i++) {
+      final d = curve.at(curve.from + all * i / n).$1 - same.at(all * i / n);
+      if (!(d.length <= near)) return null;
+    }
+    return (coil, frame);
+  }
+
+  /// Its sizes by the names they have in [SolidFeature.numbers].
+  Map<String, double> get _numbers => {
+    'coilRadius': radius,
+    'coilTopRadius': topRadius,
+    'coilHeight': height,
+    'coilTurns': turns,
+  };
+
+  /// This with another one of its [_numbers].
+  Coil _withNumber(String name, double value) => Coil(
+    radius: name == 'coilRadius' ? value : radius,
+    topRadius: name == 'coilTopRadius' ? value : topRadius,
+    height: name == 'coilHeight' ? value : height,
+    turns: name == 'coilTurns' ? value : turns,
+    leftHand: leftHand,
+  );
+
   /// The helix about the Z axis of [frame]. Throws a [SolidException] when
   /// there isn't one.
   HelixCurve curve(Frame3 frame) {
@@ -553,6 +613,13 @@ class SolidFeature {
       .reduce((a, b) => combineSolids(a, b, SolidOperation.union));
 
   Solid _sweep() {
+    final (way, side) = _way;
+    return sweep(outline, way, holes: holes, side: side);
+  }
+
+  /// The path of a sweep, and which way the outline's X axis points at its
+  /// start.
+  (List<PathPiece>, CadVec3) get _way {
     final own = frame;
     final way = switch ((coil, rail)) {
       (final coil?, _) => helixPath(coil.curve(own)),
@@ -560,8 +627,9 @@ class SolidFeature {
       _ => outlinePath(path, closed: pathClosed, frame: own),
     };
     // Throws when there is no path.
-    final z = sweepFrame(way).z;
-    return sweep(outline, way, holes: holes, side: own.z.cross(z));
+    final side = own.z.cross(sweepFrame(way).z);
+    // On a path that starts straight up it lies as it was drawn.
+    return (way, side.length < 1e-6 ? own.x : side);
   }
 
   /// [parts] with this combination's own place added to theirs, as they are
@@ -639,7 +707,7 @@ class SolidFeature {
           name: name,
           suppressed: suppressed,
           through: through,
-          formulas: _still(f.sizes, f.position, f.rotation, f.sections),
+          formulas: _still(f.sizes, f.position, f.rotation, f.sections, f.coil),
         )
         .withProblem(problem);
   }
@@ -1277,7 +1345,6 @@ class SolidFeature {
   /// few parts in 100,000 off, as it is for one made from others.
   bool get isVolumeExact =>
       !kind.hasParts &&
-      kind != SolidKind.sweep &&
       kind != SolidKind.loft &&
       (sizes[SolidSize.taper] ?? 0) == 0;
 
@@ -1331,8 +1398,10 @@ class SolidFeature {
               return along.x * (my - from.y * a) - along.y * (mx - from.x * a);
             }) *
             size(SolidSize.angle).abs();
-      case SolidKind.sweep ||
-          SolidKind.loft ||
+      case SolidKind.sweep:
+        final (way, side) = _way;
+        return sweepVolume(outline, way, holes: holes, side: side);
+      case SolidKind.loft ||
           SolidKind.union ||
           SolidKind.subtraction ||
           SolidKind.intersection ||
@@ -1391,6 +1460,7 @@ class SolidFeature {
           position ?? this.position,
           rotation ?? this.rotation,
           sections ?? this.sections,
+          coil ?? this.coil,
         ),
   );
 
@@ -1400,9 +1470,10 @@ class SolidFeature {
     CadVec3 position,
     CadVec3 rotation,
     List<LoftSection> sections,
+    Coil? coil,
   ) {
     if (formulas.isEmpty) return formulas;
-    final now = _numbersOf(sizes, position, rotation, sections);
+    final now = _numbersOf(sizes, position, rotation, sections, coil);
     return {
       for (final MapEntry(:key, :value) in formulas.entries)
         if ((numbers[key], now[key]) case (final double a, final double b)
@@ -1427,10 +1498,12 @@ class SolidFeature {
     CadVec3 position,
     CadVec3 rotation,
     List<LoftSection> sections,
+    Coil? coil,
   ) => {
     for (final MapEntry(key: size, :value) in sizes.entries)
       size.name: size.isAngle ? value / _degree : value,
     for (final (i, s) in sections.indexed) 'section$i': s.height,
+    ...?coil?._numbers,
     'x': position.x,
     'y': position.y,
     'z': position.z,
@@ -1442,7 +1515,7 @@ class SolidFeature {
   /// All that sets its size and place, as the user sees it: angles are in
   /// degrees.
   Map<String, double> get numbers =>
-      _numbersOf(sizes, position, rotation, sections);
+      _numbersOf(sizes, position, rotation, sections, coil);
 
   /// This with another one of its [numbers].
   SolidFeature withNumber(String name, double value) {
@@ -1454,6 +1527,9 @@ class SolidFeature {
       'rotationX' => copyWith(rotation: CadVec3(angle, r.y, r.z)),
       'rotationY' => copyWith(rotation: CadVec3(r.x, angle, r.z)),
       'rotationZ' => copyWith(rotation: CadVec3(r.x, r.y, angle)),
+      _ when name.startsWith('coil') => copyWith(
+        coil: coil!._withNumber(name, value),
+      ),
       _ when name.startsWith('section') => copyWith(
         sections: [
           for (final (i, s) in sections.indexed)

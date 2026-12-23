@@ -164,6 +164,7 @@ enum CadGlyph {
   extrude,
   revolve,
   sweep,
+  helix,
   loft,
   union,
   subtract,

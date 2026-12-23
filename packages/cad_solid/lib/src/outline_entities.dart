@@ -61,6 +61,23 @@ import 'solid.dart';
   return (loops: loops, spare: spare);
 }
 
+/// The line that [e] draws, for the path of a sweep: its corners and curves
+/// from the end nearer to [from] to the other, or all the way round. Null
+/// when it isn't level, or no line at all.
+({Loop path, bool closed})? sweepPathOf(CadEntity e, {CadVec3? from}) {
+  if (e case CadLine(:final start, :final end) when start.z != end.z) {
+    return null;
+  }
+  final run = _runOf(e);
+  if (run == null) return null;
+  if (_closed(run, 1e-6)) return (path: _loop(run), closed: true);
+  final back =
+      from != null &&
+      _apart(run.last, CadPolylineVertex(from.x, from.y)) <
+          _apart(run.first, CadPolylineVertex(from.x, from.y));
+  return (path: back ? _reversed(run) : run, closed: false);
+}
+
 /// Sides one after another, and the corner at the end.
 typedef _Run = List<CadPolylineVertex>;
 
