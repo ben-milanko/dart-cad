@@ -735,5 +735,11 @@
   "helpViewDetail": "Einen Teil einer 2D-Ansicht in größerem Maßstab zeichnen",
   "promptDetailCenter": "Mittelpunkt des Details angeben",
   "promptDetailRadius": "Radius des Details angeben",
-  "promptDetailPosition": "Position der Detailansicht angeben"
+  "promptDetailPosition": "Position der Detailansicht angeben",
+  "commandViewBreak": "Ansicht unterbrechen",
+  "helpViewBreak": "Die Mitte einer langen 2D-Ansicht auslassen",
+  "promptBreakStart": "Anfang der Unterbrechung angeben",
+  "promptBreakEnd": "Ende der Unterbrechung angeben",
+  "noteBreakTooShort": "Die Unterbrechung ist zu kurz, um etwas auszulassen",
+  "keywordRestoreView": "Wiederherstellen"
 }

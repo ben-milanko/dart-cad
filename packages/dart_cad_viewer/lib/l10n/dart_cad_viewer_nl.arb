@@ -735,5 +735,11 @@
   "helpViewDetail": "Een deel van een 2D-aanzicht op grotere schaal tekenen",
   "promptDetailCenter": "Geef het middelpunt van het detail op",
   "promptDetailRadius": "Geef de straal van het detail op",
-  "promptDetailPosition": "Geef de positie van het detailaanzicht op"
+  "promptDetailPosition": "Geef de positie van het detailaanzicht op",
+  "commandViewBreak": "Aanzicht onderbreken",
+  "helpViewBreak": "Het midden van een lang 2D-aanzicht weglaten",
+  "promptBreakStart": "Geef op waar de onderbreking begint",
+  "promptBreakEnd": "Geef op waar de onderbreking eindigt",
+  "noteBreakTooShort": "De onderbreking is te kort om iets weg te laten",
+  "keywordRestoreView": "Herstellen"
 }

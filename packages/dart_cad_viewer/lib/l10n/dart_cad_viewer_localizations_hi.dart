@@ -2539,4 +2539,22 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'विस्तृत दृश्य की स्थिति बताएँ';
+
+  @override
+  String get commandViewBreak => 'दृश्य तोड़ें';
+
+  @override
+  String get helpViewBreak => 'लंबे 2D दृश्य का बीच का भाग छोड़ें';
+
+  @override
+  String get promptBreakStart => 'बताएँ कि विराम कहाँ शुरू हो';
+
+  @override
+  String get promptBreakEnd => 'बताएँ कि विराम कहाँ समाप्त हो';
+
+  @override
+  String get noteBreakTooShort => 'विराम इतना छोटा है कि कुछ नहीं छूटेगा';
+
+  @override
+  String get keywordRestoreView => 'पुनर्स्थापित करें';
 }

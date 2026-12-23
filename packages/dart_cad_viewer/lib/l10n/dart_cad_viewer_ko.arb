@@ -735,5 +735,11 @@
   "helpViewDetail": "2D 뷰의 일부를 더 큰 축척으로 그리기",
   "promptDetailCenter": "상세의 중심 지정",
   "promptDetailRadius": "상세의 반지름 지정",
-  "promptDetailPosition": "상세 뷰 위치 지정"
+  "promptDetailPosition": "상세 뷰 위치 지정",
+  "commandViewBreak": "뷰 파단",
+  "helpViewBreak": "긴 2D 뷰의 가운데 생략",
+  "promptBreakStart": "파단 시작 위치 지정",
+  "promptBreakEnd": "파단 끝 위치 지정",
+  "noteBreakTooShort": "파단이 너무 짧아 생략할 부분이 없습니다",
+  "keywordRestoreView": "복원"
 }

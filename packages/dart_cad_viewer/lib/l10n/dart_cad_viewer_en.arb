@@ -3314,5 +3314,29 @@
   "promptDetailPosition": "Specify position of the detail view",
   "@promptDetailPosition": {
     "description": "Command prompt (VIEWDETAIL): where the larger view goes."
+  },
+  "commandViewBreak": "Break view",
+  "@commandViewBreak": {
+    "description": "Command name (VIEWBREAK): leave out the middle of a 2D view of something long."
+  },
+  "helpViewBreak": "Leave out the middle of a long 2D view",
+  "@helpViewBreak": {
+    "description": "Command list: what VIEWBREAK does."
+  },
+  "promptBreakStart": "Specify where the break starts",
+  "@promptBreakStart": {
+    "description": "Command prompt (VIEWBREAK): what is between the start and the end is left out of the view."
+  },
+  "promptBreakEnd": "Specify where the break ends",
+  "@promptBreakEnd": {
+    "description": "Command prompt (VIEWBREAK)."
+  },
+  "noteBreakTooShort": "The break is too short to leave anything out",
+  "@noteBreakTooShort": {
+    "description": "Command note (VIEWBREAK)."
+  },
+  "keywordRestoreView": "Restore",
+  "@keywordRestoreView": {
+    "description": "Command option (VIEWBREAK): show again what was left out of the view."
   }
 }

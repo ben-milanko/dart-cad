@@ -735,5 +735,11 @@
   "helpViewDetail": "Vẽ một phần của hình chiếu 2D ở tỷ lệ lớn hơn",
   "promptDetailCenter": "Chỉ định tâm của hình trích",
   "promptDetailRadius": "Chỉ định bán kính của hình trích",
-  "promptDetailPosition": "Chỉ định vị trí của hình trích"
+  "promptDetailPosition": "Chỉ định vị trí của hình trích",
+  "commandViewBreak": "Cắt lìa hình chiếu",
+  "helpViewBreak": "Bỏ phần giữa của hình chiếu 2D dài",
+  "promptBreakStart": "Chỉ định nơi bắt đầu cắt lìa",
+  "promptBreakEnd": "Chỉ định nơi kết thúc cắt lìa",
+  "noteBreakTooShort": "Đoạn cắt lìa quá ngắn để bỏ bớt",
+  "keywordRestoreView": "Khôi phục"
 }

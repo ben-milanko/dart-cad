@@ -2439,6 +2439,24 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => '指定局部放大图的位置';
+
+  @override
+  String get commandViewBreak => '断开视图';
+
+  @override
+  String get helpViewBreak => '省略长二维视图的中间部分';
+
+  @override
+  String get promptBreakStart => '指定断开的起点';
+
+  @override
+  String get promptBreakEnd => '指定断开的终点';
+
+  @override
+  String get noteBreakTooShort => '断开长度太短，无法省略任何内容';
+
+  @override
+  String get keywordRestoreView => '恢复';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4872,4 +4890,22 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptDetailPosition => '指定局部放大圖的位置';
+
+  @override
+  String get commandViewBreak => '斷開視圖';
+
+  @override
+  String get helpViewBreak => '省略長 2D 視圖的中間部分';
+
+  @override
+  String get promptBreakStart => '指定斷開的起點';
+
+  @override
+  String get promptBreakEnd => '指定斷開的終點';
+
+  @override
+  String get noteBreakTooShort => '斷開長度太短，無法省略任何內容';
+
+  @override
+  String get keywordRestoreView => '還原';
 }

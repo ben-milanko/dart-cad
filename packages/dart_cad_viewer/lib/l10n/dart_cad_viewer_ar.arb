@@ -735,5 +735,11 @@
   "helpViewDetail": "رسم جزء من مسقط ثنائي الأبعاد بمقياس أكبر",
   "promptDetailCenter": "حدد مركز التفصيل",
   "promptDetailRadius": "حدد نصف قطر التفصيل",
-  "promptDetailPosition": "حدد موضع المسقط التفصيلي"
+  "promptDetailPosition": "حدد موضع المسقط التفصيلي",
+  "commandViewBreak": "قطع المسقط",
+  "helpViewBreak": "حذف وسط مسقط ثنائي الأبعاد طويل",
+  "promptBreakStart": "حدد بداية القطع",
+  "promptBreakEnd": "حدد نهاية القطع",
+  "noteBreakTooShort": "القطع أقصر من أن يحذف شيئًا",
+  "keywordRestoreView": "استعادة"
 }

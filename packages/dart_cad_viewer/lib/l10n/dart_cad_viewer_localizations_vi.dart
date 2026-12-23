@@ -2536,4 +2536,22 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => 'Chỉ định vị trí của hình trích';
+
+  @override
+  String get commandViewBreak => 'Cắt lìa hình chiếu';
+
+  @override
+  String get helpViewBreak => 'Bỏ phần giữa của hình chiếu 2D dài';
+
+  @override
+  String get promptBreakStart => 'Chỉ định nơi bắt đầu cắt lìa';
+
+  @override
+  String get promptBreakEnd => 'Chỉ định nơi kết thúc cắt lìa';
+
+  @override
+  String get noteBreakTooShort => 'Đoạn cắt lìa quá ngắn để bỏ bớt';
+
+  @override
+  String get keywordRestoreView => 'Khôi phục';
 }

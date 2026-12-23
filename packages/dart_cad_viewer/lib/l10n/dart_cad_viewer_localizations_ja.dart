@@ -2444,4 +2444,22 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptDetailPosition => '詳細ビューの位置を指定';
+
+  @override
+  String get commandViewBreak => 'ビューを破断';
+
+  @override
+  String get helpViewBreak => '長い 2D ビューの中央を省略';
+
+  @override
+  String get promptBreakStart => '省略の開始位置を指定';
+
+  @override
+  String get promptBreakEnd => '省略の終了位置を指定';
+
+  @override
+  String get noteBreakTooShort => '省略するには短すぎます';
+
+  @override
+  String get keywordRestoreView => '元に戻す';
 }
