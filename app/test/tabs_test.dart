@@ -141,6 +141,7 @@ void main() {
     await keys(t, LogicalKeyboardKey.keyN);
     await keys(t, LogicalKeyboardKey.keyV);
     expect(controllerOf(t), isNot(same(a)));
+    controllerOf(t).commandInput('0,0');
     expect(controllerOf(t).entities, hasLength(1));
   });
 
