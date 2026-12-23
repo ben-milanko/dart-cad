@@ -55,7 +55,8 @@ them once.
   for its model and a sheet side by side. Views share edits and undo.
 - The button at the end of the row shows them all, to search, select, close
   or save copies of. On phones the button at the top left does.
-- On desktop, the files open last time open again.
+- On desktop, the files open last time open again, in the macOS sandbox too:
+  opening a file keeps leave to read and save it.
 
 ## PDFs
 

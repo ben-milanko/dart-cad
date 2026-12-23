@@ -6,6 +6,7 @@ import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/file_access.dart';
 import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
@@ -20,10 +21,12 @@ Future<void> main() async {
   DartCadBinding.ensureInitialized();
   // The browser's own menu would cover the app's.
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
-  final recents = await RecentFiles.load();
+  final access = await FileAccess.load();
+  final recents = await RecentFiles.load(access);
   final language = await AppLanguage.load();
   final preferences = await Preferences.load();
-  final session = await OpenSession.load();
+  final session = await OpenSession.load(access);
+  access.keepOnly([recents.paths, session.paths]);
   final shared = SharedTools();
   final first = session.windows.firstOrNull ?? session.add();
   Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(
