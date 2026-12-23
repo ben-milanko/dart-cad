@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/widgets.dart';
 
@@ -164,7 +165,8 @@ class _CadHighlightRegionState extends State<CadHighlightRegion> {
 /// is no second.
 class SecondClick {
   Object? _on;
-  final _since = Stopwatch();
+  // Follows a widget test's own time, so a slow computer changes nothing.
+  final _since = clock.stopwatch();
 
   /// Whether a click on [what] now is the second of two.
   bool call(Object what) {
