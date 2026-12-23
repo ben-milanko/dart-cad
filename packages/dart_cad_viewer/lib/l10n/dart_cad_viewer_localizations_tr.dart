@@ -2864,4 +2864,43 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'İki kontur da kapalı ya da ikisi de açık olmalı.';
+
+  @override
+  String get commandXattach => 'Çizim iliştir';
+
+  @override
+  String get commandXref => 'Dış referans';
+
+  @override
+  String get helpXref => 'Bir dış referansı yeniden yükle, ayır veya bağla';
+
+  @override
+  String promptXrefPlace(String name) {
+    return '$name için yer belirtin';
+  }
+
+  @override
+  String get promptXrefName => 'Referansın adını girin';
+
+  @override
+  String promptXrefAction(String name) {
+    return '$name ile ne yapılsın?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Bu çizim başka dosya göstermiyor.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return '$name dosyası okunmadı.';
+  }
+
+  @override
+  String get keywordReload => 'Yeniden yükle';
+
+  @override
+  String get keywordDetach => 'Ayır';
+
+  @override
+  String get keywordBind => 'Bağla';
 }

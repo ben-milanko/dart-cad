@@ -824,5 +824,16 @@
   "promptRuledThickness": "Sac kalınlığını belirtin <{distance}>",
   "promptRuledRadius": "İç büküm yarıçapını belirtin <{distance}>",
   "noteRuledOutline": "Bir daire, yay veya serbest eğri içermeyen bir çoklu çizgi seçin.",
-  "noteRuledMixed": "İki kontur da kapalı ya da ikisi de açık olmalı."
+  "noteRuledMixed": "İki kontur da kapalı ya da ikisi de açık olmalı.",
+  "commandXattach": "Çizim iliştir",
+  "commandXref": "Dış referans",
+  "helpXref": "Bir dış referansı yeniden yükle, ayır veya bağla",
+  "promptXrefPlace": "{name} için yer belirtin",
+  "promptXrefName": "Referansın adını girin",
+  "promptXrefAction": "{name} ile ne yapılsın?",
+  "noteNoXrefs": "Bu çizim başka dosya göstermiyor.",
+  "noteXrefNotRead": "{name} dosyası okunmadı.",
+  "keywordReload": "Yeniden yükle",
+  "keywordDetach": "Ayır",
+  "keywordBind": "Bağla"
 }

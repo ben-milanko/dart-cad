@@ -2557,4 +2557,53 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Garis tepi adalah sisi luar';
+
+  @override
+  String get linksTitle => 'Referensi eksternal';
+
+  @override
+  String get linksReload => 'Muat ulang semua';
+
+  @override
+  String get linkOpen => 'Buka file';
+
+  @override
+  String get linkFind => 'Cari file…';
+
+  @override
+  String get linkBind => 'Jadikan bagian gambar ini';
+
+  @override
+  String get linkChanged => 'File telah berubah';
+
+  @override
+  String get linkMissing => 'File tidak ditemukan';
+
+  @override
+  String get linkOutside =>
+      'Di folder yang belum pernah dibuka: gunakan Cari file';
+
+  @override
+  String get linkUnreadable => 'File tidak dapat dibaca';
+
+  @override
+  String linksChanged(String names) {
+    return 'File yang berubah: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Dimuat ulang: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'File referensi tidak dimuat: $names';
+  }
+
+  @override
+  String get linksShow => 'Tampilkan';
+
+  @override
+  String get linkSelf => 'Gambar tidak dapat menampilkan dirinya sendiri.';
 }

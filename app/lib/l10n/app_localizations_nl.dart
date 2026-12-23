@@ -2569,4 +2569,53 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Omtrekken zijn de buitenkant';
+
+  @override
+  String get linksTitle => 'Externe referenties';
+
+  @override
+  String get linksReload => 'Alles herladen';
+
+  @override
+  String get linkOpen => 'Bestand openen';
+
+  @override
+  String get linkFind => 'Bestand zoeken…';
+
+  @override
+  String get linkBind => 'In deze tekening opnemen';
+
+  @override
+  String get linkChanged => 'Bestand is gewijzigd';
+
+  @override
+  String get linkMissing => 'Bestand niet gevonden';
+
+  @override
+  String get linkOutside =>
+      'In een map die nog niet geopend is: gebruik Bestand zoeken';
+
+  @override
+  String get linkUnreadable => 'Bestand is niet leesbaar';
+
+  @override
+  String linksChanged(String names) {
+    return 'Gewijzigde bestanden: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Opnieuw geladen: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Bestanden van referenties niet geladen: $names';
+  }
+
+  @override
+  String get linksShow => 'Tonen';
+
+  @override
+  String get linkSelf => 'Een tekening kan zichzelf niet tonen.';
 }

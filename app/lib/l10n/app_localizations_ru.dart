@@ -2601,4 +2601,53 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Контуры — наружная сторона';
+
+  @override
+  String get linksTitle => 'Внешние ссылки';
+
+  @override
+  String get linksReload => 'Обновить все';
+
+  @override
+  String get linkOpen => 'Открыть файл';
+
+  @override
+  String get linkFind => 'Найти файл…';
+
+  @override
+  String get linkBind => 'Внедрить в этот чертёж';
+
+  @override
+  String get linkChanged => 'Файл изменился';
+
+  @override
+  String get linkMissing => 'Файл не найден';
+
+  @override
+  String get linkOutside =>
+      'В папке, которую ещё не открывали: используйте «Найти файл»';
+
+  @override
+  String get linkUnreadable => 'Файл не читается';
+
+  @override
+  String linksChanged(String names) {
+    return 'Изменились файлы: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Обновлено: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Не загружены файлы ссылок: $names';
+  }
+
+  @override
+  String get linksShow => 'Показать';
+
+  @override
+  String get linkSelf => 'Чертёж не может ссылаться сам на себя.';
 }

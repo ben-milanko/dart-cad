@@ -26,4 +26,5 @@ export 'src/tangent_circle.dart';
 export 'src/viewport.dart';
 export 'src/viewport_points.dart';
 export 'src/viewport_snaps.dart';
+export 'src/xref_keeper.dart';
 export 'src/xrefs.dart';

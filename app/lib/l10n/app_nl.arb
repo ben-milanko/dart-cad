@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Niet gebruikt in de tekening} one{Eén keer geplaatst in de tekening} other{{count} keer geplaatst in de tekening}}",
   "sheetShellStep": "Hoek per zetting in bogen (°)",
   "sheetShellSeam": "Naad wijst naar (°)",
-  "sheetShellOutside": "Omtrekken zijn de buitenkant"
+  "sheetShellOutside": "Omtrekken zijn de buitenkant",
+  "linksTitle": "Externe referenties",
+  "linksReload": "Alles herladen",
+  "linkOpen": "Bestand openen",
+  "linkFind": "Bestand zoeken…",
+  "linkBind": "In deze tekening opnemen",
+  "linkChanged": "Bestand is gewijzigd",
+  "linkMissing": "Bestand niet gevonden",
+  "linkOutside": "In een map die nog niet geopend is: gebruik Bestand zoeken",
+  "linkUnreadable": "Bestand is niet leesbaar",
+  "linksChanged": "Gewijzigde bestanden: {names}",
+  "linksReloaded": "Opnieuw geladen: {names}",
+  "linksNotFound": "Bestanden van referenties niet geladen: {names}",
+  "linksShow": "Tonen",
+  "linkSelf": "Een tekening kan zichzelf niet tonen."
 }
