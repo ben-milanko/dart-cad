@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Flenzen overlappen in de uitslag.",
   "sheetProblemHoleOutside": "Een gat steekt over de rand.",
   "sheetProblemHoleNearBend": "Een gat ligt zo dicht bij een buiging dat het vervormt.",
+  "sheetSquared": "De wanden van dit onderdeel sluiten aan met een schuine snede door de plaat. Hier zijn ze recht afgesneden, zo breed als hun binnenzijde.",
   "sheetCantMake": "Dit kan niet worden gemaakt: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Boven",

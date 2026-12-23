@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Các mép gấp chồng lên nhau trên hình trải phẳng.",
   "sheetProblemHoleOutside": "Một lỗ vượt ra ngoài cạnh.",
   "sheetProblemHoleNearBend": "Một lỗ quá gần đường uốn nên sẽ bị biến dạng.",
+  "sheetSquared": "Các thành của chi tiết này gặp nhau bằng vết cắt xiên qua chiều dày tấm. Ở đây chúng được cắt vuông góc, rộng bằng mặt trong.",
   "sheetCantMake": "Không thể chế tạo: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Trên",

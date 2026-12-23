@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "전개도에서 플랜지가 겹칩니다.",
   "sheetProblemHoleOutside": "구멍이 가장자리를 벗어납니다.",
   "sheetProblemHoleNearBend": "구멍이 굽힘에 너무 가까워 변형됩니다.",
+  "sheetSquared": "이 부품의 벽은 판 두께 방향으로 비스듬히 잘려 모서리에서 만납니다. 여기서는 안쪽 너비에 맞춰 직각으로 잘랐습니다.",
   "sheetCantMake": "만들 수 없습니다: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "평면",

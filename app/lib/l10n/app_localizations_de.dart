@@ -778,6 +778,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Loch liegt so nah an einer Biegung, dass es sich verzieht.';
 
   @override
+  String get sheetSquared =>
+      'Die Wände dieses Teils sind an den Ecken schräg durch das Blech geschnitten. Hier sind sie rechtwinklig geschnitten, so breit wie ihre Innenseite.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Das lässt sich nicht herstellen: $reason';
   }

@@ -772,6 +772,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A hole is close enough to a bend to distort.';
 
   @override
+  String get sheetSquared =>
+      'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'That can\'t be made: $reason';
   }
@@ -2809,6 +2813,10 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
       'A hole is close enough to a bend to distort.';
 
   @override
+  String get sheetSquared =>
+      'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'That can\'t be made: $reason';
   }
@@ -4844,6 +4852,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get sheetProblemHoleNearBend =>
       'A hole is close enough to a bend to distort.';
+
+  @override
+  String get sheetSquared =>
+      'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.';
 
   @override
   String sheetCantMake(String reason) {

@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "展開図でフランジが重なっています。",
   "sheetProblemHoleOutside": "穴が端からはみ出しています。",
   "sheetProblemHoleNearBend": "穴が曲げに近すぎるため変形します。",
+  "sheetSquared": "この部品の壁は、板厚方向に斜めに切られて角で接しています。ここでは内側の幅に合わせて直角に切ってあります。",
   "sheetCantMake": "作成できません: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "上面",

@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "تتداخل الحواف المثنية في المخطط المفرود.",
   "sheetProblemHoleOutside": "يتجاوز أحد الثقوب الحافة.",
   "sheetProblemHoleNearBend": "أحد الثقوب قريب جدًا من الثني وسيتشوه.",
+  "sheetSquared": "تلتقي جدران هذه القطعة بقطع مائل عبر سماكة الصفيحة. هنا قُطعت بشكل قائم بعرض جانبها الداخلي.",
   "sheetCantMake": "لا يمكن تصنيع ذلك: {reason}",
   "sheetView3d": "ثلاثي الأبعاد",
   "sheetViewTop": "علوي",

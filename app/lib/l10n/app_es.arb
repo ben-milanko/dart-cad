@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Las pestañas se superponen en el desarrollo.",
   "sheetProblemHoleOutside": "Un agujero sobrepasa el borde.",
   "sheetProblemHoleNearBend": "Un agujero está tan cerca de un pliegue que se deformará.",
+  "sheetSquared": "Las paredes de esta pieza se unen con un corte inclinado a través de la chapa. Aquí el corte es recto, con el ancho de su lado interior.",
   "sheetCantMake": "No se puede fabricar: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Superior",

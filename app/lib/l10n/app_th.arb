@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "ปีกพับซ้อนทับกันในแบบแผ่คลี่",
   "sheetProblemHoleOutside": "มีรูเลยขอบออกไป",
   "sheetProblemHoleNearBend": "มีรูอยู่ใกล้รอยพับจนจะบิดเบี้ยว",
+  "sheetSquared": "ผนังของชิ้นงานนี้บรรจบกันด้วยรอยตัดเฉียงผ่านความหนาของแผ่น ที่นี่ตัดเป็นมุมฉาก โดยกว้างเท่ากับด้านใน",
   "sheetCantMake": "ไม่สามารถทำได้: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "บน",

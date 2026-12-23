@@ -789,6 +789,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Отвір так близько до згину, що деформується.';
 
   @override
+  String get sheetSquared =>
+      'Стінки цієї деталі з’єднуються косим зрізом по товщині листа. Тут їх обрізано прямо, за шириною внутрішнього боку.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Це неможливо виготовити: $reason';
   }

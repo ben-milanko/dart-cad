@@ -518,19 +518,23 @@ class SheetHistory {
     final lost = <SheetStep>[];
     var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
 
-    void set(int id, SheetShape shape) {
+    // [shape] as [was] is bent, when it is only unbent as the whole part is.
+    SheetShape bent(SheetShape shape, [SheetShape? was]) {
+      if (before.unfolds.isEmpty) return shape;
+      return switch (shape) {
+        FlangeShape(:final flange) => FlangeShape(
+          flange.copyWith(unbent: was is FlangeShape && was.flange.unbent),
+        ),
+        FoldShape(:final fold) => FoldShape(
+          fold.copyWith(unbent: was is FoldShape && was.fold.unbent),
+        ),
+        _ => shape,
+      };
+    }
+
+    void set(int id, SheetShape made) {
       final s = now[id]!;
-      if (before.unfolds.isNotEmpty) {
-        // They are only unbent as the whole part is.
-        shape = switch ((shape, s.shape)) {
-          (FlangeShape(:final flange), FlangeShape(flange: final own)) =>
-            FlangeShape(flange.copyWith(unbent: own.unbent)),
-          (FoldShape(:final fold), FoldShape(fold: final own)) => FoldShape(
-            fold.copyWith(unbent: own.unbent),
-          ),
-          _ => shape,
-        };
-      }
+      final shape = bent(made, s.shape);
       if (jsonEncode(s.toJson()['item']) !=
           jsonEncode(s.copyWith(shape: shape).toJson()['item'])) {
         now[id] = s.copyWith(shape: shape);
@@ -550,7 +554,7 @@ class SheetHistory {
           set(ids[i], shape(list[i]));
         }
         for (final v in list.skip(old.length)) {
-          added.add(SheetStep(id: next++, on: on, shape: shape(v)));
+          added.add(SheetStep(id: next++, on: on, shape: bent(shape(v))));
         }
         return;
       }
@@ -571,12 +575,12 @@ class SheetHistory {
                   .where((s) => s.shape.runtimeType == shape.runtimeType)
                   .firstOrNull;
         if (from == null) {
-          added.add(SheetStep(id: next++, on: on, shape: shape));
+          added.add(SheetStep(id: next++, on: on, shape: bent(shape)));
         } else {
           lost.remove(from);
           gone.remove(from.id);
           moved.add(from.id);
-          added.add(from.copyWith(on: on, shape: shape));
+          added.add(from.copyWith(on: on, shape: bent(shape, from.shape)));
         }
       }
 
@@ -591,7 +595,7 @@ class SheetHistory {
       }
       for (final g in f.flanges) {
         final id = next++;
-        added.add(SheetStep(id: id, on: on, shape: FlangeShape(g)));
+        added.add(SheetStep(id: id, on: on, shape: bent(FlangeShape(g))));
         fill(id, g);
       }
     }
@@ -623,7 +627,7 @@ class SheetHistory {
       }
       if (removing) return;
       for (final f in list.flanges.skip(old.flanges.length)) {
-        final step = SheetStep(id: next++, on: id, shape: FlangeShape(f));
+        final step = SheetStep(id: next++, on: id, shape: bent(FlangeShape(f)));
         added.add(step);
         fill(step.id, f);
       }

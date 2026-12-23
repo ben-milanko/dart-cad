@@ -763,6 +763,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetProblemHoleNearBend => '穴が曲げに近すぎるため変形します。';
 
   @override
+  String get sheetSquared =>
+      'この部品の壁は、板厚方向に斜めに切られて角で接しています。ここでは内側の幅に合わせて直角に切ってあります。';
+
+  @override
   String sheetCantMake(String reason) {
     return '作成できません: $reason';
   }

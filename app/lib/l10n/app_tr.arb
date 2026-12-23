@@ -203,6 +203,7 @@
   "sheetProblemOverlap": "Flanşlar açınımda üst üste biniyor.",
   "sheetProblemHoleOutside": "Bir delik kenarı aşıyor.",
   "sheetProblemHoleNearBend": "Bir delik büküme bozulacak kadar yakın.",
+  "sheetSquared": "Bu parçanın duvarları sac kalınlığı boyunca eğik kesimle birleşiyor. Burada iç kenarları kadar geniş olacak şekilde dik kesildiler.",
   "sheetCantMake": "Bu üretilemez: {reason}",
   "sheetView3d": "3D",
   "sheetViewTop": "Üst",
