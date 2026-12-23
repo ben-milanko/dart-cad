@@ -373,7 +373,8 @@ class CadSceneRenderer {
   ///
   /// [visible] and [selected] say so for each item of the scene; null means
   /// all of them, and none. [tints] gives some a colour other than their
-  /// own, 0xRRGGBB, or -1. Lines are [lineWidth] pixels wide. [marks] go on
+  /// own, 0xRRGGBB, or -1. [materials] are what they are made of, for a
+  /// [style] that shows it. Lines are [lineWidth] pixels wide. [marks] go on
   /// top, and can't be picked.
   ///
   /// With an [eye] the picture is in perspective: seen from straight before
@@ -395,6 +396,7 @@ class CadSceneRenderer {
     Uint8List? visible,
     Uint8List? selected,
     Int32List? tints,
+    List<CadMaterial?>? materials,
     int lineWidth = 1,
     List<CadSceneMark> marks = const [],
     double? eye,
@@ -434,6 +436,15 @@ class CadSceneRenderer {
       return c & 0xFFFFFF;
     }
 
+    // What is selected or tinted stays readable without.
+    CadMaterial? material(int i) =>
+        materials == null ||
+            !style.hasMaterials ||
+            isSelected(i) ||
+            tints != null && tints[i] >= 0
+        ? null
+        : materials[i];
+
     final faces = style != CadViewStyle.wireframe;
     final lit = style.isLit;
     _style = style;
@@ -453,7 +464,13 @@ class CadSceneRenderer {
         _look(item);
         _project(c0, c1);
         if (lit) {
-          _shaded(item, i + 1, color(i, lit: true));
+          final m = material(i);
+          _shaded(
+            item,
+            i + 1,
+            m?.color ?? color(i, lit: true),
+            finish: m?.finish ?? CadFinish.plain,
+          );
         } else {
           _flat(item, i + 1, _pack(colors.background));
         }
@@ -484,7 +501,9 @@ class CadSceneRenderer {
         _area(item, i + 1, _pack(color(i)), alpha: alpha, behind: p.behind);
       }
     }
-    if (glass.isNotEmpty) _seeThrough(glass, (i) => color(i, lit: true));
+    if (glass.isNotEmpty) {
+      _seeThrough(glass, (i) => color(i, lit: true), material);
+    }
     for (final i in shown) {
       final item = items[i];
       final (l0, l1) = item.lines;
@@ -528,7 +547,7 @@ class CadSceneRenderer {
 
   /// What [CadViewStyle.lit] makes of a colour from dark to light, as
   /// pixels.
-  final _tones = <int, Uint32List>{};
+  final _tones = <(int, CadFinish), Uint32List>{};
 
   /// The corners of a scan's triangles on the picture, and their light.
   Float64List _scanView = Float64List(0);
@@ -536,13 +555,14 @@ class CadSceneRenderer {
 
   CadViewStyle? _tonesOf;
 
-  Uint32List _tonesFor(int color) {
+  Uint32List _tonesFor(int color, [CadFinish finish = CadFinish.plain]) {
     if (_tonesOf != _style) {
       _tones.clear();
       _tonesOf = _style;
     }
-    return _tones[color] ??= Uint32List.fromList([
-      for (var i = 0; i < 256; i++) _pack(_style.lit(color, i / 255)),
+    return _tones[(color, finish)] ??= Uint32List.fromList([
+      for (var i = 0; i < 256; i++)
+        _pack(_style.lit(color, i / 255, finish: finish)),
     ]);
   }
 
@@ -603,7 +623,11 @@ class CadSceneRenderer {
   }
 
   /// Draws the see-through skins [glass], those at the back first.
-  void _seeThrough(List<int> glass, int Function(int item) color) {
+  void _seeThrough(
+    List<int> glass,
+    int Function(int item) color,
+    CadMaterial? Function(int item) material,
+  ) {
     final f = scene.faces, v = _view;
     final all = <(double, int, int)>[];
     final cut = <int>{};
@@ -626,10 +650,12 @@ class CadSceneRenderer {
       final item = scene.items[i];
       _look(item);
       _cut = cut.contains(i);
+      final m = material(i);
       _shaded(
         item,
         i + 1,
-        color(i),
+        m?.color ?? color(i),
+        finish: m?.finish ?? CadFinish.plain,
         only: t,
         alpha:
             (item.primitive.opacity * 256 * _style.faceOpacity) ~/
@@ -796,6 +822,7 @@ class CadSceneRenderer {
     int color, {
     int? only,
     int alpha = 256,
+    CadFinish finish = CadFinish.plain,
   }) {
     var (f0, f1) = item.faces;
     if (only != null) (f0, f1) = (only, only + 1);
@@ -816,7 +843,7 @@ class CadSceneRenderer {
           : faceBrightness(vx, vy, vz);
     }
 
-    final tones = _tonesFor(color);
+    final tones = _tonesFor(color, finish);
     for (var i = f0 * 3; i < f1 * 3; i += 3) {
       final at = i * 3;
       final s0 = light(at), s1 = light(at + 3), s2 = light(at + 6);
