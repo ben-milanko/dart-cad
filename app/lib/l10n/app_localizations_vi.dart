@@ -2217,4 +2217,51 @@ class AppLocalizationsVi extends AppLocalizations {
   String partEditing(String name) {
     return 'Đang chỉnh sửa $name';
   }
+
+  @override
+  String get paperTitle => 'Vẽ theo bản giấy';
+
+  @override
+  String get paperStepTake =>
+      'Mở một bản quét, hoặc ảnh chụp từ trên xuống thấy đủ bốn góc giấy.';
+
+  @override
+  String get paperStepSize =>
+      'Chọn khổ giấy, hoặc nhập chiều dài thật của một đường.';
+
+  @override
+  String get paperOther => 'Khác';
+
+  @override
+  String get paperCorners => 'Di chuyển góc';
+
+  @override
+  String get paperUseCorners => 'Dùng các góc này';
+
+  @override
+  String get paperCornersHelp =>
+      'Kéo mỗi núm đến gần một góc giấy. Sau đó nó khớp vào mép giấy.';
+
+  @override
+  String get paperSmooth => 'Làm mượt đường run';
+
+  @override
+  String get paperLetters => 'Giữ chữ';
+
+  @override
+  String get paperLength => 'Chiều dài';
+
+  @override
+  String get paperDiameter => 'Đường kính';
+
+  @override
+  String get paperRadius => 'Bán kính';
+
+  @override
+  String get paperSizeHelp =>
+      'Nhấp vào một đường và nhập chiều dài thật để đặt tỷ lệ.';
+
+  @override
+  String get paperNoLines =>
+      'Không tìm thấy đường nào. Hãy đổi độ tối của cạnh.';
 }

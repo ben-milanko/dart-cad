@@ -528,6 +528,64 @@ class _Shape {
   }
 }
 
+/// A line or arc along part of an open run of points.
+class StrokePiece {
+  StrokePiece(this.points, this.line, this.circle);
+
+  /// Those it stands for, in order.
+  final List<Pt> points;
+
+  /// A point on it and its direction, or null for an arc.
+  final ({Pt on, double dx, double dy})? line;
+  final ({Pt center, double radius})? circle;
+
+  /// How far [p] is from it, were it to run on.
+  double off(Pt p) => switch ((line, circle)) {
+    (final l?, _) => ((p.x - l.on.x) * l.dy - (p.y - l.on.y) * l.dx).abs(),
+    (_, final c?) => (distance(p, c.center) - c.radius).abs(),
+    _ => double.infinity,
+  };
+
+  /// The place on it nearest to [p].
+  Pt nearest(Pt p) {
+    if (line case final l?) {
+      final t = (p.x - l.on.x) * l.dx + (p.y - l.on.y) * l.dy;
+      return (x: l.on.x + l.dx * t, y: l.on.y + l.dy * t);
+    }
+    final c = circle!, d = math.max(distance(p, c.center), 1e-9);
+    return (
+      x: c.center.x + (p.x - c.center.x) * c.radius / d,
+      y: c.center.y + (p.y - c.center.y) * c.radius / d,
+    );
+  }
+}
+
+/// The circle through points that go all the way round, or null.
+({Pt center, double radius})? fitCircle(List<Pt> points) => _circleOn(points);
+
+/// Splits an open run of points into the lines and arcs it lies on.
+List<StrokePiece> fitStroke(List<Pt> points, OutlineFitOptions options) {
+  if (points.length < 2) return const [];
+  final fitter = _Fitter(points, options);
+  return [
+    for (final p in fitter._split(fitter._openBreakpoints()))
+      _strokePiece(points, p),
+  ];
+}
+
+/// The same for a run that closes, without its first point at the end again.
+/// The last piece meets the first.
+List<StrokePiece> fitLoop(List<Pt> points, OutlineFitOptions options) => [
+  for (final p in _Fitter(points, options).run().pieces)
+    _strokePiece(points, p),
+];
+
+StrokePiece _strokePiece(List<Pt> points, _Piece p) => StrokePiece(
+  [for (final i in _span(p, points.length)) points[i]],
+  p is _Line ? (on: p.on, dx: p.dx, dy: p.dy) : null,
+  p is _Arc ? (center: p.center, radius: p.radius) : null,
+);
+
 Iterable<int> _span(_Piece p, int n) sync* {
   final count = (p.to - p.from + n) % n;
   for (var i = 0; i <= count; i++) {
@@ -644,19 +702,30 @@ class _Fitter {
     }
 
     final a = start ?? farthest(0), b = farthest(a);
+    final m = b > a ? b : b + n;
+    return _divided([a, m, a + n]);
+  }
+
+  /// The same for points that don't close.
+  List<int> _openBreakpoints() => _divided([0, n - 1]);
+
+  /// [ends] and what is needed between them.
+  List<int> _divided(List<int> ends) {
     var fine = o.tolerance / 4;
     while (true) {
-      final out = <int>[];
+      final out = <int>[ends.first];
       void divide(int i, int j) {
         // Indexes may run past the end.
         final p = points[i % n], q = points[j % n];
-        final long = math.max(distance(p, q), 1e-12);
+        final long = distance(p, q);
         var best = -1, most = fine;
         for (var k = i + 1; k < j; k++) {
           final r = points[k % n];
-          final d =
-              ((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)).abs() /
-              long;
+          // All the way round, there is no line across.
+          final d = long < 1e-9
+              ? distance(r, p)
+              : ((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)).abs() /
+                    long;
           if (d > most) (best, most) = (k, d);
         }
         if (best < 0) {
@@ -667,10 +736,9 @@ class _Fitter {
         }
       }
 
-      final m = b > a ? b : b + n;
-      out.add(a);
-      divide(a, m);
-      divide(m, a + n);
+      for (var i = 1; i < ends.length; i++) {
+        divide(ends[i - 1], ends[i]);
+      }
       if (out.length <= 400) return out;
       fine *= 1.5;
     }
@@ -685,7 +753,8 @@ class _Fitter {
     for (var j = 1; j < m; j++) {
       var misses = 0;
       for (var i = j - 1; i >= 0; i--) {
-        final fit = _piece(at[i], at[j]);
+        final fit =
+            _piece(at[i], at[j]) ?? (i == j - 1 ? _chord(at[i], at[j]) : null);
         if (fit == null) {
           // Once nothing fits, longer runs seldom do.
           if (++misses > 12) break;
@@ -707,6 +776,16 @@ class _Fitter {
       out.add(what[j]!);
     }
     return out.reversed.toList();
+  }
+
+  /// Straight across, where nothing fits but there is nowhere to divide.
+  (_Piece, double) _chord(int i, int j) {
+    final p = points[i % n], q = points[j % n];
+    final d = math.max(distance(p, q), 1e-12);
+    return (
+      _Line(i % n, j % n, p, (q.x - p.x) / d, (q.y - p.y) / d, d),
+      o.tolerance,
+    );
   }
 
   /// The line or arc from point [i] to [j], counted on past the end, and how
