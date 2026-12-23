@@ -191,6 +191,69 @@ void main() {
     expect(chamfer().sizes, {SolidSize.distance: 2});
   });
 
+  testWidgets('a bar gets a thread of its size', (t) async {
+    const bar = SolidFeature(
+      kind: SolidKind.cylinder,
+      sizes: {SolidSize.radius: 10, SolidSize.height: 30},
+    );
+    final c = await _open(t, [bar]);
+    // Room for all of the panel.
+    t.view.physicalSize = Size(
+      t.view.physicalSize.width,
+      2 * t.view.physicalSize.height,
+    );
+    await settle(t);
+    SolidFeature first() => _inDrawing(c).single;
+
+    final m = _editing(t).model!..selected = [0];
+    final rim = m.edges.indexWhere(
+      (e) => e.curve is EllipseCurve && e.middle.z > 29,
+    );
+    m.blend(SolidKind.thread, {rim});
+    await settle(t);
+    await _draw(t);
+    expect(first().kind, SolidKind.thread);
+    expect(first().numbers, containsPair('diameter', 20));
+    expect(first().numbers, containsPair('pitch', 2.5));
+    final block = c.drawing.block((c.entities.first as CadInsert).block)!;
+    expect(block.entities.whereType<CadPolyline>(), hasLength(1));
+
+    await t.tap(find.text('M20').last);
+    await settle(t);
+    await t.tap(find.text('M20x1.5').last);
+    await settle(t);
+    expect(first().numbers, containsPair('pitch', 1.5));
+    await t.tap(find.text('Whole length'));
+    await settle(t);
+    await _enter(t, 'Length', '12');
+    expect(first().threads.single.last.z, closeTo(18, 1e-9));
+    // Another thread that doesn't fit is refused.
+    await _enter(t, 'Diameter', '30');
+    expect(find.textContaining('does not fit a bar'), findsOne);
+    expect(first().numbers, containsPair('diameter', 20));
+
+    m.selected = [0, 0];
+    m.update((s) => s.withNumber('radius', 40));
+    await settle(t);
+    expect(first().problem, contains('does not fit a bar'));
+  });
+
+  testWidgets('a bar no thread fits stays as it is', (t) async {
+    final c = await _open(t, const [
+      SolidFeature(
+        kind: SolidKind.cylinder,
+        sizes: {SolidSize.radius: 100, SolidSize.height: 30},
+      ),
+    ]);
+    final m = _editing(t).model!..selected = [0];
+    m.blend(SolidKind.thread, {
+      m.edges.indexWhere((e) => e.curve is EllipseCurve),
+    });
+    await settle(t);
+    expect(find.textContaining('No metric thread fits'), findsOne);
+    expect(_inDrawing(c).single.kind, SolidKind.cylinder);
+  });
+
   testWidgets('shapes are added and combined', (t) async {
     final c = await _open(t, [_box(0), _box(100)]);
     c.runCommand('CYLINDER');

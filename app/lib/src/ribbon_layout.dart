@@ -223,7 +223,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       '3d.edges',
       (l) => l.ribbonEdges,
-      _small('FILLETEDGE CHAMFEREDGE'),
+      _small('FILLETEDGE CHAMFEREDGE THREAD'),
     ),
     RibbonGroup(
       '3d.assembly',

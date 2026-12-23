@@ -504,6 +504,43 @@ void main() {
     expect(chamfer().sizes[SolidSize.secondDistance], 3);
   });
 
+  testWidgets('shows and changes the size of a thread', (t) async {
+    const bar = SolidFeature(
+      kind: SolidKind.cylinder,
+      sizes: {SolidSize.radius: 5, SolidSize.height: 30},
+    );
+    final solid = bar.build();
+    final rim = solid.edges.firstWhere((e) => e.curve is EllipseCurve);
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.solids([
+            SolidFeature(
+              kind: SolidKind.thread,
+              sizes: const {SolidSize.diameter: 10, SolidSize.pitch: 1.5},
+              parts: const [bar],
+              edges: [EdgeMark.of(solid, rim)],
+            ),
+          ]).block('P')!,
+        ],
+        entities: [_place('P')],
+      ),
+    );
+    SolidFeature thread() =>
+        PartSource.decode(c.drawing.block('P')!.source)!.solids!.single;
+    await _open(t, 'P');
+    expect(find.text('M10'), findsOneWidget);
+    await _menu(t, 'Thread 2', 'M10x1');
+    expect(thread().numbers, containsPair('pitch', 1));
+    expect(find.text('M10x1'), findsOneWidget);
+    await _menu(t, 'Thread 2', 'Whole length');
+    expect(thread().numbers, containsPair('length', 20));
+    await _open(t, 'Thread 2');
+    await _type(t, 'Pitch', '1.25');
+    expect(find.text('M10x1.25'), findsOneWidget);
+  });
+
   testWidgets('lists and changes the steps of a solid', (t) async {
     SolidFeature drill(double x) => SolidFeature(
       kind: SolidKind.cylinder,
