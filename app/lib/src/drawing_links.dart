@@ -6,6 +6,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 
 import 'linked_files.dart';
+import 'parts.dart';
 import 'preferences.dart';
 import 'recent_files.dart';
 
@@ -48,21 +49,28 @@ class PickedFiles extends CadXrefReader {
 /// again, and finds out which have changed.
 class DrawingLinks extends ChangeNotifier {
   DrawingLinks(
-    this.controller, {
+    this.session, {
+    required this.view,
     required this.pathOf,
     required this.preferences,
     required this.recents,
     required this.find,
   }) {
-    controller.session.addListener(notifyListeners);
+    session.addListener(_edited);
   }
+
+  /// How often the files are looked at.
+  static const every = Duration(seconds: 3);
 
   static const _key = 'linkedFiles';
 
   /// How many picked files to remember.
   static const _most = 500;
 
-  final CadViewController controller;
+  final CadEditSession session;
+
+  /// Any view of the drawing that there is now.
+  final CadViewController Function() view;
 
   /// Where the drawing is, when it is a file.
   final String? Function() pathOf;
@@ -90,9 +98,11 @@ class DrawingLinks extends ChangeNotifier {
 
   /// Remembers that the person picked the file at [path].
   void allow(String path) {
-    final all = allowed(preferences)
-      ..remove(path)
-      ..insert(0, path);
+    final all = [
+      path,
+      for (final f in allowed(preferences))
+        if (f != path) f,
+    ];
     preferences.setJson(_key, [...all.take(_most)]);
     recents.keep(path);
   }
@@ -101,20 +111,60 @@ class DrawingLinks extends ChangeNotifier {
       ? PickedFiles({..._picked})
       : LinkedFiles(pathOf(), allowed(preferences));
 
-  List<CadBlock> get all => ownXrefs(controller.drawing);
+  List<CadBlock> get all => ownXrefs(session.drawing);
 
-  bool _isRead(CadBlock b) => controller.xrefs?.contentsOf(b) != null;
+  XrefKeeper get _keeper => XrefKeeper.of(session);
 
-  LinkState stateOf(CadBlock b) =>
-      _states[b.name] ?? (_isRead(b) ? LinkState.loaded : LinkState.missing);
+  bool _isRead(CadBlock b) => _keeper.contentsOf(b) != null;
+
+  LinkState stateOf(CadBlock b) => switch (_states[b.name]) {
+    // Undo can bring back one that was never read.
+    null ||
+    LinkState.loaded => _isRead(b) ? LinkState.loaded : LinkState.missing,
+    final state => state,
+  };
 
   /// Why [b] is [LinkState.unreadable].
   String? problemOf(CadBlock b) => _problems[b.name];
 
   /// The file [b] shows, or null when it isn't there.
   String? fileOf(CadBlock b) =>
-      controller.xrefs?.contentsOf(b)?.files.firstOrNull ??
+      _keeper.contentsOf(b)?.files.firstOrNull ??
       _reader.locate(b.xrefPath, null);
+
+  /// What is in a file that has no path, as the person picked it.
+  Uint8List? bytesOf(String file) => _picked[file];
+
+  // ---- Looking for changes
+
+  final _watchers = <Object, void Function(List<String> names)>{};
+  Timer? _timer;
+
+  /// Looks at the files every now and then while [who] shows the drawing, and
+  /// tells the first of those who do which references have [changed].
+  void watch(Object who, void Function(List<String> names)? changed) {
+    changed == null ? _watchers.remove(who) : _watchers[who] = changed;
+    _setTimer();
+  }
+
+  void _setTimer() {
+    final wanted =
+        !_closed && !kIsWeb && _watchers.isNotEmpty && all.isNotEmpty;
+    if (!wanted) {
+      _timer?.cancel();
+      _timer = null;
+    } else {
+      _timer ??= Timer.periodic(every, (_) async {
+        final changed = await check();
+        if (changed.isNotEmpty) _watchers.values.firstOrNull?.call(changed);
+      });
+    }
+  }
+
+  void _edited() {
+    _setTimer();
+    notifyListeners();
+  }
 
   /// Loads what couldn't be read when the drawing was opened, and remembers
   /// how the files are now.
@@ -135,7 +185,7 @@ class DrawingLinks extends ChangeNotifier {
   }
 
   Iterable<String> _filesOf(CadBlock b) {
-    final files = controller.xrefs?.contentsOf(b)?.files ?? const {};
+    final files = _keeper.contentsOf(b)?.files ?? const {};
     return files.isNotEmpty ? files : [?_reader.locate(b.xrefPath, null)];
   }
 
@@ -182,7 +232,12 @@ class DrawingLinks extends ChangeNotifier {
 
   Future<({Map<String, XrefContents> read, Map<String, String> problems})>
   _read(List<CadBlock> blocks) async =>
-      openXrefs(controller.drawing, blocks, _reader, find: await find());
+      openXrefs(session.drawing, blocks, _reader, find: await find());
+
+  void _show(Map<String, XrefContents> read) {
+    final c = view();
+    showLinks(c, read, label: c.strings.keywordReload);
+  }
 
   Future<void> _stamp(Iterable<XrefContents> read, DateTime since) async {
     for (final f in {for (final r in read) ...r.files}) {
@@ -222,7 +277,7 @@ class DrawingLinks extends ChangeNotifier {
             };
       _problems[b.name] = problems[b.name] ?? '';
     }
-    controller.showXrefs(read);
+    _show(read);
     notifyListeners();
     return [...problems.keys];
   }
@@ -241,7 +296,7 @@ class DrawingLinks extends ChangeNotifier {
     String? path, {
     Set<String> taken = const {},
   }) async {
-    final d = controller.drawing;
+    final d = session.drawing;
     final stem =
         blockNameOf(
           baseNameWithoutExtension(name).replaceAll(RegExp('[|,=`;]'), '_'),
@@ -268,23 +323,35 @@ class DrawingLinks extends ChangeNotifier {
   /// Has the reference [name] show the picked file from now on. Throws a
   /// [CadOpenException] when it can't be read.
   Future<void> relink(String name, String file, String? path) async {
-    final old = controller.drawing.block(name);
+    final old = session.drawing.block(name);
     if (old == null) return;
+    // The same file, where only its name is known: the path stays as it is.
+    final same =
+        path == null &&
+        baseName(old.xrefPath).toLowerCase() == file.toLowerCase();
     final next = CadBlock(
       old.name,
       isXref: true,
       isOverlay: old.isOverlay,
-      xrefPath: path == null ? file : linkPath(pathOf(), path),
+      xrefPath: same
+          ? old.xrefPath
+          : path == null
+          ? file
+          : linkPath(pathOf(), path),
     );
     final since = DateTime.now();
     final (:read, :problems) = await _read([next]);
     final contents = read[old.name];
     if (contents == null) throw CadOpenException(problems[old.name] ?? '');
     if (path != null) await _stamp([contents], since);
-    if (_closed || !identical(controller.drawing.block(name), old)) return;
+    if (_closed || !identical(session.drawing.block(name), old)) return;
     _states[old.name] = LinkState.loaded;
     _problems.remove(old.name);
-    controller.linkXref(old.name, next.xrefPath, contents);
+    if (same) {
+      _show(read);
+      return notifyListeners();
+    }
+    view().linkXref(old.name, next.xrefPath, contents);
     notifyListeners();
   }
 
@@ -300,13 +367,14 @@ class DrawingLinks extends ChangeNotifier {
                 when linkPath(from, file) != now)
               b.name: now,
     };
-    if (moves.isNotEmpty) controller.xrefs?.movePaths(moves);
+    if (moves.isNotEmpty) _keeper.movePaths(moves);
   }
 
   @override
   void dispose() {
     _closed = true;
-    controller.session.removeListener(notifyListeners);
+    _timer?.cancel();
+    session.removeListener(_edited);
     super.dispose();
   }
 }
