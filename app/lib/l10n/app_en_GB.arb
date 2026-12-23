@@ -607,5 +607,8 @@
   "ribbonNewGroup": "New section",
   "ribbonShowTab": "Show this tab",
   "ribbonHideTab": "Hide this tab",
-  "ribbonReset": "Reset to standard"
+  "ribbonReset": "Reset to standard",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

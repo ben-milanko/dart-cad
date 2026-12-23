@@ -115,6 +115,10 @@ enum CadGlyph {
   lineweights,
   darkBackground,
   sidePanel,
+  properties,
+  layerPanel,
+  commandLine,
+  resetPanels,
   // Seen from.
   orbit,
   plan,

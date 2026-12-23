@@ -607,5 +607,8 @@
   "ribbonNewGroup": "Новий розділ",
   "ribbonShowTab": "Показати цю вкладку",
   "ribbonHideTab": "Приховати цю вкладку",
-  "ribbonReset": "Повернути стандартну"
+  "ribbonReset": "Повернути стандартну",
+  "theme": "Тема",
+  "themeLight": "Світла",
+  "themeDark": "Темна"
 }
