@@ -53,16 +53,18 @@ class PartSource {
     data: part.toJson(),
   );
 
-  /// A sheet metal part that remembers how it was made.
+  /// A sheet metal part that remembers how it was made, rolled back to its
+  /// first [end] steps, if given.
   factory PartSource.sheetHistory(
     SheetHistory history, {
+    int? end,
     String? id,
     CadUnits units = CadUnits.millimeters,
   }) => PartSource(
     id: id ?? newId(),
     kind: sheetMetalKind,
     units: units,
-    data: history.toJson(),
+    data: {...history.toJson(), 'end': ?end},
   );
 
   /// Solids kept together as one part, one of which may be [rolled] back.
@@ -193,8 +195,16 @@ class PartSource {
   /// The part this describes, null for another [kind]. Throws a
   /// [SheetMetalException] or a [FormatException] for a broken one, and so
   /// on for [solids] and [mesh].
-  SheetMetalPart? get sheetMetal =>
-      sheetHistory?.build(tolerance: 0.05 * unitsPerMm(units)).part;
+  SheetMetalPart? get sheetMetal => sheetHistory
+      ?.build(count: sheetEnd, tolerance: 0.05 * unitsPerMm(units))
+      .part;
+
+  /// How many of the steps of [sheetHistory] the part is rolled back to, or
+  /// null for all.
+  int? get sheetEnd => switch (data['end']) {
+    final int n when n > 0 => n,
+    _ => null,
+  };
 
   /// How the sheet metal part this describes is made, or null.
   SheetHistory? get sheetHistory =>

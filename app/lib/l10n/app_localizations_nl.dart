@@ -2228,15 +2228,63 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetSectionV => 'V-vormig';
 
   @override
-  String get namedSizes => 'Benoemde maten';
+  String get moveToNewWindow => 'Naar nieuw venster verplaatsen';
 
   @override
-  String get namedSizesHint =>
-      'Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.';
+  String get newWindow => 'Nieuw venster';
 
   @override
-  String get namedSizesFormula => 'Maat of formule';
+  String get newView => 'Nieuwe weergave van deze tekening';
 
   @override
-  String get namedSizesValue => 'Waarde';
+  String partEditing(String name) {
+    return '$name bewerken';
+  }
+
+  @override
+  String get paperTitle => 'Tekening overtrekken';
+
+  @override
+  String get paperStepTake =>
+      'Open een scan, of een foto van bovenaf met alle vier de hoeken van het papier in beeld.';
+
+  @override
+  String get paperStepSize =>
+      'Kies het papierformaat, of vul de ware lengte van één lijn in.';
+
+  @override
+  String get paperOther => 'Anders';
+
+  @override
+  String get paperCorners => 'Hoeken verplaatsen';
+
+  @override
+  String get paperUseCorners => 'Deze hoeken gebruiken';
+
+  @override
+  String get paperCornersHelp =>
+      'Sleep elke greep naar een hoek van het papier. Hij springt dan naar de papierrand.';
+
+  @override
+  String get paperSmooth => 'Bibberige lijnen gladmaken';
+
+  @override
+  String get paperLetters => 'Letters behouden';
+
+  @override
+  String get paperLength => 'Lengte';
+
+  @override
+  String get paperDiameter => 'Diameter';
+
+  @override
+  String get paperRadius => 'Straal';
+
+  @override
+  String get paperSizeHelp =>
+      'Klik op een lijn en vul de ware lengte in om de schaal te bepalen.';
+
+  @override
+  String get paperNoLines =>
+      'Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan.';
 }

@@ -2034,4 +2034,43 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Листовий метал вирізається по одній деталі. Інші деталі пропущено.';
+
+  @override
+  String get commandScanAlign => 'Вирівняти скан';
+
+  @override
+  String get helpScanAlign => 'Виставити 3D-скан за рівнем, за осями та в нуль';
+
+  @override
+  String get promptScanLevel =>
+      'Клацніть підлогу чи іншу поверхню, щоб виставити її за рівнем, або натисніть Enter, щоб пропустити';
+
+  @override
+  String get promptScanSquare =>
+      'Клацніть стіну чи бік, щоб виставити за X і Y, або натисніть Enter, щоб пропустити';
+
+  @override
+  String get promptScanZero =>
+      'Клацніть точку для X 0, Y 0 або натисніть Enter, щоб завершити';
+
+  @override
+  String get promptScanLooking => 'Пошук підлоги та стін…';
+
+  @override
+  String get keywordAutomatic => 'Автоматично';
+
+  @override
+  String get noteNeedsScan => 'Клацніть 3D-скан у 3D-вигляді';
+
+  @override
+  String get noteScanNotFlat => 'Пласкої поверхні там не знайдено';
+
+  @override
+  String get noteScanNotUpright =>
+      'Це горизонтальна поверхня. Клацніть щось вертикальне.';
+
+  @override
+  String measureGap(String length) {
+    return 'Між поверхнями $length';
+  }
 }

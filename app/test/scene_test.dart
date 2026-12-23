@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
@@ -190,10 +191,17 @@ void main() {
     final made = c.entities.last as CadLine;
     expect(made.start, const CadVec3(100, 50));
     expect(made.end, CadVec3.zero);
-    // Measuring is in the plan.
+    // Measuring is done in space too.
     c.runCommand('DIST');
     await settle(t);
-    expect(_turned, findsNothing);
+    expect(_turned, findsOne);
+    await t.tapAt(corner + _scene(t).project(const CadVec3(50, 25)));
+    await settle(t);
+    await t.tapAt(corner + _scene(t).project(CadVec3.zero));
+    await settle(t);
+    expect(c.measurement!.distance, closeTo(math.sqrt(3125), 1e-9));
+    // By the drawing and on the command line.
+    expect(find.textContaining('ΔZ'), findsNWidgets(2));
     c.cancel();
     c.tool = c.defaultTool;
 

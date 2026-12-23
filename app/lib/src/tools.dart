@@ -194,6 +194,18 @@ final _all = <AppTool>[
   ),
   const AppTool('ATTSYNC', CadGlyph.updateAttributes),
   AppTool('PDFIMPORT', CadGlyph.importPdf, label: (l) => l.importPdf),
+  AppTool(
+    'PHOTOTRACE',
+    CadGlyph.tracePhoto,
+    alias: 'PT',
+    label: (l) => l.photoTitle,
+  ),
+  AppTool(
+    'PAPERTRACE',
+    CadGlyph.tracePaper,
+    alias: 'PTD',
+    label: (l) => l.paperTitle,
+  ),
   AppTool('_fonts', CadGlyph.fonts, label: (l) => l.addShxFonts),
 
   // Layers and selection.
@@ -230,12 +242,6 @@ final _all = <AppTool>[
   ),
   const AppTool('COPYBASE', CadGlyph.copyBase),
   const AppTool('PASTEORIG', CadGlyph.pasteOriginal),
-  AppTool(
-    'PHOTOTRACE',
-    CadGlyph.tracePhoto,
-    alias: 'PT',
-    label: (l) => l.photoTitle,
-  ),
 
   // Inquiry.
   AppTool('_measure', CadGlyph.measure, label: (l) => l.toolMeasure),
@@ -257,6 +263,7 @@ final _all = <AppTool>[
 
   // Layouts.
   AppTool('_newLayout', CadGlyph.newLayout, label: (l) => l.toolNewLayout),
+  AppTool('NEWVIEW', CadGlyph.newView, label: (l) => l.newView),
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
   const AppTool('VPCLIP', CadGlyph.clipViewport),
   AppTool(

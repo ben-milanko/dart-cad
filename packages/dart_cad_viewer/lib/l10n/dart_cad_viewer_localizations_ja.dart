@@ -1961,4 +1961,39 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetAlone => '板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。';
+
+  @override
+  String get commandScanAlign => 'スキャンを整列';
+
+  @override
+  String get helpScanAlign => '3Dスキャンを水平・直角にして原点に合わせる';
+
+  @override
+  String get promptScanLevel => '水平にする床などの面をクリック、またはEnterでスキップ';
+
+  @override
+  String get promptScanSquare => 'XとYに揃える壁や側面をクリック、またはEnterでスキップ';
+
+  @override
+  String get promptScanZero => 'X 0, Y 0に置く点をクリック、またはEnterで終了';
+
+  @override
+  String get promptScanLooking => '床と壁を探しています…';
+
+  @override
+  String get keywordAutomatic => '自動';
+
+  @override
+  String get noteNeedsScan => '3Dビューで3Dスキャンをクリックしてください';
+
+  @override
+  String get noteScanNotFlat => 'そこに平らな面は見つかりません';
+
+  @override
+  String get noteScanNotUpright => 'それは水平な面です。垂直なものをクリックしてください。';
+
+  @override
+  String measureGap(String length) {
+    return '面の間隔 $length';
+  }
 }

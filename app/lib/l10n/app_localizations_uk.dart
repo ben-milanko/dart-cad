@@ -2259,15 +2259,62 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sheetSectionV => 'V-подібний';
 
   @override
-  String get namedSizes => 'Іменовані розміри';
+  String get moveToNewWindow => 'Перемістити до нового вікна';
 
   @override
-  String get namedSizesHint =>
-      'Розмір може бути числом, ім’ям або формулою, наприклад width / 2 - 1.5. Змініть його тут, і все, що його використовує, зміниться слідом.';
+  String get newWindow => 'Нове вікно';
 
   @override
-  String get namedSizesFormula => 'Розмір або формула';
+  String get newView => 'Новий вигляд цього креслення';
 
   @override
-  String get namedSizesValue => 'Значення';
+  String partEditing(String name) {
+    return 'Редагування: $name';
+  }
+
+  @override
+  String get paperTitle => 'Обвести креслення';
+
+  @override
+  String get paperStepTake =>
+      'Відкрийте скан або фото, зняте зверху, де видно всі чотири кути аркуша.';
+
+  @override
+  String get paperStepSize =>
+      'Виберіть розмір паперу або введіть справжню довжину однієї лінії.';
+
+  @override
+  String get paperOther => 'Інший';
+
+  @override
+  String get paperCorners => 'Зсунути кути';
+
+  @override
+  String get paperUseCorners => 'Використати ці кути';
+
+  @override
+  String get paperCornersHelp =>
+      'Перетягніть кожен маркер до кута аркуша. Потім він стане точно на край.';
+
+  @override
+  String get paperSmooth => 'Згладжувати нерівні лінії';
+
+  @override
+  String get paperLetters => 'Зберегти літери';
+
+  @override
+  String get paperLength => 'Довжина';
+
+  @override
+  String get paperDiameter => 'Діаметр';
+
+  @override
+  String get paperRadius => 'Радіус';
+
+  @override
+  String get paperSizeHelp =>
+      'Клацніть лінію та введіть її справжню довжину, щоб задати масштаб.';
+
+  @override
+  String get paperNoLines => 'Ліній не знайдено. Змініть темність краю.';
 }

@@ -3836,29 +3836,113 @@ abstract class AppLocalizations {
   /// **'V-shaped'**
   String get sheetSectionV;
 
-  /// Button and title of the table of sizes with names that formulas in a part can use
+  /// In the menu of a document tab: shows the tab in a window of its own.
   ///
   /// In en, this message translates to:
-  /// **'Named sizes'**
-  String get namedSizes;
+  /// **'Move to new window'**
+  String get moveToNewWindow;
 
-  /// Above the table of named sizes. Keep the formula as it is, but the word width may be translated
+  /// File menu: opens another, empty window of the app (desktop).
   ///
   /// In en, this message translates to:
-  /// **'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.'**
-  String get namedSizesHint;
+  /// **'New window'**
+  String get newWindow;
 
-  /// Heading of the column with the number or formula of a named size
+  /// Tab menu: shows the same drawing a second time, so that its model and a sheet can be seen side by side.
   ///
   /// In en, this message translates to:
-  /// **'Size or formula'**
-  String get namedSizesFormula;
+  /// **'New view of this drawing'**
+  String get newView;
 
-  /// Heading of the column with what the formula of a named size gives
+  /// Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.
   ///
   /// In en, this message translates to:
-  /// **'Value'**
-  String get namedSizesValue;
+  /// **'Editing {name}'**
+  String partEditing(String name);
+
+  /// Title of the page that turns a photo or scan of a drawing on paper into lines, its menu item, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Trace a drawing'**
+  String get paperTitle;
+
+  /// First step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Open a scan, or a photo taken from above with all four corners of the paper in it.'**
+  String get paperStepTake;
+
+  /// Second step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the paper size, or enter the true length of one line.'**
+  String get paperStepSize;
+
+  /// Choice of paper size: none of those listed
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get paperOther;
+
+  /// Button: shows the photo with handles on the corners of the paper
+  ///
+  /// In en, this message translates to:
+  /// **'Move corners'**
+  String get paperCorners;
+
+  /// Button: goes by the corners as they are placed now
+  ///
+  /// In en, this message translates to:
+  /// **'Use these corners'**
+  String get paperUseCorners;
+
+  /// While the corners can be dragged
+  ///
+  /// In en, this message translates to:
+  /// **'Drag each handle near a corner of the paper. It then moves to the paper\'s edge.'**
+  String get paperCornersHelp;
+
+  /// Label of a slider: makes straight what was drawn by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth wobbly lines'**
+  String get paperSmooth;
+
+  /// Label of a tick box: whether text comes along, as lines
+  ///
+  /// In en, this message translates to:
+  /// **'Keep letters'**
+  String get paperLetters;
+
+  /// Label of the length of the selected line
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get paperLength;
+
+  /// Label of the size of the selected circle
+  ///
+  /// In en, this message translates to:
+  /// **'Diameter'**
+  String get paperDiameter;
+
+  /// Label of the size of the selected arc
+  ///
+  /// In en, this message translates to:
+  /// **'Radius'**
+  String get paperRadius;
+
+  /// Under the length of the selected line
+  ///
+  /// In en, this message translates to:
+  /// **'Click a line and enter its true length to set the scale.'**
+  String get paperSizeHelp;
+
+  /// Message when no lines are found
+  ///
+  /// In en, this message translates to:
+  /// **'No lines were found. Try the edge darkness.'**
+  String get paperNoLines;
 }
 
 class _AppLocalizationsDelegate

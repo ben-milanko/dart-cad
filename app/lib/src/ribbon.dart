@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -58,7 +59,10 @@ class _RibbonState extends State<Ribbon> {
   final _menu = GlobalKey<CadContextMenuState>();
   late bool _collapsed = _preferences.get(_key) ?? false;
   final _peek = MenuController();
-  (RibbonTab, DateTime)? _tapped;
+
+  /// The tab tapped a moment ago, until [_tapTimer] runs out.
+  RibbonTab? _tapped;
+  Timer? _tapTimer;
 
   @override
   void initState() {
@@ -68,6 +72,7 @@ class _RibbonState extends State<Ribbon> {
 
   @override
   void dispose() {
+    _tapTimer?.cancel();
     _choices.dispose();
     super.dispose();
   }
@@ -88,16 +93,12 @@ class _RibbonState extends State<Ribbon> {
   /// second tap at once folds it away or brings it back. A recognizer for
   /// double taps would hold back the first one.
   void _tapTab(RibbonTab t, RibbonTab shown) {
-    final now = DateTime.now();
-    final last = _tapped;
-    _tapped = (t, now);
-    if (last != null &&
-        last.$1 == t &&
-        now.difference(last.$2) < const Duration(milliseconds: 300)) {
-      _tapped = null;
-      _collapse(!_collapsed);
-      return;
-    }
+    final twice = t == _tapped;
+    _tapTimer?.cancel();
+    _tapped = null;
+    if (twice) return _collapse(!_collapsed);
+    _tapped = t;
+    _tapTimer = Timer(const Duration(milliseconds: 300), () => _tapped = null);
     final again = t == shown && _peek.isOpen;
     _show(t.id);
     if (_collapsed) again ? _peek.close() : _peek.open();

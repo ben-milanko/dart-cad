@@ -314,6 +314,9 @@ void main() {
     SheetMetalPart saved() =>
         partsOf(readDxf(File(path).readAsBytesSync())).single.$2.sheetMetal!;
     final c = await open(t, path);
+    // Too narrow to change parts in the main view.
+    t.view.physicalSize = const Size(700, 1000);
+    await settle(t);
     Future<SheetMetalModel> edit() async {
       c.select(c.entities);
       c.runCommand('SM');

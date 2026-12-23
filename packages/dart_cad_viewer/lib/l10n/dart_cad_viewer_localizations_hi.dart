@@ -2031,4 +2031,43 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'शीट मेटल एक बार में एक ही पार्ट काटा जाता है। बाकी पार्ट छोड़ दिए गए।';
+
+  @override
+  String get commandScanAlign => 'स्कैन सीध में लाएँ';
+
+  @override
+  String get helpScanAlign => '3D स्कैन को समतल, चौकोर और शून्य पर रखें';
+
+  @override
+  String get promptScanLevel =>
+      'समतल करने के लिए फ़र्श या कोई और सतह क्लिक करें, या छोड़ने के लिए Enter दबाएँ';
+
+  @override
+  String get promptScanSquare =>
+      'X और Y की सीध में लाने के लिए दीवार या किनारा क्लिक करें, या छोड़ने के लिए Enter दबाएँ';
+
+  @override
+  String get promptScanZero =>
+      'X 0, Y 0 पर रखने के लिए बिंदु क्लिक करें, या समाप्त करने के लिए Enter दबाएँ';
+
+  @override
+  String get promptScanLooking => 'फ़र्श और दीवारें खोजी जा रही हैं…';
+
+  @override
+  String get keywordAutomatic => 'स्वचालित';
+
+  @override
+  String get noteNeedsScan => '3D दृश्य में किसी 3D स्कैन पर क्लिक करें';
+
+  @override
+  String get noteScanNotFlat => 'वहाँ कोई सपाट सतह नहीं मिली';
+
+  @override
+  String get noteScanNotUpright =>
+      'यह क्षैतिज है। किसी खड़ी चीज़ पर क्लिक करें।';
+
+  @override
+  String measureGap(String length) {
+    return 'सतहों के बीच $length';
+  }
 }

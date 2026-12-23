@@ -16,6 +16,7 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sheet_history_list.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:dartcad/src/sheet_metal_panel.dart';
 import 'package:dartcad/src/sheet_toolbar.dart';
 import 'package:dartcad/src/sketch_page.dart';
 import 'package:flutter/foundation.dart';
@@ -76,6 +77,9 @@ Future<void> feature(WidgetTester t, String name, String action) async {
   await t.tap(find.text(action).last);
   await settle(t);
 }
+
+/// Parts have a page of their own where there is no room beside the view.
+const _phone = Size(700, 2400);
 
 void main() {
   void mock(MethodChannel ch, Object? Function(MethodCall) reply) {
@@ -612,20 +616,26 @@ void main() {
     test('rolls back, and adds there', () {
       final m = tray();
       final whole = m.source;
+      expect(m.source, same(whole), reason: 'nothing changed');
       m.rollBack(1);
       expect(m.end, 2);
       expect(m.part.holes, isEmpty);
-      expect(m.source, same(whole), reason: 'nothing changed');
+      // The drawing shows it so too, and still has all of it.
+      expect(m.source.id, whole.id);
+      expect(m.source.sheetMetal!.holes, isEmpty);
+      final again = SheetMetalModel.from(m.source);
+      expect(again.end, 2);
+      expect(again.history.steps, hasLength(4));
       m.selected = const [0];
       m.addHole(round: true);
       expect(order(m), [0, 1, 4, 2, 3]);
       expect(m.end, 3);
       expect(m.part.flangeAt(const [0]).flanges, isEmpty);
-      expect(m.source.sheetMetal!.flangeAt(const [0]).flanges, hasLength(1));
       m.undo();
       expect(m.end, 2);
       m.rollBack(3);
       expect(m.end, isNull);
+      expect(m.source.data, whole.data);
       expect(m.part.holes, hasLength(1));
     });
 
@@ -901,28 +911,34 @@ void main() {
 
   testWidgets('the main window has the tools', (t) async {
     final c = await newDrawing(t, size: const Size(1400, 1800));
-    SheetMetalPage page() =>
-        t.widget<SheetMetalPage>(find.byType(SheetMetalPage));
+    SheetMetalModel model() =>
+        t.widget<SheetMetalPanel>(find.byType(SheetMetalPanel)).m;
+    Future<void> finish() async {
+      await t.tap(find.text('Finish'));
+      await leave(t);
+      expect(find.byType(SheetMetalPanel), findsNothing);
+    }
+
     c.addEntities([_plate()], select: true);
     await ribbonTab(t, 'Sheet metal');
     await t.tap(find.text('New part'));
     await leave(t);
-    final first = page().model;
-    await t.pageBack();
-    await leave(t);
-    expect(partIn(c.drawing, c.selection)!.id, first.source.id);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    final first = model();
+    expect(partIn(c.drawing, c.entities)!.id, first.source.id);
+    await finish();
 
     // On the part that is selected, also as a command.
+    c.select([c.entities.last]);
     c.runCommand('SMHOLE');
     await leave(t);
-    expect(page().model.part.holes, hasLength(1));
+    expect(model().part.holes, hasLength(1));
     await t.tap(find.text('Export'));
     await settle(t);
     expect(find.text('Export STEP…'), findsOneWidget);
     await t.tapAt(const Offset(5, 5));
     await settle(t);
-    await t.pageBack();
-    await leave(t);
+    await finish();
     expect(partsOf(c.drawing).single.$2.sheetMetal!.holes, hasLength(1));
 
     // Lasercut files come from the drawing, without opening the part.
@@ -942,7 +958,7 @@ void main() {
   });
 
   testWidgets('a part drawn from nothing', (t) async {
-    final c = await newDrawing(t);
+    final c = await newDrawing(t, size: _phone);
     c.runCommand('SM');
     await leave(t);
     await t.tap(find.text('Finish'));
@@ -978,7 +994,7 @@ void main() {
   });
 
   testWidgets('from outline to flat pattern in the drawing', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final c = await newDrawing(t, size: _phone);
     // With nothing selected it is drawn first; leaving that makes nothing.
     c.runCommand('SM');
     await leave(t);
@@ -988,8 +1004,7 @@ void main() {
     expect(find.byType(SketchPage), findsNothing);
     expect(find.byType(SheetMetalPage), findsNothing);
     c.addEntities([line(0, 0, 10, 0)], select: true);
-    await ribbonTab(t, 'Sheet metal');
-    await t.tap(find.byTooltip('Sheet metal (SM)'));
+    c.runCommand('SM');
     await settle(t);
     expect(find.textContaining('Select a closed outline'), findsOneWidget);
     expect(find.byType(SheetMetalPage), findsNothing);
@@ -1157,7 +1172,7 @@ void main() {
   });
 
   testWidgets('a part in the drawing is changed where it stands', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final c = await newDrawing(t, size: _phone);
     final part = PartSource.sheetMetal(
       SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
     );
@@ -1269,7 +1284,7 @@ void main() {
   });
 
   testWidgets('flanges and round holes of one step', (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final c = await newDrawing(t, size: _phone);
     final base = SheetMetalPart(
       outline: rectangleLoop(0, 0, 100, 60),
       thickness: 2,
@@ -1326,7 +1341,7 @@ void main() {
   });
 
   testWidgets("another program's steps are changed one by one", (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final c = await newDrawing(t, size: _phone);
     final part = SheetMetalPart(
       outline: rectangleLoop(0, 0, 100, 60),
       thickness: 2,
@@ -1417,7 +1432,7 @@ void main() {
   });
 
   testWidgets("another program's solid is changed where it stands", (t) async {
-    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final c = await newDrawing(t, size: _phone);
     final part = SheetMetalPart(
       outline: rectangleLoop(0, 0, 100, 60),
       thickness: 2,
@@ -1693,7 +1708,7 @@ void main() {
   testWidgets('an empty drawing gets the flat pattern at its origin', (
     t,
   ) async {
-    final c = await newDrawing(t);
+    final c = await newDrawing(t, size: _phone);
     c.addEntities([_plate(x: 50)], select: true);
     c.runCommand('SM');
     await settle(t);
@@ -1939,6 +1954,18 @@ void main() {
       c.addEntities([_plate()], select: true);
       c.runCommand('SM');
       await settle(t);
+      if (size.width >= 720) {
+        // Beside the drawing.
+        expect(find.text(l.partEditing('PART1')), findsOneWidget);
+        final m = t.widget<SheetMetalPanel>(find.byType(SheetMetalPanel)).m
+          ..addJog(const [], 1);
+        await settle(t);
+        m.addLouvre();
+        await settle(t);
+        m.addHole(round: true);
+        await settle(t);
+        return;
+      }
       final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
       view.selected = view.edges[1];
       await settle(t);

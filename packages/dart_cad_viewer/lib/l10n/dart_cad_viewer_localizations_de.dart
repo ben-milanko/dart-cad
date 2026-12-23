@@ -2055,4 +2055,44 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Blechteile werden einzeln geschnitten. Die anderen Teile wurden ausgelassen.';
+
+  @override
+  String get commandScanAlign => 'Scan ausrichten';
+
+  @override
+  String get helpScanAlign =>
+      'Einen 3D-Scan waagerecht, rechtwinklig und auf null setzen';
+
+  @override
+  String get promptScanLevel =>
+      'Boden oder andere Fläche anklicken, die waagerecht werden soll, oder Eingabetaste zum Überspringen';
+
+  @override
+  String get promptScanSquare =>
+      'Wand oder Seite anklicken, die parallel zu X oder Y werden soll, oder Eingabetaste zum Überspringen';
+
+  @override
+  String get promptScanZero =>
+      'Punkt für X 0, Y 0 anklicken oder Eingabetaste zum Beenden';
+
+  @override
+  String get promptScanLooking => 'Boden und Wände werden gesucht…';
+
+  @override
+  String get keywordAutomatic => 'Automatisch';
+
+  @override
+  String get noteNeedsScan => 'Klicken Sie in der 3D-Ansicht auf einen 3D-Scan';
+
+  @override
+  String get noteScanNotFlat => 'Dort wurde keine ebene Fläche gefunden';
+
+  @override
+  String get noteScanNotUpright =>
+      'Das ist waagerecht. Klicken Sie auf etwas Senkrechtes.';
+
+  @override
+  String measureGap(String length) {
+    return 'Zwischen den Flächen $length';
+  }
 }

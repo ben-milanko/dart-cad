@@ -2264,15 +2264,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetSectionV => 'على شكل V';
 
   @override
-  String get namedSizes => 'مقاسات مسمّاة';
+  String get moveToNewWindow => 'نقل إلى نافذة جديدة';
 
   @override
-  String get namedSizesHint =>
-      'يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.';
+  String get newWindow => 'نافذة جديدة';
 
   @override
-  String get namedSizesFormula => 'المقاس أو الصيغة';
+  String get newView => 'عرض جديد للرسم';
 
   @override
-  String get namedSizesValue => 'القيمة';
+  String partEditing(String name) {
+    return 'تحرير $name';
+  }
+
+  @override
+  String get paperTitle => 'رسم من ورقة';
+
+  @override
+  String get paperStepTake =>
+      'افتح مسحًا ضوئيًا، أو صورة ملتقطة من الأعلى تظهر فيها زوايا الورقة الأربع.';
+
+  @override
+  String get paperStepSize => 'اختر حجم الورق، أو أدخل الطول الحقيقي لخط واحد.';
+
+  @override
+  String get paperOther => 'آخر';
+
+  @override
+  String get paperCorners => 'نقل الزوايا';
+
+  @override
+  String get paperUseCorners => 'استخدام هذه الزوايا';
+
+  @override
+  String get paperCornersHelp =>
+      'اسحب كل مقبض قرب زاوية من الورقة، ثم ينطبق على حافة الورقة.';
+
+  @override
+  String get paperSmooth => 'تنعيم الخطوط المهتزة';
+
+  @override
+  String get paperLetters => 'الاحتفاظ بالحروف';
+
+  @override
+  String get paperLength => 'الطول';
+
+  @override
+  String get paperDiameter => 'القطر';
+
+  @override
+  String get paperRadius => 'نصف القطر';
+
+  @override
+  String get paperSizeHelp => 'انقر على خط وأدخل طوله الحقيقي لتحديد المقياس.';
+
+  @override
+  String get paperNoLines => 'لم يُعثر على خطوط. جرّب تغيير قتامة الحافة.';
 }

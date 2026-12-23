@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:test/test.dart';
 
@@ -489,5 +490,56 @@ void main() {
     );
     final fold = (next.step(1).shape as FoldShape).fold;
     expect((fold.distance, fold.unbent), (30, false));
+  });
+
+  test('finds the step that made what is at a point', () {
+    final part =
+        SheetMetalPart(
+              outline: rectangleLoop(0, 0, 100, 60),
+              thickness: 2,
+              radius: 3,
+            )
+            .addFlange(const SheetFlange(edge: 1, length: 40))
+            .addHole(circleLoop(50, 40, 5))
+            .addHole(circleLoop(30, 15, 3), parent: const [0])
+            .addForm(louvre.moved((v) => v, 0))
+            .addFold(const SheetFold(edge: 3, distance: 15, down: true))
+            .addFlange(
+              const SheetFlange(edge: 2, length: 12, jog: 9),
+              parent: const [0],
+            );
+    final h = SheetHistory.of(part);
+    final b = h.build();
+    expect(b.errors, isEmpty);
+    int idOf(bool Function(SheetShape) test) =>
+        h.steps.firstWhere((s) => test(s.shape)).id;
+    final wall = h.steps.firstWhere((s) => s.shape is FlangeShape).id;
+    final jog = idOf((s) => s is FlangeShape && s.flange.jog != null);
+    expect(b.stepAt(const CadVec3(50, 55, 2)), 0);
+    expect(b.stepAt(const CadVec3(50, 60, 1)), 0, reason: 'its side');
+    expect(b.stepAt(const CadVec3(50, 55, 9)), isNull);
+    expect(b.stepAt(const CadVec3(55, 40, 1)), idOf((s) => s is HoleShape));
+    expect(b.stepAt(const CadVec3(50, 40, 1)), idOf((s) => s is HoleShape));
+    expect(b.stepAt(const CadVec3(55, 25, 4)), idOf((s) => s is FormShape));
+    // On its outside, halfway round, and on the way down.
+    final turn = 5 * math.sqrt1_2;
+    expect(b.stepAt(CadVec3(100 + turn, 30, 5 - turn)), wall);
+    expect(b.stepAt(const CadVec3(105, 50, 20)), wall);
+    final own = part.frameAt(const [0]);
+    expect(
+      b.stepAt(own.at(33, 15, 1)),
+      h.steps.lastWhere((s) => s.shape is HoleShape).id,
+    );
+    final fold = idOf((s) => s is FoldShape);
+    final bend = part.folded().bends.values.firstWhere((b) => b.fold == 0);
+    final r = bend.radius + 2;
+    expect(
+      b.stepAt(
+        bend.from.at(5, r * math.sin(0.7), -bend.radius + r * math.cos(0.7)),
+      ),
+      fold,
+    );
+    expect(b.stepAt(bend.beyond.frame.at(2, 3, 0)), 0);
+    expect(b.stepAt(part.frameAt(const [0, 0]).at(20, 5, 0)), jog);
   });
 }

@@ -85,11 +85,11 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
   );
 }
 
-/// Puts [part] into the drawing of [c] as one step to undo: in place of the
+/// Changes [part] in the drawing of [c] as one step to undo: in place of the
 /// one with its id, wherever that is shown, or of the solid it was
-/// [recognized] in, or else to the right of everything. Not a step when it
-/// is there already as it is. Selects it when nothing else is.
-void keepPart(
+/// [recognized] in. Not a step when it is there already as it is. False when
+/// the drawing shows neither.
+bool putPart(
   CadViewController c,
   PartSource part, {
   required String label,
@@ -121,32 +121,46 @@ void keepPart(
         label: label,
       );
     }
-    if (c.selection.isEmpty) {
-      final shown = c.entities.where(
-        (e) => e is CadInsert && d.block(e.block)?.name == solid.name,
-      );
-      c.select([...shown.take(1)]);
-    }
-    return;
+    return true;
   }
   final old = partWithId(d, part.id);
-  if (old != null) {
-    if (old.encode() != part.encode()) {
-      final change = changePart(
-        d,
-        part,
-        builders: {
-          ...workshopBuilders(d),
-          ...assemblyBuilders(
-            d,
-            move: (e, from, to) => moveInsert(d, e, from, to),
-          ),
-        },
-      );
-      c.session.redefine(change.blocks, replace: change.replace, label: label);
-    }
+  if (old == null) return false;
+  if (old.encode() != part.encode()) {
+    final change = changePart(
+      d,
+      part,
+      builders: {
+        ...workshopBuilders(d),
+        ...assemblyBuilders(
+          d,
+          move: (e, from, to) => moveInsert(d, e, from, to),
+        ),
+      },
+    );
+    c.session.redefine(change.blocks, replace: change.replace, label: label);
+  }
+  return true;
+}
+
+/// Puts [part] into the drawing of [c] as [putPart] does, or else to the
+/// right of everything. Selects it when nothing else is.
+void keepPart(
+  CadViewController c,
+  PartSource part, {
+  required String label,
+  RecognizedPart? recognized,
+}) {
+  final d = c.drawing;
+  if (putPart(c, part, label: label, recognized: recognized)) {
     if (c.selection.isEmpty) {
-      final shown = c.entities.where((e) => partIn(d, [e])?.id == part.id);
+      final solid = recognized != null && recognized.isIn(d)
+          ? recognized.block.name
+          : null;
+      final shown = c.entities.where(
+        (e) => solid == null
+            ? partIn(d, [e])?.id == part.id
+            : e is CadInsert && d.block(e.block)?.name == solid,
+      );
       c.select([...shown.take(1)]);
     }
     return;
