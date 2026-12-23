@@ -404,7 +404,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
                   SheetTool.rectangularStamp,
                   SheetTool.louvre,
                 ])
-        CadMenuItem(t.label(_l), () => _use(t), icon: t.icon),
+        CadMenuItem(
+          t.tool.labelIn(context),
+          () => _use(t),
+          leading: t.tool.iconWidget(),
+        ),
       const CadMenuDivider(),
       ...sheetStepItems(context, _m, step, all: _m.wholeGroup),
     ];
