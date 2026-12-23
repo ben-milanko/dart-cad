@@ -2225,6 +2225,67 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetSectionV => 'V आकार';
 
   @override
+  String get moveToNewWindow => 'नई विंडो में ले जाएँ';
+
+  @override
+  String get newWindow => 'नई विंडो';
+
+  @override
+  String get newView => 'इस ड्रॉइंग का नया दृश्य';
+
+  @override
+  String partEditing(String name) {
+    return '$name का संपादन';
+  }
+
+  @override
+  String get paperTitle => 'ड्रॉइंग से रेखांकन';
+
+  @override
+  String get paperStepTake =>
+      'स्कैन खोलें, या ऊपर से ली गई फ़ोटो जिसमें काग़ज़ के चारों कोने दिखें।';
+
+  @override
+  String get paperStepSize =>
+      'काग़ज़ का आकार चुनें, या किसी एक रेखा की असली लंबाई भरें।';
+
+  @override
+  String get paperOther => 'अन्य';
+
+  @override
+  String get paperCorners => 'कोने खिसकाएँ';
+
+  @override
+  String get paperUseCorners => 'ये कोने इस्तेमाल करें';
+
+  @override
+  String get paperCornersHelp =>
+      'हर हैंडल को काग़ज़ के कोने के पास खींचें। फिर वह काग़ज़ के किनारे पर आ जाता है।';
+
+  @override
+  String get paperSmooth => 'काँपती रेखाएँ सीधी करें';
+
+  @override
+  String get paperLetters => 'अक्षर रखें';
+
+  @override
+  String get paperLength => 'लंबाई';
+
+  @override
+  String get paperDiameter => 'व्यास';
+
+  @override
+  String get paperRadius => 'त्रिज्या';
+
+  @override
+  String get paperSizeHelp =>
+      'पैमाना तय करने के लिए किसी रेखा पर क्लिक करें और उसकी असली लंबाई भरें।';
+
+  @override
+  String get paperNoLines =>
+      'कोई रेखा नहीं मिली। किनारे का गहरापन बदलकर देखें।';
+
+  @override
   String get history3d => 'पुर्ज़े और इतिहास';
 
   @override

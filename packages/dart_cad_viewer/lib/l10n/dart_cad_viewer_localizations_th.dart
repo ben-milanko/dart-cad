@@ -1990,4 +1990,43 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'โลหะแผ่นตัดได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
+
+  @override
+  String get commandScanAlign => 'จัดแนวสแกน';
+
+  @override
+  String get helpScanAlign =>
+      'จัดสแกน 3 มิติให้ได้ระดับ ได้ฉาก และอยู่ที่ศูนย์';
+
+  @override
+  String get promptScanLevel =>
+      'คลิกพื้นหรือผิวอื่นเพื่อปรับให้ได้ระดับ หรือกด Enter เพื่อข้าม';
+
+  @override
+  String get promptScanSquare =>
+      'คลิกผนังหรือด้านข้างเพื่อให้ขนานกับ X และ Y หรือกด Enter เพื่อข้าม';
+
+  @override
+  String get promptScanZero =>
+      'คลิกจุดที่จะวางที่ X 0, Y 0 หรือกด Enter เพื่อจบ';
+
+  @override
+  String get promptScanLooking => 'กำลังหาพื้นและผนัง…';
+
+  @override
+  String get keywordAutomatic => 'อัตโนมัติ';
+
+  @override
+  String get noteNeedsScan => 'คลิกสแกน 3 มิติในมุมมอง 3 มิติ';
+
+  @override
+  String get noteScanNotFlat => 'ไม่พบผิวเรียบตรงนั้น';
+
+  @override
+  String get noteScanNotUpright => 'นั่นเป็นแนวนอน คลิกสิ่งที่ตั้งตรง';
+
+  @override
+  String measureGap(String length) {
+    return 'ระหว่างผิว $length';
+  }
 }

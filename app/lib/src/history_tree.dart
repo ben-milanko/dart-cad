@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'part_editing.dart';
 import 'part_sizes.dart';
 import 'part_widgets.dart';
 import 'parts.dart';
@@ -22,12 +23,22 @@ import 'text_prompt.dart';
 /// them their sketches and sizes. What is chosen here shows in the drawing,
 /// and the other way round. Every change is a step to undo of the drawing.
 class HistoryTree extends StatefulWidget {
-  const HistoryTree({super.key, required this.controller, this.onEdit});
+  const HistoryTree({
+    super.key,
+    required this.controller,
+    this.editing,
+    this.onEdit,
+  });
 
   final CadViewController controller;
 
-  /// Opens a part to edit it.
-  final ValueChanged<CadInsert>? onEdit;
+  /// The part being changed in the view. Choosing its steps here goes on with
+  /// that.
+  final PartEditing? editing;
+
+  /// Opens a part to edit it: the last of the references, inside of the
+  /// others, at the step with the id given.
+  final void Function(List<CadInsert> path, int? step)? onEdit;
 
   /// Whether [c]'s drawing has anything to list.
   static bool hasParts(CadViewController c) => _TreeState.of(c).read(c);
@@ -254,6 +265,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   void initState() {
     super.initState();
     c.addListener(_changed);
+    widget.editing?.addListener(_editingChanged);
     _state.filter.addListener(_filtered);
     _note();
   }
@@ -261,6 +273,10 @@ class _HistoryTreeState extends State<HistoryTree> {
   @override
   void didUpdateWidget(HistoryTree old) {
     super.didUpdateWidget(old);
+    if (old.editing != widget.editing) {
+      old.editing?.removeListener(_editingChanged);
+      widget.editing?.addListener(_editingChanged);
+    }
     if (identical(old.controller, c)) return;
     old.controller.removeListener(_changed);
     _TreeState.of(old.controller).filter.removeListener(_filtered);
@@ -273,6 +289,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   @override
   void dispose() {
     c.removeListener(_changed);
+    widget.editing?.removeListener(_editingChanged);
     _state.filter.removeListener(_filtered);
     _scroll.dispose();
     super.dispose();
@@ -366,7 +383,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     final p = design.source!.frame.inverse.movePoint(
       matrix.inverted().map(hit),
     );
-    final step = m.stepAtPoint(p);
+    final step = m.stepNear(p);
     if (step == null) return null;
     final run = m.history.run(step.id);
     return run.length == 1 || _state.open.contains(_stepKey(part, run, false))
@@ -420,12 +437,52 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
   });
 
+  // --- the part being changed in the view ---
+
+  /// The model that [part] is changed in while it is, or null.
+  SheetMetalModel? _edited(_Part? part) {
+    final editing = widget.editing;
+    return part != null && identical(editing?.part, part.path.last)
+        ? editing!.model
+        : null;
+  }
+
+  /// Follows the step chosen there.
+  void _editingChanged() {
+    if (_choosing || !mounted) return;
+    _state.read(c);
+    final part = _all().where((p) => _edited(p) != null).firstOrNull;
+    if (part != null) {
+      final m = _edited(part)!;
+      final run = m.history.run(m.step.id);
+      final one = run.length == 1;
+      final all = _stepKey(part, run, false);
+      final key = !_state.open.contains(part.key)
+          ? part.key
+          : one || m.wholeGroup || !_state.open.contains(all)
+          ? all
+          : _stepKey(part, [m.step], true);
+      // One of its sizes can be chosen.
+      if (!'${_state.chosen}:'.startsWith('$key:')) {
+        _state.chosen = key;
+        _reveal();
+      }
+    }
+    _outline();
+    setState(() {});
+  }
+
   // --- from here to the drawing ---
 
   void _choose(_Node node) {
     _state.chosen = node.key;
     _choosing = true;
-    c.select([node.part.path.first]);
+    // Selecting it would end the work on it.
+    if (_edited(node.part) case final m?) {
+      if (_chosenStep(node.part) case final step?) _select(m, step);
+    } else {
+      c.select([node.part.path.first]);
+    }
     _outline();
     _choosing = false;
     _note();
@@ -436,7 +493,11 @@ class _HistoryTreeState extends State<HistoryTree> {
   void _outline() {
     final part = _chosenPart;
     final key = _state.chosen;
-    if (part == null || key == part.key || c.selection.isEmpty) {
+    // The view marks the step of the part it is working on.
+    if (part == null ||
+        key == part.key ||
+        _edited(part) != null ||
+        c.selection.isEmpty) {
       c.outlines = const [];
       return;
     }
@@ -446,25 +507,31 @@ class _HistoryTreeState extends State<HistoryTree> {
       c.outlines = const [];
       return;
     }
-    // As a size or a sketch is under its step.
-    final node = _nodesOf(part)
-        .expand(_withAll)
-        .where((n) => n.run.isNotEmpty && '$key:'.startsWith('${n.key}:'))
-        .lastOrNull;
+    final node = _chosenStep(part);
     final matrix = part.matrix(c.drawing), frame = design.source!.frame;
     if (node == null) {
       c.outlines = const [];
       return;
     }
-    if (node.run.length > 1) {
-      m.selectGroup(node.run.first);
-    } else {
-      m.step = node.run.single;
-    }
+    _select(m, node);
     c.outlines = [
       for (final line in m.outlineOfStep())
         [for (final p in line) matrix.map(frame.movePoint(p))],
     ];
+  }
+
+  /// The step of [part] that is chosen, or that has the size or the sketch
+  /// that is.
+  _Node? _chosenStep(_Part part) => _nodesOf(part)
+      .expand(_withAll)
+      .where(
+        (n) => n.run.isNotEmpty && '${_state.chosen}:'.startsWith('${n.key}:'),
+      )
+      .lastOrNull;
+
+  static void _select(SheetMetalModel m, _Node node) {
+    final step = m.history.step(node.run.first.id);
+    node.run.length > 1 ? m.selectGroup(step) : m.step = step;
   }
 
   Iterable<_Node> _withAll(_Node n) sync* {
@@ -481,6 +548,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   /// A model of [part] whose changes go into the drawing, or aren't made and
   /// say why.
   SheetMetalModel _editable(_Part part) {
+    if (_edited(part) case final m?) return m;
     final design = part.design(c.drawing);
     final m = SheetMetalModel.from(design.source!);
     return m..addListener(
@@ -501,6 +569,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     final m = _editable(part);
     try {
       change(m);
+      if (_edited(part) != null) setState(() => _problem = m.error);
     } on SketchException catch (e) {
       setState(() => _problem = e.message);
     } on SheetMetalException catch (e) {
@@ -547,7 +616,11 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
     _try(() {
       final source = node.part.design(c.drawing).source!;
-      keepPart(c, source.copyWith(name: typed), label: l.sheetRename);
+      final named = source.copyWith(name: typed);
+      // Without selecting it, which would end the work on it.
+      _edited(node.part) == null
+          ? keepPart(c, named, label: l.sheetRename)
+          : putPart(c, named, label: l.sheetRename);
       return null;
     });
   }
@@ -610,7 +683,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       if (edit != null && _canEdit && design?.source != null)
         CadMenuItem(
           l.historyEditPart,
-          () => edit(part.path.last),
+          () => edit(part.path, node.run.firstOrNull?.id),
           icon: Icons.view_in_ar,
         ),
       if (node.isPart) ...[

@@ -70,6 +70,8 @@ enum CadGlyph {
   editAttributes,
   updateAttributes,
   importPdf,
+  tracePhoto,
+  tracePaper,
   fonts,
   // Layers and selection.
   layers,
@@ -89,6 +91,7 @@ enum CadGlyph {
   info,
   // Layouts.
   newLayout,
+  newView,
   viewport,
   clipViewport,
   modelSpace,
@@ -107,7 +110,6 @@ enum CadGlyph {
   paste,
   copyBase,
   pasteOriginal,
-  tracePhoto,
   // Getting around, and what is shown.
   select,
   pan,

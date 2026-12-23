@@ -1,0 +1,406 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/history_tree.dart';
+import 'package:dartcad/src/part_editing.dart';
+import 'package:dartcad/src/part_editing_bar.dart';
+import 'package:dartcad/src/parts.dart';
+import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:dartcad/src/sheet_metal_panel.dart';
+import 'package:dartcad/src/sheet_toolbar.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+final _view = find.byType(CadSceneView);
+
+CadSceneController _scene(WidgetTester t) =>
+    t.widget<CadSceneView>(_view).controller;
+
+PartEditing _editing(WidgetTester t) =>
+    t.widget<PartEditingBar>(find.byType(PartEditingBar)).editing;
+
+/// Lets the engine finish the pictures of the 3D view.
+Future<void> _draw(WidgetTester t) async {
+  for (var i = 0; i < 3; i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await t.pump(const Duration(milliseconds: 200));
+  }
+}
+
+/// A plate of 100 by 60 with a flange along its far side.
+SheetMetalPart _plate() => SheetMetalPart(
+  outline: rectangleLoop(0, 0, 100, 60),
+  thickness: 2,
+  flanges: const [SheetFlange(edge: 2, length: 20, angle: math.pi / 2)],
+);
+
+/// A drawing with two such parts, the first of them being edited.
+Future<CadViewController> _open(WidgetTester t) async {
+  final c = await newDrawing(t);
+  for (var i = 0; i < 2; i++) {
+    keepPart(c, PartSource.sheetMetal(_plate()), label: 'Part');
+    c.clearSelection();
+  }
+  await settle(t);
+  c.select([c.entities.first]);
+  c.runCommand('SM');
+  await settle(t);
+  await _draw(t);
+  return c;
+}
+
+SheetMetalPart _inDrawing(CadViewController c, [int i = 0]) =>
+    partIn(c.drawing, [c.entities[i]])!.sheetMetal!;
+
+/// On the screen, a point of the part that is being edited.
+Offset _at(WidgetTester t, CadVec3 p) {
+  final e = _editing(t).part!;
+  return t.getTopLeft(_view) + _scene(t).project(e.position + p);
+}
+
+Future<void> _click(WidgetTester t, Offset at) async {
+  await click(t, at);
+  await _draw(t);
+}
+
+Future<void> _enter(WidgetTester t, String label, String value) async {
+  final field = find.descendant(
+    of: find.ancestor(of: find.text(label).first, matching: find.byType(Row)),
+    matching: find.byType(TextField),
+  );
+  await t.enterText(field.first, value);
+  await t.testTextInput.receiveAction(TextInputAction.done);
+  await settle(t);
+  await _draw(t);
+}
+
+void main() {
+  testWidgets('a part is changed where it stands', (t) async {
+    final c = await _open(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    expect(_view, findsOne);
+    expect(find.byType(SheetMetalPanel), findsOne);
+    expect(find.text('Editing PART1'), findsOne);
+    final model = _editing(t).model!;
+
+    // The far flange, by a face of it.
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    expect(model.step.shape, isA<FlangeShape>());
+    expect(_scene(t).marks, isNotEmpty);
+    await _enter(t, 'Length', '30');
+    expect(_inDrawing(c).flanges.single.length, 30);
+    // The other is a part of its own.
+    expect(_inDrawing(c, 1).flanges.single.length, 20);
+
+    // The drawing's own undo takes it back, and the panel follows.
+    final edits = c.session.undoLabel;
+    expect(edits, 'Sheet metal');
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 20);
+    expect(_editing(t).model!.part.flanges.single.length, 20);
+    expect(model.step.shape, isA<FlangeShape>());
+    c.redo();
+    await settle(t);
+    expect(model.part.flanges.single.length, 30);
+
+    // Nothing is left to save apart from the drawing.
+    expect(model.dirty, isFalse);
+    expect(c.session.dirty, isTrue);
+    await t.tap(find.text('Finish'));
+    await settle(t);
+    expect(find.byType(SheetMetalPanel), findsNothing);
+    expect(_view, findsOne);
+    expect(_scene(t).marks, isEmpty);
+    expect(_inDrawing(c).flanges.single.length, 30);
+  });
+
+  testWidgets('the tree of parts goes along with it', (t) async {
+    final c = await _open(t);
+    _editing(t).close();
+    await settle(t);
+    Finder row(String text) => find.descendant(
+      of: find.byType(HistoryTree),
+      matching: find.text(text),
+    );
+    Future<void> toggle(String text) async {
+      final y = t.getCenter(row(text)).dy;
+      final arrow = find
+          .byWidgetPredicate((w) => '${w.key}'.contains('open '))
+          .evaluate()
+          .map((e) => t.getCenter(find.byWidget(e.widget)))
+          .firstWhere((at) => (at.dy - y).abs() < 3);
+      await t.tapAt(arrow);
+      await settle(t);
+    }
+
+    await toggle('PART1');
+    await t.tapAt(t.getCenter(row('Flange 1')), buttons: kSecondaryButton);
+    await settle(t);
+    await t.tap(find.text('Edit part'));
+    await settle(t);
+    await _draw(t);
+    final model = _editing(t).model!;
+    expect(model.step.shape, isA<FlangeShape>());
+    expect(c.outlines, isEmpty);
+
+    // Rows choose its steps without ending the work.
+    await t.tap(row('Base'));
+    await settle(t);
+    expect(_editing(t).model, model);
+    expect(model.step.on, isNull);
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    expect(model.step.shape, isA<FlangeShape>());
+
+    // Sizes there change the same part, as one step to undo.
+    await toggle('Flange 1');
+    await t.enterText(
+      find.descendant(
+        of: find.ancestor(of: row('Length'), matching: find.byType(Row)).first,
+        matching: find.byType(TextField),
+      ),
+      '35',
+    );
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 35);
+    expect(_editing(t).model, model);
+    expect(model.part.flanges.single.length, 35);
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges.single.length, 20);
+
+    // A step that a tool adds is chosen there too.
+    c.runCommand('SMHOLE');
+    await settle(t);
+    expect(model.step.shape, isA<HoleShape>());
+    expect(row('Hole 1'), findsOne);
+
+    // Going to another part ends it.
+    await t.tap(row('PART2'));
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('tools go on the edge that is clicked', (t) async {
+    final c = await _open(t);
+    c.runCommand('SMFLANGE');
+    await settle(t);
+    expect(find.text('Click an edge of the part.'), findsOne);
+    await _click(t, _at(t, const CadVec3(50, 0, 2)));
+    expect(find.text('Click an edge of the part.'), findsNothing);
+    expect(_inDrawing(c).flanges, hasLength(2));
+    expect(_inDrawing(c).flanges.last.edge, 0);
+    c.runCommand('SMHOLE');
+    await settle(t);
+    expect(_inDrawing(c).flanges.last.holes, hasLength(1));
+
+    // Delete takes away what is selected, Escape lets go and then ends it.
+    await t.sendKeyEvent(LogicalKeyboardKey.delete);
+    await settle(t);
+    expect(_inDrawing(c).flanges.last.holes, isEmpty);
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(_editing(t).model!.step.on, isNull);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('unfolding is only for looking', (t) async {
+    final c = await _open(t);
+    final edits = c.session.undoLabel, before = _inDrawing(c).toJson();
+    final height = _scene(t).scene.box((_) => true)!;
+    _editing(t).model!.fold = 0;
+    await _draw(t);
+    final flat = _scene(t).scene.box((i) => i.place?.insert == c.entities[0])!;
+    expect(height.$2.z - height.$1.z, greaterThan(15));
+    expect(flat.$2.z - flat.$1.z, closeTo(2, 1e-6));
+    expect(_inDrawing(c).toJson(), before);
+    expect(c.session.undoLabel, edits);
+    await t.tap(find.text('Finish'));
+    await _draw(t);
+    final after = _scene(t).scene.box((_) => true)!;
+    expect(after.$2.z - after.$1.z, height.$2.z - height.$1.z);
+  });
+
+  testWidgets('another part takes over, and commands end it', (t) async {
+    final c = await _open(t);
+    final other = c.entities[1] as CadInsert;
+    _scene(t).fit();
+    await _draw(t);
+    final at =
+        t.getTopLeft(_view) +
+        _scene(t).project(other.position + const CadVec3(50, 30, 2));
+    for (var i = 0; i < 2; i++) {
+      final g = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+      await g.up();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await _draw(t);
+    expect(_editing(t).part, same(other));
+
+    c.runCommand('LINE');
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+    c.cancel();
+
+    // Undoing the part itself away ends it too.
+    c.select([other]);
+    c.runCommand('SM');
+    await settle(t);
+    expect(_editing(t).isOpen, isTrue);
+    c.undo();
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('a workshop drawing of it, and the way back', (t) async {
+    final c = await _open(t);
+    c.runCommand('SMDRAWING');
+    await settle(t);
+    await t.enterText(find.widgetWithText(TextField, 'Title'), 'Bracket');
+    await t.tap(find.text('OK'));
+    await settle(t);
+    await settle(t);
+    expect(c.layout!.name, 'Bracket');
+    expect(_view, findsNothing);
+    expect(find.byType(SheetMetalPanel), findsNothing);
+
+    // From the sheet, the part last worked on.
+    c.clearSelection();
+    c.runCommand('SM');
+    await settle(t);
+    await _draw(t);
+    expect(c.layout, isNull);
+    expect(_editing(t).isOpen, isTrue);
+    _editing(t).model!.addFlange(const [], 0);
+    await settle(t);
+    final id = _editing(t).model!.source.id;
+    expect(partWithId(c.drawing, id)!.sheetMetal!.flanges, hasLength(2));
+  });
+
+  testWidgets('of several copies the one picked', (t) async {
+    final c = await _open(t);
+    _editing(t).close();
+    final first = c.entities.first as CadInsert;
+    final copy = CadInsert(
+      first.props,
+      block: first.block,
+      position: const CadVec3(0, 200, 0),
+    );
+    c.session.change(c.entities, add: [copy]);
+    c.select([copy]);
+    c.runCommand('SM');
+    await settle(t);
+    expect(_editing(t).part, same(copy));
+    // What is changed is all of them.
+    _editing(t).model!.addFlange(const [], 0);
+    await settle(t);
+    expect(_editing(t).part!.position.y, 200);
+    expect(_inDrawing(c).flanges, hasLength(2));
+    expect(_inDrawing(c, 1).flanges, hasLength(1));
+  });
+
+  testWidgets('one that the view does not show has a page', (t) async {
+    final c = await newDrawing(t);
+    keepPart(c, PartSource.sheetMetal(_plate()), label: 'Part');
+    c.runCommand('SM');
+    await settle(t);
+    await t.tap(find.text('Finish'));
+    await settle(t);
+    c.setLayerVisible('0', false);
+    await settle(t);
+    // The one last worked on.
+    c.runCommand('SM');
+    await settle(t);
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsOne);
+  });
+
+  testWidgets('each tab has its own', (t) async {
+    await _open(t);
+    final first = _editing(t)..use(SheetTool.flange);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('New drawing').last);
+    await settle(t);
+    expect(_editing(t), isNot(same(first)));
+    expect(_editing(t).isOpen, isFalse);
+    expect(first.isOpen, isTrue);
+    await t.tap(tab('Untitled').first);
+    await settle(t);
+    await _draw(t);
+    expect(_editing(t), same(first));
+    expect(first.tool, SheetTool.flange);
+    expect(find.byType(SheetMetalPanel), findsOne);
+  });
+
+  testWidgets('a right-click is about what it is on', (t) async {
+    final c = await _open(t);
+    Future<void> menu(CadVec3 p) async {
+      final g = await t.startGesture(
+        _at(t, p),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await g.up();
+      await settle(t);
+    }
+
+    await menu(const CadVec3(50, 64, 12));
+    expect(_editing(t).model!.step.shape, isA<FlangeShape>());
+    await t.tap(find.widgetWithText(CadMenuItem, 'Round hole'));
+    await settle(t);
+    await _draw(t);
+    expect(_inDrawing(c).flanges.single.holes, hasLength(1));
+
+    await menu(const CadVec3(50, 0, 2));
+    expect(_editing(t).edge!.edge, 0);
+    await t.tap(find.widgetWithText(CadMenuItem, 'Add hem'));
+    await settle(t);
+    await _draw(t);
+    expect(_inDrawing(c).flanges, hasLength(2));
+
+    await menu(const CadVec3(50, 30, 2));
+    await t.tap(find.widgetWithText(CadMenuItem, 'Finish'));
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('selecting objects ends it', (t) async {
+    final c = await _open(t);
+    c.select(c.entities);
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+    expect(c.selection, hasLength(2));
+  });
+
+  testWidgets('it is followed when it is moved', (t) async {
+    final c = await _open(t);
+    final first = c.entities.first as CadInsert;
+    CadInsert at(double y) =>
+        CadInsert(first.props, block: first.block, position: CadVec3(0, y, 0));
+    c.session.change(c.entities, add: [at(500)]);
+    c.session.change(c.entities, replace: {first: at(50)});
+    await settle(t);
+    await _draw(t);
+    expect(_editing(t).isOpen, isTrue);
+    expect(_editing(t).part!.position.y, 50);
+    // From under the bars of the view.
+    _scene(t).fit();
+    await _draw(t);
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    expect(_editing(t).model!.step.shape, isA<FlangeShape>());
+    expect(_scene(t).marks, isNotEmpty);
+  });
+}

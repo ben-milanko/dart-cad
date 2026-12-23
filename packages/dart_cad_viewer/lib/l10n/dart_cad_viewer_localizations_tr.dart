@@ -2023,4 +2023,42 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Sac parçalar tek tek kesilir. Diğer parçalar dışarıda bırakıldı.';
+
+  @override
+  String get commandScanAlign => 'Taramayı hizala';
+
+  @override
+  String get helpScanAlign => '3B taramayı düz, dik ve sıfırda konumlandır';
+
+  @override
+  String get promptScanLevel =>
+      'Düzlenecek zemine veya başka bir yüzeye tıklayın ya da atlamak için Enter’a basın';
+
+  @override
+  String get promptScanSquare =>
+      'X ve Y ile hizalanacak duvara veya yan yüzeye tıklayın ya da atlamak için Enter’a basın';
+
+  @override
+  String get promptScanZero =>
+      'X 0, Y 0 noktasına konacak yere tıklayın ya da bitirmek için Enter’a basın';
+
+  @override
+  String get promptScanLooking => 'Zemin ve duvarlar aranıyor…';
+
+  @override
+  String get keywordAutomatic => 'Otomatik';
+
+  @override
+  String get noteNeedsScan => '3B görünümde bir 3B taramaya tıklayın';
+
+  @override
+  String get noteScanNotFlat => 'Orada düz bir yüzey bulunamadı';
+
+  @override
+  String get noteScanNotUpright => 'Bu yatay. Dik duran bir şeye tıklayın.';
+
+  @override
+  String measureGap(String length) {
+    return 'Yüzeyler arası $length';
+  }
 }

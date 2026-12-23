@@ -9,7 +9,7 @@ import 'package:dartcad/l10n/app_localizations_en.dart';
 import 'package:dartcad/src/history_tree.dart';
 import 'package:dartcad/src/part_sizes.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
-import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:dartcad/src/sheet_metal_panel.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,7 +59,7 @@ CadDrawing _drawing({
 Future<CadViewController> _show(
   WidgetTester t,
   CadDrawing d, {
-  ValueChanged<CadInsert>? onEdit,
+  void Function(List<CadInsert>, int?)? onEdit,
 }) async {
   setWindow(t, const Size(1000, 800));
   final c = CadViewController(d);
@@ -338,7 +338,7 @@ void main() {
         ],
         entities: [_place('RACK'), _place('RACK', 1000), line(0, 0, 5, 5)],
       ),
-      onEdit: (i) => edited = i,
+      onEdit: (path, _) => edited = path.last,
     );
     expect(find.text('RACK'), findsOneWidget);
     expect(find.text('RACK (2)'), findsOneWidget);
@@ -392,7 +392,7 @@ void main() {
     await settle(t);
     expect(find.text('Parts and history'), findsOneWidget);
     await _menu(t, 'B', 'Edit part');
-    expect(find.byType(SheetMetalPage), findsOneWidget);
+    expect(find.byType(SheetMetalPanel), findsOneWidget);
     await t.tap(find.text('Finish'));
     await settle(t);
     c.runCommand('3DHISTORY');

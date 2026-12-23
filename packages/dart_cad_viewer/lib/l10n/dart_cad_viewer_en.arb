@@ -2660,5 +2660,54 @@
   "noteSheetAlone": "Sheet metal is cut one part at a time. The other parts were left out.",
   "@noteSheetAlone": {
     "description": "Note when a sheet metal part was picked together with others to cut from."
+  },
+  "commandScanAlign": "Line up scan",
+  "@commandScanAlign": {
+    "description": "Undo label for SCANALIGN, which puts a 3D scan level and square"
+  },
+  "helpScanAlign": "Put a 3D scan level, square and at zero",
+  "@helpScanAlign": {
+    "description": "Description of the SCANALIGN command in the command list"
+  },
+  "promptScanLevel": "Click the floor or another surface to make level, or press Enter to skip",
+  "@promptScanLevel": {
+    "description": "SCANALIGN prompt, first step"
+  },
+  "promptScanSquare": "Click a wall or side to set square to X and Y, or press Enter to skip",
+  "@promptScanSquare": {
+    "description": "SCANALIGN prompt, second step"
+  },
+  "promptScanZero": "Click a point to put at X 0, Y 0, or press Enter to finish",
+  "@promptScanZero": {
+    "description": "SCANALIGN prompt, last step"
+  },
+  "promptScanLooking": "Looking for the floor and walls…",
+  "@promptScanLooking": {
+    "description": "SCANALIGN prompt while it works out by itself how the scan lies"
+  },
+  "keywordAutomatic": "Automatic",
+  "@keywordAutomatic": {
+    "description": "Command option label (SCANALIGN): finds the floor and walls by itself. The English first letter A still selects it."
+  },
+  "noteNeedsScan": "Click a 3D scan, in the 3D view",
+  "@noteNeedsScan": {
+    "description": "Command line note: a command for scans was used where there is none"
+  },
+  "noteScanNotFlat": "No flat surface found there",
+  "@noteScanNotFlat": {
+    "description": "Command line note: SCANALIGN was given a place on a scan that is not flat"
+  },
+  "noteScanNotUpright": "That is level. Click something upright.",
+  "@noteScanNotUpright": {
+    "description": "Command line note: SCANALIGN wants a wall but a floor was clicked"
+  },
+  "measureGap": "Between surfaces {length}",
+  "@measureGap": {
+    "description": "Part of a measurement in 3D: how far apart the two flat surfaces are that were clicked",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
   }
 }

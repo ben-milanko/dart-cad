@@ -2001,4 +2001,43 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'تُقطع الصفائح المعدنية قطعة واحدة في كل مرة. تم استبعاد القطع الأخرى.';
+
+  @override
+  String get commandScanAlign => 'محاذاة المسح';
+
+  @override
+  String get helpScanAlign =>
+      'جعل المسح ثلاثي الأبعاد مستويًا ومتعامدًا وعند الصفر';
+
+  @override
+  String get promptScanLevel =>
+      'انقر الأرضية أو سطحًا آخر لجعله مستويًا، أو اضغط Enter للتخطي';
+
+  @override
+  String get promptScanSquare =>
+      'انقر جدارًا أو جانبًا لجعله متعامدًا مع X وY، أو اضغط Enter للتخطي';
+
+  @override
+  String get promptScanZero =>
+      'انقر نقطة لوضعها عند X 0 وY 0، أو اضغط Enter للإنهاء';
+
+  @override
+  String get promptScanLooking => 'جارٍ البحث عن الأرضية والجدران…';
+
+  @override
+  String get keywordAutomatic => 'تلقائي';
+
+  @override
+  String get noteNeedsScan => 'انقر مسحًا ثلاثي الأبعاد في العرض ثلاثي الأبعاد';
+
+  @override
+  String get noteScanNotFlat => 'لم يُعثر على سطح مستوٍ هناك';
+
+  @override
+  String get noteScanNotUpright => 'هذا سطح أفقي. انقر شيئًا قائمًا.';
+
+  @override
+  String measureGap(String length) {
+    return 'بين السطحين $length';
+  }
 }

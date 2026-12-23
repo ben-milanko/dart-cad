@@ -2176,6 +2176,62 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetSectionV => 'V자형';
 
   @override
+  String get moveToNewWindow => '새 창으로 이동';
+
+  @override
+  String get newWindow => '새 창';
+
+  @override
+  String get newView => '이 도면의 새 보기';
+
+  @override
+  String partEditing(String name) {
+    return '$name 편집 중';
+  }
+
+  @override
+  String get paperTitle => '도면 따라 그리기';
+
+  @override
+  String get paperStepTake => '스캔한 그림이나 용지의 네 모서리가 모두 보이도록 위에서 찍은 사진을 엽니다.';
+
+  @override
+  String get paperStepSize => '용지 크기를 고르거나 선 하나의 실제 길이를 입력합니다.';
+
+  @override
+  String get paperOther => '기타';
+
+  @override
+  String get paperCorners => '모서리 옮기기';
+
+  @override
+  String get paperUseCorners => '이 모서리 사용';
+
+  @override
+  String get paperCornersHelp => '각 핸들을 용지 모서리 가까이로 끄세요. 그러면 용지 가장자리에 맞춰집니다.';
+
+  @override
+  String get paperSmooth => '떨린 선 다듬기';
+
+  @override
+  String get paperLetters => '글자 유지';
+
+  @override
+  String get paperLength => '길이';
+
+  @override
+  String get paperDiameter => '지름';
+
+  @override
+  String get paperRadius => '반지름';
+
+  @override
+  String get paperSizeHelp => '선을 클릭하고 실제 길이를 입력하면 축척이 정해집니다.';
+
+  @override
+  String get paperNoLines => '선을 찾지 못했습니다. 가장자리 어둡기를 바꿔 보세요.';
+
+  @override
   String get history3d => '부품 및 기록';
 
   @override

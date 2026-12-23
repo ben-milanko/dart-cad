@@ -2053,4 +2053,43 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Plaatwerk wordt deel voor deel gesneden. De andere delen zijn overgeslagen.';
+
+  @override
+  String get commandScanAlign => 'Scan uitlijnen';
+
+  @override
+  String get helpScanAlign => 'Een 3D-scan waterpas, haaks en op nul zetten';
+
+  @override
+  String get promptScanLevel =>
+      'Klik op de vloer of een ander vlak om waterpas te zetten, of druk op Enter om over te slaan';
+
+  @override
+  String get promptScanSquare =>
+      'Klik op een muur of zijkant om haaks op X en Y te zetten, of druk op Enter om over te slaan';
+
+  @override
+  String get promptScanZero =>
+      'Klik op het punt voor X 0, Y 0, of druk op Enter om te stoppen';
+
+  @override
+  String get promptScanLooking => 'Vloer en muren zoeken…';
+
+  @override
+  String get keywordAutomatic => 'Automatisch';
+
+  @override
+  String get noteNeedsScan => 'Klik op een 3D-scan, in de 3D-weergave';
+
+  @override
+  String get noteScanNotFlat => 'Daar is geen vlak oppervlak gevonden';
+
+  @override
+  String get noteScanNotUpright =>
+      'Dat ligt horizontaal. Klik op iets dat rechtop staat.';
+
+  @override
+  String measureGap(String length) {
+    return 'Tussen de vlakken $length';
+  }
 }

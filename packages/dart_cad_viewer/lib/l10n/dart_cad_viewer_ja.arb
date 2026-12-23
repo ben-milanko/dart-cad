@@ -587,5 +587,16 @@
   "showAllLayers": "すべての画層を表示",
   "hideAllLayers": "すべての画層を非表示",
   "promptPartsToCutFrom": "切り取られる側のソリッドまたは板金部品 1 つを選択（終わったら Enter）",
-  "noteSheetAlone": "板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。"
+  "noteSheetAlone": "板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。",
+  "commandScanAlign": "スキャンを整列",
+  "helpScanAlign": "3Dスキャンを水平・直角にして原点に合わせる",
+  "promptScanLevel": "水平にする床などの面をクリック、またはEnterでスキップ",
+  "promptScanSquare": "XとYに揃える壁や側面をクリック、またはEnterでスキップ",
+  "promptScanZero": "X 0, Y 0に置く点をクリック、またはEnterで終了",
+  "promptScanLooking": "床と壁を探しています…",
+  "keywordAutomatic": "自動",
+  "noteNeedsScan": "3Dビューで3Dスキャンをクリックしてください",
+  "noteScanNotFlat": "そこに平らな面は見つかりません",
+  "noteScanNotUpright": "それは水平な面です。垂直なものをクリックしてください。",
+  "measureGap": "面の間隔 {length}"
 }
