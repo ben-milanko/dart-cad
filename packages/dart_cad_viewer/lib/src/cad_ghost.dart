@@ -1,7 +1,7 @@
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
-import 'package:cad_solid/cad_solid.dart' show PartSource;
+import 'package:cad_solid/cad_solid.dart' show PartSource, isForeignSolid;
 import 'package:flutter/widgets.dart' show ChangeNotifier, Color;
 
 /// Objects that follow the pointer before they are in the drawing, with the
@@ -73,13 +73,12 @@ class _PartDesigns extends CadDesigns {
   const _PartDesigns();
 
   @override
-  bool isPart(CadBlock block) => block.source == null
-      // Another program's solid.
-      ? block.hasSurfaces
-      : const {
-          PartSource.sheetMetalKind,
-          PartSource.solidsKind,
-        }.contains(PartSource.decode(block.source)?.kind);
+  bool isPart(CadBlock block) =>
+      isForeignSolid(block) ||
+      const {
+        PartSource.sheetMetalKind,
+        PartSource.solidsKind,
+      }.contains(PartSource.decode(block.source)?.kind);
 
   @override
   String? idOf(String source) => PartSource.decode(source)?.id;

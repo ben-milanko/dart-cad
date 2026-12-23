@@ -5,6 +5,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart' show CadDisplayListBuilder;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_scan/cad_scan.dart' show scanFormatOf;
@@ -887,7 +888,7 @@ class _ViewerPageState extends State<ViewerPage>
         }
         // Never over what is there, which may be the original.
         final dot = name.lastIndexOf('.');
-        final stem = dot > 0 ? name.substring(0, dot) : name;
+        final stem = _stemOf(name);
         final end = dot > 0 ? name.substring(dot) : '';
         var to = '$folder/$name';
         for (
@@ -1073,6 +1074,7 @@ class _ViewerPageState extends State<ViewerPage>
       'NEWWINDOW': ?_openWindow,
       'NEWVIEW': _newView,
       for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
+      for (final n in ['STEPIMPORT', 'STEPIN']) n: _addStep,
       for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
       for (final n in ['PLOT', 'PRINT']) n: _print,
       for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
@@ -1409,7 +1411,7 @@ class _ViewerPageState extends State<ViewerPage>
   static CadInsert? _selectedPart(CadViewController c) =>
       c.selection.whereType<CadInsert>().where((e) {
         final b = c.drawing.block(e.block);
-        return b != null && (b.source != null || b.hasSurfaces);
+        return b != null && (b.source != null || isForeignSolid(b));
       }).firstOrNull;
 
   /// Opens the page for the selected part, if there is one, with [tool].
@@ -2762,7 +2764,11 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   Future<void> _pick() async {
-    final extensions = ['dwg', 'dxf', 'dgn', 'pdf', ...scanExtensions];
+    final extensions = [
+      ...['dwg', 'dxf', 'dgn', 'pdf'],
+      ..._stepExtensions,
+      ...scanExtensions,
+    ];
     final group = XTypeGroup(
       label: _l.drawingsFileType,
       extensions: [
@@ -2851,7 +2857,9 @@ class _ViewerPageState extends State<ViewerPage>
       if (mounted) _notOpened(tab, _l.couldNotReadMoved(name));
       return;
     }
+    final bool solid;
     try {
+      solid = isStep(bytes);
       if (isPdf(bytes)) {
         final document = PdfDocument.open(bytes);
         if (document.pageCount == 0) throw const FormatException('no pages');
@@ -2859,7 +2867,9 @@ class _ViewerPageState extends State<ViewerPage>
         tab.pdf = OpenPdf(document, bytes);
       } else {
         final CadDrawing drawing;
-        if (scanFormatOf(name) != null) {
+        if (solid) {
+          drawing = await openStep(bytes, name: _stemOf(name));
+        } else if (scanFormatOf(name) != null) {
           if (!mounted) return;
           final scan = await askScan(context, name, bytes);
           if (!mounted || !_tabs.contains(tab)) return;
@@ -2910,9 +2920,11 @@ class _ViewerPageState extends State<ViewerPage>
     if (tab == _tab) {
       if (tab.controller case final c?) {
         _lastDrawing = tab;
-        // The plan only has the box around a scan. It has to be laid out
-        // first, for the view in space to know how much fits.
-        if (c.drawing.blocks.values.any((b) => b.scan != null)) {
+        if (solid) _sayLeftOut(c.drawing);
+        // The plan only has the box around a scan, and shows little of a part.
+        // It has to be laid out first, for the view in space to know how
+        // much fits.
+        if (solid || c.drawing.blocks.values.any((b) => b.scan != null)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && tab == _tab) _openScene();
           });
@@ -3130,6 +3142,90 @@ class _ViewerPageState extends State<ViewerPage>
     }
     if (file == null || !mounted) return;
     _addFiles([_pickedTab(file)..importInto = into]);
+  }
+
+  static const _stepExtensions = ['step', 'stp'];
+
+  static String _stemOf(String name) {
+    final dot = name.lastIndexOf('.');
+    return dot > 0 ? name.substring(0, dot) : name;
+  }
+
+  /// Tells what of a STEP file isn't in [read].
+  void _sayLeftOut(CadDrawing read) {
+    for (final d in read.diagnostics) {
+      if (d.level == CadDiagnosticLevel.warning) _say(d.message);
+    }
+  }
+
+  /// Adds the parts in STEP files to the open drawing.
+  Future<void> _addStep() async {
+    final c = _controller;
+    if (c == null) return;
+    final List<XFile> files;
+    try {
+      files = await openFiles(
+        acceptedTypeGroups: [
+          XTypeGroup(
+            label: _l.stepFileType,
+            extensions: [
+              ..._stepExtensions,
+              if (defaultTargetPlatform == TargetPlatform.linux)
+                for (final e in _stepExtensions) e.toUpperCase(),
+            ],
+            uniformTypeIdentifiers: const ['public.data'],
+          ),
+        ],
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
+      return;
+    }
+    for (final file in files) {
+      final name = file.name;
+      final CadDrawing read;
+      try {
+        final bytes = await file.readAsBytes();
+        read = await openStep(
+          bytes,
+          name: _stemOf(name),
+          units: c.drawing.units,
+        );
+      } catch (e) {
+        if (mounted) setState(() => _error = _l.couldNotRead(name, '$e'));
+        return;
+      }
+      if (!mounted || _controller != c) return;
+      _sayLeftOut(read);
+      if (read.modelSpace.isEmpty) {
+        notify(context, _l.importPdfNothing(name), kind: NoticeKind.problem);
+        continue;
+      }
+      if (c.command != null) c.cancel();
+      c.space = const CadModelSpace();
+      final used = c.displayList.bounds;
+      final added = CadDisplayListBuilder(read).buildModel().bounds;
+      c.paste(
+        CadClipboard(read, read.modelSpace),
+        // Beside what is there. The first stays where its file has it.
+        used.isEmpty
+            ? CadTransforms.move(0, 0)
+            : CadTransforms.move(
+                used.maxX + used.width * 0.1 - added.minX,
+                used.minY - added.minY,
+              ),
+        label: _l.stepAdd,
+      );
+      _say(_l.importPdfDone(read.modelSpace.length, name));
+    }
+    if (files.isEmpty) return;
+    // They stay selected, to move them where they belong.
+    if (_scene == null) {
+      _openScene();
+    } else {
+      c.zoomExtents();
+    }
+    _focusCanvas();
   }
 
   /// Adds a 3D scan to the open drawing.

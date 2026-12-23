@@ -98,6 +98,8 @@ only as an external oracle in tests.
   read from a drawing made by computer, with three widths of pen.
 - PDF import: `packages/cad_pdf/tool/import_pdf.dart in.pdf out.dxf
   [units per mm] [page]` prints counts, layers and the page's own scale.
+- STEP files: `packages/cad_solid/tool/read_step.dart a.step` prints the parts
+  read, with volume, area, whether each is closed, and what was left out.
 - 3D scans: `packages/cad_scan/tool/probe.dart room.las part.stl` prints
   points, triangles, size and how long each took to read.
 - PDF export: `packages/cad_pdf/tool/export_pdf.dart in.dwg out.pdf
