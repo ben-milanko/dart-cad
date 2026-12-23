@@ -355,17 +355,17 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       CadVec3 at(Float64List l, int k) =>
           CadVec3(l[k * 3], l[k * 3 + 1], l[k * 3 + 2]);
       if (!boxes) {
-      final (l0, l1) = i.lines;
-      for (var k = l0; k < l1; k++) {
-        from(at(scene.lines, k * 2), at(scene.lines, k * 2 + 1));
-      }
-      final (r0, r1) = i.rings;
-      for (var k = r0; k < r1; k++) {
-        ring([
-          for (var c = scene.rings[k * 2]; c < scene.rings[k * 2 + 1]; c++)
-            at(scene.corners, c),
-        ]);
-      }
+        final (l0, l1) = i.lines;
+        for (var k = l0; k < l1; k++) {
+          from(at(scene.lines, k * 2), at(scene.lines, k * 2 + 1));
+        }
+        final (r0, r1) = i.rings;
+        for (var k = r0; k < r1; k++) {
+          ring([
+            for (var c = scene.rings[k * 2]; c < scene.rings[k * 2 + 1]; c++)
+              at(scene.corners, c),
+          ]);
+        }
       }
       if (boxes || i.scanMatrix != null) {
         // The box around it.
@@ -431,7 +431,8 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   /// How many lines a highlight can have before it is boxes.
-  static const _mostEdges = 60000;
+  @visibleForTesting
+  int mostEdges = 60000;
 
   @override
   Float32List edgesMatching(CadMatch match) {
@@ -449,7 +450,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     for (final i in items) {
       lines += i.lines.$2 - i.lines.$1 + i.corners.$2 - i.corners.$1;
     }
-    _edges(scene, items, null, line, boxes: lines > _mostEdges);
+    _edges(scene, items, null, line, boxes: lines > mostEdges);
     return Float32List.fromList(out);
   }
 
