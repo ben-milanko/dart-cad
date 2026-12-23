@@ -3,11 +3,10 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 
-import 'outlines.dart';
-
-export 'outlines.dart' show partOutline;
+export 'package:dart_cad_viewer/dart_cad_viewer.dart' show partOutline;
 
 /// A hole as its position and size, for editing.
 class HoleSize {
