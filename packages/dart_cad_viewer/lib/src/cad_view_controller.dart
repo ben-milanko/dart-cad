@@ -1026,6 +1026,58 @@ class CadViewController extends ChangeNotifier {
     return true;
   }
 
+  /// LAYFRZ: freezes [names] in one step, in the viewport being worked in
+  /// if there is one, else in the whole drawing. The current layer stays as
+  /// it is, except in a viewport. Returns false when that left it out.
+  bool freezeLayers(Iterable<String> names) {
+    if (_inside case final v?) {
+      final more = [
+        for (final n in names)
+          if (!isFrozenInViewport(n)) n,
+      ];
+      if (more.isNotEmpty) {
+        _replaceInside(
+          copyViewport(v, frozenLayers: [...v.frozenLayers, ...more]),
+          strings.undoFreezeLayer,
+        );
+      }
+      return true;
+    }
+    session.putLayers([
+      for (final n in names)
+        if (!_isCurrent(n) && !isLayerFrozen(n))
+          _layerDef(n).copyWith(frozen: true),
+    ], label: strings.undoFreezeLayer);
+    return !names.any(_isCurrent);
+  }
+
+  /// LAYTHW: thaws every layer of the drawing. False when none is frozen.
+  bool thawAllLayers() {
+    final frozen = [
+      for (final l in drawing.layers.values)
+        if (l.frozen) l.copyWith(frozen: false),
+    ];
+    session.putLayers(frozen, label: strings.undoThawLayer);
+    return frozen.isNotEmpty;
+  }
+
+  /// LAYON: turns every layer of the drawing on, but thaws none. False when
+  /// none is off.
+  bool turnOnAllLayers() {
+    final off = [
+      for (final l in drawing.layers.values)
+        if (!l.on) l.copyWith(on: true),
+    ];
+    session.putLayers(off, label: strings.undoLayerVisibility);
+    return off.isNotEmpty;
+  }
+
+  /// LAYLCK: locks [names] in one step.
+  void lockLayers(Iterable<String> names) => session.putLayers([
+    for (final n in names)
+      if (!isLayerLocked(n)) _layerDef(n).copyWith(locked: true),
+  ], label: strings.undoLockLayer);
+
   bool _isCurrent(String layer) =>
       currentLayer.toUpperCase() == layer.toUpperCase();
 
