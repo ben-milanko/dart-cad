@@ -75,8 +75,13 @@ them once.
   for its model and a sheet side by side. Views share edits and undo.
 - The button at the end of the row shows them all, to search, select, close
   or save copies of. On phones the button at the top left does.
-- On desktop, the files open last time open again, in the macOS sandbox too:
-  opening a file keeps leave to read and save it.
+- On macOS, New window in the File menu (or `NEWWINDOW`) opens another window.
+  Drag a tab out of its row, or choose Move to new window, for a window of its
+  own, and drop it on another window's row to move it there. It goes as it is,
+  with its undo and running command.
+- On desktop, the files open last time open again, on macOS in the same
+  windows, places and panel layouts. The macOS sandbox lets it: opening a file
+  keeps leave to read and save it.
 
 ## PDFs
 

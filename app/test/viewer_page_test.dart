@@ -10,6 +10,7 @@ import 'package:dartcad/src/properties_panel.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/tools.dart';
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -702,6 +703,23 @@ void main() {
     expect(controllerOf(t), same(c));
     expect(c.entities, hasLength(1));
   });
+
+  testWidgets(
+    'a narrow window takes dropped files on a desktop only',
+    (t) async {
+      await newDrawing(t, size: const Size(500, 700));
+      expect(
+        find.byType(DropTarget),
+        defaultTargetPlatform == TargetPlatform.android
+            ? findsNothing
+            : findsOneWidget,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.windows,
+    }),
+  );
 
   testWidgets('file menu: new beside a dirty drawing, save errors', (t) async {
     final c = await newDrawing(t);

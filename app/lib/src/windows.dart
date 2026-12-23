@@ -3,7 +3,7 @@
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
 import 'dart:async';
-import 'dart:ui' show AppExitType;
+import 'dart:ui' show AppExitType, ViewFocusEvent, ViewFocusState;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -56,20 +56,15 @@ class AppWindow with WindowControllerDelegate {
 
   AppWindows get windows => _windows;
   late final WindowController _controller;
-  bool _closing = false, _active = false;
+  bool _closing = false;
 
   /// Whether the keyboard is for it.
-  bool get isActive => _windows._all.contains(this) && _controller.isActivated;
+  bool get isActive => isOpen && _controller.isActivated;
 
-  /// Flutter can leave the keyboard with the window that had it before.
-  void _changed() {
-    final active = _controller.isActivated;
-    if (active == _active) return;
-    _active = active;
-    if (!active) return;
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) => page?.takeFocus())
-      ..scheduleFrame();
+  void _takeFocus() {
+    if (!isActive || page == null) return;
+    page!.takeFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
   /// The system's own window, as a number to know it by.
@@ -82,8 +77,11 @@ class AppWindow with WindowControllerDelegate {
   /// Brings it to the front.
   void activate() => _controller.activate();
 
+  /// Whether it is still there: its page outlives it for a moment.
+  bool get isOpen => _windows._all.contains(this);
+
   set title(String title) {
-    if (_controller.title != title) _controller.setTitle(title);
+    if (isOpen && _controller.title != title) _controller.setTitle(title);
   }
 
   /// Closes the window, unless its page objects.
@@ -98,14 +96,22 @@ class AppWindow with WindowControllerDelegate {
     if (_windows._all.length > 1) session.forget();
     _windows._closed(this);
     _controller.destroy();
+    // Not before: the system handles messages while it takes the window away,
+    // and the engine can't end inside that call.
+    _windows._exitIfNone();
   }
 
   @override
-  void onWindowCloseRequested(WindowController controller) => close();
+  void onWindowCloseRequested(WindowController controller) {
+    // The system calls this straight from its window, outside Dart's event
+    // loop: futures would stand still until the next event. A timer is one.
+    Timer.run(close);
+  }
 
   @override
   void onWindowDestroyed() {
     _windows._closed(this);
+    if (!_closing) Timer.run(_windows._exitIfNone);
     super.onWindowDestroyed();
   }
 }
@@ -115,7 +121,7 @@ class AppWindow with WindowControllerDelegate {
 ///
 /// So far on macOS only. Elsewhere the app has the one window its runner
 /// makes.
-class AppWindows extends ChangeNotifier {
+class AppWindows extends ChangeNotifier with WidgetsBindingObserver {
   AppWindows._(this._builder, this._session);
 
   /// Must be called before Flutter's binding is made, which looks at this
@@ -136,6 +142,7 @@ class AppWindows extends ChangeNotifier {
   ) {
     final windows = AppWindows._(builder, session);
     _channel.setMethodCallHandler(windows._placed);
+    WidgetsBinding.instance.addObserver(windows);
     final last = session.windows.toList();
     if (last.isEmpty) last.add(session.add());
     for (final s in last) {
@@ -164,6 +171,24 @@ class AppWindows extends ChangeNotifier {
   final Widget Function(AppWindow window) _builder;
   final OpenSession _session;
   final _all = <AppWindow>[];
+
+  /// The keyboard went to another window. The system says so from outside
+  /// Dart's event loop, where a change of focus waits for the next event: the
+  /// first key would still go to the window that was left. A timer is one.
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    if (event.state == ViewFocusState.focused) Timer.run(_takeFocus);
+  }
+
+  void _takeFocus() {
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    void take() => _all.toList().forEach((w) => w._takeFocus());
+    take();
+    // A page that is new, or a tab that has just come, is there after this.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => take())
+      ..scheduleFrame();
+  }
 
   /// Where a tab being dragged would go.
   ({AppWindow window, int slot})? get target => _target;
@@ -273,7 +298,6 @@ class AppWindows extends ChangeNotifier {
       title: 'DartCAD',
       delegate: window,
     );
-    window._controller.addListener(window._changed);
     _all.add(window);
     notifyListeners();
     // Where it was, or near the one in front: a second view next to it.
@@ -290,9 +314,11 @@ class AppWindows extends ChangeNotifier {
 
   void _closed(AppWindow window) {
     if (!_all.remove(window)) return;
-    window._controller.removeListener(window._changed);
     notifyListeners();
-    // No window of the runner's own is left to end the app with.
+  }
+
+  /// No window of the runner's own is left to end the app with.
+  void _exitIfNone() {
     if (_all.isEmpty) {
       ServicesBinding.instance.exitApplication(AppExitType.required);
     }
