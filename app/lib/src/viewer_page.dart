@@ -37,6 +37,7 @@ import 'dock.dart';
 import 'dock_layout.dart';
 import 'document_tab.dart';
 import 'drawing_menu.dart';
+import 'export_file.dart';
 import 'file_drop.dart';
 import 'history_tree.dart';
 import 'info_dialog.dart';
@@ -49,6 +50,7 @@ import 'part_editing.dart';
 import 'part_editing_bar.dart';
 import 'part_sketch.dart';
 import 'part_sketch_view.dart';
+import 'part_widgets.dart' show askDiscard;
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -87,6 +89,9 @@ import 'workshop_drawing.dart';
 const _compactWidth = 720.0;
 
 enum _OverwriteChoice { cancel, copy, overwrite }
+
+/// What to do with unsaved edits on closing.
+enum _CloseChoice { save, dontSave }
 
 enum _TabAction {
   showInFolder,
@@ -411,7 +416,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   }
 
   @override
-  Future<bool> mayClose() => _confirmDiscard();
+  Future<bool> mayClose() => _confirmClose();
 
   /// The mouse is dragging [tab]. True outside the row of tabs.
   bool _dragTab(DocumentTab tab, Offset at, {required bool down}) {
@@ -468,7 +473,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   /// Desktop: the window is closing or the app is quitting.
   Future<AppExitResponse> _exitRequested() async =>
-      await _confirmDiscard(_lost(_tabs.tabs, quitting: true))
+      await _confirmClose(_lost(_tabs.tabs, quitting: true))
       ? AppExitResponse.exit
       : AppExitResponse.cancel;
 
@@ -479,12 +484,13 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       scaffold.closeEndDrawer();
       return;
     }
-    if (await _confirmDiscard()) await SystemNavigator.pop();
+    if (await _confirmClose()) await SystemNavigator.pop();
   }
 
-  /// Asks before dropping unsaved edits. True to go ahead. False when
-  /// already asking: closing the window again doesn't stack dialogs.
-  Future<bool> _confirmDiscard([List<DocumentTab>? losing]) async {
+  /// Asks whether to save unsaved edits before they go, and does. True to go
+  /// ahead. False when already asking or saving: closing the window again
+  /// doesn't stack dialogs.
+  Future<bool> _confirmClose([List<DocumentTab>? losing]) async {
     final dirty = losing ?? _lost(_tabs.tabs);
     if (dirty.isEmpty) return true;
     if (_confirming) return false;
@@ -492,7 +498,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     // Quitting asks in every window that has something to lose.
     widget.window?.activate();
     try {
-      return await _askDiscard(dirty);
+      switch (await _askSave(dirty)) {
+        case null:
+          return false;
+        case _CloseChoice.dontSave:
+          // Nothing is thrown away yet: another window may still say no.
+          return true;
+        case _CloseChoice.save:
+          for (final tab in dirty) {
+            if (!await _saveToClose(tab)) return false;
+          }
+          return mounted;
+      }
     } finally {
       _confirming = false;
     }
@@ -515,38 +532,104 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         t,
   ];
 
-  Future<bool> _askDiscard(List<DocumentTab> dirty) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final l = appL10n(context);
-        return CadAlertDialog(
-          title: Text(l.discardTitle),
-          content: Text(
-            dirty.length == 1
-                ? l.discardBody(dirty.single.file.title)
-                : l.discardMany(dirty.length),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l.cancel),
+  /// Null to leave everything open.
+  Future<_CloseChoice?> _askSave(List<DocumentTab> dirty) =>
+      showDialog<_CloseChoice>(
+        context: context,
+        builder: (context) {
+          final l = appL10n(context);
+          final one = dirty.length == 1;
+          return CadAlertDialog(
+            title: Text(l.saveChangesTitle),
+            content: Text(
+              one
+                  ? l.discardBody(dirty.single.file.title)
+                  : l.discardMany(dirty.length),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l.discard),
-            ),
-          ],
-        );
-      },
-    );
-    return ok ?? false;
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, _CloseChoice.dontSave),
+                child: Text(l.dontSave),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l.cancel),
+              ),
+              FilledButton(
+                autofocus: true, // for Enter
+                onPressed: () => Navigator.pop(context, _CloseChoice.save),
+                child: Text(one ? l.save : l.saveAll),
+              ),
+            ],
+          );
+        },
+      );
+
+  /// Saves all that closing [tab] would lose. False when some of it still
+  /// would be: saving failed or was cancelled, or the file can't hold it.
+  Future<bool> _saveToClose(DocumentTab tab) async {
+    final c = tab.controller;
+    if (!mounted || c == null || !_tabs.contains(tab)) return false;
+    // On screen, to see what is being asked about and what went wrong.
+    _tabs.activate(_tabs.indexOf(tab));
+    if (!_leaveSketch()) return false;
+    if (keepsParts(c.drawing)) {
+      try {
+        if (tab.part?.dirty ?? false) _keepSheetMetal(c);
+        if (tab.solids?.dirty ?? false) _keepSolids(c);
+      } catch (e) {
+        setState(() => tab.error = _l.couldNotSave(tab.file.title, '$e'));
+        return false;
+      }
+    } else if (!await _savePartFiles(tab)) {
+      return false;
+    }
+    if (c.session.dirty && !await _saveTab(tab)) return false;
+    // It may have been edited meanwhile.
+    return mounted && !tab.isDirty;
+  }
+
+  /// Saves the parts of [tab], whose drawing can't have them, as files of
+  /// their own. False when that failed or was cancelled.
+  Future<bool> _savePartFiles(DocumentTab tab) async {
+    final stem = baseNameWithoutExtension(tab.file.title);
+    Future<bool> save(Uint8List bytes, String extension, String label) async {
+      final name = '$stem.$extension';
+      try {
+        return await exportFile(
+              context,
+              bytes,
+              name: name,
+              label: label,
+              mimeType: 'application/json',
+            ) !=
+            null;
+      } catch (e) {
+        if (mounted) setState(() => tab.error = _l.couldNotSave(name, '$e'));
+        return false;
+      }
+    }
+
+    if (tab.part case final m? when m.dirty) {
+      final saving = m.history;
+      if (!await save(m.encode(), partExtension, _l.sheetPartFileType)) {
+        return false;
+      }
+      m.markSaved(saving);
+      if (!mounted) return false;
+    }
+    if (tab.solids case final m? when m.dirty) {
+      final saving = m.solids;
+      if (!await save(m.encode(), solidsExtension, _l.solids)) return false;
+      m.markSaved(saving);
+    }
+    return mounted;
   }
 
   /// Closes [tabs], asking once if any has unsaved edits.
   Future<void> _closeTabs(List<DocumentTab> tabs) async {
     if (tabs.isEmpty) return;
-    if (!await _confirmDiscard(_lost(tabs))) return;
+    if (!await _confirmClose(_lost(tabs))) return;
     if (!mounted) return;
     _strip.holdWidthForClose();
     _tabs.remove(tabs);
@@ -1329,7 +1412,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       tool = null;
       // One the drawing has is safe there.
       if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
-        if (!await _confirmDiscard([_tab!])) return;
+        if (!await askDiscard(context, _tab!.file.title)) return;
         if (!mounted || _controller != c) return;
       }
       _part = null;
@@ -1365,7 +1448,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         return;
       }
       if (_part?.dirty ?? false) {
-        if (!await _confirmDiscard([_tab!])) return;
+        if (!await askDiscard(context, _tab!.file.title)) return;
         if (!mounted || _controller != c) return;
       }
       _part = next;
@@ -1381,7 +1464,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final c = _controller;
     if (c == null) return;
     if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
-      if (!await _confirmDiscard([_tab!])) return;
+      if (!await askDiscard(context, _tab!.file.title)) return;
       if (!mounted || _controller != c) return;
     }
     await _sketchPart(c);
@@ -1415,7 +1498,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       return;
     }
     if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
-      if (!await _confirmDiscard([_tab!])) return;
+      if (!await askDiscard(context, _tab!.file.title)) return;
       if (!mounted || _controller != c) return;
     }
     await _sketchPart(
@@ -1588,8 +1671,8 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     if (_solids case final m? when keepsParts(c.drawing)) {
       if (m.solids.isNotEmpty || partWithId(c.drawing, m.source.id) != null) {
         keepPart(c, m.source, label: _l.solids);
-        m.markSaved(m.solids);
       }
+      m.markSaved(m.solids);
     }
   }
 
@@ -1930,37 +2013,51 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   Future<void> _save() async {
     // What is being drawn is saved too, unless the part can't have it.
     if (!_leaveSketch()) return;
-    final tab = _tab;
-    final path = tab?.path;
-    if (tab?.controller == null) return;
-    final lower = path?.toLowerCase() ?? '';
-    if (path != null &&
-        _desktop &&
-        (lower.endsWith('.dxf') || lower.endsWith('.dgn') && _savesDgn)) {
-      await _writeTo(tab!, path);
-    } else {
-      await _saveAs();
-    }
+    if (_tab case final tab?) await _saveTab(tab);
   }
 
-  Future<void> _saveAs() => _savesDgn ? _saveCopy('dgn') : _saveCopy('dxf');
+  /// True once all of the drawing is in the file.
+  Future<bool> _saveTab(DocumentTab tab) async {
+    final c = tab.controller;
+    if (c == null) return false;
+    final path = tab.path;
+    final lower = path?.toLowerCase() ?? '';
+    final dgn = canEncodeDgn(c.drawing);
+    if (path != null &&
+        _desktop &&
+        (lower.endsWith('.dxf') || lower.endsWith('.dgn') && dgn)) {
+      return _writeTo(tab, path);
+    }
+    return _saveTabAs(tab, dgn ? 'dgn' : 'dxf');
+  }
+
+  Future<void> _saveAs() => _saveCopy(_savesDgn ? 'dgn' : 'dxf');
+
+  Future<void> _saveCopy(String extension) async {
+    if (_tab case final tab?) await _saveTabAs(tab, extension);
+  }
 
   /// Saves a copy as DXF (AutoCAD 2000) or, for a drawing that came from
   /// one, DGN, choosing where: a save dialog on desktop, a download on the
   /// web, the share sheet on phones. [suggested] is the file name to offer.
-  Future<void> _saveCopy(String extension, [String? suggested]) async {
-    final tab = _tab;
-    final c = tab?.controller;
-    if (tab == null || c == null) return;
+  /// True once all of the drawing is in the file.
+  Future<bool> _saveTabAs(
+    DocumentTab tab,
+    String extension, [
+    String? suggested,
+  ]) async {
+    final c = tab.controller;
+    if (c == null) return false;
     final dgn = extension == 'dgn';
-    final name = suggested ?? _nameAs(extension);
+    final name =
+        suggested ?? '${baseNameWithoutExtension(tab.file.title)}.$extension';
     try {
       if (!_desktop) {
         final revision = c.session.revision;
         final save = dgn ? _encodeDgn(c) : null;
         final bytes = save?.bytes ?? _encodeDxf(tab);
         if (await _handOver(bytes, name, 'image/vnd.$extension')) {
-          _saved(
+          return _saved(
             tab,
             revision,
             name,
@@ -1969,7 +2066,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
             lostImages: dgn ? const [] : await _saveNewImages(tab, null),
           );
         }
-        return;
+        return false;
       }
       final loc = await getSaveLocation(
         suggestedName: name,
@@ -1980,14 +2077,15 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           ),
         ],
       );
-      if (loc == null) return;
+      if (loc == null) return false;
       var path = loc.path;
       if (!path.toLowerCase().endsWith('.$extension')) {
         path = '$path.$extension';
       }
-      await _writeTo(tab, path);
+      return await _writeTo(tab, path);
     } catch (e) {
-      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+      if (mounted) setState(() => tab.error = _l.couldNotSave(name, '$e'));
+      return false;
     }
   }
 
@@ -2131,10 +2229,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     ),
   );
 
-  /// Writes the drawing in the format of [path]'s extension.
-  Future<void> _writeTo(DocumentTab tab, String path) async {
+  /// Writes the drawing in the format of [path]'s extension. True once all of
+  /// it is there.
+  Future<bool> _writeTo(DocumentTab tab, String path) async {
     final c = tab.controller;
-    if (c == null) return;
+    if (c == null) return false;
     final name = baseName(path);
     final dgn = path.toLowerCase().endsWith('.dgn');
     try {
@@ -2149,14 +2248,14 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           ...losses,
           if (dgn && tab.file.dgnWarned == null) _l.dgnCheckFile,
         ]);
-        if (!mounted || !_tabs.contains(tab)) return;
+        if (!mounted || !_tabs.contains(tab)) return false;
         switch (choice) {
           case _OverwriteChoice.cancel:
-            return;
+            return false;
           case _OverwriteChoice.copy:
             final extension = dgn ? 'dgn' : 'dxf';
             final stem = name.substring(0, name.lastIndexOf('.'));
-            return await _saveCopy(extension, '$stem-2.$extension');
+            return await _saveTabAs(tab, extension, '$stem-2.$extension');
           case _OverwriteChoice.overwrite:
         }
       }
@@ -2168,7 +2267,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           tab.file.lossyPath = null;
         }
       }
-      _saved(
+      final whole = _saved(
         tab,
         revision,
         name,
@@ -2177,15 +2276,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         lostImages: dgn ? const [] : await _saveNewImages(tab, path),
       );
       widget.recents.add(path);
+      return whole;
     } catch (e) {
       if (mounted) setState(() => tab.error = _l.couldNotSave(name, '$e'));
+      return false;
     }
   }
 
   /// [tab]'s drawing was written as it stood at [revision]. Since then it may
   /// have been edited, or closed. It still counts as
-  /// changed when [dgn] couldn't hold all of the changes.
-  void _saved(
+  /// changed when [dgn] couldn't hold all of the changes. True when nothing was
+  /// left out of the file.
+  bool _saved(
     DocumentTab tab,
     int revision,
     String name,
@@ -2193,7 +2295,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     DgnSave? dgn,
     List<String> lostImages = const [],
   }) {
-    if (!mounted) return;
+    if (!mounted) return false;
     final drawing = tab.controller?.drawing;
     final scans = drawing == null
         ? const <String>[]
@@ -2217,6 +2319,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         _l.picturesNotSaved(lostImages.take(5).join(', ')),
       if (scans.isNotEmpty) _l.scanKeepBeside(scans.take(5).join(', ')),
     ]);
+    return lostImages.isEmpty && (dgn == null || dgn.unsaved.isEmpty);
   }
 
   void _undo() {

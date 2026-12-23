@@ -37,6 +37,23 @@ CadDrawing _sample() => CadDrawing(
   layouts: [const CadLayout('Sheet 1', block: '*Paper_Space', tabOrder: 1)],
 );
 
+/// A V8 file with a line in it.
+Uint8List _plan() => v8File(
+  models: [
+    V8Model(
+      header: v8ModelHeader(name: 'Plan'),
+      graphics: [
+        v8Element(
+          type: 3,
+          id: 7,
+          size: 0x88,
+          body: (w) => w.f64s(0x68, [0, 0, 5000, 5000]),
+        ),
+      ],
+    ),
+  ],
+);
+
 void main() {
   late Directory dir;
   late Map<String, Object?> lastCall;
@@ -294,6 +311,198 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
     await t.pump();
   }
+
+  group('closing with unsaved changes', () {
+    final asks = find.text('Save changes?');
+
+    Future<void> done(WidgetTester t) async {
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    }
+
+    testWidgets('Save writes over the file, then closes', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dxf', encodeDxf(_sample()));
+      final c = await open(t, path);
+      c.addEntities([line(5, 5, 6, 6)]);
+      await t.pump();
+      await press(t, LogicalKeyboardKey.keyW);
+      await settle(t);
+      expect(asks, findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(t);
+      expect(asks, findsNothing);
+      expect(c.session.dirty, isTrue);
+      expect(find.byType(CadView), findsOneWidget);
+
+      // Enter is for Save.
+      await press(t, LogicalKeyboardKey.keyW);
+      await settle(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await waitUntil(t, () => find.byType(CadView).evaluate().isEmpty);
+      expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
+      await done(t);
+    });
+
+    testWidgets("Don't save leaves the file alone", (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final before = encodeDxf(_sample());
+      final path = write('plan.dxf', before);
+      final c = await open(t, path);
+      c.addEntities([line(5, 5, 6, 6)]);
+      await press(t, LogicalKeyboardKey.keyW);
+      await settle(t);
+      await t.tap(find.text("Don't save"));
+      await settle(t);
+      expect(find.byType(CadView), findsNothing);
+      expect(File(path).readAsBytesSync(), before);
+      await done(t);
+    });
+
+    testWidgets('a drawing that was not saved stays open', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final c = await newDrawing(t);
+      c.addEntities([line(0, 0, 1, 1)]);
+      await settle(t);
+      Future<AppExitResponse> quit() async {
+        final answer = t.binding.handleRequestAppExit();
+        await settle(t);
+        await t.tap(find.text('Save'));
+        AppExitResponse? got;
+        answer.then((a) => got = a).ignore();
+        await waitUntil(t, () => got != null);
+        return got!;
+      }
+
+      mock(_fileSelector, (_) => null);
+      expect(await quit(), AppExitResponse.cancel);
+      expect(c.session.dirty, isTrue);
+
+      mock(_fileSelector, (_) => '${dir.path}/missing/dir/x.dxf');
+      expect(await quit(), AppExitResponse.cancel);
+      await settle(t);
+      expect(find.textContaining('Could not save x.dxf'), findsOneWidget);
+      expect(c.session.dirty, isTrue);
+
+      final target = '${dir.path}/new.dxf';
+      mock(_fileSelector, (_) => target);
+      expect(await quit(), AppExitResponse.exit);
+      expect(readDxf(File(target).readAsBytesSync()).modelSpace, hasLength(1));
+      await done(t);
+    });
+
+    testWidgets('Save all stops at the first that is not saved', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final a = await newDrawing(t);
+      a.addEntities([line(0, 0, 1, 1)]);
+      await press(t, LogicalKeyboardKey.keyN);
+      await settle(t);
+      final b = controllerOf(t);
+      b.addEntities([line(0, 0, 1, 1)]);
+      await press(t, LogicalKeyboardKey.keyN);
+      await settle(t);
+
+      final offered = <String?>[];
+      mock(_fileSelector, (call) {
+        offered.add((call.arguments as Map)['suggestedName'] as String?);
+        return offered.length == 1 ? '${dir.path}/a.dxf' : null;
+      });
+      var answer = t.binding.handleRequestAppExit();
+      await settle(t);
+      expect(find.text('2 documents have unsaved changes.'), findsOneWidget);
+      await t.tap(find.text('Save all'));
+      await waitUntil(t, () => offered.length == 2);
+      await settle(t);
+      expect(await answer, AppExitResponse.cancel);
+      expect(offered, ['Untitled.dxf', 'Untitled 2.dxf']);
+      expect(a.session.dirty, isFalse);
+      expect(b.session.dirty, isTrue);
+      expect(controllerOf(t), same(b), reason: 'the one still to save');
+
+      // Only that one is asked about now.
+      answer = t.binding.handleRequestAppExit();
+      await settle(t);
+      expect(find.textContaining('Untitled 2 has'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(await answer, AppExitResponse.cancel);
+      await done(t);
+    });
+
+    testWidgets('a DGN that cannot hold the changes stays open', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dgn', _plan());
+      final c = await open(t, path);
+      c.drawing.layouts.add(const CadLayout('New', block: '*Paper_Space'));
+      c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
+      await press(t, LogicalKeyboardKey.keyW);
+      await settle(t);
+      await t.tap(find.text('Save'));
+      await waitFor(t, find.text('Overwrite plan.dgn?'));
+      await settle(t);
+      await t.tap(find.text('Overwrite'));
+      await waitFor(t, find.textContaining("can't be saved as DGN"));
+      await settle(t);
+      expect(controllerOf(t), same(c));
+      await done(t);
+    });
+
+    testWidgets('a part a DGN has no place for gets its own file', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dgn', _plan());
+      final c = await open(t, path);
+      final outline = CadPolyline(
+        const CadEntityProps(layer: 'Level 1'),
+        vertices: const [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(100, 0),
+          CadPolylineVertex(100, 60),
+          CadPolylineVertex(0, 60),
+        ],
+        closed: true,
+      );
+      c.addEntities([outline]);
+      c.select([outline]);
+      c.runCommand('SM');
+      await settle(t);
+      t
+          .widget<SheetMetalPage>(find.byType(SheetMetalPage))
+          .model
+          .addFlange(const [], 1);
+      await settle(t);
+      Navigator.of(t.element(find.byType(SheetMetalPage))).pop();
+      await settle(t);
+      c.undo();
+      await settle(t);
+      expect(c.session.dirty, isFalse);
+
+      Future<void> save() async {
+        await press(t, LogicalKeyboardKey.keyW);
+        await settle(t);
+        expect(asks, findsOneWidget);
+        await t.tap(find.text('Save'));
+      }
+
+      final offered = <String?>[];
+      String? target;
+      mock(_fileSelector, (call) {
+        offered.add((call.arguments as Map)['suggestedName'] as String?);
+        return target;
+      });
+      await save();
+      await waitUntil(t, () => offered.length == 1);
+      await settle(t);
+      expect(find.byType(CadView), findsOneWidget);
+
+      target = '${dir.path}/plan.dcpart';
+      await save();
+      await waitUntil(t, () => find.byType(CadView).evaluate().isEmpty);
+      expect(offered, ['plan.dcpart', 'plan.dcpart']);
+      final kept = SheetMetalModel.decode(File(target).readAsBytesSync());
+      expect(kept.part.flanges, hasLength(1));
+      await done(t);
+    });
+  });
 
   testWidgets('saving on a part\'s page saves the drawing with it', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
@@ -640,22 +849,6 @@ void main() {
   });
 
   group('a DGN', () {
-    /// A V8 file with a line in it.
-    Uint8List plan() => v8File(
-      models: [
-        V8Model(
-          header: v8ModelHeader(name: 'Plan'),
-          graphics: [
-            v8Element(
-              type: 3,
-              id: 7,
-              size: 0x88,
-              body: (w) => w.f64s(0x68, [0, 0, 5000, 5000]),
-            ),
-          ],
-        ),
-      ],
-    );
     int lines(String path) =>
         readDgn(File(path).readAsBytesSync()).modelSpace.length;
 
@@ -667,7 +860,7 @@ void main() {
 
     testWidgets('is saved over, after a warning', (t) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      final path = write('plan.dgn', plan());
+      final path = write('plan.dgn', _plan());
       final c = await open(t, path);
       final before = lines(path);
       c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
@@ -678,7 +871,7 @@ void main() {
       expect(find.textContaining('MicroStation'), findsOneWidget);
       await t.tap(find.text('Cancel'));
       await settle(t);
-      expect(File(path).readAsBytesSync(), plan());
+      expect(File(path).readAsBytesSync(), _plan());
       expect(c.session.dirty, isTrue);
 
       await menu(t, 'Save');
@@ -713,7 +906,7 @@ void main() {
 
     testWidgets('is saved as a copy, and as DXF', (t) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      final path = write('plan.dgn', plan());
+      final path = write('plan.dgn', _plan());
       final c = await open(t, path);
       final before = lines(path);
       c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
@@ -730,7 +923,7 @@ void main() {
       await t.tap(find.text('Save a copy…'));
       await waitFor(t, find.text('Saved plan-2.dgn'));
       expect(suggested, 'plan-2.dgn');
-      expect(File(path).readAsBytesSync(), plan());
+      expect(File(path).readAsBytesSync(), _plan());
       expect(lines('$target.dgn'), before + 1);
 
       target = '${dir.path}/other.dgn';
@@ -748,7 +941,7 @@ void main() {
     });
 
     testWidgets('is shared as DGN from a phone', (t) async {
-      final path = write('plan.dgn', plan());
+      final path = write('plan.dgn', _plan());
       final c = await open(t, path, size: const Size(400, 800));
       c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
       await t.pump();
