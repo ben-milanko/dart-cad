@@ -674,6 +674,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
+  String get editNeedsText => 'पहले कोई टेक्स्ट चुनें।';
+
+  @override
   String get cut => 'काटें';
 
   @override

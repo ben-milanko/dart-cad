@@ -673,6 +673,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
 
   @override
+  String get editNeedsText => 'Önce bir metin seçin.';
+
+  @override
   String get cut => 'Kes';
 
   @override

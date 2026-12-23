@@ -664,6 +664,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override
+  String get editNeedsText => '먼저 문자를 선택하세요.';
+
+  @override
   String get cut => '잘라내기';
 
   @override

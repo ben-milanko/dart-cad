@@ -172,6 +172,7 @@
   "hintEditingBlock": "Mengedit blok {name}. Perubahan tampil di semua tempat ia dipakai.",
   "closeBlock": "Tutup blok",
   "attributesNeedBlock": "Pilih dulu blok yang memiliki atribut.",
+  "editNeedsText": "Pilih dulu sebuah teks.",
   "cut": "Potong",
   "sheetMetal": "Pelat logam",
   "sheetNeedsOutline": "Pilih garis tepi tertutup terlebih dahulu. Bentuk tertutup di dalamnya menjadi lubang.",

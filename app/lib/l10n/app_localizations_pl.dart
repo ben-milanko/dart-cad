@@ -682,6 +682,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
 
   @override
+  String get editNeedsText => 'Najpierw zaznacz tekst.';
+
+  @override
   String get cut => 'Wytnij';
 
   @override

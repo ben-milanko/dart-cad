@@ -172,6 +172,7 @@
   "hintEditingBlock": "ブロック {name} を編集中。変更は配置されているすべての場所に反映されます。",
   "closeBlock": "ブロックを閉じる",
   "attributesNeedBlock": "先に属性のあるブロックを選択してください。",
+  "editNeedsText": "先に文字を選択してください。",
   "cut": "切り取り",
   "sheetMetal": "板金",
   "sheetNeedsOutline": "先に閉じた輪郭を選択してください。内側の閉じた形状は穴になります。",

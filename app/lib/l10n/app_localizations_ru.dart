@@ -685,6 +685,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
 
   @override
+  String get editNeedsText => 'Сначала выберите текст.';
+
+  @override
   String get cut => 'Вырезать';
 
   @override

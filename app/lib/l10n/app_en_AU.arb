@@ -172,6 +172,7 @@
   "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
   "closeBlock": "Close block",
   "attributesNeedBlock": "Select a block that has attributes first.",
+  "editNeedsText": "Select a text first.",
   "cut": "Cut",
   "sheetMetal": "Sheet metal",
   "sheetNeedsOutline": "Select a closed outline first. Closed shapes inside it become holes.",

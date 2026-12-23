@@ -172,6 +172,7 @@
   "hintEditingBlock": "正在編輯圖塊 {name}。變更會顯示在所有放置處。",
   "closeBlock": "關閉圖塊",
   "attributesNeedBlock": "請先選取帶有屬性的圖塊。",
+  "editNeedsText": "請先選取文字。",
   "cut": "剪下",
   "sheetMetal": "鈑金",
   "sheetNeedsOutline": "請先選取一個封閉輪廓。其內部的封閉形狀將成為孔。",

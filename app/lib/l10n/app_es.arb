@@ -172,6 +172,7 @@
   "hintEditingBlock": "Editando el bloque {name}. Los cambios se ven en todos los lugares donde aparece.",
   "closeBlock": "Cerrar bloque",
   "attributesNeedBlock": "Seleccione primero un bloque que tenga atributos.",
+  "editNeedsText": "Seleccione primero un texto.",
   "cut": "Cortar",
   "sheetMetal": "Chapa metálica",
   "sheetNeedsOutline": "Seleccione primero un contorno cerrado. Las formas cerradas en su interior serán agujeros.",
