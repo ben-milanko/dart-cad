@@ -21,6 +21,18 @@ void CreateAndAttachConsole() {
   }
 }
 
+// The whole path of a file named in |argument|, for an instance of the app that
+// was started in another folder. Options stay as they are.
+static std::wstring FullPath(const wchar_t* argument) {
+  if (argument[0] == L'-' || argument[0] == L'\0') return argument;
+  DWORD length = ::GetFullPathNameW(argument, 0, nullptr, nullptr);
+  std::wstring path(length, L'\0');
+  length = ::GetFullPathNameW(argument, length, path.data(), nullptr);
+  if (length == 0 || length >= path.size()) return argument;
+  path.resize(length);
+  return path;
+}
+
 std::vector<std::string> GetCommandLineArguments() {
   // Convert the UTF-16 command line arguments to UTF-8 for the Engine to use.
   int argc;
@@ -33,7 +45,7 @@ std::vector<std::string> GetCommandLineArguments() {
 
   // Skip the first argument as it's the binary name.
   for (int i = 1; i < argc; i++) {
-    command_line_arguments.push_back(Utf8FromUtf16(argv[i]));
+    command_line_arguments.push_back(Utf8FromUtf16(FullPath(argv[i]).c_str()));
   }
 
   ::LocalFree(argv);
