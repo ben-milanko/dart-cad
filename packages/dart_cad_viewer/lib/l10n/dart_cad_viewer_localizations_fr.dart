@@ -2744,4 +2744,48 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Ces deux vues n\'ont aucune direction commune pour les aligner.';
+
+  @override
+  String get commandViewportLayers => 'Calques de la fenêtre';
+
+  @override
+  String get helpVplayer =>
+      'Masquer ou recolorer des calques dans une seule fenêtre';
+
+  @override
+  String get promptViewportLayers =>
+      'Cliquez sur un objet du calque ou saisissez des noms de calques';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers dans cette fenêtre';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Numéro de couleur (1 à 255) ou rouge,vert,bleu';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Aucun calque ne s’appelle $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name n’est pas une couleur';
+  }
+
+  @override
+  String get keywordReset => 'Réinitialiser';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Seulement dans $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Couleur dans cette fenêtre';
+
+  @override
+  String get colorAsLayer => 'Comme le calque';
 }

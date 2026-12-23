@@ -770,5 +770,16 @@
   "helpVpalign": "एक व्यूपोर्ट में दिखने वाली चीज़ को दूसरे के साथ संरेखित करें",
   "promptAlignViewportTo": "जिस व्यूपोर्ट से संरेखित करना है",
   "promptAlignViewport": "जिस व्यूपोर्ट को संरेखित करना है",
-  "noteViewportsNotInLine": "इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।"
+  "noteViewportsNotInLine": "इन दोनों दृश्यों में संरेखित करने के लिए कोई साझा दिशा नहीं है।",
+  "commandViewportLayers": "व्यूपोर्ट परतें",
+  "helpVplayer": "केवल एक व्यूपोर्ट में परतें छिपाएँ या उनका रंग बदलें",
+  "promptViewportLayers": "परत की किसी वस्तु पर क्लिक करें या परतों के नाम लिखें",
+  "promptViewportLayer": "इस व्यूपोर्ट में {layers}",
+  "promptLayerColor": "रंग संख्या (1 से 255) या लाल,हरा,नीला",
+  "noteNoSuchLayer": "{name} नाम की कोई परत नहीं है",
+  "noteNoSuchColor": "{name} कोई रंग नहीं है",
+  "keywordReset": "रीसेट करें",
+  "onlyInViewport": "केवल {viewport} में",
+  "colorInViewport": "इस व्यूपोर्ट में रंग",
+  "colorAsLayer": "परत के समान"
 }

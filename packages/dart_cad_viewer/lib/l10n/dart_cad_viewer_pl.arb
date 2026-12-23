@@ -770,5 +770,16 @@
   "helpVpalign": "Wyrównaj zawartość rzutni z inną",
   "promptAlignViewportTo": "Rzutnia, z którą wyrównać",
   "promptAlignViewport": "Rzutnia do wyrównania",
-  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania."
+  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania.",
+  "commandViewportLayers": "Warstwy rzutni",
+  "helpVplayer": "Ukryj warstwy lub zmień ich kolor tylko w jednej rzutni",
+  "promptViewportLayers": "Kliknij obiekt na warstwie lub wpisz nazwy warstw",
+  "promptViewportLayer": "{layers} w tej rzutni",
+  "promptLayerColor": "Numer koloru (1 do 255) lub czerwony,zielony,niebieski",
+  "noteNoSuchLayer": "Żadna warstwa nie nazywa się {name}",
+  "noteNoSuchColor": "{name} to nie jest kolor",
+  "keywordReset": "Resetuj",
+  "onlyInViewport": "Tylko w: {viewport}",
+  "colorInViewport": "Kolor w tej rzutni",
+  "colorAsLayer": "Taki jak warstwa"
 }

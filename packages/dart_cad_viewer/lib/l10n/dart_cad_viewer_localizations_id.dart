@@ -2686,4 +2686,48 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan.';
+
+  @override
+  String get commandViewportLayers => 'Layer viewport';
+
+  @override
+  String get helpVplayer =>
+      'Sembunyikan atau ubah warna layer di satu viewport saja';
+
+  @override
+  String get promptViewportLayers =>
+      'Klik objek pada layer, atau ketik nama layer';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers di viewport ini';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Nomor warna (1 sampai 255) atau merah,hijau,biru';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Tidak ada layer bernama $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name bukan warna';
+  }
+
+  @override
+  String get keywordReset => 'Atur ulang';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Hanya di $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Warna di viewport ini';
+
+  @override
+  String get colorAsLayer => 'Sama dengan layer';
 }
