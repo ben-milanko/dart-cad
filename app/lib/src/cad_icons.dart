@@ -193,6 +193,7 @@ enum CadGlyph {
   shell,
   material,
   cutView,
+  light,
   union,
   subtract,
   intersect,

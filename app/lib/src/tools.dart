@@ -425,6 +425,7 @@ final _all = <AppTool>[
   AppTool('NWISO', CadGlyph.viewNorthwest, label: (l) => l.viewNorthwest),
   AppTool('PERSPECTIVE', CadGlyph.perspective, label: (l) => l.viewPerspective),
   const AppTool('3DCLIP', CadGlyph.cutView, alias: 'DVIEW'),
+  const AppTool('LIGHT', CadGlyph.light, alias: 'LIGHTS'),
   AppTool(
     'VSWIREFRAME',
     CadGlyph.styleWireframe,
