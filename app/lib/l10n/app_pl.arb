@@ -209,7 +209,6 @@
   "sheetViewFront": "Przód",
   "sheetViewRight": "Prawo",
   "sheetOpenPart": "Otwórz część…",
-  "sheetSavePart": "Zapisz część…",
   "sheetPlaceFlat": "Wstaw rozwinięcie do rysunku",
   "sheetExportStl": "Eksportuj zagiętą część (STL)…",
   "sheetPartFileType": "Części z blachy",
@@ -276,7 +275,6 @@
   "solidVolume": "Objętość",
   "solidDelete": "Usuń bryłę",
   "solidOpen": "Otwórz bryły…",
-  "solidSave": "Zapisz bryły…",
   "solidExportStep": "Eksportuj STEP…",
   "solidExportStl": "Eksportuj STL…",
   "solidNeedsOutline": "Najpierw wybierz zamknięty kontur.",
@@ -510,5 +508,10 @@
   "saveCopies": "Zapisz kopie",
   "discardMany": "{count, plural, =1{Dokument ma niezapisane zmiany.} few{{count} dokumenty mają niezapisane zmiany.} many{{count} dokumentów ma niezapisane zmiany.} other{{count} dokumentów ma niezapisane zmiany.}}",
   "showInFolder": "Pokaż w folderze",
-  "couldNotShowInFolder": "Nie można pokazać pliku w folderze."
+  "couldNotShowInFolder": "Nie można pokazać pliku w folderze.",
+  "sheetAddBend": "Dodaj gięcie",
+  "sheetBend": "Gięcie {number}",
+  "sheetFromEdge": "Odległość od krawędzi",
+  "partFinishTip": "Umieść część na rysunku i wróć",
+  "partSaveFile": "Zapisz do pliku części…"
 }

@@ -793,9 +793,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetOpenPart => 'Apri parte…';
 
   @override
-  String get sheetSavePart => 'Salva parte…';
-
-  @override
   String get sheetPlaceFlat => 'Inserisci sviluppo nel disegno';
 
   @override
@@ -1003,9 +1000,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidOpen => 'Apri solidi…';
-
-  @override
-  String get solidSave => 'Salva solidi…';
 
   @override
   String get solidExportStep => 'Esporta STEP…';
@@ -1860,4 +1854,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Impossibile mostrare il file nella sua cartella.';
+
+  @override
+  String get sheetAddBend => 'Aggiungi piega';
+
+  @override
+  String sheetBend(int number) {
+    return 'Piega $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distanza dallo spigolo';
+
+  @override
+  String get partFinishTip => 'Inserisci la parte nel disegno e torna indietro';
+
+  @override
+  String get partSaveFile => 'Salva in un file di parte…';
 }

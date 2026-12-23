@@ -803,9 +803,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetOpenPart => 'Otwórz część…';
 
   @override
-  String get sheetSavePart => 'Zapisz część…';
-
-  @override
   String get sheetPlaceFlat => 'Wstaw rozwinięcie do rysunku';
 
   @override
@@ -1013,9 +1010,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidOpen => 'Otwórz bryły…';
-
-  @override
-  String get solidSave => 'Zapisz bryły…';
 
   @override
   String get solidExportStep => 'Eksportuj STEP…';
@@ -1879,4 +1873,21 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Nie można pokazać pliku w folderze.';
+
+  @override
+  String get sheetAddBend => 'Dodaj gięcie';
+
+  @override
+  String sheetBend(int number) {
+    return 'Gięcie $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Odległość od krawędzi';
+
+  @override
+  String get partFinishTip => 'Umieść część na rysunku i wróć';
+
+  @override
+  String get partSaveFile => 'Zapisz do pliku części…';
 }

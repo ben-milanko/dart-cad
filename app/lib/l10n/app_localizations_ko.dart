@@ -783,9 +783,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetOpenPart => '부품 열기…';
 
   @override
-  String get sheetSavePart => '부품 저장…';
-
-  @override
   String get sheetPlaceFlat => '도면에 전개도 배치';
 
   @override
@@ -993,9 +990,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidOpen => '솔리드 열기…';
-
-  @override
-  String get solidSave => '솔리드 저장…';
 
   @override
   String get solidExportStep => 'STEP 내보내기…';
@@ -1815,4 +1809,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => '폴더에서 파일을 표시할 수 없습니다.';
+
+  @override
+  String get sheetAddBend => '굽힘 추가';
+
+  @override
+  String sheetBend(int number) {
+    return '굽힘 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '모서리로부터의 거리';
+
+  @override
+  String get partFinishTip => '부품을 도면에 넣고 돌아가기';
+
+  @override
+  String get partSaveFile => '부품 파일로 저장…';
 }

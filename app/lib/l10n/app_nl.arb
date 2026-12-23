@@ -209,7 +209,6 @@
   "sheetViewFront": "Voor",
   "sheetViewRight": "Rechts",
   "sheetOpenPart": "Onderdeel openen…",
-  "sheetSavePart": "Onderdeel opslaan…",
   "sheetPlaceFlat": "Uitslag in tekening plaatsen",
   "sheetExportStl": "Gebogen onderdeel exporteren (STL)…",
   "sheetPartFileType": "Plaatwerkonderdelen",
@@ -276,7 +275,6 @@
   "solidVolume": "Volume",
   "solidDelete": "Solid verwijderen",
   "solidOpen": "Solids openen…",
-  "solidSave": "Solids opslaan…",
   "solidExportStep": "STEP exporteren…",
   "solidExportStl": "STL exporteren…",
   "solidNeedsOutline": "Selecteer eerst een gesloten omtrek.",
@@ -510,5 +508,10 @@
   "saveCopies": "Kopieën opslaan",
   "discardMany": "{count, plural, =1{Een document heeft niet-opgeslagen wijzigingen.} other{{count} documenten hebben niet-opgeslagen wijzigingen.}}",
   "showInFolder": "In map weergeven",
-  "couldNotShowInFolder": "Kan het bestand niet in de map weergeven."
+  "couldNotShowInFolder": "Kan het bestand niet in de map weergeven.",
+  "sheetAddBend": "Buiging toevoegen",
+  "sheetBend": "Buiging {number}",
+  "sheetFromEdge": "Afstand tot de rand",
+  "partFinishTip": "Onderdeel in de tekening zetten en teruggaan",
+  "partSaveFile": "Opslaan in een onderdeelbestand…"
 }

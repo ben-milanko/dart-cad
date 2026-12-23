@@ -808,9 +808,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetOpenPart => 'فتح قطعة…';
 
   @override
-  String get sheetSavePart => 'حفظ القطعة…';
-
-  @override
   String get sheetPlaceFlat => 'وضع المخطط المفرود في الرسم';
 
   @override
@@ -1018,9 +1015,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidOpen => 'فتح مجسمات…';
-
-  @override
-  String get solidSave => 'حفظ المجسمات…';
 
   @override
   String get solidExportStep => 'تصدير STEP…';
@@ -1887,4 +1881,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'تعذّر إظهار الملف في مجلده.';
+
+  @override
+  String get sheetAddBend => 'إضافة ثنية';
+
+  @override
+  String sheetBend(int number) {
+    return 'ثنية $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'المسافة من الحافة';
+
+  @override
+  String get partFinishTip => 'وضع القطعة في الرسم والرجوع';
+
+  @override
+  String get partSaveFile => 'حفظ في ملف قطعة…';
 }
