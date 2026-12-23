@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/assembly_model.dart';
 import 'package:dartcad/src/assembly_panel.dart';
+import 'package:dartcad/src/parts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,14 +19,15 @@ const props = CadEntityProps();
 CadBlock block(String name, TriMesh m) => CadBlock(
   name,
   readSurfaces: () => [
-    CadSurface(
-      props,
-      points: m.points,
-      faces: [
-        for (var i = 0; i < m.triangles.length; i += 3)
-          m.triangles.sublist(i, i + 3),
-      ],
-    ),
+    for (final face in m.faces.toSet())
+      CadSurface(
+        props,
+        points: m.points,
+        faces: [
+          for (var i = 0; i < m.triangleCount; i++)
+            if (m.faces[i] == face) m.triangles.sublist(i * 3, i * 3 + 3),
+        ],
+      ),
   ],
 );
 
@@ -191,7 +194,21 @@ void main() {
     p = m.parts[2].place;
     expect(p.movePoint(const CadVec3(0, 0, 30)).z, closeTo(8, 1e-6));
 
-    // The same face can't be on two others at once.
+    expect(find.text('Fits'), findsOne);
+    expect(m.fits, hasLength(2));
+    c.undo();
+    await drain(t);
+    expect(m.refused, isFalse);
+    expect(m.distance, 0);
+    c.redo();
+    await drain(t);
+    expect(m.distance, 3);
+
+    // The same face can't be on two others at once if those stay.
+    p = m.parts[2].place;
+    c.select([m.parts[0].insert, m.parts[1].insert]);
+    m.fixed = true;
+    await drain(t);
     await t.tapAt(seen(t, m, p.movePoint(const CadVec3(0, 0, 30))));
     await drain(t);
     await t.tapAt(seen(t, m, const CadVec3(60, 140, 5)));
@@ -199,17 +216,114 @@ void main() {
     expect(m.fitting, isNull);
     expect(m.refused, isTrue);
     expect(m.parts[2].place.origin, p.origin);
-
-    // Undo starts afresh, and so does leaving the mode.
-    c.undo();
+    m.fixed = false;
     await drain(t);
-    expect(m.canAdjust, isFalse);
+
+    // The plate takes the pin along; the pin can't leave its hole.
+    c.select([m.parts[0].insert]);
+    m.move(const CadVec3(0, 0, 50));
+    await drain(t);
+    expect(
+      m.parts[2].place.movePoint(const CadVec3(0, 0, 30)).z,
+      closeTo(58, 1e-6),
+    );
+    m
+      ..fixed = true
+      ..move(CadVec3.zero);
+    await drain(t);
+    expect(m.fixed, isTrue);
+    expect(c.undoLabel, 'Fixed in place');
+    c.select([m.parts[2].insert]);
+    expect(m.fixed, isFalse);
+    m.move(const CadVec3(10, 0, 0));
+    await drain(t);
+    expect(m.parts[2].place.origin.x, closeTo(20, 1e-6));
+    expect(m.parts[0].place.origin.z, 50);
+
+    // It all comes back from a file.
+    final again = readDxf(encodeDxf(c.drawing));
+    final kept = DrawingAssembly.of(again).assembly;
+    expect(kept.mates, hasLength(2));
+    expect(kept.parts.where((p) => p.held), hasLength(1));
+
+    m.current = m.fits.first;
+    await drain(t);
+    expect(m.selected.map((p) => p.number), unorderedEquals([1, 3]));
+    await t.ensureVisible(find.byTooltip('Remove fit').first);
+    await t.tap(find.byTooltip('Remove fit').first);
+    await drain(t);
+    expect(m.fits, hasLength(1));
+    expect(m.current, isNull);
+    expect(c.undoLabel, 'Remove fit');
+    m.removeFit(m.fits.single);
+    // Without a current fit these do nothing.
     m
       ..flip()
       ..distance = 9;
-    await t.tap(find.text('Select'));
+    await drain(t);
+    expect(m.fits, isEmpty);
+    m.mode = AssemblyMode.select;
     await drain(t);
     expect(m.scene.tool, isNull);
+  });
+
+  testWidgets('what is fitted to a part follows it when it changes', (t) async {
+    final (c, m) = await open(t);
+    // What another program's plate becomes once it is edited.
+    final d = c.drawing;
+    final (one, moving) = DrawingAssembly.of(d).having(d, m.parts[2].insert);
+    final (both, to) = one.having(d, m.parts[0].insert);
+    final fitted = both.withAssembly(
+      both.assembly
+          .addMate(
+            MateKind.touch,
+            MateEnd(
+              moving,
+              const MateAnchor.axis(CadVec3.zero, CadVec3.unitZ, radius: 6),
+            ),
+            MateEnd(
+              to,
+              const MateAnchor.axis(CadVec3(20, 20), CadVec3.unitZ, radius: 6),
+            ),
+          )
+          .solveMoving({moving})
+          .assembly,
+    );
+    final pinned = moveInsert(
+      d,
+      m.parts[2].insert,
+      m.parts[2].place,
+      fitted.assembly.part(moving)!.place,
+    );
+    c.session.change(
+      c.entities,
+      replace: {m.parts[2].insert: pinned},
+      blocks: [fitted.block(d)!],
+    );
+    await drain(t);
+    expect(m.fits, hasLength(1));
+    c.select([m.parts[0].insert]);
+    final found = recognizePart(d, c.selection)!;
+    final part = found.part.sheetMetal!;
+    PartSource withHole(double x) => found.part.copyWith(
+      data: SheetMetalPart(
+        outline: part.outline,
+        thickness: part.thickness,
+        holes: [circleLoop(x, 20, 6)],
+      ).toJson(),
+    );
+    final frame = found.part.frame;
+    keepPart(c, withHole(20), label: 'Part', recognized: found);
+    await drain(t);
+    final first = m.parts[2].place.origin;
+    keepPart(c, withHole(30), label: 'Part');
+    await drain(t);
+    expect(
+      (m.parts[2].place.origin - first - frame.moveVector(const CadVec3(10, 0)))
+          .length,
+      closeTo(0, 1e-6),
+    );
+    expect(m.fits, hasLength(1));
   });
 
   testWidgets('a part slides along the face it is taken by', (t) async {
@@ -226,6 +340,16 @@ void main() {
     expect(o.y, closeTo(-30, 12));
     expect(m.selected.single.number, 1);
     expect(c.undoLabel, 'Move');
+    // The view has the keyboard, and leaves shortcuts alone.
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await drain(t);
+    expect(m.parts[0].place.origin.y, 0);
+    c.redo();
+    await drain(t);
+    c.select([m.parts[0].insert]);
+
     // Beside the parts, dragging turns the view.
     final yaw = m.scene.camera.yaw;
     await t.dragFrom(

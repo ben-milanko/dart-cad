@@ -99,6 +99,7 @@ class CadMenuItem extends StatelessWidget {
     super.key,
     this.icon,
     this.leading,
+    this.shortcut,
   });
 
   final String label;
@@ -108,12 +109,16 @@ class CadMenuItem extends StatelessWidget {
   /// A picture 16 pixels wide, in place of [icon].
   final Widget? leading;
 
+  /// Only shown: the page has to listen for the keys.
+  final MenuSerializableShortcut? shortcut;
+
   @override
   Widget build(BuildContext context) => MenuItemButton(
     leadingIcon: SizedBox(
       width: 16,
       child: leading ?? (icon == null ? null : Icon(icon, size: 16)),
     ),
+    shortcut: shortcut,
     onPressed: onPressed,
     child: Text(label),
   );

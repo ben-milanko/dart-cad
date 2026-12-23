@@ -1011,6 +1011,75 @@ void main() {
     });
   });
 
+  group('how model space was last looked at', () {
+    for (final v in DwgVersion.all) {
+      DwgBuild views(List<(String, double)> all, {int style = 0x70}) {
+        final b = DwgBuild(v)..standardTables();
+        b.classes.add(const ClassDef(501, 'VISUALSTYLE'));
+        for (final (i, (name, height)) in all.indexed) {
+          final o = b.obj(DwgType.vport, 0x40 + i)
+            ..object()
+            ..tableName(name);
+          o.d
+            ..bd(height)
+            ..bd(200)
+            ..rd2(const CadVec3(1, 2))
+            ..bd3(const CadVec3(3, 4, 5))
+            ..bd3(const CadVec3(0, -1, 0))
+            ..bd(0.5)
+            ..bd(50)
+            ..bd(0)
+            ..bd(0)
+            ..bits(8, 4);
+          if (v.isR2000Plus) o.d.rc(2);
+          if (v.isR2007Plus) {
+            o
+              ..ref(0)
+              ..ref(0)
+              ..ref(style);
+          }
+          b.add(o);
+        }
+        b.add(
+          b.obj(501, 0x70)
+            ..object()
+            ..tv('Style')
+            ..d.bl(25),
+        );
+        return b;
+      }
+
+      test('$v', () {
+        final d = build(
+          views([('Saved', 7), ('*Active', 100), ('*Active', 9)]),
+        );
+        final view = d.modelView!;
+        expect(view.height, 100);
+        expect(view.aspect, 2);
+        expect(view.center, const CadVec3(1, 2));
+        expect(view.target, const CadVec3(3, 4, 5));
+        expect(view.direction, const CadVec3(0, -1, 0));
+        expect(view.twist, 0.5);
+        expect(view.perspective, isTrue);
+        expect(
+          view.style,
+          v.isR2007Plus
+              ? CadViewStyle.xRay
+              : v.isR2000Plus
+              ? CadViewStyle.hidden
+              : CadViewStyle.wireframe,
+        );
+        expect(d.diagnostics, isEmpty);
+        // One of no height shows nothing, and a style may be missing.
+        expect(build(views([('*Active', 0)])).modelView, isNull);
+        expect(
+          build(views([('*Active', 1)], style: 0)).modelView!.style,
+          v.isR2000Plus ? CadViewStyle.hidden : CadViewStyle.wireframe,
+        );
+      });
+    }
+  });
+
   group('viewports of a sheet', () {
     const visualStyle = 501, sortEnts = 500;
     DwgBuild sheet(DwgVersion v, List<int> styles, {List<int>? order}) {

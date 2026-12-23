@@ -1,9 +1,11 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'cad_icons.dart';
+import 'shortcuts.dart';
 
 /// A tool as menus, the ribbon and the command sheet show it.
 ///
@@ -201,7 +203,11 @@ final _all = <AppTool>[
   AppTool('AREA', CadGlyph.area, alias: 'AA', label: (l) => l.propArea),
   AppTool('LIST', CadGlyph.list, alias: 'LI', label: (l) => l.toolList),
   AppTool('ID', CadGlyph.id, label: (l) => l.toolCoordinates),
-  AppTool('_find', CadGlyph.find, label: (l) => l.toolFind),
+  AppTool(
+    '_find',
+    CadGlyph.find,
+    label: (l) => tipWithShortcut(l.toolFind, LogicalKeyboardKey.keyF),
+  ),
   AppTool('_info', CadGlyph.info, label: (l) => l.drawingInfo),
 
   // Layouts.
@@ -246,7 +252,12 @@ final _all = <AppTool>[
     label: (l) => l.showLineweights,
   ),
   AppTool('_dark', CadGlyph.darkBackground, label: (l) => l.darkBackground),
-  AppTool('_panel', CadGlyph.sidePanel, label: (l) => l.propertiesAndLayers),
+  AppTool(
+    '_panel',
+    CadGlyph.sidePanel,
+    label: (l) =>
+        tipWithShortcut(l.propertiesAndLayers, LogicalKeyboardKey.keyL),
+  ),
   AppTool('_properties', CadGlyph.properties, label: (l) => l.propertiesTab),
   AppTool('_layers', CadGlyph.layerPanel, label: (l) => l.layersTab),
   AppTool(

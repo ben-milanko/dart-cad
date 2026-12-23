@@ -773,6 +773,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Un foro è così vicino a una piega che si deformerà.';
 
   @override
+  String get sheetSquared =>
+      'Le pareti di questo pezzo si uniscono con un taglio inclinato attraverso la lamiera. Qui sono tagliate a squadra, larghe quanto il loro lato interno.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Impossibile da realizzare: $reason';
   }
@@ -1901,6 +1905,155 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Passante per tutto';
+
+  @override
+  String get assemblyFits => 'Accoppiamenti';
+
+  @override
+  String get assemblyRemoveFit => 'Rimuovi accoppiamento';
+
+  @override
+  String get assemblyFixed => 'Bloccata in posizione';
+
+  @override
+  String get photoTitle => 'Ricalca una foto';
+
+  @override
+  String get photoSheet => 'Foglio di riferimento';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint =>
+      'Stampa il foglio di riferimento a grandezza reale.';
+
+  @override
+  String get photoStepLay =>
+      'Appoggia il pezzo in piano tra i quadrati, con luce morbida da ogni lato. Le ombre nette spostano i bordi.';
+
+  @override
+  String get photoStepTake =>
+      'Scatta la foto dall\'alto, con tutti i quadrati visibili.';
+
+  @override
+  String get photoRulerAcross => 'Righello, larghezza';
+
+  @override
+  String get photoRulerDown => 'Righello, altezza';
+
+  @override
+  String get photoRulerHelp =>
+      'Le stampanti rispettano di rado le dimensioni. Misura le due linee stampate e inserisci i valori letti.';
+
+  @override
+  String get photoEdge => 'Oscurità del bordo';
+
+  @override
+  String get photoRound => 'Arrotonda le misure a';
+
+  @override
+  String get photoLeaveOut => 'Fai clic su un foro per escluderlo.';
+
+  @override
+  String get photoMakePart => 'Crea pezzo in lamiera';
+
+  @override
+  String get photoPlace => 'Aggiungi al disegno';
+
+  @override
+  String get photoUnreadable =>
+      'Questa immagine non può essere aperta qui. Prova con un JPEG o PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Il foglio di riferimento non è stato trovato. Almeno quattro quadrati devono essere nitidi e interi.';
+
+  @override
+  String get photoNotFlat =>
+      'I quadrati non sono allineati. Stendi il foglio e rifai la foto.';
+
+  @override
+  String get photoNoPart =>
+      'Nessun pezzo trovato sul foglio. Prova a cambiare l\'oscurità del bordo.';
+
+  @override
+  String get photoCutOff =>
+      'Il pezzo copre i quadrati. Usa un foglio più grande o sposta il pezzo al centro.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Taglio $number';
+  }
+
+  @override
+  String get scanOpen => 'Apri';
+
+  @override
+  String get scanUnits => 'Unità del file';
+
+  @override
+  String get scanUp => 'Alto';
+
+  @override
+  String scanSize(String size) {
+    return 'Dimensioni: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString punti',
+      one: '1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangoli',
+      one: '1 triangolo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Ci sono troppi punti, quindi ne viene mostrato 1 su $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Le scansioni LAZ compresse non si possono aprire. Esportala come LAS.';
+
+  @override
+  String get scanEmpty => 'Non contiene punti.';
+
+  @override
+  String get scanUnreadable =>
+      'È danneggiata o non è un tipo di scansione che DartCAD conosce.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Tieni questa scansione nella stessa cartella del disegno: $files';
+  }
 
   @override
   String get ribbonHome => 'Home';

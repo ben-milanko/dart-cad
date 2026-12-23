@@ -997,6 +997,10 @@
   "@sheetProblemHoleNearBend": {
     "description": "Sheet metal page: warning."
   },
+  "sheetSquared": "The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.",
+  "@sheetSquared": {
+    "description": "Sheet metal page: message when a solid from another program was opened as a part. Its corner cuts through the sheet were made square to it."
+  },
   "sheetCantMake": "That can't be made: {reason}",
   "@sheetCantMake": {
     "description": "Sheet metal page: a change was refused. The reason is in English.",
@@ -2444,6 +2448,177 @@
   "solidThroughAll": "Through all",
   "@solidThroughAll": {
     "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
+  },
+  "assemblyFits": "Fits",
+  "@assemblyFits": {
+    "description": "Assembly panel: heading over the list of parts that are fitted together."
+  },
+  "assemblyRemoveFit": "Remove fit",
+  "@assemblyRemoveFit": {
+    "description": "Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are."
+  },
+  "assemblyFixed": "Fixed in place",
+  "@assemblyFixed": {
+    "description": "Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved."
+  },
+  "photoTitle": "Trace a photo",
+  "@photoTitle": {
+    "description": "Title of the page that turns a photo of a flat part into outlines, its menu item, and the label of the undo step"
+  },
+  "photoSheet": "Marker sheet",
+  "@photoSheet": {
+    "description": "Heading over the paper size and print button of the sheet with printed squares that parts are photographed on; also its file name"
+  },
+  "photoFile": "Photo",
+  "@photoFile": {
+    "description": "Heading over the button that opens the photo; also names the file type in the open dialog"
+  },
+  "photoStepPrint": "Print the marker sheet at full size.",
+  "@photoStepPrint": {
+    "description": "First step before there is a photo"
+  },
+  "photoStepLay": "Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.",
+  "@photoStepLay": {
+    "description": "Second step before there is a photo"
+  },
+  "photoStepTake": "Take the photo from above, with all the squares in it.",
+  "@photoStepTake": {
+    "description": "Third step before there is a photo"
+  },
+  "photoRulerAcross": "Ruler, across",
+  "@photoRulerAcross": {
+    "description": "Label of a length: what a ruler reads along the line printed across the marker sheet"
+  },
+  "photoRulerDown": "Ruler, down",
+  "@photoRulerDown": {
+    "description": "Label of a length: what a ruler reads along the line printed down the marker sheet"
+  },
+  "photoRulerHelp": "Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.",
+  "@photoRulerHelp": {
+    "description": "Under the two ruler lengths"
+  },
+  "photoEdge": "Edge darkness",
+  "@photoEdge": {
+    "description": "Label of a slider: how dark something in the photo must be to count as part"
+  },
+  "photoRound": "Round sizes to",
+  "@photoRound": {
+    "description": "Label of a dropdown: sizes become multiples of this"
+  },
+  "photoLeaveOut": "Click a hole to leave it out.",
+  "@photoLeaveOut": {
+    "description": "Under the list of sizes"
+  },
+  "photoMakePart": "Make sheet metal part",
+  "@photoMakePart": {
+    "description": "Button: starts a sheet metal part from the traced outline"
+  },
+  "photoPlace": "Add to drawing",
+  "@photoPlace": {
+    "description": "Button: adds the traced outline to the drawing"
+  },
+  "photoUnreadable": "This picture can't be opened here. Try a JPEG or PNG.",
+  "@photoUnreadable": {
+    "description": "Message when the picture file can't be decoded"
+  },
+  "photoNoSheet": "The marker sheet wasn't found. At least four of its squares must be sharp and in full view.",
+  "@photoNoSheet": {
+    "description": "Message when the marker sheet isn't found in the photo"
+  },
+  "photoNotFlat": "The squares don't line up. Lay the sheet flat and take the photo again.",
+  "@photoNotFlat": {
+    "description": "Message when the printed squares don't line up"
+  },
+  "photoNoPart": "No part was found on the sheet. Try the edge darkness.",
+  "@photoNoPart": {
+    "description": "Message when nothing lies on the sheet"
+  },
+  "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle.",
+  "@photoCutOff": {
+    "description": "Message when the part isn't wholly inside the printed squares"
+  },
+  "sheetCut": "Cut {number}",
+  "@sheetCut": {
+    "description": "List entry: a solid cut out of a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanOpen": "Open",
+  "@scanOpen": {
+    "description": "Button in the dialog about a 3D scan file: opens it with the units chosen."
+  },
+  "scanUnits": "Units in the file",
+  "@scanUnits": {
+    "description": "Label of a dropdown in the dialog about a 3D scan file, with units such as millimeters and meters. The file itself doesn't say what its numbers mean."
+  },
+  "scanUp": "Up",
+  "@scanUp": {
+    "description": "Label of a dropdown in the dialog about a 3D scan file: which axis of the file, Y or Z, points up."
+  },
+  "scanSize": "Size: {size}",
+  "@scanSize": {
+    "description": "In the dialog about a 3D scan file: how large the scan is with the units chosen.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "5.2 × 4 × 2.6 m"
+      }
+    }
+  },
+  "scanPoints": "{count, plural, =1{1 point} other{{count} points}}",
+  "@scanPoints": {
+    "description": "In the dialog about a 3D scan file: how many points it has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanTriangles": "{count, plural, =1{1 triangle} other{{count} triangles}}",
+  "@scanTriangles": {
+    "description": "In the dialog about a 3D scan file: how many triangles its surface has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanThinned": "There are too many points, so 1 in {count} is shown.",
+  "@scanThinned": {
+    "description": "In the dialog about a 3D scan file with more points than can be held.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanCompressed": "Compressed LAZ scans can’t be opened. Export it as LAS.",
+  "@scanCompressed": {
+    "description": "Reason a 3D scan file can't be opened."
+  },
+  "scanEmpty": "There are no points in it.",
+  "@scanEmpty": {
+    "description": "Reason a 3D scan file can't be opened."
+  },
+  "scanUnreadable": "It is damaged, or not a kind of scan DartCAD knows.",
+  "@scanUnreadable": {
+    "description": "Reason a 3D scan file can't be opened."
+  },
+  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}",
+  "@scanKeepBeside": {
+    "description": "Added to the message after saving a drawing that shows a 3D scan, when the scan's file isn't in the folder it was saved to. files is a list of file names.",
+    "placeholders": {
+      "files": {
+        "type": "String",
+        "example": "room.ply"
+      }
+    }
   },
   "ribbonHome": "Home",
   "@ribbonHome": {

@@ -768,6 +768,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một lỗ quá gần đường uốn nên sẽ bị biến dạng.';
 
   @override
+  String get sheetSquared =>
+      'Các thành của chi tiết này gặp nhau bằng vết cắt xiên qua chiều dày tấm. Ở đây chúng được cắt vuông góc, rộng bằng mặt trong.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Không thể chế tạo: $reason';
   }
@@ -1877,6 +1881,151 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Xuyên suốt';
+
+  @override
+  String get assemblyFits => 'Các mối ghép';
+
+  @override
+  String get assemblyRemoveFit => 'Bỏ mối ghép';
+
+  @override
+  String get assemblyFixed => 'Cố định tại chỗ';
+
+  @override
+  String get photoTitle => 'Vẽ theo ảnh';
+
+  @override
+  String get photoSheet => 'Tờ đánh dấu';
+
+  @override
+  String get photoFile => 'Ảnh';
+
+  @override
+  String get photoStepPrint => 'In tờ đánh dấu ở đúng kích thước.';
+
+  @override
+  String get photoStepLay =>
+      'Đặt chi tiết nằm phẳng giữa các ô vuông, dưới ánh sáng dịu từ mọi phía. Bóng gắt làm lệch cạnh.';
+
+  @override
+  String get photoStepTake => 'Chụp từ trên xuống, thấy đủ mọi ô vuông.';
+
+  @override
+  String get photoRulerAcross => 'Thước, ngang';
+
+  @override
+  String get photoRulerDown => 'Thước, dọc';
+
+  @override
+  String get photoRulerHelp =>
+      'Máy in hiếm khi giữ đúng kích thước. Đo hai đường đã in rồi nhập số trên thước.';
+
+  @override
+  String get photoEdge => 'Độ tối của cạnh';
+
+  @override
+  String get photoRound => 'Làm tròn kích thước đến';
+
+  @override
+  String get photoLeaveOut => 'Nhấp vào một lỗ để bỏ qua nó.';
+
+  @override
+  String get photoMakePart => 'Tạo chi tiết tấm kim loại';
+
+  @override
+  String get photoPlace => 'Thêm vào bản vẽ';
+
+  @override
+  String get photoUnreadable =>
+      'Không mở được ảnh này ở đây. Hãy thử JPEG hoặc PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Không tìm thấy tờ đánh dấu. Ít nhất bốn ô vuông phải rõ nét và thấy trọn vẹn.';
+
+  @override
+  String get photoNotFlat =>
+      'Các ô vuông không khớp nhau. Trải phẳng tờ giấy rồi chụp lại.';
+
+  @override
+  String get photoNoPart =>
+      'Không tìm thấy chi tiết trên tờ giấy. Hãy đổi độ tối của cạnh.';
+
+  @override
+  String get photoCutOff =>
+      'Chi tiết đè lên các ô vuông. Dùng tờ lớn hơn hoặc dời chi tiết vào giữa.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Vết cắt $number';
+  }
+
+  @override
+  String get scanOpen => 'Mở';
+
+  @override
+  String get scanUnits => 'Đơn vị trong tệp';
+
+  @override
+  String get scanUp => 'Hướng lên';
+
+  @override
+  String scanSize(String size) {
+    return 'Kích thước: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString điểm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tam giác',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Có quá nhiều điểm nên chỉ hiển thị 1 trong $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Không mở được bản quét LAZ nén. Hãy xuất bản quét dưới dạng LAS.';
+
+  @override
+  String get scanEmpty => 'Tệp không có điểm nào.';
+
+  @override
+  String get scanUnreadable =>
+      'Tệp bị hỏng hoặc không phải loại bản quét mà DartCAD biết.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Giữ bản quét này trong cùng thư mục với bản vẽ: $files';
+  }
 
   @override
   String get ribbonHome => 'Trang chủ';

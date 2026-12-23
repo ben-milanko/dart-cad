@@ -81,7 +81,7 @@ Solid _joined(List<Solid> pieces, SheetMetalPart part) {
     }
   }
   if (pieces.length > 1 && selfCrossing(out) != null) throw _runInto;
-  return out;
+  return cutSheetSolid(part, out);
 }
 
 /// The end of a bend, where the piece beyond starts. Lists have the

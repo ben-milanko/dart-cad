@@ -28,7 +28,9 @@ each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
 `cad_graphics` only, and so does `cad_pdf`, plus the `pdf_document`,
 `pdf_graphics` and `pdf_cos` packages from dart-pdf; `cad_solid`, the 3D parts, depends on
 `cad_model` only, is used by `dart_cad_viewer`, and is written without any
-native modelling library.)
+native modelling library; `cad_trace`, photos of flat parts into outlines,
+depends on `cad_model` only; `cad_scan`, the readers of 3D scan files, depends
+on `cad_model` only and is used by `dart_cad_viewer`.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
   Everything else must run on the Dart VM (server/CLI/tests) and on the web.
@@ -79,8 +81,12 @@ only as an external oracle in tests.
 - `packages/cad_dwg/tool/`: `probe.dart` (summary + diagnostics),
   `sweep.dart <dir>` (whole-corpus health), `dump.dart` (JSON lines for
   oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
+- Photo tracing: `packages/cad_trace/tool/accuracy.dart [pixels wide]`
+  prints traced sizes of a 120 x 80 plate in photos made by computer.
 - PDF import: `packages/cad_pdf/tool/import_pdf.dart in.pdf out.dxf
   [units per mm] [page]` prints counts, layers and the page's own scale.
+- 3D scans: `packages/cad_scan/tool/probe.dart room.las part.stl` prints
+  points, triangles, size and how long each took to read.
 - PDF export: `packages/cad_pdf/tool/export_pdf.dart in.dwg out.pdf
   [fonts...]` prints each page's paper and scale.
 - Renders: `RENDER=a.dwg,b.dgn fvm flutter test

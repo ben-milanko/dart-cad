@@ -334,6 +334,39 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get commandMove => 'Przesuń';
 
   @override
+  String get commandCut => 'Wytnij';
+
+  @override
+  String get commandCopyBase => 'Kopiuj z punktem bazowym';
+
+  @override
+  String get commandPaste => 'Wklej';
+
+  @override
+  String get commandPasteOriginal => 'Wklej we współrzędnych oryginału';
+
+  @override
+  String get keywordOriginal => 'Oryginał';
+
+  @override
+  String get noteClipboardEmpty => 'Nic nie skopiowano';
+
+  @override
+  String get helpCopyclip => 'Kopiuje obiekty do schowka';
+
+  @override
+  String get helpCutclip => 'Przenosi obiekty do schowka';
+
+  @override
+  String get helpCopybase => 'Kopiuje obiekty do schowka z punktem bazowym';
+
+  @override
+  String get helpPasteclip => 'Wkleja skopiowane obiekty przy wskaźniku';
+
+  @override
+  String get helpPasteorig => 'Wkleja skopiowane obiekty w pierwotnym miejscu';
+
+  @override
   String get commandCopy => 'Kopiuj';
 
   @override
@@ -1973,10 +2006,6 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Wybierz bryły do połączenia (Enter kończy)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Wybierz bryły, od których odjąć (Enter kończy)';
-
-  @override
   String get promptSolidsToCutAway => 'Wybierz bryły do odjęcia (Enter kończy)';
 
   @override
@@ -2000,4 +2029,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Ukryj wszystkie warstwy';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Wybierz bryły lub część blaszaną, od których odjąć (Enter, gdy gotowe)';
+
+  @override
+  String get noteSheetAlone =>
+      'Blachę wycina się po jednej części. Pozostałe części pominięto.';
 }
