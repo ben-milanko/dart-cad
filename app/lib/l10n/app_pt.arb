@@ -644,5 +644,14 @@
   "namedSizes": "Medidas com nome",
   "namedSizesHint": "Uma medida pode ser um número, um nome ou uma fórmula, como width / 2 - 1.5. Altere-a aqui e tudo o que a usa acompanha.",
   "namedSizesFormula": "Medida ou fórmula",
-  "namedSizesValue": "Valor"
+  "namedSizesValue": "Valor",
+  "sheetBendRule": "Planificar por",
+  "sheetOtherBends": "Outras dobras",
+  "sheetEditBendTable": "Editar tabela de dobras ({count})…",
+  "sheetBendsNotInTable": "Dobras fora da tabela: {count}",
+  "sheetBendTableHelp": "Dobras medidas para cada espessura, raio interno e ângulo. Os raios e ângulos intermediários são calculados.",
+  "importCsv": "Importar CSV…",
+  "exportCsv": "Exportar CSV…",
+  "sheetBendTableColumns": "A primeira linha deve nomear as colunas: Thickness, Radius, Angle e K-factor, Allowance ou Deduction.",
+  "sheetBendTableLine": "A linha {line} não é uma dobra."
 }

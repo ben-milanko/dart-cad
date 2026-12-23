@@ -166,6 +166,17 @@ void main() {
       expect(find.textContaining('nothing'), findsWidgets);
       expect(_text(t, _field('Length')), '31');
 
+      // The K-factor is beside a choice with the same name.
+      final k = find.descendant(
+        of: find.byKey(const ValueKey('K-factor')),
+        matching: find.byType(TextField),
+      );
+      await _enter(t, k, 'wall / 100');
+      expect((m.part.rule as KFactorRule).k, closeTo(0.3, 1e-9));
+      expect(m.history.steps.first.formulas, {'kFactor': 'wall / 100'});
+      await _enter(t, k, '0.4');
+      expect(m.history.steps.first.formulas, isEmpty);
+
       await t.tap(find.text('Named sizes'));
       await settle(t);
       final dialog = find.byType(NamedSizesDialog);

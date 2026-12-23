@@ -2262,4 +2262,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get namedSizesValue => '値';
+
+  @override
+  String get sheetBendRule => '展開の基準';
+
+  @override
+  String get sheetOtherBends => 'その他の曲げ';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return '曲げ表を編集 ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return '表にない曲げ: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp => '板厚、内側半径、角度ごとに測定した曲げです。その間の半径と角度は計算されます。';
+
+  @override
+  String get importCsv => 'CSV を読み込む…';
+
+  @override
+  String get exportCsv => 'CSV を書き出す…';
+
+  @override
+  String get sheetBendTableColumns =>
+      '1 行目には列名が必要です: Thickness、Radius、Angle と、K-factor、Allowance、Deduction のいずれか。';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return '$line 行目は曲げではありません。';
+  }
 }

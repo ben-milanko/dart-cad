@@ -2309,4 +2309,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get namedSizesValue => 'Nilai';
+
+  @override
+  String get sheetBendRule => 'Bentangkan menurut';
+
+  @override
+  String get sheetOtherBends => 'Tekukan lain';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit tabel tekukan ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Tekukan yang tidak ada di tabel: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Tekukan yang diukur untuk tiap ketebalan, radius dalam, dan sudut. Radius dan sudut di antaranya dihitung.';
+
+  @override
+  String get importCsv => 'Impor CSV…';
+
+  @override
+  String get exportCsv => 'Ekspor CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Baris pertama harus menyebut kolom: Thickness, Radius, Angle, dan K-factor, Allowance, atau Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Baris $line bukan tekukan.';
+  }
 }
