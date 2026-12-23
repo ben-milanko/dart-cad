@@ -14,8 +14,7 @@ List<CadBounds> openings(TriMesh mesh, Frame3 view) {
   final next = <int, Map<int, int>>{};
   final beyond = <(int, int), double>{};
   double depth(int v) => mesh.points[v].dot(view.z);
-  for (final MapEntry(key: (a, b), value: list)
-      in mesh.edgeTriangles().entries) {
+  for (final MapEntry(key: (a, b), value: list) in mesh.edgeTriangles.entries) {
     if (list.length != 2) continue;
     for (final (t, other) in [(list[0], list[1]), (list[1], list[0])]) {
       final face = mesh.faces[t];
