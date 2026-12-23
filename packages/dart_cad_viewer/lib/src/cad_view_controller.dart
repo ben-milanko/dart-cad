@@ -308,6 +308,10 @@ class CadAids {
   );
 }
 
+class _Changes extends ChangeNotifier {
+  void tell() => notifyListeners();
+}
+
 /// State of a [CadView]: the drawing, visible space, layer visibility and
 /// the view transform.
 ///
@@ -355,6 +359,21 @@ class CadViewController extends ChangeNotifier {
   static final _followers = Expando<(CadBlock, EdgeFollower?)>();
 
   final CadDrawing drawing;
+
+  /// Tells of the same changes as this controller, but for where the view
+  /// is: it keeps quiet while that pans and zooms, which is for every frame.
+  /// Panels, menus and buttons listen to this.
+  Listenable get changes => _changes;
+  final _changes = _Changes();
+
+  @override
+  void notifyListeners() {
+    _changes.tell();
+    super.notifyListeners();
+  }
+
+  /// [notifyListeners] when only the view moved.
+  void _viewMoved() => super.notifyListeners();
 
   /// The drawing's pictures by file; null while one is being decoded. A
   /// file that can't be decoded isn't listed.
@@ -2041,7 +2060,7 @@ class CadViewController extends ChangeNotifier {
       final model = _visibleBounds();
       if (!model.isEmpty) _fitInside(v, _onSheetIn(v, model), _margin);
     }
-    notifyListeners();
+    _viewMoved();
   }
 
   /// How much of the view what is zoomed to takes up.
@@ -2175,7 +2194,7 @@ class CadViewController extends ChangeNotifier {
         ),
       );
     }
-    notifyListeners();
+    _viewMoved();
     return true;
   }
 
@@ -2227,7 +2246,7 @@ class CadViewController extends ChangeNotifier {
       _viewport.width / box.width,
       _viewport.height / box.height,
     );
-    notifyListeners();
+    _viewMoved();
   }
 
   void _fitNow(CadBounds b) {
@@ -2298,7 +2317,7 @@ class CadViewController extends ChangeNotifier {
       return;
     }
     _center -= Offset(dx, dy);
-    notifyListeners();
+    _viewMoved();
   }
 
   /// Shows [center] in the middle, at [scale] pixels per drawing unit.
@@ -2307,7 +2326,7 @@ class CadViewController extends ChangeNotifier {
     _fitPending = false;
     _center = center;
     _scale = scale.clamp(1e-12, 1e12);
-    notifyListeners();
+    _viewMoved();
   }
 
   /// Zooms by [factor] keeping the point under [focus] fixed.
@@ -2322,7 +2341,7 @@ class CadViewController extends ChangeNotifier {
     _scale = (_scale * factor).clamp(1e-12, 1e12);
     final after = _toSheet(focus);
     _center += before - after;
-    notifyListeners();
+    _viewMoved();
   }
 
   // --- finding text ---
@@ -3219,26 +3238,45 @@ class CadViewController extends ChangeNotifier {
           around: old.bounds,
         );
     final groups = Map<CadEntity, List<CadPrimitive>>.identity();
-    for (final p in [...old.primitives, ...fresh.primitives]) {
+    for (final p in fresh.primitives) {
       final s = p.source;
       if (s == null) return false;
       (groups[s] ??= []).add(p);
     }
-    final added = Set<CadEntity>.identity()..addAll(change.added);
-    for (final e in change.removed) {
-      if (!added.contains(e)) groups.remove(e);
-    }
-    final behind = <CadPrimitive>[], front = <CadPrimitive>[];
-    for (final e in change.list) {
-      final g = groups[e];
-      if (g == null) continue;
-      for (final p in g) {
-        (p.behind ? behind : front).add(p);
+    // The old ones are in the order of the entities, those that go behind
+    // everything first, so one walk along both puts them together.
+    final gone = Set<CadEntity>.identity()
+      ..addAll(change.removed)
+      ..addAll(change.added);
+    final was = old.primitives;
+    final primitives = <CadPrimitive>[];
+    var at = 0;
+    for (final behind in [true, false]) {
+      bool isNext() => at < was.length && was[at].behind == behind;
+      for (final e in change.list) {
+        while (isNext() && !identical(was[at].source, e)) {
+          if (!gone.contains(was[at].source)) break;
+          at++;
+        }
+        if (gone.contains(e)) {
+          for (final p in groups[e] ?? const <CadPrimitive>[]) {
+            if (p.behind == behind) primitives.add(p);
+          }
+          continue;
+        }
+        while (isNext() && identical(was[at].source, e)) {
+          primitives.add(was[at++]);
+        }
+      }
+      while (isNext() && gone.contains(was[at].source)) {
+        at++;
       }
     }
+    // Something else is in another order.
+    if (at < was.length) return false;
     final layers = {...old.layers, ...fresh.layers}.toList();
     _displayList = CadDisplayList(
-      [...behind, ...front],
+      primitives,
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );

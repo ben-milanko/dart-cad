@@ -78,6 +78,7 @@ class _RibbonState extends State<Ribbon> {
     super.initState();
     _choices; // What is around it can't be looked up later.
     widget.listen?.addListener(_refresh);
+    widget.controller.changes.addListener(_drawingChanged);
   }
 
   @override
@@ -85,13 +86,28 @@ class _RibbonState extends State<Ribbon> {
     super.didUpdateWidget(old);
     old.listen?.removeListener(_refresh);
     widget.listen?.addListener(_refresh);
+    if (old.controller != widget.controller) {
+      old.controller.changes.removeListener(_drawingChanged);
+      widget.controller.changes.addListener(_drawingChanged);
+    }
   }
 
   void _refresh() => _actions.update(widget.actions());
 
+  /// Which of the tabs that come and go there are.
+  (bool, bool) _has = (false, false);
+
+  (bool, bool) get _hasNow =>
+      (widget.controller.layout != null, widget.controller.editedBlock != null);
+
+  /// Every click in the drawing changes something, but seldom what the
+  /// ribbon shows.
+  void _drawingChanged() => _has == _hasNow ? _refresh() : setState(() {});
+
   @override
   void dispose() {
     widget.listen?.removeListener(_refresh);
+    widget.controller.changes.removeListener(_drawingChanged);
     _actions.dispose();
     _tapTimer?.cancel();
     _choices.dispose();
@@ -199,12 +215,14 @@ class _RibbonState extends State<Ribbon> {
     final c = widget.controller;
     final scheme = Theme.of(context).colorScheme;
     final l = appL10n(context);
+    _has = _hasNow;
+    final (inLayout, inBlock) = _has;
     return CadContextMenu(
       key: _menu,
       child: Material(
         color: scheme.surfaceContainerLow,
         child: ListenableBuilder(
-          listenable: Listenable.merge([c, _choices]),
+          listenable: _choices,
           builder: (context, _) => LayoutBuilder(
             builder: (context, box) {
               // Every button is built below, so none needs telling.
@@ -214,8 +232,8 @@ class _RibbonState extends State<Ribbon> {
                   if (!t.hidden &&
                       switch (t.context) {
                         .always => true,
-                        .layout => c.layout != null,
-                        .block => c.editedBlock != null,
+                        .layout => inLayout,
+                        .block => inBlock,
                       })
                     t,
               ];

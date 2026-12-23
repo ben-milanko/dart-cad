@@ -274,6 +274,10 @@ const degToRad = math.pi / 180;
 /// when another program renames or copies that.
 const blockSourceKey = 'DARTCAD';
 
+/// Name of the record beside it that keeps the solid a block shows, when
+/// that came from another program's file: see `writeKeptSolid`.
+const blockSolidKey = 'DARTCAD_SOLID';
+
 /// The application whose xdata names a style that group 281 can't tell.
 const viewStyleApp = 'DARTCAD_STYLE';
 
