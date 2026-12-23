@@ -707,5 +707,22 @@
   "keywordSwIso": "Isometrie Südwest",
   "keywordSeIso": "Isometrie Südost",
   "keywordNeIso": "Isometrie Nordost",
-  "keywordNwIso": "Isometrie Nordwest"
+  "keywordNwIso": "Isometrie Nordwest",
+  "promptExtrudeFrom": "Punkt angeben, dann wie weit das andere Ende seitlich liegt",
+  "promptExtrudeTo": "Angeben, wohin das andere Ende von diesem Punkt aus geht",
+  "promptExtrudePath": "Eine geneigte Linie oder Kurve wählen, der gefolgt wird",
+  "keywordPath": "Pfad",
+  "keywordSmooth": "Glatt",
+  "keywordStraight": "Gerade",
+  "keywordNormal": "Rechtwinklige Enden",
+  "noteDimsLost": "{count, plural, =1{1 Bemaßung in einem Layout passt nicht mehr zum Modell. Sie ist rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.} other{{count} Bemaßungen in Layouts passen nicht mehr zum Modell. Sie sind rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.}}",
+  "commandViewSection": "Schnittansicht",
+  "helpViewSection": "Die Teile entlang einer Linie auf einer 2D-Ansicht schneiden",
+  "promptSectionStart": "Anfang der Schnittlinie angeben",
+  "promptSectionNext": "Nächsten Punkt der Schnittlinie angeben",
+  "promptSectionMiddle": "Angeben, wo der Schnitt in der Mitte der Teile endet",
+  "promptSectionPosition": "Position der Schnittansicht angeben",
+  "keywordFullSection": "Vollschnitt",
+  "keywordHalfSection": "Halbschnitt",
+  "keywordSteppedSection": "Stufenschnitt"
 }

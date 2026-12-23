@@ -2473,4 +2473,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Erin werken';
+
+  @override
+  String get solidSlant => 'Helling';
+
+  @override
+  String get solidSlantDirection => 'Hellingsrichting';
+
+  @override
+  String get solidSmooth => 'Vloeiende zijden';
+
+  @override
+  String get solidSquareStart => 'Haaks aan de onderkant';
+
+  @override
+  String get solidSquareEnd => 'Haaks aan de bovenkant';
 }

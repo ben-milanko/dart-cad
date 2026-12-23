@@ -5,13 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_l10n.dart';
 import '../property_grid.dart';
 import 'agent_access.dart';
+import 'person_only.dart';
 
 /// Lets the person turn the way in for agents on, and shows how to connect.
-Future<void> showAgentDialog(BuildContext context, AgentAccess access) =>
-    showDialog<void>(
+/// Not for agents themselves.
+Future<void> showAgentDialog(BuildContext context, AgentAccess access) async {
+  if (access.agentActs) return;
+  await PersonOnly.ask(
+    'How agents may use DartCAD.',
+    () => showDialog<void>(
       context: context,
       builder: (context) => _AgentDialog(access: access),
-    );
+    ),
+  );
+}
 
 class _AgentDialog extends StatelessWidget {
   const _AgentDialog({required this.access});

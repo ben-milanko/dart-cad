@@ -46,12 +46,18 @@ SplineSurface surfaceThrough(
 
 /// [curves] with the same degree and knots, from 0 to 1. Their poles are X
 /// and Y times the weight, and the weight as Z.
+///
+/// Each is taken at another pace, so that both of its ends weigh 1. Sides
+/// that meet there then go the same way. It is one pace for all of a curve:
+/// if each stretch had its own, those between two outlines would meet at an
+/// angle.
 (int, List<double>, List<List<CadVec3>>) _alike(List<BSpline> curves) {
+  final paces = [for (final c in curves) _Pace(c)];
   final degree = curves.map((c) => c.degree).reduce((a, b) => a > b ? a : b);
   final stops = <double>[];
   for (final t in [
-    for (final c in curves)
-      for (final s in c.stops) (s - c.from) / (c.to - c.from),
+    for (final (i, c) in curves.indexed)
+      for (final s in c.stops) paces[i].place((s - c.from) / (c.to - c.from)),
   ]..sort()) {
     if (stops.isEmpty || t - stops.last > 1e-9) stops.add(t);
   }
@@ -64,12 +70,13 @@ SplineSurface surfaceThrough(
           t,
     ],
     [
-      for (final c in curves)
+      for (final (n, c) in curves.indexed)
         [
           for (var i = 0; i + 1 < stops.length; i++)
             ...() {
-              double at(double t) {
-                final u = c.from + (c.to - c.from) * t;
+              final pace = paces[n];
+              double at(double s) {
+                final u = c.from + (c.to - c.from) * pace.fraction(s);
                 // One of its own knots, if it is that but for rounding.
                 return c.stops.firstWhere(
                   (s) => (s - u).abs() < 2e-9 * (c.to - c.from),
@@ -78,13 +85,13 @@ SplineSurface surfaceThrough(
               }
 
               final part = c.part(at(stops[i]), at(stops[i + 1]));
-              // At another pace, so that both ends weigh 1. Sides that meet
-              // there then go the same way.
               final w = part.weights ?? List.filled(part.poles.length, 1.0);
-              final even = math.pow(w.last / w.first, -1 / part.degree);
+              final m = part.degree;
+              final a = pace.share(stops[i]), b = pace.share(stops[i + 1]);
               var p = [
                 for (final (k, q) in part.poles.indexed)
-                  if (w[k] / w.first * math.pow(even, k) case final w)
+                  if (w[k] * math.pow(a, m - k) * math.pow(b, k) / pace.weight
+                      case final w)
                     CadVec3(q.x * w, q.y * w, w),
               ];
               while (p.length <= degree) {
@@ -95,6 +102,26 @@ SplineSurface surfaceThrough(
         ],
     ],
   );
+}
+
+/// How a curve is walked so that it weighs as much at its end as at its start.
+class _Pace {
+  _Pace(BSpline c)
+    : weight = c.weights?.last ?? 1,
+      _start = c.weights == null
+          ? 1
+          : math.pow(c.weights!.last / c.weights!.first, 1 / c.degree) + 0.0;
+
+  /// What it weighs at the end.
+  final double weight;
+  final double _start;
+
+  /// What the weight at [s] is multiplied by, for each degree.
+  double share(double s) => _start * (1 - s) + s;
+
+  /// How far along its own parameters it is at [s], and the other way round.
+  double fraction(double s) => s / share(s);
+  double place(double t) => t * _start / (1 - t + t * _start);
 }
 
 /// The Bezier points [c] as those of one degree more, multiplied by what goes

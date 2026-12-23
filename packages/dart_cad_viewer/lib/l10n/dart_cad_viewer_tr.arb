@@ -707,5 +707,22 @@
   "keywordSwIso": "Güneybatı izometrik",
   "keywordSeIso": "Güneydoğu izometrik",
   "keywordNeIso": "Kuzeydoğu izometrik",
-  "keywordNwIso": "Kuzeybatı izometrik"
+  "keywordNwIso": "Kuzeybatı izometrik",
+  "promptExtrudeFrom": "Bir nokta belirtin, sonra diğer ucun yana ne kadar kaydığını",
+  "promptExtrudeTo": "Diğer ucun o noktadan nereye gittiğini belirtin",
+  "promptExtrudePath": "İzlenecek eğimli bir çizgi veya eğri seçin",
+  "keywordPath": "Yol",
+  "keywordSmooth": "Yumuşak",
+  "keywordStraight": "Düz",
+  "keywordNormal": "Dik uçlar",
+  "noteDimsLost": "{count, plural, =1{Bir yerleşimdeki 1 ölçü artık modele uymuyor. Kırmızıyla işaretlendi: uçlarını doğru yere sürükleyin.} other{Yerleşimlerdeki {count} ölçü artık modele uymuyor. Kırmızıyla işaretlendiler: uçlarını doğru yere sürükleyin.}}",
+  "commandViewSection": "Kesit görünüşü",
+  "helpViewSection": "Parçaları 2B görünüşteki bir çizgi boyunca kes",
+  "promptSectionStart": "Kesme çizgisinin başlangıcını belirtin",
+  "promptSectionNext": "Kesme çizgisinin sonraki noktasını belirtin",
+  "promptSectionMiddle": "Kesmenin parçaların ortasında nerede bittiğini belirtin",
+  "promptSectionPosition": "Kesit görünüşünün konumunu belirtin",
+  "keywordFullSection": "Tam kesit",
+  "keywordHalfSection": "Yarım kesit",
+  "keywordSteppedSection": "Kademeli kesit"
 }

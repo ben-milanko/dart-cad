@@ -707,5 +707,22 @@
   "keywordSwIso": "남서 등각투영",
   "keywordSeIso": "남동 등각투영",
   "keywordNeIso": "북동 등각투영",
-  "keywordNwIso": "북서 등각투영"
+  "keywordNwIso": "북서 등각투영",
+  "promptExtrudeFrom": "점을 지정한 다음 반대쪽 끝이 옆으로 얼마나 가는지 지정",
+  "promptExtrudeTo": "그 점에서 반대쪽 끝이 어디로 가는지 지정",
+  "promptExtrudePath": "따라갈 기울어진 선 또는 곡선 선택",
+  "keywordPath": "경로",
+  "keywordSmooth": "부드럽게",
+  "keywordStraight": "직선",
+  "keywordNormal": "끝을 직각으로",
+  "noteDimsLost": "{count, plural, other{레이아웃의 치수 {count}개가 더 이상 모델과 맞지 않습니다. 빨간색으로 표시되어 있으니 끝점을 올바른 위치로 끌어 놓으세요.}}",
+  "commandViewSection": "단면 뷰",
+  "helpViewSection": "2D 뷰의 선을 따라 부품 자르기",
+  "promptSectionStart": "절단선의 시작점 지정",
+  "promptSectionNext": "절단선의 다음 점 지정",
+  "promptSectionMiddle": "부품 가운데에서 절단이 끝나는 위치 지정",
+  "promptSectionPosition": "단면 뷰 위치 지정",
+  "keywordFullSection": "온단면",
+  "keywordHalfSection": "반단면",
+  "keywordSteppedSection": "계단 단면"
 }

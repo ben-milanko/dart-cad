@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'agent/person_only.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
 import 'notices.dart';
@@ -18,21 +19,24 @@ import 'view_styles.dart';
 /// to go ahead.
 Future<bool> askDiscard(BuildContext context, [String? name]) async {
   final l = appL10n(context);
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => CadAlertDialog(
-      title: Text(l.discardTitle),
-      content: name == null ? null : Text(l.discardBody(name)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(l.discard),
-        ),
-      ],
+  final ok = await PersonOnly.ask(
+    'Discard the changes to the part?',
+    () => showDialog<bool>(
+      context: context,
+      builder: (context) => CadAlertDialog(
+        title: Text(l.discardTitle),
+        content: name == null ? null : Text(l.discardBody(name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.discard),
+          ),
+        ],
+      ),
     ),
   );
   return ok ?? false;

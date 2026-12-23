@@ -690,5 +690,10 @@
   "viewportsOnLayout": "배치를 열면 뷰포트가 표시됩니다.",
   "viewportShowAll": "모델 전체 표시",
   "viewportWorkInside": "안에서 작업",
-  "ribbonViews2d": "2D 뷰"
+  "ribbonViews2d": "2D 뷰",
+  "solidSlant": "경사",
+  "solidSlantDirection": "경사 방향",
+  "solidSmooth": "부드러운 옆면",
+  "solidSquareStart": "아래쪽 직각",
+  "solidSquareEnd": "위쪽 직각"
 }

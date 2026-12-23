@@ -1,0 +1,64 @@
+// A corner of a face, or of a filled area.
+uniform Frame {
+  // To pixels from the middle of the picture: X right, Y down, Z towards the
+  // viewer.
+  mat4 view;
+  // Half the width and height, 1 / the distance of the eye (0 for a parallel
+  // view), and how wide lines are.
+  vec4 size;
+  // Depth is x * Z + y. Then how far to lift what is drawn, and whether to
+  // draw see-through faces (1) or the others (0).
+  vec4 depth;
+  // The colour of the background, and how to light faces.
+  vec4 paper;
+}
+frame;
+
+in vec3 position;
+// Of the surface here, and of the triangle as it is.
+in vec3 normal;
+in vec3 flat_normal;
+// How much further back than others it goes.
+in float back;
+// 0xRRGGBB as a number, and how solid; 0 to leave it out.
+in vec2 paint;
+
+out vec4 v_color;
+out float v_light;
+// What the fragment shader needs of the frame comes from here, so that they
+// don't share a uniform.
+out vec4 v_paper;
+
+void main() {
+  v_paper = frame.paper;
+  bool glass = frame.depth.w > 0.5;
+  if (paint.y <= 0.0 || glass != (paint.y < 0.999)) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    v_color = vec4(0.0);
+    v_light = 0.0;
+    return;
+  }
+  vec4 p = frame.view * vec4(position, 1.0);
+  float near = frame.size.z;
+  float w = 1.0 - p.z * near;
+
+  // How fast its depth on the picture changes: faces go that much further
+  // back for the lines on them to show.
+  vec3 n = mat3(frame.view) * flat_normal;
+  float nz = n.z - dot(n, p.xyz) * near;
+  float slope = max(abs(n.x), abs(n.y)) / max(abs(nz), 1e-20);
+  float lift = frame.depth.z - (min(24.0, slope) * frame.size.w + 0.25) * back;
+  gl_Position = vec4(p.x / frame.size.x, -p.y / frame.size.y,
+                     p.z * frame.depth.x +
+                         (frame.depth.y + lift * frame.depth.x) * w,
+                     w);
+
+  vec3 s = normalize(mat3(frame.view) * normal);
+  s.y = -s.y;
+  if (s.z < 0.0) s = -s;
+  v_light = clamp(0.523 - 0.139 * s.x + 0.170 * s.y + 0.396 * s.z, 0.25, 1.0);
+  v_color = vec4(floor(paint.x / 65536.0), floor(mod(paint.x / 256.0, 256.0)),
+                 mod(paint.x, 256.0), 0.0) /
+            255.0;
+  v_color.a = paint.y;
+}

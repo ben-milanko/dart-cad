@@ -1,17 +1,20 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../notices.dart';
 import '../tools.dart';
 import 'agent_access.dart';
+import 'agent_files.dart';
 import 'agent_objects.dart';
+import 'agent_screen.dart';
 
 /// What an agent is told about the app when it connects.
 const agentInstructions =
@@ -23,7 +26,10 @@ const agentInstructions =
     'options in the order the command asks for them. The answer says what the '
     'command wants next, what it reported and which objects changed. '
     'Read the drawing with get_state and list_objects, and check your work '
-    'with get_picture. Lengths are in drawing units, angles in degrees, '
+    'with get_picture. Dialogs, panels, menus and pages are used with '
+    'list_controls and use_control; what has no control, such as an edge in '
+    'the 3D view, with use_pointer at a point in a picture of the window. '
+    'Lengths are in drawing units, angles in degrees, '
     'counter-clockwise from the x axis.';
 
 /// What a tool answers.
@@ -79,6 +85,7 @@ class AgentTools {
 
   final AgentAccess _access;
   final _objects = AgentObjects();
+  final screen = AgentScreen();
 
   /// Calls run one after another, in the order they came.
   Future<void> _last = Future.value();
@@ -229,7 +236,138 @@ class AgentTools {
         'space': {'type': 'string'},
       },
     ),
+    _tool(
+      'list_controls',
+      'List what is on screen',
+      'The buttons, fields, switches, menu items and texts on screen, with '
+          'their id, label, value and place, and row for what a value in a '
+          'panel is called. When a dialog, menu or page is '
+          'open it is what is on that. Use it for what has no command: '
+          'dialogs, the Properties and Layers panels, the parts tree.',
+      _listControls,
+      readOnly: true,
+      inputs: {
+        'find': {
+          'type': 'string',
+          'description': 'Only those with this in their label or value.',
+        },
+        'texts': {
+          'type': 'boolean',
+          'description': 'False leaves out what can only be read.',
+        },
+        'offset': {'type': 'integer', 'minimum': 0},
+      },
+    ),
+    _tool(
+      'use_control',
+      'Press or fill in a control',
+      'Presses a control, or puts value in a field. Answers with what came '
+          'on screen because of it, such as a menu or a dialog.',
+      _useControl,
+      inputs: {
+        'control': {
+          'type': ['integer', 'string'],
+          'description':
+              'Its id from list_controls, or its exact label or row.',
+        },
+        'do': {
+          'type': 'string',
+          'enum': [
+            'press',
+            'double_press',
+            'right_press',
+            'set',
+            'increase',
+            'decrease',
+            'scroll_down',
+            'scroll_up',
+          ],
+          'description': 'set if there is a value, otherwise press.',
+        },
+        'value': {'type': 'string', 'description': 'What to put in a field.'},
+        'enter': {
+          'type': 'boolean',
+          'description':
+              'Press Enter after setting the value. Fields in panels take a '
+              'value only then.',
+        },
+      },
+      required: ['control'],
+    ),
+    _tool(
+      'use_pointer',
+      'Click or drag in the window',
+      'Clicks, drags, rests or turns the wheel at a point of the window, '
+          'measured in pixels of get_picture with of "window", from the top '
+          'left. For what has no command and no control: picking an edge or '
+          'face of a part, sketching, dragging a grip.',
+      _usePointer,
+      inputs: {
+        'at': _point,
+        'to': {..._point, 'description': 'Drag to here.'},
+        'button': {
+          'type': 'string',
+          'enum': [...AgentScreen.buttons.keys, 'none'],
+          'description': 'left if left out; none only rests the pointer there.',
+        },
+        'count': {
+          'type': 'integer',
+          'minimum': 1,
+          'maximum': 3,
+          'description': '2 for a double click.',
+        },
+        'keys': {
+          'type': 'array',
+          'items': {
+            'type': 'string',
+            'enum': [...AgentScreen.modifiers.keys],
+          },
+          'description': 'Held down meanwhile.',
+        },
+        'wheel': {
+          'type': 'number',
+          'description':
+              'Turn the wheel by this many pixels instead of clicking, down '
+              'if positive.',
+        },
+      },
+      required: ['at'],
+    ),
+    _tool(
+      'press_key',
+      'Press a key',
+      'Presses a key, or several together: "escape", "enter", "tab", '
+          '"delete", "f3", "ctrl+z" ("cmd+z" on a Mac).',
+      _pressKey,
+      inputs: {
+        'key': {'type': 'string'},
+      },
+      required: ['key'],
+    ),
+    _tool(
+      'choose_file',
+      'Choose a file',
+      'Answers with full paths when the app wants a file or folder '
+          '(wants_file), in place of the file dialog: after the commands '
+          '_open, _save, _saveDxf, an export or a button that needs one. No '
+          'paths cancels. When a file would be replaced the person is asked.',
+      _chooseFile,
+      inputs: {
+        'paths': {
+          'type': 'array',
+          'items': {'type': 'string'},
+        },
+      },
+      required: ['paths'],
+    ),
   ];
+
+  static const _point = {
+    'type': 'array',
+    'items': {'type': 'number'},
+    'minItems': 2,
+    'maxItems': 2,
+  };
 
   AgentTool _tool(
     String name,
@@ -265,6 +403,21 @@ class AgentTools {
     },
   );
 
+  void _checkQuestion() {
+    if (_access.question case final q?) {
+      throw AgentRefusal(
+        'The person has something to answer first, which only they can do in '
+        'DartCAD: $q',
+      );
+    }
+    if (AgentFiles.wanted != null) {
+      throw const AgentRefusal(
+        'A file is wanted first. Give it with choose_file, or no paths to '
+        'cancel.',
+      );
+    }
+  }
+
   AgentWindow get _window =>
       _access.window ?? (throw const AgentRefusal('No window is open.'));
 
@@ -286,6 +439,7 @@ class AgentTools {
     }
     final until = DateTime.now().add(const Duration(seconds: 20));
     while (_access.question == null &&
+        AgentFiles.wanted == null &&
         (_access.window?.isBusy ?? false) &&
         DateTime.now().isBefore(until)) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -309,13 +463,15 @@ class AgentTools {
     final open =
         w != null && w.mounted && !(ModalRoute.isCurrentOf(w.context) ?? true);
     return {
+      if (AgentFiles.wanted case final f?)
+        'wants_file': {...f.toJson(), 'answer_with': 'choose_file'},
       if (_access.question case final q?)
         'waiting_for_the_person':
             '$q Only the person can answer, in DartCAD. Tell them, and look '
             'again later with get_state.'
       else if (open)
         'open_over_the_drawing':
-            'A dialog or page is open. See it with get_picture of the window.',
+            'A dialog or page is open. See what is on it with list_controls.',
       'problem': ?w?.shownTab?.error,
       if (w != null && w.mounted)
         if (NoticeScope.maybeOf(w.context)?.notices case final shown?
@@ -463,13 +619,11 @@ class AgentTools {
     final answers = [
       for (final i in inputs['inputs'] as List? ?? const []) '$i',
     ];
-    if (_access.question != null) {
-      throw const AgentRefusal('The person has a question to answer first.');
-    }
+    _checkQuestion();
     if (!(ModalRoute.isCurrentOf(w.context) ?? true)) {
       throw const AgentRefusal(
-        'A dialog or page is open over the drawing. It has to be closed '
-        'first.',
+        'A dialog or page is open over the drawing. Finish or close it first, '
+        'with list_controls and use_control.',
       );
     }
     w.shownTab?.error = null;
@@ -737,8 +891,7 @@ class AgentTools {
     if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
       throw const AgentRefusal('There is nothing to take a picture of.');
     }
-    final size = boundary.size;
-    final ratio = (_longestSide / size.longestSide).clamp(0.1, 2.0);
+    final ratio = _pictureScale(boundary.size);
     final image = await boundary.toImage(pixelRatio: ratio);
     try {
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -751,6 +904,9 @@ class AgentTools {
       image.dispose();
     }
   }
+
+  static double _pictureScale(Size size) =>
+      (_longestSide / size.longestSide).clamp(0.1, 2.0);
 
   static RenderRepaintBoundary? _boundary(
     AgentWindow w, {
@@ -786,5 +942,306 @@ class AgentTools {
       await _settle();
     }
     return _getState(const {});
+  }
+
+  // ---- What is on screen
+
+  /// Lets menus and dialogs finish opening.
+  Future<void> _settleScreen() async {
+    await _settle();
+    final until = DateTime.now().add(const Duration(milliseconds: 700));
+    for (
+      var i = 0;
+      i < 60 &&
+          WidgetsBinding.instance.hasScheduledFrame &&
+          DateTime.now().isBefore(until);
+      i++
+    ) {
+      await _frame();
+    }
+  }
+
+  Future<List<AgentControl>> _controls() async {
+    final w = _window;
+    screen.open();
+    await _settleScreen();
+    return w.mounted ? screen.controls(w) : const [];
+  }
+
+  /// Boxes and points are in pixels of the window's picture.
+  double get _windowScale => _pictureScale(AgentScreen.sizeOf(_window));
+
+  static const _mostControls = 200;
+
+  Future<AgentAnswer> _listControls(Map<String, dynamic> inputs) async {
+    final find = (inputs['find'] as String? ?? '').toLowerCase();
+    final found = [
+      for (final c in await _controls())
+        if ((inputs['texts'] != false || !c.isText) && c.has(find)) c,
+    ];
+    final offset = (inputs['offset'] as num? ?? 0).toInt();
+    final scale = _windowScale;
+    return AgentAnswer({
+      'count': found.length,
+      'controls': [
+        for (final c in found.skip(offset < 0 ? 0 : offset).take(_mostControls))
+          c.toJson(scale),
+      ],
+      if (offset + _mostControls < found.length)
+        'next_offset': offset + _mostControls,
+      ..._besides,
+    });
+  }
+
+  AgentControl _control(List<AgentControl> here, Object? which) {
+    final id = which is num ? which.toInt() : int.tryParse('$which');
+    if (id != null) {
+      final c = here.where((c) => c.id == id).firstOrNull;
+      if (c != null) return c;
+      if (which is num) {
+        throw AgentRefusal(
+          'Control $id isn\'t on screen now. Look again with list_controls.',
+        );
+      }
+    }
+    final label = '$which'.trim().toLowerCase();
+    var named = [
+      for (final c in here)
+        if (c.label.toLowerCase() == label) c,
+    ];
+    if (named.isEmpty) {
+      named = [
+        for (final c in here)
+          if (!c.isText && c.row?.toLowerCase() == label) c,
+      ];
+    }
+    // The words beside a field are often the same as its label.
+    if (named.any((c) => !c.isText)) {
+      named = [
+        for (final c in named)
+          if (!c.isText) c,
+      ];
+    }
+    return switch (named) {
+      [final c] => c,
+      [] => throw AgentRefusal(
+        'There is no control "$which" on screen. See them with '
+        'list_controls.',
+      ),
+      _ => throw AgentRefusal(
+        'There are ${named.length} called "$which". Give one of these ids: '
+        '${named.map((c) => c.id).join(', ')}.',
+      ),
+    };
+  }
+
+  Future<AgentAnswer> _useControl(Map<String, dynamic> inputs) async {
+    _checkQuestion();
+    var here = await _controls();
+    var c = _control(here, inputs['control']);
+    final value = inputs['value'] as String?;
+    final what = inputs['do'] as String? ?? (value == null ? 'press' : 'set');
+    if (!c.isEnabled) {
+      throw AgentRefusal('"${c.label}" can\'t be used now.');
+    }
+    if (c.isHidden) {
+      screen.act(c, SemanticsAction.showOnScreen);
+      here = await _controls();
+      c = _control(here, c.id);
+    }
+    return _changing(here, () async {
+      switch (what) {
+        case 'press' when c.can(SemanticsAction.tap):
+          screen.act(c, SemanticsAction.tap);
+        case 'press':
+          await _pointAt(c.box.center, button: kPrimaryButton);
+        case 'double_press':
+          await _pointAt(c.box.center, button: kPrimaryButton, count: 2);
+        case 'right_press':
+          await _pointAt(c.box.center, button: kSecondaryButton);
+        case 'set':
+          if (value == null) throw const AgentRefusal('Give a value.');
+          if (!c.isField) {
+            throw AgentRefusal(
+              '"${c.label}" is a ${c.kind}, not a field to fill in.',
+            );
+          }
+          if (c.can(SemanticsAction.focus)) {
+            screen.act(c, SemanticsAction.focus);
+          }
+          if (c.can(SemanticsAction.tap)) screen.act(c, SemanticsAction.tap);
+          await _settle();
+          if (!AgentScreen.type(value)) {
+            throw AgentRefusal('"${c.label}" can only be read.');
+          }
+          if (inputs['enter'] == true) {
+            await _settle();
+            _checkQuestion();
+            AgentScreen.press('enter');
+          }
+        case 'increase' || 'decrease':
+          final action = what == 'increase'
+              ? SemanticsAction.increase
+              : SemanticsAction.decrease;
+          if (!c.can(action)) {
+            throw AgentRefusal('"${c.label}" can\'t be ${what}d.');
+          }
+          screen.act(c, action);
+        case 'scroll_down' || 'scroll_up':
+          AgentScreen.scroll(
+            _window,
+            c.box.center,
+            Offset(0, what == 'scroll_down' ? 300 : -300),
+          );
+        default:
+          throw AgentRefusal('$what isn\'t something to do.');
+      }
+    });
+  }
+
+  Future<void> _pointAt(
+    Offset at, {
+    Offset? to,
+    int? button,
+    int count = 1,
+    Set<LogicalKeyboardKey> held = const {},
+  }) => screen.point(
+    _window,
+    at,
+    to: to,
+    button: button,
+    count: count,
+    held: held,
+    frame: _frame,
+    // The next press mustn't answer what the last one had the person asked.
+    ended: () => _access.question != null,
+  );
+
+  Future<AgentAnswer> _usePointer(Map<String, dynamic> inputs) async {
+    _checkQuestion();
+    final here = await _controls();
+    final scale = _windowScale, size = AgentScreen.sizeOf(_window);
+    Offset? point(String name) {
+      if (inputs[name] case [final num x, final num y]) {
+        final p = Offset(x / scale, y / scale);
+        if (!(Offset.zero & size).contains(p)) {
+          throw AgentRefusal('$name is outside the window.');
+        }
+        return p;
+      }
+      return null;
+    }
+
+    final at = point('at');
+    if (at == null) throw const AgentRefusal('at is x, y.');
+    final button = inputs['button'] as String? ?? 'left';
+    return _changing(here, () async {
+      if (inputs['wheel'] case final num by) {
+        AgentScreen.scroll(_window, at, Offset(0, by.toDouble()));
+        return;
+      }
+      await _pointAt(
+        at,
+        to: point('to'),
+        button: AgentScreen.buttons[button],
+        count: (inputs['count'] as num? ?? 1).toInt().clamp(1, 3),
+        held: {
+          for (final k in inputs['keys'] as List? ?? const [])
+            ?AgentScreen.modifiers[k],
+        },
+      );
+    });
+  }
+
+  /// What tells that a file was opened or saved, or that it wasn't.
+  Object get _outcome {
+    final w = _window;
+    return (
+      w.shownTab,
+      w.shownTab?.error,
+      w.isBusy,
+      _access.question,
+      AgentFiles.wanted,
+      NoticeScope.maybeOf(w.context)?.notices,
+      ModalRoute.isCurrentOf(w.context),
+    );
+  }
+
+  Future<AgentAnswer> _chooseFile(Map<String, dynamic> inputs) async {
+    final wanted = AgentFiles.wanted;
+    if (wanted == null) {
+      throw const AgentRefusal(
+        'No file is wanted. Run the command first, such as _open.',
+      );
+    }
+    final paths = [for (final p in inputs['paths'] as List) '$p'];
+    if (await wanted.problem(paths) case final problem?) {
+      throw AgentRefusal(problem);
+    }
+    return _changing(await _controls(), () async {
+      AgentFiles.choose(paths);
+      final before = _outcome;
+      if (paths.isEmpty) return;
+      // Reading or writing takes a moment, and ends in something to see.
+      final until = DateTime.now().add(const Duration(seconds: 2));
+      while (_outcome == before && DateTime.now().isBefore(until)) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await _frame();
+      }
+    }, choosing: true);
+  }
+
+  Future<AgentAnswer> _pressKey(Map<String, dynamic> inputs) async {
+    _checkQuestion();
+    final here = await _controls();
+    return _changing(here, () async {
+      if (!AgentScreen.press('${inputs['key']}')) {
+        throw AgentRefusal('There is no key ${inputs['key']}.');
+      }
+    });
+  }
+
+  /// Does [act], and tells what it changed on screen and in the drawing.
+  Future<AgentAnswer> _changing(
+    List<AgentControl> before,
+    Future<void> Function() act, {
+    bool choosing = false,
+  }) async {
+    final c = _window.shownTab?.controller;
+    if (c != null) _objects.watch(c.session);
+    final space = c?.space;
+    final was = c == null ? null : _objects.index(c.entities);
+    final said = [...?c?.history];
+    final old = {for (final x in before) x.id: '${x.toJson(1)..remove('box')}'};
+
+    // The person may have been asked something meanwhile.
+    if (!choosing) _checkQuestion();
+    await act();
+    final now = await _controls();
+    final shown = _access.window?.shownTab;
+    final scale = _windowScale;
+    final fresh = [
+      for (final x in now)
+        if (old[x.id] != '${x.toJson(1)..remove('box')}') x,
+    ];
+    final ids = {for (final x in now) x.id};
+    final gone = old.keys.where((id) => !ids.contains(id)).length;
+    return AgentAnswer({
+      if (fresh.isNotEmpty)
+        'new_on_screen': [
+          for (final x in fresh.take(_mostControls ~/ 2)) x.toJson(scale),
+        ],
+      if (fresh.length > _mostControls ~/ 2) 'new_count': fresh.length,
+      if (gone > 0) 'gone_from_screen': gone,
+      if (fresh.isEmpty && gone == 0) 'screen': 'Nothing changed.',
+      if (c != null && shown?.controller == c) ...{
+        ..._running(c),
+        if (_newLines(said, c.history) case final lines when lines.isNotEmpty)
+          'said': lines,
+        if (c.space != space) 'space': '${c.space}' else ..._changes(c, was!),
+      } else if (shown != null && shown.controller != c)
+        'now_on_screen': shown.title,
+      ..._besides,
+    });
   }
 }

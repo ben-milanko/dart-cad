@@ -2404,6 +2404,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewportWorkInside => '在其中工作';
+
+  @override
+  String get solidSlant => '倾斜';
+
+  @override
+  String get solidSlantDirection => '倾斜方向';
+
+  @override
+  String get solidSmooth => '平滑侧面';
+
+  @override
+  String get solidSquareStart => '底部垂直';
+
+  @override
+  String get solidSquareEnd => '顶部垂直';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4802,4 +4817,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewportWorkInside => '在其中工作';
+
+  @override
+  String get solidSlant => '傾斜';
+
+  @override
+  String get solidSlantDirection => '傾斜方向';
+
+  @override
+  String get solidSmooth => '平滑側面';
+
+  @override
+  String get solidSquareStart => '底部垂直';
+
+  @override
+  String get solidSquareEnd => '頂部垂直';
 }

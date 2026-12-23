@@ -2489,4 +2489,70 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isométrica noroeste';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Especifique um ponto e depois quanto a outra extremidade se desloca de lado';
+
+  @override
+  String get promptExtrudeTo =>
+      'Especifique para onde vai a outra extremidade a partir desse ponto';
+
+  @override
+  String get promptExtrudePath =>
+      'Selecione uma linha inclinada ou uma curva a seguir';
+
+  @override
+  String get keywordPath => 'Caminho';
+
+  @override
+  String get keywordSmooth => 'Suave';
+
+  @override
+  String get keywordStraight => 'Reto';
+
+  @override
+  String get keywordNormal => 'Extremidades perpendiculares';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count cotas de layouts já não correspondem ao modelo. Elas estão marcadas em vermelho: arraste as extremidades para o lugar certo.',
+      one: '1 cota de um layout já não corresponde ao modelo. Ela está marcada em vermelho: arraste as extremidades para o lugar certo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Vista em corte';
+
+  @override
+  String get helpViewSection =>
+      'Cortar as peças ao longo de uma linha em uma vista 2D';
+
+  @override
+  String get promptSectionStart => 'Especifique o início da linha de corte';
+
+  @override
+  String get promptSectionNext =>
+      'Especifique o próximo ponto da linha de corte';
+
+  @override
+  String get promptSectionMiddle =>
+      'Especifique onde o corte termina, no meio das peças';
+
+  @override
+  String get promptSectionPosition => 'Especifique a posição da vista em corte';
+
+  @override
+  String get keywordFullSection => 'Corte total';
+
+  @override
+  String get keywordHalfSection => 'Meio corte';
+
+  @override
+  String get keywordSteppedSection => 'Corte em desvio';
 }

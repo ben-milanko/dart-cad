@@ -690,5 +690,10 @@
   "viewportsOnLayout": "Mở một bố cục để xem các khung nhìn của nó.",
   "viewportShowAll": "Hiện toàn bộ mô hình",
   "viewportWorkInside": "Làm việc bên trong",
-  "ribbonViews2d": "Hình chiếu 2D"
+  "ribbonViews2d": "Hình chiếu 2D",
+  "solidSlant": "Độ nghiêng",
+  "solidSlantDirection": "Hướng nghiêng",
+  "solidSmooth": "Mặt bên trơn",
+  "solidSquareStart": "Vuông góc ở đáy",
+  "solidSquareEnd": "Vuông góc ở đỉnh"
 }

@@ -2471,4 +2471,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'अंदर काम करें';
+
+  @override
+  String get solidSlant => 'झुकाव';
+
+  @override
+  String get solidSlantDirection => 'झुकाव की दिशा';
+
+  @override
+  String get solidSmooth => 'चिकनी भुजाएँ';
+
+  @override
+  String get solidSquareStart => 'नीचे लंबवत';
+
+  @override
+  String get solidSquareEnd => 'ऊपर लंबवत';
 }

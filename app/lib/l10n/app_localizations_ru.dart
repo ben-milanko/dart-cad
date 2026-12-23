@@ -2503,4 +2503,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Работать внутри';
+
+  @override
+  String get solidSlant => 'Наклон';
+
+  @override
+  String get solidSlantDirection => 'Направление наклона';
+
+  @override
+  String get solidSmooth => 'Плавные стороны';
+
+  @override
+  String get solidSquareStart => 'Перпендикулярно внизу';
+
+  @override
+  String get solidSquareEnd => 'Перпендикулярно вверху';
 }

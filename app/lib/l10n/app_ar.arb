@@ -690,5 +690,10 @@
   "viewportsOnLayout": "افتح تخطيطًا لعرض إطارات العرض فيه.",
   "viewportShowAll": "إظهار النموذج كاملًا",
   "viewportWorkInside": "العمل في الداخل",
-  "ribbonViews2d": "مساقط ثنائية الأبعاد"
+  "ribbonViews2d": "مساقط ثنائية الأبعاد",
+  "solidSlant": "الميل",
+  "solidSlantDirection": "اتجاه الميل",
+  "solidSmooth": "جوانب ملساء",
+  "solidSquareStart": "متعامد عند الأسفل",
+  "solidSquareEnd": "متعامد عند الأعلى"
 }
