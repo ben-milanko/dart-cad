@@ -2174,6 +2174,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCoordinates => 'الإحداثيات';
 
   @override
+  String get toolCalculator => 'الآلة الحاسبة';
+
+  @override
   String get toolFind => 'بحث';
 
   @override

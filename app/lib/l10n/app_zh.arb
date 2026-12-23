@@ -588,6 +588,7 @@
   "toolCopyClip": "复制到剪贴板",
   "toolList": "列表",
   "toolCoordinates": "坐标",
+  "toolCalculator": "计算器",
   "toolFind": "查找",
   "toolNewLayout": "新建布局",
   "toolModelSpace": "视口中的模型",

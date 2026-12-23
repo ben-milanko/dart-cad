@@ -409,6 +409,8 @@
   "helpDonut": "Vành hoặc đĩa tô kín",
   "helpList": "Hiện lớp, vị trí và kích thước của đối tượng",
   "helpId": "Hiện tọa độ của một điểm",
+  "helpCal": "Thực hiện phép tính",
+  "promptExpression": "Nhập phép tính",
   "keywordHorizontal": "Ngang",
   "keywordVertical": "Dọc",
   "keywordBisect": "Phân giác",

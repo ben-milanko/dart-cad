@@ -2148,6 +2148,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolCoordinates => 'Koordinaten';
 
   @override
+  String get toolCalculator => 'Taschenrechner';
+
+  @override
   String get toolFind => 'Suchen';
 
   @override

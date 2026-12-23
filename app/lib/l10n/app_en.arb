@@ -2736,6 +2736,10 @@
   "@toolCoordinates": {
     "description": "Tool that tells the coordinates of a point (AutoCAD: ID)."
   },
+  "toolCalculator": "Calculator",
+  "@toolCalculator": {
+    "description": "Tool that works out a sum (AutoCAD: CAL)."
+  },
   "toolFind": "Find",
   "@toolFind": {
     "description": "Tool that finds text in the drawing."

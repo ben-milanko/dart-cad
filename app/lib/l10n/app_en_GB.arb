@@ -588,6 +588,7 @@
   "toolCopyClip": "Copy to clipboard",
   "toolList": "List",
   "toolCoordinates": "Coordinates",
+  "toolCalculator": "Calculator",
   "toolFind": "Find",
   "toolNewLayout": "New layout",
   "toolModelSpace": "Model in viewport",

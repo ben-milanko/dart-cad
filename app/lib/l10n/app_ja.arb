@@ -588,6 +588,7 @@
   "toolCopyClip": "クリップボードにコピー",
   "toolList": "リスト",
   "toolCoordinates": "座標値",
+  "toolCalculator": "計算機",
   "toolFind": "検索",
   "toolNewLayout": "新規レイアウト",
   "toolModelSpace": "ビューポート内のモデル",

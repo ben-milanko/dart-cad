@@ -2591,6 +2591,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Tell the coordinates of a point'**
   String get helpId;
 
+  /// Command list: what CAL, the calculator, does.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out a sum'**
+  String get helpCal;
+
+  /// Command prompt (CAL): a calculation such as 1200/2-15.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a sum'**
+  String get promptExpression;
+
   /// XLINE option: level lines.
   ///
   /// In en, this message translates to:

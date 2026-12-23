@@ -409,6 +409,8 @@
   "helpDonut": "Anneau ou disque plein",
   "helpList": "Afficher le calque, la position et la taille d'objets",
   "helpId": "Afficher les coordonnées d'un point",
+  "helpCal": "Effectuer un calcul",
+  "promptExpression": "Entrez un calcul",
   "keywordHorizontal": "Horizontale",
   "keywordVertical": "Verticale",
   "keywordBisect": "Bissectrice",

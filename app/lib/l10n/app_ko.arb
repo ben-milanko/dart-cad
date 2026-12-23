@@ -588,6 +588,7 @@
   "toolCopyClip": "클립보드에 복사",
   "toolList": "리스트",
   "toolCoordinates": "좌표",
+  "toolCalculator": "계산기",
   "toolFind": "찾기",
   "toolNewLayout": "새 배치",
   "toolModelSpace": "뷰포트의 모형",

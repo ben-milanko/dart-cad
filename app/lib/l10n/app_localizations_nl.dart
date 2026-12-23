@@ -2138,6 +2138,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toolCoordinates => 'Coördinaten';
 
   @override
+  String get toolCalculator => 'Rekenmachine';
+
+  @override
   String get toolFind => 'Zoeken';
 
   @override

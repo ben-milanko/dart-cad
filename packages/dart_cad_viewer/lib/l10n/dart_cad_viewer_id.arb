@@ -409,6 +409,8 @@
   "helpDonut": "Cincin atau cakram terisi",
   "helpList": "Tampilkan layer, posisi, dan ukuran objek",
   "helpId": "Tampilkan koordinat titik",
+  "helpCal": "Menghitung sebuah perhitungan",
+  "promptExpression": "Ketik perhitungan",
   "keywordHorizontal": "Horizontal",
   "keywordVertical": "Vertikal",
   "keywordBisect": "Garis bagi",

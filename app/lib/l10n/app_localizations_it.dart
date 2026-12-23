@@ -2143,6 +2143,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get toolCoordinates => 'Coordinate';
 
   @override
+  String get toolCalculator => 'Calcolatrice';
+
+  @override
   String get toolFind => 'Trova';
 
   @override
