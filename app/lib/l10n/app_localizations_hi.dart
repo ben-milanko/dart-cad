@@ -2135,6 +2135,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get toolCoordinates => 'निर्देशांक';
 
   @override
+  String get toolCalculator => 'कैलकुलेटर';
+
+  @override
   String get toolFind => 'खोजें';
 
   @override

@@ -2115,6 +2115,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get toolCoordinates => 'Tọa độ';
 
   @override
+  String get toolCalculator => 'Máy tính';
+
+  @override
   String get toolFind => 'Tìm';
 
   @override

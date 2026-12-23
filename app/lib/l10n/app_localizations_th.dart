@@ -2101,6 +2101,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toolCoordinates => 'พิกัด';
 
   @override
+  String get toolCalculator => 'เครื่องคิดเลข';
+
+  @override
   String get toolFind => 'ค้นหา';
 
   @override

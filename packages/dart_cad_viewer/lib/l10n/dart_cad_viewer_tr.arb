@@ -409,6 +409,8 @@
   "helpDonut": "Dolu halka veya disk",
   "helpList": "Nesnelerin katmanını, konumunu ve boyutunu göster",
   "helpId": "Bir noktanın koordinatlarını göster",
+  "helpCal": "Bir işlemi hesapla",
+  "promptExpression": "Bir işlem yazın",
   "keywordHorizontal": "Yatay",
   "keywordVertical": "Dikey",
   "keywordBisect": "Açıortay",

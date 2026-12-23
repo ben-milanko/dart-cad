@@ -409,6 +409,8 @@
   "helpDonut": "Wypełniony pierścień lub koło",
   "helpList": "Pokaż warstwę, położenie i rozmiar obiektów",
   "helpId": "Pokaż współrzędne punktu",
+  "helpCal": "Wykonaj obliczenie",
+  "promptExpression": "Wpisz działanie",
   "keywordHorizontal": "Pozioma",
   "keywordVertical": "Wertykalna",
   "keywordBisect": "Dwusieczna",

@@ -2087,6 +2087,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toolCoordinates => '좌표';
 
   @override
+  String get toolCalculator => '계산기';
+
+  @override
   String get toolFind => '찾기';
 
   @override

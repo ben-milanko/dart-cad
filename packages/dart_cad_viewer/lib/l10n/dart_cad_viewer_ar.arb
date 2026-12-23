@@ -409,6 +409,8 @@
   "helpDonut": "حلقة أو قرص معبأ",
   "helpList": "عرض طبقة الكائنات وموضعها وحجمها",
   "helpId": "عرض إحداثيات نقطة",
+  "helpCal": "حساب عملية",
+  "promptExpression": "اكتب عملية حسابية",
   "keywordHorizontal": "أفقي",
   "keywordVertical": "رأسي",
   "keywordBisect": "منصف",

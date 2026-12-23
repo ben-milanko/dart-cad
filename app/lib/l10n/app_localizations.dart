@@ -3662,6 +3662,12 @@ abstract class AppLocalizations {
   /// **'Coordinates'**
   String get toolCoordinates;
 
+  /// Tool that works out a sum (AutoCAD: CAL).
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get toolCalculator;
+
   /// Tool that finds text in the drawing.
   ///
   /// In en, this message translates to:

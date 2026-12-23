@@ -2078,6 +2078,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolCoordinates => '坐标';
 
   @override
+  String get toolCalculator => '计算器';
+
+  @override
   String get toolFind => '查找';
 
   @override
@@ -4358,6 +4361,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get toolCoordinates => '座標';
+
+  @override
+  String get toolCalculator => '計算機';
 
   @override
   String get toolFind => '尋找';
