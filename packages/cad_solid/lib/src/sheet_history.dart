@@ -64,6 +64,11 @@ class FoldShape extends SheetShape {
   final SheetFold fold;
 }
 
+/// Lays the whole part out flat, with every bend unbent.
+class UnfoldShape extends SheetShape {
+  const UnfoldShape();
+}
+
 /// A step known only by name, as another program or a later version made it.
 /// It has no effect on the part, and [data] is kept as it is.
 class OtherShape extends SheetShape {
@@ -146,6 +151,7 @@ class SheetStep {
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
       FoldShape(:final fold) => {'type': 'fold', 'item': fold.toJson()},
+      UnfoldShape() => {'type': 'unfold'},
       OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
     },
     'on': ?on,
@@ -170,6 +176,7 @@ class SheetStep {
         'hole' => HoleShape(loopFromJson(item)),
         'form' => FormShape(SheetForm.fromJson(item)),
         'fold' => FoldShape(SheetFold.fromJson(item)),
+        'unfold' => const UnfoldShape(),
         final type => OtherShape(type, data: item),
       },
       on: m['on'] as int?,
@@ -208,12 +215,15 @@ _Items _onFlange(SheetFlange f) =>
 
 /// A part made from a [SheetHistory].
 class SheetBuild {
-  const SheetBuild._(this.part, this.places, this.errors);
+  const SheetBuild._(this.part, this.places, this.unfolds, this.errors);
 
   final SheetMetalPart part;
 
   /// The steps that are in the part, by [SheetStep.id].
   final Map<int, SheetPlace> places;
+
+  /// The steps that laid the part out flat.
+  final Set<int> unfolds;
 
   /// Why the steps that no longer fit were left out.
   final Map<int, String> errors;
@@ -354,11 +364,15 @@ class SheetHistory {
         errors[id] = e.message;
       }
     }
-    return SheetBuild._(made.part, made.places, errors);
+    return SheetBuild._(made.part, made.places, made.unfolds, errors);
   }
 
   SheetBuild _assemble(Set<int> use, double tolerance) {
     final places = <int, SheetPlace>{};
+    final unfolds = {
+      for (final s in steps)
+        if (s.shape is UnfoldShape && use.contains(s.id)) s.id,
+    };
     _Items on(int piece, List<int> path) {
       final holes = <Loop>[], forms = <SheetForm>[];
       final folds = <SheetFold>[], flanges = <SheetFlange>[];
@@ -377,7 +391,7 @@ class SheetHistory {
               throw SheetMetalException('The edge it was on is gone');
             }
             places[s.id] = (path: path, index: folds.length);
-            folds.add(fold);
+            folds.add(unfolds.isEmpty ? fold : fold.copyWith(unbent: true));
           case FlangeShape(:final flange):
             if (flange.edge < 0) {
               throw SheetMetalException('The edge it was on is gone');
@@ -389,9 +403,10 @@ class SheetHistory {
                 forms: own.forms,
                 folds: own.folds,
                 flanges: own.flanges,
+                unbent: unfolds.isEmpty ? null : true,
               ),
             );
-          case BaseShape() || OtherShape():
+          case BaseShape() || UnfoldShape() || OtherShape():
         }
       }
       return (holes: holes, forms: forms, folds: folds, flanges: flanges);
@@ -410,7 +425,7 @@ class SheetHistory {
         ? whole.followProfile()
         : whole.followSketches();
     part.check(tolerance: tolerance);
-    return SheetBuild._(part, places, const {});
+    return SheetBuild._(part, places, unfolds, const {});
   }
 
   /// Whether the steps in [use] make all that [profile] draws.
@@ -456,6 +471,17 @@ class SheetHistory {
 
     void set(int id, SheetShape shape) {
       final s = now[id]!;
+      if (before.unfolds.isNotEmpty) {
+        // They are only unbent as the whole part is.
+        shape = switch ((shape, s.shape)) {
+          (FlangeShape(:final flange), FlangeShape(flange: final own)) =>
+            FlangeShape(flange.copyWith(unbent: own.unbent)),
+          (FoldShape(:final fold), FoldShape(fold: final own)) => FoldShape(
+            fold.copyWith(unbent: own.unbent),
+          ),
+          _ => shape,
+        };
+      }
       if (jsonEncode(s.toJson()['item']) !=
           jsonEncode(s.copyWith(shape: shape).toJson()['item'])) {
         now[id] = s.copyWith(shape: shape);

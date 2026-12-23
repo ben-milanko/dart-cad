@@ -522,7 +522,7 @@ class _Panel extends StatelessWidget {
               ),
               FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
-              OtherShape() => _named(step, number, row),
+              UnfoldShape() || OtherShape() => _named(step, number, row),
             },
           ),
           header(l.sheetFlatPattern),

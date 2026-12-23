@@ -674,6 +674,43 @@ void main() {
       expect(m.part.holes, hasLength(1));
     });
 
+    testWidgets('unfolds the part with a step', (t) async {
+      final m = SheetMetalModel.of(
+        SheetHistory([
+          ...tray().history.steps,
+          const SheetStep(id: 9, on: 0, shape: UnfoldShape()),
+        ]),
+      );
+      double height() {
+        final (lo, hi) = m.part.mesh().bounds;
+        return hi.z - lo.z;
+      }
+
+      setWindow(t, const Size(1280, 1800));
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'tray',
+            onOpen: (_) {},
+            onPlace: (_) {},
+            onDraw: (_, _) {},
+          ),
+        ),
+      );
+      await settle(t);
+      expect(height(), closeTo(m.part.thickness, 1e-6));
+      expect(m.contains(m.history.steps.last), isTrue);
+      await t.tap(find.byIcon(Icons.unfold_more));
+      await settle(t);
+      expect(m.outlineOfStep(), isEmpty);
+      expect(find.byTooltip("Can't be changed here"), findsNothing);
+      await feature(t, 'Flat', 'Suppress');
+      expect(height(), greaterThan(5));
+      await feature(t, 'Flat', 'Unsuppress');
+      expect(height(), closeTo(m.part.thickness, 1e-6));
+    });
+
     testWidgets('on the page', (t) async {
       setWindow(t, const Size(1280, 1800));
       final m = SheetMetalModel.of(

@@ -469,4 +469,25 @@ void main() {
     }
     expect(() => SheetHistory.fromJson(3), throwsFormatException);
   });
+
+  test('a bend across a piece lies flat in a part shown unfolded', () {
+    final bent = SheetHistory.of(
+      plate().addFold(const SheetFold(edge: 3, distance: 20)),
+    );
+    final h = SheetHistory([
+      ...bent.steps,
+      const SheetStep(id: 9, on: 0, shape: UnfoldShape()),
+    ]);
+    final flat = h.build();
+    expect(flat.part.folds.single.unbent, isTrue);
+    expect(flat.part.mesh().bounds.$2.z, closeTo(2, 1e-9));
+    final next = h.edited(
+      flat,
+      flat.part.copyWith(
+        folds: [flat.part.folds.single.copyWith(distance: 30)],
+      ),
+    );
+    final fold = (next.step(1).shape as FoldShape).fold;
+    expect((fold.distance, fold.unbent), (30, false));
+  });
 }

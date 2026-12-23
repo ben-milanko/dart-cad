@@ -225,7 +225,8 @@ class SheetMetalModel extends ChangeNotifier {
   SheetStep stepAt(List<int> path) => _history.step(_build.pieceAt(path));
 
   /// Whether [s] is in the part, not left out or rolled back.
-  bool contains(SheetStep s) => _build.places.containsKey(s.id);
+  bool contains(SheetStep s) =>
+      _build.places.containsKey(s.id) || _build.unfolds.contains(s.id);
 
   /// The number that tells [s] from the others of its sort, from 1.
   int numberOf(SheetStep s) {
