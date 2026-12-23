@@ -177,6 +177,79 @@ class ViewportCommand extends _WindowCommand {
       : super.readout(cursor);
 }
 
+/// VPORTS: the front, top and side of the model and all of it from a corner,
+/// in four viewports that are in line and at one scale.
+class FourViewportsCommand extends CadCommand {
+  FourViewportsCommand(super.c);
+
+  Offset? _first;
+
+  /// Third angle is what Australia, Britain and America mostly draw in.
+  static bool _firstAngle = false;
+
+  @override
+  String get name => 'VPORTS';
+
+  @override
+  String get prompt => _first == null
+      ? s.promptFourViews(_firstAngle ? s.optionFirstAngle : s.optionThirdAngle)
+      : s.promptOtherCorner;
+
+  @override
+  List<String> get keywords => _first != null
+      ? const []
+      : [if (c.paper != null) 'Fit', _firstAngle ? 'Third' : 'fIrst'];
+
+  @override
+  void started() {
+    if (c.layout != null && c.activeViewport == null) return;
+    c.note(s.noteViewportOnLayout);
+    finish();
+  }
+
+  void _make(CadBounds window) {
+    if (!c.addFourViewports(window, firstAngle: _firstAngle)) {
+      c.note(s.noteNothingToShow);
+    }
+    finish();
+  }
+
+  @override
+  void point(Offset p) {
+    final a = _first;
+    if (a == null) {
+      _first = p;
+      return;
+    }
+    _make(
+      CadBounds()
+        ..add(a.dx, a.dy)
+        ..add(p.dx, p.dy),
+    );
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'F':
+        _make(c.paper!.printable);
+      case 'I' || 'T':
+        _firstAngle = k == 'I';
+    }
+    return true;
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => switch (_first) {
+    final a? => [_rectangle(c.newProps, a, cursor)],
+    null => const [],
+  };
+
+  @override
+  String? readout(Offset cursor) => _boxReadout(c, _first, cursor);
+}
+
 /// VPCLIP: a viewport cut to a closed object or a polygon, or back to a
 /// rectangle. What it shows stays where it was.
 class ViewportClipCommand extends _WindowCommand {

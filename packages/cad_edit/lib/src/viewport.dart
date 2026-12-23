@@ -250,6 +250,64 @@ CadViewport fitViewport(
   );
 }
 
+/// Four viewports that fill [window] with [gap] between them: the front of
+/// [model], the box round the model, what is seen from above and from the
+/// side, and all of it from a corner. The first three are at one scale and in
+/// line with each other, so that a part can be read across them.
+///
+/// In third angle projection each view is on the side it is seen from: above
+/// over the front, the right side to the right. In [firstAngle] it is on the
+/// other one: above under the front, the left side to the right.
+List<CadViewport> fourViewports(
+  CadEntityProps props,
+  CadBounds window,
+  (CadVec3, CadVec3) model, {
+  double fullSize = 1,
+  double gap = 0,
+  bool firstAngle = false,
+}) {
+  final width = (window.width - gap) / 2, height = (window.height - gap) / 2;
+  CadViewport at(CadStandardView view, {bool right = false, bool top = false}) {
+    final empty = CadViewport(
+      props,
+      center: CadVec3(
+        right ? window.maxX - width / 2 : window.minX + width / 2,
+        top ? window.maxY - height / 2 : window.minY + height / 2,
+      ),
+      width: width,
+      height: height,
+      viewCenter: CadVec3.zero,
+      viewHeight: height,
+      viewDirection: view.direction,
+      style: CadViewStyle.hidden,
+    );
+    return fitViewport(empty, model, fullSize: fullSize);
+  }
+
+  final views = [
+    at(CadStandardView.front, top: firstAngle),
+    at(CadStandardView.top, top: !firstAngle),
+    at(
+      firstAngle ? CadStandardView.left : CadStandardView.right,
+      right: true,
+      top: firstAngle,
+    ),
+  ];
+  final scale = views.map((v) => v.scale).reduce(math.min);
+  final corner = at(
+    firstAngle ? CadStandardView.southWest : CadStandardView.southEast,
+    right: true,
+    top: !firstAngle,
+  );
+  return [
+    for (final v in views) copyViewport(v, viewHeight: height / scale),
+    // No larger than the others.
+    corner.scale > scale
+        ? copyViewport(corner, viewHeight: height / scale)
+        : corner,
+  ];
+}
+
 /// The largest of [plotScales] at which [model] fits [window].
 double _fitting(CadBounds window, CadBounds model, double fullSize) {
   if (model.isEmpty || !(model.width > 0 || model.height > 0)) return fullSize;

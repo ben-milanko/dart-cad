@@ -1024,6 +1024,68 @@ void main() {
     expect(d.picture.whereType<CadMText>().single.text, '40');
   });
 
+  group('VPORTS', () {
+    CadViewController box() {
+      final c = _ctl(_drawing());
+      c.drawing.modelSpace
+        ..clear()
+        ..addAll([
+          _line(0, 0, 100, 0),
+          _line(100, 0, 100, 60),
+          const CadLine(
+            CadEntityProps(),
+            start: CadVec3.zero,
+            end: CadVec3(0, 0, 30),
+          ),
+        ]);
+      return c;
+    }
+
+    test('puts the front, top and side in line, at one scale', () {
+      final c = box();
+      c.runCommand('VPORTS');
+      type(c, ['Fit']);
+      expect(c.command, isNull);
+      expect(c.viewports.map(CadStandardView.of), [
+        CadStandardView.front,
+        CadStandardView.top,
+        CadStandardView.right,
+        CadStandardView.southEast,
+      ]);
+      final [front, top, right, corner] = c.viewports;
+      expect({front.scale, top.scale, right.scale}, hasLength(1));
+      expect(corner.scale, lessThanOrEqualTo(front.scale));
+      // A point of the model is straight above and beside itself.
+      const p = CadVec3(100, 60, 30);
+      expect(top.toSheet(p).x, closeTo(front.toSheet(p).x, 1e-9));
+      expect(right.toSheet(p).y, closeTo(front.toSheet(p).y, 1e-9));
+      expect(top.center.y, greaterThan(front.center.y));
+      expect(c.selection, hasLength(4));
+      c.undo();
+      expect(c.viewports, isEmpty);
+    });
+
+    test('in first angle, between two corners', () {
+      final c = box();
+      c.runCommand('VPORTS');
+      expect(c.command!.prompt, contains('Third'));
+      type(c, ['I', '0,0']);
+      expect(c.command!.preview(const Offset(9, 9)), hasLength(1));
+      type(c, ['200,160']);
+      final [front, top, left, _] = c.viewports;
+      expect(CadStandardView.of(left), CadStandardView.left);
+      expect(top.center.y, lessThan(front.center.y));
+      expect(left.center.x, greaterThan(front.center.x));
+      // It is remembered, until changed back.
+      c.runCommand('VPORTS');
+      type(c, ['Third', '0,0', '1,1']);
+      expect(c.history.last, contains('no room'));
+      c.space = const CadModelSpace();
+      c.runCommand('VPORTS');
+      expect(c.command, isNull);
+    });
+  });
+
   group('VPSET', () {
     CadViewController sheet(int count) {
       final c = _ctl(_drawing());
