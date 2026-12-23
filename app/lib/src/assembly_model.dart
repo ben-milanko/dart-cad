@@ -64,7 +64,7 @@ enum AssemblyMode { select, drag, fit }
 class AssemblyModel extends ChangeNotifier {
   AssemblyModel(this.scene, this.labels)
     : _content = scene.drawing.contentVersion {
-    _drawing.addListener(_drawingChanged);
+    _drawing.changes.addListener(_drawingChanged);
   }
 
   final CadSceneController scene;
@@ -643,7 +643,7 @@ class AssemblyModel extends ChangeNotifier {
   @override
   void dispose() {
     _stopChecking();
-    _drawing.removeListener(_drawingChanged);
+    _drawing.changes.removeListener(_drawingChanged);
     scene
       ..tool = null
       ..marks = const []

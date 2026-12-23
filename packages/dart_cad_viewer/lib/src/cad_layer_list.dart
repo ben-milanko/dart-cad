@@ -6,6 +6,7 @@ import 'cad_density.dart';
 import 'cad_dialog.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
+import 'cad_when_changed.dart';
 
 /// Layers used by the current space: visibility checkboxes, a filter
 /// field, show all/none, and solo (long-press a row, or its solo button).
@@ -35,8 +36,22 @@ class _CadLayerListState extends State<CadLayerList> {
     final theme = Theme.of(context);
     final sizes = CadDensity.of(context);
     final s = cadL10n(context);
-    return ListenableBuilder(
-      listenable: Listenable.merge([c, _filter]),
+    return CadWhenChanged(
+      listenable: Listenable.merge([c.changes, _filter]),
+      // Not the selection, nor edits that leave the layers alone.
+      value: () => (
+        _filter.text,
+        c.editable,
+        c.currentLayer,
+        c.activeViewport,
+        Object.hashAll([
+          for (final name in c.listedLayers) ...[
+            name,
+            c.isLayerVisible(name),
+            identityHashCode(c.drawing.layer(name)),
+          ],
+        ]),
+      ),
       builder: (context, _) {
         final all = c.listedLayers;
         final q = _filter.text.trim().toLowerCase();

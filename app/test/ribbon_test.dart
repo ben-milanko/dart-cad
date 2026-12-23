@@ -304,6 +304,29 @@ void main() {
     variant: _desktop,
   );
 
+  testWidgets('nothing but the drawing is built again while panning', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    c.runCommand('LINE');
+    ['1,2', '5,6', ''].forEach(c.commandInput);
+    await settle(t);
+    final built = <String>{};
+    debugOnRebuildDirtyWidget = (e, _) => built.add('${e.widget.runtimeType}');
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    c.panBy(const Offset(20, 10));
+    await t.pump();
+    c.zoomBy(1.1);
+    await t.pump();
+    final moving = {...built};
+    c.selectAll();
+    await t.pump();
+    debugOnRebuildDirtyWidget = null;
+    expect(moving.length, lessThan(12), reason: '$moving');
+    // Selecting changes some of its buttons, but not all of it.
+    expect(built, isNot(contains('Ribbon')));
+  }, variant: _desktop);
+
   testWidgets('icons take the size they are given', (t) async {
     await t.pumpWidget(
       const MaterialApp(

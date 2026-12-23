@@ -16,7 +16,9 @@ Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
   at ~100% line coverage without the corpus; keep it there.
 - Performance: `PERF=a.dgn,b.dwg fvm flutter test
   test/perf_bench_test.dart` (viewer: build, record, pick, snap, edit)
-  and `packages/cad_graphics/tool/bench.dart` (load times).
+  and `packages/cad_graphics/tool/bench.dart` (load times). `EVERYDAY=1 fvm
+  flutter test test/everyday_bench_test.dart` in `app` times what people do
+  all day (pan, select, move, undo, tabs) and counts the widgets built.
 
 ## Layering rules (strict)
 
@@ -44,6 +46,10 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
   says which surface is for what. Settings in a panel are `PropertyRow`s
   under a `PropertyHeading` or `PropertySection` (`property_grid.dart`), with
   `OnOff` for a yes or no, and bars over a drawing are `FloatingBar`.
+- What shows a drawing's state listens to `CadViewController.changes`, not to
+  the controller, which tells of every frame while panning and zooming. In
+  3D that is `CadSceneController.settings`. Bars that show little of it use
+  `CadWhenChanged`.
 - Never use Flutter's snack bars. `notify` (`app/lib/src/notices.dart`) shows
   a small notice over the drawing, and a page of its own needs a
   `NoticeLayer` for them. What a command needs or found goes to the command
