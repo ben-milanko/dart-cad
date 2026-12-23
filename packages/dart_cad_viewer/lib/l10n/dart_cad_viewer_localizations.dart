@@ -3508,6 +3508,90 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'The solid can\'t be made: {reason}'**
   String noteSolidFailed(String reason);
+
+  /// Name of the UNION command, which joins solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Union'**
+  String get commandUnion;
+
+  /// Name of the SUBTRACT command, which cuts solids away from others.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract'**
+  String get commandSubtract;
+
+  /// Name of the INTERSECT command, which keeps what solids have in common.
+  ///
+  /// In en, this message translates to:
+  /// **'Intersect'**
+  String get commandIntersect;
+
+  /// Command list: what UNION does.
+  ///
+  /// In en, this message translates to:
+  /// **'Join solids into one'**
+  String get helpUnion;
+
+  /// Command list: what SUBTRACT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut solids away from others'**
+  String get helpSubtract;
+
+  /// Command list: what INTERSECT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep only what solids have in common'**
+  String get helpIntersect;
+
+  /// Command prompt (UNION, INTERSECT).
+  ///
+  /// In en, this message translates to:
+  /// **'Select solids to combine (Enter when done)'**
+  String get promptSolidsToCombine;
+
+  /// Command prompt (SUBTRACT), the first: the solids that stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Select solids to cut from (Enter when done)'**
+  String get promptSolidsToCutFrom;
+
+  /// Command prompt (SUBTRACT), the second: the solids that go.
+  ///
+  /// In en, this message translates to:
+  /// **'Select solids to cut away (Enter when done)'**
+  String get promptSolidsToCutAway;
+
+  /// Note when too few solids were selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough solids were selected.'**
+  String get noteNeedsSolids;
+
+  /// Note when some of what was selected can't be combined. The count is how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can\'t be combined.'**
+  String noteNotSolids(int count);
+
+  /// Said when a point is clicked while the drawing is turned in space so far that its plane shows as a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the view a little: the drawing plane is seen from its edge'**
+  String get noteSeenFromEdge;
+
+  /// Layer list menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all layers'**
+  String get showAllLayers;
+
+  /// Layer list menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide all layers'**
+  String get hideAllLayers;
 }
 
 class _DartCadViewerLocalizationsDelegate

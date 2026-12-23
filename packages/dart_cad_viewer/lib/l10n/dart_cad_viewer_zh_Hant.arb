@@ -561,5 +561,19 @@
   "promptLoftTip": "指定實體收尾的點",
   "promptLoftHeight": "指定輪廓 {number} 高出前一個輪廓的距離 <{distance}>",
   "noteNeedsOutline": "需要封閉輪廓：圓、封閉聚合線，或首尾相接的線和弧。",
-  "noteSolidFailed": "無法建立實體：{reason}"
+  "noteSolidFailed": "無法建立實體：{reason}",
+  "commandUnion": "聯集",
+  "commandSubtract": "差集",
+  "commandIntersect": "交集",
+  "helpUnion": "將實體合併為一個",
+  "helpSubtract": "從其他實體中減去實體",
+  "helpIntersect": "只保留實體的共同部分",
+  "promptSolidsToCombine": "選取要組合的實體（完成後按 Enter）",
+  "promptSolidsToCutFrom": "選取要從中減去的實體（完成後按 Enter）",
+  "promptSolidsToCutAway": "選取要減去的實體（完成後按 Enter）",
+  "noteNeedsSolids": "選取的實體不足。",
+  "noteNotSolids": "已略過：{count}。鈑金件、鏡射或拉伸變形的零件以及其他物件無法組合。",
+  "noteSeenFromEdge": "請稍微旋轉視圖：目前從側邊看繪圖平面",
+  "showAllLayers": "顯示所有圖層",
+  "hideAllLayers": "隱藏所有圖層"
 }

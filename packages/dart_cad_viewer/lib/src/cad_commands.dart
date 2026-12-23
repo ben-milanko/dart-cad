@@ -68,6 +68,10 @@ abstract class CadCommand {
   /// True while the command is collecting a selection (clicks select).
   bool get selecting => false;
 
+  /// Whether [e] is a kind of object this works on. Others can't be picked
+  /// or highlighted, so that they aren't in the way.
+  bool canPick(CadEntity e) => true;
+
   /// True when the next input is free text (TEXT contents).
   bool get acceptsText => false;
 
@@ -78,6 +82,10 @@ abstract class CadCommand {
   /// True when the next click only has to land inside an area: where it is
   /// counts, so no object snap, ortho or grid moves it.
   bool get picksInside => false;
+
+  /// Whether what it draws lies as high as the first point clicked, when the
+  /// drawing is turned in space. Everything is drawn level.
+  bool get atHeight => false;
 
   bool _done = false;
 
@@ -207,6 +215,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'REV' || 'REVOLVE' => RevolveCommand(c),
       'SWEEP' => SweepCommand(c),
       'LOFT' => LoftCommand(c),
+      'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
+      'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
+      'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -294,6 +305,9 @@ const commandHelp = <(String, String, String)>[
   ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
   ('SWEEP', '', 'Make a solid by taking an outline along a path'),
   ('LOFT', '', 'Make a solid between outlines above each other'),
+  ('UNION', 'UNI', 'Join solids into one'),
+  ('SUBTRACT', 'SU', 'Cut solids away from others'),
+  ('INTERSECT', 'IN', 'Keep only what solids have in common'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
@@ -315,6 +329,9 @@ class LineCommand extends CadCommand {
 
   final _pts = <Offset>[];
   int _made = 0;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'LINE';
@@ -408,6 +425,9 @@ class PolylineCommand extends CadCommand {
   // radians, counter-clockwise.
   double? _angle, _direction, _radius;
   Offset? _center, _second;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'PLINE';
@@ -818,6 +838,9 @@ class CircleCommand extends CadCommand {
   bool get _hasCenter => _by == _CircleBy.center && _pts.isNotEmpty;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'CIRCLE';
 
   @override
@@ -1057,6 +1080,9 @@ class ArcCommand extends CadCommand {
   final _pts = <Offset>[];
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'ARC';
 
   @override
@@ -1138,6 +1164,9 @@ class RectangleCommand extends CadCommand {
   /// Counter-clockwise from the x axis, in radians.
   double _rotation = 0;
   double _area = 0, _width = 0, _height = 0;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'RECTANG';
@@ -1378,6 +1407,9 @@ class EllipseCommand extends CadCommand {
   Offset? _first, _center, _axisEnd;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'ELLIPSE';
 
   @override
@@ -1454,6 +1486,9 @@ class PolygonCommand extends CadCommand {
   bool _byEdge = false;
   bool? _circumscribed;
   Offset? _at;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'POLYGON';
@@ -1560,6 +1595,9 @@ class PointCommand extends CadCommand {
   PointCommand(super.c);
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'POINT';
 
   @override
@@ -1577,6 +1615,9 @@ class TextCommand extends CadCommand {
   Offset? _at;
   double? _height;
   double? _rotation;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'TEXT';
@@ -1972,6 +2013,9 @@ class InsertCommand extends _NamedBlockCommand {
   final _values = <CadAttributeDefinition, String>{};
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => 'INSERT';
 
   @override
@@ -2089,6 +2133,9 @@ class MTextCommand extends CadCommand {
   bool _askHeight = false;
   (Offset, double)? _box;
   final _lines = <String>[];
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'MTEXT';
@@ -3288,7 +3335,7 @@ class _DimLook {
   /// Adds [e], attached to what it measures, and its style when the drawing
   /// has none of that name.
   void add(CadViewController c, CadDimension e) => c.addEntities(
-    [attachDimension(e, c.objectsAt(e.points))],
+    [c.attached(e)],
     label: c.strings.commandDimension,
     define: CadDefinitions(
       dimStyles: [if (c.drawing.dimStyle(style.name) == null) sized],
@@ -3306,6 +3353,9 @@ class DimensionCommand extends CadCommand {
   late final _look = _DimLook(c);
   late final _style = c.dimensionStyleFor(_look.style, _v(_p1!), _v(_p2!));
   Offset? _p1, _p2;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => aligned ? 'DIMALIGNED' : 'DIMLINEAR';
@@ -3403,6 +3453,9 @@ class LeaderCommand extends CadCommand {
   final _pts = <Offset>[];
   final _lines = <String>[];
   bool _splined = false, _writing = false;
+
+  @override
+  bool get atHeight => true;
 
   @override
   String get name => 'LEADER';
@@ -3512,6 +3565,9 @@ abstract class _PlacedDimensionCommand extends CadCommand {
     _look.add(c, e);
     finish();
   }
+
+  @override
+  bool get atHeight => true;
 
   @override
   List<CadEntity> preview(Offset cursor) =>
@@ -3745,6 +3801,9 @@ class NextDimensionCommand extends CadCommand {
   bool _selecting = false;
 
   @override
+  bool get atHeight => true;
+
+  @override
   String get name => baseline ? 'DIMBASELINE' : 'DIMCONTINUE';
 
   @override
@@ -3795,13 +3854,30 @@ class NextDimensionCommand extends CadCommand {
 
   CadDimension? _next(Offset p) {
     final (from, first) = _from.last;
-    return nextDimension(
+    final next = nextDimension(
       from,
       _v(p),
       baseline: baseline,
       fromFirst: first,
       props: c.newProps,
     );
+    if (next == null ||
+        c.layout == null ||
+        c.activeViewport != null ||
+        next.kind != CadDimensionKind.linear &&
+            next.kind != CadDimensionKind.aligned) {
+      return next;
+    }
+    // It can go from one viewport to another, or off them.
+    final own = c.drawing.dimStyle(next.style.name) ?? const CadDimStyle('');
+    final style = c.dimensionStyleFor(
+      next.style.withValues({
+        CadDimVar.lengthFactor: own.number(CadDimVar.lengthFactor),
+      }),
+      next.points[0],
+      next.points[1],
+    );
+    return next.copyWith(style: style).redrawn();
   }
 
   @override
@@ -3822,9 +3898,7 @@ class NextDimensionCommand extends CadCommand {
     }
     final e = _next(p);
     if (e == null) return;
-    c.addEntities([
-      attachDimension(e, c.objectsAt(e.points)),
-    ], label: s.commandDimension);
+    c.addEntities([c.attached(e)], label: s.commandDimension);
     _from.add((e, false));
   }
 

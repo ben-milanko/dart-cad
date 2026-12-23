@@ -1913,4 +1913,55 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'لا يمكن إنشاء المجسم: $reason';
   }
+
+  @override
+  String get commandUnion => 'اتحاد';
+
+  @override
+  String get commandSubtract => 'طرح';
+
+  @override
+  String get commandIntersect => 'تقاطع';
+
+  @override
+  String get helpUnion => 'دمج المجسمات في مجسم واحد';
+
+  @override
+  String get helpSubtract => 'طرح مجسمات من أخرى';
+
+  @override
+  String get helpIntersect => 'الإبقاء على الجزء المشترك بين المجسمات فقط';
+
+  @override
+  String get promptSolidsToCombine =>
+      'حدد المجسمات المراد دمجها (Enter عند الانتهاء)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'حدد المجسمات المراد الطرح منها (Enter عند الانتهاء)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'حدد المجسمات المراد طرحها (Enter عند الانتهاء)';
+
+  @override
+  String get noteNeedsSolids => 'لم يتم تحديد عدد كافٍ من المجسمات.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'تم استبعاد: $countString. لا يمكن دمج قطع الصفائح المعدنية أو القطع المعكوسة أو الممدودة أو الكائنات الأخرى.';
+  }
+
+  @override
+  String get noteSeenFromEdge => 'أدر العرض قليلاً: مستوى الرسم يظهر من حافته';
+
+  @override
+  String get showAllLayers => 'إظهار كل الطبقات';
+
+  @override
+  String get hideAllLayers => 'إخفاء كل الطبقات';
 }

@@ -1971,4 +1971,57 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'No se puede crear el sólido: $reason';
   }
+
+  @override
+  String get commandUnion => 'Unión';
+
+  @override
+  String get commandSubtract => 'Diferencia';
+
+  @override
+  String get commandIntersect => 'Intersección';
+
+  @override
+  String get helpUnion => 'Unir sólidos en uno';
+
+  @override
+  String get helpSubtract => 'Restar sólidos de otros';
+
+  @override
+  String get helpIntersect =>
+      'Conservar solo lo que los sólidos tienen en común';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Designe los sólidos que desea combinar (Intro al terminar)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Designe los sólidos de los que restar (Intro al terminar)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Designe los sólidos que se van a restar (Intro al terminar)';
+
+  @override
+  String get noteNeedsSolids => 'No se han designado suficientes sólidos.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Omitidos: $countString. No se pueden combinar piezas de chapa, piezas reflejadas o estiradas ni otros objetos.';
+  }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Gire un poco la vista: el plano de dibujo se ve de canto';
+
+  @override
+  String get showAllLayers => 'Mostrar todas las capas';
+
+  @override
+  String get hideAllLayers => 'Ocultar todas las capas';
 }

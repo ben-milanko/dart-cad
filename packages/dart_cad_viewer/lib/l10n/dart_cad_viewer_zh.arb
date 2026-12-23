@@ -561,5 +561,19 @@
   "promptLoftTip": "指定实体收尾的点",
   "promptLoftHeight": "指定轮廓 {number} 高出前一个轮廓的距离 <{distance}>",
   "noteNeedsOutline": "需要闭合轮廓：圆、闭合多段线，或首尾相接的直线和圆弧。",
-  "noteSolidFailed": "无法创建实体：{reason}"
+  "noteSolidFailed": "无法创建实体：{reason}",
+  "commandUnion": "并集",
+  "commandSubtract": "差集",
+  "commandIntersect": "交集",
+  "helpUnion": "将实体合并为一个",
+  "helpSubtract": "从其他实体中减去实体",
+  "helpIntersect": "只保留实体的公共部分",
+  "promptSolidsToCombine": "选择要组合的实体（完成后按 Enter）",
+  "promptSolidsToCutFrom": "选择要从中减去的实体（完成后按 Enter）",
+  "promptSolidsToCutAway": "选择要减去的实体（完成后按 Enter）",
+  "noteNeedsSolids": "选择的实体不够。",
+  "noteNotSolids": "已略过：{count}。钣金件、镜像或拉伸变形的零件以及其他对象无法组合。",
+  "noteSeenFromEdge": "请稍微旋转视图：当前从侧边看绘图平面",
+  "showAllLayers": "显示所有图层",
+  "hideAllLayers": "隐藏所有图层"
 }

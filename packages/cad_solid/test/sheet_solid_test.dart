@@ -201,6 +201,80 @@ void main() {
       );
     });
 
+    // Walls that touch at the corner, with lips that meet at a mitre there.
+    SheetMetalPart plinth(double flare, {int walls = 2}) {
+      const wall = BendEnd(flare: 2);
+      final lip = BendEnd(flare: flare);
+      return SheetMetalPart(
+        outline: rectangleLoop(0, 0, 300, 200),
+        thickness: 3,
+        radius: 2,
+        flanges: [
+          for (var i = 0; i < walls; i++)
+            SheetFlange(
+              edge: i,
+              length: 80,
+              bendStart: wall,
+              bendEnd: wall,
+              flanges: [
+                SheetFlange(
+                  edge: 2,
+                  length: 38,
+                  down: true,
+                  startMiter: -pi / 4,
+                  endMiter: -pi / 4,
+                  bendStart: lip,
+                  bendEnd: lip,
+                ),
+              ],
+            ),
+        ],
+      );
+    }
+
+    test('lips that overlap by a sliver at a mitre are joined', () {
+      for (final flare in [0.0, 1.0, 2.0, 3.0]) {
+        final s = check(plinth(flare));
+        expect(selfCrossing(s), isNull);
+      }
+      // All the way round.
+      check(plinth(2, walls: 4));
+      // More than that is a mistake.
+      expect(
+        () => solidOfSheetMetal(plinth(9)),
+        refuses('Two pieces of the folded part run into each other.'),
+      );
+    });
+
+    test('and so are ones further out', () {
+      SheetMetalPart nested(double flare) {
+        final end = BendEnd(flare: flare);
+        return part(
+          flanges: [
+            SheetFlange(
+              edge: 0,
+              length: 40,
+              flanges: [
+                for (final edge in [1, 2])
+                  SheetFlange(
+                    edge: edge,
+                    length: 12,
+                    bendStart: end,
+                    bendEnd: end,
+                  ),
+              ],
+            ),
+          ],
+        );
+      }
+
+      expect(selfCrossing(check(nested(2.3))), isNull);
+      expect(
+        () => solidOfSheetMetal(nested(4)),
+        refuses('Two pieces of the folded part run into each other.'),
+      );
+    });
+
     test('without a radius only square ones', () {
       expect(
         () => solidOfSheetMetal(

@@ -660,6 +660,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override
+  String get editNeedsText => 'Hãy chọn trước một văn bản.';
+
+  @override
   String get cut => 'Cắt';
 
   @override
@@ -682,12 +685,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetKFactor => 'Hệ số K';
 
   @override
-  String get sheetFlanges => 'Mép gấp';
-
-  @override
-  String get sheetPickEdge => 'Nhấp vào một cạnh của chi tiết để thêm mép gấp.';
-
-  @override
   String get sheetAddFlange => 'Thêm mép gấp';
 
   @override
@@ -698,9 +695,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
     return 'Mép gấp $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Xóa mép gấp';
 
   @override
   String get sheetDirection => 'Hướng';
@@ -896,9 +890,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetMeasureTangent => 'Cuối đoạn uốn';
 
   @override
-  String get sheetHoles => 'Lỗ';
-
-  @override
   String sheetHole(int number) {
     return 'Lỗ $number';
   }
@@ -908,9 +899,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Lỗ chữ nhật';
-
-  @override
-  String get sheetDeleteHole => 'Xóa lỗ';
 
   @override
   String get sheetWidth => 'Chiều rộng';
@@ -1128,9 +1116,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Cộng thêm vào chi tiết';
-
-  @override
-  String get sheetForms => 'Dập nổi và khe chớp';
 
   @override
   String get sheetRoundStamp => 'Dập tròn';
@@ -1715,6 +1700,70 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Hãy chọn một khung nhìn trước.';
+
+  @override
+  String get editPart => 'Sửa chi tiết';
+
+  @override
+  String get turnOffLayer => 'Tắt';
+
+  @override
+  String get sheetNewPart => 'Chi tiết mới';
+
+  @override
+  String get sheetHistory => 'Lịch sử';
+
+  @override
+  String get sheetExport => 'Xuất';
+
+  @override
+  String get sheetClickEdge => 'Nhấp vào một cạnh của chi tiết.';
+
+  @override
+  String get sheetRename => 'Đổi tên';
+
+  @override
+  String get sheetRollBack => 'Quay lại đến đây';
+
+  @override
+  String get sheetShowWhole => 'Hiện toàn bộ chi tiết';
+
+  @override
+  String get sheetLeaveOut => 'Tạm bỏ';
+
+  @override
+  String get sheetPutBack => 'Khôi phục';
+
+  @override
+  String get sheetFeatureMenu => 'Tùy chọn';
+
+  @override
+  String get sheetOtherStep => 'Không thể thay đổi ở đây';
+
+  @override
+  String get sheetToolbar => 'Thanh công cụ kim loại tấm';
+
+  @override
+  String get snapNextPoint => 'Bắt điểm cho điểm tiếp theo';
+
+  @override
+  String get copyHistory => 'Sao chép lịch sử';
+
+  @override
+  String get solidFaceAdd => 'Thêm trên mặt';
+
+  @override
+  String get solidFaceCut => 'Cắt từ mặt';
+
+  @override
+  String get solidPickFace => 'Nhấp vào một mặt phẳng để vẽ phác trên đó.';
+
+  @override
+  String get solidFaceGone =>
+      'Mặt dùng để vẽ phác không còn nữa, nên phần này giữ nguyên vị trí.';
+
+  @override
+  String get solidSketchHint => 'Vẽ một hoặc nhiều đường bao kín.';
 
   @override
   String get closeTab => 'Đóng thẻ';

@@ -26,17 +26,36 @@ class FaceOutline {
 
 /// Where the round faces of [solid] turn away from a viewer who looks along
 /// [direction]: the lines to draw besides its edges. An edge between two
-/// parts of one round face is among them when it is such a line.
-List<FaceOutline> faceOutlines(Solid solid, CadVec3 direction) {
+/// parts of one round face is among them when it is such a line, and with
+/// [edges] so is any other edge.
+List<FaceOutline> faceOutlines(
+  Solid solid,
+  CadVec3 direction, {
+  bool edges = false,
+}) {
   final d = direction.normalized();
   final out = <FaceOutline>[];
   final seams = <SolidEdge>{};
   for (final f in solid.faces) {
     if (f.surface is! PlaneSurface) {
-      _FaceOutliner(f, d, solid.seams, seams, out).run();
+      _FaceOutliner(f, d, edges ? null : solid.seams, seams, out).run();
     }
   }
   return out;
+}
+
+/// The round faces of some solids, for a view of their mesh to have true
+/// outlines instead of the mesh's.
+class RoundSides {
+  const RoundSides(this.solids, {required this.tolerance});
+
+  final List<Solid> solids;
+
+  /// How far the mesh is from the solids at most.
+  final double tolerance;
+
+  Iterable<FaceOutline> outlines(CadVec3 direction) =>
+      solids.expand((s) => faceOutlines(s, direction, edges: true));
 }
 
 class _FaceOutliner {
@@ -46,9 +65,11 @@ class _FaceOutliner {
   final SolidFace face;
   final CadVec3 d;
 
-  /// Edges that aren't drawn as such, and those already found to be
-  /// outlines.
-  final Set<SolidEdge> smooth, seen;
+  /// Edges that count when the face turns away along them. Null for all.
+  final Set<SolidEdge>? smooth;
+
+  /// Those already found to be outlines.
+  final Set<SolidEdge> seen;
   final List<FaceOutline> out;
   final double size;
 
@@ -84,7 +105,7 @@ class _FaceOutliner {
       );
       if (roots == null) {
         along.add(e);
-        if (smooth.contains(e) && seen.add(e)) {
+        if ((smooth?.contains(e) ?? true) && seen.add(e)) {
           _add(e.curve, e.from, e.to);
         }
         continue;
@@ -161,14 +182,27 @@ class _FaceOutliner {
 
   /// Adds the parts of [c] that are in the face.
   void _trim(Curve3 c) {
+    // Two points, as another curve can cross the edge in the middle.
+    bool on(CadVec3 p) => (c.at(c.nearest(p)) - p).length < near;
     if (along.any(
-      (e) => (c.at(c.nearest(e.middle)) - e.middle).length < near,
+      (e) => on(e.middle) && on(e.curve.at(e.from + (e.to - e.from) / 3)),
     )) {
       return;
     }
     final stops = [
       for (final p in ends)
         if (c.nearest(p) case final t when (c.at(t) - p).length < near) t,
+      // An edge the face turns away along all the way has no such ends, yet
+      // the outline can cross it, as on a ring seen from the side.
+      if (c is EllipseCurve)
+        for (final e in along)
+          if (e.curve case final EllipseCurve o)
+            if (o.x.cross(o.y).cross(c.x.cross(c.y)) case final v
+                when v.length > 1e-9)
+              for (final w in [v.normalized(), v.normalized() * -1])
+                if (c.nearest(c.center + w * c.a) case final t
+                    when (o.at(o.nearest(c.at(t))) - c.at(t)).length < near)
+                  t,
     ]..sort();
     final period = c.period;
     if (period == null) {

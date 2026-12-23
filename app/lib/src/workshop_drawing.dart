@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
 import 'pdf_export.dart';
 
 /// What a workshop drawing shows and says besides the part.
@@ -28,11 +29,14 @@ class WorkshopOptions {
 
 /// A part to be drawn, in [units].
 class WorkshopPart {
-  const WorkshopPart(this.mesh, this.units, {this.flat});
+  const WorkshopPart(this.mesh, this.units, {this.flat, this.rounds});
 
   final TriMesh mesh;
   final CadUnits units;
   final FlatPattern? flat;
+
+  /// The solids [mesh] is of, if it is.
+  final RoundSides? rounds;
 }
 
 /// What was typed last, for the next drawing: most of it stays the same.
@@ -123,7 +127,7 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
   Widget build(BuildContext context) {
     final l = appL10n(context);
     Widget field(TextEditingController c, String label) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: CadDensity.of(context).dense ? 6 : 12),
       child: TextField(
         controller: c,
         decoration: InputDecoration(labelText: label, isDense: true),
@@ -139,7 +143,7 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
           value: value,
           onChanged: (v) => setState(() => set(v ?? false)),
         );
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(l.workshopDrawing),
       content: SizedBox(
         width: 400,
@@ -156,15 +160,13 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
               field(_finish, l.workshopFinish),
               field(_drawnBy, l.workshopDrawnBy),
               field(_date, l.workshopDate),
-              DropdownButtonFormField<String>(
-                initialValue: _paper,
-                isExpanded: true,
+              FilterDropdown<String>(
+                value: _paper,
                 decoration: InputDecoration(labelText: l.pdfPaper),
-                items: [
-                  for (final name in pdfPapers.keys)
-                    DropdownMenuItem(value: name, child: Text(name)),
+                choices: [
+                  for (final name in pdfPapers.keys) DropdownChoice(name, name),
                 ],
-                onChanged: (v) => _paper = v ?? _paper,
+                onChanged: (v) => setState(() => _paper = v),
               ),
               const SizedBox(height: 8),
               check(
@@ -240,6 +242,7 @@ void addWorkshopDrawing(
   final per = sheetUnitsPerMm(d);
   final sheet = WorkshopSheet(
     mesh: part.mesh,
+    rounds: part.rounds,
     flat: part.flat,
     unitsPerMm: unitsPerMm(part.units),
     sheetUnitsPerMm: per,

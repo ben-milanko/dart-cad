@@ -5,9 +5,12 @@ import 'package:cad_model/cad_model.dart';
 
 import 'frame.dart';
 import 'mesh.dart';
+import 'sheet_history.dart';
 import 'sheet_metal.dart';
+import 'solid.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
+import 'solid_outline.dart';
 
 /// Drawing units in a millimetre; drawings without units count as mm.
 double unitsPerMm(CadUnits units) => switch (units) {
@@ -46,6 +49,18 @@ class PartSource {
     kind: sheetMetalKind,
     units: units,
     data: part.toJson(),
+  );
+
+  /// A sheet metal part that remembers how it was made.
+  factory PartSource.sheetHistory(
+    SheetHistory history, {
+    String? id,
+    CadUnits units = CadUnits.millimeters,
+  }) => PartSource(
+    id: id ?? newId(),
+    kind: sheetMetalKind,
+    units: units,
+    data: history.toJson(),
   );
 
   /// Solids kept together as one part.
@@ -173,7 +188,11 @@ class PartSource {
   /// [SheetMetalException] or a [FormatException] for a broken one, and so
   /// on for [solids] and [mesh].
   SheetMetalPart? get sheetMetal =>
-      kind == sheetMetalKind ? SheetMetalPart.fromJson(data) : null;
+      sheetHistory?.build(tolerance: 0.05 * unitsPerMm(units)).part;
+
+  /// How the sheet metal part this describes is made, or null.
+  SheetHistory? get sheetHistory =>
+      kind == sheetMetalKind ? SheetHistory.fromJson(data) : null;
 
   List<SolidFeature>? get solids => kind == solidsKind
       ? [for (final s in data['solids'] as List) SolidFeature.fromJson(s)]
@@ -205,16 +224,35 @@ class PartSource {
     return null;
   }
 
+  /// The solids that [mesh] is of, for views of it to have exact outlines.
+  /// Null for sheet metal. They lie as on the part's own page, whatever the
+  /// [frame].
+  RoundSides? get rounds {
+    final all = solids?.map((s) => s.build()).toList();
+    if (all == null) return null;
+    final fine = 0.02 * unitsPerMm(units);
+    return RoundSides(
+      all,
+      tolerance: all.map((s) => _finenessOf(s, fine)).fold(0, math.max),
+    );
+  }
+
   /// A block of this part, as faces that draw only the part's real edges.
   /// Null when it isn't a part itself.
   CadBlock? block(
     String name, {
     CadEntityProps props = const CadEntityProps(),
+    CadVec3 basePoint = CadVec3.zero,
   }) {
     final m = mesh();
     return m == null
         ? null
-        : CadBlock(name, entities: meshFaces(m, props), source: encode());
+        : CadBlock(
+            name,
+            basePoint: basePoint,
+            entities: meshFaces(m, props),
+            source: encode(),
+          );
   }
 }
 
@@ -222,11 +260,11 @@ class PartSource {
 /// take forever.
 TriMesh meshFeature(SolidFeature s, {required double tolerance}) {
   final solid = s.build();
-  return meshSolid(
-    solid,
-    tolerance: math.max(tolerance, solid.bounds.diagonal / 5000),
-  );
+  return meshSolid(solid, tolerance: _finenessOf(solid, tolerance));
 }
+
+double _finenessOf(Solid s, double tolerance) =>
+    math.max(tolerance, s.bounds.diagonal / 5000);
 
 /// The triangles of [m] as faces, showing only its edges worth drawing.
 List<CadFace> meshFaces(TriMesh m, CadEntityProps props) {
@@ -305,7 +343,7 @@ changePart(
   for (final (old, s) in parts) {
     if (s.id != changed.id) continue;
     final props = old.entities.firstOrNull?.props ?? const CadEntityProps();
-    final own = changed.block(old.name, props: props);
+    final own = changed.block(old.name, props: props, basePoint: old.basePoint);
     if (own != null) {
       put(changed, PartRebuild(own));
     } else if (build(old, changed) case final made?) {

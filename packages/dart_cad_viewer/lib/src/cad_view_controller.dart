@@ -13,6 +13,7 @@ import 'cad_document.dart';
 import 'cad_find.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
+import 'cad_lens.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -105,7 +106,20 @@ class CadPointer {
     this.grip,
     this.polarAngle,
     this.tracks = const [],
+    this.screen,
+    this.mark,
+    this.height = 0,
   });
+
+  /// Where the pointer is on the screen, when the drawing is turned in
+  /// space; then [world] is only what is under it at some height.
+  final Offset? screen;
+
+  /// Where [snap] is on the screen, when the drawing is turned in space.
+  final Offset? mark;
+
+  /// How high [point] is.
+  final double height;
 
   /// The tracking lines [ortho] lies on: one, or two where they cross.
   final List<CadTrack> tracks;
@@ -540,9 +554,17 @@ class CadViewController extends ChangeNotifier {
       return false;
     }
     _inside = next;
-    return change!.added.length == 1 &&
-        identical(next.frozenLayers, v.frozenLayers);
+    if (!identical(next.frozenLayers, v.frozenLayers) ||
+        change!.added.any((e) => !identical(e, next) && !_seesModel(e))) {
+      return false;
+    }
+    if (change.added.length > 1) _rebuildSheet();
+    return true;
   }
+
+  /// Whether [e] is a dimension on a sheet that follows the model.
+  static bool _seesModel(CadEntity e) =>
+      e is CadDimension && e.links.any((l) => l?.viewport != null);
 
   /// Shows [target] with its point [at] under [screen], and selects what is
   /// there.
@@ -612,15 +634,19 @@ class CadViewController extends ChangeNotifier {
 
   /// Puts [l] on paper of [width] by [height] millimetres. What is on it
   /// stays where it is from the corner of the paper.
-  void setPaper(CadLayout l, double width, double height) => _changeLayout(
-    l,
-    copyLayout(
+  void setPaper(CadLayout l, double width, double height) {
+    // The whole sheet shows, as it can reach out of view now.
+    if (identical(l, layout) && _inside == null) _fitPending = true;
+    _changeLayout(
       l,
-      page: pageWithPaper(l.page, width, height),
-      unitsPerMm: l.unitsPerMm ?? sheetUnitsPerMm(drawing),
-    ),
-    strings.pageSetup,
-  );
+      copyLayout(
+        l,
+        page: pageWithPaper(l.page, width, height),
+        unitsPerMm: l.unitsPerMm ?? sheetUnitsPerMm(drawing),
+      ),
+      strings.pageSetup,
+    );
+  }
 
   void _changeLayout(CadLayout l, CadLayout to, String label) =>
       session.changeLayouts([
@@ -730,10 +756,12 @@ class CadViewController extends ChangeNotifier {
   /// own layer isn't locked. A block reference goes by the layer it is on,
   /// not by those of the objects in the block.
   bool isSelectable(CadEntity e) =>
-      _unlocked(e) && _pick.shows(e, isLayerVisible);
+      _isPickable(e) && _pick.shows(e, isLayerVisible);
 
-  bool _unlocked(CadEntity e) =>
-      !isLayerLocked(e.props.layer) && !_hidden.contains(e);
+  bool _isPickable(CadEntity e) =>
+      !isLayerLocked(e.props.layer) &&
+      !_hidden.contains(e) &&
+      (_command?.canPick(e) ?? true);
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
@@ -1153,6 +1181,133 @@ class CadViewController extends ChangeNotifier {
 
   // --- view transform ---
 
+  // --- turned in space ---
+
+  /// How the model is seen while it is turned in space; null for the plan.
+  CadLens? get lens => _lens;
+  CadLens? _lens;
+  set lens(CadLens? l) {
+    if (identical(l, _lens)) return;
+    _lens = l;
+    pointer.value = null;
+    notifyListeners();
+  }
+
+  /// How high the points clicked now are: as high as the first point of the
+  /// running command.
+  double get height => _height;
+  double _height = 0;
+
+  /// What was seen at a point last pointed at, which [entityAt] can't tell
+  /// from the point alone when things are above each other.
+  (Offset, CadEntity?)? _seen;
+
+  /// The point of what is seen at [screen], or of the plane where that is
+  /// nothing.
+  Offset _look3d(CadLens lens, Offset screen) {
+    final e = lens.entityAt(screen, pickRadius);
+    final hit = e == null
+        ? null
+        : lens.pick(screen, reach: pickRadius, lines: true)?.point;
+    final at = hit == null ? toWorld(screen) : Offset(hit.x, hit.y);
+    _seen = (at, e);
+    return at;
+  }
+
+  /// [_pointerAt] while a point is wanted: the snap, how high it is and
+  /// where on the screen.
+  ({
+    Offset world,
+    Offset? snap,
+    CadOsnapMode? mode,
+    Offset? mark,
+    double height,
+  })
+  _snapInSpace(CadLens lens, Offset screen) {
+    final first = _basePoint == null;
+    var height = first ? 0.0 : _height;
+    final once = _snapOnce;
+    final off = once != null && once.mode == null;
+    final only = once?.mode;
+    final reach = snapRadius;
+    final hit = lens.pick(screen, reach: reach, lines: true);
+    Offset? snap, mark;
+    CadOsnapMode? mode;
+    if (hit?.line case (final a, final b) when !off) {
+      // Which height a point of the line has, of all those above it.
+      double heightAt(Offset p) {
+        var best = hit!.point.z;
+        var near = double.infinity;
+        for (final e in [a, b]) {
+          if ((e.x - p.dx).abs() + (e.y - p.dy).abs() >
+              1e-6 * (1 + p.distance)) {
+            continue;
+          }
+          final d = (lens.project(e) - screen).distance;
+          if (d < near) (best, near) = (e.z, d);
+        }
+        return best;
+      }
+
+      if (hit!.item.ofPart) {
+        final modes = only != null
+            ? {only}
+            : osnapOn
+            ? osnapModes
+            : const <CadOsnapMode>{};
+        var near = reach;
+        for (final (m, p) in [
+          (CadOsnapMode.endpoint, a),
+          (CadOsnapMode.endpoint, b),
+          (CadOsnapMode.midpoint, (a + b) * 0.5),
+        ]) {
+          final at = lens.project(p);
+          final d = (at - screen).distance;
+          if (!modes.contains(m) || d > near) continue;
+          near = d;
+          (snap, mode, mark) = (Offset(p.x, p.y), m, at);
+          if (first) height = p.z;
+        }
+      } else {
+        final (s, m) = _snapAt(Offset(hit.point.x, hit.point.y));
+        if (s != null) {
+          final z = heightAt(s);
+          final at = lens.project(CadVec3(s.dx, s.dy, z));
+          // Lines that run away from the eye look short.
+          if ((at - screen).distance <= reach * 1.5) {
+            (snap, mode, mark) = (s, m, at);
+            if (first) height = z;
+          }
+        }
+      }
+    } else if (hit?.normal case final n? when first && n.z.abs() > 0.999) {
+      // On top of something level.
+      height = hit!.point.z;
+    }
+    final world = lens.onPlane(screen, height) ?? toWorld(screen);
+    // What nothing is drawn at, such as the middle of a circle. Among parts
+    // that could be anything above or below.
+    if (snap == null && !off && hit?.item.ofPart != true && !lens.hasParts) {
+      final (s, m) = _snapAt(world);
+      if (s != null) {
+        (snap, mode) = (s, m);
+        mark = lens.project(CadVec3(s.dx, s.dy, height));
+      }
+    }
+    return (world: world, snap: snap, mode: mode, mark: mark, height: height);
+  }
+
+  /// The direction [angle] of the drawing at [at], on the screen.
+  Offset directionOnScreen(Offset at, double angle) {
+    if (_lens == null) {
+      final a = angle + rotation;
+      return Offset(math.cos(a), -math.sin(a));
+    }
+    final by = Offset(math.cos(angle), math.sin(angle)) * (20 / scale);
+    final d = toScreen(at + by) - toScreen(at);
+    return d.distance == 0 ? const Offset(1, 0) : d / d.distance;
+  }
+
   Offset _center = Offset.zero;
   double _scale = 1;
   Size _viewport = Size.zero;
@@ -1162,7 +1317,7 @@ class CadViewController extends ChangeNotifier {
   Offset get center => _inside == null ? _center : _fromSheet(_center);
 
   /// Screen pixels per drawing unit.
-  double get scale => _scale * (_inside?.scale ?? 1);
+  double get scale => _lens?.scale ?? _scale * (_inside?.scale ?? 1);
 
   /// How far the drawing is turned on the screen, counter-clockwise: only
   /// in a viewport whose view is twisted.
@@ -1220,6 +1375,7 @@ class CadViewController extends ChangeNotifier {
   /// outliers). In a viewport the model is fitted to it, unless its view is
   /// locked.
   void zoomExtents() {
+    if (_lens case final lens?) return lens.zoomExtents();
     _keepView();
     final v = _inside;
     if (v == null || v.locked) {
@@ -1315,6 +1471,7 @@ class CadViewController extends ChangeNotifier {
   /// Zooms so the screen rectangle [rect] fills the view.
   void zoomToRect(Rect rect) {
     if (rect.width < 4 || rect.height < 4 || _viewport.isEmpty) return;
+    if (_lens case final lens?) return lens.zoomToRect(rect);
     _keepView();
     final a = _toSheet(rect.topLeft), b = _toSheet(rect.bottomRight);
     final box = CadBounds()
@@ -1359,15 +1516,27 @@ class CadViewController extends ChangeNotifier {
     return Offset(x, y);
   }
 
-  Offset toScreen(Offset wcs) {
+  /// Where [wcs] is on the screen, at [height] or that of the points
+  /// clicked now.
+  Offset toScreen(Offset wcs, {double? height}) {
+    if (_lens case final lens?) {
+      return lens.project(CadVec3(wcs.dx, wcs.dy, height ?? _height));
+    }
     final v = _inside;
     if (v == null) return _sheetToScreen(wcs);
     final (x, y) = modelToSheet(v, wcs.dx, wcs.dy);
     return _sheetToScreen(Offset(x, y));
   }
 
-  Offset toWorld(Offset screen) =>
-      _inside == null ? _toSheet(screen) : _fromSheet(_toSheet(screen));
+  Offset toWorld(Offset screen) {
+    if (_lens case final lens?) {
+      final p = lens.onPlane(screen, _height) ?? _flat(lens.facing(screen));
+      return p;
+    }
+    return _inside == null ? _toSheet(screen) : _fromSheet(_toSheet(screen));
+  }
+
+  static Offset _flat(CadVec3 p) => Offset(p.x, p.y);
 
   /// The viewport whose view a gesture at [at] changes, rather than that of
   /// the whole sheet. With no [at] it is the one being worked in.
@@ -1381,6 +1550,7 @@ class CadViewController extends ChangeNotifier {
   /// Pans by a screen-space delta. [at] is where the drag began: inside the
   /// viewport being worked in it moves what that shows.
   void panBy(Offset delta, {Offset? at}) {
+    if (_lens case final lens?) return lens.panBy(delta);
     final dx = delta.dx / _scale, dy = -delta.dy / _scale;
     if (_viewAt(at) case final v?) {
       _look(panViewport(v, dx, dy));
@@ -1401,6 +1571,7 @@ class CadViewController extends ChangeNotifier {
 
   /// Zooms by [factor] keeping the point under [focus] fixed.
   void zoomAt(Offset focus, double factor) {
+    if (_lens case final lens?) return lens.zoomAt(focus, factor);
     final before = _toSheet(focus);
     if (_viewAt(focus) case final v?) {
       final to = (v.scale * factor).clamp(1e-12, 1e12);
@@ -1710,6 +1881,13 @@ class CadViewController extends ChangeNotifier {
       note(strings.noteNoSnap(osnapLabel(m, strings)));
       return null;
     }
+    if (_lens case final lens?) {
+      if (p.snap == null && lens.onPlane(screen, p.height) == null) {
+        note(strings.noteSeenFromEdge);
+        return null;
+      }
+      _height = p.height;
+    }
     return p.point;
   }
 
@@ -1737,9 +1915,13 @@ class CadViewController extends ChangeNotifier {
   }
 
   CadPointer _pointerAt(Offset screen) {
-    final world = toWorld(screen);
+    final lens = _lens;
     if (_wantsPoint) {
-      final (snap, mode) = _snapAt(world);
+      final seen = lens == null ? null : _snapInSpace(lens, screen);
+      final world = seen?.world ?? toWorld(screen);
+      final (snap, mode) = seen == null
+          ? _snapAt(world)
+          : (seen.snap, seen.mode);
       Offset? ortho;
       double? polar;
       var direction = Offset.zero;
@@ -1789,15 +1971,22 @@ class CadViewController extends ChangeNotifier {
         ortho: ortho,
         polarAngle: polar,
         tracks: tracks,
+        screen: seen == null ? null : screen,
+        mark: seen?.mark,
+        height: seen?.height ?? 0,
       );
     }
-    if (!editable || _tool != CadTool.select) return CadPointer(world);
-    if (placingSelection) return CadPointer(world);
+    final spot = lens == null ? null : screen;
+    if (!editable || _tool != CadTool.select || placingSelection) {
+      return CadPointer(toWorld(screen), screen: spot);
+    }
+    final world = lens == null ? toWorld(screen) : _look3d(lens, screen);
     final grip = _command == null ? gripAt(screen) : null;
     return CadPointer(
       world,
       grip: grip,
       hover: grip == null ? entityAt(world) : null,
+      screen: spot,
     );
   }
 
@@ -2022,8 +2211,11 @@ class CadViewController extends ChangeNotifier {
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );
-    // Other viewports show the model too.
-    if (_inside != null && _openable.length > 1) _rebuildSheet();
+    // Other viewports show the model too, and dimensions measure it.
+    if (_inside != null &&
+        (_openable.length > 1 || _sheetEntities.any(_seesModel))) {
+      _rebuildSheet();
+    }
     _listChanged();
     return true;
   }
@@ -2143,12 +2335,25 @@ class CadViewController extends ChangeNotifier {
   double pickRadius = 5;
 
   /// The top-level entity at [world] that can be selected, if any.
-  CadEntity? entityAt(Offset world) => _entityAt(world, _unlocked);
+  CadEntity? entityAt(Offset world) => _entityAt(world, _isPickable);
+
+  /// [entityAt] for a point of the view, also while it is turned in space.
+  CadEntity? entityOnScreen(Offset screen) =>
+      entityAt(_lens == null ? toWorld(screen) : _look3d(_lens!, screen));
 
   /// [entityAt], counting locked layers too (for measuring).
   CadEntity? visibleEntityAt(Offset world) => _entityAt(world, null);
 
-  CadEntity? _entityAt(Offset world, bool Function(CadEntity e)? where) =>
+  CadEntity? _entityAt(Offset world, bool Function(CadEntity e)? where) {
+    if (_lens != null) {
+      if (_seen case (final at, final e) when at == world) {
+        return e == null || where != null && !where(e) ? null : e;
+      }
+    }
+    return _entityInPlan(world, where);
+  }
+
+  CadEntity? _entityInPlan(Offset world, bool Function(CadEntity e)? where) =>
       scale <= 0 || _inside != null && !_isShownInside(world)
       ? null
       : _pick.pick(
@@ -2175,7 +2380,7 @@ class CadViewController extends ChangeNotifier {
         b.dy,
         crossing: crossing,
         include: isLayerVisible,
-        where: _unlocked,
+        where: _isPickable,
       );
 
   List<CadEntity> _selection = [];
@@ -2194,7 +2399,7 @@ class CadViewController extends ChangeNotifier {
     final seen = Set<CadEntity>.identity()..addAll(next);
     for (final e in es) {
       // What draws nothing can't be hidden (a layout's own viewport).
-      final ok = _pick.boundsOf(e) == null ? _unlocked(e) : isSelectable(e);
+      final ok = _pick.boundsOf(e) == null ? _isPickable(e) : isSelectable(e);
       if (ok && seen.add(e)) next.add(e);
     }
     _selection = next;
@@ -2233,6 +2438,13 @@ class CadViewController extends ChangeNotifier {
     select(entities.where((e) => isSelectable(e) && keys.contains(key(e))));
   }
 
+  /// Selects what a menu is opened on, [hit], unless it is part of the
+  /// selection already. On nothing, the selection stays.
+  void selectForMenu(CadEntity? hit) {
+    if (hit == null || !isSelectable(hit)) return;
+    if (!_selection.any((e) => identical(e, hit))) select([hit]);
+  }
+
   void deselect(Iterable<CadEntity> es) {
     final drop = Set<CadEntity>.identity()..addAll(es);
     _selection = [
@@ -2259,9 +2471,13 @@ class CadViewController extends ChangeNotifier {
   bool _removing = false;
   final _pickPath = <Offset>[];
 
+  /// [_pickPath] in space, for when the drawing is turned.
+  final _pickSpace = <CadVec3>[];
+
   void _endPicking() {
     _picking = _Pick.auto;
     _pickPath.clear();
+    _pickSpace.clear();
   }
 
   /// Whether the next click is a point of a selection window, fence or
@@ -2281,11 +2497,54 @@ class CadViewController extends ChangeNotifier {
   /// or only what is wholly inside.
   bool selectsCrossing(Offset a, Offset b) => _crossingFrom(_turned(a), b);
 
-  bool _crossingFrom(Offset a, Offset b) => switch (_picking) {
-    _Pick.window || _Pick.windowPolygon => false,
-    _Pick.crossing || _Pick.crossingPolygon || _Pick.fence => true,
-    _Pick.auto || _Pick.box => _turned(b).dx < a.dx,
-  };
+  bool _crossingFrom(Offset a, Offset b, {bool turned = true}) =>
+      switch (_picking) {
+        _Pick.window || _Pick.windowPolygon => false,
+        _Pick.crossing || _Pick.crossingPolygon || _Pick.fence => true,
+        _Pick.auto || _Pick.box => (turned ? _turned(b) : b).dx < a.dx,
+      };
+
+  /// The upright window on the screen between [from] and [to], or what is
+  /// being placed with its next point at [to]: its corners there, and what
+  /// it selects.
+  ({List<Offset> corners, List<CadEntity> hits, bool crossing, bool closed})
+  selectionTo(Offset to, {Offset? from}) {
+    final path = [
+      if (from != null)
+        from
+      else if (_lens case final lens?)
+        for (final p in _pickSpace) lens.project(p)
+      else
+        for (final p in _pickPath) toScreen(p),
+    ];
+    final box = from != null || placingWindow;
+    final a = path.lastOrNull ?? to;
+    final corners = box
+        ? [a, Offset(to.dx, a.dy), to, Offset(a.dx, to.dy)]
+        : [...path, to];
+    final crossing = _crossingFrom(a, to, turned: false);
+    final List<CadEntity> hits;
+    if (_lens case final lens?) {
+      hits = [
+        for (final e in lens.within(
+          corners,
+          crossing: crossing,
+          open: !box && !placingPolygon,
+        ))
+          if (_isPickable(e)) e,
+      ];
+    } else if (from != null) {
+      hits = inWindow(toWorld(from), toWorld(to));
+    } else {
+      hits = selectionPreview(toWorld(to));
+    }
+    return (
+      corners: corners,
+      hits: hits,
+      crossing: crossing,
+      closed: box || placingPolygon,
+    );
+  }
 
   /// What the window, fence or polygon being placed selects with [next] as
   /// its next point.
@@ -2311,7 +2570,7 @@ class CadViewController extends ChangeNotifier {
       ],
       crossing: crossing,
       include: isLayerVisible,
-      where: _unlocked,
+      where: _isPickable,
     );
   }
 
@@ -2326,12 +2585,12 @@ class CadViewController extends ChangeNotifier {
   List<CadEntity> _onPath(List<Offset> path) {
     final pts = [for (final p in path) (p.dx, p.dy)];
     return _picking == _Pick.fence
-        ? _pick.selectFence(pts, include: isLayerVisible, where: _unlocked)
+        ? _pick.selectFence(pts, include: isLayerVisible, where: _isPickable)
         : _pick.selectPolygon(
             pts,
             crossing: _picking == _Pick.crossingPolygon,
             include: isLayerVisible,
-            where: _unlocked,
+            where: _isPickable,
           );
   }
 
@@ -2345,8 +2604,13 @@ class CadViewController extends ChangeNotifier {
   /// first corner of a window, which the next click completes, unless
   /// [window] is false: then it clears the selection when not in a command.
   void selectAt(Offset screen, {bool remove = false, bool window = true}) {
+    if (_lens case final lens?
+        when window || _command != null || placingSelection) {
+      _selectInSpace(lens, screen, remove);
+      return;
+    }
     if (!window && _command == null && !placingSelection) {
-      final e = entityAt(toWorld(screen));
+      final e = entityOnScreen(screen);
       if (e != null) {
         _pickUp([e], remove);
       } else if (!remove) {
@@ -2355,6 +2619,24 @@ class CadViewController extends ChangeNotifier {
       return;
     }
     _selectAtWorld(toWorld(screen), remove);
+  }
+
+  void _selectInSpace(CadLens lens, Offset screen, bool remove) {
+    if (placingWindow) {
+      _pickUp(selectionTo(screen).hits, remove);
+      return;
+    }
+    if (_picking == _Pick.auto) {
+      final e = entityAt(_look3d(lens, screen));
+      if (e != null) {
+        _pickUp([e], remove);
+        return;
+      }
+    }
+    final p = lens.facing(screen);
+    _pickPath.add(_flat(p));
+    _pickSpace.add(p);
+    notifyListeners();
   }
 
   void _selectAtWorld(Offset p, bool remove) {
@@ -2370,13 +2652,14 @@ class CadViewController extends ChangeNotifier {
       }
     }
     _pickPath.add(p);
+    _pickSpace.add(CadVec3(p.dx, p.dy));
     notifyListeners();
   }
 
   /// Window (dragged left to right: wholly inside) or crossing (right to
   /// left: touching) selection between two screen points.
   void selectBox(Offset from, Offset to, {bool remove = false}) =>
-      _pickUp(inWindow(toWorld(from), toWorld(to)), remove);
+      _pickUp(selectionTo(to, from: from).hits, remove);
 
   /// Takes back what the first click of a double-click on nothing, or on a
   /// grip, began. False when a command is running.
@@ -2427,6 +2710,7 @@ class CadViewController extends ChangeNotifier {
     if (_picking.isPath) {
       if (_pickPath.isEmpty || !_isOption('Undo', typed)) return false;
       _pickPath.removeLast();
+      _pickSpace.removeLast();
       return true;
     }
     final word = _selectWords.where((w) => _isOption(w, typed)).firstOrNull;
@@ -2461,6 +2745,18 @@ class CadViewController extends ChangeNotifier {
   /// is dropped.
   void _enterPicking() {
     if (_picking.isPath && _pickPath.length > 1) {
+      if (_lens case final lens?) {
+        final shape = [for (final p in _pickSpace) lens.project(p)];
+        _pickUp([
+          for (final e in lens.within(
+            shape,
+            crossing: _picking != _Pick.windowPolygon,
+            open: _picking == _Pick.fence,
+          ))
+            if (_isPickable(e)) e,
+        ], false);
+        return;
+      }
       _pickUp(_onPath(_pickPath), false);
     } else {
       _endPicking();
@@ -2567,18 +2863,7 @@ class CadViewController extends ChangeNotifier {
   /// size of the model when both are seen in a viewport and aren't on
   /// objects of the sheet.
   CadDimStyle dimensionStyleFor(CadDimStyle style, CadVec3 a, CadVec3 b) {
-    if (!_onSheet) return style;
-    bool inside(CadViewport v, CadVec3 p) {
-      final r = CadDimensionLink.tolerance(p);
-      return [
-        for (final x in [p.x - r, p.x + r])
-          for (final y in [p.y - r, p.y + r]) viewportHolds(v, x, y),
-      ].every((held) => held);
-    }
-
-    final v = _openable
-        .where((v) => v.scale > 0 && inside(v, a) && inside(v, b))
-        .lastOrNull;
+    final v = _viewportBehind([a, b]);
     if (v == null) return style;
     final onSheet = attachDimension(
       CadDimension(
@@ -2593,6 +2878,41 @@ class CadViewController extends ChangeNotifier {
     return style.withValues({
       CadDimVar.lengthFactor: style.number(CadDimVar.lengthFactor) / v.scale,
     });
+  }
+
+  /// The viewport of the sheet that shows all of [points], topmost first.
+  CadViewport? _viewportBehind(Iterable<CadVec3> points) {
+    if (!_onSheet) return null;
+    bool inside(CadViewport v, CadVec3 p) {
+      final r = CadDimensionLink.tolerance(p);
+      return [
+        for (final x in [p.x - r, p.x + r])
+          for (final y in [p.y - r, p.y + r]) viewportHolds(v, x, y),
+      ].every((held) => held);
+    }
+
+    return _openable.where((v) => points.every((p) => inside(v, p))).lastOrNull;
+  }
+
+  /// [e], a new dimension of this space, attached to what it measures, on a
+  /// sheet also to the objects that a viewport shows there.
+  CadDimension attached(CadDimension e) {
+    final d = attachDimension(e, objectsAt(e.points));
+    final measured = linkablePoints(d);
+    if (e.kind == CadDimensionKind.ordinate ||
+        d.links.isNotEmpty && measured.every((i) => d.links[i] != null)) {
+      return d;
+    }
+    final v = _viewportBehind([for (final i in measured) d.points[i]]);
+    if (v == null) return d;
+    final frozen = {for (final l in v.frozenLayers) l.toUpperCase()};
+    return attachThroughViewport(d, v, [
+      for (final o in drawing.modelSpace)
+        if (isLayerVisible(o.props.layer) &&
+            !frozen.contains(o.props.layer.toUpperCase()) &&
+            !_hidden.contains(o))
+          o,
+    ]);
   }
 
   String? _dimStyle;
@@ -2778,6 +3098,9 @@ class CadViewController extends ChangeNotifier {
     Iterable<CadEntity> behind = const [],
   }) {
     if (es.isEmpty) return;
+    if (_height != 0 && (_command?.atHeight ?? false)) {
+      es = transformEntities(es, CadMatrix.translation(0, 0, _height));
+    }
     for (final e in es) {
       _ensureLayer(e.props.layer);
     }
@@ -2944,7 +3267,7 @@ class CadViewController extends ChangeNotifier {
 
   (CadEntity, CadGrip)? gripAt(Offset screen) {
     for (final eg in grips.reversed) {
-      final p = toScreen(Offset(eg.$2.x, eg.$2.y));
+      final p = gripOnScreen(eg);
       if ((p.dx - screen.dx).abs() <= gripRadius + 2 &&
           (p.dy - screen.dy).abs() <= gripRadius + 2) {
         return eg;
@@ -2952,6 +3275,13 @@ class CadViewController extends ChangeNotifier {
     }
     return null;
   }
+
+  double _gripHeight((CadEntity, CadGrip) eg) =>
+      _lens?.heightOf(eg.$1, eg.$2.x, eg.$2.y) ?? 0;
+
+  /// Where the grip [eg] is on the screen.
+  Offset gripOnScreen((CadEntity, CadGrip) eg) =>
+      toScreen(Offset(eg.$2.x, eg.$2.y), height: _gripHeight(eg));
 
   (CadEntity, CadGrip)? _gripDrag;
 
@@ -2971,6 +3301,7 @@ class CadViewController extends ChangeNotifier {
       return false;
     }
     _gripDrag = g;
+    _height = _gripHeight(g);
     notifyListeners();
     return true;
   }
@@ -2985,8 +3316,13 @@ class CadViewController extends ChangeNotifier {
   void endGripDrag(Offset screen) {
     final d = _gripDrag;
     if (d == null) return;
+    final p = _lens == null ? null : gripPoint(screen);
     _gripDrag = null;
-    final p = gripPoint(screen);
+    _height = 0;
+    _finishGrip(d, p ?? gripPoint(screen));
+  }
+
+  void _finishGrip((CadEntity, CadGrip) d, Offset p) {
     if (p.dx == d.$2.x && p.dy == d.$2.y) {
       notifyListeners();
       return;
@@ -3024,6 +3360,7 @@ class CadViewController extends ChangeNotifier {
     _endPicking();
     _removing = false;
     _pointGiven();
+    _height = 0;
     if (_command == null) return;
     if (!_command!.done) _log(strings.historyCancel);
     _command = null;
@@ -3168,6 +3505,7 @@ class CadViewController extends ChangeNotifier {
   void _settle() {
     _pointGiven();
     if (_command?.done ?? false) _command = null;
+    if (_command == null) _height = 0;
     if (!(_command?.selecting ?? false)) {
       _endPicking();
       _removing = false;
@@ -3276,7 +3614,9 @@ class CadViewController extends ChangeNotifier {
     }
     if (cmd != null && !cmd.selecting) {
       final p = cmd.picksObjects || cmd.picksInside
-          ? toWorld(screen)
+          ? _lens != null && cmd.picksObjects
+                ? _look3d(_lens!, screen)
+                : toWorld(screen)
           : _clicked(screen);
       if (p == null) return;
       cmd.point(p);
@@ -3287,6 +3627,7 @@ class CadViewController extends ChangeNotifier {
       if (gripAt(screen) case (final e, final g)?) {
         // Not startCommand: Enter doesn't repeat it.
         _command = GripCommand(this, e, g);
+        _height = _gripHeight((e, g));
         notifyListeners();
         return;
       }

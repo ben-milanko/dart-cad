@@ -72,6 +72,16 @@ class CadPartController extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<List<CadVec3>> _highlight = const [];
+
+  /// Lines drawn over the part to point something out, which can't be
+  /// picked.
+  List<List<CadVec3>> get highlight => _highlight;
+  set highlight(List<List<CadVec3>> lines) {
+    _highlight = lines;
+    notifyListeners();
+  }
+
   SheetEdge? _selected;
   SheetEdge? get selected => _selected;
   set selected(SheetEdge? e) {
@@ -206,6 +216,7 @@ class CadPartView extends StatefulWidget {
     this.focusNode,
     this.autofocus = true,
     this.onTap,
+    this.onContextMenu,
   });
 
   final CadPartController controller;
@@ -219,6 +230,10 @@ class CadPartView extends StatefulWidget {
   /// Called with where a click was, after it has picked an edge or cleared
   /// the selection. Not called for one that picked a line.
   final ValueChanged<Offset>? onTap;
+
+  /// Called with where a right-click was, in the view and on screen, after
+  /// it has selected an edge it was on.
+  final void Function(Offset local, Offset global)? onContextMenu;
 
   @override
   State<CadPartView> createState() => _CadPartViewState();
@@ -435,6 +450,14 @@ class _CadPartViewState extends State<CadPartView> {
                     _c.selected = _c.edgeAt(d.localPosition, reach: reach);
                     widget.onTap?.call(d.localPosition);
                   },
+                  onSecondaryTapUp: (d) {
+                    final edge = _c.edgeAt(d.localPosition);
+                    if (edge != null) _c.selected = edge;
+                    widget.onContextMenu?.call(
+                      d.localPosition,
+                      d.globalPosition,
+                    );
+                  },
                   onDoubleTap: _c.fit,
                   child: RawGestureDetector(
                     gestures: {
@@ -467,6 +490,7 @@ class _CadPartViewState extends State<CadPartView> {
                                 when i < _c.lines.length)
                               _points(_c.lines[i]),
                           ],
+                          highlight: [for (final l in _c.highlight) _points(l)],
                           selected: [
                             ?_line(_c.selected),
                             for (final i in _c.picked) _points(_c.lines[i]),
@@ -498,12 +522,13 @@ class _PartPainter extends CustomPainter {
     required this.background,
     required this.accent,
     required this.hover,
+    required this.highlight,
     required this.selected,
   });
 
   final ui.Image? image;
   final Color background, accent;
-  final List<List<Offset>> hover, selected;
+  final List<List<Offset>> hover, highlight, selected;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -531,6 +556,7 @@ class _PartPainter extends CustomPainter {
       }
     }
 
+    draw(highlight, 2, 1);
     draw(hover, 4, 0.5);
     draw(selected, 5, 1);
   }
@@ -541,6 +567,7 @@ class _PartPainter extends CustomPainter {
       old.background != background ||
       old.accent != accent ||
       !_same(old.hover, hover) ||
+      !_same(old.highlight, highlight) ||
       !_same(old.selected, selected);
 
   static bool _same(List<List<Offset>> a, List<List<Offset>> b) =>

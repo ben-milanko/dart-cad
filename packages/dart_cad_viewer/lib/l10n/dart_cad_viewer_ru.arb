@@ -561,5 +561,19 @@
   "promptLoftTip": "Точка, в которой заканчивается тело",
   "promptLoftHeight": "Высота контура {number} над предыдущим <{distance}>",
   "noteNeedsOutline": "Нужен замкнутый контур: круг, замкнутая полилиния либо соединяющиеся отрезки и дуги.",
-  "noteSolidFailed": "Не удаётся создать тело: {reason}"
+  "noteSolidFailed": "Не удаётся создать тело: {reason}",
+  "commandUnion": "Объединение",
+  "commandSubtract": "Вычитание",
+  "commandIntersect": "Пересечение",
+  "helpUnion": "Соединить тела в одно",
+  "helpSubtract": "Вычесть тела из других",
+  "helpIntersect": "Оставить только общую часть тел",
+  "promptSolidsToCombine": "Выберите тела для объединения или пересечения (Enter для завершения)",
+  "promptSolidsToCutFrom": "Выберите тела, из которых вычитать (Enter для завершения)",
+  "promptSolidsToCutAway": "Выберите вычитаемые тела (Enter для завершения)",
+  "noteNeedsSolids": "Выбрано слишком мало тел.",
+  "noteNotSolids": "Пропущено: {count}. Детали из листового металла, отражённые или растянутые детали и другие объекты нельзя комбинировать.",
+  "noteSeenFromEdge": "Немного поверните вид: плоскость чертежа видна с ребра",
+  "showAllLayers": "Показать все слои",
+  "hideAllLayers": "Скрыть все слои"
 }

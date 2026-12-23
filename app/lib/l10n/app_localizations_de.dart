@@ -669,6 +669,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wählen Sie zuerst einen Block mit Attributen aus.';
 
   @override
+  String get editNeedsText => 'Wählen Sie zuerst einen Text aus.';
+
+  @override
   String get cut => 'Ausschneiden';
 
   @override
@@ -691,13 +694,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetKFactor => 'K-Faktor';
 
   @override
-  String get sheetFlanges => 'Laschen';
-
-  @override
-  String get sheetPickEdge =>
-      'Klicken Sie auf eine Kante des Teils, um eine Lasche hinzuzufügen.';
-
-  @override
   String get sheetAddFlange => 'Lasche hinzufügen';
 
   @override
@@ -708,9 +704,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
     return 'Lasche $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Lasche löschen';
 
   @override
   String get sheetDirection => 'Richtung';
@@ -907,9 +900,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetMeasureTangent => 'Biegungsende';
 
   @override
-  String get sheetHoles => 'Löcher';
-
-  @override
   String sheetHole(int number) {
     return 'Loch $number';
   }
@@ -919,9 +909,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Rechteckiges Loch';
-
-  @override
-  String get sheetDeleteHole => 'Loch löschen';
 
   @override
   String get sheetWidth => 'Breite';
@@ -1139,9 +1126,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Vergrößert das Teil';
-
-  @override
-  String get sheetForms => 'Prägungen und Lüftungsschlitze';
 
   @override
   String get sheetRoundStamp => 'Runde Prägung';
@@ -1741,6 +1725,72 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Wählen Sie zuerst ein Ansichtsfenster aus.';
+
+  @override
+  String get editPart => 'Teil bearbeiten';
+
+  @override
+  String get turnOffLayer => 'Ausschalten';
+
+  @override
+  String get sheetNewPart => 'Neues Teil';
+
+  @override
+  String get sheetHistory => 'Verlauf';
+
+  @override
+  String get sheetExport => 'Exportieren';
+
+  @override
+  String get sheetClickEdge => 'Klicken Sie auf eine Kante des Teils.';
+
+  @override
+  String get sheetRename => 'Umbenennen';
+
+  @override
+  String get sheetRollBack => 'Bis hierher zurückgehen';
+
+  @override
+  String get sheetShowWhole => 'Ganzes Teil anzeigen';
+
+  @override
+  String get sheetLeaveOut => 'Unterdrücken';
+
+  @override
+  String get sheetPutBack => 'Unterdrückung aufheben';
+
+  @override
+  String get sheetFeatureMenu => 'Optionen';
+
+  @override
+  String get sheetOtherStep => 'Kann hier nicht geändert werden';
+
+  @override
+  String get sheetToolbar => 'Blech-Werkzeugleiste';
+
+  @override
+  String get snapNextPoint => 'Fang für nächsten Punkt';
+
+  @override
+  String get copyHistory => 'Verlauf kopieren';
+
+  @override
+  String get solidFaceAdd => 'Auf Fläche hinzufügen';
+
+  @override
+  String get solidFaceCut => 'Aus Fläche ausschneiden';
+
+  @override
+  String get solidPickFace =>
+      'Klicken Sie auf eine ebene Fläche, um darauf zu skizzieren.';
+
+  @override
+  String get solidFaceGone =>
+      'Die Fläche, auf der dies skizziert wurde, gibt es nicht mehr. Es bleibt daher, wo es war.';
+
+  @override
+  String get solidSketchHint =>
+      'Zeichnen Sie einen oder mehrere geschlossene Umrisse.';
 
   @override
   String get closeTab => 'Tab schließen';

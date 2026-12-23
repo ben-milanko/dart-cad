@@ -665,6 +665,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -687,12 +690,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetKFactor => 'K-factor';
 
   @override
-  String get sheetFlanges => 'Flanges';
-
-  @override
-  String get sheetPickEdge => 'Click an edge of the part to add a flange.';
-
-  @override
   String get sheetAddFlange => 'Add flange';
 
   @override
@@ -703,9 +700,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'Flange $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Delete flange';
 
   @override
   String get sheetDirection => 'Direction';
@@ -900,9 +894,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetMeasureTangent => 'End of bend';
 
   @override
-  String get sheetHoles => 'Holes';
-
-  @override
   String sheetHole(int number) {
     return 'Hole $number';
   }
@@ -912,9 +903,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Rectangular hole';
-
-  @override
-  String get sheetDeleteHole => 'Delete hole';
 
   @override
   String get sheetWidth => 'Width';
@@ -1132,9 +1120,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Adds size';
-
-  @override
-  String get sheetForms => 'Stamps and louvres';
 
   @override
   String get sheetRoundStamp => 'Round stamp';
@@ -1730,6 +1715,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Select a viewport first.';
+
+  @override
+  String get editPart => 'Edit part';
+
+  @override
+  String get turnOffLayer => 'Turn off';
+
+  @override
+  String get sheetNewPart => 'New part';
+
+  @override
+  String get sheetHistory => 'History';
+
+  @override
+  String get sheetExport => 'Export';
+
+  @override
+  String get sheetClickEdge => 'Click an edge of the part.';
+
+  @override
+  String get sheetRename => 'Rename';
+
+  @override
+  String get sheetRollBack => 'Roll back to here';
+
+  @override
+  String get sheetShowWhole => 'Show the whole part';
+
+  @override
+  String get sheetLeaveOut => 'Suppress';
+
+  @override
+  String get sheetPutBack => 'Unsuppress';
+
+  @override
+  String get sheetFeatureMenu => 'Options';
+
+  @override
+  String get sheetOtherStep => 'Can\'t be changed here';
+
+  @override
+  String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 
   @override
   String get closeTab => 'Close tab';
@@ -2461,6 +2510,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -2483,12 +2535,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetKFactor => 'K-factor';
 
   @override
-  String get sheetFlanges => 'Flanges';
-
-  @override
-  String get sheetPickEdge => 'Click an edge of the part to add a flange.';
-
-  @override
   String get sheetAddFlange => 'Add flange';
 
   @override
@@ -2499,9 +2545,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
     return 'Flange $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Delete flange';
 
   @override
   String get sheetDirection => 'Direction';
@@ -2696,9 +2739,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetMeasureTangent => 'End of bend';
 
   @override
-  String get sheetHoles => 'Holes';
-
-  @override
   String sheetHole(int number) {
     return 'Hole $number';
   }
@@ -2708,9 +2748,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetRectangularHole => 'Rectangular hole';
-
-  @override
-  String get sheetDeleteHole => 'Delete hole';
 
   @override
   String get sheetWidth => 'Width';
@@ -2928,9 +2965,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetJogAdds => 'Adds size';
-
-  @override
-  String get sheetForms => 'Stamps and louvres';
 
   @override
   String get sheetRoundStamp => 'Round stamp';
@@ -3526,6 +3560,70 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get styleNeedsViewport => 'Select a viewport first.';
+
+  @override
+  String get editPart => 'Edit part';
+
+  @override
+  String get turnOffLayer => 'Turn off';
+
+  @override
+  String get sheetNewPart => 'New part';
+
+  @override
+  String get sheetHistory => 'History';
+
+  @override
+  String get sheetExport => 'Export';
+
+  @override
+  String get sheetClickEdge => 'Click an edge of the part.';
+
+  @override
+  String get sheetRename => 'Rename';
+
+  @override
+  String get sheetRollBack => 'Roll back to here';
+
+  @override
+  String get sheetShowWhole => 'Show the whole part';
+
+  @override
+  String get sheetLeaveOut => 'Suppress';
+
+  @override
+  String get sheetPutBack => 'Unsuppress';
+
+  @override
+  String get sheetFeatureMenu => 'Options';
+
+  @override
+  String get sheetOtherStep => 'Can\'t be changed here';
+
+  @override
+  String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 
   @override
   String get closeTab => 'Close tab';
@@ -4257,6 +4355,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -4279,12 +4380,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetKFactor => 'K-factor';
 
   @override
-  String get sheetFlanges => 'Flanges';
-
-  @override
-  String get sheetPickEdge => 'Click an edge of the part to add a flange.';
-
-  @override
   String get sheetAddFlange => 'Add flange';
 
   @override
@@ -4295,9 +4390,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
     return 'Flange $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Delete flange';
 
   @override
   String get sheetDirection => 'Direction';
@@ -4492,9 +4584,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetMeasureTangent => 'End of bend';
 
   @override
-  String get sheetHoles => 'Holes';
-
-  @override
   String sheetHole(int number) {
     return 'Hole $number';
   }
@@ -4504,9 +4593,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetRectangularHole => 'Rectangular hole';
-
-  @override
-  String get sheetDeleteHole => 'Delete hole';
 
   @override
   String get sheetWidth => 'Width';
@@ -4724,9 +4810,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetJogAdds => 'Adds size';
-
-  @override
-  String get sheetForms => 'Stamps and louvres';
 
   @override
   String get sheetRoundStamp => 'Round stamp';
@@ -5322,6 +5405,70 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get styleNeedsViewport => 'Select a viewport first.';
+
+  @override
+  String get editPart => 'Edit part';
+
+  @override
+  String get turnOffLayer => 'Turn off';
+
+  @override
+  String get sheetNewPart => 'New part';
+
+  @override
+  String get sheetHistory => 'History';
+
+  @override
+  String get sheetExport => 'Export';
+
+  @override
+  String get sheetClickEdge => 'Click an edge of the part.';
+
+  @override
+  String get sheetRename => 'Rename';
+
+  @override
+  String get sheetRollBack => 'Roll back to here';
+
+  @override
+  String get sheetShowWhole => 'Show the whole part';
+
+  @override
+  String get sheetLeaveOut => 'Suppress';
+
+  @override
+  String get sheetPutBack => 'Unsuppress';
+
+  @override
+  String get sheetFeatureMenu => 'Options';
+
+  @override
+  String get sheetOtherStep => 'Can\'t be changed here';
+
+  @override
+  String get sheetToolbar => 'Sheet metal toolbar';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 
   @override
   String get closeTab => 'Close tab';

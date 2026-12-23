@@ -667,6 +667,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
 
   @override
+  String get editNeedsText => 'Selecteer eerst een tekst.';
+
+  @override
   String get cut => 'Knippen';
 
   @override
@@ -689,13 +692,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetKFactor => 'K-factor';
 
   @override
-  String get sheetFlanges => 'Flenzen';
-
-  @override
-  String get sheetPickEdge =>
-      'Klik op een rand van het onderdeel om een flens toe te voegen.';
-
-  @override
   String get sheetAddFlange => 'Flens toevoegen';
 
   @override
@@ -706,9 +702,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
     return 'Flens $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Flens verwijderen';
 
   @override
   String get sheetDirection => 'Richting';
@@ -904,9 +897,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetMeasureTangent => 'Einde buiging';
 
   @override
-  String get sheetHoles => 'Gaten';
-
-  @override
   String sheetHole(int number) {
     return 'Gat $number';
   }
@@ -916,9 +906,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Rechthoekig gat';
-
-  @override
-  String get sheetDeleteHole => 'Gat verwijderen';
 
   @override
   String get sheetWidth => 'Breedte';
@@ -1136,9 +1123,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Komt bij het onderdeel';
-
-  @override
-  String get sheetForms => 'Persvormen en ventilatiesleuven';
 
   @override
   String get sheetRoundStamp => 'Ronde persvorm';
@@ -1735,6 +1719,70 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Selecteer eerst een viewport.';
+
+  @override
+  String get editPart => 'Onderdeel bewerken';
+
+  @override
+  String get turnOffLayer => 'Uitschakelen';
+
+  @override
+  String get sheetNewPart => 'Nieuw onderdeel';
+
+  @override
+  String get sheetHistory => 'Geschiedenis';
+
+  @override
+  String get sheetExport => 'Exporteren';
+
+  @override
+  String get sheetClickEdge => 'Klik op een rand van het onderdeel.';
+
+  @override
+  String get sheetRename => 'Naam wijzigen';
+
+  @override
+  String get sheetRollBack => 'Tot hier teruggaan';
+
+  @override
+  String get sheetShowWhole => 'Hele onderdeel tonen';
+
+  @override
+  String get sheetLeaveOut => 'Onderdrukken';
+
+  @override
+  String get sheetPutBack => 'Onderdrukking opheffen';
+
+  @override
+  String get sheetFeatureMenu => 'Opties';
+
+  @override
+  String get sheetOtherStep => 'Kan hier niet worden gewijzigd';
+
+  @override
+  String get sheetToolbar => 'Werkbalk plaatwerk';
+
+  @override
+  String get snapNextPoint => 'Snap voor volgend punt';
+
+  @override
+  String get copyHistory => 'Geschiedenis kopiëren';
+
+  @override
+  String get solidFaceAdd => 'Toevoegen op vlak';
+
+  @override
+  String get solidFaceCut => 'Uit vlak snijden';
+
+  @override
+  String get solidPickFace => 'Klik op een plat vlak om erop te schetsen.';
+
+  @override
+  String get solidFaceGone =>
+      'Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.';
+
+  @override
+  String get solidSketchHint => 'Teken een of meer gesloten contouren.';
 
   @override
   String get closeTab => 'Tabblad sluiten';
