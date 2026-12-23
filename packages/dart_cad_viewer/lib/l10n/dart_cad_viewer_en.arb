@@ -2886,5 +2886,9 @@
   "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
   "@noteSheetMetalSize": {
     "description": "Said when sheet metal parts were asked to be scaled, which would change their thickness."
+  },
+  "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.",
+  "@noteDimAtAngle": {
+    "description": "Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model."
   }
 }

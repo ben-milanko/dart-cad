@@ -878,4 +878,149 @@ void main() {
     at = await pixels();
     expect(at(c.toWorld(const Offset(1, 1))), 0xFFFFFF);
   });
+
+  test('dimensions over views from the side give the size of the model', () {
+    CadViewport from(double x, CadVec3 direction) => CadViewport(
+      const CadEntityProps(),
+      center: CadVec3(x, 100),
+      width: 90,
+      height: 100,
+      viewCenter: CadVec3.zero,
+      viewHeight: 1000,
+      viewDirection: direction,
+    );
+    final sheet = from(200, CadVec3.unitZ);
+    final front = from(100, const CadVec3(0, -1, 0));
+    final corner = from(200, const CadVec3(1, -1, 1));
+    const edge = CadLine(
+      CadEntityProps(),
+      start: CadVec3(0, 0, -300),
+      end: CadVec3(0, 0, 300),
+    );
+    final c = _ctl(
+      CadDrawing(
+        units: CadUnits.millimeters,
+        modelSpace: [
+          edge,
+          const CadLine(
+            CadEntityProps(),
+            start: CadVec3(0, 0, 300),
+            end: CadVec3(300, 0, 300),
+          ),
+        ],
+        blocks: {
+          '*Paper_Space': CadBlock(
+            '*Paper_Space',
+            entities: [sheet, front, corner],
+          ),
+        },
+        layouts: const [
+          CadLayout('Sheet', block: '*Paper_Space', unitsPerMm: 1, page: _page),
+        ],
+        initialLayout: 'Sheet',
+      ),
+    )..osnapOn = false;
+    c.polarOn = false;
+    String shown() => (c.entities.last as CadDimension).picture
+        .whereType<CadMText>()
+        .single
+        .text;
+    void draw(String command, CadVec3 a, CadVec3 b) {
+      String at(CadVec3 p) => '${p.x},${p.y}';
+      for (final t in [command, at(a), at(b), '${b.x + 8},${b.y - 9}']) {
+        c.commandInput(t);
+      }
+    }
+
+    draw('DLI', front.toSheet(edge.start), front.toSheet(edge.end));
+    expect(shown(), '600');
+    draw('DAL', corner.toSheet(edge.start), corner.toSheet(edge.end));
+    expect(shown(), '600');
+    draw('DLI', corner.toSheet(edge.start), corner.toSheet(edge.end));
+    expect(shown(), '600');
+    expect((c.entities.last as CadDimension).links.nonNulls, hasLength(2));
+    // The next one goes along the other edge.
+    c.commandInput('DCO');
+    final to = corner.toSheet(const CadVec3(300, 0, 300));
+    c.commandInput('${to.x},${to.y}');
+    c.commandInput('');
+    expect(shown(), '300');
+    // Beside the model nobody knows what it is.
+    draw(
+      'DAL',
+      corner.toSheet(edge.start) + const CadVec3(-20, 0),
+      corner.toSheet(edge.end),
+    );
+    expect(c.history.last, contains('true size'));
+  });
+
+  test('a dimension snaps to a part in a shaded isometric view', () {
+    const p = CadEntityProps();
+    final corners = [
+      for (var i = 0; i < 8; i++)
+        CadVec3((i & 1) * 40, (i & 2) * 20, (i & 4) * 10),
+    ];
+    final box = CadBlock(
+      'BOX',
+      entities: [
+        for (var i = 0; i < 8; i++)
+          for (final bit in [1, 2, 4])
+            if (i & bit == 0)
+              CadLine(p, start: corners[i], end: corners[i | bit]),
+      ],
+      readSurfaces: () => [
+        CadSurface(
+          p,
+          points: corners,
+          faces: const [
+            [0, 1, 3, 2],
+            [4, 5, 7, 6],
+            [0, 1, 5, 4],
+            [2, 3, 7, 6],
+            [0, 2, 6, 4],
+            [1, 3, 7, 5],
+          ],
+        ),
+      ],
+    );
+    final view = CadViewport(
+      p,
+      center: const CadVec3(100, 100),
+      width: 90,
+      height: 90,
+      viewCenter: CadVec3.zero,
+      viewHeight: 180,
+      viewDirection: const CadVec3(1, -1, 1),
+      style: CadViewStyle.shaded,
+    );
+    final c = _ctl(
+      CadDrawing(
+        units: CadUnits.millimeters,
+        modelSpace: const [CadInsert(p, block: 'BOX', position: CadVec3.zero)],
+        blocks: {
+          'BOX': box,
+          '*Paper_Space': CadBlock('*Paper_Space', entities: [view, view]),
+        },
+        layouts: const [
+          CadLayout('Sheet', block: '*Paper_Space', unitsPerMm: 1, page: _page),
+        ],
+        initialLayout: 'Sheet',
+      ),
+    );
+    Offset near(CadVec3 q) {
+      final s = view.toSheet(q);
+      return c.toScreen(Offset(s.x, s.y)) + const Offset(2, 1);
+    }
+
+    c.runCommand('DIMALIGNED');
+    final from = c.pointFor(near(corners[4]));
+    c.commandInput('${from.dx},${from.dy}');
+    final to = c.pointFor(near(corners[6]));
+    c.commandInput('${to.dx},${to.dy}');
+    c.commandInput('150,140');
+    final d = c.entities.last as CadDimension;
+    final top = view.toSheet(corners[4]);
+    expect((d.points[0] - top).length, lessThan(1e-6));
+    expect(d.picture.whereType<CadMText>().single.text, '40');
+  });
 }

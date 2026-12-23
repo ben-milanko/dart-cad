@@ -2217,4 +2217,8 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Części z blachy nie są skalowane: zmień zamiast tego ich wymiary';
+
+  @override
+  String get noteDimAtAngle =>
+      'Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.';
 }

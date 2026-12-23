@@ -2124,6 +2124,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
+
+  @override
+  String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4242,4 +4245,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
+
+  @override
+  String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';
 }

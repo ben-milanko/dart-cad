@@ -2256,4 +2256,8 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Peças de chapa não são dimensionadas: altere as medidas delas';
+
+  @override
+  String get noteDimAtAngle =>
+      'Esta vista está inclinada, então a medida é a da folha. Escolha os dois pontos em arestas do modelo para obter a medida real.';
 }

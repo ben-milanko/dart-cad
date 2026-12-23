@@ -641,5 +641,6 @@
   "keywordThickness": "Dikte",
   "noteScanNothingCut": "Daar zijn geen lijnen gevonden. Probeer een andere hoogte of plek.",
   "noteScanCut": "{count, plural, =1{1 omtrek} other{{count} omtrekken}} getekend op de laag Scan slice",
-  "noteSheetMetalSize": "Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten"
+  "noteSheetMetalSize": "Plaatwerk wordt niet geschaald: wijzig in plaats daarvan de maten",
+  "noteDimAtAngle": "Deze weergave staat schuin, dus de maat is die op het blad. Kies beide punten op randen van het model voor de ware maat."
 }

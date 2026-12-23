@@ -2218,4 +2218,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
+
+  @override
+  String get noteDimAtAngle =>
+      'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
 }

@@ -641,5 +641,6 @@
   "keywordThickness": "Kalınlık",
   "noteScanNothingCut": "Orada çizgi bulunamadı. Başka bir yükseklik veya yer deneyin.",
   "noteScanCut": "Scan slice katmanına {count} dış hat çizildi",
-  "noteSheetMetalSize": "Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin"
+  "noteSheetMetalSize": "Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin",
+  "noteDimAtAngle": "Bu görünüm eğik olduğundan ölçü paftadaki ölçüdür. Gerçek ölçü için iki noktayı da modelin kenarlarında seçin."
 }

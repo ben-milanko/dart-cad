@@ -2203,4 +2203,8 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
+
+  @override
+  String get noteDimAtAngle =>
+      'Bu görünüm eğik olduğundan ölçü paftadaki ölçüdür. Gerçek ölçü için iki noktayı da modelin kenarlarında seçin.';
 }
