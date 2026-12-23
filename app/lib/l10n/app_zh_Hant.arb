@@ -494,5 +494,15 @@
   "solidFaceCut": "從面上切除",
   "solidPickFace": "按一下平面即可在其上繪製草圖。",
   "solidFaceGone": "繪製此草圖的面已不存在，因此它保持在原來的位置。",
-  "solidSketchHint": "繪製一個或多個封閉輪廓。"
+  "solidSketchHint": "繪製一個或多個封閉輪廓。",
+  "dockLeft": "停駐在左側",
+  "dockRight": "停駐在右側",
+  "dockTop": "停駐在頂端",
+  "dockBottom": "停駐在底部",
+  "dockFloat": "浮動",
+  "dockCollapse": "收合",
+  "dockExpand": "展開",
+  "dockReset": "重設面板配置",
+  "panels": "面板",
+  "commandLinePanel": "指令行"
 }

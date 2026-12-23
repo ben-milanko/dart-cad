@@ -3103,6 +3103,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw one or more closed outlines.'**
   String get solidSketchHint;
+
+  /// Menu item on a panel's title: docks it to the left side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock left'**
+  String get dockLeft;
+
+  /// Menu item on a panel's title: docks it to the right side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock right'**
+  String get dockRight;
+
+  /// Menu item on a panel's title: docks it along the top, below the toolbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock at top'**
+  String get dockTop;
+
+  /// Menu item on a panel's title: docks it along the bottom of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock at bottom'**
+  String get dockBottom;
+
+  /// Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Float'**
+  String get dockFloat;
+
+  /// Button and menu item: shrinks a panel to its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get dockCollapse;
+
+  /// Button and menu item: shows a panel again that was shrunk to its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get dockExpand;
+
+  /// Menu item: puts every panel back where it was at first.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset panel layout'**
+  String get dockReset;
+
+  /// Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels'**
+  String get panels;
+
+  /// Name of the panel where commands are typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Command line'**
+  String get commandLinePanel;
 }
 
 class _AppLocalizationsDelegate

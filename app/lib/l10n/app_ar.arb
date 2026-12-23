@@ -494,5 +494,15 @@
   "solidFaceCut": "قص من الوجه",
   "solidPickFace": "انقر على وجه مستوٍ للرسم عليه.",
   "solidFaceGone": "الوجه الذي رُسم عليه هذا لم يعد موجودًا، لذا يبقى في مكانه.",
-  "solidSketchHint": "ارسم محيطًا مغلقًا واحدًا أو أكثر."
+  "solidSketchHint": "ارسم محيطًا مغلقًا واحدًا أو أكثر.",
+  "dockLeft": "إرساء إلى اليسار",
+  "dockRight": "إرساء إلى اليمين",
+  "dockTop": "إرساء في الأعلى",
+  "dockBottom": "إرساء في الأسفل",
+  "dockFloat": "تعويم",
+  "dockCollapse": "طي",
+  "dockExpand": "توسيع",
+  "dockReset": "إعادة تعيين تخطيط اللوحات",
+  "panels": "اللوحات",
+  "commandLinePanel": "سطر الأوامر"
 }

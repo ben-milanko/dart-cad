@@ -494,5 +494,15 @@
   "solidFaceCut": "Wytnij ze ściany",
   "solidPickFace": "Kliknij płaską ścianę, aby na niej szkicować.",
   "solidFaceGone": "Ściana, na której to naszkicowano, już nie istnieje, więc element zostaje na swoim miejscu.",
-  "solidSketchHint": "Narysuj jeden lub więcej zamkniętych konturów."
+  "solidSketchHint": "Narysuj jeden lub więcej zamkniętych konturów.",
+  "dockLeft": "Zadokuj po lewej",
+  "dockRight": "Zadokuj po prawej",
+  "dockTop": "Zadokuj u góry",
+  "dockBottom": "Zadokuj u dołu",
+  "dockFloat": "Odłącz",
+  "dockCollapse": "Zwiń",
+  "dockExpand": "Rozwiń",
+  "dockReset": "Przywróć układ paneli",
+  "panels": "Panele",
+  "commandLinePanel": "Wiersz poleceń"
 }

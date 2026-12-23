@@ -1816,4 +1816,34 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Намалюйте один або кілька замкнених контурів.';
+
+  @override
+  String get dockLeft => 'Закріпити ліворуч';
+
+  @override
+  String get dockRight => 'Закріпити праворуч';
+
+  @override
+  String get dockTop => 'Закріпити вгорі';
+
+  @override
+  String get dockBottom => 'Закріпити внизу';
+
+  @override
+  String get dockFloat => 'Зробити плаваючою';
+
+  @override
+  String get dockCollapse => 'Згорнути';
+
+  @override
+  String get dockExpand => 'Розгорнути';
+
+  @override
+  String get dockReset => 'Скинути розташування панелей';
+
+  @override
+  String get panels => 'Панелі';
+
+  @override
+  String get commandLinePanel => 'Командний рядок';
 }

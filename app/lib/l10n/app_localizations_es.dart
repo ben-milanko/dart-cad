@@ -1796,4 +1796,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Dibuja uno o varios contornos cerrados.';
+
+  @override
+  String get dockLeft => 'Anclar a la izquierda';
+
+  @override
+  String get dockRight => 'Anclar a la derecha';
+
+  @override
+  String get dockTop => 'Anclar arriba';
+
+  @override
+  String get dockBottom => 'Anclar abajo';
+
+  @override
+  String get dockFloat => 'Hacer flotante';
+
+  @override
+  String get dockCollapse => 'Contraer';
+
+  @override
+  String get dockExpand => 'Expandir';
+
+  @override
+  String get dockReset => 'Restablecer disposición de paneles';
+
+  @override
+  String get panels => 'Paneles';
+
+  @override
+  String get commandLinePanel => 'Línea de comandos';
 }

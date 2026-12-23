@@ -494,5 +494,15 @@
   "solidFaceCut": "Taglia dalla faccia",
   "solidPickFace": "Fai clic su una faccia piana per disegnarvi uno schizzo.",
   "solidFaceGone": "La faccia su cui era disegnato non esiste più, quindi resta dov'era.",
-  "solidSketchHint": "Disegna uno o più contorni chiusi."
+  "solidSketchHint": "Disegna uno o più contorni chiusi.",
+  "dockLeft": "Ancora a sinistra",
+  "dockRight": "Ancora a destra",
+  "dockTop": "Ancora in alto",
+  "dockBottom": "Ancora in basso",
+  "dockFloat": "Rendi mobile",
+  "dockCollapse": "Comprimi",
+  "dockExpand": "Espandi",
+  "dockReset": "Ripristina disposizione pannelli",
+  "panels": "Pannelli",
+  "commandLinePanel": "Riga di comando"
 }

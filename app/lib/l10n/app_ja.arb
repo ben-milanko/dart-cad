@@ -494,5 +494,15 @@
   "solidFaceCut": "面から切り取り",
   "solidPickFace": "平らな面をクリックすると、その上にスケッチできます。",
   "solidFaceGone": "スケッチした面がなくなったため、元の位置のままです。",
-  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。"
+  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。",
+  "dockLeft": "左にドッキング",
+  "dockRight": "右にドッキング",
+  "dockTop": "上にドッキング",
+  "dockBottom": "下にドッキング",
+  "dockFloat": "フローティング",
+  "dockCollapse": "折りたたむ",
+  "dockExpand": "展開",
+  "dockReset": "パネルの配置をリセット",
+  "panels": "パネル",
+  "commandLinePanel": "コマンド ライン"
 }
