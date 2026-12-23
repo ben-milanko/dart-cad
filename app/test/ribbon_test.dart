@@ -290,7 +290,11 @@ void main() {
             c.runCommand(page);
             await t.pumpAndSettle();
             await picture(page);
-            await t.pageBack();
+            // Sketching is in the main view, solids on a page.
+            final cancel = find.text('Cancel');
+            cancel.evaluate().isEmpty
+                ? await t.pageBack()
+                : await t.tap(cancel);
             await t.pumpAndSettle();
           }
         }
