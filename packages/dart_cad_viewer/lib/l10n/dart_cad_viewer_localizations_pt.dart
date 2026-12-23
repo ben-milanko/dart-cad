@@ -2555,4 +2555,15 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Corte em desvio';
+
+  @override
+  String get selectLayerObjects => 'Selecionar seus objetos';
+
+  @override
+  String get zoomToLayer => 'Aplicar zoom à camada';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Não há nada na camada $layer para mostrar ou selecionar aqui.';
+  }
 }

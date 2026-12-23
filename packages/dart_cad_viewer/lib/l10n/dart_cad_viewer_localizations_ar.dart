@@ -2474,4 +2474,15 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'مقطع متدرج';
+
+  @override
+  String get selectLayerObjects => 'تحديد كائناتها';
+
+  @override
+  String get zoomToLayer => 'تكبير إلى الطبقة';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'لا يوجد على الطبقة $layer ما يمكن عرضه أو تحديده هنا.';
+  }
 }

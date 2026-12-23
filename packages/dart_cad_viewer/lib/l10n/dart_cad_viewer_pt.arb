@@ -724,5 +724,8 @@
   "promptSectionPosition": "Especifique a posição da vista em corte",
   "keywordFullSection": "Corte total",
   "keywordHalfSection": "Meio corte",
-  "keywordSteppedSection": "Corte em desvio"
+  "keywordSteppedSection": "Corte em desvio",
+  "selectLayerObjects": "Selecionar seus objetos",
+  "zoomToLayer": "Aplicar zoom à camada",
+  "noteNothingOnLayer": "Não há nada na camada {layer} para mostrar ou selecionar aqui."
 }

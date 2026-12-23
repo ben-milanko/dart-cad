@@ -724,5 +724,8 @@
   "promptSectionPosition": "Specificare la posizione della vista in sezione",
   "keywordFullSection": "Sezione completa",
   "keywordHalfSection": "Semisezione",
-  "keywordSteppedSection": "Sezione a gradini"
+  "keywordSteppedSection": "Sezione a gradini",
+  "selectLayerObjects": "Seleziona i suoi oggetti",
+  "zoomToLayer": "Zoom sul layer",
+  "noteNothingOnLayer": "Qui non c’è nulla da mostrare o selezionare sul layer {layer}."
 }

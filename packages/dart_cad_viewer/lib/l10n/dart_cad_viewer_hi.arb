@@ -724,5 +724,8 @@
   "promptSectionPosition": "काट दृश्य की स्थिति बताएँ",
   "keywordFullSection": "पूर्ण काट",
   "keywordHalfSection": "अर्ध काट",
-  "keywordSteppedSection": "सीढ़ीदार काट"
+  "keywordSteppedSection": "सीढ़ीदार काट",
+  "selectLayerObjects": "इसके ऑब्जेक्ट चुनें",
+  "zoomToLayer": "लेयर पर ज़ूम करें",
+  "noteNothingOnLayer": "लेयर {layer} पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।"
 }

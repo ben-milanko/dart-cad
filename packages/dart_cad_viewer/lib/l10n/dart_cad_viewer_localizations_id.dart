@@ -2512,4 +2512,15 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Potongan bertingkat';
+
+  @override
+  String get selectLayerObjects => 'Pilih objeknya';
+
+  @override
+  String get zoomToLayer => 'Perbesar ke lapisan';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Tidak ada yang bisa ditampilkan atau dipilih di lapisan $layer di sini.';
+  }
 }

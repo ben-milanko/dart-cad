@@ -2505,4 +2505,15 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'सीढ़ीदार काट';
+
+  @override
+  String get selectLayerObjects => 'इसके ऑब्जेक्ट चुनें';
+
+  @override
+  String get zoomToLayer => 'लेयर पर ज़ूम करें';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'लेयर $layer पर यहाँ दिखाने या चुनने के लिए कुछ नहीं है।';
+  }
 }

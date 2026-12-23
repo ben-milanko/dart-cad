@@ -2560,4 +2560,15 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Sezione a gradini';
+
+  @override
+  String get selectLayerObjects => 'Seleziona i suoi oggetti';
+
+  @override
+  String get zoomToLayer => 'Zoom sul layer';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Qui non c’è nulla da mostrare o selezionare sul layer $layer.';
+  }
 }

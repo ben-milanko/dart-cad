@@ -2518,4 +2518,15 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Przekrój stopniowy';
+
+  @override
+  String get selectLayerObjects => 'Zaznacz jej obiekty';
+
+  @override
+  String get zoomToLayer => 'Powiększ do warstwy';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Na warstwie $layer nie ma tu nic do pokazania ani zaznaczenia.';
+  }
 }

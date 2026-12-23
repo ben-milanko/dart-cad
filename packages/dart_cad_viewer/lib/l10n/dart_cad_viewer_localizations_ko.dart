@@ -2411,4 +2411,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '계단 단면';
+
+  @override
+  String get selectLayerObjects => '이 레이어의 객체 선택';
+
+  @override
+  String get zoomToLayer => '레이어로 확대';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '레이어 $layer에 여기서 표시하거나 선택할 것이 없습니다.';
+  }
 }

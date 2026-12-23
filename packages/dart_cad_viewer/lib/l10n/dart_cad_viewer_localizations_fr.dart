@@ -2570,4 +2570,15 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Coupe brisée';
+
+  @override
+  String get selectLayerObjects => 'Sélectionner ses objets';
+
+  @override
+  String get zoomToLayer => 'Zoomer sur le calque';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Rien à afficher ou à sélectionner ici sur le calque $layer.';
+  }
 }

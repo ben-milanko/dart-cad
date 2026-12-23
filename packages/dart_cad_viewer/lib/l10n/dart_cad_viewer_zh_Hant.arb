@@ -724,5 +724,8 @@
   "promptSectionPosition": "指定剖視圖的位置",
   "keywordFullSection": "全剖",
   "keywordHalfSection": "半剖",
-  "keywordSteppedSection": "階梯剖"
+  "keywordSteppedSection": "階梯剖",
+  "selectLayerObjects": "選取其中的物件",
+  "zoomToLayer": "縮放到圖層",
+  "noteNothingOnLayer": "圖層 {layer} 上沒有可在此顯示或選取的內容。"
 }

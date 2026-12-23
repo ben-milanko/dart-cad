@@ -724,5 +724,8 @@
   "promptSectionPosition": "حدد موضع المسقط المقطعي",
   "keywordFullSection": "مقطع كامل",
   "keywordHalfSection": "نصف مقطع",
-  "keywordSteppedSection": "مقطع متدرج"
+  "keywordSteppedSection": "مقطع متدرج",
+  "selectLayerObjects": "تحديد كائناتها",
+  "zoomToLayer": "تكبير إلى الطبقة",
+  "noteNothingOnLayer": "لا يوجد على الطبقة {layer} ما يمكن عرضه أو تحديده هنا."
 }

@@ -724,5 +724,8 @@
   "promptSectionPosition": "Укажіть розташування розрізу",
   "keywordFullSection": "Повний розріз",
   "keywordHalfSection": "Половинний розріз",
-  "keywordSteppedSection": "Ступінчастий розріз"
+  "keywordSteppedSection": "Ступінчастий розріз",
+  "selectLayerObjects": "Вибрати його об’єкти",
+  "zoomToLayer": "Показати шар повністю",
+  "noteNothingOnLayer": "На шарі {layer} тут немає чого показати чи вибрати."
 }

@@ -724,5 +724,8 @@
   "promptSectionPosition": "Tentukan posisi tampak potongan",
   "keywordFullSection": "Potongan penuh",
   "keywordHalfSection": "Potongan setengah",
-  "keywordSteppedSection": "Potongan bertingkat"
+  "keywordSteppedSection": "Potongan bertingkat",
+  "selectLayerObjects": "Pilih objeknya",
+  "zoomToLayer": "Perbesar ke lapisan",
+  "noteNothingOnLayer": "Tidak ada yang bisa ditampilkan atau dipilih di lapisan {layer} di sini."
 }
