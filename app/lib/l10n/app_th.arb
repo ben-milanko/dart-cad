@@ -478,5 +478,7 @@
   "styleShadesOfGray": "เฉดสีเทา",
   "styleXRay": "เอกซเรย์",
   "styleSketchy": "แบบร่าง",
-  "styleNeedsViewport": "เลือกวิวพอร์ตก่อน"
+  "styleNeedsViewport": "เลือกวิวพอร์ตก่อน",
+  "editPart": "แก้ไขชิ้นงาน",
+  "turnOffLayer": "ปิด"
 }

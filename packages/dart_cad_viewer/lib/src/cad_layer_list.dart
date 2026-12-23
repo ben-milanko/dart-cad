@@ -1,6 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cad_density.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
@@ -30,6 +31,7 @@ class _CadLayerListState extends State<CadLayerList> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     final s = cadL10n(context);
     return ListenableBuilder(
       listenable: Listenable.merge([c, _filter]),
@@ -46,7 +48,12 @@ class _CadLayerListState extends State<CadLayerList> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 0),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                sizes.padding,
+                sizes.dense ? 0 : 12,
+                sizes.gap,
+                0,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -75,7 +82,7 @@ class _CadLayerListState extends State<CadLayerList> {
                     IconButton(
                       tooltip: s.newLayer,
                       icon: const Icon(Icons.add, size: 20),
-                      visualDensity: VisualDensity.compact,
+                      visualDensity: CadDensity.of(context).tight,
                       onPressed: () => _newLayer(context, c),
                     ),
                   // Long labels (some languages) shrink rather than
@@ -87,7 +94,7 @@ class _CadLayerListState extends State<CadLayerList> {
                     Flexible(
                       child: TextButton(
                         style: TextButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
+                          visualDensity: CadDensity.of(context).tight,
                         ),
                         onPressed: () => c.setAllLayersVisible(all),
                         child: Text(
@@ -102,7 +109,9 @@ class _CadLayerListState extends State<CadLayerList> {
             ),
             if (all.length > 8)
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                padding: sizes.dense
+                    ? const EdgeInsets.all(4)
+                    : const EdgeInsets.fromLTRB(12, 4, 12, 4),
                 child: TextField(
                   controller: _filter,
                   decoration: InputDecoration(
@@ -276,6 +285,7 @@ class _LayerRowState extends State<_LayerRow> {
     final locked = c.isLayerLocked(name);
     final frozen = c.isLayerFrozen(name);
     final hidden = c.isFrozenInViewport(name);
+    final sizes = CadDensity.of(context);
     final s = cadL10n(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -290,7 +300,7 @@ class _LayerRowState extends State<_LayerRow> {
               Checkbox(
                 value: visible,
                 onChanged: (v) => c.setLayerVisible(name, v ?? true),
-                visualDensity: VisualDensity.compact,
+                visualDensity: sizes.dense ? null : VisualDensity.compact,
               ),
               Container(
                 width: 12,
@@ -301,7 +311,7 @@ class _LayerRowState extends State<_LayerRow> {
                   border: Border.all(color: theme.colorScheme.outline),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: sizes.dense ? 6 : 10),
               Expanded(
                 child: Tooltip(
                   message: name,
@@ -353,15 +363,17 @@ class _LayerRowState extends State<_LayerRow> {
                     ),
                   ),
                 ),
-              Opacity(
-                opacity: _hover ? 1 : 0,
-                child: IconButton(
-                  tooltip: s.showOnlyThisLayer,
-                  icon: const Icon(Icons.center_focus_strong, size: 18),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => c.soloLayer(name),
+              // With a mouse the name has the room until it is wanted.
+              if (_hover || !sizes.dense)
+                Opacity(
+                  opacity: _hover ? 1 : 0,
+                  child: IconButton(
+                    tooltip: s.showOnlyThisLayer,
+                    icon: const Icon(Icons.center_focus_strong, size: 18),
+                    visualDensity: CadDensity.of(context).tight,
+                    onPressed: () => c.soloLayer(name),
+                  ),
                 ),
-              ),
               if (c.editable)
                 MenuAnchor(
                   menuChildren: [
@@ -446,7 +458,7 @@ class _LayerRowState extends State<_LayerRow> {
                   builder: (context, menu, _) => IconButton(
                     tooltip: s.layerOptions,
                     icon: const Icon(Icons.more_vert, size: 18),
-                    visualDensity: VisualDensity.compact,
+                    visualDensity: CadDensity.of(context).tight,
                     onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                   ),
                 ),

@@ -524,7 +524,7 @@ class DimStyleRow extends StatelessWidget {
         if (c.editable)
           IconButton(
             tooltip: l.dimStyleEdit,
-            visualDensity: VisualDensity.compact,
+            visualDensity: CadDensity.of(context).tight,
             icon: const Icon(Icons.tune, size: 18),
             onPressed: () => editDimStylesDialog(context, c),
           ),

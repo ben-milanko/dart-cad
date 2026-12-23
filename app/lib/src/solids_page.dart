@@ -262,7 +262,10 @@ class _SolidsPageState extends State<SolidsPage> {
   Future<void> _draw() async {
     final options = await askWorkshopDrawing(context, name: widget.name);
     if (options == null || !mounted) return;
-    widget.onDraw(WorkshopPart(_m.mesh, _m.units), options);
+    widget.onDraw(
+      WorkshopPart(_m.mesh, _m.units, rounds: _m.source.rounds),
+      options,
+    );
     Navigator.pop(context);
   }
 

@@ -1766,4 +1766,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Спершу виберіть видовий екран.';
+
+  @override
+  String get editPart => 'Редагувати деталь';
+
+  @override
+  String get turnOffLayer => 'Вимкнути';
 }

@@ -1695,6 +1695,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => '请先选择一个视口。';
+
+  @override
+  String get editPart => '编辑零件';
+
+  @override
+  String get turnOffLayer => '关闭';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3384,4 +3390,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get styleNeedsViewport => '請先選取一個視埠。';
+
+  @override
+  String get editPart => '編輯零件';
+
+  @override
+  String get turnOffLayer => '關閉';
 }

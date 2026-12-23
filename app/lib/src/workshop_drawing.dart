@@ -28,11 +28,14 @@ class WorkshopOptions {
 
 /// A part to be drawn, in [units].
 class WorkshopPart {
-  const WorkshopPart(this.mesh, this.units, {this.flat});
+  const WorkshopPart(this.mesh, this.units, {this.flat, this.rounds});
 
   final TriMesh mesh;
   final CadUnits units;
   final FlatPattern? flat;
+
+  /// The solids [mesh] is of, if it is.
+  final RoundSides? rounds;
 }
 
 /// What was typed last, for the next drawing: most of it stays the same.
@@ -240,6 +243,7 @@ void addWorkshopDrawing(
   final per = sheetUnitsPerMm(d);
   final sheet = WorkshopSheet(
     mesh: part.mesh,
+    rounds: part.rounds,
     flat: part.flat,
     unitsPerMm: unitsPerMm(part.units),
     sheetUnitsPerMm: per,
