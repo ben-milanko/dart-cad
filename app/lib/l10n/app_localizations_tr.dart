@@ -1519,4 +1519,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.';
+
+  @override
+  String get viewPerspective => 'Perspektif';
 }

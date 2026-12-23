@@ -1521,4 +1521,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Fai clic sul tratto di linea, arco o cerchio da tagliare via.';
+
+  @override
+  String get viewPerspective => 'Prospettiva';
 }

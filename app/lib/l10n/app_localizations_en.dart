@@ -1517,6 +1517,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Click the piece of a line, arc or circle to cut away.';
+
+  @override
+  String get viewPerspective => 'Perspective';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3028,6 +3031,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   @override
   String get sketchHintTrim =>
       'Click the piece of a line, arc or circle to cut away.';
+
+  @override
+  String get viewPerspective => 'Perspective';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4539,4 +4545,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get sketchHintTrim =>
       'Click the piece of a line, arc or circle to cut away.';
+
+  @override
+  String get viewPerspective => 'Perspective';
 }

@@ -425,5 +425,6 @@
   "workshopIsometric": "등각도",
   "workshopBend": "절곡",
   "workshopSheet": "시트",
-  "sketchHintTrim": "선, 호 또는 원에서 잘라낼 부분을 클릭하세요."
+  "sketchHintTrim": "선, 호 또는 원에서 잘라낼 부분을 클릭하세요.",
+  "viewPerspective": "원근 투영"
 }

@@ -425,5 +425,6 @@
   "workshopIsometric": "Isometrica",
   "workshopBend": "Piega",
   "workshopSheet": "Foglio",
-  "sketchHintTrim": "Fai clic sul tratto di linea, arco o cerchio da tagliare via."
+  "sketchHintTrim": "Fai clic sul tratto di linea, arco o cerchio da tagliare via.",
+  "viewPerspective": "Prospettiva"
 }

@@ -425,5 +425,6 @@
   "workshopIsometric": "Isometric",
   "workshopBend": "Bend",
   "workshopSheet": "Sheet",
-  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away."
+  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
+  "viewPerspective": "Perspective"
 }

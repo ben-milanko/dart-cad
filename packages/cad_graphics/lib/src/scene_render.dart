@@ -90,6 +90,10 @@ class CadSceneHit {
   CadPlace? get place => item.place;
 }
 
+/// How near to the eye things are still drawn, as a share of the way there
+/// from the target.
+const _near = 0.98;
+
 /// A finished picture from [CadSceneRenderer].
 class CadSceneImage {
   CadSceneImage._(
@@ -100,10 +104,12 @@ class CadSceneImage {
     this._ids,
     this._scene,
     this._view,
+    this._eye,
   );
 
   final CadScene _scene;
   final CadMatrix _view;
+  final double? _eye;
 
   final int width, height;
 
@@ -115,7 +121,8 @@ class CadSceneImage {
   final Int32List _ids;
 
   /// How far towards the viewer the nearest face is at a pixel, in pixels;
-  /// negative infinity where there is none.
+  /// negative infinity where there is none. In perspective this is divided,
+  /// as the distances across are, by how far from the eye it is.
   double depthAt(int x, int y) => x < 0 || y < 0 || x >= width || y >= height
       ? double.negativeInfinity
       : _depth[y * width + x];
@@ -149,7 +156,13 @@ class CadSceneImage {
 
     if (item.primitive is CadFill) {
       final cx = px + 0.5, cy = py + 0.5;
+      // What the pixel looks along, from its place at the depth of the
+      // target: straight ahead, or away from the eye.
+      final from = CadVec3(cx, cy);
+      final eye = CadVec3(width / 2, height / 2, _eye ?? 0);
+      final ray = _eye == null ? const CadVec3(0, 0, 1) : eye - from;
       final f = _scene.faces, c = _scene.corners;
+      final most = (_eye ?? double.infinity) * _near;
       int? best;
       var bestZ = double.negativeInfinity;
       late CadVec3 at;
@@ -157,27 +170,37 @@ class CadSceneImage {
       for (var t = f0; t < f1; t++) {
         final p = corner(c, f[t * 3]), q = corner(c, f[t * 3 + 1]);
         final r = corner(c, f[t * 3 + 2]);
-        final a = m.map(p), b = m.map(q), d = m.map(r);
-        final area = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x);
-        if (area.abs() < 1e-9) continue;
-        final v = ((cx - a.x) * (d.y - a.y) - (cy - a.y) * (d.x - a.x)) / area;
-        final w = ((b.x - a.x) * (cy - a.y) - (b.y - a.y) * (cx - a.x)) / area;
+        final a = m.map(p), ab = m.map(q) - a, ad = m.map(r) - a;
+        final h = ray.cross(ad), area = ab.dot(h);
+        if (area.abs() < 1e-12) continue;
+        final s = from - a, k = s.cross(ab);
+        final v = s.dot(h) / area, w = ray.dot(k) / area;
         const slack = -1e-6;
         if (v < slack || w < slack || 1 - v - w < slack) continue;
-        final z = a.z + (b.z - a.z) * v + (d.z - a.z) * w;
-        if (z <= bestZ) continue;
+        final z = a.z + ab.z * v + ad.z * w;
+        if (z <= bestZ || z > most) continue;
         bestZ = z;
         best = t;
         at = p + (q - p) * v + (r - p) * w;
       }
+      final back = _view.inverted();
+      // Towards the eye from there.
+      CadVec3 facing(CadVec3 n, CadVec3 at) {
+        final to = _eye == null
+            ? back.mapVector(const CadVec3(0, 0, 1))
+            : back.map(eye) + o - at;
+        return n.normalized() * (n.dot(to) < 0 ? -1 : 1);
+      }
+
       if (best != null) {
         final p = corner(c, f[best * 3]), q = corner(c, f[best * 3 + 1]);
         final r = corner(c, f[best * 3 + 2]);
         final (a, b, d) = (world(p), world(q), world(r));
+        final point = world(at);
         return CadSceneHit(
           item: item,
-          point: world(at),
-          normal: _towards((b - a).cross(d - a)),
+          point: point,
+          normal: facing((b - a).cross(d - a), point),
           face: best,
           triangle: (a, b, d),
         );
@@ -185,25 +208,19 @@ class CadSceneImage {
       // A filled area: where its plane is behind the pixel.
       final (r0, r1) = item.rings;
       if (r0 == r1) return null;
-      final from = _scene.rings[r0 * 2], to = _scene.rings[r0 * 2 + 1];
+      final start = _scene.rings[r0 * 2], end = _scene.rings[r0 * 2 + 1];
+      final first = world(corner(c, start));
       var n = CadVec3.zero;
-      final first = m.map(corner(c, from));
-      for (var i = from + 1; i + 1 < to; i++) {
-        n += (m.map(corner(c, i)) - first).cross(
-          m.map(corner(c, i + 1)) - first,
+      for (var i = start + 1; i + 1 < end; i++) {
+        n += (world(corner(c, i)) - first).cross(
+          world(corner(c, i + 1)) - first,
         );
       }
-      if (n.z == 0) return null;
-      final z = first.z - ((cx - first.x) * n.x + (cy - first.y) * n.y) / n.z;
-      final back = _view.inverted();
-      final p = back.map(CadVec3(cx, cy, z));
-      final k = back.mapVector(n.cross(const CadVec3(1, 0)));
-      final l = back.mapVector(n.cross(const CadVec3(0, 1)));
-      return CadSceneHit(
-        item: item,
-        point: p + o,
-        normal: _towards(k.cross(l)),
-      );
+      final p = back.map(from) + o, d = back.mapVector(ray);
+      final along = d.dot(n);
+      if (along == 0) return null;
+      final point = p + d * ((first - p).dot(n) / along);
+      return CadSceneHit(item: item, point: point, normal: facing(n, point));
     }
 
     // The line through the pixel that is in front of the others, and on it
@@ -214,12 +231,10 @@ class CadSceneImage {
     var bestAway = double.infinity, bestZ = double.negativeInfinity;
     for (var i = l0; i < l1; i++) {
       final p = corner(all, i * 2), q = corner(all, i * 2 + 1);
-      final a = m.map(p), d = m.map(q) - a;
-      final t = _along(a, d, px + 0.5, py + 0.5);
-      final dx = a.x + d.x * t - px - 0.5, dy = a.y + d.y * t - py - 0.5;
+      final hit = _onLine(m.map(p), m.map(q), px + 0.5, py + 0.5);
+      if (hit == null) continue;
       // Every line nearer than this can be the one drawn there.
-      final away = math.max(3.0, dx * dx + dy * dy);
-      final z = a.z + d.z * t;
+      final away = math.max(3.0, hit.away), z = hit.z;
       if (away > bestAway || away == bestAway && z <= bestZ) continue;
       bestAway = away;
       bestZ = z;
@@ -227,13 +242,63 @@ class CadSceneImage {
     }
     if (best == null) return null;
     final (p, q) = best;
-    final a = m.map(p);
-    final t = _along(a, m.map(q) - a, x, y);
+    final t = _onLine(m.map(p), m.map(q), x, y)!.t;
     return CadSceneHit(
       item: item,
       point: world(p + (q - p) * t),
       line: (world(p), world(q)),
     );
+  }
+
+  /// Where the face seen at a pixel is, in the coordinates of the drawing;
+  /// null where there is none.
+  CadVec3? pointAt(int x, int y) {
+    final d = depthAt(x, y);
+    if (!d.isFinite) return null;
+    var px = x + 0.5, py = y + 0.5, z = d;
+    if (_eye case final eye?) {
+      z = d / (1 + d / eye);
+      final k = 1 - z / eye;
+      px = width / 2 + (px - width / 2) * k;
+      py = height / 2 + (py - height / 2) * k;
+    }
+    return _view.inverted().map(CadVec3(px, py, z)) + _scene.origin;
+  }
+
+  /// Where the line from [a] to [b] comes nearest to a pixel: how far along,
+  /// the square of the distance on the picture, and its depth. Null when all
+  /// of it is behind the eye.
+  ({double t, double away, double z})? _onLine(
+    CadVec3 a,
+    CadVec3 b,
+    double x,
+    double y,
+  ) {
+    var t0 = 0.0, t1 = 1.0, wa = 1.0, wb = 1.0;
+    var p = a, q = b;
+    if (_eye case final eye?) {
+      final near = eye * _near;
+      if (a.z > near && b.z > near) return null;
+      if (a.z > near) t0 = (near - a.z) / (b.z - a.z);
+      if (b.z > near) t1 = (near - a.z) / (b.z - a.z);
+      p = a + (b - a) * t0;
+      q = a + (b - a) * t1;
+      wa = 1 - p.z / eye;
+      wb = 1 - q.z / eye;
+      CadVec3 seen(CadVec3 p, double w) => CadVec3(
+        width / 2 + (p.x - width / 2) / w,
+        height / 2 + (p.y - height / 2) / w,
+        p.z / w,
+      );
+      p = seen(p, wa);
+      q = seen(q, wb);
+    }
+    final d = q - p;
+    final s = _along(p, d, x, y);
+    final dx = p.x + d.x * s - x, dy = p.y + d.y * s - y;
+    // What is halfway on the picture isn't halfway along.
+    final t = s * wa / (wb + s * (wa - wb));
+    return (t: t0 + (t1 - t0) * t, away: dx * dx + dy * dy, z: p.z + d.z * s);
   }
 
   /// How far along [d] from [a], up to 1, it is nearest to a pixel.
@@ -242,10 +307,6 @@ class CadSceneImage {
     if (l < 1e-12) return 0;
     return math.min(1, math.max(0, ((x - a.x) * d.x + (y - a.y) * d.y) / l));
   }
-
-  /// [n] as a unit vector, turned to the viewer.
-  CadVec3 _towards(CadVec3 n) =>
-      n.normalized() * (_view.mapVector(n).z < 0 ? -1 : 1);
 
   /// The item nearest to a pixel, and at which one it is.
   (int, int, int)? _nearest(double x, double y, double reach, bool lines) {
@@ -298,6 +359,10 @@ class CadSceneRenderer {
   /// all of them, and none. [tints] gives some a colour other than their
   /// own, 0xRRGGBB, or -1. Lines are [lineWidth] pixels wide. [marks] go on
   /// top, and can't be picked.
+  ///
+  /// With an [eye] the picture is in perspective: seen from straight before
+  /// its middle, that many pixels in front of where [view] gives a Z of 0.
+  /// What is there keeps its size.
   CadSceneImage render(
     CadMatrix view,
     int width,
@@ -309,6 +374,7 @@ class CadSceneRenderer {
     Int32List? tints,
     int lineWidth = 1,
     List<CadSceneMark> marks = const [],
+    double? eye,
   }) {
     final n = width * height;
     if (_depth.length != n) {
@@ -322,6 +388,7 @@ class CadSceneRenderer {
     _m = _fixed = view;
     _w = width;
     _h = height;
+    _eye = eye ?? 0;
     _line = lineWidth;
 
     final items = scene.items;
@@ -410,10 +477,18 @@ class CadSceneRenderer {
       _ids,
       scene,
       view,
+      eye,
     );
   }
 
   late CadMatrix _fixed;
+
+  /// See [render]; 0 for a parallel view.
+  double _eye = 0;
+
+  /// Whether [_view] holds corners as they are in space, because some are
+  /// too near the eye to be on the picture.
+  bool _cut = false;
 
   /// Looks at [item] from here on, which may have been moved.
   void _look(CadSceneItem item) =>
@@ -434,6 +509,7 @@ class CadSceneRenderer {
         v[i + 1] = p.y;
         v[i + 2] = p.z;
       }
+      _toPicture(0, v.length ~/ 3);
       for (var i = 0; i + 8 < v.length; i += 9) {
         _triangle(
           i,
@@ -467,10 +543,12 @@ class CadSceneRenderer {
   void _seeThrough(List<int> glass, int Function(int item) color) {
     final f = scene.faces, v = _view;
     final all = <(double, int, int)>[];
+    final cut = <int>{};
     for (final i in glass) {
       final item = scene.items[i];
       _look(item);
       _project(item.corners.$1, item.corners.$2);
+      if (_cut) cut.add(i);
       final (f0, f1) = item.faces;
       for (var t = f0; t < f1; t++) {
         final z =
@@ -484,6 +562,7 @@ class CadSceneRenderer {
     for (final (_, i, t) in all) {
       final item = scene.items[i];
       _look(item);
+      _cut = cut.contains(i);
       _shaded(
         item,
         i + 1,
@@ -528,9 +607,23 @@ class CadSceneRenderer {
     // An endless line has no box.
     if (i.isEmpty) return i.lines.$1 != i.lines.$2;
     final c = (i.low + i.high) * 0.5, r = (i.high - i.low) * 0.5;
-    final x = _m.mapX(c.x, c.y, c.z), y = _m.mapY(c.x, c.y, c.z);
-    final rx = _m.a.abs() * r.x + _m.b.abs() * r.y + _m.c.abs() * r.z + 2;
-    final ry = _m.d.abs() * r.x + _m.e.abs() * r.y + _m.f.abs() * r.z + 2;
+    var x = _m.mapX(c.x, c.y, c.z), y = _m.mapY(c.x, c.y, c.z);
+    var rx = _m.a.abs() * r.x + _m.b.abs() * r.y + _m.c.abs() * r.z + 2;
+    var ry = _m.d.abs() * r.x + _m.e.abs() * r.y + _m.f.abs() * r.z + 2;
+    if (_eye > 0) {
+      final z = _m.map(c).z;
+      final rz = _m.g.abs() * r.x + _m.h.abs() * r.y + _m.i.abs() * r.z;
+      if (z - rz > _eye * _near) return false;
+      if (z + rz > _eye * _near) return true;
+      // Its box is somewhere between these two sizes.
+      final k = 1 / (1 - (z + rz) / _eye), far = 1 / (1 - (z - rz) / _eye);
+      x -= _w / 2;
+      y -= _h / 2;
+      rx = rx * k + x.abs() * (k - far);
+      ry = ry * k + y.abs() * (k - far);
+      x = _w / 2 + x * k;
+      y = _h / 2 + y * k;
+    }
     return x + rx >= 0 && x - rx <= _w && y + ry >= 0 && y - ry <= _h;
   }
 
@@ -542,6 +635,68 @@ class CadSceneRenderer {
       v[i + 1] = m.d * x + m.e * y + m.f * z + m.ty;
       v[i + 2] = m.g * x + m.h * y + m.i * z + m.tz;
     }
+    _toPicture(from, to);
+  }
+
+  /// Puts the corners [from] to [to] in [_view] in perspective, if any.
+  void _toPicture(int from, int to) {
+    _cut = false;
+    if (_eye == 0) return;
+    final v = _view, near = _eye * _near;
+    for (var i = from * 3; i < to * 3; i += 3) {
+      if (v[i + 2] > near) {
+        _cut = true;
+        return;
+      }
+    }
+    for (var i = from * 3; i < to * 3; i += 3) {
+      _divide(v, i);
+    }
+  }
+
+  void _divide(Float64List v, int i) {
+    final k = 1 / (1 - v[i + 2] / _eye);
+    v[i] = _w / 2 + (v[i] - _w / 2) * k;
+    v[i + 1] = _h / 2 + (v[i + 1] - _h / 2) * k;
+    v[i + 2] *= k;
+  }
+
+  /// [_triangle] for one that may come too near the eye: what is left of it.
+  void _cutTriangle(
+    List<int> at,
+    List<double> light,
+    void Function(int a, int b, int c, double sa, double sb, double sc) draw,
+  ) {
+    final v = _view, near = _eye * _near;
+    final points = <double>[], lights = <double>[];
+    for (var i = 0; i < 3; i++) {
+      final a = at[i], b = at[(i + 1) % 3];
+      final za = v[a + 2], zb = v[b + 2];
+      if (za <= near) {
+        points.addAll([v[a], v[a + 1], za]);
+        lights.add(light[i]);
+      }
+      if ((za <= near) == (zb <= near)) continue;
+      final t = (near - za) / (zb - za);
+      points.addAll([
+        v[a] + (v[b] - v[a]) * t,
+        v[a + 1] + (v[b + 1] - v[a + 1]) * t,
+        near,
+      ]);
+      lights.add(light[i] + (light[(i + 1) % 3] - light[i]) * t);
+    }
+    if (lights.length < 3) return;
+    final left = Float64List.fromList(points);
+    for (var i = 0; i < left.length; i += 3) {
+      _divide(left, i);
+    }
+    _view = left;
+    _cut = false;
+    for (var i = 1; i + 1 < lights.length; i++) {
+      draw(0, i * 3, i * 3 + 3, lights[0], lights[i], lights[i + 1]);
+    }
+    _view = v;
+    _cut = true;
   }
 
   /// 0xRRGGBB as the bytes R, G, B, 255.
@@ -648,6 +803,26 @@ class CadSceneRenderer {
     int alpha = 256,
     double lift = 0,
   }) {
+    if (_cut) {
+      _cutTriangle(
+        [a, b, c],
+        [sa, sb, sc],
+        (a, b, c, sa, sb, sc) => _triangle(
+          a,
+          b,
+          c,
+          id,
+          pixel,
+          light: light,
+          sa: sa,
+          sb: sb,
+          sc: sc,
+          alpha: alpha,
+          lift: lift,
+        ),
+      );
+      return;
+    }
     final v = _view;
     // From top to bottom.
     if (v[b + 1] < v[a + 1]) {
@@ -753,6 +928,8 @@ class CadSceneRenderer {
     required int alpha,
     required bool behind,
   }) {
+    // One that reaches past the eye is left out.
+    if (_cut) return;
     final (r0, r1) = item.rings;
     final v = _view, rings = scene.rings;
     // Its plane, from the turn all its corners make.
@@ -860,15 +1037,39 @@ class CadSceneRenderer {
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
     final wide = _line;
     final shift = (wide - 1) / 2;
+    final ends = Float64List(6);
     for (var i = from * 6; i < to * 6; i += 6) {
       final px = l[i], py = l[i + 1], pz = l[i + 2];
       final qx = l[i + 3], qy = l[i + 4], qz = l[i + 5];
-      final ax = m.a * px + m.b * py + m.c * pz + m.tx - shift;
-      final ay = m.d * px + m.e * py + m.f * pz + m.ty - shift;
-      final az = m.g * px + m.h * py + m.i * pz + m.tz;
-      final dx = m.a * qx + m.b * qy + m.c * qz + m.tx - shift - ax;
-      final dy = m.d * qx + m.e * qy + m.f * qz + m.ty - shift - ay;
-      final dz = m.g * qx + m.h * qy + m.i * qz + m.tz - az;
+      var ax = m.a * px + m.b * py + m.c * pz + m.tx;
+      var ay = m.d * px + m.e * py + m.f * pz + m.ty;
+      var az = m.g * px + m.h * py + m.i * pz + m.tz;
+      var dx = m.a * qx + m.b * qy + m.c * qz + m.tx - ax;
+      var dy = m.d * qx + m.e * qy + m.f * qz + m.ty - ay;
+      var dz = m.g * qx + m.h * qy + m.i * qz + m.tz - az;
+      if (_eye > 0) {
+        final near = _eye * _near;
+        final bz = az + dz;
+        if (az > near && bz > near) continue;
+        final s0 = az > near ? (near - az) / dz : 0.0;
+        final s1 = bz > near ? (near - az) / dz : 1.0;
+        ends[0] = ax + dx * s0;
+        ends[1] = ay + dy * s0;
+        ends[2] = az + dz * s0;
+        ends[3] = ax + dx * s1;
+        ends[4] = ay + dy * s1;
+        ends[5] = az + dz * s1;
+        _divide(ends, 0);
+        _divide(ends, 3);
+        ax = ends[0];
+        ay = ends[1];
+        az = ends[2];
+        dx = ends[3] - ax;
+        dy = ends[4] - ay;
+        dz = ends[5] - az;
+      }
+      ax -= shift;
+      ay -= shift;
       // The part of it on the picture.
       var t0 = 0.0, t1 = 1.0;
       if (dx == 0) {

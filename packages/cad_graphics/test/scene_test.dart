@@ -648,4 +648,160 @@ void main() {
     final loose = CadScene.of(CadDrawing(modelSpace: faces));
     expect(loose.items.where((i) => i.primitive is CadSkin), hasLength(8));
   });
+
+  group('in perspective', () {
+    // Seen from 100 above the middle of a picture 100 wide and high.
+    CadSceneImage from100(
+      CadSceneRenderer r, {
+      CadViewStyle style = CadViewStyle.shadedWithEdges,
+      List<CadSceneMark> marks = const [],
+    }) => r.render(
+      _above(r.scene),
+      100,
+      100,
+      eye: 100,
+      style: style,
+      marks: marks,
+    );
+
+    CadScene plate(double z, {int opacity = 255}) => CadScene.of(
+      CadDrawing(
+        blocks: {
+          'P': CadBlock(
+            'P',
+            entities: [_line(CadVec3(60, 50, z), CadVec3(60, 60, z - 50))],
+            readSurfaces: () => [
+              CadSurface(
+                CadEntityProps(
+                  color: const CadTrueColor(0xFF0000),
+                  opacity: opacity,
+                ),
+                points: [
+                  CadVec3(40, 40, z),
+                  CadVec3(60, 40, z),
+                  CadVec3(60, 60, z),
+                  CadVec3(40, 60, z),
+                ],
+                faces: const [
+                  [0, 1, 2, 3],
+                ],
+              ),
+            ],
+          ),
+        },
+        modelSpace: const [
+          CadInsert(_p, block: 'P', position: CadVec3.zero, scale: _unit),
+        ],
+      ),
+    );
+    int width(CadSceneImage i) => [
+      for (var x = 0; x < 100; x++)
+        if (_rgb(i, x, 52) != -1) x,
+    ].length;
+
+    test('what is nearer is larger', () {
+      expect(width(from100(CadSceneRenderer(plate(0)))), 20);
+      expect(width(from100(CadSceneRenderer(plate(50)))), 40);
+      expect(width(from100(CadSceneRenderer(plate(-100)))), 10);
+      expect(width(from100(CadSceneRenderer(plate(50, opacity: 99)))), 40);
+      // Behind the eye there is nothing.
+      expect(width(from100(CadSceneRenderer(plate(160)))), 0);
+    });
+
+    test('a pick is still the point in the drawing', () {
+      final i = from100(CadSceneRenderer(plate(50)));
+      final hit = i.pick(65.5, 49.5)!;
+      expect(
+        (hit.point - const CadVec3(57.75, 50.25, 50)).length,
+        lessThan(1e-9),
+      );
+      expect(hit.normal, CadVec3.unitZ);
+      final p = i.pointAt(65, 49)!;
+      expect((p - const CadVec3(57.75, 50.25, 50)).length, lessThan(0.5));
+      expect(i.pointAt(1, 1), isNull);
+    });
+
+    test('a pick on a line that runs away from the eye', () {
+      final i = from100(
+        CadSceneRenderer(plate(50)),
+        style: CadViewStyle.wireframe,
+      );
+      // From (70, 50) to (60, 40) on the picture.
+      final hit = i.pick(65, 45, reach: 2, lines: true)!;
+      final at = hit.point;
+      expect(at.x, 60);
+      // Halfway on the picture is two thirds nearer the eye's end.
+      expect((at.x - 50) / (1 - at.z / 100), closeTo(15, 1e-6));
+      expect(at.z, closeTo(50 - (at.y - 50) * 5, 1e-6));
+    });
+
+    test('what runs past the eye is cut off there', () {
+      final d = CadDrawing(
+        modelSpace: [
+          const CadFace(
+            _red,
+            corners: [
+              CadVec3(0, 30, -200),
+              CadVec3(100, 30, -200),
+              CadVec3(100, 30, 200),
+              CadVec3(0, 30, 200),
+            ],
+          ),
+          const CadSolid(
+            _p,
+            corners: [
+              CadVec3(0, 90, 300),
+              CadVec3(100, 90, 300),
+              CadVec3(0, 90, -300),
+              CadVec3(100, 90, 0),
+            ],
+          ),
+        ],
+      );
+      final r = CadSceneRenderer(CadScene.of(d));
+      final i = from100(
+        r,
+        marks: const [
+          CadSceneMark(
+            color: 0x00FF00,
+            opacity: 1,
+            through: true,
+            triangles: [
+              CadVec3(0, 20, -200),
+              CadVec3(100, 20, -200),
+              CadVec3(50, 20, 200),
+            ],
+          ),
+        ],
+      );
+      // A floor below the eye: to the bottom of the picture, not above.
+      expect(_rgb(i, 50, 60), isNot(-1));
+      expect(_rgb(i, 50, 99), isNot(-1));
+      expect(_rgb(i, 50, 40), -1);
+      final hit = i.pick(50.5, 80.5)!;
+      expect(hit.point.y, closeTo(30, 1e-9));
+      expect(hit.normal, const CadVec3(0, 1));
+    });
+
+    test('a filled area', () {
+      final d = CadDrawing(
+        modelSpace: const [
+          CadSolid(
+            _p,
+            corners: [
+              CadVec3(40, 40, 50),
+              CadVec3(60, 40, 50),
+              CadVec3(40, 60, 50),
+              CadVec3(60, 60, 50),
+            ],
+          ),
+        ],
+      );
+      final hit = from100(CadSceneRenderer(CadScene.of(d))).pick(65.5, 49.5)!;
+      expect(
+        (hit.point - const CadVec3(57.75, 50.25, 50)).length,
+        lessThan(1e-9),
+      );
+    });
+  });
 }
