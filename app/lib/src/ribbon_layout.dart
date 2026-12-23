@@ -145,7 +145,7 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('home.clipboard', (l) => l.ribbonClipboard, [
       _large('_paste'),
-      ..._small('_cut _copy'),
+      ..._small('_cut _copy COPYBASE PASTEORIG'),
     ]),
   ]),
   RibbonTab('insert', (l) => l.ribbonInsert, [
@@ -161,6 +161,7 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('insert.import', (l) => l.importButton, [
       _large('PDFIMPORT'),
+      _large('PHOTOTRACE'),
       _large('_fonts'),
     ]),
   ]),
