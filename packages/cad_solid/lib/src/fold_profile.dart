@@ -196,6 +196,7 @@ extension ProfiledPart on SheetMetalPart {
       holes: base.holes,
       sketch: base.sketch,
       forms: forms,
+      cuts: cuts,
       flanges: _joined(base.flanges, [
         if (middle < n - 1)
           fold(middle + 1, 1, base._sideAt(length: length, end: true)),

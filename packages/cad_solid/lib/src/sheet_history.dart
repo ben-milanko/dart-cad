@@ -18,7 +18,12 @@ sealed class SheetShape {
 class BaseShape extends SheetShape {
   /// Only [part]'s own values count, not what is on it.
   BaseShape(SheetMetalPart part)
-    : part = part.copyWith(holes: const [], forms: const [], flanges: const []);
+    : part = part.copyWith(
+        holes: const [],
+        forms: const [],
+        flanges: const [],
+        cuts: const [],
+      );
 
   final SheetMetalPart part;
 }
@@ -48,6 +53,14 @@ class FormShape extends SheetShape {
   const FormShape(this.form);
 
   final SheetForm form;
+}
+
+/// A solid cut out of the folded part. It is on the base, but goes through
+/// all that it meets, after every other step.
+class CutShape extends SheetShape {
+  const CutShape(this.cut);
+
+  final SheetCut cut;
 }
 
 /// A step known only by name, as another program or a later version made it.
@@ -131,6 +144,7 @@ class SheetStep {
         'item': loopToJson(outline),
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
+      CutShape(:final cut) => {'type': 'cut', 'item': cut.toJson()},
       OtherShape(:final type, :final data) => {'type': type, 'item': ?data},
     },
     'on': ?on,
@@ -154,6 +168,7 @@ class SheetStep {
         'flange' => FlangeShape(SheetFlange.fromJson(item)),
         'hole' => HoleShape(loopFromJson(item)),
         'form' => FormShape(SheetForm.fromJson(item)),
+        'cut' => CutShape(SheetCut.fromJson(item)),
         final type => OtherShape(type, data: item),
       },
       on: m['on'] as int?,
@@ -173,7 +188,7 @@ class SheetStep {
 }
 
 /// Where a step is in a built part: the piece it made or is on, and for a
-/// hole, stamp or louvre its place in that piece's list.
+/// hole, stamp, louvre or cut its place in the list of those.
 typedef SheetPlace = ({List<int> path, int? index});
 
 /// A part made from a [SheetHistory].
@@ -206,6 +221,9 @@ class SheetBuild {
   }) {
     final place = places[step.id];
     if (place == null) return const [];
+    if (step.shape is CutShape) {
+      return part.cutOutlines(place.index!, fold: fold, tolerance: tolerance);
+    }
     final frame = part.frameAt(place.path, fold: fold);
     final loop = flattenLoop(switch (step.shape) {
       HoleShape(:final outline) => outline,
@@ -268,6 +286,9 @@ class SheetHistory {
     }
 
     fill(0, part.holes, part.forms, part.flanges);
+    for (final c in part.cuts) {
+      steps.add(SheetStep(id: steps.length, on: 0, shape: CutShape(c)));
+    }
     return SheetHistory(steps);
   }
 
@@ -338,17 +359,25 @@ class SheetHistory {
             }
             final (h, f, g) = on(s.id, [...path, flanges.length]);
             flanges.add(flange.copyWith(holes: h, forms: f, flanges: g));
-          case BaseShape() || OtherShape():
+          case BaseShape() || CutShape() || OtherShape():
         }
       }
       return (holes, forms, flanges);
     }
 
     final (holes, forms, flanges) = on(steps.first.id, const []);
+    final cuts = <SheetCut>[];
+    for (final s in steps) {
+      if (s.shape case CutShape(:final cut) when use.contains(s.id)) {
+        places[s.id] = (path: const [], index: cuts.length);
+        cuts.add(cut);
+      }
+    }
     final whole = (steps.first.shape as BaseShape).part.copyWith(
       holes: holes,
       forms: forms,
       flanges: flanges,
+      cuts: cuts,
     );
     // A profile only drives the part while all its flanges are there: without
     // some, it would drop their lines.
@@ -370,7 +399,7 @@ class SheetHistory {
       }).isEmpty;
 
   /// The history after [before], which it made, was changed into [after]:
-  /// pieces, holes and forms may have changed in place, been added at the
+  /// pieces, holes, forms and cuts may have changed in place, been added at the
   /// end of their list or been removed, as the methods of [SheetMetalPart]
   /// do. What is new becomes steps after the first [count]. Throws a
   /// [SheetMetalException] for another profile while flanges that come from
@@ -389,6 +418,7 @@ class SheetHistory {
       final kind = switch (step(id).shape) {
         HoleShape() => 'hole ${p.index}',
         FormShape() => 'form ${p.index}',
+        CutShape() => 'cut ${p.index}',
         _ => '',
       };
       byPlace[(p.path.join('.'), kind)] = id;
@@ -519,6 +549,13 @@ class SheetHistory {
       const [],
       (part.holes, part.forms, part.flanges),
       (after.holes, after.forms, after.flanges),
+    );
+    match(
+      part.cuts,
+      after.cuts,
+      [for (var i = 0; i < part.cuts.length; i++) byPlace[('', 'cut $i')]!],
+      steps.first.id,
+      CutShape.new,
     );
     // Steps on a hole's new piece have to come after it.
     final at = count ?? steps.length;
