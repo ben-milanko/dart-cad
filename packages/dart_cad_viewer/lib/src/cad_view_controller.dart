@@ -516,6 +516,52 @@ class CadViewController extends ChangeNotifier {
   /// Those of [_showing] that can be worked in.
   Iterable<CadViewport> get _openable => _showing.where(isPlanViewport);
 
+  /// The viewports of the current layout, without the first, which is the
+  /// sheet itself.
+  List<CadViewport> get viewports => layout == null
+      ? const []
+      : _sheetEntities.whereType<CadViewport>().skip(1).toList();
+
+  /// The one at the point [p] of the sheet, whichever side it shows the
+  /// model from, topmost first.
+  CadViewport? viewportOn(Offset p) =>
+      _showing.where((v) => _windowHolds(v, p)).lastOrNull;
+
+  /// Puts [next] in the place of [v], also while that is being worked in.
+  void changeViewport(CadViewport v, CadViewport next, {String? label}) {
+    if (!editable || identical(v, next)) return;
+    label ??= strings.entityViewport;
+    if (_inside == null) return replaceEntity(v, next, label: label);
+    session.change(_sheetEntities, replace: {v: next}, label: label);
+  }
+
+  /// [v] showing the model from [view], or as it was last looked at in space
+  /// for null.
+  CadViewport viewportFrom(CadViewport v, CadStandardView? view) {
+    final now = view == null ? drawing.modelView : null;
+    return turnViewport(
+      v,
+      view?.direction ?? now?.direction ?? CadVec3.unitZ,
+      twist: now?.twist ?? 0,
+      model: _modelBox,
+    );
+  }
+
+  /// [v] with all of the model in it, at the largest usual scale that does
+  /// that. Null when there is nothing in the model.
+  CadViewport? viewportFitted(CadViewport v) {
+    final box = _modelBox, l = layout;
+    return box == null || l == null
+        ? null
+        : fitViewport(v, box, fullSize: fullSizeScale(drawing, l));
+  }
+
+  (CadVec3, CadVec3)? get _modelBox {
+    final o = _modelScene.origin;
+    final box = _modelScene.box((i) => i.primitive.isShown(isLayerVisible));
+    return box == null ? null : (box.$1 + o, box.$2 + o);
+  }
+
   /// The viewport shown at [screen] that can be worked in, topmost first.
   CadViewport? viewportAt(Offset screen) {
     final p = _toSheet(screen);

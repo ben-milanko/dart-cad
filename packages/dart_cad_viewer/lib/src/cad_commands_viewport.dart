@@ -222,7 +222,7 @@ class ViewportClipCommand extends _WindowCommand {
     if (_viewport != null) return super.point(p);
     // By its edge, or anywhere in it.
     final e = c.entityAt(p);
-    _viewport = e is CadViewport ? e : c.viewportAt(c.toScreen(p));
+    _viewport = e is CadViewport ? e : c.viewportOn(p);
   }
 
   @override
@@ -253,5 +253,160 @@ class ViewportClipCommand extends _WindowCommand {
     );
     c.select([next]);
     finish();
+  }
+}
+
+enum _ViewportSetting { any, name, scale, view }
+
+/// VPSET: the name, scale, view, lock and visibility of a viewport.
+class ViewportSetCommand extends CadCommand {
+  ViewportSetCommand(super.c) : _only = false, _asks = _ViewportSetting.any;
+  ViewportSetCommand.name(super.c)
+    : _only = true,
+      _asks = _ViewportSetting.name;
+  ViewportSetCommand.scale(super.c)
+    : _only = true,
+      _asks = _ViewportSetting.scale;
+  ViewportSetCommand.view(super.c)
+    : _only = true,
+      _asks = _ViewportSetting.view;
+
+  /// Whether it is over after one setting.
+  final bool _only;
+  _ViewportSetting _asks;
+  CadViewport? _viewport;
+
+  static const _views = {
+    'Top': CadStandardView.top,
+    'Bottom': CadStandardView.bottom,
+    'Front': CadStandardView.front,
+    'bAck': CadStandardView.back,
+    'Left': CadStandardView.left,
+    'Right': CadStandardView.right,
+    'SW': CadStandardView.southWest,
+    'SE': CadStandardView.southEast,
+    'NE': CadStandardView.northEast,
+    'NW': CadStandardView.northWest,
+    'Current': null,
+  };
+
+  @override
+  String get name => 'VPSET';
+
+  @override
+  void started() {
+    if (c.layout == null) {
+      c.note(s.noteViewportOnLayout);
+      finish();
+      return;
+    }
+    final all = c.viewports;
+    _viewport =
+        c.activeViewport ??
+        c.selection.whereType<CadViewport>().singleOrNull ??
+        (all.length == 1 ? all.single : null);
+  }
+
+  @override
+  String get prompt => _viewport == null
+      ? s.promptViewport
+      : switch (_asks) {
+          _ViewportSetting.any => s.promptViewportSetting,
+          _ViewportSetting.name => s.promptViewportName,
+          _ViewportSetting.scale => s.promptViewportScale,
+          _ViewportSetting.view => s.promptViewportView,
+        };
+
+  @override
+  bool get picksInside => _viewport == null;
+
+  @override
+  void point(Offset p) {
+    if (_viewport != null) return;
+    // One that is off has only its edge.
+    final e = c.entityAt(p);
+    _viewport = e is CadViewport ? e : c.viewportOn(p);
+  }
+
+  @override
+  bool get acceptsText =>
+      _viewport != null &&
+      (_asks == _ViewportSetting.name || _asks == _ViewportSetting.scale);
+
+  @override
+  List<String> get keywords => switch (_viewport) {
+    null => const [],
+    final v => switch (_asks) {
+      _ViewportSetting.any => [
+        'Name',
+        'Scale',
+        'View',
+        v.locked ? 'Unlock' : 'Lock',
+        v.on ? 'Off' : 'On',
+      ],
+      _ViewportSetting.view => _views.keys.toList(),
+      _ => const [],
+    },
+  };
+
+  @override
+  bool keyword(String k) {
+    final v = _viewport;
+    if (v == null || !keywords.any((name) => keyFor(name) == k)) return false;
+    if (_asks == _ViewportSetting.view) {
+      if (_free) {
+        final view = _views.entries.firstWhere((e) => keyFor(e.key) == k);
+        _change(c.viewportFrom(v, view.value));
+      }
+      return true;
+    }
+    switch (k) {
+      case 'N':
+        _asks = _ViewportSetting.name;
+      case 'S':
+        _asks = _ViewportSetting.scale;
+      case 'V':
+        _asks = _ViewportSetting.view;
+      case 'L' || 'U':
+        _change(copyViewport(v, locked: k == 'L'));
+      default:
+        _change(copyViewport(v, on: k == 'ON'));
+    }
+    return true;
+  }
+
+  @override
+  String keyFor(String name) => switch (name) {
+    'On' => 'ON',
+    'Off' => 'OFF',
+    _ => super.keyFor(name),
+  };
+
+  /// Whether what it shows may change. Says so when not.
+  bool get _free {
+    if (!_viewport!.locked) return true;
+    c.note(s.noteViewportLocked);
+    _asks = _ViewportSetting.any;
+    if (_only) finish();
+    return false;
+  }
+
+  @override
+  void text(String t) {
+    final v = _viewport!;
+    if (_asks == _ViewportSetting.name) {
+      return _change(copyViewport(v, name: t.trim()));
+    }
+    if (t.trim().isEmpty) return finish();
+    final scale = parsePlotScale(t);
+    if (scale == null || !_free) return;
+    _change(scaleViewport(v, scale * fullSizeScale(c.drawing, c.layout!)));
+  }
+
+  void _change(CadViewport next) {
+    c.changeViewport(_viewport!, next, label: s.commandViewportSettings);
+    _viewport = next;
+    _asks = _ViewportSetting.any;
+    if (_only) finish();
   }
 }

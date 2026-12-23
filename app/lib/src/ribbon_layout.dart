@@ -287,6 +287,7 @@ final List<RibbonTab> ribbonTabs = [
           '_properties',
           '_layers',
           '3DHISTORY',
+          'VIEWPORTS',
           '_commandLine',
           '_resetPanels',
         ],
@@ -309,8 +310,8 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('layout.layouts', (l) => l.infoLayouts, [_large('_newLayout')]),
     RibbonGroup('layout.viewports', (l) => l.ribbonViewports, [
       _large('MVIEW'),
-      _large('VPCLIP'),
-      ..._small('MSPACE PSPACE'),
+      _large('VIEWPORTS'),
+      ..._small('VPSET VPCLIP MSPACE PSPACE'),
     ]),
     RibbonGroup('layout.print', (l) => l.printTitle, [
       _large('PLOT'),

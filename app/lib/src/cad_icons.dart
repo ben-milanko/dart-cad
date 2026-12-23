@@ -98,6 +98,8 @@ enum CadGlyph {
   newView,
   viewport,
   clipViewport,
+  viewportPanel,
+  viewportSettings,
   modelSpace,
   paperSpace,
   pageSetup,

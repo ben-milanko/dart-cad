@@ -15,12 +15,15 @@ CadViewport copyViewport(
   double? height,
   CadVec3? viewCenter,
   double? viewHeight,
+  CadVec3? viewTarget,
+  CadVec3? viewDirection,
   double? twist,
   List<String>? frozenLayers,
   bool? on,
   bool? locked,
   CadViewStyle? style,
   CadEntity? boundary,
+  String? name,
 }) => CadViewport(
   props ?? v.props,
   center: center ?? v.center,
@@ -28,14 +31,15 @@ CadViewport copyViewport(
   height: height ?? v.height,
   viewCenter: viewCenter ?? v.viewCenter,
   viewHeight: viewHeight ?? v.viewHeight,
-  viewTarget: v.viewTarget,
-  viewDirection: v.viewDirection,
+  viewTarget: viewTarget ?? v.viewTarget,
+  viewDirection: viewDirection ?? v.viewDirection,
   twist: twist ?? v.twist,
   frozenLayers: frozenLayers ?? v.frozenLayers,
   on: on ?? v.on,
   locked: locked ?? v.locked,
   style: style ?? v.style,
   boundary: boundary ?? v.boundary,
+  name: name ?? v.name,
 );
 
 /// The window of [v] on its sheet.
@@ -163,6 +167,104 @@ CadViewport scaleViewport(CadViewport v, double scale) =>
     ? copyViewport(v, viewHeight: v.height / scale)
     : v;
 
+/// The sides a model is usually looked at from.
+enum CadStandardView {
+  top(CadVec3.unitZ),
+  bottom(CadVec3(0, 0, -1)),
+  front(CadVec3(0, -1, 0)),
+  back(CadVec3(0, 1, 0)),
+  left(CadVec3(-1, 0, 0)),
+  right(CadVec3(1, 0, 0)),
+  southWest(CadVec3(-1, -1, 1)),
+  southEast(CadVec3(1, -1, 1)),
+  northEast(CadVec3(1, 1, 1)),
+  northWest(CadVec3(-1, 1, 1));
+
+  const CadStandardView(this.direction);
+
+  /// From the model towards the viewer.
+  final CadVec3 direction;
+
+  /// The one that [v] shows, upright; null for another.
+  static CadStandardView? of(CadViewport v) {
+    if (v.twist.abs() > 1e-9) return null;
+    final d = v.viewDirection.normalized();
+    for (final s in values) {
+      if ((s.direction.normalized() - d).length < 1e-6) return s;
+    }
+    return null;
+  }
+}
+
+/// [v] seen from [direction], turned by [twist], at the same scale. What was
+/// in the middle stays there, taken to be as deep as the middle of [model],
+/// the box round the model, or for want of that at the target of the view.
+CadViewport turnViewport(
+  CadViewport v,
+  CadVec3 direction, {
+  double twist = 0,
+  (CadVec3, CadVec3)? model,
+}) {
+  final (_, _, toViewer) = v.axes;
+  var about = v.toModel(v.center);
+  if (model case (final low, final high)?) {
+    about += toViewer * ((low + high) * 0.5 - about).dot(toViewer);
+  }
+  return copyViewport(
+    v,
+    viewDirection: direction,
+    viewTarget: about,
+    viewCenter: CadVec3.zero,
+    twist: twist,
+  );
+}
+
+/// [v] with all of [model], the box round the model, in the middle of it, at
+/// the largest of [plotScales] that shows it whole, or at the scale it has
+/// with [keepScale]. [fullSize] is [fullSizeScale].
+CadViewport fitViewport(
+  CadViewport v,
+  (CadVec3, CadVec3) model, {
+  double fullSize = 1,
+  bool keepScale = false,
+}) {
+  final (low, high) = model;
+  final (right, up, _) = v.axes;
+  final b = CadBounds();
+  for (var i = 0; i < 8; i++) {
+    final p =
+        CadVec3(
+          i & 1 == 0 ? low.x : high.x,
+          i & 2 == 0 ? low.y : high.y,
+          i & 4 == 0 ? low.z : high.z,
+        ) -
+        v.viewTarget;
+    b.add(p.dot(right), p.dot(up));
+  }
+  return copyViewport(
+    v,
+    viewCenter: CadVec3((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2),
+    viewHeight: keepScale
+        ? null
+        : v.height / _fitting(viewportBounds(v), b, fullSize),
+  );
+}
+
+/// The largest of [plotScales] at which [model] fits [window].
+double _fitting(CadBounds window, CadBounds model, double fullSize) {
+  if (model.isEmpty || !(model.width > 0 || model.height > 0)) return fullSize;
+  final most = math.min(
+    model.width > 0 ? window.width / model.width : double.infinity,
+    model.height > 0 ? window.height / model.height : double.infinity,
+  );
+  return plotScales
+          .map((s) => s * fullSize)
+          .where((s) => s <= most * (1 + 1e-9))
+          .firstOrNull ??
+      // Smaller than any of them.
+      most;
+}
+
 /// Millimetres in a [unit]; null when the drawing doesn't say what its unit
 /// is.
 double? millimetersPer(CadUnits unit) => switch (unit) {
@@ -227,20 +329,7 @@ CadViewport viewportShowing(
   CadBounds model, {
   double fullSize = 1,
 }) {
-  var scale = fullSize;
-  if (!model.isEmpty && (model.width > 0 || model.height > 0)) {
-    final most = math.min(
-      model.width > 0 ? on.width / model.width : double.infinity,
-      model.height > 0 ? on.height / model.height : double.infinity,
-    );
-    scale =
-        plotScales
-            .map((s) => s * fullSize)
-            .where((s) => s <= most * (1 + 1e-9))
-            .firstOrNull ??
-        // Smaller than any of them.
-        most;
-  }
+  final scale = _fitting(on, model, fullSize);
   return CadViewport(
     props,
     center: CadVec3((on.minX + on.maxX) / 2, (on.minY + on.maxY) / 2),
