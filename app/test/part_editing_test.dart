@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/history_tree.dart';
 import 'package:dartcad/src/part_editing.dart';
 import 'package:dartcad/src/part_editing_bar.dart';
@@ -262,15 +263,148 @@ void main() {
     expect(_editing(t).isOpen, isFalse);
   });
 
+  testWidgets('one step bends several edges with the same options', (t) async {
+    final c = await _open(t);
+    final m = _editing(t).model!;
+
+    // It is for a flange that is there already.
+    c.runCommand('SMADDEDGE');
+    await settle(t);
+    expect(m.error, contains('Select the flange'));
+    expect(_editing(t).tool, isNull);
+
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    await t.tap(find.widgetWithText(OutlinedButton, 'Bend another edge'));
+    await settle(t);
+    expect(_editing(t).tool, SheetTool.addEdge);
+    // One edge after another, each a step to undo.
+    await _click(t, _at(t, const CadVec3(50, 0, 2)));
+    await _click(t, _at(t, const CadVec3(100, 30, 2)));
+    expect(_inDrawing(c).flanges.map((f) => f.edge), [2, 0, 1]);
+    expect(m.wholeGroup, isTrue);
+    expect(find.text('Flange 1 ×3'), findsWidgets);
+    // An edge that has no room for one is refused, and nothing changes.
+    await _click(t, _at(t, const CadVec3(50, 0, 2)));
+    expect(_inDrawing(c).flanges, hasLength(3));
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(_editing(t).tool, isNull);
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges, hasLength(2));
+    c.redo();
+    await settle(t);
+    await _draw(t);
+    m.selectGroup(m.history.step(1));
+    await settle(t);
+
+    // Everything one flange has is there for all of them.
+    List<SheetFlange> flanges() => _inDrawing(c).flanges;
+    Future<void> choose(String label, String to) async {
+      final row = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(PanelRow),
+      );
+      await t.ensureVisible(row);
+      await settle(t);
+      await t.tap(
+        find.descendant(
+          of: row,
+          matching: find.byWidgetPredicate((w) => w is FilterDropdown),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text(to).last);
+      await settle(t);
+    }
+
+    await choose('Length from', 'Inside faces');
+    await choose('Position', 'Material inside');
+    await _enter(t, 'Offset', '3');
+    await choose('End corner', 'Edges meet');
+    await _enter(t, 'Gap', '0.5');
+    await _enter(t, 'Corner radius', '2');
+    expect(m.error, isNull);
+    for (final f in flanges()) {
+      expect(f.measure, FlangeLength.inside);
+      expect(f.position, FlangePosition.materialInside);
+      expect(f.offset, 3);
+      expect(f.cornerRadius, 2);
+    }
+    expect(
+      [for (final x in _inDrawing(c).corners) (x.joint.style, x.joint.gap)],
+      [(CornerStyle.meet, 0.5), (CornerStyle.meet, 0.5)],
+    );
+
+    // Where they differ no value shows, and a new one is for all.
+    m.step = m.history.steps[2];
+    m.updateSelected((f) => f.copyWith(length: 25, down: false));
+    m.selectGroup(m.history.step(1));
+    await settle(t);
+    final length = find.descendant(
+      of: find.ancestor(
+        of: find.text('Length'),
+        matching: find.byType(PanelRow),
+      ),
+      matching: find.byType(TextField),
+    );
+    expect(t.widget<TextField>(length).controller!.text, isEmpty);
+    expect(t.widget<TextField>(length).decoration!.hintText, '*VARIES*');
+    expect({for (final f in flanges()) f.length}, {20, 25});
+    await _enter(t, 'Length', '22');
+    expect({for (final f in flanges()) f.length}, {22});
+  });
+
   testWidgets('unfolding is only for looking', (t) async {
     final c = await _open(t);
     final edits = c.session.undoLabel, before = _inDrawing(c).toJson();
     final height = _scene(t).scene.box((_) => true)!;
+    final scene = _scene(t).scene, tints = _scene(t).tints;
+    final panel = t.widget(find.byType(SheetMetalPanel));
     _editing(t).model!.fold = 0;
     await _draw(t);
-    final flat = _scene(t).scene.box((i) => i.place?.insert == c.entities[0])!;
+    final (:place, scene: shown) = _scene(t).standIn!;
+    expect(place.insert, c.entities[0]);
+    final flat = shown.box((_) => true)!;
     expect(height.$2.z - height.$1.z, greaterThan(15));
     expect(flat.$2.z - flat.$1.z, closeTo(2, 1e-6));
+    expect(flat.$2.y - flat.$1.y, greaterThan(75));
+    // The rest stays as it was, so that dragging is smooth.
+    expect(_scene(t).scene, same(scene));
+    expect(_scene(t).tints, same(tints));
+    expect(t.widget(find.byType(SheetMetalPanel)), same(panel));
+
+    // What is seen is what is clicked: past where the part ends when folded.
+    final beyond =
+        t.getTopLeft(_view) +
+        _scene(t).project(
+          (c.entities[0] as CadInsert).position + const CadVec3(50, 75, 2),
+        );
+    final hit = _scene(t).pick(beyond - t.getTopLeft(_view), reach: 0)!;
+    expect(hit.place, place);
+    expect(hit.point.z, closeTo(2, 0.1));
+
+    // An edge is picked where it is shown.
+    final edge = _editing(t).model!
+        .edges()
+        .firstWhere((e) => e.path.isNotEmpty && e.start.y > 75 && e.end.y > 75);
+    await _click(t, _at(t, (edge.start + edge.end) * 0.5));
+    expect(_editing(t).edge, isNotNull);
+    // And changed there, still unfolded.
+    _editing(t).model!.updateSelected((f) => f.copyWith(length: 40));
+    await _draw(t);
+    final longer = _scene(t).standIn!.scene.box((_) => true)!;
+    expect(longer.$2.y - longer.$1.y, greaterThan(flat.$2.y - flat.$1.y + 15));
+    c.undo();
+    await _draw(t);
+
+    // Hiding something else makes a new scene.
+    c.hideObjects([c.entities[1]]);
+    await _draw(t);
+    expect(_scene(t).scene, isNot(same(scene)));
+    expect(_scene(t).standIn, isNotNull);
+    c.showObjects([c.entities[1]]);
+    await _draw(t);
     expect(_inDrawing(c).toJson(), before);
     expect(c.session.undoLabel, edits);
     await t.tap(find.text('Finish'));
@@ -380,7 +514,7 @@ void main() {
     final c = await _open(t);
     c.runCommand('SMDRAWING');
     await settle(t);
-    await t.enterText(find.widgetWithText(TextField, 'Title'), 'Bracket');
+    await t.enterText(inRow<TextField>('Title'), 'Bracket');
     await t.tap(find.text('OK'));
     await settle(t);
     await settle(t);

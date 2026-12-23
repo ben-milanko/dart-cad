@@ -219,6 +219,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get zoomExtents => 'オブジェクト範囲ズーム';
 
   @override
+  String get zoomSelection => '選択範囲にズーム';
+
+  @override
   String get propertiesAndLayers => 'プロパティと画層';
 
   @override
@@ -897,6 +900,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => '曲げの終わり';
+
+  @override
+  String get sheetMeasureInside => '内側の面';
+
+  @override
+  String get sheetBendOffset => 'オフセット';
+
+  @override
+  String get sheetEdgeOptions => 'エッジのオプション';
+
+  @override
+  String get sheetAddEdge => '別のエッジも曲げる';
 
   @override
   String sheetHole(int number) {

@@ -1024,6 +1024,143 @@ void main() {
     expect(d.picture.whereType<CadMText>().single.text, '40');
   });
 
+  group('VPORTS', () {
+    CadViewController box() {
+      final c = _ctl(_drawing());
+      c.drawing.modelSpace
+        ..clear()
+        ..addAll([
+          _line(0, 0, 100, 0),
+          _line(100, 0, 100, 60),
+          const CadLine(
+            CadEntityProps(),
+            start: CadVec3.zero,
+            end: CadVec3(0, 0, 30),
+          ),
+        ]);
+      return c;
+    }
+
+    test('puts the front, top and side in line, at one scale', () {
+      final c = box();
+      c.runCommand('VPORTS');
+      type(c, ['Fit']);
+      expect(c.command, isNull);
+      expect(c.viewports.map(CadStandardView.of), [
+        CadStandardView.front,
+        CadStandardView.top,
+        CadStandardView.right,
+        CadStandardView.southEast,
+      ]);
+      final [front, top, right, corner] = c.viewports;
+      expect({front.scale, top.scale, right.scale}, hasLength(1));
+      expect(corner.scale, lessThanOrEqualTo(front.scale));
+      // A point of the model is straight above and beside itself.
+      const p = CadVec3(100, 60, 30);
+      expect(top.toSheet(p).x, closeTo(front.toSheet(p).x, 1e-9));
+      expect(right.toSheet(p).y, closeTo(front.toSheet(p).y, 1e-9));
+      expect(top.center.y, greaterThan(front.center.y));
+      expect(c.selection, hasLength(4));
+      c.undo();
+      expect(c.viewports, isEmpty);
+    });
+
+    test('in first angle, between two corners', () {
+      final c = box();
+      c.runCommand('VPORTS');
+      expect(c.command!.prompt, contains('Third'));
+      type(c, ['FA', '0,0']);
+      expect(c.command!.preview(const Offset(9, 9)), hasLength(1));
+      type(c, ['200,160']);
+      final [front, top, left, _] = c.viewports;
+      expect(CadStandardView.of(left), CadStandardView.left);
+      expect(top.center.y, lessThan(front.center.y));
+      expect(left.center.x, greaterThan(front.center.x));
+      // It is remembered, until changed back.
+      c.runCommand('VPORTS');
+      type(c, ['Third', '0,0', '1,1']);
+      expect(c.history.last, contains('no room'));
+      c.space = const CadModelSpace();
+      c.runCommand('VPORTS');
+      expect(c.command, isNull);
+    });
+  });
+
+  group('lining up and matching', () {
+    CadViewController pair() {
+      final c = _ctl(_drawing());
+      for (final at in ['0,0', '120,20', '0,120']) {
+        c.runCommand('MVIEW');
+        final [x, y] = at.split(',').map(double.parse).toList();
+        type(c, [at, '${x + 100},${y + 80}']);
+      }
+      c.clearSelection();
+      return c;
+    }
+
+    String mid(CadViewport v) => '${v.center.x},${v.center.y}';
+
+    test('VPALIGN puts the model in line at one scale', () {
+      final c = pair();
+      final [a, b, over] = c.viewports;
+      c.changeViewport(a, scaleViewport(a, a.scale / 2));
+      final to = c.viewports.first;
+      c.runCommand('VPALIGN');
+      type(c, ['500,500', mid(a), mid(a), mid(b), mid(over), '']);
+      expect(c.command, isNull);
+      final [_, beside, above] = c.viewports;
+      const p = CadVec3(12, 34);
+      expect(beside.scale, closeTo(to.scale, 1e-12));
+      expect(beside.toSheet(p).y, closeTo(to.toSheet(p).y, 1e-9));
+      expect(above.toSheet(p).x, closeTo(to.toSheet(p).x, 1e-9));
+
+      c.changeViewport(beside, c.viewportFrom(beside, .southWest));
+      c.changeViewport(above, copyViewport(above, locked: true));
+      final before = c.viewports;
+      c.runCommand('VPALIGN');
+      type(c, [mid(a), mid(b)]);
+      expect(c.history.last, contains('no direction'));
+      type(c, [mid(over)]);
+      expect(c.history.last, contains('locked'));
+      c.cancel();
+      expect(c.viewports, before);
+      c.space = const CadModelSpace();
+      c.runCommand('VPALIGN');
+      expect(c.command, isNull);
+    });
+
+    test('MATCHPROP makes a viewport show the model like another', () {
+      final c = pair();
+      final [a, b, _] = c.viewports;
+      c.changeViewport(
+        a,
+        copyViewport(
+          turnViewport(scaleViewport(a, a.scale / 2), const CadVec3(0, -1)),
+          style: CadViewStyle.shaded,
+          frozenLayers: ['Walls'],
+          locked: true,
+        ),
+      );
+      final from = c.viewports.first;
+      c.runCommand('MATCHPROP');
+      type(c, ['0,40', '220,60', '']);
+      final next = c.viewports[1];
+      expect(next.scale, closeTo(from.scale, 1e-12));
+      expect(CadStandardView.of(next), CadStandardView.front);
+      expect(
+        (next.style, next.locked, next.frozenLayers.single),
+        (CadViewStyle.shaded, true, 'Walls'),
+      );
+      expect(next.center, b.center);
+      expect(matchViewport(next, from).viewCenter, next.viewCenter);
+      expect(
+        matchViewport(next, copyViewport(from, viewHeight: 9)).scale,
+        next.scale,
+        reason: 'locked',
+      );
+    });
+  });
+
   group('VPSET', () {
     CadViewController sheet(int count) {
       final c = _ctl(_drawing());

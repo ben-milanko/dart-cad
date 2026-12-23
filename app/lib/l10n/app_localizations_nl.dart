@@ -223,6 +223,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get zoomExtents => 'Zoom op alles';
 
   @override
+  String get zoomSelection => 'Zoom op selectie';
+
+  @override
   String get propertiesAndLayers => 'Eigenschappen en lagen';
 
   @override
@@ -909,6 +912,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Einde buiging';
+
+  @override
+  String get sheetMeasureInside => 'Binnenvlakken';
+
+  @override
+  String get sheetBendOffset => 'Verschuiving';
+
+  @override
+  String get sheetEdgeOptions => 'Randopties';
+
+  @override
+  String get sheetAddEdge => 'Nog een rand buigen';
 
   @override
   String sheetHole(int number) {

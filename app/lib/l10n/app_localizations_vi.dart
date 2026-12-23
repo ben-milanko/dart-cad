@@ -221,6 +221,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get zoomExtents => 'Thu phóng toàn bộ';
 
   @override
+  String get zoomSelection => 'Thu phóng theo vùng chọn';
+
+  @override
   String get propertiesAndLayers => 'Thuộc tính và lớp';
 
   @override
@@ -902,6 +905,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Cuối đoạn uốn';
+
+  @override
+  String get sheetMeasureInside => 'Mặt trong';
+
+  @override
+  String get sheetBendOffset => 'Độ dịch';
+
+  @override
+  String get sheetEdgeOptions => 'Tùy chọn cạnh';
+
+  @override
+  String get sheetAddEdge => 'Uốn thêm cạnh khác';
 
   @override
   String sheetHole(int number) {

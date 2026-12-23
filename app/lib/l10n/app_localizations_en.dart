@@ -222,6 +222,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zoomExtents => 'Zoom extents';
 
   @override
+  String get zoomSelection => 'Zoom to selection';
+
+  @override
   String get propertiesAndLayers => 'Properties and layers';
 
   @override
@@ -906,6 +909,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetMeasureInside => 'Inside faces';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetAddEdge => 'Bend another edge';
 
   @override
   String sheetHole(int number) {
@@ -2701,6 +2716,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get zoomExtents => 'Zoom extents';
 
   @override
+  String get zoomSelection => 'Zoom to selection';
+
+  @override
   String get propertiesAndLayers => 'Properties and layers';
 
   @override
@@ -3385,6 +3403,18 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetMeasureInside => 'Inside faces';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetAddEdge => 'Bend another edge';
 
   @override
   String sheetHole(int number) {
@@ -5180,6 +5210,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get zoomExtents => 'Zoom extents';
 
   @override
+  String get zoomSelection => 'Zoom to selection';
+
+  @override
   String get propertiesAndLayers => 'Properties and layers';
 
   @override
@@ -5864,6 +5897,18 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetMeasureInside => 'Inside faces';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetAddEdge => 'Bend another edge';
 
   @override
   String sheetHole(int number) {

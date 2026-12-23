@@ -157,4 +157,30 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Make current'), findsNothing);
   });
+
+  testWidgets('a layer row lights up, selects and zooms', (t) async {
+    final c = await _pump(t, _drawing());
+    c.attachViewport(const Size(800, 600));
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: t.getCenter(find.text('A')));
+    addTearDown(mouse.removePointer);
+    await t.pump(CadHighlightRegion.delay * 2);
+    final match = c.highlight.value!.matching!;
+    expect(match('A', null), isTrue);
+    expect(match('0', null), isFalse);
+
+    Future<void> choose(String item) async {
+      await t.tap(find.byTooltip('Layer options').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text(item));
+      await t.pumpAndSettle();
+    }
+
+    await choose('Select its objects');
+    expect(c.selection.single.props.layer, 'A');
+    c.zoomBy(0.1);
+    final scale = c.scale;
+    await choose('Zoom to layer');
+    expect(c.scale, greaterThan(scale));
+  });
 }

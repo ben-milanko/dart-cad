@@ -1176,6 +1176,13 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Precedente';
 
   @override
+  String get keywordExtents => 'Estensioni';
+
+  @override
+  String get promptZoom =>
+      'Trascina un riquadro o digita una scala, ad esempio 2x';
+
+  @override
   String get keywordFence => 'Intercetta';
 
   @override
@@ -2553,4 +2560,191 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Sezione a gradini';
+
+  @override
+  String get commandScanFit => 'Adatta parte alla scansione';
+
+  @override
+  String get helpScanFit =>
+      'Adattare una parte in lamiera modificabile alla sua scansione 3D';
+
+  @override
+  String get commandScanCompare => 'Confronta scansione con parti';
+
+  @override
+  String get helpScanCompare =>
+      'Mostrare a colori quanto una scansione 3D dista dalle parti';
+
+  @override
+  String get keywordRound => 'Arrotonda';
+
+  @override
+  String get keywordOtherside => 'Altro lato';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Premere Invio per adattare una parte in lamiera alla scansione, con misure arrotondate a $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Fare clic sulla scansione a cui adattare una parte in lamiera, con misure arrotondate a $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Digitare a quanto arrotondare le misure, o 0 per lasciarle come misurate';
+
+  @override
+  String get promptScanFitThickness =>
+      'Digitare lo spessore della lamiera, o premere Invio per misurarlo';
+
+  @override
+  String get promptScanFitting => 'Ricerca di facce piane, pieghe e fori…';
+
+  @override
+  String get promptScanComparing =>
+      'Misura della distanza dalla scansione alle parti…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Lamiera spessa $thickness (misurato $measured), pieghe: $bends, fori: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Lamiera spessa $thickness, pieghe: $bends, fori: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Metà della scansione è entro $half dalla parte, il 95% entro $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Non ancora provato su scansioni reali. Controllare le misure sulla parte reale prima di produrre qualcosa.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'La scansione non mostra da che lato è il materiale. Se è sbagliato, annullare e usare «Altro lato».';
+
+  @override
+  String get noteScanOtherSideOn =>
+      'Il materiale va sull\'altro lato della scansione';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Il materiale va sul lato probabile della scansione';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Pezzi piani esclusi perché non è stata trovata una piega che li unisca: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Lacune della scansione riempite: $count. Controllare che nessuna sia un foro.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'I bordi della lamiera sono appena nella scansione, quindi il contorno è meno sicuro';
+
+  @override
+  String get noteScanOneSide =>
+      'Solo un lato della lamiera è nella scansione, quindi lo spessore non può essere misurato';
+
+  @override
+  String get noteScanNoSheet => 'Nessuna lamiera piana trovata nella scansione';
+
+  @override
+  String get noteScanNoFit =>
+      'Nessuna parte in lamiera si adatta alla scansione';
+
+  @override
+  String get noteScanNoPart => 'Nessuna parte è vicina alla scansione';
+
+  @override
+  String get scanLegendInside => 'Dentro';
+
+  @override
+  String get scanLegendOutside => 'Fuori';
+
+  @override
+  String get scanLegendFar => 'Il grigio non è vicino a una parte';
+
+  @override
+  String get commandViewEdit => 'Modifica vista';
+
+  @override
+  String get helpViewEdit => 'Cambia le linee e la scala delle viste 2D';
+
+  @override
+  String get promptSelectViews => 'Selezionare viste 2D';
+
+  @override
+  String get promptEditView =>
+      'Scegliere cosa cambiare o premere Invio per terminare';
+
+  @override
+  String get noteNoViews =>
+      'Tra questi oggetti non c’è alcuna vista 2D di parti 3D';
+
+  @override
+  String get noteCenterLinesOn => 'Gli assi saranno visibili';
+
+  @override
+  String get noteCenterLinesOff => 'Gli assi non saranno visibili';
+
+  @override
+  String get keywordCenterLines => 'Assi';
+
+  @override
+  String get commandFourViews => 'Quattro viste';
+
+  @override
+  String get helpVports =>
+      'Viste frontale, dall\'alto, laterale e d\'angolo del modello in un layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Primo angolo per le quattro viste ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Non c\'è nulla da mostrare nel modello, o non c\'è spazio per le viste.';
+
+  @override
+  String get commandAlignViewport => 'Allinea finestre';
+
+  @override
+  String get helpVpalign => 'Allinea ciò che mostra una finestra con un\'altra';
+
+  @override
+  String get promptAlignViewportTo => 'Finestra con cui allineare';
+
+  @override
+  String get promptAlignViewport => 'Finestra da allineare';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Queste due viste non hanno una direzione in comune su cui allinearle.';
+
+  @override
+  String get selectLayerObjects => 'Seleziona i suoi oggetti';
+
+  @override
+  String get zoomToLayer => 'Zoom sul layer';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'Qui non c’è nulla da mostrare o selezionare sul layer $layer.';
+  }
 }

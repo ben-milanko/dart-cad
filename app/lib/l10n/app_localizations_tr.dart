@@ -224,6 +224,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get zoomExtents => 'Kapsama yakınlaştır';
 
   @override
+  String get zoomSelection => 'Seçime yakınlaştır';
+
+  @override
   String get propertiesAndLayers => 'Özellikler ve katmanlar';
 
   @override
@@ -907,6 +910,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Büküm sonu';
+
+  @override
+  String get sheetMeasureInside => 'İç yüzeyler';
+
+  @override
+  String get sheetBendOffset => 'Öteleme';
+
+  @override
+  String get sheetEdgeOptions => 'Kenar seçenekleri';
+
+  @override
+  String get sheetAddEdge => 'Başka bir kenarı bük';
 
   @override
   String sheetHole(int number) {

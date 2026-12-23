@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import 'export_file.dart';
 import 'lasercut.dart';
+import 'part_widgets.dart' show askChoice;
 import 'sheet_metal_model.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
@@ -74,25 +75,17 @@ Future<String?> askPartExport(
   required String name,
 }) async {
   final l = appL10n(context);
-  final export = await showDialog<Future<String?> Function()>(
-    context: context,
-    builder: (dialog) => SimpleDialog(
-      title: Text(l.sheetExport),
-      children: [
-        for (final (label, run) in [
-          (
-            l.lasercutMenu,
-            () => makeLasercut(context, parts: [m.lasercutPart], drawing: name),
-          ),
-          (l.solidExportStep, () => exportPartStep(context, m, name: name)),
-          (l.sheetExportStl, () => exportPartStl(context, m, name: name)),
-        ])
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(dialog, run),
-            child: Text(label),
-          ),
-      ],
-    ),
+  final export = await askChoice<Future<String?> Function()>(
+    context,
+    title: l.sheetExport,
+    choices: [
+      (
+        l.lasercutMenu,
+        () => makeLasercut(context, parts: [m.lasercutPart], drawing: name),
+      ),
+      (l.solidExportStep, () => exportPartStep(context, m, name: name)),
+      (l.sheetExportStl, () => exportPartStl(context, m, name: name)),
+    ],
   );
   return context.mounted ? await export?.call() : null;
 }

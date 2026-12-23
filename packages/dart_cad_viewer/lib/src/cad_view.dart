@@ -15,12 +15,30 @@ import 'package:flutter/widgets.dart';
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_ghost.dart';
 import 'cad_commands.dart' show GripCommand;
+import 'cad_highlight.dart';
 import 'cad_l10n.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
 import 'cad_painter.dart';
 import 'cad_scene_view.dart';
 import 'cad_view_controller.dart';
+
+/// Turns the drawing aid of a function key on or off, with AutoCAD's keys:
+/// F3 object snap, F7 grid, F8 ortho, F9 grid snap, F10 polar and F11
+/// tracking. False for any other key.
+bool toggleAidByKey(CadViewController c, LogicalKeyboardKey key) {
+  final toggle = switch (key) {
+    LogicalKeyboardKey.f3 => c.toggleOsnap,
+    LogicalKeyboardKey.f7 => c.toggleGrid,
+    LogicalKeyboardKey.f8 => c.toggleOrtho,
+    LogicalKeyboardKey.f9 => c.toggleGridSnap,
+    LogicalKeyboardKey.f10 => c.togglePolar,
+    LogicalKeyboardKey.f11 => c.toggleTrack,
+    _ => null,
+  };
+  toggle?.call();
+  return toggle != null;
+}
 
 /// Pan/zoom/edit canvas for a drawing.
 ///
@@ -219,6 +237,7 @@ class _CadViewState extends State<CadView> {
     _sheet.dispose();
     _selPicture?.dispose();
     _ghost.dispose();
+    _matched.dispose();
     _box.dispose();
     super.dispose();
   }
@@ -282,6 +301,9 @@ class _CadViewState extends State<CadView> {
       : Color.lerp(widget.accentColor, const Color(0xFF000000), 0.3)!;
 
   final _ghost = _Recording();
+
+  /// What [CadHighlight.matching] accepts.
+  final _matched = _Recording();
 
   /// Records what the command has following the pointer.
   void _ensureGhost() {
@@ -424,18 +446,8 @@ class _CadViewState extends State<CadView> {
       _box.value = null;
       _drag = _Drag.none;
       _c.cancel();
-    } else if (k == LogicalKeyboardKey.f3 && down) {
-      _c.toggleOsnap();
-    } else if (k == LogicalKeyboardKey.f8 && down) {
-      _c.toggleOrtho();
-    } else if (k == LogicalKeyboardKey.f7 && down) {
-      _c.toggleGrid();
-    } else if (k == LogicalKeyboardKey.f9 && down) {
-      _c.toggleGridSnap();
-    } else if (k == LogicalKeyboardKey.f10 && down) {
-      _c.togglePolar();
-    } else if (k == LogicalKeyboardKey.f11 && down) {
-      _c.toggleTrack();
+    } else if (down && toggleAidByKey(_c, k)) {
+      // Done.
     } else if ((k == LogicalKeyboardKey.enter ||
             k == LogicalKeyboardKey.numpadEnter ||
             k == LogicalKeyboardKey.space) &&
@@ -769,6 +781,16 @@ class _CadViewState extends State<CadView> {
                     RepaintBoundary(
                       child: CustomPaint(
                         size: size,
+                        painter: _MatchPainter(
+                          controller: _c,
+                          into: _matched,
+                          origin: _origin,
+                        ),
+                      ),
+                    ),
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        size: size,
                         painter: _OverlayPainter(
                           controller: _c,
                           box: _box,
@@ -827,6 +849,91 @@ void _viewTransform(
   }
 }
 
+/// What is pointed at in a list.
+const _highlightColor = Color(0xFFFF9800);
+
+/// All that a list points at when that can be much of the drawing. In a layer
+/// and a picture of its own, so that nothing else is drawn again for it, nor
+/// it again when the pointer moves.
+class _MatchPainter extends CustomPainter {
+  _MatchPainter({
+    required this.controller,
+    required this.into,
+    required this.origin,
+  }) : super(
+         repaint: Listenable.merge([controller.highlight, controller.lens]),
+       );
+
+  final CadViewController controller;
+  final _Recording into;
+  final Offset origin;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = controller;
+    final what = c.highlight.value;
+    canvas.clipRect(Offset.zero & size);
+    if (c.activeViewport != null && what != null) {
+      // The other viewports aren't part of what is worked on in this one.
+      for (final v in what.objects.whereType<CadViewport>()) {
+        canvas.drawPath(
+          ui.Path()..addPolygon(c.viewportOnScreen(v), true),
+          Paint()
+            ..color = _highlightColor
+            ..strokeWidth = 3
+            ..style = PaintingStyle.stroke,
+        );
+      }
+    }
+    final match = what?.matching;
+    if (match == null) return into.dispose();
+    if (c.lens case final lens?) {
+      canvas.drawRawPoints(
+        ui.PointMode.lines,
+        lens.edgesMatching(match),
+        Paint()
+          ..color = _highlightColor
+          ..strokeWidth = 2,
+      );
+      return;
+    }
+    if (c.activeViewportShape case final shape?) {
+      canvas.clipPath(ui.Path()..addPolygon(shape, true));
+    } else if (c.activeViewportRect case final window?) {
+      canvas.clipRect(window);
+    }
+    _viewTransform(canvas, size, c, origin);
+    canvas.drawPicture(_record(match));
+  }
+
+  ui.Picture _record(CadMatch match) {
+    final c = controller;
+    // As for the selection.
+    final zoom = c.scale > 0 ? (math.log(c.scale) / math.ln2 * 2).round() : 0;
+    final key = (match, c.displayList, c.contentVersion, zoom, origin);
+    if (into.picture case final picture? when into._key == key) return picture;
+    into.dispose();
+    into._key = key;
+    return into.picture = CadPictureRecorder(
+      displayList: CadDisplayList(
+        primitivesMatching(c.displayList.primitives, match),
+        layers: const [],
+      ),
+      origin: origin,
+      // What is on a hidden layer lights up too: where that is, is what the
+      // list is asked.
+      isLayerVisible: (_) => true,
+      foreground: _highlightColor,
+      colorOverride: _highlightColor,
+      showLineweights: false,
+      hairlineWidth: c.scale > 0 ? 3 / c.scale : 0,
+    ).record();
+  }
+
+  @override
+  bool shouldRepaint(_MatchPainter old) => true;
+}
+
 /// Measure line, snap marker, boxes, grips, previews and the crosshair,
 /// repainted on pointer moves without re-recording the drawing.
 class _OverlayPainter extends CustomPainter {
@@ -845,6 +952,7 @@ class _OverlayPainter extends CustomPainter {
          repaint: Listenable.merge([
            controller,
            controller.pointer,
+           controller.highlight,
            box,
            controller.command?.ghost,
            // What is marked turns with the view.
@@ -899,6 +1007,7 @@ class _OverlayPainter extends CustomPainter {
     }
     if (c.finding) _found(canvas, size);
     _outlines(canvas);
+    _highlight(canvas, size);
     // Under a window it would look selected.
     if (box.value == null) _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
@@ -938,6 +1047,53 @@ class _OverlayPainter extends CustomPainter {
       ], false);
     }
     canvas.drawPath(path, _stroke(accent, 2.5));
+  }
+
+  void _highlight(Canvas canvas, Size size) {
+    final c = controller;
+    final what = c.highlight.value;
+    if (what == null) return;
+    // Another colour than what is selected, which it can be part of.
+    const color = _highlightColor;
+    if (what.objects.isNotEmpty) {
+      _objects(canvas, what.objects, _stroke(color, 3));
+    }
+    // The model isn't what a sheet is drawn in.
+    if (c.layout != null && c.activeViewport == null) return;
+    if (what.triangles.isEmpty && what.areas.isEmpty && what.lines.isEmpty) {
+      return;
+    }
+    Offset at(CadVec3 p) => c.lens?.project(p) ?? c.toScreen(Offset(p.x, p.y));
+    // As one, or it would be darker where faces are behind each other.
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = const Color(0x80000000),
+    );
+    if (what.triangles.isNotEmpty) {
+      final corners = Float32List(what.triangles.length * 2);
+      for (final (i, p) in what.triangles.indexed) {
+        final s = at(p);
+        corners[2 * i] = s.dx;
+        corners[2 * i + 1] = s.dy;
+      }
+      canvas.drawVertices(
+        ui.Vertices.raw(VertexMode.triangles, corners),
+        BlendMode.srcOver,
+        Paint()..color = color,
+      );
+    }
+    for (final area in what.areas) {
+      canvas.drawPath(
+        Path()..addPolygon([for (final p in area) at(p)], true),
+        Paint()..color = color,
+      );
+    }
+    canvas.restore();
+    final lines = Path();
+    for (final line in what.lines) {
+      lines.addPolygon([for (final p in line) at(p)], false);
+    }
+    canvas.drawPath(lines, _stroke(color, 2));
   }
 
   /// Draws primitives in screen space (small sets: hover, grip previews).
@@ -1550,7 +1706,9 @@ class _OverlayPainter extends CustomPainter {
   /// AutoCAD's dynamic input: the prompt and a live readout by the cursor.
   void _tooltip(Canvas canvas, Size size, CadPointer pointer) {
     final c = controller;
-    final cmd = c.command;
+    // Measuring shows what it finds there.
+    if (c.tool == CadTool.measure) return;
+    final cmd = c.tool == CadTool.zoomWindow ? null : c.command;
     final prompt = c.commandPrompt ?? c.selectionPrompt;
     if (prompt == null) return;
     final at =
