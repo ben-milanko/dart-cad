@@ -1330,6 +1330,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([2, 4, 30, 4], _orange)
         ..line([2, 4, 2, 9], _orange)
         ..line([30, 4, 30, 9], _orange);
+    case CadGlyph.viewEdit:
+      p
+        ..shape([4, 6, 24, 6, 24, 26, 4, 26])
+        ..line([14, 3, 14, 13], _orange)
+        ..line([14, 17, 14, 19], _orange)
+        ..line([1, 16, 11, 16], _orange);
+      _pencil(p);
     case CadGlyph.flatLines:
       p
         ..cube(16, 9, 7, 6)

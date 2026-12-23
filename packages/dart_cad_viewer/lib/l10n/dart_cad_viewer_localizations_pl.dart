@@ -2626,4 +2626,29 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => 'Szare nie są blisko części';
+
+  @override
+  String get commandViewEdit => 'Edytuj widok';
+
+  @override
+  String get helpViewEdit => 'Zmień linie i skalę widoków 2D';
+
+  @override
+  String get promptSelectViews => 'Wybierz widoki 2D';
+
+  @override
+  String get promptEditView =>
+      'Wybierz, co zmienić, lub naciśnij Enter, aby zakończyć';
+
+  @override
+  String get noteNoViews => 'Wśród tych obiektów nie ma widoku 2D części 3D';
+
+  @override
+  String get noteCenterLinesOn => 'Osie będą widoczne';
+
+  @override
+  String get noteCenterLinesOff => 'Osie nie będą widoczne';
+
+  @override
+  String get keywordCenterLines => 'Osie';
 }

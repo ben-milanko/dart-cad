@@ -751,5 +751,13 @@
   "noteScanNoPart": "Kein Teil ist in der Nähe des Scans",
   "scanLegendInside": "Innen",
   "scanLegendOutside": "Außen",
-  "scanLegendFar": "Grau ist nicht in der Nähe eines Teils"
+  "scanLegendFar": "Grau ist nicht in der Nähe eines Teils",
+  "commandViewEdit": "Ansicht bearbeiten",
+  "helpViewEdit": "Linien und Maßstab von 2D-Ansichten ändern",
+  "promptSelectViews": "2D-Ansichten wählen",
+  "promptEditView": "Wählen, was geändert werden soll, oder Eingabetaste zum Beenden",
+  "noteNoViews": "Darunter ist keine 2D-Ansicht von 3D-Teilen",
+  "noteCenterLinesOn": "Mittellinien werden angezeigt",
+  "noteCenterLinesOff": "Mittellinien werden nicht angezeigt",
+  "keywordCenterLines": "Mittellinien"
 }

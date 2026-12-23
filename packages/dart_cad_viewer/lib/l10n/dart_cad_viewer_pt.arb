@@ -751,5 +751,13 @@
   "noteScanNoPart": "Nenhuma peça está perto da digitalização",
   "scanLegendInside": "Dentro",
   "scanLegendOutside": "Fora",
-  "scanLegendFar": "Cinza não está perto de uma peça"
+  "scanLegendFar": "Cinza não está perto de uma peça",
+  "commandViewEdit": "Editar vista",
+  "helpViewEdit": "Alterar as linhas e a escala das vistas 2D",
+  "promptSelectViews": "Selecione vistas 2D",
+  "promptEditView": "Escolha o que alterar ou pressione Enter para terminar",
+  "noteNoViews": "Não há nenhuma vista 2D de peças 3D entre estes objetos",
+  "noteCenterLinesOn": "As linhas de centro serão mostradas",
+  "noteCenterLinesOff": "As linhas de centro não serão mostradas",
+  "keywordCenterLines": "Linhas de centro"
 }

@@ -751,5 +751,13 @@
   "noteScanNoPart": "Không có chi tiết nào gần bản quét",
   "scanLegendInside": "Bên trong",
   "scanLegendOutside": "Bên ngoài",
-  "scanLegendFar": "Màu xám là không gần chi tiết nào"
+  "scanLegendFar": "Màu xám là không gần chi tiết nào",
+  "commandViewEdit": "Sửa hình chiếu",
+  "helpViewEdit": "Thay đổi các đường và tỷ lệ của hình chiếu 2D",
+  "promptSelectViews": "Chọn các hình chiếu 2D",
+  "promptEditView": "Chọn nội dung cần thay đổi hoặc nhấn Enter để kết thúc",
+  "noteNoViews": "Không có hình chiếu 2D nào của chi tiết 3D trong số này",
+  "noteCenterLinesOn": "Sẽ hiển thị đường tâm",
+  "noteCenterLinesOff": "Sẽ không hiển thị đường tâm",
+  "keywordCenterLines": "Đường tâm"
 }

@@ -751,5 +751,13 @@
   "noteScanNoPart": "ไม่มีชิ้นส่วนใกล้สแกน",
   "scanLegendInside": "ด้านใน",
   "scanLegendOutside": "ด้านนอก",
-  "scanLegendFar": "สีเทาคือไม่อยู่ใกล้ชิ้นส่วน"
+  "scanLegendFar": "สีเทาคือไม่อยู่ใกล้ชิ้นส่วน",
+  "commandViewEdit": "แก้ไขมุมมอง",
+  "helpViewEdit": "เปลี่ยนเส้นและมาตราส่วนของมุมมอง 2D",
+  "promptSelectViews": "เลือกมุมมอง 2D",
+  "promptEditView": "เลือกสิ่งที่จะเปลี่ยน หรือกด Enter เพื่อสิ้นสุด",
+  "noteNoViews": "ไม่มีมุมมอง 2D ของชิ้นส่วน 3D ในวัตถุเหล่านี้",
+  "noteCenterLinesOn": "จะแสดงเส้นศูนย์กลาง",
+  "noteCenterLinesOff": "จะไม่แสดงเส้นศูนย์กลาง",
+  "keywordCenterLines": "เส้นศูนย์กลาง"
 }

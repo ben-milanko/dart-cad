@@ -4653,6 +4653,54 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Gray isn\'t near a part'**
   String get scanLegendFar;
+
+  /// Command name (VIEWEDIT): change a 2D view of 3D parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit view'**
+  String get commandViewEdit;
+
+  /// Command list: what VIEWEDIT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the lines and the scale of 2D views'**
+  String get helpViewEdit;
+
+  /// Command prompt (VIEWEDIT): the views to change.
+  ///
+  /// In en, this message translates to:
+  /// **'Select 2D views'**
+  String get promptSelectViews;
+
+  /// Command prompt (VIEWEDIT): the options are Hidden lines, Tangent lines, Center lines and Scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to change, or press Enter to finish'**
+  String get promptEditView;
+
+  /// Command note (VIEWEDIT): what was selected holds no 2D view.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no 2D view of 3D parts among these'**
+  String get noteNoViews;
+
+  /// Command note (VIEWBASE, VIEWEDIT): lines through the middle of round holes and sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Center lines will show'**
+  String get noteCenterLinesOn;
+
+  /// Command note (VIEWBASE, VIEWEDIT).
+  ///
+  /// In en, this message translates to:
+  /// **'Center lines won\'t show'**
+  String get noteCenterLinesOff;
+
+  /// Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Center lines'**
+  String get keywordCenterLines;
 }
 
 class _DartCadViewerLocalizationsDelegate

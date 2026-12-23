@@ -751,5 +751,13 @@
   "noteScanNoPart": "W pobliżu skanu nie ma części",
   "scanLegendInside": "Wewnątrz",
   "scanLegendOutside": "Na zewnątrz",
-  "scanLegendFar": "Szare nie są blisko części"
+  "scanLegendFar": "Szare nie są blisko części",
+  "commandViewEdit": "Edytuj widok",
+  "helpViewEdit": "Zmień linie i skalę widoków 2D",
+  "promptSelectViews": "Wybierz widoki 2D",
+  "promptEditView": "Wybierz, co zmienić, lub naciśnij Enter, aby zakończyć",
+  "noteNoViews": "Wśród tych obiektów nie ma widoku 2D części 3D",
+  "noteCenterLinesOn": "Osie będą widoczne",
+  "noteCenterLinesOff": "Osie nie będą widoczne",
+  "keywordCenterLines": "Osie"
 }

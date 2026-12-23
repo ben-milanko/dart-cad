@@ -2623,4 +2623,29 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => 'Серое не рядом с деталью';
+
+  @override
+  String get commandViewEdit => 'Изменить вид';
+
+  @override
+  String get helpViewEdit => 'Изменить линии и масштаб 2D-видов';
+
+  @override
+  String get promptSelectViews => 'Выберите 2D-виды';
+
+  @override
+  String get promptEditView =>
+      'Выберите, что изменить, или нажмите Enter для завершения';
+
+  @override
+  String get noteNoViews => 'Среди этих объектов нет 2D-вида 3D-деталей';
+
+  @override
+  String get noteCenterLinesOn => 'Осевые линии будут показаны';
+
+  @override
+  String get noteCenterLinesOff => 'Осевые линии не будут показаны';
+
+  @override
+  String get keywordCenterLines => 'Осевые линии';
 }

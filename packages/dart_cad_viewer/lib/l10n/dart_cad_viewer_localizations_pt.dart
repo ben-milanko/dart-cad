@@ -2667,4 +2667,30 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get scanLegendFar => 'Cinza não está perto de uma peça';
+
+  @override
+  String get commandViewEdit => 'Editar vista';
+
+  @override
+  String get helpViewEdit => 'Alterar as linhas e a escala das vistas 2D';
+
+  @override
+  String get promptSelectViews => 'Selecione vistas 2D';
+
+  @override
+  String get promptEditView =>
+      'Escolha o que alterar ou pressione Enter para terminar';
+
+  @override
+  String get noteNoViews =>
+      'Não há nenhuma vista 2D de peças 3D entre estes objetos';
+
+  @override
+  String get noteCenterLinesOn => 'As linhas de centro serão mostradas';
+
+  @override
+  String get noteCenterLinesOff => 'As linhas de centro não serão mostradas';
+
+  @override
+  String get keywordCenterLines => 'Linhas de centro';
 }
