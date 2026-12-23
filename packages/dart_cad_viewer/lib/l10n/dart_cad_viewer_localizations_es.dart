@@ -2608,4 +2608,21 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Restaurar';
+
+  @override
+  String get commandViewUpdate => 'Actualizar vistas';
+
+  @override
+  String get helpViewUpdate =>
+      'Volver a dibujar las vistas 2D tras cambiar las piezas';
+
+  @override
+  String get promptUpdateViews => 'Designe vistas 2D o pulse Intro para todas';
+
+  @override
+  String get noteViewsUpdated => 'Las vistas están actualizadas';
+
+  @override
+  String get noteViewsKept =>
+      'Las vistas de piezas que ya no existen se dejaron como estaban. Las demás están actualizadas.';
 }

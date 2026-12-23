@@ -2557,4 +2557,20 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'पुनर्स्थापित करें';
+
+  @override
+  String get commandViewUpdate => 'दृश्य अपडेट करें';
+
+  @override
+  String get helpViewUpdate => 'पुर्ज़े बदलने के बाद 2D दृश्य फिर से बनाएँ';
+
+  @override
+  String get promptUpdateViews => '2D दृश्य चुनें, या सभी के लिए Enter दबाएँ';
+
+  @override
+  String get noteViewsUpdated => 'दृश्य अप टू डेट हैं';
+
+  @override
+  String get noteViewsKept =>
+      'जो पुर्ज़े अब नहीं हैं, उनके दृश्य वैसे ही छोड़ दिए गए। बाकी अप टू डेट हैं।';
 }

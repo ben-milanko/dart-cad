@@ -741,5 +741,10 @@
   "promptBreakStart": "حدد بداية القطع",
   "promptBreakEnd": "حدد نهاية القطع",
   "noteBreakTooShort": "القطع أقصر من أن يحذف شيئًا",
-  "keywordRestoreView": "استعادة"
+  "keywordRestoreView": "استعادة",
+  "commandViewUpdate": "تحديث المساقط",
+  "helpViewUpdate": "إعادة رسم المساقط ثنائية الأبعاد بعد تغيير الأجزاء",
+  "promptUpdateViews": "حدد المساقط ثنائية الأبعاد، أو اضغط Enter لتحديدها كلها",
+  "noteViewsUpdated": "المساقط محدّثة",
+  "noteViewsKept": "تُركت مساقط الأجزاء المحذوفة كما كانت. والمساقط الأخرى محدّثة."
 }

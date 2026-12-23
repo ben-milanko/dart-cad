@@ -741,5 +741,10 @@
   "promptBreakStart": "指定断开的起点",
   "promptBreakEnd": "指定断开的终点",
   "noteBreakTooShort": "断开长度太短，无法省略任何内容",
-  "keywordRestoreView": "恢复"
+  "keywordRestoreView": "恢复",
+  "commandViewUpdate": "更新视图",
+  "helpViewUpdate": "零件更改后重新绘制二维视图",
+  "promptUpdateViews": "选择二维视图，或按 Enter 键选择全部",
+  "noteViewsUpdated": "视图已是最新",
+  "noteViewsKept": "已不存在的零件的视图保持原样，其他视图已是最新。"
 }

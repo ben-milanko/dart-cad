@@ -2571,4 +2571,21 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Przywróć';
+
+  @override
+  String get commandViewUpdate => 'Zaktualizuj widoki';
+
+  @override
+  String get helpViewUpdate => 'Narysuj widoki 2D ponownie po zmianie części';
+
+  @override
+  String get promptUpdateViews =>
+      'Wybierz widoki 2D lub naciśnij Enter, aby wybrać wszystkie';
+
+  @override
+  String get noteViewsUpdated => 'Widoki są aktualne';
+
+  @override
+  String get noteViewsKept =>
+      'Widoki części, których już nie ma, pozostawiono bez zmian. Pozostałe są aktualne.';
 }

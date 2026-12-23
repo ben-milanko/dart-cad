@@ -741,5 +741,10 @@
   "promptBreakStart": "Kesintinin başladığı yeri belirtin",
   "promptBreakEnd": "Kesintinin bittiği yeri belirtin",
   "noteBreakTooShort": "Kesinti bir şey çıkarmak için çok kısa",
-  "keywordRestoreView": "Geri yükle"
+  "keywordRestoreView": "Geri yükle",
+  "commandViewUpdate": "Görünüşleri güncelle",
+  "helpViewUpdate": "Parçalar değiştikten sonra 2B görünüşleri yeniden çiz",
+  "promptUpdateViews": "2B görünüşleri seçin veya tümü için Enter tuşuna basın",
+  "noteViewsUpdated": "Görünüşler güncel",
+  "noteViewsKept": "Artık olmayan parçaların görünüşleri olduğu gibi bırakıldı. Diğerleri güncel."
 }

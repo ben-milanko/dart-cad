@@ -2462,4 +2462,19 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => '元に戻す';
+
+  @override
+  String get commandViewUpdate => 'ビューを更新';
+
+  @override
+  String get helpViewUpdate => 'パーツの変更後に 2D ビューを描き直す';
+
+  @override
+  String get promptUpdateViews => '2D ビューを選択するか、Enter キーですべてを選択';
+
+  @override
+  String get noteViewsUpdated => 'ビューは最新です';
+
+  @override
+  String get noteViewsKept => 'なくなったパーツのビューはそのまま残しました。ほかのビューは最新です。';
 }

@@ -2569,4 +2569,21 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Восстановить';
+
+  @override
+  String get commandViewUpdate => 'Обновить виды';
+
+  @override
+  String get helpViewUpdate => 'Перечертить 2D-виды после изменения деталей';
+
+  @override
+  String get promptUpdateViews =>
+      'Выберите 2D-виды или нажмите Enter, чтобы выбрать все';
+
+  @override
+  String get noteViewsUpdated => 'Виды обновлены';
+
+  @override
+  String get noteViewsKept =>
+      'Виды деталей, которых больше нет, оставлены без изменений. Остальные обновлены.';
 }

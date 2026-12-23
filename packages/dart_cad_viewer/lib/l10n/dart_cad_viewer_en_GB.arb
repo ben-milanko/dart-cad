@@ -741,5 +741,10 @@
   "promptBreakStart": "Specify where the break starts",
   "promptBreakEnd": "Specify where the break ends",
   "noteBreakTooShort": "The break is too short to leave anything out",
-  "keywordRestoreView": "Restore"
+  "keywordRestoreView": "Restore",
+  "commandViewUpdate": "Update views",
+  "helpViewUpdate": "Draw 2D views again after parts were changed",
+  "promptUpdateViews": "Select 2D views, or press Enter for all of them",
+  "noteViewsUpdated": "The views are up to date",
+  "noteViewsKept": "Views of parts that are gone were left as they were. The others are up to date."
 }

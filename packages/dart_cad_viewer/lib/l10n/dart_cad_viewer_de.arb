@@ -741,5 +741,10 @@
   "promptBreakStart": "Anfang der Unterbrechung angeben",
   "promptBreakEnd": "Ende der Unterbrechung angeben",
   "noteBreakTooShort": "Die Unterbrechung ist zu kurz, um etwas auszulassen",
-  "keywordRestoreView": "Wiederherstellen"
+  "keywordRestoreView": "Wiederherstellen",
+  "commandViewUpdate": "Ansichten aktualisieren",
+  "helpViewUpdate": "2D-Ansichten nach Änderungen an Teilen neu zeichnen",
+  "promptUpdateViews": "2D-Ansichten wählen oder Eingabetaste für alle",
+  "noteViewsUpdated": "Die Ansichten sind aktuell",
+  "noteViewsKept": "Ansichten von Teilen, die es nicht mehr gibt, blieben unverändert. Die anderen sind aktuell."
 }

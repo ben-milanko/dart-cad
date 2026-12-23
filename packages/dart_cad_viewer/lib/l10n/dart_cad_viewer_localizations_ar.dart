@@ -2526,4 +2526,22 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'استعادة';
+
+  @override
+  String get commandViewUpdate => 'تحديث المساقط';
+
+  @override
+  String get helpViewUpdate =>
+      'إعادة رسم المساقط ثنائية الأبعاد بعد تغيير الأجزاء';
+
+  @override
+  String get promptUpdateViews =>
+      'حدد المساقط ثنائية الأبعاد، أو اضغط Enter لتحديدها كلها';
+
+  @override
+  String get noteViewsUpdated => 'المساقط محدّثة';
+
+  @override
+  String get noteViewsKept =>
+      'تُركت مساقط الأجزاء المحذوفة كما كانت. والمساقط الأخرى محدّثة.';
 }

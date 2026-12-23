@@ -2552,4 +2552,22 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Geri yükle';
+
+  @override
+  String get commandViewUpdate => 'Görünüşleri güncelle';
+
+  @override
+  String get helpViewUpdate =>
+      'Parçalar değiştikten sonra 2B görünüşleri yeniden çiz';
+
+  @override
+  String get promptUpdateViews =>
+      '2B görünüşleri seçin veya tümü için Enter tuşuna basın';
+
+  @override
+  String get noteViewsUpdated => 'Görünüşler güncel';
+
+  @override
+  String get noteViewsKept =>
+      'Artık olmayan parçaların görünüşleri olduğu gibi bırakıldı. Diğerleri güncel.';
 }

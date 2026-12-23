@@ -741,5 +741,10 @@
   "promptBreakStart": "Укажите начало разрыва",
   "promptBreakEnd": "Укажите конец разрыва",
   "noteBreakTooShort": "Разрыв слишком короткий, чтобы что-то убрать",
-  "keywordRestoreView": "Восстановить"
+  "keywordRestoreView": "Восстановить",
+  "commandViewUpdate": "Обновить виды",
+  "helpViewUpdate": "Перечертить 2D-виды после изменения деталей",
+  "promptUpdateViews": "Выберите 2D-виды или нажмите Enter, чтобы выбрать все",
+  "noteViewsUpdated": "Виды обновлены",
+  "noteViewsKept": "Виды деталей, которых больше нет, оставлены без изменений. Остальные обновлены."
 }

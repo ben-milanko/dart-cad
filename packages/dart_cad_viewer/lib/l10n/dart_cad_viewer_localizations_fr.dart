@@ -2625,4 +2625,22 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Rétablir';
+
+  @override
+  String get commandViewUpdate => 'Mettre à jour les vues';
+
+  @override
+  String get helpViewUpdate =>
+      'Redessiner les vues 2D après modification des pièces';
+
+  @override
+  String get promptUpdateViews =>
+      'Sélectionnez des vues 2D ou appuyez sur Entrée pour toutes';
+
+  @override
+  String get noteViewsUpdated => 'Les vues sont à jour';
+
+  @override
+  String get noteViewsKept =>
+      'Les vues de pièces disparues sont restées telles quelles. Les autres sont à jour.';
 }

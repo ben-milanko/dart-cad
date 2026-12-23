@@ -2568,4 +2568,22 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordRestoreView => 'Відновити';
+
+  @override
+  String get commandViewUpdate => 'Оновити вигляди';
+
+  @override
+  String get helpViewUpdate =>
+      'Накреслити 2D-вигляди знову після зміни деталей';
+
+  @override
+  String get promptUpdateViews =>
+      'Виберіть 2D-вигляди або натисніть Enter, щоб вибрати всі';
+
+  @override
+  String get noteViewsUpdated => 'Вигляди оновлено';
+
+  @override
+  String get noteViewsKept =>
+      'Вигляди деталей, яких більше немає, залишено без змін. Решту оновлено.';
 }

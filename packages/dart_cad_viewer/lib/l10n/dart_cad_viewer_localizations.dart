@@ -4588,6 +4588,36 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Restore'**
   String get keywordRestoreView;
+
+  /// Command name (VIEWUPDATE): draw 2D views of 3D parts again.
+  ///
+  /// In en, this message translates to:
+  /// **'Update views'**
+  String get commandViewUpdate;
+
+  /// Command list: what VIEWUPDATE does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw 2D views again after parts were changed'**
+  String get helpViewUpdate;
+
+  /// Command prompt (VIEWUPDATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Select 2D views, or press Enter for all of them'**
+  String get promptUpdateViews;
+
+  /// Command note (VIEWUPDATE).
+  ///
+  /// In en, this message translates to:
+  /// **'The views are up to date'**
+  String get noteViewsUpdated;
+
+  /// Command note (VIEWUPDATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Views of parts that are gone were left as they were. The others are up to date.'**
+  String get noteViewsKept;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -741,5 +741,10 @@
   "promptBreakStart": "Tentukan awal bagian yang dihilangkan",
   "promptBreakEnd": "Tentukan akhir bagian yang dihilangkan",
   "noteBreakTooShort": "Bagian itu terlalu pendek untuk dihilangkan",
-  "keywordRestoreView": "Pulihkan"
+  "keywordRestoreView": "Pulihkan",
+  "commandViewUpdate": "Perbarui tampak",
+  "helpViewUpdate": "Gambar ulang tampak 2D setelah bagian diubah",
+  "promptUpdateViews": "Pilih tampak 2D, atau tekan Enter untuk semuanya",
+  "noteViewsUpdated": "Tampak sudah diperbarui",
+  "noteViewsKept": "Tampak dari bagian yang sudah tidak ada dibiarkan apa adanya. Yang lain sudah diperbarui."
 }
