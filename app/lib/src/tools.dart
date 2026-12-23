@@ -272,6 +272,7 @@ final _all = <AppTool>[
   const AppTool('VIEWPROJ', CadGlyph.viewProjected),
   const AppTool('VIEWSECTION', CadGlyph.viewSection),
   const AppTool('VIEWDETAIL', CadGlyph.viewDetail),
+  const AppTool('VIEWBREAK', CadGlyph.viewBreak),
   const AppTool('VIEWEDIT', CadGlyph.viewEdit),
   const AppTool('FLATSHOT', CadGlyph.flatLines, alias: 'FSHOT'),
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
@@ -508,7 +509,7 @@ final drawItems = _named(
 
 /// Commands for layouts only.
 final layoutItems = _named(
-  'MVIEW VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION VIEWDETAIL VIEWEDIT',
+  'MVIEW VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION VIEWDETAIL VIEWBREAK VIEWEDIT',
 );
 
 final modifyItems = _named(

@@ -10,6 +10,7 @@ import 'frame.dart';
 import 'part_source.dart';
 import 'projection.dart';
 import 'solid_outline.dart';
+import 'view_break.dart';
 import 'view_clip.dart';
 
 /// The skins of the 3D parts among [entities], each where it is in the
@@ -173,6 +174,7 @@ class ModelView {
     this.label = '',
     this.detail,
     this.scaleNote = '',
+    this.breaks = const [],
     this.textHeight = 3.5,
   });
 
@@ -218,6 +220,12 @@ class ModelView {
   /// The scale as it is below a detail, such as 2:1.
   final String scaleNote;
 
+  /// What is left out of the middle of it.
+  final List<ViewBreak> breaks;
+
+  /// Where things are in it when there are [breaks]: 3 mm apart on paper.
+  BrokenView get broken => BrokenView(breaks, hatch);
+
   /// Of what is below it.
   final double textHeight;
 
@@ -234,6 +242,7 @@ class ModelView {
     double? dashes,
     double? textHeight,
     String? scaleNote,
+    List<ViewBreak>? breaks,
   }) => ModelView(
     look: look ?? this.look,
     shows: shows ?? this.shows,
@@ -247,6 +256,7 @@ class ModelView {
     label: label,
     detail: detail,
     scaleNote: scaleNote ?? this.scaleNote,
+    breaks: breaks ?? this.breaks,
     textHeight: textHeight ?? this.textHeight,
   );
 
@@ -304,7 +314,7 @@ class ModelView {
           ? null
           : SectionPath.through(cut, look.z, half: half),
     );
-    final lines = [
+    var lines = [
       ...drawnView(
         seen,
         hidden: hidden,
@@ -323,10 +333,21 @@ class ModelView {
         ),
     ];
     final r = detail;
-    if (label.isEmpty) return lines;
-    final (lo, hi) = r == null
+    var (lo, hi) = r == null
         ? piecesBox(pieces, look)
         : (CadVec3(-r, -r), CadVec3(r, r));
+    if (breaks.isNotEmpty) {
+      final parts = broken;
+      lines = parts.draw(
+        lines,
+        lo,
+        hi,
+        props: const CadEntityProps(layer: DrawingView.tangentLayer),
+        over: hatch,
+      );
+      (lo, hi) = (parts.place(lo), parts.place(hi));
+    }
+    if (label.isEmpty) return lines;
     final at = CadVec3((lo.x + hi.x) / 2, lo.y - 2 * textHeight);
     const thin = CadEntityProps(layer: cutLayer);
     return [
@@ -352,12 +373,12 @@ class ModelView {
   /// coordinates: the line a section is cut along, with arrows the way it
   /// looks and its letter at both ends, or the circle of a detail and its
   /// letter.
-  List<CadEntity> mark(Frame3 on) {
+  List<CadEntity> mark(ModelView on) {
     const thin = CadEntityProps(layer: cutLayer);
     final h = textHeight;
     CadVec3 flat(CadVec3 p) {
-      final q = on.local(p);
-      return CadVec3(q.x, q.y);
+      final q = on.look.local(p);
+      return on.broken.place(CadVec3(q.x, q.y));
     }
 
     if (detail case final r?) {
@@ -377,7 +398,10 @@ class ModelView {
       ];
     }
     final points = [for (final p in cut) flat(p)];
-    final into = CadVec3(-look.z.dot(on.x), -look.z.dot(on.y)).normalized();
+    final into = CadVec3(
+      -look.z.dot(on.look.x),
+      -look.z.dot(on.look.y),
+    ).normalized();
     return [
       CadPolyline(
         thin.copyWith(
@@ -464,6 +488,7 @@ class ModelView {
       'half': half,
     },
     if (detail != null) ...{'detail': detail, 'scale': scaleNote},
+    if (breaks.isNotEmpty) 'breaks': [for (final b in breaks) b.toJson()],
     if (label.isNotEmpty) ...{'label': label, 'text': textHeight},
   };
 
@@ -486,8 +511,10 @@ class ModelView {
       final cut = json['cut'] ?? const <Object?>[];
       final text = json['text'] ?? 3.5;
       final detail = json['detail'];
+      final breaks = json['breaks'] ?? const <Object?>[];
       CadVec3 at(int i) => _vector(look.sublist(i, i + 3));
       if (shows is List<Object?> &&
+          breaks is List<Object?> &&
           cut is List<Object?> &&
           cut.length != 1 &&
           cut.every(
@@ -509,6 +536,7 @@ class ModelView {
           label: '${json['label'] ?? ''}',
           detail: (detail as num?)?.toDouble(),
           scaleNote: '${json['scale'] ?? ''}',
+          breaks: [for (final b in breaks) ViewBreak.fromJson(b)],
           textHeight: text.toDouble(),
         );
       }

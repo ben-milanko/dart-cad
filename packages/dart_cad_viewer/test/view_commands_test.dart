@@ -1,5 +1,5 @@
-// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWDETAIL, VIEWEDIT and
-// FLATSHOT.
+// VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWDETAIL, VIEWBREAK,
+// VIEWEDIT and FLATSHOT.
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -346,6 +346,90 @@ void main() {
       _type(c, ['0,-200', '0,-200']);
       expect(c.commandPrompt, 'Specify radius of the detail');
       _type(c, ['']);
+      expect(c.command, isNull);
+    });
+  });
+
+  group('VIEWBREAK', () {
+    /// The model from above at half its size, with its middle at 0, -200.
+    CadViewController top() {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', 'O', 'T', 'S', '1:2', '0,-200', '']);
+      return c..select([_views(c).single]);
+    }
+
+    test('leaves out the middle, and puts it back', () {
+      final c = top();
+      _type(c, ['VIEWBREAK']);
+      expect(c.commandPrompt, 'Specify where the break starts');
+      expect(c.command!.keywords, isEmpty);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      // The model is 60 wide, so this is from 26 to 38 of it.
+      _type(c, ['-2,-205']);
+      expect(c.command!.preview(const Offset(4, -205)), hasLength(2));
+      expect(c.command!.preview(const Offset(-2, -190)), hasLength(2));
+      _type(c, ['4,-204']);
+      expect(c.command, isNull);
+      final view = _view(c, _views(c).single);
+      expect(view.breaks.single.from, closeTo(-4, 1e-9));
+      expect(view.breaks.single.to, closeTo(8, 1e-9));
+      expect(_size(c, _views(c).single).$1, closeTo((60 - 12 + 3) / 2, 1e-6));
+      // Points on it are those of the part, wherever they are drawn.
+      _type(c, ['VIEWBREAK']);
+      expect(c.command!.keywords, ['Restore']);
+      expect(c.commandInput('R'), isTrue);
+      expect(_view(c, _views(c).single).breaks, isEmpty);
+      expect(_size(c, _views(c).single), _is(30, 20));
+      c.undo();
+      expect(_view(c, _views(c).single).breaks, hasLength(1));
+    });
+
+    test('takes sections and details on it along', () {
+      final c = top();
+      _type(c, ['VIEWSECTION', '-20,-200', '20,-200', '0,-250']);
+      c.select([_views(c).first]);
+      _type(c, ['VIEWDETAIL', '-7.5,-200', '4', '100,-200']);
+      List<double> middle() => [
+        for (final i in _views(c))
+          if (i.block.endsWith('CUT'))
+            for (final e in c.drawing.block(i.block)!.entities)
+              if (e is CadCircle)
+                e.center.x
+              else if (e is CadPolyline && e.vertices.length == 2)
+                e.vertices.last.x - e.vertices.first.x,
+      ];
+      double letters(String block) =>
+          c.drawing.block(block)!.entities.whereType<CadText>().first.height;
+      final high = [letters('VIEW2 CUT'), letters('VIEW3 CUT')];
+      expect(middle()[0], closeTo(80, 1e-9));
+      expect(middle()[1], closeTo(-15, 1e-9));
+      c.select([_views(c).first]);
+      _type(c, ['VIEWBREAK', '-2,-205', '4,-205']);
+      expect(middle()[0], closeTo(80 - 9, 1e-9));
+      expect(middle()[1], closeTo(-15 + 4.5, 1e-9));
+      expect(letters('VIEW2 CUT'), closeTo(high[0], 1e-9));
+      expect(letters('VIEW3 CUT'), closeTo(high[1], 1e-9));
+
+      // A detail of what is there now is of the same hole.
+      c.select([_views(c).first]);
+      _type(c, ['VIEWDETAIL', '-5.25,-200', '4', '100,-100']);
+      final again = _views(c).lastWhere((i) => !i.block.endsWith('CUT'));
+      expect(_view(c, again).look.origin.x, closeTo(15, 1e-9));
+      expect(_view(c, again).breaks, isEmpty);
+    });
+
+    test('of a view that is clicked, or too short', () {
+      final c = top()..clearSelection();
+      _type(c, ['VIEWBREAK']);
+      expect(c.commandPrompt, 'Select a 2D view');
+      c.tapAt(c.toScreen(const Offset(300, 300)));
+      expect(c.commandPrompt, 'Select a 2D view');
+      c.tapAt(c.toScreen(const Offset(-15, -200)));
+      _type(c, ['0,-200', '0.1,-200']);
+      expect(c.commandPrompt, 'Specify where the break ends');
+      _type(c, ['0,-194']);
+      expect(_view(c, _views(c).single).breaks.single.level, isTrue);
+      _type(c, ['VIEWBREAK', '']);
       expect(c.command, isNull);
     });
   });

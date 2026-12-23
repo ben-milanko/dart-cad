@@ -21,6 +21,23 @@ class ClipArea {
     ]);
   }
 
+  /// Between these two corners. One that is infinite is no limit.
+  factory ClipArea.box(double x0, double y0, double x1, double y1) {
+    final sides = [
+      if (x0.isFinite) (const CadVec3(-1, 0), -x0),
+      if (y0.isFinite) (const CadVec3(0, -1), -y0),
+      if (x1.isFinite) (const CadVec3(1, 0), x1),
+      if (y1.isFinite) (const CadVec3(0, 1), y1),
+    ];
+    return ClipArea._(
+      (p) => sides.fold(
+        double.negativeInfinity,
+        (far, s) => math.max(far, p.dot(s.$1) - s.$2),
+      ),
+      sides,
+    );
+  }
+
   /// How far a point is outside, less than nothing inside.
   final double Function(CadVec3 p) _outside;
 
