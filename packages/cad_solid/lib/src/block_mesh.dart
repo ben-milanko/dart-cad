@@ -1,6 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 
 import 'assembly.dart';
+import 'foreign_solid.dart';
 import 'frame.dart';
 import 'mesh.dart';
 
@@ -25,14 +26,15 @@ TriMesh meshOfBlock(
       }
     }
 
-    for (final s in block.surfaces) {
+    final surfaces = surfacesOf(block);
+    for (final s in surfaces) {
       b.nextFace();
       final points = [for (final p in s.points) at(p)];
       for (final f in s.faces) {
         fan([for (final i in f) points[i]]);
       }
     }
-    final faces = block.surfaces.isEmpty
+    final faces = surfaces.isEmpty
         ? block.entities.whereType<CadFace>()
         : const <CadFace>[];
     if (faces.isNotEmpty) b.nextFace();

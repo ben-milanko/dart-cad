@@ -192,7 +192,12 @@ class StepFaceMesher {
         final only = [...up, ...down].single, m = _middle(only);
         final above = s.poles.any((v) => v > m);
         final below = s.poles.any((v) => v < m);
-        if (above != below && above != up.isNotEmpty) {
+        // With a tip on both sides the nearer is as good a guess as any.
+        final upwards = above && below && doubtful
+            ? s.poles.reduce((a, b) => (a - m).abs() < (b - m).abs() ? a : b) >
+                  m
+            : above;
+        if ((above != below || doubtful) && upwards != up.isNotEmpty) {
           final other = up.isNotEmpty ? down : up;
           up.clear();
           down.clear();
@@ -212,7 +217,9 @@ class StepFaceMesher {
         up
           ..clear()
           ..add(right ? both[0] : both[0].reversed.toList());
-        down.add(right ? both[1].reversed.toList() : both[1]);
+        down
+          ..clear()
+          ..add(right ? both[1].reversed.toList() : both[1]);
       }
       if (doubtful && pv != null && up.length == 1 && down.length == 1) {
         final gap = (_middle(down.single) - _middle(up.single)) % pv;
@@ -262,11 +269,21 @@ class StepFaceMesher {
         }
       }
     }
-    if (outer.isEmpty) {
+    double most(List<List<_Spot>> l) =>
+        l.fold(0, (m, o) => math.max(m, _area(o).abs()));
+    if (outer.isEmpty || period == null && most(holes) > most(outer)) {
       if (holes.isEmpty) return null;
       // The wrong way round, so the largest is the outline.
       holes.sort((a, b) => _area(a).compareTo(_area(b)));
-      outer.add(holes.removeAt(0).reversed.toList());
+      final all = [
+        for (final l in [...holes, ...outer]) l.reversed.toList(),
+      ];
+      outer
+        ..clear()
+        ..add(all.first);
+      holes
+        ..clear()
+        ..addAll(all.skip(1));
     }
     final out = [
       for (final o in outer) [o],
