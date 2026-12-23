@@ -623,6 +623,10 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           ..line([8, 14, 20, 14], _soft)
           ..line([8, 10, 16, 10], _soft);
       }
+    case CadGlyph.viewportLayers:
+      p.shape([3, 3, 29, 3, 29, 29, 3, 29], _soft);
+      if (p.big) _layer(p, 19, _soft, 0.4);
+      _layer(p, p.big ? 13 : 16, _orange, 0.5);
     case CadGlyph.modelSpace:
       p
         ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)

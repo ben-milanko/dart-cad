@@ -105,6 +105,7 @@ enum CadGlyph {
   fourViews,
   alignViewports,
   viewportSettings,
+  viewportLayers,
   modelSpace,
   paperSpace,
   pageSetup,

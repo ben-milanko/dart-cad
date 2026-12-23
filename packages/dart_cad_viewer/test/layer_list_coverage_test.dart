@@ -1,5 +1,6 @@
 // CadLayerList: show all/none, filter clearing, the new-layer dialog's
 // error and cancel paths, row hover, and every layer menu item.
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
@@ -154,5 +155,61 @@ void main() {
     await t.tap(find.byTooltip('Layer options').first, warnIfMissed: false);
     await t.pumpAndSettle();
     expect(find.text('Make current'), findsNothing);
+  });
+
+  testWidgets('layers of one viewport', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    const paper = CadViewport(
+      CadEntityProps(),
+      center: CadVec3(50, 50),
+      width: 100,
+      height: 100,
+      viewCenter: CadVec3.zero,
+      viewHeight: 100,
+    );
+    final d = _drawing();
+    d.blocks['P'] = CadBlock(
+      'P',
+      entities: [
+        paper,
+        copyViewport(paper),
+        copyViewport(paper, name: 'Plan'),
+      ],
+    );
+    d.layouts.add(const CadLayout('Sheet', block: 'P'));
+    final c = await _pump(t, d);
+    c.space = CadLayoutSpace(d.layouts.single);
+    await t.pump();
+    expect(find.byTooltip('Color in this viewport'), findsNothing);
+    c.select([c.viewports.first]);
+    await t.pump();
+    expect(find.text('Only in Viewport 1'), findsOneWidget);
+    c.select([c.viewports.last]);
+    await t.pump();
+    expect(find.text('Only in Plan'), findsOneWidget);
+
+    await t.tap(find.byTooltip('Freeze in this viewport').last);
+    // The row waits for a second click.
+    await t.pump(kDoubleTapTimeout);
+    expect(c.viewports.last.frozenLayers, ['A']);
+    expect(c.isLayerFrozen('A'), isFalse);
+    await t.tap(find.byTooltip('Thaw in this viewport'));
+    await t.pump(kDoubleTapTimeout);
+    expect(c.viewports.last.frozenLayers, isEmpty);
+
+    Future<void> color(String name) async {
+      await t.tap(find.byTooltip('Color in this viewport').last);
+      await t.pump(kDoubleTapTimeout);
+      await t.pumpAndSettle();
+      await t.tap(find.text(name).last);
+      await t.pumpAndSettle();
+    }
+
+    await color('Red');
+    expect(c.viewports.last.layerLooks['A']!.color, const CadIndexColor(1));
+    expect(c.viewports.first.layerLooks, isEmpty);
+    await color('Same as the layer');
+    expect(c.viewports.last.layerLooks, isEmpty);
+    debugDefaultTargetPlatformOverride = null;
   });
 }

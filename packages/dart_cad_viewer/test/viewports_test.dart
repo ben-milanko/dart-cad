@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cad_graphics/cad_graphics.dart' show CadClipGroup;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -583,6 +584,20 @@ void main() {
       expect(c.isFrozenInViewport('0'), isFalse);
     });
 
+    test('layers can have a color in it alone', () {
+      final v = view(100), c = inside(v, view(250));
+      List<int> colors() => [for (final p in c.displayList.primitives) p.color];
+      final plain = colors();
+      c.setLookInViewport('0', const CadLayerLook(color: CadIndexColor(1)));
+      expect(colors(), everyElement(const CadIndexColor(1).rgb));
+      expect(c.lookInViewport('0')!.color, const CadIndexColor(1));
+      final other = c.sheetList.primitives.whereType<CadClipGroup>().single;
+      expect(other.children.first.color, plain.first);
+      c.undo();
+      expect(colors(), plain);
+      expect(c.lookInViewport('0'), isNull);
+    });
+
     test('renaming a layer it freezes keeps it', () {
       final v = view(100, frozen: ['Walls']);
       final c = inside(v);
@@ -1127,6 +1142,62 @@ void main() {
       c.space = const CadModelSpace();
       c.runCommand('VPALIGN');
       expect(c.command, isNull);
+    });
+
+    test('VPLAYER changes layers in one viewport', () {
+      final c = pair();
+      c.addLayer('Walls');
+      c.addLayer('Water');
+      c.runCommand('VPLAYER');
+      type(c, [mid(c.viewports.first)]);
+      CadViewport v() => c.viewports.first;
+      type(c, ['nothing']);
+      expect(c.history.last, contains('nothing'));
+      type(c, ['wa*, 0', 'F']);
+      expect(v().frozenLayers, unorderedEquals(['0', 'Walls', 'Water']));
+      type(c, ['WATER', 'T', 'Water', 'C', 'dull']);
+      expect(c.history.last, contains('dull'));
+      type(c, ['10,20,30']);
+      expect(isFrozenIn(v(), 'water'), isFalse);
+      expect(
+        layerLookIn(v(), 'WATER')!.color,
+        const CadTrueColor(10 << 16 | 20 << 8 | 30),
+      );
+      type(c, ['0,walls', 'R', 'Walls', 'C', 'Blue', 'Water', 'R']);
+      expect(v().frozenLayers, isEmpty);
+      expect(v().layerLooks.keys, ['Walls']);
+      expect(v().layerLooks['Walls']!.color, const CadIndexColor(5));
+      // Enter goes a step back, and then ends it.
+      type(c, ['Walls', '', '']);
+      expect(c.command, isNull);
+      expect(c.viewports.skip(1).every((v) => v.layerLooks.isEmpty), isTrue);
+      expect(parseColor('200'), const CadIndexColor(200));
+      expect(parseColor('256'), isNull);
+      expect(parseColor('1,2,300'), isNull);
+
+      c.space = const CadModelSpace();
+      c.runCommand('VPLAYER');
+      expect(c.command, isNull);
+    });
+
+    test('VPLAYER takes the layer of what is clicked', () {
+      final c = pair();
+      final v = c.viewports.first;
+      c.select([v]);
+      final line = c.drawing.modelSpace.whereType<CadLine>().first;
+      final at = v.toSheet((line.start + line.end) * 0.5);
+      c.runCommand('VPLAYER');
+      c.command!.point(Offset(at.x, at.y));
+      expect(c.command!.prompt, contains(line.props.layer));
+      type(c, ['C', '3', '']);
+      expect(c.command, isNull);
+      expect(c.viewports.first.layerLooks.keys, [line.props.layer]);
+      final w = c.viewports.first;
+      c.enterViewport(w);
+      c.runCommand('VPLAYER');
+      final mid = (line.start + line.end) * 0.5;
+      expect(c.layerIn(w, Offset(mid.x, mid.y)), line.props.layer);
+      expect(c.layerIn(w, const Offset(1e6, 1e6)), isNull);
     });
 
     test('MATCHPROP makes a viewport show the model like another', () {
