@@ -170,12 +170,14 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene? _scene;
   CadDisplayList? _list;
 
+  final _keeper = CadSceneKeeper();
+
   /// Everything in model space. Made when first asked for, and again after
   /// the drawing has changed.
   CadScene get scene {
     if (_scene case final s?) return s;
     _list = drawing.displayList;
-    return _scene = CadScene.of(
+    return _scene = _keeper.of(
       drawing.drawing,
       hidden: drawing.hiddenObjects,
       through: _through,
@@ -194,9 +196,6 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     notifyListeners();
   }
 
-  /// What the colours of the scans say.
-  CadScanComparison? _compared;
-
   /// [scene] with the [standIn] in it too. What that hides is still there: see
   /// [_shows].
   CadScene get _whole {
@@ -211,6 +210,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   (CadScene, CadScene)? _wholeOf;
+
+  /// What the colours of the scans say.
+  CadScanComparison? _compared;
 
   void _dropScene() {
     _scene = null;

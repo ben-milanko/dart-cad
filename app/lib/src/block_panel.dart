@@ -53,7 +53,7 @@ class _BlockPanelState extends State<BlockPanel> {
     final theme = Theme.of(context);
     final sizes = CadDensity.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([c, _filter]),
+      listenable: Listenable.merge([c.changes, _filter]),
       builder: (context, _) {
         _count();
         Widget message(String text) => Padding(

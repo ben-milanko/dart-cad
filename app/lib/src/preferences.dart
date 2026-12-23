@@ -164,10 +164,10 @@ class SharedAids {
   /// The drawing on screen. It takes the saved aids.
   set controller(CadViewController? c) {
     if (c == _controller) return;
-    _controller?.removeListener(_save);
+    _controller?.changes.removeListener(_save);
     _controller = c;
     _load();
-    c?.addListener(_save);
+    c?.changes.addListener(_save);
   }
 
   /// What was saved or loaded last.
@@ -187,6 +187,6 @@ class SharedAids {
 
   void dispose() {
     preferences.changesOf(_key).removeListener(_load);
-    _controller?.removeListener(_save);
+    _controller?.changes.removeListener(_save);
   }
 }
