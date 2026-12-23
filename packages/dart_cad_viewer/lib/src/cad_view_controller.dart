@@ -186,6 +186,9 @@ typedef CadTrack = ({Offset from, Offset direction});
 /// person sets once, for every drawing. See [CadViewController.aids].
 @immutable
 class CadAids {
+  /// What a drawing's model and its sheets lie on until someone chooses.
+  static const modelColorAtFirst = 0x1E2127, sheetColorAtFirst = 0xFFFFFF;
+
   const CadAids({
     this.osnap = true,
     this.osnapModes = CadOsnapMode.defaults,
@@ -197,7 +200,8 @@ class CadAids {
     this.sheetGrid = false,
     this.gridSnap = false,
     this.lineweights = true,
-    this.darkBackground = true,
+    this.modelColor = modelColorAtFirst,
+    this.sheetColor = sheetColorAtFirst,
   });
 
   /// Reads what [toJson] made. What is missing or unreadable is as it is at
@@ -207,6 +211,10 @@ class CadAids {
     if (json is! Map) return first;
     bool on(String key, bool first) => switch (json[key]) {
       final bool b => b,
+      _ => first,
+    };
+    int color(String key, int first) => switch (json[key]) {
+      final int c when c >= 0 && c <= 0xFFFFFF => c,
       _ => first,
     };
     final modes = json['osnapModes'], step = json['polarStep'];
@@ -228,7 +236,12 @@ class CadAids {
       sheetGrid: on('sheetGrid', first.sheetGrid),
       gridSnap: on('gridSnap', first.gridSnap),
       lineweights: on('lineweights', first.lineweights),
-      darkBackground: on('darkBackground', first.darkBackground),
+      // Before there were colours, everything was dark or white.
+      modelColor: color(
+        'modelColor',
+        on('darkBackground', true) ? first.modelColor : 0xFFFFFF,
+      ),
+      sheetColor: color('sheetColor', first.sheetColor),
     );
   }
 
@@ -236,7 +249,10 @@ class CadAids {
 
   /// In the model, and on sheets.
   final bool grid, sheetGrid;
-  final bool lineweights, darkBackground;
+  final bool lineweights;
+
+  /// The backgrounds of the model and of the paper of a sheet, 0xRRGGBB.
+  final int modelColor, sheetColor;
   final Set<CadOsnapMode> osnapModes;
 
   /// In degrees.
@@ -253,7 +269,8 @@ class CadAids {
     'sheetGrid': sheetGrid,
     'gridSnap': gridSnap,
     'lineweights': lineweights,
-    'darkBackground': darkBackground,
+    'modelColor': modelColor,
+    'sheetColor': sheetColor,
   };
 
   @override
@@ -269,7 +286,8 @@ class CadAids {
       other.sheetGrid == sheetGrid &&
       other.gridSnap == gridSnap &&
       other.lineweights == lineweights &&
-      other.darkBackground == darkBackground;
+      other.modelColor == modelColor &&
+      other.sheetColor == sheetColor;
 
   @override
   int get hashCode => Object.hash(
@@ -282,7 +300,8 @@ class CadAids {
     sheetGrid,
     gridSnap,
     lineweights,
-    darkBackground,
+    modelColor,
+    sheetColor,
   );
 }
 
@@ -301,7 +320,7 @@ class CadViewController extends ChangeNotifier {
   }) : assert(session == null || identical(session.drawing, drawing)),
        strings = strings ?? cadEnglish,
        _session = session ?? CadEditSession(drawing),
-       _dark = darkBackground,
+       _modelColor = darkBackground ? CadAids.modelColorAtFirst : 0xFFFFFF,
        _tool = editable ? CadTool.select : CadTool.pan {
     final initial = drawing.initialLayout;
     if (initial != null) {
@@ -1073,13 +1092,40 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool _dark;
-  bool get darkBackground => _dark;
-  set darkBackground(bool value) {
-    if (value == _dark) return;
-    _dark = value;
+  int _modelColor, _sheetColor = CadAids.sheetColorAtFirst;
+
+  /// What the model and blocks are drawn on, 0xRRGGBB. As in AutoCAD this
+  /// and [sheetColor] belong to the program: no drawing keeps them, and
+  /// what is printed or exported doesn't follow them.
+  int get modelColor => _modelColor;
+  set modelColor(int rgb) => _setColors(rgb, _sheetColor);
+
+  /// The colour of the paper of the sheets, 0xRRGGBB.
+  int get sheetColor => _sheetColor;
+  set sheetColor(int rgb) => _setColors(_modelColor, rgb);
+
+  void _setColors(int model, int sheet) {
+    if (model == _modelColor && sheet == _sheetColor) return;
+    _modelColor = model;
+    _sheetColor = sheet;
     _contentVersion++;
     notifyListeners();
+  }
+
+  /// The colour behind what is shown now. A viewport of a sheet that is
+  /// being worked in stays on the sheet's paper.
+  int get background => layout == null ? _modelColor : _sheetColor;
+
+  /// Whether [background] is dark, so that what has no colour of its own
+  /// (colour 7) shows in white and not in black.
+  bool get darkBackground =>
+      ui.Color(0xFF000000 | background).computeLuminance() < 0.18;
+
+  /// Turns the background of the kind of space that is shown dark or white.
+  set darkBackground(bool value) {
+    if (value == darkBackground) return;
+    final rgb = value ? CadAids.modelColorAtFirst : 0xFFFFFF;
+    layout == null ? modelColor = rgb : sheetColor = rgb;
   }
 
   /// Bumped whenever the cached picture must be re-recorded.
@@ -2752,7 +2798,8 @@ class CadViewController extends ChangeNotifier {
     sheetGrid: _sheetGrid,
     gridSnap: gridSnapOn,
     lineweights: showLineweights,
-    darkBackground: darkBackground,
+    modelColor: modelColor,
+    sheetColor: sheetColor,
   );
   set aids(CadAids a) {
     if (a == aids) return;
@@ -2769,7 +2816,7 @@ class CadViewController extends ChangeNotifier {
     _sheetGrid = a.sheetGrid;
     gridSnapOn = a.gridSnap;
     showLineweights = a.lineweights;
-    darkBackground = a.darkBackground;
+    _setColors(a.modelColor, a.sheetColor);
     notifyListeners();
   }
 

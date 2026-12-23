@@ -553,7 +553,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       if (!fits) area = view;
       final c = _camera;
       final key = (
-        (c.rightAxis, c.upAxis, c.scale, _style, drawing.darkBackground),
+        (c.rightAxis, c.upAxis, c.scale, _style, drawing.background),
         (by.a, by.b, by.d, by.e),
         fits ? null : (by.tx, by.ty, by.tz, c.target, _eye, _size),
       );
@@ -642,9 +642,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     });
   }
 
-  Color get _background => drawing.darkBackground
-      ? const Color(0xFF1E2127)
-      : const Color(0xFFFFFFFF);
+  Color get _background => Color(0xFF000000 | drawing.background);
   Color get _foreground => drawing.darkBackground
       ? const Color(0xFFFFFFFF)
       : const Color(0xFF000000);
@@ -1291,7 +1289,7 @@ class _CadSceneViewState extends State<CadSceneView>
     final scene = _c.scene;
     final selection = _d.selection;
     final layers = [for (final l in scene.layers) _d.isLayerVisible(l)];
-    final now = [scene, _d.darkBackground, _d.selectionVersion, ...layers];
+    final now = [scene, _d.background, _d.selectionVersion, ...layers];
     if (listEquals(now, _lookedAt)) return;
     _lookedAt = now;
     _look++;

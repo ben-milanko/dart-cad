@@ -123,6 +123,7 @@ enum CadGlyph {
   zoomOut,
   lineweights,
   darkBackground,
+  backgroundColors,
   sidePanel,
   properties,
   layerPanel,
