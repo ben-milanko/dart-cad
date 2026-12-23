@@ -60,12 +60,13 @@ List<SheetStepMatch> matchSheetHistory(
   void visit(FoldedPiece piece, List<int> path) {
     CadVec3 at((double, double) p) =>
         frame.movePoint(piece.frame.at(p.$1, p.$2));
+    final up = frame.moveVector(piece.frame.z) * t;
     for (final (i, hole) in piece.holes.indexed) {
       final (:marks, :middles) = _pointsOf(hole);
       holes.add(
         _Hole((path, i), {for (final p in marks) cells.of(at(p))}, [
           for (final p in middles) at(p),
-        ], frame.moveVector(piece.frame.z) * t),
+        ], up),
       );
     }
     for (final bend in piece.bends.values) {
@@ -130,17 +131,21 @@ List<SheetStepMatch> matchSheetHistory(
               _ => const <CadVec3>[],
             },
       ];
+      final near = cells.around(points);
+      // The same from the other side of the sheet, for each piece.
+      final behind = Map<CadVec3, Set<_Cell>>.identity();
       final lines = sure
           ? const <CadLine>[]
           : step.edges.whereType<CadLine>().toList();
       holes.removeWhere((hole) {
         // Edges are on one side of the sheet, on the other or on both.
         final hit = sure
-            ? points.any(
-                (p) =>
-                    cells.near(p, hole.marks) ||
-                    cells.near(p - hole.up, hole.marks),
-              )
+            ? hole.marks.any(near.contains) ||
+                  hole.marks.any(
+                    (behind[hole.up] ??= cells.around([
+                      for (final p in points) p - hole.up,
+                    ])).contains,
+                  )
             // Rounding its corners leaves its sides, and a circle may have
             // been drawn with straight ones.
             : lines.any(
@@ -484,16 +489,14 @@ class _Cells {
   _Cell of(CadVec3 p) =>
       ((p.x / _size).floor(), (p.y / _size).floor(), (p.z / _size).floor());
 
-  bool near(CadVec3 p, Set<_Cell> marks) {
+  /// The cells with everything that is close to one of [points].
+  Set<_Cell> around(Iterable<CadVec3> points) {
     final half = _size / 2;
-    for (var i = 0; i < 8; i++) {
-      final corner = CadVec3(
-        i & 1 == 0 ? -half : half,
-        i & 2 == 0 ? -half : half,
-        i & 4 == 0 ? -half : half,
-      );
-      if (marks.contains(of(p + corner))) return true;
-    }
-    return false;
+    return {
+      for (final p in points)
+        for (final x in [-half, half])
+          for (final y in [-half, half])
+            for (final z in [-half, half]) of(p + CadVec3(x, y, z)),
+    };
   }
 }

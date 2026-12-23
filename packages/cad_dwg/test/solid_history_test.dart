@@ -221,7 +221,7 @@ final _others = [
 
 void main() {
   test('a solid lists its steps with their sizes, in order', () {
-    final all = readSolidHistory(_solid, _others);
+    final all = readSolidHistory(_solid, SolidSteps(_others));
     expect(all.map((f) => '${f.kind.name}: $f'), [
       'sheet: Sheet metal [Thickness=1.6]',
       'bend: Bend by edge (2) '
@@ -261,18 +261,21 @@ void main() {
 
   test('a solid of another kind has a first step too', () {
     final box = _object(1, const [], (s) => s.text('Box'));
-    expect(readSolidHistory(box, const []).single.kind, CadFeatureKind.other);
+    expect(
+      readSolidHistory(box, SolidSteps(const [])).single.kind,
+      CadFeatureKind.other,
+    );
   });
 
   test('damage costs only what it hits', () {
-    expect(readSolidHistory(Uint8List(100), _others), isEmpty);
-    expect(readSolidHistory(Uint8List(3), _others), isEmpty);
+    expect(readSolidHistory(Uint8List(100), SolidSteps(_others)), isEmpty);
+    expect(readSolidHistory(Uint8List(3), SolidSteps(_others)), isEmpty);
     final empty = Uint8List.fromList(_Stream().bytes);
-    expect(readSolidHistory(empty, _others), isEmpty);
+    expect(readSolidHistory(empty, SolidSteps(_others)), isEmpty);
     // Cut anywhere, it still reads what comes before.
     for (var n = 0; n < _others[4].length; n += 7) {
       final cut = [..._others.take(4), Uint8List.sublistView(_others[4], 0, n)];
-      final all = readSolidHistory(_solid, cut);
+      final all = readSolidHistory(_solid, SolidSteps(cut));
       expect(all.first.name, 'Sheet metal');
     }
   });
