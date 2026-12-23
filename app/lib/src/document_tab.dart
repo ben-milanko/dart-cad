@@ -12,6 +12,7 @@ import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 import 'assembly_model.dart';
 import 'command_line.dart';
 import 'part_editing.dart';
+import 'part_sketch.dart';
 import 'parts.dart';
 import 'sheet_metal_model.dart';
 import 'solid_model.dart';
@@ -133,6 +134,9 @@ class DocumentTab with DocumentTabEntry {
   /// For changing a part in the 3D view, once that has been wanted.
   PartEditing? editing;
 
+  /// For drawing its sketches there, likewise.
+  PartSketching? sketching;
+
   GlobalKey<CommandLineState> commandLine = GlobalKey();
 
   /// What the tab showed when it was last left.
@@ -148,8 +152,12 @@ class DocumentTab with DocumentTabEntry {
 
   bool get isDirty => (controller?.session.dirty ?? false) || partDirty;
 
-  /// A part of this view, which the drawing can't keep, has edits.
-  bool get partDirty => (part?.dirty ?? false) || (solids?.dirty ?? false);
+  /// A part of this view has edits that the drawing can't keep, or a sketch
+  /// drawn over one that isn't in it yet.
+  bool get partDirty =>
+      (part?.dirty ?? false) ||
+      (solids?.dirty ?? false) ||
+      (sketching?.sketch?.model.dirty ?? false);
 
   /// Shows [next], read from [path] if from anywhere.
   void fill(CadViewController next) {
@@ -194,6 +202,7 @@ class DocumentTab with DocumentTabEntry {
     preview = null;
     assembly?.dispose();
     editing?.dispose();
+    sketching?.dispose();
     lastScene?.dispose();
     controller?.dispose();
     pdf?.viewer.dispose();
