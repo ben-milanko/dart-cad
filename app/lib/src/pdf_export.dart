@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'device_fonts.dart';
+import 'filter_dropdown.dart';
 import 'scale_field.dart';
 
 /// What goes in a PDF and how it looks.
@@ -191,7 +192,7 @@ class _PdfDialogState extends State<_PdfDialog> {
     final l = appL10n(context);
     final cad = cadL10n(context);
     final theme = Theme.of(context);
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(widget.printing ? l.printTitle : l.exportPdfTitle),
       content: SizedBox(
         width: 400,
@@ -226,11 +227,10 @@ class _PdfDialogState extends State<_PdfDialog> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: CadDensity.of(context).padding),
               ],
-              DropdownButtonFormField<String?>(
-                initialValue: _paper,
-                isExpanded: true,
+              FilterDropdown<String?>(
+                value: _paper,
                 decoration: InputDecoration(
                   labelText: l.pdfPaper,
                   helperText: _paper == null || _model && _scale.text.isNotEmpty
@@ -238,20 +238,14 @@ class _PdfDialogState extends State<_PdfDialog> {
                       : l.pdfPaperFit,
                   helperMaxLines: 3,
                 ),
-                items: [
-                  DropdownMenuItem(
-                    child: Text(
-                      l.pdfPaperFromDrawing,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  for (final name in pdfPapers.keys)
-                    DropdownMenuItem(value: name, child: Text(name)),
+                choices: [
+                  DropdownChoice(null, l.pdfPaperFromDrawing),
+                  for (final name in pdfPapers.keys) DropdownChoice(name, name),
                 ],
                 onChanged: (v) => setState(() => _paper = v),
               ),
               if (_model) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: CadDensity.of(context).padding),
                 ScaleField(
                   controller: _scale,
                   emptyLabel: l.pdfScaleFit,
@@ -259,43 +253,31 @@ class _PdfDialogState extends State<_PdfDialog> {
                   onChanged: () => setState(() {}),
                 ),
                 if (widget.view != null) ...[
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<bool>(
-                    initialValue: _onlyView,
-                    isExpanded: true,
+                  SizedBox(height: CadDensity.of(context).padding),
+                  FilterDropdown<bool>(
+                    value: _onlyView,
                     decoration: InputDecoration(labelText: l.pdfArea),
-                    items: [
-                      for (final (view, text) in [
-                        (false, l.pdfAreaAll),
-                        (true, l.pdfAreaView),
-                      ])
-                        DropdownMenuItem(
-                          value: view,
-                          child: Text(text, overflow: TextOverflow.ellipsis),
-                        ),
+                    choices: [
+                      DropdownChoice(false, l.pdfAreaAll),
+                      DropdownChoice(true, l.pdfAreaView),
                     ],
-                    onChanged: (v) =>
-                        setState(() => _onlyView = v ?? _onlyView),
+                    onChanged: (v) => setState(() => _onlyView = v),
                   ),
                 ],
               ],
-              const SizedBox(height: 16),
-              DropdownButtonFormField<CadPdfColors>(
-                initialValue: _colors,
-                isExpanded: true,
+              SizedBox(height: CadDensity.of(context).padding),
+              FilterDropdown<CadPdfColors>(
+                value: _colors,
                 decoration: InputDecoration(labelText: l.pdfColors),
-                items: [
+                choices: [
                   for (final v in CadPdfColors.values)
-                    DropdownMenuItem(
-                      value: v,
-                      child: Text(switch (v) {
-                        CadPdfColors.color => l.pdfColorsDrawn,
-                        CadPdfColors.grayscale => l.pdfColorsGray,
-                        CadPdfColors.monochrome => l.pdfColorsBlack,
-                      }, overflow: TextOverflow.ellipsis),
-                    ),
+                    DropdownChoice(v, switch (v) {
+                      CadPdfColors.color => l.pdfColorsDrawn,
+                      CadPdfColors.grayscale => l.pdfColorsGray,
+                      CadPdfColors.monochrome => l.pdfColorsBlack,
+                    }),
                 ],
-                onChanged: (v) => setState(() => _colors = v ?? _colors),
+                onChanged: (v) => setState(() => _colors = v),
               ),
             ],
           ),
