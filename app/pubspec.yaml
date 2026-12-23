@@ -20,6 +20,7 @@ dependencies:
   cad_model: ^0.0.1
   cad_pdf: ^0.0.1
   cad_solid: ^0.0.1
+  cad_trace: ^0.0.1
   dart_cad_viewer: ^0.0.1
   # Its strings, for the print preview.
   dart_pdf_editor: ^16.6.0

@@ -1918,4 +1918,70 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assemblyFixed => 'Fixiert';
+
+  @override
+  String get photoTitle => 'Foto nachzeichnen';
+
+  @override
+  String get photoSheet => 'Markierungsblatt';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint =>
+      'Drucken Sie das Markierungsblatt in voller Größe.';
+
+  @override
+  String get photoStepLay =>
+      'Legen Sie das Teil flach zwischen die Quadrate, bei weichem Licht von allen Seiten. Harte Schatten verschieben Kanten.';
+
+  @override
+  String get photoStepTake =>
+      'Fotografieren Sie von oben, mit allen Quadraten im Bild.';
+
+  @override
+  String get photoRulerAcross => 'Lineal, quer';
+
+  @override
+  String get photoRulerDown => 'Lineal, hoch';
+
+  @override
+  String get photoRulerHelp =>
+      'Drucker halten die Größe selten genau ein. Messen Sie die zwei gedruckten Linien und geben Sie die Werte ein.';
+
+  @override
+  String get photoEdge => 'Kantendunkelheit';
+
+  @override
+  String get photoRound => 'Maße runden auf';
+
+  @override
+  String get photoLeaveOut => 'Klicken Sie auf ein Loch, um es wegzulassen.';
+
+  @override
+  String get photoMakePart => 'Blechteil erstellen';
+
+  @override
+  String get photoPlace => 'Zur Zeichnung hinzufügen';
+
+  @override
+  String get photoUnreadable =>
+      'Dieses Bild kann hier nicht geöffnet werden. Versuchen Sie es mit JPEG oder PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Das Markierungsblatt wurde nicht gefunden. Mindestens vier Quadrate müssen scharf und ganz sichtbar sein.';
+
+  @override
+  String get photoNotFlat =>
+      'Die Quadrate passen nicht zusammen. Legen Sie das Blatt flach hin und fotografieren Sie erneut.';
+
+  @override
+  String get photoNoPart =>
+      'Auf dem Blatt wurde kein Teil gefunden. Ändern Sie die Kantendunkelheit.';
+
+  @override
+  String get photoCutOff =>
+      'Das Teil ragt über die Quadrate. Nehmen Sie ein größeres Blatt oder legen Sie das Teil in die Mitte.';
 }

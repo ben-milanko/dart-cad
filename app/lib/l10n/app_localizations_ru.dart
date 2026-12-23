@@ -1933,4 +1933,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assemblyFixed => 'Закреплено на месте';
+
+  @override
+  String get photoTitle => 'Обвести фото';
+
+  @override
+  String get photoSheet => 'Лист с метками';
+
+  @override
+  String get photoFile => 'Фото';
+
+  @override
+  String get photoStepPrint =>
+      'Напечатайте лист с метками в натуральную величину.';
+
+  @override
+  String get photoStepLay =>
+      'Положите деталь плашмя между квадратами при мягком свете со всех сторон. Резкие тени сдвигают края.';
+
+  @override
+  String get photoStepTake =>
+      'Снимите сверху так, чтобы были видны все квадраты.';
+
+  @override
+  String get photoRulerAcross => 'Линейка, поперёк';
+
+  @override
+  String get photoRulerDown => 'Линейка, вдоль';
+
+  @override
+  String get photoRulerHelp =>
+      'Принтеры редко точно соблюдают размер. Измерьте две напечатанные линии и введите показания линейки.';
+
+  @override
+  String get photoEdge => 'Темнота края';
+
+  @override
+  String get photoRound => 'Округлять размеры до';
+
+  @override
+  String get photoLeaveOut => 'Щёлкните отверстие, чтобы исключить его.';
+
+  @override
+  String get photoMakePart => 'Создать деталь из листа';
+
+  @override
+  String get photoPlace => 'Добавить в чертёж';
+
+  @override
+  String get photoUnreadable =>
+      'Это изображение нельзя открыть здесь. Попробуйте JPEG или PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Лист с метками не найден. Не менее четырёх квадратов должны быть резкими и видны целиком.';
+
+  @override
+  String get photoNotFlat =>
+      'Квадраты не совпадают. Положите лист ровно и снимите ещё раз.';
+
+  @override
+  String get photoNoPart =>
+      'На листе не найдено детали. Измените темноту края.';
+
+  @override
+  String get photoCutOff =>
+      'Деталь заходит на квадраты. Возьмите лист побольше или сдвиньте деталь к середине.';
 }
