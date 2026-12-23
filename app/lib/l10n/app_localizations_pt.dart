@@ -1157,7 +1157,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.';
+      'Um estampo, uma veneziana ou uma nervura está perto demais de uma borda, uma dobra, um furo ou outro elemento.';
 
   @override
   String get paperPortrait => 'Retrato';
@@ -2217,15 +2217,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themeDark => 'Escuro';
 
   @override
-  String get namedSizes => 'Medidas com nome';
+  String get sheetAddBead => 'Nervura';
 
   @override
-  String get namedSizesHint =>
-      'Uma medida pode ser um número, um nome ou uma fórmula, como width / 2 - 1.5. Altere-a aqui e tudo o que a usa acompanha.';
+  String sheetBead(int number) {
+    return 'Nervura $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Medida ou fórmula';
+  String get sheetSection => 'Seção transversal';
 
   @override
-  String get namedSizesValue => 'Valor';
+  String get sheetSectionRound => 'Redonda';
+
+  @override
+  String get sheetSectionFlat => 'Fundo plano';
+
+  @override
+  String get sheetSectionV => 'Em V';
 }

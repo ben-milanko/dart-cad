@@ -1158,7 +1158,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.';
+      'Un embutido, una persiana o una nervadura está demasiado cerca de un borde, un pliegue, un agujero u otro elemento.';
 
   @override
   String get paperPortrait => 'Vertical';
@@ -2215,15 +2215,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeDark => 'Oscuro';
 
   @override
-  String get namedSizes => 'Medidas con nombre';
+  String get sheetAddBead => 'Nervadura';
 
   @override
-  String get namedSizesHint =>
-      'Una medida puede ser un número, un nombre o una fórmula, como width / 2 - 1.5. Cámbiela aquí y todo lo que la usa cambia con ella.';
+  String sheetBead(int number) {
+    return 'Nervadura $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Medida o fórmula';
+  String get sheetSection => 'Sección transversal';
 
   @override
-  String get namedSizesValue => 'Valor';
+  String get sheetSectionRound => 'Redonda';
+
+  @override
+  String get sheetSectionFlat => 'Fondo plano';
+
+  @override
+  String get sheetSectionV => 'En V';
 }

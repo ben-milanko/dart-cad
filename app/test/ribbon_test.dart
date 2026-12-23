@@ -106,6 +106,29 @@ void main() {
     await settle(t);
   });
 
+  testWidgets('copies by a point and pastes where it was', (t) async {
+    final c = await newDrawing(t);
+    c.runCommand('LINE');
+    ['1,2', '5,6', ''].forEach(c.commandInput);
+    c.selectAll();
+    await settle(t);
+    final before = c.entities.length;
+    bool pastes() =>
+        t.widget<Ribbon>(find.byType(Ribbon)).actions()['PASTEORIG']!.enabled;
+    expect(pastes(), isFalse, reason: 'nothing is copied yet');
+    await t.tap(find.byTooltip(RegExp('^Copy with base point')));
+    await settle(t);
+    expect(c.command?.name, 'COPYBASE');
+    c.commandInput('0,0');
+    await settle(t);
+    expect(pastes(), isTrue);
+    await t.tap(find.byTooltip(RegExp('^Paste to original')));
+    await settle(t);
+    expect(c.entities.length, before + 1);
+    final line = c.entities.last as CadLine;
+    expect((line.start.x, line.start.y), (1, 2));
+  });
+
   testWidgets('tabs for layouts and blocks come and go', (t) async {
     final c = await newDrawing(t);
     expect(_inRibbon(find.text('Layout')), findsNothing);

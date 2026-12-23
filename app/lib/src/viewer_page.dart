@@ -2991,6 +2991,10 @@ class _ViewerPageState extends State<ViewerPage> {
       '_cut': ToolAction(_cut, enabled: has),
       '_copy': ToolAction(_copy, enabled: has),
       '_paste': ToolAction(_paste, enabled: _clipboard.value != null),
+      'PASTEORIG': ToolAction(
+        () => c.runCommand('PASTEORIG'),
+        enabled: _clipboard.value != null,
+      ),
       'UNISOLATEOBJECTS': ToolAction(
         () => c.runCommand('UNISOLATEOBJECTS'),
         enabled: c.hiddenCount > 0,

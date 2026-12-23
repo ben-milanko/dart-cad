@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Boden offen",
   "sheetMakeStamp": "In Prägung umwandeln",
   "sheetDeleteForm": "Löschen",
-  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
+  "sheetProblemFormNoRoom": "Eine Prägung, ein Lüftungsschlitz oder eine Sicke ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
   "paperPortrait": "Hochformat",
   "paperLandscape": "Querformat",
   "solidUnion": "Vereinigung",
@@ -611,8 +611,10 @@
   "theme": "Design",
   "themeLight": "Hell",
   "themeDark": "Dunkel",
-  "namedSizes": "Benannte Maße",
-  "namedSizesHint": "Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.",
-  "namedSizesFormula": "Maß oder Formel",
-  "namedSizesValue": "Wert"
+  "sheetAddBead": "Sicke",
+  "sheetBead": "Sicke {number}",
+  "sheetSection": "Querschnitt",
+  "sheetSectionRound": "Rund",
+  "sheetSectionFlat": "Flacher Boden",
+  "sheetSectionV": "V-förmig"
 }

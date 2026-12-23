@@ -1161,7 +1161,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.';
+      'Eine Prägung, ein Lüftungsschlitz oder eine Sicke ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.';
 
   @override
   String get paperPortrait => 'Hochformat';
@@ -2218,15 +2218,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeDark => 'Dunkel';
 
   @override
-  String get namedSizes => 'Benannte Maße';
+  String get sheetAddBead => 'Sicke';
 
   @override
-  String get namedSizesHint =>
-      'Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.';
+  String sheetBead(int number) {
+    return 'Sicke $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Maß oder Formel';
+  String get sheetSection => 'Querschnitt';
 
   @override
-  String get namedSizesValue => 'Wert';
+  String get sheetSectionRound => 'Rund';
+
+  @override
+  String get sheetSectionFlat => 'Flacher Boden';
+
+  @override
+  String get sheetSectionV => 'V-förmig';
 }

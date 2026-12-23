@@ -1141,7 +1141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetDeleteForm => '删除';
 
   @override
-  String get sheetProblemFormNoRoom => '冲压或百叶窗离边缘、折弯、孔或另一个特征太近。';
+  String get sheetProblemFormNoRoom => '冲压、百叶窗或压筋离边缘、折弯、孔或另一个特征太近。';
 
   @override
   String get paperPortrait => '纵向';
@@ -2147,17 +2147,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeDark => '深色';
 
   @override
-  String get namedSizes => '命名尺寸';
+  String get sheetAddBead => '压筋';
 
   @override
-  String get namedSizesHint =>
-      '尺寸可以是数字、名称或公式，例如 width / 2 - 1.5。在此处更改后，所有使用它的地方都会随之更改。';
+  String sheetBead(int number) {
+    return '压筋 $number';
+  }
 
   @override
-  String get namedSizesFormula => '尺寸或公式';
+  String get sheetSection => '横截面';
 
   @override
-  String get namedSizesValue => '值';
+  String get sheetSectionRound => '圆形';
+
+  @override
+  String get sheetSectionFlat => '平底';
+
+  @override
+  String get sheetSectionV => 'V 形';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3293,7 +3300,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetDeleteForm => '刪除';
 
   @override
-  String get sheetProblemFormNoRoom => '沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。';
+  String get sheetProblemFormNoRoom => '沖壓、百葉窗或壓筋離邊緣、折彎、孔或另一個特徵太近。';
 
   @override
   String get paperPortrait => '直向';
@@ -4299,15 +4306,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get themeDark => '深色';
 
   @override
-  String get namedSizes => '命名尺寸';
+  String get sheetAddBead => '壓筋';
 
   @override
-  String get namedSizesHint =>
-      '尺寸可以是數字、名稱或公式，例如 width / 2 - 1.5。在此處變更後，所有使用它的地方都會隨之變更。';
+  String sheetBead(int number) {
+    return '壓筋 $number';
+  }
 
   @override
-  String get namedSizesFormula => '尺寸或公式';
+  String get sheetSection => '橫截面';
 
   @override
-  String get namedSizesValue => '值';
+  String get sheetSectionRound => '圓形';
+
+  @override
+  String get sheetSectionFlat => '平底';
+
+  @override
+  String get sheetSectionV => 'V 形';
 }

@@ -1151,7 +1151,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.';
+      'Một hình dập, khe chớp hoặc gân dập quá gần cạnh, đường gấp, lỗ hoặc hình khác.';
 
   @override
   String get paperPortrait => 'Dọc';
@@ -2185,15 +2185,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get themeDark => 'Tối';
 
   @override
-  String get namedSizes => 'Kích thước có tên';
+  String get sheetAddBead => 'Gân dập';
 
   @override
-  String get namedSizesHint =>
-      'Kích thước có thể là số, tên hoặc công thức, chẳng hạn width / 2 - 1.5. Thay đổi ở đây và mọi thứ dùng nó sẽ thay đổi theo.';
+  String sheetBead(int number) {
+    return 'Gân dập $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Kích thước hoặc công thức';
+  String get sheetSection => 'Mặt cắt ngang';
 
   @override
-  String get namedSizesValue => 'Giá trị';
+  String get sheetSectionRound => 'Tròn';
+
+  @override
+  String get sheetSectionFlat => 'Đáy phẳng';
+
+  @override
+  String get sheetSectionV => 'Hình chữ V';
 }

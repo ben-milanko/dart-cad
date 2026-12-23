@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Відкрите дно",
   "sheetMakeStamp": "Перетворити на штампування",
   "sheetDeleteForm": "Видалити",
-  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.",
+  "sheetProblemFormNoRoom": "Штампування, жалюзі або зиг надто близько до краю, згину, отвору чи іншого елемента.",
   "paperPortrait": "Книжкова",
   "paperLandscape": "Альбомна",
   "solidUnion": "Об'єднання",
@@ -611,8 +611,10 @@
   "theme": "Тема",
   "themeLight": "Світла",
   "themeDark": "Темна",
-  "namedSizes": "Іменовані розміри",
-  "namedSizesHint": "Розмір може бути числом, ім’ям або формулою, наприклад width / 2 - 1.5. Змініть його тут, і все, що його використовує, зміниться слідом.",
-  "namedSizesFormula": "Розмір або формула",
-  "namedSizesValue": "Значення"
+  "sheetAddBead": "Зиг",
+  "sheetBead": "Зиг {number}",
+  "sheetSection": "Переріз",
+  "sheetSectionRound": "Круглий",
+  "sheetSectionFlat": "Плоске дно",
+  "sheetSectionV": "V-подібний"
 }

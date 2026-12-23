@@ -1167,7 +1167,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
+      'Przetłoczenie, żaluzja lub żłobek jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
 
   @override
   String get paperPortrait => 'Pionowa';
@@ -2235,15 +2235,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get themeDark => 'Ciemny';
 
   @override
-  String get namedSizes => 'Nazwane wymiary';
+  String get sheetAddBead => 'Żłobek';
 
   @override
-  String get namedSizesHint =>
-      'Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.';
+  String sheetBead(int number) {
+    return 'Żłobek $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Wymiar lub wzór';
+  String get sheetSection => 'Przekrój poprzeczny';
 
   @override
-  String get namedSizesValue => 'Wartość';
+  String get sheetSectionRound => 'Okrągły';
+
+  @override
+  String get sheetSectionFlat => 'Płaskie dno';
+
+  @override
+  String get sheetSectionV => 'W kształcie V';
 }

@@ -323,7 +323,7 @@
   "sheetOpenBottom": "底部开口",
   "sheetMakeStamp": "转换为冲压",
   "sheetDeleteForm": "删除",
-  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。",
+  "sheetProblemFormNoRoom": "冲压、百叶窗或压筋离边缘、折弯、孔或另一个特征太近。",
   "paperPortrait": "纵向",
   "paperLandscape": "横向",
   "solidUnion": "并集",
@@ -611,8 +611,10 @@
   "theme": "主题",
   "themeLight": "浅色",
   "themeDark": "深色",
-  "namedSizes": "命名尺寸",
-  "namedSizesHint": "尺寸可以是数字、名称或公式，例如 width / 2 - 1.5。在此处更改后，所有使用它的地方都会随之更改。",
-  "namedSizesFormula": "尺寸或公式",
-  "namedSizesValue": "值"
+  "sheetAddBead": "压筋",
+  "sheetBead": "压筋 {number}",
+  "sheetSection": "横截面",
+  "sheetSectionRound": "圆形",
+  "sheetSectionFlat": "平底",
+  "sheetSectionV": "V 形"
 }

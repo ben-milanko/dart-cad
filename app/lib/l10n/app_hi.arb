@@ -323,7 +323,7 @@
   "sheetOpenBottom": "खुला तल",
   "sheetMakeStamp": "स्टैम्प बनाएँ",
   "sheetDeleteForm": "हटाएँ",
-  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।",
+  "sheetProblemFormNoRoom": "कोई स्टैम्प, लूवर या बीड किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।",
   "paperPortrait": "पोर्ट्रेट",
   "paperLandscape": "लैंडस्केप",
   "solidUnion": "संघ",
@@ -611,8 +611,10 @@
   "theme": "थीम",
   "themeLight": "हल्की",
   "themeDark": "गहरी",
-  "namedSizes": "नाम वाले माप",
-  "namedSizesHint": "माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।",
-  "namedSizesFormula": "माप या सूत्र",
-  "namedSizesValue": "मान"
+  "sheetAddBead": "बीड",
+  "sheetBead": "बीड {number}",
+  "sheetSection": "अनुप्रस्थ काट",
+  "sheetSectionRound": "गोल",
+  "sheetSectionFlat": "सपाट तल",
+  "sheetSectionV": "V आकार"
 }

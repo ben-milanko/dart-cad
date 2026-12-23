@@ -54,7 +54,7 @@ class HoleShape extends SheetShape {
   final Loop outline;
 }
 
-/// A stamp or louvre, in the coordinates of its piece.
+/// A stamp, louvre or bead, in the coordinates of its piece.
 class FormShape extends SheetShape {
   const FormShape(this.form);
 

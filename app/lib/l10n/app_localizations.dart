@@ -2042,7 +2042,7 @@ abstract class AppLocalizations {
   /// **'Louvre {number}'**
   String sheetLouvre(int number);
 
-  /// Number field: how far a stamp or louvre goes out of the sheet.
+  /// Number field: how far a stamp, louvre or bead goes out of the sheet.
   ///
   /// In en, this message translates to:
   /// **'Depth'**
@@ -2066,7 +2066,7 @@ abstract class AppLocalizations {
   /// **'Make it a stamp'**
   String get sheetMakeStamp;
 
-  /// Tooltip of the button that removes a stamp or louvre.
+  /// Tooltip of the button that removes a stamp, louvre or bead.
   ///
   /// In en, this message translates to:
   /// **'Delete'**
@@ -2075,7 +2075,7 @@ abstract class AppLocalizations {
   /// Warning under the flat pattern.
   ///
   /// In en, this message translates to:
-  /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
+  /// **'A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.'**
   String get sheetProblemFormNoRoom;
 
   /// Page setup of a layout: the paper stands upright.
@@ -3800,29 +3800,41 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get themeDark;
 
-  /// Button and title of the table of sizes with names that formulas in a part can use
+  /// Sheet metal tool: presses a long groove with round ends into the selected piece, to stiffen it.
   ///
   /// In en, this message translates to:
-  /// **'Named sizes'**
-  String get namedSizes;
+  /// **'Bead'**
+  String get sheetAddBead;
 
-  /// Above the table of named sizes. Keep the formula as it is, but the word width may be translated
+  /// List entry: a bead, a long groove pressed into the sheet to stiffen it.
   ///
   /// In en, this message translates to:
-  /// **'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.'**
-  String get namedSizesHint;
+  /// **'Bead {number}'**
+  String sheetBead(int number);
 
-  /// Heading of the column with the number or formula of a named size
+  /// Dropdown: the shape of a bead's cross-section.
   ///
   /// In en, this message translates to:
-  /// **'Size or formula'**
-  String get namedSizesFormula;
+  /// **'Cross-section'**
+  String get sheetSection;
 
-  /// Heading of the column with what the formula of a named size gives
+  /// Choice for the cross-section of a bead: one arc from side to side.
   ///
   /// In en, this message translates to:
-  /// **'Value'**
-  String get namedSizesValue;
+  /// **'Round'**
+  String get sheetSectionRound;
+
+  /// Choice for the cross-section of a bead: two walls with a flat bottom between them.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat bottom'**
+  String get sheetSectionFlat;
+
+  /// Choice for the cross-section of a bead: two walls that meet in a bend, like the letter V.
+  ///
+  /// In en, this message translates to:
+  /// **'V-shaped'**
+  String get sheetSectionV;
 }
 
 class _AppLocalizationsDelegate

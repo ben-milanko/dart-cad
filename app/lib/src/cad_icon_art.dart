@@ -611,6 +611,27 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([13, 13, 28, 13, 28, 30, 13, 30], IconInk.top)
         ..shape([13, 13, 28, 13, 28, 30, 13, 30], _blue);
 
+    case CadGlyph.copyBase:
+      p
+        ..shape([5, 4, 19, 4, 19, 21, 5, 21])
+        ..fill([12, 11, 27, 11, 27, 29, 12, 29], IconInk.top)
+        ..shape([12, 11, 27, 11, 27, 29, 12, 29], _blue)
+        ..node(12, 29);
+    case CadGlyph.pasteOriginal:
+      p
+        ..line([4, 3, 4, 28, 29, 28])
+        ..fill([13, 5, 27, 5, 27, 20, 13, 20], IconInk.top)
+        ..shape([13, 5, 27, 5, 27, 20, 13, 20], _blue)
+        ..dashes(13, 20, 4, 28, _orange)
+        ..node(13, 20);
+    case CadGlyph.tracePhoto:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27])
+        ..fill([8, 22, 8, 14, 15, 14, 15, 10, 24, 10, 24, 22], IconInk.top)
+        ..shape([8, 22, 8, 14, 15, 14, 15, 10, 24, 10, 24, 22], _blue)
+        ..node(8, 22)
+        ..node(24, 10);
+
     // --- getting around, and what is shown ---
     case CadGlyph.select:
       _cursor(p, 8, 3, 1);
@@ -1053,6 +1074,19 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
           IconInk.right,
         );
       }
+    case CadGlyph.bead:
+      _plate(p);
+      p.path(
+        (q) => q
+          ..moveTo(9, 15)
+          ..lineTo(20, 20.5)
+          ..arcToPoint(const .new(23, 17), radius: const .circular(2.6))
+          ..lineTo(12, 11.5)
+          ..arcToPoint(const .new(9, 15), radius: const .circular(2.6)),
+        _blue,
+        IconInk.right,
+      );
+      if (p.big) p.line([11.5, 13.5, 20.5, 18], _blue);
     case CadGlyph.unbend:
       p
         ..line([4, 5, 4, 14, 13, 14], _soft)

@@ -1158,7 +1158,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
+      'कोई स्टैम्प, लूवर या बीड किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
 
   @override
   String get paperPortrait => 'पोर्ट्रेट';
@@ -2205,15 +2205,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get themeDark => 'गहरी';
 
   @override
-  String get namedSizes => 'नाम वाले माप';
+  String get sheetAddBead => 'बीड';
 
   @override
-  String get namedSizesHint =>
-      'माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।';
+  String sheetBead(int number) {
+    return 'बीड $number';
+  }
 
   @override
-  String get namedSizesFormula => 'माप या सूत्र';
+  String get sheetSection => 'अनुप्रस्थ काट';
 
   @override
-  String get namedSizesValue => 'मान';
+  String get sheetSectionRound => 'गोल';
+
+  @override
+  String get sheetSectionFlat => 'सपाट तल';
+
+  @override
+  String get sheetSectionV => 'V आकार';
 }
