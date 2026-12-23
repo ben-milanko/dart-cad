@@ -189,10 +189,12 @@ A part made on the Solids or the Sheet metal page is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Select one and type `SM` or `3D` to change it: every copy follows, and it is
 one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
-with its thickness, bends and holes, found from its shape, and once you change
-it, it takes the place of the nanoCAD part. Other programs show the block's faces. DXF files keep the
-design with them; DGN files can't, so there a part is saved to a file of its
-own.
+with its thickness, bends and holes, found from its shape, under the names and
+in the order of nanoCAD's own history, and once you change it, it takes the
+place of the nanoCAD part. Steps that are only part of the outline, such as
+rounded corners, are listed but can't be changed as steps. Other programs show
+the block's faces. DXF files keep the design with them; DGN files can't, so
+there a part is saved to a file of its own.
 
 ## Assemblies
 
@@ -231,6 +233,9 @@ outline into a folded part:
   highlight it and change its sizes; drag it to reorder; its menu renames,
   suppresses, deletes or rolls the part back to it. A feature that no longer
   fits says why and is left out until it does. The order is saved with the part.
+  Several flanges or holes made by one step are one row, such as
+  "Cutout (7) ×2": select it to change the sizes they share together, or open
+  it to change one.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
