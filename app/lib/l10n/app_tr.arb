@@ -249,6 +249,16 @@
   "sheetMeasureInside": "İç yüzeyler",
   "sheetBendOffset": "Öteleme",
   "sheetEdgeOptions": "Kenar seçenekleri",
+  "sheetRadiusType": "Yarıçap türü",
+  "sheetRadiusInside": "İç",
+  "sheetRadiusOutside": "Dış",
+  "sheetAngleType": "Açı türü",
+  "sheetAngleBend": "Büküm açısı",
+  "sheetAngleIncluded": "Yüzeyler arası açı",
+  "sheetBendTangent": "Büküme teğet",
+  "sheetStartExtension": "Başlangıç uzantısı",
+  "sheetEndExtension": "Bitiş uzantısı",
+  "sheetAsPart": "Parça gibi",
   "sheetAddEdge": "Başka bir kenarı bük",
   "sheetHole": "Delik {number}",
   "sheetRoundHole": "Yuvarlak delik",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Altta dik",
   "solidSquareEnd": "Üstte dik",
   "stepAdd": "STEP dosyası ekle",
-  "stepFileType": "STEP dosyaları"
+  "stepFileType": "STEP dosyaları",
+  "blockNameTaken": "Bu adda bir blok zaten var.",
+  "blocksFilter": "Blok bul",
+  "blocksNoMatch": "Eşleşen blok yok.",
+  "blockOptions": "Blok seçenekleri",
+  "blockPlaced": "{count, plural, =0{Çizimde kullanılmıyor} one{Çizime {count} kez yerleştirildi} other{Çizime {count} kez yerleştirildi}}"
 }

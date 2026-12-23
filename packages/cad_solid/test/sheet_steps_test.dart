@@ -385,6 +385,32 @@ void main() {
       expect(flange(quarter, 30, 27).length, 30);
     });
 
+    test('gives a radius, an angle and a K-factor as the step does', () {
+      final part = SheetMetalPart(
+        outline: rectangleLoop(0, 0, 100, 60),
+        thickness: 2,
+        rule: const KFactorRule(0.4),
+        flanges: const [
+          SheetFlange(edge: 0, angle: math.pi / 3, length: 30, radius: 3),
+        ],
+      );
+      SheetFlange flange(Map<String, double> sizes) {
+        final h = sheetHistoryFrom(part, askew, [
+          step('Bend', bend, sizes: sizes),
+        ]);
+        return h.build().part.flanges.single;
+      }
+
+      final f = flange({'Radius': 5, 'Angle': 120, 'K-factor': 0.45});
+      expect((f.radius, f.radiusOutside), (5, true));
+      expect(f.angleIncluded, isTrue);
+      expect(f.shownAngle, closeTo(2 * math.pi / 3, 1e-9));
+      expect(f.angle, closeTo(math.pi / 3, 1e-12));
+      expect(f.kFactor, 0.45);
+      final same = flange({'Radius': 3, 'Angle': 60, 'K-factor': 0.4});
+      expect(same.toJson(), part.flanges.single.toJson());
+    });
+
     test('of a part with none of its own', () {
       final part = plate(holes: [circleLoop(50, 30, 4)]);
       final h = sheetHistoryFrom(part, askew, const []);

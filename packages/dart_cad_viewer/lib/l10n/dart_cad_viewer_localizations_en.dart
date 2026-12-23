@@ -2780,6 +2780,74 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Same as the layer';
+
+  @override
+  String get undoRenameBlock => 'Rename block';
+
+  @override
+  String get undoDeleteBlock => 'Delete block';
+
+  @override
+  String get selectBlockCopies => 'Select its copies';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom to its copies';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Block \"$name\" has no copy here to show or select.';
+  }
+
+  @override
+  String get commandViewDetail => 'Detail view';
+
+  @override
+  String get helpViewDetail => 'Draw a part of a 2D view at a larger scale';
+
+  @override
+  String get promptDetailCenter => 'Specify center of the detail';
+
+  @override
+  String get promptDetailRadius => 'Specify radius of the detail';
+
+  @override
+  String get promptDetailPosition => 'Specify position of the detail view';
+
+  @override
+  String get commandViewBreak => 'Break view';
+
+  @override
+  String get helpViewBreak => 'Leave out the middle of a long 2D view';
+
+  @override
+  String get promptBreakStart => 'Specify where the break starts';
+
+  @override
+  String get promptBreakEnd => 'Specify where the break ends';
+
+  @override
+  String get noteBreakTooShort =>
+      'The break is too short to leave anything out';
+
+  @override
+  String get keywordRestoreView => 'Restore';
+
+  @override
+  String get commandViewUpdate => 'Update views';
+
+  @override
+  String get helpViewUpdate => 'Draw 2D views again after parts were changed';
+
+  @override
+  String get promptUpdateViews =>
+      'Select 2D views, or press Enter for all of them';
+
+  @override
+  String get noteViewsUpdated => 'The views are up to date';
+
+  @override
+  String get noteViewsKept =>
+      'Views of parts that are gone were left as they were. The others are up to date.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5554,6 +5622,74 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get colorAsLayer => 'Same as the layer';
+
+  @override
+  String get undoRenameBlock => 'Rename block';
+
+  @override
+  String get undoDeleteBlock => 'Delete block';
+
+  @override
+  String get selectBlockCopies => 'Select its copies';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom to its copies';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Block \"$name\" has no copy here to show or select.';
+  }
+
+  @override
+  String get commandViewDetail => 'Detail view';
+
+  @override
+  String get helpViewDetail => 'Draw a part of a 2D view at a larger scale';
+
+  @override
+  String get promptDetailCenter => 'Specify centre of the detail';
+
+  @override
+  String get promptDetailRadius => 'Specify radius of the detail';
+
+  @override
+  String get promptDetailPosition => 'Specify position of the detail view';
+
+  @override
+  String get commandViewBreak => 'Break view';
+
+  @override
+  String get helpViewBreak => 'Leave out the middle of a long 2D view';
+
+  @override
+  String get promptBreakStart => 'Specify where the break starts';
+
+  @override
+  String get promptBreakEnd => 'Specify where the break ends';
+
+  @override
+  String get noteBreakTooShort =>
+      'The break is too short to leave anything out';
+
+  @override
+  String get keywordRestoreView => 'Restore';
+
+  @override
+  String get commandViewUpdate => 'Update views';
+
+  @override
+  String get helpViewUpdate => 'Draw 2D views again after parts were changed';
+
+  @override
+  String get promptUpdateViews =>
+      'Select 2D views, or press Enter for all of them';
+
+  @override
+  String get noteViewsUpdated => 'The views are up to date';
+
+  @override
+  String get noteViewsKept =>
+      'Views of parts that are gone were left as they were. The others are up to date.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8328,4 +8464,72 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get colorAsLayer => 'Same as the layer';
+
+  @override
+  String get undoRenameBlock => 'Rename block';
+
+  @override
+  String get undoDeleteBlock => 'Delete block';
+
+  @override
+  String get selectBlockCopies => 'Select its copies';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom to its copies';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Block \"$name\" has no copy here to show or select.';
+  }
+
+  @override
+  String get commandViewDetail => 'Detail view';
+
+  @override
+  String get helpViewDetail => 'Draw a part of a 2D view at a larger scale';
+
+  @override
+  String get promptDetailCenter => 'Specify centre of the detail';
+
+  @override
+  String get promptDetailRadius => 'Specify radius of the detail';
+
+  @override
+  String get promptDetailPosition => 'Specify position of the detail view';
+
+  @override
+  String get commandViewBreak => 'Break view';
+
+  @override
+  String get helpViewBreak => 'Leave out the middle of a long 2D view';
+
+  @override
+  String get promptBreakStart => 'Specify where the break starts';
+
+  @override
+  String get promptBreakEnd => 'Specify where the break ends';
+
+  @override
+  String get noteBreakTooShort =>
+      'The break is too short to leave anything out';
+
+  @override
+  String get keywordRestoreView => 'Restore';
+
+  @override
+  String get commandViewUpdate => 'Update views';
+
+  @override
+  String get helpViewUpdate => 'Draw 2D views again after parts were changed';
+
+  @override
+  String get promptUpdateViews =>
+      'Select 2D views, or press Enter for all of them';
+
+  @override
+  String get noteViewsUpdated => 'The views are up to date';
+
+  @override
+  String get noteViewsKept =>
+      'Views of parts that are gone were left as they were. The others are up to date.';
 }

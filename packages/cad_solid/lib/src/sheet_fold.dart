@@ -289,7 +289,8 @@ class SheetRegion {
         throw SheetMetalException('There is no free edge $e on $name');
       }
       final from = g.flange.startInset;
-      final to = _distance(loop[e], loop[(e + 1) % n]) - g.flange.endInset;
+      final whole = _distance(loop[e], loop[(e + 1) % n]);
+      final to = whole - g.flange.endInset;
       RegionFlange? within(
         List<(CadPolylineVertex, ({int edge, double from}))> path,
         List<int> on,
@@ -298,7 +299,10 @@ class SheetRegion {
         if (k < 0) return null;
         final a = _distance(loop[e], path[k].$1);
         final b = _distance(loop[e], path[(k + 1) % path.length].$1);
-        if (from < a - 1e-6 || to > b + 1e-6) return null;
+        // One that goes on past the end of the whole edge is on it there.
+        if (math.max(from, 0) < a - 1e-6 || math.min(to, whole) > b + 1e-6) {
+          return null;
+        }
         double inset(double v) => v.abs() < 1e-6 ? 0 : v;
         return (
           index: g.index,

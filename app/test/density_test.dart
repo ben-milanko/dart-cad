@@ -61,10 +61,10 @@ void main() {
     await settle(t);
     // Each state of a layer has a button of its own.
     expect(find.byType(Checkbox), findsNothing);
-    await t.tap(find.byTooltip('Lock').first);
+    await t.tap(find.byIcon(Icons.lock_open).first);
     await settle(t);
     expect(c.isLayerLocked('0'), isTrue);
-    await t.tap(find.byTooltip('Layer visibility').first);
+    await t.tap(find.byIcon(Icons.visibility_outlined).first);
     await settle(t);
     expect(c.isLayerVisible('0'), isFalse);
   });

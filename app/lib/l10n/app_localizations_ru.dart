@@ -933,6 +933,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetEdgeOptions => 'Параметры ребра';
 
   @override
+  String get sheetRadiusType => 'Тип радиуса';
+
+  @override
+  String get sheetRadiusInside => 'Внутренний';
+
+  @override
+  String get sheetRadiusOutside => 'Внешний';
+
+  @override
+  String get sheetAngleType => 'Тип угла';
+
+  @override
+  String get sheetAngleBend => 'Угол сгиба';
+
+  @override
+  String get sheetAngleIncluded => 'Угол между гранями';
+
+  @override
+  String get sheetBendTangent => 'По касательной к сгибу';
+
+  @override
+  String get sheetStartExtension => 'Расширение в начале';
+
+  @override
+  String get sheetEndExtension => 'Расширение в конце';
+
+  @override
+  String get sheetAsPart => 'Как у детали';
+
+  @override
   String get sheetAddEdge => 'Согнуть ещё одно ребро';
 
   @override
@@ -2536,4 +2566,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stepFileType => 'Файлы STEP';
+
+  @override
+  String get blockNameTaken => 'Блок с таким именем уже есть.';
+
+  @override
+  String get blocksFilter => 'Найти блок';
+
+  @override
+  String get blocksNoMatch => 'Нет подходящих блоков.';
+
+  @override
+  String get blockOptions => 'Параметры блока';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вставлен в чертёж $count раза',
+      many: 'Вставлен в чертёж $count раз',
+      few: 'Вставлен в чертёж $count раза',
+      one: 'Вставлен в чертёж $count раз',
+      zero: 'Не используется в чертеже',
+    );
+    return '$_temp0';
+  }
 }

@@ -920,6 +920,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetEdgeOptions => 'Edge options';
 
   @override
+  String get sheetRadiusType => 'Radius type';
+
+  @override
+  String get sheetRadiusInside => 'Inside';
+
+  @override
+  String get sheetRadiusOutside => 'Outside';
+
+  @override
+  String get sheetAngleType => 'Angle type';
+
+  @override
+  String get sheetAngleBend => 'Bend';
+
+  @override
+  String get sheetAngleIncluded => 'Included';
+
+  @override
+  String get sheetBendTangent => 'Tangent';
+
+  @override
+  String get sheetStartExtension => 'Start extension';
+
+  @override
+  String get sheetEndExtension => 'End extension';
+
+  @override
+  String get sheetAsPart => 'As the part';
+
+  @override
   String get sheetAddEdge => 'Bend another edge';
 
   @override
@@ -2500,6 +2530,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepFileType => 'STEP files';
+
+  @override
+  String get blockNameTaken => 'There is already a block with that name.';
+
+  @override
+  String get blocksFilter => 'Find a block';
+
+  @override
+  String get blocksNoMatch => 'No block matches.';
+
+  @override
+  String get blockOptions => 'Block options';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placed $count times in the drawing',
+      one: 'Placed once in the drawing',
+      zero: 'Not used in the drawing',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3414,6 +3468,36 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetEdgeOptions => 'Edge options';
 
   @override
+  String get sheetRadiusType => 'Radius type';
+
+  @override
+  String get sheetRadiusInside => 'Inside';
+
+  @override
+  String get sheetRadiusOutside => 'Outside';
+
+  @override
+  String get sheetAngleType => 'Angle type';
+
+  @override
+  String get sheetAngleBend => 'Bend';
+
+  @override
+  String get sheetAngleIncluded => 'Included';
+
+  @override
+  String get sheetBendTangent => 'Tangent';
+
+  @override
+  String get sheetStartExtension => 'Start extension';
+
+  @override
+  String get sheetEndExtension => 'End extension';
+
+  @override
+  String get sheetAsPart => 'As the part';
+
+  @override
   String get sheetAddEdge => 'Bend another edge';
 
   @override
@@ -4994,6 +5078,30 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get stepFileType => 'STEP files';
+
+  @override
+  String get blockNameTaken => 'There is already a block with that name.';
+
+  @override
+  String get blocksFilter => 'Find a block';
+
+  @override
+  String get blocksNoMatch => 'No block matches.';
+
+  @override
+  String get blockOptions => 'Block options';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placed $count times in the drawing',
+      one: 'Placed once in the drawing',
+      zero: 'Not used in the drawing',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5908,6 +6016,36 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetEdgeOptions => 'Edge options';
 
   @override
+  String get sheetRadiusType => 'Radius type';
+
+  @override
+  String get sheetRadiusInside => 'Inside';
+
+  @override
+  String get sheetRadiusOutside => 'Outside';
+
+  @override
+  String get sheetAngleType => 'Angle type';
+
+  @override
+  String get sheetAngleBend => 'Bend';
+
+  @override
+  String get sheetAngleIncluded => 'Included';
+
+  @override
+  String get sheetBendTangent => 'Tangent';
+
+  @override
+  String get sheetStartExtension => 'Start extension';
+
+  @override
+  String get sheetEndExtension => 'End extension';
+
+  @override
+  String get sheetAsPart => 'As the part';
+
+  @override
   String get sheetAddEdge => 'Bend another edge';
 
   @override
@@ -7488,4 +7626,28 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get stepFileType => 'STEP files';
+
+  @override
+  String get blockNameTaken => 'There is already a block with that name.';
+
+  @override
+  String get blocksFilter => 'Find a block';
+
+  @override
+  String get blocksNoMatch => 'No block matches.';
+
+  @override
+  String get blockOptions => 'Block options';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Placed $count times in the drawing',
+      one: 'Placed once in the drawing',
+      zero: 'Not used in the drawing',
+    );
+    return '$_temp0';
+  }
 }

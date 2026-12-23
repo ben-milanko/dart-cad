@@ -249,6 +249,16 @@
   "sheetMeasureInside": "안쪽 면",
   "sheetBendOffset": "간격띄우기",
   "sheetEdgeOptions": "모서리 옵션",
+  "sheetRadiusType": "반지름 유형",
+  "sheetRadiusInside": "안쪽",
+  "sheetRadiusOutside": "바깥쪽",
+  "sheetAngleType": "각도 유형",
+  "sheetAngleBend": "굽힘 각도",
+  "sheetAngleIncluded": "사잇각",
+  "sheetBendTangent": "굽힘에 접함",
+  "sheetStartExtension": "시작 연장",
+  "sheetEndExtension": "끝 연장",
+  "sheetAsPart": "부품과 동일",
   "sheetAddEdge": "다른 모서리도 굽히기",
   "sheetHole": "구멍 {number}",
   "sheetRoundHole": "둥근 구멍",
@@ -701,5 +711,10 @@
   "solidSquareStart": "아래쪽 직각",
   "solidSquareEnd": "위쪽 직각",
   "stepAdd": "STEP 파일 추가",
-  "stepFileType": "STEP 파일"
+  "stepFileType": "STEP 파일",
+  "blockNameTaken": "그 이름의 블록이 이미 있습니다.",
+  "blocksFilter": "블록 찾기",
+  "blocksNoMatch": "일치하는 블록이 없습니다.",
+  "blockOptions": "블록 옵션",
+  "blockPlaced": "{count, plural, =0{도면에서 사용되지 않음} other{도면에 {count}번 배치됨}}"
 }

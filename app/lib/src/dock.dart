@@ -23,8 +23,9 @@ class DockPanel {
 
   final String title;
 
-  /// Makes the content, while it can be seen. State below is kept when the
-  /// panel moves, not while it is hidden.
+  /// Makes the content, while it can be seen, when the panels are given anew
+  /// but not when the layout changes. State below is kept when the panel
+  /// moves, not while it is hidden.
   final WidgetBuilder builder;
 
   /// For a panel that is there only while something is going on, such as
@@ -79,6 +80,14 @@ class _Drag {
 class _DockAreaState extends State<DockArea> {
   final _contents = <String, GlobalKey>{};
   final _tabs = <String, GlobalKey>{};
+
+  /// What the [DockPanel.builder]s made, so that a change to one panel leaves
+  /// the others as they are.
+  final _built = <String, Widget>{};
+
+  /// Whether the last press on a row of titles brought another panel to the
+  /// front.
+  bool _switched = false;
   final _center = GlobalKey();
   final _menu = GlobalKey<CadContextMenuState>();
 
@@ -114,6 +123,7 @@ class _DockAreaState extends State<DockArea> {
   @override
   void didUpdateWidget(DockArea old) {
     super.didUpdateWidget(old);
+    _built.clear();
     final before = {for (final p in old.panels) p.id};
     for (final p in widget.panels) {
       if (p.onClose == null || before.contains(p.id)) continue;
@@ -218,6 +228,26 @@ class _DockAreaState extends State<DockArea> {
         d.group == g &&
         g.rect != null &&
         _layout.open(g, _ids).length == d.panels.length;
+  }
+
+  void _bringToFront(DockGroup g, String id) {
+    g.active = id;
+    _layout.changed();
+  }
+
+  /// A press on the titles of [g]. This isn't left to a recognizer for taps:
+  /// with one for double taps around it, that waits 300 ms for a second one.
+  void _pressTitles(DockGroup g, PointerDownEvent e) {
+    _switched = false;
+    if (e.buttons != kPrimaryButton) return;
+    for (final id in _layout.open(g, _ids)) {
+      final box = _tabs[id]?.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) continue;
+      if (!box.size.contains(box.globalToLocal(e.position))) continue;
+      if (id == _layout.front(g, _ids)) return;
+      _switched = true;
+      return _bringToFront(g, id);
+    }
   }
 
   void _toggleFloat(DockGroup g) {
@@ -490,27 +520,30 @@ class _DockAreaState extends State<DockArea> {
     // Low panels, such as the command line, have their grip beside them:
     // the row above would cost them half their height.
     final low = side != null && !side.vertical && open.length == 1;
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      child: low
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _grip(g, front),
-                Expanded(child: content),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _titles(g, open, front),
-                if (!g.rolledUp || side != null) Expanded(child: content),
-              ],
-            ),
+    // A layer of its own: what is beside it isn't painted again with it.
+    return RepaintBoundary(
+      child: Material(
+        color: theme.colorScheme.surfaceContainerLow,
+        child: low
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _grip(g, front),
+                  Expanded(child: content),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _titles(g, open, front),
+                  if (!g.rolledUp || side != null) Expanded(child: content),
+                ],
+              ),
+      ),
     );
   }
 
-  Widget _content(String id) => KeyedSubtree(
+  Widget _content(String id) => _built[id] ??= KeyedSubtree(
     key: _contents[id] ??= GlobalKey(debugLabel: id),
     child: ClipRect(child: Builder(builder: _panel(id).builder)),
   );
@@ -520,12 +553,10 @@ class _DockAreaState extends State<DockArea> {
     DockGroup g,
     List<String> panels, {
     String? id,
-    VoidCallback? onTap,
     VoidCallback? onDoubleTap,
     required Widget child,
   }) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTapDown: onTap == null ? null : (_) => onTap(),
     onDoubleTap: onDoubleTap,
     onPanStart: (d) => _startDrag(panels, g, d.globalPosition),
     onPanUpdate: (d) => _moveDrag(d.globalPosition),
@@ -587,65 +618,69 @@ class _DockAreaState extends State<DockArea> {
         child: Row(
           children: [
             Expanded(
-              child: _handle(
-                g,
-                open,
-                onDoubleTap: () => _toggleFloat(g),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final id in open)
-                        Flexible(
-                          child: _handle(
-                            g,
-                            [id],
-                            id: id,
-                            onDoubleTap: open.length > 1
-                                ? null
-                                : () => _toggleFloat(g),
-                            onTap: () {
-                              if (id == front) return;
-                              g.active = id;
-                              _layout.changed();
-                            },
-                            child: Semantics(
-                              button: true,
-                              selected: id == front,
-                              child: Container(
-                                key: _tabs[id] ??= GlobalKey(),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: sizes.padding,
-                                ),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: id == front && open.length > 1
-                                      ? scheme.surfaceContainerLow
-                                      : null,
-                                  border: id == front && open.length > 1
-                                      ? Border(
-                                          top: BorderSide(
-                                            color: scheme.primary,
-                                            width: 2,
-                                          ),
-                                        )
-                                      : null,
-                                ),
-                                child: CutText(
-                                  _panel(id).title,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: id == front
-                                        ? scheme.onSurface
-                                        : scheme.onSurfaceVariant,
+              child: Listener(
+                onPointerDown: (e) => _pressTitles(g, e),
+                child: _handle(
+                  g,
+                  open,
+                  // Two tabs clicked one after the other are no double click.
+                  onDoubleTap: () {
+                    if (!_switched) _toggleFloat(g);
+                  },
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final id in open)
+                          Flexible(
+                            child: _handle(
+                              g,
+                              [id],
+                              id: id,
+                              onDoubleTap: open.length > 1
+                                  ? null
+                                  : () => _toggleFloat(g),
+                              child: Semantics(
+                                button: true,
+                                selected: id == front,
+                                onTap: id == front
+                                    ? null
+                                    : () => _bringToFront(g, id),
+                                child: Container(
+                                  key: _tabs[id] ??= GlobalKey(),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: sizes.padding,
+                                  ),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: id == front && open.length > 1
+                                        ? scheme.surfaceContainerLow
+                                        : null,
+                                    border: id == front && open.length > 1
+                                        ? Border(
+                                            top: BorderSide(
+                                              color: scheme.primary,
+                                              width: 2,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  child: CutText(
+                                    _panel(id).title,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: id == front
+                                          ? scheme.onSurface
+                                          : scheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

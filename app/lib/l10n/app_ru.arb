@@ -249,6 +249,16 @@
   "sheetMeasureInside": "Внутренние грани",
   "sheetBendOffset": "Смещение",
   "sheetEdgeOptions": "Параметры ребра",
+  "sheetRadiusType": "Тип радиуса",
+  "sheetRadiusInside": "Внутренний",
+  "sheetRadiusOutside": "Внешний",
+  "sheetAngleType": "Тип угла",
+  "sheetAngleBend": "Угол сгиба",
+  "sheetAngleIncluded": "Угол между гранями",
+  "sheetBendTangent": "По касательной к сгибу",
+  "sheetStartExtension": "Расширение в начале",
+  "sheetEndExtension": "Расширение в конце",
+  "sheetAsPart": "Как у детали",
   "sheetAddEdge": "Согнуть ещё одно ребро",
   "sheetHole": "Отверстие {number}",
   "sheetRoundHole": "Круглое отверстие",
@@ -701,5 +711,10 @@
   "solidSquareStart": "Перпендикулярно внизу",
   "solidSquareEnd": "Перпендикулярно вверху",
   "stepAdd": "Добавить файл STEP",
-  "stepFileType": "Файлы STEP"
+  "stepFileType": "Файлы STEP",
+  "blockNameTaken": "Блок с таким именем уже есть.",
+  "blocksFilter": "Найти блок",
+  "blocksNoMatch": "Нет подходящих блоков.",
+  "blockOptions": "Параметры блока",
+  "blockPlaced": "{count, plural, =0{Не используется в чертеже} one{Вставлен в чертёж {count} раз} few{Вставлен в чертёж {count} раза} many{Вставлен в чертёж {count} раз} other{Вставлен в чертёж {count} раза}}"
 }

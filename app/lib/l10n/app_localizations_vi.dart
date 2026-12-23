@@ -916,6 +916,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetEdgeOptions => 'Tùy chọn cạnh';
 
   @override
+  String get sheetRadiusType => 'Loại bán kính';
+
+  @override
+  String get sheetRadiusInside => 'Trong';
+
+  @override
+  String get sheetRadiusOutside => 'Ngoài';
+
+  @override
+  String get sheetAngleType => 'Loại góc';
+
+  @override
+  String get sheetAngleBend => 'Góc uốn';
+
+  @override
+  String get sheetAngleIncluded => 'Góc giữa hai mặt';
+
+  @override
+  String get sheetBendTangent => 'Tiếp tuyến với chỗ uốn';
+
+  @override
+  String get sheetStartExtension => 'Phần mở rộng đầu';
+
+  @override
+  String get sheetEndExtension => 'Phần mở rộng cuối';
+
+  @override
+  String get sheetAsPart => 'Như chi tiết';
+
+  @override
   String get sheetAddEdge => 'Uốn thêm cạnh khác';
 
   @override
@@ -2483,4 +2513,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stepFileType => 'Tệp STEP';
+
+  @override
+  String get blockNameTaken => 'Đã có khối mang tên đó.';
+
+  @override
+  String get blocksFilter => 'Tìm khối';
+
+  @override
+  String get blocksNoMatch => 'Không có khối nào khớp.';
+
+  @override
+  String get blockOptions => 'Tùy chọn khối';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Được đặt $count lần trong bản vẽ',
+      zero: 'Không dùng trong bản vẽ',
+    );
+    return '$_temp0';
+  }
 }
