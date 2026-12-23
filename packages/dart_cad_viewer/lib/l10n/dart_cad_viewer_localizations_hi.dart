@@ -1862,4 +1862,83 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteNoTangentCircle =>
       'ऐसा कोई वृत्त इन ऑब्जेक्ट को स्पर्श नहीं करता।';
+
+  @override
+  String get commandExtrude => 'एक्सट्रूड';
+
+  @override
+  String get commandRevolve => 'परिक्रमण';
+
+  @override
+  String get commandSweep => 'स्वीप';
+
+  @override
+  String get commandLoft => 'लॉफ़्ट';
+
+  @override
+  String get helpExtrude => 'रूपरेखा को ऊपर उठाकर ठोस बनाएँ';
+
+  @override
+  String get helpRevolve => 'रूपरेखा को अक्ष के चारों ओर घुमाकर ठोस बनाएँ';
+
+  @override
+  String get helpSweep => 'रूपरेखा को पथ के साथ ले जाकर ठोस बनाएँ';
+
+  @override
+  String get helpLoft => 'एक-दूसरे के ऊपर की रूपरेखाओं के बीच ठोस बनाएँ';
+
+  @override
+  String get keywordTaper => 'टेपर';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'एक्सट्रूज़न की ऊँचाई निर्दिष्ट करें <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'टेपर का कोण निर्दिष्ट करें <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'अक्ष की शुरुआत निर्दिष्ट करें';
+
+  @override
+  String get promptAxisEnd => 'अक्ष का अंत निर्दिष्ट करें';
+
+  @override
+  String get promptAxisObject => 'अक्ष के रूप में एक रेखा चुनें';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'परिक्रमण कोण निर्दिष्ट करें <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'स्वीप का पथ चुनें';
+
+  @override
+  String get notePathUnsupported =>
+      'पथ रेखा, चाप, वृत्त या 2D पॉलीलाइन हो सकता है।';
+
+  @override
+  String get promptLoftSection =>
+      'नीचे से ऊपर की ओर बंद रूपरेखाएँ चुनें (पूरा होने पर Enter)';
+
+  @override
+  String get promptLoftTip => 'वह बिंदु निर्दिष्ट करें जहाँ ठोस समाप्त होता है';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'पिछली रूपरेखा से ऊपर रूपरेखा $number की ऊँचाई निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'एक बंद रूपरेखा चाहिए: वृत्त, बंद पॉलीलाइन, या आपस में मिलती रेखाएँ और चाप।';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'ठोस नहीं बनाया जा सकता: $reason';
+  }
 }

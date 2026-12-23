@@ -1882,4 +1882,87 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'Kein solcher Kreis berührt diese Objekte.';
+
+  @override
+  String get commandExtrude => 'Extrudieren';
+
+  @override
+  String get commandRevolve => 'Rotieren';
+
+  @override
+  String get commandSweep => 'Sweep';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude =>
+      'Volumenkörper durch Anheben einer Kontur erstellen';
+
+  @override
+  String get helpRevolve =>
+      'Volumenkörper durch Drehen einer Kontur um eine Achse erstellen';
+
+  @override
+  String get helpSweep =>
+      'Volumenkörper durch Führen einer Kontur entlang eines Pfads erstellen';
+
+  @override
+  String get helpLoft =>
+      'Volumenkörper zwischen übereinanderliegenden Konturen erstellen';
+
+  @override
+  String get keywordTaper => 'Verjüngung';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Höhe der Extrusion angeben <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Verjüngungswinkel angeben <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Anfang der Achse angeben';
+
+  @override
+  String get promptAxisEnd => 'Ende der Achse angeben';
+
+  @override
+  String get promptAxisObject => 'Linie als Achse wählen';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Drehwinkel des Körpers angeben <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Pfad für den Sweep wählen';
+
+  @override
+  String get notePathUnsupported =>
+      'Ein Pfad kann eine Linie, ein Bogen, ein Kreis oder eine 2D-Polylinie sein.';
+
+  @override
+  String get promptLoftSection =>
+      'Geschlossene Konturen von unten nach oben wählen (Eingabe zum Beenden)';
+
+  @override
+  String get promptLoftTip => 'Punkt angeben, an dem der Körper spitz zuläuft';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Höhe von Kontur $number über der vorherigen angeben <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Eine geschlossene Kontur ist nötig: ein Kreis, eine geschlossene Polylinie oder Linien und Bögen, die sich treffen.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Der Volumenkörper lässt sich nicht erstellen: $reason';
+  }
 }
