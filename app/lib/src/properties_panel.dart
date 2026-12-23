@@ -28,6 +28,7 @@ class PropertiesPanel extends StatelessWidget {
       builder: (context, _) {
         final sel = c.selection;
         final theme = Theme.of(context);
+        final sizes = CadDensity.of(context);
         final l = appL10n(context);
         final s = cadL10n(context);
         final children = <Widget>[];
@@ -45,7 +46,7 @@ class PropertiesPanel extends StatelessWidget {
             if (c.editable) _Row(l.dimStyle, DimStyleRow(controller: c)),
             if (c.editable)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: EdgeInsets.all(sizes.padding),
                 child: Text(
                   l.selectionHelp,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -74,7 +75,12 @@ class PropertiesPanel extends StatelessWidget {
             ),
             if (types.length > 1)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: EdgeInsets.fromLTRB(
+                  sizes.padding,
+                  0,
+                  sizes.padding,
+                  6,
+                ),
                 child: Text(
                   [
                     for (final MapEntry(:key, :value) in types.entries)
@@ -372,22 +378,19 @@ class PropertiesPanel extends StatelessWidget {
           ),
           _Row(
             l.propClosed,
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Switch(
-                value: e.closed,
-                onChanged: (v) => c.replaceEntity(
-                  e,
-                  CadPolyline(
-                    e.props,
-                    vertices: vertices,
-                    closed: v,
-                    elevation: e.elevation,
-                    constantWidth: e.constantWidth,
-                    normal: e.normal,
-                  ),
-                  label: l.propClosed,
+            _OnOff(
+              value: e.closed,
+              onChanged: (v) => c.replaceEntity(
+                e,
+                CadPolyline(
+                  e.props,
+                  vertices: vertices,
+                  closed: v,
+                  elevation: e.elevation,
+                  constantWidth: e.constantWidth,
+                  normal: e.normal,
                 ),
+                label: l.propClosed,
               ),
             ),
           ),
@@ -413,12 +416,9 @@ class PropertiesPanel extends StatelessWidget {
           CadEntity Function(bool) apply,
         ) => _Row(
           label,
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Switch(
-              value: value,
-              onChanged: (v) => c.replaceEntity(e, apply(v), label: label),
-            ),
+          _OnOff(
+            value: value,
+            onChanged: (v) => c.replaceEntity(e, apply(v), label: label),
           ),
         );
         out.addAll([
@@ -569,12 +569,9 @@ class PropertiesPanel extends StatelessWidget {
         Widget toggle(String label, bool value, CadViewport Function(bool) f) =>
             _Row(
               label,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Switch(
-                  value: value,
-                  onChanged: (v) => c.replaceEntity(e, f(v), label: label),
-                ),
+              _OnOff(
+                value: value,
+                onChanged: (v) => c.replaceEntity(e, f(v), label: label),
               ),
             );
         CadViewport sized(double width, double height) => resizeViewport(
@@ -648,10 +645,18 @@ class _Header extends StatelessWidget {
   final ThemeData theme;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-    child: Text(text, style: theme.textTheme.titleSmall),
-  );
+  Widget build(BuildContext context) {
+    final sizes = CadDensity.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        sizes.padding,
+        sizes.dense ? 4 : 14,
+        sizes.padding,
+        sizes.dense ? 4 : 6,
+      ),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
+  }
 }
 
 class _Section extends StatelessWidget {
@@ -660,17 +665,23 @@ class _Section extends StatelessWidget {
   final ThemeData theme;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: 8),
-    padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-    color: theme.colorScheme.surfaceContainerHigh,
-    child: Text(
-      text,
-      style: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+  Widget build(BuildContext context) {
+    final sizes = CadDensity.of(context);
+    return Container(
+      margin: EdgeInsets.only(top: sizes.dense ? 2 : 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: sizes.padding,
+        vertical: sizes.dense ? 2 : 6,
       ),
-    ),
-  );
+      color: theme.colorScheme.surfaceContainerHigh,
+      child: Text(
+        text,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
 }
 
 class _Row extends StatelessWidget {
@@ -681,12 +692,16 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: sizes.padding,
+        vertical: sizes.dense ? 0 : 2,
+      ),
       child: Row(
         children: [
           SizedBox(
-            width: 104,
+            width: sizes.dense ? 92 : 104,
             child: Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -698,7 +713,9 @@ class _Row extends StatelessWidget {
             child: DefaultTextStyle.merge(
               style: theme.textTheme.bodyMedium,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
+                constraints: BoxConstraints(
+                  minHeight: sizes.dense ? sizes.row : 32,
+                ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: child,
@@ -864,7 +881,7 @@ class _PlotScaleField extends StatelessWidget {
         MenuAnchor(
           menuChildren: plotScaleItems(scale, onSubmit),
           builder: (context, menu, _) => IconButton(
-            visualDensity: VisualDensity.compact,
+            visualDensity: CadDensity.of(context).tight,
             icon: const Icon(Icons.arrow_drop_down),
             tooltip: appL10n(context).propScale,
             onPressed: () => menu.isOpen ? menu.close() : menu.open(),
@@ -873,6 +890,33 @@ class _PlotScaleField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A field without a box, that looks like the text it stands for.
+InputDecoration _plain(BuildContext context) => InputDecoration(
+  isDense: true,
+  border: InputBorder.none,
+  contentPadding: CadDensity.of(context).dense
+      ? const EdgeInsets.symmetric(vertical: 3)
+      : null,
+);
+
+/// On or off: a tick box for a mouse, a switch for a finger.
+class _OnOff extends StatelessWidget {
+  const _OnOff({required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: CadDensity.of(context).dense
+        ? SizedBox.square(
+            dimension: CadDensity.of(context).row,
+            child: Checkbox(value: value, onChanged: (v) => onChanged(v!)),
+          )
+        : Switch(value: value, onChanged: onChanged),
+  );
 }
 
 /// A number that commits on Enter or when focus leaves.
@@ -933,7 +977,8 @@ class _NumberFieldState extends State<_NumberField> {
       signed: true,
     ),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.eE]'))],
-    decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+    style: Theme.of(context).textTheme.bodyMedium,
+    decoration: _plain(context),
     onSubmitted: (_) => _commit(),
   );
 }
@@ -985,7 +1030,8 @@ class _TextFieldState extends State<_TextField> {
     focusNode: _focus,
     minLines: 1,
     maxLines: widget.multiline ? 4 : 1,
-    decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+    style: Theme.of(context).textTheme.bodyMedium,
+    decoration: _plain(context),
     onSubmitted: (v) {
       if (v != widget.value) widget.onSubmit(v);
     },
