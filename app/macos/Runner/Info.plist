@@ -16,7 +16,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
-			<string>Default</string>
+			<string>$(DARTCAD_RANK_$(DARTCAD_BUILD))</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.autodesk.dwg</string>
@@ -28,7 +28,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Default</string>
+			<string>$(DARTCAD_RANK_$(DARTCAD_BUILD))</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.autodesk.dxf</string>
@@ -41,7 +41,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Default</string>
+			<string>$(DARTCAD_RANK_$(DARTCAD_BUILD))</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.bentley.dgn</string>
