@@ -1751,10 +1751,10 @@ void main() {
       m.addFlange(const [], 1);
       await settle(t);
 
-      await menu(t, 'Save part…'); // cancelled
+      await menu(t, 'Save to a part file…'); // cancelled
       expect(m.dirty, isTrue);
       target = '${dir.path}/bracket';
-      await menu(t, 'Save part…');
+      await menu(t, 'Save to a part file…');
       expect(m.dirty, isFalse);
       expect(find.textContaining('bracket.dcpart'), findsOneWidget);
       await menu(t, 'Export folded part (STL)…');
@@ -1769,7 +1769,7 @@ void main() {
       expect(flat.modelSpace.map((e) => e.props.layer).toSet(), {'0', 'BENDS'});
 
       target = '${dir.path}/missing/x';
-      await menu(t, 'Save part…');
+      await menu(t, 'Save to a part file…');
       expect(find.textContaining('Could not save'), findsOneWidget);
 
       // Opening: refused files, then the saved part.
@@ -1815,10 +1815,10 @@ void main() {
       final m = await page(t, _model());
       m.addFlange(const [], 1);
       await settle(t);
-      await menu(t, 'Save part…');
+      await menu(t, 'Save to a part file…');
       expect(m.dirty, isTrue);
       reply = 'com.example.mail';
-      await menu(t, 'Save part…');
+      await menu(t, 'Save to a part file…');
       expect(m.dirty, isFalse);
       debugDefaultTargetPlatformOverride = null;
     });

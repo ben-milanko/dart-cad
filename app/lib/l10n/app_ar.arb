@@ -212,7 +212,6 @@
   "sheetViewFront": "أمامي",
   "sheetViewRight": "أيمن",
   "sheetOpenPart": "فتح قطعة…",
-  "sheetSavePart": "حفظ القطعة…",
   "sheetPlaceFlat": "وضع المخطط المفرود في الرسم",
   "sheetExportStl": "تصدير القطعة المثنية (STL)…",
   "sheetPartFileType": "قطع الصفائح المعدنية",
@@ -279,7 +278,6 @@
   "solidVolume": "الحجم",
   "solidDelete": "حذف المجسم",
   "solidOpen": "فتح مجسمات…",
-  "solidSave": "حفظ المجسمات…",
   "solidExportStep": "تصدير STEP…",
   "solidExportStl": "تصدير STL…",
   "solidNeedsOutline": "حدد أولاً محيطًا مغلقًا.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "ارسم محيطًا مغلقًا واحدًا أو أكثر.",
   "sheetAddBend": "إضافة ثنية",
   "sheetBend": "ثنية {number}",
-  "sheetFromEdge": "المسافة من الحافة"
+  "sheetFromEdge": "المسافة من الحافة",
+  "partFinishTip": "وضع القطعة في الرسم والرجوع",
+  "partSaveFile": "حفظ في ملف قطعة…"
 }

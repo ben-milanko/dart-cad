@@ -212,7 +212,6 @@
   "sheetViewFront": "正面",
   "sheetViewRight": "右側面",
   "sheetOpenPart": "部品を開く…",
-  "sheetSavePart": "部品を保存…",
   "sheetPlaceFlat": "展開図を図面に配置",
   "sheetExportStl": "曲げた部品を書き出し (STL)…",
   "sheetPartFileType": "板金部品",
@@ -279,7 +278,6 @@
   "solidVolume": "体積",
   "solidDelete": "ソリッドを削除",
   "solidOpen": "ソリッドを開く…",
-  "solidSave": "ソリッドを保存…",
   "solidExportStep": "STEP を書き出し…",
   "solidExportStl": "STL を書き出し…",
   "solidNeedsOutline": "先に閉じた輪郭を選択してください。",
@@ -498,5 +496,7 @@
   "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。",
   "sheetAddBend": "曲げを追加",
   "sheetBend": "曲げ {number}",
-  "sheetFromEdge": "エッジからの距離"
+  "sheetFromEdge": "エッジからの距離",
+  "partFinishTip": "部品を図面に入れて戻る",
+  "partSaveFile": "部品ファイルに保存…"
 }

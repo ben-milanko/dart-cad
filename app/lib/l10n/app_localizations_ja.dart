@@ -793,9 +793,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetOpenPart => '部品を開く…';
 
   @override
-  String get sheetSavePart => '部品を保存…';
-
-  @override
   String get sheetPlaceFlat => '展開図を図面に配置';
 
   @override
@@ -1003,9 +1000,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidOpen => 'ソリッドを開く…';
-
-  @override
-  String get solidSave => 'ソリッドを保存…';
 
   @override
   String get solidExportStep => 'STEP を書き出し…';
@@ -1762,4 +1756,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'エッジからの距離';
+
+  @override
+  String get partFinishTip => '部品を図面に入れて戻る';
+
+  @override
+  String get partSaveFile => '部品ファイルに保存…';
 }

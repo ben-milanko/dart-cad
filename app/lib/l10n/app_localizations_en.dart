@@ -803,9 +803,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -1013,9 +1010,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -1801,6 +1795,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2598,9 +2598,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -2808,9 +2805,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -3596,6 +3590,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4393,9 +4393,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -4603,9 +4600,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -5391,4 +5385,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
 }

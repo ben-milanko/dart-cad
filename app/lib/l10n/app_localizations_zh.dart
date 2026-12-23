@@ -790,9 +790,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetOpenPart => '打开零件…';
 
   @override
-  String get sheetSavePart => '保存零件…';
-
-  @override
   String get sheetPlaceFlat => '将展开图放入图形';
 
   @override
@@ -999,9 +996,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidOpen => '打开实体…';
-
-  @override
-  String get solidSave => '保存实体…';
 
   @override
   String get solidExportStep => '导出 STEP…';
@@ -1757,6 +1751,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetFromEdge => '到边的距离';
+
+  @override
+  String get partFinishTip => '将零件放入图纸并返回';
+
+  @override
+  String get partSaveFile => '保存为零件文件…';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2541,9 +2541,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetOpenPart => '開啟零件…';
 
   @override
-  String get sheetSavePart => '儲存零件…';
-
-  @override
   String get sheetPlaceFlat => '將展開圖放入圖面';
 
   @override
@@ -2750,9 +2747,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidOpen => '開啟實體…';
-
-  @override
-  String get solidSave => '儲存實體…';
 
   @override
   String get solidExportStep => '匯出 STEP…';
@@ -3508,4 +3502,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetFromEdge => '到邊的距離';
+
+  @override
+  String get partFinishTip => '將零件放入圖面並返回';
+
+  @override
+  String get partSaveFile => '儲存為零件檔案…';
 }

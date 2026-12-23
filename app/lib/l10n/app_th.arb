@@ -212,7 +212,6 @@
   "sheetViewFront": "หน้า",
   "sheetViewRight": "ขวา",
   "sheetOpenPart": "เปิดชิ้นงาน…",
-  "sheetSavePart": "บันทึกชิ้นงาน…",
   "sheetPlaceFlat": "วางแบบแผ่คลี่ในแบบวาด",
   "sheetExportStl": "ส่งออกชิ้นงานที่พับแล้ว (STL)…",
   "sheetPartFileType": "ชิ้นงานโลหะแผ่น",
@@ -279,7 +278,6 @@
   "solidVolume": "ปริมาตร",
   "solidDelete": "ลบทรงตัน",
   "solidOpen": "เปิดทรงตัน…",
-  "solidSave": "บันทึกทรงตัน…",
   "solidExportStep": "ส่งออก STEP…",
   "solidExportStl": "ส่งออก STL…",
   "solidNeedsOutline": "เลือกเส้นรอบรูปปิดก่อน",
@@ -498,5 +496,7 @@
   "solidSketchHint": "วาดเส้นรอบรูปปิดหนึ่งเส้นขึ้นไป",
   "sheetAddBend": "เพิ่มรอยพับ",
   "sheetBend": "รอยพับ {number}",
-  "sheetFromEdge": "ระยะจากขอบ"
+  "sheetFromEdge": "ระยะจากขอบ",
+  "partFinishTip": "ใส่ชิ้นงานลงในแบบแล้วกลับไป",
+  "partSaveFile": "บันทึกเป็นไฟล์ชิ้นงาน…"
 }

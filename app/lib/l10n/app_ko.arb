@@ -212,7 +212,6 @@
   "sheetViewFront": "정면",
   "sheetViewRight": "우측면",
   "sheetOpenPart": "부품 열기…",
-  "sheetSavePart": "부품 저장…",
   "sheetPlaceFlat": "도면에 전개도 배치",
   "sheetExportStl": "접힌 부품 내보내기(STL)…",
   "sheetPartFileType": "판금 부품",
@@ -279,7 +278,6 @@
   "solidVolume": "부피",
   "solidDelete": "솔리드 삭제",
   "solidOpen": "솔리드 열기…",
-  "solidSave": "솔리드 저장…",
   "solidExportStep": "STEP 내보내기…",
   "solidExportStl": "STL 내보내기…",
   "solidNeedsOutline": "먼저 닫힌 윤곽을 선택하세요.",
@@ -498,5 +496,7 @@
   "solidSketchHint": "닫힌 윤곽선을 하나 이상 그리세요.",
   "sheetAddBend": "굽힘 추가",
   "sheetBend": "굽힘 {number}",
-  "sheetFromEdge": "모서리로부터의 거리"
+  "sheetFromEdge": "모서리로부터의 거리",
+  "partFinishTip": "부품을 도면에 넣고 돌아가기",
+  "partSaveFile": "부품 파일로 저장…"
 }

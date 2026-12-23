@@ -212,7 +212,6 @@
   "sheetViewFront": "前視",
   "sheetViewRight": "右視",
   "sheetOpenPart": "開啟零件…",
-  "sheetSavePart": "儲存零件…",
   "sheetPlaceFlat": "將展開圖放入圖面",
   "sheetExportStl": "匯出折彎零件 (STL)…",
   "sheetPartFileType": "鈑金零件",
@@ -279,7 +278,6 @@
   "solidVolume": "體積",
   "solidDelete": "刪除實體",
   "solidOpen": "開啟實體…",
-  "solidSave": "儲存實體…",
   "solidExportStep": "匯出 STEP…",
   "solidExportStl": "匯出 STL…",
   "solidNeedsOutline": "請先選取一個封閉輪廓。",
@@ -498,5 +496,7 @@
   "solidSketchHint": "繪製一個或多個封閉輪廓。",
   "sheetAddBend": "新增折彎",
   "sheetBend": "折彎 {number}",
-  "sheetFromEdge": "到邊的距離"
+  "sheetFromEdge": "到邊的距離",
+  "partFinishTip": "將零件放入圖面並返回",
+  "partSaveFile": "儲存為零件檔案…"
 }

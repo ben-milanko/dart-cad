@@ -805,9 +805,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetOpenPart => 'Abrir peça…';
 
   @override
-  String get sheetSavePart => 'Salvar peça…';
-
-  @override
   String get sheetPlaceFlat => 'Inserir planificação no desenho';
 
   @override
@@ -1015,9 +1012,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidOpen => 'Abrir sólidos…';
-
-  @override
-  String get solidSave => 'Salvar sólidos…';
 
   @override
   String get solidExportStep => 'Exportar STEP…';
@@ -1814,4 +1808,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'Distância da aresta';
+
+  @override
+  String get partFinishTip => 'Colocar a peça no desenho e voltar';
+
+  @override
+  String get partSaveFile => 'Salvar em um arquivo de peça…';
 }

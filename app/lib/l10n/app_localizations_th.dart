@@ -794,9 +794,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetOpenPart => 'เปิดชิ้นงาน…';
 
   @override
-  String get sheetSavePart => 'บันทึกชิ้นงาน…';
-
-  @override
   String get sheetPlaceFlat => 'วางแบบแผ่คลี่ในแบบวาด';
 
   @override
@@ -1004,9 +1001,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidOpen => 'เปิดทรงตัน…';
-
-  @override
-  String get solidSave => 'บันทึกทรงตัน…';
 
   @override
   String get solidExportStep => 'ส่งออก STEP…';
@@ -1775,4 +1769,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetFromEdge => 'ระยะจากขอบ';
+
+  @override
+  String get partFinishTip => 'ใส่ชิ้นงานลงในแบบแล้วกลับไป';
+
+  @override
+  String get partSaveFile => 'บันทึกเป็นไฟล์ชิ้นงาน…';
 }

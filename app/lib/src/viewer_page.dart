@@ -767,6 +767,37 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
+  /// Puts the sheet metal part being worked on into the drawing.
+  void _keepSheetMetal(CadViewController c) {
+    if (_part case final m? when keepsParts(c.drawing)) {
+      keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
+      m.markSaved(m.history);
+    }
+  }
+
+  void _keepSolids(CadViewController c) {
+    if (_solids case final m? when keepsParts(c.drawing)) {
+      if (m.solids.isNotEmpty || partWithId(c.drawing, m.source.id) != null) {
+        keepPart(c, m.source, label: _l.solids);
+        m.markSaved(m.solids);
+      }
+    }
+  }
+
+  /// What saving on a part's page does: [keep] puts the part into the
+  /// drawing, which is then saved. Null when the drawing can't have it.
+  Future<String?> Function()? _saveWith(
+    CadViewController c,
+    void Function(CadViewController) keep,
+  ) => !keepsParts(c.drawing)
+      ? null
+      : () async {
+          keep(c);
+          setState(() => _error = null);
+          await _save();
+          return _error;
+        };
+
   Future<void> _showSheetMetal(CadViewController c, SheetTool? tool) async {
     (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
@@ -777,15 +808,13 @@ class _ViewerPageState extends State<ViewerPage> {
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
           tool: tool,
+          onSave: _saveWith(c, _keepSheetMetal),
           onDraw: (part, options) => sheet = (part, options),
         ),
       ),
     );
     if (!mounted || _controller != c) return;
-    if (_part case final m? when keepsParts(c.drawing)) {
-      keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
-      m.markSaved(m.history);
-    }
+    _keepSheetMetal(c);
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
       final kept = partWithId(c.drawing, _part?.source.id);
@@ -868,17 +897,13 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           sketch: sketch,
           onOpen: (m) => _solids = m,
+          onSave: _saveWith(c, _keepSolids),
           onDraw: (part, options) => sheet = (part, options),
         ),
       ),
     );
     if (!mounted || _controller != c) return;
-    if (_solids case final m? when keepsParts(c.drawing)) {
-      if (m.solids.isNotEmpty || partWithId(c.drawing, m.source.id) != null) {
-        keepPart(c, m.source, label: _l.solids);
-        m.markSaved(m.solids);
-      }
-    }
+    _keepSolids(c);
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
       final kept = partWithId(c.drawing, _solids?.source.id);
