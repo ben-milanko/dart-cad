@@ -21,6 +21,7 @@ export 'src/cad_scan_compare.dart'
     show CadScanComparison, compareScans, shadeOf;
 export 'src/cad_scans.dart';
 export 'src/cad_scene_view.dart';
+export 'src/cad_step.dart';
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
 export 'src/outlines.dart';
