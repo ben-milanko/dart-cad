@@ -105,6 +105,9 @@ enum CadGlyph {
   redo,
   cut,
   paste,
+  copyBase,
+  pasteOriginal,
+  tracePhoto,
   // Getting around, and what is shown.
   select,
   pan,

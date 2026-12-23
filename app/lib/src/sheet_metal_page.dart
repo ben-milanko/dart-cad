@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'cad_icons.dart';
 import 'export_file.dart';
 import 'filter_dropdown.dart';
 import 'lasercut.dart';
@@ -538,7 +539,7 @@ class _Panel extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
                   onPressed: onProfile,
-                  icon: const Icon(Icons.draw_outlined, size: 18),
+                  icon: const CadIcon(CadGlyph.sheetSketch),
                   label: Text(l.sheetEditProfile),
                 ),
               ),
@@ -772,7 +773,7 @@ class _Panel extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: OutlinedButton.icon(
         onPressed: onSketch,
-        icon: const Icon(Icons.draw_outlined, size: 18),
+        icon: const CadIcon(CadGlyph.sheetSketch),
         label: Text(l.sketchEdit),
       ),
     ),
