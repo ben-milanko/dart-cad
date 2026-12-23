@@ -561,5 +561,16 @@
   "promptLoftTip": "ระบุจุดที่รูปทรงตันสิ้นสุด",
   "promptLoftHeight": "ระบุความสูงของเส้นรอบรูปที่ {number} เหนืออันก่อนหน้า <{distance}>",
   "noteNeedsOutline": "ต้องมีเส้นรอบรูปปิด: วงกลม โพลีไลน์ปิด หรือเส้นตรงและส่วนโค้งที่ต่อกัน",
-  "noteSolidFailed": "สร้างรูปทรงตันไม่ได้: {reason}"
+  "noteSolidFailed": "สร้างรูปทรงตันไม่ได้: {reason}",
+  "commandUnion": "รวม",
+  "commandSubtract": "ลบออก",
+  "commandIntersect": "ส่วนร่วม",
+  "helpUnion": "รวมทรงตันเป็นชิ้นเดียว",
+  "helpSubtract": "ตัดทรงตันออกจากทรงตันอื่น",
+  "helpIntersect": "เก็บเฉพาะส่วนที่ทรงตันมีร่วมกัน",
+  "promptSolidsToCombine": "เลือกทรงตันที่ต้องการนำมารวม (กด Enter เมื่อเสร็จ)",
+  "promptSolidsToCutFrom": "เลือกทรงตันที่จะถูกตัด (กด Enter เมื่อเสร็จ)",
+  "promptSolidsToCutAway": "เลือกทรงตันที่ต้องการตัดออก (กด Enter เมื่อเสร็จ)",
+  "noteNeedsSolids": "เลือกทรงตันไม่พอ",
+  "noteNotSolids": "ข้ามไป: {count} ชิ้นส่วนโลหะแผ่น ชิ้นส่วนที่กลับด้านหรือยืด และวัตถุอื่นนำมารวมไม่ได้"
 }
