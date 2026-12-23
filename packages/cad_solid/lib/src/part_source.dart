@@ -85,8 +85,34 @@ class PartSource {
     },
   );
 
+  /// A shape read from a file of the kind [from]. The triangles in its block
+  /// are in order of the faces of the solid they are on, and [faces] says how
+  /// many each has.
+  factory PartSource.imported({
+    required String from,
+    required List<int> faces,
+    String name = '',
+    CadUnits units = CadUnits.millimeters,
+  }) => PartSource(
+    id: newId(),
+    kind: importedKind,
+    units: units,
+    name: name,
+    data: {'from': from, 'faces': faces},
+  );
+
+  /// How many triangles each face has, of [PartSource.imported].
+  List<int> get importedFaces => switch (data['faces']) {
+    final List<Object?> n when n.every((v) => v is int && v >= 0) => n.cast(),
+    _ => const [],
+  };
+
   static const sheetMetalKind = 'sheetMetal';
   static const solidsKind = 'solids';
+
+  /// A shape from another program's file. The block's entities are all there
+  /// is of it.
+  static const importedKind = 'imported';
   static const _version = 1;
 
   /// Never changes, so that others can refer to this however its block is
@@ -307,15 +333,25 @@ double _finenessOf(Solid s, double tolerance) =>
     math.max(tolerance, s.bounds.diagonal / 5000);
 
 /// The triangles of [m] as faces, showing only its edges worth drawing.
-List<CadFace> meshFaces(TriMesh m, CadEntityProps props) {
+/// [colorOf] gives the colour of a face of it, instead of that in [props].
+List<CadFace> meshFaces(
+  TriMesh m,
+  CadEntityProps props, {
+  CadColor Function(int face)? colorOf,
+}) {
   final shown = m.creases().toSet();
+  final painted = <int, CadEntityProps>{};
   int hidden(int a, int b) => shown.contains(a < b ? (a, b) : (b, a)) ? 0 : 1;
   return [
     for (var i = 0; i < m.triangles.length; i += 3)
       () {
         final [a, b, c] = m.triangles.sublist(i, i + 3);
         return CadFace(
-          props,
+          colorOf == null
+              ? props
+              : painted[m.faces[i ~/ 3]] ??= props.copyWith(
+                  color: colorOf(m.faces[i ~/ 3]),
+                ),
           corners: [m.points[a], m.points[b], m.points[c], m.points[c]],
           // The third edge has no length.
           hiddenEdges: hidden(a, b) | hidden(b, c) << 1 | 4 | hidden(c, a) << 3,

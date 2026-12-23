@@ -5,7 +5,7 @@
   "openDrawing": "ड्रॉइंग खोलें",
   "newDrawing": "नई ड्रॉइंग",
   "dropHint": "या फ़ाइल यहाँ छोड़ें · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 और V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 और V8, STEP, PDF",
   "recentFiles": "हाल की",
   "clearRecent": "साफ़ करें",
   "removeFromList": "सूची से हटाएँ",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "{name} पढ़ी नहीं जा सकी। हो सकता है वह हटा दी गई हो या कहीं और ले जाई गई हो।",
   "partsUnreadable": "{count, plural, one{इस ड्रॉइंग के कुछ भाग पढ़े नहीं जा सके ({count} त्रुटि)। ड्रॉइंग जानकारी देखें।} other{इस ड्रॉइंग के कुछ भाग पढ़े नहीं जा सके ({count} त्रुटियाँ)। ड्रॉइंग जानकारी देखें।}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "DWG, DXF, DGN या PDF फ़ाइल नहीं है",
+  "notADrawing": "DWG, DXF, DGN, STEP या PDF फ़ाइल नहीं है",
   "couldNotRead": "{name} पढ़ी नहीं जा सकी: {error}",
   "opening": "{name} खुल रही है…",
-  "dropToOpen": "खोलने के लिए DWG, DXF, DGN या PDF फ़ाइल छोड़ें",
+  "dropToOpen": "खोलने के लिए DWG, DXF, DGN, STEP या PDF फ़ाइल छोड़ें",
   "info": "जानकारी",
   "dismiss": "हटाएँ",
   "repeatCommand": "{command} दोहराएँ",
@@ -694,5 +694,7 @@
   "solidSlantDirection": "झुकाव की दिशा",
   "solidSmooth": "चिकनी भुजाएँ",
   "solidSquareStart": "नीचे लंबवत",
-  "solidSquareEnd": "ऊपर लंबवत"
+  "solidSquareEnd": "ऊपर लंबवत",
+  "stepAdd": "STEP फ़ाइल जोड़ें",
+  "stepFileType": "STEP फ़ाइलें"
 }

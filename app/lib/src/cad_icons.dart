@@ -72,6 +72,7 @@ enum CadGlyph {
   importPdf,
   tracePhoto,
   tracePaper,
+  importStep,
   scan,
   scanAlign,
   scanSlice,
