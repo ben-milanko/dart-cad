@@ -38,6 +38,11 @@ class StartView extends StatelessWidget {
     final shortcut = defaultTargetPlatform == TargetPlatform.macOS
         ? '⌘O'
         : 'Ctrl+O';
+    final dense = CadDensity.of(context).dense;
+    final roomy = EdgeInsets.symmetric(
+      horizontal: dense ? 16 : 24,
+      vertical: dense ? 9 : 16,
+    );
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -67,24 +72,14 @@ class StartView extends StatelessWidget {
                     onPressed: onOpen,
                     icon: const Icon(Icons.folder_open),
                     label: Text(l.openDrawing),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 16,
-                      ),
-                    ),
+                    style: FilledButton.styleFrom(padding: roomy),
                   ),
                   if (onNew != null)
                     OutlinedButton.icon(
                       onPressed: onNew,
                       icon: const Icon(Icons.note_add_outlined),
                       label: Text(l.newDrawing),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 16,
-                        ),
-                      ),
+                      style: OutlinedButton.styleFrom(padding: roomy),
                     ),
                 ],
               ),

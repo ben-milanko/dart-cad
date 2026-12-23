@@ -498,11 +498,10 @@ class _Panel extends StatelessWidget {
               (v) => m.change((part) => part.withProfile(width: v)),
               key: 'profile',
             ),
-            OnOffTile(
-              dense: true,
-              title: Text(l.sheetProfileFlip),
-              value: p.flip,
-              onChanged: (v) => m.change((part) => part.withProfile(flip: v)),
+            PanelToggle(
+              l.sheetProfileFlip,
+              p.flip,
+              (v) => m.change((part) => part.withProfile(flip: v)),
             ),
           ],
           header(l.sheetHistory),
@@ -845,11 +844,10 @@ class _Panel extends StatelessWidget {
         ),
       ),
       if (form is SheetStamp)
-        OnOffTile(
-          dense: true,
-          title: Text(l.sheetOpenBottom),
-          value: form.open,
-          onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
+        PanelToggle(
+          l.sheetOpenBottom,
+          form.open,
+          (v) => m.updateForm((_) => form.copyWith(open: v)),
         ),
     ];
   }
@@ -1101,11 +1099,10 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ],
-      OnOffTile(
-        dense: true,
-        title: Text(l.sheetUnbend),
-        value: f.unbent,
-        onChanged: (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
+      PanelToggle(
+        l.sheetUnbend,
+        f.unbent,
+        (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
       ),
     ];
   }
