@@ -239,7 +239,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveAsDgn => '另存为 DGN…';
 
   @override
-  String get addShxFonts => '添加 SHX 字体…';
+  String get addShxFonts => '添加字体…';
 
   @override
   String shxFontsAdded(int count) {
@@ -250,13 +250,13 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已添加 $countString 个 SHX 字体',
+      other: '已添加 $countString 个字体',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '所选文件中没有 SHX 字体';
+  String get noShxFonts => '所选文件中没有字体';
 
   @override
   String get language => '语言';
@@ -605,9 +605,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get propPosition => '位置';
-
-  @override
-  String get propStyle => '样式';
 
   @override
   String get propName => '名称';
@@ -1071,6 +1068,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewportLeave => '返回图纸';
+
+  @override
+  String get textStyles => '文字样式';
+
+  @override
+  String get textStyle => '文字样式';
+
+  @override
+  String get textStyleEdit => '编辑文字样式';
+
+  @override
+  String get propFont => '字体';
+
+  @override
+  String get fontDefault => '默认字体';
+
+  @override
+  String get fontsOfComputer => '使用此计算机的字体…';
+
+  @override
+  String get fontBold => '粗体';
+
+  @override
+  String get fontItalic => '斜体';
+
+  @override
+  String get textFixedHeight => '固定高度（0：询问）';
+
+  @override
+  String get textWidthFactor => '宽度因子';
+
+  @override
+  String get textSlant => '倾斜角度 (°)';
 
   @override
   String get dimStyles => '标注样式';
@@ -2582,6 +2612,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get threadRemove => '移除螺纹';
 
   @override
+  String get devTools => '开发者工具';
+
+  @override
   String sheetBody(int number) {
     return '合并实体 $number';
   }
@@ -2821,7 +2854,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get saveAsDgn => '另存為 DGN…';
 
   @override
-  String get addShxFonts => '新增 SHX 字型…';
+  String get addShxFonts => '新增字型…';
 
   @override
   String shxFontsAdded(int count) {
@@ -2832,13 +2865,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已新增 $countString 個 SHX 字型',
+      other: '已新增 $countString 個字型',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '所選檔案中沒有 SHX 字型';
+  String get noShxFonts => '所選檔案中沒有字型';
 
   @override
   String get language => '語言';
@@ -3187,9 +3220,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get propPosition => '位置';
-
-  @override
-  String get propStyle => '型式';
 
   @override
   String get propName => '名稱';
@@ -3653,6 +3683,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewportLeave => '返回圖紙';
+
+  @override
+  String get textStyles => '文字型式';
+
+  @override
+  String get textStyle => '文字型式';
+
+  @override
+  String get textStyleEdit => '編輯文字型式';
+
+  @override
+  String get propFont => '字型';
+
+  @override
+  String get fontDefault => '預設字型';
+
+  @override
+  String get fontsOfComputer => '使用此電腦的字型…';
+
+  @override
+  String get fontBold => '粗體';
+
+  @override
+  String get fontItalic => '斜體';
+
+  @override
+  String get textFixedHeight => '固定高度（0：詢問）';
+
+  @override
+  String get textWidthFactor => '寬度係數';
+
+  @override
+  String get textSlant => '傾斜角度 (°)';
 
   @override
   String get dimStyles => '標註型式';
@@ -5162,6 +5225,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get threadRemove => '移除螺紋';
+
+  @override
+  String get devTools => '開發人員工具';
 
   @override
   String sheetBody(int number) {

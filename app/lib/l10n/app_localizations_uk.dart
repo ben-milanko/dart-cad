@@ -249,7 +249,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get saveAsDgn => 'Зберегти як DGN…';
 
   @override
-  String get addShxFonts => 'Додати шрифти SHX…';
+  String get addShxFonts => 'Додати шрифти…';
 
   @override
   String shxFontsAdded(int count) {
@@ -260,16 +260,16 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Додано $countString шрифту SHX',
-      many: 'Додано $countString шрифтів SHX',
-      few: 'Додано $countString шрифти SHX',
-      one: 'Додано $countString шрифт SHX',
+      other: 'Додано $countString шрифту',
+      many: 'Додано $countString шрифтів',
+      few: 'Додано $countString шрифти',
+      one: 'Додано $countString шрифт',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Серед цих файлів немає шрифтів SHX';
+  String get noShxFonts => 'Серед цих файлів немає шрифтів';
 
   @override
   String get language => 'Мова';
@@ -631,9 +631,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get propPosition => 'Положення';
-
-  @override
-  String get propStyle => 'Стиль';
 
   @override
   String get propName => 'Ім’я';
@@ -1101,6 +1098,39 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Повернутися на аркуш';
+
+  @override
+  String get textStyles => 'Текстові стилі';
+
+  @override
+  String get textStyle => 'Текстовий стиль';
+
+  @override
+  String get textStyleEdit => 'Змінити текстові стилі';
+
+  @override
+  String get propFont => 'Шрифт';
+
+  @override
+  String get fontDefault => 'Типовий шрифт';
+
+  @override
+  String get fontsOfComputer => 'Використати шрифти цього комп’ютера…';
+
+  @override
+  String get fontBold => 'Напівжирний';
+
+  @override
+  String get fontItalic => 'Курсив';
+
+  @override
+  String get textFixedHeight => 'Фіксована висота (0: питати)';
+
+  @override
+  String get textWidthFactor => 'Коефіцієнт ширини';
+
+  @override
+  String get textSlant => 'Нахил (°)';
 
   @override
   String get dimStyles => 'Розмірні стилі';
@@ -2685,6 +2715,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get threadRemove => 'Прибрати різьбу';
+
+  @override
+  String get devTools => 'Інструменти розробника';
 
   @override
   String sheetBody(int number) {

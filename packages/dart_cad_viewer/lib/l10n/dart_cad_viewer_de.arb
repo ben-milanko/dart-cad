@@ -193,6 +193,8 @@
   "promptTextStart": "Startpunkt des Texts angeben",
   "promptTextHeight": "Höhe angeben <{height}>",
   "promptTextRotation": "Drehwinkel des Texts angeben <0>",
+  "promptTextStyle": "Name des Textstils eingeben <{name}>",
+  "noteNoTextStyle": "Es gibt keinen Textstil namens {name}",
   "promptEnterText": "Text eingeben",
   "promptAttributeTag": "Attributbezeichnung eingeben (Name ohne Leerzeichen)",
   "promptAttributeQuestion": "Frage eingeben, die beim Einfügen des Blocks gestellt wird, oder Enter für keine",

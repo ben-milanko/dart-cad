@@ -11,6 +11,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/agent/agent_access.dart';
 import 'package:dartcad/src/agent/agent_tools.dart';
+import 'package:dartcad/src/devtools.dart';
 import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/recent_files.dart';
@@ -79,6 +80,25 @@ class _Agent {
 }
 
 void main() {
+  testWidgets('an agent reads the developer tools', (t) async {
+    final a = await _Agent.start(t);
+    await t.tap(find.text('New drawing'));
+    await settle(t);
+    DevTools.instance
+      ..clearLog()
+      ..add('something odd', isError: true);
+    await a.run('LINE', ['0,0', '5,5', '']);
+    final all = await a.call('get_devtools');
+    expect(all['Open drawing']['Objects'], '1');
+    expect(all['App']['Build'], 'debug');
+    expect('${all['log']}', contains('Agent: run_command'));
+    final errors = await a.call('get_devtools', {
+      'errors_only': true,
+      'find': 'odd',
+    });
+    expect(errors['log'], [contains('something odd')]);
+  }, variant: _desktop);
+
   testWidgets('draws, reads back, edits and undoes', (t) async {
     final a = await _Agent.start(t);
     expect((await a.run('LINE'))['error'], contains('_new'));

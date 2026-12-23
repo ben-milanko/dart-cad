@@ -193,6 +193,8 @@
   "promptTextStart": "Określ punkt początkowy tekstu",
   "promptTextHeight": "Określ wysokość <{height}>",
   "promptTextRotation": "Określ kąt obrotu tekstu <0>",
+  "promptTextStyle": "Podaj nazwę stylu tekstu <{name}>",
+  "noteNoTextStyle": "Nie ma stylu tekstu o nazwie {name}",
   "promptEnterText": "Wpisz tekst",
   "promptAttributeTag": "Podaj etykietę atrybutu (nazwę bez spacji)",
   "promptAttributeQuestion": "Podaj pytanie zadawane przy wstawianiu bloku lub naciśnij Enter, aby je pominąć",

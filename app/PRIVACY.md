@@ -36,8 +36,11 @@ folder as the drawing you opened and reads them the same way, locally.
 No other files of yours are read. If the operating system does not allow
 access to that folder, the drawing opens without its references.
 
-When you export a PDF or print, DartCAD also reads the fonts installed on
-your device, and includes the characters the drawing uses in the PDF. A PDF
+DartCAD reads the fonts installed on your device to offer them for text and
+to draw with them, and keeps copies of fonts you add yourself in the app's own
+folder. In a browser it only sees your installed fonts if you ask for them and
+the browser gets your permission. When you export a PDF or print, the
+characters the drawing uses are included in the PDF. A PDF
 goes only where you save or share it, and a print job to your operating
 system's print service.
 
