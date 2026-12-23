@@ -409,6 +409,8 @@
   "helpDonut": "Gevulde ring of schijf",
   "helpList": "Laag, positie en grootte van objecten tonen",
   "helpId": "Coördinaten van een punt tonen",
+  "helpCal": "Een berekening uitvoeren",
+  "promptExpression": "Typ een berekening",
   "keywordHorizontal": "Horizontaal",
   "keywordVertical": "Verticaal",
   "keywordBisect": "Bissectrice",

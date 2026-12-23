@@ -1404,6 +1404,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get helpId => 'Показати координати точки';
 
   @override
+  String get helpCal => 'Обчислити вираз';
+
+  @override
+  String get promptExpression => 'Введіть вираз';
+
+  @override
   String get keywordHorizontal => 'Горизонтальна';
 
   @override

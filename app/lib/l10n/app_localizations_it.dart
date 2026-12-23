@@ -2143,6 +2143,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get toolCoordinates => 'Coordinate';
 
   @override
+  String get toolCalculator => 'Calcolatrice';
+
+  @override
   String get toolFind => 'Trova';
 
   @override
@@ -2381,4 +2384,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyShow => 'Mostra';
+
+  @override
+  String get scanAdd => 'Aggiungi una scansione 3D';
+
+  @override
+  String get scanFileType => 'Scansioni 3D';
+
+  @override
+  String get ribbonScans => 'Scansioni 3D';
 }
