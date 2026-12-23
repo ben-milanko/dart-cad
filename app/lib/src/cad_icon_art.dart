@@ -949,6 +949,39 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([4, 14, 14, 4], _orange);
 
     // --- assemblies ---
+    case CadGlyph.move3d:
+      p
+        ..cube(16, 19, 6, 6)
+        ..arrow(16, 12, 16, 1, _orange)
+        ..arrow(22, 21, 31, 26, _orange)
+        ..arrow(10, 21, 1, 26, _orange);
+    case CadGlyph.rotate3d:
+      p
+        ..cube(16, 12, 8, 8)
+        ..arc(16, 19, 13, -10, 195, _orange, 9)
+        ..head(3, 16, -75, _orange);
+    case CadGlyph.rotateAxis:
+      p
+        ..cube(20, 21, 7, 7)
+        ..dashes(3, 30, 25, 2)
+        ..arc(14, 16, 12, 165, 125, _orange)
+        ..head(19, 5, 20, _orange);
+    case CadGlyph.scale3d:
+      p
+        ..cube(16, 15, 13, 13, top: null, left: null, right: null, edges: _soft)
+        ..cube(11, 21, 7, 7)
+        ..arrow(17, 14, 25, 6, _orange);
+    case CadGlyph.mirror3d:
+      p
+        ..cube(7, 18, 5, 8, top: _soft, left: _soft, right: _soft)
+        ..cube(25, 18, 5, 8)
+        ..fill([13, 9, 19, 3, 19, 24, 13, 30], _orange, 0.3)
+        ..shape([13, 9, 19, 3, 19, 24, 13, 30], _orange);
+    case CadGlyph.array3d:
+      for (final (x, y) in [(8.0, 24.0), (24.0, 24.0), (24.0, 9.0)]) {
+        p.cube(x, y, 6, 6);
+      }
+      p.cube(8, 9, 6, 6, top: _soft, left: _soft, right: _soft);
     case CadGlyph.assemble:
       p
         ..cube(10, 21, 7, 7)

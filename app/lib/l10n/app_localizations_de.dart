@@ -2311,4 +2311,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Schenkellänge';
+
+  @override
+  String get ribbonModify3d => 'In 3D ändern';
+
+  @override
+  String get ribbonRotateAxis => 'Um Gerade drehen';
 }

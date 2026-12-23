@@ -2070,4 +2070,93 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'सतहों के बीच $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'ऑब्जेक्ट को किसी भी दिशा में ले जाएँ, ऊपर और नीचे भी';
+
+  @override
+  String get helpRotate3d =>
+      'ऑब्जेक्ट को किसी बिंदु से गुज़रने वाले अक्ष के चारों ओर घुमाएँ';
+
+  @override
+  String get helpRotateAxis =>
+      'ऑब्जेक्ट को अंतरिक्ष में किसी भी रेखा के चारों ओर घुमाएँ';
+
+  @override
+  String get helpScale3d =>
+      'ऑब्जेक्ट को अंतरिक्ष में किसी बिंदु के सापेक्ष स्केल करें';
+
+  @override
+  String get helpMirror3d => 'ऑब्जेक्ट को किसी भी तल में मिरर करें';
+
+  @override
+  String get helpArray3d =>
+      'ऑब्जेक्ट को पंक्तियों, स्तंभों और स्तरों में, या किसी अक्ष के चारों ओर कॉपी करें';
+
+  @override
+  String get promptAxisThrough => 'अक्ष पर एक बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAxisCurve => 'रेखा, वृत्त या चाप चुनें';
+
+  @override
+  String get promptAxisDirection => 'अक्ष की दिशा निर्दिष्ट करें';
+
+  @override
+  String get promptAngleOrStart => 'घूर्णन कोण या आरंभ बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPlaneFirst => 'मिरर तल पर पहला बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPlaneSecond => 'मिरर तल पर दूसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPlaneThird => 'मिरर तल पर तीसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPlaneThrough => 'तल पर एक बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPlaneFacing => 'वह बिंदु निर्दिष्ट करें जिसकी ओर तल है';
+
+  @override
+  String get promptPlaneObject => 'वृत्त, चाप, समतल पॉलीलाइन या फलक चुनें';
+
+  @override
+  String get promptArrayType => 'ऐरे का प्रकार निर्दिष्ट करें';
+
+  @override
+  String get promptArrayLevels => 'स्तरों की संख्या दर्ज करें <1>';
+
+  @override
+  String get promptArrayLevelGap => 'स्तरों के बीच की दूरी निर्दिष्ट करें';
+
+  @override
+  String get promptArrayTurn => 'प्रतियाँ भी घुमाएँ?';
+
+  @override
+  String get noteNoAxis => 'उसका कोई अक्ष नहीं है';
+
+  @override
+  String get noteNoPlane => 'वह समतल नहीं है';
+
+  @override
+  String get keywordXaxis => 'X अक्ष';
+
+  @override
+  String get keywordYaxis => 'Y अक्ष';
+
+  @override
+  String get keywordZaxis => 'Z अक्ष';
+
+  @override
+  String get keywordFree => 'मुक्त';
+
+  @override
+  String get keywordView => 'दृश्य';
+
+  @override
+  String get keywordPolar => 'ध्रुवीय';
 }

@@ -2295,4 +2295,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Her kenarın uzunluğu';
+
+  @override
+  String get ribbonModify3d => '3B değiştir';
+
+  @override
+  String get ribbonRotateAxis => 'Doğru çevresinde döndür';
 }

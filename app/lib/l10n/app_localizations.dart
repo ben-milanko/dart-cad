@@ -3967,6 +3967,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Length of each side'**
   String get sheetStiffenerLength;
+
+  /// Ribbon group that moves, turns, scales, mirrors and copies objects in space.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify in 3D'**
+  String get ribbonModify3d;
+
+  /// Ribbon button (ROTATE3D): turns objects about any line in space.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate about line'**
+  String get ribbonRotateAxis;
 }
 
 class _AppLocalizationsDelegate

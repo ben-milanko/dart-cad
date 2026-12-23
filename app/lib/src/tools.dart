@@ -380,20 +380,18 @@ final _all = <AppTool>[
   AppTool('VSXRAY', CadGlyph.styleXray, label: (l) => l.styleXRay),
   AppTool('VSSKETCHY', CadGlyph.styleSketchy, label: (l) => l.styleSketchy),
 
+  // Any object in space.
+  const AppTool('3DMOVE', CadGlyph.move3d, alias: '3M'),
+  const AppTool('3DROTATE', CadGlyph.rotate3d, alias: '3R'),
+  AppTool('ROTATE3D', CadGlyph.rotateAxis, label: (l) => l.ribbonRotateAxis),
+  const AppTool('3DSCALE', CadGlyph.scale3d, alias: '3S'),
+  const AppTool('MIRROR3D', CadGlyph.mirror3d, alias: '3DMIRROR'),
+  const AppTool('3DARRAY', CadGlyph.array3d, alias: '3A'),
+
   // Sketches and assemblies.
   AppTool('SKETCH', CadGlyph.sketch, label: (l) => l.sketch),
-  AppTool(
-    'ASSEMBLY',
-    CadGlyph.mate,
-    alias: '3DAL',
-    label: (l) => l.assemblyFit,
-  ),
-  AppTool(
-    '3DMOVE',
-    CadGlyph.assemble,
-    alias: '3M',
-    label: (l) => l.assemblyDrag,
-  ),
+  AppTool('ASSEMBLY', CadGlyph.mate, label: (l) => l.assemblyFit),
+  AppTool('ASSEMBLYMOVE', CadGlyph.assemble, label: (l) => l.assemblyDrag),
   AppTool(
     'INTERFERE',
     CadGlyph.clash,

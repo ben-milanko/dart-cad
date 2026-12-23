@@ -638,5 +638,7 @@
   "sheetAddStiffener": "加強筋",
   "sheetStiffener": "加強筋 {number}",
   "sheetAlongBend": "沿折彎的距離",
-  "sheetStiffenerLength": "每側長度"
+  "sheetStiffenerLength": "每側長度",
+  "ribbonModify3d": "3D 修改",
+  "ribbonRotateAxis": "繞直線旋轉"
 }

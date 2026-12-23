@@ -2329,4 +2329,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Длина каждой стороны';
+
+  @override
+  String get ribbonModify3d => 'Изменить в 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Поворот вокруг прямой';
 }

@@ -638,5 +638,7 @@
   "sheetAddStiffener": "補強リブ",
   "sheetStiffener": "補強リブ {number}",
   "sheetAlongBend": "曲げに沿った距離",
-  "sheetStiffenerLength": "各辺の長さ"
+  "sheetStiffenerLength": "各辺の長さ",
+  "ribbonModify3d": "3D で修正",
+  "ribbonRotateAxis": "直線を軸に回転"
 }

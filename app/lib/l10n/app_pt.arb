@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Reforço",
   "sheetStiffener": "Reforço {number}",
   "sheetAlongBend": "Distância ao longo da dobra",
-  "sheetStiffenerLength": "Comprimento de cada lado"
+  "sheetStiffenerLength": "Comprimento de cada lado",
+  "ribbonModify3d": "Modificar em 3D",
+  "ribbonRotateAxis": "Rotacionar em torno de reta"
 }

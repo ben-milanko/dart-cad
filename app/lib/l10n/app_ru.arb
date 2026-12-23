@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Ребро жёсткости",
   "sheetStiffener": "Ребро жёсткости {number}",
   "sheetAlongBend": "Расстояние вдоль сгиба",
-  "sheetStiffenerLength": "Длина каждой стороны"
+  "sheetStiffenerLength": "Длина каждой стороны",
+  "ribbonModify3d": "Изменить в 3D",
+  "ribbonRotateAxis": "Поворот вокруг прямой"
 }

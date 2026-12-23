@@ -2244,4 +2244,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => '각 변의 길이';
+
+  @override
+  String get ribbonModify3d => '3D 수정';
+
+  @override
+  String get ribbonRotateAxis => '선을 축으로 회전';
 }

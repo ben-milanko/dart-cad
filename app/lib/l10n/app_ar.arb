@@ -638,5 +638,7 @@
   "sheetAddStiffener": "ضلع تقوية",
   "sheetStiffener": "ضلع تقوية {number}",
   "sheetAlongBend": "المسافة على طول الثنية",
-  "sheetStiffenerLength": "طول كل جانب"
+  "sheetStiffenerLength": "طول كل جانب",
+  "ribbonModify3d": "تعديل ثلاثي الأبعاد",
+  "ribbonRotateAxis": "تدوير حول خط"
 }

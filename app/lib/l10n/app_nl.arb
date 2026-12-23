@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Verstijving",
   "sheetStiffener": "Verstijving {number}",
   "sheetAlongBend": "Afstand langs de zetting",
-  "sheetStiffenerLength": "Lengte van elke zijde"
+  "sheetStiffenerLength": "Lengte van elke zijde",
+  "ribbonModify3d": "Wijzigen in 3D",
+  "ribbonRotateAxis": "Roteren om een lijn"
 }

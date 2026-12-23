@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Versteifungsrippe",
   "sheetStiffener": "Versteifungsrippe {number}",
   "sheetAlongBend": "Abstand entlang der Biegung",
-  "sheetStiffenerLength": "Schenkellänge"
+  "sheetStiffenerLength": "Schenkellänge",
+  "ribbonModify3d": "In 3D ändern",
+  "ribbonRotateAxis": "Um Gerade drehen"
 }

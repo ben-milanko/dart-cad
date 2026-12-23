@@ -2243,4 +2243,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => '各辺の長さ';
+
+  @override
+  String get ribbonModify3d => '3D で修正';
+
+  @override
+  String get ribbonRotateAxis => '直線を軸に回転';
 }

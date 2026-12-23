@@ -2077,4 +2077,93 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Antar permukaan $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Pindahkan objek ke segala arah, termasuk ke atas dan ke bawah';
+
+  @override
+  String get helpRotate3d =>
+      'Putar objek terhadap sumbu yang melalui suatu titik';
+
+  @override
+  String get helpRotateAxis =>
+      'Putar objek terhadap sembarang garis dalam ruang';
+
+  @override
+  String get helpScale3d => 'Skalakan objek terhadap suatu titik dalam ruang';
+
+  @override
+  String get helpMirror3d => 'Cerminkan objek pada sembarang bidang';
+
+  @override
+  String get helpArray3d =>
+      'Salin objek dalam baris, kolom, dan tingkat, atau mengelilingi sumbu';
+
+  @override
+  String get promptAxisThrough => 'Tentukan titik pada sumbu';
+
+  @override
+  String get promptAxisCurve => 'Pilih garis, lingkaran, atau busur';
+
+  @override
+  String get promptAxisDirection => 'Tentukan arah sumbu';
+
+  @override
+  String get promptAngleOrStart => 'Tentukan sudut rotasi atau titik awal';
+
+  @override
+  String get promptPlaneFirst => 'Tentukan titik pertama pada bidang cermin';
+
+  @override
+  String get promptPlaneSecond => 'Tentukan titik kedua pada bidang cermin';
+
+  @override
+  String get promptPlaneThird => 'Tentukan titik ketiga pada bidang cermin';
+
+  @override
+  String get promptPlaneThrough => 'Tentukan titik pada bidang';
+
+  @override
+  String get promptPlaneFacing => 'Tentukan titik yang dihadapi bidang';
+
+  @override
+  String get promptPlaneObject =>
+      'Pilih lingkaran, busur, polyline datar, atau muka';
+
+  @override
+  String get promptArrayType => 'Tentukan jenis larik';
+
+  @override
+  String get promptArrayLevels => 'Masukkan jumlah tingkat <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Tentukan jarak antartingkat';
+
+  @override
+  String get promptArrayTurn => 'Putar salinannya?';
+
+  @override
+  String get noteNoAxis => 'Objek itu tidak punya sumbu';
+
+  @override
+  String get noteNoPlane => 'Objek itu tidak datar';
+
+  @override
+  String get keywordXaxis => 'Sumbu X';
+
+  @override
+  String get keywordYaxis => 'Sumbu Y';
+
+  @override
+  String get keywordZaxis => 'Sumbu Z';
+
+  @override
+  String get keywordFree => 'Bebas';
+
+  @override
+  String get keywordView => 'Tampilan';
+
+  @override
+  String get keywordPolar => 'Polar';
 }

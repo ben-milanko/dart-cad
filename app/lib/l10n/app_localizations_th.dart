@@ -2263,4 +2263,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'ความยาวแต่ละด้าน';
+
+  @override
+  String get ribbonModify3d => 'แก้ไขแบบ 3 มิติ';
+
+  @override
+  String get ribbonRotateAxis => 'หมุนรอบเส้นตรง';
 }

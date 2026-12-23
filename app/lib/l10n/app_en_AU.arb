@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Stiffener",
   "sheetStiffener": "Stiffener {number}",
   "sheetAlongBend": "Distance along bend",
-  "sheetStiffenerLength": "Length of each side"
+  "sheetStiffenerLength": "Length of each side",
+  "ribbonModify3d": "Modify in 3D",
+  "ribbonRotateAxis": "Rotate about line"
 }

@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Penguat",
   "sheetStiffener": "Penguat {number}",
   "sheetAlongBend": "Jarak sepanjang tekukan",
-  "sheetStiffenerLength": "Panjang tiap sisi"
+  "sheetStiffenerLength": "Panjang tiap sisi",
+  "ribbonModify3d": "Ubah dalam 3D",
+  "ribbonRotateAxis": "Putar terhadap garis"
 }

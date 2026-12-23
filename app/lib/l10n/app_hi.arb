@@ -638,5 +638,7 @@
   "sheetAddStiffener": "स्टिफ़नर",
   "sheetStiffener": "स्टिफ़नर {number}",
   "sheetAlongBend": "मोड़ के साथ दूरी",
-  "sheetStiffenerLength": "हर तरफ़ की लंबाई"
+  "sheetStiffenerLength": "हर तरफ़ की लंबाई",
+  "ribbonModify3d": "3D में बदलें",
+  "ribbonRotateAxis": "रेखा के चारों ओर घुमाएँ"
 }

@@ -2278,4 +2278,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Chiều dài mỗi cạnh';
+
+  @override
+  String get ribbonModify3d => 'Sửa đổi 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Xoay quanh đường thẳng';
 }

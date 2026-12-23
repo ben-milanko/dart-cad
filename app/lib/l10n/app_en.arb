@@ -2954,5 +2954,13 @@
   "sheetStiffenerLength": "Length of each side",
   "@sheetStiffenerLength": {
     "description": "Number field: how far a stiffener reaches along both sides of its bend, measured inside from the corner."
+  },
+  "ribbonModify3d": "Modify in 3D",
+  "@ribbonModify3d": {
+    "description": "Ribbon group that moves, turns, scales, mirrors and copies objects in space."
+  },
+  "ribbonRotateAxis": "Rotate about line",
+  "@ribbonRotateAxis": {
+    "description": "Ribbon button (ROTATE3D): turns objects about any line in space."
   }
 }
