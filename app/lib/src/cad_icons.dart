@@ -201,6 +201,9 @@ enum CadGlyph {
   lasercut,
   exportSheet,
   workshopDrawing,
+  viewBase,
+  viewProjected,
+  flatLines,
   exportStep,
   exportStl,
   // Sketches.
