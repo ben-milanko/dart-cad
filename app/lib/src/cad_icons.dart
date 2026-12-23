@@ -70,6 +70,8 @@ enum CadGlyph {
   editAttributes,
   updateAttributes,
   importPdf,
+  tracePhoto,
+  tracePaper,
   fonts,
   // Layers and selection.
   layers,
