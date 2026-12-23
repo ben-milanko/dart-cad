@@ -488,5 +488,10 @@
   "sheetOtherStep": "Kann hier nicht geändert werden",
   "sheetToolbar": "Blech-Werkzeugleiste",
   "snapNextPoint": "Fang für nächsten Punkt",
-  "copyHistory": "Verlauf kopieren"
+  "copyHistory": "Verlauf kopieren",
+  "solidFaceAdd": "Auf Fläche hinzufügen",
+  "solidFaceCut": "Aus Fläche ausschneiden",
+  "solidPickFace": "Klicken Sie auf eine ebene Fläche, um darauf zu skizzieren.",
+  "solidFaceGone": "Die Fläche, auf der dies skizziert wurde, gibt es nicht mehr. Es bleibt daher, wo es war.",
+  "solidSketchHint": "Zeichnen Sie einen oder mehrere geschlossene Umrisse."
 }

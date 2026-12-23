@@ -488,5 +488,10 @@
   "sheetOtherStep": "ここでは変更できません",
   "sheetToolbar": "板金ツールバー",
   "snapNextPoint": "次の点のスナップ",
-  "copyHistory": "履歴をコピー"
+  "copyHistory": "履歴をコピー",
+  "solidFaceAdd": "面に追加",
+  "solidFaceCut": "面から切り取り",
+  "solidPickFace": "平らな面をクリックすると、その上にスケッチできます。",
+  "solidFaceGone": "スケッチした面がなくなったため、元の位置のままです。",
+  "solidSketchHint": "閉じた輪郭を 1 つ以上描いてください。"
 }

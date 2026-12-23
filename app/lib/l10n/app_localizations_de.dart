@@ -1777,4 +1777,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get copyHistory => 'Verlauf kopieren';
+
+  @override
+  String get solidFaceAdd => 'Auf Fläche hinzufügen';
+
+  @override
+  String get solidFaceCut => 'Aus Fläche ausschneiden';
+
+  @override
+  String get solidPickFace =>
+      'Klicken Sie auf eine ebene Fläche, um darauf zu skizzieren.';
+
+  @override
+  String get solidFaceGone =>
+      'Die Fläche, auf der dies skizziert wurde, gibt es nicht mehr. Es bleibt daher, wo es war.';
+
+  @override
+  String get solidSketchHint =>
+      'Zeichnen Sie einen oder mehrere geschlossene Umrisse.';
 }

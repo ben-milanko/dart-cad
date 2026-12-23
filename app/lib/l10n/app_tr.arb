@@ -488,5 +488,10 @@
   "sheetOtherStep": "Burada değiştirilemez",
   "sheetToolbar": "Sac metal araç çubuğu",
   "snapNextPoint": "Sonraki nokta için kenetleme",
-  "copyHistory": "Geçmişi kopyala"
+  "copyHistory": "Geçmişi kopyala",
+  "solidFaceAdd": "Yüzeye ekle",
+  "solidFaceCut": "Yüzeyden kes",
+  "solidPickFace": "Üzerine eskiz çizmek için düz bir yüzeye tıklayın.",
+  "solidFaceGone": "Bunun çizildiği yüzey artık yok, bu yüzden olduğu yerde kalıyor.",
+  "solidSketchHint": "Bir veya daha fazla kapalı dış hat çizin."
 }

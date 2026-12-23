@@ -1794,4 +1794,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get copyHistory => 'Копировать историю';
+
+  @override
+  String get solidFaceAdd => 'Добавить на грань';
+
+  @override
+  String get solidFaceCut => 'Вырезать из грани';
+
+  @override
+  String get solidPickFace =>
+      'Щёлкните плоскую грань, чтобы рисовать на ней эскиз.';
+
+  @override
+  String get solidFaceGone =>
+      'Грани, на которой был этот эскиз, больше нет, поэтому он остаётся на прежнем месте.';
+
+  @override
+  String get solidSketchHint =>
+      'Нарисуйте один или несколько замкнутых контуров.';
 }

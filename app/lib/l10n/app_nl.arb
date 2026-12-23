@@ -488,5 +488,10 @@
   "sheetOtherStep": "Kan hier niet worden gewijzigd",
   "sheetToolbar": "Werkbalk plaatwerk",
   "snapNextPoint": "Snap voor volgend punt",
-  "copyHistory": "Geschiedenis kopiëren"
+  "copyHistory": "Geschiedenis kopiëren",
+  "solidFaceAdd": "Toevoegen op vlak",
+  "solidFaceCut": "Uit vlak snijden",
+  "solidPickFace": "Klik op een plat vlak om erop te schetsen.",
+  "solidFaceGone": "Het vlak waarop dit was geschetst is er niet meer, dus het blijft waar het was.",
+  "solidSketchHint": "Teken een of meer gesloten contouren."
 }

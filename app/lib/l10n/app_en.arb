@@ -2287,5 +2287,25 @@
   "copyHistory": "Copy history",
   "@copyHistory": {
     "description": "Command line menu: copies the lines of the command history as text."
+  },
+  "solidFaceAdd": "Add on face",
+  "@solidFaceAdd": {
+    "description": "Button on the solids page: sketch on the clicked flat face and add what is drawn to the solid"
+  },
+  "solidFaceCut": "Cut from face",
+  "@solidFaceCut": {
+    "description": "Button on the solids page: sketch on the clicked flat face and cut what is drawn out of the solid"
+  },
+  "solidPickFace": "Click a flat face to sketch on it.",
+  "@solidPickFace": {
+    "description": "Beside the buttons that sketch on a face of a solid, while no flat face is picked"
+  },
+  "solidFaceGone": "The face this was sketched on is gone, so it stays where it was.",
+  "@solidFaceGone": {
+    "description": "Under a part of a solid that was sketched on a face which no longer exists"
+  },
+  "solidSketchHint": "Draw one or more closed outlines.",
+  "@solidSketchHint": {
+    "description": "Hint in the empty sketch that a solid is made from"
   }
 }

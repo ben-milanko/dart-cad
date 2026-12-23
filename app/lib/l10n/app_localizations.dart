@@ -3067,6 +3067,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy history'**
   String get copyHistory;
+
+  /// Button on the solids page: sketch on the clicked flat face and add what is drawn to the solid
+  ///
+  /// In en, this message translates to:
+  /// **'Add on face'**
+  String get solidFaceAdd;
+
+  /// Button on the solids page: sketch on the clicked flat face and cut what is drawn out of the solid
+  ///
+  /// In en, this message translates to:
+  /// **'Cut from face'**
+  String get solidFaceCut;
+
+  /// Beside the buttons that sketch on a face of a solid, while no flat face is picked
+  ///
+  /// In en, this message translates to:
+  /// **'Click a flat face to sketch on it.'**
+  String get solidPickFace;
+
+  /// Under a part of a solid that was sketched on a face which no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'The face this was sketched on is gone, so it stays where it was.'**
+  String get solidFaceGone;
+
+  /// Hint in the empty sketch that a solid is made from
+  ///
+  /// In en, this message translates to:
+  /// **'Draw one or more closed outlines.'**
+  String get solidSketchHint;
 }
 
 class _AppLocalizationsDelegate

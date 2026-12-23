@@ -1767,6 +1767,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3528,6 +3544,22 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5289,4 +5321,20 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get copyHistory => 'Copy history';
+
+  @override
+  String get solidFaceAdd => 'Add on face';
+
+  @override
+  String get solidFaceCut => 'Cut from face';
+
+  @override
+  String get solidPickFace => 'Click a flat face to sketch on it.';
+
+  @override
+  String get solidFaceGone =>
+      'The face this was sketched on is gone, so it stays where it was.';
+
+  @override
+  String get solidSketchHint => 'Draw one or more closed outlines.';
 }
