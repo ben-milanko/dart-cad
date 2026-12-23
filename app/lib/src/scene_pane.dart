@@ -3,6 +3,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'view_styles.dart';
 
 /// Where model space is seen from and how, in a corner of the plan and of
 /// the turned view alike: choosing anything but the top as wires turns the
@@ -13,7 +14,15 @@ class ViewBar extends StatelessWidget {
     required this.scene,
     required this.onChange,
     required this.onPlan,
+    this.styleMenu,
+    this.onClose,
   });
+
+  /// Opens the list of styles from elsewhere.
+  final MenuController? styleMenu;
+
+  /// When a list closes, with or without a choice.
+  final VoidCallback? onClose;
 
   /// The turned view, or null while the plan shows.
   final CadSceneController? scene;
@@ -40,12 +49,6 @@ class ViewBar extends StatelessWidget {
       (l.viewNortheast, CadSceneController.northEast),
       (l.viewNorthwest, CadSceneController.northWest),
     ];
-    String styleName(CadViewStyle s) => switch (s) {
-      CadViewStyle.wireframe => l.styleWireframe,
-      CadViewStyle.hidden => l.styleHidden,
-      CadViewStyle.shaded => l.styleShaded,
-      CadViewStyle.shadedWithEdges => l.styleShadedWithEdges,
-    };
     String viewName() {
       final s = scene;
       if (s == null) return l.sheetViewTop;
@@ -62,7 +65,7 @@ class ViewBar extends StatelessWidget {
         final perspective = scene?.perspective ?? false;
         return Material(
           elevation: 1,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(4),
           clipBehavior: Clip.antiAlias,
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -71,35 +74,31 @@ class ViewBar extends StatelessWidget {
                 icon: Icons.view_in_ar,
                 label: viewName(),
                 tooltip: l.viewFrom,
+                onClose: onClose,
                 items: [
                   for (final v in views)
                     if (v == null)
                       const Divider(height: 1)
                     else
                       MenuItemButton(
+                        style: compactButton(context),
                         onPressed: () => onChange((s) => s.fit(v.$2)),
                         child: Text(v.$1),
                       ),
                 ],
               ),
-              _Menu(
-                icon: Icons.contrast,
-                label: styleName(style),
-                items: [
-                  for (final s in CadViewStyle.values)
-                    MenuItemButton(
-                      leadingIcon: Icon(
-                        s == style ? Icons.check : null,
-                        size: 18,
-                      ),
-                      onPressed: () => onChange((c) => c.style = s),
-                      child: Text(styleName(s)),
-                    ),
+              ViewStyleMenu(
+                style: style,
+                menu: styleMenu,
+                onClose: onClose,
+                onChanged: (s) => onChange((c) => c.style = s),
+                more: [
                   const Divider(height: 1),
                   MenuItemButton(
+                    style: compactButton(context),
                     leadingIcon: Icon(
                       perspective ? Icons.check : null,
-                      size: 18,
+                      size: 14,
                     ),
                     onPressed: () =>
                         onChange((c) => c.perspective = !perspective),
@@ -109,8 +108,8 @@ class ViewBar extends StatelessWidget {
               ),
               if (scene != null)
                 TextButton.icon(
-                  style: _compact,
-                  icon: const Icon(Icons.close, size: 16),
+                  style: compactButton(context),
+                  icon: const Icon(Icons.close, size: 14),
                   label: Text(l.backToPlan),
                   onPressed: onPlan,
                 ),
@@ -122,31 +121,29 @@ class ViewBar extends StatelessWidget {
   }
 }
 
-const _compact = ButtonStyle(
-  visualDensity: VisualDensity.compact,
-  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-);
-
 class _Menu extends StatelessWidget {
   const _Menu({
     required this.icon,
     required this.label,
     required this.items,
     this.tooltip,
+    this.onClose,
   });
 
   final IconData icon;
   final String label;
   final String? tooltip;
+  final VoidCallback? onClose;
   final List<Widget> items;
 
   @override
   Widget build(BuildContext context) => MenuAnchor(
+    onClose: onClose,
     menuChildren: items,
     builder: (context, menu, _) {
       final button = TextButton.icon(
-        style: _compact,
-        icon: Icon(icon, size: 16),
+        style: compactButton(context),
+        icon: Icon(icon, size: 14),
         label: Text(label),
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
       );
