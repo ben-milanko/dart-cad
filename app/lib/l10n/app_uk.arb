@@ -653,5 +653,6 @@
   "importCsv": "Імпортувати CSV…",
   "exportCsv": "Експортувати CSV…",
   "sheetBendTableColumns": "Перший рядок має називати стовпці: Thickness, Radius, Angle та K-factor, Allowance або Deduction.",
-  "sheetBendTableLine": "Рядок {line} не є згином."
+  "sheetBendTableLine": "Рядок {line} не є згином.",
+  "ribbonViews2d": "2D-вигляди"
 }

@@ -653,5 +653,6 @@
   "importCsv": "Importar CSV…",
   "exportCsv": "Exportar CSV…",
   "sheetBendTableColumns": "La primera línea debe nombrar las columnas: Thickness, Radius, Angle y K-factor, Allowance o Deduction.",
-  "sheetBendTableLine": "La línea {line} no es un pliegue."
+  "sheetBendTableLine": "La línea {line} no es un pliegue.",
+  "ribbonViews2d": "Vistas 2D"
 }

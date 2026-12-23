@@ -2250,4 +2250,113 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
     );
     return '$_temp0 sul layer Scan slice';
   }
+
+  @override
+  String get commandViewBase => 'Vista 2D';
+
+  @override
+  String get commandViewProj => 'Vista proiettata';
+
+  @override
+  String get commandFlatshot => 'Linee piatte';
+
+  @override
+  String get helpViewBase => 'Disegna parti 3D da un lato, poi i lati accanto';
+
+  @override
+  String get helpViewProj => 'Disegna i lati accanto a una vista 2D';
+
+  @override
+  String get helpFlatshot =>
+      'Disegna le parti 3D come si vedono ora, in linee semplici';
+
+  @override
+  String get promptSelectParts =>
+      'Selezionare parti 3D o premere Invio per tutto il modello';
+
+  @override
+  String get promptViewSide => 'Scegliere il lato da guardare';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Specificare la scala della vista, ad esempio 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Selezionare una vista 2D';
+
+  @override
+  String get promptViewPosition => 'Specificare la posizione della vista';
+
+  @override
+  String get promptProjectedView =>
+      'Specificare la posizione di una vista proiettata o premere Invio per terminare';
+
+  @override
+  String get noteNoParts => 'Non ci sono parti 3D da disegnare';
+
+  @override
+  String get noteHiddenLinesOn => 'Le linee nascoste saranno visibili';
+
+  @override
+  String get noteHiddenLinesOff => 'Le linee nascoste non saranno visibili';
+
+  @override
+  String get noteTangentLinesOn => 'Le linee tangenti saranno visibili';
+
+  @override
+  String get noteTangentLinesOff => 'Le linee tangenti non saranno visibili';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text non è una scala';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientamento';
+
+  @override
+  String get keywordHidden => 'Linee nascoste';
+
+  @override
+  String get keywordTangent => 'Linee tangenti';
+
+  @override
+  String get keywordThirdAngle => 'Terzo diedro';
+
+  @override
+  String get keywordFirstAngle => 'Primo diedro';
+
+  @override
+  String get keywordCurrent => 'Corrente';
+
+  @override
+  String get keywordFront => 'Fronte';
+
+  @override
+  String get keywordBack => 'Retro';
+
+  @override
+  String get keywordLeft => 'Sinistra';
+
+  @override
+  String get keywordRight => 'Destra';
+
+  @override
+  String get keywordTop => 'Alto';
+
+  @override
+  String get keywordBottom => 'Basso';
+
+  @override
+  String get keywordSwIso => 'Isometrica sud-ovest';
+
+  @override
+  String get keywordSeIso => 'Isometrica sud-est';
+
+  @override
+  String get keywordNeIso => 'Isometrica nord-est';
+
+  @override
+  String get keywordNwIso => 'Isometrica nord-ovest';
 }

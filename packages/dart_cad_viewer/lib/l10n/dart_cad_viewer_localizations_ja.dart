@@ -2118,4 +2118,110 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '画層 Scan slice に輪郭を$count個作図しました';
   }
+
+  @override
+  String get commandViewBase => '2D ビュー';
+
+  @override
+  String get commandViewProj => '投影ビュー';
+
+  @override
+  String get commandFlatshot => '平面の線';
+
+  @override
+  String get helpViewBase => '3D パーツを一方向から描き、続けて隣の面を描く';
+
+  @override
+  String get helpViewProj => '2D ビューの隣の面を描く';
+
+  @override
+  String get helpFlatshot => '3D パーツを今見えているとおりに単純な線で描く';
+
+  @override
+  String get promptSelectParts => '3D パーツを選択するか、Enter でモデル全体を選択';
+
+  @override
+  String get promptViewSide => '見る面を選択';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'ビューの尺度を指定（例 1:10）<$scale>';
+  }
+
+  @override
+  String get promptSelectView => '2D ビューを選択';
+
+  @override
+  String get promptViewPosition => 'ビューの位置を指定';
+
+  @override
+  String get promptProjectedView => '投影ビューの位置を指定するか、Enter で終了';
+
+  @override
+  String get noteNoParts => '描ける 3D パーツがありません';
+
+  @override
+  String get noteHiddenLinesOn => '隠れ線を表示します';
+
+  @override
+  String get noteHiddenLinesOff => '隠れ線を表示しません';
+
+  @override
+  String get noteTangentLinesOn => '接線を表示します';
+
+  @override
+  String get noteTangentLinesOff => '接線を表示しません';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text は尺度ではありません';
+  }
+
+  @override
+  String get keywordOrientation => '方向';
+
+  @override
+  String get keywordHidden => '隠れ線';
+
+  @override
+  String get keywordTangent => '接線';
+
+  @override
+  String get keywordThirdAngle => '第三角法';
+
+  @override
+  String get keywordFirstAngle => '第一角法';
+
+  @override
+  String get keywordCurrent => '現在';
+
+  @override
+  String get keywordFront => '正面';
+
+  @override
+  String get keywordBack => '背面';
+
+  @override
+  String get keywordLeft => '左側面';
+
+  @override
+  String get keywordRight => '右';
+
+  @override
+  String get keywordTop => '上';
+
+  @override
+  String get keywordBottom => '底面';
+
+  @override
+  String get keywordSwIso => '南西等角図';
+
+  @override
+  String get keywordSeIso => '南東等角図';
+
+  @override
+  String get keywordNeIso => '北東等角図';
+
+  @override
+  String get keywordNwIso => '北西等角図';
 }

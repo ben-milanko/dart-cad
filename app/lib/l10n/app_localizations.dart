@@ -3584,6 +3584,12 @@ abstract class AppLocalizations {
   /// **'Navigate'**
   String get ribbonNavigate;
 
+  /// Ribbon group with the tools that draw 3D parts as 2D views.
+  ///
+  /// In en, this message translates to:
+  /// **'2D views'**
+  String get ribbonViews2d;
+
   /// Ribbon group with the tools for viewports on a layout.
   ///
   /// In en, this message translates to:

@@ -653,5 +653,6 @@
   "importCsv": "匯入 CSV…",
   "exportCsv": "匯出 CSV…",
   "sheetBendTableColumns": "第一行必須是欄名: Thickness、Radius、Angle，以及 K-factor、Allowance 或 Deduction。",
-  "sheetBendTableLine": "第 {line} 行不是折彎。"
+  "sheetBendTableLine": "第 {line} 行不是折彎。",
+  "ribbonViews2d": "2D 視圖"
 }

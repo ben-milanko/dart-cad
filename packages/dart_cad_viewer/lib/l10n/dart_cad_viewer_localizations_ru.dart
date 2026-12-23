@@ -2205,4 +2205,114 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Контуров на слое Scan slice: $count';
   }
+
+  @override
+  String get commandViewBase => '2D-вид';
+
+  @override
+  String get commandViewProj => 'Проекционный вид';
+
+  @override
+  String get commandFlatshot => 'Плоские линии';
+
+  @override
+  String get helpViewBase =>
+      'Начертить 3D-детали с одной стороны, затем соседние стороны';
+
+  @override
+  String get helpViewProj => 'Начертить соседние стороны 2D-вида';
+
+  @override
+  String get helpFlatshot =>
+      'Начертить 3D-детали так, как они видны сейчас, простыми линиями';
+
+  @override
+  String get promptSelectParts =>
+      'Выберите 3D-детали или нажмите Enter для всей модели';
+
+  @override
+  String get promptViewSide => 'Выберите сторону взгляда';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Укажите масштаб вида, например 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Выберите 2D-вид';
+
+  @override
+  String get promptViewPosition => 'Укажите положение вида';
+
+  @override
+  String get promptProjectedView =>
+      'Укажите положение проекционного вида или нажмите Enter для завершения';
+
+  @override
+  String get noteNoParts => 'Нет 3D-деталей для черчения';
+
+  @override
+  String get noteHiddenLinesOn => 'Невидимые линии будут показаны';
+
+  @override
+  String get noteHiddenLinesOff => 'Невидимые линии не будут показаны';
+
+  @override
+  String get noteTangentLinesOn => 'Касательные линии будут показаны';
+
+  @override
+  String get noteTangentLinesOff => 'Касательные линии не будут показаны';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text — не масштаб';
+  }
+
+  @override
+  String get keywordOrientation => 'Ориентация';
+
+  @override
+  String get keywordHidden => 'Невидимые линии';
+
+  @override
+  String get keywordTangent => 'Касательные линии';
+
+  @override
+  String get keywordThirdAngle => 'Метод третьего угла';
+
+  @override
+  String get keywordFirstAngle => 'Метод первого угла';
+
+  @override
+  String get keywordCurrent => 'Текущий';
+
+  @override
+  String get keywordFront => 'Спереди';
+
+  @override
+  String get keywordBack => 'Сзади';
+
+  @override
+  String get keywordLeft => 'Слева';
+
+  @override
+  String get keywordRight => 'Справа';
+
+  @override
+  String get keywordTop => 'Сверху';
+
+  @override
+  String get keywordBottom => 'Снизу';
+
+  @override
+  String get keywordSwIso => 'ЮЗ изометрия';
+
+  @override
+  String get keywordSeIso => 'ЮВ изометрия';
+
+  @override
+  String get keywordNeIso => 'СВ изометрия';
+
+  @override
+  String get keywordNwIso => 'СЗ изометрия';
 }

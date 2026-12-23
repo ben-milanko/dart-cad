@@ -2094,6 +2094,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ribbonNavigate => 'Navigate';
 
   @override
+  String get ribbonViews2d => '2D views';
+
+  @override
   String get ribbonViewports => 'Viewports';
 
   @override
@@ -4437,6 +4440,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get ribbonNavigate => 'Navigate';
 
   @override
+  String get ribbonViews2d => '2D views';
+
+  @override
   String get ribbonViewports => 'Viewports';
 
   @override
@@ -6778,6 +6784,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonNavigate => 'Navigate';
+
+  @override
+  String get ribbonViews2d => '2D views';
 
   @override
   String get ribbonViewports => 'Viewports';

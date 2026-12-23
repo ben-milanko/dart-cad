@@ -2193,4 +2193,114 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Scan slice katmanına $count dış hat çizildi';
   }
+
+  @override
+  String get commandViewBase => '2B görünüş';
+
+  @override
+  String get commandViewProj => 'İzdüşüm görünüşü';
+
+  @override
+  String get commandFlatshot => 'Düz çizgiler';
+
+  @override
+  String get helpViewBase =>
+      '3B parçaları bir yandan, sonra yanındaki yanlardan çiz';
+
+  @override
+  String get helpViewProj => 'Bir 2B görünüşün yanındaki yanları çiz';
+
+  @override
+  String get helpFlatshot =>
+      '3B parçaları şu an göründüğü gibi düz çizgilerle çiz';
+
+  @override
+  String get promptSelectParts =>
+      '3B parçaları seçin veya tüm model için Enter tuşuna basın';
+
+  @override
+  String get promptViewSide => 'Bakılacak yanı seçin';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Görünüşün ölçeğini belirtin, örneğin 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Bir 2B görünüş seçin';
+
+  @override
+  String get promptViewPosition => 'Görünüşün konumunu belirtin';
+
+  @override
+  String get promptProjectedView =>
+      'Bir izdüşüm görünüşünün konumunu belirtin veya bitirmek için Enter tuşuna basın';
+
+  @override
+  String get noteNoParts => 'Çizilecek 3B parça yok';
+
+  @override
+  String get noteHiddenLinesOn => 'Gizli çizgiler gösterilecek';
+
+  @override
+  String get noteHiddenLinesOff => 'Gizli çizgiler gösterilmeyecek';
+
+  @override
+  String get noteTangentLinesOn => 'Teğet çizgiler gösterilecek';
+
+  @override
+  String get noteTangentLinesOff => 'Teğet çizgiler gösterilmeyecek';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text bir ölçek değil';
+  }
+
+  @override
+  String get keywordOrientation => 'Yön';
+
+  @override
+  String get keywordHidden => 'Gizli çizgiler';
+
+  @override
+  String get keywordTangent => 'Teğet çizgiler';
+
+  @override
+  String get keywordThirdAngle => 'Üçüncü açı';
+
+  @override
+  String get keywordFirstAngle => 'Birinci açı';
+
+  @override
+  String get keywordCurrent => 'Geçerli';
+
+  @override
+  String get keywordFront => 'Ön';
+
+  @override
+  String get keywordBack => 'Arka';
+
+  @override
+  String get keywordLeft => 'Sol';
+
+  @override
+  String get keywordRight => 'Sağ';
+
+  @override
+  String get keywordTop => 'Üst';
+
+  @override
+  String get keywordBottom => 'Alt';
+
+  @override
+  String get keywordSwIso => 'Güneybatı izometrik';
+
+  @override
+  String get keywordSeIso => 'Güneydoğu izometrik';
+
+  @override
+  String get keywordNeIso => 'Kuzeydoğu izometrik';
+
+  @override
+  String get keywordNwIso => 'Kuzeybatı izometrik';
 }

@@ -2128,6 +2128,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ribbonNavigate => 'Навигация';
 
   @override
+  String get ribbonViews2d => '2D-виды';
+
+  @override
   String get ribbonViewports => 'Видовые экраны';
 
   @override

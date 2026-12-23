@@ -2189,6 +2189,115 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get commandViewBase => '2D view';
+
+  @override
+  String get commandViewProj => 'Projected view';
+
+  @override
+  String get commandFlatshot => 'Flat lines';
+
+  @override
+  String get helpViewBase =>
+      'Draw 3D parts from one side, then the sides next to it';
+
+  @override
+  String get helpViewProj => 'Draw the sides next to a 2D view';
+
+  @override
+  String get helpFlatshot => 'Draw 3D parts as seen now, as plain lines';
+
+  @override
+  String get promptSelectParts =>
+      'Select 3D parts, or press Enter for the whole model';
+
+  @override
+  String get promptViewSide => 'Choose the side to look at';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Specify scale of the view, such as 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Select a 2D view';
+
+  @override
+  String get promptViewPosition => 'Specify position of the view';
+
+  @override
+  String get promptProjectedView =>
+      'Specify position of a projected view, or press Enter to finish';
+
+  @override
+  String get noteNoParts => 'There are no 3D parts to draw';
+
+  @override
+  String get noteHiddenLinesOn => 'Hidden lines will show';
+
+  @override
+  String get noteHiddenLinesOff => 'Hidden lines won\'t show';
+
+  @override
+  String get noteTangentLinesOn => 'Tangent lines will show';
+
+  @override
+  String get noteTangentLinesOff => 'Tangent lines won\'t show';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text is not a scale';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientation';
+
+  @override
+  String get keywordHidden => 'Hidden lines';
+
+  @override
+  String get keywordTangent => 'Tangent lines';
+
+  @override
+  String get keywordThirdAngle => 'Third angle';
+
+  @override
+  String get keywordFirstAngle => 'First angle';
+
+  @override
+  String get keywordCurrent => 'Current';
+
+  @override
+  String get keywordFront => 'Front';
+
+  @override
+  String get keywordBack => 'Back';
+
+  @override
+  String get keywordLeft => 'Left';
+
+  @override
+  String get keywordRight => 'Right';
+
+  @override
+  String get keywordTop => 'Top';
+
+  @override
+  String get keywordBottom => 'Bottom';
+
+  @override
+  String get keywordSwIso => 'SW isometric';
+
+  @override
+  String get keywordSeIso => 'SE isometric';
+
+  @override
+  String get keywordNeIso => 'NE isometric';
+
+  @override
+  String get keywordNwIso => 'NW isometric';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4372,6 +4481,115 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get commandViewBase => '2D view';
+
+  @override
+  String get commandViewProj => 'Projected view';
+
+  @override
+  String get commandFlatshot => 'Flat lines';
+
+  @override
+  String get helpViewBase =>
+      'Draw 3D parts from one side, then the sides next to it';
+
+  @override
+  String get helpViewProj => 'Draw the sides next to a 2D view';
+
+  @override
+  String get helpFlatshot => 'Draw 3D parts as seen now, as plain lines';
+
+  @override
+  String get promptSelectParts =>
+      'Select 3D parts, or press Enter for the whole model';
+
+  @override
+  String get promptViewSide => 'Choose the side to look at';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Specify scale of the view, such as 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Select a 2D view';
+
+  @override
+  String get promptViewPosition => 'Specify position of the view';
+
+  @override
+  String get promptProjectedView =>
+      'Specify position of a projected view, or press Enter to finish';
+
+  @override
+  String get noteNoParts => 'There are no 3D parts to draw';
+
+  @override
+  String get noteHiddenLinesOn => 'Hidden lines will show';
+
+  @override
+  String get noteHiddenLinesOff => 'Hidden lines won\'t show';
+
+  @override
+  String get noteTangentLinesOn => 'Tangent lines will show';
+
+  @override
+  String get noteTangentLinesOff => 'Tangent lines won\'t show';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text is not a scale';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientation';
+
+  @override
+  String get keywordHidden => 'Hidden lines';
+
+  @override
+  String get keywordTangent => 'Tangent lines';
+
+  @override
+  String get keywordThirdAngle => 'Third angle';
+
+  @override
+  String get keywordFirstAngle => 'First angle';
+
+  @override
+  String get keywordCurrent => 'Current';
+
+  @override
+  String get keywordFront => 'Front';
+
+  @override
+  String get keywordBack => 'Back';
+
+  @override
+  String get keywordLeft => 'Left';
+
+  @override
+  String get keywordRight => 'Right';
+
+  @override
+  String get keywordTop => 'Top';
+
+  @override
+  String get keywordBottom => 'Bottom';
+
+  @override
+  String get keywordSwIso => 'SW isometric';
+
+  @override
+  String get keywordSeIso => 'SE isometric';
+
+  @override
+  String get keywordNeIso => 'NE isometric';
+
+  @override
+  String get keywordNwIso => 'NW isometric';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6555,4 +6773,113 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0 on the layer Scan slice';
   }
+
+  @override
+  String get commandViewBase => '2D view';
+
+  @override
+  String get commandViewProj => 'Projected view';
+
+  @override
+  String get commandFlatshot => 'Flat lines';
+
+  @override
+  String get helpViewBase =>
+      'Draw 3D parts from one side, then the sides next to it';
+
+  @override
+  String get helpViewProj => 'Draw the sides next to a 2D view';
+
+  @override
+  String get helpFlatshot => 'Draw 3D parts as seen now, as plain lines';
+
+  @override
+  String get promptSelectParts =>
+      'Select 3D parts, or press Enter for the whole model';
+
+  @override
+  String get promptViewSide => 'Choose the side to look at';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Specify scale of the view, such as 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Select a 2D view';
+
+  @override
+  String get promptViewPosition => 'Specify position of the view';
+
+  @override
+  String get promptProjectedView =>
+      'Specify position of a projected view, or press Enter to finish';
+
+  @override
+  String get noteNoParts => 'There are no 3D parts to draw';
+
+  @override
+  String get noteHiddenLinesOn => 'Hidden lines will show';
+
+  @override
+  String get noteHiddenLinesOff => 'Hidden lines won\'t show';
+
+  @override
+  String get noteTangentLinesOn => 'Tangent lines will show';
+
+  @override
+  String get noteTangentLinesOff => 'Tangent lines won\'t show';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text is not a scale';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientation';
+
+  @override
+  String get keywordHidden => 'Hidden lines';
+
+  @override
+  String get keywordTangent => 'Tangent lines';
+
+  @override
+  String get keywordThirdAngle => 'Third angle';
+
+  @override
+  String get keywordFirstAngle => 'First angle';
+
+  @override
+  String get keywordCurrent => 'Current';
+
+  @override
+  String get keywordFront => 'Front';
+
+  @override
+  String get keywordBack => 'Back';
+
+  @override
+  String get keywordLeft => 'Left';
+
+  @override
+  String get keywordRight => 'Right';
+
+  @override
+  String get keywordTop => 'Top';
+
+  @override
+  String get keywordBottom => 'Bottom';
+
+  @override
+  String get keywordSwIso => 'SW isometric';
+
+  @override
+  String get keywordSeIso => 'SE isometric';
+
+  @override
+  String get keywordNeIso => 'NE isometric';
+
+  @override
+  String get keywordNwIso => 'NW isometric';
 }
