@@ -181,7 +181,8 @@ class StepExtrusion extends StepSurface {
 class StepRevolution extends StepSurface {
   StepRevolution(this.axis, this.curve) {
     // The curve is on one side of the axis, but for what is on it. Its point
-    // furthest out tells which.
+    // furthest out tells which. A circle across the axis is on both, and it
+    // is where it starts that counts.
     var most = 0.0;
     for (final t in _samples) {
       final l = axis.local(curve.at(t));
@@ -232,7 +233,9 @@ class StepRevolution extends StepSurface {
       for (var i = 0; i <= 32; i++)
         spline.from + (spline.to - spline.from) * i / 32,
     ],
-    _ => [for (var i = -16; i <= 16; i++) i * math.pi / 16],
+    _ => [
+      for (var i = 0; i <= 32; i++) (i.isEven ? i : -i - 1) ~/ 2 * math.pi / 16,
+    ],
   };
 
   CadVec3 _turn(CadVec3 p, double angle) {

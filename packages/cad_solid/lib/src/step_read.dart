@@ -20,7 +20,7 @@ import 'surface.dart';
 bool isStep(Uint8List bytes) => StepFile.matches(bytes);
 
 /// The parts in a STEP file (ISO 10303-21, any of AP203, AP214 and AP242), as
-/// a drawing in millimetres.
+/// a drawing in [units].
 ///
 /// Each part is a block of faces, and so is each assembly in the file, but for
 /// the outermost: the drawing itself is that. [name] is for a part without
@@ -28,13 +28,20 @@ bool isStep(Uint8List bytes) => StepFile.matches(bytes);
 ///
 /// What can't be read is left out, with a diagnostic. Throws a
 /// [FormatException] when [bytes] are no STEP file.
-CadDrawing readStep(Uint8List bytes, {String name = 'Part'}) {
+CadDrawing readStep(
+  Uint8List bytes, {
+  String name = 'Part',
+  CadUnits units = CadUnits.millimeters,
+}) {
   if (!isStep(bytes)) throw const FormatException('Not a STEP file.');
-  return _StepReader(StepFile(bytes), name).read();
+  return _StepReader(StepFile(bytes), name, units).read();
 }
 
 /// Lengths in millimetres and angles in radians of one unit.
 typedef _Units = ({double length, double angle});
+
+/// Triangles, and how many each face of the solid has of them.
+typedef _Faces = ({List<CadFace> faces, List<int> sizes});
 
 /// One shape or assembly: representations that are the same thing.
 class _Group {
@@ -46,12 +53,17 @@ class _Group {
 }
 
 class _StepReader {
-  _StepReader(this.file, this.fallback);
+  _StepReader(this.file, this.fallback, CadUnits units)
+    : _drawing = CadDrawing(units: units),
+      _scale = unitsPerMm(units);
 
   final StepFile file;
   final String fallback;
+  final CadDrawing _drawing;
 
-  final _drawing = CadDrawing(units: CadUnits.millimeters);
+  /// Everything is read in millimetres, and becomes the drawing's units in
+  /// the end.
+  final double _scale;
   final _blocks = <_Group, String?>{};
   final _taken = <String>{};
   final _missed = <String, int>{};
@@ -70,7 +82,7 @@ class _StepReader {
     for (final g in tops) {
       // An assembly is the drawing. A part goes in it.
       final own = _meshes(g);
-      if (own.isEmpty) {
+      if (own.faces.isEmpty) {
         for (final (child, place) in g.children) {
           _insert(_drawing.modelSpace, child, place, {g});
         }
@@ -103,14 +115,17 @@ class _StepReader {
     // One inside itself would never end.
     if (around.contains(g)) return;
     final block = _block(g, {...around, g});
-    if (block != null) into.add(insertAt(const CadEntityProps(), block, place));
+    if (block == null) return;
+    final at = Frame3(place.origin * _scale, place.x, place.y, place.z);
+    into.add(insertAt(const CadEntityProps(), block, at));
   }
 
   /// The name of the block for [g], made the first time. Null when there is
   /// nothing in it.
   String? _block(_Group g, Set<_Group> around) {
     if (_blocks.containsKey(g)) return _blocks[g];
-    final entities = <CadEntity>[..._meshes(g)];
+    final (:faces, :sizes) = _meshes(g);
+    final entities = <CadEntity>[...faces];
     final isPart = entities.isNotEmpty;
     for (final (child, place) in g.children) {
       _insert(entities, child, place, around);
@@ -121,11 +136,11 @@ class _StepReader {
       name,
       entities: entities,
       source: isPart
-          ? PartSource(
-              id: PartSource.newId(),
-              kind: PartSource.importedKind,
-              name: g.name,
-              data: const {'from': 'step'},
+          ? PartSource.imported(
+              from: 'step',
+              faces: sizes,
+              name: name,
+              units: _drawing.units,
             ).encode()
           : null,
     );
@@ -210,7 +225,11 @@ class _StepReader {
         add(rep);
         final product = file.one(file.one(definition[2])[2]);
         final name = product.text(1).trim();
-        groupOf(rep).name = name.isEmpty ? product.text(0).trim() : name;
+        groupOf(rep).name = _translator.hasMatch(name)
+            ? ''
+            : name.isEmpty
+            ? product.text(0).trim()
+            : name;
       }
     }
     for (final id in file.ids) {
@@ -267,6 +286,9 @@ class _StepReader {
     }
     return order;
   }
+
+  /// What some programs call a part without a name.
+  static final _translator = RegExp('^Open CASCADE STEP translator');
 
   static bool _isShape(String name) =>
       name.endsWith('SHAPE_REPRESENTATION') &&
@@ -387,15 +409,23 @@ class _StepReader {
 
   // Shapes.
 
-  final _faces = <_Group, List<CadFace>>{};
+  final _faces = <_Group, _Faces>{};
 
-  List<CadFace> _meshes(_Group g) => _faces[g] ??= [
-    for (final rep in g.reps)
-      for (final item in file.one(StepRef(rep)).list(1))
-        if (item is StepRef) ..._solid(item, _unitsOf(rep), _colors[rep]),
-  ];
+  _Faces _meshes(_Group g) => _faces[g] ??= () {
+    final faces = <CadFace>[], sizes = <int>[];
+    for (final rep in g.reps) {
+      for (final item in file.one(StepRef(rep)).list(1)) {
+        if (item is! StepRef) continue;
+        final m = _solid(item, _unitsOf(rep), _colors[rep]);
+        if (m == null) continue;
+        faces.addAll(m.faces);
+        sizes.addAll(m.sizes);
+      }
+    }
+    return (faces: faces, sizes: sizes);
+  }();
 
-  Iterable<CadFace> _solid(StepRef item, _Units units, CadColor? color) {
+  _Faces? _solid(StepRef item, _Units units, CadColor? color) {
     final shells = <(StepRef, bool)>[];
     void shell(Object? v, [bool out = true]) {
       if (v is! StepRef) return;
@@ -412,6 +442,10 @@ class _StepReader {
     switch (r.name) {
       case 'MANIFOLD_SOLID_BREP' || 'FACETED_BREP':
         shell(r[1]);
+      case 'BREP_WITH_VOIDS' when file.all(item.id).length > 1:
+        // A complex entity in some files, where each has its own values.
+        shell(file.part(item.id, 'MANIFOLD_SOLID_BREP')?[0]);
+        r.list(0).forEach(shell);
       case 'BREP_WITH_VOIDS':
         shell(r[1]);
         r.list(2).forEach(shell);
@@ -420,16 +454,10 @@ class _StepReader {
       case 'CLOSED_SHELL' || 'OPEN_SHELL':
         shell(item);
       case 'AXIS2_PLACEMENT_3D' || 'MAPPED_ITEM' || '':
-        return const [];
+        return null;
       default:
-        // A solid with voids is a complex entity in some files.
-        if (file.part(item.id, 'BREP_WITH_VOIDS') case final voids?) {
-          shell(file.part(item.id, 'MANIFOLD_SOLID_BREP')?[0]);
-          voids.list(0).forEach(shell);
-        } else {
-          _miss(r.name);
-          return const [];
-        }
+        _miss(r.name);
+        return null;
     }
     final own = _colors[item.id] ?? color;
     return _ShapeReader(
@@ -739,7 +767,7 @@ class _ShapeReader {
   double _tolerance = 0.05;
   static const _angle = math.pi / 18;
 
-  Iterable<CadFace> mesh(
+  _Faces mesh(
     List<(StepRef, bool)> shells,
     CadColor Function(int face) colorOf,
   ) {
@@ -816,10 +844,21 @@ class _ShapeReader {
       );
     }
     final m = builder.build();
-    return meshFaces(
-      TriMesh(m.points, m.triangles, m.faces, smoothFaces: true),
-      const CadEntityProps(),
-      colorOf: (face) => colors[kept[face]],
+    final scale = reader._scale;
+    final points = scale == 1
+        ? m.points
+        : [for (final p in m.points) p * scale];
+    final sizes = List.filled(kept.length, 0);
+    for (final f in m.faces) {
+      sizes[f]++;
+    }
+    return (
+      faces: meshFaces(
+        TriMesh(points, m.triangles, m.faces, smoothFaces: true),
+        const CadEntityProps(),
+        colorOf: (face) => colors[kept[face]],
+      ),
+      sizes: sizes,
     );
   }
 

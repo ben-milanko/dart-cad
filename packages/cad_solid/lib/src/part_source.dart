@@ -85,6 +85,28 @@ class PartSource {
     },
   );
 
+  /// A shape read from a file of the kind [from]. The triangles in its block
+  /// are in order of the faces of the solid they are on, and [faces] says how
+  /// many each has.
+  factory PartSource.imported({
+    required String from,
+    required List<int> faces,
+    String name = '',
+    CadUnits units = CadUnits.millimeters,
+  }) => PartSource(
+    id: newId(),
+    kind: importedKind,
+    units: units,
+    name: name,
+    data: {'from': from, 'faces': faces},
+  );
+
+  /// How many triangles each face has, of [PartSource.imported].
+  List<int> get importedFaces => switch (data['faces']) {
+    final List<Object?> n when n.every((v) => v is int && v >= 0) => n.cast(),
+    _ => const [],
+  };
+
   static const sheetMetalKind = 'sheetMetal';
   static const solidsKind = 'solids';
 
