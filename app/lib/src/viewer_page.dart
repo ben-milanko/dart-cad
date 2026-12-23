@@ -1162,7 +1162,14 @@ class _ViewerPageState extends State<ViewerPage>
         'NEWWINDOW': ?_openWindow,
         'NEWVIEW': _newView,
         for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
-        for (final n in ['STEPIMPORT', 'STEPIN', 'IGESIMPORT', 'IGESIN', 'ACISIN', 'SATIMPORT'])
+        for (final n in [
+          'STEPIMPORT',
+          'STEPIN',
+          'IGESIMPORT',
+          'IGESIN',
+          'ACISIN',
+          'SATIMPORT',
+        ])
           n: _addSolidFile,
         for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
         for (final n in ['PLOT', 'PRINT']) n: _print,
