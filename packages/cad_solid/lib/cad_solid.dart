@@ -40,6 +40,7 @@ export 'src/sketch_trim.dart';
 export 'src/solid.dart';
 export 'src/solid_build.dart';
 export 'src/solid_feature.dart';
+export 'src/solid_steps.dart';
 export 'src/solid_loft.dart';
 export 'src/solid_mesh.dart';
 export 'src/solid_outline.dart';
