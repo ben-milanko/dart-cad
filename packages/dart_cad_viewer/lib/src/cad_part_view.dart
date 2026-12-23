@@ -32,10 +32,15 @@ class CadPartController extends ChangeNotifier {
   /// Edges that can be picked.
   List<SheetEdge> get edges => _edges;
 
-  /// Shows another mesh, or the same part changed, from the same place.
+  /// Shows another mesh, or the same part changed, from the same place, or
+  /// from further off where the part was all in view and no longer would be.
   /// The selected edge stays selected if [edges] still has it.
   void show(TriMesh mesh, {List<SheetEdge> edges = const []}) {
+    final whole = _inView;
     _renderer = MeshRenderer(mesh);
+    if (whole && !_inView) {
+      _camera = _camera.fit(mesh, _size.width, _size.height);
+    }
     _edges = edges;
     final s = _selected;
     _selected = s == null
@@ -44,6 +49,18 @@ class CadPartController extends ChangeNotifier {
               .where((e) => e.edge == s.edge && listEquals(e.path, s.path))
               .firstOrNull;
     notifyListeners();
+  }
+
+  /// Whether all of the part can be seen.
+  bool get _inView {
+    if (_size.isEmpty || mesh.points.isEmpty) return false;
+    final (lo, hi) = mesh.bounds;
+    final view = (Offset.zero & _size).inflate(1);
+    return [
+      for (final x in [lo.x, hi.x])
+        for (final y in [lo.y, hi.y])
+          for (final z in [lo.z, hi.z]) CadVec3(x, y, z),
+    ].every((p) => view.contains(toScreen(p)));
   }
 
   List<List<CadVec3>> _lines = const [];
