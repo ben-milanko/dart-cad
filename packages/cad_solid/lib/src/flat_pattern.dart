@@ -14,11 +14,11 @@ enum FlatPatternProblem {
   /// thickness, so bending will distort it.
   holeNearBend,
 
-  /// A stamp or louvre runs into an edge, a bend, a cut-out or another one.
+  /// A stamp, louvre or bead runs into an edge, a bend, a cut-out or another one.
   formNoRoom,
 }
 
-/// Where a stamp or louvre goes on the flat pattern.
+/// Where a stamp, louvre or bead goes on the flat pattern.
 class FlatForm {
   const FlatForm({
     required this.outline,

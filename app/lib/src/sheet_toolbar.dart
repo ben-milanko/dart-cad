@@ -18,6 +18,7 @@ enum SheetTool {
   roundStamp('SMSTAMP'),
   rectangularStamp('SMSTAMPRECT'),
   louvre('SMLOUVRE'),
+  bead('SMBEAD'),
   flat('SMFLAT'),
   drawing('SMDRAWING'),
   lasercut('LASERCUT'),
