@@ -382,6 +382,166 @@ void main() {
     }
   });
 
+  group('with exact outlines', () {
+    PartView of(Solid s, ViewDirection d, {Frame3? section}) => projectPart(
+      meshSolid(s, tolerance: 0.02),
+      d.frame,
+      section: section,
+      rounds: RoundSides([s], tolerance: 0.02),
+    );
+
+    test('a ball is a circle from every side', () {
+      for (final d in ViewDirection.values) {
+        final v = of(sphereSolid(10), d).lines;
+        expect(v.keys, [ViewLine.visible], reason: d.name);
+        final c = v[ViewLine.visible]!.single as CadCircle;
+        expect(c.radius, 10);
+        expect(c.center.length, lessThan(1e-9));
+      }
+    });
+
+    test('a ring has both its circles, and smooth curves at a slant', () {
+      final ring = torusSolid(20, 5);
+      final top = of(ring, ViewDirection.top).lines;
+      expect(top.keys, [ViewLine.visible]);
+      expect(
+        top[ViewLine.visible]!.map((e) => (e as CadCircle).radius).toList()
+          ..sort(),
+        [15, 25],
+      );
+      final front = of(ring, ViewDirection.front).lines[ViewLine.visible]!;
+      expect(front.whereType<CadLine>(), hasLength(2));
+      expect(front.whereType<CadArc>(), hasLength(2));
+      expect(lengthOf(front), closeTo(80 + 10 * math.pi, 1e-6));
+      final slant = of(ring, ViewDirection.isoSouthWest).lines;
+      final outer = slant[ViewLine.visible]!.whereType<CadPolyline>().first;
+      expect(outer.closed, isTrue);
+    });
+
+    test('a can and a cone seen at a slant are lines and ellipses', () {
+      for (final s in [
+        cylinderSolid(10, 30),
+        coneSolid(10, 30, topRadius: 4),
+      ]) {
+        final v = of(s, ViewDirection.isoSouthWest).lines;
+        expect(v[ViewLine.visible]!.whereType<CadLine>(), hasLength(2));
+        expect(v[ViewLine.visible]!.whereType<CadEllipse>(), hasLength(2));
+        expect(v[ViewLine.visible], hasLength(4));
+        expect(v[ViewLine.hidden]!.single, isA<CadEllipse>());
+        // The lines end on the ellipses.
+        final ends = [
+          for (final e in v[ViewLine.visible]!.whereType<CadLine>()) ...[
+            e.start,
+            e.end,
+          ],
+        ];
+        for (final e in v[ViewLine.visible]!.whereType<CadEllipse>()) {
+          final near = ends.where((p) {
+            final a = e.majorAxis.normalized(), q = p - e.center;
+            final x = q.dot(a), y = a.cross(q).z;
+            final r = e.majorAxis.length;
+            return ((x * x) / (r * r) +
+                        (y * y) / (r * r * e.ratio * e.ratio) -
+                        1)
+                    .abs() <
+                1e-6;
+          });
+          expect(near, hasLength(2));
+        }
+      }
+    });
+
+    test('a bore is hidden, and what is in front hides a ball', () {
+      final block = subtractSolids(
+        boxSolid(40, 40, 20),
+        cylinderSolid(
+          8,
+          30,
+          frame: frameAt(const CadVec3(20, 20, -5), CadVec3.unitZ),
+        ),
+      );
+      final v = of(block, ViewDirection.front).lines;
+      expect(v[ViewLine.visible], hasLength(4));
+      expect(v[ViewLine.hidden]!.whereType<CadLine>(), hasLength(2));
+
+      final wall = boxSolid(
+        40,
+        2,
+        12,
+        frame: frameAt(const CadVec3(-20, -30, 0), CadVec3.unitZ),
+      );
+      final ball = sphereSolid(10);
+      final both = projectPart(
+        TriMesh.joined([
+          for (final s in [wall, ball]) meshSolid(s, tolerance: 0.02),
+        ]),
+        ViewDirection.front.frame,
+        rounds: RoundSides([wall, ball], tolerance: 0.02),
+      ).lines;
+      final seen = both[ViewLine.visible]!.whereType<CadArc>().single;
+      expect(math.sin(seen.startAngle), closeTo(0, 1e-3));
+      expect(math.sin(seen.endAngle), closeTo(0, 1e-3));
+      expect(both[ViewLine.hidden]!.single, isA<CadArc>());
+    });
+
+    test('a section keeps the outlines behind it', () {
+      // Cut above the middle of a can lying down, and of a ball.
+      Frame3 at(ViewDirection d, double depth) {
+        final f = d.frame;
+        return Frame3(f.z * depth, f.x, f.y, f.z);
+      }
+
+      final ball = of(
+        sphereSolid(10),
+        ViewDirection.front,
+        section: at(ViewDirection.front, 6),
+      );
+      expect(ball.regions, hasLength(1));
+      final rings = ball.lines[ViewLine.visible]!.whereType<CadCircle>();
+      expect(rings.map((c) => c.radius), contains(10));
+      final gone = of(
+        sphereSolid(10),
+        ViewDirection.front,
+        section: at(ViewDirection.front, -6),
+      );
+      expect(
+        gone.lines[ViewLine.visible]!.whereType<CadCircle>().where(
+          (c) => c.radius == 10,
+        ),
+        isEmpty,
+      );
+      // Across the outline: from a slant, the ring is cut level.
+      final lines = of(
+        cylinderSolid(10, 30),
+        ViewDirection.isoSouthWest,
+        section: Frame3(
+          const CadVec3(0, 0, 12),
+          const CadVec3(1, 0, 0),
+          const CadVec3(0, 1, 0),
+          CadVec3.unitZ,
+        ),
+      ).lines[ViewLine.visible]!.whereType<CadLine>();
+      expect(lines, hasLength(2));
+      for (final e in lines) {
+        expect((e.end - e.start).length, closeTo(12 * math.sqrt(2 / 3), 1e-6));
+      }
+      final upside = of(
+        cylinderSolid(10, 30),
+        ViewDirection.isoSouthWest,
+        section: Frame3(
+          const CadVec3(0, 0, 12),
+          const CadVec3(1, 0, 0),
+          const CadVec3(0, -1, 0),
+          CadVec3.unitZ * -1,
+        ),
+      ).lines[ViewLine.visible]!.whereType<CadLine>();
+      expect(upside, hasLength(2));
+      for (final e in upside) {
+        expect((e.end - e.start).length, closeTo(18 * math.sqrt(2 / 3), 1e-6));
+      }
+    });
+  });
+
   test('a closed chain can start anywhere along a side', () {
     // Two triangles, whose first edge starts halfway along a side.
     const p = [
