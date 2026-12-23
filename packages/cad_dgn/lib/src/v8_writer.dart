@@ -135,6 +135,9 @@ class _Node {
 
   int get type => bytes[0];
 
+  /// How many elements are left inside it, at any depth.
+  int get size => children.fold(0, (n, c) => c.removed ? n : n + 1 + c.size);
+
   Iterable<_Node> get all sync* {
     yield this;
     for (final c in children) {
@@ -266,6 +269,11 @@ class _Space {
   }) {
     final graphic = roots.where((n) => n.type < 60).toList();
     is3d = graphic.where((n) => n.el.is3d).length * 2 > graphic.length;
+    priority = is3d
+        ? 0
+        : graphic
+              .expand((n) => n.all)
+              .fold(0, (top, n) => math.max(top, n.el.priority));
   }
 
   final String block;
@@ -282,6 +290,9 @@ class _Space {
   final String? folder;
   final _Node? cell;
   late final bool is3d;
+
+  /// The highest display priority in it, for new elements to be on top.
+  late final int priority;
 
   /// What was added or changed, in whole UORs.
   _Range? grown;
@@ -721,16 +732,21 @@ class _V8Writer {
   int _color(CadColor c) {
     final rgb = c.rgb;
     if (rgb == null) return 0xFFFFFFFF;
+    if (c is CadBackgroundColor) return 255;
+    final extended = c is CadTrueColor
+        ? reader._extendedColors.indexOf(rgb)
+        : -1;
     final table = reader._colors;
     var best = 0, bestGap = double.infinity;
     for (var i = 0; i < math.min(255, table.length); i++) {
-      if (dgnColor(table, i) == c) return i;
+      if (extended < 0 && dgnColor(table, i) == c) return i;
       double part(int shift) =>
           (((table[i] >> shift) & 0xFF) - ((rgb >> shift) & 0xFF)).toDouble();
       final gap =
           part(16) * part(16) + part(8) * part(8) + part(0) * part(0) + 0.0;
       if (gap < bestGap) (best, bestGap) = (i, gap);
     }
+    if (extended >= 0) return (extended + 1) << 8 | best;
     if (bestGap > 0) _count(simplified, 'COLOR');
     return best;
   }
@@ -903,7 +919,7 @@ class _V8Writer {
     final cell = s.cell;
     if (cell == null || !dirty.contains(cell.stream)) return;
     final e = cell.el;
-    final count = cell.children.where((c) => !c.removed).length;
+    final count = cell.size;
     final range = _Range.read(e), grown = s.grown;
     cell.edit((b) {
       b.u32(0x68, count);
@@ -1172,7 +1188,7 @@ class _V8Writer {
         }
       }
     }
-    final count = n.children.where((c) => !c.removed).length;
+    final count = n.size;
     final range = _unionOf(n);
     n.edit((b) {
       b.u32(0x68, count);
@@ -1772,7 +1788,7 @@ class _V8Writer {
         ..u32(12, _level(p.layer))
         ..i64(16, nextId++)
         ..f64(24, _now)
-        ..u32(36, 0x80000000)
+        ..u32(36, s.priority > 0 ? s.priority : 0x80000000)
         ..u16(40, 0x0200 | (s.is3d ? 0x0800 : 0) | (hole ? 0x8000 : 0))
         ..i32(44, _style(p.linetype))
         ..u32(48, _weight(p.lineweight))
@@ -1813,7 +1829,7 @@ class _V8Writer {
       hole: hole,
       linkages: linkages,
       fill: (b) {
-        b.u32(0x68, children.length);
+        b.u32(0x68, children.fold(0, (n, c) => n + 1 + c.size));
         range!.write(b);
         fill?.call(b, range);
       },
@@ -2696,13 +2712,14 @@ class _V8Writer {
       throw DgnSaveException('the new file could not be read back: $e');
     }
     for (final s in spaces) {
-      final expected = <CadEntity>[];
+      final made = <CadEntity>[];
       reader
         .._scale = s.scale
         .._ltScale = s.lineScale;
       for (final n in s.roots) {
-        if (!n.removed) reader._convertOne(_withoutRemoved(n).el, expected);
+        if (!n.removed) reader._convertOne(_withoutRemoved(n).el, made);
       }
+      final expected = reader._inOrder(made);
       final references = data.lists[s.block]!
           .takeWhile((e) => e is CadInsert && _isReference(e.block))
           .length;

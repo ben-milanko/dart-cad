@@ -29,6 +29,7 @@ export 'src/sheet_form.dart';
 export 'src/sheet_metal.dart';
 export 'src/sheet_recognize.dart';
 export 'src/sheet_solid.dart';
+export 'src/sheet_steps.dart';
 export 'src/sketch.dart';
 export 'src/sketch_solver.dart';
 export 'src/sketch_trim.dart';

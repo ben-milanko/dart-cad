@@ -360,11 +360,13 @@ void main() {
     final fill = m[3] as CadHatch;
     expect(fill.props.color, const CadTrueColor(0xFFFF00));
     expect(m[4], isA<CadPolyline>());
-    expect(m[5], isA<CadPolyline>());
-    final spline = m[6] as CadSpline;
+    // A hole with nothing around it is a shape like any other.
+    expect(m[5], isA<CadHatch>());
+    expect(m[6], isA<CadPolyline>());
+    final spline = m[7] as CadSpline;
     expect(spline.controlPoints.length, 7);
-    expect(m[7], isA<CadPolyline>());
-    expect(m.length, 8);
+    expect(m[8], isA<CadPolyline>());
+    expect(m.length, 9);
   });
 
   test('text takes its font from the font table', () {
@@ -403,9 +405,115 @@ void main() {
 
   test('only one kind of fill linkage is a fill', () {
     final d = _read([
-      _points(6, _square, linkages: [v8FillLinkage(4, kind: 0x10009)]),
+      _points(6, _square, linkages: [v8FillLinkage(4, kind: 0x10008)]),
     ]);
     expect(d.modelSpace.single, isA<CadPolyline>());
+  });
+
+  test('transparency, of an element and what fills it', () {
+    final d = _read([
+      _points(
+        6,
+        _square,
+        linkages: [v8FillLinkage(4), v8TransparencyLinkage(0.8)],
+      ),
+      _line([0, 0], [1, 1], linkages: [v8TransparencyLinkage(7)]),
+    ]);
+    expect(
+      [for (final e in d.modelSpace) e.props.opacity],
+      [51, 51, CadOpacity.byLayer],
+    );
+  });
+
+  test('colours outside the table', () {
+    final d = readDgn(
+      v8File(
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              for (final c in [0x0105, 0x0200, 0x0304, 0x7F000000])
+                _line([0, 0], [1, 1], color: c),
+            ],
+          ),
+        ],
+        extraStreams: {
+          r'Dgn^NmA/$1': v8ExtendedColors(
+            '<ExtendedColors><Entry Color="(1,2,3)"/>'
+            '<Entry Book="B" Color="(255,255,255)" Name="n"/>'
+            '</ExtendedColors>',
+          ),
+        },
+      ),
+    );
+    expect(
+      [for (final e in d.modelSpace) e.props.color],
+      [
+        const CadTrueColor(0x010203),
+        // Really white, on white paper too.
+        const CadTrueColor(0xFFFFFF),
+        // Not in the list: the nearest in the table.
+        const CadTrueColor(0xFFFF00),
+        const CadIndexColor(7),
+      ],
+    );
+  });
+
+  test('display priority puts elements above later ones', () {
+    Uint8List line(int y, int priority, {bool component = false}) => v8Element(
+      type: 3,
+      size: 0x88,
+      component: component,
+      priority: priority,
+      body: (w) => w.f64s(0x68, [0, y * 1000, 1000, y * 1000]),
+    );
+    final d = _read([
+      line(1, 200),
+      line(2, 0),
+      line(3, -0x80000000),
+      // A cell has none itself; a chain's can be on its parts.
+      _header(2, 5),
+      line(4, -5, component: true),
+      line(5, 200, component: true),
+      _header(12, 2, component: true),
+      line(6, 100, component: true),
+      line(6, 100, component: true),
+      v8Element(
+        type: 3,
+        size: 0x98,
+        is3d: true,
+        priority: 900,
+        body: (w) => w.f64s(0x68, [0, 7000, 0, 1000, 7000, 0]),
+      ),
+    ]);
+    expect(
+      [
+        for (final e in d.modelSpace)
+          switch (e) {
+            CadLine() => e.start.y,
+            CadPolyline() => e.vertices.first.y,
+            _ => null,
+          },
+      ],
+      [4000, 2000, 3000, 7000, 6000, 1000, 5000],
+    );
+  });
+
+  test('a count takes in what is inside the components', () {
+    final d = _read([
+      _header(2, 3),
+      _header(12, 2, component: true),
+      _line([0, 0], [1, 0], component: true),
+      _line([1, 0], [2, 0], component: true),
+      // Not in the cell, whatever it says itself.
+      _header(12, 2, component: true),
+      _line([5, 0], [6, 0], component: true),
+      _line([6, 0], [7, 0], component: true),
+    ]);
+    expect(d.modelSpace, hasLength(2));
+    for (final e in d.modelSpace) {
+      expect((e as CadPolyline).vertices, hasLength(3));
+    }
   });
 
   group('hatching', () {
@@ -628,6 +736,7 @@ void main() {
       int just = 0,
       bool is3d = false,
       double height = 2,
+      double angle = 0,
     }) {
       final str = [...s.codeUnits, 0];
       return v8Element(
@@ -640,6 +749,7 @@ void main() {
           w.f64s(0xB8, [1, 2]);
           w.f64(0xF0, 1000 / 6);
           w.f64(0xF8, height * 1000 / 6);
+          w.f64(0x100, angle);
           w.u8(0x12C, 5);
           w.u32(0x130, just);
           w.u32(0x138, str.length);
@@ -650,7 +760,7 @@ void main() {
 
     final d = _read([
       tag('A', just: 0),
-      tag('B', just: 7),
+      tag('B', just: 7, angle: 1.5),
       tag('C', just: 14),
       tag('Hidden', flags: 0),
       tag('Solid', is3d: true),
@@ -667,6 +777,7 @@ void main() {
     expect(t[0].style, 'font 5');
     expect(t[1].hAlign, CadTextHAlign.center);
     expect(t[1].vAlign, CadTextVAlign.middle);
+    expect([t[0].rotation, t[1].rotation], [0, 1.5]);
     expect(t[2].hAlign, CadTextHAlign.right);
     expect(t[2].vAlign, CadTextVAlign.bottom);
     expect(t[3].widthFactor, 1);
@@ -1159,7 +1270,7 @@ void main() {
         for (final p in _square) [p[0] + 30, p[1]],
       ];
       final d = _read([
-        _header(14, 5),
+        _header(14, 7),
         _points(6, _square, component: true, linkages: [v8FillLinkage(2)]),
         _points(6, far, component: true, linkages: [v8FillLinkage(2)]),
         _header(14, 2, component: true, linkages: [v8FillLinkage(2)]),
@@ -1432,7 +1543,7 @@ void main() {
     expect(m[1].props.color, CadColor.byLayer);
     expect(m[1].props.linetype, CadLinetypeRef.byLayer);
     expect(m[1].props.lineweight, CadLineweight.byLayer);
-    expect(m[2].props.color, const CadTrueColor(0x090909));
+    expect(m[2].props.color, CadColor.background);
     expect(m[2].props.linetype.name, 'Continuous');
   });
 
@@ -1633,7 +1744,7 @@ void main() {
             _points(4, _square, id: 78, level: 5),
           ],
           control: [
-            // Within the design model, a reference to itself is dropped.
+            // The design shows itself again, somewhere else.
             attach(id: 1, model: 'Default'),
             // The design references the sheet too; its reference view
             // keeps that insert.
@@ -1682,23 +1793,147 @@ void main() {
     final noClip = inserts[0];
     expect(noClip.clip, isEmpty);
     final framed = inserts[1];
-    expect(framed.block, '*Model_Default (reference)');
+    expect(framed.block, '*Model_Default (reference 2)');
     expect(framed.scale.x, 2);
     // refOrigin (100,0,0) * 2 lands on (50,50).
     expect(framed.position, const CadVec3(-150, 50, 0));
     expect(framed.clip.length, 5);
     final clipped = inserts[2];
-    expect(clipped.block, '*Model_Default (reference)');
+    expect(clipped.block, '*Model_Default (reference 2)');
     expect(clipped.clip.length, 3);
     expect(clipped.clip[1], const CadVec3(60, 50, 0));
     expect(clipped.position, const CadVec3(-50, 50, 0));
     // The reference view leaves out the frame level.
-    final refBlock = d.blocks['*Model_Default (reference)']!.entities;
+    final refBlock = d.blocks['*Model_Default (reference 2)']!.entities;
     expect(refBlock.whereType<CadLine>(), hasLength(1));
     expect(refBlock.whereType<CadPolyline>(), isEmpty);
     // The design model itself still shows its frame.
     expect(d.modelSpace.whereType<CadPolyline>(), hasLength(2));
-    expect(refBlock.whereType<CadInsert>().single.block, '*Model_Sheet');
+    expect(
+      [for (final i in refBlock.whereType<CadInsert>()) i.block],
+      ['*Model_Sheet', '*Model_Default (reference)'],
+    );
+    // As it shows itself, it doesn't do so again.
+    final own = d.blocks['*Model_Default (reference)']!.entities;
+    expect(own.whereType<CadInsert>().single.block, '*Model_Sheet');
+  });
+
+  group('levels of a reference', () {
+    Uint8List attach(int id) => v8Element(
+      type: 100,
+      id: id,
+      size: 0x170,
+      body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+    );
+    Uint8List cutTo(int attachment, int shape) => v8Element(
+      type: 66,
+      size: 0x50,
+      body: (w) => w
+        ..u32(0x3E, shape)
+        ..u32(0x46, attachment),
+    );
+    Uint8List level(int id, int made) => v8Element(
+      type: 95,
+      id: made,
+      size: 0x68,
+      body: (w) => w
+        ..u32(0x20, id)
+        ..u16(0x2A, 0x60),
+      linkages: [v8StringLinkage(1, 'L$id')],
+    );
+    CadDrawing read(
+      List<Uint8List> control, {
+      List<Uint8List> graphics = const [],
+      List<Uint8List> other = const [],
+    }) => readDgn(
+      v8File(
+        // Level 1 was made last.
+        nonModel: [level(1, 300), level(2, 100), level(3, 200)],
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              for (final l in [1, 2, 3]) _line([0, 0], [1, 1], level: l),
+              ...graphics,
+            ],
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Sheet', sheet: true),
+            control: control,
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Other', sheet: true),
+            control: other,
+          ),
+        ],
+      ),
+    );
+    List<CadInsert> inserts(CadDrawing d, [String model = 'Sheet']) =>
+        d.blocks['*Model_$model']!.entities.cast<CadInsert>().toList();
+    Set<String> hidden(CadDrawing d, CadInsert i) =>
+        d.blocks[i.block]!.hiddenLayers;
+
+    test('come from the mask of its first view', () {
+      final d = read([
+        attach(5),
+        v8LevelMask([2, 1, 0, 2, 1], view: 1),
+        v8LevelMask([2, 0, 1, 2, 0]),
+        attach(6),
+        v8LevelMask([2, 1, 1, 2, 0]),
+        // The same as the first.
+        attach(7),
+        v8LevelMask([0, 1, 0]),
+        // As many levels as there aren't, and another kind of mask.
+        attach(8),
+        v8LevelMask([0, 0, 0, 0]),
+        attach(9),
+        v8LevelMask([0, 0, 0], bits: 1),
+      ]);
+      final i = inserts(d).reversed.toList();
+      expect(hidden(d, i[0]), {'L2', 'L1'});
+      expect(hidden(d, i[1]), {'L1'});
+      expect(i[2].block, i[0].block);
+      expect(
+        [for (final e in d.blocks[i[0].block]!.entities) e.props.layer],
+        ['L3'],
+      );
+      expect([i[3].block, i[4].block], everyElement('*Model_Default'));
+    });
+
+    test('stay when its frame is on the level of the design', () {
+      final d = read(
+        [attach(5), cutTo(5, 77)],
+        graphics: [
+          for (var i = 0; i < 5; i++) _line([0, 0], [1, 1], level: 2),
+          _points(6, _square, id: 77, level: 2),
+        ],
+      );
+      final i = inserts(d).single;
+      expect(i.clip, isNotEmpty);
+      expect(i.block, '*Model_Default');
+    });
+
+    test('a frame drawn again cuts what was cut to the old one', () {
+      final d = read(
+        [attach(5), cutTo(5, 77), cutTo(5, 70)],
+        graphics: [
+          _points(6, _square, id: 77, level: 2),
+          _points(
+            6,
+            [
+              for (final p in _square) [p[0] + 100, p[1]],
+            ],
+            id: 78,
+            level: 2,
+          ),
+        ],
+        other: [attach(6), cutTo(6, 70), cutTo(6, 71), cutTo(6, 78)],
+      );
+      expect(
+        inserts(d).single.clip.map((p) => p.x),
+        inserts(d, 'Other').single.clip.map((p) => p.x),
+      );
+    });
   });
 
   test('a reference is cut by its latest boundary only', () {

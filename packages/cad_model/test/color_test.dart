@@ -15,4 +15,13 @@ void main() {
     expect(aciToRgb(250), 0x333333);
     expect(aciToRgb(255), 0xFFFFFF);
   });
+
+  test('the background is white, but is not plain white', () {
+    const white = CadTrueColor(0xFFFFFF);
+    expect(CadColor.background.rgb, 0xFFFFFF);
+    expect(CadColor.background, isNot(white));
+    expect(white, isNot(CadColor.background));
+    expect(CadColor.background, CadColor.background);
+    expect('${CadColor.background}', 'Background');
+  });
 }
