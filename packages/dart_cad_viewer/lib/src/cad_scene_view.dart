@@ -25,9 +25,37 @@ import 'orbit_marks.dart';
 /// drawing, its layers and the selection are those of [drawing], so that a
 /// change made in either view shows in both.
 class CadSceneController extends ChangeNotifier implements CadLens {
-  CadSceneController(this.drawing) {
+  CadSceneController(this.drawing) : inViewport = false {
     drawing.addListener(_drawingChanged);
   }
+
+  /// Shows the viewport [drawing] is being worked on in, right where that is
+  /// on the screen. It has no view of its own: moving and turning it changes
+  /// the viewport.
+  CadSceneController.inViewport(this.drawing) : inViewport = true {
+    drawing.addListener(_drawingChanged);
+    _followViewport();
+  }
+
+  final bool inViewport;
+
+  void _followViewport() {
+    final v = drawing.activeViewport, camera = drawing.viewportCamera;
+    if (v == null || camera == null) return;
+    _fitted = true;
+    if (_size.isEmpty) _size = drawing.viewportSize;
+    _camera = camera;
+    _style = v.style;
+    // It may hide or recolour other layers now.
+    if (_through case final was?
+        when !identical(was.frozenLayers, v.frozenLayers) ||
+            !identical(was.layerLooks, v.layerLooks)) {
+      _dropScene();
+    }
+    _through = v;
+  }
+
+  CadViewport? _through;
 
   final CadViewController drawing;
 
@@ -100,6 +128,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   @override
   set camera(OrbitCamera c) {
     _endGlide(false);
+    if (inViewport) return drawing.aimViewport(c);
     _camera = c;
     notifyListeners();
   }
@@ -116,7 +145,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     final to = _fit(
       from.copyWith(scale: _camera.scale, target: _camera.target),
     );
-    if (looksFrom(from) && _glide == null) {
+    if (inViewport || looksFrom(from) && _glide == null) {
       camera = to;
       return;
     }
@@ -146,7 +175,11 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene get scene {
     if (_scene case final s?) return s;
     _list = drawing.displayList;
-    return _scene = CadScene.of(drawing.drawing, hidden: drawing.hiddenObjects);
+    return _scene = CadScene.of(
+      drawing.drawing,
+      hidden: drawing.hiddenObjects,
+      through: _through,
+    );
   }
 
   /// Shown in place of what [scene] has in a block reference, while that is
@@ -197,6 +230,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       _compared = drawing.comparison;
       _shown++;
     }
+    if (inViewport) _followViewport();
     notifyListeners();
   }
 
@@ -248,7 +282,10 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   /// before the face it is on. Null for text, and when nothing is there.
   @override
   CadSceneHit? pick(Offset at, {double reach = 5, bool lines = false}) =>
-      _picker?.call(at, reach, lines);
+      _isShown(at) ? _picker?.call(at, reach, lines) : null;
+
+  /// Nothing shows beside the viewport.
+  bool _isShown(Offset at) => !inViewport || drawing.isInActiveViewport(at);
 
   Size _size = Size.zero;
   bool _fitted = false;
@@ -259,7 +296,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
   @override
   CadEntity? entityAt(Offset screen, double reach) =>
-      _entityPicker?.call(screen, reach);
+      _isShown(screen) ? _entityPicker?.call(screen, reach) : null;
 
   @override
   double get scale => _camera.scale;
@@ -1130,7 +1167,12 @@ class CadOrbitArea extends StatefulWidget {
     required this.turn,
     required this.onTurned,
     required this.child,
+    this.drawing,
   });
+
+  /// When it is being worked on in a viewport of a sheet, that is what
+  /// turns, without asking [turn].
+  final CadViewController? drawing;
 
   /// Shows the drawing in space, looking as the plan did, and gives that to
   /// be turned; null when it can't be, or already is.
@@ -1154,10 +1196,28 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
   CadSceneController? _turning;
   CadVec3? _pivot;
 
+  /// The drawing whose viewport is being turned.
+  CadViewController? _inViewport;
+
   void _move(Offset by) {
     if (_from case final from?) {
       if (by == Offset.zero) return;
       _from = null;
+      if (widget.drawing case final d? when d.activeViewport != null) {
+        if (d.activeViewportLocked) {
+          return d.note(d.strings.noteViewportLocked);
+        }
+        final lens = d.lens;
+        final at = d.toWorld(from);
+        _pivot = lens is CadSceneController
+            ? lens.pointAt(from)
+            : CadVec3(at.dx, at.dy);
+        _inViewport = d;
+      }
+      if (_inViewport != null) {
+        _turnViewport(by);
+        return;
+      }
       final c = _turning = widget.turn();
       if (c == null) return;
       if (c.drawing.lens != null) {
@@ -1167,11 +1227,26 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
         _pivot = CadVec3(at.dx, at.dy, c.camera.target.z);
       }
     }
+    if (_inViewport != null) return _turnViewport(by);
     _turning?.turn(by.dx, by.dy, about: _pivot);
+  }
+
+  void _turnViewport(Offset by) {
+    final d = _inViewport!, camera = d.viewportCamera;
+    if (camera == null) return;
+    if (d.lens case final CadSceneController scene) {
+      return scene.turn(by.dx, by.dy, about: _pivot);
+    }
+    d.aimViewport(CadSceneController._turned(camera, by.dx, by.dy, _pivot));
   }
 
   void _end() {
     final turned = _turning != null;
+    if (_inViewport case final d?) {
+      d.lens?.stopTurning();
+      d.straightenViewport();
+    }
+    _inViewport = null;
     _turning?.stopTurning();
     _from = null;
     _turning = null;
