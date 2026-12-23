@@ -57,6 +57,11 @@ Push-Location packages/cad_pdf
 dart run tool/export_pdf.dart $one $pdf "$env:windir\Fonts\arial.ttf"
 Pop-Location
 Check (Test-Path $pdf) 'a PDF to open'
+$part = "$work\fourth part.step"
+Push-Location packages/cad_solid
+dart run tool/write_step.dart $part
+Pop-Location
+Check (Test-Path $part) 'a 3D part to open'
 
 $install = Start-Process $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/LOG=$Pictures\install.txt" -Wait -PassThru
 Check ($install.ExitCode -eq 0) "the installer ends well ($($install.ExitCode))"
@@ -85,6 +90,12 @@ Start-Sleep 8
 Picture '3-pdf'
 Check ((Running).Count -eq 1) 'it is still running'
 
+Start-Process $app "`"$part`""
+Check (WaitOpen 'fourth part.step') 'a 3D part goes there too'
+Start-Sleep 8
+Picture '4-part'
+Check ((Running).Count -eq 1) 'it still runs with a 3D view'
+
 # Nothing was changed, so it closes without asking.
 $process = (Running)[0]
 [void]$process.CloseMainWindow()
@@ -92,7 +103,7 @@ Check ($process.WaitForExit(20000)) 'it closes'
 
 Start-Process $app
 Start-Sleep 10
-Picture '4-again'
+Picture '5-again'
 Check ((Running).Count -eq 1) 'it starts again with the same files'
 $process = (Running)[0]
 [void]$process.CloseMainWindow()
