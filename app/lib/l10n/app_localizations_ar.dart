@@ -227,6 +227,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get zoomExtents => 'تكبير إلى الحدود';
 
   @override
+  String get zoomSelection => 'تكبير إلى التحديد';
+
+  @override
   String get propertiesAndLayers => 'الخصائص والطبقات';
 
   @override
@@ -922,6 +925,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'نهاية الثني';
+
+  @override
+  String get sheetMeasureInside => 'الأوجه الداخلية';
+
+  @override
+  String get sheetBendOffset => 'الإزاحة';
+
+  @override
+  String get sheetEdgeOptions => 'خيارات الحافة';
+
+  @override
+  String get sheetAddEdge => 'ثني حافة أخرى';
 
   @override
   String sheetHole(int number) {

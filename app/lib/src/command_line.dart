@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'tools.dart';
 
 /// AutoCAD's command line: recent history, the current prompt with its
 /// options, and an input that takes command names, coordinates and
@@ -52,6 +54,66 @@ class CommandLineState extends State<CommandLine> {
     super.dispose();
   }
 
+  /// Which of what was typed before is shown, and what was being typed when
+  /// Up was first pressed.
+  int? _recalled;
+  String _draft = '';
+
+  /// Up and Down bring back what was typed before, as in AutoCAD. Shift
+  /// leaves them to the drawing.
+  bool _recall(KeyEvent e) {
+    final up = e.logicalKey == LogicalKeyboardKey.arrowUp;
+    if (e is KeyUpEvent ||
+        !up && e.logicalKey != LogicalKeyboardKey.arrowDown ||
+        HardwareKeyboard.instance.isShiftPressed) {
+      return false;
+    }
+    final typed = _c.typed;
+    var at = _recalled;
+    // Changed since, so it is something new.
+    if (at != null && typed.elementAtOrNull(at) != _text.text) at = null;
+    if (at == null) {
+      if (!up || typed.isEmpty) return true;
+      _draft = _text.text;
+      at = typed.length;
+    }
+    at += up ? -1 : 1;
+    if (at < 0) return true;
+    _recalled = at < typed.length ? at : null;
+    _set(_recalled == null ? _draft : typed[at]);
+    return true;
+  }
+
+  /// What was typed when Tab first completed it, and what it became.
+  String _typedName = '', _completed = '';
+
+  /// What to suggest commands for.
+  String get _query => _completed.isNotEmpty && _text.text == _completed
+      ? _typedName
+      : _text.text;
+
+  /// Tab puts the first suggestion on the line, and then the next ones;
+  /// Shift+Tab goes back.
+  bool _complete(KeyEvent e) {
+    if (e is KeyUpEvent ||
+        e.logicalKey != LogicalKeyboardKey.tab ||
+        _text.text.isEmpty) {
+      return false;
+    }
+    final query = _query;
+    final names = [for (final (name, _, _) in _suggestions(query)) name];
+    if (names.isEmpty) return true;
+    final back = HardwareKeyboard.instance.isShiftPressed;
+    final at = query == _text.text ? -1 : names.indexOf(_completed);
+    final next = at < 0
+        ? (back ? names.length - 1 : 0)
+        : (at + (back ? -1 : 1)) % names.length;
+    _typedName = query;
+    _completed = names[next];
+    _set(_completed);
+    return true;
+  }
+
   /// Keys pressed while the drawing has focus: printable characters are
   /// typed here without moving focus (as in AutoCAD, the cursor stays in
   /// the drawing), and Backspace, Enter, Space and Escape edit or submit
@@ -60,6 +122,7 @@ class CommandLineState extends State<CommandLine> {
     final k = e.logicalKey;
     final text = _text.text;
     final inText = _c.takesText;
+    if (_recall(e) || _complete(e)) return true;
     if (k == LogicalKeyboardKey.f2) {
       _toggleHistory();
       return true;
@@ -92,6 +155,37 @@ class CommandLineState extends State<CommandLine> {
     return true;
   }
 
+  /// Backspace held with another key while the drawing has focus: takes away
+  /// a word or the whole line, with the keys that do so in a text field of
+  /// the platform. Returns true when the key was used.
+  bool handleErase(KeyEvent e) {
+    if (e is KeyUpEvent ||
+        e.logicalKey != LogicalKeyboardKey.backspace ||
+        _text.text.isEmpty) {
+      return false;
+    }
+    final keys = HardwareKeyboard.instance;
+    final apple = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    final word = apple ? keys.isAltPressed : keys.isControlPressed;
+    final line = apple ? keys.isMetaPressed : keys.isAltPressed;
+    final field = focus.context;
+    if (word == line || field == null) return false;
+    // As for the other keys, the end is where typing goes on.
+    _set(_text.text);
+    // The field's own actions, so that a word is the same with and without
+    // the focus.
+    Actions.invoke(
+      field,
+      word
+          ? const DeleteToNextWordBoundaryIntent(forward: false)
+          : const DeleteToLineBreakIntent(forward: false),
+    );
+    return true;
+  }
+
   void _set(String t) {
     _text.value = TextEditingValue(
       text: t,
@@ -102,18 +196,57 @@ class CommandLineState extends State<CommandLine> {
   void _submit([String? value]) {
     final v = value ?? _text.text;
     _text.clear();
+    _recalled = null;
+    _c.keepTyped(v);
     _c.commandInput(v);
     widget.onDone?.call();
   }
 
-  /// Command names matching what's typed, for the suggestion row.
+  /// ZOOM's options that have a name of their own, to be typed in one go.
+  static const _zooms = [
+    ('Extents', 'ZE'),
+    ('Previous', 'ZP'),
+    ('Object', 'ZO'),
+  ];
+
+  /// Those of [_zooms] that start with what's typed.
+  List<(String, String)> _zoomSuggestions(String t) {
+    final q = t.trim().toUpperCase();
+    if (q.isEmpty || _c.command != null || _zooming) return const [];
+    return [
+      for (final z in _zooms)
+        if (z.$2.startsWith(q)) z,
+    ];
+  }
+
+  /// Whether what is typed answers ZOOM, and so is no command.
+  bool get _zooming => _c.tool == CadTool.zoomWindow;
+
+  /// Command names matching what's typed, with their short names and what
+  /// they do, for the suggestion row. What is typed in full comes first.
   List<(String, String, String)> _suggestions(String t) {
     final q = t.trim().toUpperCase();
-    if (q.isEmpty || _c.command != null) return const [];
-    return [
-      for (final h in commandHelp)
-        if (h.$1.startsWith(q) || (h.$2.isNotEmpty && h.$2.startsWith(q))) h,
-    ].take(6).toList();
+    if (q.isEmpty || _c.command != null || _zooming) return const [];
+    final strings = cadL10n(context);
+    final known = {for (final (name, _, _) in commandHelp) name};
+    final exact = <(String, String, String)>[], others = [...exact];
+    void offer(String name, String alias, String Function() help) {
+      if (!name.startsWith(q) && (alias.isEmpty || !alias.startsWith(q))) {
+        return;
+      }
+      (name == q || alias == q ? exact : others).add((name, alias, help()));
+    }
+
+    for (final (name, alias, _) in commandHelp) {
+      offer(name, alias, () => commandDescription(name, strings));
+    }
+    // And what the app does itself.
+    for (final t in tools.values) {
+      final name = t.typed ?? t.command;
+      if (known.contains(name) || !_c.hostCommands.containsKey(name)) continue;
+      offer(name, t.alias, () => t.labelIn(context));
+    }
+    return [...exact, ...others].take(6).toList();
   }
 
   List<Widget> _historyItems() {
@@ -136,6 +269,13 @@ class CommandLineState extends State<CommandLine> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    final keys = HardwareKeyboard.instance;
+    if (!keys.isControlPressed &&
+        !keys.isMetaPressed &&
+        !keys.isAltPressed &&
+        (_recall(e) || _complete(e))) {
+      return KeyEventResult.handled;
+    }
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     if (e.logicalKey == LogicalKeyboardKey.f2) {
       _toggleHistory();
@@ -176,7 +316,7 @@ class CommandLineState extends State<CommandLine> {
       child: ListenableBuilder(
         listenable: Listenable.merge([_c.changes, _text]),
         builder: (context, _) {
-          final cmd = _c.command;
+          final running = _c.commandName;
           final strings = cadL10n(context), l = appL10n(context);
           final hist = _c.history;
           // Always one line, so that the drawing above stays put when the
@@ -188,10 +328,10 @@ class CommandLineState extends State<CommandLine> {
                   if (_c.drawing.format != CadFormat.unknown)
                     describeDrawing(_c.drawing, strings),
                 ].join(' · ');
-          final prompt = cmd == null
+          final prompt = running == null
               ? l.typeACommand
-              : '${cmd.name}  ${_c.commandPrompt}';
-          final sugg = _suggestions(_text.text);
+              : '$running  ${_c.commandPrompt}';
+          final sugg = _suggestions(_query);
           final side = EdgeInsets.symmetric(horizontal: sizes.padding);
           final lines = SelectionArea(
             // Inside, as a selection has a menu of its own.
@@ -293,10 +433,11 @@ class CommandLineState extends State<CommandLine> {
                                     ? EdgeInsets.zero
                                     : null,
                                 hintText: prompt,
-                                hintStyle: cmd == null
+                                hintStyle: running == null
                                     ? mono
                                     : mono?.copyWith(color: scheme.onSurface),
-                                prefixText: cmd == null || _text.text.isEmpty
+                                prefixText:
+                                    running == null || _text.text.isEmpty
                                     ? null
                                     : '${_c.commandPrompt}: ',
                                 prefixStyle: mono,
@@ -319,10 +460,17 @@ class CommandLineState extends State<CommandLine> {
                                     keywordLabel(k, strings),
                                     onPressed: () => _submit(k),
                                   ),
-                                for (final (name, alias, _) in sugg)
+                                for (final (option, name) in _zoomSuggestions(
+                                  _query,
+                                ))
+                                  CommandOption(
+                                    '${keywordLabel(option, strings)} ($name)',
+                                    onPressed: () => _submit(name),
+                                  ),
+                                for (final (name, alias, help) in sugg)
                                   CommandOption(
                                     alias.isEmpty ? name : '$name ($alias)',
-                                    tooltip: commandDescription(name, strings),
+                                    tooltip: help,
                                     onPressed: () => _submit(name),
                                   ),
                               ],

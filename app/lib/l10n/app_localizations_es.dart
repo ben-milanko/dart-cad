@@ -223,6 +223,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zoomExtents => 'Zoom extensión';
 
   @override
+  String get zoomSelection => 'Zoom a la selección';
+
+  @override
   String get propertiesAndLayers => 'Propiedades y capas';
 
   @override
@@ -910,6 +913,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Fin del pliegue';
+
+  @override
+  String get sheetMeasureInside => 'Caras interiores';
+
+  @override
+  String get sheetBendOffset => 'Desfase';
+
+  @override
+  String get sheetEdgeOptions => 'Opciones de la arista';
+
+  @override
+  String get sheetAddEdge => 'Plegar otra arista';
 
   @override
   String sheetHole(int number) {

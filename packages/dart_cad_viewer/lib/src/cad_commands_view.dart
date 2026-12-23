@@ -1,4 +1,5 @@
-// 2D views of 3D parts: VIEWBASE, VIEWPROJ, VIEWSECTION and FLATSHOT.
+// 2D views of 3D parts: VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWEDIT and
+// FLATSHOT.
 part of 'cad_commands.dart';
 
 /// Which way a view placed beside another one looks.
@@ -39,7 +40,7 @@ class ModelViewCommand extends _SelectionCommand {
   CadVec3 _center = CadVec3.zero;
 
   Frame3 _look = ViewDirection.front.frame;
-  bool _tangent = true;
+  bool _tangent = true, _centers = false;
 
   /// Null for only where the view looks straight at the sides: from a corner
   /// they are in the way.
@@ -112,6 +113,7 @@ class ModelViewCommand extends _SelectionCommand {
           if (_at == null) ...['Orientation', 'Scale'],
           'Hidden',
           'Tangent',
+          'CenterLines',
           if (_at != null) c.thirdAngle ? 'FirstAngle' : 'Third',
           if (_placed > 0) 'Undo',
         ];
@@ -217,6 +219,7 @@ class ModelViewCommand extends _SelectionCommand {
     _center = view.look.origin;
     _hidden = view.hidden ? null : false;
     _tangent = view.tangent;
+    _centers = view.centers;
     _scale = (e as CadInsert).scale.x;
     _at = Offset(e.position.x, e.position.y);
     c.clearSelection();
@@ -243,6 +246,9 @@ class ModelViewCommand extends _SelectionCommand {
       case 'T':
         _tangent = !_tangent;
         c.note(_tangent ? s.noteTangentLinesOn : s.noteTangentLinesOff);
+      case 'C':
+        _centers = !_centers;
+        c.note(_centers ? s.noteCenterLinesOn : s.noteCenterLinesOff);
       case 'F' || 'TH':
         c.thirdAngle = !c.thirdAngle;
       case 'U':
@@ -326,6 +332,7 @@ class ModelViewCommand extends _SelectionCommand {
     shows: _shows,
     hidden: _hides(look),
     tangent: _tangent,
+    centers: _centers,
     hatch: 3 * _paperMm,
     dashes: _onSheet ? 1 : _dashes,
   );
@@ -342,27 +349,28 @@ class ModelViewCommand extends _SelectionCommand {
         );
   }();
 
-  final _drawn = <(Object, bool?, bool), List<CadEntity>>{};
+  final _drawn = <(Object, bool?, bool, bool), List<CadEntity>>{};
 
   static Object _keyOf(Frame3 f) => [
     for (final v in [f.x, f.y]) ...[v.x, v.y, v.z],
   ].map((n) => (n * 1e6).round()).join(' ');
 
   List<CadEntity> _draw(Frame3 look) =>
-      _drawn[(_keyOf(look), _hidden, _tangent)] ??= _view(look).draw(_pieces);
+      _drawn[(_keyOf(look), _hidden, _tangent, _centers)] ??= _view(look)
+          .draw(_pieces);
 
   // The preview.
 
-  final _ghosts = <(Object, bool?, bool), CadGhost>{};
+  final _ghosts = <(Object, bool?, bool, bool), CadGhost>{};
 
   /// More triangles than can be drawn while the pointer moves.
   static const _many = 40000;
 
   /// The view, or only the long edges when there is a lot of it.
   CadGhost _ghostOf(Frame3 look) =>
-      _ghosts[(_keyOf(look), _hidden, _tangent)] ??= () {
+      _ghosts[(_keyOf(look), _hidden, _tangent, _centers)] ??= () {
         final all = _pieces.fold(0, (n, p) => n + p.mesh.triangleCount);
-        final known = _drawn[(_keyOf(look), _hidden, _tangent)];
+        final known = _drawn[(_keyOf(look), _hidden, _tangent, _centers)];
         return CadGhost(
           _withStyles(c.drawing),
           known ?? (all > _many ? _sketch(look) : _draw(look)),
@@ -405,6 +413,7 @@ class ModelViewCommand extends _SelectionCommand {
     CadDrawing d,
     double perMm, {
     bool cut = false,
+    bool centers = false,
   }) {
     bool lacks(Iterable<String> names, String name) =>
         !names.any((n) => n.toUpperCase() == name.toUpperCase());
@@ -414,11 +423,12 @@ class ModelViewCommand extends _SelectionCommand {
         for (final l in [
           ...DrawingView.layers,
           if (cut) ...ModelView.cutLayers,
+          if (centers) ...ModelView.centerLayers,
         ])
           if (lacks(d.layers.keys, l.name)) l,
       ],
       linetypes: [
-        for (final t in [dashes, if (cut) ModelView.chain(perMm)])
+        for (final t in [dashes, if (cut || centers) ModelView.chain(perMm)])
           if (lacks(d.linetypes.keys, t.name)) t,
       ],
     );
@@ -428,7 +438,7 @@ class ModelViewCommand extends _SelectionCommand {
       (_onSheet ? c.layout!.unitsPerMm : null) ?? unitsPerMm(c.drawing.units);
 
   CadDrawing _withStyles(CadDrawing d) {
-    final more = _styles(d, _perMm);
+    final more = _styles(d, _perMm, centers: _centers);
     return CadDrawing(
       format: d.format,
       units: d.units,
@@ -456,7 +466,7 @@ class ModelViewCommand extends _SelectionCommand {
       c.session.change(
         c.entities,
         add: [for (final e in _draw(look)) transformEntity(e, m)],
-        define: _styles(c.drawing, _perMm),
+        define: _styles(c.drawing, _perMm, centers: _centers),
         label: commandLabel(name, s),
       );
       finish();
@@ -495,7 +505,7 @@ class ModelViewCommand extends _SelectionCommand {
         ),
         if (beside.isNotEmpty) CadBlock('VIEW$i CUT', entities: beside),
       ],
-      define: _styles(d, _perMm, cut: beside.isNotEmpty),
+      define: _styles(d, _perMm, cut: beside.isNotEmpty, centers: _centers),
       label: commandLabel(name, s),
     );
   }
@@ -538,7 +548,12 @@ class SectionViewCommand extends ModelViewCommand {
   List<String> get keywords => _picking
       ? const []
       : _drawnLine
-      ? ['Hidden', 'Tangent', c.thirdAngle ? 'FirstAngle' : 'Third']
+      ? [
+          'Hidden',
+          'Tangent',
+          'CenterLines',
+          c.thirdAngle ? 'FirstAngle' : 'Third',
+        ]
       : _line.isEmpty
       ? [
           if (_kind != _Cut.full) 'Full',
@@ -667,6 +682,7 @@ class SectionViewCommand extends ModelViewCommand {
       shows: view.shows,
       hidden: view.hidden,
       tangent: view.tangent,
+      centers: view.centers,
       hatch: view.hatch,
       dashes: view.dashes,
       cut: [
@@ -697,4 +713,208 @@ class SectionViewCommand extends ModelViewCommand {
 
   @override
   String? readout(Offset cursor) => null;
+}
+
+/// VIEWEDIT changes which lines 2D views have, and their scale. Each option
+/// does so at once.
+class ViewEditCommand extends _SelectionCommand {
+  ViewEditCommand(super.c);
+
+  bool _askScale = false;
+
+  @override
+  String get name => 'VIEWEDIT';
+
+  bool get _onSheet => c.layout != null && c.activeViewport == null;
+
+  double get _fullSize => _onSheet ? fullSizeScale(c.drawing, c.layout!) : 1;
+
+  /// The selected views, as they are now.
+  List<(CadInsert, ModelView)> get _views => [
+    for (final e in c.selection)
+      if (e is CadInsert)
+        if (ModelView.decode(c.drawing.block(e.block)?.source) case final v?)
+          (e, v),
+  ];
+
+  @override
+  bool get acceptsText => _askScale;
+
+  @override
+  String get prompt =>
+      _selecting ? c.selectionPrompt ?? s.promptSelectViews : selectedPrompt;
+
+  @override
+  String get selectedPrompt => _askScale
+      ? s.promptViewScale(
+          formatPlotScale(
+            (_views.firstOrNull?.$1.scale.x.abs() ?? _fullSize) / _fullSize,
+          ),
+        )
+      : s.promptEditView;
+
+  @override
+  List<String> get keywords => _selecting || _askScale
+      ? const []
+      : const ['Hidden', 'Tangent', 'CenterLines', 'Scale'];
+
+  @override
+  void begin() {
+    final views = _views;
+    if (views.isEmpty) {
+      c.note(s.noteNoViews);
+      c.clearSelection();
+      _selecting = true;
+    } else {
+      c.select([for (final (e, _) in views) e]);
+    }
+  }
+
+  @override
+  void enter() => _askScale ? _askScale = false : super.enter();
+
+  @override
+  void point(Offset p) {}
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((n) => keyFor(n) == k)) return false;
+    final views = _views;
+    // Undone from outside, there can be none left.
+    if (views.isEmpty) {
+      finish();
+      return true;
+    }
+    switch (k) {
+      case 'H':
+        final on = !views.first.$2.hidden;
+        if (_change((_, v) => v.copyWith(hidden: on))) {
+          c.note(on ? s.noteHiddenLinesOn : s.noteHiddenLinesOff);
+        }
+      case 'T':
+        final on = !views.first.$2.tangent;
+        if (_change((_, v) => v.copyWith(tangent: on))) {
+          c.note(on ? s.noteTangentLinesOn : s.noteTangentLinesOff);
+        }
+      case 'C':
+        final on = !views.first.$2.centers;
+        if (_change((_, v) => v.copyWith(centers: on))) {
+          c.note(on ? s.noteCenterLinesOn : s.noteCenterLinesOff);
+        }
+      case 'S':
+        _askScale = true;
+    }
+    return true;
+  }
+
+  @override
+  void text(String t) {
+    _askScale = false;
+    if (t.trim().isEmpty) return;
+    final v = parsePlotScale(t);
+    if (v == null) {
+      c.note(s.noteNotAScale(t.trim()));
+      return;
+    }
+    final to = v * _fullSize;
+    // On a sheet, hatching and letters keep the size they have on paper.
+    _change((e, view) {
+      final k = _onSheet ? e.scale.x.abs() / to : 1.0;
+      return view.copyWith(
+        hatch: view.hatch * k,
+        textHeight: view.textHeight * k,
+      );
+    }, scale: to);
+  }
+
+  /// Draws every view as [now] makes it, [scale] times its size when given.
+  /// False when the parts are gone.
+  bool _change(
+    ModelView Function(CadInsert e, ModelView was) now, {
+    double? scale,
+  }) {
+    final d = c.drawing;
+    final model = shownModel(d);
+    final blocks = <String, CadBlock>{};
+    var centers = false;
+    final replace = Map<CadEntity, CadEntity>.identity();
+    final views = _views;
+    for (final (e, was) in views) {
+      final block = d.block(e.block)!;
+      if (!blocks.containsKey(block.name)) {
+        final shown = was.of(model);
+        final view = now(e, was);
+        final pieces = shown == null
+            ? const <ModelPiece>[]
+            : modelPieces(shown, d.block);
+        if (pieces.isEmpty) continue;
+        centers |= view.centers;
+        blocks[block.name] = CadBlock(
+          block.name,
+          basePoint: block.basePoint,
+          entities: view.draw(pieces),
+          source: PartSource.decode(block.source)!
+              .copyWith(data: view.toJson())
+              .encode(),
+        );
+      }
+      // A step has to change what is in the drawing, not only its blocks.
+      replace[e] = _scaled(e, scale ?? e.scale.x.abs());
+      if (scale == null) continue;
+      for (final (line, view, on) in _cutsOn(e)) {
+        replace[line] = _scaled(line, scale);
+        if (!_onSheet) continue;
+        blocks[line.block] = CadBlock(
+          line.block,
+          entities: view
+              .copyWith(textHeight: view.textHeight * on / scale)
+              .cutLine(was.look),
+        );
+      }
+    }
+    if (blocks.isEmpty) {
+      c.note(s.noteNoParts);
+      return false;
+    }
+    c.session.change(
+      c.entities,
+      replace: replace,
+      blocks: [...blocks.values],
+      define: ModelViewCommand._styles(
+        d,
+        (_onSheet ? c.layout!.unitsPerMm : null) ?? unitsPerMm(d.units),
+        centers: centers,
+      ),
+      label: commandLabel(name, s),
+    );
+    c.select([for (final (e, _) in views) replace[e] ?? e]);
+    return true;
+  }
+
+  static CadInsert _scaled(CadInsert e, double to) {
+    final by = to / e.scale.x.abs();
+    return transformEntity(
+      e,
+      CadMatrix.translation(e.position.x, e.position.y) *
+          CadMatrix.scale(by, by, by) *
+          CadMatrix.translation(-e.position.x, -e.position.y),
+    ) as CadInsert;
+  }
+
+  /// The cutting lines on the view [e], each with the section it is of and the
+  /// scale that has.
+  Iterable<(CadInsert, ModelView, double)> _cutsOn(CadInsert e) sync* {
+    final inserts = [...c.entities.whereType<CadInsert>()];
+    for (final i in inserts) {
+      if (!i.block.endsWith(' CUT') ||
+          (i.position - e.position).length > 1e-9 * (1 + e.position.length)) {
+        continue;
+      }
+      final of = i.block.substring(0, i.block.length - 4);
+      final view = ModelView.decode(c.drawing.block(of)?.source);
+      if (view == null) continue;
+      final at = inserts.where((o) => o.block == of).firstOrNull;
+      yield (i, view, at?.scale.x.abs() ?? i.scale.x.abs());
+    }
+  }
 }

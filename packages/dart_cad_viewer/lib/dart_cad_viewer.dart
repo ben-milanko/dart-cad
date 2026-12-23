@@ -14,9 +14,12 @@ export 'src/cad_handles.dart';
 export 'src/cad_hold.dart';
 export 'src/cad_l10n.dart';
 export 'src/cad_layer_list.dart';
+export 'src/cad_highlight.dart';
 export 'src/cad_lens.dart';
 export 'src/cad_measure.dart';
 export 'src/cad_part_view.dart';
+export 'src/cad_scan_compare.dart'
+    show CadScanComparison, compareScans, shadeOf;
 export 'src/cad_scans.dart';
 export 'src/cad_scene_view.dart';
 export 'src/cad_step.dart';

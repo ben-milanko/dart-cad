@@ -228,6 +228,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get zoomExtents => 'Показать до границ';
 
   @override
+  String get zoomSelection => 'Показать выбранное';
+
+  @override
   String get propertiesAndLayers => 'Свойства и слои';
 
   @override
@@ -919,6 +922,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'Конец сгиба';
+
+  @override
+  String get sheetMeasureInside => 'Внутренние грани';
+
+  @override
+  String get sheetBendOffset => 'Смещение';
+
+  @override
+  String get sheetEdgeOptions => 'Параметры ребра';
+
+  @override
+  String get sheetAddEdge => 'Согнуть ещё одно ребро';
 
   @override
   String sheetHole(int number) {

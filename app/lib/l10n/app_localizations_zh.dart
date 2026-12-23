@@ -218,6 +218,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zoomExtents => '范围缩放';
 
   @override
+  String get zoomSelection => '缩放到所选对象';
+
+  @override
   String get propertiesAndLayers => '特性和图层';
 
   @override
@@ -894,6 +897,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => '折弯末端';
+
+  @override
+  String get sheetMeasureInside => '内侧面';
+
+  @override
+  String get sheetBendOffset => '偏移';
+
+  @override
+  String get sheetEdgeOptions => '边选项';
+
+  @override
+  String get sheetAddEdge => '再折弯一条边';
 
   @override
   String sheetHole(int number) {
@@ -2634,6 +2649,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get zoomExtents => '實際範圍縮放';
 
   @override
+  String get zoomSelection => '縮放至所選物件';
+
+  @override
   String get propertiesAndLayers => '性質和圖層';
 
   @override
@@ -3310,6 +3328,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetMeasureTangent => '折彎末端';
+
+  @override
+  String get sheetMeasureInside => '內側面';
+
+  @override
+  String get sheetBendOffset => '偏移';
+
+  @override
+  String get sheetEdgeOptions => '邊選項';
+
+  @override
+  String get sheetAddEdge => '再折彎一條邊';
 
   @override
   String sheetHole(int number) {

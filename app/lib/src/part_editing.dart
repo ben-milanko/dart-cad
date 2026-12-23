@@ -518,7 +518,9 @@ class PartEditing extends ChangeNotifier {
     final m = _model;
     if (m == null) return false;
     if (tool.onEdge) {
-      if (_edge case final e?) {
+      if (tool == SheetTool.addEdge && !m.canBendAlso()) return true;
+      // The edge that was picked is one of the flange that gets another.
+      if (_edge case final e? when tool != SheetTool.addEdge) {
         _useOn(tool, e);
       } else {
         _tool = _tool == tool ? null : tool;
@@ -534,7 +536,8 @@ class PartEditing extends ChangeNotifier {
   }
 
   void _useOn(SheetTool tool, SheetEdge e) {
-    _tool = null;
+    // Any number of edges can follow each other.
+    if (tool != SheetTool.addEdge) _tool = null;
     _edge = _over = null;
     _model!.useOn(tool, e);
   }

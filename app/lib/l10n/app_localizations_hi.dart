@@ -224,6 +224,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get zoomExtents => 'ज़ूम एक्सटेंट्स';
 
   @override
+  String get zoomSelection => 'चयन तक ज़ूम करें';
+
+  @override
   String get propertiesAndLayers => 'गुण और लेयर';
 
   @override
@@ -910,6 +913,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'मोड़ का अंत';
+
+  @override
+  String get sheetMeasureInside => 'भीतरी सतहें';
+
+  @override
+  String get sheetBendOffset => 'ऑफ़सेट';
+
+  @override
+  String get sheetEdgeOptions => 'किनारे के विकल्प';
+
+  @override
+  String get sheetAddEdge => 'एक और किनारा मोड़ें';
 
   @override
   String sheetHole(int number) {

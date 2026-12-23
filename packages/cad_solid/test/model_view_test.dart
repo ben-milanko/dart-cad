@@ -328,13 +328,14 @@ void main() {
           SolidFeature(
             kind: SolidKind.extrusion,
             sizes: const {SolidSize.height: 20},
-            outline: circleLoop(10, 20, 6),
+            outline: circleLoop(0, 0, 6),
           ),
         ]).block('PIN')!,
       ],
       const [
         CadInsert(_p, block: 'LID', position: CadVec3.zero),
-        CadInsert(_p, block: 'PIN', position: CadVec3.zero, rotation: 0),
+        // Turned a little, so that the steps of the two don't meet.
+        CadInsert(_p, block: 'PIN', position: CadVec3(10, 20), rotation: 0.05),
       ],
     );
     final v = projectPieces(pieces(d), ViewDirection.isoSouthEast.frame);

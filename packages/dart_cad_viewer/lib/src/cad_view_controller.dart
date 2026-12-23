@@ -16,8 +16,10 @@ import 'cad_handles.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
 import 'cad_ghost.dart';
+import 'cad_highlight.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
+import 'cad_scan_compare.dart';
 import 'cad_scans.dart' show surfaceOf;
 import 'sums.dart';
 
@@ -610,6 +612,34 @@ class CadViewController extends ChangeNotifier {
     return box == null || l == null
         ? null
         : fitViewport(v, box, fullSize: fullSizeScale(drawing, l));
+  }
+
+  /// The model from the front, above, the side and a corner in [window] on
+  /// the sheet (see [fourViewports]), selected. False when there is nothing
+  /// to show or no room.
+  bool addFourViewports(CadBounds window, {bool firstAngle = false}) {
+    final box = _modelBox, l = layout;
+    // The room between them, for dimensions: 5 mm of paper.
+    final gap = 5 * (l?.unitsPerMm ?? window.width / 300);
+    if (box == null ||
+        l == null ||
+        window.width <= 2 * gap ||
+        window.height <= 2 * gap) {
+      return false;
+    }
+    addEntities(
+      fourViewports(
+        newProps,
+        window,
+        box,
+        fullSize: fullSizeScale(drawing, l),
+        gap: gap,
+        firstAngle: firstAngle,
+      ),
+      label: strings.commandFourViews,
+      select: true,
+    );
+    return true;
   }
 
   (CadVec3, CadVec3)? get _modelBox {
@@ -1226,6 +1256,12 @@ class CadViewController extends ChangeNotifier {
     return count;
   }
 
+  /// Draws everything afresh from the drawing (AutoCAD's REGEN).
+  void regenerate() {
+    _rebuildList();
+    notifyListeners();
+  }
+
   void _rebuild() {
     _rebuildList();
     _forgetTracks();
@@ -1320,6 +1356,11 @@ class CadViewController extends ChangeNotifier {
     _outlines = lines;
     notifyListeners();
   }
+
+  /// What is pointed at in a list beside the drawing, shown over everything
+  /// else. Notifies by itself, as [pointer] does, so that going
+  /// along a list doesn't rebuild the panels.
+  final ValueNotifier<CadHighlight?> highlight = ValueNotifier(null);
 
   /// Hides everything in the current space but [es].
   void isolateObjects(Iterable<CadEntity> es) {
@@ -1707,42 +1748,93 @@ class CadViewController extends ChangeNotifier {
   /// outliers). In a viewport the model is fitted to it, unless its view is
   /// locked.
   void zoomExtents() {
-    if (_lens case final lens?) return lens.zoomExtents();
     _keepView();
+    if (_lens case final lens?) return lens.zoomExtents();
     final v = _inside;
     if (v == null || v.locked) {
       _fitNow(_sheetBounds());
     } else {
-      final b = CadBounds();
       final model = _visibleBounds();
-      if (!model.isEmpty) {
-        for (final x in [model.minX, model.maxX]) {
-          for (final y in [model.minY, model.maxY]) {
-            final (sx, sy) = modelToSheet(v, x, y);
-            b.add(sx, sy);
-          }
-        }
-        _fitInside(v, b, 0.92);
-      }
+      if (!model.isEmpty) _fitInside(v, _onSheetIn(v, model), _margin);
     }
     _viewMoved();
   }
 
+  /// How much of the view what is zoomed to takes up.
+  static const _margin = 0.92;
+
+  /// The box on the sheet round the box [model] as [v] shows it.
+  static CadBounds _onSheetIn(CadViewport v, CadBounds model) {
+    final b = CadBounds();
+    for (final x in [model.minX, model.maxX]) {
+      for (final y in [model.minY, model.maxY]) {
+        final (sx, sy) = modelToSheet(v, x, y);
+        b.add(sx, sy);
+      }
+    }
+    return b;
+  }
+
+  /// Zooms to show the selected objects: see [zoomToObjects].
+  bool zoomToSelection() => zoomToObjects(_selection);
+
+  /// Zooms to show [es], in the plan, the viewport being worked in or the
+  /// turned view. A single point only moves to the middle. False when none
+  /// of them shows.
+  bool zoomToObjects(Iterable<CadEntity> es) {
+    if (_viewport.isEmpty) return false;
+    if (_lens case final lens?) {
+      if (lens.boxOf(es) == null) return false;
+      _keepView();
+      lens.zoomTo(es);
+      return true;
+    }
+    var b = CadBounds();
+    for (final e in es) {
+      if (_pick.boundsOf(e) case final of?) b.addBounds(of);
+    }
+    if (b.isEmpty) return false;
+    _keepView();
+    final v = _inside;
+    if (v != null) b = _onSheetIn(v, b);
+    final within = v != null && !v.locked;
+    if (b.width == 0 && b.height == 0) {
+      // No size to go by: as much round it as shows now.
+      final w = within ? v.width : _viewport.width / _scale;
+      final h = within ? v.height : _viewport.height / _scale;
+      final x = b.minX, y = b.minY;
+      b
+        ..add(x - w * _margin / 2, y - h * _margin / 2)
+        ..add(x + w * _margin / 2, y + h * _margin / 2);
+    }
+    if (within) {
+      _fitInside(v, b, _margin);
+    } else {
+      _fitNow(b);
+    }
+    notifyListeners();
+    return true;
+  }
+
   /// Views [zoomPrevious] goes back through: those before zooming to the
-  /// extents, to a window or by a typed scale. The viewport is the one being
-  /// worked in, as it was.
-  final _views = <(CadSpace, Offset, double, CadViewport?)>[];
+  /// extents, to a window, to the selection or by a typed scale. The viewport
+  /// is the one being worked in, as it was. Of a drawing turned in space it
+  /// is the camera that counts.
+  final _views = <(CadSpace, Offset, double, CadViewport?, OrbitCamera?)>[];
 
   void _keepView() {
     if (_viewport.isEmpty) return;
-    if (_views.lastOrNull case (final space, final center, final scale, final v)
+    final camera = _lens?.camera;
+    if (_views.lastOrNull
+        case (final space, final center, final scale, final v, final seen)
         when space == _space &&
             center == _center &&
             scale == _scale &&
+            identical(seen, camera) &&
             _sameView(v, _inside)) {
       return;
     }
-    _views.add((_space, _center, _scale, _inside));
+    _views.add((_space, _center, _scale, _inside, camera));
     if (_views.length > 10) _views.removeAt(0);
   }
 
@@ -1753,13 +1845,24 @@ class CadViewController extends ChangeNotifier {
           a.viewCenter == b.viewCenter &&
           a.viewHeight == b.viewHeight;
 
-  /// Goes back to the view before the last zoom to the extents, to a window
-  /// or by a typed scale. False when there was none.
+  bool _isOfThisView(
+    (CadSpace, Offset, double, CadViewport?, OrbitCamera?) e,
+  ) =>
+      e.$1 == _space &&
+      (e.$4 == null) == (_inside == null) &&
+      (e.$5 == null) == (_lens == null);
+
+  /// Goes back to the view before the last zoom to the extents, to a window,
+  /// to the selection or by a typed scale. False when there was none.
   bool zoomPrevious() {
     final v = _inside;
-    _views.removeWhere((e) => e.$1 != _space || (e.$4 == null) != (v == null));
+    _views.removeWhere((e) => !_isOfThisView(e));
     if (_views.isEmpty) return false;
-    final (_, center, scale, was) = _views.removeLast();
+    final (_, center, scale, was, camera) = _views.removeLast();
+    if (camera != null) {
+      _lens!.camera = camera;
+      return true;
+    }
     _center = center;
     _scale = scale;
     if (v != null && was != null && !v.locked && !_sameView(was, v)) {
@@ -1803,8 +1906,8 @@ class CadViewController extends ChangeNotifier {
   /// Zooms so the screen rectangle [rect] fills the view.
   void zoomToRect(Rect rect) {
     if (rect.width < 4 || rect.height < 4 || _viewport.isEmpty) return;
-    if (_lens case final lens?) return lens.zoomToRect(rect);
     _keepView();
+    if (_lens case final lens?) return lens.zoomToRect(rect);
     final a = _toSheet(rect.topLeft), b = _toSheet(rect.bottomRight);
     final box = CadBounds()
       ..add(a.dx, a.dy)
@@ -1830,7 +1933,7 @@ class CadViewController extends ChangeNotifier {
     }
     _center = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
     final w = math.max(b.width, 1e-9), h = math.max(b.height, 1e-9);
-    _scale = math.min(_viewport.width / w, _viewport.height / h) * 0.92;
+    _scale = math.min(_viewport.width / w, _viewport.height / h) * _margin;
     _fitted = (b, _center, _scale);
   }
 
@@ -2176,9 +2279,26 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The running command's prompt, with the snap chosen for the next point.
+  /// Whether ZOOM waits for a window or one of its options, perhaps while
+  /// another command waits for it.
+  bool get _zooming => _tool == CadTool.zoomWindow;
+
+  /// The name of what waits for an answer: ZOOM, the running command or DIST.
+  /// Null when nothing does. ZOOM and DIST are tools and no [command], but
+  /// ask and take options just the same.
+  String? get commandName => _zooming
+      ? 'ZOOM'
+      : _command?.name ?? (_tool == CadTool.measure ? 'DIST' : null);
+
+  /// What [commandName] asks for, with the snap chosen for the next point.
   String? get commandPrompt {
     if (_calculating) return strings.promptExpression;
+    if (_zooming) return strings.promptZoom;
+    if (_command == null && _tool == CadTool.measure) {
+      return _measureFrom == null
+          ? strings.promptFirstPoint
+          : strings.promptSecondPoint;
+    }
     final prompt = _command?.prompt;
     return switch (_snapOnce) {
       null => prompt,
@@ -2633,6 +2753,17 @@ class CadViewController extends ChangeNotifier {
   /// The view that made the latest change of each session.
   static final _editor = Expando<CadViewController>();
 
+  /// How far the scans are from the parts, which they are coloured by, until
+  /// the drawing changes.
+  CadScanComparison? get comparison => _comparison;
+  CadScanComparison? _comparison;
+  set comparison(CadScanComparison? to) {
+    if (identical(to, _comparison)) return;
+    _comparison?.hide();
+    _comparison = to?..show();
+    notifyListeners();
+  }
+
   /// Another view has changed the drawing.
   void _editedElsewhere() {
     // The command or drag may hold objects that are gone now.
@@ -2649,6 +2780,7 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _edited() {
+    comparison = null;
     final editor = _editor[_session];
     if (editor != this) _editedElsewhere();
     try {
@@ -4418,6 +4550,18 @@ class CadViewController extends ChangeNotifier {
   /// Short history of what the command line said, newest last.
   final List<String> history = [];
 
+  /// What was typed on the command line, newest last, for the host's Up and
+  /// Down keys to bring back.
+  final List<String> typed = [];
+
+  /// Keeps [input] in [typed], once when it is given again and again.
+  void keepTyped(String input) {
+    final t = input.trim();
+    if (t.isEmpty || t == typed.lastOrNull) return;
+    typed.add(t);
+    if (typed.length > 200) typed.removeAt(0);
+  }
+
   void _log(String line) {
     history.add(line);
     if (history.length > 200) history.removeAt(0);
@@ -4430,9 +4574,32 @@ class CadViewController extends ChangeNotifier {
   /// the input.
   bool get takesText => _calculating || (_command?.acceptsText ?? false);
 
-  /// The options of the running command that can be chosen now.
-  List<String> get commandOptions =>
-      _calculating ? const [] : _command?.options ?? const [];
+  /// The options of [commandName] that can be chosen now.
+  List<String> get commandOptions => _calculating
+      ? const []
+      : _zooming
+      ? [
+          'Extents',
+          if (_views.any(_isOfThisView)) 'Previous',
+          if (_canZoomToObjects) 'Object',
+        ]
+      : _command?.options ?? [if (_tool == CadTool.measure && editable) 'Area'];
+
+  /// Whether there is a selection to zoom to, or one can be asked for.
+  bool get _canZoomToObjects =>
+      _selection.isNotEmpty || editable && _command == null;
+
+  /// Zooms to the selection, asking for it first when there is none. False
+  /// when another command is in the way of that.
+  bool _zoomToPicked() {
+    if (!_canZoomToObjects) return false;
+    if (_selection.isNotEmpty) {
+      zoomToSelection();
+    } else if (!(beforeCommand?.call('ZOOM') ?? false)) {
+      startCommand(ZoomObjectCommand(this));
+    }
+    return true;
+  }
 
   /// CAL, which leaves a command that is running where it is.
   void _startCalculating() {
@@ -4592,6 +4759,8 @@ class CadViewController extends ChangeNotifier {
         zoomExtents();
       case 'ZP':
         zoomPrevious();
+      case 'ZO':
+        if (!_zoomToPicked()) note(strings.promptSelectObjects);
       case 'PAN':
         tool = CadTool.pan;
       default:
@@ -4601,25 +4770,28 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Answers to ZOOM while it waits for a window: Extents or All, Previous,
-  /// Window, or a scale such as 2x. Enter leaves it.
+  /// Object, Window, or a scale such as 2x. Enter leaves it.
   bool _zoomOption(String typed) {
     final t = typed.toUpperCase();
-    switch (t) {
-      case '' || 'W' || 'WINDOW':
-        break;
-      case 'E' || 'EXTENTS' || 'A' || 'ALL':
-        zoomExtents();
-      case 'P' || 'PREVIOUS':
-        zoomPrevious();
-      default:
-        final by = t.endsWith('X')
-            ? calculate(t.substring(0, t.length - 1))
-            : null;
-        if (by == null || !(by > 0) || !by.isFinite) return false;
-        _keepView();
-        zoomBy(by);
+    // It waits for a window already.
+    if (t == 'W' || t == 'WINDOW') return true;
+    if (t.isEmpty) {
+      // Only leaves it.
+    } else if (_isOption('Extents', t) || t == 'A' || t == 'ALL') {
+      zoomExtents();
+    } else if (_isOption('Previous', t)) {
+      zoomPrevious();
+    } else if (_isOption('Object', t)) {
+      if (!_zoomToPicked()) return false;
+    } else {
+      final by = t.endsWith('X')
+          ? calculate(t.substring(0, t.length - 1))
+          : null;
+      if (by == null || !(by > 0) || !by.isFinite) return false;
+      _keepView();
+      zoomBy(by);
     }
-    if (t != 'W' && t != 'WINDOW') tool = defaultTool;
+    tool = defaultTool;
     return true;
   }
 
@@ -4654,7 +4826,7 @@ class CadViewController extends ChangeNotifier {
     final cmd = _command;
     var t = raw.trim();
     if (_calculating && cmd != null) return _calculated(cmd, t);
-    if (_tool == CadTool.zoomWindow && _zoomOption(t)) return true;
+    if (_zooming && _zoomOption(t)) return true;
     if (!(cmd?.acceptsText ?? false)) {
       // AutoCAD's mark for running a command inside another.
       if (t.startsWith("'") && _zoomCommand(t.substring(1).toUpperCase())) {
@@ -4664,7 +4836,12 @@ class CadViewController extends ChangeNotifier {
         runCommand('CAL');
         return m[1] == null || commandInput(m[1]!);
       }
-      if (_tool == CadTool.measure && _typedSnap(t)) return true;
+      if (_tool == CadTool.measure) {
+        if (_typedSnap(t)) return true;
+        if (editable && t.isNotEmpty && _isOption('Area', t)) {
+          return runCommand('AREA');
+        }
+      }
     }
     if (placingSelection && t.isEmpty) {
       _enterPicking();

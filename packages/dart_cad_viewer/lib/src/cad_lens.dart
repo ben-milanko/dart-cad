@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
-import 'package:cad_solid/cad_solid.dart' show Frame3;
+import 'package:cad_solid/cad_solid.dart' show Frame3, OrbitCamera;
 
 import 'cad_ghost.dart';
 
@@ -121,10 +121,17 @@ abstract interface class CadLens implements Listenable {
   /// How high [e] is at its point nearest to [x], [y].
   double heightOf(CadEntity e, double x, double y);
 
+  /// Where it is looked from, and how near.
+  OrbitCamera get camera;
+  set camera(OrbitCamera camera);
+
   void panBy(Offset delta);
   void zoomAt(Offset focus, double factor);
   void zoomToRect(Rect rect);
   void zoomExtents();
+
+  /// Moves and zooms to show [es].
+  void zoomTo(Iterable<CadEntity> es);
 
   /// Turns as if dragging by [delta] with what is seen at [about].
   void turnBy(Offset delta, Offset about);
