@@ -191,13 +191,29 @@ rounded corners, are listed but can't be changed as steps. Other programs show
 the block's faces. DXF files keep the design with them; DGN files can't, so
 there a part is saved to a file of its own.
 
+## Assemblies
+
+Assembly, over the 3D view, opens a panel for putting the 3D parts of a drawing
+together. It works on any solid part placed in model space, also those made in
+nanoCAD.
+
+- Drag (`3DMOVE`) slides a part along the face it is taken by.
+- Fit (`3DALIGN`) brings two parts together: click a face, hole or edge on the
+  part to move, then where it goes on another. Further fits of the same part
+  keep the ones before. Flip turns it round, and Distance between holds it off.
+  Fits aren't kept once the panel closes or another part is fitted.
+- Move, turn and copy the selected parts by typed amounts.
+- Check for clashes (`INTERFERE`) lists the parts that overlap by more than
+  0.1 mm. Parts that only touch don't count.
+- Parts list counts parts of the same shape, and copies the table as text.
+
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose
 Sheet metal from the 3D button in the toolbar, or type `SM`. The page that opens turns the
 outline into a folded part:
 
-- With nothing selected, `SM` opens an empty sketch. Finish a closed outline for
+- `SKETCH`, or `SM` with nothing selected the first time, opens an empty sketch. Finish a closed outline for
   a plate, or the open side view of a part to fold it: each line becomes a flat
   piece, the longest one the base, and each corner a bend. Edit profile changes
   the side view later, along with the width and the side of the line the sheet
@@ -244,8 +260,8 @@ outline into a folded part:
 
 Make workshop drawing, in the File menu of the sheet metal and solids pages,
 adds a layout with the part's front, top, right and isometric views, and a
-section if you want one. Overall sizes, hole diameters and positions and bend
-radii are put on it. A sheet metal part also gets its flat pattern with
+section if you want one. Overall sizes, the sizes and positions of holes and
+bend radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title
 block; the scale is the largest that fits. The views are blocks and the sizes
 are ordinary dimensions, so all of it can be edited. One undo removes it.

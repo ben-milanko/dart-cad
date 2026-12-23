@@ -1496,6 +1496,150 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetProfileDrives => '길이와 굽힘은 프로파일이 정합니다.';
 
   @override
+  String get assembly => '조립';
+
+  @override
+  String assemblyPart(int number) {
+    return '부품 $number';
+  }
+
+  @override
+  String get assemblyNoParts => '이 도면에는 3D 부품이 없습니다.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '부품 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => '선택';
+
+  @override
+  String get assemblyDrag => '끌기';
+
+  @override
+  String get assemblyFit => '맞추기';
+
+  @override
+  String get assemblySelectHint => '부품을 클릭하여 선택합니다. 더 추가하려면 Shift 키를 누르고 있으세요.';
+
+  @override
+  String get assemblyDragHint => '부품을 끌면 잡은 면을 따라 미끄러집니다.';
+
+  @override
+  String get assemblyFitFirst => '움직일 부품의 면, 구멍 또는 모서리를 클릭하세요.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return '다른 부품에서 맞출 위치를 클릭하세요. $part이(가) 움직입니다.';
+  }
+
+  @override
+  String get assemblyRefused => '이전에 맞춘 것과 함께 할 수 없습니다.';
+
+  @override
+  String get assemblyDistance => '사이 거리';
+
+  @override
+  String get assemblyFlip => '뒤집기';
+
+  @override
+  String get assemblyNoneSelected => '선택한 부품 없음';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '부품 $count개 선택됨',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => '이동';
+
+  @override
+  String get assemblyAngle => '각도';
+
+  @override
+  String assemblyTurn(String axis) {
+    return '$axis축으로 회전';
+  }
+
+  @override
+  String get assemblyTurned => '회전';
+
+  @override
+  String get assemblyCopies => '한 줄로 복사';
+
+  @override
+  String get assemblyCount => '사본 수';
+
+  @override
+  String get assemblySpacing => '간격';
+
+  @override
+  String get assemblyCopy => '복사';
+
+  @override
+  String get assemblyCheck => '검사';
+
+  @override
+  String get assemblyClashes => '간섭 검사';
+
+  @override
+  String get assemblyNoClash => '겹치는 부품이 없습니다.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '부품 $count쌍이 겹칩니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '부품 $count개는 표면에 틈이 있어 검사 결과가 확실하지 않습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return '깊이 $depth 이상';
+  }
+
+  @override
+  String get assemblyPartsList => '부품 목록';
+
+  @override
+  String get assemblyItem => '번호';
+
+  @override
+  String get assemblyName => '이름';
+
+  @override
+  String get assemblyQuantity => '수량';
+
+  @override
+  String get assemblySize => '전체 크기';
+
+  @override
+  String get assemblyCopyList => '텍스트로 복사';
+
+  @override
   String get sheetNewPart => '새 부품';
 
   @override
