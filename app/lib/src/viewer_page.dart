@@ -380,8 +380,8 @@ class _ViewerPageState extends State<ViewerPage>
   void _watchPanels() {
     final c = _tab?.controller;
     if (c == _watched) return;
-    _watched?.removeListener(_panelsChanged);
-    _watched = c?..addListener(_panelsChanged);
+    _watched?.changes.removeListener(_panelsChanged);
+    _watched = c?..changes.addListener(_panelsChanged);
     _had = c == null ? (false, false) : _has(c);
   }
 
@@ -3578,26 +3578,25 @@ class _ViewerPageState extends State<ViewerPage>
                                                   ),
                                                 ),
                                                 Positioned.fill(
-                                                  child: ListenableBuilder(
+                                                  child: CadWhenChanged(
                                                     listenable:
                                                         Listenable.merge([
-                                                          c,
+                                                          c.changes,
                                                           _sketching,
                                                         ]),
-                                                    builder: (context, _) =>
-                                                        _needsPlan(c) ||
-                                                            _sketching
-                                                                    ?.sketch !=
-                                                                null ||
-                                                            c.tool ==
-                                                                CadTool
-                                                                    .measure ||
-                                                            c.tool ==
-                                                                CadTool
-                                                                    .zoomWindow ||
-                                                            compact &&
-                                                                c.command !=
-                                                                    null
+                                                    value: () =>
+                                                        (_needsPlan(c) ||
+                                                        _sketching?.sketch !=
+                                                            null ||
+                                                        c.tool ==
+                                                            CadTool.measure ||
+                                                        c.tool ==
+                                                            CadTool
+                                                                .zoomWindow ||
+                                                        compact &&
+                                                            c.command != null),
+                                                    builder: (context, away) =>
+                                                        away
                                                         ? const SizedBox.shrink()
                                                         : CornerBar(
                                                             preferenceKey:
@@ -3625,45 +3624,50 @@ class _ViewerPageState extends State<ViewerPage>
                                                 Positioned(
                                                   left: 6,
                                                   bottom: 6,
-                                                  child: ListenableBuilder(
+                                                  child: CadWhenChanged(
                                                     listenable:
                                                         Listenable.merge([
-                                                          c,
+                                                          c.changes,
                                                           _sketching,
                                                         ]),
-                                                    builder: (context, _) =>
-                                                        _needsPlan(c) ||
-                                                            _sketching
-                                                                    ?.sketch !=
-                                                                null ||
-                                                            // Out of the way of measuring the plan.
-                                                            _scene == null &&
-                                                                c.tool ==
-                                                                    CadTool
-                                                                        .measure ||
-                                                            compact &&
-                                                                c.command !=
-                                                                    null
+                                                    value: () => (
+                                                      _needsPlan(c) ||
+                                                          _sketching?.sketch !=
+                                                              null ||
+                                                          // Out of the way of measuring the plan.
+                                                          _scene == null &&
+                                                              c.tool ==
+                                                                  CadTool
+                                                                      .measure ||
+                                                          compact &&
+                                                              c.command != null,
+                                                      c.darkBackground,
+                                                    ),
+                                                    builder: (context, now) =>
+                                                        now.$1
                                                         ? const SizedBox.shrink()
-                                                        : ViewCompass(
-                                                            scene: _scene,
-                                                            darkBackground: c
-                                                                .darkBackground,
-                                                            onLook: (view) =>
-                                                                _changeView(
-                                                                  (s) =>
-                                                                      s.turnTo(
-                                                                        view,
-                                                                      ),
-                                                                ),
-                                                            onReset: _resetView,
-                                                            nameOf: (view) =>
-                                                                viewName(
-                                                                  _l,
-                                                                  view,
-                                                                ),
-                                                            resetName:
-                                                                _l.backToPlan,
+                                                        : RepaintBoundary(
+                                                            child: ViewCompass(
+                                                              scene: _scene,
+                                                              darkBackground:
+                                                                  now.$2,
+                                                              onLook: (view) =>
+                                                                  _changeView(
+                                                                    (s) => s
+                                                                        .turnTo(
+                                                                          view,
+                                                                        ),
+                                                                  ),
+                                                              onReset:
+                                                                  _resetView,
+                                                              nameOf: (view) =>
+                                                                  viewName(
+                                                                    _l,
+                                                                    view,
+                                                                  ),
+                                                              resetName:
+                                                                  _l.backToPlan,
+                                                            ),
                                                           ),
                                                   ),
                                                 ),
@@ -3989,7 +3993,7 @@ class _ViewerPageState extends State<ViewerPage>
       ),
     );
     return ListenableBuilder(
-      listenable: Listenable.merge([c]),
+      listenable: Listenable.merge([c?.changes]),
       builder: (context, child) => PopScope<Object?>(
         // On the web, back leaves the page and [guardUnload] asks.
         canPop: kIsWeb || !_unsaved,
@@ -4359,7 +4363,7 @@ class _Title extends StatelessWidget {
     }
     final theme = Theme.of(context);
     return ListenableBuilder(
-      listenable: c,
+      listenable: c.changes,
       builder: (context, _) {
         final title = Text(
           '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
@@ -4410,7 +4414,7 @@ class _UndoRedo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([controller, sketching]),
+    listenable: Listenable.merge([controller.changes, sketching]),
     builder: (context, _) {
       final s = controller.session;
       return switch (sketching.sketch?.model) {
@@ -4677,7 +4681,7 @@ class _SpaceMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     return ListenableBuilder(
-      listenable: c,
+      listenable: c.changes,
       builder: (context, _) {
         final spaces = c.spaces;
         if (spaces.length < 2 && !c.editable) return const SizedBox.shrink();
@@ -4757,7 +4761,7 @@ class _ToolSelector extends StatelessWidget {
     final c = controller;
     final l = appL10n(context);
     return ListenableBuilder(
-      listenable: c,
+      listenable: c.changes,
       builder: (context, _) => SegmentedButton<CadTool>(
         showSelectedIcon: false,
         style: ButtonStyle(
@@ -4814,7 +4818,7 @@ class _DisplayMenu extends StatelessWidget {
     final c = controller;
     final l = appL10n(context);
     return ListenableBuilder(
-      listenable: c,
+      listenable: c.changes,
       builder: (context, _) => MenuAnchor(
         menuChildren: [
           CheckboxMenuButton(
@@ -4924,7 +4928,7 @@ class _FindBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controller,
+    listenable: controller.changes,
     builder: (context, _) => controller.finding
         ? Align(
             alignment: AlignmentDirectional.topEnd,
@@ -4957,7 +4961,7 @@ class _ToolHint extends StatelessWidget {
     }.contains(defaultTargetPlatform);
     final l = appL10n(context);
     return ListenableBuilder(
-      listenable: c,
+      listenable: c.changes,
       builder: (context, _) {
         final m = c.measurement;
         final cmd = c.command;
@@ -5103,7 +5107,7 @@ class _StatusBar extends StatelessWidget {
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
       child: ListenableBuilder(
-        listenable: c,
+        listenable: c.changes,
         builder: (context, _) {
           final units = c.unitLabel;
           return LayoutBuilder(
@@ -5119,7 +5123,12 @@ class _StatusBar extends StatelessWidget {
                         constraints: BoxConstraints(
                           maxWidth: box.maxWidth * 0.4,
                         ),
-                        child: _SpaceTabs(controller: c),
+                        child: CadWhenChanged(
+                          listenable: c.changes,
+                          value: () =>
+                              (c.contentVersion, c.space, c.editedBlock),
+                          builder: (context, _) => _SpaceTabs(controller: c),
+                        ),
                       ),
                       SizedBox(width: sizes.padding),
                       if (c.activeViewport != null) _ViewportBar(controller: c),
@@ -5151,91 +5160,99 @@ class _StatusBar extends StatelessWidget {
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     reverse: true,
-                    child: Row(
-                      children: [
-                        ValueListenableBuilder(
-                          valueListenable: c.pointer,
-                          builder: (context, p, _) {
-                            if (p == null) return const SizedBox.shrink();
-                            final at = p.point;
-                            // Model coordinates read left to right in every
-                            // language.
-                            return Text(
-                              'X ${c.formatCoordinate(at.dx)}   '
-                              'Y ${c.formatCoordinate(at.dy)}',
-                              style: style,
-                              textDirection: TextDirection.ltr,
-                            );
-                          },
-                        ),
-                        const SizedBox(width: 12),
-                        _Toggle(
-                          label: l.statusGrid,
-                          tooltip: l.statusGridTooltip,
-                          on: c.gridOn,
-                          onTap: c.toggleGrid,
-                        ),
-                        _Toggle(
-                          label: l.statusSnap,
-                          tooltip: l.statusSnapTooltip,
-                          on: c.gridSnapOn,
-                          onTap: c.toggleGridSnap,
-                        ),
-                        _Toggle(
-                          label: l.statusPolar,
-                          tooltip: l.statusMenuTooltip(
-                            l.statusPolarTooltip(
-                              _degrees(context, c.polarStep),
-                            ),
+                    child: CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => (c.aids, c.gridOn, c.contentVersion),
+                      builder: (context, _) => Row(
+                        children: [
+                          ValueListenableBuilder(
+                            valueListenable: c.pointer,
+                            builder: (context, p, _) {
+                              if (p == null) return const SizedBox.shrink();
+                              final at = p.point;
+                              // Model coordinates read left to right in every
+                              // language.
+                              return Text(
+                                'X ${c.formatCoordinate(at.dx)}   '
+                                'Y ${c.formatCoordinate(at.dy)}',
+                                style: style,
+                                textDirection: TextDirection.ltr,
+                              );
+                            },
                           ),
-                          on: c.polarOn,
-                          onTap: c.togglePolar,
-                          onMenu: (at) async {
-                            final pick = await _menuAt<double>(context, at, [
-                              for (final a in _polarSteps)
-                                CheckedPopupMenuItem(
-                                  height: CadDensity.of(context).menuRow,
-                                  value: a,
-                                  checked: (a - c.polarStep).abs() < 1e-9,
-                                  child: Text(_degrees(context, a)),
-                                ),
-                            ]);
-                            if (pick != null) c.setPolarStep(pick);
-                          },
-                        ),
-                        _Toggle(
-                          label: l.statusOsnap,
-                          tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                          on: c.osnapOn,
-                          onTap: c.toggleOsnap,
-                          onMenu: (at) async {
-                            final s = cadL10n(context);
-                            final m = await _menuAt<CadOsnapMode>(context, at, [
-                              for (final m in CadOsnapMode.values)
-                                CheckedPopupMenuItem(
-                                  height: CadDensity.of(context).menuRow,
-                                  value: m,
-                                  checked: c.osnapModes.contains(m),
-                                  child: Text(osnapLabel(m, s)),
-                                ),
-                            ]);
-                            if (m == null) return;
-                            c.setOsnapMode(m, !c.osnapModes.contains(m));
-                          },
-                        ),
-                        _Toggle(
-                          label: l.statusTrack,
-                          tooltip: l.statusTrackTooltip,
-                          on: c.trackOn,
-                          onTap: c.toggleTrack,
-                        ),
-                        _Toggle(
-                          label: l.statusOrtho,
-                          tooltip: l.statusOrthoTooltip,
-                          on: c.orthoOn,
-                          onTap: c.toggleOrtho,
-                        ),
-                      ],
+                          const SizedBox(width: 12),
+                          _Toggle(
+                            label: l.statusGrid,
+                            tooltip: l.statusGridTooltip,
+                            on: c.gridOn,
+                            onTap: c.toggleGrid,
+                          ),
+                          _Toggle(
+                            label: l.statusSnap,
+                            tooltip: l.statusSnapTooltip,
+                            on: c.gridSnapOn,
+                            onTap: c.toggleGridSnap,
+                          ),
+                          _Toggle(
+                            label: l.statusPolar,
+                            tooltip: l.statusMenuTooltip(
+                              l.statusPolarTooltip(
+                                _degrees(context, c.polarStep),
+                              ),
+                            ),
+                            on: c.polarOn,
+                            onTap: c.togglePolar,
+                            onMenu: (at) async {
+                              final pick = await _menuAt<double>(context, at, [
+                                for (final a in _polarSteps)
+                                  CheckedPopupMenuItem(
+                                    height: CadDensity.of(context).menuRow,
+                                    value: a,
+                                    checked: (a - c.polarStep).abs() < 1e-9,
+                                    child: Text(_degrees(context, a)),
+                                  ),
+                              ]);
+                              if (pick != null) c.setPolarStep(pick);
+                            },
+                          ),
+                          _Toggle(
+                            label: l.statusOsnap,
+                            tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+                            on: c.osnapOn,
+                            onTap: c.toggleOsnap,
+                            onMenu: (at) async {
+                              final s = cadL10n(context);
+                              final m = await _menuAt<CadOsnapMode>(
+                                context,
+                                at,
+                                [
+                                  for (final m in CadOsnapMode.values)
+                                    CheckedPopupMenuItem(
+                                      height: CadDensity.of(context).menuRow,
+                                      value: m,
+                                      checked: c.osnapModes.contains(m),
+                                      child: Text(osnapLabel(m, s)),
+                                    ),
+                                ],
+                              );
+                              if (m == null) return;
+                              c.setOsnapMode(m, !c.osnapModes.contains(m));
+                            },
+                          ),
+                          _Toggle(
+                            label: l.statusTrack,
+                            tooltip: l.statusTrackTooltip,
+                            on: c.trackOn,
+                            onTap: c.toggleTrack,
+                          ),
+                          _Toggle(
+                            label: l.statusOrtho,
+                            tooltip: l.statusOrthoTooltip,
+                            on: c.orthoOn,
+                            onTap: c.toggleOrtho,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

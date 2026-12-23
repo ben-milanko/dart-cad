@@ -131,7 +131,7 @@ class _ViewportPanelState extends State<ViewportPanel> {
     final theme = Theme.of(context);
     final sizes = CadDensity.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([c, _filter]),
+      listenable: Listenable.merge([c.changes, _filter]),
       builder: (context, _) {
         final all = c.viewports;
         Widget message(String text) => Padding(

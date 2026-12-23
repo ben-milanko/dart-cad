@@ -305,6 +305,10 @@ class CadAids {
   );
 }
 
+class _Changes extends ChangeNotifier {
+  void tell() => notifyListeners();
+}
+
 /// State of a [CadView]: the drawing, visible space, layer visibility and
 /// the view transform.
 ///
@@ -352,6 +356,21 @@ class CadViewController extends ChangeNotifier {
   static final _followers = Expando<(CadBlock, EdgeFollower?)>();
 
   final CadDrawing drawing;
+
+  /// Tells of the same changes as this controller, but for where the view
+  /// is: it keeps quiet while that pans and zooms, which is for every frame.
+  /// Panels, menus and buttons listen to this.
+  Listenable get changes => _changes;
+  final _changes = _Changes();
+
+  @override
+  void notifyListeners() {
+    _changes.tell();
+    super.notifyListeners();
+  }
+
+  /// [notifyListeners] when only the view moved.
+  void _viewMoved() => super.notifyListeners();
 
   /// The drawing's pictures by file; null while one is being decoded. A
   /// file that can't be decoded isn't listed.
@@ -1706,7 +1725,7 @@ class CadViewController extends ChangeNotifier {
         _fitInside(v, b, 0.92);
       }
     }
-    notifyListeners();
+    _viewMoved();
   }
 
   /// Views [zoomPrevious] goes back through: those before zooming to the
@@ -1748,7 +1767,7 @@ class CadViewController extends ChangeNotifier {
         copyViewport(v, viewCenter: was.viewCenter, viewHeight: was.viewHeight),
       );
     }
-    notifyListeners();
+    _viewMoved();
     return true;
   }
 
@@ -1800,7 +1819,7 @@ class CadViewController extends ChangeNotifier {
       _viewport.width / box.width,
       _viewport.height / box.height,
     );
-    notifyListeners();
+    _viewMoved();
   }
 
   void _fitNow(CadBounds b) {
@@ -1871,7 +1890,7 @@ class CadViewController extends ChangeNotifier {
       return;
     }
     _center -= Offset(dx, dy);
-    notifyListeners();
+    _viewMoved();
   }
 
   /// Shows [center] in the middle, at [scale] pixels per drawing unit.
@@ -1880,7 +1899,7 @@ class CadViewController extends ChangeNotifier {
     _fitPending = false;
     _center = center;
     _scale = scale.clamp(1e-12, 1e12);
-    notifyListeners();
+    _viewMoved();
   }
 
   /// Zooms by [factor] keeping the point under [focus] fixed.
@@ -1895,7 +1914,7 @@ class CadViewController extends ChangeNotifier {
     _scale = (_scale * factor).clamp(1e-12, 1e12);
     final after = _toSheet(focus);
     _center += before - after;
-    notifyListeners();
+    _viewMoved();
   }
 
   // --- finding text ---

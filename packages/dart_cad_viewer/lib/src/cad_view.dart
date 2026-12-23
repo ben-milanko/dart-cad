@@ -19,6 +19,7 @@ import 'cad_l10n.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
 import 'cad_painter.dart';
+import 'cad_picture_pieces.dart';
 import 'cad_scene_view.dart';
 import 'cad_view_controller.dart';
 
@@ -133,6 +134,7 @@ enum _Drag { none, pan, zoomBox, selectBox, grip, point }
 class _Recording {
   ui.Picture? picture;
   Object? _key;
+  final _pieces = CadPicturePieces();
 
   /// The point of the drawing at the picture's origin.
   Offset origin = Offset.zero;
@@ -140,6 +142,7 @@ class _Recording {
   void dispose() {
     picture?.dispose();
     picture = null;
+    _pieces.dispose();
     _key = null;
   }
 }
@@ -306,31 +309,65 @@ class _CadViewState extends State<CadView> {
     final zoom = scale > 0 ? (math.log(scale) / math.ln2).floor() : null;
     final key = (_c, _c.contentVersion, list, zoom, viewScale, _c.background);
     if (into._key == key) return false;
-    into.dispose();
+    into.picture?.dispose();
     final b = list.robustBounds();
-    into
-      .._key = key
-      ..origin = b.isEmpty
+    // An edit can move the middle a little, which is no reason to record
+    // everything again.
+    final near =
+        !b.isEmpty &&
+        into._key != null &&
+        (into.origin.dx - (b.minX + b.maxX) / 2).abs() <= b.width / 2 &&
+        (into.origin.dy - (b.minY + b.maxY) / 2).abs() <= b.height / 2;
+    if (!near) {
+      into.origin = b.isEmpty
           ? Offset.zero
           : Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
-    into.picture = CadPictureRecorder(
-      displayList: list,
-      origin: into.origin,
-      isLayerVisible: all ? (_) => true : _c.isLayerVisible,
-      foreground: _c.darkBackground
-          ? const Color(0xFFFFFFFF)
-          : const Color(0xFF000000),
-      background: _background,
-      showLineweights: _c.showLineweights,
-      // Lineweights are millimetres of paper.
-      unitsPerMm: switch (_c.sheetList.unitsPerMm) {
-        final perMm? when viewScale != 1 => perMm / viewScale,
-        _ => null,
-      },
-      pixelsPerUnit: zoom == null ? null : math.pow(2, zoom) * viewScale,
-      images: _c.images,
-      devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-    ).record();
+    }
+    into._key = key;
+    final foreground = _c.darkBackground
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF000000);
+    // Lineweights are millimetres of paper.
+    final unitsPerMm =
+        switch (_c.sheetList.unitsPerMm) {
+          final perMm? when viewScale != 1 => perMm / viewScale,
+          _ => null,
+        } ??
+        list.unitsPerMm;
+    final pixelsPerUnit = zoom == null ? null : math.pow(2, zoom) * viewScale;
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    into.picture = into._pieces.record(
+      list.primitives,
+      look: (
+        _c,
+        into.origin,
+        foreground,
+        _background,
+        _c.showLineweights,
+        unitsPerMm,
+        pixelsPerUnit,
+        ratio,
+        Object.hashAll(_c.images.values),
+        all
+            ? null
+            : Object.hashAll([
+                for (final l in {...list.layers, ..._c.drawing.layers.keys})
+                  if (!_c.isLayerVisible(l)) l,
+              ]),
+      ),
+      draw: (some) => CadPictureRecorder(
+        displayList: CadDisplayList(some, layers: const []),
+        origin: into.origin,
+        isLayerVisible: all ? (_) => true : _c.isLayerVisible,
+        foreground: foreground,
+        background: _background,
+        showLineweights: _c.showLineweights,
+        unitsPerMm: unitsPerMm,
+        pixelsPerUnit: pixelsPerUnit,
+        images: _c.images,
+        devicePixelRatio: ratio,
+      ).record(),
+    );
     return true;
   }
 

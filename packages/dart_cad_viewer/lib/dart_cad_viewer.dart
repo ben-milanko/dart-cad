@@ -22,5 +22,6 @@ export 'src/cad_scene_view.dart';
 export 'src/cad_step.dart';
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
+export 'src/cad_when_changed.dart';
 export 'src/outlines.dart';
 export 'src/view_compass.dart';
