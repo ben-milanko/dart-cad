@@ -259,6 +259,7 @@ abstract final class SheetStepLook {
     HoleShape() => Icons.circle_outlined,
     FoldShape() => Icons.keyboard_return,
     FormShape(form: SheetLouvre()) => Icons.blinds_outlined,
+    FormShape(form: SheetBead()) => Icons.water_outlined,
     FormShape() => Icons.album_outlined,
     CutShape() => Icons.content_cut,
     UnfoldShape() => Icons.unfold_more,
@@ -292,6 +293,8 @@ abstract final class SheetStepLook {
       FormShape(form: SheetStamp(:final outline)) => size(HoleSize.of(outline)),
       FormShape(form: SheetLouvre(:final length, :final width)) =>
         '${number.format(length)} × ${number.format(width)}',
+      FormShape(form: final SheetBead bead) =>
+        '${number.format(bead.length)} × ${number.format(bead.width)}',
       CutShape(:final cut) => solidKindName(context, cut.solid.kind),
       UnfoldShape() || OtherShape() => null,
     };
@@ -314,6 +317,7 @@ String sheetStepName(
     HoleShape() => l.sheetHole(n),
     FoldShape() => l.sheetBend(n),
     FormShape(form: SheetLouvre()) => l.sheetLouvre(n),
+    FormShape(form: SheetBead()) => l.sheetBead(n),
     FormShape() => l.sheetStamp(n),
     CutShape() => l.sheetCut(n),
     UnfoldShape() => l.sheetFlat,

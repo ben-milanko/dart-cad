@@ -12,6 +12,7 @@ export 'src/fonts.dart';
 export 'src/hatch.dart';
 export 'src/grid_axis.dart';
 export 'src/scene.dart';
+export 'src/scene_circle.dart';
 export 'src/scene_render.dart';
 export 'src/shx.dart';
 export 'src/snap.dart';

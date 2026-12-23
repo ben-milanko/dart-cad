@@ -699,6 +699,23 @@ class SheetMetalModel extends ChangeNotifier {
     _addTo((p, path) => p.addForm(louvre, parent: path));
   }
 
+  /// Presses a bead into the middle of the selected piece, along it, and
+  /// selects it.
+  void addBead() {
+    final piece = HoleSize.of(part.outlineAt(selected));
+    final width = _room(3);
+    final bead = SheetBead.straight(
+      x: piece.x,
+      y: piece.y,
+      length: math.max(2 * width, 0.6 * math.max(piece.width, piece.height)),
+      width: width,
+      rotation: piece.width >= piece.height ? 0 : math.pi / 2,
+      depth: _wall.height,
+      angle: _wall.angle,
+    );
+    _addTo((p, path) => p.addForm(bead, parent: path));
+  }
+
   /// Makes the selected hole, of any shape, the outline of a stamp.
   void stampHole() {
     if (step.shape case HoleShape(:final outline)) {
@@ -706,7 +723,7 @@ class SheetMetalModel extends ChangeNotifier {
     }
   }
 
-  /// Applies [f] to the selected stamp or louvre.
+  /// Applies [f] to the selected stamp, louvre or bead.
   void updateForm(SheetForm Function(SheetForm) f) {
     if (step.shape case FormShape(:final form)) {
       reshape((_) => FormShape(f(form)));

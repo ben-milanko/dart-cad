@@ -5,7 +5,10 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
+import 'package:dartcad/l10n/app_localizations_en.dart';
 import 'package:dartcad/src/history_tree.dart';
+import 'package:dartcad/src/part_sizes.dart';
+import 'package:dartcad/src/sheet_metal_model.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -392,19 +395,32 @@ void main() {
     expect(find.byType(SheetMetalPage), findsOneWidget);
     await t.tap(find.text('Finish'));
     await settle(t);
-    await t.tap(
-      find
-          .descendant(
-            of: find.ancestor(
-              of: find.text('Parts and history'),
-              matching: find.byType(Row),
-            ),
-            matching: find.byTooltip('Close'),
-          )
-          .first,
-    );
+    c.runCommand('3DHISTORY');
     await settle(t);
     expect(find.byType(HistoryTree), findsNothing);
+    c.runCommand('3DHISTORY');
+    await settle(t);
+    expect(find.byType(HistoryTree), findsOneWidget);
+    // It goes with the last part.
+    c.session.undo();
+    await settle(t);
+    expect(find.byType(HistoryTree), findsNothing);
+  });
+
+  testWidgets('a bead has its sizes', (t) async {
+    final m = SheetMetalModel.of(_bracket())..addBead();
+    final bead = (m.step.shape as FormShape).form as SheetBead;
+    final sizes = sheetSizes(AppLocalizationsEn(), m, [m.step]);
+    expect(
+      [for (final s in sizes) s.label],
+      ['X', 'Y', 'Rotation', 'Length', 'Width', 'Depth', 'Bend radius'],
+    );
+    sizes[3].set(m, bead.length - 2);
+    sizes[5].set(m, 1.5);
+    final after = (m.step.shape as FormShape).form as SheetBead;
+    expect(after.length, closeTo(bead.length - 2, 1e-9));
+    expect(after.depth, 1.5);
+    expect(after.width, bead.width);
   });
 
   testWidgets("another program's solid lists its steps to read", (t) async {

@@ -1147,7 +1147,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป';
+      'รอยปั๊ม บานเกล็ด หรือร่องเสริมแรงอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป';
 
   @override
   String get paperPortrait => 'แนวตั้ง';
@@ -2160,6 +2160,35 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ribbonReset => 'คืนค่ามาตรฐาน';
+
+  @override
+  String get theme => 'ธีม';
+
+  @override
+  String get themeLight => 'สว่าง';
+
+  @override
+  String get themeDark => 'มืด';
+
+  @override
+  String get sheetAddBead => 'ร่องเสริมแรง';
+
+  @override
+  String sheetBead(int number) {
+    return 'ร่องเสริมแรง $number';
+  }
+
+  @override
+  String get sheetSection => 'หน้าตัด';
+
+  @override
+  String get sheetSectionRound => 'โค้งมน';
+
+  @override
+  String get sheetSectionFlat => 'ก้นแบน';
+
+  @override
+  String get sheetSectionV => 'รูปตัว V';
 
   @override
   String get history3d => 'ชิ้นงานและประวัติ';

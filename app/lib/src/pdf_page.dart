@@ -10,6 +10,7 @@ import 'package:pdf_document/pdf_document.dart';
 
 import '../l10n/app_l10n.dart';
 import 'filter_dropdown.dart';
+import 'preferences.dart';
 import 'scale_field.dart';
 
 /// Whether [bytes] are a PDF. Some have a few bytes before the header.
@@ -117,7 +118,11 @@ class _ImportDialogState extends State<_ImportDialog> {
   late final _scale = TextEditingController(text: _short(_own ?? 1));
   bool _all = false;
   late bool _intoOpen = widget.openDrawing != null && widget.intoOpen;
-  bool _text = true, _fills = true, _images = true;
+  // Chosen last time.
+  late final _preferences = Preferences.of(context);
+  late bool _text = _preferences.get('pdfImportText') ?? true;
+  late bool _fills = _preferences.get('pdfImportFills') ?? true;
+  late bool _images = _preferences.get('pdfImportPictures') ?? true;
 
   /// To four digits, which hides how PDFs round.
   static String _short(double v) {
@@ -137,6 +142,10 @@ class _ImportDialogState extends State<_ImportDialog> {
   void _done() {
     final scale = _value;
     if (scale == null) return;
+    _preferences
+      ..set('pdfImportText', _text)
+      ..set('pdfImportFills', _fills)
+      ..set('pdfImportPictures', _images);
     Navigator.pop(
       context,
       PdfImportChoices(

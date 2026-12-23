@@ -1145,7 +1145,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetDeleteForm => '削除';
 
   @override
-  String get sheetProblemFormNoRoom => 'エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。';
+  String get sheetProblemFormNoRoom =>
+      'エンボス、ルーバー、またはビードが、縁、曲げ、穴、または別の成形に近すぎます。';
 
   @override
   String get paperPortrait => '縦';
@@ -2143,6 +2144,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ribbonReset => '標準に戻す';
+
+  @override
+  String get theme => 'テーマ';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
+
+  @override
+  String get sheetAddBead => 'ビード';
+
+  @override
+  String sheetBead(int number) {
+    return 'ビード $number';
+  }
+
+  @override
+  String get sheetSection => '断面形状';
+
+  @override
+  String get sheetSectionRound => '丸形';
+
+  @override
+  String get sheetSectionFlat => '平底';
+
+  @override
+  String get sheetSectionV => 'V 字形';
 
   @override
   String get history3d => '部品と履歴';

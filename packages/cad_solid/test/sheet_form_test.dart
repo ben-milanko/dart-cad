@@ -356,6 +356,181 @@ void main() {
     });
   });
 
+  group('bead', () {
+    SheetBead straight(
+      double length, {
+      double depth = 3,
+      double width = 14,
+      BeadSection section = BeadSection.round,
+      double angle = pi / 3,
+      bool down = false,
+    }) => SheetBead.straight(
+      x: 50,
+      y: 30,
+      length: length,
+      width: width,
+      rotation: 0.2,
+      section: section,
+      depth: depth,
+      angle: angle,
+      radius: 0.5,
+      down: down,
+    );
+
+    test('keeps the thickness all along', () {
+      for (final section in BeadSection.values) {
+        for (final down in [false, true]) {
+          final parts = [
+            for (final length in [40.0, 60.0])
+              plate().addForm(straight(length, section: section, down: down)),
+          ];
+          final [a, b] = [for (final p in parts) p.mesh(tolerance: 1e-4)];
+          expect(a.isClosed && b.isClosed, isTrue);
+          final (lo, hi) = b.bounds;
+          expect(hi.z, closeTo(down ? 2 : 5, 1e-6));
+          expect(lo.z, closeTo(down ? -3 : 0, 1e-6));
+          // 20 more of the cross-section, less the flat sheet it was: as
+          // much longer as the middle of the sheet is.
+          final s = (parts.first.forms.single as SheetBead).across(
+            thickness: 2,
+            radius: 0.5,
+          );
+          final flat = section == BeadSection.flat ? 14 - 2 * s.run : 0;
+          final long = 2 * (s.angle * (0.5 + s.crown + 2) + s.wall) + flat;
+          expect(b.volume - a.volume, closeTo(20 * 2 * (long - 14), 0.02));
+          final pattern = parts.first.flatPattern();
+          expect(pattern.problems, isEmpty);
+          expect(pattern.area, closeTo(6000, 1e-9));
+          expect(pattern.forms.single.outline, hasLength(4));
+          expect(
+            roundTrip(parts.first).mesh().volume,
+            closeTo(parts.first.mesh().volume, 1e-9),
+          );
+        }
+      }
+    });
+
+    test('knows how long it is, and stays that long', () {
+      const bent = SheetBead(
+        path: [
+          CadPolylineVertex(20, 20),
+          CadPolylineVertex(60, 20, bulge: 1),
+          CadPolylineVertex(60, 40, bulge: 9),
+        ],
+        width: 6,
+        depth: 2,
+      );
+      expect(bent.length, closeTo(46 + 10 * pi, 1e-9));
+      expect(bent.place(x: 5, width: 8).path, same(bent.path));
+      expect(bent.place(x: 5, width: 8).width, 8);
+      final s = straight(40).place(width: 10, y: 20);
+      expect(s.length, closeTo(40, 1e-9));
+      expect(s.width, 10);
+      expect(s.straight!.y, closeTo(20, 1e-9));
+      expect(s.place(length: 50).length, closeTo(50, 1e-9));
+      final other = plate().addForm(straight(40)).mirrored;
+      expect(other.forms.single.down, isTrue);
+    });
+
+    test('knows when it is straight', () {
+      final s = straight(40).straight!;
+      expect((s.x, s.y), (50, 30));
+      expect(s.length, closeTo(40, 1e-9));
+      expect(s.rotation, closeTo(0.2, 1e-9));
+      expect(
+        straight(40)
+            .copyWith(
+              path: const [
+                CadPolylineVertex(0, 0, bulge: 0.2),
+                CadPolylineVertex(9, 0),
+              ],
+            )
+            .straight,
+        isNull,
+      );
+    });
+
+    test('goes round corners and arcs', () {
+      const path = [
+        CadPolylineVertex(15, 15),
+        CadPolylineVertex(60, 15),
+        CadPolylineVertex(60, 40, bulge: 1),
+        CadPolylineVertex(30, 40),
+      ];
+      for (final section in BeadSection.values) {
+        for (final corner in [0.0, 10.0]) {
+          final p = plate().addForm(
+            SheetBead(
+              path: path,
+              width: 10,
+              section: section,
+              depth: 2.5,
+              angle: 1,
+              radius: 0.5,
+              cornerRadius: corner,
+            ),
+          );
+          expect(p.mesh().isClosed, isTrue);
+          expect(p.mesh().bounds.$2.z, closeTo(4.5, 1e-6));
+          expect(p.flatPattern().problems, isEmpty);
+          expect(
+            p.forms.single.footprint.where((v) => v.bulge != 0),
+            hasLength(corner == 0 ? 4 : 6),
+          );
+        }
+      }
+    });
+
+    test('goes along with its piece', () {
+      final p = plate()
+          .addFlange(const SheetFlange(edge: 0, length: 40))
+          .addForm(
+            SheetBead.straight(x: 50, y: 20, length: 40, width: 12, depth: 3),
+            parent: [0],
+          );
+      expect(p.mesh().isClosed, isTrue);
+      expect(p.flatPattern().problems, isEmpty);
+      final moved = p.flanges.single.forms.single.moved(
+        (v) => CadPolylineVertex(v.x + 1, v.y, bulge: v.bulge),
+        0,
+      );
+      expect((moved as SheetBead).straight!.x, closeTo(51, 1e-9));
+    });
+
+    test('says why it can\'t be made', () {
+      void no(SheetBead s, String words) =>
+          expect(() => plate().addForm(s).mesh(), refuses(words));
+      no(straight(40, width: 0), 'needs a width');
+      no(straight(14), 'longer than it is wide');
+      no(straight(40, depth: 0), 'needs a depth');
+      no(straight(40, depth: 8), 'too narrow or too deep');
+      no(straight(40, depth: 2, width: 4), 'too narrow or too deep');
+      const flat = BeadSection.flat, v = BeadSection.v;
+      no(straight(40, section: flat, depth: 10), 'too narrow or too deep');
+      no(straight(40, section: flat, angle: 2), '90 degrees at most');
+      no(straight(40, section: v, depth: 20, width: 5), 'too narrow');
+      no(straight(40, section: v, depth: 3, width: 1), 'too narrow');
+      SheetBead path(Loop path, {double corner = 0}) =>
+          straight(40).copyWith(path: path, cornerRadius: corner);
+      const p = CadPolylineVertex.new;
+      no(
+        path([p(20, 20), p(50, 20), p(50, 50)], corner: 5),
+        'more than half its width',
+      );
+      no(path([p(20, 20), p(50, 20), p(50, 50)], corner: 40), 'too large');
+      no(
+        path([p(20, 20), p(50, 20, bulge: 0.5), p(50, 50)]).copyWith(width: 8),
+        'run on smoothly',
+      );
+      no(path([p(20, 20), p(60, 20), p(20, 20.1)]), 'too sharp');
+      no(path([p(20, 20), p(50, 20), p(50, 25)]), 'no room to turn');
+      no(
+        path([p(15, 15), p(80, 15), p(80, 45), p(40, 45), p(40, 10)]),
+        'runs into itself',
+      );
+    });
+  });
+
   group('louvre', () {
     const louvre = SheetLouvre(
       x: 50,

@@ -55,13 +55,15 @@ void main() {
     for (final tip in [
       'Undo (⌘Z)',
       'Redo (⇧⌘Z)',
-      'Find (⌘F)',
       'Paste (⌘V)',
       'Drawing info (⌘I)',
-      'Properties and layers (⌘L)',
     ]) {
       expect(find.byTooltip(tip), findsOne, reason: tip);
     }
+    await ribbonTab(t, 'Annotate');
+    expect(find.byTooltip('Find (⌘F)'), findsOne);
+    await ribbonTab(t, 'View');
+    expect(find.byTooltip('Properties and layers (⌘L)'), findsOne);
   }, variant: _mac);
 
   testWidgets('tips show Ctrl elsewhere', (t) async {

@@ -310,8 +310,10 @@ void main() {
     final c = await newDrawing(t);
     c.runCommand('ASSEMBLY');
     await settle(t);
-    AssemblyModel? open() =>
-        t.widget<AssemblyBeside>(find.byType(AssemblyBeside)).model;
+    AssemblyModel? open() => t
+        .widgetList<AssemblyPanel>(find.byType(AssemblyPanel))
+        .firstOrNull
+        ?.model;
     final first = open();
     expect(first, isNotNull);
     await keys(t, LogicalKeyboardKey.keyN);

@@ -258,9 +258,10 @@ Fits are saved in DXF, not in DGN. PURGE keeps them.
 
 A drawing with 3D parts has a tree of them on the left: every part, the steps it
 was made in, and under those their sketches and sizes. A block with parts in
-it, such as an assembly, has them under it. `3DHISTORY` hides the tree and
-shows it again, and so does its button on the ribbon's 3D, Sheet metal and
-View tabs.
+it, such as an assembly, has them under it. The tree is a panel like
+the others: drag its title to put it elsewhere. `3DHISTORY` hides it and shows
+it again, and so does its button on the ribbon's 3D and Sheet metal tabs, and in
+the menu for panels on View.
 
 - The field at the top finds parts, steps and sizes by name.
 - Choosing a row selects the part and outlines what the step made. Clicking a

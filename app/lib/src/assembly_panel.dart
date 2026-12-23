@@ -11,10 +11,12 @@ import 'part_widgets.dart';
 
 /// Beside the 3D view: everything for putting parts together.
 class AssemblyPanel extends StatefulWidget {
-  const AssemblyPanel({super.key, required this.model, required this.onClose});
+  const AssemblyPanel({super.key, required this.model, this.onClose});
 
   final AssemblyModel model;
-  final VoidCallback onClose;
+
+  /// With this it has a title and a button to close it.
+  final VoidCallback? onClose;
 
   @override
   State<AssemblyPanel> createState() => _AssemblyPanelState();
@@ -96,16 +98,17 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
           return ListView(
             padding: const EdgeInsets.only(bottom: 16),
             children: [
-              Row(
-                children: [
-                  Expanded(child: PanelHeader(l.assembly)),
-                  IconButton(
-                    tooltip: l.close,
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: widget.onClose,
-                  ),
-                ],
-              ),
+              if (widget.onClose != null)
+                Row(
+                  children: [
+                    Expanded(child: PanelHeader(l.assembly)),
+                    IconButton(
+                      tooltip: l.close,
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: widget.onClose,
+                    ),
+                  ],
+                ),
               if (_m.parts.isEmpty)
                 _text(l.assemblyNoParts)
               else ...[
