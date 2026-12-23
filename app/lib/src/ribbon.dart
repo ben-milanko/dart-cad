@@ -48,7 +48,7 @@ class Ribbon extends StatefulWidget {
 }
 
 class _RibbonState extends State<Ribbon> {
-  static const _key = 'ribbonCollapsed';
+  static const _key = 'ribbonCollapsed', _tabKey = 'ribbonTab';
 
   /// The id of the tab in front.
   String _tab = ribbonTabs.first.id;
@@ -73,10 +73,26 @@ class _RibbonState extends State<Ribbon> {
 
   Future<void> _load() async {
     try {
-      final v = await SharedPreferencesAsync().getBool(_key);
-      if (mounted && v != null) setState(() => _collapsed = v);
+      final prefs = SharedPreferencesAsync();
+      final v = await prefs.getBool(_key);
+      final tab = await prefs.getString(_tabKey);
+      if (!mounted) return;
+      setState(() {
+        _collapsed = v ?? _collapsed;
+        _tab = tab ?? _tab;
+      });
     } catch (_) {
       // Open, then.
+    }
+  }
+
+  /// Brings the tab with this [id] to the front, also the next time.
+  Future<void> _show(String id) async {
+    setState(() => _tab = id);
+    try {
+      await SharedPreferencesAsync().setString(_tabKey, id);
+    } catch (_) {
+      // Only for this time, then.
     }
   }
 
@@ -105,7 +121,7 @@ class _RibbonState extends State<Ribbon> {
       return;
     }
     final again = t == shown && _peek.isOpen;
-    setState(() => _tab = t.id);
+    _show(t.id);
     if (_collapsed) again ? _peek.close() : _peek.open();
   }
 
@@ -127,7 +143,7 @@ class _RibbonState extends State<Ribbon> {
       _choices,
       tab: tab.id,
       onShow: (id) {
-        if (mounted) setState(() => _tab = id);
+        if (mounted) _show(id);
       },
     );
   }

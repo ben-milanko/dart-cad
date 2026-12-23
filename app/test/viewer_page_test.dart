@@ -502,14 +502,14 @@ void main() {
     c.addEntities([line(0, 0, 10, 0)]);
     await settle(t);
 
-    await t.tap(find.byTooltip('Close drawing'));
+    await t.tap(find.byTooltip('Close tab'));
     await settle(t);
     expect(find.text('Discard changes?'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await settle(t);
     expect(find.byType(CadView), findsOneWidget);
 
-    await t.tap(find.byTooltip('Close drawing'));
+    await t.tap(find.byTooltip('Close tab'));
     await settle(t);
     await t.tap(find.text('Discard'));
     await settle(t);
@@ -519,7 +519,7 @@ void main() {
     // Closing a clean drawing doesn't ask.
     await t.tap(find.text('New drawing'));
     await settle(t);
-    await t.tap(find.byTooltip('Close drawing'));
+    await t.tap(find.byTooltip('Close tab'));
     await settle(t);
     expect(find.byType(CadView), findsNothing);
   });
@@ -603,44 +603,41 @@ void main() {
     expect(exits, 2);
   });
 
-  testWidgets('dropping a file asks before discarding changes', (t) async {
+  testWidgets('dropped files open beside the drawing', (t) async {
     final c = await newDrawing(t);
     c.addEntities([line(0, 0, 10, 0)]);
     await settle(t);
-    final other = CadDrawing(
-      layers: {'0': const CadLayer('0')},
-      modelSpace: [line(0, 0, 1, 1), line(1, 1, 2, 2)],
-    );
-    Future<void> drop() async {
-      t.widget<DropTarget>(find.byType(DropTarget)).onDragDone!(
-        DropDoneDetails(
-          files: [
-            DropItemFile.fromData(
-              encodeDxf(other),
-              name: 'other.dxf',
-              path: 'other.dxf',
-            ),
-          ],
-          localPosition: Offset.zero,
-          globalPosition: Offset.zero,
+    DropItemFile file(String name, int lines) => DropItemFile.fromData(
+      encodeDxf(
+        CadDrawing(
+          layers: {'0': const CadLayer('0')},
+          modelSpace: [for (var i = 0; i < lines; i++) line(0, 0, 1, i + 1)],
         ),
-      );
-      await settle(t);
-      expect(find.text('Discard changes?'), findsOneWidget);
-    }
-
-    await drop();
-    await t.tap(find.text('Cancel'));
+      ),
+      name: name,
+      path: name,
+    );
+    t.widget<DropTarget>(find.byType(DropTarget)).onDragDone!(
+      DropDoneDetails(
+        files: [file('two.dxf', 2), file('three.dxf', 3)],
+        localPosition: Offset.zero,
+        globalPosition: Offset.zero,
+      ),
+    );
+    await waitFor(t, find.byType(CadView));
+    expect(find.text('Discard changes?'), findsNothing);
+    // The last is shown.
+    expect(controllerOf(t).entities, hasLength(3));
+    await t.tap(tab('two.dxf'));
+    await waitFor(t, find.byType(CadView));
+    expect(controllerOf(t).entities, hasLength(2));
+    await t.tap(tab('Untitled'));
     await settle(t);
     expect(controllerOf(t), same(c));
-
-    await drop();
-    await t.tap(find.text('Discard'));
-    await waitUntil(t, () => controllerOf(t) != c);
-    expect(controllerOf(t).entities, hasLength(2));
+    expect(c.entities, hasLength(1));
   });
 
-  testWidgets('file menu: new over a dirty drawing, save errors', (t) async {
+  testWidgets('file menu: new beside a dirty drawing, save errors', (t) async {
     final c = await newDrawing(t);
     c.addEntities([line(0, 0, 10, 0)]);
     await settle(t);
@@ -650,17 +647,14 @@ void main() {
     expect(find.text('Save as DXF…'), findsOneWidget);
     await t.tap(find.text('New drawing').last);
     await settle(t);
-    expect(find.text('Discard changes?'), findsOneWidget);
-    await t.tap(find.text('Discard'));
-    await settle(t);
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(controllerOf(t), isNot(c));
     expect(controllerOf(t).entities, isEmpty);
 
-    // Ctrl+N on a clean drawing replaces it without asking.
     await t.sendKeyDownEvent(LogicalKeyboardKey.control);
     await t.sendKeyEvent(LogicalKeyboardKey.keyN);
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
     await settle(t);
-    expect(find.text('Discard changes?'), findsNothing);
 
     // Save (no path, phone platform in tests: the share sheet, which has
     // no plugin here) reports the failure.
@@ -668,7 +662,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Save'));
     await settle(t);
-    await waitFor(t, find.textContaining('Could not save Untitled.dxf'));
+    await waitFor(t, find.textContaining('Could not save Untitled 3.dxf'));
     await t.tap(find.byTooltip('Dismiss'));
     await settle(t);
     expect(find.textContaining('Could not save'), findsNothing);

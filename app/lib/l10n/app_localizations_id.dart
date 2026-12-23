@@ -59,10 +59,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Gambar ini memiliki perubahan yang belum disimpan.';
-
-  @override
   String get discard => 'Buang';
 
   @override
@@ -213,9 +209,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get layersTab => 'Lapisan';
-
-  @override
-  String get closeDrawing => 'Tutup gambar';
 
   @override
   String get zoomOut => 'Perkecil (−)';
@@ -1778,6 +1771,79 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Gambar satu atau beberapa garis luar tertutup.';
+
+  @override
+  String get closeTab => 'Tutup tab';
+
+  @override
+  String get closeOtherTabs => 'Tutup lainnya';
+
+  @override
+  String get closeTabsToRight => 'Tutup tab di sebelah kanan';
+
+  @override
+  String get closeAllTabs => 'Tutup semua';
+
+  @override
+  String get sortTabsByName => 'Urutkan tab menurut nama';
+
+  @override
+  String get viewAllTabs => 'Lihat semua tab';
+
+  @override
+  String get openTabs => 'Buka tab';
+
+  @override
+  String get tabs => 'Tab';
+
+  @override
+  String get selectTabs => 'Pilih tab';
+
+  @override
+  String get searchTabs => 'Cari tab';
+
+  @override
+  String get clearTabSearch => 'Hapus pencarian';
+
+  @override
+  String get noMatchingTabs => 'Tidak ada tab yang cocok';
+
+  @override
+  String get closeSelectedTabs => 'Tutup yang dipilih';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString terbuka';
+  }
+
+  @override
+  String get saveCopies => 'Simpan salinan';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dokumen memiliki perubahan yang belum disimpan.',
+      one: 'Sebuah dokumen memiliki perubahan yang belum disimpan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Tampilkan di folder';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Tidak dapat menampilkan file di foldernya.';
 
   @override
   String get ribbonHome => 'Beranda';

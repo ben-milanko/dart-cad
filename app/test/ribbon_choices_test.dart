@@ -214,7 +214,7 @@ void main() {
 
     await t.pumpWidget(const SizedBox());
     await newDrawing(t);
-    await ribbonTab(t, 'New tab');
+    // The tab in front last.
     expect(_inRibbon(find.text('Add\nflange')), findsOne);
 
     // Cancelled, it is as it was; reset, as at first.
