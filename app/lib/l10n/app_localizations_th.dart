@@ -2578,4 +2578,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get linkSelf => 'แบบวาดไม่สามารถแสดงตัวเองได้';
+
+  @override
+  String get devTools => 'เครื่องมือสำหรับนักพัฒนา';
 }

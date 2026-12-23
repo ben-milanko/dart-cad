@@ -733,5 +733,6 @@
   "linksReloaded": "Opnieuw geladen: {names}",
   "linksNotFound": "Bestanden van referenties niet geladen: {names}",
   "linksShow": "Tonen",
-  "linkSelf": "Een tekening kan zichzelf niet tonen."
+  "linkSelf": "Een tekening kan zichzelf niet tonen.",
+  "devTools": "Hulpprogramma’s voor ontwikkelaars"
 }

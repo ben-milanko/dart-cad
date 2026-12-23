@@ -2630,4 +2630,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get linkSelf => 'Eine Zeichnung kann sich nicht selbst zeigen.';
+
+  @override
+  String get devTools => 'Entwicklertools';
 }

@@ -733,5 +733,6 @@
   "linksReloaded": "已重新加载：{names}",
   "linksNotFound": "未加载的参照文件：{names}",
   "linksShow": "显示",
-  "linkSelf": "图形不能参照自身。"
+  "linkSelf": "图形不能参照自身。",
+  "devTools": "开发者工具"
 }

@@ -2556,4 +2556,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get linkSelf => '図面自身は参照できません。';
+
+  @override
+  String get devTools => '開発者ツール';
 }

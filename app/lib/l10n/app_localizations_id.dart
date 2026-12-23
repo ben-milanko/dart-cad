@@ -2606,4 +2606,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get linkSelf => 'Gambar tidak dapat menampilkan dirinya sendiri.';
+
+  @override
+  String get devTools => 'Alat pengembang';
 }

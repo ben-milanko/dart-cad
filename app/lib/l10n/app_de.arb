@@ -733,5 +733,6 @@
   "linksReloaded": "Neu geladen: {names}",
   "linksNotFound": "Referenzierte Dateien nicht geladen: {names}",
   "linksShow": "Anzeigen",
-  "linkSelf": "Eine Zeichnung kann sich nicht selbst zeigen."
+  "linkSelf": "Eine Zeichnung kann sich nicht selbst zeigen.",
+  "devTools": "Entwicklertools"
 }

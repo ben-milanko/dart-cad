@@ -2647,4 +2647,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get linkSelf => 'Rysunek nie może pokazywać sam siebie.';
+
+  @override
+  String get devTools => 'Narzędzia deweloperskie';
 }

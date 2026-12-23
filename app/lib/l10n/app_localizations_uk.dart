@@ -2652,4 +2652,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get linkSelf => 'Креслення не може посилатися саме на себе.';
+
+  @override
+  String get devTools => 'Інструменти розробника';
 }

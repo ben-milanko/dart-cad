@@ -2650,4 +2650,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get linkSelf => 'Чертёж не может ссылаться сам на себя.';
+
+  @override
+  String get devTools => 'Инструменты разработчика';
 }

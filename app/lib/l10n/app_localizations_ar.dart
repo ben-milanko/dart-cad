@@ -2653,4 +2653,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkSelf => 'لا يمكن للرسم أن يعرض نفسه.';
+
+  @override
+  String get devTools => 'أدوات المطوّر';
 }

@@ -2630,4 +2630,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get linkSelf => 'Un dibujo no puede mostrarse a sí mismo.';
+
+  @override
+  String get devTools => 'Herramientas para desarrolladores';
 }

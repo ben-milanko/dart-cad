@@ -733,5 +733,6 @@
   "linksReloaded": "다시 로드됨: {names}",
   "linksNotFound": "로드되지 않은 참조 파일: {names}",
   "linksShow": "표시",
-  "linkSelf": "도면은 자기 자신을 참조할 수 없습니다."
+  "linkSelf": "도면은 자기 자신을 참조할 수 없습니다.",
+  "devTools": "개발자 도구"
 }

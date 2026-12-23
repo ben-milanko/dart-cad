@@ -2633,4 +2633,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkSelf => 'Un dessin ne peut pas s’afficher lui-même.';
+
+  @override
+  String get devTools => 'Outils de développement';
 }

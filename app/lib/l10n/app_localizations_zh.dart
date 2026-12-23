@@ -2547,6 +2547,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get linkSelf => '图形不能参照自身。';
+
+  @override
+  String get devTools => '开发者工具';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5088,4 +5091,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get linkSelf => '圖面不能參考自身。';
+
+  @override
+  String get devTools => '開發人員工具';
 }

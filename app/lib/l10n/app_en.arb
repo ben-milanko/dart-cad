@@ -3379,5 +3379,9 @@
   "linkSelf": "A drawing can’t show itself.",
   "@linkSelf": {
     "description": "Notice when the drawing itself is picked as an external reference."
+  },
+  "devTools": "Developer tools",
+  "@devTools": {
+    "description": "Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English."
   }
 }

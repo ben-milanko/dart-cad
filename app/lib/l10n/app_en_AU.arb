@@ -733,5 +733,6 @@
   "linksReloaded": "Loaded again: {names}",
   "linksNotFound": "Referenced files not loaded: {names}",
   "linksShow": "Show",
-  "linkSelf": "A drawing can’t show itself."
+  "linkSelf": "A drawing can’t show itself.",
+  "devTools": "Developer tools"
 }

@@ -2618,4 +2618,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get linkSelf => 'Een tekening kan zichzelf niet tonen.';
+
+  @override
+  String get devTools => 'Hulpprogramma’s voor ontwikkelaars';
 }

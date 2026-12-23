@@ -2558,4 +2558,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get linkSelf => '도면은 자기 자신을 참조할 수 없습니다.';
+
+  @override
+  String get devTools => '개발자 도구';
 }

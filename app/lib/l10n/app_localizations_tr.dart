@@ -2615,4 +2615,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get linkSelf => 'Bir çizim kendisini gösteremez.';
+
+  @override
+  String get devTools => 'Geliştirici araçları';
 }
