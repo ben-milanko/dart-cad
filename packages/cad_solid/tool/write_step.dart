@@ -5,6 +5,5 @@ import 'dart:io';
 
 import 'package:cad_solid/cad_solid.dart';
 
-void main(List<String> args) => File(
-  args[0],
-).writeAsStringSync(encodeStep([(name: 'cone', solid: coneSolid(40, 60))]));
+void main(List<String> args) => File(args[0])
+    .writeAsStringSync(encodeStep([(name: 'cone', solid: coneSolid(40, 60))]));
