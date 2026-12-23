@@ -2480,4 +2480,16 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isométrico noroeste';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count cotas de presentaciones ya no corresponden al modelo. Están marcadas en rojo: arrastre sus extremos a su sitio.',
+      one: '1 cota de una presentación ya no corresponde al modelo. Está marcada en rojo: arrastre sus extremos a su sitio.',
+    );
+    return '$_temp0';
+  }
 }

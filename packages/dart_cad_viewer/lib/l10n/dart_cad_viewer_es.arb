@@ -705,5 +705,6 @@
   "keywordSwIso": "Isométrico suroeste",
   "keywordSeIso": "Isométrico sureste",
   "keywordNeIso": "Isométrico noreste",
-  "keywordNwIso": "Isométrico noroeste"
+  "keywordNwIso": "Isométrico noroeste",
+  "noteDimsLost": "{count, plural, =1{1 cota de una presentación ya no corresponde al modelo. Está marcada en rojo: arrastre sus extremos a su sitio.} other{{count} cotas de presentaciones ya no corresponden al modelo. Están marcadas en rojo: arrastre sus extremos a su sitio.}}"
 }

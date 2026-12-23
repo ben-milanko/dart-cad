@@ -705,5 +705,6 @@
   "keywordSwIso": "Isometrica sud-ovest",
   "keywordSeIso": "Isometrica sud-est",
   "keywordNeIso": "Isometrica nord-est",
-  "keywordNwIso": "Isometrica nord-ovest"
+  "keywordNwIso": "Isometrica nord-ovest",
+  "noteDimsLost": "{count, plural, =1{1 quota di un layout non corrisponde più al modello. È segnata in rosso: trascina le sue estremità al posto giusto.} other{{count} quote dei layout non corrispondono più al modello. Sono segnate in rosso: trascina le loro estremità al posto giusto.}}"
 }

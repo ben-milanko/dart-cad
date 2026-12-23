@@ -3189,5 +3189,14 @@
   "keywordNwIso": "NW isometric",
   "@keywordNwIso": {
     "description": "Command option: a part seen from above and the north-west."
+  },
+  "noteDimsLost": "{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}",
+  "@noteDimsLost": {
+    "description": "Command history after an edit of the model, about dimensions on layouts that can no longer tell what they measure. They are drawn in red with a question mark for their size.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

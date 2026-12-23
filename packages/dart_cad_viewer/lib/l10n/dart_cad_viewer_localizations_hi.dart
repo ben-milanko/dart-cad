@@ -2436,4 +2436,17 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'उत्तर-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'लेआउट के $count आयाम अब मॉडल से मेल नहीं खाते। वे लाल रंग में चिह्नित हैं: उनके सिरों को सही जगह पर खींचें।',
+      one:
+          'लेआउट का $count आयाम अब मॉडल से मेल नहीं खाता। वह लाल रंग में चिह्नित है: उसके सिरों को सही जगह पर खींचें।',
+    );
+    return '$_temp0';
+  }
 }

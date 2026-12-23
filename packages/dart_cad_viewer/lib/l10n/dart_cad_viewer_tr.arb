@@ -705,5 +705,6 @@
   "keywordSwIso": "Güneybatı izometrik",
   "keywordSeIso": "Güneydoğu izometrik",
   "keywordNeIso": "Kuzeydoğu izometrik",
-  "keywordNwIso": "Kuzeybatı izometrik"
+  "keywordNwIso": "Kuzeybatı izometrik",
+  "noteDimsLost": "{count, plural, =1{Bir yerleşimdeki 1 ölçü artık modele uymuyor. Kırmızıyla işaretlendi: uçlarını doğru yere sürükleyin.} other{Yerleşimlerdeki {count} ölçü artık modele uymuyor. Kırmızıyla işaretlendiler: uçlarını doğru yere sürükleyin.}}"
 }
