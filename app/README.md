@@ -176,7 +176,8 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
   open Solids on the ribbon's 3D tab (`3D`). Each new solid is placed beside the
   others.
-- Or make a solid from closed outlines, right in the drawing. Outlines inside
+- Or make a solid from closed outlines, right in the drawing. They can have
+  lines, arcs, splines and arcs of ellipses that meet end to end. Outlines inside
   another are holes, each outline makes a part of its own, and what was drawn
   stays:
   - `EXTRUDE` (`EXT`) raises them. Taper leans the sides inwards, or outwards
