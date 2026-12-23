@@ -27,6 +27,37 @@ enum CadViewStyle {
   /// [hidden], as if drawn by hand.
   sketchy;
 
+  /// By the number files give the type of a visual style (DXF group 70 of a
+  /// VISUALSTYLE). Those not named here are wireframes, or custom ones.
+  static CadViewStyle ofVisualStyle(int type) => switch (type) {
+    0 || 2 || 7 || 27 => shaded,
+    1 || 3 || 26 => shadedWithEdges,
+    6 => hidden,
+    8 => realistic,
+    9 => conceptual,
+    23 => shadesOfGray,
+    24 => sketchy,
+    25 => xRay,
+    _ => wireframe,
+  };
+
+  /// By the render mode of a view (DXF group 281), which is older and can't
+  /// tell them all.
+  static CadViewStyle ofRenderMode(int mode) => switch (mode) {
+    2 => hidden,
+    3 || 4 => shaded,
+    5 || 6 => shadedWithEdges,
+    _ => wireframe,
+  };
+
+  /// The nearest render mode.
+  int get renderMode => switch (this) {
+    wireframe => 0,
+    hidden || sketchy => 2,
+    shaded || realistic => 4,
+    shadedWithEdges || conceptual || shadesOfGray || xRay => 6,
+  };
+
   /// Whether nothing covers anything.
   bool get isWireframe => this == wireframe;
 

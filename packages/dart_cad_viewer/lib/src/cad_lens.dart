@@ -58,4 +58,7 @@ abstract interface class CadLens {
 
   /// Turns as if dragging by [delta] with what is seen at [about].
   void turnBy(Offset delta, Offset about);
+
+  /// The drag that turned the drawing has ended.
+  void stopTurning();
 }
