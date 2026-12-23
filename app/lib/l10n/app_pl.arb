@@ -559,5 +559,19 @@
   "scanCompressed": "Nie można otworzyć skompresowanych skanów LAZ. Wyeksportuj skan jako LAS.",
   "scanEmpty": "Nie ma w nim żadnych punktów.",
   "scanUnreadable": "Plik jest uszkodzony lub nie jest skanem znanym DartCAD.",
-  "scanKeepBeside": "Trzymaj ten skan w tym samym folderze co rysunek: {files}"
+  "scanKeepBeside": "Trzymaj ten skan w tym samym folderze co rysunek: {files}",
+  "paperTitle": "Odrysuj rysunek",
+  "paperStepTake": "Otwórz skan albo zdjęcie zrobione z góry, na którym widać wszystkie cztery rogi papieru.",
+  "paperStepSize": "Wybierz rozmiar papieru albo wpisz prawdziwą długość jednej linii.",
+  "paperOther": "Inny",
+  "paperCorners": "Przesuń rogi",
+  "paperUseCorners": "Użyj tych rogów",
+  "paperCornersHelp": "Przeciągnij każdy uchwyt w pobliże rogu papieru. Potem dopasuje się do krawędzi.",
+  "paperSmooth": "Wygładź drżące linie",
+  "paperLetters": "Zachowaj litery",
+  "paperLength": "Długość",
+  "paperDiameter": "Średnica",
+  "paperRadius": "Promień",
+  "paperSizeHelp": "Kliknij linię i wpisz jej prawdziwą długość, aby ustalić skalę.",
+  "paperNoLines": "Nie znaleziono linii. Zmień ciemność krawędzi."
 }

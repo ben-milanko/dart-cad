@@ -559,5 +559,19 @@
   "scanCompressed": "압축된 LAZ 스캔은 열 수 없습니다. LAS로 내보내세요.",
   "scanEmpty": "파일에 점이 없습니다.",
   "scanUnreadable": "파일이 손상되었거나 DartCAD가 모르는 종류의 스캔입니다.",
-  "scanKeepBeside": "이 스캔을 도면과 같은 폴더에 보관하세요: {files}"
+  "scanKeepBeside": "이 스캔을 도면과 같은 폴더에 보관하세요: {files}",
+  "paperTitle": "도면 따라 그리기",
+  "paperStepTake": "스캔한 그림이나 용지의 네 모서리가 모두 보이도록 위에서 찍은 사진을 엽니다.",
+  "paperStepSize": "용지 크기를 고르거나 선 하나의 실제 길이를 입력합니다.",
+  "paperOther": "기타",
+  "paperCorners": "모서리 옮기기",
+  "paperUseCorners": "이 모서리 사용",
+  "paperCornersHelp": "각 핸들을 용지 모서리 가까이로 끄세요. 그러면 용지 가장자리에 맞춰집니다.",
+  "paperSmooth": "떨린 선 다듬기",
+  "paperLetters": "글자 유지",
+  "paperLength": "길이",
+  "paperDiameter": "지름",
+  "paperRadius": "반지름",
+  "paperSizeHelp": "선을 클릭하고 실제 길이를 입력하면 축척이 정해집니다.",
+  "paperNoLines": "선을 찾지 못했습니다. 가장자리 어둡기를 바꿔 보세요."
 }

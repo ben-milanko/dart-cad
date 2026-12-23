@@ -559,5 +559,19 @@
   "scanCompressed": "无法打开压缩的 LAZ 扫描。请导出为 LAS。",
   "scanEmpty": "文件中没有点。",
   "scanUnreadable": "文件已损坏，或不是 DartCAD 支持的扫描类型。",
-  "scanKeepBeside": "请将此扫描与图纸放在同一文件夹中：{files}"
+  "scanKeepBeside": "请将此扫描与图纸放在同一文件夹中：{files}",
+  "paperTitle": "描摹图纸",
+  "paperStepTake": "打开扫描件，或从上方拍摄且包含纸张四个角的照片。",
+  "paperStepSize": "选择纸张大小，或输入一条线的真实长度。",
+  "paperOther": "其他",
+  "paperCorners": "移动角点",
+  "paperUseCorners": "使用这些角点",
+  "paperCornersHelp": "将每个控点拖到纸张的一角附近，它随后会对齐到纸边。",
+  "paperSmooth": "平滑抖动的线条",
+  "paperLetters": "保留文字",
+  "paperLength": "长度",
+  "paperDiameter": "直径",
+  "paperRadius": "半径",
+  "paperSizeHelp": "单击一条线并输入其真实长度以设定比例。",
+  "paperNoLines": "未找到线条。请尝试调整边缘深浅。"
 }

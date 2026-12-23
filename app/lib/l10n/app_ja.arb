@@ -559,5 +559,19 @@
   "scanCompressed": "圧縮された LAZ スキャンは開けません。LAS として書き出してください。",
   "scanEmpty": "点が含まれていません。",
   "scanUnreadable": "ファイルが破損しているか、DartCAD が対応していない種類のスキャンです。",
-  "scanKeepBeside": "このスキャンを図面と同じフォルダーに置いてください: {files}"
+  "scanKeepBeside": "このスキャンを図面と同じフォルダーに置いてください: {files}",
+  "paperTitle": "図面をトレース",
+  "paperStepTake": "スキャン画像か、用紙の四隅がすべて入るように真上から撮った写真を開きます。",
+  "paperStepSize": "用紙サイズを選ぶか、1 本の線の実際の長さを入力します。",
+  "paperOther": "その他",
+  "paperCorners": "角を移動",
+  "paperUseCorners": "この角を使用",
+  "paperCornersHelp": "各ハンドルを用紙の角の近くにドラッグします。その後、用紙の端に合わせられます。",
+  "paperSmooth": "手ぶれした線を整える",
+  "paperLetters": "文字を残す",
+  "paperLength": "長さ",
+  "paperDiameter": "直径",
+  "paperRadius": "半径",
+  "paperSizeHelp": "線をクリックして実際の長さを入力すると、縮尺が決まります。",
+  "paperNoLines": "線が見つかりません。エッジの濃さを変えてみてください。"
 }

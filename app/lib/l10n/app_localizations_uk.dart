@@ -2083,4 +2083,50 @@ class AppLocalizationsUk extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Зберігайте цей скан в одній папці з кресленням: $files';
   }
+
+  @override
+  String get paperTitle => 'Обвести креслення';
+
+  @override
+  String get paperStepTake =>
+      'Відкрийте скан або фото, зняте зверху, де видно всі чотири кути аркуша.';
+
+  @override
+  String get paperStepSize =>
+      'Виберіть розмір паперу або введіть справжню довжину однієї лінії.';
+
+  @override
+  String get paperOther => 'Інший';
+
+  @override
+  String get paperCorners => 'Зсунути кути';
+
+  @override
+  String get paperUseCorners => 'Використати ці кути';
+
+  @override
+  String get paperCornersHelp =>
+      'Перетягніть кожен маркер до кута аркуша. Потім він стане точно на край.';
+
+  @override
+  String get paperSmooth => 'Згладжувати нерівні лінії';
+
+  @override
+  String get paperLetters => 'Зберегти літери';
+
+  @override
+  String get paperLength => 'Довжина';
+
+  @override
+  String get paperDiameter => 'Діаметр';
+
+  @override
+  String get paperRadius => 'Радіус';
+
+  @override
+  String get paperSizeHelp =>
+      'Клацніть лінію та введіть її справжню довжину, щоб задати масштаб.';
+
+  @override
+  String get paperNoLines => 'Ліній не знайдено. Змініть темність краю.';
 }

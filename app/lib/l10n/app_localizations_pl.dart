@@ -2079,4 +2079,50 @@ class AppLocalizationsPl extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Trzymaj ten skan w tym samym folderze co rysunek: $files';
   }
+
+  @override
+  String get paperTitle => 'Odrysuj rysunek';
+
+  @override
+  String get paperStepTake =>
+      'Otwórz skan albo zdjęcie zrobione z góry, na którym widać wszystkie cztery rogi papieru.';
+
+  @override
+  String get paperStepSize =>
+      'Wybierz rozmiar papieru albo wpisz prawdziwą długość jednej linii.';
+
+  @override
+  String get paperOther => 'Inny';
+
+  @override
+  String get paperCorners => 'Przesuń rogi';
+
+  @override
+  String get paperUseCorners => 'Użyj tych rogów';
+
+  @override
+  String get paperCornersHelp =>
+      'Przeciągnij każdy uchwyt w pobliże rogu papieru. Potem dopasuje się do krawędzi.';
+
+  @override
+  String get paperSmooth => 'Wygładź drżące linie';
+
+  @override
+  String get paperLetters => 'Zachowaj litery';
+
+  @override
+  String get paperLength => 'Długość';
+
+  @override
+  String get paperDiameter => 'Średnica';
+
+  @override
+  String get paperRadius => 'Promień';
+
+  @override
+  String get paperSizeHelp =>
+      'Kliknij linię i wpisz jej prawdziwą długość, aby ustalić skalę.';
+
+  @override
+  String get paperNoLines => 'Nie znaleziono linii. Zmień ciemność krawędzi.';
 }

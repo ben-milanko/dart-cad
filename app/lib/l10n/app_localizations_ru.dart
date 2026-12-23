@@ -2081,4 +2081,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Храните этот скан в одной папке с чертежом: $files';
   }
+
+  @override
+  String get paperTitle => 'Обвести чертёж';
+
+  @override
+  String get paperStepTake =>
+      'Откройте скан или фото, снятое сверху, где видны все четыре угла листа.';
+
+  @override
+  String get paperStepSize =>
+      'Выберите размер бумаги или введите истинную длину одной линии.';
+
+  @override
+  String get paperOther => 'Другой';
+
+  @override
+  String get paperCorners => 'Сдвинуть углы';
+
+  @override
+  String get paperUseCorners => 'Использовать эти углы';
+
+  @override
+  String get paperCornersHelp =>
+      'Перетащите каждый маркер к углу листа. Затем он встанет точно на край.';
+
+  @override
+  String get paperSmooth => 'Сглаживать неровные линии';
+
+  @override
+  String get paperLetters => 'Сохранить буквы';
+
+  @override
+  String get paperLength => 'Длина';
+
+  @override
+  String get paperDiameter => 'Диаметр';
+
+  @override
+  String get paperRadius => 'Радиус';
+
+  @override
+  String get paperSizeHelp =>
+      'Щёлкните линию и введите её истинную длину, чтобы задать масштаб.';
+
+  @override
+  String get paperNoLines => 'Линии не найдены. Измените темноту края.';
 }

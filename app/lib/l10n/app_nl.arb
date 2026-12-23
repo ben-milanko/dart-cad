@@ -559,5 +559,19 @@
   "scanCompressed": "Gecomprimeerde LAZ-scans kunnen niet worden geopend. Exporteer de scan als LAS.",
   "scanEmpty": "Er staan geen punten in.",
   "scanUnreadable": "Het bestand is beschadigd of geen soort scan die DartCAD kent.",
-  "scanKeepBeside": "Bewaar deze scan in dezelfde map als de tekening: {files}"
+  "scanKeepBeside": "Bewaar deze scan in dezelfde map als de tekening: {files}",
+  "paperTitle": "Tekening overtrekken",
+  "paperStepTake": "Open een scan, of een foto van bovenaf met alle vier de hoeken van het papier in beeld.",
+  "paperStepSize": "Kies het papierformaat, of vul de ware lengte van één lijn in.",
+  "paperOther": "Anders",
+  "paperCorners": "Hoeken verplaatsen",
+  "paperUseCorners": "Deze hoeken gebruiken",
+  "paperCornersHelp": "Sleep elke greep naar een hoek van het papier. Hij springt dan naar de papierrand.",
+  "paperSmooth": "Bibberige lijnen gladmaken",
+  "paperLetters": "Letters behouden",
+  "paperLength": "Lengte",
+  "paperDiameter": "Diameter",
+  "paperRadius": "Straal",
+  "paperSizeHelp": "Klik op een lijn en vul de ware lengte in om de schaal te bepalen.",
+  "paperNoLines": "Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan."
 }
