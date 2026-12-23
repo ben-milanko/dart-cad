@@ -770,5 +770,12 @@
   "helpVpalign": "Ratakan isi viewport dengan viewport lain",
   "promptAlignViewportTo": "Viewport acuan",
   "promptAlignViewport": "Viewport yang akan diratakan",
-  "noteViewportsNotInLine": "Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan."
+  "noteViewportsNotInLine": "Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan.",
+  "commandLayerCurrent": "Jadikan lapisan aktif",
+  "commandToCurrentLayer": "Pindahkan ke lapisan aktif",
+  "commandThawLayers": "Cairkan semua lapisan",
+  "commandTurnOnLayers": "Nyalakan semua lapisan",
+  "promptLayerObject": "Pilih objek pada lapisan",
+  "noteCurrentLayer": "Lapisan aktif: {name}",
+  "noteCurrentLayerNotFrozen": "Lapisan aktif tidak dapat dibekukan"
 }

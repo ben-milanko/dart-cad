@@ -770,5 +770,12 @@
   "helpVpalign": "Den Inhalt eines Ansichtsfensters an einem anderen ausrichten",
   "promptAlignViewportTo": "Ansichtsfenster, an dem ausgerichtet wird",
   "promptAlignViewport": "Ansichtsfenster, das ausgerichtet wird",
-  "noteViewportsNotInLine": "Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten."
+  "noteViewportsNotInLine": "Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten.",
+  "commandLayerCurrent": "Layer aktuell setzen",
+  "commandToCurrentLayer": "Auf aktuellen Layer verschieben",
+  "commandThawLayers": "Alle Layer tauen",
+  "commandTurnOnLayers": "Alle Layer einschalten",
+  "promptLayerObject": "Objekt auf dem Layer wählen",
+  "noteCurrentLayer": "Aktueller Layer: {name}",
+  "noteCurrentLayerNotFrozen": "Der aktuelle Layer kann nicht gefroren werden"
 }

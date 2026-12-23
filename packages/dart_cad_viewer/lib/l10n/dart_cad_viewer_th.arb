@@ -770,5 +770,12 @@
   "helpVpalign": "จัดแนวสิ่งที่วิวพอร์ตแสดงให้ตรงกับอีกวิวพอร์ต",
   "promptAlignViewportTo": "วิวพอร์ตที่จะใช้เป็นแนว",
   "promptAlignViewport": "วิวพอร์ตที่จะจัดแนว",
-  "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว"
+  "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว",
+  "commandLayerCurrent": "ตั้งเลเยอร์เป็นปัจจุบัน",
+  "commandToCurrentLayer": "ย้ายไปเลเยอร์ปัจจุบัน",
+  "commandThawLayers": "เลิกตรึงเลเยอร์ทั้งหมด",
+  "commandTurnOnLayers": "เปิดเลเยอร์ทั้งหมด",
+  "promptLayerObject": "เลือกวัตถุบนเลเยอร์",
+  "noteCurrentLayer": "เลเยอร์ปัจจุบัน: {name}",
+  "noteCurrentLayerNotFrozen": "ไม่สามารถตรึงเลเยอร์ปัจจุบันได้"
 }

@@ -770,5 +770,12 @@
   "helpVpalign": "将视口显示的内容与另一视口对齐",
   "promptAlignViewportTo": "作为对齐基准的视口",
   "promptAlignViewport": "要对齐的视口",
-  "noteViewportsNotInLine": "这两个视图没有可对齐的共同方向。"
+  "noteViewportsNotInLine": "这两个视图没有可对齐的共同方向。",
+  "commandLayerCurrent": "将图层置为当前",
+  "commandToCurrentLayer": "移到当前图层",
+  "commandThawLayers": "解冻所有图层",
+  "commandTurnOnLayers": "打开所有图层",
+  "promptLayerObject": "选择该图层上的对象",
+  "noteCurrentLayer": "当前图层：{name}",
+  "noteCurrentLayerNotFrozen": "无法冻结当前图层"
 }

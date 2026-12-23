@@ -2689,4 +2689,27 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Te dwa widoki nie mają wspólnego kierunku do wyrównania.';
+
+  @override
+  String get commandLayerCurrent => 'Ustaw warstwę jako bieżącą';
+
+  @override
+  String get commandToCurrentLayer => 'Przenieś na bieżącą warstwę';
+
+  @override
+  String get commandThawLayers => 'Odmroź wszystkie warstwy';
+
+  @override
+  String get commandTurnOnLayers => 'Włącz wszystkie warstwy';
+
+  @override
+  String get promptLayerObject => 'Wybierz obiekt na warstwie';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Bieżąca warstwa: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Bieżącej warstwy nie można zamrozić';
 }

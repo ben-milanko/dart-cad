@@ -2646,4 +2646,27 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.';
+
+  @override
+  String get commandLayerCurrent => 'جعل الطبقة حالية';
+
+  @override
+  String get commandToCurrentLayer => 'نقل إلى الطبقة الحالية';
+
+  @override
+  String get commandThawLayers => 'إلغاء تجميد كل الطبقات';
+
+  @override
+  String get commandTurnOnLayers => 'تشغيل كل الطبقات';
+
+  @override
+  String get promptLayerObject => 'حدد كائنًا على الطبقة';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'الطبقة الحالية: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'لا يمكن تجميد الطبقة الحالية';
 }

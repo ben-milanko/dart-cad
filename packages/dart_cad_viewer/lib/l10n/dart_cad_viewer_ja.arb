@@ -770,5 +770,12 @@
   "helpVpalign": "ビューポートの表示内容を別のビューポートにそろえる",
   "promptAlignViewportTo": "位置合わせの基準にするビューポート",
   "promptAlignViewport": "位置を合わせるビューポート",
-  "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。"
+  "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。",
+  "commandLayerCurrent": "画層を現在に設定",
+  "commandToCurrentLayer": "現在の画層に移動",
+  "commandThawLayers": "すべての画層のフリーズを解除",
+  "commandTurnOnLayers": "すべての画層を表示にする",
+  "promptLayerObject": "画層上のオブジェクトを選択",
+  "noteCurrentLayer": "現在の画層: {name}",
+  "noteCurrentLayerNotFrozen": "現在の画層はフリーズできません"
 }

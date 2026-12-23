@@ -770,5 +770,12 @@
   "helpVpalign": "Wyrównaj zawartość rzutni z inną",
   "promptAlignViewportTo": "Rzutnia, z którą wyrównać",
   "promptAlignViewport": "Rzutnia do wyrównania",
-  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania."
+  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania.",
+  "commandLayerCurrent": "Ustaw warstwę jako bieżącą",
+  "commandToCurrentLayer": "Przenieś na bieżącą warstwę",
+  "commandThawLayers": "Odmroź wszystkie warstwy",
+  "commandTurnOnLayers": "Włącz wszystkie warstwy",
+  "promptLayerObject": "Wybierz obiekt na warstwie",
+  "noteCurrentLayer": "Bieżąca warstwa: {name}",
+  "noteCurrentLayerNotFrozen": "Bieżącej warstwy nie można zamrozić"
 }

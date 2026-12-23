@@ -2686,4 +2686,27 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'У этих двух видов нет общего направления для выравнивания.';
+
+  @override
+  String get commandLayerCurrent => 'Сделать слой текущим';
+
+  @override
+  String get commandToCurrentLayer => 'Перенести на текущий слой';
+
+  @override
+  String get commandThawLayers => 'Разморозить все слои';
+
+  @override
+  String get commandTurnOnLayers => 'Включить все слои';
+
+  @override
+  String get promptLayerObject => 'Выберите объект на слое';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Текущий слой: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Текущий слой нельзя заморозить';
 }

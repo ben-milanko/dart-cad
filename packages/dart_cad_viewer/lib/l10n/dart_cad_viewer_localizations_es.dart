@@ -2729,4 +2729,28 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Estas dos vistas no tienen ninguna dirección en común para alinearlas.';
+
+  @override
+  String get commandLayerCurrent => 'Establecer capa actual';
+
+  @override
+  String get commandToCurrentLayer => 'Mover a la capa actual';
+
+  @override
+  String get commandThawLayers => 'Reutilizar todas las capas';
+
+  @override
+  String get commandTurnOnLayers => 'Activar todas las capas';
+
+  @override
+  String get promptLayerObject => 'Designe un objeto de la capa';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Capa actual: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'La capa actual no se puede inutilizar';
 }

@@ -2744,4 +2744,28 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Ces deux vues n\'ont aucune direction commune pour les aligner.';
+
+  @override
+  String get commandLayerCurrent => 'Rendre le calque courant';
+
+  @override
+  String get commandToCurrentLayer => 'Déplacer vers le calque courant';
+
+  @override
+  String get commandThawLayers => 'Libérer tous les calques';
+
+  @override
+  String get commandTurnOnLayers => 'Activer tous les calques';
+
+  @override
+  String get promptLayerObject => 'Choisissez un objet du calque';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Calque courant : $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'Le calque courant ne peut pas être gelé';
 }

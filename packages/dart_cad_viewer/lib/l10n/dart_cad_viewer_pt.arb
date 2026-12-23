@@ -770,5 +770,12 @@
   "helpVpalign": "Alinhar o que uma janela de visualização mostra com outra",
   "promptAlignViewportTo": "Janela de visualização de referência",
   "promptAlignViewport": "Janela de visualização a alinhar",
-  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar."
+  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar.",
+  "commandLayerCurrent": "Definir camada atual",
+  "commandToCurrentLayer": "Mover para a camada atual",
+  "commandThawLayers": "Descongelar todas as camadas",
+  "commandTurnOnLayers": "Ativar todas as camadas",
+  "promptLayerObject": "Selecione um objeto da camada",
+  "noteCurrentLayer": "Camada atual: {name}",
+  "noteCurrentLayerNotFrozen": "A camada atual não pode ser congelada"
 }
