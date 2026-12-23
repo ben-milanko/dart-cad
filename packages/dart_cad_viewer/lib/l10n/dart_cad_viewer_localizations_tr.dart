@@ -2458,4 +2458,29 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Kademeli kesit';
+
+  @override
+  String get commandViewEdit => 'Görünüşü düzenle';
+
+  @override
+  String get helpViewEdit => '2B görünüşlerin çizgilerini ve ölçeğini değiştir';
+
+  @override
+  String get promptSelectViews => '2B görünüşleri seçin';
+
+  @override
+  String get promptEditView =>
+      'Neyin değişeceğini seçin veya bitirmek için Enter tuşuna basın';
+
+  @override
+  String get noteNoViews => 'Bunların arasında 3B parçaların 2B görünüşü yok';
+
+  @override
+  String get noteCenterLinesOn => 'Eksen çizgileri gösterilecek';
+
+  @override
+  String get noteCenterLinesOff => 'Eksen çizgileri gösterilmeyecek';
+
+  @override
+  String get keywordCenterLines => 'Eksen çizgileri';
 }

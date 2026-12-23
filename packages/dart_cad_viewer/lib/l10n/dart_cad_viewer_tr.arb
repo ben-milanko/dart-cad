@@ -714,5 +714,13 @@
   "promptSectionPosition": "Kesit görünüşünün konumunu belirtin",
   "keywordFullSection": "Tam kesit",
   "keywordHalfSection": "Yarım kesit",
-  "keywordSteppedSection": "Kademeli kesit"
+  "keywordSteppedSection": "Kademeli kesit",
+  "commandViewEdit": "Görünüşü düzenle",
+  "helpViewEdit": "2B görünüşlerin çizgilerini ve ölçeğini değiştir",
+  "promptSelectViews": "2B görünüşleri seçin",
+  "promptEditView": "Neyin değişeceğini seçin veya bitirmek için Enter tuşuna basın",
+  "noteNoViews": "Bunların arasında 3B parçaların 2B görünüşü yok",
+  "noteCenterLinesOn": "Eksen çizgileri gösterilecek",
+  "noteCenterLinesOff": "Eksen çizgileri gösterilmeyecek",
+  "keywordCenterLines": "Eksen çizgileri"
 }

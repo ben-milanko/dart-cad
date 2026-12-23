@@ -2511,4 +2511,29 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Sección escalonada';
+
+  @override
+  String get commandViewEdit => 'Editar vista';
+
+  @override
+  String get helpViewEdit => 'Cambiar las líneas y la escala de las vistas 2D';
+
+  @override
+  String get promptSelectViews => 'Designe vistas 2D';
+
+  @override
+  String get promptEditView => 'Elija qué cambiar o pulse Intro para terminar';
+
+  @override
+  String get noteNoViews =>
+      'No hay ninguna vista 2D de piezas 3D entre estos objetos';
+
+  @override
+  String get noteCenterLinesOn => 'Se mostrarán los ejes';
+
+  @override
+  String get noteCenterLinesOff => 'No se mostrarán los ejes';
+
+  @override
+  String get keywordCenterLines => 'Ejes';
 }

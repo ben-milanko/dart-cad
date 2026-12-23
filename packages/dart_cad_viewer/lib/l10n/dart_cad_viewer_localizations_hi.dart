@@ -2464,4 +2464,29 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'सीढ़ीदार काट';
+
+  @override
+  String get commandViewEdit => 'दृश्य संपादित करें';
+
+  @override
+  String get helpViewEdit => '2D दृश्यों की रेखाएँ और स्केल बदलें';
+
+  @override
+  String get promptSelectViews => '2D दृश्य चुनें';
+
+  @override
+  String get promptEditView =>
+      'चुनें कि क्या बदलना है, या समाप्त करने के लिए Enter दबाएँ';
+
+  @override
+  String get noteNoViews => 'इनमें 3D पुर्ज़ों का कोई 2D दृश्य नहीं है';
+
+  @override
+  String get noteCenterLinesOn => 'केंद्र रेखाएँ दिखेंगी';
+
+  @override
+  String get noteCenterLinesOff => 'केंद्र रेखाएँ नहीं दिखेंगी';
+
+  @override
+  String get keywordCenterLines => 'केंद्र रेखाएँ';
 }

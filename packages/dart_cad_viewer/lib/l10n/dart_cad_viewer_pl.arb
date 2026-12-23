@@ -714,5 +714,13 @@
   "promptSectionPosition": "Określ położenie przekroju",
   "keywordFullSection": "Przekrój pełny",
   "keywordHalfSection": "Półprzekrój",
-  "keywordSteppedSection": "Przekrój stopniowy"
+  "keywordSteppedSection": "Przekrój stopniowy",
+  "commandViewEdit": "Edytuj widok",
+  "helpViewEdit": "Zmień linie i skalę widoków 2D",
+  "promptSelectViews": "Wybierz widoki 2D",
+  "promptEditView": "Wybierz, co zmienić, lub naciśnij Enter, aby zakończyć",
+  "noteNoViews": "Wśród tych obiektów nie ma widoku 2D części 3D",
+  "noteCenterLinesOn": "Osie będą widoczne",
+  "noteCenterLinesOff": "Osie nie będą widoczne",
+  "keywordCenterLines": "Osie"
 }

@@ -3225,5 +3225,37 @@
   "keywordSteppedSection": "Stepped section",
   "@keywordSteppedSection": {
     "description": "Command option (VIEWSECTION): the cutting line has steps."
+  },
+  "commandViewEdit": "Edit view",
+  "@commandViewEdit": {
+    "description": "Command name (VIEWEDIT): change a 2D view of 3D parts."
+  },
+  "helpViewEdit": "Change the lines and the scale of 2D views",
+  "@helpViewEdit": {
+    "description": "Command list: what VIEWEDIT does."
+  },
+  "promptSelectViews": "Select 2D views",
+  "@promptSelectViews": {
+    "description": "Command prompt (VIEWEDIT): the views to change."
+  },
+  "promptEditView": "Choose what to change, or press Enter to finish",
+  "@promptEditView": {
+    "description": "Command prompt (VIEWEDIT): the options are Hidden lines, Tangent lines, Center lines and Scale."
+  },
+  "noteNoViews": "There is no 2D view of 3D parts among these",
+  "@noteNoViews": {
+    "description": "Command note (VIEWEDIT): what was selected holds no 2D view."
+  },
+  "noteCenterLinesOn": "Center lines will show",
+  "@noteCenterLinesOn": {
+    "description": "Command note (VIEWBASE, VIEWEDIT): lines through the middle of round holes and sides."
+  },
+  "noteCenterLinesOff": "Center lines won't show",
+  "@noteCenterLinesOff": {
+    "description": "Command note (VIEWBASE, VIEWEDIT)."
+  },
+  "keywordCenterLines": "Center lines",
+  "@keywordCenterLines": {
+    "description": "Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides."
   }
 }

@@ -714,5 +714,13 @@
   "promptSectionPosition": "ระบุตำแหน่งของมุมมองตัด",
   "keywordFullSection": "ภาพตัดเต็ม",
   "keywordHalfSection": "ภาพตัดครึ่ง",
-  "keywordSteppedSection": "ภาพตัดเยื้อง"
+  "keywordSteppedSection": "ภาพตัดเยื้อง",
+  "commandViewEdit": "แก้ไขมุมมอง",
+  "helpViewEdit": "เปลี่ยนเส้นและมาตราส่วนของมุมมอง 2D",
+  "promptSelectViews": "เลือกมุมมอง 2D",
+  "promptEditView": "เลือกสิ่งที่จะเปลี่ยน หรือกด Enter เพื่อสิ้นสุด",
+  "noteNoViews": "ไม่มีมุมมอง 2D ของชิ้นส่วน 3D ในวัตถุเหล่านี้",
+  "noteCenterLinesOn": "จะแสดงเส้นศูนย์กลาง",
+  "noteCenterLinesOff": "จะไม่แสดงเส้นศูนย์กลาง",
+  "keywordCenterLines": "เส้นศูนย์กลาง"
 }

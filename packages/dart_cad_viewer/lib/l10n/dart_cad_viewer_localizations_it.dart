@@ -2517,4 +2517,30 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Sezione a gradini';
+
+  @override
+  String get commandViewEdit => 'Modifica vista';
+
+  @override
+  String get helpViewEdit => 'Cambia le linee e la scala delle viste 2D';
+
+  @override
+  String get promptSelectViews => 'Selezionare viste 2D';
+
+  @override
+  String get promptEditView =>
+      'Scegliere cosa cambiare o premere Invio per terminare';
+
+  @override
+  String get noteNoViews =>
+      'Tra questi oggetti non c’è alcuna vista 2D di parti 3D';
+
+  @override
+  String get noteCenterLinesOn => 'Gli assi saranno visibili';
+
+  @override
+  String get noteCenterLinesOff => 'Gli assi non saranno visibili';
+
+  @override
+  String get keywordCenterLines => 'Assi';
 }

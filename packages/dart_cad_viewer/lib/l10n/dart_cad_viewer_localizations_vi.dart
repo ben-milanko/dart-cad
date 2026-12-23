@@ -2461,4 +2461,30 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Cắt bậc';
+
+  @override
+  String get commandViewEdit => 'Sửa hình chiếu';
+
+  @override
+  String get helpViewEdit => 'Thay đổi các đường và tỷ lệ của hình chiếu 2D';
+
+  @override
+  String get promptSelectViews => 'Chọn các hình chiếu 2D';
+
+  @override
+  String get promptEditView =>
+      'Chọn nội dung cần thay đổi hoặc nhấn Enter để kết thúc';
+
+  @override
+  String get noteNoViews =>
+      'Không có hình chiếu 2D nào của chi tiết 3D trong số này';
+
+  @override
+  String get noteCenterLinesOn => 'Sẽ hiển thị đường tâm';
+
+  @override
+  String get noteCenterLinesOff => 'Sẽ không hiển thị đường tâm';
+
+  @override
+  String get keywordCenterLines => 'Đường tâm';
 }

@@ -714,5 +714,13 @@
   "promptSectionPosition": "Specify position of the section view",
   "keywordFullSection": "Full section",
   "keywordHalfSection": "Half section",
-  "keywordSteppedSection": "Stepped section"
+  "keywordSteppedSection": "Stepped section",
+  "commandViewEdit": "Edit view",
+  "helpViewEdit": "Change the lines and the scale of 2D views",
+  "promptSelectViews": "Select 2D views",
+  "promptEditView": "Choose what to change, or press Enter to finish",
+  "noteNoViews": "There is no 2D view of 3D parts among these",
+  "noteCenterLinesOn": "Centre lines will show",
+  "noteCenterLinesOff": "Centre lines won't show",
+  "keywordCenterLines": "Centre lines"
 }
