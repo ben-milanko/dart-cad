@@ -323,7 +323,7 @@
   "sheetOpenBottom": "ก้นเปิด",
   "sheetMakeStamp": "เปลี่ยนเป็นรอยปั๊ม",
   "sheetDeleteForm": "ลบ",
-  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป",
+  "sheetProblemFormNoRoom": "รอยปั๊ม บานเกล็ด หรือร่องเสริมแรงอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป",
   "paperPortrait": "แนวตั้ง",
   "paperLandscape": "แนวนอน",
   "solidUnion": "รวม",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "ส่วนใหม่",
   "ribbonShowTab": "แสดงแท็บนี้",
   "ribbonHideTab": "ซ่อนแท็บนี้",
-  "ribbonReset": "คืนค่ามาตรฐาน"
+  "ribbonReset": "คืนค่ามาตรฐาน",
+  "sheetAddBead": "ร่องเสริมแรง",
+  "sheetBead": "ร่องเสริมแรง {number}",
+  "sheetSection": "หน้าตัด",
+  "sheetSectionRound": "โค้งมน",
+  "sheetSectionFlat": "ก้นแบน",
+  "sheetSectionV": "รูปตัว V"
 }

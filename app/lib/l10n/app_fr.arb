@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Fond ouvert",
   "sheetMakeStamp": "Transformer en embouti",
   "sheetDeleteForm": "Supprimer",
-  "sheetProblemFormNoRoom": "Un embouti ou une persienne est trop près d'un bord, d'un pli, d'un trou ou d'un autre.",
+  "sheetProblemFormNoRoom": "Un embouti, une persienne ou une nervure est trop près d'un bord, d'un pli, d'un trou ou d'un autre élément.",
   "paperPortrait": "Portrait",
   "paperLandscape": "Paysage",
   "solidUnion": "Union",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "Nouvelle section",
   "ribbonShowTab": "Afficher cet onglet",
   "ribbonHideTab": "Masquer cet onglet",
-  "ribbonReset": "Rétablir le ruban standard"
+  "ribbonReset": "Rétablir le ruban standard",
+  "sheetAddBead": "Nervure",
+  "sheetBead": "Nervure {number}",
+  "sheetSection": "Section",
+  "sheetSectionRound": "Ronde",
+  "sheetSectionFlat": "Fond plat",
+  "sheetSectionV": "En V"
 }

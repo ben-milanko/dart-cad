@@ -1167,7 +1167,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
+      'Przetłoczenie, żaluzja lub żłobek jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
 
   @override
   String get paperPortrait => 'Pionowa';
@@ -2224,4 +2224,24 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Przywróć standardową';
+
+  @override
+  String get sheetAddBead => 'Żłobek';
+
+  @override
+  String sheetBead(int number) {
+    return 'Żłobek $number';
+  }
+
+  @override
+  String get sheetSection => 'Przekrój poprzeczny';
+
+  @override
+  String get sheetSectionRound => 'Okrągły';
+
+  @override
+  String get sheetSectionFlat => 'Płaskie dno';
+
+  @override
+  String get sheetSectionV => 'W kształcie V';
 }

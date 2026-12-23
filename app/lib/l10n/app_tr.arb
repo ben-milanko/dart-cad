@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Açık taban",
   "sheetMakeStamp": "Kabartmaya dönüştür",
   "sheetDeleteForm": "Sil",
-  "sheetProblemFormNoRoom": "Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.",
+  "sheetProblemFormNoRoom": "Bir kabartma, panjur veya nervür kenara, büküme, deliğe ya da başka bir şekle çok yakın.",
   "paperPortrait": "Dikey",
   "paperLandscape": "Yatay",
   "solidUnion": "Birleşim",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "Yeni bölüm",
   "ribbonShowTab": "Bu sekmeyi göster",
   "ribbonHideTab": "Bu sekmeyi gizle",
-  "ribbonReset": "Standarda sıfırla"
+  "ribbonReset": "Standarda sıfırla",
+  "sheetAddBead": "Nervür",
+  "sheetBead": "Nervür {number}",
+  "sheetSection": "Kesit",
+  "sheetSectionRound": "Yuvarlak",
+  "sheetSectionFlat": "Düz taban",
+  "sheetSectionV": "V biçimli"
 }

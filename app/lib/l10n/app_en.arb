@@ -1509,7 +1509,7 @@
   },
   "sheetDepth": "Depth",
   "@sheetDepth": {
-    "description": "Number field: how far a stamp or louvre goes out of the sheet."
+    "description": "Number field: how far a stamp, louvre or bead goes out of the sheet."
   },
   "sheetCornerRadius": "Corner radius",
   "@sheetCornerRadius": {
@@ -1525,9 +1525,9 @@
   },
   "sheetDeleteForm": "Delete",
   "@sheetDeleteForm": {
-    "description": "Tooltip of the button that removes a stamp or louvre."
+    "description": "Tooltip of the button that removes a stamp, louvre or bead."
   },
-  "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
+  "sheetProblemFormNoRoom": "A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.",
   "@sheetProblemFormNoRoom": {
     "description": "Warning under the flat pattern."
   },
@@ -2815,5 +2815,34 @@
   "ribbonReset": "Reset to standard",
   "@ribbonReset": {
     "description": "Puts back the ribbon as it was before any change by the user."
+  },
+  "sheetAddBead": "Bead",
+  "@sheetAddBead": {
+    "description": "Sheet metal tool: presses a long groove with round ends into the selected piece, to stiffen it."
+  },
+  "sheetBead": "Bead {number}",
+  "@sheetBead": {
+    "description": "List entry: a bead, a long groove pressed into the sheet to stiffen it.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetSection": "Cross-section",
+  "@sheetSection": {
+    "description": "Dropdown: the shape of a bead's cross-section."
+  },
+  "sheetSectionRound": "Round",
+  "@sheetSectionRound": {
+    "description": "Choice for the cross-section of a bead: one arc from side to side."
+  },
+  "sheetSectionFlat": "Flat bottom",
+  "@sheetSectionFlat": {
+    "description": "Choice for the cross-section of a bead: two walls with a flat bottom between them."
+  },
+  "sheetSectionV": "V-shaped",
+  "@sheetSectionV": {
+    "description": "Choice for the cross-section of a bead: two walls that meet in a bend, like the letter V."
   }
 }

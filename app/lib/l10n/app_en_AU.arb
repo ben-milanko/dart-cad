@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Open bottom",
   "sheetMakeStamp": "Make it a stamp",
   "sheetDeleteForm": "Delete",
-  "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
+  "sheetProblemFormNoRoom": "A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.",
   "paperPortrait": "Portrait",
   "paperLandscape": "Landscape",
   "solidUnion": "Union",
@@ -607,5 +607,11 @@
   "ribbonNewGroup": "New section",
   "ribbonShowTab": "Show this tab",
   "ribbonHideTab": "Hide this tab",
-  "ribbonReset": "Reset to standard"
+  "ribbonReset": "Reset to standard",
+  "sheetAddBead": "Bead",
+  "sheetBead": "Bead {number}",
+  "sheetSection": "Cross-section",
+  "sheetSectionRound": "Round",
+  "sheetSectionFlat": "Flat bottom",
+  "sheetSectionV": "V-shaped"
 }

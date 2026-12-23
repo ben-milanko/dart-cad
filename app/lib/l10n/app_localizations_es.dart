@@ -1158,7 +1158,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.';
+      'Un embutido, una persiana o una nervadura está demasiado cerca de un borde, un pliegue, un agujero u otro elemento.';
 
   @override
   String get paperPortrait => 'Vertical';
@@ -2204,4 +2204,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Restablecer la estándar';
+
+  @override
+  String get sheetAddBead => 'Nervadura';
+
+  @override
+  String sheetBead(int number) {
+    return 'Nervadura $number';
+  }
+
+  @override
+  String get sheetSection => 'Sección transversal';
+
+  @override
+  String get sheetSectionRound => 'Redonda';
+
+  @override
+  String get sheetSectionFlat => 'Fondo plano';
+
+  @override
+  String get sheetSectionV => 'En V';
 }

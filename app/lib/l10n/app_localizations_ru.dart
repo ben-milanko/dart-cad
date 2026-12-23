@@ -1168,7 +1168,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.';
+      'Штамповка, жалюзи или зиг слишком близко к краю, сгибу, отверстию или другому элементу.';
 
   @override
   String get paperPortrait => 'Книжная';
@@ -2226,4 +2226,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ribbonReset => 'Вернуть стандартную';
+
+  @override
+  String get sheetAddBead => 'Зиг';
+
+  @override
+  String sheetBead(int number) {
+    return 'Зиг $number';
+  }
+
+  @override
+  String get sheetSection => 'Поперечное сечение';
+
+  @override
+  String get sheetSectionRound => 'Круглое';
+
+  @override
+  String get sheetSectionFlat => 'Плоское дно';
+
+  @override
+  String get sheetSectionV => 'V-образное';
 }
