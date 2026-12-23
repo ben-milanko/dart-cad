@@ -4127,8 +4127,10 @@ class _ToolHint extends StatelessWidget {
                       'Δx ${c.formatMeasurement(m.dx)}   '
                       'Δy ${c.formatMeasurement(m.dy)}   '
                       '${c.formatAngle(m.angleDegrees)}',
-          CadTool.measure when c.measureFrom != null =>
+          CadTool.measure when c.measureFrom != null => [
+            if (c.measuredFrom case final spot?) ?c.spotText(spot),
             touch ? l.hintMeasureSecondTap : l.hintMeasureSecondClick,
+          ].join('  ·  '),
           CadTool.measure =>
             touch ? l.hintMeasureFirstTap : l.hintMeasureFirstClick,
         };

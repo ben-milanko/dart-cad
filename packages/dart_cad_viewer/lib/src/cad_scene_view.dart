@@ -676,6 +676,25 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   (CadScene, int, CadSceneItem, (CadVec3, CadVec3))? _circleOf;
   CadSceneCircle? _circle;
 
+  @override
+  CadSceneFace? faceOf(CadSceneHit hit) {
+    final face = hit.face;
+    if (face == null) return null;
+    // Anywhere on a face it is the same one.
+    final key = (scene, scene.moves, hit.item);
+    final last = _face;
+    if (key == _faceOf &&
+        last != null &&
+        last.triangles.contains(hit.triangle)) {
+      return last;
+    }
+    _faceOf = key;
+    return _face = sceneFaceOf(scene, hit.item, face);
+  }
+
+  (CadScene, int, CadSceneItem)? _faceOf;
+  CadSceneFace? _face;
+
   /// The point in space of what is seen at [at], or null.
   CadVec3? pointAt(Offset at) => pick(at, reach: 0)?.point;
 
