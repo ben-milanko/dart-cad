@@ -56,6 +56,7 @@ import 'link_panel.dart';
 import 'linked_files.dart';
 import 'notices.dart';
 import 'open_session.dart';
+import 'opened_files.dart';
 import 'paper_page.dart';
 import 'paper_trace.dart';
 import 'part_editing.dart';
@@ -149,6 +150,7 @@ class ViewerPage extends StatefulWidget {
     required this.recents,
     this.language,
     this.startupFile,
+    this.openFiles = const [],
     this.shared,
     this.window,
     this.session,
@@ -167,6 +169,9 @@ class ViewerPage extends StatefulWidget {
   /// Opened on launch (desktop development, `--dart-define=CAD_FILE=...`).
   final String? startupFile;
 
+  /// Opened on launch too: what the app was started with.
+  final List<String> openFiles;
+
   final SharedTools? shared;
 
   /// The window this is in, where there can be several.
@@ -177,7 +182,7 @@ class ViewerPage extends StatefulWidget {
 }
 
 class _ViewerPageState extends State<ViewerPage>
-    implements TabWindow, AgentWindow {
+    implements TabWindow, AgentWindow, OpensFiles {
   final _scaffold = GlobalKey<ScaffoldState>();
   late final _tabs = DocumentTabs<DocumentTab>()..addListener(_tabsChanged);
   final _strip = DocumentTabStripController(
@@ -288,6 +293,7 @@ class _ViewerPageState extends State<ViewerPage>
     _removeUnloadGuard = guardUnload(() => _unsaved);
     _shared.addListener(_filesChanged);
     _shared.agents.add(this, _preferences);
+    OpenedFiles.add(this);
     _adding = true;
     final session = widget.session;
     for (final path in session?.paths ?? const <String>[]) {
@@ -299,6 +305,7 @@ class _ViewerPageState extends State<ViewerPage>
     if (shown >= 0) _tabs.activate(shown);
     final f = widget.startupFile;
     if (f != null && f.isNotEmpty && !kIsWeb) _addFiles([_fileTab(f)]);
+    if (!kIsWeb) _addFiles([for (final f in widget.openFiles) _fileTab(f)]);
     _adding = false;
     // Reading needs the page's strings.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -310,6 +317,7 @@ class _ViewerPageState extends State<ViewerPage>
   void dispose() {
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
+    OpenedFiles.remove(this);
     _watched?.removeListener(_panelsChanged);
     _watchedLinks?.watch(this, null);
     _lifecycle.dispose();
@@ -2950,7 +2958,11 @@ class _ViewerPageState extends State<ViewerPage>
     if (_desktop) await _shared.saver.finishInterrupted(path);
   }
 
-  void _openPath(String path) => _addFiles([_fileTab(path)]);
+  void _openPath(String path) => openPaths([path]);
+
+  @override
+  void openPaths(List<String> paths) =>
+      _addFiles([for (final p in paths) _fileTab(p)]);
 
   /// Reads the file of [tab], which is on screen for the first time.
   Future<void> _read(DocumentTab tab) async {
