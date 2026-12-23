@@ -770,5 +770,8 @@
   "helpVpalign": "Line up what a viewport shows with another",
   "promptAlignViewportTo": "Viewport to line up with",
   "promptAlignViewport": "Viewport to move into line",
-  "noteViewportsNotInLine": "These two views have no direction in common to line up."
+  "noteViewportsNotInLine": "These two views have no direction in common to line up.",
+  "selectLayerObjects": "Select its objects",
+  "zoomToLayer": "Zoom to layer",
+  "noteNothingOnLayer": "Nothing on layer {layer} to show or select here."
 }

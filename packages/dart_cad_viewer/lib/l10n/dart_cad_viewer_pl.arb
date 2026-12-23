@@ -770,5 +770,8 @@
   "helpVpalign": "Wyrównaj zawartość rzutni z inną",
   "promptAlignViewportTo": "Rzutnia, z którą wyrównać",
   "promptAlignViewport": "Rzutnia do wyrównania",
-  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania."
+  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania.",
+  "selectLayerObjects": "Zaznacz jej obiekty",
+  "zoomToLayer": "Powiększ do warstwy",
+  "noteNothingOnLayer": "Na warstwie {layer} nie ma tu nic do pokazania ani zaznaczenia."
 }

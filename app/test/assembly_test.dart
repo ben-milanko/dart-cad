@@ -383,6 +383,12 @@ void main() {
     expect(find.text('1 pair of parts overlaps'), findsOne);
     expect(m.scene.tints, hasLength(2));
     await t.ensureVisible(find.text('Plate + Pin'));
+    await drain(t);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: t.getCenter(find.text('Plate + Pin')));
+    addTearDown(mouse.removePointer);
+    await t.pump(CadHighlightRegion.delay * 2);
+    expect(c.highlight.value!.objects, [m.parts[0].insert, m.parts[2].insert]);
     await t.tap(find.text('Plate + Pin'));
     await drain(t);
     expect(m.scene.camera.target.x, closeTo(60, 7));

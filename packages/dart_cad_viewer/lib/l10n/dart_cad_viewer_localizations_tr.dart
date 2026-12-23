@@ -2671,4 +2671,15 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Bu iki görünüşün hizalanacak ortak bir yönü yok.';
+
+  @override
+  String get selectLayerObjects => 'Nesnelerini seç';
+
+  @override
+  String get zoomToLayer => 'Katmana yakınlaş';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '$layer katmanında burada gösterilecek veya seçilecek bir şey yok.';
+  }
 }

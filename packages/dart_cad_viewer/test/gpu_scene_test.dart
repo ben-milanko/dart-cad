@@ -170,7 +170,7 @@ void main() {
         return;
       }
       final drawer = open()!;
-      final scene = CadScene.of(_drawing());
+      final drawing = _drawing(), scene = CadScene.of(drawing);
       final plain = CadSceneRenderer(scene);
       final selected = Uint8List(scene.items.length)
         ..fillRange(0, scene.items.length ~/ 3, 1);
@@ -236,6 +236,14 @@ void main() {
       expect(await compare(style, select: true), lessThan(0.7));
       final without = await compare(style);
 
+      // One part moved, as while it is dragged: its edges go with it.
+      scene.move(
+        scene.itemsOf(drawing.modelSpace[1]),
+        CadMatrix.translation(0, 0, 30),
+      );
+      expect(await compare(style), lessThan(0.7));
+      scene.move(scene.itemsOf(drawing.modelSpace[1]), null);
+
       // The centre of the orbit, in front of the parts and among them.
       for (final at in const [CadVec3(50, 0, 20), CadVec3(30, 20, 15)]) {
         final marks = [
@@ -255,6 +263,67 @@ void main() {
         expect(await compare(style, marks: many), lessThan(without + 0.1));
         // It covers more than this of the picture.
         expect(await compare(style, marks: marks), lessThan(without + 0.1));
+      }
+
+      // A part shown another way than the scene has it, and then another.
+      final place = scene.itemsOf(drawing.modelSpace[1]).first.place!;
+      expect(place.insert.block, 'B');
+      final visible = Uint8List.fromList([
+        for (final i in scene.items) i.place == place ? 0 : 1,
+      ]);
+      const faces = [0, 1, 2, 0, 2, 3], edges = [0, 1, 1, 2, 2, 3, 3, 0];
+      final at = Int32List.fromList(faces);
+      for (final z in [5.0, 60.0]) {
+        final standIn = scene.standIn(
+          place,
+          points: Float64List.fromList([
+            for (final (x, y) in const [
+              (0, 0),
+              (60, 0),
+              (60, 60),
+              (0, 60),
+            ]) ...[_far.x + 20 + x, _far.y + y, _far.z + z],
+          ]),
+          faces: at,
+          edges: Int32List.fromList(edges),
+          normals: Float64List.fromList([0, 0, 1]),
+          normalOf: Int32List(6),
+        )!;
+        for (final style in [style, CadViewStyle.xRay]) {
+          final a = CadSceneRenderer(scene.joined(standIn)).render(
+            _view(scene, 2),
+            _w * 2,
+            _h * 2,
+            style: style,
+            visible: Uint8List.fromList([...visible, 1, 1]),
+            lineWidth: 2,
+          );
+          SceneShot shot(
+            CadScene s, {
+            Uint8List? visible,
+            SceneShot? standIn,
+          }) => SceneShot(
+            scene: s,
+            view: _view(scene, 1),
+            width: _w,
+            height: _h,
+            look: 'stand-in',
+            style: style,
+            visible: visible,
+            standIn: standIn,
+          );
+          final image = drawer.draw(
+            shot(scene, visible: visible, standIn: shot(standIn)),
+          );
+          final b = (await image.toByteData())!;
+          final small = CadSceneRenderer.halved(a.pixels, _w, _h);
+          image.dispose();
+          expect(
+            _differ(small, b.buffer.asUint8List()),
+            lessThan(0.7),
+            reason: '${style.name} $z',
+          );
+        }
       }
       drawer.dispose();
     });

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cad_graphics/cad_graphics.dart';
@@ -5,12 +6,14 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'cad_icons.dart';
+import 'cut_text.dart';
 import 'filter_dropdown.dart';
 import 'flange_options.dart';
 import 'part_editing.dart';
@@ -354,6 +357,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     _state.filter.removeListener(_filtered);
     c.highlight.value = null;
     _scroll.dispose();
+    _forget?.cancel();
     super.dispose();
   }
 
@@ -638,6 +642,10 @@ class _HistoryTreeState extends State<HistoryTree> {
   }
 
   // --- from here to the drawing ---
+
+  /// The row clicked last, for as long as another click makes a double one.
+  String? _clicked;
+  Timer? _forget;
 
   void _choose(_Node node) {
     _state.chosen = node.key;
@@ -1577,10 +1585,8 @@ class _HistoryTreeState extends State<HistoryTree> {
             ),
           SizedBox(width: sizes.gap),
           Expanded(
-            child: Text(
+            child: CutText(
               node.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: sizes.text,
                 color: node.dim ? theme.disabledColor : null,
@@ -1624,12 +1630,7 @@ class _HistoryTreeState extends State<HistoryTree> {
               case final text?)
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: sizes.text * 10),
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: small,
-              ),
+              child: CutText(text, style: small),
             ),
           if (node.locked)
             Tooltip(
@@ -1675,8 +1676,21 @@ class _HistoryTreeState extends State<HistoryTree> {
       position: DecorationPosition.background,
       child: InkWell(
         canRequestFocus: false,
-        onTap: set != null ? null : () => _choose(node),
-        onDoubleTap: node.isPart && node.children != null ? toggle : null,
+        // Not onDoubleTap, which would hold back every click on the row to see
+        // if another comes.
+        onTap: set != null
+            ? null
+            : () {
+                final again = _clicked == node.key;
+                _clicked = again ? null : node.key;
+                _forget?.cancel();
+                _forget = Timer(kDoubleTapTimeout, () => _clicked = null);
+                if (again && node.isPart && node.children != null) {
+                  toggle();
+                } else {
+                  _choose(node);
+                }
+              },
         onSecondaryTapUp: (d) => menu(d.globalPosition),
         onLongPress: sizes.dense
             ? null

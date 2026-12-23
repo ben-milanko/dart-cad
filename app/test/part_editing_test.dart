@@ -359,11 +359,52 @@ void main() {
     final c = await _open(t);
     final edits = c.session.undoLabel, before = _inDrawing(c).toJson();
     final height = _scene(t).scene.box((_) => true)!;
+    final scene = _scene(t).scene, tints = _scene(t).tints;
+    final panel = t.widget(find.byType(SheetMetalPanel));
     _editing(t).model!.fold = 0;
     await _draw(t);
-    final flat = _scene(t).scene.box((i) => i.place?.insert == c.entities[0])!;
+    final (:place, scene: shown) = _scene(t).standIn!;
+    expect(place.insert, c.entities[0]);
+    final flat = shown.box((_) => true)!;
     expect(height.$2.z - height.$1.z, greaterThan(15));
     expect(flat.$2.z - flat.$1.z, closeTo(2, 1e-6));
+    expect(flat.$2.y - flat.$1.y, greaterThan(75));
+    // The rest stays as it was, so that dragging is smooth.
+    expect(_scene(t).scene, same(scene));
+    expect(_scene(t).tints, same(tints));
+    expect(t.widget(find.byType(SheetMetalPanel)), same(panel));
+
+    // What is seen is what is clicked: past where the part ends when folded.
+    final beyond =
+        t.getTopLeft(_view) +
+        _scene(t).project(
+          (c.entities[0] as CadInsert).position + const CadVec3(50, 75, 2),
+        );
+    final hit = _scene(t).pick(beyond - t.getTopLeft(_view), reach: 0)!;
+    expect(hit.place, place);
+    expect(hit.point.z, closeTo(2, 0.1));
+
+    // An edge is picked where it is shown.
+    final edge = _editing(t).model!
+        .edges()
+        .firstWhere((e) => e.path.isNotEmpty && e.start.y > 75 && e.end.y > 75);
+    await _click(t, _at(t, (edge.start + edge.end) * 0.5));
+    expect(_editing(t).edge, isNotNull);
+    // And changed there, still unfolded.
+    _editing(t).model!.updateSelected((f) => f.copyWith(length: 40));
+    await _draw(t);
+    final longer = _scene(t).standIn!.scene.box((_) => true)!;
+    expect(longer.$2.y - longer.$1.y, greaterThan(flat.$2.y - flat.$1.y + 15));
+    c.undo();
+    await _draw(t);
+
+    // Hiding something else makes a new scene.
+    c.hideObjects([c.entities[1]]);
+    await _draw(t);
+    expect(_scene(t).scene, isNot(same(scene)));
+    expect(_scene(t).standIn, isNotNull);
+    c.showObjects([c.entities[1]]);
+    await _draw(t);
     expect(_inDrawing(c).toJson(), before);
     expect(c.session.undoLabel, edits);
     await t.tap(find.text('Finish'));
@@ -473,7 +514,7 @@ void main() {
     final c = await _open(t);
     c.runCommand('SMDRAWING');
     await settle(t);
-    await t.enterText(find.widgetWithText(TextField, 'Title'), 'Bracket');
+    await t.enterText(inRow<TextField>('Title'), 'Bracket');
     await t.tap(find.text('OK'));
     await settle(t);
     await settle(t);
