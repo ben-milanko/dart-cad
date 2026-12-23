@@ -406,13 +406,26 @@ class CadViewController extends ChangeNotifier {
     // Every dimension on the part asks.
     var known = _followers[now];
     if (known == null || !identical(known.$1, was)) {
-      final a = drawnEdges(was), b = drawnEdges(now);
+      final a = drawnEdges(_asOurs(was, now)), b = drawnEdges(now);
       _followers[now] = known = (
         was,
         a == null || b == null ? null : EdgeFollower(a, b),
       );
     }
     return known.$2 == null ? followInBlock(was, now, p) : known.$2!.follow(p);
+  }
+
+  /// [was], a solid of another program, as this app draws it, when [now] is
+  /// it as a part of ours: the edges of both are alike then.
+  static CadBlock _asOurs(CadBlock was, CadBlock now) {
+    if (!was.hasSurfaces || was.source != null) return was;
+    final part = PartSource.decode(now.source);
+    if (part == null) return was;
+    try {
+      return recognizeBlock(was, part.units).$1.block(was.name) ?? was;
+    } on SheetMetalException {
+      return was;
+    }
   }
 
   static final _followers = Expando<(CadBlock, EdgeFollower?)>();
