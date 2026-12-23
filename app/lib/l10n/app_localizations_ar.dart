@@ -1552,4 +1552,171 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'يحدد المقطع طولها وثنيتها.';
+
+  @override
+  String get assembly => 'التجميع';
+
+  @override
+  String assemblyPart(int number) {
+    return 'القطعة $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'لا توجد قطع ثلاثية الأبعاد في هذا الرسم.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+      zero: 'لا توجد قطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'تحديد';
+
+  @override
+  String get assemblyDrag => 'سحب';
+
+  @override
+  String get assemblyFit => 'تركيب';
+
+  @override
+  String get assemblySelectHint =>
+      'انقر على القطع لتحديدها. اضغط باستمرار على Shift لإضافة المزيد.';
+
+  @override
+  String get assemblyDragHint =>
+      'اسحب قطعة لتنزلق على امتداد الوجه الذي تمسكها منه.';
+
+  @override
+  String get assemblyFitFirst =>
+      'انقر على وجه أو ثقب أو حافة في القطعة المراد نقلها.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'انقر على موضعها في قطعة أخرى. ستُنقل $part.';
+  }
+
+  @override
+  String get assemblyRefused => 'لا يمكن ذلك مع التركيبات السابقة.';
+
+  @override
+  String get assemblyDistance => 'المسافة بينهما';
+
+  @override
+  String get assemblyFlip => 'قلب';
+
+  @override
+  String get assemblyNoneSelected => 'لم تُحدَّد أي قطعة';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُدِّدت $count قطعة',
+      many: 'حُدِّدت $count قطعة',
+      few: 'حُدِّدت $count قطع',
+      two: 'حُدِّدت قطعتان',
+      one: 'حُدِّدت قطعة واحدة',
+      zero: 'لم تُحدَّد أي قطعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'نقل';
+
+  @override
+  String get assemblyAngle => 'الزاوية';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'تدوير حول $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'تدوير';
+
+  @override
+  String get assemblyCopies => 'نسخ في صف';
+
+  @override
+  String get assemblyCount => 'عدد النسخ';
+
+  @override
+  String get assemblySpacing => 'التباعد';
+
+  @override
+  String get assemblyCopy => 'نسخ';
+
+  @override
+  String get assemblyCheck => 'الفحص';
+
+  @override
+  String get assemblyClashes => 'فحص التداخل';
+
+  @override
+  String get assemblyNoClash => 'لا توجد قطع متداخلة.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زوج من القطع متداخل',
+      many: '$count زوجًا من القطع متداخلًا',
+      few: '$count أزواج من القطع متداخلة',
+      two: 'زوجان من القطع متداخلان',
+      one: 'زوج واحد من القطع متداخل',
+      zero: 'لا توجد قطع متداخلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في سطح $count قطعة فجوات، لذا فالفحص غير مؤكد لها.',
+      many: 'في سطح $count قطعة فجوات، لذا فالفحص غير مؤكد لها.',
+      few: 'في سطح $count قطع فجوات، لذا فالفحص غير مؤكد لها.',
+      two: 'في سطح قطعتين فجوات، لذا فالفحص غير مؤكد لهما.',
+      one: 'في سطح قطعة واحدة فجوات، لذا فالفحص غير مؤكد لها.',
+      zero: 'لا توجد فجوات في سطح أي قطعة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'بعمق $depth على الأقل';
+  }
+
+  @override
+  String get assemblyPartsList => 'قائمة القطع';
+
+  @override
+  String get assemblyItem => 'البند';
+
+  @override
+  String get assemblyName => 'الاسم';
+
+  @override
+  String get assemblyQuantity => 'الكمية';
+
+  @override
+  String get assemblySize => 'الأبعاد الكلية';
+
+  @override
+  String get assemblyCopyList => 'نسخ كنص';
 }

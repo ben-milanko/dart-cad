@@ -134,6 +134,7 @@ class CadBlock {
     this.fromXref = false,
     this.viewOf,
     this.hiddenLayers = const {},
+    this.standIns = const {},
     this.readSurfaces,
     this.readHistory,
     this.source,
@@ -182,12 +183,16 @@ class CadBlock {
       entities.whereType();
 
   /// Name of the block this one is a view of: it holds the same entities
-  /// except those on [hiddenLayers], and edits to that block's entities
+  /// except those on [hiddenLayers] and those with [standIns], and edits to that block's entities
   /// must be made here too. Null for an ordinary block.
   final String? viewOf;
 
   /// Layers left out of a view (see [viewOf]).
   final Set<String> hiddenLayers;
+
+  /// Texts shown in another size in a view (see [viewOf]): the viewed
+  /// block's own, by identity, and what the view holds instead.
+  final Map<CadEntity, CadEntity> standIns;
 
   /// The design the [entities] were made from, in the words of whoever made
   /// them; nothing here reads it. Change that and make the entities again

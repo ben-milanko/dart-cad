@@ -229,9 +229,10 @@ class _Level {
   final bool on;
 }
 
-/// How a reference shows a model: without the levels [hidden], and when it
-/// is the model's reference to itself, without such references in turn.
-typedef _View = ({Set<int> hidden, bool ofItself});
+/// How a reference shows a model: without the levels [hidden], when it is
+/// the model's reference to itself, without such references in turn, and
+/// with notes that keep their size on paper [notes] times larger.
+typedef _View = ({Set<int> hidden, bool ofItself, double notes});
 
 class _Model {
   _Model(
@@ -432,17 +433,21 @@ class DgnV8Reader {
           ..._hiddenLevels(m.control, i),
         };
         final ofItself = identical(target, m);
-        if (target != null && (hidden.isNotEmpty || ofItself)) {
+        final notes = own[target]?.any(_anchors.containsKey) ?? false
+            ? _noteScale(e)
+            : 1.0;
+        if (target != null && (hidden.isNotEmpty || ofItself || notes != 1)) {
           final known = views[target] ??= [];
           var n = known.indexWhere(
             (v) =>
                 v.ofItself == ofItself &&
+                v.notes == notes &&
                 v.hidden.length == hidden.length &&
                 v.hidden.containsAll(hidden),
           );
           if (n < 0) {
             n = known.length;
-            known.add((hidden: hidden, ofItself: ofItself));
+            known.add((hidden: hidden, ofItself: ofItself, notes: notes));
           }
           ins = CadInsert(
             ins.props,
@@ -463,8 +468,17 @@ class DgnV8Reader {
         _scale = m.uorPerMaster;
         _ltScale = m.masterPerMm >= 0.1 ? m.masterPerMm : 1;
         _skipLevels = view.hidden;
+        final standIns = Map<CadEntity, CadEntity>.identity();
         final ref = [
-          ..._inOrder(_convertAllAgain(m.graphics, converted, records[m]!)),
+          ..._inOrder(
+            _convertAllAgain(
+              m.graphics,
+              converted,
+              records[m]!,
+              notes: view.notes,
+              standIns: standIns,
+            ),
+          ),
         ];
         _skipLevels = const {};
         // Shares the references the model itself holds.
@@ -482,6 +496,7 @@ class DgnV8Reader {
           entities: ref,
           viewOf: m.blockName,
           hiddenLayers: {for (final id in view.hidden) _levelName(id)},
+          standIns: standIns,
         );
       }
     }
@@ -933,6 +948,31 @@ class DgnV8Reader {
   final _fontStyles = <int, String>{};
   final _textStyles = <String, CadTextStyle>{};
 
+  /// Bold styles by the style of the same font that isn't.
+  final _boldStyles = <String, String>{};
+
+  /// The bold style of the font of [style], or [style] itself for a font
+  /// whose bold file isn't known.
+  String _boldStyle(String style) {
+    final file = _boldFiles[style.toLowerCase()];
+    if (file == null || !_textStyles.containsKey(style)) return style;
+    return _boldStyles.putIfAbsent(style, () {
+      final name = '$style Bold';
+      _textStyles[name] ??= CadTextStyle(name, font: file);
+      return name;
+    });
+  }
+
+  static const _boldFiles = {
+    'arial': 'arialbd.ttf',
+    'arial narrow': 'arialnb.ttf',
+    'calibri': 'calibrib.ttf',
+    'courier new': 'courbd.ttf',
+    'tahoma': 'tahomabd.ttf',
+    'times new roman': 'timesbd.ttf',
+    'verdana': 'verdanab.ttf',
+  };
+
   /// A font: number and kind at 0x28, name length in bytes at 0x2C, then
   /// the name in UTF-16.
   void _readFont(_El e) {
@@ -1009,13 +1049,29 @@ class DgnV8Reader {
   /// skipped, see [record]) for elements with nothing on a skipped level:
   /// their conversion can't differ. Their skip counts and diagnostics are
   /// repeated as a fresh conversion would add them.
+  ///
+  /// Notes that keep their size on paper come out [notes] times larger, and
+  /// are listed in [standIns] by what they were.
   List<CadEntity> _convertAllAgain(
     List<_El> els,
     List<CadEntity> first,
-    List<_Converted> record,
-  ) {
+    List<_Converted> record, {
+    required double notes,
+    required Map<CadEntity, CadEntity> standIns,
+  }) {
     final out = <CadEntity>[];
     final hidden = {for (final id in _skipLevels) _levelName(id)};
+    var from = 0;
+    void resize() {
+      for (; from < out.length; from++) {
+        final was = out[from];
+        final anchor = notes == 1 ? null : _anchors[was];
+        if (was is! CadText || anchor == null) continue;
+        out[from] = standIns[was] = _resized(was, anchor, notes);
+        if (_priorities[was] case final p?) _priorities[out[from]] = p;
+      }
+    }
+
     for (var i = 0; i < els.length; i++) {
       final e = els[i];
       if (_onLevels(e, _skipLevels)) {
@@ -1033,10 +1089,12 @@ class DgnV8Reader {
             out.replaceRange(start, out.length, kept);
           }
         }
+        resize();
         continue;
       }
       final r = record[i];
       out.addAll(first.getRange(r.start, r.end));
+      resize();
       for (var k = r.skipStart; k < r.skipEnd; k++) {
         _skip(_skipLog[k]);
       }
@@ -1044,6 +1102,43 @@ class DgnV8Reader {
     }
     return out;
   }
+
+  /// Texts of notes that keep their size on paper, and where they grow from.
+  final _anchors = Map<CadEntity, CadVec3>.identity();
+
+  /// Whether [e] is a note with a size of its own on paper: a text node with
+  /// linkage 0x56F3, which has the annotation scale it was written for at
+  /// +8 (1 in every sample). Lone texts and 3D notes with one weren't seen,
+  /// so what they would grow from isn't known.
+  static bool _keepsSize(_El e) =>
+      e.type == _T.textNode &&
+      !e.is3d &&
+      e.linkages.any((l) => l.id == 0x56F3 && e.f64(l.at + 8) == 1);
+
+  /// How much larger reference attachment [e] shows notes that keep their
+  /// size: enough to undo its scale when flag 0x0800 at 0x3A is set.
+  ///
+  /// Checked on a panel drawing: its notes plot in one size on sheets at
+  /// 0.667 and 1.007, which have the flag, and at 0.284 of that size on a
+  /// key plan at 0.284, which hasn't.
+  static double _noteScale(_El e) {
+    final scale = e.f64(0x120);
+    return e.u16(0x3A) & 0x0800 != 0 && scale.isFinite && scale > 0
+        ? 1 / scale
+        : 1;
+  }
+
+  /// [t] made [by] times larger from [origin].
+  static CadText _resized(CadText t, CadVec3 origin, double by) => CadText(
+    t.props,
+    text: t.text,
+    position: origin + (t.position - origin) * by,
+    height: t.height * by,
+    rotation: t.rotation,
+    widthFactor: t.widthFactor,
+    oblique: t.oblique,
+    style: t.style,
+  );
 
   /// Whether skipping levels inside [e] leaves out whole objects, rather
   /// than changing one made of several elements (a complex chain).
@@ -1251,7 +1346,14 @@ class DgnV8Reader {
         return _cell(e);
       case _T.textNode:
         // Components are stored in design coordinates.
-        return _convertAll(e.children);
+        final made = _convertAll(e.children);
+        if (_keepsSize(e)) {
+          final anchor = _pt(e, 0x98, false);
+          for (final x in made) {
+            _anchors[x] = anchor;
+          }
+        }
+        return made;
       case _T.complexChain:
       case _T.complexShape:
         return _complex(e);
@@ -1687,13 +1789,18 @@ class DgnV8Reader {
     if (text.trim().isEmpty) return null;
     // Text settings (id 0x80D4): flags at 0x04, of which 0x0004 underlines
     // (every heading that is underlined in the plots) and 0x0008 slants, by
-    // the angle at 0x0C (15 degrees in every sample).
+    // the angle at 0x0C (15 degrees in every sample). Of those at 0x08,
+    // 0x8000 is bold (six headings of a panel drawing, and nothing else).
     var slant = 0.0;
+    var style = _fontStyle(e.u16(0x68));
     for (final l in e.linkages) {
       if (l.id != 0x80D4) continue;
       final flags = e.u16(l.at + 4);
       if (flags & 0x0004 != 0) text = '%%u$text';
       if (flags & 0x0008 != 0 && l.length >= 0x14) slant = e.f64(l.at + 0x0C);
+      if (l.length >= 0x0C && e.u16(l.at + 8) & 0x8000 != 0) {
+        style = _boldStyle(style);
+      }
     }
     // The origin is the lower-left corner whatever the justification.
     return CadText(
@@ -1704,7 +1811,7 @@ class DgnV8Reader {
       rotation: rotation,
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
       oblique: slant.abs() < math.pi / 2 ? slant : 0,
-      style: _fontStyle(e.u16(0x68)),
+      style: style,
       normal: normal.isUnitZ ? CadVec3.unitZ : normal,
     );
   }
@@ -1933,15 +2040,25 @@ class DgnV8Reader {
     final text = 'DGN dimension ${width.toStringAsFixed(3)}';
     _textStyles[text] ??= CadTextStyle(text, widthFactor: width);
     final scale = e.f64(0x78);
-    // 0x11 at 0x2C past the points is on every sample, all labelled in
-    // whole units. Other formats aren't known: keep two decimals.
-    final whole = e.u32(0x130 + n * 48 + 0x2C) == 0x11;
+    // Records follow the points, each starting with its size in words and
+    // its kind. Kind 9 with 0x11 in it is on dimensions labelled in whole
+    // units (three in a panel drawing plot as 22.0; what tells them apart
+    // isn't known). The others of that drawing, fifty of them, all plot
+    // with one decimal, zero or not.
+    // It mostly comes second, after 40 bytes.
+    var whole = e.u32(0x130 + n * 48 + 0x2C) == 0x11;
+    for (var at = 0x130 + n * 48; at + 8 <= e.linkageStart;) {
+      final kind = e.u8(at + 1), size = e.u8(at) * 2;
+      if (size < 8 || kind == 0 || kind > 0x0F) break;
+      if (kind == 9 && e.u32(at + 4) == 0x11) whole = true;
+      at += size;
+    }
     return CadDimStyle('DGN', {
       ...sizes,
       CadDimVar.textStyle: text,
       if (scale.isFinite && scale > 0) CadDimVar.lengthFactor: scale,
-      CadDimVar.decimals: whole ? 0 : 2,
-      CadDimVar.zeros: 8,
+      CadDimVar.decimals: whole ? 0 : 1,
+      CadDimVar.zeros: whole ? 8 : 0,
       // Text above the line and along it, always between the witness lines
       // with the line under it. Moved, it has no leader.
       CadDimVar.textAbove: 1,
