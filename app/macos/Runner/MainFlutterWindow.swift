@@ -2,6 +2,8 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow, NSWindowDelegate {
+  private let files = FileAccess()
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
@@ -20,6 +22,7 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     self.minSize = NSSize(width: 480, height: 400)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    files.attach(to: flutterViewController.engine.binaryMessenger)
     self.delegate = self
 
     super.awakeFromNib()

@@ -10,6 +10,7 @@ import 'package:dartcad/main.dart';
 import 'package:dartcad/src/assembly_model.dart';
 import 'package:dartcad/src/assembly_panel.dart';
 import 'package:dartcad/src/document_tab.dart';
+import 'package:dartcad/src/file_access.dart';
 import 'package:dartcad/src/open_session.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
@@ -374,6 +375,33 @@ void main() {
     );
     expect((await t.runAsync(OpenSession.load))!.paths, [two]);
   });
+
+  testWidgets('files opened together are all kept within reach', (t) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = null);
+    const access = MethodChannel('dartcad/file_access');
+    final kept = <Object?>[];
+    messenger.setMockMethodCallHandler(access, (call) async {
+      kept.add(call.arguments);
+      return 'bookmark';
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(access, null));
+    setWindow(t, const Size(1400, 900));
+    final recents = (await t.runAsync(
+      () async => RecentFiles.load(await FileAccess.load()),
+    ))!;
+    await t.pumpWidget(DartCadApp(recents: recents));
+    await settle(t);
+    final one = dxf('one.dxf', 1), two = dxf('two.dxf', 2);
+    messenger.setMockMethodCallHandler(_fileSelector, (_) async => [one, two]);
+    await keys(t, LogicalKeyboardKey.keyO);
+    await waitFor(t, find.byType(CadView));
+    expect(titles(t), ['one.dxf', 'two.dxf']);
+    // The first hasn't been looked at.
+    expect(kept, [one, two]);
+    expect(recents.paths, [two]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   test('windows come back with their files, place and panels', () async {
     SharedPreferencesAsyncPlatform.instance =
