@@ -4,6 +4,7 @@
   "appTagline": "DWG, DXF ve DGN çizimlerini görüntüleyin ve düzenleyin",
   "openDrawing": "Çizim aç",
   "newDrawing": "Yeni çizim",
+  "sampleModel": "Örnek model",
   "dropHint": "veya bir dosyayı buraya bırakın · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 ve V8, STEP, PDF",
   "recentFiles": "Son kullanılanlar",
@@ -755,6 +756,7 @@
   "threadPitch": "Hatve",
   "threadWhole": "Tüm uzunluk",
   "threadRemove": "Dişi kaldır",
-  "devTools": "Geliştirici araçları",
-  "sheetBody": "Birleştirilmiş katı {number}"
+  "sheetBody": "Birleştirilmiş katı {number}",
+  "threadNone": "Yok",
+  "devTools": "Geliştirici araçları"
 }

@@ -4,6 +4,7 @@
   "appTagline": "Просмотр и редактирование чертежей DWG, DXF и DGN",
   "openDrawing": "Открыть чертёж",
   "newDrawing": "Новый чертёж",
+  "sampleModel": "Пример модели",
   "dropHint": "или перетащите файл сюда · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 и V8, STEP, PDF",
   "recentFiles": "Недавние",
@@ -755,6 +756,7 @@
   "threadPitch": "Шаг",
   "threadWhole": "По всей длине",
   "threadRemove": "Убрать резьбу",
-  "devTools": "Инструменты разработчика",
-  "sheetBody": "Присоединённое тело {number}"
+  "sheetBody": "Присоединённое тело {number}",
+  "threadNone": "Нет",
+  "devTools": "Инструменты разработчика"
 }

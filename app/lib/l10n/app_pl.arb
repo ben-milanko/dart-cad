@@ -4,6 +4,7 @@
   "appTagline": "Przeglądaj i edytuj rysunki DWG, DXF i DGN",
   "openDrawing": "Otwórz rysunek",
   "newDrawing": "Nowy rysunek",
+  "sampleModel": "Model przykładowy",
   "dropHint": "lub upuść tu plik · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 i V8, STEP, PDF",
   "recentFiles": "Ostatnie",
@@ -755,6 +756,7 @@
   "threadPitch": "Skok",
   "threadWhole": "Cała długość",
   "threadRemove": "Usuń gwint",
-  "devTools": "Narzędzia deweloperskie",
-  "sheetBody": "Dołączona bryła {number}"
+  "sheetBody": "Dołączona bryła {number}",
+  "threadNone": "Brak",
+  "devTools": "Narzędzia deweloperskie"
 }

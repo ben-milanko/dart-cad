@@ -4,6 +4,7 @@
   "appTagline": "Перегляд і редагування креслень DWG, DXF і DGN",
   "openDrawing": "Відкрити креслення",
   "newDrawing": "Нове креслення",
+  "sampleModel": "Зразок моделі",
   "dropHint": "або перетягніть файл сюди · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 і V8, STEP, PDF",
   "recentFiles": "Нещодавні",
@@ -755,6 +756,7 @@
   "threadPitch": "Крок",
   "threadWhole": "По всій довжині",
   "threadRemove": "Прибрати різьбу",
-  "devTools": "Інструменти розробника",
-  "sheetBody": "Приєднане тіло {number}"
+  "sheetBody": "Приєднане тіло {number}",
+  "threadNone": "Немає",
+  "devTools": "Інструменти розробника"
 }

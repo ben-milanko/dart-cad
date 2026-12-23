@@ -25,6 +25,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newDrawing => 'Новый чертёж';
 
   @override
+  String get sampleModel => 'Пример модели';
+
+  @override
   String dropHint(String shortcut) {
     return 'или перетащите файл сюда · $shortcut';
   }
@@ -2721,4 +2724,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String sheetBody(int number) {
     return 'Присоединённое тело $number';
   }
+
+  @override
+  String get threadNone => 'Нет';
 }

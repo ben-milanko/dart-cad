@@ -25,6 +25,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get newDrawing => 'Nieuwe tekening';
 
   @override
+  String get sampleModel => 'Voorbeeldmodel';
+
+  @override
   String dropHint(String shortcut) {
     return 'of zet hier een bestand neer · $shortcut';
   }
@@ -2689,4 +2692,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String sheetBody(int number) {
     return 'Verbonden volume $number';
   }
+
+  @override
+  String get threadNone => 'Geen';
 }

@@ -4,6 +4,7 @@
   "appTagline": "DWG、DXF、DGN 図面を表示・編集",
   "openDrawing": "図面を開く",
   "newDrawing": "新規図面",
+  "sampleModel": "サンプルモデル",
   "dropHint": "またはここにファイルをドロップ · {shortcut}",
   "supportedFormats": "DWG R13–2018、DXF、DGN V7 および V8、STEP、PDF",
   "recentFiles": "最近使用したファイル",
@@ -755,6 +756,7 @@
   "threadPitch": "ピッチ",
   "threadWhole": "全長",
   "threadRemove": "ねじを削除",
-  "devTools": "開発者ツール",
-  "sheetBody": "結合ソリッド {number}"
+  "sheetBody": "結合ソリッド {number}",
+  "threadNone": "なし",
+  "devTools": "開発者ツール"
 }

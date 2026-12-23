@@ -103,7 +103,13 @@ List<(String, String)> _names(AppLocalizations l, SheetShape shape) {
       ('gap', l.sheetGap),
       ('seam', l.sheetShellSeam),
     ],
-    HoleShape(outline: final loop) => outline(loop),
+    HoleShape(outline: final loop, :final thread) => [
+      ...outline(loop),
+      if (thread != null) ...[
+        ('thread', l.toolThread),
+        ('pitch', l.threadPitch),
+      ],
+    ],
     FoldShape() => [
       ('distance', l.sheetFromEdge),
       ('rotation', l.propRotation),

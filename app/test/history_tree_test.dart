@@ -1189,6 +1189,23 @@ void main() {
     expect(after.width, bead.width);
   });
 
+  testWidgets('a hole in sheet metal shows its thread', (t) async {
+    final c = await _show(t, one());
+    HoleShape hole() => _historyOf(c).steps[1].shape as HoleShape;
+    await _open(t, 'B');
+    await _menu(t, 'Hole 1', 'Thread');
+    expect(hole().thread, (diameter: 12.0, pitch: 1.75));
+    expect(find.text('M12'), findsOneWidget);
+    await _open(t, 'Hole 1');
+    await _type(t, 'Pitch', '1.5');
+    expect(find.text('M12x1.5'), findsOneWidget);
+    await _type(t, 'Thread', '10');
+    expect(hole().thread, (diameter: 10.0, pitch: 1.5));
+    await _menu(t, 'Hole 1', 'Remove thread');
+    expect(hole().thread, isNull);
+    expect(HoleSize.of(hole().outline).width, closeTo(8.5, 1e-9));
+  });
+
   testWidgets('a solid joined to sheet metal is a step', (t) async {
     final part = _bracket().build().part;
     final joined = SheetHistory.of(

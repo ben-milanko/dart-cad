@@ -4,6 +4,7 @@
   "appTagline": "DWG-, DXF- en DGN-tekeningen bekijken en bewerken",
   "openDrawing": "Tekening openen",
   "newDrawing": "Nieuwe tekening",
+  "sampleModel": "Voorbeeldmodel",
   "dropHint": "of zet hier een bestand neer · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 en V8, STEP, PDF",
   "recentFiles": "Recent",
@@ -755,6 +756,7 @@
   "threadPitch": "Spoed",
   "threadWhole": "Hele lengte",
   "threadRemove": "Schroefdraad verwijderen",
-  "devTools": "Hulpprogramma’s voor ontwikkelaars",
-  "sheetBody": "Verbonden volume {number}"
+  "sheetBody": "Verbonden volume {number}",
+  "threadNone": "Geen",
+  "devTools": "Hulpprogramma’s voor ontwikkelaars"
 }

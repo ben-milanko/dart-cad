@@ -4,6 +4,7 @@
   "appTagline": "DWG, DXF, DGN 도면 보기 및 편집",
   "openDrawing": "도면 열기",
   "newDrawing": "새 도면",
+  "sampleModel": "샘플 모델",
   "dropHint": "또는 여기에 파일을 놓기 · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 및 V8, STEP, PDF",
   "recentFiles": "최근 파일",
@@ -755,6 +756,7 @@
   "threadPitch": "피치",
   "threadWhole": "전체 길이",
   "threadRemove": "나사산 제거",
-  "devTools": "개발자 도구",
-  "sheetBody": "결합된 솔리드 {number}"
+  "sheetBody": "결합된 솔리드 {number}",
+  "threadNone": "없음",
+  "devTools": "개발자 도구"
 }
