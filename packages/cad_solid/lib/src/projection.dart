@@ -101,6 +101,47 @@ PartView projectPart(
   return PartView(_Projector(mesh, view, section, rounds).run(), regions);
 }
 
+/// How far a part reaches in the X and Y of [view]: [mesh] with its [edges],
+/// and the solids it is of. A mesh alone falls a little short on round sides.
+CadBounds viewBounds(
+  TriMesh mesh,
+  List<PartEdge> edges,
+  Frame3 view, {
+  RoundSides? rounds,
+}) {
+  final b = CadBounds();
+  void add(CadVec3 p) => b.add(p.dot(view.x), p.dot(view.y));
+  void arc(CadVec3 center, CadVec3 x, CadVec3 y, double from, double to) {
+    for (final way in [view.x, view.y]) {
+      final top = math.atan2(y.dot(way), x.dot(way));
+      for (final t in [top, top + math.pi]) {
+        final on = from + (t - from) % (2 * math.pi);
+        if (on <= to) add(center + x * math.cos(on) + y * math.sin(on));
+      }
+    }
+  }
+
+  mesh.points.forEach(add);
+  for (final e in edges) {
+    if (e case RoundEdge(:final frame, :final radius, :final sweep)) {
+      arc(frame.origin, frame.x * radius, frame.y * radius, 0, sweep);
+    }
+  }
+  for (final o in rounds?.outlines(view.z) ?? const <FaceOutline>[]) {
+    o.points.forEach(add);
+    if (o.curve case EllipseCurve(
+      :final center,
+      :final x,
+      :final y,
+      :final a,
+      :final b,
+    )) {
+      arc(center, x * a, y * b, o.from, o.to);
+    }
+  }
+  return b;
+}
+
 const _none = CadEntityProps();
 
 class _Projector {
@@ -512,16 +553,6 @@ class _RoundLine {
       for (final (i, (k, a, b)) in sorted.indexed)
         (k, meet(i + n - 1) ? settle(a) : a, meet(i) ? settle(b) : b),
     ]..removeWhere((s) => s.$3 - s.$2 < gap);
-    // What is left between two of a kind may be nothing.
-    for (var i = 0; i < moved.length && moved.length > 1; i++) {
-      final (k, a, b) = moved[i];
-      final j = (i + 1) % moved.length;
-      final (l, c, d) = moved[j];
-      if (k != l || turned(b - c).abs() > 2 * gap) continue;
-      moved[i] = (k, a, b + (d - c));
-      moved.removeAt(j);
-      i = -1;
-    }
     return moved..sort((x, y) => x.$1.index.compareTo(y.$1.index));
   }
 

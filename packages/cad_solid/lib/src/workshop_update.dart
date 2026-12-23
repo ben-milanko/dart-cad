@@ -10,6 +10,7 @@ import 'openings.dart';
 import 'part_edges.dart';
 import 'part_source.dart';
 import 'profile.dart';
+import 'projection.dart';
 import 'solid_outline.dart';
 import 'workshop_sheet.dart';
 
@@ -32,6 +33,9 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
   TriMesh? meshOf(PartSource part) =>
       meshes.putIfAbsent(part, part.copyWith(frame: Frame3.world).mesh);
 
+  RoundSides? roundsOf(PartSource part) =>
+      rounds.putIfAbsent(part, () => part.rounds);
+
   /// The outline of what [view] shows of [part]; null for a table and such.
   _Shape? shapeOf(PartSource view, PartSource part) =>
       shapes.putIfAbsent((part, view.id), () {
@@ -47,6 +51,7 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
           mesh,
           edges.putIfAbsent(part, () => partEdges(mesh)),
           DrawingView.fromJson(view.data),
+          roundsOf(part),
         );
       });
 
@@ -95,7 +100,7 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
       final mesh = meshOf(part);
       if (mesh == null) return null;
       entities = DrawingView.fromJson(source.data)
-          .draw(mesh, rounds: rounds.putIfAbsent(part, () => part.rounds));
+          .draw(mesh, rounds: roundsOf(part));
     }
     final replace = Map<List<CadEntity>, Map<CadEntity, CadEntity>>.identity();
     final shape = shapeOf(source, part);
@@ -217,13 +222,15 @@ class _Shape {
     this.cuts = const [],
   ]);
 
-  factory _Shape.view(TriMesh mesh, List<PartEdge> edges, DrawingView view) {
+  factory _Shape.view(
+    TriMesh mesh,
+    List<PartEdge> edges,
+    DrawingView view,
+    RoundSides? rounds,
+  ) {
     final f = view.direction.frame;
     CadVec3 flat(CadVec3 p) => CadVec3(p.dot(f.x), p.dot(f.y));
-    final bounds = CadBounds();
-    for (final p in mesh.points) {
-      bounds.add(p.dot(f.x), p.dot(f.y));
-    }
+    final bounds = viewBounds(mesh, edges, f, rounds: rounds);
     final points = <CadVec3>[], circles = <(CadVec3, double)>[];
     final form = StringBuffer();
     for (final e in edges) {
