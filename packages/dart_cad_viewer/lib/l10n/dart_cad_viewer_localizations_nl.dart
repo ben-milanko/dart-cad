@@ -1413,6 +1413,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpId => 'Coördinaten van een punt tonen';
 
   @override
+  String get helpCal => 'Een berekening uitvoeren';
+
+  @override
+  String get promptExpression => 'Typ een berekening';
+
+  @override
   String get keywordHorizontal => 'Horizontaal';
 
   @override

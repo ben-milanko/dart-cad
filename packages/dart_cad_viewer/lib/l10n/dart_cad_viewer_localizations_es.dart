@@ -1419,6 +1419,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get helpId => 'Mostrar las coordenadas de un punto';
 
   @override
+  String get helpCal => 'Calcular una operación';
+
+  @override
+  String get promptExpression => 'Escriba una operación';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override

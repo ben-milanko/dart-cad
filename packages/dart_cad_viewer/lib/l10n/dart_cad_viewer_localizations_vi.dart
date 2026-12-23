@@ -1395,6 +1395,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpId => 'Hiện tọa độ của một điểm';
 
   @override
+  String get helpCal => 'Thực hiện phép tính';
+
+  @override
+  String get promptExpression => 'Nhập phép tính';
+
+  @override
   String get keywordHorizontal => 'Ngang';
 
   @override

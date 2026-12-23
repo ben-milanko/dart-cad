@@ -409,6 +409,8 @@
   "helpDonut": "Gefüllter Ring oder gefüllte Scheibe",
   "helpList": "Layer, Position und Größe von Objekten anzeigen",
   "helpId": "Koordinaten eines Punkts anzeigen",
+  "helpCal": "Eine Rechnung ausrechnen",
+  "promptExpression": "Rechnung eingeben",
   "keywordHorizontal": "Horizontal",
   "keywordVertical": "Vertikal",
   "keywordBisect": "Winkelhalbierende",

@@ -409,6 +409,8 @@
   "helpDonut": "塗り潰したリングまたは円",
   "helpList": "オブジェクトの画層、位置、大きさを表示",
   "helpId": "点の座標を表示",
+  "helpCal": "計算する",
+  "promptExpression": "計算式を入力",
   "keywordHorizontal": "水平",
   "keywordVertical": "垂直",
   "keywordBisect": "二等分",

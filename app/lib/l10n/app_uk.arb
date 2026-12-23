@@ -588,6 +588,7 @@
   "toolCopyClip": "Копіювати в буфер",
   "toolList": "Список",
   "toolCoordinates": "Координати",
+  "toolCalculator": "Калькулятор",
   "toolFind": "Знайти",
   "toolNewLayout": "Новий аркуш",
   "toolModelSpace": "Модель у видовому екрані",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Немає відповідних деталей чи кроків.",
   "historyEditPart": "Редагувати деталь",
   "historyHide": "Сховати",
-  "historyShow": "Показати"
+  "historyShow": "Показати",
+  "scanAdd": "Додати 3D-скан",
+  "scanFileType": "3D-скани",
+  "ribbonScans": "3D-скани"
 }

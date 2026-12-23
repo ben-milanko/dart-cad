@@ -1358,6 +1358,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get helpId => '点の座標を表示';
 
   @override
+  String get helpCal => '計算する';
+
+  @override
+  String get promptExpression => '計算式を入力';
+
+  @override
   String get keywordHorizontal => '水平';
 
   @override

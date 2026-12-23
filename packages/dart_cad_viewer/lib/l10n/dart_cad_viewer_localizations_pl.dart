@@ -1406,6 +1406,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get helpId => 'Pokaż współrzędne punktu';
 
   @override
+  String get helpCal => 'Wykonaj obliczenie';
+
+  @override
+  String get promptExpression => 'Wpisz działanie';
+
+  @override
   String get keywordHorizontal => 'Pozioma';
 
   @override

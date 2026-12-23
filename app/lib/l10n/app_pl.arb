@@ -588,6 +588,7 @@
   "toolCopyClip": "Kopiuj do schowka",
   "toolList": "Lista",
   "toolCoordinates": "Współrzędne",
+  "toolCalculator": "Kalkulator",
   "toolFind": "Znajdź",
   "toolNewLayout": "Nowy układ",
   "toolModelSpace": "Model w rzutni",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Żadna część ani krok nie pasuje.",
   "historyEditPart": "Edytuj część",
   "historyHide": "Ukryj",
-  "historyShow": "Pokaż"
+  "historyShow": "Pokaż",
+  "scanAdd": "Dodaj skan 3D",
+  "scanFileType": "Skany 3D",
+  "ribbonScans": "Skany 3D"
 }

@@ -588,6 +588,7 @@
   "toolCopyClip": "Sao chép vào bảng tạm",
   "toolList": "Liệt kê",
   "toolCoordinates": "Tọa độ",
+  "toolCalculator": "Máy tính",
   "toolFind": "Tìm",
   "toolNewLayout": "Layout mới",
   "toolModelSpace": "Mô hình trong khung nhìn",
@@ -660,5 +661,8 @@
   "historyNoMatch": "Không có chi tiết hoặc bước nào khớp.",
   "historyEditPart": "Sửa chi tiết",
   "historyHide": "Ẩn",
-  "historyShow": "Hiện"
+  "historyShow": "Hiện",
+  "scanAdd": "Thêm bản quét 3D",
+  "scanFileType": "Bản quét 3D",
+  "ribbonScans": "Bản quét 3D"
 }
