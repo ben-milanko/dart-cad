@@ -278,27 +278,7 @@ class _GpuSceneDrawer implements SceneDrawer {
   gpu.GpuImageSurface? _surface;
   gpu.Texture? _color, _depth;
 
-  // The shape of the scene, as seen from [_base].
-  CadScene? _scene;
-  CadVec3 _base = CadVec3.zero;
-  int _moves = -1;
-  late gpu.DeviceBuffer _corners, _lines;
-
-  /// Where the corners of each area are, by item, and which triangle of
-  /// [_middles] is where.
-  var _areaCorners = <int, (int, int)>{};
-  Float64List _areas = Float64List(0);
-  Float32List _middles = Float32List(0);
-  var _groups = <_Group>[];
-  var _planes = <_Areas>[];
-
-  // Its colours.
-  Object? _look;
-  CadViewStyle? _style;
-  late gpu.BufferView _facePaint, _linePaint;
-  late final _facePaints = _Turns(_context), _linePaints = _Turns(_context);
-  late final _orders = _Turns(_context);
-  (CadVec3, CadVec3)? _box;
+  late final _whole = _Shape(_context), _standIn = _Shape(_context);
 
   late final gpu.HostBuffer _host = _context.createHostBuffer(
     blockLengthInBytes: 1 << 16,
@@ -309,16 +289,16 @@ class _GpuSceneDrawer implements SceneDrawer {
     // Dart frees what nothing points at.
     _surface = null;
     _color = _depth = null;
-    _scene = null;
-    _areas = Float64List(0);
-    _middles = Float32List(0);
+    _whole.drop();
+    _standIn.drop();
   }
 
   @override
   ui.Image draw(SceneShot shot) {
     _size(shot.width, shot.height);
-    _shape(shot);
-    _paint(shot);
+    _whole.show(shot);
+    final standIn = shot.standIn;
+    standIn == null ? _standIn.drop() : _standIn.show(standIn);
 
     final frame = _surface!.acquireNextFrame();
     final commands = _context.createCommandBuffer();
@@ -333,7 +313,7 @@ class _GpuSceneDrawer implements SceneDrawer {
           depthStencilAttachment: gpu.DepthStencilAttachment(texture: _depth!),
         ),
       );
-      _Pass(this, pass, shot).run();
+      _Pass(this, pass, shot, [_whole, if (standIn != null) _standIn]).run();
     } catch (_) {
       frame.discard();
       rethrow;
@@ -369,6 +349,47 @@ class _GpuSceneDrawer implements SceneDrawer {
     _color = target(_surface!.format);
     _depth = target(_context.defaultDepthStencilFormat);
   }
+}
+
+/// A scene on the graphics card.
+class _Shape {
+  _Shape(this._context);
+
+  final gpu.GpuContext _context;
+
+  // Its shape, as seen from [_base].
+  CadScene? _scene;
+  CadVec3 _base = CadVec3.zero;
+  int _moves = -1;
+  late gpu.DeviceBuffer _corners, _lines;
+
+  /// Where the corners of each area are, by item, and which triangle of
+  /// [_middles] is where.
+  var _areaCorners = <int, (int, int)>{};
+  Float64List _areas = Float64List(0);
+  Float32List _middles = Float32List(0);
+  var _groups = <_Group>[];
+  var _planes = <_Areas>[];
+
+  // Its colours.
+  Object? _look;
+  CadViewStyle? _style;
+  late gpu.BufferView _facePaint, _linePaint;
+  late final _facePaints = _Turns(_context), _linePaints = _Turns(_context);
+  late final _orders = _Turns(_context);
+  (CadVec3, CadVec3)? _box;
+
+  void drop() {
+    _scene = null;
+    _areas = Float64List(0);
+    _middles = Float32List(0);
+  }
+
+  /// Gets [shot] ready to be drawn.
+  void show(SceneShot shot) {
+    _shape(shot);
+    _paint(shot);
+  }
 
   /// Copies the scene to the graphics card, unless it is there.
   void _shape(SceneShot shot) {
@@ -380,10 +401,18 @@ class _GpuSceneDrawer implements SceneDrawer {
       CadVec3(shot.width / 2, shot.height / 2, 0),
     );
     final off = (middle - _base).length * scale / (1 << 23);
+    // A part that is being folded: only where its corners are is new.
+    final same =
+        scene != _scene &&
+        _areaCorners.isEmpty &&
+        identical(scene.faces, _scene?.faces) &&
+        scene.lineCount == _scene!.lineCount &&
+        scene.items.length == _scene!.items.length &&
+        scene.moves == _moves;
     if (scene != _scene || off > 0.2) {
       if (scene != _scene) {
         _scene = scene;
-        _look = null;
+        if (!same) _look = null;
         _findAreas(scene);
         final box = scene.box((_) => true);
         _base = box == null ? CadVec3.zero : (box.$1 + box.$2) * 0.5;
@@ -392,7 +421,11 @@ class _GpuSceneDrawer implements SceneDrawer {
         _base = middle;
       }
       _upload(scene);
-      _moves = -1;
+      if (same) {
+        _box = _boxOf(scene, shot.visible);
+      } else {
+        _moves = -1;
+      }
     }
     if (_moves != scene.moves) {
       _moves = scene.moves;
@@ -675,11 +708,15 @@ enum _Light { none, paper, shaded, realistic, conceptual, grey }
 
 /// One picture being drawn.
 class _Pass {
-  _Pass(this.of, this.pass, this.shot) {
+  _Pass(this.drawer, this.pass, this.shot, this.shapes) {
     _measure();
   }
 
-  final _GpuSceneDrawer of;
+  final _GpuSceneDrawer drawer;
+
+  /// What to draw, and which of it is being drawn.
+  final List<_Shape> shapes;
+  late _Shape of = shapes.first;
   final gpu.RenderPass pass;
   final SceneShot shot;
 
@@ -697,7 +734,7 @@ class _Pass {
       high = math.max(high, z);
     }
 
-    if (of._box case (final a, final b)?) {
+    for (final (a, b) in shapes.map((s) => s._box).nonNulls) {
       for (var i = 0; i < 8; i++) {
         add(
           CadVec3(
@@ -738,10 +775,14 @@ class _Pass {
     if (!style.isWireframe) {
       _depth(gpu.CompareFunction.greater, write: true);
       _blend(false);
-      for (final g in of._groups) {
-        _faces(g.moved, g.face0 * 3, g.face1 * 3, _light);
+      for (of in shapes) {
+        for (final g in of._groups) {
+          _faces(g.moved, g.face0 * 3, g.face1 * 3, _light);
+        }
       }
     }
+    // A stand-in has no areas.
+    of = shapes.first;
     for (final a in of._planes) {
       _depth(gpu.CompareFunction.greaterEqual, write: a.count == 1);
       _blend(a.through);
@@ -766,13 +807,15 @@ class _Pass {
     if (style.isLit) {
       _depth(gpu.CompareFunction.greaterEqual, write: false);
       _blend(true);
-      for (final g in of._groups) {
-        if (g.glass.isEmpty) continue;
-        final m = _viewOf(g.moved);
-        pass.bindIndexBuffer(of._order(g.glass, m), gpu.IndexType.int32);
-        _bindFaces(m, _light, glass: true);
-        _bindCorners(of._corners, of._facePaint, 0, _allCorners);
-        pass.drawIndexed(g.glass.length * 3);
+      for (of in shapes) {
+        for (final g in of._groups) {
+          if (g.glass.isEmpty) continue;
+          final m = _viewOf(g.moved);
+          _bindFaces(m, _light, glass: true);
+          pass.bindIndexBuffer(of._order(g.glass, m), gpu.IndexType.int32);
+          _bindCorners(of._corners, of._facePaint, 0, _allCorners);
+          pass.drawIndexed(g.glass.length * 3);
+        }
       }
     }
 
@@ -785,21 +828,24 @@ class _Pass {
     _blend(false);
     final sketch = style == CadViewStyle.sketchy;
     for (var stroke = 0; stroke <= (sketch ? 2 : 0); stroke++) {
-      for (final g in of._groups) {
-        if (g.line0 == g.line1) continue;
-        _bindLines(_viewOf(g.moved), shot.lineWidth, stroke, sketch);
-        pass
-          ..bindVertexBuffer(
-            _part(of._lines, g.line0, g.line1, _lineSize * 4),
-            slot: 1,
-          )
-          ..bindVertexBuffer(
-            _part(of._linePaint.buffer, g.line0, g.line1, 8),
-            slot: 2,
-          )
-          ..draw(6, instanceCount: g.line1 - g.line0);
+      for (of in shapes) {
+        for (final g in of._groups) {
+          if (g.line0 == g.line1) continue;
+          _bindLines(_viewOf(g.moved), shot.lineWidth, stroke, sketch);
+          pass
+            ..bindVertexBuffer(
+              _part(of._lines, g.line0, g.line1, _lineSize * 4),
+              slot: 1,
+            )
+            ..bindVertexBuffer(
+              _part(of._linePaint.buffer, g.line0, g.line1, 8),
+              slot: 2,
+            )
+            ..draw(6, instanceCount: g.line1 - g.line0);
+        }
       }
     }
+    of = shapes.first;
     for (final mark in shot.marks) {
       _mark(mark);
     }
@@ -883,17 +929,22 @@ class _Pass {
       ],
     );
     pass
-      ..bindPipeline(of._device.face)
-      ..bindUniform(of._device.faceFrame, frame);
+      ..clearBindings()
+      ..bindPipeline(drawer._device.face)
+      ..bindUniform(drawer._device.faceFrame, frame);
   }
 
+  /// Faces and lines each have a uniform of their own. What was bound for the
+  /// one isn't replaced by binding that of the other, and would be used for
+  /// it: that is why both let go of everything first.
   void _bindLines(CadMatrix m, int width, int stroke, bool sketch) => pass
-    ..bindPipeline(of._device.line)
+    ..clearBindings()
+    ..bindPipeline(drawer._device.line)
     ..bindUniform(
-      of._device.lineFrame,
+      drawer._device.lineFrame,
       _frame(m, width, last: [stroke.toDouble(), sketch ? 1 : 0, 0, 0]),
     )
-    ..bindVertexBuffer(_part(of._device.strip, 0, 6, 8));
+    ..bindVertexBuffer(_part(drawer._device.strip, 0, 6, 8));
 
   gpu.BufferView _frame(
     CadMatrix m,
@@ -912,7 +963,7 @@ class _Pass {
         _depthBy, _depthPlus, lift, glass ? 1 : 0,
         ...last,
       ]);
-    final all = of._host.emplace(ByteData.sublistView(data));
+    final all = drawer._host.emplace(ByteData.sublistView(data));
     // The first of a new block comes with all of it.
     return gpu.BufferView(
       all.buffer,
@@ -926,7 +977,7 @@ class _Pass {
   gpu.BufferView _once(Float32List data) {
     final bytes = ByteData.sublistView(data);
     return gpu.BufferView(
-      of._context.createDeviceBufferWithCopy(bytes),
+      drawer._context.createDeviceBufferWithCopy(bytes),
       offsetInBytes: 0,
       lengthInBytes: bytes.lengthInBytes,
     );
