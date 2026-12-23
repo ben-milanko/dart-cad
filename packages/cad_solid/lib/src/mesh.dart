@@ -303,5 +303,6 @@ class MeshBuilder {
     triangle(a, c, d);
   }
 
-  TriMesh build() => TriMesh(_points, _triangles, _faces);
+  TriMesh build({bool smoothFaces = false}) =>
+      TriMesh(_points, _triangles, _faces, smoothFaces: smoothFaces);
 }

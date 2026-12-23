@@ -286,20 +286,23 @@ class DwgEntityDecoder {
       codePage: b.file.textCodePage,
     );
     if (drawn.isEmpty) return null;
+    final held = o.typeName == solidWithHistory || o.typeName == solidView
+        ? o.data.readBytes(o.data.bitsRemaining ~/ 8)
+        : null;
+    final view = o.typeName == solidView ? SolidViewPlace.read(held!) : null;
     final block = b.addPicture(
       o.typeName,
       drawn,
       bytes,
-      design: o.typeName == solidWithHistory
-          ? o.data.readBytes(o.data.bitsRemaining ~/ 8)
-          : null,
+      design: o.typeName == solidWithHistory ? held : null,
+      view: view,
     );
     return DwgEntityRecord(
       o.handle,
       o.type,
       o.typeName,
       h,
-      (_) => [CadInsert(p, block: block, position: CadVec3.zero)],
+      (_) => [CadInsert(p, block: block, position: view?.at ?? CadVec3.zero)],
     );
   }
 

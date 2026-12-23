@@ -9,6 +9,9 @@ import 'bit_reader.dart';
 const solidWithHistory = 'MCSPARAMETRIC3DSOLID';
 const solidHistoryStep = 'MCSNOGRAPHICOBJECT';
 
+/// The type of a 2D view of such solids.
+const solidView = 'MCSDRAWINGVIEW3DSOLID';
+
 /// The types of all that a history is made of. The last two are the outlines
 /// that cut-outs are made with, and the sketches those are from.
 const solidHistoryParts = {
@@ -62,6 +65,93 @@ class SolidSteps {
   late final Map<String, _Object> _byId = {
     for (final o in _stored.map(_Object.read).nonNulls) o.id: o,
   };
+}
+
+/// The solids of a drawing by the ids that its views name them with. They are
+/// read once for all the views, when the first view is.
+class SolidIds {
+  SolidIds(this._stored);
+
+  /// What the object of each solid holds, by the name of its block.
+  final Map<String, Uint8List> _stored;
+  late final Map<String, String> _blocks = {
+    for (final MapEntry(key: name, value: data) in _stored.entries)
+      ?_Object.read(data)?.id: name,
+  };
+}
+
+/// How a 2D view ([solidView]) looks at its solids, from what its object holds
+/// after the common header.
+///
+/// It names its solids, each with a box and what is known of its edges. Then
+/// come three frames, each an origin with the directions of X and Y: where the
+/// view is on the plane it is drawn on, where that is in the model, and where
+/// the view it was made from is. The size is always the solid's own in the
+/// drawings this was worked out from, and which lines show is only in the
+/// picture.
+class SolidViewPlace {
+  SolidViewPlace._(
+    this.at,
+    this._origin,
+    this._x,
+    this._y,
+    this._solids,
+    this._isSection,
+  );
+
+  /// Null when it can't be told.
+  static SolidViewPlace? read(Uint8List view) {
+    final o = _Object.read(view);
+    if (o == null || o.frames.isEmpty) return null;
+    final [(at, ax, ay), (origin, x, y), _] = o.frames;
+    bool square(CadVec3 a, CadVec3 b) =>
+        (a.length - 1).abs() < 1e-6 &&
+        (b.length - 1).abs() < 1e-6 &&
+        a.dot(b).abs() < 1e-6;
+    if (!square(ax, ay) || !square(x, y)) return null;
+    if (!(at.length + origin.length).isFinite) return null;
+    // The lists before the second mark are of other views.
+    final solids = {
+      ...o.values
+          .skipWhile((v) => v.type != _Type.item)
+          .skip(1)
+          .skipWhile((v) => v.type != _Type.item)
+          .where((v) => v.type == _Type.ids)
+          .expand((v) => v.data! as List<String>),
+    };
+    if (solids.isEmpty) return null;
+    return SolidViewPlace._(
+      CadVec3(at.x, at.y),
+      origin,
+      // It can be turned on the plane, too.
+      x * ax.x + y * ay.x,
+      x * ax.y + y * ay.y,
+      solids,
+      (o.name ?? '').startsWith('Section'),
+    );
+  }
+
+  /// Its middle, in the drawing.
+  final CadVec3 at;
+  final CadVec3 _origin, _x, _y;
+  final Set<String> _solids;
+  final bool _isSection;
+
+  /// The view for a block with its base point at [at], less solids that
+  /// aren't among [solids]: hidden ones have no block.
+  CadSolidView? of(SolidIds solids) {
+    final blocks = [for (final id in _solids) ?solids._blocks[id]];
+    return blocks.isEmpty
+        ? null
+        : CadSolidView(
+            origin: _origin,
+            x: _x,
+            y: _y,
+            solids: blocks,
+            isSection: _isSection,
+            isWhole: blocks.length == _solids.length,
+          );
+  }
 }
 
 CadFeature? _step(_Object o, Map<String, _Object> byId) {
@@ -285,6 +375,26 @@ class _Object {
     }
     return null;
   }();
+
+  /// Three frames in a row, each a point and two directions; none when it
+  /// doesn't have those.
+  List<(CadVec3, CadVec3, CadVec3)> get frames {
+    const row = [_Type.point, _Type.direction, _Type.direction];
+    for (var i = 0; i + 9 <= values.length; i++) {
+      if ([for (var k = 0; k < 9; k++) values[i + k].type == row[k % 3]]
+          .every((v) => v)) {
+        return [
+          for (var k = i; k < i + 9; k += 3)
+            (
+              values[k].data! as CadVec3,
+              values[k + 1].data! as CadVec3,
+              values[k + 2].data! as CadVec3,
+            ),
+        ];
+      }
+    }
+    return const [];
+  }
 
   Iterable<String> get _texts =>
       values.where((v) => v.type == _Type.text).map((v) => v.data! as String);

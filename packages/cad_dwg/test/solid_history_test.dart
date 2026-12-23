@@ -219,6 +219,35 @@ final _others = [
   Uint8List(40),
 ];
 
+/// A view of the solids [of], drawn at 500, 200 and turned a quarter there.
+Uint8List _viewOf(
+  List<int> of, {
+  String name = 'Front',
+  double x = 1,
+  double at = 500,
+}) => _object(90, const [], (s) {
+  s.text(name);
+  void solids(List<int> ids) => s
+    ..raw([0x1F, 1])
+    ..block(0x0E, [
+      ..._Stream.count(ids.length),
+      for (final u in ids) ...[..._Stream.id(u), 0xFF, 0xFF, 0xFF, 0xFF],
+    ]);
+  // Another view that hangs on this, then its own.
+  solids([91]);
+  solids(of);
+  s
+    ..point(at, 200, 0)
+    ..point(0, 1, 0, direction: true)
+    ..point(-1, 0, 0, direction: true)
+    ..point(10, 20, 30)
+    ..point(x, 0, 0, direction: true)
+    ..point(0, 0, 1, direction: true)
+    ..point(0, 0, 0)
+    ..point(1, 0, 0, direction: true)
+    ..point(0, 1, 0, direction: true);
+});
+
 void main() {
   test('a solid lists its steps with their sizes, in order', () {
     final all = readSolidHistory(_solid, SolidSteps(_others));
@@ -280,27 +309,60 @@ void main() {
     }
   });
 
+  test('a view tells how it looks at its solids', () {
+    final solids = SolidIds({'A': _solid, 'BAD': Uint8List(9)});
+    final read = SolidViewPlace.read(_viewOf([1]))!;
+    expect(read.at, const CadVec3(500, 200));
+    final v = read.of(solids)!;
+    expect(v.origin, const CadVec3(10, 20, 30));
+    // Turned with the plane it is on.
+    expect(v.x, const CadVec3(0, 0, -1));
+    expect(v.y, const CadVec3(1, 0, 0));
+    expect(v.solids, ['A']);
+    expect((v.isSection, v.isWhole), (false, true));
+
+    // One of its solids has no block.
+    final less = SolidViewPlace.read(_viewOf([1, 2], name: 'Section A'))!;
+    expect(less.of(solids)!.solids, ['A']);
+    expect(less.of(solids)!.isWhole, isFalse);
+    expect(less.of(solids)!.isSection, isTrue);
+    expect(SolidViewPlace.read(_viewOf([2]))!.of(solids), isNull);
+  });
+
+  test('a view that is broken is only a picture', () {
+    expect(SolidViewPlace.read(Uint8List(100)), isNull);
+    expect(SolidViewPlace.read(_solid), isNull);
+    expect(SolidViewPlace.read(_viewOf([])), isNull);
+    expect(SolidViewPlace.read(_viewOf([1], x: 2)), isNull);
+    expect(SolidViewPlace.read(_viewOf([1], at: double.nan)), isNull);
+    final whole = _viewOf([1]);
+    for (var n = 0; n < whole.length; n += 3) {
+      SolidViewPlace.read(Uint8List.sublistView(whole, 0, n));
+    }
+  });
+
   for (final version in [DwgVersion.r2000, DwgVersion.r2018]) {
     test('a $version drawing gives its solids their history', () {
       final picture = Uint8List(8 + 8 + 4 + 48);
-      final view = picture.buffer.asByteData()
+      final bytes = picture.buffer.asByteData()
         ..setInt32(0, picture.length, Endian.little)
         ..setInt32(4, 1, Endian.little)
         ..setInt32(8, 60, Endian.little)
         ..setInt32(12, 6, Endian.little)
         ..setInt32(16, 2, Endian.little);
-      view.setFloat64(44, 9, Endian.little);
+      bytes.setFloat64(44, 9, Endian.little);
       final b = DwgBuild(version)..standardTables();
       b.classes
         ..add(const ClassDef(500, solidWithHistory, isEntity: true))
         ..add(const ClassDef(501, solidHistoryStep))
-        ..add(const ClassDef(502, 'OTHER', isEntity: true));
-      for (final type in [500, 502]) {
+        ..add(const ClassDef(502, 'OTHER', isEntity: true))
+        ..add(const ClassDef(503, solidView, isEntity: true));
+      for (final type in [500, 502, 503]) {
         b.add(
           b.ent(type, 0x100 + type, gfx: picture)
             ..entity(const Ent())
             ..d.bits(1, 3)
-            ..d.bytes(_solid),
+            ..d.bytes(type == 503 ? _viewOf([1]) : _solid),
         );
       }
       for (final (i, o) in _others.indexed) {
@@ -312,12 +374,20 @@ void main() {
         );
       }
       final d = DwgDrawingBuilder(b.toFile()).build();
-      final [part, other] = [
+      final [part, other, view] = [
         for (final i in d.modelSpace.whereType<CadInsert>()) d.block(i.block)!,
       ];
       expect(part.history, hasLength(11));
       expect(part.history, same(part.history));
       expect(other.history, isEmpty);
+      expect((part.view, other.view), (null, null));
+      expect(view.view!.solids, [part.name]);
+      expect(view.view, same(view.view));
+      expect(view.copyWith().view!.solids, [part.name]);
+      // It can be picked up in its middle, and is drawn where it was.
+      final at = d.modelSpace.whereType<CadInsert>().last.position;
+      expect(at, const CadVec3(500, 200));
+      expect(view.basePoint, at);
     });
   }
 }
