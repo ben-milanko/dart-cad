@@ -533,13 +533,13 @@ class SheetMetalModel extends ChangeNotifier {
   /// Bends the piece at [path] square along a line beside an edge, 20 mm in
   /// or less where the piece is small, and selects the bend.
   void addBend(List<int> path, int edge) {
+    final mm = unitsPerMm(units);
     final piece = HoleSize.of(part.outlineAt(path));
+    // In whole mm, where there is room for them.
+    final most = 0.3 * math.min(piece.width, piece.height);
     final fold = SheetFold(
       edge: edge,
-      distance: math.min(
-        20 * unitsPerMm(units),
-        0.3 * math.min(piece.width, piece.height),
-      ),
+      distance: math.min(20 * mm, most >= mm ? (most / mm).floor() * mm : most),
     );
     _addTo((p, _) => p.addFold(fold, parent: path));
   }
