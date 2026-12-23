@@ -111,10 +111,15 @@ goes to the next match and Shift+Enter to the previous one.
 Type a command anywhere over the drawing; it appears on the command line.
 Enter or Space runs it, and on an empty line repeats the last command.
 Right-click is Enter while a command runs, else a context menu. Esc
-cancels. The tool palette on the left starts the same commands; on phones
+cancels. The ribbon at the top starts the same commands; on phones
 the pencil button opens them, and the prompt shows at the top with
 Enter, Cancel and a keyboard button for values. Dragging a finger to
 place a point or a grip puts the cursor just above the fingertip.
+
+The ribbon can be arranged: right-click a button to remove it or change its
+size, or a tab to hide it. Customize the ribbon, in the same menu and beside the
+tabs, adds tools, sections and tabs, moves them, renames them, and puts the
+standard ribbon back. A double-click on a tab folds the ribbon away.
 
 | Draw | | Modify | |
 | --- | --- | --- | --- |
@@ -160,13 +165,15 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   contents. Double-click text to edit it. With nothing selected it sets
   the layer new objects go on.
 - **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **cut, copy
-  and paste** Cmd/Ctrl+X, C and V (pastes at the cursor). While a text
+  and paste** Cmd/Ctrl+X, C and V (what is
+  pasted follows the cursor until a click places it; a 3D part becomes a
+  part of its own), **copy with a base point** Cmd/Ctrl+Shift+C. While a text
   field has focus these keys edit its text instead.
 
 ## Solids
 
 - Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
-  open Solids from the 3D button (`3D`). Each new solid is placed beside the
+  open Solids on the ribbon's 3D tab (`3D`). Each new solid is placed beside the
   others.
 - Or make a solid from closed outlines, right in the drawing. Outlines inside
   another are holes, each outline makes a part of its own, and what was drawn
@@ -185,6 +192,11 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   and `REVOLVE` open the page.
 - Click a solid in the view or in the list to change its sizes, position and
   rotation, or to delete it. The panel shows its volume.
+- The list is the solid's history. Right-click a row to name it, to leave it
+  out (Suppress) and put it back, or to roll the solid back to it: what is
+  added then goes in at that place. A step that no longer fits after a change
+  stays in the list with the reason, and is left out of the solid until it
+  fits again.
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
   other CAD programs) or STL (triangles, for 3D printing), in millimetres.
 - With a solid selected, choose Union, Subtraction or Intersection, then click
@@ -194,8 +206,8 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   them, `SUBTRACT` (`SU`) asks what to cut from and then what to cut away, and
   `INTERSECT` (`IN`) keeps what they have in common. The first part takes the
   result, in its place and with its name, and the others go. If the first part
-  is placed more than once, only the one that was picked changes. Sheet metal
-  and mirrored or stretched parts can't be combined.
+  is placed more than once, only the one that was picked changes. Mirrored
+  or stretched parts can't be combined. Sheet metal can only be cut from.
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.
@@ -231,18 +243,23 @@ nanoCAD.
 
 - Drag (`3DMOVE`) slides a part along the face it is taken by.
 - Fit (`3DALIGN`) brings two parts together: click a face, hole or edge on the
-  part to move, then where it goes on another. Further fits of the same part
-  keep the ones before. Flip turns it round, and Distance between holds it off.
-  Fits aren't kept once the panel closes or another part is fitted.
+  part to move, then where it goes on another.
+- Fits stay in the drawing. Moving a part takes what is fitted to it along, and
+  so does changing its shape. The list under Fits shows them: click one to
+  flip it or set the distance between the two, or remove it.
+- Fixed in place keeps the selected parts where they are when others are fitted
+  to them or moved.
 - Move, turn and copy the selected parts by typed amounts.
 - Check for clashes (`INTERFERE`) lists the parts that overlap by more than
   0.1 mm. Parts that only touch don't count.
 - Parts list counts parts of the same shape, and copies the table as text.
 
+Fits are saved in DXF, not in DGN. PURGE keeps them.
+
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose
-Sheet metal from the 3D button in the toolbar, or type `SM`. The page that opens turns the
+Sheet metal on the ribbon's Sheet metal tab, or type `SM`. The page that opens turns the
 outline into a folded part:
 
 - `SKETCH`, or `SM` with nothing selected the first time, opens an empty sketch. Finish a closed outline for
@@ -253,9 +270,9 @@ outline into a folded part:
 - Edit sketch opens the selected piece, the base or a flange, with its outline to
   notch, cut or round. A flange's outline keeps to its length and the edge it
   is on, and has to run along its bend.
-- The sheet metal toolbar has every tool, above the drawing and on the page. Each
-  is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`, `SMEXPORT` and so
-  on). The 3D menu hides the toolbar in the main window.
+- The ribbon's Sheet metal tab has every tool, and so has the toolbar of the
+  page. Each is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`,
+  `SMEXPORT` and so on).
 - History lists the features in the order they were made. Select one to
   highlight it and change its sizes; drag it to reorder; its menu renames,
   suppresses, deletes or rolls the part back to it. A feature that no longer
@@ -283,6 +300,12 @@ outline into a folded part:
   any shape. A louvre is a slot cut along one side and pressed out. The flat
   pattern marks them on a layer of their own, FORMS, and doesn't allow for
   the sheet stretching.
+- `SUBTRACT` (`SU`) in the drawing cuts solids out of a sheet metal part: pick
+  the part, then the solids, which go. It stays sheet metal, so it still
+  unfolds, with the cut in its flat pattern and lasercut file. A cut goes
+  square through the sheet, as a laser makes it, also across bends, along the
+  line where the solid meets the middle of the sheet. It is a step in the
+  history, where the solid's size and place can be changed.
 - Thickness, bend radius and K-factor set how far each bend stretches. The
   flat size and the bend table follow every change, with a warning when the
   flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.
@@ -299,7 +322,7 @@ outline into a folded part:
 
 ## Lasercut files
 
-`LASERCUT` (`LC`), also under the 3D button, unfolds the selected sheet metal
+`LASERCUT` (`LC`), also on the ribbon's Sheet metal tab, unfolds the selected sheet metal
 parts, or all those in model space, and saves them as DXF for the laser cutter.
 Parts made in nanoCAD work too. A window shows each part's blank with the number
 of times it is in the drawing, which you can change; 0 leaves it out. Type

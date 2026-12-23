@@ -218,4 +218,25 @@ void main() {
       );
     });
   });
+
+  test('a camera can lie on its side', () {
+    const right = CadVec3(0, 0, -1), back = CadVec3(0, -1, 0);
+    final c = OrbitCamera.facing(right: right, back: back);
+    expect((c.rightAxis - right).length, lessThan(1e-9));
+    expect((c.backAxis - back).length, lessThan(1e-9));
+    expect((c.upAxis - const CadVec3(1, 0)).length, lessThan(1e-9));
+    // What is near the viewer follows the pointer all the same.
+    const p = CadVec3(0, -10);
+    for (final (dx, dy) in [(10.0, 0.0), (0.0, 10.0)]) {
+      final from = c.project(p, 100, 100);
+      final to = c.orbit(dx, dy).project(p, 100, 100);
+      expect((to.x - from.x) * dx + (to.y - from.y) * dy, greaterThan(5));
+    }
+    // From straight above too.
+    final top = OrbitCamera.facing(
+      right: const CadVec3(0, 1),
+      back: CadVec3.unitZ,
+    );
+    expect((top.rightAxis - const CadVec3(0, 1)).length, lessThan(1e-9));
+  });
 }

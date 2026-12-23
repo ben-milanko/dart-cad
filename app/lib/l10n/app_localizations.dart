@@ -1352,6 +1352,12 @@ abstract class AppLocalizations {
   /// **'A hole is close enough to a bend to distort.'**
   String get sheetProblemHoleNearBend;
 
+  /// Sheet metal page: message when a solid from another program was opened as a part. Its corner cuts through the sheet were made square to it.
+  ///
+  /// In en, this message translates to:
+  /// **'The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.'**
+  String get sheetSquared;
+
   /// Sheet metal page: a change was refused. The reason is in English.
   ///
   /// In en, this message translates to:
@@ -3032,12 +3038,6 @@ abstract class AppLocalizations {
   /// **'Can\'t be changed here'**
   String get sheetOtherStep;
 
-  /// 3D menu item that shows or hides the strip of sheet metal tools.
-  ///
-  /// In en, this message translates to:
-  /// **'Sheet metal toolbar'**
-  String get sheetToolbar;
-
   /// Menu during a command: a submenu of object snaps, used for the next point only.
   ///
   /// In en, this message translates to:
@@ -3283,6 +3283,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Through all'**
   String get solidThroughAll;
+
+  /// Assembly panel: heading over the list of parts that are fitted together.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits'**
+  String get assemblyFits;
+
+  /// Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove fit'**
+  String get assemblyRemoveFit;
+
+  /// Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed in place'**
+  String get assemblyFixed;
+
+  /// Title of the page that turns a photo of a flat part into outlines, its menu item, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Trace a photo'**
+  String get photoTitle;
+
+  /// Heading over the paper size and print button of the sheet with printed squares that parts are photographed on; also its file name
+  ///
+  /// In en, this message translates to:
+  /// **'Marker sheet'**
+  String get photoSheet;
+
+  /// Heading over the button that opens the photo; also names the file type in the open dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoFile;
+
+  /// First step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Print the marker sheet at full size.'**
+  String get photoStepPrint;
+
+  /// Second step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.'**
+  String get photoStepLay;
+
+  /// Third step before there is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Take the photo from above, with all the squares in it.'**
+  String get photoStepTake;
+
+  /// Label of a length: what a ruler reads along the line printed across the marker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler, across'**
+  String get photoRulerAcross;
+
+  /// Label of a length: what a ruler reads along the line printed down the marker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler, down'**
+  String get photoRulerDown;
+
+  /// Under the two ruler lengths
+  ///
+  /// In en, this message translates to:
+  /// **'Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.'**
+  String get photoRulerHelp;
+
+  /// Label of a slider: how dark something in the photo must be to count as part
+  ///
+  /// In en, this message translates to:
+  /// **'Edge darkness'**
+  String get photoEdge;
+
+  /// Label of a dropdown: sizes become multiples of this
+  ///
+  /// In en, this message translates to:
+  /// **'Round sizes to'**
+  String get photoRound;
+
+  /// Under the list of sizes
+  ///
+  /// In en, this message translates to:
+  /// **'Click a hole to leave it out.'**
+  String get photoLeaveOut;
+
+  /// Button: starts a sheet metal part from the traced outline
+  ///
+  /// In en, this message translates to:
+  /// **'Make sheet metal part'**
+  String get photoMakePart;
+
+  /// Button: adds the traced outline to the drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Add to drawing'**
+  String get photoPlace;
+
+  /// Message when the picture file can't be decoded
+  ///
+  /// In en, this message translates to:
+  /// **'This picture can\'t be opened here. Try a JPEG or PNG.'**
+  String get photoUnreadable;
+
+  /// Message when the marker sheet isn't found in the photo
+  ///
+  /// In en, this message translates to:
+  /// **'The marker sheet wasn\'t found. At least four of its squares must be sharp and in full view.'**
+  String get photoNoSheet;
+
+  /// Message when the printed squares don't line up
+  ///
+  /// In en, this message translates to:
+  /// **'The squares don\'t line up. Lay the sheet flat and take the photo again.'**
+  String get photoNotFlat;
+
+  /// Message when nothing lies on the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No part was found on the sheet. Try the edge darkness.'**
+  String get photoNoPart;
+
+  /// Message when the part isn't wholly inside the printed squares
+  ///
+  /// In en, this message translates to:
+  /// **'The part runs over the squares. Use a larger sheet, or move the part to the middle.'**
+  String get photoCutOff;
+
+  /// List entry: a solid cut out of a sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut {number}'**
+  String sheetCut(int number);
+
+  /// Button in the dialog about a 3D scan file: opens it with the units chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get scanOpen;
+
+  /// Label of a dropdown in the dialog about a 3D scan file, with units such as millimeters and meters. The file itself doesn't say what its numbers mean.
+  ///
+  /// In en, this message translates to:
+  /// **'Units in the file'**
+  String get scanUnits;
+
+  /// Label of a dropdown in the dialog about a 3D scan file: which axis of the file, Y or Z, points up.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get scanUp;
+
+  /// In the dialog about a 3D scan file: how large the scan is with the units chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {size}'**
+  String scanSize(String size);
+
+  /// In the dialog about a 3D scan file: how many points it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String scanPoints(int count);
+
+  /// In the dialog about a 3D scan file: how many triangles its surface has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 triangle} other{{count} triangles}}'**
+  String scanTriangles(int count);
+
+  /// In the dialog about a 3D scan file with more points than can be held.
+  ///
+  /// In en, this message translates to:
+  /// **'There are too many points, so 1 in {count} is shown.'**
+  String scanThinned(int count);
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressed LAZ scans can’t be opened. Export it as LAS.'**
+  String get scanCompressed;
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no points in it.'**
+  String get scanEmpty;
+
+  /// Reason a 3D scan file can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'It is damaged, or not a kind of scan DartCAD knows.'**
+  String get scanUnreadable;
+
+  /// Added to the message after saving a drawing that shows a 3D scan, when the scan's file isn't in the folder it was saved to. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this scan in the same folder as the drawing: {files}'**
+  String scanKeepBeside(String files);
+
+  /// Ribbon tab with the drawing and editing tools used most (AutoCAD: Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get ribbonHome;
+
+  /// Ribbon tab for blocks and imported files (AutoCAD: Insert).
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get ribbonInsert;
+
+  /// Ribbon tab and group for text, dimensions and leaders (AutoCAD: Annotate).
+  ///
+  /// In en, this message translates to:
+  /// **'Annotate'**
+  String get ribbonAnnotate;
+
+  /// Ribbon tab for zooming, view directions and visual styles.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get ribbonView;
+
+  /// Ribbon tab for printing, saving and exporting (AutoCAD: Output).
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get ribbonOutput;
+
+  /// Ribbon tab shown while a paper layout is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get ribbonLayout;
+
+  /// Ribbon tab shown while a block definition is edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Block editor'**
+  String get ribbonBlock;
+
+  /// Tooltip of the button that folds the ribbon away to its tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse the ribbon'**
+  String get ribbonCollapse;
+
+  /// Tooltip of the button that brings the folded ribbon back.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand the ribbon'**
+  String get ribbonExpand;
+
+  /// Ribbon group of tools that select, hide and isolate objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get ribbonSelection;
+
+  /// Ribbon group of tools that measure and list objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities'**
+  String get ribbonUtilities;
+
+  /// Ribbon group with Cut, Copy and Paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get ribbonClipboard;
+
+  /// Ribbon group with leaders, revision clouds and hatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup'**
+  String get ribbonMarkup;
+
+  /// Ribbon group that joins, subtracts and intersects 3D solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine'**
+  String get ribbonCombine;
+
+  /// Ribbon group that rounds and bevels the edges of 3D solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges'**
+  String get ribbonEdges;
+
+  /// Ribbon group with zoom, pan and orbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get ribbonNavigate;
+
+  /// Ribbon group with the tools for viewports on a layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewports'**
+  String get ribbonViewports;
+
+  /// Tool that copies objects around a center (AutoCAD: ARRAYPOLAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Polar array'**
+  String get toolPolarArray;
+
+  /// Tool for a horizontal or vertical dimension (AutoCAD: DIMLINEAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Linear'**
+  String get toolDimLinear;
+
+  /// Tool for a dimension aligned to two points (AutoCAD: DIMALIGNED).
+  ///
+  /// In en, this message translates to:
+  /// **'Aligned'**
+  String get toolDimAligned;
+
+  /// Tool for the X or Y coordinate of a point as a dimension (AutoCAD: DIMORDINATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinate'**
+  String get toolDimOrdinate;
+
+  /// Tool for dimensions in a row from the last one (AutoCAD: DIMCONTINUE).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get toolDimContinue;
+
+  /// Tool for dimensions from the same start as the last one (AutoCAD: DIMBASELINE).
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline'**
+  String get toolDimBaseline;
+
+  /// Tool that shows only the layers of the picked objects (AutoCAD: LAYISO).
+  ///
+  /// In en, this message translates to:
+  /// **'Isolate layers'**
+  String get toolLayerIsolate;
+
+  /// Tool that brings back the layers that were isolated away (AutoCAD: LAYUNISO).
+  ///
+  /// In en, this message translates to:
+  /// **'Restore layers'**
+  String get toolLayerRestore;
+
+  /// Tool that turns off the layers of the picked objects (AutoCAD: LAYOFF).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off layers'**
+  String get toolLayerOff;
+
+  /// Tool that copies the selected objects to the clipboard, unlike the Copy command.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to clipboard'**
+  String get toolCopyClip;
+
+  /// Tool that tells the layer, position and size of objects (AutoCAD: LIST).
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get toolList;
+
+  /// Tool that tells the coordinates of a point (AutoCAD: ID).
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get toolCoordinates;
+
+  /// Tool that finds text in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get toolFind;
+
+  /// Tool that adds a paper layout.
+  ///
+  /// In en, this message translates to:
+  /// **'New layout'**
+  String get toolNewLayout;
+
+  /// Tool to work on the model through a viewport of the layout (AutoCAD: MSPACE).
+  ///
+  /// In en, this message translates to:
+  /// **'Model in viewport'**
+  String get toolModelSpace;
+
+  /// Tool that rounds an edge of a solid (AutoCAD: FILLETEDGE).
+  ///
+  /// In en, this message translates to:
+  /// **'Fillet edge'**
+  String get toolFilletEdge;
+
+  /// Tool that bevels an edge of a solid (AutoCAD: CHAMFEREDGE).
+  ///
+  /// In en, this message translates to:
+  /// **'Chamfer edge'**
+  String get toolChamferEdge;
+
+  /// Ribbon group of the sheet metal tools that bend the sheet: flange, hem, jog, corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Bends'**
+  String get ribbonBends;
+
+  /// Ribbon group of the sheet metal tools that cut or press the sheet: holes, stamps, louvres.
+  ///
+  /// In en, this message translates to:
+  /// **'Holes and stamps'**
+  String get ribbonCutouts;
+
+  /// Title of the dialog that arranges the ribbon, and the button and menu item that open it.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize the ribbon'**
+  String get ribbonCustomize;
+
+  /// Line at the top of the dialog that arranges the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag tools and sections where you want them, or double-click a tool to add it.'**
+  String get ribbonCustomizeHint;
+
+  /// Hint in the field that filters the list of all tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tool'**
+  String get ribbonFindTool;
+
+  /// Button: put the chosen tool on the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the ribbon'**
+  String get ribbonAdd;
+
+  /// Take a button, section or tab off the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the ribbon'**
+  String get ribbonRemove;
+
+  /// Shows a ribbon button with a large icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Large button'**
+  String get ribbonLarge;
+
+  /// Moves a tab, section or button one place up in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get ribbonMoveUp;
+
+  /// Moves a tab, section or button one place down in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get ribbonMoveDown;
+
+  /// Button that adds a ribbon tab, and the name the tab starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get ribbonNewTab;
+
+  /// Button that adds a named group of tools to a ribbon tab, and the name it starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'New section'**
+  String get ribbonNewGroup;
+
+  /// Tick box beside a ribbon tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this tab'**
+  String get ribbonShowTab;
+
+  /// Right-click menu of a ribbon tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this tab'**
+  String get ribbonHideTab;
+
+  /// Puts back the ribbon as it was before any change by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to standard'**
+  String get ribbonReset;
 
   /// In the menu of a document tab: shows the tab in a window of its own.
   ///

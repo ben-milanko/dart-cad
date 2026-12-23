@@ -764,6 +764,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetProblemHoleNearBend => 'มีรูอยู่ใกล้รอยพับจนจะบิดเบี้ยว';
 
   @override
+  String get sheetSquared =>
+      'ผนังของชิ้นงานนี้บรรจบกันด้วยรอยตัดเฉียงผ่านความหนาของแผ่น ที่นี่ตัดเป็นมุมฉาก โดยกว้างเท่ากับด้านใน';
+
+  @override
   String sheetCantMake(String reason) {
     return 'ไม่สามารถทำได้: $reason';
   }
@@ -1725,9 +1729,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetOtherStep => 'เปลี่ยนที่นี่ไม่ได้';
 
   @override
-  String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
-
-  @override
   String get snapNextPoint => 'สแนปสำหรับจุดถัดไป';
 
   @override
@@ -1870,6 +1871,295 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'ทะลุทั้งหมด';
+
+  @override
+  String get assemblyFits => 'การประกบ';
+
+  @override
+  String get assemblyRemoveFit => 'ยกเลิกการประกบ';
+
+  @override
+  String get assemblyFixed => 'ตรึงอยู่กับที่';
+
+  @override
+  String get photoTitle => 'ลอกแบบจากภาพถ่าย';
+
+  @override
+  String get photoSheet => 'แผ่นเครื่องหมาย';
+
+  @override
+  String get photoFile => 'ภาพถ่าย';
+
+  @override
+  String get photoStepPrint => 'พิมพ์แผ่นเครื่องหมายขนาดเต็ม';
+
+  @override
+  String get photoStepLay =>
+      'วางชิ้นงานให้ราบระหว่างสี่เหลี่ยม ใช้แสงนุ่มจากทุกด้าน เงาแข็งทำให้ขอบเลื่อน';
+
+  @override
+  String get photoStepTake => 'ถ่ายจากด้านบนให้เห็นสี่เหลี่ยมทุกอัน';
+
+  @override
+  String get photoRulerAcross => 'ไม้บรรทัด แนวนอน';
+
+  @override
+  String get photoRulerDown => 'ไม้บรรทัด แนวตั้ง';
+
+  @override
+  String get photoRulerHelp =>
+      'เครื่องพิมพ์มักไม่รักษาขนาด วัดเส้นที่พิมพ์ทั้งสองแล้วป้อนค่าที่อ่านได้';
+
+  @override
+  String get photoEdge => 'ความเข้มของขอบ';
+
+  @override
+  String get photoRound => 'ปัดขนาดเป็น';
+
+  @override
+  String get photoLeaveOut => 'คลิกรูเพื่อไม่รวมรูนั้น';
+
+  @override
+  String get photoMakePart => 'สร้างชิ้นงานโลหะแผ่น';
+
+  @override
+  String get photoPlace => 'เพิ่มลงในแบบ';
+
+  @override
+  String get photoUnreadable => 'เปิดภาพนี้ที่นี่ไม่ได้ ลองใช้ JPEG หรือ PNG';
+
+  @override
+  String get photoNoSheet =>
+      'ไม่พบแผ่นเครื่องหมาย ต้องเห็นสี่เหลี่ยมคมชัดและเต็มอันอย่างน้อยสี่อัน';
+
+  @override
+  String get photoNotFlat => 'สี่เหลี่ยมไม่ตรงแนวกัน วางแผ่นให้ราบแล้วถ่ายใหม่';
+
+  @override
+  String get photoNoPart => 'ไม่พบชิ้นงานบนแผ่น ลองปรับความเข้มของขอบ';
+
+  @override
+  String get photoCutOff =>
+      'ชิ้นงานทับสี่เหลี่ยม ใช้แผ่นที่ใหญ่ขึ้นหรือเลื่อนชิ้นงานมาตรงกลาง';
+
+  @override
+  String sheetCut(int number) {
+    return 'รอยตัด $number';
+  }
+
+  @override
+  String get scanOpen => 'เปิด';
+
+  @override
+  String get scanUnits => 'หน่วยในไฟล์';
+
+  @override
+  String get scanUp => 'ทิศขึ้น';
+
+  @override
+  String scanSize(String size) {
+    return 'ขนาด: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString จุด',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString สามเหลี่ยม',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'มีจุดมากเกินไป จึงแสดง 1 จุดจากทุก $countString จุด';
+  }
+
+  @override
+  String get scanCompressed => 'เปิดสแกน LAZ ที่บีบอัดไม่ได้ ให้ส่งออกเป็น LAS';
+
+  @override
+  String get scanEmpty => 'ไม่มีจุดในไฟล์';
+
+  @override
+  String get scanUnreadable =>
+      'ไฟล์เสียหายหรือไม่ใช่สแกนชนิดที่ DartCAD รู้จัก';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'เก็บสแกนนี้ไว้ในโฟลเดอร์เดียวกับแบบ: $files';
+  }
+
+  @override
+  String get ribbonHome => 'หน้าหลัก';
+
+  @override
+  String get ribbonInsert => 'แทรก';
+
+  @override
+  String get ribbonAnnotate => 'คำอธิบาย';
+
+  @override
+  String get ribbonView => 'มุมมอง';
+
+  @override
+  String get ribbonOutput => 'เอาต์พุต';
+
+  @override
+  String get ribbonLayout => 'เลย์เอาต์';
+
+  @override
+  String get ribbonBlock => 'ตัวแก้ไขบล็อก';
+
+  @override
+  String get ribbonCollapse => 'ยุบริบบอน';
+
+  @override
+  String get ribbonExpand => 'ขยายริบบอน';
+
+  @override
+  String get ribbonSelection => 'การเลือก';
+
+  @override
+  String get ribbonUtilities => 'ยูทิลิตี';
+
+  @override
+  String get ribbonClipboard => 'คลิปบอร์ด';
+
+  @override
+  String get ribbonMarkup => 'มาร์กอัป';
+
+  @override
+  String get ribbonCombine => 'รวมกัน';
+
+  @override
+  String get ribbonEdges => 'ขอบ';
+
+  @override
+  String get ribbonNavigate => 'นำทาง';
+
+  @override
+  String get ribbonViewports => 'วิวพอร์ต';
+
+  @override
+  String get toolPolarArray => 'อาร์เรย์เชิงขั้ว';
+
+  @override
+  String get toolDimLinear => 'เชิงเส้น';
+
+  @override
+  String get toolDimAligned => 'ขนานแนว';
+
+  @override
+  String get toolDimOrdinate => 'พิกัดแกน';
+
+  @override
+  String get toolDimContinue => 'ต่อเนื่อง';
+
+  @override
+  String get toolDimBaseline => 'เส้นฐาน';
+
+  @override
+  String get toolLayerIsolate => 'แยกแสดงเลเยอร์';
+
+  @override
+  String get toolLayerRestore => 'คืนค่าเลเยอร์';
+
+  @override
+  String get toolLayerOff => 'ปิดเลเยอร์';
+
+  @override
+  String get toolCopyClip => 'คัดลอกไปยังคลิปบอร์ด';
+
+  @override
+  String get toolList => 'รายการ';
+
+  @override
+  String get toolCoordinates => 'พิกัด';
+
+  @override
+  String get toolFind => 'ค้นหา';
+
+  @override
+  String get toolNewLayout => 'เลย์เอาต์ใหม่';
+
+  @override
+  String get toolModelSpace => 'โมเดลในวิวพอร์ต';
+
+  @override
+  String get toolFilletEdge => 'ลบมุมโค้งที่ขอบ';
+
+  @override
+  String get toolChamferEdge => 'ลบมุมเฉียงที่ขอบ';
+
+  @override
+  String get ribbonBends => 'รอยพับ';
+
+  @override
+  String get ribbonCutouts => 'รูและปั๊มขึ้นรูป';
+
+  @override
+  String get ribbonCustomize => 'ปรับแต่งริบบอน';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'ลากเครื่องมือและส่วนไปยังตำแหน่งที่ต้องการ หรือดับเบิลคลิกเครื่องมือเพื่อเพิ่ม';
+
+  @override
+  String get ribbonFindTool => 'ค้นหาเครื่องมือ';
+
+  @override
+  String get ribbonAdd => 'เพิ่มลงในริบบอน';
+
+  @override
+  String get ribbonRemove => 'นำออกจากริบบอน';
+
+  @override
+  String get ribbonLarge => 'ปุ่มใหญ่';
+
+  @override
+  String get ribbonMoveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get ribbonMoveDown => 'เลื่อนลง';
+
+  @override
+  String get ribbonNewTab => 'แท็บใหม่';
+
+  @override
+  String get ribbonNewGroup => 'ส่วนใหม่';
+
+  @override
+  String get ribbonShowTab => 'แสดงแท็บนี้';
+
+  @override
+  String get ribbonHideTab => 'ซ่อนแท็บนี้';
+
+  @override
+  String get ribbonReset => 'คืนค่ามาตรฐาน';
 
   @override
   String get moveToNewWindow => 'ย้ายไปยังหน้าต่างใหม่';

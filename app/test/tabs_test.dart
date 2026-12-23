@@ -12,6 +12,7 @@ import 'package:dartcad/src/assembly_panel.dart';
 import 'package:dartcad/src/document_tab.dart';
 import 'package:dartcad/src/open_session.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/tab_widgets.dart';
 import 'package:dartcad/src/viewer_page.dart';
 import 'package:dartcad/src/windows.dart';
@@ -143,6 +144,7 @@ void main() {
     await keys(t, LogicalKeyboardKey.keyN);
     await keys(t, LogicalKeyboardKey.keyV);
     expect(controllerOf(t), isNot(same(a)));
+    controllerOf(t).commandInput('0,0');
     expect(controllerOf(t).entities, hasLength(1));
   });
 
@@ -462,12 +464,20 @@ void main() {
     await waitFor(t, find.byType(PdfReader));
     await settle(t);
     expect(titles(t), ['Untitled', 'plan.pdf']);
+    // The ribbon is for drawings.
+    expect(find.byType(Ribbon), findsNothing);
     expect(find.byTooltip('Print…'), findsWidgets);
     final reader = t.state(find.byType(PdfReader));
     await t.tap(tab('Untitled'));
     await settle(t);
     expect(controllerOf(t), same(c));
     expect(find.byType(PdfReader), findsNothing);
+    expect(
+      t.getTopLeft(find.byType(Ribbon)).dy,
+      greaterThanOrEqualTo(
+        t.getRect(find.byType(DocumentTabStrip<DocumentTab>)).bottom,
+      ),
+    );
     await t.tap(tab('plan.pdf'));
     await settle(t);
     // Where it was left: it was only hidden.
@@ -519,7 +529,7 @@ void main() {
     await settle(t);
     await t.tap(find.byTooltip('Select tabs'));
     await settle(t);
-    await t.tap(find.byTooltip('Select all'));
+    await t.tap(find.byTooltip('Select all').last);
     await settle(t);
     await t.tap(find.byTooltip('Close selected'));
     await settle(t);
@@ -549,7 +559,7 @@ void main() {
     await settle(t);
     await t.tap(find.byTooltip('Select tabs'));
     await settle(t);
-    await t.tap(find.byTooltip('Select all'));
+    await t.tap(find.byTooltip('Select all').last);
     await settle(t);
     await t.tap(find.byTooltip('Save copies'));
     final copy = File('${dir.path}/one-2.dxf');

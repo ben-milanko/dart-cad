@@ -776,6 +776,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un trou est assez proche d\'un pli pour se déformer.';
 
   @override
+  String get sheetSquared =>
+      'Les parois de cette pièce se rejoignent par une coupe en biais dans l’épaisseur de la tôle. Ici, elles sont coupées d’équerre, à la largeur de leur côté intérieur.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Réalisation impossible : $reason';
   }
@@ -1763,9 +1767,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetOtherStep => 'Non modifiable ici';
 
   @override
-  String get sheetToolbar => 'Barre d\'outils de tôlerie';
-
-  @override
   String get snapNextPoint => 'Accrochage pour le point suivant';
 
   @override
@@ -1911,6 +1912,303 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'À travers tout';
+
+  @override
+  String get assemblyFits => 'Ajustements';
+
+  @override
+  String get assemblyRemoveFit => 'Supprimer l’ajustement';
+
+  @override
+  String get assemblyFixed => 'Fixe';
+
+  @override
+  String get photoTitle => 'Tracer une photo';
+
+  @override
+  String get photoSheet => 'Feuille de repères';
+
+  @override
+  String get photoFile => 'Photo';
+
+  @override
+  String get photoStepPrint =>
+      'Imprimez la feuille de repères en taille réelle.';
+
+  @override
+  String get photoStepLay =>
+      'Posez la pièce à plat entre les carrés, sous une lumière douce venant de partout. Les ombres dures déplacent les bords.';
+
+  @override
+  String get photoStepTake =>
+      'Prenez la photo d\'en haut, avec tous les carrés dans l\'image.';
+
+  @override
+  String get photoRulerAcross => 'Règle, largeur';
+
+  @override
+  String get photoRulerDown => 'Règle, hauteur';
+
+  @override
+  String get photoRulerHelp =>
+      'Les imprimantes respectent rarement la taille. Mesurez les deux lignes imprimées et entrez les valeurs lues.';
+
+  @override
+  String get photoEdge => 'Noirceur des bords';
+
+  @override
+  String get photoRound => 'Arrondir les cotes à';
+
+  @override
+  String get photoLeaveOut => 'Cliquez sur un trou pour l\'exclure.';
+
+  @override
+  String get photoMakePart => 'Créer une pièce de tôle';
+
+  @override
+  String get photoPlace => 'Ajouter au dessin';
+
+  @override
+  String get photoUnreadable =>
+      'Cette image ne peut pas être ouverte ici. Essayez un JPEG ou un PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'La feuille de repères est introuvable. Au moins quatre carrés doivent être nets et entièrement visibles.';
+
+  @override
+  String get photoNotFlat =>
+      'Les carrés ne s\'alignent pas. Posez la feuille à plat et reprenez la photo.';
+
+  @override
+  String get photoNoPart =>
+      'Aucune pièce trouvée sur la feuille. Modifiez la noirceur des bords.';
+
+  @override
+  String get photoCutOff =>
+      'La pièce dépasse sur les carrés. Prenez une feuille plus grande ou placez la pièce au milieu.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Découpe $number';
+  }
+
+  @override
+  String get scanOpen => 'Ouvrir';
+
+  @override
+  String get scanUnits => 'Unités du fichier';
+
+  @override
+  String get scanUp => 'Haut';
+
+  @override
+  String scanSize(String size) {
+    return 'Taille : $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '$countString point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString triangles',
+      one: '$countString triangle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Il y a trop de points : 1 sur $countString est affiché.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Les scans LAZ compressés ne peuvent pas être ouverts. Exportez-le en LAS.';
+
+  @override
+  String get scanEmpty => 'Il ne contient aucun point.';
+
+  @override
+  String get scanUnreadable =>
+      'Il est endommagé ou d’un type de scan que DartCAD ne connaît pas.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Gardez ce scan dans le même dossier que le dessin : $files';
+  }
+
+  @override
+  String get ribbonHome => 'Accueil';
+
+  @override
+  String get ribbonInsert => 'Insertion';
+
+  @override
+  String get ribbonAnnotate => 'Annoter';
+
+  @override
+  String get ribbonView => 'Vue';
+
+  @override
+  String get ribbonOutput => 'Sortie';
+
+  @override
+  String get ribbonLayout => 'Présentation';
+
+  @override
+  String get ribbonBlock => 'Éditeur de blocs';
+
+  @override
+  String get ribbonCollapse => 'Réduire le ruban';
+
+  @override
+  String get ribbonExpand => 'Développer le ruban';
+
+  @override
+  String get ribbonSelection => 'Sélection';
+
+  @override
+  String get ribbonUtilities => 'Utilitaires';
+
+  @override
+  String get ribbonClipboard => 'Presse-papiers';
+
+  @override
+  String get ribbonMarkup => 'Marques';
+
+  @override
+  String get ribbonCombine => 'Combiner';
+
+  @override
+  String get ribbonEdges => 'Arêtes';
+
+  @override
+  String get ribbonNavigate => 'Naviguer';
+
+  @override
+  String get ribbonViewports => 'Fenêtres';
+
+  @override
+  String get toolPolarArray => 'Réseau polaire';
+
+  @override
+  String get toolDimLinear => 'Linéaire';
+
+  @override
+  String get toolDimAligned => 'Alignée';
+
+  @override
+  String get toolDimOrdinate => 'Ordonnée';
+
+  @override
+  String get toolDimContinue => 'Continue';
+
+  @override
+  String get toolDimBaseline => 'Ligne de base';
+
+  @override
+  String get toolLayerIsolate => 'Isoler les calques';
+
+  @override
+  String get toolLayerRestore => 'Restaurer les calques';
+
+  @override
+  String get toolLayerOff => 'Désactiver les calques';
+
+  @override
+  String get toolCopyClip => 'Copier dans le presse-papiers';
+
+  @override
+  String get toolList => 'Liste';
+
+  @override
+  String get toolCoordinates => 'Coordonnées';
+
+  @override
+  String get toolFind => 'Rechercher';
+
+  @override
+  String get toolNewLayout => 'Nouvelle présentation';
+
+  @override
+  String get toolModelSpace => 'Objet dans la fenêtre';
+
+  @override
+  String get toolFilletEdge => 'Raccorder l’arête';
+
+  @override
+  String get toolChamferEdge => 'Chanfreiner l’arête';
+
+  @override
+  String get ribbonBends => 'Plis';
+
+  @override
+  String get ribbonCutouts => 'Trous et emboutis';
+
+  @override
+  String get ribbonCustomize => 'Personnaliser le ruban';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Faites glisser les outils et les sections où vous voulez, ou double-cliquez sur un outil pour l’ajouter.';
+
+  @override
+  String get ribbonFindTool => 'Rechercher un outil';
+
+  @override
+  String get ribbonAdd => 'Ajouter au ruban';
+
+  @override
+  String get ribbonRemove => 'Retirer du ruban';
+
+  @override
+  String get ribbonLarge => 'Grand bouton';
+
+  @override
+  String get ribbonMoveUp => 'Monter';
+
+  @override
+  String get ribbonMoveDown => 'Descendre';
+
+  @override
+  String get ribbonNewTab => 'Nouvel onglet';
+
+  @override
+  String get ribbonNewGroup => 'Nouvelle section';
+
+  @override
+  String get ribbonShowTab => 'Afficher cet onglet';
+
+  @override
+  String get ribbonHideTab => 'Masquer cet onglet';
+
+  @override
+  String get ribbonReset => 'Rétablir le ruban standard';
 
   @override
   String get moveToNewWindow => 'Déplacer vers une nouvelle fenêtre';

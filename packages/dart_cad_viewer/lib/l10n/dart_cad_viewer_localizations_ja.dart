@@ -332,6 +332,39 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandMove => '移動';
 
   @override
+  String get commandCut => '切り取り';
+
+  @override
+  String get commandCopyBase => '基点コピー';
+
+  @override
+  String get commandPaste => '貼り付け';
+
+  @override
+  String get commandPasteOriginal => '元の座標に貼り付け';
+
+  @override
+  String get keywordOriginal => '元の位置';
+
+  @override
+  String get noteClipboardEmpty => '何もコピーされていません';
+
+  @override
+  String get helpCopyclip => 'オブジェクトをクリップボードにコピー';
+
+  @override
+  String get helpCutclip => 'オブジェクトをクリップボードに移動';
+
+  @override
+  String get helpCopybase => '基点を指定してオブジェクトをクリップボードにコピー';
+
+  @override
+  String get helpPasteclip => 'コピーしたものをポインタの位置に貼り付け';
+
+  @override
+  String get helpPasteorig => 'コピーしたものを元の位置に貼り付け';
+
+  @override
   String get commandCopy => '複写';
 
   @override
@@ -1900,9 +1933,6 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptSolidsToCombine => '組み合わせるソリッドを選択（終わったら Enter）';
 
   @override
-  String get promptSolidsToCutFrom => '切り取られる側のソリッドを選択（終わったら Enter）';
-
-  @override
   String get promptSolidsToCutAway => '取り除くソリッドを選択（終わったら Enter）';
 
   @override
@@ -1925,4 +1955,10 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'すべての画層を非表示';
+
+  @override
+  String get promptPartsToCutFrom => '切り取られる側のソリッドまたは板金部品 1 つを選択（終わったら Enter）';
+
+  @override
+  String get noteSheetAlone => '板金部品は 1 つずつ切り取ります。ほかの部品は除外されました。';
 }

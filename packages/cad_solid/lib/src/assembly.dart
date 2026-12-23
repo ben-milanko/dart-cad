@@ -441,18 +441,22 @@ class Assembly {
   /// Moves parts so that they obey the mates, as little as possible.
   /// [moving] says which should give way first, such as a part that was
   /// just added; [steady] which should stay, such as one that was just
-  /// dragged into place.
+  /// dragged into place. With [held], those stay instead of the ones whose
+  /// [AssemblyPart.held] says so.
   AssemblySolution solve({
+    Set<int>? held,
     Set<int> moving = const {},
     Set<int> steady = const {},
   }) {
     final s = solveMates(
       {for (final p in parts) p.id: p.place},
       mates,
-      held: {
-        for (final p in parts)
-          if (p.held) p.id,
-      },
+      held:
+          held ??
+          {
+            for (final p in parts)
+              if (p.held) p.id,
+          },
       moving: moving,
       steady: steady,
     );
@@ -469,6 +473,66 @@ class Assembly {
           : this,
       s.broken,
     );
+  }
+
+  /// Moves what is fitted to [ids] along with them. They only give way
+  /// themselves when the mates can't be obeyed otherwise.
+  AssemblySolution solveAround(Set<int> ids) {
+    final fixed = {
+      for (final p in parts)
+        if (p.held) p.id,
+    };
+    final s = solve(held: {...fixed, ...ids});
+    return s.solved || fixed.containsAll(ids)
+        ? s
+        : solve(held: fixed, steady: ids);
+  }
+
+  /// Moves [ids] by [motion], in the assembly's coordinates. What is fitted
+  /// to them stays if it can, and otherwise goes along just as they do; only
+  /// where something fixed is in the way does it find its own.
+  AssemblySolution carry(Set<int> ids, Frame3 motion) {
+    final moved = move(ids, motion);
+    if (moved.solve(held: {for (final p in parts) p.id}).solved) {
+      return AssemblySolution(moved, const {});
+    }
+    final fixed = {
+      for (final p in parts)
+        if (p.held && !ids.contains(p.id)) p.id,
+    };
+    final along = {...ids};
+    for (var more = true; more;) {
+      more = false;
+      for (final m in mates) {
+        for (final (a, b) in [(m.a.part, m.b.part), (m.b.part, m.a.part)]) {
+          if (along.contains(a) && !fixed.contains(b)) {
+            more = along.add(b) || more;
+          }
+        }
+      }
+    }
+    final all = move(along, motion);
+    if (all.solve(held: {for (final p in parts) p.id}).solved) {
+      return AssemblySolution(all, const {});
+    }
+    return moved.solveAround(ids);
+  }
+
+  /// Moves only [ids] so that they obey the mates, or the rest too when
+  /// that can't be otherwise.
+  AssemblySolution solveMoving(Set<int> ids) {
+    final fixed = {
+      for (final p in parts)
+        if (p.held) p.id,
+    };
+    final s = solve(
+      held: {
+        for (final p in parts)
+          if (p.held || !ids.contains(p.id)) p.id,
+      },
+      moving: ids,
+    );
+    return s.solved ? s : solve(held: fixed, moving: ids);
   }
 
   /// How many ways each part can still move, 0 to 6, with the others giving

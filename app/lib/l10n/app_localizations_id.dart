@@ -772,6 +772,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Lubang terlalu dekat dengan tekukan sehingga akan berubah bentuk.';
 
   @override
+  String get sheetSquared =>
+      'Dinding komponen ini bertemu dengan potongan miring menembus tebal pelat. Di sini dipotong tegak lurus, selebar sisi dalamnya.';
+
+  @override
   String sheetCantMake(String reason) {
     return 'Tidak dapat dibuat: $reason';
   }
@@ -1743,9 +1747,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetOtherStep => 'Tidak dapat diubah di sini';
 
   @override
-  String get sheetToolbar => 'Bilah alat pelat logam';
-
-  @override
   String get snapNextPoint => 'Snap untuk titik berikutnya';
 
   @override
@@ -1891,6 +1892,300 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Tembus semua';
+
+  @override
+  String get assemblyFits => 'Pemasangan';
+
+  @override
+  String get assemblyRemoveFit => 'Lepas pemasangan';
+
+  @override
+  String get assemblyFixed => 'Tetap di tempat';
+
+  @override
+  String get photoTitle => 'Jiplak foto';
+
+  @override
+  String get photoSheet => 'Lembar penanda';
+
+  @override
+  String get photoFile => 'Foto';
+
+  @override
+  String get photoStepPrint => 'Cetak lembar penanda dengan ukuran penuh.';
+
+  @override
+  String get photoStepLay =>
+      'Letakkan komponen rata di antara kotak, dengan cahaya lembut dari segala arah. Bayangan tajam menggeser tepi.';
+
+  @override
+  String get photoStepTake =>
+      'Ambil foto dari atas, dengan semua kotak terlihat.';
+
+  @override
+  String get photoRulerAcross => 'Penggaris, mendatar';
+
+  @override
+  String get photoRulerDown => 'Penggaris, menurun';
+
+  @override
+  String get photoRulerHelp =>
+      'Printer jarang menjaga ukuran. Ukur dua garis yang tercetak dan masukkan angka pada penggaris.';
+
+  @override
+  String get photoEdge => 'Kegelapan tepi';
+
+  @override
+  String get photoRound => 'Bulatkan ukuran ke';
+
+  @override
+  String get photoLeaveOut => 'Klik lubang untuk mengabaikannya.';
+
+  @override
+  String get photoMakePart => 'Buat komponen pelat';
+
+  @override
+  String get photoPlace => 'Tambahkan ke gambar';
+
+  @override
+  String get photoUnreadable =>
+      'Gambar ini tidak dapat dibuka di sini. Coba JPEG atau PNG.';
+
+  @override
+  String get photoNoSheet =>
+      'Lembar penanda tidak ditemukan. Sedikitnya empat kotak harus tajam dan terlihat penuh.';
+
+  @override
+  String get photoNotFlat =>
+      'Kotak-kotaknya tidak sejajar. Ratakan lembar dan ambil foto lagi.';
+
+  @override
+  String get photoNoPart =>
+      'Tidak ada komponen di lembar. Coba ubah kegelapan tepi.';
+
+  @override
+  String get photoCutOff =>
+      'Komponen menutupi kotak. Gunakan lembar lebih besar atau pindahkan komponen ke tengah.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Potongan $number';
+  }
+
+  @override
+  String get scanOpen => 'Buka';
+
+  @override
+  String get scanUnits => 'Satuan dalam file';
+
+  @override
+  String get scanUp => 'Atas';
+
+  @override
+  String scanSize(String size) {
+    return 'Ukuran: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString segitiga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Titiknya terlalu banyak, jadi hanya 1 dari $countString yang ditampilkan.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Pindaian LAZ terkompresi tidak dapat dibuka. Ekspor sebagai LAS.';
+
+  @override
+  String get scanEmpty => 'Tidak ada titik di dalamnya.';
+
+  @override
+  String get scanUnreadable =>
+      'File rusak atau bukan jenis pindaian yang dikenal DartCAD.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Simpan pindaian ini di folder yang sama dengan gambar: $files';
+  }
+
+  @override
+  String get ribbonHome => 'Beranda';
+
+  @override
+  String get ribbonInsert => 'Sisipkan';
+
+  @override
+  String get ribbonAnnotate => 'Anotasi';
+
+  @override
+  String get ribbonView => 'Tampilan';
+
+  @override
+  String get ribbonOutput => 'Keluaran';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Editor blok';
+
+  @override
+  String get ribbonCollapse => 'Ciutkan pita';
+
+  @override
+  String get ribbonExpand => 'Luaskan pita';
+
+  @override
+  String get ribbonSelection => 'Seleksi';
+
+  @override
+  String get ribbonUtilities => 'Utilitas';
+
+  @override
+  String get ribbonClipboard => 'Papan klip';
+
+  @override
+  String get ribbonMarkup => 'Markah';
+
+  @override
+  String get ribbonCombine => 'Gabungkan';
+
+  @override
+  String get ribbonEdges => 'Tepi';
+
+  @override
+  String get ribbonNavigate => 'Navigasi';
+
+  @override
+  String get ribbonViewports => 'Viewport';
+
+  @override
+  String get toolPolarArray => 'Larik polar';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Sejajar';
+
+  @override
+  String get toolDimOrdinate => 'Ordinat';
+
+  @override
+  String get toolDimContinue => 'Lanjutkan';
+
+  @override
+  String get toolDimBaseline => 'Garis dasar';
+
+  @override
+  String get toolLayerIsolate => 'Isolasi lapisan';
+
+  @override
+  String get toolLayerRestore => 'Pulihkan lapisan';
+
+  @override
+  String get toolLayerOff => 'Matikan lapisan';
+
+  @override
+  String get toolCopyClip => 'Salin ke papan klip';
+
+  @override
+  String get toolList => 'Daftar';
+
+  @override
+  String get toolCoordinates => 'Koordinat';
+
+  @override
+  String get toolFind => 'Cari';
+
+  @override
+  String get toolNewLayout => 'Layout baru';
+
+  @override
+  String get toolModelSpace => 'Model di viewport';
+
+  @override
+  String get toolFilletEdge => 'Fillet tepi';
+
+  @override
+  String get toolChamferEdge => 'Chamfer tepi';
+
+  @override
+  String get ribbonBends => 'Tekukan';
+
+  @override
+  String get ribbonCutouts => 'Lubang dan cetakan';
+
+  @override
+  String get ribbonCustomize => 'Sesuaikan pita';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Seret alat dan bagian ke tempat yang diinginkan, atau klik dua kali alat untuk menambahkannya.';
+
+  @override
+  String get ribbonFindTool => 'Cari alat';
+
+  @override
+  String get ribbonAdd => 'Tambahkan ke pita';
+
+  @override
+  String get ribbonRemove => 'Hapus dari pita';
+
+  @override
+  String get ribbonLarge => 'Tombol besar';
+
+  @override
+  String get ribbonMoveUp => 'Pindah ke atas';
+
+  @override
+  String get ribbonMoveDown => 'Pindah ke bawah';
+
+  @override
+  String get ribbonNewTab => 'Tab baru';
+
+  @override
+  String get ribbonNewGroup => 'Bagian baru';
+
+  @override
+  String get ribbonShowTab => 'Tampilkan tab ini';
+
+  @override
+  String get ribbonHideTab => 'Sembunyikan tab ini';
+
+  @override
+  String get ribbonReset => 'Kembalikan ke standar';
 
   @override
   String get moveToNewWindow => 'Pindahkan ke jendela baru';

@@ -763,6 +763,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetProblemHoleNearBend => '穴が曲げに近すぎるため変形します。';
 
   @override
+  String get sheetSquared =>
+      'この部品の壁は、板厚方向に斜めに切られて角で接しています。ここでは内側の幅に合わせて直角に切ってあります。';
+
+  @override
   String sheetCantMake(String reason) {
     return '作成できません: $reason';
   }
@@ -1713,9 +1717,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sheetOtherStep => 'ここでは変更できません';
 
   @override
-  String get sheetToolbar => '板金ツールバー';
-
-  @override
   String get snapNextPoint => '次の点のスナップ';
 
   @override
@@ -1857,6 +1858,291 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidThroughAll => '全貫通';
+
+  @override
+  String get assemblyFits => 'はめ合わせ';
+
+  @override
+  String get assemblyRemoveFit => 'はめ合わせを解除';
+
+  @override
+  String get assemblyFixed => '位置を固定';
+
+  @override
+  String get photoTitle => '写真をトレース';
+
+  @override
+  String get photoSheet => 'マーカー シート';
+
+  @override
+  String get photoFile => '写真';
+
+  @override
+  String get photoStepPrint => 'マーカー シートを原寸で印刷します。';
+
+  @override
+  String get photoStepLay => '四角の内側に部品を平らに置き、全方向から柔らかい光を当てます。濃い影はエッジをずらします。';
+
+  @override
+  String get photoStepTake => 'すべての四角が入るように真上から撮影します。';
+
+  @override
+  String get photoRulerAcross => '定規、横';
+
+  @override
+  String get photoRulerDown => '定規、縦';
+
+  @override
+  String get photoRulerHelp =>
+      'プリンターの寸法は正確でないことが多いです。印刷された 2 本の線を測り、定規の値を入力してください。';
+
+  @override
+  String get photoEdge => 'エッジの濃さ';
+
+  @override
+  String get photoRound => '寸法の丸め';
+
+  @override
+  String get photoLeaveOut => '穴をクリックすると除外します。';
+
+  @override
+  String get photoMakePart => '板金部品を作成';
+
+  @override
+  String get photoPlace => '図面に追加';
+
+  @override
+  String get photoUnreadable => 'この画像はここでは開けません。JPEG か PNG をお試しください。';
+
+  @override
+  String get photoNoSheet => 'マーカー シートが見つかりません。少なくとも 4 つの四角が鮮明に全部写っている必要があります。';
+
+  @override
+  String get photoNotFlat => '四角の位置が合いません。シートを平らに置いて撮り直してください。';
+
+  @override
+  String get photoNoPart => 'シート上に部品が見つかりません。エッジの濃さを変えてみてください。';
+
+  @override
+  String get photoCutOff => '部品が四角にかかっています。大きいシートを使うか、部品を中央に移してください。';
+
+  @override
+  String sheetCut(int number) {
+    return '切り取り $number';
+  }
+
+  @override
+  String get scanOpen => '開く';
+
+  @override
+  String get scanUnits => 'ファイルの単位';
+
+  @override
+  String get scanUp => '上方向';
+
+  @override
+  String scanSize(String size) {
+    return 'サイズ: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個の三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '点が多すぎるため、$countString 点につき 1 点を表示しています。';
+  }
+
+  @override
+  String get scanCompressed => '圧縮された LAZ スキャンは開けません。LAS として書き出してください。';
+
+  @override
+  String get scanEmpty => '点が含まれていません。';
+
+  @override
+  String get scanUnreadable => 'ファイルが破損しているか、DartCAD が対応していない種類のスキャンです。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'このスキャンを図面と同じフォルダーに置いてください: $files';
+  }
+
+  @override
+  String get ribbonHome => 'ホーム';
+
+  @override
+  String get ribbonInsert => '挿入';
+
+  @override
+  String get ribbonAnnotate => '注釈';
+
+  @override
+  String get ribbonView => '表示';
+
+  @override
+  String get ribbonOutput => '出力';
+
+  @override
+  String get ribbonLayout => 'レイアウト';
+
+  @override
+  String get ribbonBlock => 'ブロック エディタ';
+
+  @override
+  String get ribbonCollapse => 'リボンを折りたたむ';
+
+  @override
+  String get ribbonExpand => 'リボンを展開';
+
+  @override
+  String get ribbonSelection => '選択';
+
+  @override
+  String get ribbonUtilities => 'ユーティリティ';
+
+  @override
+  String get ribbonClipboard => 'クリップボード';
+
+  @override
+  String get ribbonMarkup => 'マークアップ';
+
+  @override
+  String get ribbonCombine => '結合';
+
+  @override
+  String get ribbonEdges => 'エッジ';
+
+  @override
+  String get ribbonNavigate => 'ナビゲーション';
+
+  @override
+  String get ribbonViewports => 'ビューポート';
+
+  @override
+  String get toolPolarArray => '円形状配列複写';
+
+  @override
+  String get toolDimLinear => '長さ';
+
+  @override
+  String get toolDimAligned => '平行';
+
+  @override
+  String get toolDimOrdinate => '座標';
+
+  @override
+  String get toolDimContinue => '直列';
+
+  @override
+  String get toolDimBaseline => '並列';
+
+  @override
+  String get toolLayerIsolate => '画層を選択表示';
+
+  @override
+  String get toolLayerRestore => '画層を復元';
+
+  @override
+  String get toolLayerOff => '画層を非表示';
+
+  @override
+  String get toolCopyClip => 'クリップボードにコピー';
+
+  @override
+  String get toolList => 'リスト';
+
+  @override
+  String get toolCoordinates => '座標値';
+
+  @override
+  String get toolFind => '検索';
+
+  @override
+  String get toolNewLayout => '新規レイアウト';
+
+  @override
+  String get toolModelSpace => 'ビューポート内のモデル';
+
+  @override
+  String get toolFilletEdge => 'エッジをフィレット';
+
+  @override
+  String get toolChamferEdge => 'エッジを面取り';
+
+  @override
+  String get ribbonBends => '曲げ';
+
+  @override
+  String get ribbonCutouts => '穴とエンボス';
+
+  @override
+  String get ribbonCustomize => 'リボンをカスタマイズ';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'ツールやセクションを好きな場所にドラッグします。ツールはダブルクリックでも追加できます。';
+
+  @override
+  String get ribbonFindTool => 'ツールを検索';
+
+  @override
+  String get ribbonAdd => 'リボンに追加';
+
+  @override
+  String get ribbonRemove => 'リボンから削除';
+
+  @override
+  String get ribbonLarge => '大きいボタン';
+
+  @override
+  String get ribbonMoveUp => '上へ移動';
+
+  @override
+  String get ribbonMoveDown => '下へ移動';
+
+  @override
+  String get ribbonNewTab => '新しいタブ';
+
+  @override
+  String get ribbonNewGroup => '新しいセクション';
+
+  @override
+  String get ribbonShowTab => 'このタブを表示';
+
+  @override
+  String get ribbonHideTab => 'このタブを非表示';
+
+  @override
+  String get ribbonReset => '標準に戻す';
 
   @override
   String get moveToNewWindow => '新しいウィンドウに移動';

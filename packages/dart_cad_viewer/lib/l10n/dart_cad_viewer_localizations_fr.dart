@@ -335,6 +335,40 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get commandMove => 'Déplacer';
 
   @override
+  String get commandCut => 'Couper';
+
+  @override
+  String get commandCopyBase => 'Copier avec point de base';
+
+  @override
+  String get commandPaste => 'Coller';
+
+  @override
+  String get commandPasteOriginal => 'Coller vers les coordonnées d’origine';
+
+  @override
+  String get keywordOriginal => 'Origine';
+
+  @override
+  String get noteClipboardEmpty => 'Rien n’a été copié';
+
+  @override
+  String get helpCopyclip => 'Copie des objets dans le presse-papiers';
+
+  @override
+  String get helpCutclip => 'Déplace des objets dans le presse-papiers';
+
+  @override
+  String get helpCopybase =>
+      'Copie des objets dans le presse-papiers avec un point de base';
+
+  @override
+  String get helpPasteclip => 'Colle ce qui a été copié au pointeur';
+
+  @override
+  String get helpPasteorig => 'Colle ce qui a été copié à sa place d’origine';
+
+  @override
   String get commandCopy => 'Copier';
 
   @override
@@ -2007,10 +2041,6 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Choisissez les solides à combiner (Entrée pour terminer)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Choisissez les solides à entailler (Entrée pour terminer)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Choisissez les solides à retirer (Entrée pour terminer)';
 
@@ -2035,4 +2065,12 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Masquer tous les calques';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Sélectionnez les solides ou une pièce de tôlerie à découper (Entrée pour terminer)';
+
+  @override
+  String get noteSheetAlone =>
+      'La tôlerie se découpe une pièce à la fois. Les autres pièces ont été ignorées.';
 }

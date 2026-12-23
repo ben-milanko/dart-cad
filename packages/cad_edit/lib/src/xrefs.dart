@@ -191,6 +191,7 @@ class _Attach {
         readSurfaces: b.readSurfaces,
         readHistory: b.readHistory,
         source: b.source,
+        scan: b.scan,
       );
       // Replaces the empty block some files keep under this name.
       if (host.block(name) case final old?) host.blocks.remove(old.name);
