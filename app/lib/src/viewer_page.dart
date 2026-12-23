@@ -320,8 +320,11 @@ class _ViewerPageState extends State<ViewerPage> {
             (SolidKind.cone, ['CONE']),
             (SolidKind.sphere, ['SPHERE']),
             (SolidKind.torus, ['TORUS', 'TOR']),
-            (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
-            (SolidKind.revolution, ['REVOLVE', 'REV']),
+            // Where the drawing can't keep them the page can.
+            if (!keepsParts(d)) ...[
+              (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
+              (SolidKind.revolution, ['REVOLVE', 'REV']),
+            ],
             (SolidKind.union, ['UNION', 'UNI']),
             (SolidKind.subtraction, ['SUBTRACT', 'SU']),
             (SolidKind.intersection, ['INTERSECT', 'IN']),

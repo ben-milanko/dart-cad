@@ -4,13 +4,16 @@ import 'dart:ui' show Offset;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
+import 'outlines.dart';
 
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
+part 'cad_commands_solid.dart';
 part 'cad_commands_viewport.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
@@ -200,6 +203,10 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'REVC' || 'REVCLOUD' => CloudCommand(c),
       'OV' || 'OVERKILL' => OverkillCommand(c),
       'PU' || 'PURGE' || '-PURGE' => PurgeCommand(c),
+      'EXT' || 'EXTRUDE' => ExtrudeCommand(c),
+      'REV' || 'REVOLVE' => RevolveCommand(c),
+      'SWEEP' => SweepCommand(c),
+      'LOFT' => LoftCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -283,6 +290,10 @@ const commandHelp = <(String, String, String)>[
   ('AREA', 'AA', 'Measure an area and its perimeter'),
   ('OVERKILL', 'OV', 'Remove duplicate and overlapping objects'),
   ('PURGE', 'PU', 'Remove blocks, layers and styles that nothing uses'),
+  ('EXTRUDE', 'EXT', 'Make a solid by raising an outline'),
+  ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
+  ('SWEEP', '', 'Make a solid by taking an outline along a path'),
+  ('LOFT', '', 'Make a solid between outlines above each other'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),

@@ -1881,4 +1881,86 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'Zo\'n cirkel raakt deze objecten niet.';
+
+  @override
+  String get commandExtrude => 'Extruderen';
+
+  @override
+  String get commandRevolve => 'Wentelen';
+
+  @override
+  String get commandSweep => 'Sweep';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude =>
+      'Een lichaam maken door een omtrek omhoog te trekken';
+
+  @override
+  String get helpRevolve =>
+      'Een lichaam maken door een omtrek om een as te draaien';
+
+  @override
+  String get helpSweep =>
+      'Een lichaam maken door een omtrek langs een pad te voeren';
+
+  @override
+  String get helpLoft => 'Een lichaam maken tussen omtrekken boven elkaar';
+
+  @override
+  String get keywordTaper => 'Afschuining';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Geef hoogte van extrusie op <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Geef hoek van afschuining op <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Geef begin van as op';
+
+  @override
+  String get promptAxisEnd => 'Geef einde van as op';
+
+  @override
+  String get promptAxisObject => 'Selecteer een lijn als as';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Geef omwentelingshoek op <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Selecteer het pad om te volgen';
+
+  @override
+  String get notePathUnsupported =>
+      'Een pad kan een lijn, een boog, een cirkel of een 2D-polylijn zijn.';
+
+  @override
+  String get promptLoftSection =>
+      'Selecteer gesloten omtrekken van onder naar boven (Enter als u klaar bent)';
+
+  @override
+  String get promptLoftTip => 'Geef punt op waar het lichaam eindigt';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Geef hoogte van omtrek $number boven de vorige op <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Er is een gesloten omtrek nodig: een cirkel, een gesloten polylijn, of lijnen en bogen die op elkaar aansluiten.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Het lichaam kan niet worden gemaakt: $reason';
+  }
 }

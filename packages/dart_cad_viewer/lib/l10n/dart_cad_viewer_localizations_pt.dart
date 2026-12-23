@@ -1890,4 +1890,85 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'Nenhum círculo assim toca esses objetos.';
+
+  @override
+  String get commandExtrude => 'Extrudar';
+
+  @override
+  String get commandRevolve => 'Revolução';
+
+  @override
+  String get commandSweep => 'Varredura';
+
+  @override
+  String get commandLoft => 'Loft';
+
+  @override
+  String get helpExtrude => 'Criar um sólido elevando um contorno';
+
+  @override
+  String get helpRevolve =>
+      'Criar um sólido girando um contorno em torno de um eixo';
+
+  @override
+  String get helpSweep =>
+      'Criar um sólido levando um contorno ao longo de um caminho';
+
+  @override
+  String get helpLoft => 'Criar um sólido entre contornos sobrepostos';
+
+  @override
+  String get keywordTaper => 'Conicidade';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Especifique a altura da extrusão <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Especifique o ângulo de conicidade <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Especifique o início do eixo';
+
+  @override
+  String get promptAxisEnd => 'Especifique o fim do eixo';
+
+  @override
+  String get promptAxisObject => 'Selecione uma linha como eixo';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Especifique o ângulo de revolução <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Selecione o caminho da varredura';
+
+  @override
+  String get notePathUnsupported =>
+      'Um caminho pode ser uma linha, um arco, um círculo ou uma polilinha 2D.';
+
+  @override
+  String get promptLoftSection =>
+      'Selecione contornos fechados de baixo para cima (Enter ao terminar)';
+
+  @override
+  String get promptLoftTip => 'Especifique o ponto onde o sólido termina';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Especifique a altura do contorno $number acima do anterior <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'É necessário um contorno fechado: um círculo, uma polilinha fechada, ou linhas e arcos que se encontram.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'Não é possível criar o sólido: $reason';
+  }
 }
