@@ -849,4 +849,33 @@ void main() {
       checkSolid(p);
     });
   });
+
+  test('a flange wider than its bend, which starts a hair inside it', () {
+    final outline = [
+      for (final (x, y) in <(double, double)>[
+        (0.0002, 0),
+        (100.0002, 0),
+        (103, 0),
+        (103, 20),
+        (-3, 20),
+        (-3, 0),
+      ])
+        CadPolylineVertex(x, y),
+    ];
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      radius: 3,
+      flanges: [
+        SheetFlange(edge: 0, length: 20, angle: math.pi / 2, outline: outline),
+      ],
+    );
+    final mesh = part.mesh(tolerance: 1e-4);
+    expect(mesh.isClosed, isTrue);
+    final bend = 100 * math.pi / 4 * (5 * 5 - 3 * 3);
+    expect(
+      mesh.volume,
+      closeTo(100 * 60 * 2 + loopArea(outline) * 2 + bend, 0.1),
+    );
+  });
 }
