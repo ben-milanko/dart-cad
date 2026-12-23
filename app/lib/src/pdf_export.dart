@@ -9,6 +9,7 @@ import '../l10n/app_l10n.dart';
 import 'device_fonts.dart';
 import 'filter_dropdown.dart';
 import 'preferences.dart';
+import 'property_grid.dart';
 import 'scale_field.dart';
 
 /// What goes in a PDF and how it looks.
@@ -219,6 +220,19 @@ class _PdfDialogState extends State<_PdfDialog> {
     final l = appL10n(context);
     final cad = cadL10n(context);
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
+    Widget help(String text) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: sizes.padding,
+        vertical: sizes.gap,
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
     return CadAlertDialog(
       title: Text(widget.printing ? l.printTitle : l.exportPdfTitle),
       content: SizedBox(
@@ -254,57 +268,60 @@ class _PdfDialogState extends State<_PdfDialog> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
               ],
-              FilterDropdown<String?>(
-                value: _paper,
-                decoration: InputDecoration(
-                  labelText: l.pdfPaper,
-                  helperText: _paper == null || _model && _scale.text.isNotEmpty
-                      ? null
-                      : l.pdfPaperFit,
-                  helperMaxLines: 3,
+              PropertyRow(
+                l.pdfPaper,
+                FilterDropdown<String?>(
+                  value: _paper,
+                  choices: [
+                    DropdownChoice(null, l.pdfPaperFromDrawing),
+                    for (final name in pdfPapers.keys)
+                      DropdownChoice(name, name),
+                  ],
+                  onChanged: (v) => setState(() => _paper = v),
                 ),
-                choices: [
-                  DropdownChoice(null, l.pdfPaperFromDrawing),
-                  for (final name in pdfPapers.keys) DropdownChoice(name, name),
-                ],
-                onChanged: (v) => setState(() => _paper = v),
               ),
+              if (_paper != null && !(_model && _scale.text.isNotEmpty))
+                help(l.pdfPaperFit),
               if (_model) ...[
-                const SizedBox(height: 14),
-                ScaleField(
-                  controller: _scale,
-                  emptyLabel: l.pdfScaleFit,
-                  helper: widget.spaces.length > 1 ? l.pdfScaleHelp : null,
-                  onChanged: () => setState(() {}),
-                ),
-                if (widget.view != null) ...[
-                  const SizedBox(height: 14),
-                  FilterDropdown<bool>(
-                    value: _onlyView,
-                    decoration: InputDecoration(labelText: l.pdfArea),
-                    choices: [
-                      DropdownChoice(false, l.pdfAreaAll),
-                      DropdownChoice(true, l.pdfAreaView),
-                    ],
-                    onChanged: (v) => setState(() => _onlyView = v),
+                PropertyRow(
+                  l.importPdfScale,
+                  ScaleField(
+                    controller: _scale,
+                    emptyLabel: l.pdfScaleFit,
+                    boxed: false,
+                    onChanged: () => setState(() {}),
                   ),
-                ],
+                ),
+                if (widget.spaces.length > 1) help(l.pdfScaleHelp),
+                if (widget.view != null)
+                  PropertyRow(
+                    l.pdfArea,
+                    FilterDropdown<bool>(
+                      value: _onlyView,
+                      choices: [
+                        DropdownChoice(false, l.pdfAreaAll),
+                        DropdownChoice(true, l.pdfAreaView),
+                      ],
+                      onChanged: (v) => setState(() => _onlyView = v),
+                    ),
+                  ),
               ],
-              const SizedBox(height: 14),
-              FilterDropdown<CadPdfColors>(
-                value: _colors,
-                decoration: InputDecoration(labelText: l.pdfColors),
-                choices: [
-                  for (final v in CadPdfColors.values)
-                    DropdownChoice(v, switch (v) {
-                      CadPdfColors.color => l.pdfColorsDrawn,
-                      CadPdfColors.grayscale => l.pdfColorsGray,
-                      CadPdfColors.monochrome => l.pdfColorsBlack,
-                    }),
-                ],
-                onChanged: (v) => setState(() => _colors = v),
+              PropertyRow(
+                l.pdfColors,
+                FilterDropdown<CadPdfColors>(
+                  value: _colors,
+                  choices: [
+                    for (final v in CadPdfColors.values)
+                      DropdownChoice(v, switch (v) {
+                        CadPdfColors.color => l.pdfColorsDrawn,
+                        CadPdfColors.grayscale => l.pdfColorsGray,
+                        CadPdfColors.monochrome => l.pdfColorsBlack,
+                      }),
+                  ],
+                  onChanged: (v) => setState(() => _colors = v),
+                ),
               ),
             ],
           ),

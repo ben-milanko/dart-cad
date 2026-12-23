@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'filter_dropdown.dart';
+import 'part_widgets.dart' show PanelToggle;
 import 'pdf_export.dart';
 import 'preferences.dart';
+import 'property_grid.dart';
 
 /// What a workshop drawing shows and says besides the part.
 class WorkshopOptions {
@@ -166,23 +168,17 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
   @override
   Widget build(BuildContext context) {
     final l = appL10n(context);
-    Widget field(TextEditingController c, String label) => Padding(
-      padding: EdgeInsets.only(bottom: CadDensity.of(context).dense ? 6 : 12),
-      child: TextField(
+    Widget field(TextEditingController c, String label) => PropertyRow(
+      label,
+      TextField(
         controller: c,
-        decoration: InputDecoration(labelText: label, isDense: true),
+        style: Theme.of(context).textTheme.bodyMedium,
+        decoration: propertyField(context),
         textInputAction: TextInputAction.next,
       ),
     );
     Widget check(String label, bool value, ValueChanged<bool> set) =>
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(label),
-          value: value,
-          onChanged: (v) => setState(() => set(v ?? false)),
-        );
+        PanelToggle(label, value, (v) => setState(() => set(v)), share: 0.4);
     return CadAlertDialog(
       title: Text(l.workshopDrawing),
       content: SizedBox(
@@ -192,7 +188,6 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 4),
               field(_title, l.workshopTitle),
               field(_number, l.workshopNumber),
               field(_revision, l.workshopRevision),
@@ -200,15 +195,17 @@ class _WorkshopDialogState extends State<_WorkshopDialog> {
               field(_finish, l.workshopFinish),
               field(_drawnBy, l.workshopDrawnBy),
               field(_date, l.workshopDate),
-              FilterDropdown<String>(
-                value: _paper,
-                decoration: InputDecoration(labelText: l.pdfPaper),
-                choices: [
-                  for (final name in pdfPapers.keys) DropdownChoice(name, name),
-                ],
-                onChanged: (v) => setState(() => _paper = v),
+              PropertyRow(
+                l.pdfPaper,
+                FilterDropdown<String>(
+                  value: _paper,
+                  choices: [
+                    for (final name in pdfPapers.keys)
+                      DropdownChoice(name, name),
+                  ],
+                  onChanged: (v) => setState(() => _paper = v),
+                ),
               ),
-              const SizedBox(height: 8),
               check(
                 cadL10n(context).keywordDimensions,
                 _dimensions,

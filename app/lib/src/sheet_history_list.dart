@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'part_widgets.dart' show panelInsets;
+import 'cut_text.dart';
 import 'sheet_metal_model.dart';
 import 'solids_panel.dart';
 import 'text_prompt.dart';
@@ -154,10 +155,8 @@ class _SheetHistoryListState extends State<SheetHistoryList> {
                 size: 16,
                 color: theme.colorScheme.error,
               ),
-        title: Text(
+        title: CutText(
           group ? '$name ×$of' : name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: shown || problem != null ? null : theme.disabledColor,
             decoration: run.every((s) => s.suppressed)
