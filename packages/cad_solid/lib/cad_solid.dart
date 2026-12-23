@@ -43,10 +43,11 @@ export 'src/ruled_shell.dart' show RuledShell;
 export 'src/sheet_fold.dart' show SheetFold;
 export 'src/sheet_form.dart';
 export 'src/sheet_history.dart';
-export 'src/sheet_metal.dart' hide cutSheetSolid, ribSheetSolid;
+export 'src/sheet_metal.dart'
+    hide cutSheetSolid, joinSheetBodies, ribSheetSolid;
 export 'src/sheet_recognize.dart';
 export 'src/sheet_sizes.dart';
-export 'src/sheet_solid.dart';
+export 'src/sheet_solid.dart' show solidOfSheetMetal;
 export 'src/sheet_steps.dart';
 export 'src/sheet_stiffener.dart' show SheetStiffener;
 export 'src/sketch.dart';
