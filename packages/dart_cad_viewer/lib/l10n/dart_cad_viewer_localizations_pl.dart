@@ -2037,4 +2037,94 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteSheetAlone =>
       'Blachę wycina się po jednej części. Pozostałe części pominięto.';
+
+  @override
+  String get helpMove3d =>
+      'Przesuwanie obiektów w dowolnym kierunku, także w górę i w dół';
+
+  @override
+  String get helpRotate3d =>
+      'Obracanie obiektów wokół osi przechodzącej przez punkt';
+
+  @override
+  String get helpRotateAxis =>
+      'Obracanie obiektów wokół dowolnej prostej w przestrzeni';
+
+  @override
+  String get helpScale3d => 'Skalowanie obiektów względem punktu w przestrzeni';
+
+  @override
+  String get helpMirror3d => 'Odbicie obiektów względem dowolnej płaszczyzny';
+
+  @override
+  String get helpArray3d =>
+      'Kopiowanie obiektów w wierszach, kolumnach i poziomach lub wokół osi';
+
+  @override
+  String get promptAxisThrough => 'Określ punkt na osi';
+
+  @override
+  String get promptAxisCurve => 'Wybierz linię, okrąg lub łuk';
+
+  @override
+  String get promptAxisDirection => 'Określ kierunek osi';
+
+  @override
+  String get promptAngleOrStart => 'Określ kąt obrotu lub punkt początkowy';
+
+  @override
+  String get promptPlaneFirst => 'Określ pierwszy punkt płaszczyzny odbicia';
+
+  @override
+  String get promptPlaneSecond => 'Określ drugi punkt płaszczyzny odbicia';
+
+  @override
+  String get promptPlaneThird => 'Określ trzeci punkt płaszczyzny odbicia';
+
+  @override
+  String get promptPlaneThrough => 'Określ punkt na płaszczyźnie';
+
+  @override
+  String get promptPlaneFacing =>
+      'Określ punkt, w którego stronę zwrócona jest płaszczyzna';
+
+  @override
+  String get promptPlaneObject =>
+      'Wybierz okrąg, łuk, płaską polilinię lub ścianę';
+
+  @override
+  String get promptArrayType => 'Określ typ szyku';
+
+  @override
+  String get promptArrayLevels => 'Wpisz liczbę poziomów <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Określ odległość między poziomami';
+
+  @override
+  String get promptArrayTurn => 'Obracać kopie?';
+
+  @override
+  String get noteNoAxis => 'Ten obiekt nie ma osi';
+
+  @override
+  String get noteNoPlane => 'Ten obiekt nie jest płaski';
+
+  @override
+  String get keywordXaxis => 'Oś X';
+
+  @override
+  String get keywordYaxis => 'Oś Y';
+
+  @override
+  String get keywordZaxis => 'Oś Z';
+
+  @override
+  String get keywordFree => 'Dowolnie';
+
+  @override
+  String get keywordView => 'Widok';
+
+  @override
+  String get keywordPolar => 'Biegunowy';
 }

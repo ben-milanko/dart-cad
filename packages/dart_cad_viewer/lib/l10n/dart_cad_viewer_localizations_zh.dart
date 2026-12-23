@@ -1958,6 +1958,90 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetAlone => '钣金件一次只能切割一个。其他零件已略过。';
+
+  @override
+  String get helpMove3d => '向任意方向移动对象，包括上下';
+
+  @override
+  String get helpRotate3d => '绕通过一点的轴旋转对象';
+
+  @override
+  String get helpRotateAxis => '绕空间中的任意直线旋转对象';
+
+  @override
+  String get helpScale3d => '以空间中的一点为基准缩放对象';
+
+  @override
+  String get helpMirror3d => '以任意平面镜像对象';
+
+  @override
+  String get helpArray3d => '按行、列和层，或绕轴复制对象';
+
+  @override
+  String get promptAxisThrough => '指定轴上的一点';
+
+  @override
+  String get promptAxisCurve => '选择直线、圆或圆弧';
+
+  @override
+  String get promptAxisDirection => '指定轴的方向';
+
+  @override
+  String get promptAngleOrStart => '指定旋转角度或起点';
+
+  @override
+  String get promptPlaneFirst => '指定镜像平面上的第一点';
+
+  @override
+  String get promptPlaneSecond => '指定镜像平面上的第二点';
+
+  @override
+  String get promptPlaneThird => '指定镜像平面上的第三点';
+
+  @override
+  String get promptPlaneThrough => '指定平面上的一点';
+
+  @override
+  String get promptPlaneFacing => '指定平面所朝向的点';
+
+  @override
+  String get promptPlaneObject => '选择圆、圆弧、平面多段线或面';
+
+  @override
+  String get promptArrayType => '指定阵列类型';
+
+  @override
+  String get promptArrayLevels => '输入层数 <1>';
+
+  @override
+  String get promptArrayLevelGap => '指定层间距';
+
+  @override
+  String get promptArrayTurn => '是否旋转副本？';
+
+  @override
+  String get noteNoAxis => '该对象没有轴';
+
+  @override
+  String get noteNoPlane => '该对象不是平面的';
+
+  @override
+  String get keywordXaxis => 'X 轴';
+
+  @override
+  String get keywordYaxis => 'Y 轴';
+
+  @override
+  String get keywordZaxis => 'Z 轴';
+
+  @override
+  String get keywordFree => '自由';
+
+  @override
+  String get keywordView => '视图';
+
+  @override
+  String get keywordPolar => '环形';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3910,4 +3994,88 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetAlone => '鈑金件一次只能切割一個。其他零件已略過。';
+
+  @override
+  String get helpMove3d => '向任意方向移動物件，包括上下';
+
+  @override
+  String get helpRotate3d => '繞通過一點的軸旋轉物件';
+
+  @override
+  String get helpRotateAxis => '繞空間中的任意直線旋轉物件';
+
+  @override
+  String get helpScale3d => '以空間中的一點為基準縮放物件';
+
+  @override
+  String get helpMirror3d => '以任意平面鏡射物件';
+
+  @override
+  String get helpArray3d => '依列、行和層，或繞軸複製物件';
+
+  @override
+  String get promptAxisThrough => '指定軸上的一點';
+
+  @override
+  String get promptAxisCurve => '選取線、圓或弧';
+
+  @override
+  String get promptAxisDirection => '指定軸的方向';
+
+  @override
+  String get promptAngleOrStart => '指定旋轉角度或起點';
+
+  @override
+  String get promptPlaneFirst => '指定鏡射平面上的第一點';
+
+  @override
+  String get promptPlaneSecond => '指定鏡射平面上的第二點';
+
+  @override
+  String get promptPlaneThird => '指定鏡射平面上的第三點';
+
+  @override
+  String get promptPlaneThrough => '指定平面上的一點';
+
+  @override
+  String get promptPlaneFacing => '指定平面所朝向的點';
+
+  @override
+  String get promptPlaneObject => '選取圓、弧、平面聚合線或面';
+
+  @override
+  String get promptArrayType => '指定陣列類型';
+
+  @override
+  String get promptArrayLevels => '輸入層數 <1>';
+
+  @override
+  String get promptArrayLevelGap => '指定層之間的距離';
+
+  @override
+  String get promptArrayTurn => '是否旋轉副本？';
+
+  @override
+  String get noteNoAxis => '該物件沒有軸';
+
+  @override
+  String get noteNoPlane => '該物件不是平面的';
+
+  @override
+  String get keywordXaxis => 'X 軸';
+
+  @override
+  String get keywordYaxis => 'Y 軸';
+
+  @override
+  String get keywordZaxis => 'Z 軸';
+
+  @override
+  String get keywordFree => '自由';
+
+  @override
+  String get keywordView => '視圖';
+
+  @override
+  String get keywordPolar => '環形';
 }

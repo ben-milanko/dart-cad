@@ -3664,6 +3664,174 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal is cut one part at a time. The other parts were left out.'**
   String get noteSheetAlone;
+
+  /// Help for 3DMOVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Move objects in any direction, up and down too'**
+  String get helpMove3d;
+
+  /// Help for 3DROTATE.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate objects about an axis through a point'**
+  String get helpRotate3d;
+
+  /// Help for ROTATE3D.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate objects about any line in space'**
+  String get helpRotateAxis;
+
+  /// Help for 3DSCALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale objects about a point in space'**
+  String get helpScale3d;
+
+  /// Help for MIRROR3D.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror objects in any plane'**
+  String get helpMirror3d;
+
+  /// Help for 3DARRAY.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy objects in rows, columns and levels, or around an axis'**
+  String get helpArray3d;
+
+  /// Command prompt (ROTATE3D), after choosing which way the axis goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify a point on the axis'**
+  String get promptAxisThrough;
+
+  /// Command prompt (ROTATE3D): the object to take the axis from.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a line, circle or arc'**
+  String get promptAxisCurve;
+
+  /// Command prompt (3DROTATE), after the base point: a point the axis goes to, or X, Y or Z.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the direction of the axis'**
+  String get promptAxisDirection;
+
+  /// Command prompt (3DROTATE): a typed angle, or the first of two points round the axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify rotation angle or start point'**
+  String get promptAngleOrStart;
+
+  /// Command prompt (MIRROR3D).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first point on the mirror plane'**
+  String get promptPlaneFirst;
+
+  /// Command prompt (MIRROR3D).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second point on the mirror plane'**
+  String get promptPlaneSecond;
+
+  /// Command prompt (MIRROR3D).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify third point on the mirror plane'**
+  String get promptPlaneThird;
+
+  /// Command prompt (MIRROR3D).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify a point on the plane'**
+  String get promptPlaneThrough;
+
+  /// Command prompt (MIRROR3D): the line to it is square to the plane.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify a point the plane faces'**
+  String get promptPlaneFacing;
+
+  /// Command prompt (MIRROR3D): the object to take the plane from.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a circle, arc, flat polyline or face'**
+  String get promptPlaneObject;
+
+  /// Command prompt (3DARRAY): Rectangular or Polar.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the type of array'**
+  String get promptArrayType;
+
+  /// Command prompt (3DARRAY): how many times upwards; Enter gives 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number of levels <1>'**
+  String get promptArrayLevels;
+
+  /// Command prompt (3DARRAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the distance between levels'**
+  String get promptArrayLevelGap;
+
+  /// Command prompt (3DARRAY): whether copies round an axis turn with it. Yes or No.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate the copies?'**
+  String get promptArrayTurn;
+
+  /// Said when the object clicked can't give an axis (ROTATE3D).
+  ///
+  /// In en, this message translates to:
+  /// **'That has no axis'**
+  String get noteNoAxis;
+
+  /// Said when the object clicked can't give a plane (MIRROR3D).
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t flat'**
+  String get noteNoPlane;
+
+  /// Command option: along the X axis.
+  ///
+  /// In en, this message translates to:
+  /// **'X axis'**
+  String get keywordXaxis;
+
+  /// Command option: along the Y axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Y axis'**
+  String get keywordYaxis;
+
+  /// Command option: along the Z axis, up and down.
+  ///
+  /// In en, this message translates to:
+  /// **'Z axis'**
+  String get keywordZaxis;
+
+  /// Command option (3DMOVE): no longer kept to an axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get keywordFree;
+
+  /// Command option: square to the screen, as the drawing is seen now.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get keywordView;
+
+  /// Command option (3DARRAY): copies round an axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Polar'**
+  String get keywordPolar;
 }
 
 class _DartCadViewerLocalizationsDelegate
