@@ -8,6 +8,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
+import 'notices.dart';
 import 'preferences.dart';
 import 'property_grid.dart';
 import 'shortcuts.dart';
@@ -65,7 +66,7 @@ class PartScaffold extends StatefulWidget {
   /// Whether the drawing gets the part on going back.
   final bool keeps;
 
-  /// What went wrong last, shown above the view.
+  /// What went wrong last, shown over the view.
   final String? message;
   final VoidCallback? onUndo, onRedo;
   final VoidCallback onSave, onOpen;
@@ -95,6 +96,9 @@ class PartScaffold extends StatefulWidget {
 class _PartScaffoldState extends State<PartScaffold> {
   final _menu = GlobalKey<CadContextMenuState>();
 
+  /// The [PartScaffold.message] that was read.
+  String? _dismissed;
+
   static const _styleKey = 'partStyle';
   late final _preferences = Preferences.of(context);
   late final _dock = DockLayout(
@@ -118,6 +122,7 @@ class _PartScaffoldState extends State<PartScaffold> {
   @override
   void didUpdateWidget(PartScaffold old) {
     super.didUpdateWidget(old);
+    if (old.message != widget.message) _dismissed = null;
     if (old.view == widget.view) return;
     old.view.removeListener(_keepStyle);
     widget.view.addListener(_keepStyle);
@@ -248,6 +253,13 @@ class _PartScaffoldState extends State<PartScaffold> {
         if (footer != null)
           PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer),
         Positioned.fill(
+          child: NoticeLayer(
+            problem: message == _dismissed ? null : message,
+            onDismiss: () => setState(() => _dismissed = message),
+            lift: footer == null ? 0 : 48,
+          ),
+        ),
+        Positioned.fill(
           child: CadContextMenu(key: _menu, child: const SizedBox.expand()),
         ),
       ],
@@ -305,21 +317,6 @@ class _PartScaffoldState extends State<PartScaffold> {
               tools,
               const Divider(height: 1),
             ],
-            if (message != null)
-              Material(
-                color: theme.colorScheme.errorContainer,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Text(
-                    message,
-                    style: TextStyle(color: theme.colorScheme.onErrorContainer),
-                  ),
-                ),
-              ),
             Expanded(
               child: wide
                   ? DockArea(
