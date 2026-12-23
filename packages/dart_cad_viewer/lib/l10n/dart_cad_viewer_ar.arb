@@ -626,5 +626,17 @@
   "keywordZaxis": "المحور Z",
   "keywordFree": "حر",
   "keywordView": "العرض",
-  "keywordPolar": "قطبي"
+  "keywordPolar": "قطبي",
+  "commandScanSlice": "قص المسح",
+  "helpScanSlice": "قص مسح ثلاثي الأبعاد إلى خطوط وأقواس ودوائر",
+  "promptScanSlice": "انقر المسح عند الارتفاع المطلوب قصه، أو اكتب الارتفاع",
+  "promptScanSliceFrom": "انقر نقطة يمر بها القص القائم",
+  "promptScanSliceTo": "انقر نقطة ثانية للقص القائم",
+  "promptScanThickness": "اكتب سُمك شريحة النقاط، أو اضغط Enter للسُمك التلقائي",
+  "promptScanCutting": "جارٍ البحث عن الخطوط والأقواس…",
+  "keywordUpright": "قائم",
+  "keywordLevel": "أفقي",
+  "keywordThickness": "السُمك",
+  "noteScanNothingCut": "لم يُعثر على خطوط هناك. جرّب ارتفاعًا أو مكانًا آخر.",
+  "noteScanCut": "عدد الحدود المرسومة على الطبقة Scan slice: {count}"
 }

@@ -2079,51 +2079,41 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get keywordPolar => '环形';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => '剖切扫描';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => '将三维扫描剖切成直线、圆弧和圆';
 
   @override
-  String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+  String get promptScanSlice => '在要剖切的高度单击扫描，或输入高度';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => '单击竖直剖切面经过的点';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => '单击竖直剖切面的第二点';
 
   @override
-  String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+  String get promptScanThickness => '输入所用点层的厚度，或按 Enter 自动选择';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => '正在查找直线和圆弧…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => '竖直';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => '水平';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => '厚度';
 
   @override
-  String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+  String get noteScanNothingCut => '那里没有找到线条。请尝试其他高度或位置。';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return '已在图层 Scan slice 上绘制 $count 个轮廓';
   }
 }
 
@@ -4196,4 +4186,42 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordPolar => '環形';
+
+  @override
+  String get commandScanSlice => '剖切掃描';
+
+  @override
+  String get helpScanSlice => '將 3D 掃描剖切成直線、圓弧和圓';
+
+  @override
+  String get promptScanSlice => '在要剖切的高度按一下掃描，或輸入高度';
+
+  @override
+  String get promptScanSliceFrom => '按一下垂直剖切面經過的點';
+
+  @override
+  String get promptScanSliceTo => '按一下垂直剖切面的第二點';
+
+  @override
+  String get promptScanThickness => '輸入所用點層的厚度，或按 Enter 自動選擇';
+
+  @override
+  String get promptScanCutting => '正在尋找直線和圓弧…';
+
+  @override
+  String get keywordUpright => '垂直';
+
+  @override
+  String get keywordLevel => '水平';
+
+  @override
+  String get keywordThickness => '厚度';
+
+  @override
+  String get noteScanNothingCut => '那裡找不到線條。請嘗試其他高度或位置。';
+
+  @override
+  String noteScanCut(int count) {
+    return '已在圖層 Scan slice 上繪製 $count 個輪廓';
+  }
 }

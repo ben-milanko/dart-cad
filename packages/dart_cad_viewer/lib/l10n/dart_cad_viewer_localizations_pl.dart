@@ -2167,50 +2167,44 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get keywordPolar => 'Biegunowy';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Przetnij skan';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => 'Przetnij skan 3D na linie, łuki i okręgi';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Kliknij skan na wysokości cięcia albo wpisz wysokość';
 
   @override
   String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+      'Kliknij punkt, przez który przejdzie cięcie pionowe';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'Kliknij drugi punkt cięcia pionowego';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Wpisz grubość warstwy punktów albo naciśnij Enter, aby ustawić automatycznie';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Szukanie linii i łuków…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Pionowo';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Poziomo';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Grubość';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'Obrysy narysowane na warstwie Scan slice: $count';
   }
 }

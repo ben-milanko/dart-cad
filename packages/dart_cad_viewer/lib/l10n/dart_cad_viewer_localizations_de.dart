@@ -2185,50 +2185,52 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordPolar => 'Polar';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Scan schneiden';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice =>
+      'Einen 3D-Scan in Linien, Bögen und Kreise schneiden';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Scan auf der gewünschten Höhe anklicken oder Höhe eingeben';
 
   @override
   String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+      'Punkt anklicken, durch den der senkrechte Schnitt geht';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo =>
+      'Zweiten Punkt für den senkrechten Schnitt anklicken';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Dicke der Punktschicht eingeben oder Eingabetaste für automatisch';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Linien und Bögen werden gesucht…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Senkrecht';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Waagerecht';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Dicke';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'Dort wurden keine Linien gefunden. Versuchen Sie eine andere Höhe oder Stelle.';
 
   @override
   String noteScanCut(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
+      other: '$count Umrisse',
+      one: '1 Umriss',
     );
-    return '$_temp0 on the layer Scan slice';
+    return '$_temp0 auf dem Layer Scan slice gezeichnet';
   }
 }

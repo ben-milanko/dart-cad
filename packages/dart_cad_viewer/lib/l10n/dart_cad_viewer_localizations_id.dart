@@ -2168,50 +2168,44 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordPolar => 'Polar';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'Iris pindaian';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice =>
+      'Iris pindaian 3D menjadi garis, busur, dan lingkaran';
 
   @override
   String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+      'Klik pindaian pada ketinggian yang akan diiris, atau ketik ketinggiannya';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => 'Klik titik yang dilalui irisan tegak';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'Klik titik kedua untuk irisan tegak';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'Ketik tebal lapisan titik, atau tekan Enter untuk otomatis';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'Mencari garis dan busur…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'Tegak';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'Mendatar';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'Tebal';
 
   @override
   String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+      'Tidak ada garis di sana. Coba ketinggian atau tempat lain.';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return '$count garis tepi digambar di layer Scan slice';
   }
 }

@@ -626,5 +626,17 @@
   "keywordZaxis": "Eje Z",
   "keywordFree": "Libre",
   "keywordView": "Vista",
-  "keywordPolar": "Polar"
+  "keywordPolar": "Polar",
+  "commandScanSlice": "Cortar escaneo",
+  "helpScanSlice": "Cortar un escaneo 3D en líneas, arcos y círculos",
+  "promptScanSlice": "Haga clic en el escaneo a la altura del corte, o escriba la altura",
+  "promptScanSliceFrom": "Haga clic en un punto por el que pase el corte vertical",
+  "promptScanSliceTo": "Haga clic en un segundo punto para el corte vertical",
+  "promptScanThickness": "Escriba el grosor de la capa de puntos, o pulse Intro para automático",
+  "promptScanCutting": "Buscando líneas y arcos…",
+  "keywordUpright": "Vertical",
+  "keywordLevel": "Horizontal",
+  "keywordThickness": "Grosor",
+  "noteScanNothingCut": "No se encontraron líneas ahí. Pruebe con otra altura o lugar.",
+  "noteScanCut": "{count, plural, =1{1 contorno dibujado} other{{count} contornos dibujados}} en la capa Scan slice"
 }

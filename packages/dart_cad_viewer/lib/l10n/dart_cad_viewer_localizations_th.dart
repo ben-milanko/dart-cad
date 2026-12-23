@@ -2116,50 +2116,41 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get keywordPolar => 'เชิงขั้ว';
 
   @override
-  String get commandScanSlice => 'Slice scan';
+  String get commandScanSlice => 'ตัดสแกน';
 
   @override
-  String get helpScanSlice => 'Cut a 3D scan into lines, arcs and circles';
+  String get helpScanSlice => 'ตัดสแกน 3 มิติเป็นเส้น ส่วนโค้ง และวงกลม';
 
   @override
-  String get promptScanSlice =>
-      'Click the scan at the height to cut it, or type the height';
+  String get promptScanSlice => 'คลิกสแกนที่ความสูงที่จะตัด หรือพิมพ์ความสูง';
 
   @override
-  String get promptScanSliceFrom =>
-      'Click a point the upright cut goes through';
+  String get promptScanSliceFrom => 'คลิกจุดที่แนวตัดตั้งผ่าน';
 
   @override
-  String get promptScanSliceTo => 'Click a second point for the upright cut';
+  String get promptScanSliceTo => 'คลิกจุดที่สองของแนวตัดตั้ง';
 
   @override
   String get promptScanThickness =>
-      'Type how thick a slice of points to use, or press Enter for automatic';
+      'พิมพ์ความหนาของชั้นจุด หรือกด Enter เพื่อใช้ค่าอัตโนมัติ';
 
   @override
-  String get promptScanCutting => 'Finding lines and arcs…';
+  String get promptScanCutting => 'กำลังหาเส้นและส่วนโค้ง…';
 
   @override
-  String get keywordUpright => 'Upright';
+  String get keywordUpright => 'แนวตั้ง';
 
   @override
-  String get keywordLevel => 'Level';
+  String get keywordLevel => 'แนวราบ';
 
   @override
-  String get keywordThickness => 'Thickness';
+  String get keywordThickness => 'ความหนา';
 
   @override
-  String get noteScanNothingCut =>
-      'No lines found there. Try another height or place.';
+  String get noteScanNothingCut => 'ไม่พบเส้นตรงนั้น ลองความสูงหรือตำแหน่งอื่น';
 
   @override
   String noteScanCut(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outlines drawn',
-      one: '1 outline drawn',
-    );
-    return '$_temp0 on the layer Scan slice';
+    return 'วาดเส้นขอบ $count เส้นบนเลเยอร์ Scan slice';
   }
 }

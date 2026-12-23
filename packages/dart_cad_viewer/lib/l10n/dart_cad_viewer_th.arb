@@ -626,5 +626,17 @@
   "keywordZaxis": "แกน Z",
   "keywordFree": "อิสระ",
   "keywordView": "มุมมอง",
-  "keywordPolar": "เชิงขั้ว"
+  "keywordPolar": "เชิงขั้ว",
+  "commandScanSlice": "ตัดสแกน",
+  "helpScanSlice": "ตัดสแกน 3 มิติเป็นเส้น ส่วนโค้ง และวงกลม",
+  "promptScanSlice": "คลิกสแกนที่ความสูงที่จะตัด หรือพิมพ์ความสูง",
+  "promptScanSliceFrom": "คลิกจุดที่แนวตัดตั้งผ่าน",
+  "promptScanSliceTo": "คลิกจุดที่สองของแนวตัดตั้ง",
+  "promptScanThickness": "พิมพ์ความหนาของชั้นจุด หรือกด Enter เพื่อใช้ค่าอัตโนมัติ",
+  "promptScanCutting": "กำลังหาเส้นและส่วนโค้ง…",
+  "keywordUpright": "แนวตั้ง",
+  "keywordLevel": "แนวราบ",
+  "keywordThickness": "ความหนา",
+  "noteScanNothingCut": "ไม่พบเส้นตรงนั้น ลองความสูงหรือตำแหน่งอื่น",
+  "noteScanCut": "วาดเส้นขอบ {count} เส้นบนเลเยอร์ Scan slice"
 }
