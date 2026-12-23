@@ -1099,7 +1099,9 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([3, 11, 16, 17, 16, 30, 3, 24], IconInk.left)
         ..fill([16, 17, 29, 11, 29, 24, 16, 30], IconInk.right)
         ..fill([3, 11, 16, 5, 29, 11, 16, 17], IconInk.top)
-        ..shape([8, 11, 16, 7.5, 24, 11, 16, 14.5], _orange);
+        ..fill([7, 11, 16, 7, 16, 15], IconInk.right)
+        ..fill([16, 7, 25, 11, 16, 15], IconInk.left)
+        ..shape([7, 11, 16, 7, 25, 11, 16, 15], _orange);
     case CadGlyph.cutView:
       // A box with the front of it cut away, and what is inside.
       p
