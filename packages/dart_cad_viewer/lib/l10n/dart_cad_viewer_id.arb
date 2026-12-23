@@ -722,5 +722,14 @@
   "promptSectionPosition": "Tentukan posisi tampak potongan",
   "keywordFullSection": "Potongan penuh",
   "keywordHalfSection": "Potongan setengah",
-  "keywordSteppedSection": "Potongan bertingkat"
+  "keywordSteppedSection": "Potongan bertingkat",
+  "commandFourViews": "Empat tampilan",
+  "helpVports": "Tampilan depan, atas, samping, dan sudut dari model pada tata letak",
+  "promptFourViews": "Sudut pertama untuk empat tampilan ({projection})",
+  "noteNothingToShow": "Tidak ada yang dapat ditampilkan di model, atau tidak ada ruang untuk tampilan.",
+  "commandAlignViewport": "Ratakan viewport",
+  "helpVpalign": "Ratakan isi viewport dengan viewport lain",
+  "promptAlignViewportTo": "Viewport acuan",
+  "promptAlignViewport": "Viewport yang akan diratakan",
+  "noteViewportsNotInLine": "Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan."
 }

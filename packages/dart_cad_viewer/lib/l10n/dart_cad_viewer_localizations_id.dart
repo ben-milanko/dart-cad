@@ -2506,4 +2506,36 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Potongan bertingkat';
+
+  @override
+  String get commandFourViews => 'Empat tampilan';
+
+  @override
+  String get helpVports =>
+      'Tampilan depan, atas, samping, dan sudut dari model pada tata letak';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Sudut pertama untuk empat tampilan ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Tidak ada yang dapat ditampilkan di model, atau tidak ada ruang untuk tampilan.';
+
+  @override
+  String get commandAlignViewport => 'Ratakan viewport';
+
+  @override
+  String get helpVpalign => 'Ratakan isi viewport dengan viewport lain';
+
+  @override
+  String get promptAlignViewportTo => 'Viewport acuan';
+
+  @override
+  String get promptAlignViewport => 'Viewport yang akan diratakan';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Kedua tampilan ini tidak memiliki arah yang sama untuk diratakan.';
 }

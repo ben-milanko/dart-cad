@@ -2493,4 +2493,37 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Kademeli kesit';
+
+  @override
+  String get commandFourViews => 'Dört görünüş';
+
+  @override
+  String get helpVports =>
+      'Yerleşimde modelin ön, üst, yan ve köşe görünüşleri';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Dört görünüş için ilk köşe ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Modelde gösterilecek bir şey yok ya da görünüşler için yer yok.';
+
+  @override
+  String get commandAlignViewport => 'Görünüm pencerelerini hizala';
+
+  @override
+  String get helpVpalign =>
+      'Bir görünüm penceresinin gösterdiğini başka biriyle hizala';
+
+  @override
+  String get promptAlignViewportTo => 'Hizalanacak görünüm penceresi';
+
+  @override
+  String get promptAlignViewport => 'Hizaya getirilecek görünüm penceresi';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Bu iki görünüşün hizalanacak ortak bir yönü yok.';
 }

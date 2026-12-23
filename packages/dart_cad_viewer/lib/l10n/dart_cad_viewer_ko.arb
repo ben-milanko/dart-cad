@@ -722,5 +722,14 @@
   "promptSectionPosition": "단면 뷰 위치 지정",
   "keywordFullSection": "온단면",
   "keywordHalfSection": "반단면",
-  "keywordSteppedSection": "계단 단면"
+  "keywordSteppedSection": "계단 단면",
+  "commandFourViews": "뷰 4개",
+  "helpVports": "레이아웃에 모델의 정면, 평면, 측면, 모서리 뷰 배치",
+  "promptFourViews": "뷰 4개의 첫 번째 구석 ({projection})",
+  "noteNothingToShow": "모델에 표시할 것이 없거나 뷰를 놓을 자리가 없습니다.",
+  "commandAlignViewport": "뷰포트 정렬",
+  "helpVpalign": "뷰포트에 보이는 내용을 다른 뷰포트에 맞추기",
+  "promptAlignViewportTo": "기준이 될 뷰포트",
+  "promptAlignViewport": "정렬할 뷰포트",
+  "noteViewportsNotInLine": "이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다."
 }

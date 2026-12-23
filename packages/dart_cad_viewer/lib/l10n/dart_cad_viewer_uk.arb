@@ -722,5 +722,14 @@
   "promptSectionPosition": "Укажіть розташування розрізу",
   "keywordFullSection": "Повний розріз",
   "keywordHalfSection": "Половинний розріз",
-  "keywordSteppedSection": "Ступінчастий розріз"
+  "keywordSteppedSection": "Ступінчастий розріз",
+  "commandFourViews": "Чотири вигляди",
+  "helpVports": "Вигляди моделі спереду, зверху, збоку та з кута на аркуші",
+  "promptFourViews": "Перший кут для чотирьох виглядів ({projection})",
+  "noteNothingToShow": "У моделі немає чого показувати, або для виглядів немає місця.",
+  "commandAlignViewport": "Вирівняти видові екрани",
+  "helpVpalign": "Вирівняти вміст видового екрана за іншим",
+  "promptAlignViewportTo": "Видовий екран, за яким вирівняти",
+  "promptAlignViewport": "Видовий екран, який вирівняти",
+  "noteViewportsNotInLine": "Ці два вигляди не мають спільного напрямку для вирівнювання."
 }
