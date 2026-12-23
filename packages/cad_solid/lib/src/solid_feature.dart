@@ -1331,6 +1331,8 @@ class SolidFeature {
           axis: axis,
           path: path,
           pathClosed: pathClosed,
+          rail: rail,
+          coil: coil,
           sections: sections,
           position: position,
           rotation: rotation,
