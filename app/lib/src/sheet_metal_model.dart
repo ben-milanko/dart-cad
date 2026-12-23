@@ -537,6 +537,36 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     );
   }
 
+  /// Whether the selected step can bend another edge, or else [error] says
+  /// what to do.
+  bool canBendAlso() {
+    if (step.shape is FlangeShape) return true;
+    refuse('Select the flange that is to bend another edge first');
+    return false;
+  }
+
+  /// Has the selected flange, or group of them, bend the edge [e] as well,
+  /// with the same sizes, and selects the group.
+  void bendAlso(SheetEdge e) {
+    if (!canBendAlso()) return;
+    final before = {for (final s in _history.steps) s.id};
+    final along = _along(SheetFlange(edge: e.edge, length: 1), e.path, e);
+    final SheetHistory next;
+    try {
+      next = _history.withEdge(
+        _step,
+        on: _build.pieceAt(e.path),
+        edge: e.edge,
+        startInset: along.startInset,
+        endInset: along.endInset,
+      );
+    } on SheetMetalException catch (e) {
+      return refuse(e.message);
+    }
+    final added = next.steps.firstWhere((s) => !before.contains(s.id)).id;
+    if (_go(next, {added})) selectGroup(_history.run(added).first);
+  }
+
   void _addFlange(List<int> parent, SheetFlange flange) {
     final index = parent.isEmpty
         ? part.flanges.length
@@ -691,8 +721,19 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     return p;
   });
 
-  void joinCorner(SheetCorner corner, CornerJoint joint) =>
-      change((p) => p.joinCorner(corner.first, joint));
+  /// Gives each of [corners] the joint that [joint] says, as one step to undo.
+  void joinCorners(
+    List<SheetCorner> corners,
+    CornerJoint Function(CornerJoint) joint,
+  ) => change((p) {
+    for (final c in corners) {
+      p = p.joinCorner(c.first, joint(c.joint));
+    }
+    return p;
+  });
+
+  /// Where the piece that [s] made is, or null when it isn't in the part.
+  List<int>? pathOf(SheetStep s) => _build.places[s.id]?.path;
 
   void _addTo(SheetMetalPart Function(SheetMetalPart, List<int>) add) {
     final before = {for (final s in _history.steps) s.id};

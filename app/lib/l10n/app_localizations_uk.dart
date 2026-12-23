@@ -925,6 +925,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sheetMeasureTangent => 'Кінець згину';
 
   @override
+  String get sheetMeasureInside => 'Внутрішні грані';
+
+  @override
+  String get sheetBendOffset => 'Зміщення';
+
+  @override
+  String get sheetEdgeOptions => 'Параметри ребра';
+
+  @override
+  String get sheetAddEdge => 'Зігнути ще одне ребро';
+
+  @override
   String sheetHole(int number) {
     return 'Отвір $number';
   }

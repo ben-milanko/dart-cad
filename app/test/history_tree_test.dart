@@ -6,9 +6,11 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/l10n/app_localizations_en.dart';
+import 'package:dartcad/src/flange_options.dart';
 import 'package:dartcad/src/history_tree.dart';
 import 'package:dartcad/src/part_sizes.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
+import 'package:dartcad/src/sheet_toolbar.dart';
 import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
 import 'package:dartcad/src/solid_editing_bar.dart';
@@ -61,7 +63,7 @@ CadDrawing _drawing({
 Future<CadViewController> _show(
   WidgetTester t,
   CadDrawing d, {
-  void Function(List<CadInsert>, int?)? onEdit,
+  void Function(List<CadInsert>, int?, [SheetTool?])? onEdit,
 }) async {
   setWindow(t, const Size(1000, 800));
   final c = CadViewController(d);
@@ -113,8 +115,14 @@ Future<void> _menu(WidgetTester t, String row, String item) async {
 }
 
 /// Types [value] in the size called [label].
-Future<void> _type(WidgetTester t, String label, String value) async {
-  final y = t.getCenter(find.text(label).first).dy;
+Future<void> _type(
+  WidgetTester t,
+  String label,
+  String value, {
+  bool last = false,
+}) async {
+  final named = find.text(label);
+  final y = t.getCenter(last ? named.last : named.first).dy;
   final field = find
       .byType(EditableText)
       .evaluate()
@@ -437,7 +445,7 @@ void main() {
         ],
         entities: [_place('RACK'), _place('RACK', 1000), line(0, 0, 5, 5)],
       ),
-      onEdit: (path, _) => edited = path.last,
+      onEdit: (path, _, [_]) => edited = path.last,
     );
     expect(find.text('RACK'), findsOneWidget);
     expect(find.text('RACK (2)'), findsOneWidget);
@@ -593,6 +601,119 @@ void main() {
     c.runCommand('3DHISTORY');
     await settle(t);
     expect(find.byType(HistoryTree), findsNothing);
+  });
+
+  testWidgets('a bend by edge has all options for its edges', (t) async {
+    final base = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      radius: 3,
+    );
+    SheetStep bend(int id, int edge, double length) => SheetStep(
+      id: id,
+      on: 0,
+      group: 1,
+      name: 'Bend by edge (7)',
+      shape: FlangeShape(
+        SheetFlange(edge: edge, length: length, relief: BendRelief.none),
+      ),
+    );
+    final m = SheetMetalModel.of(
+      SheetHistory([
+        SheetStep(id: 0, shape: BaseShape(base)),
+        bend(1, 0, 20),
+        bend(2, 1, 20),
+        bend(3, 2, 25),
+      ]),
+    );
+    final l = AppLocalizationsEn();
+    List<FlangeOption> options() => flangeOptions(l, m, m.history.run(1));
+    expect(
+      [for (final o in options()) o.label],
+      [
+        'Length', 'Length from', 'Angle', 'Radius', 'Direction', 'Position', //
+        'Offset', 'Start inset', 'End inset', 'Start miter', 'End corner',
+        'End miter', 'Corner radius', 'Bend relief', 'Unbend',
+      ],
+    );
+    FlangeOption at(String label) =>
+        options().firstWhere((o) => o.label == label);
+    void number(String label, double v) =>
+        (at(label) as FlangeNumber).size.set(m, v);
+    void pick(String label, String to) {
+      final o = at(label) as FlangeChoice;
+      o.set(m, o.choices.indexOf(to));
+    }
+
+    // They have lengths of their own, until they are given one.
+    expect((at('Length') as FlangeNumber).size.value, isNull);
+    expect((at('Radius') as FlangeNumber).size.value, 3);
+    number('Length', 30);
+    pick('Length from', 'Inside faces');
+    pick('Position', 'Material inside');
+    number('Offset', 2);
+    pick('End corner', 'Edges meet');
+    number('Gap', 0.5);
+    number('Corner radius', 4);
+    pick('Bend relief', 'Rounded');
+    number('Relief depth', 6);
+    expect(m.error, isNull);
+    expect((at('End corner') as FlangeChoice).chosen, 1);
+    for (final f in m.part.flanges) {
+      expect((f.length, f.measure), (30, FlangeLength.inside));
+      expect((f.position, f.offset), (FlangePosition.materialInside, 2));
+      expect(f.cornerRadius, 4);
+      expect((f.relief.shape, f.relief.depth), (ReliefShape.obround, 6));
+    }
+    expect(
+      [for (final c in m.part.corners) (c.joint.style, c.joint.gap)],
+      [(CornerStyle.meet, 0.5), (CornerStyle.meet, 0.5)],
+    );
+    number('Start miter', 95);
+    expect(m.error, contains('less than 90'));
+    (at('Unbend') as FlangeToggle).set(m, true);
+    expect(m.part.flanges.every((f) => f.unbent), isTrue);
+    (at('Unbend') as FlangeToggle).set(m, false);
+
+    // The same in the tree, where a part from nanoCAD is mostly changed.
+    (List<CadInsert>, int?, SheetTool?)? opened;
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [PartSource.sheetHistory(m.history).block('B')!],
+        entities: [_place('B')],
+      ),
+      onEdit: (path, step, [tool]) => opened = (path, step, tool),
+    );
+    await _open(t, 'B');
+    await _open(t, 'Bend by edge (7) ×3');
+    expect(find.text('Offset'), findsNothing);
+    await _open(t, 'Edge options');
+    await _type(t, 'Offset', '-1.5');
+    await t.tap(find.text('Material inside'));
+    await settle(t);
+    await t.tap(find.text('Bend outside').last);
+    await settle(t);
+    await t.tap(find.byType(Checkbox));
+    await settle(t);
+    final part = _historyOf(c).build().part;
+    expect(part.flanges, hasLength(3));
+    for (final f in part.flanges) {
+      expect((f.position, f.offset), (FlangePosition.bendOutside, -1.5));
+      expect(f.unbent, isTrue);
+      expect(f.length, 30);
+    }
+    // One of them may be another way.
+    await _open(t, 'Edge options');
+    await _open(t, 'Flange 2');
+    await _type(t, 'Radius', '4', last: true);
+    expect(
+      [for (final f in _historyOf(c).build().part.flanges) f.radius],
+      [null, 4, null],
+    );
+    await _menu(t, 'Bend by edge (7) ×3', 'Bend another edge');
+    expect(opened!.$2, 1);
+    expect(opened!.$3, SheetTool.addEdge);
   });
 
   testWidgets('a bead has its sizes', (t) async {

@@ -920,6 +920,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetMeasureTangent => 'Koniec gięcia';
 
   @override
+  String get sheetMeasureInside => 'Powierzchnie wewnętrzne';
+
+  @override
+  String get sheetBendOffset => 'Przesunięcie';
+
+  @override
+  String get sheetEdgeOptions => 'Opcje krawędzi';
+
+  @override
+  String get sheetAddEdge => 'Zegnij kolejną krawędź';
+
+  @override
   String sheetHole(int number) {
     return 'Otwór $number';
   }

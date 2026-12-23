@@ -9,6 +9,7 @@ enum SheetTool {
   newPart('SMNEW'),
   sketch('SMSKETCH'),
   flange('SMFLANGE', onEdge: true),
+  addEdge('SMADDEDGE', onEdge: true),
   hem('SMHEM', onEdge: true),
   jog('SMJOG', onEdge: true),
   bend('SMBEND', onEdge: true),

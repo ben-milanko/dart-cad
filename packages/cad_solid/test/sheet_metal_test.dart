@@ -94,6 +94,74 @@ void main() {
     expect(width(FlangePosition.materialInside), closeTo(100, 1e-6));
   });
 
+  test('an offset moves the bend out or in', () {
+    for (final position in FlangePosition.values) {
+      for (final offset in [-12.0, 0.0, 12.0]) {
+        SheetMetalPart part(double offset) => plate(
+          flanges: [
+            // In from the ends, with reliefs, and right to them.
+            SheetFlange(
+              edge: 1,
+              length: 30,
+              position: position,
+              offset: offset,
+              startInset: 15,
+              endInset: 10,
+            ),
+            SheetFlange(
+              edge: 2,
+              length: 30,
+              position: position,
+              offset: offset,
+              endCorner: const CornerJoint(style: CornerStyle.meet),
+            ),
+            SheetFlange(
+              edge: 3,
+              length: 30,
+              position: position,
+              offset: offset,
+            ),
+          ],
+        );
+        final p = part(offset);
+        expect(p.flatPattern().problems, isEmpty);
+        checkSolid(p);
+        final (x, y, _) = size(p.mesh(tolerance: 1e-5));
+        final (x0, y0, _) = size(part(0).mesh(tolerance: 1e-5));
+        // Beside the flange that is set in, the plate itself stays.
+        if (offset > 0) expect(x - x0, closeTo(2 * offset, 1e-6));
+        expect(y - y0, closeTo(offset, 1e-6));
+        expect(
+          SheetMetalPart.fromJson(p.toJson()).flanges.first.offset,
+          offset,
+        );
+      }
+    }
+    expect(
+      () => plate(
+        flanges: [
+          const SheetFlange(edge: 1, length: 30, offset: double.infinity),
+        ],
+      ).mesh(),
+      throwsA(isA<SheetMetalException>()),
+    );
+  });
+
+  test('a length from the inside faces', () {
+    for (final angle in [math.pi / 3, math.pi / 2, 2 * math.pi / 3]) {
+      double height(FlangeLength measure, double length) => plate(
+        flanges: [
+          SheetFlange(edge: 1, length: length, angle: angle, measure: measure),
+        ],
+      ).flatPattern().area;
+      final reach = math.min<double>(1, math.tan(angle / 2));
+      expect(
+        height(FlangeLength.inside, 30),
+        closeTo(height(FlangeLength.outside, 30 + 2 * reach), 1e-6),
+      );
+    }
+  });
+
   test('bending down goes below the plate and keeps the same blank', () {
     const up = SheetFlange(edge: 1, length: 30);
     final p = plate(flanges: [up.copyWith(down: true)]);

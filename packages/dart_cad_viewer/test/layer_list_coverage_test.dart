@@ -2,6 +2,7 @@
 // error and cancel paths, row hover, and every layer menu item.
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +74,30 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(c.drawing.layer('Layer1'), isNull);
+  });
+
+  testWidgets('with a mouse nothing moves under the pointer', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final c = await _pump(t, _drawing());
+    List<Rect> rects() => [
+      for (final n in ['0', 'A']) t.getRect(find.text(n)),
+      t.getRect(find.byTooltip('Lock').last),
+    ];
+    final before = rects();
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    for (final n in ['0', 'A']) {
+      await mouse.moveTo(t.getCenter(find.text(n)));
+      await t.pump();
+      expect(rects(), before);
+      expect(find.byTooltip('Layer options'), findsOneWidget);
+    }
+    await t.tap(find.byTooltip('Show only this layer'));
+    await t.pump();
+    expect(c.visibleLayerCount, 1);
+    expect(c.isLayerVisible('A'), isTrue);
+    await mouse.removePointer();
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('row hover, tap, solo button, menu items', (t) async {
