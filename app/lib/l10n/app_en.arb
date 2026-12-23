@@ -2448,5 +2448,17 @@
   "solidThroughAll": "Through all",
   "@solidThroughAll": {
     "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
+  },
+  "moveToNewWindow": "Move to new window",
+  "@moveToNewWindow": {
+    "description": "In the menu of a document tab: shows the tab in a window of its own."
+  },
+  "newWindow": "New window",
+  "@newWindow": {
+    "description": "File menu: opens another, empty window of the app (desktop)."
+  },
+  "newView": "New view of this drawing",
+  "@newView": {
+    "description": "Tab menu: shows the same drawing a second time, so that its model and a sheet can be seen side by side."
   }
 }

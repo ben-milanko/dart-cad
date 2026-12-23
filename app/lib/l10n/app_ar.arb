@@ -524,5 +524,8 @@
   "dockReset": "إعادة تعيين تخطيط اللوحات",
   "panels": "اللوحات",
   "commandLinePanel": "سطر الأوامر",
-  "solidThroughAll": "عبر الكل"
+  "solidThroughAll": "عبر الكل",
+  "moveToNewWindow": "نقل إلى نافذة جديدة",
+  "newWindow": "نافذة جديدة",
+  "newView": "عرض جديد للرسم"
 }

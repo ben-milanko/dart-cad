@@ -1857,4 +1857,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidThroughAll => '全貫通';
+
+  @override
+  String get moveToNewWindow => '新しいウィンドウに移動';
+
+  @override
+  String get newWindow => '新しいウィンドウ';
+
+  @override
+  String get newView => 'この図面の新しいビュー';
 }

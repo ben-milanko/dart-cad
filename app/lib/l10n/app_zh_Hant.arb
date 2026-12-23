@@ -524,5 +524,8 @@
   "dockReset": "重設面板配置",
   "panels": "面板",
   "commandLinePanel": "指令行",
-  "solidThroughAll": "完全貫穿"
+  "solidThroughAll": "完全貫穿",
+  "moveToNewWindow": "移至新視窗",
+  "newWindow": "新增視窗",
+  "newView": "此圖面的新檢視"
 }

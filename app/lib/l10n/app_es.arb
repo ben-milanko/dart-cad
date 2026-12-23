@@ -524,5 +524,8 @@
   "dockReset": "Restablecer disposición de paneles",
   "panels": "Paneles",
   "commandLinePanel": "Línea de comandos",
-  "solidThroughAll": "A través de todo"
+  "solidThroughAll": "A través de todo",
+  "moveToNewWindow": "Mover a una ventana nueva",
+  "newWindow": "Nueva ventana",
+  "newView": "Nueva vista de este dibujo"
 }

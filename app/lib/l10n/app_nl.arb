@@ -524,5 +524,8 @@
   "dockReset": "Indeling van panelen herstellen",
   "panels": "Panelen",
   "commandLinePanel": "Opdrachtregel",
-  "solidThroughAll": "Door alles"
+  "solidThroughAll": "Door alles",
+  "moveToNewWindow": "Naar nieuw venster verplaatsen",
+  "newWindow": "Nieuw venster",
+  "newView": "Nieuwe weergave van deze tekening"
 }

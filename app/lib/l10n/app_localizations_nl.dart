@@ -1900,4 +1900,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidThroughAll => 'Door alles';
+
+  @override
+  String get moveToNewWindow => 'Naar nieuw venster verplaatsen';
+
+  @override
+  String get newWindow => 'Nieuw venster';
+
+  @override
+  String get newView => 'Nieuwe weergave van deze tekening';
 }

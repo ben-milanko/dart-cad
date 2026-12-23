@@ -524,5 +524,8 @@
   "dockReset": "Скинути розташування панелей",
   "panels": "Панелі",
   "commandLinePanel": "Командний рядок",
-  "solidThroughAll": "Наскрізь"
+  "solidThroughAll": "Наскрізь",
+  "moveToNewWindow": "Перемістити до нового вікна",
+  "newWindow": "Нове вікно",
+  "newView": "Новий вигляд цього креслення"
 }

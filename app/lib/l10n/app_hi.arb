@@ -524,5 +524,8 @@
   "dockReset": "पैनल लेआउट रीसेट करें",
   "panels": "पैनल",
   "commandLinePanel": "कमांड लाइन",
-  "solidThroughAll": "पूरे आर-पार"
+  "solidThroughAll": "पूरे आर-पार",
+  "moveToNewWindow": "नई विंडो में ले जाएँ",
+  "newWindow": "नई विंडो",
+  "newView": "इस ड्रॉइंग का नया दृश्य"
 }
