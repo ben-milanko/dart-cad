@@ -2300,11 +2300,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => '3D 스캔 추가';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => '3D 스캔';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => '3D 스캔';
 }

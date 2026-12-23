@@ -653,5 +653,8 @@
   "importCsv": "Import CSV…",
   "exportCsv": "Export CSV…",
   "sheetBendTableColumns": "The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.",
-  "sheetBendTableLine": "Line {line} is not a bend."
+  "sheetBendTableLine": "Line {line} is not a bend.",
+  "scanAdd": "Add a 3D scan",
+  "scanFileType": "3D scans",
+  "ribbonScans": "3D scans"
 }

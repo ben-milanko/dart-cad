@@ -2319,11 +2319,11 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'เพิ่มสแกน 3 มิติ';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => 'สแกน 3 มิติ';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => 'สแกน 3 มิติ';
 }

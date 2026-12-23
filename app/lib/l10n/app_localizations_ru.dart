@@ -2385,11 +2385,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'Добавить 3D-скан';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => '3D-сканы';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => '3D-сканы';
 }

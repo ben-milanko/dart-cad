@@ -653,5 +653,8 @@
   "importCsv": "Importuj CSV…",
   "exportCsv": "Eksportuj CSV…",
   "sheetBendTableColumns": "Pierwszy wiersz musi nazywać kolumny: Thickness, Radius, Angle oraz K-factor, Allowance lub Deduction.",
-  "sheetBendTableLine": "Wiersz {line} nie opisuje gięcia."
+  "sheetBendTableLine": "Wiersz {line} nie opisuje gięcia.",
+  "scanAdd": "Dodaj skan 3D",
+  "scanFileType": "Skany 3D",
+  "ribbonScans": "Skany 3D"
 }

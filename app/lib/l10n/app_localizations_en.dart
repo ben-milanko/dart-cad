@@ -4701,6 +4701,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String sheetBendTableLine(int line) {
     return 'Line $line is not a bend.';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7044,4 +7053,13 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String sheetBendTableLine(int line) {
     return 'Line $line is not a bend.';
   }
+
+  @override
+  String get scanAdd => 'Add a 3D scan';
+
+  @override
+  String get scanFileType => '3D scans';
+
+  @override
+  String get ribbonScans => '3D scans';
 }

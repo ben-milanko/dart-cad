@@ -653,5 +653,8 @@
   "importCsv": "Импорт CSV…",
   "exportCsv": "Экспорт CSV…",
   "sheetBendTableColumns": "Первая строка должна называть столбцы: Thickness, Radius, Angle и K-factor, Allowance или Deduction.",
-  "sheetBendTableLine": "Строка {line} не описывает сгиб."
+  "sheetBendTableLine": "Строка {line} не описывает сгиб.",
+  "scanAdd": "Добавить 3D-скан",
+  "scanFileType": "3D-сканы",
+  "ribbonScans": "3D-сканы"
 }

@@ -2334,11 +2334,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get scanAdd => 'Add a 3D scan';
+  String get scanAdd => 'Thêm bản quét 3D';
 
   @override
-  String get scanFileType => '3D scans';
+  String get scanFileType => 'Bản quét 3D';
 
   @override
-  String get ribbonScans => '3D scans';
+  String get ribbonScans => 'Bản quét 3D';
 }
