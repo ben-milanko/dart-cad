@@ -6,9 +6,14 @@
 // EVERYDAY is how many lines the flat drawing has (1 for the usual 40,000)
 // and ONLY runs one of `2d` and `3d`. For each action it prints the time of
 // a frame, and how many widgets the frame built; KINDS=1 says which.
-// Nothing is described for screen readers, as on a computer without one. These are debug builds: a
-// release build takes a fraction, but what is slow in one is slow in the
-// other. The GPU's part isn't in it.
+// Nothing is described for screen readers, as on a computer without one. The
+// GPU's part isn't in it.
+//
+// Those are debug builds. A release build runs it too, on Linux, without the
+// counts and the typing, and stays open when done:
+//
+//   fvm flutter build linux --release -t test/everyday_bench_test.dart
+//   FLUTTER_TEST=true EVERYDAY=1 build/linux/x64/release/bundle/dartcad
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -237,18 +242,21 @@ void main() {
     await time(t, 'undo', (i) async => c.undo());
     c.select(const []);
     await settle(t);
-    await time(t, 'type a letter in the command line', (i) async {
-      await t.sendKeyEvent(
-        const [
-          LogicalKeyboardKey.keyL,
-          LogicalKeyboardKey.keyI,
-          LogicalKeyboardKey.keyN,
-        ][i.abs() % 3],
-        character: 'LIN'[i.abs() % 3],
-      );
-    });
-    await t.sendKeyEvent(LogicalKeyboardKey.escape);
-    await settle(t);
+    // A release build doesn't know the keys by their letters.
+    if (!kReleaseMode) {
+      await time(t, 'type a letter in the command line', (i) async {
+        await t.sendKeyEvent(
+          const [
+            LogicalKeyboardKey.keyL,
+            LogicalKeyboardKey.keyI,
+            LogicalKeyboardKey.keyN,
+          ][i.abs() % 3],
+          character: 'LIN'[i.abs() % 3],
+        );
+      });
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(t);
+    }
     c.runCommand('LINE');
     c.commandInput('0,0');
     await settle(t);
@@ -329,7 +337,7 @@ void main() {
       await time(t, 'open the file menu', runs: 1, warm: false, (_) async {
         await t.tap(find.byTooltip('File'));
       });
-      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.tapAt(view.center);
       await settle(t);
       await time(t, 'drawing info', runs: 1, warm: false, (_) async {
         await t.tap(find.byTooltip('Drawing info'));
