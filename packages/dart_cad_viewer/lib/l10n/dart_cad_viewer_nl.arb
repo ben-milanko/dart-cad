@@ -812,5 +812,16 @@
   "helpViewUpdate": "2D-aanzichten opnieuw tekenen nadat onderdelen zijn gewijzigd",
   "promptUpdateViews": "Selecteer 2D-aanzichten of druk op Enter voor alle",
   "noteViewsUpdated": "De aanzichten zijn bijgewerkt",
-  "noteViewsKept": "Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt."
+  "noteViewsKept": "Aanzichten van onderdelen die er niet meer zijn, zijn gelaten zoals ze waren. De andere zijn bijgewerkt.",
+  "commandRuledShell": "Overgangsstuk",
+  "helpRuledShell": "Een plaat zetten tussen twee omtrekken, zoals voor een kanaal",
+  "keywordInside": "Binnen",
+  "keywordOutside": "Buiten",
+  "promptRuledLower": "Selecteer de onderste omtrek, gesloten of open",
+  "promptRuledUpper": "Selecteer de bovenste omtrek",
+  "promptRuledHeight": "Geef hoogte van de bovenste omtrek boven de onderste op <{distance}>",
+  "promptRuledThickness": "Geef plaatdikte op <{distance}>",
+  "promptRuledRadius": "Geef binnenradius van de zettingen op <{distance}>",
+  "noteRuledOutline": "Kies een cirkel, een boog of een polylijn zonder vrije krommen.",
+  "noteRuledMixed": "Beide omtrekken moeten gesloten zijn, of beide open."
 }

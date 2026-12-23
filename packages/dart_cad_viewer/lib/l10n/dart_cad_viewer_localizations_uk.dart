@@ -2834,4 +2834,47 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Вигляди деталей, яких більше немає, залишено без змін. Решту оновлено.';
+
+  @override
+  String get commandRuledShell => 'Лінійчата обичайка';
+
+  @override
+  String get helpRuledShell =>
+      'Зігнути лист між двома контурами, наприклад для повітроводу';
+
+  @override
+  String get keywordInside => 'Усередині';
+
+  @override
+  String get keywordOutside => 'Зовні';
+
+  @override
+  String get promptRuledLower =>
+      'Виберіть нижній контур, замкнений або розімкнений';
+
+  @override
+  String get promptRuledUpper => 'Виберіть верхній контур';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Висота верхнього контуру над нижнім <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Товщина листа <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Внутрішній радіус згину <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Укажіть коло, дугу або полілінію без вільних кривих.';
+
+  @override
+  String get noteRuledMixed =>
+      'Обидва контури мають бути замкненими або обидва розімкненими.';
 }

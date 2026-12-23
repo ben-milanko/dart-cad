@@ -2818,4 +2818,46 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Artık olmayan parçaların görünüşleri olduğu gibi bırakıldı. Diğerleri güncel.';
+
+  @override
+  String get commandRuledShell => 'Regle kabuk';
+
+  @override
+  String get helpRuledShell =>
+      'Kanal gibi parçalar için sacı iki kontur arasında büker';
+
+  @override
+  String get keywordInside => 'İç';
+
+  @override
+  String get keywordOutside => 'Dış';
+
+  @override
+  String get promptRuledLower => 'Alt konturu seçin, kapalı veya açık';
+
+  @override
+  String get promptRuledUpper => 'Üst konturu seçin';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Üst konturun alttakinin üzerindeki yüksekliğini belirtin <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Sac kalınlığını belirtin <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'İç büküm yarıçapını belirtin <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Bir daire, yay veya serbest eğri içermeyen bir çoklu çizgi seçin.';
+
+  @override
+  String get noteRuledMixed =>
+      'İki kontur da kapalı ya da ikisi de açık olmalı.';
 }

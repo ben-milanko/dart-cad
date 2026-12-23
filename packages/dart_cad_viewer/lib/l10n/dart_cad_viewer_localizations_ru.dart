@@ -2833,4 +2833,47 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'Виды деталей, которых больше нет, оставлены без изменений. Остальные обновлены.';
+
+  @override
+  String get commandRuledShell => 'Линейчатая обечайка';
+
+  @override
+  String get helpRuledShell =>
+      'Согнуть лист между двумя контурами, например для воздуховода';
+
+  @override
+  String get keywordInside => 'Внутри';
+
+  @override
+  String get keywordOutside => 'Снаружи';
+
+  @override
+  String get promptRuledLower =>
+      'Выберите нижний контур, замкнутый или разомкнутый';
+
+  @override
+  String get promptRuledUpper => 'Выберите верхний контур';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'Высота верхнего контура над нижним <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'Толщина листа <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'Внутренний радиус сгиба <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'Укажите окружность, дугу или полилинию без свободных кривых.';
+
+  @override
+  String get noteRuledMixed =>
+      'Оба контура должны быть замкнутыми или оба разомкнутыми.';
 }

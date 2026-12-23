@@ -716,5 +716,8 @@
   "blocksFilter": "Znajdź blok",
   "blocksNoMatch": "Żaden blok nie pasuje.",
   "blockOptions": "Opcje bloku",
-  "blockPlaced": "{count, plural, =0{Nieużywany na rysunku} one{Wstawiony raz na rysunku} few{Wstawiony {count} razy na rysunku} many{Wstawiony {count} razy na rysunku} other{Wstawiony {count} razy na rysunku}}"
+  "blockPlaced": "{count, plural, =0{Nieużywany na rysunku} one{Wstawiony raz na rysunku} few{Wstawiony {count} razy na rysunku} many{Wstawiony {count} razy na rysunku} other{Wstawiony {count} razy na rysunku}}",
+  "sheetShellStep": "Kąt jednego gięcia w łukach (°)",
+  "sheetShellSeam": "Kierunek szwu (°)",
+  "sheetShellOutside": "Kontury są stroną zewnętrzną"
 }

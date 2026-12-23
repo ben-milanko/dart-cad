@@ -2705,6 +2705,45 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteViewsKept => '已不存在的零件的视图保持原样，其他视图已是最新。';
+
+  @override
+  String get commandRuledShell => '直纹壳';
+
+  @override
+  String get helpRuledShell => '在两个轮廓之间折弯板材，例如风管';
+
+  @override
+  String get keywordInside => '内侧';
+
+  @override
+  String get keywordOutside => '外侧';
+
+  @override
+  String get promptRuledLower => '选择下部轮廓（闭合或开放）';
+
+  @override
+  String get promptRuledUpper => '选择上部轮廓';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return '指定上部轮廓高出下部轮廓的距离 <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return '指定板厚 <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return '指定内折弯半径 <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline => '请选择圆、圆弧或不含自由曲线的多段线。';
+
+  @override
+  String get noteRuledMixed => '两个轮廓必须都闭合或都开放。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5404,4 +5443,43 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteViewsKept => '已不存在的零件的視圖保持原樣，其他視圖已是最新。';
+
+  @override
+  String get commandRuledShell => '直紋殼';
+
+  @override
+  String get helpRuledShell => '在兩個輪廓之間折彎板材，例如風管';
+
+  @override
+  String get keywordInside => '內側';
+
+  @override
+  String get keywordOutside => '外側';
+
+  @override
+  String get promptRuledLower => '選取下方輪廓（封閉或開放）';
+
+  @override
+  String get promptRuledUpper => '選取上方輪廓';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return '指定上方輪廓高出下方輪廓的距離 <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return '指定板厚 <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return '指定內折彎半徑 <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline => '請選取圓、圓弧或不含自由曲線的聚合線。';
+
+  @override
+  String get noteRuledMixed => '兩個輪廓必須都封閉或都開放。';
 }

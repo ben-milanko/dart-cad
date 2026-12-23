@@ -812,5 +812,16 @@
   "helpViewUpdate": "Desenhar as vistas 2D novamente após alterar as peças",
   "promptUpdateViews": "Selecione vistas 2D ou pressione Enter para todas",
   "noteViewsUpdated": "As vistas estão atualizadas",
-  "noteViewsKept": "As vistas de peças que não existem mais ficaram como estavam. As outras estão atualizadas."
+  "noteViewsKept": "As vistas de peças que não existem mais ficaram como estavam. As outras estão atualizadas.",
+  "commandRuledShell": "Transição regrada",
+  "helpRuledShell": "Dobrar uma chapa entre dois contornos, como para um duto",
+  "keywordInside": "Interior",
+  "keywordOutside": "Exterior",
+  "promptRuledLower": "Selecione o contorno inferior, fechado ou aberto",
+  "promptRuledUpper": "Selecione o contorno superior",
+  "promptRuledHeight": "Especifique a altura do contorno superior acima do inferior <{distance}>",
+  "promptRuledThickness": "Especifique a espessura da chapa <{distance}>",
+  "promptRuledRadius": "Especifique o raio interno de dobra <{distance}>",
+  "noteRuledOutline": "Escolha um círculo, um arco ou uma polilinha sem curvas livres.",
+  "noteRuledMixed": "Os dois contornos devem ser fechados, ou os dois abertos."
 }

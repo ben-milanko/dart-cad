@@ -2592,4 +2592,13 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Угол одного сгиба на дугах (°)';
+
+  @override
+  String get sheetShellSeam => 'Направление стыка (°)';
+
+  @override
+  String get sheetShellOutside => 'Контуры — наружная сторона';
 }

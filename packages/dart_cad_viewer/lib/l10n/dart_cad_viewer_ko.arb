@@ -812,5 +812,16 @@
   "helpViewUpdate": "부품 변경 후 2D 뷰 다시 그리기",
   "promptUpdateViews": "2D 뷰를 선택하거나 Enter 키를 눌러 모두 선택",
   "noteViewsUpdated": "뷰가 최신 상태입니다",
-  "noteViewsKept": "없어진 부품의 뷰는 그대로 두었습니다. 나머지는 최신 상태입니다."
+  "noteViewsKept": "없어진 부품의 뷰는 그대로 두었습니다. 나머지는 최신 상태입니다.",
+  "commandRuledShell": "룰드 셸",
+  "helpRuledShell": "덕트처럼 두 윤곽 사이에서 판을 굽히기",
+  "keywordInside": "안쪽",
+  "keywordOutside": "바깥쪽",
+  "promptRuledLower": "아래 윤곽 선택(닫힌 윤곽 또는 열린 윤곽)",
+  "promptRuledUpper": "위 윤곽 선택",
+  "promptRuledHeight": "아래 윤곽 위로 위 윤곽의 높이 지정 <{distance}>",
+  "promptRuledThickness": "판 두께 지정 <{distance}>",
+  "promptRuledRadius": "안쪽 굽힘 반지름 지정 <{distance}>",
+  "noteRuledOutline": "원, 호 또는 자유 곡선이 없는 폴리선을 선택하세요.",
+  "noteRuledMixed": "두 윤곽이 모두 닫혀 있거나 모두 열려 있어야 합니다."
 }

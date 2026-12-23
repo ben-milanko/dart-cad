@@ -716,5 +716,8 @@
   "blocksFilter": "查找块",
   "blocksNoMatch": "没有匹配的块。",
   "blockOptions": "块选项",
-  "blockPlaced": "{count, plural, =0{图形中未使用} other{在图形中放置了 {count} 次}}"
+  "blockPlaced": "{count, plural, =0{图形中未使用} other{在图形中放置了 {count} 次}}",
+  "sheetShellStep": "圆弧处每次折弯角度 (°)",
+  "sheetShellSeam": "接缝朝向 (°)",
+  "sheetShellOutside": "轮廓为板材外侧"
 }

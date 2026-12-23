@@ -2560,4 +2560,13 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sheetShellStep => 'Hoek per zetting in bogen (°)';
+
+  @override
+  String get sheetShellSeam => 'Naad wijst naar (°)';
+
+  @override
+  String get sheetShellOutside => 'Omtrekken zijn de buitenkant';
 }

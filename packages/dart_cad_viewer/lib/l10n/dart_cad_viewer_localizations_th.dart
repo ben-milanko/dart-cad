@@ -2766,4 +2766,44 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteViewsKept =>
       'มุมมองของชิ้นส่วนที่ไม่มีแล้วถูกคงไว้ตามเดิม ส่วนมุมมองอื่นเป็นปัจจุบันแล้ว';
+
+  @override
+  String get commandRuledShell => 'เปลือกเส้นตรง';
+
+  @override
+  String get helpRuledShell => 'พับแผ่นระหว่างเส้นรอบรูปสองเส้น เช่น ท่อลม';
+
+  @override
+  String get keywordInside => 'ด้านใน';
+
+  @override
+  String get keywordOutside => 'ด้านนอก';
+
+  @override
+  String get promptRuledLower => 'เลือกเส้นรอบรูปล่าง แบบปิดหรือเปิด';
+
+  @override
+  String get promptRuledUpper => 'เลือกเส้นรอบรูปบน';
+
+  @override
+  String promptRuledHeight(String distance) {
+    return 'ระบุความสูงของเส้นรอบรูปบนเหนือเส้นล่าง <$distance>';
+  }
+
+  @override
+  String promptRuledThickness(String distance) {
+    return 'ระบุความหนาแผ่น <$distance>';
+  }
+
+  @override
+  String promptRuledRadius(String distance) {
+    return 'ระบุรัศมีการพับด้านใน <$distance>';
+  }
+
+  @override
+  String get noteRuledOutline =>
+      'เลือกวงกลม ส่วนโค้ง หรือโพลีไลน์ที่ไม่มีเส้นโค้งอิสระ';
+
+  @override
+  String get noteRuledMixed => 'เส้นรอบรูปทั้งสองต้องปิดทั้งคู่หรือเปิดทั้งคู่';
 }

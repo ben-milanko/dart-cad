@@ -812,5 +812,16 @@
   "helpViewUpdate": "पुर्ज़े बदलने के बाद 2D दृश्य फिर से बनाएँ",
   "promptUpdateViews": "2D दृश्य चुनें, या सभी के लिए Enter दबाएँ",
   "noteViewsUpdated": "दृश्य अप टू डेट हैं",
-  "noteViewsKept": "जो पुर्ज़े अब नहीं हैं, उनके दृश्य वैसे ही छोड़ दिए गए। बाकी अप टू डेट हैं।"
+  "noteViewsKept": "जो पुर्ज़े अब नहीं हैं, उनके दृश्य वैसे ही छोड़ दिए गए। बाकी अप टू डेट हैं।",
+  "commandRuledShell": "रूल्ड शेल",
+  "helpRuledShell": "डक्ट की तरह, दो रूपरेखाओं के बीच शीट मोड़ें",
+  "keywordInside": "अंदर",
+  "keywordOutside": "बाहर",
+  "promptRuledLower": "निचली रूपरेखा चुनें, बंद या खुली",
+  "promptRuledUpper": "ऊपरी रूपरेखा चुनें",
+  "promptRuledHeight": "निचली रूपरेखा से ऊपरी रूपरेखा की ऊँचाई निर्दिष्ट करें <{distance}>",
+  "promptRuledThickness": "शीट की मोटाई निर्दिष्ट करें <{distance}>",
+  "promptRuledRadius": "अंदरूनी मोड़ त्रिज्या निर्दिष्ट करें <{distance}>",
+  "noteRuledOutline": "कोई वृत्त, चाप या बिना मुक्त वक्र वाली पॉलीलाइन चुनें।",
+  "noteRuledMixed": "दोनों रूपरेखाएँ बंद हों, या दोनों खुली।"
 }
