@@ -932,6 +932,36 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetEdgeOptions => 'Opcje krawędzi';
 
   @override
+  String get sheetRadiusType => 'Rodzaj promienia';
+
+  @override
+  String get sheetRadiusInside => 'Wewnętrzny';
+
+  @override
+  String get sheetRadiusOutside => 'Zewnętrzny';
+
+  @override
+  String get sheetAngleType => 'Rodzaj kąta';
+
+  @override
+  String get sheetAngleBend => 'Kąt gięcia';
+
+  @override
+  String get sheetAngleIncluded => 'Kąt między ściankami';
+
+  @override
+  String get sheetBendTangent => 'Stycznie do gięcia';
+
+  @override
+  String get sheetStartExtension => 'Przedłużenie początku';
+
+  @override
+  String get sheetEndExtension => 'Przedłużenie końca';
+
+  @override
+  String get sheetAsPart => 'Jak część';
+
+  @override
   String get sheetAddEdge => 'Zegnij kolejną krawędź';
 
   @override

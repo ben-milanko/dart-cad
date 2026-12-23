@@ -920,6 +920,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetEdgeOptions => 'Opsi tepi';
 
   @override
+  String get sheetRadiusType => 'Jenis radius';
+
+  @override
+  String get sheetRadiusInside => 'Dalam';
+
+  @override
+  String get sheetRadiusOutside => 'Luar';
+
+  @override
+  String get sheetAngleType => 'Jenis sudut';
+
+  @override
+  String get sheetAngleBend => 'Sudut tekukan';
+
+  @override
+  String get sheetAngleIncluded => 'Sudut apit';
+
+  @override
+  String get sheetBendTangent => 'Menyinggung tekukan';
+
+  @override
+  String get sheetStartExtension => 'Perpanjangan awal';
+
+  @override
+  String get sheetEndExtension => 'Perpanjangan akhir';
+
+  @override
+  String get sheetAsPart => 'Seperti komponen';
+
+  @override
   String get sheetAddEdge => 'Tekuk tepi lain';
 
   @override

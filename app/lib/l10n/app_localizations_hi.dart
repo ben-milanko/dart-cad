@@ -924,6 +924,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetEdgeOptions => 'किनारे के विकल्प';
 
   @override
+  String get sheetRadiusType => 'त्रिज्या का प्रकार';
+
+  @override
+  String get sheetRadiusInside => 'भीतरी';
+
+  @override
+  String get sheetRadiusOutside => 'बाहरी';
+
+  @override
+  String get sheetAngleType => 'कोण का प्रकार';
+
+  @override
+  String get sheetAngleBend => 'मोड़ कोण';
+
+  @override
+  String get sheetAngleIncluded => 'बीच का कोण';
+
+  @override
+  String get sheetBendTangent => 'मोड़ की स्पर्शरेखा पर';
+
+  @override
+  String get sheetStartExtension => 'आरंभ विस्तार';
+
+  @override
+  String get sheetEndExtension => 'अंत विस्तार';
+
+  @override
+  String get sheetAsPart => 'पुर्ज़े के अनुसार';
+
+  @override
   String get sheetAddEdge => 'एक और किनारा मोड़ें';
 
   @override

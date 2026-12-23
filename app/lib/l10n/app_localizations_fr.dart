@@ -925,6 +925,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetEdgeOptions => 'Options de l\'arête';
 
   @override
+  String get sheetRadiusType => 'Type de rayon';
+
+  @override
+  String get sheetRadiusInside => 'Intérieur';
+
+  @override
+  String get sheetRadiusOutside => 'Extérieur';
+
+  @override
+  String get sheetAngleType => 'Type d\'angle';
+
+  @override
+  String get sheetAngleBend => 'Angle de pliage';
+
+  @override
+  String get sheetAngleIncluded => 'Angle entre les faces';
+
+  @override
+  String get sheetBendTangent => 'Tangent au pli';
+
+  @override
+  String get sheetStartExtension => 'Prolongement au début';
+
+  @override
+  String get sheetEndExtension => 'Prolongement à la fin';
+
+  @override
+  String get sheetAsPart => 'Comme la pièce';
+
+  @override
   String get sheetAddEdge => 'Plier une autre arête';
 
   @override

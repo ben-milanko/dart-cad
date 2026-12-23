@@ -922,6 +922,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetEdgeOptions => 'Opzioni del bordo';
 
   @override
+  String get sheetRadiusType => 'Tipo di raggio';
+
+  @override
+  String get sheetRadiusInside => 'Interno';
+
+  @override
+  String get sheetRadiusOutside => 'Esterno';
+
+  @override
+  String get sheetAngleType => 'Tipo di angolo';
+
+  @override
+  String get sheetAngleBend => 'Angolo di piega';
+
+  @override
+  String get sheetAngleIncluded => 'Angolo compreso';
+
+  @override
+  String get sheetBendTangent => 'Tangente alla piega';
+
+  @override
+  String get sheetStartExtension => 'Estensione iniziale';
+
+  @override
+  String get sheetEndExtension => 'Estensione finale';
+
+  @override
+  String get sheetAsPart => 'Come la parte';
+
+  @override
   String get sheetAddEdge => 'Piega un altro bordo';
 
   @override
