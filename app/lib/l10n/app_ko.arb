@@ -638,5 +638,7 @@
   "sheetAddStiffener": "보강 리브",
   "sheetStiffener": "보강 리브 {number}",
   "sheetAlongBend": "굽힘을 따른 거리",
-  "sheetStiffenerLength": "각 변의 길이"
+  "sheetStiffenerLength": "각 변의 길이",
+  "ribbonModify3d": "3D 수정",
+  "ribbonRotateAxis": "선을 축으로 회전"
 }

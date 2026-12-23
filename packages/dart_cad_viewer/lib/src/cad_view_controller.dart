@@ -11,6 +11,7 @@ import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
 import 'cad_document.dart';
 import 'cad_find.dart';
+import 'cad_handles.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
 import 'cad_ghost.dart';
@@ -112,10 +113,19 @@ class CadPointer {
     this.mark,
     this.height = 0,
     this.spot,
+    this.held,
+    this.handle,
   });
 
   /// The point in space a click gives, when measuring there.
   final CadVec3? spot;
+
+  /// The handle on the selection under the pointer.
+  final CadHandle? handle;
+
+  /// Where a click would land when the command keeps it to a line or a
+  /// plane (see [CadHold]); [snap] then says how far along that.
+  final Offset? held;
 
   /// Where the pointer is on the screen, when the drawing is turned in
   /// space; then [world] is only what is under it at some height.
@@ -155,7 +165,10 @@ class CadPointer {
 
   /// Where a click would land: the snap, else the ortho point, else
   /// [world].
-  Offset get point => snap ?? ortho ?? world;
+  Offset get point => held ?? snap ?? ortho ?? world;
+
+  /// [point] in space.
+  CadVec3 get inSpace => CadVec3(point.dx, point.dy, height);
 }
 
 /// A level or upright line through [from], a point that was snapped to
@@ -1354,8 +1367,11 @@ class CadViewController extends ChangeNotifier {
     double height,
   })
   _snapInSpace(CadLens lens, Offset screen) {
-    final first = _basePoint == null;
-    var height = first ? _command?.restHeight ?? 0 : _height;
+    final own = _command?.inSpace ?? false;
+    // Whether what it snaps to says how high the point is.
+    final first = own || _basePoint == null;
+    final from = own ? _command?.baseInSpace : null;
+    var height = from?.z ?? (first ? _command?.restHeight ?? 0 : _height);
     final once = _snapOnce;
     final off = once != null && once.mode == null;
     final only = once?.mode;
@@ -1419,7 +1435,8 @@ class CadViewController extends ChangeNotifier {
           }
         }
       }
-    } else if (hit?.normal case final n? when first && n.z.abs() > 0.999) {
+    } else if (hit?.normal case final n?
+        when first && from == null && n.z.abs() > 0.999) {
       // On top of something level.
       height = hit!.point.z;
     }
@@ -2051,7 +2068,13 @@ class CadViewController extends ChangeNotifier {
       note(strings.noteNoSnap(osnapLabel(m, strings)));
       return null;
     }
-    if (_lens case final lens?) {
+    if (_command?.hold != null) {
+      if (p.held == null) {
+        note(strings.noteSeenFromEdge);
+        return null;
+      }
+      _height = p.height;
+    } else if (_lens case final lens?) {
       if (p.snap == null && lens.onPlane(screen, p.height) == null) {
         note(strings.noteSeenFromEdge);
         return null;
@@ -2106,6 +2129,31 @@ class CadViewController extends ChangeNotifier {
       final (snap, mode) = seen == null
           ? _snapAt(world)
           : (seen.snap, seen.mode);
+      if (_command?.hold case final hold?) {
+        var to = snap == null
+            ? null
+            : hold.nearest(CadVec3(snap.dx, snap.dy, seen?.height ?? 0));
+        // By a handle things stay at the pointer, whatever they pass in
+        // front of, unless a snap was asked for.
+        if (to != null &&
+            lens != null &&
+            _snapOnce == null &&
+            _command!.byHandle &&
+            (lens.project(to) - screen).distance > 2 * snapRadius) {
+          to = null;
+        }
+        final at = to ?? hold.under(lens, screen, world);
+        return CadPointer(
+          world,
+          snap: to == null ? null : snap,
+          snapMode: to == null ? null : mode,
+          screen: seen == null ? null : screen,
+          mark: to == null ? null : seen?.mark,
+          handle: _handleAt(screen),
+          held: at == null ? null : Offset(at.x, at.y),
+          height: at?.z ?? seen?.height ?? 0,
+        );
+      }
       Offset? ortho;
       double? polar;
       var direction = Offset.zero;
@@ -2158,6 +2206,7 @@ class CadViewController extends ChangeNotifier {
         screen: seen == null ? null : screen,
         mark: seen?.mark,
         height: seen?.height ?? 0,
+        handle: lens == null ? null : _handleAt(screen),
       );
     }
     final spot = lens == null ? null : screen;
@@ -2165,11 +2214,13 @@ class CadViewController extends ChangeNotifier {
       return CadPointer(toWorld(screen), screen: spot);
     }
     final world = lens == null ? toWorld(screen) : _look3d(lens, screen);
-    final grip = _command == null ? gripAt(screen) : null;
+    final handle = _command == null ? _handleAt(screen) : null;
+    final grip = _command == null && handle == null ? gripAt(screen) : null;
     return CadPointer(
       world,
       grip: grip,
-      hover: grip == null ? entityAt(world) : null,
+      hover: grip == null && handle == null ? entityAt(world) : null,
+      handle: handle,
       screen: spot,
     );
   }
@@ -2736,6 +2787,33 @@ class CadViewController extends ChangeNotifier {
 
   /// Bumped when the selection or the entities it shows change.
   int get selectionVersion => _selectionVersion;
+
+  (int, CadDisplayList, CadBox?)? _selectionBox;
+
+  /// The box round the selection in space, or null when it shows nothing.
+  CadBox? get selectionBounds {
+    final list = displayList;
+    if (_selectionBox case (final version, final of, final box)
+        when version == _selectionVersion && identical(of, list)) {
+      return box;
+    }
+    var box = _lens?.boxOf(_selection);
+    if (_lens == null && _selection.isNotEmpty) {
+      final scene = CadScene.from(
+        CadDisplayListBuilder(
+          drawing,
+          spatial: true,
+        ).buildEntities(_selection, around: list.bounds),
+      );
+      for (final i in scene.items) {
+        if (i.isEmpty) continue;
+        final b = CadBox(i.low + scene.origin, i.high + scene.origin);
+        box = box == null ? b : box | b;
+      }
+    }
+    _selectionBox = (_selectionVersion, list, box);
+    return box;
+  }
 
   /// Selected entities, in selection order.
   List<CadEntity> get selection => List.unmodifiable(_selection);
@@ -3642,6 +3720,55 @@ class CadViewController extends ChangeNotifier {
     return null;
   }
 
+  // --- handles ---
+
+  /// The handles shown: those of the running command, or on the selection
+  /// while the drawing is turned in space.
+  CadHandles? get handles {
+    final lens = _lens;
+    if (lens == null || lens.taken || !editable || _tool != CadTool.select) {
+      return null;
+    }
+    final arm = gripRadius > 6 ? 104.0 : 84.0;
+    final cmd = _command;
+    if (cmd != null) {
+      return switch (cmd.handles) {
+        (final at, final kinds) => CadHandles(lens, at, kinds: kinds, arm: arm),
+        null => null,
+      };
+    }
+    if (placingSelection) return null;
+    final box = selectionBounds;
+    return box == null ? null : CadHandles(lens, box.center, arm: arm);
+  }
+
+  CadHandle? _handleAt(Offset screen) => handles?.hit(screen, gripRadius + 1);
+
+  /// Takes hold of the handle at [screen], for the pointer to move until the
+  /// next click or a number is typed; false when there is none.
+  bool beginHandle(Offset screen) {
+    final all = handles;
+    final h = all?.hit(screen, gripRadius + 1);
+    if (all == null || h == null) return false;
+    final cmd = _command;
+    if (cmd != null) {
+      cmd.takeHandle(h);
+      _settle();
+      return true;
+    }
+    final hold = all.hold(h);
+    final from = hold.under(_lens, screen, Offset.zero);
+    if (from == null) return false;
+    // Not startCommand: Enter doesn't repeat it.
+    final next = commandForHandle(this, h, hold, from);
+    _command = next;
+    next.started();
+    _height = from.z;
+    pointer.value = _pointerAt(screen);
+    notifyListeners();
+    return true;
+  }
+
   double _gripHeight((CadEntity, CadGrip) eg) =>
       _lens?.heightOf(eg.$1, eg.$2.x, eg.$2.y) ?? 0;
 
@@ -3933,10 +4060,14 @@ class CadViewController extends ChangeNotifier {
     }
     final p = parsePoint(t, cmd.lastPoint);
     if (p != null) {
-      final z = t.split(',').elementAtOrNull(2);
-      if (cmd.restHeight case final rest?) {
-        _height = z == null ? rest : double.parse(z);
-      } else if (z != null && double.parse(z) != 0) {
+      final typed = t.replaceAll(' ', '').split(',').elementAtOrNull(2);
+      final z = typed == null ? 0.0 : double.parse(typed);
+      if (cmd.inSpace) {
+        final last = cmd.lastInSpace?.z ?? 0;
+        _height = t.startsWith('@') ? last + z : z;
+      } else if (cmd.restHeight case final rest?) {
+        _height = typed == null ? rest : z;
+      } else if (z != 0) {
         _log(strings.noteHeightIgnored);
       }
       cmd.point(p);
@@ -3995,6 +4126,7 @@ class CadViewController extends ChangeNotifier {
       }
       return;
     }
+    if (!shift && beginHandle(screen)) return;
     if (cmd != null && !cmd.selecting) {
       final p = cmd.picksObjects || cmd.picksInside
           ? _lens != null && cmd.picksObjects

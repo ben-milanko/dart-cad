@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Destek kaburgası",
   "sheetStiffener": "Destek kaburgası {number}",
   "sheetAlongBend": "Büküm boyunca mesafe",
-  "sheetStiffenerLength": "Her kenarın uzunluğu"
+  "sheetStiffenerLength": "Her kenarın uzunluğu",
+  "ribbonModify3d": "3B değiştir",
+  "ribbonRotateAxis": "Doğru çevresinde döndür"
 }

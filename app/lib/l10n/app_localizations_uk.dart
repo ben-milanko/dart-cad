@@ -2331,4 +2331,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Довжина кожної сторони';
+
+  @override
+  String get ribbonModify3d => 'Змінити в 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Поворот навколо прямої';
 }

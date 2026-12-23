@@ -2298,4 +2298,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'हर तरफ़ की लंबाई';
+
+  @override
+  String get ribbonModify3d => '3D में बदलें';
+
+  @override
+  String get ribbonRotateAxis => 'रेखा के चारों ओर घुमाएँ';
 }

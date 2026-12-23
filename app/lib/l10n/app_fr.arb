@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Raidisseur",
   "sheetStiffener": "Raidisseur {number}",
   "sheetAlongBend": "Distance le long du pli",
-  "sheetStiffenerLength": "Longueur de chaque côté"
+  "sheetStiffenerLength": "Longueur de chaque côté",
+  "ribbonModify3d": "Modifier en 3D",
+  "ribbonRotateAxis": "Rotation autour d'une droite"
 }

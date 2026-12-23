@@ -2235,6 +2235,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => '每侧长度';
+
+  @override
+  String get ribbonModify3d => '三维修改';
+
+  @override
+  String get ribbonRotateAxis => '绕直线旋转';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4464,4 +4470,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetStiffenerLength => '每側長度';
+
+  @override
+  String get ribbonModify3d => '3D 修改';
+
+  @override
+  String get ribbonRotateAxis => '繞直線旋轉';
 }

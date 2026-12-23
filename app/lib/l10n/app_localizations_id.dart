@@ -2290,4 +2290,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Panjang tiap sisi';
+
+  @override
+  String get ribbonModify3d => 'Ubah dalam 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Putar terhadap garis';
 }

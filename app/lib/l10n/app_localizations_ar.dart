@@ -2334,4 +2334,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'طول كل جانب';
+
+  @override
+  String get ribbonModify3d => 'تعديل ثلاثي الأبعاد';
+
+  @override
+  String get ribbonRotateAxis => 'تدوير حول خط';
 }

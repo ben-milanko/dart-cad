@@ -638,5 +638,7 @@
   "sheetAddStiffener": "Irrigidimento",
   "sheetStiffener": "Irrigidimento {number}",
   "sheetAlongBend": "Distanza lungo la piega",
-  "sheetStiffenerLength": "Lunghezza di ogni lato"
+  "sheetStiffenerLength": "Lunghezza di ogni lato",
+  "ribbonModify3d": "Modifica in 3D",
+  "ribbonRotateAxis": "Ruota attorno a una retta"
 }

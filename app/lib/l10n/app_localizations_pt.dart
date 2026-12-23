@@ -2310,4 +2310,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetStiffenerLength => 'Comprimento de cada lado';
+
+  @override
+  String get ribbonModify3d => 'Modificar em 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Rotacionar em torno de reta';
 }
