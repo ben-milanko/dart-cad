@@ -714,5 +714,13 @@
   "promptSectionPosition": "Spécifiez la position de la vue en coupe",
   "keywordFullSection": "Coupe complète",
   "keywordHalfSection": "Demi-coupe",
-  "keywordSteppedSection": "Coupe brisée"
+  "keywordSteppedSection": "Coupe brisée",
+  "commandViewEdit": "Modifier la vue",
+  "helpViewEdit": "Modifier les lignes et l’échelle des vues 2D",
+  "promptSelectViews": "Sélectionnez des vues 2D",
+  "promptEditView": "Choisissez quoi modifier ou appuyez sur Entrée pour terminer",
+  "noteNoViews": "Il n’y a aucune vue 2D de pièces 3D parmi ces objets",
+  "noteCenterLinesOn": "Les axes seront affichés",
+  "noteCenterLinesOff": "Les axes ne seront pas affichés",
+  "keywordCenterLines": "Axes"
 }

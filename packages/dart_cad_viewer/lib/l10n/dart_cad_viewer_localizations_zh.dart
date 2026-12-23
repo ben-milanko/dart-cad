@@ -2369,6 +2369,30 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '阶梯剖';
+
+  @override
+  String get commandViewEdit => '编辑视图';
+
+  @override
+  String get helpViewEdit => '更改二维视图的线和比例';
+
+  @override
+  String get promptSelectViews => '选择二维视图';
+
+  @override
+  String get promptEditView => '选择要更改的内容，或按 Enter 键结束';
+
+  @override
+  String get noteNoViews => '这些对象中没有三维零件的二维视图';
+
+  @override
+  String get noteCenterLinesOn => '将显示中心线';
+
+  @override
+  String get noteCenterLinesOff => '将不显示中心线';
+
+  @override
+  String get keywordCenterLines => '中心线';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4732,4 +4756,28 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordSteppedSection => '階梯剖';
+
+  @override
+  String get commandViewEdit => '編輯視圖';
+
+  @override
+  String get helpViewEdit => '變更 2D 視圖的線和比例';
+
+  @override
+  String get promptSelectViews => '選取 2D 視圖';
+
+  @override
+  String get promptEditView => '選擇要變更的內容，或按 Enter 鍵結束';
+
+  @override
+  String get noteNoViews => '這些物件中沒有 3D 零件的 2D 視圖';
+
+  @override
+  String get noteCenterLinesOn => '將顯示中心線';
+
+  @override
+  String get noteCenterLinesOff => '將不顯示中心線';
+
+  @override
+  String get keywordCenterLines => '中心線';
 }

@@ -714,5 +714,13 @@
   "promptSectionPosition": "حدد موضع المسقط المقطعي",
   "keywordFullSection": "مقطع كامل",
   "keywordHalfSection": "نصف مقطع",
-  "keywordSteppedSection": "مقطع متدرج"
+  "keywordSteppedSection": "مقطع متدرج",
+  "commandViewEdit": "تعديل المسقط",
+  "helpViewEdit": "تغيير خطوط المساقط ثنائية الأبعاد ومقياسها",
+  "promptSelectViews": "حدد المساقط ثنائية الأبعاد",
+  "promptEditView": "اختر ما تريد تغييره، أو اضغط Enter للإنهاء",
+  "noteNoViews": "لا يوجد بين هذه العناصر مسقط ثنائي الأبعاد لأجزاء ثلاثية الأبعاد",
+  "noteCenterLinesOn": "ستظهر خطوط المركز",
+  "noteCenterLinesOff": "لن تظهر خطوط المركز",
+  "keywordCenterLines": "خطوط المركز"
 }

@@ -714,5 +714,13 @@
   "promptSectionPosition": "Укажите положение разреза",
   "keywordFullSection": "Полный разрез",
   "keywordHalfSection": "Половинный разрез",
-  "keywordSteppedSection": "Ступенчатый разрез"
+  "keywordSteppedSection": "Ступенчатый разрез",
+  "commandViewEdit": "Изменить вид",
+  "helpViewEdit": "Изменить линии и масштаб 2D-видов",
+  "promptSelectViews": "Выберите 2D-виды",
+  "promptEditView": "Выберите, что изменить, или нажмите Enter для завершения",
+  "noteNoViews": "Среди этих объектов нет 2D-вида 3D-деталей",
+  "noteCenterLinesOn": "Осевые линии будут показаны",
+  "noteCenterLinesOff": "Осевые линии не будут показаны",
+  "keywordCenterLines": "Осевые линии"
 }

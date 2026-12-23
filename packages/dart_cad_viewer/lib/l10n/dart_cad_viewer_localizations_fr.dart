@@ -2527,4 +2527,30 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Coupe brisée';
+
+  @override
+  String get commandViewEdit => 'Modifier la vue';
+
+  @override
+  String get helpViewEdit => 'Modifier les lignes et l’échelle des vues 2D';
+
+  @override
+  String get promptSelectViews => 'Sélectionnez des vues 2D';
+
+  @override
+  String get promptEditView =>
+      'Choisissez quoi modifier ou appuyez sur Entrée pour terminer';
+
+  @override
+  String get noteNoViews =>
+      'Il n’y a aucune vue 2D de pièces 3D parmi ces objets';
+
+  @override
+  String get noteCenterLinesOn => 'Les axes seront affichés';
+
+  @override
+  String get noteCenterLinesOff => 'Les axes ne seront pas affichés';
+
+  @override
+  String get keywordCenterLines => 'Axes';
 }

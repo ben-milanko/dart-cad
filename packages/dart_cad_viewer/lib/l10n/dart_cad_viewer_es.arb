@@ -714,5 +714,13 @@
   "promptSectionPosition": "Precise la posición de la vista en sección",
   "keywordFullSection": "Sección completa",
   "keywordHalfSection": "Media sección",
-  "keywordSteppedSection": "Sección escalonada"
+  "keywordSteppedSection": "Sección escalonada",
+  "commandViewEdit": "Editar vista",
+  "helpViewEdit": "Cambiar las líneas y la escala de las vistas 2D",
+  "promptSelectViews": "Designe vistas 2D",
+  "promptEditView": "Elija qué cambiar o pulse Intro para terminar",
+  "noteNoViews": "No hay ninguna vista 2D de piezas 3D entre estos objetos",
+  "noteCenterLinesOn": "Se mostrarán los ejes",
+  "noteCenterLinesOff": "No se mostrarán los ejes",
+  "keywordCenterLines": "Ejes"
 }

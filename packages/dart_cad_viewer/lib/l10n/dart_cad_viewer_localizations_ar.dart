@@ -2428,4 +2428,29 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'مقطع متدرج';
+
+  @override
+  String get commandViewEdit => 'تعديل المسقط';
+
+  @override
+  String get helpViewEdit => 'تغيير خطوط المساقط ثنائية الأبعاد ومقياسها';
+
+  @override
+  String get promptSelectViews => 'حدد المساقط ثنائية الأبعاد';
+
+  @override
+  String get promptEditView => 'اختر ما تريد تغييره، أو اضغط Enter للإنهاء';
+
+  @override
+  String get noteNoViews =>
+      'لا يوجد بين هذه العناصر مسقط ثنائي الأبعاد لأجزاء ثلاثية الأبعاد';
+
+  @override
+  String get noteCenterLinesOn => 'ستظهر خطوط المركز';
+
+  @override
+  String get noteCenterLinesOff => 'لن تظهر خطوط المركز';
+
+  @override
+  String get keywordCenterLines => 'خطوط المركز';
 }

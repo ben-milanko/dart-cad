@@ -2374,4 +2374,28 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => '階段断面';
+
+  @override
+  String get commandViewEdit => 'ビューを編集';
+
+  @override
+  String get helpViewEdit => '2D ビューの線と尺度を変更';
+
+  @override
+  String get promptSelectViews => '2D ビューを選択';
+
+  @override
+  String get promptEditView => '変更する項目を選択するか、Enter キーで終了';
+
+  @override
+  String get noteNoViews => 'この中に 3D パーツの 2D ビューはありません';
+
+  @override
+  String get noteCenterLinesOn => '中心線を表示します';
+
+  @override
+  String get noteCenterLinesOff => '中心線を表示しません';
+
+  @override
+  String get keywordCenterLines => '中心線';
 }

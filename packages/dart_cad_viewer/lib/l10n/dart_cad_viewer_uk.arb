@@ -714,5 +714,13 @@
   "promptSectionPosition": "Укажіть розташування розрізу",
   "keywordFullSection": "Повний розріз",
   "keywordHalfSection": "Половинний розріз",
-  "keywordSteppedSection": "Ступінчастий розріз"
+  "keywordSteppedSection": "Ступінчастий розріз",
+  "commandViewEdit": "Змінити вигляд",
+  "helpViewEdit": "Змінити лінії та масштаб 2D-виглядів",
+  "promptSelectViews": "Виберіть 2D-вигляди",
+  "promptEditView": "Виберіть, що змінити, або натисніть Enter, щоб завершити",
+  "noteNoViews": "Серед цих об’єктів немає 2D-вигляду 3D-деталей",
+  "noteCenterLinesOn": "Осьові лінії буде показано",
+  "noteCenterLinesOff": "Осьові лінії не буде показано",
+  "keywordCenterLines": "Осьові лінії"
 }

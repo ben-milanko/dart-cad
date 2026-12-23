@@ -2500,4 +2500,29 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Stufenschnitt';
+
+  @override
+  String get commandViewEdit => 'Ansicht bearbeiten';
+
+  @override
+  String get helpViewEdit => 'Linien und Maßstab von 2D-Ansichten ändern';
+
+  @override
+  String get promptSelectViews => '2D-Ansichten wählen';
+
+  @override
+  String get promptEditView =>
+      'Wählen, was geändert werden soll, oder Eingabetaste zum Beenden';
+
+  @override
+  String get noteNoViews => 'Darunter ist keine 2D-Ansicht von 3D-Teilen';
+
+  @override
+  String get noteCenterLinesOn => 'Mittellinien werden angezeigt';
+
+  @override
+  String get noteCenterLinesOff => 'Mittellinien werden nicht angezeigt';
+
+  @override
+  String get keywordCenterLines => 'Mittellinien';
 }

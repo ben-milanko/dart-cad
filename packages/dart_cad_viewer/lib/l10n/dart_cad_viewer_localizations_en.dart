@@ -2450,6 +2450,31 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Stepped section';
+
+  @override
+  String get commandViewEdit => 'Edit view';
+
+  @override
+  String get helpViewEdit => 'Change the lines and the scale of 2D views';
+
+  @override
+  String get promptSelectViews => 'Select 2D views';
+
+  @override
+  String get promptEditView =>
+      'Choose what to change, or press Enter to finish';
+
+  @override
+  String get noteNoViews => 'There is no 2D view of 3D parts among these';
+
+  @override
+  String get noteCenterLinesOn => 'Center lines will show';
+
+  @override
+  String get noteCenterLinesOff => 'Center lines won\'t show';
+
+  @override
+  String get keywordCenterLines => 'Center lines';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4894,6 +4919,31 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordSteppedSection => 'Stepped section';
+
+  @override
+  String get commandViewEdit => 'Edit view';
+
+  @override
+  String get helpViewEdit => 'Change the lines and the scale of 2D views';
+
+  @override
+  String get promptSelectViews => 'Select 2D views';
+
+  @override
+  String get promptEditView =>
+      'Choose what to change, or press Enter to finish';
+
+  @override
+  String get noteNoViews => 'There is no 2D view of 3D parts among these';
+
+  @override
+  String get noteCenterLinesOn => 'Centre lines will show';
+
+  @override
+  String get noteCenterLinesOff => 'Centre lines won\'t show';
+
+  @override
+  String get keywordCenterLines => 'Centre lines';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7338,4 +7388,29 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordSteppedSection => 'Stepped section';
+
+  @override
+  String get commandViewEdit => 'Edit view';
+
+  @override
+  String get helpViewEdit => 'Change the lines and the scale of 2D views';
+
+  @override
+  String get promptSelectViews => 'Select 2D views';
+
+  @override
+  String get promptEditView =>
+      'Choose what to change, or press Enter to finish';
+
+  @override
+  String get noteNoViews => 'There is no 2D view of 3D parts among these';
+
+  @override
+  String get noteCenterLinesOn => 'Centre lines will show';
+
+  @override
+  String get noteCenterLinesOff => 'Centre lines won\'t show';
+
+  @override
+  String get keywordCenterLines => 'Centre lines';
 }

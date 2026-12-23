@@ -2414,4 +2414,29 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'ภาพตัดเยื้อง';
+
+  @override
+  String get commandViewEdit => 'แก้ไขมุมมอง';
+
+  @override
+  String get helpViewEdit => 'เปลี่ยนเส้นและมาตราส่วนของมุมมอง 2D';
+
+  @override
+  String get promptSelectViews => 'เลือกมุมมอง 2D';
+
+  @override
+  String get promptEditView =>
+      'เลือกสิ่งที่จะเปลี่ยน หรือกด Enter เพื่อสิ้นสุด';
+
+  @override
+  String get noteNoViews => 'ไม่มีมุมมอง 2D ของชิ้นส่วน 3D ในวัตถุเหล่านี้';
+
+  @override
+  String get noteCenterLinesOn => 'จะแสดงเส้นศูนย์กลาง';
+
+  @override
+  String get noteCenterLinesOff => 'จะไม่แสดงเส้นศูนย์กลาง';
+
+  @override
+  String get keywordCenterLines => 'เส้นศูนย์กลาง';
 }

@@ -714,5 +714,13 @@
   "promptSectionPosition": "Tentukan posisi tampak potongan",
   "keywordFullSection": "Potongan penuh",
   "keywordHalfSection": "Potongan setengah",
-  "keywordSteppedSection": "Potongan bertingkat"
+  "keywordSteppedSection": "Potongan bertingkat",
+  "commandViewEdit": "Edit tampak",
+  "helpViewEdit": "Ubah garis dan skala tampak 2D",
+  "promptSelectViews": "Pilih tampak 2D",
+  "promptEditView": "Pilih yang akan diubah, atau tekan Enter untuk selesai",
+  "noteNoViews": "Tidak ada tampak 2D dari bagian 3D di antara objek ini",
+  "noteCenterLinesOn": "Garis sumbu akan ditampilkan",
+  "noteCenterLinesOff": "Garis sumbu tidak akan ditampilkan",
+  "keywordCenterLines": "Garis sumbu"
 }

@@ -714,5 +714,13 @@
   "promptSectionPosition": "단면 뷰 위치 지정",
   "keywordFullSection": "온단면",
   "keywordHalfSection": "반단면",
-  "keywordSteppedSection": "계단 단면"
+  "keywordSteppedSection": "계단 단면",
+  "commandViewEdit": "뷰 편집",
+  "helpViewEdit": "2D 뷰의 선과 축척 변경",
+  "promptSelectViews": "2D 뷰 선택",
+  "promptEditView": "변경할 항목을 선택하거나 Enter 키를 눌러 마침",
+  "noteNoViews": "이 중에 3D 부품의 2D 뷰가 없습니다",
+  "noteCenterLinesOn": "중심선이 표시됩니다",
+  "noteCenterLinesOff": "중심선이 표시되지 않습니다",
+  "keywordCenterLines": "중심선"
 }

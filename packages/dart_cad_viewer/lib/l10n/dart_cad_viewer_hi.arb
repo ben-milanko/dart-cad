@@ -714,5 +714,13 @@
   "promptSectionPosition": "काट दृश्य की स्थिति बताएँ",
   "keywordFullSection": "पूर्ण काट",
   "keywordHalfSection": "अर्ध काट",
-  "keywordSteppedSection": "सीढ़ीदार काट"
+  "keywordSteppedSection": "सीढ़ीदार काट",
+  "commandViewEdit": "दृश्य संपादित करें",
+  "helpViewEdit": "2D दृश्यों की रेखाएँ और स्केल बदलें",
+  "promptSelectViews": "2D दृश्य चुनें",
+  "promptEditView": "चुनें कि क्या बदलना है, या समाप्त करने के लिए Enter दबाएँ",
+  "noteNoViews": "इनमें 3D पुर्ज़ों का कोई 2D दृश्य नहीं है",
+  "noteCenterLinesOn": "केंद्र रेखाएँ दिखेंगी",
+  "noteCenterLinesOff": "केंद्र रेखाएँ नहीं दिखेंगी",
+  "keywordCenterLines": "केंद्र रेखाएँ"
 }
