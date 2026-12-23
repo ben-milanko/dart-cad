@@ -2657,9 +2657,17 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Window (dragged left to right: wholly inside) or crossing (right to
-  /// left: touching) selection between two screen points.
-  void selectBox(Offset from, Offset to, {bool remove = false}) =>
-      _pickUp(selectionTo(to, from: from).hits, remove);
+  /// left: touching) selection between two screen points. [remove], for
+  /// Shift, takes the objects out of the selection. While turned in space
+  /// that is only when all of them are in it: otherwise it adds the rest.
+  void selectBox(Offset from, Offset to, {bool remove = false}) {
+    final hits = selectionTo(to, from: from).hits;
+    if (remove && (_lens != null || selection.isEmpty)) {
+      final chosen = Set<CadEntity>.identity()..addAll(selection);
+      remove = hits.every(chosen.contains);
+    }
+    _pickUp(hits, remove);
+  }
 
   /// Takes back what the first click of a double-click on nothing, or on a
   /// grip, began. False when a command is running.
