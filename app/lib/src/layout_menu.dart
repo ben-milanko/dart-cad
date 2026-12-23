@@ -30,14 +30,15 @@ List<Widget> layoutMenuItems(
     item(
       Icons.drive_file_rename_outline,
       s.renameLayout,
-      () => _askName(context, c, layout),
+      () => renameLayoutDialog(context, c, layout),
     ),
     item(Icons.copy, s.copyLayout, () => c.copyOfLayout(layout)),
     item(Icons.delete_outline, s.deleteLayout, () => c.deleteLayout(layout)),
   ];
 }
 
-Future<void> _askName(
+/// Asks for another name for [layout].
+Future<void> renameLayoutDialog(
   BuildContext context,
   CadViewController c,
   CadLayout layout,

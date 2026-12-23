@@ -853,7 +853,9 @@ class _MatchPainter extends CustomPainter {
     required this.controller,
     required this.into,
     required this.origin,
-  }) : super(repaint: Listenable.merge([controller.highlight, controller.lens]));
+  }) : super(
+         repaint: Listenable.merge([controller.highlight, controller.lens]),
+       );
 
   final CadViewController controller;
   final _Recording into;
@@ -862,9 +864,22 @@ class _MatchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = controller;
-    final match = c.highlight.value?.matching;
-    if (match == null) return into.dispose();
+    final what = c.highlight.value;
     canvas.clipRect(Offset.zero & size);
+    if (c.activeViewport != null && what != null) {
+      // The other viewports aren't part of what is worked on in this one.
+      for (final v in what.objects.whereType<CadViewport>()) {
+        canvas.drawPath(
+          ui.Path()..addPolygon(c.viewportOnScreen(v), true),
+          Paint()
+            ..color = _highlightColor
+            ..strokeWidth = 3
+            ..style = PaintingStyle.stroke,
+        );
+      }
+    }
+    final match = what?.matching;
+    if (match == null) return into.dispose();
     if (c.lens case final lens?) {
       canvas.drawRawPoints(
         ui.PointMode.lines,

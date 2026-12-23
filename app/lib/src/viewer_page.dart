@@ -5390,6 +5390,8 @@ class _KeepInViewState extends State<_KeepInView> {
 /// One space of the drawing. A layout has a menu, on right-click or a long
 /// press, and by the arrow once it is open.
 class _SpaceTab extends StatelessWidget {
+  static final _tabTwice = SecondClick();
+
   const _SpaceTab({required this.controller, required this.space});
   final CadViewController controller;
   final CadSpace space;
@@ -5410,7 +5412,14 @@ class _SpaceTab extends StatelessWidget {
         void toggle() => menu.isOpen ? menu.close() : menu.open();
         final open = layout == null ? null : toggle;
         return InkWell(
-          onTap: () => c.space = space,
+          onTap: () {
+            // As in AutoCAD. The first click has opened it.
+            if (_tabTwice((c, space)) && layout != null) {
+              renameLayoutDialog(context, c, layout);
+            } else {
+              c.space = space;
+            }
+          },
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
