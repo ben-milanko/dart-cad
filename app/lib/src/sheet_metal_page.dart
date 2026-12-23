@@ -8,6 +8,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'lasercut.dart';
+import 'notices.dart';
 import 'part_widgets.dart';
 import 'sheet_context_menu.dart';
 import 'sheet_metal_model.dart';
@@ -179,12 +180,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       if (name == null) return;
       if (part) _m.markSaved(saving);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_l.saved(name)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      notify(context, _l.saved(name), kind: NoticeKind.done);
     } catch (e) {
       if (mounted) {
         setState(() => _problem = _l.couldNotSave(widget.name, '$e'));
