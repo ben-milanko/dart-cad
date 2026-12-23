@@ -188,6 +188,9 @@ outline into a folded part:
   piece, the longest one the base, and each corner a bend. Edit profile changes
   the side view later, along with the width and the side of the line the sheet
   is on. In a sketch, Trim cuts a line, arc or circle back to what crosses it.
+- Edit sketch opens the selected piece, the base or a flange, with its outline to
+  notch, cut or round. A flange's outline keeps to its length and the edge it
+  is on, and has to run along its bend.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
