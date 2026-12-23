@@ -736,6 +736,88 @@ void main() {
       expect(vps[1].viewCenter, const CadVec3(1, 1));
     });
 
+    test('layers as one viewport shows them, some of it damaged', () {
+      final d = readDxf(
+        dxf('''
+0 SECTION
+2 TABLES
+0 TABLE
+2 LAYER
+0 LAYER
+5 A1
+2 Walls
+0 ENDTAB
+0 ENDSEC
+0 SECTION
+2 ENTITIES
+0 VIEWPORT
+5 B1
+10 0
+20 0
+40 10
+41 10
+0 VIEWPORT
+5 B2
+10 0
+20 0
+40 10
+41 10
+0 ENDSEC
+0 SECTION
+2 OBJECTS
+0 DICTIONARY
+5 C1
+330 A1
+0 DICTIONARY
+5 C2
+330 A9
+0 XRECORD
+5 D1
+102 {ACAD_REACTORS
+330 C1
+102 }
+330 C1
+102 {ADSK_LYR_COLOR_OVERRIDE
+420 -1023410175
+335 B1
+420 -1023410174
+102 }
+102 {ADSK_LYR_COLOR_OVERRIDE
+335 B2
+420 -1056964608
+102 }
+102 {ADSK_LYR_ALPHA_OVERRIDE
+335 B2
+440 0
+102 }
+102 {ADSK_LYR_LINETYPE_OVERRIDE
+335 B2
+343 E9
+102 }
+0 XRECORD
+5 D2
+330 C2
+102 {ADSK_LYR_COLOR_OVERRIDE
+335 B1
+420 -1023410175
+102 }
+0 XRECORD
+5 D3
+330 C9
+102 {ADSK_LYR_COLOR_OVERRIDE
+335 B1
+420 -1023410175
+102 }
+0 ENDSEC
+0 EOF
+'''),
+      );
+      final [one, two] = d.modelSpace.cast<CadViewport>();
+      expect(one.layerLooks.keys, ['Walls']);
+      expect(one.layerLooks['Walls']!.color, const CadIndexColor(2));
+      expect(two.layerLooks, isEmpty);
+    });
+
     test('minsert arrays and an INSERT SEQEND without attributes', () {
       final i = only<CadInsert>(d.modelSpace);
       expect(i.scale, const CadVec3(2, 3, 4));

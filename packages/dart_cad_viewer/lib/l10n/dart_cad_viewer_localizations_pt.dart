@@ -2743,4 +2743,72 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String noteNothingOnLayer(String layer) {
     return 'Não há nada na camada $layer para mostrar ou selecionar aqui.';
   }
+
+  @override
+  String get commandLayerCurrent => 'Definir camada atual';
+
+  @override
+  String get commandToCurrentLayer => 'Mover para a camada atual';
+
+  @override
+  String get commandThawLayers => 'Descongelar todas as camadas';
+
+  @override
+  String get commandTurnOnLayers => 'Ativar todas as camadas';
+
+  @override
+  String get promptLayerObject => 'Selecione um objeto da camada';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Camada atual: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen =>
+      'A camada atual não pode ser congelada';
+
+  @override
+  String get commandViewportLayers => 'Camadas da janela de visualização';
+
+  @override
+  String get helpVplayer =>
+      'Ocultar ou mudar a cor de camadas em apenas uma janela';
+
+  @override
+  String get promptViewportLayers =>
+      'Clique em um objeto da camada ou digite nomes de camadas';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers nesta janela de visualização';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Número da cor (1 a 255) ou vermelho,verde,azul';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Nenhuma camada se chama $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name não é uma cor';
+  }
+
+  @override
+  String get keywordReset => 'Redefinir';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Somente em $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Cor nesta janela de visualização';
+
+  @override
+  String get colorAsLayer => 'Igual à camada';
 }

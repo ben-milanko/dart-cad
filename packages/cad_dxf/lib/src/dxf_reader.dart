@@ -44,6 +44,9 @@ class _Rec {
   /// The style of a viewport, where its render mode can't tell.
   CadViewStyle? viewStyle;
 
+  /// The groups of an XRECORD with what viewports show a layer with.
+  List<DxfTag> layerLooks = const [];
+
   /// What the user calls a viewport.
   String? viewportName;
 
@@ -267,6 +270,7 @@ class _DxfReader {
       }
     }
     _findClips(recs);
+    _findLooks(recs);
     var k = 0;
     var sawEof = false;
     while (k < recs.length) {
@@ -358,6 +362,76 @@ class _DxfReader {
   }
 
   final _sources = <String, String>{};
+
+  /// Finds what viewports show layers with instead of what the layers say. It
+  /// is kept with the layers, by the handles of the viewports: an XRECORD for
+  /// each of colour, linetype, lineweight and transparency, in the extension
+  /// dictionary of the layer.
+  void _findLooks(List<_Rec> recs) {
+    final found = [
+      for (final r in recs)
+        if (r.type == 'XRECORD' && r.layerLooks.isNotEmpty) r,
+    ];
+    if (found.isEmpty) return;
+    final owners = {
+      for (final r in recs)
+        if (r.type == 'DICTIONARY') r.handle: r.owner,
+    };
+    for (final r in found) {
+      final layer = owners[r.owner];
+      if (layer == null) continue;
+      String? viewport;
+      for (final t in r.layerLooks) {
+        if (t.code == 335) viewport = t.value.trim().toUpperCase();
+        if (viewport == null || !const [420, 343, 91, 440].contains(t.code)) {
+          continue;
+        }
+        ((_looks[viewport] ??= {})[layer] ??= []).add(t);
+      }
+    }
+  }
+
+  /// By the handles of the viewport and of the layer.
+  final _looks = <String, Map<String, List<DxfTag>>>{};
+
+  Map<String, CadLayerLook> _looksOf(_Rec viewport) {
+    final out = <String, CadLayerLook>{};
+    for (final MapEntry(:key, :value)
+        in (_looks[viewport.handle] ?? const {}).entries) {
+      final layer = _layerByHandle[key];
+      if (layer == null) continue;
+      CadColor? color;
+      String? linetype;
+      int? lineweight, opacity;
+      for (final t in value) {
+        switch (t.code) {
+          case 420:
+            // As in a DWG: the top byte says what kind it is.
+            final n = toInt(t.value, 0);
+            color = switch (n >> 24 & 0xFF) {
+              0xC2 => CadTrueColor(n & 0xFFFFFF),
+              0xC3 when n & 0xFF != 0 => CadIndexColor(n & 0xFF),
+              _ => color,
+            };
+          case 343:
+            linetype = _ltypeByHandle[t.value.trim().toUpperCase()];
+          case 91:
+            lineweight = toInt(t.value, CadLineweight.byDefault);
+          default:
+            final own = _opacityFrom(toInt(t.value, 0));
+            if (own >= 0) opacity = own;
+        }
+      }
+      final look = CadLayerLook(
+        color: color,
+        linetype: linetype,
+        lineweight: lineweight,
+        opacity: opacity,
+      );
+      if (!look.isPlain) out[layer] = look;
+    }
+    return out;
+  }
 
   /// Finds the boundary of each clipped reference: a SPATIAL_FILTER, owned
   /// by the ACAD_FILTER dictionary in the reference's extension dictionary.
@@ -451,7 +525,7 @@ class _DxfReader {
     var depth = 0;
     var xdata = false;
     var transparency = false, ownStyle = false, ownName = false;
-    List<DxfTag>? embedded, acad;
+    List<DxfTag>? embedded, acad, looks;
     for (final t in tags) {
       if (t.code == 1001) {
         xdata = true;
@@ -495,12 +569,20 @@ class _DxfReader {
         final v = t.value.trim();
         if (v.startsWith('{')) {
           depth++;
+          looks = null;
+          if (v.startsWith('{ADSK_LYR_')) {
+            if (r.layerLooks.isEmpty) r.layerLooks = [];
+            looks = r.layerLooks;
+          }
         } else if (v == '}' && depth > 0) {
           depth--;
         }
         continue;
       }
-      if (depth > 0) continue;
+      if (depth > 0) {
+        looks?.add(t);
+        continue;
+      }
       out.add(t);
     }
     return r;
@@ -1666,6 +1748,7 @@ class _DxfReader {
       locked: r.i(90) & 0x4000 != 0,
       style: _viewStyle(r),
       name: r.viewportName ?? '',
+      layerLooks: _looksOf(r),
     );
     // Cut to the shape of another object.
     if (r.i(90) & 0x10000 != 0) {

@@ -1273,6 +1273,7 @@ void main() {
       double viewHeight = 100,
       bool on = true,
       List<String> frozen = const [],
+      Map<String, CadLayerLook> looks = const {},
       double twist = 0,
       CadVec3 viewDirection = CadVec3.unitZ,
       CadVec3 viewCenter = CadVec3.zero,
@@ -1288,6 +1289,7 @@ void main() {
       viewDirection: viewDirection,
       twist: twist,
       frozenLayers: frozen,
+      layerLooks: looks,
       on: on,
     );
 
@@ -1325,6 +1327,65 @@ void main() {
           .buildLayout(const CadLayout('X', block: 'NOPE'));
       expect(dl.primitives, isEmpty);
       expect(dl.unitsPerMm, isNull);
+    });
+
+    test('a viewport can show a layer in its own way', () {
+      final d = _drawing(
+        [
+          const CadLine(
+            CadEntityProps(layer: 'RED'),
+            start: CadVec3(0, 0),
+            end: CadVec3(10, 0),
+          ),
+        ],
+        linetypes: {
+          'GAPS': const CadLinetype('GAPS', pattern: [1, -1]),
+        },
+        blocks: {
+          '*Paper_Space': CadBlock(
+            '*Paper_Space',
+            entities: [
+              vp(),
+              vp(
+                looks: {
+                  'red': const CadLayerLook(
+                    color: CadIndexColor(5),
+                    linetype: 'GAPS',
+                    lineweight: 70,
+                    opacity: 100,
+                  ),
+                },
+              ),
+              vp(looks: {'Missing': const CadLayerLook(lineweight: 70)}),
+              vp(),
+            ],
+          ),
+        },
+        layouts: [const CadLayout('L', block: '*Paper_Space', unitsPerMm: 1)],
+      );
+      final views = CadDisplayListBuilder(d)
+          .buildLayout(d.layouts.single)
+          .primitives
+          .whereType<CadClipGroup>()
+          .map((g) => g.children.single)
+          .toList();
+      final red = d.layer('RED')!;
+      expect(views, hasLength(3));
+      expect(views[0], isA<CadSegments>());
+      expect(views[0].color, const CadIndexColor(5).rgb);
+      expect((views[0] as CadSegments).lineweight, 70);
+      expect(views[0].opacity, 100);
+      for (final other in views.skip(1)) {
+        expect(other, isA<CadStroke>());
+        expect(other.color, red.color.rgb);
+        expect(other.opacity, 255);
+      }
+      // As seen while working inside it.
+      final inside = CadDisplayListBuilder(
+        d,
+        layerLooks: const {'Red': CadLayerLook(color: CadIndexColor(5))},
+      ).buildModel();
+      expect(inside.primitives.single.color, const CadIndexColor(5).rgb);
     });
 
     test('a block on its own shows the tags it asks for', () {
