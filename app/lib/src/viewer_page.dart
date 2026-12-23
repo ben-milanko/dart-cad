@@ -334,10 +334,10 @@ class _ViewerPageState extends State<ViewerPage> {
             if (!keepsParts(d)) ...[
               (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
               (SolidKind.revolution, ['REVOLVE', 'REV']),
+              (SolidKind.union, ['UNION', 'UNI']),
+              (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+              (SolidKind.intersection, ['INTERSECT', 'IN']),
             ],
-            (SolidKind.union, ['UNION', 'UNI']),
-            (SolidKind.subtraction, ['SUBTRACT', 'SU']),
-            (SolidKind.intersection, ['INTERSECT', 'IN']),
           ])
             for (final n in names) n: () => _openSolids(kind),
           for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
