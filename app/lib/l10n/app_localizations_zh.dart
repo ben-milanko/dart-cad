@@ -662,6 +662,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attributesNeedBlock => '请先选择带有属性的块。';
 
   @override
+  String get editNeedsText => '请先选择文字。';
+
+  @override
   String get cut => '剪切';
 
   @override
@@ -2394,6 +2397,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';
+
+  @override
+  String get editNeedsText => '請先選取文字。';
 
   @override
   String get cut => '剪下';

@@ -664,6 +664,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override
+  String get editNeedsText => 'เลือกข้อความก่อน';
+
+  @override
   String get cut => 'ตัด';
 
   @override

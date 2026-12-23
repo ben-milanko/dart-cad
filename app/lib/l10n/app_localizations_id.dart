@@ -672,6 +672,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override
+  String get editNeedsText => 'Pilih dulu sebuah teks.';
+
+  @override
   String get cut => 'Potong';
 
   @override

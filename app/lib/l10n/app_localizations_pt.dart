@@ -674,6 +674,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecione primeiro um bloco que tenha atributos.';
 
   @override
+  String get editNeedsText => 'Selecione primeiro um texto.';
+
+  @override
   String get cut => 'Recortar';
 
   @override

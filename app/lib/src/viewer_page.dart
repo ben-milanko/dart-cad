@@ -376,6 +376,7 @@ class _ViewerPageState extends State<ViewerPage> {
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
             name: _editAttributes,
+          for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
         })
         ..copyAidsFrom(_controller);
 
@@ -572,6 +573,28 @@ class _ViewerPageState extends State<ViewerPage> {
       return;
     }
     editAttributesDialog(context, c, block);
+  }
+
+  /// Edits the selected text, as a double-click on it does.
+  void _editText() {
+    final c = _controller;
+    if (c == null) return;
+    final text = c.selection
+        .where(
+          (e) => switch (e) {
+            CadText() || CadMText() => true,
+            CadInsert(:final attributes) => attributes.isNotEmpty,
+            _ => false,
+          },
+        )
+        .firstOrNull;
+    if (text == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.editNeedsText)));
+      return;
+    }
+    editEntityDialog(context, c, text);
   }
 
   /// Works on [part] of the drawing, going on with the model there is when
