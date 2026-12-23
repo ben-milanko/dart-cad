@@ -1527,4 +1527,153 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Biên dạng quyết định chiều dài và góc gấp.';
+
+  @override
+  String get assembly => 'Lắp ráp';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Chi tiết $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Bản vẽ này không có chi tiết 3D nào.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chi tiết',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Chọn';
+
+  @override
+  String get assemblyDrag => 'Kéo';
+
+  @override
+  String get assemblyFit => 'Ghép';
+
+  @override
+  String get assemblySelectHint =>
+      'Nhấp vào các chi tiết để chọn. Giữ Shift để chọn thêm.';
+
+  @override
+  String get assemblyDragHint =>
+      'Kéo một chi tiết để trượt nó dọc theo mặt mà bạn nắm.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Nhấp vào một mặt, lỗ hoặc cạnh trên chi tiết cần di chuyển.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Nhấp vào vị trí đích trên một chi tiết khác. $part sẽ di chuyển.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'Không thể thực hiện cùng với các lần ghép trước.';
+
+  @override
+  String get assemblyDistance => 'Khoảng cách ở giữa';
+
+  @override
+  String get assemblyFlip => 'Lật';
+
+  @override
+  String get assemblyNoneSelected => 'Chưa chọn chi tiết nào';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã chọn $count chi tiết',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Di chuyển';
+
+  @override
+  String get assemblyAngle => 'Góc';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Xoay quanh $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Xoay';
+
+  @override
+  String get assemblyCopies => 'Bản sao theo hàng';
+
+  @override
+  String get assemblyCount => 'Số bản sao';
+
+  @override
+  String get assemblySpacing => 'Khoảng cách';
+
+  @override
+  String get assemblyCopy => 'Sao chép';
+
+  @override
+  String get assemblyCheck => 'Kiểm tra';
+
+  @override
+  String get assemblyClashes => 'Kiểm tra va chạm';
+
+  @override
+  String get assemblyNoClash => 'Không có chi tiết nào chồng lấn.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cặp chi tiết chồng lấn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count chi tiết có khe hở trên bề mặt nên kết quả kiểm tra không chắc chắn.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Sâu ít nhất $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'Danh sách chi tiết';
+
+  @override
+  String get assemblyItem => 'STT';
+
+  @override
+  String get assemblyName => 'Tên';
+
+  @override
+  String get assemblyQuantity => 'Số lượng';
+
+  @override
+  String get assemblySize => 'Kích thước tổng thể';
+
+  @override
+  String get assemblyCopyList => 'Sao chép dạng văn bản';
 }
