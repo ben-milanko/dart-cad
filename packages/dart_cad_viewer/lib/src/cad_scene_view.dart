@@ -658,6 +658,21 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   Offset? _turnedAbout;
   CadVec3? _turnPivot;
 
+  @override
+  CadSceneCircle? circleOf(CadSceneHit hit) {
+    final line = hit.line;
+    if (line == null) return null;
+    final key = (scene, scene.moves, hit.item, line);
+    if (key != _circleOf) {
+      _circleOf = key;
+      _circle = sceneCircleOf(scene, hit.item, line.$1, line.$2);
+    }
+    return _circle;
+  }
+
+  (CadScene, int, CadSceneItem, (CadVec3, CadVec3))? _circleOf;
+  CadSceneCircle? _circle;
+
   /// The point in space of what is seen at [at], or null.
   CadVec3? pointAt(Offset at) => pick(at, reach: 0)?.point;
 

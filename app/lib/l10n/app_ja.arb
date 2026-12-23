@@ -323,7 +323,7 @@
   "sheetOpenBottom": "底を開ける",
   "sheetMakeStamp": "エンボスに変換",
   "sheetDeleteForm": "削除",
-  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。",
+  "sheetProblemFormNoRoom": "エンボス、ルーバー、またはビードが、縁、曲げ、穴、または別の成形に近すぎます。",
   "paperPortrait": "縦",
   "paperLandscape": "横",
   "solidUnion": "和",
@@ -611,5 +611,11 @@
   "theme": "テーマ",
   "themeLight": "ライト",
   "themeDark": "ダーク",
+  "sheetAddBead": "ビード",
+  "sheetBead": "ビード {number}",
+  "sheetSection": "断面形状",
+  "sheetSectionRound": "丸形",
+  "sheetSectionFlat": "平底",
+  "sheetSectionV": "V 字形",
   "partEditing": "{name} を編集中"
 }

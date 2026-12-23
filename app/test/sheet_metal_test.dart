@@ -312,6 +312,14 @@ void main() {
       m.addLouvre();
       expect(m.error, isNull);
       expect(m.part.flangeAt([0]).forms, hasLength(1));
+
+      // A bead lies along a piece.
+      m.selected = const [];
+      m.addBead();
+      expect(m.error, isNull);
+      final bead = m.forms.single as SheetBead;
+      final size = HoleSize.of(m.part.outline);
+      expect(bead.straight!.rotation, size.width < size.height ? 1.5 : 0);
     });
 
     testWidgets('on the page', (t) async {
@@ -371,6 +379,37 @@ void main() {
       );
       expect((louvre.radius, louvre.cornerRadius, louvre.down), (1, 9, true));
       expect(louvre.rotation, closeTo(1.5708, 1e-4));
+
+      await tap('Bead');
+      expect(find.text('Angle'), findsNothing);
+      await tap('Round');
+      await tap('Flat bottom');
+      for (final (label, value) in [
+        ('Length', '50'),
+        ('Width', '20'),
+        ('Depth', '4'),
+        ('Angle', '50'),
+        ('Bend radius', '1'),
+        ('X', '45'),
+        ('Y', '15'),
+        ('Rotation', '10'),
+      ]) {
+        await enter(label, value);
+      }
+      expect(find.text('Corner radius'), findsNothing);
+      await tap('Up');
+      await tap('Down');
+      final bead = m.forms.last as SheetBead;
+      final at = bead.straight!;
+      expect((at.x, at.y), (45, 15));
+      expect(at.length, closeTo(50, 1e-9));
+      expect(at.rotation, closeTo(0.1745, 1e-4));
+      expect(
+        (bead.section, bead.width, bead.depth, bead.radius, bead.down),
+        (BeadSection.flat, 20, 4, 1, true),
+      );
+      expect(find.text('50.00 × 20.00'), findsOneWidget);
+      await feature(t, 'Bead 1', 'Delete');
 
       await tap('Rectangular stamp');
       for (final (label, value) in [

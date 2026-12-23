@@ -1158,7 +1158,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
+      'कोई स्टैम्प, लूवर या बीड किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
 
   @override
   String get paperPortrait => 'पोर्ट्रेट';
@@ -2203,6 +2203,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeDark => 'गहरी';
+
+  @override
+  String get sheetAddBead => 'बीड';
+
+  @override
+  String sheetBead(int number) {
+    return 'बीड $number';
+  }
+
+  @override
+  String get sheetSection => 'अनुप्रस्थ काट';
+
+  @override
+  String get sheetSectionRound => 'गोल';
+
+  @override
+  String get sheetSectionFlat => 'सपाट तल';
+
+  @override
+  String get sheetSectionV => 'V आकार';
 
   @override
   String partEditing(String name) {

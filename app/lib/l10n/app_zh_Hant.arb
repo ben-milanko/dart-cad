@@ -323,7 +323,7 @@
   "sheetOpenBottom": "底部開口",
   "sheetMakeStamp": "轉換為沖壓",
   "sheetDeleteForm": "刪除",
-  "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。",
+  "sheetProblemFormNoRoom": "沖壓、百葉窗或壓筋離邊緣、折彎、孔或另一個特徵太近。",
   "paperPortrait": "直向",
   "paperLandscape": "橫向",
   "solidUnion": "聯集",
@@ -611,5 +611,11 @@
   "theme": "主題",
   "themeLight": "淺色",
   "themeDark": "深色",
+  "sheetAddBead": "壓筋",
+  "sheetBead": "壓筋 {number}",
+  "sheetSection": "橫截面",
+  "sheetSectionRound": "圓形",
+  "sheetSectionFlat": "平底",
+  "sheetSectionV": "V 形",
   "partEditing": "正在編輯 {name}"
 }

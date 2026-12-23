@@ -506,6 +506,60 @@ void main() {
       }
     }
 
+    for (final section in BeadSection.values) {
+      test('beads, ${section.name}', () {
+        for (final down in [false, true]) {
+          for (final radius in [0.0, 1.0]) {
+            final straight = check(
+              part(
+                radius: radius,
+                forms: [
+                  SheetBead.straight(
+                    x: 50,
+                    y: 30,
+                    length: 60,
+                    width: 16,
+                    rotation: 0.3,
+                    section: section,
+                    depth: 4,
+                    angle: 1,
+                    down: down,
+                  ),
+                ],
+              ),
+            );
+            final top = down ? 2 - 5.0 : 5.0;
+            expect(straight.locate(CadVec3(50, 30, top)), Containment.inside);
+            for (final corner in [0.0, 12.0]) {
+              check(
+                part(
+                  radius: radius,
+                  forms: [
+                    SheetBead(
+                      path: [
+                        v(12, 48),
+                        v(12, 14),
+                        v(60, 14),
+                        v(80, 14, 1),
+                        v(80, 40),
+                        v(50, 40),
+                      ],
+                      width: 12,
+                      section: section,
+                      depth: 3,
+                      angle: 1.2,
+                      cornerRadius: corner,
+                      down: down,
+                    ),
+                  ],
+                ),
+              );
+            }
+          }
+        }
+      });
+    }
+
     test('without room', () {
       expect(
         () => solidOfSheetMetal(

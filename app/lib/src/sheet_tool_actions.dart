@@ -21,6 +21,8 @@ extension SheetToolActions on SheetMetalModel {
         addStamp(round: false);
       case SheetTool.louvre:
         addLouvre();
+      case SheetTool.bead:
+        addBead();
       default:
         return false;
     }

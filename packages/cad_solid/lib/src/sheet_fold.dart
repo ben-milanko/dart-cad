@@ -315,7 +315,7 @@ class SheetRegion {
     }
     final (formsStay, formsGo) = (<SheetForm>[], <SheetForm>[]);
     for (final g in forms) {
-      past(g.footprint, 'A stamp or louvre')
+      past(g.footprint, 'A stamp, louvre or bead')
           ? formsGo.add(g.moved(move.point, move.turn))
           : formsStay.add(g);
     }

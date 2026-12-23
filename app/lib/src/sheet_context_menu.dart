@@ -29,6 +29,7 @@ List<Widget> sheetContextItems(
               SheetTool.roundStamp,
               SheetTool.rectangularStamp,
               SheetTool.louvre,
+              SheetTool.bead,
             ])
     CadMenuItem(
       t.tool.labelIn(context),
