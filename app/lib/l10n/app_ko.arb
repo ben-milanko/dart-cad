@@ -478,5 +478,7 @@
   "styleShadesOfGray": "회색 음영",
   "styleXRay": "X-레이",
   "styleSketchy": "스케치",
-  "styleNeedsViewport": "먼저 뷰포트를 선택하세요."
+  "styleNeedsViewport": "먼저 뷰포트를 선택하세요.",
+  "editPart": "부품 편집",
+  "turnOffLayer": "끄기"
 }

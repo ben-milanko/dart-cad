@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Odcienie szarości",
   "styleXRay": "Rentgen",
   "styleSketchy": "Szkicowy",
-  "styleNeedsViewport": "Najpierw wybierz rzutnię."
+  "styleNeedsViewport": "Najpierw wybierz rzutnię.",
+  "editPart": "Edytuj część",
+  "turnOffLayer": "Wyłącz"
 }

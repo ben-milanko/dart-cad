@@ -2237,6 +2237,13 @@ class CadViewController extends ChangeNotifier {
     select(entities.where((e) => isSelectable(e) && keys.contains(key(e))));
   }
 
+  /// Selects what a menu is opened on, [hit], unless it is part of the
+  /// selection already. On nothing, the selection stays.
+  void selectForMenu(CadEntity? hit) {
+    if (hit == null || !isSelectable(hit)) return;
+    if (!_selection.any((e) => identical(e, hit))) select([hit]);
+  }
+
   void deselect(Iterable<CadEntity> es) {
     final drop = Set<CadEntity>.identity()..addAll(es);
     _selection = [
