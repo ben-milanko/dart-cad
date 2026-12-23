@@ -824,5 +824,16 @@
   "promptRuledThickness": "Określ grubość blachy <{distance}>",
   "promptRuledRadius": "Określ wewnętrzny promień gięcia <{distance}>",
   "noteRuledOutline": "Wskaż okrąg, łuk lub polilinię bez krzywych swobodnych.",
-  "noteRuledMixed": "Oba kontury muszą być zamknięte albo oba otwarte."
+  "noteRuledMixed": "Oba kontury muszą być zamknięte albo oba otwarte.",
+  "commandXattach": "Dołącz rysunek",
+  "commandXref": "Odnośnik zewnętrzny",
+  "helpXref": "Wczytaj ponownie, odłącz lub zwiąż odnośnik zewnętrzny",
+  "promptXrefPlace": "Określ położenie {name}",
+  "promptXrefName": "Podaj nazwę odnośnika",
+  "promptXrefAction": "Co zrobić z {name}?",
+  "noteNoXrefs": "Ten rysunek nie pokazuje innych plików.",
+  "noteXrefNotRead": "Plik {name} nie został odczytany.",
+  "keywordReload": "Wczytaj ponownie",
+  "keywordDetach": "Odłącz",
+  "keywordBind": "Zwiąż"
 }

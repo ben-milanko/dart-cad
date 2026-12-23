@@ -824,5 +824,16 @@
   "promptRuledThickness": "حدد سماكة الصفيحة <{distance}>",
   "promptRuledRadius": "حدد نصف قطر الثني الداخلي <{distance}>",
   "noteRuledOutline": "اختر دائرة أو قوسًا أو خطًا متعددًا بلا منحنيات حرة.",
-  "noteRuledMixed": "يجب أن يكون المحيطان مغلقين معًا أو مفتوحين معًا."
+  "noteRuledMixed": "يجب أن يكون المحيطان مغلقين معًا أو مفتوحين معًا.",
+  "commandXattach": "إرفاق رسم",
+  "commandXref": "مرجع خارجي",
+  "helpXref": "إعادة تحميل مرجع خارجي أو فصله أو دمجه",
+  "promptXrefPlace": "حدد موضع {name}",
+  "promptXrefName": "أدخل اسم المرجع",
+  "promptXrefAction": "ماذا تريد أن تفعل بـ {name}؟",
+  "noteNoXrefs": "لا يعرض هذا الرسم ملفات أخرى.",
+  "noteXrefNotRead": "لم يُقرأ ملف {name}.",
+  "keywordReload": "إعادة التحميل",
+  "keywordDetach": "فصل",
+  "keywordBind": "دمج"
 }

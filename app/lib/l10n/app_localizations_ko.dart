@@ -2510,4 +2510,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetShellOutside => '윤곽이 판의 바깥쪽';
+
+  @override
+  String get linksTitle => '외부 참조';
+
+  @override
+  String get linksReload => '모두 다시 로드';
+
+  @override
+  String get linkOpen => '파일 열기';
+
+  @override
+  String get linkFind => '파일 찾기…';
+
+  @override
+  String get linkBind => '이 도면에 포함';
+
+  @override
+  String get linkChanged => '파일이 변경됨';
+
+  @override
+  String get linkMissing => '파일을 찾을 수 없음';
+
+  @override
+  String get linkOutside => '아직 열지 않은 폴더에 있음: 파일 찾기를 사용하세요';
+
+  @override
+  String get linkUnreadable => '파일을 읽을 수 없음';
+
+  @override
+  String linksChanged(String names) {
+    return '변경된 파일: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return '다시 로드됨: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return '로드되지 않은 참조 파일: $names';
+  }
+
+  @override
+  String get linksShow => '표시';
+
+  @override
+  String get linkSelf => '도면은 자기 자신을 참조할 수 없습니다.';
 }

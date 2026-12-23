@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{図面で使われていません} other{図面に{count}か所配置}}",
   "sheetShellStep": "円弧部の 1 曲げの角度 (°)",
   "sheetShellSeam": "継ぎ目の向き (°)",
-  "sheetShellOutside": "輪郭は板の外側"
+  "sheetShellOutside": "輪郭は板の外側",
+  "linksTitle": "外部参照",
+  "linksReload": "すべて再読み込み",
+  "linkOpen": "ファイルを開く",
+  "linkFind": "ファイルを探す…",
+  "linkBind": "この図面に取り込む",
+  "linkChanged": "ファイルが変更されました",
+  "linkMissing": "ファイルが見つかりません",
+  "linkOutside": "まだ開いていないフォルダーにあります。「ファイルを探す」を使ってください",
+  "linkUnreadable": "ファイルを読み込めません",
+  "linksChanged": "変更されたファイル: {names}",
+  "linksReloaded": "再読み込みしました: {names}",
+  "linksNotFound": "読み込めなかった参照ファイル: {names}",
+  "linksShow": "表示",
+  "linkSelf": "図面自身は参照できません。"
 }

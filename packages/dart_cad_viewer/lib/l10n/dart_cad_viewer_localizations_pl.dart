@@ -2881,4 +2881,44 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Oba kontury muszą być zamknięte albo oba otwarte.';
+
+  @override
+  String get commandXattach => 'Dołącz rysunek';
+
+  @override
+  String get commandXref => 'Odnośnik zewnętrzny';
+
+  @override
+  String get helpXref =>
+      'Wczytaj ponownie, odłącz lub zwiąż odnośnik zewnętrzny';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Określ położenie $name';
+  }
+
+  @override
+  String get promptXrefName => 'Podaj nazwę odnośnika';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Co zrobić z $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Ten rysunek nie pokazuje innych plików.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'Plik $name nie został odczytany.';
+  }
+
+  @override
+  String get keywordReload => 'Wczytaj ponownie';
+
+  @override
+  String get keywordDetach => 'Odłącz';
+
+  @override
+  String get keywordBind => 'Zwiąż';
 }

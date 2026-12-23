@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Tidak dipakai dalam gambar} other{Ditempatkan {count} kali dalam gambar}}",
   "sheetShellStep": "Sudut per tekukan pada busur (°)",
   "sheetShellSeam": "Sambungan menghadap (°)",
-  "sheetShellOutside": "Garis tepi adalah sisi luar"
+  "sheetShellOutside": "Garis tepi adalah sisi luar",
+  "linksTitle": "Referensi eksternal",
+  "linksReload": "Muat ulang semua",
+  "linkOpen": "Buka file",
+  "linkFind": "Cari file…",
+  "linkBind": "Jadikan bagian gambar ini",
+  "linkChanged": "File telah berubah",
+  "linkMissing": "File tidak ditemukan",
+  "linkOutside": "Di folder yang belum pernah dibuka: gunakan Cari file",
+  "linkUnreadable": "File tidak dapat dibaca",
+  "linksChanged": "File yang berubah: {names}",
+  "linksReloaded": "Dimuat ulang: {names}",
+  "linksNotFound": "File referensi tidak dimuat: {names}",
+  "linksShow": "Tampilkan",
+  "linkSelf": "Gambar tidak dapat menampilkan dirinya sendiri."
 }

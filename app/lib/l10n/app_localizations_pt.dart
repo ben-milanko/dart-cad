@@ -2583,4 +2583,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Os contornos são o lado externo';
+
+  @override
+  String get linksTitle => 'Referências externas';
+
+  @override
+  String get linksReload => 'Recarregar tudo';
+
+  @override
+  String get linkOpen => 'Abrir arquivo';
+
+  @override
+  String get linkFind => 'Localizar arquivo…';
+
+  @override
+  String get linkBind => 'Incorporar a este desenho';
+
+  @override
+  String get linkChanged => 'O arquivo mudou';
+
+  @override
+  String get linkMissing => 'Arquivo não encontrado';
+
+  @override
+  String get linkOutside =>
+      'Em uma pasta ainda não aberta: use Localizar arquivo';
+
+  @override
+  String get linkUnreadable => 'Não é possível ler o arquivo';
+
+  @override
+  String linksChanged(String names) {
+    return 'Arquivos alterados: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Recarregado: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Arquivos referenciados não carregados: $names';
+  }
+
+  @override
+  String get linksShow => 'Mostrar';
+
+  @override
+  String get linkSelf => 'Um desenho não pode mostrar a si mesmo.';
 }

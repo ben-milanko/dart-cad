@@ -4453,6 +4453,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outlines are the outer side'**
   String get sheetShellOutside;
+
+  /// Title of the panel, and of the group in the ribbon, for external references: other drawing files shown in this one.
+  ///
+  /// In en, this message translates to:
+  /// **'External references'**
+  String get linksTitle;
+
+  /// Button that reads the files of all external references again.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload all'**
+  String get linksReload;
+
+  /// Menu item: opens the file of an external reference in a tab of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get linkOpen;
+
+  /// Menu item: picks the file of an external reference that was not found, or another one.
+  ///
+  /// In en, this message translates to:
+  /// **'Find file…'**
+  String get linkFind;
+
+  /// Menu item: makes an external reference a normal block of the drawing, which no longer follows the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Make part of this drawing'**
+  String get linkBind;
+
+  /// State of an external reference in a list: its file was written since it was read.
+  ///
+  /// In en, this message translates to:
+  /// **'File has changed'**
+  String get linkChanged;
+
+  /// State of an external reference in a list: there is no such file.
+  ///
+  /// In en, this message translates to:
+  /// **'File not found'**
+  String get linkMissing;
+
+  /// State of an external reference in a list: it is in a folder that the app does not read by itself until the person has picked a file there.
+  ///
+  /// In en, this message translates to:
+  /// **'In a folder not opened before: use Find file'**
+  String get linkOutside;
+
+  /// State of an external reference in a list: the file is there but cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'File can’t be read'**
+  String get linkUnreadable;
+
+  /// Notice with a Reload button when files of external references were written by someone else. names lists the references.
+  ///
+  /// In en, this message translates to:
+  /// **'Files have changed: {names}'**
+  String linksChanged(String names);
+
+  /// Note after external references were read again. names lists them.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded again: {names}'**
+  String linksReloaded(String names);
+
+  /// Notice when external references could not be read. names lists them.
+  ///
+  /// In en, this message translates to:
+  /// **'Referenced files not loaded: {names}'**
+  String linksNotFound(String names);
+
+  /// Button of a notice: opens the panel with the external references.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get linksShow;
+
+  /// Notice when the drawing itself is picked as an external reference.
+  ///
+  /// In en, this message translates to:
+  /// **'A drawing can’t show itself.'**
+  String get linkSelf;
 }
 
 class _AppLocalizationsDelegate

@@ -824,5 +824,16 @@
   "promptRuledThickness": "ระบุความหนาแผ่น <{distance}>",
   "promptRuledRadius": "ระบุรัศมีการพับด้านใน <{distance}>",
   "noteRuledOutline": "เลือกวงกลม ส่วนโค้ง หรือโพลีไลน์ที่ไม่มีเส้นโค้งอิสระ",
-  "noteRuledMixed": "เส้นรอบรูปทั้งสองต้องปิดทั้งคู่หรือเปิดทั้งคู่"
+  "noteRuledMixed": "เส้นรอบรูปทั้งสองต้องปิดทั้งคู่หรือเปิดทั้งคู่",
+  "commandXattach": "แนบแบบวาด",
+  "commandXref": "การอ้างอิงภายนอก",
+  "helpXref": "โหลดใหม่ ถอด หรือรวมการอ้างอิงภายนอก",
+  "promptXrefPlace": "ระบุตำแหน่งของ {name}",
+  "promptXrefName": "ป้อนชื่อการอ้างอิง",
+  "promptXrefAction": "จะทำอะไรกับ {name}?",
+  "noteNoXrefs": "แบบวาดนี้ไม่ได้แสดงไฟล์อื่น",
+  "noteXrefNotRead": "ยังไม่ได้อ่านไฟล์ของ {name}",
+  "keywordReload": "โหลดใหม่",
+  "keywordDetach": "ถอด",
+  "keywordBind": "รวม"
 }

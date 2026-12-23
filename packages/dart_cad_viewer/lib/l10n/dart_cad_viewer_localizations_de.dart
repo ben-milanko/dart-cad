@@ -2913,4 +2913,43 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Beide Konturen müssen geschlossen oder beide offen sein.';
+
+  @override
+  String get commandXattach => 'Zeichnung anhängen';
+
+  @override
+  String get commandXref => 'Externe Referenz';
+
+  @override
+  String get helpXref => 'Externe Referenz neu laden, lösen oder binden';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Einfügepunkt für $name angeben';
+  }
+
+  @override
+  String get promptXrefName => 'Namen der Referenz eingeben';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Was soll mit $name geschehen?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Diese Zeichnung zeigt keine anderen Dateien.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'Die Datei von $name wurde nicht gelesen.';
+  }
+
+  @override
+  String get keywordReload => 'Neu laden';
+
+  @override
+  String get keywordDetach => 'Lösen';
+
+  @override
+  String get keywordBind => 'Binden';
 }
