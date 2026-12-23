@@ -7,12 +7,14 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_ghost.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 import 'outlines.dart';
 
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
+part 'cad_commands_paste.dart';
 part 'cad_commands_solid.dart';
 part 'cad_commands_viewport.dart';
 
@@ -82,6 +84,19 @@ abstract class CadCommand {
   /// Whether what it draws lies as high as the first point clicked, when the
   /// drawing is turned in space. Everything is drawn level.
   bool get atHeight => false;
+
+  /// For a command that places things in space: how high a point is where
+  /// nothing is seen while the drawing is turned. A typed Z counts then, and
+  /// [CadViewController.height] has that of the point given.
+  double? get restHeight => null;
+
+  /// Objects that aren't in the drawing yet and follow the pointer, shown
+  /// as they will look.
+  CadGhost? get ghost => null;
+
+  /// What takes [ghost] to where it goes with the pointer at [cursor], as
+  /// high as [height].
+  CadMatrix ghostMatrix(Offset cursor, double height) => CadMatrix.identity;
 
   bool _done = false;
 
@@ -162,6 +177,11 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'PO' || 'POINT' => PointCommand(c),
       'M' || 'MOVE' => MoveCommand(c),
       'CO' || 'CP' || 'COPY' => MoveCommand(c, copy: true),
+      'COPYCLIP' => CopyClipCommand(c),
+      'CUTCLIP' => CopyClipCommand(c, cut: true),
+      'COPYBASE' => CopyClipCommand(c, askBase: true),
+      'PASTECLIP' => PasteCommand(c),
+      'PASTEORIG' || 'PASTEORIGIN' => PasteCommand(c, original: true),
       'RO' || 'ROTATE' => RotateCommand(c),
       'SC' || 'SCALE' => ScaleCommand(c),
       'MI' || 'MIRROR' => MirrorCommand(c),
@@ -266,6 +286,11 @@ const commandHelp = <(String, String, String)>[
   ('JOIN', 'J', 'Join connected lines, arcs and polylines'),
   ('MOVE', 'M', 'Move objects'),
   ('COPY', 'CO', 'Copy objects'),
+  ('COPYCLIP', '', 'Copy objects to the clipboard'),
+  ('CUTCLIP', '', 'Move objects to the clipboard'),
+  ('COPYBASE', '', 'Copy objects to the clipboard, held by a base point'),
+  ('PASTECLIP', '', 'Paste what was copied, at the pointer'),
+  ('PASTEORIG', 'PASTEORIGIN', 'Paste what was copied, where it was'),
   ('ROTATE', 'RO', 'Rotate objects'),
   ('SCALE', 'SC', 'Scale objects'),
   ('MIRROR', 'MI', 'Mirror objects'),

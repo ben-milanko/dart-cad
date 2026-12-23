@@ -78,8 +78,32 @@ void main() {
     c.clearSelection();
     await _menu(t, onCanvas(t, c, const Offset(20, 30)));
     await _pick(t, 'Paste');
+    // It shows where the menu was opened, until the pointer moves.
+    expect(c.command?.name, 'PASTECLIP');
+    expect(c.pointer.value!.world.dy, closeTo(30, 1));
+    expect(c.entities, hasLength(1));
+    await click(t, onCanvas(t, c, const Offset(20, 30)));
+    await settle(t);
     expect(c.entities, hasLength(2));
     expect((c.selection.single as CadLine).start.y, closeTo(30, 1));
+  });
+
+  testWidgets('copy by a base point, and paste where it was', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 0)]);
+    await settle(t);
+    await _menu(t, onCanvas(t, c, const Offset(30, 0)));
+    expect(find.text('Paste to original coordinates'), findsNothing);
+    await _pick(t, 'Copy with base point');
+    c.commandInput('100,0');
+    await _menu(t, onCanvas(t, c, const Offset(30, 0)));
+    await _pick(t, 'Paste to original coordinates');
+    expect(c.entities, hasLength(2));
+    expect((c.selection.single as CadLine).start.x, 0);
+    await _menu(t, onCanvas(t, c, const Offset(30, 0)));
+    await _pick(t, 'Paste');
+    c.commandInput('0,50');
+    expect((c.selection.single as CadLine).start.x, -100);
   });
 
   testWidgets('modify, draw and layer submenus', (t) async {

@@ -209,13 +209,17 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
     await t.pump();
 
-    // Paste in place (no pointer over the drawing).
+    // Nothing is pasted before it has been placed.
     await t.sendKeyDownEvent(LogicalKeyboardKey.control);
     await t.sendKeyEvent(LogicalKeyboardKey.keyC);
     await t.sendKeyEvent(LogicalKeyboardKey.keyV);
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
     await t.pump();
-    expect(c.entities, hasLength(4));
+    expect(c.entities, hasLength(2));
+    expect(c.command?.name, 'PASTECLIP');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(c.command, isNull);
 
     // Paste at the cursor.
     final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
@@ -227,7 +231,8 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.keyV);
     await t.sendKeyUpEvent(LogicalKeyboardKey.meta);
     await t.pump();
-    expect(c.entities, hasLength(6));
+    await click(t, onCanvas(t, c, const Offset(60, 30)));
+    expect(c.entities, hasLength(4));
     final pasted = c.selection;
     expect(pasted, hasLength(2));
     final xs = [for (final e in pasted) (e as CadLine).start.x];
@@ -255,6 +260,8 @@ void main() {
     expect(c.entities, hasLength(1));
     expect(c.session.undoLabel, 'Cut');
     await ctrl(LogicalKeyboardKey.keyV);
+    c.commandInput('o');
+    await settle(t);
     expect(c.entities, hasLength(2));
 
     final at = onCanvas(t, c, const Offset(50, 25));
@@ -266,6 +273,8 @@ void main() {
     await click(t, at, buttons: kSecondaryButton);
     await settle(t);
     await t.tap(find.text('Paste'));
+    await settle(t);
+    await click(t, at);
     await settle(t);
     final pasted = c.selection.single as CadLine;
     expect(pasted.start.x, closeTo(50, 1));
