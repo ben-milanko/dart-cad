@@ -3463,5 +3463,47 @@
   "keywordCenterLines": "Center lines",
   "@keywordCenterLines": {
     "description": "Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides."
+  },
+  "commandFourViews": "Four views",
+  "@commandFourViews": {
+    "description": "Name of the VPORTS command, which puts four viewports on a layout: the front, top and side of the model, and all of it from a corner."
+  },
+  "helpVports": "Front, top, side and corner views of the model on a layout",
+  "@helpVports": {
+    "description": "Help text of the VPORTS command."
+  },
+  "promptFourViews": "First corner for the four views ({projection})",
+  "@promptFourViews": {
+    "description": "Prompt of the VPORTS command for the area to fill with four viewports. The name of the projection says how they are arranged.",
+    "placeholders": {
+      "projection": {
+        "type": "String",
+        "example": "Third angle"
+      }
+    }
+  },
+  "noteNothingToShow": "There is nothing in the model to show, or no room for the views.",
+  "@noteNothingToShow": {
+    "description": "Command history when VPORTS makes no viewports."
+  },
+  "commandAlignViewport": "Align viewports",
+  "@commandAlignViewport": {
+    "description": "Name of the VPALIGN command."
+  },
+  "helpVpalign": "Line up what a viewport shows with another",
+  "@helpVpalign": {
+    "description": "Help text of the VPALIGN command."
+  },
+  "promptAlignViewportTo": "Viewport to line up with",
+  "@promptAlignViewportTo": {
+    "description": "Prompt of the VPALIGN command: the viewport that stays as it is."
+  },
+  "promptAlignViewport": "Viewport to move into line",
+  "@promptAlignViewport": {
+    "description": "Prompt of the VPALIGN command: the viewport whose view is moved."
+  },
+  "noteViewportsNotInLine": "These two views have no direction in common to line up.",
+  "@noteViewportsNotInLine": {
+    "description": "Command history when VPALIGN is used on viewports such as one from the front and one from a corner."
   }
 }

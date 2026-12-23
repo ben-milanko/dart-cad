@@ -2585,4 +2585,36 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'เส้นศูนย์กลาง';
+
+  @override
+  String get commandFourViews => 'สี่มุมมอง';
+
+  @override
+  String get helpVports =>
+      'มุมมองด้านหน้า ด้านบน ด้านข้าง และมุมของโมเดลบนเลย์เอาต์';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'มุมแรกของสี่มุมมอง ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'ไม่มีอะไรในโมเดลให้แสดง หรือไม่มีที่ว่างสำหรับมุมมอง';
+
+  @override
+  String get commandAlignViewport => 'จัดแนววิวพอร์ต';
+
+  @override
+  String get helpVpalign => 'จัดแนวสิ่งที่วิวพอร์ตแสดงให้ตรงกับอีกวิวพอร์ต';
+
+  @override
+  String get promptAlignViewportTo => 'วิวพอร์ตที่จะใช้เป็นแนว';
+
+  @override
+  String get promptAlignViewport => 'วิวพอร์ตที่จะจัดแนว';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว';
 }

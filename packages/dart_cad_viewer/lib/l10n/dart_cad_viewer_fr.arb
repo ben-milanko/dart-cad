@@ -759,5 +759,14 @@
   "noteNoViews": "Il n’y a aucune vue 2D de pièces 3D parmi ces objets",
   "noteCenterLinesOn": "Les axes seront affichés",
   "noteCenterLinesOff": "Les axes ne seront pas affichés",
-  "keywordCenterLines": "Axes"
+  "keywordCenterLines": "Axes",
+  "commandFourViews": "Quatre vues",
+  "helpVports": "Vues de face, de dessus, de côté et de coin du modèle dans une présentation",
+  "promptFourViews": "Premier coin des quatre vues ({projection})",
+  "noteNothingToShow": "Il n'y a rien à montrer dans le modèle, ou pas de place pour les vues.",
+  "commandAlignViewport": "Aligner les fenêtres",
+  "helpVpalign": "Aligner ce que montre une fenêtre sur une autre",
+  "promptAlignViewportTo": "Fenêtre sur laquelle aligner",
+  "promptAlignViewport": "Fenêtre à aligner",
+  "noteViewportsNotInLine": "Ces deux vues n'ont aucune direction commune pour les aligner."
 }

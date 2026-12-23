@@ -2693,4 +2693,37 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Linhas de centro';
+
+  @override
+  String get commandFourViews => 'Quatro vistas';
+
+  @override
+  String get helpVports =>
+      'Vistas frontal, superior, lateral e de canto do modelo em um layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Primeiro canto das quatro vistas ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Não há nada para mostrar no modelo, ou não há espaço para as vistas.';
+
+  @override
+  String get commandAlignViewport => 'Alinhar janelas de visualização';
+
+  @override
+  String get helpVpalign =>
+      'Alinhar o que uma janela de visualização mostra com outra';
+
+  @override
+  String get promptAlignViewportTo => 'Janela de visualização de referência';
+
+  @override
+  String get promptAlignViewport => 'Janela de visualização a alinhar';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Estas duas vistas não têm nenhuma direção em comum para alinhar.';
 }

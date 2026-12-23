@@ -759,5 +759,14 @@
   "noteNoViews": "Wśród tych obiektów nie ma widoku 2D części 3D",
   "noteCenterLinesOn": "Osie będą widoczne",
   "noteCenterLinesOff": "Osie nie będą widoczne",
-  "keywordCenterLines": "Osie"
+  "keywordCenterLines": "Osie",
+  "commandFourViews": "Cztery widoki",
+  "helpVports": "Widoki modelu z przodu, z góry, z boku i z narożnika na układzie",
+  "promptFourViews": "Pierwszy narożnik dla czterech widoków ({projection})",
+  "noteNothingToShow": "W modelu nie ma nic do pokazania albo brakuje miejsca na widoki.",
+  "commandAlignViewport": "Wyrównaj rzutnie",
+  "helpVpalign": "Wyrównaj zawartość rzutni z inną",
+  "promptAlignViewportTo": "Rzutnia, z którą wyrównać",
+  "promptAlignViewport": "Rzutnia do wyrównania",
+  "noteViewportsNotInLine": "Te dwa widoki nie mają wspólnego kierunku do wyrównania."
 }

@@ -759,5 +759,14 @@
   "noteNoViews": "この中に 3D パーツの 2D ビューはありません",
   "noteCenterLinesOn": "中心線を表示します",
   "noteCenterLinesOff": "中心線を表示しません",
-  "keywordCenterLines": "中心線"
+  "keywordCenterLines": "中心線",
+  "commandFourViews": "4 つのビュー",
+  "helpVports": "レイアウトにモデルの正面、上面、側面、斜めのビューを配置",
+  "promptFourViews": "4 つのビューの最初のコーナー ({projection})",
+  "noteNothingToShow": "モデルに表示するものがないか、ビューを置く場所がありません。",
+  "commandAlignViewport": "ビューポートの位置合わせ",
+  "helpVpalign": "ビューポートの表示内容を別のビューポートにそろえる",
+  "promptAlignViewportTo": "位置合わせの基準にするビューポート",
+  "promptAlignViewport": "位置を合わせるビューポート",
+  "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。"
 }

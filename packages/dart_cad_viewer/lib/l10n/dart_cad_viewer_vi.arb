@@ -759,5 +759,14 @@
   "noteNoViews": "Không có hình chiếu 2D nào của chi tiết 3D trong số này",
   "noteCenterLinesOn": "Sẽ hiển thị đường tâm",
   "noteCenterLinesOff": "Sẽ không hiển thị đường tâm",
-  "keywordCenterLines": "Đường tâm"
+  "keywordCenterLines": "Đường tâm",
+  "commandFourViews": "Bốn hình chiếu",
+  "helpVports": "Hình chiếu trước, trên, cạnh và góc của mô hình trên bố cục",
+  "promptFourViews": "Góc đầu tiên cho bốn hình chiếu ({projection})",
+  "noteNothingToShow": "Không có gì trong mô hình để hiển thị, hoặc không đủ chỗ cho các hình chiếu.",
+  "commandAlignViewport": "Căn chỉnh khung nhìn",
+  "helpVpalign": "Căn nội dung của khung nhìn theo khung nhìn khác",
+  "promptAlignViewportTo": "Khung nhìn dùng làm chuẩn",
+  "promptAlignViewport": "Khung nhìn cần căn chỉnh",
+  "noteViewportsNotInLine": "Hai hình chiếu này không có hướng chung để căn chỉnh."
 }

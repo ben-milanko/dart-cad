@@ -2666,6 +2666,38 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Center lines';
+
+  @override
+  String get commandFourViews => 'Four views';
+
+  @override
+  String get helpVports =>
+      'Front, top, side and corner views of the model on a layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'First corner for the four views ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'There is nothing in the model to show, or no room for the views.';
+
+  @override
+  String get commandAlignViewport => 'Align viewports';
+
+  @override
+  String get helpVpalign => 'Line up what a viewport shows with another';
+
+  @override
+  String get promptAlignViewportTo => 'Viewport to line up with';
+
+  @override
+  String get promptAlignViewport => 'Viewport to move into line';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'These two views have no direction in common to line up.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5326,6 +5358,38 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordCenterLines => 'Centre lines';
+
+  @override
+  String get commandFourViews => 'Four views';
+
+  @override
+  String get helpVports =>
+      'Front, top, side and corner views of the model on a layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'First corner for the four views ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'There is nothing in the model to show, or no room for the views.';
+
+  @override
+  String get commandAlignViewport => 'Align viewports';
+
+  @override
+  String get helpVpalign => 'Line up what a viewport shows with another';
+
+  @override
+  String get promptAlignViewportTo => 'Viewport to line up with';
+
+  @override
+  String get promptAlignViewport => 'Viewport to move into line';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'These two views have no direction in common to line up.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7986,4 +8050,36 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordCenterLines => 'Centre lines';
+
+  @override
+  String get commandFourViews => 'Four views';
+
+  @override
+  String get helpVports =>
+      'Front, top, side and corner views of the model on a layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'First corner for the four views ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'There is nothing in the model to show, or no room for the views.';
+
+  @override
+  String get commandAlignViewport => 'Align viewports';
+
+  @override
+  String get helpVpalign => 'Line up what a viewport shows with another';
+
+  @override
+  String get promptAlignViewportTo => 'Viewport to line up with';
+
+  @override
+  String get promptAlignViewport => 'Viewport to move into line';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'These two views have no direction in common to line up.';
 }

@@ -2651,4 +2651,36 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Osie';
+
+  @override
+  String get commandFourViews => 'Cztery widoki';
+
+  @override
+  String get helpVports =>
+      'Widoki modelu z przodu, z góry, z boku i z narożnika na układzie';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Pierwszy narożnik dla czterech widoków ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'W modelu nie ma nic do pokazania albo brakuje miejsca na widoki.';
+
+  @override
+  String get commandAlignViewport => 'Wyrównaj rzutnie';
+
+  @override
+  String get helpVpalign => 'Wyrównaj zawartość rzutni z inną';
+
+  @override
+  String get promptAlignViewportTo => 'Rzutnia, z którą wyrównać';
+
+  @override
+  String get promptAlignViewport => 'Rzutnia do wyrównania';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Te dwa widoki nie mają wspólnego kierunku do wyrównania.';
 }

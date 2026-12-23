@@ -2679,4 +2679,38 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Mittellinien';
+
+  @override
+  String get commandFourViews => 'Vier Ansichten';
+
+  @override
+  String get helpVports =>
+      'Vorder-, Drauf-, Seiten- und Eckansicht des Modells in einem Layout';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Erste Ecke für die vier Ansichten ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'Im Modell ist nichts zu zeigen, oder es ist kein Platz für die Ansichten.';
+
+  @override
+  String get commandAlignViewport => 'Ansichtsfenster ausrichten';
+
+  @override
+  String get helpVpalign =>
+      'Den Inhalt eines Ansichtsfensters an einem anderen ausrichten';
+
+  @override
+  String get promptAlignViewportTo =>
+      'Ansichtsfenster, an dem ausgerichtet wird';
+
+  @override
+  String get promptAlignViewport => 'Ansichtsfenster, das ausgerichtet wird';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten.';
 }

@@ -759,5 +759,14 @@
   "noteNoViews": "Hier zit geen 2D-aanzicht van 3D-onderdelen bij",
   "noteCenterLinesOn": "Hartlijnen worden getoond",
   "noteCenterLinesOff": "Hartlijnen worden niet getoond",
-  "keywordCenterLines": "Hartlijnen"
+  "keywordCenterLines": "Hartlijnen",
+  "commandFourViews": "Vier aanzichten",
+  "helpVports": "Voor-, boven-, zij- en hoekaanzicht van het model op een lay-out",
+  "promptFourViews": "Eerste hoek voor de vier aanzichten ({projection})",
+  "noteNothingToShow": "Er is niets in het model om te tonen, of geen ruimte voor de aanzichten.",
+  "commandAlignViewport": "Viewports uitlijnen",
+  "helpVpalign": "Lijn de inhoud van een viewport uit met een andere",
+  "promptAlignViewportTo": "Viewport om mee uit te lijnen",
+  "promptAlignViewport": "Viewport die wordt uitgelijnd",
+  "noteViewportsNotInLine": "Deze twee aanzichten hebben geen gemeenschappelijke richting om uit te lijnen."
 }

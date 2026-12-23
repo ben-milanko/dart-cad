@@ -2689,4 +2689,37 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Ejes';
+
+  @override
+  String get commandFourViews => 'Cuatro vistas';
+
+  @override
+  String get helpVports =>
+      'Vistas frontal, superior, lateral y desde una esquina del modelo en una presentación';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Primera esquina de las cuatro vistas ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'No hay nada que mostrar en el modelo, o no hay sitio para las vistas.';
+
+  @override
+  String get commandAlignViewport => 'Alinear ventanas gráficas';
+
+  @override
+  String get helpVpalign =>
+      'Alinear lo que muestra una ventana gráfica con otra';
+
+  @override
+  String get promptAlignViewportTo => 'Ventana gráfica con la que alinear';
+
+  @override
+  String get promptAlignViewport => 'Ventana gráfica que se alinea';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Estas dos vistas no tienen ninguna dirección en común para alinearlas.';
 }

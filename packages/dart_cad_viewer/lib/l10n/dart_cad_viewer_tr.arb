@@ -759,5 +759,14 @@
   "noteNoViews": "Bunların arasında 3B parçaların 2B görünüşü yok",
   "noteCenterLinesOn": "Eksen çizgileri gösterilecek",
   "noteCenterLinesOff": "Eksen çizgileri gösterilmeyecek",
-  "keywordCenterLines": "Eksen çizgileri"
+  "keywordCenterLines": "Eksen çizgileri",
+  "commandFourViews": "Dört görünüş",
+  "helpVports": "Yerleşimde modelin ön, üst, yan ve köşe görünüşleri",
+  "promptFourViews": "Dört görünüş için ilk köşe ({projection})",
+  "noteNothingToShow": "Modelde gösterilecek bir şey yok ya da görünüşler için yer yok.",
+  "commandAlignViewport": "Görünüm pencerelerini hizala",
+  "helpVpalign": "Bir görünüm penceresinin gösterdiğini başka biriyle hizala",
+  "promptAlignViewportTo": "Hizalanacak görünüm penceresi",
+  "promptAlignViewport": "Hizaya getirilecek görünüm penceresi",
+  "noteViewportsNotInLine": "Bu iki görünüşün hizalanacak ortak bir yönü yok."
 }
