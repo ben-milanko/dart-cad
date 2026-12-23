@@ -8,8 +8,8 @@ import 'package:dartcad/main.dart';
 import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/scan_open.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
@@ -105,6 +105,55 @@ void main() {
     await settle(t);
     expect(find.byType(CadView), findsNothing);
     expect(find.text('New drawing'), findsOneWidget);
+  });
+
+  testWidgets('a scan is added to the open drawing', (t) async {
+    const picker = MethodChannel('plugins.flutter.io/file_selector');
+    final file = File('${folder.path}/room.obj')..writeAsStringSync(obj);
+    final messenger = t.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(picker, (call) async => [file.path]);
+    addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
+    setWindow(t, const Size(1400, 900));
+    await t.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
+    await settle(t);
+    await t.tap(find.text('New drawing'));
+    await settle(t);
+    final c = t.widget<CadView>(find.byType(CadView)).controller;
+    c.session.change(
+      c.entities,
+      add: const [
+        CadLine(
+          CadEntityProps(),
+          start: CadVec3(-9000, 0),
+          end: CadVec3(-8000, 500),
+        ),
+      ],
+      label: 'Line',
+    );
+    for (var i = 0; i < 2; i++) {
+      c.runCommand('SCANATTACH');
+      await waitUntil(
+        t,
+        () => find.byType(ScanSetupDialog).evaluate().isNotEmpty,
+      );
+      await settle(t);
+      await t.tap(find.text('Open'));
+      await waitUntil(
+        t,
+        () => c.entities.whereType<CadInsert>().length == i + 1,
+      );
+      await settle(t);
+    }
+    expect(find.byType(CadSceneView), findsOneWidget);
+    final added = c.entities.whereType<CadInsert>().toList();
+    expect(added.map((e) => e.block), ['room', 'room 2']);
+    expect(c.selection, {added.last});
+    // Clear of the line, so beside it.
+    expect(added.first.position.x, closeTo(-7700, 1));
+    c.undo();
+    c.undo();
+    expect(c.entities, hasLength(1));
+    expect(c.drawing.blocks, isNot(contains('room')));
   });
 
   testWidgets('says why a scan can not be read', (t) async {

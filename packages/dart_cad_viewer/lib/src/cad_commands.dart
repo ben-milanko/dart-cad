@@ -18,6 +18,7 @@ import 'cad_scan_slice.dart';
 import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
 import 'outlines.dart';
+import 'sums.dart';
 
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
@@ -288,6 +289,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'DO' || 'DONUT' => DonutCommand(c),
       'LI' || 'LS' || 'LIST' => ListCommand(c),
       'ID' => IdCommand(c),
+      'CAL' => CalculateCommand(c),
       'REVC' || 'REVCLOUD' => CloudCommand(c),
       'OV' || 'OVERKILL' => OverkillCommand(c),
       'PU' || 'PURGE' || '-PURGE' => PurgeCommand(c),
@@ -411,6 +413,7 @@ const commandHelp = <(String, String, String)>[
   ('SCANSLICE', '', 'Cut a 3D scan into lines, arcs and circles'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
+  ('CAL', '', 'Work out a sum'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
   ('PSPACE', 'PS', 'Go back from a viewport to the layout'),
   ('FIND', '', 'Find text in the drawing'),

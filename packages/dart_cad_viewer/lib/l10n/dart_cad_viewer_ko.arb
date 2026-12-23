@@ -409,6 +409,8 @@
   "helpDonut": "채워진 고리 또는 원판",
   "helpList": "객체의 도면층, 위치, 크기 표시",
   "helpId": "점의 좌표 표시",
+  "helpCal": "계산하기",
+  "promptExpression": "계산식 입력",
   "keywordHorizontal": "수평",
   "keywordVertical": "수직",
   "keywordBisect": "이등분",

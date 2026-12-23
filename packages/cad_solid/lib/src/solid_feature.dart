@@ -364,6 +364,8 @@ class SolidFeature {
     this.rail,
     this.coil,
     this.sections = const [],
+    this.smooth = false,
+    this.upright = (false, false),
     this.position = CadVec3.zero,
     this.rotation = CadVec3.zero,
     this.parts = const [],
@@ -420,6 +422,11 @@ class SolidFeature {
 
   /// The outlines of a loft, from the lowest up. A single point makes a tip.
   final List<LoftSection> sections;
+
+  /// Whether a loft runs smoothly through its outlines, and whether it starts
+  /// and ends square to the first and the last.
+  final bool smooth;
+  final (bool, bool) upright;
 
   /// Where its own origin goes.
   final CadVec3 position;
@@ -565,7 +572,12 @@ class SolidFeature {
         ),
       ),
       SolidKind.sweep => _sweep(),
-      SolidKind.loft => loft(sections, frame: frame),
+      SolidKind.loft => loft(
+        sections,
+        smooth: smooth,
+        upright: upright,
+        frame: frame,
+      ),
       SolidKind.revolution => _each(
         (o) => revolve(
           o.outline,
@@ -673,6 +685,8 @@ class SolidFeature {
         for (final s in sections)
           (outline: loop(s.outline), height: s.height * by),
       ],
+      smooth: smooth,
+      upright: upright,
       position: position * by,
       rotation: rotation,
       parts: [for (final p in parts) p.scaled(by)],
@@ -785,6 +799,8 @@ class SolidFeature {
         for (final s in sections)
           (outline: mirrorLoop(s.outline), height: s.height),
       ],
+      smooth: smooth,
+      upright: upright,
       position: place.origin,
       rotation: _turns(place),
       name: name,
@@ -872,6 +888,8 @@ class SolidFeature {
     rail: rail,
     coil: coil,
     sections: sections,
+    smooth: smooth,
+    upright: upright,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
     parts: parts,
@@ -1399,13 +1417,17 @@ class SolidFeature {
     CadVec3? rotation,
     List<SolidFeature>? parts,
     List<LoftSection>? sections,
-    Coil? coil,
     bool? through,
     FaceMark? face,
     List<EdgeMark>? edges,
     String? name,
     bool? suppressed,
     Map<String, String>? formulas,
+    CadVec3? lean,
+    BSpline? rail,
+    Coil? coil,
+    bool? smooth,
+    (bool, bool)? upright,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
@@ -1415,13 +1437,15 @@ class SolidFeature {
     sketch: sketch,
     face: face ?? this.face,
     through: through ?? this.through,
-    lean: lean,
+    lean: lean ?? this.lean,
     axis: axis,
     path: path,
     pathClosed: pathClosed,
-    rail: rail,
+    rail: rail ?? this.rail,
     coil: coil ?? this.coil,
     sections: sections ?? this.sections,
+    smooth: smooth ?? this.smooth,
+    upright: upright ?? this.upright,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
     parts: parts ?? this.parts,
@@ -1610,6 +1634,8 @@ class SolidFeature {
           rail: rail,
           coil: coil,
           sections: sections,
+          smooth: smooth,
+          upright: upright,
           position: position,
           rotation: rotation,
           parts: parts,
@@ -1641,6 +1667,8 @@ class SolidFeature {
         ],
       if (sketch case final s?) 'sketch': s.toJson(),
     },
+    if (smooth) 'smooth': true,
+    if (upright.$1 || upright.$2) 'upright': [upright.$1, upright.$2],
     if (face case final f?) 'face': f._toJson(),
     if (through) 'through': true,
     if (lean.x != 0 || lean.y != 0) 'lean': [lean.x, lean.y],
@@ -1720,6 +1748,11 @@ class SolidFeature {
                 height: (s['height'] as num).toDouble(),
               ),
         ],
+        smooth: m['smooth'] == true,
+        upright: switch (m['upright']) {
+          [final bool a, final bool b] => (a, b),
+          _ => (false, false),
+        },
         lean: switch (m['lean']) {
           [final num x, final num y] => CadVec3(x.toDouble(), y.toDouble()),
           _ => CadVec3.zero,

@@ -1393,6 +1393,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get helpId => 'Bir noktanın koordinatlarını göster';
 
   @override
+  String get helpCal => 'Bir işlemi hesapla';
+
+  @override
+  String get promptExpression => 'Bir işlem yazın';
+
+  @override
   String get keywordHorizontal => 'Yatay';
 
   @override

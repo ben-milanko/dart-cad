@@ -409,6 +409,8 @@
   "helpDonut": "填滿的環或圓盤",
   "helpList": "顯示物件的圖層、位置和大小",
   "helpId": "顯示點的座標",
+  "helpCal": "計算算式",
+  "promptExpression": "輸入算式",
   "keywordHorizontal": "水平",
   "keywordVertical": "垂直",
   "keywordBisect": "二等分",

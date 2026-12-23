@@ -18,6 +18,8 @@ import 'cad_l10n.dart';
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
+import 'cad_scans.dart' show surfaceOf;
+import 'sums.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -1427,6 +1429,16 @@ class CadViewController extends ChangeNotifier {
           }
         }
       }
+    } else if (hit?.item.primitive is CadScanSkin && first && !off) {
+      // On the surface, and not on the one point that is nearest.
+      final on = surfaceOf(hit!)?.$1 ?? hit.point;
+      if (only == null ? osnapOn : only == CadOsnapMode.nearest) {
+        (snap, mode) = (Offset(on.x, on.y), CadOsnapMode.nearest);
+        mark = lens.project(on);
+        height = on.z;
+      } else if (from == null) {
+        height = on.z;
+      }
     } else if (hit?.normal case final n?
         when first && from == null && n.z.abs() > 0.999) {
       // On top of something level.
@@ -2034,6 +2046,7 @@ class CadViewController extends ChangeNotifier {
 
   /// The running command's prompt, with the snap chosen for the next point.
   String? get commandPrompt {
+    if (_calculating) return strings.promptExpression;
     final prompt = _command?.prompt;
     return switch (_snapOnce) {
       null => prompt,
@@ -2437,6 +2450,10 @@ class CadViewController extends ChangeNotifier {
   void cancel() {
     if (_gripDrag != null) {
       _gripDrag = null;
+      notifyListeners();
+    } else if (_calculating) {
+      // Back from calculating to the command.
+      _calculating = false;
       notifyListeners();
     } else if (_command != null &&
         (_tool == CadTool.zoomWindow || _tool == CadTool.pan)) {
@@ -4036,7 +4053,47 @@ class CadViewController extends ChangeNotifier {
     if (history.length > 200) history.removeAt(0);
   }
 
+  /// Whether CAL waits for a sum while [command] waits for its answer.
+  bool _calculating = false;
+
+  /// Whether what is typed next is free text, in which a space doesn't end
+  /// the input.
+  bool get takesText => _calculating || (_command?.acceptsText ?? false);
+
+  /// The options of the running command that can be chosen now.
+  List<String> get commandOptions =>
+      _calculating ? const [] : _command?.options ?? const [];
+
+  /// CAL, which leaves a command that is running where it is.
+  void _startCalculating() {
+    if (_command == null) return startCommand(CalculateCommand(this));
+    if (_command is CalculateCommand) return;
+    _calculating = true;
+    notifyListeners();
+  }
+
+  /// The sum typed for CAL during another command, which gets the result.
+  bool _calculated(CadCommand cmd, String typed) {
+    final v = typed.isEmpty ? null : calculate(typed);
+    if (v == null && typed.isNotEmpty) {
+      _log(strings.historyInvalidInput(typed));
+      notifyListeners();
+      return false;
+    }
+    _calculating = false;
+    if (v != null) {
+      _log('$typed = ${sumLabel(v)}');
+      if (!cmd.acceptsText && cmd.value(v)) {
+        _settle();
+        return true;
+      }
+    }
+    notifyListeners();
+    return true;
+  }
+
   void _cancelCommand() {
+    _calculating = false;
     _endPicking();
     _removing = false;
     _pointGiven();
@@ -4086,6 +4143,10 @@ class CadViewController extends ChangeNotifier {
     final n = name.trim().toUpperCase();
     if (_zoomCommand(n)) {
       lastCommand = n;
+      return true;
+    }
+    if (n == 'CAL') {
+      _startCalculating();
       return true;
     }
     if (beforeCommand?.call(n) ?? false) return true;
@@ -4182,7 +4243,7 @@ class CadViewController extends ChangeNotifier {
         zoomPrevious();
       default:
         final by = t.endsWith('X')
-            ? double.tryParse(t.substring(0, t.length - 1))
+            ? calculate(t.substring(0, t.length - 1))
             : null;
         if (by == null || !(by > 0) || !by.isFinite) return false;
         _keepView();
@@ -4194,6 +4255,7 @@ class CadViewController extends ChangeNotifier {
 
   /// Drops a finished command and notifies.
   void _settle() {
+    _calculating = false;
     _pointGiven();
     if (_command?.done ?? false) _command = null;
     if (_command == null) _height = 0;
@@ -4207,17 +4269,30 @@ class CadViewController extends ChangeNotifier {
   /// The cursor position with snaps and ortho, for command previews.
   Offset? get cursorWorld => pointer.value?.point;
 
+  /// CAL typed, with AutoCAD's mark for running inside another command or
+  /// without, and perhaps the sum on the same line.
+  static final _calculator = RegExp(
+    r"^'?CAL(?:\s+(.+))?$",
+    caseSensitive: false,
+  );
+
   /// Text typed on the command line: a command when none is running, else
-  /// a point, a number, a keyword or text for the running command. Empty
+  /// a point, a number, a keyword or text for the running command. A sum
+  /// does for any number, and is only worked out when nothing runs. Empty
   /// input is Enter.
   bool commandInput(String raw) {
     final cmd = _command;
-    final t = raw.trim();
+    var t = raw.trim();
+    if (_calculating && cmd != null) return _calculated(cmd, t);
     if (_tool == CadTool.zoomWindow && _zoomOption(t)) return true;
     if (!(cmd?.acceptsText ?? false)) {
       // AutoCAD's mark for running a command inside another.
       if (t.startsWith("'") && _zoomCommand(t.substring(1).toUpperCase())) {
         return true;
+      }
+      if (_calculator.firstMatch(t) case final m?) {
+        runCommand('CAL');
+        return m[1] == null || commandInput(m[1]!);
       }
       if (_tool == CadTool.measure && _typedSnap(t)) return true;
     }
@@ -4225,6 +4300,11 @@ class CadViewController extends ChangeNotifier {
       _enterPicking();
       notifyListeners();
       return true;
+    }
+    final sums = cmd?.acceptsText ?? false ? null : workOutSums(t);
+    if (sums != null) {
+      _log('$t = ${sums.shown}');
+      t = sums.plain;
     }
     if (cmd == null || cmd.selecting) {
       final last = _pickPath.lastOrNull;
@@ -4235,6 +4315,10 @@ class CadViewController extends ChangeNotifier {
       }
     }
     if (cmd == null) {
+      if (sums != null) {
+        notifyListeners();
+        return true;
+      }
       if (t.isEmpty) {
         final last = lastCommand;
         return last != null && runCommand(last);
@@ -4289,7 +4373,7 @@ class CadViewController extends ChangeNotifier {
     // Anything else is refused and the command carries on, even the name of
     // another command: a letter that isn't an option here must not throw
     // away what has been drawn.
-    _log(strings.historyInvalidInput(t));
+    _log(strings.historyInvalidInput(raw.trim()));
     notifyListeners();
     return false;
   }

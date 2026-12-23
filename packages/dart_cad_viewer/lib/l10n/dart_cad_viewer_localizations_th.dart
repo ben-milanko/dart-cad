@@ -1373,6 +1373,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get helpId => 'บอกพิกัดของจุด';
 
   @override
+  String get helpCal => 'คำนวณ';
+
+  @override
+  String get promptExpression => 'พิมพ์การคำนวณ';
+
+  @override
   String get keywordHorizontal => 'แนวนอน';
 
   @override

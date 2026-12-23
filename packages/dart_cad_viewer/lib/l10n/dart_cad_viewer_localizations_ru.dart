@@ -1404,6 +1404,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get helpId => 'Показать координаты точки';
 
   @override
+  String get helpCal => 'Вычислить выражение';
+
+  @override
+  String get promptExpression => 'Введите выражение';
+
+  @override
   String get keywordHorizontal => 'Горизонтальная';
 
   @override

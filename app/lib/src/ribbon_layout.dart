@@ -141,7 +141,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       'home.utilities',
       (l) => l.ribbonUtilities,
-      _small('_measure AREA LIST ID _find'),
+      _small('_measure AREA LIST ID CAL _find'),
     ),
     RibbonGroup('home.clipboard', (l) => l.ribbonClipboard, [
       _large('_paste'),
@@ -163,6 +163,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('PDFIMPORT'),
       _large('PHOTOTRACE'),
       _large('PAPERTRACE'),
+      _large('SCANATTACH'),
       _large('_fonts'),
     ]),
   ]),
@@ -220,6 +221,11 @@ final List<RibbonTab> ribbonTabs = [
       (l) => l.assembly,
       _small('ASSEMBLY ASSEMBLYMOVE INTERFERE'),
     ),
+    RibbonGroup('3d.scan', (l) => l.ribbonScans, [
+      _large('SCANATTACH'),
+      _large('SCANALIGN'),
+      _large('SCANSLICE'),
+    ]),
     RibbonGroup('3d.navigate', (l) => l.ribbonNavigate, [
       _large('3DORBIT'),
       _large('PLAN'),

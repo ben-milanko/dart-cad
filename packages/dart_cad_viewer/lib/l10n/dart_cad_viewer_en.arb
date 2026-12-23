@@ -1836,6 +1836,14 @@
   "@helpId": {
     "description": "Help for ID."
   },
+  "helpCal": "Work out a sum",
+  "@helpCal": {
+    "description": "Command list: what CAL, the calculator, does."
+  },
+  "promptExpression": "Type a sum",
+  "@promptExpression": {
+    "description": "Command prompt (CAL): a calculation such as 1200/2-15."
+  },
   "keywordHorizontal": "Horizontal",
   "@keywordHorizontal": {
     "description": "XLINE option: level lines."

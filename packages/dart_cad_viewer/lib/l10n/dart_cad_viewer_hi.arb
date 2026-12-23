@@ -409,6 +409,8 @@
   "helpDonut": "भरा हुआ छल्ला या डिस्क",
   "helpList": "ऑब्जेक्ट की लेयर, स्थिति और आकार बताएँ",
   "helpId": "बिंदु के निर्देशांक बताएँ",
+  "helpCal": "गणना करें",
+  "promptExpression": "गणना लिखें",
   "keywordHorizontal": "क्षैतिज",
   "keywordVertical": "ऊर्ध्वाधर",
   "keywordBisect": "समद्विभाजक",
