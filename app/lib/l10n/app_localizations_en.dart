@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportedFormats =>
-      'DWG R13–2018, DXF, DGN V7 and V8, STEP, SAT, PDF';
+      'DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -156,7 +156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Not a DWG, DXF, DGN, STEP, SAT or PDF file';
+  String get notADrawing => 'Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file';
 
   @override
   String couldNotRead(String name, String error) {
@@ -170,7 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Drop a DWG, DXF, DGN, STEP, SAT or PDF file to open it';
+      'Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it';
 
   @override
   String get info => 'Info';
@@ -2561,10 +2561,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solidSquareEnd => 'Square at the top';
 
   @override
-  String get stepAdd => 'Add a STEP or SAT file';
+  String get stepAdd => 'Add a STEP, IGES or SAT file';
 
   @override
-  String get stepFileType => 'STEP and SAT files';
+  String get stepFileType => 'STEP, IGES and SAT files';
 
   @override
   String get blockNameTaken => 'There is already a block with that name.';
@@ -2730,7 +2730,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get supportedFormats =>
-      'DWG R13–2018, DXF, DGN V7 and V8, STEP, SAT, PDF';
+      'DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -2852,7 +2852,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   }
 
   @override
-  String get notADrawing => 'Not a DWG, DXF, DGN, STEP, SAT or PDF file';
+  String get notADrawing => 'Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file';
 
   @override
   String couldNotRead(String name, String error) {
@@ -2866,7 +2866,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get dropToOpen =>
-      'Drop a DWG, DXF, DGN, STEP, SAT or PDF file to open it';
+      'Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it';
 
   @override
   String get info => 'Info';
@@ -5257,10 +5257,10 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get solidSquareEnd => 'Square at the top';
 
   @override
-  String get stepAdd => 'Add a STEP or SAT file';
+  String get stepAdd => 'Add a STEP, IGES or SAT file';
 
   @override
-  String get stepFileType => 'STEP and SAT files';
+  String get stepFileType => 'STEP, IGES and SAT files';
 
   @override
   String get blockNameTaken => 'There is already a block with that name.';
@@ -5426,7 +5426,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get supportedFormats =>
-      'DWG R13–2018, DXF, DGN V7 and V8, STEP, SAT, PDF';
+      'DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -5548,7 +5548,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   }
 
   @override
-  String get notADrawing => 'Not a DWG, DXF, DGN, STEP, SAT or PDF file';
+  String get notADrawing => 'Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file';
 
   @override
   String couldNotRead(String name, String error) {
@@ -5562,7 +5562,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get dropToOpen =>
-      'Drop a DWG, DXF, DGN, STEP, SAT or PDF file to open it';
+      'Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it';
 
   @override
   String get info => 'Info';
@@ -7953,10 +7953,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get solidSquareEnd => 'Square at the top';
 
   @override
-  String get stepAdd => 'Add a STEP or SAT file';
+  String get stepAdd => 'Add a STEP, IGES or SAT file';
 
   @override
-  String get stepFileType => 'STEP and SAT files';
+  String get stepFileType => 'STEP, IGES and SAT files';
 
   @override
   String get blockNameTaken => 'There is already a block with that name.';
