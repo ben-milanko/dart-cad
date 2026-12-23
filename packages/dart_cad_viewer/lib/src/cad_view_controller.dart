@@ -1261,7 +1261,7 @@ class CadViewController extends ChangeNotifier {
         final round = lens.circleOf(hit);
         if (round != null && modes.contains(CadOsnapMode.center)) {
           final p = round.center;
-          _roundCenter = (p, contentVersion);
+          _keepCenter(p);
           (snap, mode) = (Offset(p.x, p.y), CadOsnapMode.center);
           mark = lens.project(p);
           if (first) height = p.z;
@@ -1295,14 +1295,17 @@ class CadViewController extends ChangeNotifier {
       height = hit!.point.z;
     }
     // From the edge of a hole into its middle, where nothing is drawn.
-    if (_roundCenter case (final p, final version)
-        when !off &&
-            version == contentVersion &&
-            (only == null
-                ? osnapOn && osnapModes.contains(CadOsnapMode.center)
-                : only == CadOsnapMode.center)) {
-      final at = lens.project(p);
-      if ((at - screen).distance <= reach) {
+    if (!off &&
+        _centersOf == contentVersion &&
+        (only == null
+            ? osnapOn && osnapModes.contains(CadOsnapMode.center)
+            : only == CadOsnapMode.center)) {
+      var near = reach;
+      for (final p in _centers) {
+        final at = lens.project(p);
+        final d = (at - screen).distance;
+        if (d > near) continue;
+        near = d;
         (snap, mode, mark) = (Offset(p.x, p.y), CadOsnapMode.center, at);
         if (first) height = p.z;
       }
@@ -1320,9 +1323,20 @@ class CadViewController extends ChangeNotifier {
     return (world: world, snap: snap, mode: mode, mark: mark, height: height);
   }
 
-  /// The middle of the round edge last pointed at in space, and the
-  /// [contentVersion] it is of.
-  (CadVec3, int)? _roundCenter;
+  /// The middles of the round edges last pointed at in space, and the
+  /// [contentVersion] they are of. More than one, because on the way into a
+  /// hole the pointer also crosses its far edge, or what is behind it.
+  final _centers = <CadVec3>[];
+  int? _centersOf;
+
+  void _keepCenter(CadVec3 p) {
+    if (_centersOf != contentVersion) _centers.clear();
+    _centersOf = contentVersion;
+    _centers
+      ..removeWhere((q) => (q - p).length < 1e-6 * (1 + p.length))
+      ..add(p);
+    if (_centers.length > 4) _centers.removeAt(0);
+  }
 
   /// The direction [angle] of the drawing at [at], on the screen.
   Offset directionOnScreen(Offset at, double angle) {
