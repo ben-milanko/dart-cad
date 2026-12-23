@@ -3574,6 +3574,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can\'t be combined.'**
   String noteNotSolids(int count);
+
+  /// Said when a point is clicked while the drawing is turned in space so far that its plane shows as a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the view a little: the drawing plane is seen from its edge'**
+  String get noteSeenFromEdge;
 }
 
 class _DartCadViewerLocalizationsDelegate

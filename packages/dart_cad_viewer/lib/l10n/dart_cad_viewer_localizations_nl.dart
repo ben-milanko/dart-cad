@@ -2005,4 +2005,8 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
     return 'Overgeslagen: $countString. Plaatwerk, gespiegelde of uitgerekte onderdelen en andere objecten kunnen niet worden gecombineerd.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Draai de weergave iets: het tekenvlak is vanaf de rand te zien';
 }

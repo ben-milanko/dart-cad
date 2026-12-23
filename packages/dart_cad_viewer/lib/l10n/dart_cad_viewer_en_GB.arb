@@ -572,5 +572,6 @@
   "promptSolidsToCutFrom": "Select solids to cut from (Enter when done)",
   "promptSolidsToCutAway": "Select solids to cut away (Enter when done)",
   "noteNeedsSolids": "Not enough solids were selected.",
-  "noteNotSolids": "Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can't be combined."
+  "noteNotSolids": "Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can't be combined.",
+  "noteSeenFromEdge": "Turn the view a little: the drawing plane is seen from its edge"
 }

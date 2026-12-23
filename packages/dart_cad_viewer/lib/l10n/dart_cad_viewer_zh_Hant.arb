@@ -572,5 +572,6 @@
   "promptSolidsToCutFrom": "選取要從中減去的實體（完成後按 Enter）",
   "promptSolidsToCutAway": "選取要減去的實體（完成後按 Enter）",
   "noteNeedsSolids": "選取的實體不足。",
-  "noteNotSolids": "已略過：{count}。鈑金件、鏡射或拉伸變形的零件以及其他物件無法組合。"
+  "noteNotSolids": "已略過：{count}。鈑金件、鏡射或拉伸變形的零件以及其他物件無法組合。",
+  "noteSeenFromEdge": "請稍微旋轉視圖：目前從側邊看繪圖平面"
 }

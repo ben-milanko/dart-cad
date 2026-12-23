@@ -572,5 +572,6 @@
   "promptSolidsToCutFrom": "잘라낼 대상 솔리드 선택 (끝나면 Enter)",
   "promptSolidsToCutAway": "빼낼 솔리드 선택 (끝나면 Enter)",
   "noteNeedsSolids": "선택한 솔리드가 부족합니다.",
-  "noteNotSolids": "제외됨: {count}. 판금 부품, 대칭되거나 늘어난 부품 및 다른 객체는 결합할 수 없습니다."
+  "noteNotSolids": "제외됨: {count}. 판금 부품, 대칭되거나 늘어난 부품 및 다른 객체는 결합할 수 없습니다.",
+  "noteSeenFromEdge": "뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다"
 }

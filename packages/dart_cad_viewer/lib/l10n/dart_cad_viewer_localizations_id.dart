@@ -1992,4 +1992,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
     return 'Dilewati: $countString. Part pelat logam, part yang dicerminkan atau diregangkan, dan objek lain tidak dapat digabungkan.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Putar tampilan sedikit: bidang gambar terlihat dari tepinya';
 }

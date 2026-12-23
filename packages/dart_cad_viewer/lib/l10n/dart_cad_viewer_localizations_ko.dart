@@ -1915,4 +1915,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
     return '제외됨: $countString. 판금 부품, 대칭되거나 늘어난 부품 및 다른 객체는 결합할 수 없습니다.';
   }
+
+  @override
+  String get noteSeenFromEdge => '뷰를 조금 회전하세요. 도면 평면이 옆에서 보입니다';
 }

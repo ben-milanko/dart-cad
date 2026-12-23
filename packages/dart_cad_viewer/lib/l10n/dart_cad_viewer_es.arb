@@ -572,5 +572,6 @@
   "promptSolidsToCutFrom": "Designe los sólidos de los que restar (Intro al terminar)",
   "promptSolidsToCutAway": "Designe los sólidos que se van a restar (Intro al terminar)",
   "noteNeedsSolids": "No se han designado suficientes sólidos.",
-  "noteNotSolids": "Omitidos: {count}. No se pueden combinar piezas de chapa, piezas reflejadas o estiradas ni otros objetos."
+  "noteNotSolids": "Omitidos: {count}. No se pueden combinar piezas de chapa, piezas reflejadas o estiradas ni otros objetos.",
+  "noteSeenFromEdge": "Gire un poco la vista: el plano de dibujo se ve de canto"
 }

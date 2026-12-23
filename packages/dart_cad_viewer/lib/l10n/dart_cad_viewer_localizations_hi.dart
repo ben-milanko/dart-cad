@@ -1983,4 +1983,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
     return 'छोड़े गए: $countString। शीट मेटल, दर्पण किए या खींचे गए पुर्ज़े और अन्य ऑब्जेक्ट जोड़े नहीं जा सकते।';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'दृश्य को थोड़ा घुमाएँ: आरेखण तल किनारे से दिख रहा है';
 }

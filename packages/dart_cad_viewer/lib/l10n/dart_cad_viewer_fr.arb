@@ -572,5 +572,6 @@
   "promptSolidsToCutFrom": "Choisissez les solides à entailler (Entrée pour terminer)",
   "promptSolidsToCutAway": "Choisissez les solides à retirer (Entrée pour terminer)",
   "noteNeedsSolids": "Pas assez de solides sélectionnés.",
-  "noteNotSolids": "Ignorés : {count}. Les pièces de tôlerie, les pièces inversées ou étirées et les autres objets ne peuvent pas être combinés."
+  "noteNotSolids": "Ignorés : {count}. Les pièces de tôlerie, les pièces inversées ou étirées et les autres objets ne peuvent pas être combinés.",
+  "noteSeenFromEdge": "Tournez un peu la vue : le plan de dessin est vu par la tranche"
 }
