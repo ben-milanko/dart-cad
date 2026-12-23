@@ -2581,4 +2581,53 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Los contornos son el lado exterior';
+
+  @override
+  String get linksTitle => 'Referencias externas';
+
+  @override
+  String get linksReload => 'Recargar todo';
+
+  @override
+  String get linkOpen => 'Abrir archivo';
+
+  @override
+  String get linkFind => 'Buscar archivo…';
+
+  @override
+  String get linkBind => 'Incorporar a este dibujo';
+
+  @override
+  String get linkChanged => 'El archivo ha cambiado';
+
+  @override
+  String get linkMissing => 'Archivo no encontrado';
+
+  @override
+  String get linkOutside =>
+      'En una carpeta no abierta antes: use Buscar archivo';
+
+  @override
+  String get linkUnreadable => 'No se puede leer el archivo';
+
+  @override
+  String linksChanged(String names) {
+    return 'Archivos modificados: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Recargado: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Archivos referenciados no cargados: $names';
+  }
+
+  @override
+  String get linksShow => 'Mostrar';
+
+  @override
+  String get linkSelf => 'Un dibujo no puede mostrarse a sí mismo.';
 }

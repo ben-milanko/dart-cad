@@ -2603,4 +2603,53 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Контури — зовнішня сторона';
+
+  @override
+  String get linksTitle => 'Зовнішні посилання';
+
+  @override
+  String get linksReload => 'Оновити всі';
+
+  @override
+  String get linkOpen => 'Відкрити файл';
+
+  @override
+  String get linkFind => 'Знайти файл…';
+
+  @override
+  String get linkBind => 'Впровадити в це креслення';
+
+  @override
+  String get linkChanged => 'Файл змінився';
+
+  @override
+  String get linkMissing => 'Файл не знайдено';
+
+  @override
+  String get linkOutside =>
+      'У папці, яку ще не відкривали: скористайтеся «Знайти файл»';
+
+  @override
+  String get linkUnreadable => 'Файл не читається';
+
+  @override
+  String linksChanged(String names) {
+    return 'Змінилися файли: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Оновлено: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Не завантажено файли посилань: $names';
+  }
+
+  @override
+  String get linksShow => 'Показати';
+
+  @override
+  String get linkSelf => 'Креслення не може посилатися саме на себе.';
 }

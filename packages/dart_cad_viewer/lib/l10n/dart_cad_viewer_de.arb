@@ -824,5 +824,16 @@
   "promptRuledThickness": "Blechdicke angeben <{distance}>",
   "promptRuledRadius": "Innenradius der Biegungen angeben <{distance}>",
   "noteRuledOutline": "Wählen Sie einen Kreis, einen Bogen oder eine Polylinie ohne freie Kurven.",
-  "noteRuledMixed": "Beide Konturen müssen geschlossen oder beide offen sein."
+  "noteRuledMixed": "Beide Konturen müssen geschlossen oder beide offen sein.",
+  "commandXattach": "Zeichnung anhängen",
+  "commandXref": "Externe Referenz",
+  "helpXref": "Externe Referenz neu laden, lösen oder binden",
+  "promptXrefPlace": "Einfügepunkt für {name} angeben",
+  "promptXrefName": "Namen der Referenz eingeben",
+  "promptXrefAction": "Was soll mit {name} geschehen?",
+  "noteNoXrefs": "Diese Zeichnung zeigt keine anderen Dateien.",
+  "noteXrefNotRead": "Die Datei von {name} wurde nicht gelesen.",
+  "keywordReload": "Neu laden",
+  "keywordDetach": "Lösen",
+  "keywordBind": "Binden"
 }

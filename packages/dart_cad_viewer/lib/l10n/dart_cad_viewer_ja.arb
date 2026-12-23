@@ -824,5 +824,16 @@
   "promptRuledThickness": "板厚を指定 <{distance}>",
   "promptRuledRadius": "内側の曲げ半径を指定 <{distance}>",
   "noteRuledOutline": "円、円弧、または自由曲線を含まないポリラインを選んでください。",
-  "noteRuledMixed": "輪郭は両方とも閉じているか、両方とも開いている必要があります。"
+  "noteRuledMixed": "輪郭は両方とも閉じているか、両方とも開いている必要があります。",
+  "commandXattach": "図面をアタッチ",
+  "commandXref": "外部参照",
+  "helpXref": "外部参照を再読み込み、アタッチ解除、またはバインド",
+  "promptXrefPlace": "{name} の配置位置を指定",
+  "promptXrefName": "参照の名前を入力",
+  "promptXrefAction": "{name} をどうしますか?",
+  "noteNoXrefs": "この図面は他のファイルを参照していません。",
+  "noteXrefNotRead": "{name} のファイルは読み込まれていません。",
+  "keywordReload": "再読み込み",
+  "keywordDetach": "アタッチ解除",
+  "keywordBind": "バインド"
 }

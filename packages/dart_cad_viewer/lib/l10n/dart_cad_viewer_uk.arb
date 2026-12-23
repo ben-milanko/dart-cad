@@ -824,5 +824,16 @@
   "promptRuledThickness": "Товщина листа <{distance}>",
   "promptRuledRadius": "Внутрішній радіус згину <{distance}>",
   "noteRuledOutline": "Укажіть коло, дугу або полілінію без вільних кривих.",
-  "noteRuledMixed": "Обидва контури мають бути замкненими або обидва розімкненими."
+  "noteRuledMixed": "Обидва контури мають бути замкненими або обидва розімкненими.",
+  "commandXattach": "Вставити креслення посиланням",
+  "commandXref": "Зовнішнє посилання",
+  "helpXref": "Оновити, видалити або впровадити зовнішнє посилання",
+  "promptXrefPlace": "Укажіть місце для {name}",
+  "promptXrefName": "Введіть назву посилання",
+  "promptXrefAction": "Що зробити з {name}?",
+  "noteNoXrefs": "У цьому кресленні немає посилань на інші файли.",
+  "noteXrefNotRead": "Файл {name} не прочитано.",
+  "keywordReload": "Оновити",
+  "keywordDetach": "Видалити посилання",
+  "keywordBind": "Впровадити"
 }

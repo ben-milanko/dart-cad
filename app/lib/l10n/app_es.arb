@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{No se usa en el dibujo} one{Colocado una vez en el dibujo} other{Colocado {count} veces en el dibujo}}",
   "sheetShellStep": "Giro por pliegue en arcos (°)",
   "sheetShellSeam": "La unión mira a (°)",
-  "sheetShellOutside": "Los contornos son el lado exterior"
+  "sheetShellOutside": "Los contornos son el lado exterior",
+  "linksTitle": "Referencias externas",
+  "linksReload": "Recargar todo",
+  "linkOpen": "Abrir archivo",
+  "linkFind": "Buscar archivo…",
+  "linkBind": "Incorporar a este dibujo",
+  "linkChanged": "El archivo ha cambiado",
+  "linkMissing": "Archivo no encontrado",
+  "linkOutside": "En una carpeta no abierta antes: use Buscar archivo",
+  "linkUnreadable": "No se puede leer el archivo",
+  "linksChanged": "Archivos modificados: {names}",
+  "linksReloaded": "Recargado: {names}",
+  "linksNotFound": "Archivos referenciados no cargados: {names}",
+  "linksShow": "Mostrar",
+  "linkSelf": "Un dibujo no puede mostrarse a sí mismo."
 }

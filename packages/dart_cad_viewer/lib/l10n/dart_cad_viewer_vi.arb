@@ -824,5 +824,16 @@
   "promptRuledThickness": "Chỉ định độ dày tấm <{distance}>",
   "promptRuledRadius": "Chỉ định bán kính uốn trong <{distance}>",
   "noteRuledOutline": "Hãy chọn đường tròn, cung tròn hoặc đa tuyến không có đường cong tự do.",
-  "noteRuledMixed": "Cả hai đường bao phải cùng kín hoặc cùng hở."
+  "noteRuledMixed": "Cả hai đường bao phải cùng kín hoặc cùng hở.",
+  "commandXattach": "Đính kèm bản vẽ",
+  "commandXref": "Tham chiếu ngoài",
+  "helpXref": "Tải lại, tháo hoặc nhập tham chiếu ngoài",
+  "promptXrefPlace": "Chỉ định vị trí của {name}",
+  "promptXrefName": "Nhập tên tham chiếu",
+  "promptXrefAction": "Làm gì với {name}?",
+  "noteNoXrefs": "Bản vẽ này không hiển thị tệp nào khác.",
+  "noteXrefNotRead": "Chưa đọc tệp của {name}.",
+  "keywordReload": "Tải lại",
+  "keywordDetach": "Tháo",
+  "keywordBind": "Nhập"
 }

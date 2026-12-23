@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{غير مستخدمة في الرسم} one{موضوعة مرة واحدة في الرسم} two{موضوعة مرتين في الرسم} few{موضوعة {count} مرات في الرسم} many{موضوعة {count} مرة في الرسم} other{موضوعة {count} مرة في الرسم}}",
   "sheetShellStep": "زاوية كل ثنية في الأقواس (°)",
   "sheetShellSeam": "اتجاه الوصلة (°)",
-  "sheetShellOutside": "المحيطان هما الجانب الخارجي"
+  "sheetShellOutside": "المحيطان هما الجانب الخارجي",
+  "linksTitle": "المراجع الخارجية",
+  "linksReload": "إعادة تحميل الكل",
+  "linkOpen": "فتح الملف",
+  "linkFind": "البحث عن الملف…",
+  "linkBind": "دمج في هذا الرسم",
+  "linkChanged": "تغيّر الملف",
+  "linkMissing": "الملف غير موجود",
+  "linkOutside": "في مجلد لم يُفتح من قبل: استخدم البحث عن الملف",
+  "linkUnreadable": "تتعذر قراءة الملف",
+  "linksChanged": "ملفات تغيّرت: {names}",
+  "linksReloaded": "أُعيد تحميل: {names}",
+  "linksNotFound": "ملفات مراجع لم تُحمّل: {names}",
+  "linksShow": "إظهار",
+  "linkSelf": "لا يمكن للرسم أن يعرض نفسه."
 }
