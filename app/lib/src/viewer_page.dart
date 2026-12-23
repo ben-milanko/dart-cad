@@ -2998,7 +2998,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                   child: ListenableBuilder(
                                                     listenable:
                                                         Listenable.merge([
-                                                          _scene,
+                                                          _scene?.settings,
                                                         ]),
                                                     builder: (context, child) =>
                                                         IgnorePointer(
@@ -3285,7 +3285,11 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
             controller: c,
             actions: () => _ribbonActions(c),
             beforeRun: _focusCanvas,
-            listen: Listenable.merge([_scene, _dock, _shared.clipboard]),
+            listen: Listenable.merge([
+              _scene?.settings,
+              _dock,
+              _shared.clipboard,
+            ]),
           ),
         Expanded(key: const ValueKey('page'), child: body),
       ],
