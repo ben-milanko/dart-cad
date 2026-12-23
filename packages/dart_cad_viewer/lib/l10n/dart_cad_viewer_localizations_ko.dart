@@ -609,6 +609,16 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptTextRotation => '문자의 회전 각도 지정 <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return '문자 스타일 이름 입력 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name(이)라는 문자 스타일이 없습니다';
+  }
+
+  @override
   String get promptEnterText => '문자 입력';
 
   @override
@@ -2794,4 +2804,8 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => '결합';
+
+  @override
+  String get noteSheetJoinAlone =>
+      '솔리드는 한 번에 하나의 판금 부품에만 결합됩니다. 다른 부품은 제외되었습니다.';
 }

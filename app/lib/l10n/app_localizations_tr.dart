@@ -245,7 +245,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveAsDgn => 'DGN olarak kaydet…';
 
   @override
-  String get addShxFonts => 'SHX yazı tipleri ekle…';
+  String get addShxFonts => 'Yazı tipleri ekle…';
 
   @override
   String shxFontsAdded(int count) {
@@ -256,13 +256,13 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX yazı tipi eklendi',
+      other: '$countString yazı tipi eklendi',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Bu dosyaların hiçbiri SHX yazı tipi değil';
+  String get noShxFonts => 'Bu dosyaların hiçbiri yazı tipi değil';
 
   @override
   String get language => 'Dil';
@@ -615,9 +615,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get propPosition => 'Konum';
-
-  @override
-  String get propStyle => 'Stil';
 
   @override
   String get propName => 'Ad';
@@ -1085,6 +1082,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Sayfaya dön';
+
+  @override
+  String get textStyles => 'Yazı stilleri';
+
+  @override
+  String get textStyle => 'Yazı stili';
+
+  @override
+  String get textStyleEdit => 'Yazı stillerini düzenle';
+
+  @override
+  String get propFont => 'Yazı tipi';
+
+  @override
+  String get fontDefault => 'Varsayılan yazı tipi';
+
+  @override
+  String get fontsOfComputer => 'Bu bilgisayarın yazı tiplerini kullan…';
+
+  @override
+  String get fontBold => 'Kalın';
+
+  @override
+  String get fontItalic => 'İtalik';
+
+  @override
+  String get textFixedHeight => 'Sabit yükseklik (0: sor)';
+
+  @override
+  String get textWidthFactor => 'Genişlik çarpanı';
+
+  @override
+  String get textSlant => 'Eğim (°)';
 
   @override
   String get dimStyles => 'Ölçü stilleri';
@@ -2651,4 +2681,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get devTools => 'Geliştirici araçları';
+
+  @override
+  String sheetBody(int number) {
+    return 'Birleştirilmiş katı $number';
+  }
 }

@@ -180,6 +180,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('annotate.text', (l) => l.importPdfText, [
       _large('TEXT'),
       _large('MTEXT'),
+      _large('STYLE'),
       _large('_find'),
     ]),
     RibbonGroup('annotate.dimensions', (l) => l.sketchDimensions, [

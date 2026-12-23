@@ -25,7 +25,11 @@ import 'surface.dart';
 /// made, also when flanges run into each other. Ones that only touch, as in
 /// a closed hem, are fine, and ones that overlap by a sliver, as where two
 /// flared bends meet at a mitre, are joined there.
-Solid solidOfSheetMetal(SheetMetalPart part) {
+Solid solidOfSheetMetal(SheetMetalPart part) =>
+    joinSheetBodies(part, solidOfSheet(part));
+
+/// [solidOfSheetMetal] without the solids joined to it.
+Solid solidOfSheet(SheetMetalPart part) {
   final folded = part.folded();
   // Bends to take what is beyond them off at, by [_SheetBuild.path].
   final cuts = <String>{};

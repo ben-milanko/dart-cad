@@ -220,7 +220,7 @@ void main() {
       expect(cmd.keyword('H'), isFalse);
       expect(cmd.preview(Offset.zero), isEmpty);
       _type(c, ['50,10']);
-      expect(cmd.keywords, ['Height']);
+      expect(cmd.keywords, ['Height', 'Style']);
       expect(cmd.preview(const Offset(10, 30)), hasLength(2));
       _type(c, ['H']);
       expect(cmd.prompt, startsWith('Specify height'));
@@ -251,7 +251,7 @@ void main() {
     test('a typed width, a picked height, and nothing typed', () {
       final c = _ctl();
       _type(c, ['MTEXT', '0,0', 'H', '']);
-      expect(c.command!.keywords, ['Height']);
+      expect(c.command!.keywords, ['Height', 'Style']);
       _type(c, ['H', '0,4']);
       expect(c.textHeight, 4);
       expect(c.command!.value(-1), isFalse);

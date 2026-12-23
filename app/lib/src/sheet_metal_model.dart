@@ -928,9 +928,20 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     }
   }
 
-  /// Changes the solid that the selected cut takes away.
-  void updateCut(SolidFeature solid) =>
-      reshape((_) => CutShape(SheetCut(solid)));
+  /// The solid that a step of the shape [s] cuts out or joins, if any.
+  static SolidFeature? solidOf(SheetShape s) => switch (s) {
+    CutShape(:final cut) => cut.solid,
+    BodyShape(:final body) => body.solid,
+    _ => null,
+  };
+
+  /// Changes the [solidOf] the selected step.
+  void updateSolid(SolidFeature solid) => reshape(
+    (s) => switch (s) {
+      BodyShape(:final body) => BodyShape(body.copyWith(solid: solid)),
+      _ => CutShape(SheetCut(solid)),
+    },
+  );
 
   /// Applies [f] to the selected flange.
   void updateSelected(SheetFlange Function(SheetFlange) f) {

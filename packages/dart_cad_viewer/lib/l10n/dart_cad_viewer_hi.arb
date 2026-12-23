@@ -193,6 +193,8 @@
   "promptTextStart": "टेक्स्ट का प्रारंभ बिंदु निर्दिष्ट करें",
   "promptTextHeight": "ऊँचाई निर्दिष्ट करें <{height}>",
   "promptTextRotation": "टेक्स्ट का घूर्णन कोण निर्दिष्ट करें <0>",
+  "promptTextStyle": "टेक्स्ट शैली का नाम दर्ज करें <{name}>",
+  "noteNoTextStyle": "{name} नाम की कोई टेक्स्ट शैली नहीं है",
   "promptEnterText": "टेक्स्ट दर्ज करें",
   "promptAttributeTag": "एट्रिब्यूट का टैग दर्ज करें (नाम, बिना स्पेस के)",
   "promptAttributeQuestion": "ब्लॉक डालते समय पूछा जाने वाला प्रश्न दर्ज करें, या बिना प्रश्न के लिए Enter दबाएँ",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "{name} की फ़ाइल पढ़ी नहीं गई है।",
   "keywordReload": "फिर से लोड करें",
   "keywordDetach": "अलग करें",
-  "keywordBind": "मिलाएँ"
+  "keywordBind": "मिलाएँ",
+  "noteSheetJoinAlone": "ठोस एक बार में एक ही शीट मेटल पार्ट से जोड़े जाते हैं। बाकी पार्ट छोड़ दिए गए।"
 }

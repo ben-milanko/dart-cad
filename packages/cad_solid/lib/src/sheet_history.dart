@@ -13,6 +13,8 @@ import 'sheet_metal.dart';
 import 'sheet_stiffener.dart';
 import 'sheet_sizes.dart';
 import 'sketch.dart';
+import 'solid.dart';
+import 'solid_mesh.dart';
 
 /// What a step of a [SheetHistory] makes.
 sealed class SheetShape {
@@ -30,6 +32,7 @@ class BaseShape extends SheetShape {
         folds: const [],
         flanges: const [],
         cuts: const [],
+        bodies: const [],
       );
 
   final SheetMetalPart part;
@@ -70,6 +73,15 @@ class CutShape extends SheetShape {
   const CutShape(this.cut);
 
   final SheetCut cut;
+}
+
+/// A solid joined to the piece it is on, after bending.
+class BodyShape extends SheetShape {
+  /// Only the solid and where it touches count: the step says what it is on,
+  /// and the order of the steps which cuts come after it.
+  BodyShape(SheetBody body) : body = body.copyWith(path: const [], after: 0);
+
+  final SheetBody body;
 }
 
 /// A bend across a piece. What is past it stays on the piece.
@@ -233,6 +245,7 @@ class SheetStep {
       },
       FormShape(:final form) => {'type': 'form', 'item': form.toJson()},
       CutShape(:final cut) => {'type': 'cut', 'item': cut.toJson()},
+      BodyShape(:final body) => {'type': 'body', 'item': body.toJson()},
       FoldShape(:final fold) => {'type': 'fold', 'item': fold.toJson()},
       StiffenerShape(:final stiffener) => {
         'type': 'stiffener',
@@ -264,6 +277,7 @@ class SheetStep {
         'hole' => HoleShape(loopFromJson(item)),
         'form' => FormShape(SheetForm.fromJson(item)),
         'cut' => CutShape(SheetCut.fromJson(item)),
+        'body' => BodyShape(SheetBody.fromJson(item)),
         'fold' => FoldShape(SheetFold.fromJson(item)),
         'stiffener' => StiffenerShape(SheetStiffener.fromJson(item)),
         'unfold' => const UnfoldShape(),
@@ -287,7 +301,8 @@ class SheetStep {
 }
 
 /// Where a step is in a built part: the piece it made or is on, and for a
-/// hole, stamp, louvre, bend across it or cut its place in the list of those.
+/// hole, stamp, louvre, bend across it, cut or joined solid its place in the
+/// list of those.
 /// A stiffener has that of its flange or of the piece its bend is across, and
 /// its place among those of the bend.
 typedef SheetPlace = ({List<int> path, int? index});
@@ -346,7 +361,15 @@ class SheetBuild {
   /// up to [reach] from it; the hole when it is in one. Null when nothing is.
   int? stepAt(CadVec3 p, {double reach = 1e-3}) {
     final t = part.thickness;
-    // Holes and forms first: they are in a piece.
+    for (final MapEntry(key: id, value: (path: _, :index)) in places.entries) {
+      if (_kinds[id] != BodyShape) continue;
+      final solid = part.solidOfBody(index!);
+      if (solid.bounds.contains(p, reach) &&
+          solid.locate(p, tolerance: reach) == Containment.boundary) {
+        return id;
+      }
+    }
+    // Then holes and forms: they are in a piece.
     for (final MapEntry(key: id, value: (:path, :index)) in places.entries) {
       if (index == null) continue;
       final items = path.isEmpty
@@ -453,6 +476,15 @@ class SheetBuild {
         tolerance: tolerance,
       );
     }
+    if (step.shape is BodyShape) {
+      final mesh = meshSolid(
+        part.solidOfBody(place.index!, fold: fold),
+        tolerance: tolerance,
+      );
+      return [
+        for (final (a, b) in mesh.creases()) [mesh.points[a], mesh.points[b]],
+      ];
+    }
     if (step.shape is CutShape) {
       return part.cutOutlines(place.index!, fold: fold, tolerance: tolerance);
     }
@@ -518,7 +550,9 @@ class SheetHistory {
   /// A history that makes [part]: every piece, followed by what is on it.
   factory SheetHistory.of(SheetMetalPart part) {
     final steps = <SheetStep>[SheetStep(id: 0, shape: BaseShape(part))];
-    void fill(int on, _Items items) {
+    final pieces = <String, int>{};
+    void fill(int on, _Items items, List<int> path) {
+      pieces[path.join('.')] = on;
       void add(SheetShape shape) =>
           steps.add(SheetStep(id: steps.length, on: on, shape: shape));
       for (final h in items.holes) {
@@ -542,15 +576,34 @@ class SheetHistory {
         add(FoldShape(f));
         ribs(f.stiffeners);
       }
-      for (final f in items.flanges) {
+      for (final (i, f) in items.flanges.indexed) {
         add(FlangeShape(f));
-        fill(ribs(f.stiffeners), _onFlange(f));
+        fill(ribs(f.stiffeners), _onFlange(f), [...path, i]);
       }
     }
 
-    fill(0, _onBase(part));
-    for (final c in part.cuts) {
+    fill(0, _onBase(part), const []);
+    void join(int cuts) {
+      for (final b in part.bodies) {
+        if (b.after.clamp(0, part.cuts.length) != cuts) continue;
+        steps.add(
+          SheetStep(
+            id: steps.length,
+            on:
+                pieces[b.path.join('.')] ??
+                (throw const FormatException(
+                  'A solid is on a flange that isn\'t there',
+                )),
+            shape: BodyShape(b),
+          ),
+        );
+      }
+    }
+
+    join(0);
+    for (final (i, c) in part.cuts.indexed) {
       steps.add(SheetStep(id: steps.length, on: 0, shape: CutShape(c)));
+      join(i + 1);
     }
     return SheetHistory(steps);
   }
@@ -575,6 +628,7 @@ class SheetHistory {
           FormShape(:final form) => FormShape(form.turnedOver),
           FoldShape(:final fold) => FoldShape(fold.turnedOver),
           CutShape(:final cut) => CutShape(cut.mirrored(_base.thickness)),
+          BodyShape(:final body) => BodyShape(body.mirrored(_base.thickness)),
           HoleShape() ||
           StiffenerShape() ||
           UnfoldShape() ||
@@ -692,6 +746,7 @@ class SheetHistory {
             );
           case BaseShape() ||
               CutShape() ||
+              BodyShape() ||
               StiffenerShape() ||
               UnfoldShape() ||
               OtherShape():
@@ -701,11 +756,16 @@ class SheetHistory {
     }
 
     final own = on(steps.first.id, const []);
-    final cuts = <SheetCut>[];
+    final cuts = <SheetCut>[], bodies = <SheetBody>[];
     for (final s in steps) {
       if (s.shape case CutShape(:final cut) when use.contains(s.id)) {
         places[s.id] = (path: const [], index: cuts.length);
         cuts.add(cut);
+      }
+      if (s.shape case BodyShape(:final body) when use.contains(s.id)) {
+        final path = places[s.on]!.path;
+        places[s.id] = (path: path, index: bodies.length);
+        bodies.add(body.copyWith(path: path, after: cuts.length));
       }
     }
     final whole = _base.copyWith(
@@ -714,6 +774,7 @@ class SheetHistory {
       folds: own.folds,
       flanges: own.flanges,
       cuts: cuts,
+      bodies: bodies,
     );
     // A profile only drives the part while all its flanges are there: without
     // some, it would drop their lines.
@@ -750,7 +811,7 @@ class SheetHistory {
   /// The history after [before], which it made, was changed into [after]:
   /// pieces, holes, forms and cuts may have changed in place, been added at the
   /// end of their list or been removed, as the methods of [SheetMetalPart]
-  /// do. What is new becomes steps after the first [count]. Throws a
+  /// do. Joined solids only change as steps. What is new becomes steps after the first [count]. Throws a
   /// [SheetMetalException] for another profile while flanges that come from
   /// it are left out, as it would make them twice.
   SheetHistory edited(SheetBuild before, SheetMetalPart after, {int? count}) {
@@ -768,6 +829,7 @@ class SheetHistory {
         HoleShape() => 'hole ${p.index}',
         FormShape() => 'form ${p.index}',
         CutShape() => 'cut ${p.index}',
+        BodyShape() => 'body ${p.index}',
         FoldShape() => 'fold ${p.index}',
         StiffenerShape() =>
           'rib ${before._across[step(id).on] ?? ''} ${p.index}',

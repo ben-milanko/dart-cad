@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Tentukan sudut rotasi teks <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Masukkan nama gaya teks <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Tidak ada gaya teks bernama $name';
+  }
+
+  @override
   String get promptEnterText => 'Masukkan teks';
 
   @override
@@ -2919,4 +2929,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Satukan';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati.';
 }

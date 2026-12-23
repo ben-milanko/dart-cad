@@ -534,6 +534,23 @@ void main() {
       expect(_entities(_again(d)), isEmpty);
     });
 
+    test('text in a font the file lacks is said to change', () {
+      final d = readDgn(_file(const []));
+      d.textStyles['Mine'] = const CadTextStyle('Mine', font: 'mine.ttf');
+      for (final style in ['Standard', 'Mine']) {
+        _entities(d).add(
+          CadText(
+            _p,
+            text: 'a',
+            position: CadVec3.zero,
+            height: 3,
+            style: style,
+          ),
+        );
+      }
+      expect(encodeDgn(d).simplified, {'STYLE': 1});
+    });
+
     test('several lines of text become a text each', () {
       final d = readDgn(_file(const []));
       _entities(d).add(

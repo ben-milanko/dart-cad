@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -2932,6 +2942,10 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3543,6 +3557,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -5858,6 +5882,10 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6469,6 +6497,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -8784,4 +8822,8 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
 }
