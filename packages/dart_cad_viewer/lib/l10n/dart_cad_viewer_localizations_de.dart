@@ -2719,4 +2719,47 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten.';
+
+  @override
+  String get commandViewportLayers => 'Ansichtsfenster-Layer';
+
+  @override
+  String get helpVplayer =>
+      'Layer nur in einem Ansichtsfenster ausblenden oder umfärben';
+
+  @override
+  String get promptViewportLayers =>
+      'Objekt auf dem Layer anklicken oder Layernamen eingeben';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in diesem Ansichtsfenster';
+  }
+
+  @override
+  String get promptLayerColor => 'Farbnummer (1 bis 255) oder Rot,Grün,Blau';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Kein Layer heißt $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name ist keine Farbe';
+  }
+
+  @override
+  String get keywordReset => 'Zurücksetzen';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Nur in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Farbe in diesem Ansichtsfenster';
+
+  @override
+  String get colorAsLayer => 'Wie der Layer';
 }

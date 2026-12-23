@@ -2689,4 +2689,48 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Te dwa widoki nie mają wspólnego kierunku do wyrównania.';
+
+  @override
+  String get commandViewportLayers => 'Warstwy rzutni';
+
+  @override
+  String get helpVplayer =>
+      'Ukryj warstwy lub zmień ich kolor tylko w jednej rzutni';
+
+  @override
+  String get promptViewportLayers =>
+      'Kliknij obiekt na warstwie lub wpisz nazwy warstw';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers w tej rzutni';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Numer koloru (1 do 255) lub czerwony,zielony,niebieski';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'Żadna warstwa nie nazywa się $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name to nie jest kolor';
+  }
+
+  @override
+  String get keywordReset => 'Resetuj';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Tylko w: $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Kolor w tej rzutni';
+
+  @override
+  String get colorAsLayer => 'Taki jak warstwa';
 }

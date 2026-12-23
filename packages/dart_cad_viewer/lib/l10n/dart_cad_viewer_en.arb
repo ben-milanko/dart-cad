@@ -3513,5 +3513,69 @@
   "noteViewportsNotInLine": "These two views have no direction in common to line up.",
   "@noteViewportsNotInLine": {
     "description": "Command history when VPALIGN is used on viewports such as one from the front and one from a corner."
+  },
+  "commandViewportLayers": "Viewport layers",
+  "@commandViewportLayers": {
+    "description": "Name of the VPLAYER command, which changes layers in one viewport only."
+  },
+  "helpVplayer": "Hide or recolor layers in one viewport only",
+  "@helpVplayer": {
+    "description": "Help text of the VPLAYER command."
+  },
+  "promptViewportLayers": "Click an object on the layer, or type layer names",
+  "@promptViewportLayers": {
+    "description": "Prompt of VPLAYER for the layers to change in the viewport."
+  },
+  "promptViewportLayer": "{layers} in this viewport",
+  "@promptViewportLayer": {
+    "description": "Prompt of VPLAYER for what to do with the layers named, in the viewport chosen.",
+    "placeholders": {
+      "layers": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLayerColor": "Color number (1 to 255) or red,green,blue",
+  "@promptLayerColor": {
+    "description": "Prompt for a color, typed as a number or as three numbers with commas."
+  },
+  "noteNoSuchLayer": "No layer is called {name}",
+  "@noteNoSuchLayer": {
+    "description": "Shown when a layer name that was typed is not in the drawing.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoSuchColor": "{name} is not a color",
+  "@noteNoSuchColor": {
+    "description": "Shown when what was typed for a color can not be read as one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordReset": "Reset",
+  "@keywordReset": {
+    "description": "Option of VPLAYER: show the layer in the viewport as everywhere else."
+  },
+  "onlyInViewport": "Only in {viewport}",
+  "@onlyInViewport": {
+    "description": "Above the buttons of the layer list that change a layer in one viewport only; the name of the viewport.",
+    "placeholders": {
+      "viewport": {
+        "type": "String"
+      }
+    }
+  },
+  "colorInViewport": "Color in this viewport",
+  "@colorInViewport": {
+    "description": "Menu for the color a layer has in one viewport only."
+  },
+  "colorAsLayer": "Same as the layer",
+  "@colorAsLayer": {
+    "description": "Choice of color: the viewport shows the layer in its own color."
   }
 }

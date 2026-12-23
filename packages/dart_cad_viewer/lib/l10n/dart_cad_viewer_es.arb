@@ -770,5 +770,16 @@
   "helpVpalign": "Alinear lo que muestra una ventana gráfica con otra",
   "promptAlignViewportTo": "Ventana gráfica con la que alinear",
   "promptAlignViewport": "Ventana gráfica que se alinea",
-  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas."
+  "noteViewportsNotInLine": "Estas dos vistas no tienen ninguna dirección en común para alinearlas.",
+  "commandViewportLayers": "Capas de la ventana gráfica",
+  "helpVplayer": "Ocultar o cambiar el color de capas solo en una ventana gráfica",
+  "promptViewportLayers": "Haga clic en un objeto de la capa o escriba nombres de capas",
+  "promptViewportLayer": "{layers} en esta ventana gráfica",
+  "promptLayerColor": "Número de color (1 a 255) o rojo,verde,azul",
+  "noteNoSuchLayer": "Ninguna capa se llama {name}",
+  "noteNoSuchColor": "{name} no es un color",
+  "keywordReset": "Restablecer",
+  "onlyInViewport": "Solo en {viewport}",
+  "colorInViewport": "Color en esta ventana gráfica",
+  "colorAsLayer": "Igual que la capa"
 }

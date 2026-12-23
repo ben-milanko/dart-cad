@@ -770,5 +770,16 @@
   "helpVpalign": "محاذاة ما يعرضه إطار عرض مع إطار آخر",
   "promptAlignViewportTo": "إطار العرض المراد المحاذاة معه",
   "promptAlignViewport": "إطار العرض المراد محاذاته",
-  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة."
+  "noteViewportsNotInLine": "لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.",
+  "commandViewportLayers": "طبقات إطار العرض",
+  "helpVplayer": "إخفاء الطبقات أو تغيير ألوانها في إطار عرض واحد فقط",
+  "promptViewportLayers": "انقر على كائن في الطبقة، أو اكتب أسماء الطبقات",
+  "promptViewportLayer": "{layers} في إطار العرض هذا",
+  "promptLayerColor": "رقم اللون (1 إلى 255) أو أحمر,أخضر,أزرق",
+  "noteNoSuchLayer": "لا توجد طبقة باسم {name}",
+  "noteNoSuchColor": "{name} ليس لونًا",
+  "keywordReset": "إعادة تعيين",
+  "onlyInViewport": "فقط في {viewport}",
+  "colorInViewport": "اللون في إطار العرض هذا",
+  "colorAsLayer": "مثل الطبقة"
 }

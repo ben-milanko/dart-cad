@@ -770,5 +770,16 @@
   "helpVpalign": "ビューポートの表示内容を別のビューポートにそろえる",
   "promptAlignViewportTo": "位置合わせの基準にするビューポート",
   "promptAlignViewport": "位置を合わせるビューポート",
-  "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。"
+  "noteViewportsNotInLine": "この 2 つのビューには、そろえられる共通の方向がありません。",
+  "commandViewportLayers": "ビューポートの画層",
+  "helpVplayer": "1 つのビューポートだけで画層を非表示または色変更",
+  "promptViewportLayers": "画層上のオブジェクトをクリックするか、画層名を入力",
+  "promptViewportLayer": "このビューポートの {layers}",
+  "promptLayerColor": "色番号 (1～255) または 赤,緑,青",
+  "noteNoSuchLayer": "{name} という画層はありません",
+  "noteNoSuchColor": "{name} は色ではありません",
+  "keywordReset": "リセット",
+  "onlyInViewport": "{viewport} のみ",
+  "colorInViewport": "このビューポートでの色",
+  "colorAsLayer": "画層と同じ"
 }

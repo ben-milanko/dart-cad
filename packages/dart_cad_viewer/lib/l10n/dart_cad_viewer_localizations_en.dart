@@ -2704,6 +2704,48 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'These two views have no direction in common to line up.';
+
+  @override
+  String get commandViewportLayers => 'Viewport layers';
+
+  @override
+  String get helpVplayer => 'Hide or recolor layers in one viewport only';
+
+  @override
+  String get promptViewportLayers =>
+      'Click an object on the layer, or type layer names';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in this viewport';
+  }
+
+  @override
+  String get promptLayerColor => 'Color number (1 to 255) or red,green,blue';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'No layer is called $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name is not a color';
+  }
+
+  @override
+  String get keywordReset => 'Reset';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Only in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Color in this viewport';
+
+  @override
+  String get colorAsLayer => 'Same as the layer';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5402,6 +5444,48 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewportsNotInLine =>
       'These two views have no direction in common to line up.';
+
+  @override
+  String get commandViewportLayers => 'Viewport layers';
+
+  @override
+  String get helpVplayer => 'Hide or recolour layers in one viewport only';
+
+  @override
+  String get promptViewportLayers =>
+      'Click an object on the layer, or type layer names';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in this viewport';
+  }
+
+  @override
+  String get promptLayerColor => 'Colour number (1 to 255) or red,green,blue';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'No layer is called $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name is not a colour';
+  }
+
+  @override
+  String get keywordReset => 'Reset';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Only in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Colour in this viewport';
+
+  @override
+  String get colorAsLayer => 'Same as the layer';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8100,4 +8184,46 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewportsNotInLine =>
       'These two views have no direction in common to line up.';
+
+  @override
+  String get commandViewportLayers => 'Viewport layers';
+
+  @override
+  String get helpVplayer => 'Hide or recolour layers in one viewport only';
+
+  @override
+  String get promptViewportLayers =>
+      'Click an object on the layer, or type layer names';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers in this viewport';
+  }
+
+  @override
+  String get promptLayerColor => 'Colour number (1 to 255) or red,green,blue';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'No layer is called $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name is not a colour';
+  }
+
+  @override
+  String get keywordReset => 'Reset';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Only in $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Colour in this viewport';
+
+  @override
+  String get colorAsLayer => 'Same as the layer';
 }

@@ -770,5 +770,16 @@
   "helpVpalign": "Den Inhalt eines Ansichtsfensters an einem anderen ausrichten",
   "promptAlignViewportTo": "Ansichtsfenster, an dem ausgerichtet wird",
   "promptAlignViewport": "Ansichtsfenster, das ausgerichtet wird",
-  "noteViewportsNotInLine": "Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten."
+  "noteViewportsNotInLine": "Diese beiden Ansichten haben keine gemeinsame Richtung zum Ausrichten.",
+  "commandViewportLayers": "Ansichtsfenster-Layer",
+  "helpVplayer": "Layer nur in einem Ansichtsfenster ausblenden oder umfärben",
+  "promptViewportLayers": "Objekt auf dem Layer anklicken oder Layernamen eingeben",
+  "promptViewportLayer": "{layers} in diesem Ansichtsfenster",
+  "promptLayerColor": "Farbnummer (1 bis 255) oder Rot,Grün,Blau",
+  "noteNoSuchLayer": "Kein Layer heißt {name}",
+  "noteNoSuchColor": "{name} ist keine Farbe",
+  "keywordReset": "Zurücksetzen",
+  "onlyInViewport": "Nur in {viewport}",
+  "colorInViewport": "Farbe in diesem Ansichtsfenster",
+  "colorAsLayer": "Wie der Layer"
 }

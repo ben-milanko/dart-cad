@@ -2646,4 +2646,47 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'لا يوجد اتجاه مشترك بين هذين المنظرين للمحاذاة.';
+
+  @override
+  String get commandViewportLayers => 'طبقات إطار العرض';
+
+  @override
+  String get helpVplayer =>
+      'إخفاء الطبقات أو تغيير ألوانها في إطار عرض واحد فقط';
+
+  @override
+  String get promptViewportLayers =>
+      'انقر على كائن في الطبقة، أو اكتب أسماء الطبقات';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers في إطار العرض هذا';
+  }
+
+  @override
+  String get promptLayerColor => 'رقم اللون (1 إلى 255) أو أحمر,أخضر,أزرق';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'لا توجد طبقة باسم $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name ليس لونًا';
+  }
+
+  @override
+  String get keywordReset => 'إعادة تعيين';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'فقط في $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'اللون في إطار العرض هذا';
+
+  @override
+  String get colorAsLayer => 'مثل الطبقة';
 }

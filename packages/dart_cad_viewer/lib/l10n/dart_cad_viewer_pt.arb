@@ -770,5 +770,16 @@
   "helpVpalign": "Alinhar o que uma janela de visualização mostra com outra",
   "promptAlignViewportTo": "Janela de visualização de referência",
   "promptAlignViewport": "Janela de visualização a alinhar",
-  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar."
+  "noteViewportsNotInLine": "Estas duas vistas não têm nenhuma direção em comum para alinhar.",
+  "commandViewportLayers": "Camadas da janela de visualização",
+  "helpVplayer": "Ocultar ou mudar a cor de camadas em apenas uma janela",
+  "promptViewportLayers": "Clique em um objeto da camada ou digite nomes de camadas",
+  "promptViewportLayer": "{layers} nesta janela de visualização",
+  "promptLayerColor": "Número da cor (1 a 255) ou vermelho,verde,azul",
+  "noteNoSuchLayer": "Nenhuma camada se chama {name}",
+  "noteNoSuchColor": "{name} não é uma cor",
+  "keywordReset": "Redefinir",
+  "onlyInViewport": "Somente em {viewport}",
+  "colorInViewport": "Cor nesta janela de visualização",
+  "colorAsLayer": "Igual à camada"
 }
