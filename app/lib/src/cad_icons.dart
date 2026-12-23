@@ -218,6 +218,7 @@ enum CadGlyph {
   viewDetail,
   viewBreak,
   viewEdit,
+  viewUpdate,
   flatLines,
   exportStep,
   exportStl,

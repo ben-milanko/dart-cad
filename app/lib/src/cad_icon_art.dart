@@ -1324,6 +1324,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([20, 10, 29, 10, 29, 22, 20, 22])
         ..line([12, 5, 12, 13, 9, 15, 15, 18, 12, 20, 12, 27], _orange)
         ..line([20, 5, 20, 13, 17, 15, 23, 18, 20, 20, 20, 27], _orange);
+    case CadGlyph.viewUpdate:
+      p
+        ..shape([9, 11, 23, 11, 23, 21, 9, 21])
+        ..line([3, 13, 3, 4, 26, 4], _orange)
+        ..arrow(24, 4, 30, 4, _orange)
+        ..line([29, 19, 29, 28, 6, 28], _orange)
+        ..arrow(8, 28, 2, 28, _orange);
     case CadGlyph.viewEdit:
       p
         ..shape([4, 6, 24, 6, 24, 26, 4, 26])
