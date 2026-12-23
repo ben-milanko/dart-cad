@@ -4,6 +4,7 @@
   "appTagline": "DWG, DXF और DGN ड्रॉइंग देखें और संपादित करें",
   "openDrawing": "ड्रॉइंग खोलें",
   "newDrawing": "नई ड्रॉइंग",
+  "sampleModel": "नमूना मॉडल",
   "dropHint": "या फ़ाइल यहाँ छोड़ें · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 और V8, STEP, PDF",
   "recentFiles": "हाल की",

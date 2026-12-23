@@ -4,6 +4,7 @@
   "appTagline": "DWG, DXF, DGN 도면 보기 및 편집",
   "openDrawing": "도면 열기",
   "newDrawing": "새 도면",
+  "sampleModel": "샘플 모델",
   "dropHint": "또는 여기에 파일을 놓기 · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 및 V8, STEP, PDF",
   "recentFiles": "최근 파일",

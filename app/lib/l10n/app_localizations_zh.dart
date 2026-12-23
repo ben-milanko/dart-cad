@@ -25,6 +25,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get newDrawing => '新建图形';
 
   @override
+  String get sampleModel => '示例模型';
+
+  @override
   String dropHint(String shortcut) {
     return '或将文件拖放到此处 · $shortcut';
   }
@@ -2638,6 +2641,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get newDrawing => '新圖面';
+
+  @override
+  String get sampleModel => '範例模型';
 
   @override
   String dropHint(String shortcut) {

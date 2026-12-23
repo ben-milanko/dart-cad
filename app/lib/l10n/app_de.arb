@@ -4,6 +4,7 @@
   "appTagline": "DWG-, DXF- und DGN-Zeichnungen anzeigen und bearbeiten",
   "openDrawing": "Zeichnung öffnen",
   "newDrawing": "Neue Zeichnung",
+  "sampleModel": "Beispielmodell",
   "dropHint": "oder Datei hier ablegen · {shortcut}",
   "supportedFormats": "DWG R13–2018, DXF, DGN V7 und V8, STEP, PDF",
   "recentFiles": "Zuletzt verwendet",

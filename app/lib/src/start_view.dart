@@ -13,6 +13,7 @@ class StartView extends StatelessWidget {
     super.key,
     required this.onOpen,
     this.onNew,
+    this.onSample,
     required this.onOpenRecent,
     required this.recents,
   });
@@ -21,6 +22,9 @@ class StartView extends StatelessWidget {
 
   /// Starts an empty drawing.
   final VoidCallback? onNew;
+
+  /// Opens the model that comes with the app.
+  final VoidCallback? onSample;
   final ValueChanged<String> onOpenRecent;
   final RecentFiles recents;
 
@@ -79,6 +83,13 @@ class StartView extends StatelessWidget {
                       onPressed: onNew,
                       icon: const Icon(Icons.note_add_outlined),
                       label: Text(l.newDrawing),
+                      style: OutlinedButton.styleFrom(padding: roomy),
+                    ),
+                  if (onSample != null)
+                    OutlinedButton.icon(
+                      onPressed: onSample,
+                      icon: const Icon(Icons.view_in_ar),
+                      label: Text(l.sampleModel),
                       style: OutlinedButton.styleFrom(padding: roomy),
                     ),
                 ],
