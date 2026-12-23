@@ -773,6 +773,8 @@ class _OverlayPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
     final pointer = c.pointer.value;
+    // Not over the panels beside it.
+    canvas.clipRect(Offset.zero & size);
 
     if (c.editedBlock case final block?) {
       // Where the block's insertion point is.
