@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'outline.dart';
@@ -163,7 +164,11 @@ Solid extrude(
       final a = loop[i], b = loop[j];
       final SolidEdge under, over;
       final Surface surface;
-      if (a.bulge == 0) {
+      if (a is SplineVertex) {
+        under = outlineEdge(base, 0, a, b, low[i], low[j]);
+        over = outlineEdge(base, h, a, b, high[i], high[j]);
+        surface = ExtrudedSurface(base, a.curve);
+      } else if (a.bulge == 0) {
         under = SolidEdge.line(low[i], low[j]);
         over = SolidEdge.line(high[i], high[j]);
         final d = (low[j].point - low[i].point).normalized();
@@ -232,6 +237,40 @@ Solid extrude(
   ]);
 }
 
+double _extent(Loop loop) {
+  final b = CadBounds();
+  for (final v in flattenLoop(loop, tolerance: double.infinity)) {
+    b.add(v.x, v.y);
+  }
+  return b.width + b.height;
+}
+
+/// [curve], drawn beside the Y axis, in pieces that only reach the axis at one
+/// end each.
+List<SplineVertex> _besideAxis(BSpline curve, double near) {
+  final times = curve.steps(1e-3 * curve.length, math.pi / 18);
+  for (var i = 1; i < times.length; i++) {
+    // Where it is nearest between these two, if that isn't at either end.
+    var a = times[i - 1], b = times[i];
+    final dips = curve.at(a).$2.x < 0 && curve.at(b).$2.x > 0;
+    for (var k = 0; dips && k < 50; k++) {
+      final m = (a + b) / 2;
+      curve.at(m).$2.x < 0 ? a = m : b = m;
+    }
+    if ((dips || i + 1 < times.length) && curve.at(b).$1.x <= near) {
+      throw const SolidException(
+        'A curve in the outline touches the axis between its ends.',
+      );
+    }
+  }
+  if (curve.start.x > 0 || curve.end.x > 0) return [SplineVertex(curve)];
+  final middle = times[times.length ~/ 2];
+  return [
+    SplineVertex(curve.part(curve.from, middle)),
+    SplineVertex(curve.part(middle, curve.to)),
+  ];
+}
+
 /// The solid swept by turning [outer], less its [holes], about the line from
 /// [axisFrom] to [axisTo] by [angle] radians (a full turn unless given),
 /// right-handed about that direction.
@@ -261,8 +300,11 @@ Solid revolve(
 
   final flat = checkedOutlines(outer, holes);
   var reach = 0.0, low = 0.0, high = 0.0;
-  // Arcs can reach across the axis between corners that don't.
-  for (final v in flattenLoop(flat.first, tolerance: double.infinity)) {
+  // Arcs and curves can reach across the axis between corners that don't.
+  for (final v in flattenLoop(
+    flat.first,
+    tolerance: hasSplines(flat.first) ? 1e-6 * _extent(flat.first) : 1e300,
+  )) {
     final d = CadVec3(v.x - axisFrom.x, v.y - axisFrom.y);
     final side = k.y * d.x - k.x * d.y;
     low = math.min(low, side);
@@ -276,17 +318,24 @@ Solid revolve(
   // The outline as distance from the axis (x) and height along it (y).
   final side = high > near ? 1.0 : -1.0;
   final out = CadVec3(k.y, -k.x) * side;
+  CadVec3 aside(CadVec3 p) {
+    final d = CadVec3(p.x - axisFrom.x, p.y - axisFrom.y);
+    return CadVec3(d.dot(out), d.dot(k));
+  }
+
+  // Ends within reach of the axis are on it. The points that shape a curve
+  // stay where they are: they may be across the axis when the curve isn't.
+  CadVec3 snapped(CadVec3 p) => p.x < near ? CadVec3(0, p.y) : p;
+
   Loop turned(Loop loop) => [
-    for (final v in loop)
-      () {
-        final d = CadVec3(v.x - axisFrom.x, v.y - axisFrom.y);
-        final r = d.dot(out);
-        return CadPolylineVertex(
-          r < near ? 0 : r,
-          d.dot(k),
-          bulge: v.bulge * side,
-        );
-      }(),
+    for (final v in mapLoop(loop, aside, flip: side < 0))
+      if (v is SplineVertex)
+        ..._besideAxis(
+          v.curve.between(snapped(v.curve.start), snapped(v.curve.end)),
+          near,
+        )
+      else
+        CadPolylineVertex(v.x < near ? 0 : v.x, v.y, bulge: v.bulge),
   ];
   final loops = [
     for (final (i, l) in flat.indexed)
@@ -333,6 +382,9 @@ Solid revolve(
           () {
             final j = (i + 1) % n;
             final a = corners.last[i], b = corners.last[j];
+            if (loop[i] case SplineVertex(:final curve)) {
+              return splineEdge(curve, (p) => place(t, p.x, p.y), a, b);
+            }
             if (loop[i].bulge == 0) {
               return onAxis[i] && onAxis[j] && s > 0
                   ? outlines.first[i]
