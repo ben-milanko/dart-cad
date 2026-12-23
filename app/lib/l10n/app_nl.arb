@@ -610,5 +610,6 @@
   "ribbonReset": "Standaard herstellen",
   "theme": "Thema",
   "themeLight": "Licht",
-  "themeDark": "Donker"
+  "themeDark": "Donker",
+  "partEditing": "{name} bewerken"
 }

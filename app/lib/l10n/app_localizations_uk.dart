@@ -2237,4 +2237,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get themeDark => 'Темна';
+
+  @override
+  String partEditing(String name) {
+    return 'Редагування: $name';
+  }
 }

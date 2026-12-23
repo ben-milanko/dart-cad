@@ -610,5 +610,6 @@
   "ribbonReset": "恢复标准设置",
   "theme": "主题",
   "themeLight": "浅色",
-  "themeDark": "深色"
+  "themeDark": "深色",
+  "partEditing": "正在编辑 {name}"
 }

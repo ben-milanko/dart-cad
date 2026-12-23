@@ -610,5 +610,6 @@
   "ribbonReset": "Rétablir le ruban standard",
   "theme": "Thème",
   "themeLight": "Clair",
-  "themeDark": "Sombre"
+  "themeDark": "Sombre",
+  "partEditing": "Modification de {name}"
 }

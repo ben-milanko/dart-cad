@@ -2203,4 +2203,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeDark => 'गहरी';
+
+  @override
+  String partEditing(String name) {
+    return '$name का संपादन';
+  }
 }

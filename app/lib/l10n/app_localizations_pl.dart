@@ -2233,4 +2233,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get themeDark => 'Ciemny';
+
+  @override
+  String partEditing(String name) {
+    return 'Edycja: $name';
+  }
 }

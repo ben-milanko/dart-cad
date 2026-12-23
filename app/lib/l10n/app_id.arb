@@ -610,5 +610,6 @@
   "ribbonReset": "Kembalikan ke standar",
   "theme": "Tema",
   "themeLight": "Terang",
-  "themeDark": "Gelap"
+  "themeDark": "Gelap",
+  "partEditing": "Mengedit {name}"
 }

@@ -610,5 +610,6 @@
   "ribbonReset": "إعادة إلى الوضع القياسي",
   "theme": "المظهر",
   "themeLight": "فاتح",
-  "themeDark": "داكن"
+  "themeDark": "داكن",
+  "partEditing": "تحرير {name}"
 }

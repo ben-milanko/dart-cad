@@ -610,5 +610,6 @@
   "ribbonReset": "기본값으로 되돌리기",
   "theme": "테마",
   "themeLight": "밝게",
-  "themeDark": "어둡게"
+  "themeDark": "어둡게",
+  "partEditing": "{name} 편집 중"
 }

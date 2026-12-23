@@ -610,5 +610,6 @@
   "ribbonReset": "Przywróć standardową",
   "theme": "Motyw",
   "themeLight": "Jasny",
-  "themeDark": "Ciemny"
+  "themeDark": "Ciemny",
+  "partEditing": "Edycja: {name}"
 }

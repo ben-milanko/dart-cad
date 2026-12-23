@@ -2145,6 +2145,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeDark => '深色';
+
+  @override
+  String partEditing(String name) {
+    return '正在编辑 $name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4284,4 +4289,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get themeDark => '深色';
+
+  @override
+  String partEditing(String name) {
+    return '正在編輯 $name';
+  }
 }

@@ -2154,4 +2154,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get themeDark => '어둡게';
+
+  @override
+  String partEditing(String name) {
+    return '$name 편집 중';
+  }
 }

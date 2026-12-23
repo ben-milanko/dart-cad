@@ -2206,4 +2206,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get themeDark => 'Donker';
+
+  @override
+  String partEditing(String name) {
+    return '$name bewerken';
+  }
 }

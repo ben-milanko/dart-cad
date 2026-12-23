@@ -2183,4 +2183,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get themeDark => 'Tối';
+
+  @override
+  String partEditing(String name) {
+    return 'Đang chỉnh sửa $name';
+  }
 }

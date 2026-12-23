@@ -610,5 +610,6 @@
   "ribbonReset": "คืนค่ามาตรฐาน",
   "theme": "ธีม",
   "themeLight": "สว่าง",
-  "themeDark": "มืด"
+  "themeDark": "มืด",
+  "partEditing": "กำลังแก้ไข {name}"
 }

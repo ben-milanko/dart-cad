@@ -610,5 +610,6 @@
   "ribbonReset": "還原為標準",
   "theme": "主題",
   "themeLight": "淺色",
-  "themeDark": "深色"
+  "themeDark": "深色",
+  "partEditing": "正在編輯 {name}"
 }

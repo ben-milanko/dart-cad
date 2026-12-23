@@ -2215,4 +2215,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get themeDark => 'Escuro';
+
+  @override
+  String partEditing(String name) {
+    return 'Editando $name';
+  }
 }

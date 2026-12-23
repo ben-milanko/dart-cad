@@ -610,5 +610,6 @@
   "ribbonReset": "मानक पर रीसेट करें",
   "theme": "थीम",
   "themeLight": "हल्की",
-  "themeDark": "गहरी"
+  "themeDark": "गहरी",
+  "partEditing": "{name} का संपादन"
 }

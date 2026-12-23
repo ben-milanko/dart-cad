@@ -610,5 +610,6 @@
   "ribbonReset": "Standarda sıfırla",
   "theme": "Tema",
   "themeLight": "Açık",
-  "themeDark": "Koyu"
+  "themeDark": "Koyu",
+  "partEditing": "{name} düzenleniyor"
 }

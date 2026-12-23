@@ -2169,4 +2169,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get themeDark => 'มืด';
+
+  @override
+  String partEditing(String name) {
+    return 'กำลังแก้ไข $name';
+  }
 }
