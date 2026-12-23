@@ -129,26 +129,35 @@ class TriMesh {
 
   /// Every edge, as a pair of [points] indexes with the lower first, with
   /// the triangles on it.
-  Map<(int, int), List<int>> edgeTriangles() {
-    final edges = <(int, int), List<int>>{};
+  late final Map<(int, int), List<int>> edgeTriangles = () {
+    // Numbers are much quicker to look up than pairs.
+    final edges = <int, List<int>>{};
+    final n = points.length;
     for (var i = 0; i < triangles.length; i++) {
       final a = triangles[i], b = triangles[i - i % 3 + (i + 1) % 3];
-      (edges[a < b ? (a, b) : (b, a)] ??= []).add(i ~/ 3);
+      (edges[a < b ? a * n + b : b * n + a] ??= []).add(i ~/ 3);
     }
-    return edges;
-  }
+    return {
+      for (final MapEntry(:key, :value) in edges.entries)
+        (key ~/ n, key % n): value,
+    };
+  }();
+
+  /// What [creases] finds.
+  late final Set<(int, int)> sharpEdges = creases().toSet();
 
   /// True when the surface has no holes: along every edge as many triangles
   /// run one way as the other. A slicer needs this.
-  bool get isClosed {
-    final balance = <(int, int), int>{};
+  late final bool isClosed = () {
+    final balance = <int, int>{};
+    final n = points.length;
     for (var i = 0; i < triangles.length; i++) {
       final a = triangles[i], b = triangles[i - i % 3 + (i + 1) % 3];
-      final key = a < b ? (a, b) : (b, a);
+      final key = a < b ? a * n + b : b * n + a;
       balance[key] = (balance[key] ?? 0) + (a < b ? 1 : -1);
     }
     return triangles.isNotEmpty && balance.values.every((n) => n == 0);
-  }
+  }();
 
   /// Edges worth drawing, as pairs of [points] indexes: open ones, and
   /// those where the surface turns by more than [angle] radians.
@@ -158,7 +167,7 @@ class TriMesh {
         !(smoothFaces && faces[a] == faces[b]) &&
         normals[a].dot(normals[b]) < limit;
     return [
-      for (final MapEntry(:key, :value) in edgeTriangles().entries)
+      for (final MapEntry(:key, :value) in edgeTriangles.entries)
         if (!seams.contains(key) &&
             (value.length != 2 || sharp(value[0], value[1])))
           key,
