@@ -109,9 +109,9 @@ void main() {
     final across = math.min(x.x.abs(), x.y.abs());
     expect(across, lessThan(3));
 
-    await click(const CadVec3(3000, 1000, 180));
+    await click(const CadVec3(3700, 1700, 180));
     expect(c.command, isNull);
-    final zero = _now(c, const CadVec3(3000, 1000, 180));
+    final zero = _now(c, const CadVec3(3700, 1700, 180));
     expect(zero.z, closeTo(180, 2));
     expect(Offset(zero.x, zero.y).distance, lessThan(80));
 
@@ -185,7 +185,11 @@ void main() {
     final part = PartSource.solids([
       const SolidFeature(
         kind: SolidKind.box,
-        sizes: {SolidSize.length: 80, SolidSize.width: 50, SolidSize.height: 30},
+        sizes: {
+          SolidSize.length: 80,
+          SolidSize.width: 50,
+          SolidSize.height: 30,
+        },
       ),
     ], units: CadUnits.millimeters);
     final d = CadDrawing(
