@@ -634,5 +634,9 @@
   "paperDiameter": "เส้นผ่านศูนย์กลาง",
   "paperRadius": "รัศมี",
   "paperSizeHelp": "คลิกเส้นหนึ่งแล้วป้อนความยาวจริงเพื่อกำหนดมาตราส่วน",
-  "paperNoLines": "ไม่พบเส้น ลองปรับความเข้มของขอบ"
+  "paperNoLines": "ไม่พบเส้น ลองปรับความเข้มของขอบ",
+  "sheetAddStiffener": "ครีบเสริมแรง",
+  "sheetStiffener": "ครีบเสริมแรง {number}",
+  "sheetAlongBend": "ระยะตามแนวพับ",
+  "sheetStiffenerLength": "ความยาวแต่ละด้าน"
 }

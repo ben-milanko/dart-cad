@@ -634,5 +634,9 @@
   "paperDiameter": "Durchmesser",
   "paperRadius": "Radius",
   "paperSizeHelp": "Klicken Sie auf eine Linie und geben Sie ihre wahre Länge ein, um den Maßstab festzulegen.",
-  "paperNoLines": "Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit."
+  "paperNoLines": "Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit.",
+  "sheetAddStiffener": "Versteifungsrippe",
+  "sheetStiffener": "Versteifungsrippe {number}",
+  "sheetAlongBend": "Abstand entlang der Biegung",
+  "sheetStiffenerLength": "Schenkellänge"
 }

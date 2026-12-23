@@ -634,5 +634,9 @@
   "paperDiameter": "व्यास",
   "paperRadius": "त्रिज्या",
   "paperSizeHelp": "पैमाना तय करने के लिए किसी रेखा पर क्लिक करें और उसकी असली लंबाई भरें।",
-  "paperNoLines": "कोई रेखा नहीं मिली। किनारे का गहरापन बदलकर देखें।"
+  "paperNoLines": "कोई रेखा नहीं मिली। किनारे का गहरापन बदलकर देखें।",
+  "sheetAddStiffener": "स्टिफ़नर",
+  "sheetStiffener": "स्टिफ़नर {number}",
+  "sheetAlongBend": "मोड़ के साथ दूरी",
+  "sheetStiffenerLength": "हर तरफ़ की लंबाई"
 }

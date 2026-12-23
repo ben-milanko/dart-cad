@@ -634,5 +634,9 @@
   "paperDiameter": "Диаметр",
   "paperRadius": "Радиус",
   "paperSizeHelp": "Щёлкните линию и введите её истинную длину, чтобы задать масштаб.",
-  "paperNoLines": "Линии не найдены. Измените темноту края."
+  "paperNoLines": "Линии не найдены. Измените темноту края.",
+  "sheetAddStiffener": "Ребро жёсткости",
+  "sheetStiffener": "Ребро жёсткости {number}",
+  "sheetAlongBend": "Расстояние вдоль сгиба",
+  "sheetStiffenerLength": "Длина каждой стороны"
 }

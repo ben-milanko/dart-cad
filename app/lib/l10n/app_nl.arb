@@ -634,5 +634,9 @@
   "paperDiameter": "Diameter",
   "paperRadius": "Straal",
   "paperSizeHelp": "Klik op een lijn en vul de ware lengte in om de schaal te bepalen.",
-  "paperNoLines": "Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan."
+  "paperNoLines": "Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan.",
+  "sheetAddStiffener": "Verstijving",
+  "sheetStiffener": "Verstijving {number}",
+  "sheetAlongBend": "Afstand langs de zetting",
+  "sheetStiffenerLength": "Lengte van elke zijde"
 }

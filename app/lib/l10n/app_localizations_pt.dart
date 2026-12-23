@@ -2296,4 +2296,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get paperNoLines =>
       'Nenhuma linha foi encontrada. Tente mudar a escuridão da borda.';
+
+  @override
+  String get sheetAddStiffener => 'Reforço';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Reforço $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distância ao longo da dobra';
+
+  @override
+  String get sheetStiffenerLength => 'Comprimento de cada lado';
 }

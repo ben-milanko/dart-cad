@@ -2281,6 +2281,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paperNoLines => 'No lines were found. Try the edge darkness.';
+
+  @override
+  String get sheetAddStiffener => 'Stiffener';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Stiffener $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance along bend';
+
+  @override
+  String get sheetStiffenerLength => 'Length of each side';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4556,6 +4570,20 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get paperNoLines => 'No lines were found. Try the edge darkness.';
+
+  @override
+  String get sheetAddStiffener => 'Stiffener';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Stiffener $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance along bend';
+
+  @override
+  String get sheetStiffenerLength => 'Length of each side';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6831,4 +6859,18 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get paperNoLines => 'No lines were found. Try the edge darkness.';
+
+  @override
+  String get sheetAddStiffener => 'Stiffener';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Stiffener $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance along bend';
+
+  @override
+  String get sheetStiffenerLength => 'Length of each side';
 }

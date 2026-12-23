@@ -634,5 +634,9 @@
   "paperDiameter": "القطر",
   "paperRadius": "نصف القطر",
   "paperSizeHelp": "انقر على خط وأدخل طوله الحقيقي لتحديد المقياس.",
-  "paperNoLines": "لم يُعثر على خطوط. جرّب تغيير قتامة الحافة."
+  "paperNoLines": "لم يُعثر على خطوط. جرّب تغيير قتامة الحافة.",
+  "sheetAddStiffener": "ضلع تقوية",
+  "sheetStiffener": "ضلع تقوية {number}",
+  "sheetAlongBend": "المسافة على طول الثنية",
+  "sheetStiffenerLength": "طول كل جانب"
 }

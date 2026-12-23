@@ -2276,4 +2276,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get paperNoLines =>
       'Tidak ada garis yang ditemukan. Coba ubah kegelapan tepi.';
+
+  @override
+  String get sheetAddStiffener => 'Penguat';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Penguat $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Jarak sepanjang tekukan';
+
+  @override
+  String get sheetStiffenerLength => 'Panjang tiap sisi';
 }

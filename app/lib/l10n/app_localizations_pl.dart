@@ -2313,4 +2313,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get paperNoLines => 'Nie znaleziono linii. Zmień ciemność krawędzi.';
+
+  @override
+  String get sheetAddStiffener => 'Usztywnienie';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Usztywnienie $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Odległość wzdłuż gięcia';
+
+  @override
+  String get sheetStiffenerLength => 'Długość każdego boku';
 }

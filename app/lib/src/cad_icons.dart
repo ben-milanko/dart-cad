@@ -186,6 +186,7 @@ enum CadGlyph {
   stampRectangular,
   louvre,
   bead,
+  stiffener,
   unbend,
   bendTable,
   history,
