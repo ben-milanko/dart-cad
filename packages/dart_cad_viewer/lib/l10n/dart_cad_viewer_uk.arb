@@ -567,7 +567,6 @@
   "promptAxisObject": "Виберіть відрізок як вісь",
   "promptRevolveAngle": "Кут обертання <{angle}>",
   "promptSweepPath": "Виберіть траєкторію зсуву",
-  "notePathUnsupported": "Траєкторією може бути відрізок, дуга, коло або 2D-полілінія.",
   "promptLoftSection": "Виберіть замкнені контури знизу вгору (Enter для завершення)",
   "promptLoftTip": "Точка, у якій закінчується тіло",
   "promptLoftHeight": "Висота контуру {number} над попереднім <{distance}>",
@@ -639,5 +638,18 @@
   "keywordThickness": "Товщина",
   "noteScanNothingCut": "Ліній там не знайдено. Спробуйте іншу висоту чи місце.",
   "noteScanCut": "Контурів на шарі Scan slice: {count}",
-  "noteSheetMetalSize": "Деталі з листового металу не масштабуються: змініть їхні розміри"
+  "noteSheetMetalSize": "Деталі з листового металу не масштабуються: змініть їхні розміри",
+  "commandHelix": "Спіраль",
+  "helpHelix": "Накреслити гвинтову лінію, щоб зсунути вздовж неї пружину або різьбу",
+  "promptHelixTopRadius": "Вкажіть верхній радіус <{radius}>",
+  "promptHelixTopDiameter": "Вкажіть верхній діаметр <{diameter}>",
+  "promptHelixHeight": "Вкажіть висоту спіралі <{height}>",
+  "promptHelixTurns": "Вкажіть кількість витків <{turns}>",
+  "promptHelixPitch": "Вкажіть висоту кожного витка <{pitch}>",
+  "noteHelixTurns": "Спіраль може мати до 500 витків.",
+  "keywordTurns": "Витки",
+  "keywordPitch": "Крок",
+  "keywordLeftHand": "Ліва",
+  "keywordRightHand": "Права",
+  "notePathUnsupported": "Траєкторією може бути відрізок, крива, спіраль або 2D-полілінія. 3D-полілінії та похилі відрізки поки не підтримуються."
 }

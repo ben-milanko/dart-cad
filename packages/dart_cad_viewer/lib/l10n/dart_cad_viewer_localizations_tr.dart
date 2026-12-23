@@ -1944,10 +1944,6 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Süpürme yolunu seçin';
 
   @override
-  String get notePathUnsupported =>
-      'Yol bir çizgi, yay, daire veya 2B çoklu çizgi olabilir.';
-
-  @override
   String get promptLoftSection =>
       'Kapalı konturları aşağıdan yukarıya seçin (bitince Enter)';
 
@@ -2197,4 +2193,54 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
+
+  @override
+  String get commandHelix => 'Helis';
+
+  @override
+  String get helpHelix => 'Boyunca yay veya diş süpürmek için bir helis çiz';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Üst yarıçapı belirtin <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Üst çapı belirtin <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Helisin yüksekliğini belirtin <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Tur sayısını belirtin <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Her turun yüksekliğini belirtin <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Bir helisin en fazla 500 turu olabilir.';
+
+  @override
+  String get keywordTurns => 'Tur sayısı';
+
+  @override
+  String get keywordPitch => 'Hatve';
+
+  @override
+  String get keywordLeftHand => 'Sol';
+
+  @override
+  String get keywordRightHand => 'Sağ';
+
+  @override
+  String get notePathUnsupported =>
+      'Yol bir çizgi, eğri, helis veya 2B çoklu çizgi olabilir. 3B çoklu çizgiler ve eğimli çizgiler henüz çalışmıyor.';
 }

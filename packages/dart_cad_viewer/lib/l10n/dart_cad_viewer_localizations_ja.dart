@@ -1889,9 +1889,6 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptSweepPath => 'スイープのパスを選択';
 
   @override
-  String get notePathUnsupported => 'パスには線分、円弧、円、2D ポリラインを使用できます。';
-
-  @override
   String get promptLoftSection => '閉じた輪郭を下から順に選択（終わったら Enter）';
 
   @override
@@ -2121,4 +2118,54 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteSheetMetalSize => '板金部品は尺度変更されません: 代わりに寸法を変更してください';
+
+  @override
+  String get commandHelix => 'らせん';
+
+  @override
+  String get helpHelix => 'ばねやねじ山をスイープするためのらせんを作図します';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '上端の半径を指定 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '上端の直径を指定 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'らせんの高さを指定 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '巻き数を指定 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '1 巻きの高さを指定 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'らせんは 500 巻きまでです。';
+
+  @override
+  String get keywordTurns => '巻き数';
+
+  @override
+  String get keywordPitch => 'ピッチ';
+
+  @override
+  String get keywordLeftHand => '左巻き';
+
+  @override
+  String get keywordRightHand => '右巻き';
+
+  @override
+  String get notePathUnsupported =>
+      'パスには線分、曲線、らせん、2D ポリラインを使用できます。3D ポリラインと傾いた線分はまだ使用できません。';
 }

@@ -1982,10 +1982,6 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Selecione o caminho da varredura';
 
   @override
-  String get notePathUnsupported =>
-      'Um caminho pode ser uma linha, um arco, um círculo ou uma polilinha 2D.';
-
-  @override
   String get promptLoftSection =>
       'Selecione contornos fechados de baixo para cima (Enter ao terminar)';
 
@@ -2250,4 +2246,55 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Peças de chapa não são dimensionadas: altere as medidas delas';
+
+  @override
+  String get commandHelix => 'Hélice';
+
+  @override
+  String get helpHelix =>
+      'Desenhar uma hélice para varrer uma mola ou uma rosca ao longo dela';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Especifique o raio superior <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Especifique o diâmetro superior <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Especifique a altura da hélice <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Especifique o número de voltas <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Especifique a altura de cada volta <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Uma hélice pode ter até 500 voltas.';
+
+  @override
+  String get keywordTurns => 'Voltas';
+
+  @override
+  String get keywordPitch => 'Passo';
+
+  @override
+  String get keywordLeftHand => 'À esquerda';
+
+  @override
+  String get keywordRightHand => 'À direita';
+
+  @override
+  String get notePathUnsupported =>
+      'Um caminho pode ser uma linha, uma curva, uma hélice ou uma polilinha 2D. Polilinhas 3D e linhas inclinadas ainda não funcionam.';
 }

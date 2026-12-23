@@ -567,7 +567,6 @@
   "promptAxisObject": "Pilih garis sebagai sumbu",
   "promptRevolveAngle": "Tentukan sudut putaran <{angle}>",
   "promptSweepPath": "Pilih jalur sapuan",
-  "notePathUnsupported": "Jalur dapat berupa garis, busur, lingkaran, atau polilini 2D.",
   "promptLoftSection": "Pilih garis tepi tertutup dari bawah ke atas (Enter jika selesai)",
   "promptLoftTip": "Tentukan titik tempat solid berakhir",
   "promptLoftHeight": "Tentukan tinggi garis tepi {number} di atas yang sebelumnya <{distance}>",
@@ -639,5 +638,18 @@
   "keywordThickness": "Tebal",
   "noteScanNothingCut": "Tidak ada garis di sana. Coba ketinggian atau tempat lain.",
   "noteScanCut": "{count} garis tepi digambar di layer Scan slice",
-  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja"
+  "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja",
+  "commandHelix": "Heliks",
+  "helpHelix": "Gambar heliks, untuk menyapu pegas atau ulir di sepanjangnya",
+  "promptHelixTopRadius": "Tentukan radius atas <{radius}>",
+  "promptHelixTopDiameter": "Tentukan diameter atas <{diameter}>",
+  "promptHelixHeight": "Tentukan tinggi heliks <{height}>",
+  "promptHelixTurns": "Tentukan jumlah lilitan <{turns}>",
+  "promptHelixPitch": "Tentukan tinggi tiap lilitan <{pitch}>",
+  "noteHelixTurns": "Heliks dapat memiliki hingga 500 lilitan.",
+  "keywordTurns": "Lilitan",
+  "keywordPitch": "Jarak ulir",
+  "keywordLeftHand": "Kiri",
+  "keywordRightHand": "Kanan",
+  "notePathUnsupported": "Jalur dapat berupa garis, kurva, heliks, atau polilini 2D. Polilini 3D dan garis miring belum bisa."
 }

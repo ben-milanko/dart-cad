@@ -567,7 +567,6 @@
   "promptAxisObject": "Выберите отрезок как ось",
   "promptRevolveAngle": "Угол вращения <{angle}>",
   "promptSweepPath": "Выберите траекторию сдвига",
-  "notePathUnsupported": "Траекторией может быть отрезок, дуга, круг или 2D-полилиния.",
   "promptLoftSection": "Выберите замкнутые контуры снизу вверх (Enter для завершения)",
   "promptLoftTip": "Точка, в которой заканчивается тело",
   "promptLoftHeight": "Высота контура {number} над предыдущим <{distance}>",
@@ -639,5 +638,18 @@
   "keywordThickness": "Толщина",
   "noteScanNothingCut": "Линии там не найдены. Попробуйте другую высоту или место.",
   "noteScanCut": "Контуров на слое Scan slice: {count}",
-  "noteSheetMetalSize": "Детали из листового металла не масштабируются: измените их размеры"
+  "noteSheetMetalSize": "Детали из листового металла не масштабируются: измените их размеры",
+  "commandHelix": "Спираль",
+  "helpHelix": "Начертить винтовую линию, чтобы сдвинуть вдоль неё пружину или резьбу",
+  "promptHelixTopRadius": "Укажите верхний радиус <{radius}>",
+  "promptHelixTopDiameter": "Укажите верхний диаметр <{diameter}>",
+  "promptHelixHeight": "Укажите высоту спирали <{height}>",
+  "promptHelixTurns": "Укажите число витков <{turns}>",
+  "promptHelixPitch": "Укажите высоту каждого витка <{pitch}>",
+  "noteHelixTurns": "У спирали может быть до 500 витков.",
+  "keywordTurns": "Витки",
+  "keywordPitch": "Шаг",
+  "keywordLeftHand": "Левая",
+  "keywordRightHand": "Правая",
+  "notePathUnsupported": "Траекторией может быть отрезок, кривая, спираль или 2D-полилиния. 3D-полилинии и наклонные отрезки пока не поддерживаются."
 }

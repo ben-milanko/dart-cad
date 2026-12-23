@@ -1923,10 +1923,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get promptSweepPath => 'حدد مسار السحب';
 
   @override
-  String get notePathUnsupported =>
-      'يمكن أن يكون المسار خطًا أو قوسًا أو دائرة أو خطًا متعددًا ثنائي الأبعاد.';
-
-  @override
   String get promptLoftSection =>
       'حدد محيطات مغلقة من الأسفل إلى الأعلى (Enter عند الانتهاء)';
 
@@ -2171,4 +2167,54 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'لا يتم تغيير مقياس قطع الصفائح المعدنية: غيّر أبعادها بدلاً من ذلك';
+
+  @override
+  String get commandHelix => 'لولب';
+
+  @override
+  String get helpHelix => 'رسم لولب لسحب نابض أو سن لولبي على طوله';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'حدد نصف القطر العلوي <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'حدد القطر العلوي <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'حدد ارتفاع اللولب <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'حدد عدد اللفات <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'حدد ارتفاع كل لفة <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'يمكن أن يحتوي اللولب على 500 لفة كحد أقصى.';
+
+  @override
+  String get keywordTurns => 'اللفات';
+
+  @override
+  String get keywordPitch => 'الخطوة';
+
+  @override
+  String get keywordLeftHand => 'يساري';
+
+  @override
+  String get keywordRightHand => 'يميني';
+
+  @override
+  String get notePathUnsupported =>
+      'يمكن أن يكون المسار خطًا أو منحنى أو لولبًا أو خطًا متعددًا ثنائي الأبعاد. الخطوط المتعددة ثلاثية الأبعاد والخطوط المائلة غير مدعومة بعد.';
 }

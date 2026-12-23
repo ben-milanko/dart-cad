@@ -567,7 +567,6 @@
   "promptAxisObject": "选择一条直线作为轴",
   "promptRevolveAngle": "指定绕轴旋转的角度 <{angle}>",
   "promptSweepPath": "选择扫掠路径",
-  "notePathUnsupported": "路径可以是直线、圆弧、圆或二维多段线。",
   "promptLoftSection": "从下到上选择闭合轮廓（完成后按 Enter）",
   "promptLoftTip": "指定实体收尾的点",
   "promptLoftHeight": "指定轮廓 {number} 高出前一个轮廓的距离 <{distance}>",
@@ -639,5 +638,18 @@
   "keywordThickness": "厚度",
   "noteScanNothingCut": "那里没有找到线条。请尝试其他高度或位置。",
   "noteScanCut": "已在图层 Scan slice 上绘制 {count} 个轮廓",
-  "noteSheetMetalSize": "钣金零件不会缩放：请改为修改其尺寸"
+  "noteSheetMetalSize": "钣金零件不会缩放：请改为修改其尺寸",
+  "commandHelix": "螺旋",
+  "helpHelix": "绘制螺旋线,以便沿其扫掠弹簧或螺纹",
+  "promptHelixTopRadius": "指定顶部半径 <{radius}>",
+  "promptHelixTopDiameter": "指定顶部直径 <{diameter}>",
+  "promptHelixHeight": "指定螺旋高度 <{height}>",
+  "promptHelixTurns": "指定圈数 <{turns}>",
+  "promptHelixPitch": "指定每圈高度 <{pitch}>",
+  "noteHelixTurns": "螺旋最多可有 500 圈。",
+  "keywordTurns": "圈数",
+  "keywordPitch": "螺距",
+  "keywordLeftHand": "左旋",
+  "keywordRightHand": "右旋",
+  "notePathUnsupported": "路径可以是直线、曲线、螺旋或二维多段线。三维多段线和倾斜的直线暂不支持。"
 }

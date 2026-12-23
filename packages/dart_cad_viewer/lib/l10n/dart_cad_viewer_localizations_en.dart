@@ -1939,10 +1939,6 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Select the path to sweep along';
 
   @override
-  String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
-
-  @override
   String get promptLoftSection =>
       'Select closed outlines from the bottom up (Enter when done)';
 
@@ -2193,6 +2189,56 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get notePathUnsupported =>
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4126,10 +4172,6 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptSweepPath => 'Select the path to sweep along';
 
   @override
-  String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
-
-  @override
   String get promptLoftSection =>
       'Select closed outlines from the bottom up (Enter when done)';
 
@@ -4380,6 +4422,56 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get notePathUnsupported =>
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6313,10 +6405,6 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get promptSweepPath => 'Select the path to sweep along';
 
   @override
-  String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
-
-  @override
   String get promptLoftSection =>
       'Select closed outlines from the bottom up (Enter when done)';
 
@@ -6567,4 +6655,54 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get notePathUnsupported =>
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 }

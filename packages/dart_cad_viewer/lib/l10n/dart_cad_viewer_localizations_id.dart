@@ -1960,10 +1960,6 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get promptSweepPath => 'Pilih jalur sapuan';
 
   @override
-  String get notePathUnsupported =>
-      'Jalur dapat berupa garis, busur, lingkaran, atau polilini 2D.';
-
-  @override
   String get promptLoftSection =>
       'Pilih garis tepi tertutup dari bawah ke atas (Enter jika selesai)';
 
@@ -2212,4 +2208,55 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteSheetMetalSize =>
       'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
+
+  @override
+  String get commandHelix => 'Heliks';
+
+  @override
+  String get helpHelix =>
+      'Gambar heliks, untuk menyapu pegas atau ulir di sepanjangnya';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Tentukan radius atas <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Tentukan diameter atas <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Tentukan tinggi heliks <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Tentukan jumlah lilitan <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Tentukan tinggi tiap lilitan <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Heliks dapat memiliki hingga 500 lilitan.';
+
+  @override
+  String get keywordTurns => 'Lilitan';
+
+  @override
+  String get keywordPitch => 'Jarak ulir';
+
+  @override
+  String get keywordLeftHand => 'Kiri';
+
+  @override
+  String get keywordRightHand => 'Kanan';
+
+  @override
+  String get notePathUnsupported =>
+      'Jalur dapat berupa garis, kurva, heliks, atau polilini 2D. Polilini 3D dan garis miring belum bisa.';
 }
