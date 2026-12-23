@@ -1928,4 +1928,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'سطر الأوامر';
+
+  @override
+  String get solidThroughAll => 'عبر الكل';
 }

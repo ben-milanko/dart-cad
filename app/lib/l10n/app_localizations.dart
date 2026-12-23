@@ -3277,6 +3277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Command line'**
   String get commandLinePanel;
+
+  /// Switch for a cut in a solid: it goes all the way through, whatever the thickness
+  ///
+  /// In en, this message translates to:
+  /// **'Through all'**
+  String get solidThroughAll;
 }
 
 class _AppLocalizationsDelegate

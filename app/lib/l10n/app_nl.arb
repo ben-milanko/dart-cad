@@ -523,5 +523,6 @@
   "dockExpand": "Uitvouwen",
   "dockReset": "Indeling van panelen herstellen",
   "panels": "Panelen",
-  "commandLinePanel": "Opdrachtregel"
+  "commandLinePanel": "Opdrachtregel",
+  "solidThroughAll": "Door alles"
 }

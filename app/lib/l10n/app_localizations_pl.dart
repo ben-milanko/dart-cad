@@ -1920,4 +1920,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Wiersz poleceń';
+
+  @override
+  String get solidThroughAll => 'Przez wszystko';
 }

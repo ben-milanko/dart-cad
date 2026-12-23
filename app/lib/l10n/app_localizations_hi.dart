@@ -1895,4 +1895,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'कमांड लाइन';
+
+  @override
+  String get solidThroughAll => 'पूरे आर-पार';
 }

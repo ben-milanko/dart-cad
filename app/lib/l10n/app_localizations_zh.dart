@@ -1850,6 +1850,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commandLinePanel => '命令行';
+
+  @override
+  String get solidThroughAll => '完全贯穿';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3694,4 +3697,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get commandLinePanel => '指令行';
+
+  @override
+  String get solidThroughAll => '完全貫穿';
 }

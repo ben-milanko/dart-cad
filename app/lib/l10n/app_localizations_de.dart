@@ -1906,4 +1906,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Befehlszeile';
+
+  @override
+  String get solidThroughAll => 'Durch alles';
 }

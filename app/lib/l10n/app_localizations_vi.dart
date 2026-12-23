@@ -1877,4 +1877,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Dòng lệnh';
+
+  @override
+  String get solidThroughAll => 'Xuyên suốt';
 }

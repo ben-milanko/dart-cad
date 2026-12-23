@@ -523,5 +523,6 @@
   "dockExpand": "Развернуть",
   "dockReset": "Сбросить расположение панелей",
   "panels": "Панели",
-  "commandLinePanel": "Командная строка"
+  "commandLinePanel": "Командная строка",
+  "solidThroughAll": "Насквозь"
 }

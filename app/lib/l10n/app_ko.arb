@@ -523,5 +523,6 @@
   "dockExpand": "펼치기",
   "dockReset": "패널 배치 재설정",
   "panels": "패널",
-  "commandLinePanel": "명령행"
+  "commandLinePanel": "명령행",
+  "solidThroughAll": "전체 관통"
 }

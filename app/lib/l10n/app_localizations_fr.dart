@@ -1908,4 +1908,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Ligne de commande';
+
+  @override
+  String get solidThroughAll => 'À travers tout';
 }

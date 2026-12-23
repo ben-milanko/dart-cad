@@ -523,5 +523,6 @@
   "dockExpand": "Luaskan",
   "dockReset": "Atur ulang tata letak panel",
   "panels": "Panel",
-  "commandLinePanel": "Baris perintah"
+  "commandLinePanel": "Baris perintah",
+  "solidThroughAll": "Tembus semua"
 }

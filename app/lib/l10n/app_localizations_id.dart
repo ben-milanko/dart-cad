@@ -1888,4 +1888,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Baris perintah';
+
+  @override
+  String get solidThroughAll => 'Tembus semua';
 }

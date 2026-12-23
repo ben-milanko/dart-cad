@@ -523,5 +523,6 @@
   "dockExpand": "Expandir",
   "dockReset": "Restablecer disposición de paneles",
   "panels": "Paneles",
-  "commandLinePanel": "Línea de comandos"
+  "commandLinePanel": "Línea de comandos",
+  "solidThroughAll": "A través de todo"
 }

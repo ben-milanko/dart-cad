@@ -2444,5 +2444,9 @@
   "commandLinePanel": "Command line",
   "@commandLinePanel": {
     "description": "Name of the panel where commands are typed."
+  },
+  "solidThroughAll": "Through all",
+  "@solidThroughAll": {
+    "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
   }
 }

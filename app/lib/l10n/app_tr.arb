@@ -523,5 +523,6 @@
   "dockExpand": "Genişlet",
   "dockReset": "Panel düzenini sıfırla",
   "panels": "Paneller",
-  "commandLinePanel": "Komut satırı"
+  "commandLinePanel": "Komut satırı",
+  "solidThroughAll": "Tümünün içinden"
 }

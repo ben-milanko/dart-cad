@@ -1892,4 +1892,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Komut satırı';
+
+  @override
+  String get solidThroughAll => 'Tümünün içinden';
 }

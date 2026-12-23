@@ -523,5 +523,6 @@
   "dockExpand": "Rozwiń",
   "dockReset": "Przywróć układ paneli",
   "panels": "Panele",
-  "commandLinePanel": "Wiersz poleceń"
+  "commandLinePanel": "Wiersz poleceń",
+  "solidThroughAll": "Przez wszystko"
 }

@@ -523,5 +523,6 @@
   "dockExpand": "توسيع",
   "dockReset": "إعادة تعيين تخطيط اللوحات",
   "panels": "اللوحات",
-  "commandLinePanel": "سطر الأوامر"
+  "commandLinePanel": "سطر الأوامر",
+  "solidThroughAll": "عبر الكل"
 }

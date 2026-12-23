@@ -523,5 +523,6 @@
   "dockExpand": "展開",
   "dockReset": "パネルの配置をリセット",
   "panels": "パネル",
-  "commandLinePanel": "コマンド ライン"
+  "commandLinePanel": "コマンド ライン",
+  "solidThroughAll": "全貫通"
 }

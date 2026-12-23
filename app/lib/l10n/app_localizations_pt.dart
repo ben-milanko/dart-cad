@@ -1906,4 +1906,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Linha de comando';
+
+  @override
+  String get solidThroughAll => 'Através de tudo';
 }

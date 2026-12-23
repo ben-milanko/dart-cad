@@ -523,5 +523,6 @@
   "dockExpand": "ขยาย",
   "dockReset": "รีเซ็ตการจัดวางแผง",
   "panels": "แผง",
-  "commandLinePanel": "บรรทัดคำสั่ง"
+  "commandLinePanel": "บรรทัดคำสั่ง",
+  "solidThroughAll": "ทะลุทั้งหมด"
 }

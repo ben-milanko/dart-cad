@@ -1856,4 +1856,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commandLinePanel => '명령행';
+
+  @override
+  String get solidThroughAll => '전체 관통';
 }
