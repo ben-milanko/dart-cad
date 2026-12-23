@@ -542,6 +542,111 @@ void main() {
       });
     }
 
+    test('changes the sizes of its helix, with formulas', () {
+      final f = feature(coil: coil);
+      expect(f.numbers, containsPair('coilTurns', 1.2));
+      for (final (name, value, of) in [
+        ('coilRadius', 12.0, (Coil c) => c.radius),
+        ('coilTopRadius', 9.0, (Coil c) => c.topRadius),
+        ('coilHeight', 11.0, (Coil c) => c.height),
+        ('coilTurns', 2.0, (Coil c) => c.turns),
+      ]) {
+        final next = f.withNumber(name, value);
+        expect(of(next.coil!), value);
+        expect(next.numbers, {...f.numbers, name: value});
+      }
+      final linked = f.withFormula('coilHeight', '4 * 5', Parameters.none);
+      expect(linked.coil!.height, 20);
+      expect(linked.withNumber('coilTurns', 3).formulas, linked.formulas);
+      expect(linked.withNumber('coilHeight', 3).formulas, isEmpty);
+    });
+
+    test('lies as drawn on a path that starts straight up', () {
+      final f = SolidFeature(
+        kind: SolidKind.sweep,
+        sizes: const {},
+        outline: feature().outline,
+        rail: BSpline(
+          3,
+          const [0, 0, 0, 0, 1, 1, 1, 1],
+          const [
+            CadVec3.zero,
+            CadVec3(0, 0, 10),
+            CadVec3(0, 0, 20),
+            CadVec3(20, 0, 40),
+          ],
+        ),
+      );
+      final low = f.build().vertices.where((v) => v.point.z.abs() < 1e-9);
+      expect(low.map((v) => v.point.x).reduce(math.max), closeTo(2, 1e-9));
+      expect(low.map((v) => v.point.y).reduce(math.max), closeTo(1, 1e-9));
+    });
+
+    group('a helix is known again', () {
+      void same(BSpline curve, Coil coil, [double near = 1e-6]) {
+        final (found, at) = Coil.of(curve)!;
+        expect(found.radius, closeTo(coil.radius, near));
+        expect(found.topRadius, closeTo(coil.topRadius, near));
+        expect(found.height, closeTo(coil.height, near));
+        expect(found.turns, closeTo(coil.turns, near));
+        expect(found.leftHand, coil.leftHand);
+        expect(
+          (found.curve(at).spline.start - curve.start).length,
+          lessThan(near),
+        );
+        expect((found.curve(at).spline.end - curve.end).length, lessThan(near));
+      }
+
+      const sizes = [
+        coil,
+        Coil(radius: 5, height: 30, turns: 40),
+        Coil(radius: 5, height: 3, turns: 0.1, leftHand: true),
+        Coil(radius: 5, topRadius: 20, height: 0, turns: 4),
+        Coil(radius: 5, height: -12, turns: 3, leftHand: true),
+      ];
+      test('where it was made', () {
+        for (final c in sizes) {
+          same(c.curve(Frame3.world).spline, c);
+        }
+      });
+
+      test('moved, turned and scaled', () {
+        final turn = turnAbout(
+          const CadVec3(1000, 2000, 30),
+          const CadVec3(1, 2, 3),
+          0.8,
+        );
+        for (final c in sizes) {
+          same(c.curve(turn).spline.map((p) => p * 2), c.scaled(2), 1e-5);
+        }
+        // Lying down it goes up its axis either way.
+        same(
+          coil.curve(frameAt(CadVec3.zero, const CadVec3(1, 0))).spline,
+          coil,
+        );
+      });
+
+      test('but nothing else is', () {
+        expect(Coil.of(bent), isNull);
+        final h = coil.curve(Frame3.world).spline;
+        expect(Coil.of(h.map((p) => CadVec3(p.x, p.y * 1.1, p.z))), isNull);
+        // A straight line has no axis.
+        expect(
+          Coil.of(
+            BSpline(1, const [0, 0, 1, 1], const [CadVec3.zero, CadVec3(5, 0)]),
+          ),
+          isNull,
+        );
+        // Far too many turns.
+        expect(
+          Coil.of(
+            BSpline(h.degree, [for (final k in h.knots) k * 1e6], h.poles),
+          ),
+          isNull,
+        );
+      });
+    });
+
     test('needs a helix that is one', () {
       for (final c in const [
         Coil(radius: 0, height: 8, turns: 1),

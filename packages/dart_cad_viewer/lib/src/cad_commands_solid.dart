@@ -11,7 +11,9 @@ mixin _MakesSolids on CadCommand {
   static double _heightOf(CadEntity e) => switch (e) {
     CadPolyline(:final elevation) => elevation,
     CadCircle(:final center) || CadArc(:final center) => center.z,
+    CadEllipse(:final center) => center.z,
     CadLine(:final start) => start.z,
+    CadSpline() => BSpline.fromEntity(e)?.start.z ?? 0,
     _ => 0,
   };
 
@@ -278,38 +280,69 @@ class SweepCommand extends _OutlineCommand {
     }
     final e = c.entityAt(p);
     if (e == null) return;
-    final round = e is CadCircle ? loopFromEntity(e) : null;
-    final line = asPolyline(e);
-    if (round == null && (line == null || line.is3d)) {
+    final base = _base ?? _middle();
+    final way = _along(e, CadVec3(base.x, base.y, _z));
+    if (way == null) {
       c.note(s.notePathUnsupported);
       return;
     }
-    final base = _base ?? _middle();
-    final closed = round != null || line!.closed;
-    var path = round ?? line!.vertices;
-    if (!closed) {
-      // From the end that is nearer to the outline.
-      double far(CadPolylineVertex v) => (CadVec3(v.x, v.y) - base).length;
-      if (far(path.last) < far(path.first)) {
-        path = polylineReversed(line).vertices;
-      }
-    }
-    final start = CadVec3(path.first.x, path.first.y);
     final made = [
       for (final o in _outlines)
-        (
-          SolidFeature(
-            kind: SolidKind.sweep,
-            sizes: const {},
-            outline: movedLoop(o.outline, base),
-            holes: [for (final h in o.holes) movedLoop(h, base)],
-            path: movedLoop(path, start),
-            pathClosed: closed,
-          ),
-          CadVec3(start.x, start.y, _MakesSolids._heightOf(e)),
-        ),
+        way(movedLoop(o.outline, base), [
+          for (final h in o.holes) movedLoop(h, base),
+        ]),
     ];
     if (_addSolids(made)) finish();
+  }
+
+  /// What takes an outline and its holes along [e], from the end nearer to
+  /// [base], and where that starts. Null when [e] is no path. A helix is
+  /// always followed from its own start, so that its sizes can be changed.
+  static (SolidFeature, CadVec3) Function(Loop, List<Loop>)? _along(
+    CadEntity e,
+    CadVec3 base,
+  ) {
+    final curve = e is CadSpline ? BSpline.fromEntity(e) : null;
+    if (curve == null ? null : Coil.of(curve) case (final coil, final at)?) {
+      final turn = Frame3(CadVec3.zero, at.x, at.y, at.z);
+      return (outline, holes) => (
+        SolidFeature(
+          kind: SolidKind.sweep,
+          sizes: const {},
+          outline: outline,
+          holes: holes,
+          coil: coil,
+        ).moved(turn),
+        at.origin,
+      );
+    }
+    if (sweepPathOf(e, from: base) case (:final path, :final closed)?) {
+      final start = CadVec3(path.first.x, path.first.y);
+      return (outline, holes) => (
+        SolidFeature(
+          kind: SolidKind.sweep,
+          sizes: const {},
+          outline: outline,
+          holes: holes,
+          path: movedLoop(path, start),
+          pathClosed: closed,
+        ),
+        CadVec3(start.x, start.y, _MakesSolids._heightOf(e)),
+      );
+    }
+    if (curve == null) return null;
+    final back = (curve.end - base).length < (curve.start - base).length;
+    final rail = back ? curve.reversed : curve, start = rail.start;
+    return (outline, holes) => (
+      SolidFeature(
+        kind: SolidKind.sweep,
+        sizes: const {},
+        outline: outline,
+        holes: holes,
+        rail: rail.map((p) => p - start),
+      ),
+      start,
+    );
   }
 
   CadVec3 _middle() {
@@ -320,6 +353,189 @@ class SweepCommand extends _OutlineCommand {
       }
     }
     return CadVec3((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+  }
+}
+
+enum _HelixAsk { center, radius, topRadius, height, turns, pitch }
+
+/// Draws a helix as a spline, which SWEEP takes for the helix it is.
+class HelixCommand extends CadCommand with _MakesSolids {
+  HelixCommand(super.c);
+
+  static const _mostTurns = 500.0;
+
+  var _ask = _HelixAsk.center;
+  bool _diameter = false, _leftHand = false;
+  Offset _center = Offset.zero;
+  double _radius = 0, _topRadius = 0, _turns = 3;
+
+  /// Where it starts, seen from the middle.
+  double _angle = 0;
+
+  /// How much each turn goes up, when that sets how many there are.
+  double? _pitch;
+
+  @override
+  String get name => 'HELIX';
+
+  @override
+  bool get atHeight => true;
+
+  double get _height => _pitch == null ? 2 * _radius : _pitch! * _turns;
+
+  @override
+  String get prompt => switch (_ask) {
+    _HelixAsk.center => s.promptCenterPoint,
+    _HelixAsk.radius => _diameter ? s.promptDiameter : s.promptRadius,
+    _HelixAsk.topRadius =>
+      _diameter
+          ? s.promptHelixTopDiameter(c.formatLength(2 * _radius))
+          : s.promptHelixTopRadius(c.formatLength(_radius)),
+    _HelixAsk.height => s.promptHelixHeight(c.formatLength(_height)),
+    _HelixAsk.turns => s.promptHelixTurns(_plain(_turns)),
+    _HelixAsk.pitch => s.promptHelixPitch(
+      c.formatLength(_pitch ?? _height / _turns),
+    ),
+  };
+
+  static String _plain(double v) =>
+      v == v.roundToDouble() ? '${v.round()}' : '$v';
+
+  @override
+  List<String> get keywords => switch (_ask) {
+    _HelixAsk.radius ||
+    _HelixAsk.topRadius => [if (!_diameter) 'Diameter' else 'Radius'],
+    _HelixAsk.height => ['Turns', 'Pitch', _leftHand ? 'Right' : 'Left'],
+    _ => const [],
+  };
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'D':
+        _diameter = true;
+      case 'R' when _ask != _HelixAsk.height:
+        _diameter = false;
+      case 'T':
+        _ask = _HelixAsk.turns;
+      case 'P':
+        _ask = _HelixAsk.pitch;
+      case 'L' || 'R':
+        _leftHand = k == 'L';
+    }
+    return true;
+  }
+
+  @override
+  Offset? get base =>
+      _ask == _HelixAsk.radius || _ask == _HelixAsk.topRadius ? _center : null;
+
+  @override
+  void point(Offset p) {
+    final from = p - _center;
+    switch (_ask) {
+      case _HelixAsk.center:
+        _center = p;
+        _ask = _HelixAsk.radius;
+      case _HelixAsk.radius when from.distance > 0:
+        _angle = from.direction;
+        _setRadius(from.distance);
+      case _HelixAsk.topRadius when from.distance > 0:
+        _setRadius(from.distance);
+      default:
+    }
+  }
+
+  void _setRadius(double r) {
+    if (_ask == _HelixAsk.radius) {
+      _radius = r;
+      _ask = _HelixAsk.topRadius;
+    } else {
+      _topRadius = r;
+      _ask = _HelixAsk.height;
+    }
+  }
+
+  @override
+  bool value(double v) {
+    switch (_ask) {
+      case _HelixAsk.center:
+        return false;
+      case _HelixAsk.radius || _HelixAsk.topRadius:
+        if (!(v > 0)) return false;
+        _setRadius(_diameter ? v / 2 : v);
+      case _HelixAsk.turns:
+        if (!(v > 0) || v > _mostTurns) return false;
+        _turns = v;
+        _pitch = null;
+        _ask = _HelixAsk.height;
+      case _HelixAsk.pitch:
+        if (!(v > 0)) return false;
+        _pitch = v;
+        _ask = _HelixAsk.height;
+      case _HelixAsk.height:
+        final turns = _pitch == null ? _turns : v / _pitch!;
+        // Without a height it is a flat spiral, which needs two radii.
+        if (v < 0 || v == 0 && (_topRadius == _radius || _pitch != null)) {
+          return false;
+        }
+        if (turns > _mostTurns) {
+          c.note(s.noteHelixTurns);
+          return false;
+        }
+        c.addEntities([
+          _make(_topRadius, v, turns),
+        ], label: commandLabel(name, s));
+        finish();
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    switch (_ask) {
+      case _HelixAsk.center || _HelixAsk.radius:
+        super.enter();
+      case _HelixAsk.topRadius:
+        _setRadius(_radius);
+      case _HelixAsk.height:
+        value(_height);
+      case _HelixAsk.turns || _HelixAsk.pitch:
+        _ask = _HelixAsk.height;
+    }
+  }
+
+  CadSpline _make(double topRadius, double height, double turns) {
+    final x = CadVec3(math.cos(_angle), math.sin(_angle));
+    final up = Frame3.world.z;
+    final curve = Coil(
+      radius: _radius,
+      topRadius: topRadius,
+      height: height,
+      turns: turns,
+      leftHand: _leftHand,
+    ).curve(Frame3(_v(_center), x, up.cross(x), up)).spline;
+    return CadSpline(
+      c.newProps,
+      degree: curve.degree,
+      knots: curve.knots,
+      controlPoints: curve.poles,
+    );
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    CadEntity ring(double r) =>
+        CadCircle(c.newProps, center: _v(_center), radius: r);
+    final far = (cursor - _center).distance;
+    return switch (_ask) {
+      _HelixAsk.center => const [],
+      _HelixAsk.radius => [if (far > 0) ring(far)],
+      _HelixAsk.topRadius => [ring(_radius), if (far > 0) ring(far)],
+      // Many turns look the same in plan and take long to draw.
+      _ => [_make(_topRadius, _height, math.min(_turns, 10))],
+    };
   }
 }
 

@@ -88,6 +88,12 @@ List<Widget> solidFields(
           SolidSize.distance => cadL10n(context).keywordDistance,
           SolidSize.taper => cadL10n(context).keywordTaper,
         }, size.name),
+    if (s.coil != null) ...[
+      number(l.propRadius, 'coilRadius'),
+      number(l.solidTopRadius, 'coilTopRadius'),
+      number(l.propHeight, 'coilHeight'),
+      number(cadL10n(context).keywordTurns, 'coilTurns'),
+    ],
     // The first outline of a loft is at the bottom.
     for (var i = 1; i < s.sections.length; i++)
       number('${l.propHeight} ${i + 1}', 'section$i'),
