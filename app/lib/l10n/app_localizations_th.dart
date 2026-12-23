@@ -1734,5 +1734,110 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetOtherStep => 'เปลี่ยนที่นี่ไม่ได้';
 
   @override
-  String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
+  String get ribbonHome => 'หน้าหลัก';
+
+  @override
+  String get ribbonInsert => 'แทรก';
+
+  @override
+  String get ribbonAnnotate => 'คำอธิบาย';
+
+  @override
+  String get ribbonView => 'มุมมอง';
+
+  @override
+  String get ribbonOutput => 'เอาต์พุต';
+
+  @override
+  String get ribbonLayout => 'เลย์เอาต์';
+
+  @override
+  String get ribbonBlock => 'ตัวแก้ไขบล็อก';
+
+  @override
+  String get ribbonCollapse => 'ยุบริบบอน';
+
+  @override
+  String get ribbonExpand => 'ขยายริบบอน';
+
+  @override
+  String get ribbonSelection => 'การเลือก';
+
+  @override
+  String get ribbonUtilities => 'ยูทิลิตี';
+
+  @override
+  String get ribbonClipboard => 'คลิปบอร์ด';
+
+  @override
+  String get ribbonMarkup => 'มาร์กอัป';
+
+  @override
+  String get ribbonCombine => 'รวมกัน';
+
+  @override
+  String get ribbonEdges => 'ขอบ';
+
+  @override
+  String get ribbonNavigate => 'นำทาง';
+
+  @override
+  String get ribbonViewports => 'วิวพอร์ต';
+
+  @override
+  String get toolPolarArray => 'อาร์เรย์เชิงขั้ว';
+
+  @override
+  String get toolDimLinear => 'เชิงเส้น';
+
+  @override
+  String get toolDimAligned => 'ขนานแนว';
+
+  @override
+  String get toolDimOrdinate => 'พิกัดแกน';
+
+  @override
+  String get toolDimContinue => 'ต่อเนื่อง';
+
+  @override
+  String get toolDimBaseline => 'เส้นฐาน';
+
+  @override
+  String get toolLayerIsolate => 'แยกแสดงเลเยอร์';
+
+  @override
+  String get toolLayerRestore => 'คืนค่าเลเยอร์';
+
+  @override
+  String get toolLayerOff => 'ปิดเลเยอร์';
+
+  @override
+  String get toolCopyClip => 'คัดลอกไปยังคลิปบอร์ด';
+
+  @override
+  String get toolList => 'รายการ';
+
+  @override
+  String get toolCoordinates => 'พิกัด';
+
+  @override
+  String get toolFind => 'ค้นหา';
+
+  @override
+  String get toolNewLayout => 'เลย์เอาต์ใหม่';
+
+  @override
+  String get toolModelSpace => 'โมเดลในวิวพอร์ต';
+
+  @override
+  String get toolFilletEdge => 'ลบมุมโค้งที่ขอบ';
+
+  @override
+  String get toolChamferEdge => 'ลบมุมเฉียงที่ขอบ';
+
+  @override
+  String get ribbonBends => 'รอยพับ';
+
+  @override
+  String get ribbonCutouts => 'รูและปั๊มขึ้นรูป';
 }

@@ -1792,5 +1792,110 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetOtherStep => 'لا يمكن تغييره هنا';
 
   @override
-  String get sheetToolbar => 'شريط أدوات الصفائح المعدنية';
+  String get ribbonHome => 'الرئيسية';
+
+  @override
+  String get ribbonInsert => 'إدراج';
+
+  @override
+  String get ribbonAnnotate => 'تعليقات';
+
+  @override
+  String get ribbonView => 'عرض';
+
+  @override
+  String get ribbonOutput => 'إخراج';
+
+  @override
+  String get ribbonLayout => 'تخطيط';
+
+  @override
+  String get ribbonBlock => 'محرر الكتل';
+
+  @override
+  String get ribbonCollapse => 'طي الشريط';
+
+  @override
+  String get ribbonExpand => 'توسيع الشريط';
+
+  @override
+  String get ribbonSelection => 'التحديد';
+
+  @override
+  String get ribbonUtilities => 'أدوات';
+
+  @override
+  String get ribbonClipboard => 'الحافظة';
+
+  @override
+  String get ribbonMarkup => 'ترميز';
+
+  @override
+  String get ribbonCombine => 'دمج';
+
+  @override
+  String get ribbonEdges => 'الحواف';
+
+  @override
+  String get ribbonNavigate => 'تنقل';
+
+  @override
+  String get ribbonViewports => 'إطارات العرض';
+
+  @override
+  String get toolPolarArray => 'مصفوفة قطبية';
+
+  @override
+  String get toolDimLinear => 'خطي';
+
+  @override
+  String get toolDimAligned => 'محاذٍ';
+
+  @override
+  String get toolDimOrdinate => 'إحداثي';
+
+  @override
+  String get toolDimContinue => 'متابعة';
+
+  @override
+  String get toolDimBaseline => 'خط الأساس';
+
+  @override
+  String get toolLayerIsolate => 'عزل الطبقات';
+
+  @override
+  String get toolLayerRestore => 'استعادة الطبقات';
+
+  @override
+  String get toolLayerOff => 'إيقاف الطبقات';
+
+  @override
+  String get toolCopyClip => 'نسخ إلى الحافظة';
+
+  @override
+  String get toolList => 'سرد';
+
+  @override
+  String get toolCoordinates => 'الإحداثيات';
+
+  @override
+  String get toolFind => 'بحث';
+
+  @override
+  String get toolNewLayout => 'تخطيط جديد';
+
+  @override
+  String get toolModelSpace => 'النموذج في إطار العرض';
+
+  @override
+  String get toolFilletEdge => 'تدوير الحافة';
+
+  @override
+  String get toolChamferEdge => 'شطف الحافة';
+
+  @override
+  String get ribbonBends => 'الثنيات';
+
+  @override
+  String get ribbonCutouts => 'الثقوب والكبس';
 }

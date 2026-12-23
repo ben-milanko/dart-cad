@@ -1767,5 +1767,110 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetOtherStep => 'Non modificabile qui';
 
   @override
-  String get sheetToolbar => 'Barra della lamiera';
+  String get ribbonHome => 'Home';
+
+  @override
+  String get ribbonInsert => 'Inserisci';
+
+  @override
+  String get ribbonAnnotate => 'Annota';
+
+  @override
+  String get ribbonView => 'Vista';
+
+  @override
+  String get ribbonOutput => 'Output';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Editor blocchi';
+
+  @override
+  String get ribbonCollapse => 'Comprimi la barra multifunzione';
+
+  @override
+  String get ribbonExpand => 'Espandi la barra multifunzione';
+
+  @override
+  String get ribbonSelection => 'Selezione';
+
+  @override
+  String get ribbonUtilities => 'Utilità';
+
+  @override
+  String get ribbonClipboard => 'Appunti';
+
+  @override
+  String get ribbonMarkup => 'Marcatura';
+
+  @override
+  String get ribbonCombine => 'Combina';
+
+  @override
+  String get ribbonEdges => 'Spigoli';
+
+  @override
+  String get ribbonNavigate => 'Naviga';
+
+  @override
+  String get ribbonViewports => 'Finestre';
+
+  @override
+  String get toolPolarArray => 'Serie polare';
+
+  @override
+  String get toolDimLinear => 'Lineare';
+
+  @override
+  String get toolDimAligned => 'Allineata';
+
+  @override
+  String get toolDimOrdinate => 'Coordinata';
+
+  @override
+  String get toolDimContinue => 'Continua';
+
+  @override
+  String get toolDimBaseline => 'Linea di base';
+
+  @override
+  String get toolLayerIsolate => 'Isola layer';
+
+  @override
+  String get toolLayerRestore => 'Ripristina layer';
+
+  @override
+  String get toolLayerOff => 'Disattiva layer';
+
+  @override
+  String get toolCopyClip => 'Copia negli appunti';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Coordinate';
+
+  @override
+  String get toolFind => 'Trova';
+
+  @override
+  String get toolNewLayout => 'Nuovo layout';
+
+  @override
+  String get toolModelSpace => 'Modello nella finestra';
+
+  @override
+  String get toolFilletEdge => 'Raccorda spigolo';
+
+  @override
+  String get toolChamferEdge => 'Cima spigolo';
+
+  @override
+  String get ribbonBends => 'Pieghe';
+
+  @override
+  String get ribbonCutouts => 'Fori e imbutiture';
 }

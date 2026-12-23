@@ -1762,5 +1762,110 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sheetOtherStep => 'यहाँ नहीं बदला जा सकता';
 
   @override
-  String get sheetToolbar => 'शीट मेटल टूलबार';
+  String get ribbonHome => 'होम';
+
+  @override
+  String get ribbonInsert => 'इन्सर्ट';
+
+  @override
+  String get ribbonAnnotate => 'एनोटेट';
+
+  @override
+  String get ribbonView => 'व्यू';
+
+  @override
+  String get ribbonOutput => 'आउटपुट';
+
+  @override
+  String get ribbonLayout => 'लेआउट';
+
+  @override
+  String get ribbonBlock => 'ब्लॉक एडिटर';
+
+  @override
+  String get ribbonCollapse => 'रिबन समेटें';
+
+  @override
+  String get ribbonExpand => 'रिबन फैलाएँ';
+
+  @override
+  String get ribbonSelection => 'चयन';
+
+  @override
+  String get ribbonUtilities => 'उपयोगिताएँ';
+
+  @override
+  String get ribbonClipboard => 'क्लिपबोर्ड';
+
+  @override
+  String get ribbonMarkup => 'मार्कअप';
+
+  @override
+  String get ribbonCombine => 'संयोजन';
+
+  @override
+  String get ribbonEdges => 'किनारे';
+
+  @override
+  String get ribbonNavigate => 'नेविगेट';
+
+  @override
+  String get ribbonViewports => 'व्यूपोर्ट';
+
+  @override
+  String get toolPolarArray => 'ध्रुवीय ऐरे';
+
+  @override
+  String get toolDimLinear => 'रैखिक';
+
+  @override
+  String get toolDimAligned => 'संरेखित';
+
+  @override
+  String get toolDimOrdinate => 'ऑर्डिनेट';
+
+  @override
+  String get toolDimContinue => 'जारी';
+
+  @override
+  String get toolDimBaseline => 'आधार रेखा';
+
+  @override
+  String get toolLayerIsolate => 'लेयर अलग दिखाएँ';
+
+  @override
+  String get toolLayerRestore => 'लेयर वापस लाएँ';
+
+  @override
+  String get toolLayerOff => 'लेयर बंद करें';
+
+  @override
+  String get toolCopyClip => 'क्लिपबोर्ड पर कॉपी करें';
+
+  @override
+  String get toolList => 'सूची';
+
+  @override
+  String get toolCoordinates => 'निर्देशांक';
+
+  @override
+  String get toolFind => 'खोजें';
+
+  @override
+  String get toolNewLayout => 'नया लेआउट';
+
+  @override
+  String get toolModelSpace => 'व्यूपोर्ट में मॉडल';
+
+  @override
+  String get toolFilletEdge => 'किनारा गोल करें';
+
+  @override
+  String get toolChamferEdge => 'किनारा चैम्फर करें';
+
+  @override
+  String get ribbonBends => 'बेंड';
+
+  @override
+  String get ribbonCutouts => 'छेद और स्टैम्प';
 }

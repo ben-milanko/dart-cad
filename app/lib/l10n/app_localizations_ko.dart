@@ -1724,5 +1724,110 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetOtherStep => '여기서 변경할 수 없음';
 
   @override
-  String get sheetToolbar => '판금 도구 모음';
+  String get ribbonHome => '홈';
+
+  @override
+  String get ribbonInsert => '삽입';
+
+  @override
+  String get ribbonAnnotate => '주석';
+
+  @override
+  String get ribbonView => '뷰';
+
+  @override
+  String get ribbonOutput => '출력';
+
+  @override
+  String get ribbonLayout => '배치';
+
+  @override
+  String get ribbonBlock => '블록 편집기';
+
+  @override
+  String get ribbonCollapse => '리본 접기';
+
+  @override
+  String get ribbonExpand => '리본 펼치기';
+
+  @override
+  String get ribbonSelection => '선택';
+
+  @override
+  String get ribbonUtilities => '유틸리티';
+
+  @override
+  String get ribbonClipboard => '클립보드';
+
+  @override
+  String get ribbonMarkup => '표식';
+
+  @override
+  String get ribbonCombine => '결합';
+
+  @override
+  String get ribbonEdges => '모서리';
+
+  @override
+  String get ribbonNavigate => '탐색';
+
+  @override
+  String get ribbonViewports => '뷰포트';
+
+  @override
+  String get toolPolarArray => '원형 배열';
+
+  @override
+  String get toolDimLinear => '선형';
+
+  @override
+  String get toolDimAligned => '정렬';
+
+  @override
+  String get toolDimOrdinate => '세로좌표';
+
+  @override
+  String get toolDimContinue => '연속';
+
+  @override
+  String get toolDimBaseline => '기준선';
+
+  @override
+  String get toolLayerIsolate => '도면층 분리';
+
+  @override
+  String get toolLayerRestore => '도면층 복원';
+
+  @override
+  String get toolLayerOff => '도면층 끄기';
+
+  @override
+  String get toolCopyClip => '클립보드에 복사';
+
+  @override
+  String get toolList => '리스트';
+
+  @override
+  String get toolCoordinates => '좌표';
+
+  @override
+  String get toolFind => '찾기';
+
+  @override
+  String get toolNewLayout => '새 배치';
+
+  @override
+  String get toolModelSpace => '뷰포트의 모형';
+
+  @override
+  String get toolFilletEdge => '모서리 모깎기';
+
+  @override
+  String get toolChamferEdge => '모서리 모따기';
+
+  @override
+  String get ribbonBends => '굽힘';
+
+  @override
+  String get ribbonCutouts => '구멍 및 스탬프';
 }

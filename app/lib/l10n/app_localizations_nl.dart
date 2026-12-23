@@ -1764,5 +1764,110 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetOtherStep => 'Kan hier niet worden gewijzigd';
 
   @override
-  String get sheetToolbar => 'Werkbalk plaatwerk';
+  String get ribbonHome => 'Start';
+
+  @override
+  String get ribbonInsert => 'Invoegen';
+
+  @override
+  String get ribbonAnnotate => 'Annoteren';
+
+  @override
+  String get ribbonView => 'Beeld';
+
+  @override
+  String get ribbonOutput => 'Uitvoer';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Blokeditor';
+
+  @override
+  String get ribbonCollapse => 'Lint inklappen';
+
+  @override
+  String get ribbonExpand => 'Lint uitklappen';
+
+  @override
+  String get ribbonSelection => 'Selectie';
+
+  @override
+  String get ribbonUtilities => 'Hulpmiddelen';
+
+  @override
+  String get ribbonClipboard => 'Klembord';
+
+  @override
+  String get ribbonMarkup => 'Markering';
+
+  @override
+  String get ribbonCombine => 'Combineren';
+
+  @override
+  String get ribbonEdges => 'Randen';
+
+  @override
+  String get ribbonNavigate => 'Navigeren';
+
+  @override
+  String get ribbonViewports => 'Viewports';
+
+  @override
+  String get toolPolarArray => 'Polaire reeks';
+
+  @override
+  String get toolDimLinear => 'Lineair';
+
+  @override
+  String get toolDimAligned => 'Uitgelijnd';
+
+  @override
+  String get toolDimOrdinate => 'Ordinaat';
+
+  @override
+  String get toolDimContinue => 'Doorlopend';
+
+  @override
+  String get toolDimBaseline => 'Basislijn';
+
+  @override
+  String get toolLayerIsolate => 'Lagen isoleren';
+
+  @override
+  String get toolLayerRestore => 'Lagen herstellen';
+
+  @override
+  String get toolLayerOff => 'Lagen uitzetten';
+
+  @override
+  String get toolCopyClip => 'Naar klembord kopiëren';
+
+  @override
+  String get toolList => 'Lijst';
+
+  @override
+  String get toolCoordinates => 'Coördinaten';
+
+  @override
+  String get toolFind => 'Zoeken';
+
+  @override
+  String get toolNewLayout => 'Nieuwe layout';
+
+  @override
+  String get toolModelSpace => 'Model in viewport';
+
+  @override
+  String get toolFilletEdge => 'Rand afronden';
+
+  @override
+  String get toolChamferEdge => 'Rand afschuinen';
+
+  @override
+  String get ribbonBends => 'Zettingen';
+
+  @override
+  String get ribbonCutouts => 'Gaten en persvormen';
 }

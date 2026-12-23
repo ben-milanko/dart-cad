@@ -1769,5 +1769,110 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetOtherStep => 'No se puede cambiar aquí';
 
   @override
-  String get sheetToolbar => 'Barra de chapa metálica';
+  String get ribbonHome => 'Inicio';
+
+  @override
+  String get ribbonInsert => 'Insertar';
+
+  @override
+  String get ribbonAnnotate => 'Anotar';
+
+  @override
+  String get ribbonView => 'Vista';
+
+  @override
+  String get ribbonOutput => 'Salida';
+
+  @override
+  String get ribbonLayout => 'Presentación';
+
+  @override
+  String get ribbonBlock => 'Editor de bloques';
+
+  @override
+  String get ribbonCollapse => 'Contraer la cinta';
+
+  @override
+  String get ribbonExpand => 'Expandir la cinta';
+
+  @override
+  String get ribbonSelection => 'Selección';
+
+  @override
+  String get ribbonUtilities => 'Utilidades';
+
+  @override
+  String get ribbonClipboard => 'Portapapeles';
+
+  @override
+  String get ribbonMarkup => 'Marcas';
+
+  @override
+  String get ribbonCombine => 'Combinar';
+
+  @override
+  String get ribbonEdges => 'Aristas';
+
+  @override
+  String get ribbonNavigate => 'Navegar';
+
+  @override
+  String get ribbonViewports => 'Ventanas gráficas';
+
+  @override
+  String get toolPolarArray => 'Matriz polar';
+
+  @override
+  String get toolDimLinear => 'Lineal';
+
+  @override
+  String get toolDimAligned => 'Alineada';
+
+  @override
+  String get toolDimOrdinate => 'Coordenada';
+
+  @override
+  String get toolDimContinue => 'Continua';
+
+  @override
+  String get toolDimBaseline => 'Línea base';
+
+  @override
+  String get toolLayerIsolate => 'Aislar capas';
+
+  @override
+  String get toolLayerRestore => 'Restaurar capas';
+
+  @override
+  String get toolLayerOff => 'Desactivar capas';
+
+  @override
+  String get toolCopyClip => 'Copiar al portapapeles';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Coordenadas';
+
+  @override
+  String get toolFind => 'Buscar';
+
+  @override
+  String get toolNewLayout => 'Nueva presentación';
+
+  @override
+  String get toolModelSpace => 'Modelo en la ventana';
+
+  @override
+  String get toolFilletEdge => 'Empalmar arista';
+
+  @override
+  String get toolChamferEdge => 'Achaflanar arista';
+
+  @override
+  String get ribbonBends => 'Pliegues';
+
+  @override
+  String get ribbonCutouts => 'Agujeros y embutidos';
 }
