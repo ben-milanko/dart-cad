@@ -262,6 +262,14 @@ void main() {
           await picture('Customize');
           await t.tap(find.text('Cancel'));
           await settle(t);
+          c.space = const CadModelSpace();
+          for (final page in ['SKETCH', 'SOLIDS']) {
+            c.runCommand(page);
+            await t.pumpAndSettle();
+            await picture(page);
+            await t.pageBack();
+            await t.pumpAndSettle();
+          }
         }
       }
     },
