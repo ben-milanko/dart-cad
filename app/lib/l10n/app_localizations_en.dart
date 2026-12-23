@@ -1155,7 +1155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
+      'A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.';
 
   @override
   String get paperPortrait => 'Portrait';
@@ -2201,6 +2201,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get sheetAddBead => 'Bead';
+
+  @override
+  String sheetBead(int number) {
+    return 'Bead $number';
+  }
+
+  @override
+  String get sheetSection => 'Cross-section';
+
+  @override
+  String get sheetSectionRound => 'Round';
+
+  @override
+  String get sheetSectionFlat => 'Flat bottom';
+
+  @override
+  String get sheetSectionV => 'V-shaped';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3350,7 +3370,7 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
+      'A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.';
 
   @override
   String get paperPortrait => 'Portrait';
@@ -4396,6 +4416,26 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get sheetAddBead => 'Bead';
+
+  @override
+  String sheetBead(int number) {
+    return 'Bead $number';
+  }
+
+  @override
+  String get sheetSection => 'Cross-section';
+
+  @override
+  String get sheetSectionRound => 'Round';
+
+  @override
+  String get sheetSectionFlat => 'Flat bottom';
+
+  @override
+  String get sheetSectionV => 'V-shaped';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5545,7 +5585,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
+      'A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.';
 
   @override
   String get paperPortrait => 'Portrait';
@@ -6591,4 +6631,24 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get sheetAddBead => 'Bead';
+
+  @override
+  String sheetBead(int number) {
+    return 'Bead $number';
+  }
+
+  @override
+  String get sheetSection => 'Cross-section';
+
+  @override
+  String get sheetSectionRound => 'Round';
+
+  @override
+  String get sheetSectionFlat => 'Flat bottom';
+
+  @override
+  String get sheetSectionV => 'V-shaped';
 }

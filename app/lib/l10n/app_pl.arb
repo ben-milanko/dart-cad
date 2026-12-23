@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Otwarte dno",
   "sheetMakeStamp": "Zamień na przetłoczenie",
   "sheetDeleteForm": "Usuń",
-  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.",
+  "sheetProblemFormNoRoom": "Przetłoczenie, żaluzja lub żłobek jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.",
   "paperPortrait": "Pionowa",
   "paperLandscape": "Pozioma",
   "solidUnion": "Suma",
@@ -610,5 +610,11 @@
   "ribbonReset": "Przywróć standardową",
   "theme": "Motyw",
   "themeLight": "Jasny",
-  "themeDark": "Ciemny"
+  "themeDark": "Ciemny",
+  "sheetAddBead": "Żłobek",
+  "sheetBead": "Żłobek {number}",
+  "sheetSection": "Przekrój poprzeczny",
+  "sheetSectionRound": "Okrągły",
+  "sheetSectionFlat": "Płaskie dno",
+  "sheetSectionV": "W kształcie V"
 }

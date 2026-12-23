@@ -514,7 +514,7 @@ extension _Cutting on SheetMetalPart {
                 loopContains(rim, edge.first.x, edge.first.y) ||
                 loopContains(edge, rim.first.x, rim.first.y)) {
               throw SheetMetalException(
-                'The solid runs into a stamp or a louvre',
+                'The solid runs into a stamp, louvre or bead',
               );
             }
           }
@@ -657,9 +657,7 @@ extension _Cutting on SheetMetalPart {
     }
     for (final (i, cell) in cells.indexed) {
       final forms = cell.piece?.forms ?? const <SheetForm>[];
-      final rims = [
-        for (final g in forms) flattenLoop(g.footprint, tolerance: tolerance),
-      ];
+      final rims = [for (final g in forms) g.rim(tolerance: tolerance)];
       final place = places[i];
       final steps = switch (cell.bend) {
         null => 1,
