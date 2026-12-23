@@ -1867,4 +1867,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'บรรทัดคำสั่ง';
+
+  @override
+  String get solidThroughAll => 'ทะลุทั้งหมด';
 }

@@ -1854,4 +1854,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'コマンド ライン';
+
+  @override
+  String get solidThroughAll => '全貫通';
 }

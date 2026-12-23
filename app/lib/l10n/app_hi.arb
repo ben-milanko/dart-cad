@@ -523,5 +523,6 @@
   "dockExpand": "विस्तृत करें",
   "dockReset": "पैनल लेआउट रीसेट करें",
   "panels": "पैनल",
-  "commandLinePanel": "कमांड लाइन"
+  "commandLinePanel": "कमांड लाइन",
+  "solidThroughAll": "पूरे आर-पार"
 }

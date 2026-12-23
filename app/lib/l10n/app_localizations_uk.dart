@@ -1923,4 +1923,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Командний рядок';
+
+  @override
+  String get solidThroughAll => 'Наскрізь';
 }

@@ -523,5 +523,6 @@
   "dockExpand": "Ausklappen",
   "dockReset": "Fensterlayout zurücksetzen",
   "panels": "Paletten",
-  "commandLinePanel": "Befehlszeile"
+  "commandLinePanel": "Befehlszeile",
+  "solidThroughAll": "Durch alles"
 }

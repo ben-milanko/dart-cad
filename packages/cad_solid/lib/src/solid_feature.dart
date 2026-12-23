@@ -202,6 +202,7 @@ class SolidFeature {
     this.others = const [],
     this.sketch,
     this.face,
+    this.through = false,
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
     this.path = const [],
     this.pathClosed = false,
@@ -233,6 +234,10 @@ class SolidFeature {
   /// The face it is sketched on, in a combination. [followFaces] keeps
   /// [position] and [rotation] on it.
   final FaceMark? face;
+
+  /// Whether [followFaces] keeps its height at what it takes to go down
+  /// through all that comes before it in a combination.
+  final bool through;
 
   /// Two points on the line a revolution turns about.
   final (CadVec3, CadVec3) axis;
@@ -389,7 +394,10 @@ class SolidFeature {
   /// without it.
   List<SolidFeature> separate() {
     final own = frame;
-    return [for (final p in parts) p.moved(own)._on(null)];
+    return [
+      for (final p in parts)
+        p.moved(own)._with(sketch: p.sketch, face: null, through: false),
+    ];
   }
 
   /// This, taken along by [motion].
@@ -423,6 +431,7 @@ class SolidFeature {
       ],
       sketch: sketch?.scaled(by),
       face: face?._scaled(by),
+      through: through,
       axis: (axis.$1 * by, axis.$2 * by),
       path: loop(path),
       pathClosed: pathClosed,
@@ -576,6 +585,7 @@ class SolidFeature {
     (CadVec3, CadVec3)? axis,
     required Sketch? sketch,
     required FaceMark? face,
+    bool? through,
     CadVec3? position,
     CadVec3? rotation,
   }) => SolidFeature(
@@ -586,6 +596,7 @@ class SolidFeature {
     others: outlines == null ? others : outlines.sublist(1),
     sketch: sketch,
     face: face,
+    through: through ?? this.through,
     axis: axis ?? this.axis,
     path: path,
     pathClosed: pathClosed,
@@ -734,7 +745,8 @@ class SolidFeature {
   }
 
   /// This with what [drawn] on its face number [face] adds to it, or with
-  /// [cut] takes from it, [height] up or down. Both are as [sketchOn] gave
+  /// [cut] takes from it, [height] up or down. A cut goes [through] all of it
+  /// once [followFaces] has been called. Both are as [sketchOn] gave
   /// them, with outlines added.
   SolidFeature withSketchOn(
     int face,
@@ -742,6 +754,7 @@ class SolidFeature {
     Sketch drawn, {
     required double height,
     bool cut = false,
+    bool through = false,
   }) {
     final how = cut ? SolidKind.subtraction : SolidKind.union;
     // Several of them make one list, not a nest.
@@ -762,6 +775,7 @@ class SolidFeature {
           sizes: {SolidSize.height: cut ? -height : height, SolidSize.taper: 0},
           position: frame.origin,
           rotation: _turns(frame),
+          through: through,
           face: FaceMark(
             part,
             own,
@@ -811,6 +825,11 @@ class SolidFeature {
     for (final p in parts) {
       var f = p.followFaces();
       if (f.face case final mark?) f = f._followed(next, mark);
+      if (f.through && next.isNotEmpty) {
+        // What was cut away before needs no cutting through.
+        final cut = kind == SolidKind.subtraction;
+        f = f._deepened(cut ? [next.first] : next);
+      }
       same = same && identical(f, p);
       next.add(f);
     }
@@ -877,6 +896,26 @@ class SolidFeature {
       );
     }
     return f.withSketch(solved.sketch);
+  }
+
+  /// This as deep as it takes to go through [before].
+  SolidFeature _deepened(List<SolidFeature> before) {
+    final own = frame;
+    var depth = 0.0;
+    for (final p in before) {
+      final Box3(:lo, :hi) = p.build().bounds;
+      for (final x in [lo.x, hi.x]) {
+        for (final y in [lo.y, hi.y]) {
+          for (final z in [lo.z, hi.z]) {
+            depth = math.max(depth, -own.local(CadVec3(x, y, z)).z);
+          }
+        }
+      }
+    }
+    final now = -(sizes[SolidSize.height] ?? 0);
+    return depth < 1e-9 || (depth - now).abs() < 1e-9
+        ? this
+        : copyWith(sizes: {...sizes, SolidSize.height: -depth});
   }
 
   /// This combination without part number [part]. What was sketched on that
@@ -968,6 +1007,7 @@ class SolidFeature {
     CadVec3? rotation,
     List<SolidFeature>? parts,
     List<LoftSection>? sections,
+    bool? through,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
@@ -976,6 +1016,7 @@ class SolidFeature {
     others: others,
     sketch: sketch,
     face: face,
+    through: through ?? this.through,
     axis: axis,
     path: path,
     pathClosed: pathClosed,
@@ -1008,6 +1049,7 @@ class SolidFeature {
       if (sketch case final s?) 'sketch': s.toJson(),
     },
     if (face case final f?) 'face': f._toJson(),
+    if (through) 'through': true,
     if (kind == SolidKind.revolution)
       'axis': [axis.$1.x, axis.$1.y, axis.$2.x, axis.$2.y],
     if (kind == SolidKind.sweep) ...{
@@ -1062,6 +1104,7 @@ class SolidFeature {
         face: m['face'] == null || m['sketch'] == null
             ? null
             : FaceMark._fromJson(m['face']! as Map<String, Object?>),
+        through: m['through'] == true,
         path: kind == SolidKind.sweep ? loopFromJson(m['path']) : const [],
         pathClosed: kind == SolidKind.sweep && m['pathClosed'] as bool,
         sections: [

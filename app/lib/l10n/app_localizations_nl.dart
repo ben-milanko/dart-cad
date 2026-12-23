@@ -1897,4 +1897,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Opdrachtregel';
+
+  @override
+  String get solidThroughAll => 'Door alles';
 }

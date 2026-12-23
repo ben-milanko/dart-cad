@@ -523,5 +523,6 @@
   "dockExpand": "展开",
   "dockReset": "重置面板布局",
   "panels": "面板",
-  "commandLinePanel": "命令行"
+  "commandLinePanel": "命令行",
+  "solidThroughAll": "完全贯穿"
 }

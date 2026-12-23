@@ -523,5 +523,6 @@
   "dockExpand": "Mở rộng",
   "dockReset": "Đặt lại bố cục bảng",
   "panels": "Bảng",
-  "commandLinePanel": "Dòng lệnh"
+  "commandLinePanel": "Dòng lệnh",
+  "solidThroughAll": "Xuyên suốt"
 }

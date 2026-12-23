@@ -1901,4 +1901,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Riga di comando';
+
+  @override
+  String get solidThroughAll => 'Passante per tutto';
 }

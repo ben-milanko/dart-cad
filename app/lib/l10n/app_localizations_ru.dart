@@ -1921,4 +1921,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commandLinePanel => 'Командная строка';
+
+  @override
+  String get solidThroughAll => 'Насквозь';
 }
