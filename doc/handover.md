@@ -6,7 +6,7 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
 
 ## State
 
-- `main` is at `1556c259`, on Flutter 3.50.4. Every pull request is merged
+- The launch branch started from `a39cff33`, on Flutter 3.50.4. Every pull request is merged
   except [#333](https://github.com/ben-milanko/dart-cad/pull/333). The many
   `claude/...` branches left on GitHub belong to merged pull requests.
 - Everything `checks.yml` runs passed on that commit in a Linux container on
@@ -18,12 +18,25 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   to be increased". A red check without steps means that and not a fault. Ben
   has to fix it at <https://github.com/settings/billing>. Until then run the
   checks yourself (see AGENTS.md) and say so in the pull request.
-- The installed app on Ben's Mac was built from `1556c259`. The web version,
-  <https://dartcad-app.web.app>, is older: `8fcb5cda`, without what came
-  later, such as cutting the 3D view open, SHELL, PRESSPULL, SAT and IGES files,
-  materials and light. It is published by
-  hand ([site/README.md](../site/README.md)).
-- There is no GitHub release and no tag yet.
+- The installed Mac app was left unchanged. The web build of `919a8faf`
+  is at <https://dartcad-app.web.app>. The marketing site is at
+  <https://dartcad-site.web.app>. Use [site/README.md](../site/README.md)
+  for deployment. Check custom domain ownership and HTTPS before switching links.
+- Keep this repository private. The public
+  [SDK and app snapshot](https://github.com/ben-milanko/dart-cad-sdk)
+  has separate history. Export reviewed changes with `tool/release/snapshot.py`
+  into a fresh directory, review the differences and scan before publishing.
+  Never push branches or tags from this repository to that remote.
+- The twelve 0.1.0 packages are live on pub.dev. A separate consumer project
+  resolved all twelve and analyzed the viewer example. The public v0.1.0
+  release includes the notarized universal Mac ZIP and SHA-256 checksum.
+- The release ID is `dev.milanko.dartcad`. Store registrations are separate
+  from a public listing. The Windows Store draft is `9P7H4ZJNW8ZP`.
+  Keep store badges hidden until the listing URLs work. The Android upload
+  keystore and its properties are local only. Keep secure backups.
+- The launch branch passed local format, analysis, translation, website,
+  package tests, GPU checks and app tests (720 passed, 10 skipped).
+  The Mac storefront screenshot test now completes.
 
 What there is: reading DWG, DXF and DGN, 2D drafting, dimensions, layouts and
 viewports, PDF in and out, sheet metal with history and flat patterns, exact
@@ -36,10 +49,9 @@ use on real work.
 
 1. **Whatever Ben runs into on a real part.** Ben was asked to take one part from
    sketch to lasercut file. What that shows goes before everything below.
-2. **Agents in the installed Mac app.** `app/macos/Runner/Release.entitlements`
-   has no `com.apple.security.network.server`, which `DebugProfile.entitlements`
-   does have. The sandbox should therefore refuse the MCP server in release
-   builds. Found by reading, not tried. Fix it and try it on a Mac.
+2. **Agents in the installed Mac app.** New release builds include the
+   server entitlement for the opt-in listener. Check a complete local client
+   session in a signed build before relying on it.
 3. **The Windows installer, #333.** Hold it until GitHub runs jobs again. Its own
    workflow then builds, installs and opens drawings on Windows, which has never
    happened. Merge once that has passed. A tag `v0.1.0` then drafts a release;
@@ -59,12 +71,6 @@ Smaller work, ready to pick up. Limits of each part are in the notes.
 - WBLOCK, GROUP, DRAWORDER, OSNAP, LTSCALE and QSELECT aren't known when typed.
 - After an edit the pick index is built anew and the graphics card gets the
   whole scene again, which large drawings feel.
-- Macs have no proper download: that takes an Apple Developer ID, the hardened
-  runtime and notarisation.
-- `app/test/screenshots_test.dart` times out for macOS store pictures.
-- The website isn't published. Before it is, its privacy page has to mention
-  reading and keeping fonts and the temporary copy during a save, as
-  `app/PRIVACY.md` does, and Ben sets its date.
 
 ## Never checked
 
