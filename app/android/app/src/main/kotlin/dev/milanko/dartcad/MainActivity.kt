@@ -1,4 +1,4 @@
-package com.dartcad.dartcad
+package dev.milanko.dartcad
 
 import io.flutter.embedding.android.FlutterActivity
 

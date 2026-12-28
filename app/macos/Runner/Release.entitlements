@@ -10,5 +10,8 @@
 	<true/>
 	<key>com.apple.security.print</key>
 	<true/>
+	<!-- The opt-in desktop MCP listener binds only to loopback. -->
+	<key>com.apple.security.network.server</key>
+	<true/>
 </dict>
 </plist>
