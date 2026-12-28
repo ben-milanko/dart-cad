@@ -3,8 +3,8 @@ description: >-
   Flutter CAD viewer and editor for DWG, DXF and DGN drawings with layers, layouts, snapping, measurement and 3D views.
 version: 0.1.0
 homepage: https://dart-cad.com/developers
-repository: https://github.com/ben-milanko/dart-cad-sdk/tree/main/packages/dart_cad_viewer
-issue_tracker: https://github.com/ben-milanko/dart-cad-sdk/issues
+repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/dart_cad_viewer
+issue_tracker: https://github.com/ben-milanko/dart-cad/issues
 topics:
   - cad
   - flutter

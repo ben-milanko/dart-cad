@@ -22,39 +22,26 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   is at <https://app.dart-cad.com>. The marketing site and both films are at
   <https://dart-cad.com>. HTTPS works for both, and www redirects to the apex.
   Use [site/README.md](../site/README.md) for deployment.
-- Keep this repository private. The public
-  [SDK and app snapshot](https://github.com/ben-milanko/dart-cad-sdk)
-  has separate history. Export reviewed changes with `tool/release/snapshot.py`
-  into a fresh directory, review the differences and scan before publishing.
-  Never push branches or tags from this repository to that remote.
+- This repository is the source for the app and all twelve packages.
+  Keep campaign plans, growth reports, outreach and submission records in
+  the separate private marketing repository. See [marketing](marketing/README.md)
+  for public assets.
 - The twelve 0.1.0 packages are live on pub.dev. A separate consumer project
-  resolved all twelve and analyzed the viewer example. The public v0.1.0
+  resolved all twelve and analyzed the viewer example. The v0.1.0
   release includes a notarized universal Mac ZIP, a Linux x64 archive, a
-  standalone Flatpak and checksums. The
-  [desktop jobs](https://github.com/ben-milanko/dart-cad-sdk/actions/runs/52231558786)
-  and [Flatpak check](https://github.com/ben-milanko/dart-cad-sdk/actions/runs/52231888971)
-  passed. They check startup, including visible windows under both Linux
-  sandboxes. They do not exercise #333's installer or full drawing workflows.
-  The standalone Flatpak bundles the verified release archive. Update the
-  version and digest in `app/packaging/linux/flatpak.sh` for the next release.
-- The Snap Store name is `dartcad`. Revision 1 requested an unnecessary D-Bus
-  service. Revision 2 removes that slot and passed the confined window test.
-  Ben asked to leave both revisions in the review queue. Check
-  `snapcraft status dartcad` before advertising stable availability.
-- The release ID is `dev.milanko.dartcad`. Store registrations are separate
-  from a public listing. Microsoft Store submission 1
-  for `9P7H4ZJNW8ZP` entered certification. Apple app `6852973813` is waiting
-  for review on both iOS (build 1) and macOS (build 2). Apple processed
-  300 screenshots in 20 locales. Both releases are free in 175 territories
-  and set to publish automatically on approval.
-  Use `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
+  standalone Flatpak and checksums. Its tag identifies the original public
+  source snapshot, which has an independent history. Start new work on main.
+  The desktop and Flatpak jobs checked startup, including visible windows
+  under both Linux sandboxes. They did not exercise #333's installer or full
+  drawing workflows. The standalone Flatpak bundles the verified release
+  archive. Update the version and digest in `app/packaging/linux/flatpak.sh`
+  for the next release.
+- The release ID is `dev.milanko.dartcad`. Use
+  `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
   A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
 - [Google Play](https://play.google.com/store/apps/details?id=dev.milanko.dartcad)
-  published build 1. Verified the signed-out listing, publisher and Install
-  action on 28 December. The website links to it from the Android card and
-  Google Play badge. The publisher API could upload into an edit, but
-  returned 403 on commit. The remaining translations are staged locally.
-  Use `tool/release/store_assets.py` to prepare the next batch.
+  published build 1. Use `tool/release/store_assets.py` to prepare translations.
+  Check `snapcraft status dartcad` before advertising Snap availability.
   Keep store badges hidden until the listing URLs work. The Android upload
   keystore and its properties are local only. Keep secure backups.
 - The launch branch passed local format, analysis, translation, website,

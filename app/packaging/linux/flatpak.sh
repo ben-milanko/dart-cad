@@ -7,7 +7,7 @@ version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
 test "$version" = 0.1.0
 archive="DartCAD-$version-linux-x64.tar.gz"
 dir=$(mktemp -d)
-curl -fLsS --retry 3 "https://github.com/ben-milanko/dart-cad-sdk/releases/download/v$version/$archive" -o "$dir/$archive"
+curl -fLsS --retry 3 "https://github.com/ben-milanko/dart-cad/releases/download/v$version/$archive" -o "$dir/$archive"
 echo "857304cad3de72cedbf767dffcf07791f6fd310c223c2f986476d3e1e5be0c8c  $dir/$archive" | sha256sum -c -
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
