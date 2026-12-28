@@ -41,6 +41,8 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
 - [Google Play](https://play.google.com/store/apps/details?id=dev.milanko.dartcad)
   published build 1. Use `tool/release/store_assets.py` to prepare translations.
+  The [Microsoft Store](https://apps.microsoft.com/detail/9p7h4zjnw8zp)
+  offers DartCAD 0.1.0 for Windows x64. Both stores are linked on the site.
   Check `snapcraft status dartcad` before advertising Snap availability.
   Keep store badges hidden until the listing URLs work. The Android upload
   keystore and its properties are local only. Keep secure backups.
