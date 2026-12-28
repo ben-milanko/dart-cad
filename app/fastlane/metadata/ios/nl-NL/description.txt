@@ -20,7 +20,7 @@ Bewerken:
 • Lijnen, polylijnen, cirkels, bogen, rechthoeken, tekst, punten, arceringen en lineaire maten tekenen
 • Verplaatsen, kopiëren, roteren, schalen, spiegelen, offset, trim, extend, fillet, stretch, join, explode en arrays
 • Objectsnap, ortho, polar tracking en gridsnap
-• Coördinaten typen: absoluut, relatief (@dx,dy) of polair (@distance<angle)
+• Coördinaten typen: absoluut, relatief (@dx,dy) of polair
 • Window- en crossing-selectie, grips en Match Properties
 • Een eigenschappenpaneel voor layer, kleur, lijntype, lijndikte, geometrie en tekst
 • Ongedaan maken en opnieuw, kopiëren en plakken

@@ -19,9 +19,9 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   has to fix it at <https://github.com/settings/billing>. Until then run the
   checks yourself (see AGENTS.md) and say so in the pull request.
 - The installed Mac app was left unchanged. The web build of `919a8faf`
-  is at <https://dartcad-app.web.app>. The marketing site is at
-  <https://dartcad-site.web.app>. Use [site/README.md](../site/README.md)
-  for deployment. Check custom domain ownership and HTTPS before switching links.
+  is at <https://app.dart-cad.com>. The marketing site and both films are at
+  <https://dart-cad.com>. HTTPS works for both, and www redirects to the apex.
+  Use [site/README.md](../site/README.md) for deployment.
 - Keep this repository private. The public
   [SDK and app snapshot](https://github.com/ben-milanko/dart-cad-sdk)
   has separate history. Export reviewed changes with `tool/release/snapshot.py`
@@ -34,9 +34,11 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   passed. They check desktop startup, build the MSIX and Snap and do not
   exercise #333's installer or full drawing workflows.
 - The release ID is `dev.milanko.dartcad`. Store registrations are separate
-  from a public listing. The Windows Store draft is `9P7H4ZJNW8ZP`. Partner
-  Center validated the x64 MSIX, English listing, properties and free pricing.
-  The registered Apple identifier covers iOS and macOS.
+  from a public listing. Microsoft Store submission 1
+  for `9P7H4ZJNW8ZP` entered certification. Apple app `6852973813` has valid
+  iOS build 1 and macOS build 2 with 300 processed images in 20 locales.
+  Use `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
+  A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
   Keep store badges hidden until the listing URLs work. The Android upload
   keystore and its properties are local only. Keep secure backups.
 - The launch branch passed local format, analysis, translation, website,

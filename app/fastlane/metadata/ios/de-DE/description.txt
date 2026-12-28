@@ -20,7 +20,7 @@ Bearbeiten:
 • Linien, Polylinien, Kreise, Bögen, Rechtecke, Text, Punkte, Schraffuren und lineare Bemaßungen zeichnen
 • Schieben, Kopieren, Drehen, Skalieren, Spiegeln, Versetzen, Stutzen, Dehnen, Abrunden, Strecken, Verbinden, Ursprung und Reihen
 • Objektfang, Ortho, Polarverfolgung und Rasterfang
-• Koordinaten eingeben: absolut, relativ (@dx,dy) oder polar (@distance<angle)
+• Koordinaten eingeben: absolut, relativ (@dx,dy) oder polar
 • Fenster- und Kreuzen-Auswahl, Griffe und Eigenschaften anpassen
 • Eigenschaftenpalette für Layer, Farbe, Linientyp, Linienstärke, Geometrie und Text
 • Rückgängig und Wiederherstellen, Kopieren und Einfügen

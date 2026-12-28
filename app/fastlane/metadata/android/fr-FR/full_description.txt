@@ -20,7 +20,7 @@ Affichage :
 • Lignes, polylignes, cercles, arcs, rectangles, texte, points, hachures et cotes linéaires
 • Déplacer, copier, rotation, échelle, miroir, décaler, ajuster, prolonger, raccord, étirer, joindre, décomposer et réseaux
 • Accrochage aux objets, ortho, repérage polaire et accrochage à la grille
-• Saisie des coordonnées : absolues, relatives (@dx,dy) ou polaires (@distance<angle)
+• Saisie des coordonnées : absolues, relatives (@dx,dy) ou polaires
 • Sélection par fenêtre et par capture, poignées et Copier les propriétés
 • Un panneau Propriétés pour le calque, la couleur, le type de ligne, l'épaisseur de ligne, la géométrie et le texte
 • Annuler et rétablir, copier et coller

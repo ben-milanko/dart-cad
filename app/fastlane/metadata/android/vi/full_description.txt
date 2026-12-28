@@ -20,7 +20,7 @@ Chỉnh sửa:
 • Vẽ đường thẳng, đa tuyến, đường tròn, cung tròn, hình chữ nhật, văn bản, điểm, mặt cắt và kích thước thẳng
 • Di chuyển, sao chép, xoay, thu phóng tỉ lệ, đối xứng, offset, cắt (trim), kéo dài (extend), bo góc (fillet), kéo giãn (stretch), nối (join), phá khối (explode) và mảng (array)
 • Bắt điểm đối tượng, ortho, polar tracking và bắt điểm lưới
-• Nhập tọa độ: tuyệt đối, tương đối (@dx,dy) hoặc cực (@distance<angle)
+• Nhập tọa độ: tuyệt đối, tương đối (@dx,dy) hoặc cực
 • Chọn theo cửa sổ và cắt qua, grip và sao chép thuộc tính (Match Properties)
 • Bảng thuộc tính cho layer, màu, kiểu đường, độ dày nét, hình học và văn bản
 • Hoàn tác và làm lại, sao chép và dán

@@ -20,7 +20,7 @@ Edycja:
 • Rysowanie linii, polilinii, okręgów, łuków, prostokątów, tekstu, punktów, kreskowań i wymiarów liniowych
 • Przesuń, kopiuj, obróć, skala, lustro, odsuń, utnij, wydłuż, zaokrąglij, rozciągnij, połącz, rozbij i szyki
 • Lokalizacja względem obiektów, orto, śledzenie biegunowe i skok
-• Wpisywanie współrzędnych: bezwzględnych, względnych (@dx,dy) lub biegunowych (@distance<angle)
+• Wpisywanie współrzędnych: bezwzględnych, względnych (@dx,dy) lub biegunowych
 • Wybór oknem i oknem przecinającym, uchwyty i dopasowanie właściwości
 • Panel właściwości: warstwa, kolor, rodzaj linii, szerokość linii, geometria i tekst
 • Cofnij i ponów, kopiuj i wklej

@@ -20,7 +20,7 @@ Edición:
 • Dibuja líneas, polilíneas, círculos, arcos, rectángulos, texto, puntos, sombreados y cotas lineales
 • Desplazar, copiar, girar, escala, simetría, desfase, recortar, alargar, empalme, estirar, juntar, descomponer y matrices
 • Referencia a objetos, orto, rastreo polar y forzcursor
-• Introduce coordenadas: absolutas, relativas (@dx,dy) o polares (@distance<angle)
+• Introduce coordenadas: absolutas, relativas (@dx,dy) o polares
 • Selección por ventana y captura, pinzamientos e igualar propiedades
 • Panel de propiedades para capa, color, tipo de línea, grosor de línea, geometría y texto
 • Deshacer y rehacer, copiar y pegar
