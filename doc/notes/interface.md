@@ -104,13 +104,15 @@ drawing. A highlight doesn't notify the controller's listeners.
 - What shows a drawing's state listens to `CadViewController.changes` or
   `CadSceneController.settings`. A `CadWhenChanged` must have everything it
   shows in its record, or it goes stale.
-- Edits in 2D keep the picture in pieces (`CadPicturePieces`); all that a
-  picture depends on must be in its `look`. Edits in 3D gather only changed
-  blocks (`CadSceneKeeper`), batch face edges of each block into `CadSegments`,
-  and upload only changed chunks to the graphics card (`scene_gpu_flutter.dart`).
+- Edits in 2D keep the picture in pieces (`CadPicturePieces`); pieces without
+  text, bands or weighted lines are reused across zoom steps, and layer toggles
+  only re-record pieces touching changed layers. `CadViewController` caches
+  per-space display lists (feeding model space into layout viewports) and
+  `CadView` keeps recent spaces' recorded pictures across space switches. Edits
+  in 3D gather only changed blocks (`CadSceneKeeper`), batch face edges of each
+  block into `CadSegments`, and upload only changed chunks to the graphics card
+  (`scene_gpu_flutter.dart`).
 - Edits in 2D update `CadPickIndex` incrementally for small edits (`apply`),
   falling back to a full rebuild after large changes.
-- Known to be slow still: switching to a sheet takes about 0.3 s on a large
-  drawing.
 - F12 opens the developer tools. `CadDiagnostics.time('Name', () => ...)` times
   work and logs it above 100 ms.

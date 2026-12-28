@@ -1,4 +1,5 @@
 // What is built and recorded again after a change, and what isn't.
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cad_graphics/cad_graphics.dart';
@@ -130,6 +131,46 @@ void main() {
       expect(record(list, 'light'), 3000);
       expect(record(const [], 'light'), 0);
       expect(record(list, 'light'), 3000, reason: 'they had gone');
+    });
+
+    test('reuse zoom-independent pieces and untouched layer pieces', () {
+      // > 4096 (_most) on layer A guarantees at least one piece has only A.
+      final a = [
+        for (var i = 0; i < 10000; i++)
+          CadStroke(
+            i < 5000 ? 'A' : 'B',
+            0,
+            Float64List.fromList([i.toDouble(), 0, i.toDouble(), 1]),
+          ),
+      ];
+      int rec({Object? zoom, Set<String>? hidden, bool lw = false}) {
+        var count = 0;
+        pieces
+            .record(
+              a,
+              look: 'dark',
+              zoom: zoom,
+              hiddenLayers: hidden,
+              showLineweights: lw,
+              draw: (some) {
+                count += some.length;
+                final r = ui.PictureRecorder();
+                Canvas(r);
+                return r.endRecording();
+              },
+            )
+            .dispose();
+        return count;
+      }
+
+      expect(rec(zoom: 1.0, hidden: const {}), 10000);
+      // Hairline geometry does not depend on zoom.
+      expect(rec(zoom: 4.0, hidden: const {}), 0);
+      // Hiding layer B only re-records pieces containing B.
+      final hiddenB = rec(zoom: 4.0, hidden: const {'B'});
+      expect(hiddenB, greaterThan(0));
+      expect(hiddenB, lessThan(10000));
+      expect(rec(zoom: 4.0, hidden: const {'B'}), 0);
     });
   });
 

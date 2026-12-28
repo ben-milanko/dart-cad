@@ -194,17 +194,21 @@ class CadPictureRecorder {
     });
 
     final points = <Offset>[];
+    final ox = origin.dx, oy = origin.dy;
+    final layerShownCache = <String, bool>{};
+    bool layerShown(String layer) =>
+        layerShownCache[layer] ??= isLayerVisible(layer);
     void draw(List<CadPrimitive> primitives) {
       for (final p in primitives) {
-        if (p is! CadClipGroup && !p.isShown(isLayerVisible)) continue;
+        if (p is! CadClipGroup && !p.isShown(layerShown)) continue;
         switch (p) {
           case CadClipGroup():
             flush();
             final clip = Path();
             final c = p.clip;
-            clip.moveTo(c[0] - origin.dx, -(c[1] - origin.dy));
+            clip.moveTo(c[0] - ox, oy - c[1]);
             for (var i = 2; i + 1 < c.length; i += 2) {
-              clip.lineTo(c[i] - origin.dx, -(c[i + 1] - origin.dy));
+              clip.lineTo(c[i] - ox, oy - c[i + 1]);
             }
             clip.close();
             canvas.save();
@@ -213,11 +217,12 @@ class CadPictureRecorder {
             flush();
             canvas.restore();
           case CadStroke():
-            if (p.length == 1) {
+            final xy = p.points;
+            if (xy.length == 2) {
               flush();
               points
                 ..clear()
-                ..add(_pt(p.points[0], p.points[1]));
+                ..add(Offset(xy[0] - ox, oy - xy[1]));
               canvas.drawPoints(
                 ui.PointMode.points,
                 points,
@@ -228,13 +233,19 @@ class CadPictureRecorder {
               continue;
             }
             start(p, _width(p.lineweight));
-            addCadPath(batch!, p.points, p.closed, p.arcs, origin);
+            if (xy.length == 4 && p.arcs == null && !p.closed) {
+              batch!
+                ..moveTo(xy[0] - ox, oy - xy[1])
+                ..lineTo(xy[2] - ox, oy - xy[3]);
+            } else {
+              addCadPath(batch!, xy, p.closed, p.arcs, origin);
+            }
           case CadSegments():
             start(p, _width(p.lineweight));
-            final xy = p.points;
+            final xy = p.points, b = batch!;
             for (var i = 0; i + 3 < xy.length; i += 4) {
-              batch!.moveTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
-              batch!.lineTo(xy[i + 2] - origin.dx, -(xy[i + 3] - origin.dy));
+              b.moveTo(xy[i] - ox, oy - xy[i + 1]);
+              b.lineTo(xy[i + 2] - ox, oy - xy[i + 3]);
             }
           case CadFill():
             // Highlights and previews show the frame of a mask alone.
@@ -320,8 +331,6 @@ class CadPictureRecorder {
     canvas.drawImage(image, Offset.zero, paint);
     canvas.restore();
   }
-
-  Offset _pt(double x, double y) => Offset(x - origin.dx, -(y - origin.dy));
 
   Color _color(int c, [int opacity = CadOpacity.opaque]) {
     final color = _solid(c);

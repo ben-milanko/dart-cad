@@ -488,6 +488,7 @@ class CadViewController extends ChangeNotifier {
         _images[file] = image;
       }
       _contentVersion++;
+      _visualVersion++;
       notifyListeners();
       return true;
     });
@@ -1548,6 +1549,7 @@ class CadViewController extends ChangeNotifier {
     if (!editable) {
       _layerVisible.addAll(change);
       _contentVersion++;
+      _visualVersion++;
       notifyListeners();
       return;
     }
@@ -1571,6 +1573,7 @@ class CadViewController extends ChangeNotifier {
     if (value == _lineweights) return;
     _lineweights = value;
     _contentVersion++;
+    _visualVersion++;
     notifyListeners();
   }
 
@@ -1591,6 +1594,7 @@ class CadViewController extends ChangeNotifier {
     _modelColor = model;
     _sheetColor = sheet;
     _contentVersion++;
+    _visualVersion++;
     notifyListeners();
   }
 
@@ -1614,11 +1618,39 @@ class CadViewController extends ChangeNotifier {
   int get contentVersion => _contentVersion;
   int _contentVersion = 0;
 
+  /// Bumped when how a display list is drawn changes (visibility, colours,
+  /// lineweights, images, [redraw]), without changing the list itself.
+  int get visualVersion => _visualVersion;
+  int _visualVersion = 0;
+
+  /// Cached display lists per space so switching between model and sheets
+  /// reuses the built lists and feeds model space into layout viewports.
+  final _spaceLists = <CadSpace, CadDisplayList>{};
+  int _spaceCacheRev = -1;
+  Set<CadEntity>? _spaceCacheHidden;
+  int _spaceCacheFonts = -1;
+  int _regenCount = 0;
+  int _spaceCacheRegen = -1;
+
+  void _syncSpaceCache() {
+    if (_spaceCacheRev != session.revision ||
+        !identical(_spaceCacheHidden, _hidden) ||
+        _spaceCacheFonts != drawing.fonts.length ||
+        _spaceCacheRegen != _regenCount) {
+      _spaceLists.clear();
+      _spaceCacheRev = session.revision;
+      _spaceCacheHidden = _hidden;
+      _spaceCacheFonts = drawing.fonts.length;
+      _spaceCacheRegen = _regenCount;
+    }
+  }
+
   /// Draws text in the SHX fonts [find] has that the drawing names and
   /// came without. Returns how many there are.
   int addFonts(CadReferenceLoader find) {
     final count = addShxFonts(drawing, find);
     if (count > 0) {
+      _regenCount++;
       _rebuildList();
       notifyListeners();
     }
@@ -1628,11 +1660,13 @@ class CadViewController extends ChangeNotifier {
   /// Draws the same again, when what it is drawn with has changed.
   void redraw() {
     _contentVersion++;
+    _visualVersion++;
     notifyListeners();
   }
 
   /// Draws everything afresh from the drawing (AutoCAD's REGEN).
   void regenerate() {
+    _regenCount++;
     _rebuildList();
     notifyListeners();
   }
@@ -1649,6 +1683,15 @@ class CadViewController extends ChangeNotifier {
 
   void _rebuildWholeList() {
     final inside = _inside;
+    _syncSpaceCache();
+    if (inside == null) {
+      if (_spaceLists[_space] case final cached?) {
+        _displayList = cached;
+        _sheetList = null;
+        _listChanged();
+        return;
+      }
+    }
     final b = CadDisplayListBuilder(
       drawing,
       hidden: _hidden,
@@ -1658,12 +1701,16 @@ class CadViewController extends ChangeNotifier {
     _displayList = switch (_space) {
       CadLayoutSpace(:final layout) when inside == null => b.buildLayout(
         layout,
+        model: _spaceLists[const CadModelSpace()],
       ),
       CadBlockSpace(:final name) => b.buildBlock(
         drawing.block(name) ?? CadBlock(name),
       ),
       _ => b.buildModel(),
     };
+    if (inside == null) {
+      _spaceLists[_space] = _displayList;
+    }
     _sheetList = null;
     if (inside != null) _rebuildSheet();
     _listChanged();
@@ -2119,9 +2166,23 @@ class CadViewController extends ChangeNotifier {
   /// What the view was last fitted to, and as it was then.
   (CadBounds, Offset, double)? _fitted;
 
+  bool _allLayersVisible(CadDisplayList list) {
+    for (final l in list.layers) {
+      if (!isLayerVisible(l)) return false;
+    }
+    return true;
+  }
+
   CadBounds _visibleBounds() {
+    final bool Function(String)? include;
+    if (_allLayersVisible(_displayList)) {
+      include = null;
+    } else {
+      final cache = <String, bool>{};
+      include = (l) => cache[l] ??= isLayerVisible(l);
+    }
     final b = CadBounds()
-      ..addBounds(_displayList.robustBounds(include: isLayerVisible));
+      ..addBounds(_displayList.robustBounds(include: include));
     if (_onSheet) {
       if (paper case final paper?) b.addBounds(paper.sheet);
     }
@@ -3232,8 +3293,10 @@ class CadViewController extends ChangeNotifier {
     }
     if (layerChange case final layers?) {
       if (!layers.redraw) {
+        _spaceCacheRev = session.revision;
         _dropUnselectable();
         _contentVersion++;
+        _visualVersion++;
         notifyListeners();
         return;
       }
@@ -3429,6 +3492,21 @@ class CadViewController extends ChangeNotifier {
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );
+    if (_inside == null &&
+        identical(_spaceCacheHidden, _hidden) &&
+        _spaceCacheFonts == drawing.fonts.length &&
+        _spaceCacheRegen == _regenCount) {
+      if (_space is CadModelSpace) {
+        // Layouts show model space through viewports, so drop cached sheets.
+        _spaceLists.removeWhere((s, _) => s is CadLayoutSpace);
+      } else if (_space is CadBlockSpace) {
+        _spaceLists.clear();
+      }
+      _spaceLists[_space] = _displayList;
+      _spaceCacheRev = session.revision;
+    } else {
+      _spaceLists.clear();
+    }
     // Other viewports show the model too, and dimensions measure it.
     if (_inside != null &&
         (_showing.length > 1 || _sheetEntities.any(_seesModel))) {
