@@ -374,6 +374,40 @@ html:lang(en) .hero h1 .hl { display: inline-block; }
 }
 [dir="rtl"] .store-badge[data-soon]::after { right: auto; left: -6px; }
 .store-badge[data-soon] { opacity: .9; }
+#download .sec-head { margin-bottom: 28px; }
+.recommended-downloads:not([hidden]) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 14px;
+  padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--tint);
+  background: linear-gradient(135deg, var(--tint-soft), var(--paper));
+}
+.recommended-downloads .dl-card {
+  flex: 1 1 320px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px;
+  min-height: 64px; padding: 0; background: none; border: none; box-shadow: none; transform: none;
+}
+.recommended-downloads .top { display: contents; }
+.recommended-downloads .os { color: var(--blue-ink); flex: none; }
+.recommended-downloads .pill { order: 1; margin-inline-start: auto; padding: 10px 16px; font-size: 14px; }
+.recommended-downloads [data-store] .pill.go { display: none; }
+.recommended-downloads .dl-card[href]:hover .name { color: var(--blue-ink); }
+.recommended-downloads .btn { white-space: normal; text-align: center; }
+.other-downloads {
+  margin-top: 16px; padding: 0 20px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--paper);
+}
+.other-downloads[open] { padding-bottom: 20px; }
+.other-downloads summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 0; list-style: none; cursor: pointer; font-weight: 600; color: var(--ink-soft);
+}
+.other-downloads summary:hover { color: var(--blue-ink); }
+.other-downloads summary::-webkit-details-marker { display: none; }
+.other-downloads[open] summary svg { transform: rotate(180deg); }
+@media (max-width: 600px) {
+  .recommended-downloads .dl-card { flex-wrap: wrap; gap: 12px; }
+  .recommended-downloads .dl-card > div:last-child { flex: 1 1 150px; }
+  .recommended-downloads .pill { margin-inline-start: 0; }
+  .recommended-downloads .store-badge, .recommended-downloads .btn { width: 100%; justify-content: center; }
+}
 .free-note { margin-top: 24px; display: flex; align-items: flex-start; gap: 10px; color: var(--grey); font-size: 15px; }
 .free-note svg { flex: none; color: var(--blue); margin-top: 2px; }
 .free-note a { color: var(--blue-ink); font-weight: 600; }
@@ -408,6 +442,11 @@ html:lang(en) .hero h1 .hl { display: inline-block; }
 footer.site { background: var(--paper); border-top: 1px solid var(--line); }
 .foot { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); gap: 40px; padding: 56px 0 36px; }
 .foot-brand p { margin-top: 12px; color: var(--grey); font-size: 15px; max-width: 24em; }
+.related-app {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 44px;
+  font-size: 15px; font-weight: 700; color: var(--blue-ink);
+}
+.related-app:hover { text-decoration: underline; text-underline-offset: .2em; }
 .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .foot-col h4 { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--grey-muted); font-family: var(--mono); font-weight: 600; }
 .foot-col a { display: block; margin-top: 10px; color: var(--ink-soft); font-size: 15px; font-weight: 500; }
