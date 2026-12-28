@@ -4,10 +4,6 @@ Public brand and storefront assets for **DartCAD** (the app in `app/`) and
 **dart-cad** (the libraries). Everything here is generated from sources in
 this repository, so it can be rebuilt after any change.
 
-## Video
-
-See the [launch films and rendering instructions](motion/README.md).
-
 ## Brand
 
 | File | Size | Used for |
@@ -50,11 +46,12 @@ The listing text for every store and language is in `app/store-listing.md`
 `python3 tool/check_store_metadata.py`. The privacy policy the listings
 link to is `app/PRIVACY.md`.
 
-## Not here yet
+## Launch films
 
-There is no promotional video or trailer (DartPDF's `motion/` equivalent).
-When one is made, add it under `motion/` with its sources and a
-`video.txt` per Play locale.
+The [app film](https://dart-cad.com/assets/promo-app.mp4) and
+[SDK film](https://dart-cad.com/assets/promo-sdk.mp4) each run for 21 seconds.
+See [motion/README.md](motion/README.md) for the animation, score, captions and
+rendering steps. Play's optional video field requires a public YouTube link.
 
 No ratings, reviews, customer names, download counts or prices appear in any
 asset; don't add them.

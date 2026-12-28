@@ -62,3 +62,32 @@ jobs:
           name: DartCAD-snap
           if-no-files-found: error
           path: app/build/snap/*.snap
+      - name: Check the confined Linux app opens a window
+        if: runner.os == 'Linux'
+        working-directory: app/build/snap
+        run: |
+          sudo apt-get install -y xdotool dbus-user-session
+          sudo snap install gnome-46-2404 mesa-2404 gtk-common-themes
+          sudo snap install --dangerous ./dartcad_*_amd64.snap
+          snap connections dartcad
+          # snapd uses the logged-in user's systemd bus to create a scope.
+          # A temporary dbus-run-session has no systemd owner.
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user start dbus.socket
+          xvfb-run -a bash -eu -c '
+            snap run dartcad > "$RUNNER_TEMP/dartcad.log" 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            for i in {1..75}; do
+              kill -0 "$pid" 2>/dev/null || break
+              if xdotool search --onlyvisible --name "DartCAD"; then
+                sleep 5
+                kill -0 "$pid"
+                exit 0
+              fi
+              sleep 1
+            done
+            cat "$RUNNER_TEMP/dartcad.log"
+            exit 1
+          '

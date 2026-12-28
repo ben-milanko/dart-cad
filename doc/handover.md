@@ -29,16 +29,30 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   Never push branches or tags from this repository to that remote.
 - The twelve 0.1.0 packages are live on pub.dev. A separate consumer project
   resolved all twelve and analyzed the viewer example. The public v0.1.0
-  release includes the notarized universal Mac ZIP, Linux x64 archive and
-  SHA-256 checksums. Both [platform jobs](https://github.com/ben-milanko/dart-cad-sdk/actions/runs/52223090870)
-  passed. They check desktop startup, build the MSIX and Snap and do not
-  exercise #333's installer or full drawing workflows.
+  release includes a notarized universal Mac ZIP, a Linux x64 archive, a
+  standalone Flatpak and checksums. The
+  [desktop jobs](https://github.com/ben-milanko/dart-cad-sdk/actions/runs/52231558786)
+  and [Flatpak check](https://github.com/ben-milanko/dart-cad-sdk/actions/runs/52231888971)
+  passed. They check startup, including visible windows under both Linux
+  sandboxes. They do not exercise #333's installer or full drawing workflows.
+  The standalone Flatpak bundles the verified release archive. Update the
+  version and digest in `app/packaging/linux/flatpak.sh` for the next release.
+- The Snap Store name is `dartcad`. Revision 1 requested an unnecessary D-Bus
+  service. Revision 2 removes that slot and passed the confined window test.
+  Check `snapcraft status dartcad` before advertising stable availability.
 - The release ID is `dev.milanko.dartcad`. Store registrations are separate
   from a public listing. Microsoft Store submission 1
-  for `9P7H4ZJNW8ZP` entered certification. Apple app `6852973813` has valid
-  iOS build 1 and macOS build 2 with 300 processed images in 20 locales.
+  for `9P7H4ZJNW8ZP` entered certification. Apple app `6852973813` is waiting
+  for review on both iOS (build 1) and macOS (build 2). Apple processed
+  300 screenshots in 20 locales. Both releases are free in 175 territories
+  and set to publish automatically on approval.
   Use `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
   A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
+- The Google Play production release is build 1, free worldwide. Play Console
+  saved the en-GB listing and five screenshots and accepted 12 changes for
+  review. The publisher API could read this app and upload into an edit, but
+  returned 403 on commit. The remaining translations are staged locally.
+  Use `tool/release/store_assets.py` to prepare the next batch.
   Keep store badges hidden until the listing URLs work. The Android upload
   keystore and its properties are local only. Keep secure backups.
 - The launch branch passed local format, analysis, translation, website,
