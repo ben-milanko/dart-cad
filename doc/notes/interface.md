@@ -107,8 +107,9 @@ drawing. A highlight doesn't notify the controller's listeners.
 - Edits in 2D keep the picture in pieces (`CadPicturePieces`); all that a
   picture depends on must be in its `look`. Edits in 3D gather only changed
   blocks (`CadSceneKeeper`).
-- Known to be slow still: `CadPickIndex` is built anew after each edit, the
-  graphics card gets the whole scene again after each edit, switching to a
-  sheet takes about 0.3 s on a large drawing.
+- Edits in 2D update `CadPickIndex` incrementally for small edits (`apply`),
+  falling back to a full rebuild after large changes.
+- Known to be slow still: the graphics card gets the whole scene again after
+  each edit, switching to a sheet takes about 0.3 s on a large drawing.
 - F12 opens the developer tools. `CadDiagnostics.time('Name', () => ...)` times
   work and logs it above 100 ms.
