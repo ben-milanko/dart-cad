@@ -1,0 +1,27 @@
+name: dartcad
+base: core24
+version: '0.1.0'
+title: DartCAD
+summary: View and edit CAD drawings and design sheet metal parts
+description: |
+  Open DWG, DXF and DGN drawings. Check dimensions, edit layers, create
+  3D parts and export DXF files. Process drawings locally with no account.
+license: Apache-2.0
+confinement: strict
+grade: stable
+slots:
+  dartcad-dbus:
+    interface: dbus
+    bus: session
+    name: dev.milanko.dartcad
+apps:
+  dartcad:
+    extensions: [gnome]
+    command: dartcad
+    common-id: dev.milanko.dartcad
+    slots: [dartcad-dbus]
+    plugs: [home, removable-media, network, network-bind, cups]
+parts:
+  dartcad:
+    plugin: dump
+    source: bundle

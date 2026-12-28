@@ -133,8 +133,7 @@ uses British spelling.
 
 ## Microsoft Store
 
-- **Product name:** `DartCAD: DWG, DXF & DGN Viewer` (the App Store name). Reserve
-  it in Partner Center first.
+- **Product name** is `DartCAD`. Partner Center assigned Store ID `9P7H4ZJNW8ZP`.
 - **Short description:** `Open DWG, DXF and DGN drawings on your PC. Measure, check layers and edit, offline.` _(83)_
 - **Description:** the shared text above (everything before the final
   platform paragraph), followed by: `Runs on Windows 10 and Windows 11. Opens
@@ -163,19 +162,16 @@ uses British spelling.
   and binary), DGN V7 and V8. Pre-R13 DWG does not open; don't claim
   "every DWG". SHX fonts the user lacks are drawn in stroked fonts of
   our own that resemble them.
-- Saving: DXF only, AutoCAD 2000 (`AC1015`) format. DWG and DGN open for
-  editing and save as a DXF copy. Never claim DWG or DGN writing.
+- Saving supports DXF (AC1015) and limited write-back to an existing DGN V8.
+  Keep the DGN compatibility warning. DWG is import-only.
 - DGN reference attachments are read from the drawing's folder on desktop
   only (phone and tablet pickers hand over a single file), so the App Store
   and Play copy don't mention them.
 - Opening: the file picker (the Files app on iOS), and drag and drop on
-  desktop and the web. The app does not register document types, so don't
-  claim "open from the share sheet" or "open in" until it does.
-- Trademarks: AutoCAD and MicroStation are not named in any store field
-  (keywords especially, Guideline 2.3.7). "DWG", "DXF" and "DGN" are format
-  names.
-- Keep the privacy claims exact. They match [`PRIVACY.md`](PRIVACY.md): no
-  network access, no account, nothing collected; the recent-files list stays
-  on the device.
+  desktop and the web. Document associations depend on the platform.
+- Keep trademarks out of keywords. The DGN warning refers to MicroStation
+  only to explain the compatibility limitation.
+- Keep the privacy claims exact. They match [`PRIVACY.md`](PRIVACY.md): local file processing, no account and no analytics. Desktop AI access
+  is optional and disabled by default.
 - No ratings, reviews, download counts or prices appear anywhere in this
   copy; don't add any.

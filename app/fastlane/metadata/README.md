@@ -29,8 +29,8 @@ metadata/
       <versionCode>.txt    (≤500) "What's New" (1 = 0.1.0+1)
 ```
 
-There is no `video.txt` yet: DartCAD has no preview video. Add one per Play
-locale when there is.
+The [app film](../../../site/assets/promo-app.mp4) is hosted on the website.
+Only add a Play `video.txt` when there is a public YouTube link.
 
 ## Checking
 

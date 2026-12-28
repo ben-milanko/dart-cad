@@ -10,6 +10,7 @@ dest.mkdir(parents=True, exist_ok=False)
 # Only Git objects at HEAD. No developer notes, real drawings, credentials,
 # release tooling, local build trees or untracked files.
 include = [
+    ".github/workflows/desktop-packages.yml",
     ".fvmrc", ".gitignore", "LICENSE", "NOTICE", "README.md", "pubspec.yaml",
     "pubspec.lock", "doc/i18n.md", "doc/banner.png", "packages", "app",
 ]
