@@ -14,3 +14,11 @@ output/
 
 # agent worktrees
 .claude/worktrees/
+
+# Local Hosting state, store credentials and signing material
+.firebase/
+firebase-debug*.log
+app/.secrets/
+*.p8
+*.p12
+*.mobileprovision

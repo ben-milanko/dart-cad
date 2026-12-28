@@ -1,10 +1,14 @@
 name: cad_dgn
 description: >-
   Pure-Dart reader for MicroStation DGN drawings (V7 ISFF and V8) into the cad_model drawing model.
-version: 0.0.1
-repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_dgn
-issue_tracker: https://github.com/ben-milanko/dart-cad/issues
-publish_to: none
+version: 0.1.0
+homepage: https://dart-cad.com/developers
+repository: https://github.com/ben-milanko/dart-cad-sdk/tree/main/packages/cad_dgn
+issue_tracker: https://github.com/ben-milanko/dart-cad-sdk/issues
+topics:
+  - cad
+  - dgn
+  - parser
 resolution: workspace
 
 environment:
@@ -12,7 +16,7 @@ environment:
 
 dependencies:
   archive: ^4.7.1
-  cad_model: ^0.0.1
+  cad_model: ^0.1.0
 
 dev_dependencies:
   lints: ^6.1.0
