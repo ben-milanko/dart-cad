@@ -16,8 +16,9 @@ including editing the history of parts made in nanoCAD.
   kind or a newer version is shown and kept, but not offered for editing.
 - Faces are `CadFace`s, with `hiddenEdges` where an edge isn't a real one.
 - DXF keeps the source in an XRECORD named `DARTCAD` in the block record's
-  extension dictionary. The DWG reader doesn't read it yet. DGN can't hold it.
-  Not verified: that nanoCAD keeps the record when it saves.
+  extension dictionary. The DWG reader recovers it from R2000 and later
+  files if the other program kept it. This still needs a test with a DWG
+  saved in nanoCAD. DGN can't hold it.
 
 ## Sheet metal
 

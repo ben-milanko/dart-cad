@@ -256,6 +256,9 @@ class DwgObject {
     return CadOpacity.opaque;
   }
 
+  /// The owner of a non-entity, such as the block owning a dictionary.
+  int owner = 0;
+
   /// The extension dictionary of an object that is no entity, 0 for none.
   int dictionary = 0;
 
@@ -450,7 +453,7 @@ class DwgObjectReader {
       var xdicMissing = false;
       if (version.isR2004Plus) xdicMissing = r.readBit();
       if (version.isR2013Plus) r.readBit();
-      obj.readHandle(); // owner
+      obj.owner = obj.readHandle();
       for (var i = 0; i < numReactors; i++) {
         obj.readHandle();
       }

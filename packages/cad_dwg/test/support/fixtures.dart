@@ -125,6 +125,7 @@ extension Tables on DwgBuild {
   void blockHeader(
     int handle,
     String name, {
+    int? dictionary,
     bool anonymous = false,
     bool xref = false,
     bool overlaid = false,
@@ -132,7 +133,8 @@ extension Tables on DwgBuild {
     String xrefPath = '',
     List<int> owned = const [],
   }) {
-    final o = obj(DwgType.blockHeader, handle)..object(owner: 1);
+    final o = obj(DwgType.blockHeader, handle)
+      ..object(owner: 1, xdic: dictionary);
     o.tableName(name);
     o.d.bit(anonymous);
     o.d.bit(false);
