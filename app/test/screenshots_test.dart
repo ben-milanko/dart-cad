@@ -102,6 +102,9 @@ Future<void> _loadFonts() async {
       .toList();
   for (final family in [
     'Roboto',
+    // The house plan's DXF text style asks for Arial. Mobile test surfaces
+    // don't have desktop fonts, so register the bundled face under that name.
+    'Arial',
     '.SF UI Text',
     '.SF UI Display',
     '.SF Pro Text',
@@ -297,7 +300,13 @@ class _Run {
     c.darkBackground = false;
     if (device.compact) {
       // A portrait phone shows the west half of the plan, as you'd zoom in.
-      await _zoomTo(const Rect.fromLTRB(-500, -1700, 7300, 8700));
+      // Keep the plan title above the view compass at both phone ratios.
+      const frame = Rect.fromLTRB(-950, -2550, 8900, 8500);
+      await _zoomTo(
+        device.logical.aspectRatio > .5
+            ? frame.shift(const Offset(0, -1350))
+            : frame,
+      );
     }
     await _shot('01-drawing');
   }
