@@ -218,6 +218,16 @@ class _Run {
     });
     Directory(_dir).createSync(recursive: true);
 
+    // Desktop startup checks for interrupted saves in the support directory.
+    // Keep it inside the fixture and off the host platform channel.
+    const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      pathProvider,
+      (_) async => File(planPath).parent.path,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(pathProvider, null));
     await _open(Brightness.light);
     await _drawing();
     await _command();
@@ -338,7 +348,8 @@ class _Run {
       await settle(t);
       c.zoomExtents();
       await t.tap(
-        find.text(lookupAppLocalizations(_parseLocale(_locale)).layersTab),
+        // The ribbon also has a Layers label before the panel tabs.
+        find.text(lookupAppLocalizations(_parseLocale(_locale)).layersTab).last,
       );
     }
     await settle(t);
