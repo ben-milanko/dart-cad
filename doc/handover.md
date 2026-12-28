@@ -29,9 +29,14 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   Never push branches or tags from this repository to that remote.
 - The twelve 0.1.0 packages are live on pub.dev. A separate consumer project
   resolved all twelve and analyzed the viewer example. The public v0.1.0
-  release includes the notarized universal Mac ZIP and SHA-256 checksum.
+  release includes the notarized universal Mac ZIP, Linux x64 archive and
+  SHA-256 checksums. Both [platform jobs](https://github.com/ben-milanko/dart-cad-sdk/actions/runs/52223090870)
+  passed. They check desktop startup, build the MSIX and Snap and do not
+  exercise #333's installer or full drawing workflows.
 - The release ID is `dev.milanko.dartcad`. Store registrations are separate
-  from a public listing. The Windows Store draft is `9P7H4ZJNW8ZP`.
+  from a public listing. The Windows Store draft is `9P7H4ZJNW8ZP`. Partner
+  Center validated the x64 MSIX, English listing, properties and free pricing.
+  The registered Apple identifier covers iOS and macOS.
   Keep store badges hidden until the listing URLs work. The Android upload
   keystore and its properties are local only. Keep secure backups.
 - The launch branch passed local format, analysis, translation, website,
