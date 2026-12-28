@@ -26,9 +26,15 @@ void main() {
     'CadSpline': 2,
     'CadEllipse': 1,
     'CadPoint': 1,
-    'CadMText': 1,
+    'CadRay': 2,
+    'CadAttributeDefinition': 2,
+    'CadMText': 2,
+    'CadWipeout': 2,
+    'CadDimension': 9,
+    'CadTolerance': 1,
+    'CadLeader': 1,
+    'CadMLine': 1,
     'CadText': 2,
-    'CadInsert': 19,
     'CadFace': 3,
     'CadSolid': 1,
     'CadHatch': 1,
@@ -42,7 +48,12 @@ void main() {
         final k = e.runtimeType.toString();
         counts[k] = (counts[k] ?? 0) + 1;
       }
-      expect(counts, expectedModel);
+      // Eleven ordinary inserts and tables, one ARC_DIMENSION proxy and,
+      // in the last two versions, edges of two regions and a 3D solid.
+      expect(counts, {
+        ...expectedModel,
+        'CadInsert': v == '2013' || v == '2018' ? 15 : 12,
+      });
       // R14 upper-cases and underscores names; look them up loosely.
       for (final name in ['0', 'Tavolo 2', 'Tavolo 3', 'Defpoints']) {
         expect(

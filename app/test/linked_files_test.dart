@@ -25,7 +25,14 @@ void main() {
 
   test('finds files in the folder of the drawing and inside of it', () {
     final files = LinkedFiles('$root/job/main.dxf', const []);
-    expect(files.locate(r'.\plate.DXF', null), '$root/job/Plate.dxf');
+    // Case-insensitive volumes may resolve the supplied spelling directly.
+    expect(
+      FileSystemEntity.identicalSync(
+        files.locate(r'.\plate.DXF', null)!,
+        '$root/job/Plate.dxf',
+      ),
+      isTrue,
+    );
     expect(files.locate(r'parts\arm', null), '$root/job/parts/arm.dwg');
     expect(files.locate('/gone/away/Plate.dxf', null), '$root/job/Plate.dxf');
     expect(files.locate(r'C:\work\Plate.dxf', null), '$root/job/Plate.dxf');
