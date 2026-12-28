@@ -3,7 +3,7 @@ var DARTCAD_STORE_URLS = {
   appStore: '',        // iOS / iPadOS App Store
   macAppStore: '',     // Mac App Store
   googlePlay: 'https://play.google.com/store/apps/details?id=dev.milanko.dartcad',
-  microsoftStore: '',  // Microsoft Store
+  microsoftStore: 'https://apps.microsoft.com/detail/9p7h4zjnw8zp',
   snapStore: ''        // Snap Store (Linux)
 };
 
