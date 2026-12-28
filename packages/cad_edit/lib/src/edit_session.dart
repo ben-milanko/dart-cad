@@ -70,11 +70,24 @@ typedef _Plan = ({
 
 /// Entities a step took out of and put into one space's list.
 class CadEditChange {
-  const CadEditChange(this.list, this.removed, this.added);
+  const CadEditChange(
+    this.list,
+    this.removed,
+    this.added, {
+    this.inPlace = false,
+    this.addedAt,
+  });
 
   /// The space's entity list.
   final List<CadEntity> list;
   final List<CadEntity> removed, added;
+
+  /// True when each of [added] took the exact slot of the matching entity in
+  /// [removed], leaving all other positions unchanged.
+  final bool inPlace;
+
+  /// Index in [list] of each of [added] after the edit, when known.
+  final List<int>? addedAt;
 }
 
 /// What a step did to the layer table, or to the dimension styles.
@@ -295,7 +308,12 @@ class CadEditSession {
     }
     lastFollowed = followed;
     lastLayerChange = null;
-    lastChange = CadEditChange(list, [...was.values], [...now.values]);
+    lastChange = CadEditChange(
+      list,
+      [...was.values],
+      [...now.values],
+      inPlace: true,
+    );
     lastSwaps = [lastChange!];
     now.forEach((i, e) => list[i] = e);
     if (!step) {
@@ -323,8 +341,8 @@ class CadEditSession {
           label,
           () => now.forEach((i, e) => list[i] = e),
           () => from.forEach((i, e) => list[i] = e),
-          CadEditChange(list, [...from.values], [...now.values]),
-          CadEditChange(list, [...now.values], [...from.values]),
+          CadEditChange(list, [...from.values], [...now.values], inPlace: true),
+          CadEditChange(list, [...now.values], [...from.values], inPlace: true),
         )
         ..adjusted = from
         ..before = before
@@ -463,6 +481,7 @@ class CadEditSession {
     CadMatrix? moved,
     CadDefinitions? drop,
     Map<List<CadEntity>, List<CadEntity>> removeElsewhere = const {},
+    bool recordedReplacement = false,
   }) {
     lastLost = 0;
     if (companion case final ask?) {
@@ -527,23 +546,26 @@ class CadEditSession {
       );
     }
     if (followed.isNotEmpty) {
-      replace = swap
+      swap
         ..updateAll((_, e) => followed[e] ?? e)
         ..addAll({
           for (final e in list)
             if (!swap.containsKey(e)) e: ?followed[e],
         });
+      replace = swap;
     }
     lastFollowed = followed;
-    final own = _plan(
+    final own = _planIdentity(
       list,
-      replace: replace,
-      remove: remove,
-      add: add,
+      swap: swap,
+      gone: gone,
+      add: added,
       behind: behind,
     );
     if (own == null && drop == null) return;
-    replace.forEach(recordReplacement);
+    if (!recordedReplacement || followed.isNotEmpty) {
+      swap.forEach(recordReplacement);
+    }
     // New definitions come and go with the entities using them.
     final newBlocks = [...blocks, ...define.blocks];
     final plans = [
@@ -580,6 +602,13 @@ class CadEditSession {
     final into = [
       for (final (_, e) in own?.inserted ?? const <(int, CadEntity)>[]) e,
     ];
+    final inPlace = own != null && _isInPlace(own.removed, own.inserted);
+    final forwardAt = own == null || inPlace || own.inserted.isEmpty
+        ? null
+        : [for (final (i, _) in own.inserted) i];
+    final backwardAt = own == null || inPlace || own.removed.isEmpty
+        ? null
+        : [for (final (i, _) in own.removed) i];
     final (addDefinitions, removeDefinitions) = _definitions(newBlocks, define);
     final dropped = drop == null ? null : _without(drop);
 
@@ -614,8 +643,24 @@ class CadEditSession {
           }
           removeDefinitions();
         },
-        redrawAll ? null : CadEditChange(list, out, into),
-        redrawAll ? null : CadEditChange(list, into, out),
+        redrawAll
+            ? null
+            : CadEditChange(
+                list,
+                out,
+                into,
+                inPlace: inPlace,
+                addedAt: forwardAt,
+              ),
+        redrawAll
+            ? null
+            : CadEditChange(
+                list,
+                into,
+                out,
+                inPlace: inPlace,
+                addedAt: backwardAt,
+              ),
       )..plans = plans,
     );
   }
@@ -756,29 +801,50 @@ class CadEditSession {
     required Iterable<CadEntity> remove,
     required Iterable<CadEntity> add,
     Iterable<CadEntity> behind = const [],
+  }) => _planIdentity(
+    list,
+    swap: Map<CadEntity, CadEntity>.identity()..addAll(replace),
+    gone: Set<CadEntity>.identity()..addAll(remove),
+    add: add,
+    behind: behind,
+  );
+
+  static _Plan? _planIdentity(
+    List<CadEntity> list, {
+    required Map<CadEntity, CadEntity> swap,
+    required Set<CadEntity> gone,
+    required Iterable<CadEntity> add,
+    Iterable<CadEntity> behind = const [],
   }) {
-    final front = Set<CadEntity>.identity()..addAll(behind);
-    final gone = Set<CadEntity>.identity()..addAll(remove);
-    final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
+    final front = behind.isEmpty
+        ? const <CadEntity>{}
+        : (Set<CadEntity>.identity()..addAll(behind));
     // Positions in the list before the step.
     final removed = <(int, CadEntity)>[];
     final inserted = <(int, CadEntity)>[];
     var shift = 0;
-    for (var i = 0; i < list.length; i++) {
-      final e = list[i];
-      if (front.contains(e)) {
-        front.clear();
-        for (final n in add) {
-          inserted.add((i + shift++, n));
+    final hasFront = front.isNotEmpty;
+    final hasGone = gone.isNotEmpty;
+    final hasSwap = swap.isNotEmpty;
+    if (hasFront || hasGone || hasSwap) {
+      for (var i = 0; i < list.length; i++) {
+        final e = list[i];
+        if (hasFront && front.contains(e)) {
+          front.clear();
+          for (final n in add) {
+            inserted.add((i + shift++, n));
+          }
+          add = const [];
         }
-        add = const [];
-      }
-      if (gone.contains(e)) {
-        removed.add((i, e));
-        shift--;
-      } else if (swap[e] case final n?) {
-        removed.add((i, e));
-        inserted.add((i + shift, n));
+        if (hasGone && gone.contains(e)) {
+          removed.add((i, e));
+          shift--;
+        } else if (hasSwap) {
+          if (swap[e] case final n?) {
+            removed.add((i, e));
+            inserted.add((i + shift, n));
+          }
+        }
       }
     }
     var at = list.length - removed.length + inserted.length;
@@ -788,6 +854,17 @@ class CadEditSession {
     return removed.isEmpty && inserted.isEmpty
         ? null
         : (list: list, removed: removed, inserted: inserted);
+  }
+
+  static bool _isInPlace(
+    List<(int, CadEntity)> removed,
+    List<(int, CadEntity)> inserted,
+  ) {
+    if (removed.length != inserted.length) return false;
+    for (var i = 0; i < removed.length; i++) {
+      if (removed[i].$1 != inserted[i].$1) return false;
+    }
+    return true;
   }
 
   /// [elsewhere] with what [along] swaps, where the edit doesn't itself.
@@ -1016,6 +1093,12 @@ class CadEditSession {
     List<(int, CadEntity)> out,
     List<(int, CadEntity)> into,
   ) {
+    if (_isInPlace(out, into)) {
+      for (var k = 0; k < into.length; k++) {
+        list[into[k].$1] = into[k].$2;
+      }
+      return;
+    }
     if (out.isNotEmpty) {
       var to = out.first.$1;
       for (var k = 0; k < out.length; k++) {
@@ -1062,14 +1145,24 @@ class CadEditSession {
         out[i] = instead[src[i]] ?? out[i];
       }
     }
+    final Map<CadEntity, CadEntity> replace;
+    if (copy) {
+      replace = const {};
+    } else {
+      replace = Map<CadEntity, CadEntity>.identity();
+      for (var i = 0; i < src.length; i++) {
+        replace[src[i]] = out[i];
+      }
+    }
     _change(
       list,
       label: label ?? (copy ? 'Copy' : 'Move'),
-      replace: copy ? const {} : Map.fromIterables(src, out),
+      replace: replace,
       add: copy ? out : const [],
       blocks: blocks,
       elsewhere: elsewhere,
       moved: copy ? null : m,
+      recordedReplacement: instead.isEmpty,
     );
     return [for (final e in out) lastFollowed[e] ?? e];
   }

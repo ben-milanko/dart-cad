@@ -894,4 +894,129 @@ void main() {
     expect(originalEntity(d.modelSpace.first), same(line));
     expect(originalEntity(d.modelSpace.last), same(line));
   });
+
+  group('CadPickIndex.apply', () {
+    Map<CadEntity, List<CadPrimitive>> groupsOf(
+      CadDrawing d,
+      List<CadEntity> added,
+    ) {
+      final list = CadDisplayListBuilder(d).buildEntities(added);
+      final map = Map<CadEntity, List<CadPrimitive>>.identity();
+      for (final p in list.primitives) {
+        (map[p.source!] ??= []).add(p);
+      }
+      return map;
+    }
+
+    test('matches a full rebuild across move, erase, add, and undo/redo', () {
+      final d = CadDrawing(
+        layers: {'0': const CadLayer('0'), 'A': const CadLayer('A')},
+        modelSpace: [
+          for (var i = 0; i < 40; i++)
+            line(i * 2.0, 0, i * 2.0 + 1.5, 4, i.isEven ? '0' : 'A'),
+        ],
+      );
+      final s = CadEditSession(d);
+      var pick = CadPickIndex(CadDisplayListBuilder(d).buildModel());
+
+      void verifyMatchesFresh(String step) {
+        final fresh = CadPickIndex(CadDisplayListBuilder(d).buildModel());
+        expect(pick.length, fresh.length, reason: step);
+        for (final e in d.modelSpace) {
+          expect(pick.boundsOf(e), isNotNull, reason: '$step bounds');
+          expect(
+            pick.primitivesOf(e).length,
+            fresh.primitivesOf(e).length,
+            reason: '$step prims',
+          );
+        }
+        // Window and crossing selections must return exact draw order.
+        expect(
+          pick.select(-5, -5, 100, 20),
+          fresh.select(-5, -5, 100, 20),
+          reason: '$step window all',
+        );
+        expect(
+          pick.select(10, -1, 35, 3, crossing: true),
+          fresh.select(10, -1, 35, 3, crossing: true),
+          reason: '$step crossing',
+        );
+        // Overlapping pick ties go to the entity drawn last.
+        for (var x = 0.0; x < 80; x += 5) {
+          expect(
+            pick.pick(x, 2, 3),
+            same(fresh.pick(x, 2, 3)),
+            reason: '$step pick at $x',
+          );
+        }
+      }
+
+      void sync(String label) {
+        final change = s.lastChange!;
+        final applied = pick.apply(change, groupsOf(d, change.added));
+        expect(applied, isTrue, reason: '$label should apply incrementally');
+        verifyMatchesFresh(label);
+      }
+
+      // In-place move of a single entity.
+      s.transform(d.modelSpace, [d.modelSpace[5]], CadTransforms.move(0, 1));
+      sync('move one');
+      s.undo();
+      sync('undo move one');
+      s.redo();
+      sync('redo move one');
+
+      // Append new entity overlapping an earlier one (must win ties).
+      final top = line(10, 0, 11.5, 4);
+      s.change(d.modelSpace, add: [top]);
+      sync('append');
+      expect(pick.pick(10.75, 2, 1), same(top));
+
+      // Erase in the middle and undo (middle insertion with addedAt).
+      final victim = d.modelSpace[12];
+      s.change(d.modelSpace, remove: [victim]);
+      sync('erase one');
+      expect(pick.boundsOf(victim), isNull);
+      s.undo();
+      sync('undo erase one');
+
+      // Insert behind an earlier entity.
+      final behind = line(10, 0, 11.5, 4);
+      s.change(d.modelSpace, add: [behind], behind: [d.modelSpace[2]]);
+      sync('add behind');
+      // Overlapping entity added earlier in draw order loses tie to top.
+      expect(pick.pick(10.75, 2, 1), same(top));
+      s.undo();
+      sync('undo add behind');
+    });
+
+    test('falls back cleanly on large edits or solid behind hatches', () {
+      final d = CadDrawing(
+        layers: {'0': const CadLayer('0')},
+        modelSpace: [for (var i = 0; i < 20; i++) line(i * 1.0, 0, i * 1.0, 5)],
+      );
+      final s = CadEditSession(d);
+      final pick = CadPickIndex(CadDisplayListBuilder(d).buildModel());
+      final hatch = CadHatch(
+        p0,
+        solid: true,
+        loops: const [
+          [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(2, 0),
+            CadPolylineVertex(2, 2),
+            CadPolylineVertex(0, 2),
+          ],
+        ],
+      );
+      s.change(d.modelSpace, add: [hatch]);
+      expect(
+        pick.apply(s.lastChange!, groupsOf(d, s.lastChange!.added)),
+        isFalse,
+      );
+      // Original index must remain untouched when apply returns false.
+      expect(pick.length, 20);
+      expect(pick.boundsOf(hatch), isNull);
+    });
+  });
 }
