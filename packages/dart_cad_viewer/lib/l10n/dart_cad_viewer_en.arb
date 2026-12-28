@@ -1,0 +1,4152 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button: dismisses a dialog without changes."
+  },
+  "create": "Create",
+  "@create": {
+    "description": "Button: confirms creating a new layer."
+  },
+  "clear": "Clear",
+  "@clear": {
+    "description": "Tooltip: clears the layer filter field."
+  },
+  "layersTitle": "Layers",
+  "@layersTitle": {
+    "description": "Heading of the layer list panel."
+  },
+  "layersVisibleCount": "{visible}/{total}",
+  "@layersVisibleCount": {
+    "description": "Shown after the layer list heading: visible layers out of all listed layers.",
+    "placeholders": {
+      "visible": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newLayer": "New layer",
+  "@newLayer": {
+    "description": "Tooltip and dialog title for adding a layer; also the Undo label for it."
+  },
+  "layersShowAll": "All",
+  "@layersShowAll": {
+    "description": "Button: makes every layer visible."
+  },
+  "layersShowNone": "None",
+  "@layersShowNone": {
+    "description": "Button: hides every layer."
+  },
+  "layersFilterHint": "Filter layers",
+  "@layersFilterHint": {
+    "description": "Hint text of the layer name filter field."
+  },
+  "noLayers": "No layers",
+  "@noLayers": {
+    "description": "Shown when the drawing has no layers."
+  },
+  "noLayersMatch": "No layers match",
+  "@noLayersMatch": {
+    "description": "Shown when no layer name matches the filter."
+  },
+  "layerNameLabel": "Name",
+  "@layerNameLabel": {
+    "description": "Label of the new layer name field."
+  },
+  "layerNameEmpty": "Enter a name",
+  "@layerNameEmpty": {
+    "description": "Error: the new layer name is empty."
+  },
+  "layerNameTaken": "A layer with that name exists",
+  "@layerNameTaken": {
+    "description": "Error: the new layer name is already used."
+  },
+  "currentLayerTooltip": "Current layer: new objects go here",
+  "@currentLayerTooltip": {
+    "description": "Tooltip on the current-layer marker."
+  },
+  "lockedLayerTooltip": "Locked: can't be selected",
+  "@lockedLayerTooltip": {
+    "description": "Tooltip on the locked-layer marker."
+  },
+  "showOnlyThisLayer": "Show only this layer",
+  "@showOnlyThisLayer": {
+    "description": "Tooltip and menu item: hides every other layer (solo)."
+  },
+  "makeLayerCurrent": "Make current",
+  "@makeLayerCurrent": {
+    "description": "Layer menu item: new objects go on this layer."
+  },
+  "lockLayer": "Lock",
+  "@lockLayer": {
+    "description": "Layer menu item: lock the layer."
+  },
+  "unlockLayer": "Unlock",
+  "@unlockLayer": {
+    "description": "Layer menu item: unlock the layer."
+  },
+  "layerColor": "Color",
+  "@layerColor": {
+    "description": "Layer menu submenu: choose the layer color."
+  },
+  "layerOptions": "Layer options",
+  "@layerOptions": {
+    "description": "Tooltip of the layer row menu button."
+  },
+  "undoLayerColor": "Layer color",
+  "@undoLayerColor": {
+    "description": "Undo label: a layer color change."
+  },
+  "undoLockLayer": "Lock layer",
+  "@undoLockLayer": {
+    "description": "Undo label: a layer was locked."
+  },
+  "undoUnlockLayer": "Unlock layer",
+  "@undoUnlockLayer": {
+    "description": "Undo label: a layer was unlocked."
+  },
+  "freezeLayer": "Freeze",
+  "@freezeLayer": {
+    "description": "Layer menu item: freeze the layer (hide it and the blocks placed on it). Use the localized AutoCAD term."
+  },
+  "thawLayer": "Thaw",
+  "@thawLayer": {
+    "description": "Layer menu item: undo freezing the layer. Use the localized AutoCAD term."
+  },
+  "renameLayer": "Rename",
+  "@renameLayer": {
+    "description": "Layer menu item, and the confirm button of the rename dialog."
+  },
+  "deleteLayer": "Delete",
+  "@deleteLayer": {
+    "description": "Layer menu item: remove a layer that has nothing on it."
+  },
+  "deleteLayerBlocked": "Layer 0, the current layer and layers in use can't be deleted",
+  "@deleteLayerBlocked": {
+    "description": "Tooltip on the Delete layer menu item when it is unavailable."
+  },
+  "frozenLayerTooltip": "Frozen: hidden, with the blocks placed on it",
+  "@frozenLayerTooltip": {
+    "description": "Tooltip on the frozen-layer marker."
+  },
+  "undoFreezeLayer": "Freeze layer",
+  "@undoFreezeLayer": {
+    "description": "Undo label: a layer was frozen."
+  },
+  "undoThawLayer": "Thaw layer",
+  "@undoThawLayer": {
+    "description": "Undo label: a layer was thawed."
+  },
+  "undoRenameLayer": "Rename layer",
+  "@undoRenameLayer": {
+    "description": "Dialog title for renaming a layer; also the Undo label for it."
+  },
+  "undoDeleteLayer": "Delete layer",
+  "@undoDeleteLayer": {
+    "description": "Undo label: a layer was deleted."
+  },
+  "undoLayerVisibility": "Layer visibility",
+  "@undoLayerVisibility": {
+    "description": "Undo label: layers were shown or hidden."
+  },
+  "colorByLayer": "ByLayer",
+  "@colorByLayer": {
+    "description": "AutoCAD color/linetype/lineweight value: follow the layer. Use the localized AutoCAD term."
+  },
+  "colorByBlock": "ByBlock",
+  "@colorByBlock": {
+    "description": "AutoCAD color/linetype/lineweight value: follow the block. Use the localized AutoCAD term."
+  },
+  "colorRed": "Red",
+  "@colorRed": {
+    "description": "AutoCAD index color 1."
+  },
+  "colorYellow": "Yellow",
+  "@colorYellow": {
+    "description": "AutoCAD index color 2."
+  },
+  "colorGreen": "Green",
+  "@colorGreen": {
+    "description": "AutoCAD index color 3."
+  },
+  "colorCyan": "Cyan",
+  "@colorCyan": {
+    "description": "AutoCAD index color 4."
+  },
+  "colorBlue": "Blue",
+  "@colorBlue": {
+    "description": "AutoCAD index color 5."
+  },
+  "colorMagenta": "Magenta",
+  "@colorMagenta": {
+    "description": "AutoCAD index color 6."
+  },
+  "colorWhite": "White",
+  "@colorWhite": {
+    "description": "AutoCAD index color 7."
+  },
+  "colorGray": "Gray",
+  "@colorGray": {
+    "description": "AutoCAD index color 8."
+  },
+  "colorLightGray": "Light gray",
+  "@colorLightGray": {
+    "description": "AutoCAD index color 9."
+  },
+  "linetypeContinuous": "Continuous",
+  "@linetypeContinuous": {
+    "description": "The solid linetype (AutoCAD CONTINUOUS)."
+  },
+  "lineweightDefault": "Default",
+  "@lineweightDefault": {
+    "description": "Lineweight value: the default lineweight."
+  },
+  "modelSpace": "Model",
+  "@modelSpace": {
+    "description": "Name of model space (AutoCAD Model tab)."
+  },
+  "blockSpace": "Block: {name}",
+  "@blockSpace": {
+    "description": "Name of what the drawing area shows while the block {name} is being edited, where a layout's name goes otherwise.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "formatUnknown": "Unknown",
+  "@formatUnknown": {
+    "description": "Drawing format when it is not known."
+  },
+  "osnapEndpoint": "Endpoint",
+  "@osnapEndpoint": {
+    "description": "Object snap marker label (AutoCAD Endpoint)."
+  },
+  "osnapMidpoint": "Midpoint",
+  "@osnapMidpoint": {
+    "description": "Object snap marker label (AutoCAD Midpoint)."
+  },
+  "osnapCenter": "Center",
+  "@osnapCenter": {
+    "description": "Object snap marker label (AutoCAD Center)."
+  },
+  "osnapQuadrant": "Quadrant",
+  "@osnapQuadrant": {
+    "description": "Object snap marker label (AutoCAD Quadrant)."
+  },
+  "osnapNode": "Node",
+  "@osnapNode": {
+    "description": "Object snap marker label (AutoCAD Node)."
+  },
+  "osnapInsertion": "Insertion",
+  "@osnapInsertion": {
+    "description": "Object snap marker label (AutoCAD Insertion)."
+  },
+  "osnapIntersection": "Intersection",
+  "@osnapIntersection": {
+    "description": "Object snap marker label (AutoCAD Intersection)."
+  },
+  "osnapPerpendicular": "Perpendicular",
+  "@osnapPerpendicular": {
+    "description": "Object snap marker label (AutoCAD Perpendicular)."
+  },
+  "osnapNearest": "Nearest",
+  "@osnapNearest": {
+    "description": "Object snap marker label (AutoCAD Nearest)."
+  },
+  "polarReadout": "Polar {angle}°",
+  "@polarReadout": {
+    "description": "Polar tracking label by the cursor; angle is a formatted number of degrees.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "entityLine": "Line",
+  "@entityLine": {
+    "description": "Object type name (Properties palette)."
+  },
+  "entityPoint": "Point",
+  "@entityPoint": {
+    "description": "Object type name."
+  },
+  "entityCircle": "Circle",
+  "@entityCircle": {
+    "description": "Object type name."
+  },
+  "entityArc": "Arc",
+  "@entityArc": {
+    "description": "Object type name."
+  },
+  "entityEllipse": "Ellipse",
+  "@entityEllipse": {
+    "description": "Object type name."
+  },
+  "entityPolyline": "Polyline",
+  "@entityPolyline": {
+    "description": "Object type name."
+  },
+  "entity3dPolyline": "3D Polyline",
+  "@entity3dPolyline": {
+    "description": "Object type name."
+  },
+  "entitySolid": "Solid",
+  "@entitySolid": {
+    "description": "Object type name (a filled 2D solid)."
+  },
+  "entity3dFace": "3D Face",
+  "@entity3dFace": {
+    "description": "Object type name."
+  },
+  "entitySpline": "Spline",
+  "@entitySpline": {
+    "description": "Object type name."
+  },
+  "entityText": "Text",
+  "@entityText": {
+    "description": "Object type name (single-line text)."
+  },
+  "entityMText": "MText",
+  "@entityMText": {
+    "description": "Object type name (multiline text, AutoCAD MTEXT)."
+  },
+  "entityDimension": "Dimension",
+  "@entityDimension": {
+    "description": "Object type name."
+  },
+  "entityBlockReference": "Block Reference",
+  "@entityBlockReference": {
+    "description": "Object type name (a block insert)."
+  },
+  "entityViewport": "Viewport",
+  "@entityViewport": {
+    "description": "Object type name."
+  },
+  "entityHatch": "Hatch",
+  "@entityHatch": {
+    "description": "Object type name."
+  },
+  "entityLeader": "Leader",
+  "@entityLeader": {
+    "description": "Object type name."
+  },
+  "entityImage": "Image",
+  "@entityImage": {
+    "description": "Object type name."
+  },
+  "entityWipeout": "Wipeout",
+  "@entityWipeout": {
+    "description": "Object type name: a masked area that hides what is under it."
+  },
+  "entityMultiline": "Multiline",
+  "@entityMultiline": {
+    "description": "Object type name: several parallel lines drawn as one."
+  },
+  "entityConstructionLine": "Construction Line",
+  "@entityConstructionLine": {
+    "description": "Object type name: a line without end in both directions."
+  },
+  "entityRay": "Ray",
+  "@entityRay": {
+    "description": "Object type name: a line without end in one direction."
+  },
+  "entityTolerance": "Tolerance",
+  "@entityTolerance": {
+    "description": "Object type name: a geometric tolerance frame."
+  },
+  "entityAttributeDefinition": "Attribute Definition",
+  "@entityAttributeDefinition": {
+    "description": "Object type name: the definition of a block attribute (AutoCAD ATTDEF)."
+  },
+  "commandLine": "Line",
+  "@commandLine": {
+    "description": "Draw command display name (tool palette, Undo label)."
+  },
+  "commandPolyline": "Polyline",
+  "@commandPolyline": {
+    "description": "Draw command display name."
+  },
+  "commandCircle": "Circle",
+  "@commandCircle": {
+    "description": "Draw command display name."
+  },
+  "commandArc": "Arc",
+  "@commandArc": {
+    "description": "Draw command display name."
+  },
+  "commandRectangle": "Rectangle",
+  "@commandRectangle": {
+    "description": "Draw command display name."
+  },
+  "commandText": "Text",
+  "@commandText": {
+    "description": "Draw command display name; also the placeholder text previewed at the cursor."
+  },
+  "commandAttribute": "Attribute",
+  "@commandAttribute": {
+    "description": "Draw command display name (ATTDEF): defines a block attribute; also the Undo label."
+  },
+  "commandBlock": "Block",
+  "@commandBlock": {
+    "description": "Draw command display name (BLOCK): makes a block of objects; also the Undo label."
+  },
+  "commandInsert": "Insert block",
+  "@commandInsert": {
+    "description": "Draw command display name (INSERT): puts a block into the drawing; also the Undo label."
+  },
+  "commandEditBlock": "Edit block",
+  "@commandEditBlock": {
+    "description": "Command display name (BEDIT): opens a block to change it; tool palette and context menu."
+  },
+  "commandUpdateAttributes": "Update attributes",
+  "@commandUpdateAttributes": {
+    "description": "Command display name (ATTSYNC): gives placed blocks the attributes their block defines now; button and Undo label."
+  },
+  "commandPoint": "Point",
+  "@commandPoint": {
+    "description": "Draw command display name."
+  },
+  "commandPolygon": "Polygon",
+  "@commandPolygon": {
+    "description": "Draw command display name."
+  },
+  "commandDimension": "Dimension",
+  "@commandDimension": {
+    "description": "Draw command display name."
+  },
+  "commandHatch": "Hatch",
+  "@commandHatch": {
+    "description": "Draw command display name."
+  },
+  "commandMove": "Move",
+  "@commandMove": {
+    "description": "Modify command display name."
+  },
+  "commandCut": "Cut",
+  "@commandCut": {
+    "description": "Name of the CUTCLIP command and its Undo label."
+  },
+  "commandCopyBase": "Copy with base point",
+  "@commandCopyBase": {
+    "description": "Name of the COPYBASE command, in menus: copies the selection to the clipboard, held by a point chosen first."
+  },
+  "commandPaste": "Paste",
+  "@commandPaste": {
+    "description": "Name of the PASTECLIP command and its Undo label."
+  },
+  "commandPasteOriginal": "Paste to original coordinates",
+  "@commandPasteOriginal": {
+    "description": "Name of the PASTEORIG command, in menus: pastes at the coordinates copied from."
+  },
+  "keywordOriginal": "Original",
+  "@keywordOriginal": {
+    "description": "Option of PASTECLIP: paste at the coordinates copied from."
+  },
+  "noteClipboardEmpty": "Nothing has been copied",
+  "@noteClipboardEmpty": {
+    "description": "Note when PASTECLIP has nothing to paste."
+  },
+  "helpCopyclip": "Copy objects to the clipboard",
+  "@helpCopyclip": {
+    "description": "Command help (COPYCLIP)."
+  },
+  "helpCutclip": "Move objects to the clipboard",
+  "@helpCutclip": {
+    "description": "Command help (CUTCLIP)."
+  },
+  "helpCopybase": "Copy objects to the clipboard, held by a base point",
+  "@helpCopybase": {
+    "description": "Command help (COPYBASE)."
+  },
+  "helpPasteclip": "Paste what was copied, at the pointer",
+  "@helpPasteclip": {
+    "description": "Command help (PASTECLIP)."
+  },
+  "helpPasteorig": "Paste what was copied, where it was",
+  "@helpPasteorig": {
+    "description": "Command help (PASTEORIG)."
+  },
+  "commandCopy": "Copy",
+  "@commandCopy": {
+    "description": "Modify command display name."
+  },
+  "commandRotate": "Rotate",
+  "@commandRotate": {
+    "description": "Modify command display name."
+  },
+  "commandScale": "Scale",
+  "@commandScale": {
+    "description": "Modify command display name."
+  },
+  "commandMirror": "Mirror",
+  "@commandMirror": {
+    "description": "Modify command display name."
+  },
+  "commandOffset": "Offset",
+  "@commandOffset": {
+    "description": "Modify command display name."
+  },
+  "commandStretch": "Stretch",
+  "@commandStretch": {
+    "description": "Modify command display name."
+  },
+  "commandTrim": "Trim",
+  "@commandTrim": {
+    "description": "Modify command display name."
+  },
+  "commandExtend": "Extend",
+  "@commandExtend": {
+    "description": "Modify command display name."
+  },
+  "commandFillet": "Fillet",
+  "@commandFillet": {
+    "description": "Modify command display name."
+  },
+  "commandChamfer": "Chamfer",
+  "@commandChamfer": {
+    "description": "Modify command display name."
+  },
+  "commandBreak": "Break",
+  "@commandBreak": {
+    "description": "Modify command display name (cuts a gap in an object)."
+  },
+  "commandArray": "Array",
+  "@commandArray": {
+    "description": "Modify command display name."
+  },
+  "commandJoin": "Join",
+  "@commandJoin": {
+    "description": "Modify command display name."
+  },
+  "commandExplode": "Explode",
+  "@commandExplode": {
+    "description": "Modify command display name."
+  },
+  "commandMatchProperties": "Match properties",
+  "@commandMatchProperties": {
+    "description": "Modify command display name (AutoCAD MATCHPROP)."
+  },
+  "commandErase": "Erase",
+  "@commandErase": {
+    "description": "Modify command display name."
+  },
+  "helpLine": "Draw line segments",
+  "@helpLine": {
+    "description": "Command line completion help for LINE."
+  },
+  "helpPline": "Draw a polyline",
+  "@helpPline": {
+    "description": "Help for PLINE."
+  },
+  "helpCircle": "Circle by center and radius",
+  "@helpCircle": {
+    "description": "Help for CIRCLE."
+  },
+  "helpArc": "Arc through three points",
+  "@helpArc": {
+    "description": "Help for ARC."
+  },
+  "helpRectang": "Rectangle by two corners",
+  "@helpRectang": {
+    "description": "Help for RECTANG."
+  },
+  "helpEllipse": "Ellipse by its axes",
+  "@helpEllipse": {
+    "description": "Help for ELLIPSE."
+  },
+  "helpPolygon": "Regular polygon by center or edge",
+  "@helpPolygon": {
+    "description": "Help for POLYGON."
+  },
+  "helpText": "Single-line text",
+  "@helpText": {
+    "description": "Help for TEXT."
+  },
+  "helpMtext": "Text on several lines, wrapped in a box",
+  "@helpMtext": {
+    "description": "Help for MTEXT."
+  },
+  "helpPoint": "Point",
+  "@helpPoint": {
+    "description": "Help for POINT."
+  },
+  "helpAttdef": "Text each reference of a block has its own value for",
+  "@helpAttdef": {
+    "description": "Help for ATTDEF."
+  },
+  "helpBlock": "Make a block of objects, to insert again and again",
+  "@helpBlock": {
+    "description": "Help for BLOCK."
+  },
+  "helpInsert": "Insert a block",
+  "@helpInsert": {
+    "description": "Help for INSERT."
+  },
+  "helpBedit": "Change a block everywhere it is placed",
+  "@helpBedit": {
+    "description": "Help for BEDIT."
+  },
+  "helpBclose": "Leave the block being edited",
+  "@helpBclose": {
+    "description": "Help for BCLOSE."
+  },
+  "helpAttsync": "Give placed blocks the attributes their block has now",
+  "@helpAttsync": {
+    "description": "Help for ATTSYNC."
+  },
+  "helpDimlinear": "Horizontal or vertical dimension",
+  "@helpDimlinear": {
+    "description": "Help for DIMLINEAR."
+  },
+  "helpDimaligned": "Dimension aligned to two points",
+  "@helpDimaligned": {
+    "description": "Help for DIMALIGNED."
+  },
+  "helpHatch": "Fill an area or closed objects",
+  "@helpHatch": {
+    "description": "Help for HATCH."
+  },
+  "helpStretch": "Stretch the points inside a crossing window",
+  "@helpStretch": {
+    "description": "Help for STRETCH."
+  },
+  "helpMatchprop": "Copy properties from one object to others",
+  "@helpMatchprop": {
+    "description": "Help for MATCHPROP."
+  },
+  "helpJoin": "Join connected lines, arcs and polylines",
+  "@helpJoin": {
+    "description": "Help for JOIN."
+  },
+  "helpMove": "Move objects",
+  "@helpMove": {
+    "description": "Help for MOVE."
+  },
+  "helpCopy": "Copy objects",
+  "@helpCopy": {
+    "description": "Help for COPY."
+  },
+  "helpRotate": "Rotate objects",
+  "@helpRotate": {
+    "description": "Help for ROTATE."
+  },
+  "helpScale": "Scale objects",
+  "@helpScale": {
+    "description": "Help for SCALE."
+  },
+  "helpMirror": "Mirror objects",
+  "@helpMirror": {
+    "description": "Help for MIRROR."
+  },
+  "helpOffset": "Offset lines, circles, arcs and polylines",
+  "@helpOffset": {
+    "description": "Help for OFFSET."
+  },
+  "helpTrim": "Trim objects at their intersections",
+  "@helpTrim": {
+    "description": "Help for TRIM."
+  },
+  "helpExtend": "Extend lines, arcs and polylines to the nearest boundary",
+  "@helpExtend": {
+    "description": "Help for EXTEND."
+  },
+  "helpFillet": "Round or square the corner between lines, arcs, circles or polyline segments",
+  "@helpFillet": {
+    "description": "Help for FILLET."
+  },
+  "helpChamfer": "Bevel the corner between two lines",
+  "@helpChamfer": {
+    "description": "Help for CHAMFER."
+  },
+  "helpBreak": "Remove part of an object, or split it",
+  "@helpBreak": {
+    "description": "Help for BREAK."
+  },
+  "helpExplode": "Break blocks and polylines into their parts",
+  "@helpExplode": {
+    "description": "Help for EXPLODE."
+  },
+  "helpArray": "Copy objects in rows and columns",
+  "@helpArray": {
+    "description": "Help for ARRAY."
+  },
+  "helpArraypolar": "Copy objects around a center",
+  "@helpArraypolar": {
+    "description": "Help for ARRAYPOLAR."
+  },
+  "helpErase": "Erase objects",
+  "@helpErase": {
+    "description": "Help for ERASE."
+  },
+  "helpUndo": "Undo the last change",
+  "@helpUndo": {
+    "description": "Help for UNDO."
+  },
+  "helpRedo": "Redo",
+  "@helpRedo": {
+    "description": "Help for REDO."
+  },
+  "helpZoom": "Zoom extents or window",
+  "@helpZoom": {
+    "description": "Help for ZOOM."
+  },
+  "helpDist": "Measure a distance",
+  "@helpDist": {
+    "description": "Help for DIST."
+  },
+  "promptFirstPoint": "Specify first point",
+  "@promptFirstPoint": {
+    "description": "Command prompt (LINE)."
+  },
+  "promptNextPoint": "Specify next point",
+  "@promptNextPoint": {
+    "description": "Command prompt (LINE, PLINE)."
+  },
+  "promptStartPoint": "Specify start point",
+  "@promptStartPoint": {
+    "description": "Command prompt (PLINE)."
+  },
+  "promptCenterPoint": "Specify center point",
+  "@promptCenterPoint": {
+    "description": "Command prompt (CIRCLE)."
+  },
+  "promptRadius": "Specify radius (type a value or pick a point)",
+  "@promptRadius": {
+    "description": "Command prompt (CIRCLE)."
+  },
+  "promptArcStart": "Specify start point of arc",
+  "@promptArcStart": {
+    "description": "Command prompt (ARC)."
+  },
+  "promptArcSecond": "Specify second point of arc",
+  "@promptArcSecond": {
+    "description": "Command prompt (ARC)."
+  },
+  "promptArcEnd": "Specify end point of arc",
+  "@promptArcEnd": {
+    "description": "Command prompt (ARC)."
+  },
+  "promptFirstCorner": "Specify first corner",
+  "@promptFirstCorner": {
+    "description": "Command prompt (RECTANG)."
+  },
+  "promptOtherCorner": "Specify other corner (or @width,height)",
+  "@promptOtherCorner": {
+    "description": "Command prompt (RECTANG). Keep \"@\" and the comma: it is typed coordinate syntax."
+  },
+  "promptEllipseAxisStart": "Specify endpoint of axis",
+  "@promptEllipseAxisStart": {
+    "description": "Command prompt (ELLIPSE): an end of the first axis."
+  },
+  "promptEllipseAxisEnd": "Specify other endpoint of axis",
+  "@promptEllipseAxisEnd": {
+    "description": "Command prompt (ELLIPSE)."
+  },
+  "promptEllipseCenter": "Specify center of ellipse",
+  "@promptEllipseCenter": {
+    "description": "Command prompt (ELLIPSE)."
+  },
+  "promptEllipseOther": "Specify distance to other axis",
+  "@promptEllipseOther": {
+    "description": "Command prompt (ELLIPSE): from the center to the end of the second axis."
+  },
+  "promptPolygonSides": "Enter number of sides <{count}>",
+  "@promptPolygonSides": {
+    "description": "Command prompt (POLYGON); count is the default.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "promptPolygonCenter": "Specify center of polygon",
+  "@promptPolygonCenter": {
+    "description": "Command prompt (POLYGON)."
+  },
+  "promptPolygonFit": "Inscribed in circle or circumscribed about it? <Inscribed>",
+  "@promptPolygonFit": {
+    "description": "Command prompt (POLYGON): whether the corners lie on the circle, or its sides touch it. Use the same words as keywordInscribed and keywordCircumscribed."
+  },
+  "promptPolygonEdgeStart": "Specify first endpoint of edge",
+  "@promptPolygonEdgeStart": {
+    "description": "Command prompt (POLYGON)."
+  },
+  "promptPolygonEdgeEnd": "Specify second endpoint of edge",
+  "@promptPolygonEdgeEnd": {
+    "description": "Command prompt (POLYGON)."
+  },
+  "promptPoint": "Specify a point",
+  "@promptPoint": {
+    "description": "Command prompt (POINT)."
+  },
+  "promptTextStart": "Specify start point of text",
+  "@promptTextStart": {
+    "description": "Command prompt (TEXT)."
+  },
+  "promptTextHeight": "Specify height <{height}>",
+  "@promptTextHeight": {
+    "description": "Command prompt (TEXT); the default in angle brackets is accepted with Enter.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "promptTextRotation": "Specify rotation angle of text <0>",
+  "@promptTextRotation": {
+    "description": "Command prompt (TEXT)."
+  },
+  "promptTextStyle": "Enter text style name <{name}>",
+  "@promptTextStyle": {
+    "description": "Command prompt of TEXT and MTEXT after choosing Style; the name of the style in use is in angle brackets.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoTextStyle": "There is no text style called {name}",
+  "@noteNoTextStyle": {
+    "description": "Command line note when the text style that was typed doesn't exist.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptEnterText": "Enter text",
+  "@promptEnterText": {
+    "description": "Command prompt (TEXT): type the text."
+  },
+  "promptAttributeTag": "Enter the attribute's tag (its name, without spaces)",
+  "@promptAttributeTag": {
+    "description": "Command prompt (ATTDEF): type the short name of the attribute."
+  },
+  "promptAttributeQuestion": "Enter the question to ask when the block is inserted, or press Enter for none",
+  "@promptAttributeQuestion": {
+    "description": "Command prompt (ATTDEF): type the question shown when the block is inserted."
+  },
+  "promptAttributeDefault": "Enter the default value, or press Enter for none",
+  "@promptAttributeDefault": {
+    "description": "Command prompt (ATTDEF): type the value the attribute has unless another is given."
+  },
+  "promptBlockName": "Enter a name for the block",
+  "@promptBlockName": {
+    "description": "Command prompt (BLOCK): type the new block's name."
+  },
+  "promptRedefineBlock": "Block \"{name}\" already exists. Replace it everywhere? <No>",
+  "@promptRedefineBlock": {
+    "description": "Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptInsertName": "Enter the name of the block to insert",
+  "@promptInsertName": {
+    "description": "Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets."
+  },
+  "promptEditBlock": "Enter the name of the block to edit",
+  "@promptEditBlock": {
+    "description": "Command prompt (BEDIT): type or tap the name of the block to open. May be followed by the last one in angle brackets."
+  },
+  "promptSyncBlock": "Enter the name of the block whose placed copies to update",
+  "@promptSyncBlock": {
+    "description": "Command prompt (ATTSYNC): type or tap the name of the block whose placed copies get its current attributes."
+  },
+  "promptInsertionPoint": "Specify insertion point",
+  "@promptInsertionPoint": {
+    "description": "Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate."
+  },
+  "promptMtextCorner": "Specify opposite corner (or type a width)",
+  "@promptMtextCorner": {
+    "description": "Command prompt (MTEXT)."
+  },
+  "promptMtextNext": "Enter next line (Enter to finish)",
+  "@promptMtextNext": {
+    "description": "Command prompt (MTEXT)."
+  },
+  "promptSelectObjects": "Select objects",
+  "@promptSelectObjects": {
+    "description": "Command prompt (modify commands)."
+  },
+  "promptBasePoint": "Specify base point",
+  "@promptBasePoint": {
+    "description": "Command prompt (MOVE, COPY, ROTATE, SCALE, STRETCH)."
+  },
+  "promptSecondPoint": "Specify second point",
+  "@promptSecondPoint": {
+    "description": "Command prompt (MOVE, STRETCH)."
+  },
+  "promptSecondPointOrEnter": "Specify second point (Enter to finish)",
+  "@promptSecondPointOrEnter": {
+    "description": "Command prompt (COPY): Enter is the key."
+  },
+  "promptRotationAngle": "Specify rotation angle",
+  "@promptRotationAngle": {
+    "description": "Command prompt (ROTATE)."
+  },
+  "promptScaleFactor": "Specify scale factor",
+  "@promptScaleFactor": {
+    "description": "Command prompt (SCALE)."
+  },
+  "promptMirrorFirst": "Specify first point of mirror line",
+  "@promptMirrorFirst": {
+    "description": "Command prompt (MIRROR)."
+  },
+  "promptMirrorSecond": "Specify second point of mirror line",
+  "@promptMirrorSecond": {
+    "description": "Command prompt (MIRROR)."
+  },
+  "promptEraseSource": "Erase source objects? <No>",
+  "@promptEraseSource": {
+    "description": "Command prompt (MIRROR); the default in angle brackets is the \"No\" keyword."
+  },
+  "promptOffsetDistance": "Specify offset distance",
+  "@promptOffsetDistance": {
+    "description": "Command prompt (OFFSET)."
+  },
+  "promptOffsetDistanceDefault": "Specify offset distance <{distance}>",
+  "@promptOffsetDistanceDefault": {
+    "description": "Command prompt (OFFSET) with the last distance as the default.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptOffsetSelect": "Select object to offset (Enter to finish)",
+  "@promptOffsetSelect": {
+    "description": "Command prompt (OFFSET)."
+  },
+  "promptOffsetSide": "Specify point on side to offset",
+  "@promptOffsetSide": {
+    "description": "Command prompt (OFFSET)."
+  },
+  "promptTrimSelect": "Select object to trim (Enter to finish)",
+  "@promptTrimSelect": {
+    "description": "Command prompt (TRIM)."
+  },
+  "promptExtendSelect": "Select object to extend (Enter to finish)",
+  "@promptExtendSelect": {
+    "description": "Command prompt (EXTEND)."
+  },
+  "promptFilletRadius": "Specify fillet radius <{radius}>",
+  "@promptFilletRadius": {
+    "description": "Command prompt (FILLET).",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "promptFilletFirst": "Select first object (radius {radius})",
+  "@promptFilletFirst": {
+    "description": "Command prompt (FILLET).",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "promptFilletSecond": "Select second object",
+  "@promptFilletSecond": {
+    "description": "Command prompt (FILLET)."
+  },
+  "promptChamferSecond": "Select second line",
+  "@promptChamferSecond": {
+    "description": "Command prompt (CHAMFER)."
+  },
+  "promptChamferDistance1": "Specify first chamfer distance <{distance}>",
+  "@promptChamferDistance1": {
+    "description": "Command prompt (CHAMFER).",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptChamferDistance2": "Specify second chamfer distance <{distance}>",
+  "@promptChamferDistance2": {
+    "description": "Command prompt (CHAMFER).",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptChamferFirst": "Select first line (distances {first}, {second})",
+  "@promptChamferFirst": {
+    "description": "Command prompt (CHAMFER).",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "promptBreakSelect": "Select object to break",
+  "@promptBreakSelect": {
+    "description": "Command prompt (BREAK)."
+  },
+  "promptBreakFirst": "Specify first break point",
+  "@promptBreakFirst": {
+    "description": "Command prompt (BREAK)."
+  },
+  "promptBreakSecond": "Specify second break point (@ splits without a gap)",
+  "@promptBreakSecond": {
+    "description": "Command prompt (BREAK); @ is typed."
+  },
+  "promptArrayRows": "Enter number of rows <1>",
+  "@promptArrayRows": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptArrayColumns": "Enter number of columns <4>",
+  "@promptArrayColumns": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptArrayRowGap": "Specify the distance between rows",
+  "@promptArrayRowGap": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptArrayColumnGap": "Specify the distance between columns",
+  "@promptArrayColumnGap": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptPolarCenter": "Specify center point of array",
+  "@promptPolarCenter": {
+    "description": "Command prompt (ARRAYPOLAR)."
+  },
+  "promptPolarCount": "Enter number of items <6>",
+  "@promptPolarCount": {
+    "description": "Command prompt (ARRAYPOLAR)."
+  },
+  "promptPolarAngle": "Specify the angle to fill <360>",
+  "@promptPolarAngle": {
+    "description": "Command prompt (ARRAYPOLAR)."
+  },
+  "promptDimFirst": "Specify first extension line origin",
+  "@promptDimFirst": {
+    "description": "Command prompt (DIMLINEAR)."
+  },
+  "promptDimSecond": "Specify second extension line origin",
+  "@promptDimSecond": {
+    "description": "Command prompt (DIMLINEAR)."
+  },
+  "promptDimLocation": "Specify dimension line location",
+  "@promptDimLocation": {
+    "description": "Command prompt (DIMLINEAR)."
+  },
+  "promptHatchPick": "Click inside an area to hatch ({pattern})",
+  "@promptHatchPick": {
+    "description": "Command prompt (HATCH): the click fills the area around it; pattern is the current pattern name (Solid, Lines or Cross).",
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHatchSelect": "Select closed boundaries, Enter to hatch ({pattern})",
+  "@promptHatchSelect": {
+    "description": "Command prompt (HATCH); pattern is the current pattern name (Solid, Lines or Cross).",
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "promptStretchFirst": "Specify first corner of crossing window",
+  "@promptStretchFirst": {
+    "description": "Command prompt (STRETCH)."
+  },
+  "promptStretchOpposite": "Specify opposite corner",
+  "@promptStretchOpposite": {
+    "description": "Command prompt (STRETCH)."
+  },
+  "promptMatchSource": "Select source object",
+  "@promptMatchSource": {
+    "description": "Command prompt (MATCHPROP)."
+  },
+  "promptMatchDestination": "Select destination object(s) (Enter to finish)",
+  "@promptMatchDestination": {
+    "description": "Command prompt (MATCHPROP)."
+  },
+  "keywordClose": "Close",
+  "@keywordClose": {
+    "description": "Command option label (LINE, PLINE). The English first letter C still selects it."
+  },
+  "keywordUndo": "Undo",
+  "@keywordUndo": {
+    "description": "Command option label (LINE, PLINE). The English letter U still selects it."
+  },
+  "keywordYes": "Yes",
+  "@keywordYes": {
+    "description": "Command option label (MIRROR)."
+  },
+  "keywordNo": "No",
+  "@keywordNo": {
+    "description": "Command option label (MIRROR)."
+  },
+  "keywordRadius": "Radius",
+  "@keywordRadius": {
+    "description": "Command option label (FILLET)."
+  },
+  "keywordCenter": "Center",
+  "@keywordCenter": {
+    "description": "Command option (ELLIPSE)."
+  },
+  "keywordEdge": "Edge",
+  "@keywordEdge": {
+    "description": "Command option (POLYGON): draw from one side."
+  },
+  "keywordInscribed": "Inscribed",
+  "@keywordInscribed": {
+    "description": "Command option (POLYGON): inside the circle."
+  },
+  "keywordCircumscribed": "Circumscribed",
+  "@keywordCircumscribed": {
+    "description": "Command option (POLYGON): around the circle."
+  },
+  "keywordHeight": "Height",
+  "@keywordHeight": {
+    "description": "Command option (MTEXT): text height."
+  },
+  "keywordDistance": "Distance",
+  "@keywordDistance": {
+    "description": "Command option (CHAMFER)."
+  },
+  "keywordFirst": "First point",
+  "@keywordFirst": {
+    "description": "Command option (BREAK): choose the first break point again."
+  },
+  "keywordSolid": "Solid",
+  "@keywordSolid": {
+    "description": "Hatch pattern option (HATCH)."
+  },
+  "keywordLines": "Lines",
+  "@keywordLines": {
+    "description": "Hatch pattern option (HATCH)."
+  },
+  "keywordCross": "Cross",
+  "@keywordCross": {
+    "description": "Hatch pattern option (HATCH): cross-hatching."
+  },
+  "noteOffsetNothing": "Nothing is left of the object at that distance.",
+  "@noteOffsetNothing": {
+    "description": "Command line message (OFFSET): the distance is more than the shape has room for."
+  },
+  "noteNoBoundary": "No boundary in that direction.",
+  "@noteNoBoundary": {
+    "description": "Command line message (EXTEND)."
+  },
+  "noteNoCuttingEdge": "Object does not cross a cutting edge.",
+  "@noteNoCuttingEdge": {
+    "description": "Command line message (TRIM)."
+  },
+  "noteFilletUnsupported": "FILLET works on lines, arcs, circles and 2D polylines.",
+  "@noteFilletUnsupported": {
+    "description": "Command line message; FILLET is the command name and stays English."
+  },
+  "noteFilletFailed": "No fillet with that radius fits there.",
+  "@noteFilletFailed": {
+    "description": "Command line message (FILLET)."
+  },
+  "noteChamferFailed": "Lines are parallel or too short for those distances.",
+  "@noteChamferFailed": {
+    "description": "Command line message (CHAMFER)."
+  },
+  "noteBreakUnsupported": "BREAK works on lines, arcs, circles, ellipses and polylines.",
+  "@noteBreakUnsupported": {
+    "description": "Command line message; BREAK is the command name and stays English."
+  },
+  "noteBreakFailed": "Nothing to break between those points.",
+  "@noteBreakFailed": {
+    "description": "Command line message (BREAK)."
+  },
+  "noteNothingExplodes": "Nothing in the selection explodes.",
+  "@noteNothingExplodes": {
+    "description": "Command line message (EXPLODE)."
+  },
+  "noteNotExploded": "{count, plural, =1{1 object could not be exploded.} other{{count} objects could not be exploded.}}",
+  "@noteNotExploded": {
+    "description": "Command line message (EXPLODE).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteHatchNeedsClosed": "The selected objects don't enclose a closed area.",
+  "@noteHatchNeedsClosed": {
+    "description": "Command line message (HATCH)."
+  },
+  "noteHatchNoArea": "No closed area around that point.",
+  "@noteHatchNoArea": {
+    "description": "Command line message (HATCH): nothing closes in the place clicked."
+  },
+  "noteHatchGap": "{count, plural, =1{The boundary has a gap of {size} at {point}.} other{The boundary has {count} gaps, the widest {size} at {point}.}}",
+  "@noteHatchGap": {
+    "description": "Command line message (HATCH): the lines around the place clicked don't quite meet. size is a length, point the coordinates of the gap.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      },
+      "point": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNothingJoins": "Nothing in the selection connects end to end.",
+  "@noteNothingJoins": {
+    "description": "Command line message (JOIN)."
+  },
+  "noteJoined": "{count, plural, =1{1 object joined into a polyline.} other{{count} objects joined into a polyline.}}",
+  "@noteJoined": {
+    "description": "Command line message (JOIN).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteBlockName": "That can't be a block's name.",
+  "@noteBlockName": {
+    "description": "Command line message (BLOCK): the typed name can't be used."
+  },
+  "noteBlockInItself": "Block \"{name}\" can't contain itself.",
+  "@noteBlockInItself": {
+    "description": "Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoBlocks": "This drawing has no blocks. Make one with BLOCK.",
+  "@noteNoBlocks": {
+    "description": "Command prompt (INSERT) when the drawing has nothing to insert."
+  },
+  "noteNoSuchBlock": "There is no block \"{name}\".",
+  "@noteNoSuchBlock": {
+    "description": "Command line message (INSERT): no block has the typed name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAttributesUpdated": "{count, plural, =0{Nothing to update.} =1{1 placed block updated.} other{{count} placed blocks updated.}}",
+  "@noteAttributesUpdated": {
+    "description": "Command line message (ATTSYNC): how many placed blocks were updated.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "historyCommand": "Command: {name}",
+  "@historyCommand": {
+    "description": "Command line history line when a command starts; name is the English command name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCancel": "*Cancel*",
+  "@historyCancel": {
+    "description": "Command line history line when a command is canceled (AutoCAD *Cancel*)."
+  },
+  "historyUndid": "Undid {label}",
+  "@historyUndid": {
+    "description": "Command line history after UNDO; label names the change.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "historyUnknownCommand": "Unknown command \"{name}\".",
+  "@historyUnknownCommand": {
+    "description": "Command line history for an unknown command name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyInvalidInput": "Invalid input \"{input}\".",
+  "@historyInvalidInput": {
+    "description": "Command line history for input the command could not use.",
+    "placeholders": {
+      "input": {
+        "type": "String"
+      }
+    }
+  },
+  "undoEdit": "Edit",
+  "@undoEdit": {
+    "description": "Undo label: a generic edit."
+  },
+  "undoAdd": "Add",
+  "@undoAdd": {
+    "description": "Undo label: objects added."
+  },
+  "undoProperties": "Properties",
+  "@undoProperties": {
+    "description": "Undo label: properties changed."
+  },
+  "undoGripEdit": "Grip edit",
+  "@undoGripEdit": {
+    "description": "Undo label: a grip was dragged."
+  },
+  "promptAreaObject": "Select a closed object",
+  "@promptAreaObject": {
+    "description": "Command prompt (AREA) after choosing its Object option."
+  },
+  "keywordObject": "Object",
+  "@keywordObject": {
+    "description": "AREA option: measure an object instead of picking corner points."
+  },
+  "noteArea": "Area {area}, perimeter {perimeter}",
+  "@noteArea": {
+    "description": "Result of AREA, in the command history and by the cursor. Both values carry their units.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "perimeter": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAreaTotal": "Total area {area}",
+  "@noteAreaTotal": {
+    "description": "Follows the result of AREA once several objects are measured: the sum of their areas.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAreaNotClosed": "That object isn't closed, so it has no area.",
+  "@noteAreaNotClosed": {
+    "description": "Command history note (AREA): the picked object is open, like a line."
+  },
+  "helpArea": "Measure an area and its perimeter",
+  "@helpArea": {
+    "description": "Command help: AREA."
+  },
+  "helpFind": "Find text in the drawing",
+  "@helpFind": {
+    "description": "Command help: FIND."
+  },
+  "findHint": "Find text",
+  "@findHint": {
+    "description": "Hint in the empty find field, and the name of its button and menu item."
+  },
+  "findNoMatches": "No matches",
+  "@findNoMatches": {
+    "description": "Find bar: nothing in the drawing contains the text. Space is tight."
+  },
+  "findPrevious": "Previous match (Shift+Enter)",
+  "@findPrevious": {
+    "description": "Find bar button tooltip."
+  },
+  "findNext": "Next match (Enter)",
+  "@findNext": {
+    "description": "Find bar button tooltip."
+  },
+  "findClose": "Close (Esc)",
+  "@findClose": {
+    "description": "Find bar button tooltip."
+  },
+  "keywordAngle": "Angle",
+  "@keywordAngle": {
+    "description": "PLINE option: give the included angle of an arc."
+  },
+  "keywordDiameter": "Diameter",
+  "@keywordDiameter": {
+    "description": "CIRCLE option: give the diameter instead of the radius."
+  },
+  "keywordDirection": "Direction",
+  "@keywordDirection": {
+    "description": "PLINE option: give the direction an arc starts in."
+  },
+  "keywordHalfwidth": "Halfwidth",
+  "@keywordHalfwidth": {
+    "description": "PLINE option: give the width of a segment from its middle to its edge."
+  },
+  "keywordLength": "Length",
+  "@keywordLength": {
+    "description": "PLINE option: a segment of a given length straight ahead, or the chord length of an arc."
+  },
+  "keywordPoints": "Points",
+  "@keywordPoints": {
+    "description": "ROTATE and SCALE option: pick two points that give the new angle or length."
+  },
+  "keywordReference": "Reference",
+  "@keywordReference": {
+    "description": "ROTATE and SCALE option: give a present angle or length and what it is to become."
+  },
+  "keywordSecond": "Second point",
+  "@keywordSecond": {
+    "description": "PLINE option: give a point the arc passes through, then its end."
+  },
+  "keywordWidth": "Width",
+  "@keywordWidth": {
+    "description": "PLINE option: give the width of a segment."
+  },
+  "promptCircleFirst": "Specify first point on circle",
+  "@promptCircleFirst": {
+    "description": "Command prompt (CIRCLE through three points)."
+  },
+  "promptCircleSecond": "Specify second point on circle",
+  "@promptCircleSecond": {
+    "description": "Command prompt (CIRCLE through three points)."
+  },
+  "promptCircleThird": "Specify third point on circle",
+  "@promptCircleThird": {
+    "description": "Command prompt (CIRCLE through three points)."
+  },
+  "promptDiameter": "Specify diameter (type a value or pick a point)",
+  "@promptDiameter": {
+    "description": "Command prompt (CIRCLE, after its Diameter option)."
+  },
+  "promptDiameterFirst": "Specify first endpoint of diameter",
+  "@promptDiameterFirst": {
+    "description": "Command prompt (CIRCLE by the two ends of a diameter)."
+  },
+  "promptDiameterSecond": "Specify second endpoint of diameter",
+  "@promptDiameterSecond": {
+    "description": "Command prompt (CIRCLE by the two ends of a diameter)."
+  },
+  "promptWidthStart": "Specify starting width <{width}>",
+  "@promptWidthStart": {
+    "description": "Command prompt (PLINE Width). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptWidthEnd": "Specify ending width <{width}>",
+  "@promptWidthEnd": {
+    "description": "Command prompt (PLINE Width). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHalfwidthStart": "Specify starting half-width <{width}>",
+  "@promptHalfwidthStart": {
+    "description": "Command prompt (PLINE Halfwidth). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHalfwidthEnd": "Specify ending half-width <{width}>",
+  "@promptHalfwidthEnd": {
+    "description": "Command prompt (PLINE Halfwidth). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptSegmentLength": "Specify length of segment",
+  "@promptSegmentLength": {
+    "description": "Command prompt (PLINE Length)."
+  },
+  "promptArcAngle": "Specify included angle",
+  "@promptArcAngle": {
+    "description": "Command prompt (PLINE arc): the angle the arc turns through."
+  },
+  "promptArcRadius": "Specify radius of arc",
+  "@promptArcRadius": {
+    "description": "Command prompt (PLINE arc)."
+  },
+  "promptArcDirection": "Specify start direction of arc",
+  "@promptArcDirection": {
+    "description": "Command prompt (PLINE arc): the tangent direction at its start."
+  },
+  "promptChordLength": "Specify length of chord",
+  "@promptChordLength": {
+    "description": "Command prompt (PLINE arc): straight distance between the ends of the arc."
+  },
+  "promptChordDirection": "Specify direction of chord",
+  "@promptChordDirection": {
+    "description": "Command prompt (PLINE arc): direction of the straight line between the ends of the arc."
+  },
+  "promptReferenceAngle": "Specify reference angle <0>",
+  "@promptReferenceAngle": {
+    "description": "Command prompt (ROTATE Reference). 0 is what Enter accepts."
+  },
+  "promptReferenceLength": "Specify reference length <1>",
+  "@promptReferenceLength": {
+    "description": "Command prompt (SCALE Reference). 1 is what Enter accepts."
+  },
+  "promptNewAngle": "Specify new angle",
+  "@promptNewAngle": {
+    "description": "Command prompt (ROTATE Reference): what the reference angle becomes."
+  },
+  "promptNewLength": "Specify new length",
+  "@promptNewLength": {
+    "description": "Command prompt (SCALE Reference): what the reference length becomes."
+  },
+  "notePolylineWidth": "Current line width is {width}",
+  "@notePolylineWidth": {
+    "description": "Command history when PLINE starts with a width set earlier.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordAll": "All",
+  "@keywordAll": {
+    "description": "Option while selecting objects: select everything. Typed as ALL."
+  },
+  "keywordLast": "Last",
+  "@keywordLast": {
+    "description": "Option while selecting objects: the object drawn last."
+  },
+  "keywordPrevious": "Previous",
+  "@keywordPrevious": {
+    "description": "Option while selecting objects: what the last command worked on."
+  },
+  "keywordExtents": "Extents",
+  "@keywordExtents": {
+    "description": "Option of ZOOM: show the whole drawing."
+  },
+  "promptZoom": "Drag a box, or type a scale such as 2x",
+  "@promptZoom": {
+    "description": "Prompt of ZOOM. 2x is typed as it is, for twice as large."
+  },
+  "keywordFence": "Fence",
+  "@keywordFence": {
+    "description": "Option while selecting objects: draw a line, and select what it crosses."
+  },
+  "keywordBase": "Base",
+  "@keywordBase": {
+    "description": "Option while moving a grip: measure from another point."
+  },
+  "keywordExit": "Exit",
+  "@keywordExit": {
+    "description": "Option while moving a grip: finish."
+  },
+  "promptStretchPoint": "Specify stretch point",
+  "@promptStretchPoint": {
+    "description": "Prompt while moving a grip of an object: where it goes."
+  },
+  "promptRemoveObjects": "Select objects to remove from the selection",
+  "@promptRemoveObjects": {
+    "description": "Prompt while picking objects to take out of the selection (REMOVE)."
+  },
+  "commandLengthen": "Lengthen",
+  "@commandLengthen": {
+    "description": "Command name in Undo labels (LENGTHEN)."
+  },
+  "commandDivide": "Divide",
+  "@commandDivide": {
+    "description": "Command name in Undo labels (DIVIDE)."
+  },
+  "commandMeasure": "Measure",
+  "@commandMeasure": {
+    "description": "Command name in Undo labels (MEASURE: points at equal distances along an object)."
+  },
+  "commandAlign": "Align",
+  "@commandAlign": {
+    "description": "Command name in Undo labels (ALIGN)."
+  },
+  "helpLengthen": "Change the length of lines, arcs and polylines",
+  "@helpLengthen": {
+    "description": "Help for LENGTHEN."
+  },
+  "helpDivide": "Put points between equal parts of an object",
+  "@helpDivide": {
+    "description": "Help for DIVIDE."
+  },
+  "helpMeasure": "Put points at equal distances along an object",
+  "@helpMeasure": {
+    "description": "Help for MEASURE."
+  },
+  "helpAlign": "Move and turn objects to line up with points",
+  "@helpAlign": {
+    "description": "Help for ALIGN."
+  },
+  "keywordDelta": "Delta",
+  "@keywordDelta": {
+    "description": "LENGTHEN option: give how much longer or shorter."
+  },
+  "keywordDynamic": "Dynamic",
+  "@keywordDynamic": {
+    "description": "LENGTHEN option: move an end with the cursor."
+  },
+  "keywordPercent": "Percent",
+  "@keywordPercent": {
+    "description": "LENGTHEN option: give the new length as a percentage of the present one."
+  },
+  "keywordTotal": "Total",
+  "@keywordTotal": {
+    "description": "LENGTHEN option: give the whole new length."
+  },
+  "promptLengthenFirst": "Choose how to change the length, or select an object to see it",
+  "@promptLengthenFirst": {
+    "description": "Command prompt (LENGTHEN) before an option is chosen."
+  },
+  "promptLengthenSelect": "Select object to change (Enter to finish)",
+  "@promptLengthenSelect": {
+    "description": "Command prompt (LENGTHEN): click objects at the end to move."
+  },
+  "promptLengthenEnd": "Specify new endpoint",
+  "@promptLengthenEnd": {
+    "description": "Command prompt (LENGTHEN Dynamic)."
+  },
+  "promptLengthenDelta": "Enter change in length",
+  "@promptLengthenDelta": {
+    "description": "Command prompt (LENGTHEN Delta); negative makes it shorter."
+  },
+  "promptLengthenDeltaAngle": "Enter change in angle",
+  "@promptLengthenDeltaAngle": {
+    "description": "Command prompt (LENGTHEN Delta Angle), for arcs."
+  },
+  "promptLengthenPercent": "Enter percentage of present length",
+  "@promptLengthenPercent": {
+    "description": "Command prompt (LENGTHEN Percent)."
+  },
+  "promptLengthenTotal": "Enter total length",
+  "@promptLengthenTotal": {
+    "description": "Command prompt (LENGTHEN Total)."
+  },
+  "promptLengthenTotalAngle": "Enter total angle",
+  "@promptLengthenTotalAngle": {
+    "description": "Command prompt (LENGTHEN Total Angle), for arcs."
+  },
+  "noteLength": "Length {length}",
+  "@noteLength": {
+    "description": "Result of clicking an object in LENGTHEN. {length} carries its unit.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "noteArcLength": "Length {length}, included angle {angle}",
+  "@noteArcLength": {
+    "description": "Result of clicking an arc in LENGTHEN.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "noteLengthenFailed": "The object can't be made that length",
+  "@noteLengthenFailed": {
+    "description": "LENGTHEN: an arc would be a whole circle, or nothing would be left."
+  },
+  "noteLengthenUnsupported": "Only lines, arcs and open polylines can be lengthened",
+  "@noteLengthenUnsupported": {
+    "description": "LENGTHEN: the object clicked is closed or of another kind."
+  },
+  "noteLengthenArcsOnly": "Only arcs can be lengthened by angle",
+  "@noteLengthenArcsOnly": {
+    "description": "LENGTHEN with the Angle option: the object clicked is not an arc."
+  },
+  "promptDivideSelect": "Select object to divide",
+  "@promptDivideSelect": {
+    "description": "Command prompt (DIVIDE)."
+  },
+  "promptDivideCount": "Enter number of segments",
+  "@promptDivideCount": {
+    "description": "Command prompt (DIVIDE)."
+  },
+  "promptMeasureSelect": "Select object to measure",
+  "@promptMeasureSelect": {
+    "description": "Command prompt (MEASURE)."
+  },
+  "promptMeasureStep": "Enter length of segment",
+  "@promptMeasureStep": {
+    "description": "Command prompt (MEASURE): distance between the points."
+  },
+  "noteDivideUnsupported": "Points can't be placed along that object",
+  "@noteDivideUnsupported": {
+    "description": "DIVIDE and MEASURE: the object clicked has no length."
+  },
+  "notePointsAdded": "Points added: {count}",
+  "@notePointsAdded": {
+    "description": "DIVIDE and MEASURE: how many points were added.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "promptAlignFrom1": "Specify first source point",
+  "@promptAlignFrom1": {
+    "description": "Command prompt (ALIGN): a point on the objects."
+  },
+  "promptAlignTo1": "Specify first destination point",
+  "@promptAlignTo1": {
+    "description": "Command prompt (ALIGN): where that point goes."
+  },
+  "promptAlignFrom2": "Specify second source point (Enter to only move)",
+  "@promptAlignFrom2": {
+    "description": "Command prompt (ALIGN). Enter is the key."
+  },
+  "promptAlignTo2": "Specify second destination point",
+  "@promptAlignTo2": {
+    "description": "Command prompt (ALIGN)."
+  },
+  "promptAlignFrom3": "Specify third source point (Enter to continue)",
+  "@promptAlignFrom3": {
+    "description": "Command prompt (ALIGN). Enter is the key."
+  },
+  "promptAlignTo3": "Specify third destination point",
+  "@promptAlignTo3": {
+    "description": "Command prompt (ALIGN)."
+  },
+  "promptAlignScale": "Scale objects to the alignment points? <No>",
+  "@promptAlignScale": {
+    "description": "Command prompt (ALIGN): yes or no; No is what Enter accepts."
+  },
+  "helpMview": "Show the model on a layout, in a viewport",
+  "@helpMview": {
+    "description": "Command help: MVIEW."
+  },
+  "keywordFit": "Fit",
+  "@keywordFit": {
+    "description": "Option of MVIEW: a viewport as big as the printable part of the paper. Typed as F."
+  },
+  "noteViewportOnLayout": "Viewports go on a layout. Open a layout first.",
+  "@noteViewportOnLayout": {
+    "description": "Command history when MVIEW is started in model space."
+  },
+  "commandSelectSimilar": "Select similar",
+  "@commandSelectSimilar": {
+    "description": "Command and menu item: select every object like the ones selected (SELECTSIMILAR)."
+  },
+  "commandIsolateObjects": "Isolate objects",
+  "@commandIsolateObjects": {
+    "description": "Command and menu item: hide everything but the selected objects (ISOLATEOBJECTS)."
+  },
+  "commandHideObjects": "Hide objects",
+  "@commandHideObjects": {
+    "description": "Command and menu item: hide the selected objects (HIDEOBJECTS)."
+  },
+  "commandShowHidden": "Show hidden objects",
+  "@commandShowHidden": {
+    "description": "Command and menu item: show the objects hidden one by one (UNISOLATEOBJECTS)."
+  },
+  "helpSelectSimilar": "Select objects like the ones picked",
+  "@helpSelectSimilar": {
+    "description": "What SELECTSIMILAR does."
+  },
+  "helpIsolateObjects": "Hide everything but the objects picked",
+  "@helpIsolateObjects": {
+    "description": "What ISOLATEOBJECTS does."
+  },
+  "helpLayiso": "Show only the layers of the objects picked",
+  "@helpLayiso": {
+    "description": "What LAYISO does."
+  },
+  "helpLayuniso": "Bring back the layers LAYISO hid or locked",
+  "@helpLayuniso": {
+    "description": "What LAYUNISO does. LAYISO is a command name."
+  },
+  "helpLayoff": "Turn off the layers of the objects picked",
+  "@helpLayoff": {
+    "description": "What LAYOFF does."
+  },
+  "keywordSettings": "Settings",
+  "@keywordSettings": {
+    "description": "Option: change how the command works."
+  },
+  "keywordOff": "Off",
+  "@keywordOff": {
+    "description": "Option of LAYISO: turn the other layers off."
+  },
+  "promptSimilarBy": "Same type and: {properties}",
+  "@promptSimilarBy": {
+    "description": "Prompt of SELECTSIMILAR settings: objects must be of the same type and share these properties (a list, or - for none).",
+    "placeholders": {
+      "properties": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLayisoOthers": "Other layers",
+  "@promptLayisoOthers": {
+    "description": "Prompt of LAYISO settings: whether other layers are turned off or locked."
+  },
+  "noteNothingHidden": "No objects are hidden",
+  "@noteNothingHidden": {
+    "description": "Said when there is nothing to show again."
+  },
+  "noteNoIsolatedLayers": "No layers to bring back",
+  "@noteNoIsolatedLayers": {
+    "description": "Said by LAYUNISO when LAYISO changed no layers."
+  },
+  "keywordLayer": "Layer",
+  "@keywordLayer": {
+    "description": "Option of SELECTSIMILAR: compare layers."
+  },
+  "keywordColor": "Color",
+  "@keywordColor": {
+    "description": "Option of SELECTSIMILAR: compare colors."
+  },
+  "keywordLinetype": "Linetype",
+  "@keywordLinetype": {
+    "description": "Option of SELECTSIMILAR: compare linetypes."
+  },
+  "keywordLineweight": "Lineweight",
+  "@keywordLineweight": {
+    "description": "Option of SELECTSIMILAR: compare lineweights."
+  },
+  "keywordName": "Name",
+  "@keywordName": {
+    "description": "Option of SELECTSIMILAR: compare names of blocks and images."
+  },
+  "keywordLock": "Lock",
+  "@keywordLock": {
+    "description": "Option of LAYISO: lock the other layers."
+  },
+  "commandDonut": "Donut",
+  "@commandDonut": {
+    "description": "Command name in Undo labels (DONUT: a filled ring)."
+  },
+  "helpSpline": "Smooth curve through points",
+  "@helpSpline": {
+    "description": "Help for SPLINE."
+  },
+  "helpXline": "Construction line without ends",
+  "@helpXline": {
+    "description": "Help for XLINE."
+  },
+  "helpRay": "Line that starts at a point and never ends",
+  "@helpRay": {
+    "description": "Help for RAY."
+  },
+  "helpDonut": "Filled ring or disc",
+  "@helpDonut": {
+    "description": "Help for DONUT."
+  },
+  "helpList": "Tell the layer, position and size of objects",
+  "@helpList": {
+    "description": "Help for LIST."
+  },
+  "helpId": "Tell the coordinates of a point",
+  "@helpId": {
+    "description": "Help for ID."
+  },
+  "helpCal": "Work out a sum",
+  "@helpCal": {
+    "description": "Command list: what CAL, the calculator, does."
+  },
+  "promptExpression": "Type a sum",
+  "@promptExpression": {
+    "description": "Command prompt (CAL): a calculation such as 1200/2-15."
+  },
+  "keywordHorizontal": "Horizontal",
+  "@keywordHorizontal": {
+    "description": "XLINE option: level lines."
+  },
+  "keywordVertical": "Vertical",
+  "@keywordVertical": {
+    "description": "XLINE option: upright lines."
+  },
+  "keywordBisect": "Bisect",
+  "@keywordBisect": {
+    "description": "XLINE option: a line that halves an angle."
+  },
+  "keywordThrough": "Through",
+  "@keywordThrough": {
+    "description": "XLINE Offset option: go through a point instead of keeping a distance."
+  },
+  "keywordMethod": "Method",
+  "@keywordMethod": {
+    "description": "SPLINE option: choose between fit and control points."
+  },
+  "keywordFitPoints": "Fit",
+  "@keywordFitPoints": {
+    "description": "SPLINE Method option: the curve passes through the points."
+  },
+  "keywordControl": "Control",
+  "@keywordControl": {
+    "description": "SPLINE Method option: control points pull the curve."
+  },
+  "promptThroughPoint": "Specify through point",
+  "@promptThroughPoint": {
+    "description": "Command prompt (XLINE, RAY)."
+  },
+  "promptXlineAngle": "Enter angle of line <0>",
+  "@promptXlineAngle": {
+    "description": "Command prompt (XLINE Angle). 0 is what Enter accepts."
+  },
+  "promptSelectLine": "Select a straight line",
+  "@promptSelectLine": {
+    "description": "Command prompt (XLINE Offset, and Angle Reference): click a straight line."
+  },
+  "promptAngleVertex": "Specify angle vertex point",
+  "@promptAngleVertex": {
+    "description": "Command prompt (XLINE Bisect): the corner of the angle."
+  },
+  "promptAngleStart": "Specify angle start point",
+  "@promptAngleStart": {
+    "description": "Command prompt (XLINE Bisect): a point on the first side of the angle."
+  },
+  "promptAngleEnd": "Specify angle end point",
+  "@promptAngleEnd": {
+    "description": "Command prompt (XLINE Bisect): a point on the second side of the angle."
+  },
+  "promptOffsetOrThrough": "Specify offset distance <Through>",
+  "@promptOffsetOrThrough": {
+    "description": "Command prompt (XLINE Offset). Through is what Enter accepts."
+  },
+  "noteNotALine": "That object isn't a straight line",
+  "@noteNotALine": {
+    "description": "XLINE: the object clicked is not a straight line."
+  },
+  "promptSplineMethod": "Draw through fit points or by control points?",
+  "@promptSplineMethod": {
+    "description": "Command prompt (SPLINE Method)."
+  },
+  "promptFirstControlPoint": "Specify first control point",
+  "@promptFirstControlPoint": {
+    "description": "Command prompt (SPLINE by control points)."
+  },
+  "promptNextControlPoint": "Specify next control point",
+  "@promptNextControlPoint": {
+    "description": "Command prompt (SPLINE by control points)."
+  },
+  "promptStartTangent": "Specify start tangent (Enter for a natural end)",
+  "@promptStartTangent": {
+    "description": "Command prompt (SPLINE): direction at the start. Enter is the key."
+  },
+  "promptEndTangent": "Specify end tangent (Enter for a natural end)",
+  "@promptEndTangent": {
+    "description": "Command prompt (SPLINE): direction at the end. Enter is the key."
+  },
+  "promptDonutInner": "Specify inside diameter <{diameter}>",
+  "@promptDonutInner": {
+    "description": "Command prompt (DONUT). {diameter} is what Enter accepts.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptDonutOuter": "Specify outside diameter <{diameter}>",
+  "@promptDonutOuter": {
+    "description": "Command prompt (DONUT). {diameter} is what Enter accepts.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptDonutCenter": "Specify center of donut (Enter to finish)",
+  "@promptDonutCenter": {
+    "description": "Command prompt (DONUT). Enter is the key."
+  },
+  "noteListTotal": "Objects: {count}, total length {length}",
+  "@noteListTotal": {
+    "description": "LIST: how many objects were selected and the length of all together.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDimradius": "Radius of a circle or arc",
+  "@helpDimradius": {
+    "description": "Help for DIMRADIUS."
+  },
+  "helpDimdiameter": "Diameter of a circle or arc",
+  "@helpDimdiameter": {
+    "description": "Help for DIMDIAMETER."
+  },
+  "helpDimangular": "Angle between lines, of an arc or at a vertex",
+  "@helpDimangular": {
+    "description": "Help for DIMANGULAR."
+  },
+  "helpDimordinate": "X or Y coordinate of a point",
+  "@helpDimordinate": {
+    "description": "Help for DIMORDINATE (coordinates measured from the drawing's origin)."
+  },
+  "helpDimcontinue": "Dimensions in a row from the last one",
+  "@helpDimcontinue": {
+    "description": "Help for DIMCONTINUE."
+  },
+  "helpDimbaseline": "Dimensions from the same start as the last one",
+  "@helpDimbaseline": {
+    "description": "Help for DIMBASELINE."
+  },
+  "keywordAligned": "Aligned",
+  "@keywordAligned": {
+    "description": "DIMLINEAR option: a dimension parallel to its two points."
+  },
+  "keywordAngular": "Angular",
+  "@keywordAngular": {
+    "description": "DIMLINEAR option: a dimension of an angle."
+  },
+  "keywordOrdinate": "Ordinate",
+  "@keywordOrdinate": {
+    "description": "DIMLINEAR option: a dimension of the X or Y coordinate of a point."
+  },
+  "keywordContinue": "Continue",
+  "@keywordContinue": {
+    "description": "DIMLINEAR option: carry on from the last dimension, end to end."
+  },
+  "keywordBaseline": "Baseline",
+  "@keywordBaseline": {
+    "description": "DIMLINEAR option: dimensions that share one start and are stacked outwards."
+  },
+  "keywordSelect": "Select",
+  "@keywordSelect": {
+    "description": "DIMCONTINUE option: pick the dimension to go on from."
+  },
+  "keywordXdatum": "X coordinate",
+  "@keywordXdatum": {
+    "description": "DIMORDINATE option: measure the X coordinate."
+  },
+  "keywordYdatum": "Y coordinate",
+  "@keywordYdatum": {
+    "description": "DIMORDINATE option: measure the Y coordinate."
+  },
+  "promptDimArc": "Select arc or circle",
+  "@promptDimArc": {
+    "description": "Command prompt (DIMRADIUS, DIMDIAMETER)."
+  },
+  "promptDimAngle": "Select arc, circle or line (Enter to give a vertex)",
+  "@promptDimAngle": {
+    "description": "Command prompt (DIMANGULAR)."
+  },
+  "promptDimSecondLine": "Select second line",
+  "@promptDimSecondLine": {
+    "description": "Command prompt (DIMANGULAR), after a first line was picked."
+  },
+  "promptDimVertex": "Specify angle vertex",
+  "@promptDimVertex": {
+    "description": "Command prompt (DIMANGULAR)."
+  },
+  "promptDimAngleFirst": "Specify first angle endpoint",
+  "@promptDimAngleFirst": {
+    "description": "Command prompt (DIMANGULAR): a point on the first side of the angle."
+  },
+  "promptDimAngleSecond": "Specify second angle endpoint",
+  "@promptDimAngleSecond": {
+    "description": "Command prompt (DIMANGULAR): a point on the second side of the angle."
+  },
+  "promptDimArcLocation": "Specify dimension arc location",
+  "@promptDimArcLocation": {
+    "description": "Command prompt (DIMANGULAR): where the curved dimension line goes."
+  },
+  "promptDimFeature": "Specify the point to measure",
+  "@promptDimFeature": {
+    "description": "Command prompt (DIMORDINATE)."
+  },
+  "promptDimLeaderEnd": "Specify leader endpoint",
+  "@promptDimLeaderEnd": {
+    "description": "Command prompt (DIMORDINATE): where the line from the point to its text ends."
+  },
+  "promptDimSelect": "Select the dimension to go on from, near the end to use",
+  "@promptDimSelect": {
+    "description": "Command prompt (DIMCONTINUE, DIMBASELINE), after the Select option."
+  },
+  "noteDimArc": "Pick an arc or a circle.",
+  "@noteDimArc": {
+    "description": "Command line note (DIMRADIUS, DIMDIAMETER) when something else was picked."
+  },
+  "noteDimAngle": "Pick an arc, a circle or a line.",
+  "@noteDimAngle": {
+    "description": "Command line note (DIMANGULAR) when something else was picked."
+  },
+  "noteDimLine": "Pick a line.",
+  "@noteDimLine": {
+    "description": "Command line note (DIMANGULAR) when the second object picked isn't a line."
+  },
+  "noteDimParallel": "Those lines are parallel, so there is no angle between them.",
+  "@noteDimParallel": {
+    "description": "Command line note (DIMANGULAR)."
+  },
+  "noteDimNone": "There is no dimension to go on from yet.",
+  "@noteDimNone": {
+    "description": "Command line note (DIMCONTINUE, DIMBASELINE)."
+  },
+  "noteDimContinue": "Radius and diameter dimensions can't be continued.",
+  "@noteDimContinue": {
+    "description": "Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked."
+  },
+  "commandPedit": "Edit polyline",
+  "@commandPedit": {
+    "description": "Command name in Undo labels (PEDIT)."
+  },
+  "helpPedit": "Edit a polyline: join, width, corners, curves",
+  "@helpPedit": {
+    "description": "Help for PEDIT."
+  },
+  "keywordOpen": "Open",
+  "@keywordOpen": {
+    "description": "PEDIT option: take away the segment that closes the polyline."
+  },
+  "keywordDecurve": "Decurve",
+  "@keywordDecurve": {
+    "description": "PEDIT option: make all segments straight."
+  },
+  "keywordReverse": "Reverse",
+  "@keywordReverse": {
+    "description": "PEDIT option: swap start and end."
+  },
+  "keywordAddVertex": "Add vertex",
+  "@keywordAddVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordRemoveVertex": "Remove vertex",
+  "@keywordRemoveVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordMultiple": "Multiple",
+  "@keywordMultiple": {
+    "description": "PEDIT option: edit several polylines at once."
+  },
+  "promptPedit": "Select a polyline, line or arc",
+  "@promptPedit": {
+    "description": "Command prompt (PEDIT): click the object to edit."
+  },
+  "promptPeditOption": "Choose what to change (Enter to finish)",
+  "@promptPeditOption": {
+    "description": "Command prompt (PEDIT): the options are shown beside it. Enter is the key."
+  },
+  "promptPeditWidth": "Specify new width for all segments",
+  "@promptPeditWidth": {
+    "description": "Command prompt (PEDIT Width)."
+  },
+  "promptAddVertex": "Click the polyline where to add a vertex (Enter when done)",
+  "@promptAddVertex": {
+    "description": "Command prompt (PEDIT Add vertex). Enter is the key."
+  },
+  "promptPlaceVertex": "Specify location for the new vertex",
+  "@promptPlaceVertex": {
+    "description": "Command prompt (PEDIT Add vertex), after the click on the polyline."
+  },
+  "promptRemoveVertex": "Click a vertex to remove (Enter when done)",
+  "@promptRemoveVertex": {
+    "description": "Command prompt (PEDIT Remove vertex). Enter is the key."
+  },
+  "notePeditUnsupported": "Only polylines, lines and arcs can be edited this way",
+  "@notePeditUnsupported": {
+    "description": "PEDIT: nothing selected can be edited."
+  },
+  "notePeditNoCurve": "A curve needs at least three points",
+  "@notePeditNoCurve": {
+    "description": "PEDIT Fit or Spline on a polyline with two points."
+  },
+  "noteVertexNeeded": "The polyline needs its remaining vertices",
+  "@noteVertexNeeded": {
+    "description": "PEDIT Remove vertex: too few would be left."
+  },
+  "osnapTangent": "Tangent",
+  "@osnapTangent": {
+    "description": "Object snap: the point where a line from the last point touches a curve."
+  },
+  "osnapNone": "None",
+  "@osnapNone": {
+    "description": "Option in the list of snaps for the next point: do not snap."
+  },
+  "noteNoSnap": "Not found here: {snap}",
+  "@noteNoSnap": {
+    "description": "Said when the snap asked for is not at the place clicked. {snap} is its name.",
+    "placeholders": {
+      "snap": {
+        "type": "String"
+      }
+    }
+  },
+  "noteHeightIgnored": "The Z value was ignored",
+  "@noteHeightIgnored": {
+    "description": "Said after typing x,y,z: drawing is flat, so only x and y were used."
+  },
+  "helpMspace": "Work on the model in a viewport of the layout",
+  "@helpMspace": {
+    "description": "Command help: MSPACE."
+  },
+  "helpPspace": "Go back from a viewport to the layout",
+  "@helpPspace": {
+    "description": "Command help: PSPACE."
+  },
+  "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
+  "@noteNoViewport": {
+    "description": "Command history when MSPACE is started and there is no viewport on the layout, or no layout is open. MVIEW is a command name and stays as it is."
+  },
+  "freezeInViewport": "Freeze in this viewport",
+  "@freezeInViewport": {
+    "description": "Layer menu while working in a viewport: hides the layer in that viewport only."
+  },
+  "thawInViewport": "Thaw in this viewport",
+  "@thawInViewport": {
+    "description": "Layer menu while working in a viewport: shows a layer that was hidden in that viewport only."
+  },
+  "keywordStyle": "Style",
+  "@keywordStyle": {
+    "description": "DIMLINEAR option: choose or edit the dimension style."
+  },
+  "newLayout": "New layout",
+  "@newLayout": {
+    "description": "Button that adds a layout (a sheet of paper that shows the model), and the name of that edit after \"Undo\"."
+  },
+  "copyLayout": "Copy layout",
+  "@copyLayout": {
+    "description": "Layout menu: makes a copy of the layout with everything on it. Also the name of that edit after \"Undo\"."
+  },
+  "renameLayout": "Rename layout",
+  "@renameLayout": {
+    "description": "Layout menu, title of its dialog, and the name of that edit after \"Undo\"."
+  },
+  "deleteLayout": "Delete layout",
+  "@deleteLayout": {
+    "description": "Layout menu: removes the layout and what is drawn on it. Also the name of that edit after \"Undo\"."
+  },
+  "pageSetup": "Page setup",
+  "@pageSetup": {
+    "description": "Layout menu, title of its dialog (paper size and orientation), and the name of that edit after \"Undo\"."
+  },
+  "layoutMenu": "Layout options",
+  "@layoutMenu": {
+    "description": "Tooltip of the arrow on the tab of the open layout, which opens the layout menu."
+  },
+  "layoutNameTaken": "A layout with that name exists",
+  "@layoutNameTaken": {
+    "description": "Error under the name field when renaming a layout."
+  },
+  "layoutNameInvalid": "A name can't be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `",
+  "@layoutNameInvalid": {
+    "description": "Error under the name field when renaming a layout. Keep the listed characters as they are."
+  },
+  "commandCloud": "Revision cloud",
+  "@commandCloud": {
+    "description": "Command name in Undo labels (REVCLOUD: a cloud drawn round a change)."
+  },
+  "commandOverkill": "Remove duplicates",
+  "@commandOverkill": {
+    "description": "Command name in Undo labels (OVERKILL)."
+  },
+  "commandPurge": "Purge",
+  "@commandPurge": {
+    "description": "Command name in Undo labels (PURGE)."
+  },
+  "helpCloud": "Revision cloud round a change",
+  "@helpCloud": {
+    "description": "Help for REVCLOUD."
+  },
+  "helpOverkill": "Remove duplicate and overlapping objects",
+  "@helpOverkill": {
+    "description": "Help for OVERKILL."
+  },
+  "helpPurge": "Remove blocks, layers and styles that nothing uses",
+  "@helpPurge": {
+    "description": "Help for PURGE."
+  },
+  "keywordArcLength": "Arc length",
+  "@keywordArcLength": {
+    "description": "REVCLOUD option: how long the arcs are."
+  },
+  "keywordRectangular": "Rectangular",
+  "@keywordRectangular": {
+    "description": "REVCLOUD option: round a rectangle."
+  },
+  "keywordPolygonal": "Polygonal",
+  "@keywordPolygonal": {
+    "description": "REVCLOUD option: round picked corners."
+  },
+  "keywordBlocks": "Blocks",
+  "@keywordBlocks": {
+    "description": "PURGE option, also followed by a number: Blocks 3."
+  },
+  "keywordLayers": "Layers",
+  "@keywordLayers": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordLinetypes": "Linetypes",
+  "@keywordLinetypes": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordTextStyles": "Text styles",
+  "@keywordTextStyles": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordDimStyles": "Dimension styles",
+  "@keywordDimStyles": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "promptCloudArc": "Specify arc length <{length}>",
+  "@promptCloudArc": {
+    "description": "Command prompt (REVCLOUD Arc length). {length} is what Enter accepts.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "promptCloudObject": "Select the object to turn into a cloud",
+  "@promptCloudObject": {
+    "description": "Command prompt (REVCLOUD Object): click what becomes a cloud."
+  },
+  "promptPurge": "Choose what to remove (Enter to finish)",
+  "@promptPurge": {
+    "description": "Command prompt (PURGE): the options are shown beside it. Enter is the key."
+  },
+  "noteCloudUnsupported": "That object can't be turned into a cloud",
+  "@noteCloudUnsupported": {
+    "description": "REVCLOUD: the object clicked can't become a cloud."
+  },
+  "noteNoDuplicates": "No duplicate or overlapping objects found",
+  "@noteNoDuplicates": {
+    "description": "OVERKILL found nothing."
+  },
+  "noteOverkill": "Duplicates removed: {duplicates}, joined into others: {joined}",
+  "@noteOverkill": {
+    "description": "OVERKILL: how many copies were removed, and how many lines and arcs became part of a longer one.",
+    "placeholders": {
+      "duplicates": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "joined": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteNothingUnused": "Nothing unused to remove",
+  "@noteNothingUnused": {
+    "description": "PURGE found nothing to remove."
+  },
+  "noteUnused": "Unused: {list}",
+  "@noteUnused": {
+    "description": "PURGE: what nothing uses. {list} is like: Blocks 3, Layers 2.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "notePurged": "Removed: {list}",
+  "@notePurged": {
+    "description": "PURGE: what was removed. {list} is like: Blocks 3, Layers 2.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
+  "@promptBlocksAlong": {
+    "description": "Command prompt (DIVIDE and MEASURE with blocks), a question with Yes and No. Yes is what Enter accepts."
+  },
+  "noteBlocksAdded": "Blocks added: {count}",
+  "@noteBlocksAdded": {
+    "description": "DIVIDE and MEASURE: how many blocks were put on the object.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commandClipViewport": "Clip viewport",
+  "@commandClipViewport": {
+    "description": "Name of the VPCLIP command, which cuts a viewport to a shape other than a rectangle, and of that edit after \"Undo\"."
+  },
+  "helpVpclip": "Cut a viewport to another shape",
+  "@helpVpclip": {
+    "description": "Command help: VPCLIP."
+  },
+  "promptViewport": "Select a viewport",
+  "@promptViewport": {
+    "description": "VPCLIP: click the viewport to cut."
+  },
+  "promptViewportShape": "Select a closed object for the edge of the viewport",
+  "@promptViewportShape": {
+    "description": "VPCLIP and MVIEW: click the object whose shape the viewport takes."
+  },
+  "noteViewportShape": "A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.",
+  "@noteViewportShape": {
+    "description": "Command history when the object picked in VPCLIP or MVIEW can't be the edge of a viewport."
+  },
+  "keywordDelete": "Delete",
+  "@keywordDelete": {
+    "description": "Option of VPCLIP: takes the shape away, so the viewport is a rectangle again. Typed as D."
+  },
+  "promptLeaderStart": "Specify what the arrow points at",
+  "@promptLeaderStart": {
+    "description": "Prompt of LEADER for its first point."
+  },
+  "promptLeaderNext": "Specify next point (Enter to type the note)",
+  "@promptLeaderNext": {
+    "description": "Prompt of LEADER once it has a line."
+  },
+  "promptLeaderText": "Enter the note (Enter for none)",
+  "@promptLeaderText": {
+    "description": "Prompt of LEADER for the text at the end of its line."
+  },
+  "helpLeader": "Arrow with a note",
+  "@helpLeader": {
+    "description": "Help for LEADER."
+  },
+  "promptPolyline2d": "Select a 2D polyline",
+  "@promptPolyline2d": {
+    "description": "Command prompt (FILLET and CHAMFER, Polyline option), and the note when something else is picked."
+  },
+  "noteCornersCut": "Corners changed: {done}, left as they were: {left}",
+  "@noteCornersCut": {
+    "description": "FILLET and CHAMFER on a whole polyline: how many corners were changed, and how many could not be because the segments are too short.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "left": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline.",
+  "@noteChamferUnsupported": {
+    "description": "Note when CHAMFER is used on another kind of object. CHAMFER is the command's name."
+  },
+  "keywordArea": "Area",
+  "@keywordArea": {
+    "description": "Command option (RECTANG): give the area of the rectangle."
+  },
+  "keywordDimensions": "Dimensions",
+  "@keywordDimensions": {
+    "description": "Command option (RECTANG): give the width and height of the rectangle."
+  },
+  "promptLineWidth": "Specify line width <{width}>",
+  "@promptLineWidth": {
+    "description": "Command prompt (RECTANG): how wide the lines of the rectangle are drawn. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRectArea": "Enter area of the rectangle",
+  "@promptRectArea": {
+    "description": "Command prompt (RECTANG, Area option), in square drawing units."
+  },
+  "promptRectWidth": "Specify width of the rectangle",
+  "@promptRectWidth": {
+    "description": "Command prompt (RECTANG): the size from left to right, not the line width."
+  },
+  "promptRectHeight": "Specify height of the rectangle",
+  "@promptRectHeight": {
+    "description": "Command prompt (RECTANG): the size from bottom to top."
+  },
+  "promptRectSide": "Click on the side of the corner where the rectangle goes",
+  "@promptRectSide": {
+    "description": "Command prompt (RECTANG): the size is known, and a click tells which side of the first corner the rectangle lies on."
+  },
+  "keywordTwoTangents": "2 tangents, radius",
+  "@keywordTwoTangents": {
+    "description": "Command option (CIRCLE): a circle with a given radius that touches two objects. Typed as T."
+  },
+  "keywordThreeTangents": "3 tangents",
+  "@keywordThreeTangents": {
+    "description": "Command option (CIRCLE): the circle that touches three objects. Typed as 3T."
+  },
+  "promptTangentFirst": "Select first object the circle touches",
+  "@promptTangentFirst": {
+    "description": "Command prompt (CIRCLE, Ttr and 3T options)."
+  },
+  "promptTangentSecond": "Select second object the circle touches",
+  "@promptTangentSecond": {
+    "description": "Command prompt (CIRCLE, Ttr and 3T options)."
+  },
+  "promptTangentThird": "Select third object the circle touches",
+  "@promptTangentThird": {
+    "description": "Command prompt (CIRCLE, 3T option)."
+  },
+  "promptTangentRadius": "Specify radius of circle <{radius}>",
+  "@promptTangentRadius": {
+    "description": "Command prompt (CIRCLE, Ttr option). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTangentUnsupported": "A circle can touch lines, arcs, circles and 2D polylines.",
+  "@noteTangentUnsupported": {
+    "description": "Note when a circle is to touch an object of another kind."
+  },
+  "noteNoTangentCircle": "No such circle touches these objects.",
+  "@noteNoTangentCircle": {
+    "description": "Note when no circle touches all the picked objects."
+  },
+  "commandExtrude": "Extrude",
+  "@commandExtrude": {
+    "description": "Name of the EXTRUDE command and of the solid it makes: an outline raised straight up."
+  },
+  "commandRevolve": "Revolve",
+  "@commandRevolve": {
+    "description": "Name of the REVOLVE command and of the solid it makes: an outline turned about an axis."
+  },
+  "commandSweep": "Sweep",
+  "@commandSweep": {
+    "description": "Name of the SWEEP command and of the solid it makes: an outline taken along a path."
+  },
+  "commandLoft": "Loft",
+  "@commandLoft": {
+    "description": "Name of the LOFT command and of the solid it makes: from one outline to others above it."
+  },
+  "helpExtrude": "Make a solid by raising an outline",
+  "@helpExtrude": {
+    "description": "Command list: what EXTRUDE does."
+  },
+  "helpRevolve": "Make a solid by turning an outline about an axis",
+  "@helpRevolve": {
+    "description": "Command list: what REVOLVE does."
+  },
+  "helpSweep": "Make a solid by taking an outline along a path",
+  "@helpSweep": {
+    "description": "Command list: what SWEEP does."
+  },
+  "helpLoft": "Make a solid between outlines above each other",
+  "@helpLoft": {
+    "description": "Command list: what LOFT does."
+  },
+  "keywordTaper": "Taper",
+  "@keywordTaper": {
+    "description": "Command option (EXTRUDE) and size of a solid: the angle its sides lean inwards by."
+  },
+  "promptExtrudeHeight": "Specify height of extrusion <{height}>",
+  "@promptExtrudeHeight": {
+    "description": "Command prompt (EXTRUDE). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "promptTaperAngle": "Specify angle of taper <{angle}>",
+  "@promptTaperAngle": {
+    "description": "Command prompt (EXTRUDE): how much the sides lean inwards. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptAxisStart": "Specify start of axis",
+  "@promptAxisStart": {
+    "description": "Command prompt (REVOLVE)."
+  },
+  "promptAxisEnd": "Specify end of axis",
+  "@promptAxisEnd": {
+    "description": "Command prompt (REVOLVE)."
+  },
+  "promptAxisObject": "Select a line as axis",
+  "@promptAxisObject": {
+    "description": "Command prompt (REVOLVE, Object option), and the note when something else is picked."
+  },
+  "promptRevolveAngle": "Specify angle of revolution <{angle}>",
+  "@promptRevolveAngle": {
+    "description": "Command prompt (REVOLVE). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptSweepPath": "Select the path to sweep along",
+  "@promptSweepPath": {
+    "description": "Command prompt (SWEEP)."
+  },
+  "notePathUnsupported": "A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don't work yet.",
+  "@notePathUnsupported": {
+    "description": "Note when SWEEP is given another kind of object as its path."
+  },
+  "promptLoftSection": "Select closed outlines from the bottom up (Enter when done)",
+  "@promptLoftSection": {
+    "description": "Command prompt (LOFT), repeated until Enter. The first outline is at the bottom."
+  },
+  "promptLoftTip": "Specify point where the solid ends",
+  "@promptLoftTip": {
+    "description": "Command prompt (LOFT, Point option): the solid comes to a point there."
+  },
+  "promptLoftHeight": "Specify height of outline {number} above the one before <{distance}>",
+  "@promptLoftHeight": {
+    "description": "Command prompt (LOFT): the distance from the outline before. The value in <> is what Enter accepts.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNeedsOutline": "A closed outline is needed: a circle, a closed polyline, or lines and arcs that meet.",
+  "@noteNeedsOutline": {
+    "description": "Note when what is picked has no closed outline to make a solid from."
+  },
+  "noteSolidFailed": "The solid can't be made: {reason}",
+  "@noteSolidFailed": {
+    "description": "Note when a solid can't be made. The reason is a sentence in English.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "commandUnion": "Union",
+  "@commandUnion": {
+    "description": "Name of the UNION command, which joins solids."
+  },
+  "commandSubtract": "Subtract",
+  "@commandSubtract": {
+    "description": "Name of the SUBTRACT command, which cuts solids away from others."
+  },
+  "commandIntersect": "Intersect",
+  "@commandIntersect": {
+    "description": "Name of the INTERSECT command, which keeps what solids have in common."
+  },
+  "helpUnion": "Join solids into one",
+  "@helpUnion": {
+    "description": "Command list: what UNION does."
+  },
+  "helpSubtract": "Cut solids away from others",
+  "@helpSubtract": {
+    "description": "Command list: what SUBTRACT does."
+  },
+  "helpIntersect": "Keep only what solids have in common",
+  "@helpIntersect": {
+    "description": "Command list: what INTERSECT does."
+  },
+  "promptSolidsToCombine": "Select solids to combine (Enter when done)",
+  "@promptSolidsToCombine": {
+    "description": "Command prompt (UNION, INTERSECT)."
+  },
+  "promptSolidsToCutAway": "Select solids to cut away (Enter when done)",
+  "@promptSolidsToCutAway": {
+    "description": "Command prompt (SUBTRACT), the second: the solids that go."
+  },
+  "noteNeedsSolids": "Not enough solids were selected.",
+  "@noteNeedsSolids": {
+    "description": "Note when too few solids were selected."
+  },
+  "noteNotSolids": "Left out: {count}. Sheet metal, mirrored or stretched parts and other objects can't be combined.",
+  "@noteNotSolids": {
+    "description": "Note when some of what was selected can't be combined. The count is how many.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteSeenFromEdge": "Turn the view a little: the drawing plane is seen from its edge",
+  "@noteSeenFromEdge": {
+    "description": "Said when a point is clicked while the drawing is turned in space so far that its plane shows as a line."
+  },
+  "showAllLayers": "Show all layers",
+  "@showAllLayers": {
+    "description": "Layer list menu."
+  },
+  "hideAllLayers": "Hide all layers",
+  "@hideAllLayers": {
+    "description": "Layer list menu."
+  },
+  "promptPartsToCutFrom": "Select solids or a sheet metal part to cut from (Enter when done)",
+  "@promptPartsToCutFrom": {
+    "description": "Prompt of the SUBTRACT command for what to cut from: solids, or one sheet metal part."
+  },
+  "noteSheetAlone": "Sheet metal is cut one part at a time. The other parts were left out.",
+  "@noteSheetAlone": {
+    "description": "Note when a sheet metal part was picked together with others to cut from."
+  },
+  "commandScanAlign": "Line up scan",
+  "@commandScanAlign": {
+    "description": "Undo label for SCANALIGN, which puts a 3D scan level and square"
+  },
+  "helpScanAlign": "Put a 3D scan level, square and at zero",
+  "@helpScanAlign": {
+    "description": "Description of the SCANALIGN command in the command list"
+  },
+  "promptScanLevel": "Click the floor or another surface to make level, or press Enter to skip",
+  "@promptScanLevel": {
+    "description": "SCANALIGN prompt, first step"
+  },
+  "promptScanSquare": "Click a wall or side to set square to X and Y, or press Enter to skip",
+  "@promptScanSquare": {
+    "description": "SCANALIGN prompt, second step"
+  },
+  "promptScanZero": "Click a point to put at X 0, Y 0, or press Enter to finish",
+  "@promptScanZero": {
+    "description": "SCANALIGN prompt, last step"
+  },
+  "promptScanLooking": "Looking for the floor and walls…",
+  "@promptScanLooking": {
+    "description": "SCANALIGN prompt while it works out by itself how the scan lies"
+  },
+  "keywordAutomatic": "Automatic",
+  "@keywordAutomatic": {
+    "description": "Command option label (SCANALIGN): finds the floor and walls by itself. The English first letter A still selects it."
+  },
+  "noteNeedsScan": "Click a 3D scan, in the 3D view",
+  "@noteNeedsScan": {
+    "description": "Command line note: a command for scans was used where there is none"
+  },
+  "noteScanNotFlat": "No flat surface found there",
+  "@noteScanNotFlat": {
+    "description": "Command line note: SCANALIGN was given a place on a scan that is not flat"
+  },
+  "noteScanNotUpright": "That is level. Click something upright.",
+  "@noteScanNotUpright": {
+    "description": "Command line note: SCANALIGN wants a wall but a floor was clicked"
+  },
+  "measureGap": "Between surfaces {length}",
+  "@measureGap": {
+    "description": "Part of a measurement in 3D: how far apart the two flat surfaces are that were clicked",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "helpMove3d": "Move objects in any direction, up and down too",
+  "@helpMove3d": {
+    "description": "Help for 3DMOVE."
+  },
+  "helpRotate3d": "Rotate objects about an axis through a point",
+  "@helpRotate3d": {
+    "description": "Help for 3DROTATE."
+  },
+  "helpRotateAxis": "Rotate objects about any line in space",
+  "@helpRotateAxis": {
+    "description": "Help for ROTATE3D."
+  },
+  "helpScale3d": "Scale objects about a point in space",
+  "@helpScale3d": {
+    "description": "Help for 3DSCALE."
+  },
+  "helpMirror3d": "Mirror objects in any plane",
+  "@helpMirror3d": {
+    "description": "Help for MIRROR3D."
+  },
+  "helpArray3d": "Copy objects in rows, columns and levels, or around an axis",
+  "@helpArray3d": {
+    "description": "Help for 3DARRAY."
+  },
+  "promptAxisThrough": "Specify a point on the axis",
+  "@promptAxisThrough": {
+    "description": "Command prompt (ROTATE3D), after choosing which way the axis goes."
+  },
+  "promptAxisCurve": "Select a line, circle or arc",
+  "@promptAxisCurve": {
+    "description": "Command prompt (ROTATE3D): the object to take the axis from."
+  },
+  "promptAxisDirection": "Specify the direction of the axis",
+  "@promptAxisDirection": {
+    "description": "Command prompt (3DROTATE), after the base point: a point the axis goes to, or X, Y or Z."
+  },
+  "promptAngleOrStart": "Specify rotation angle or start point",
+  "@promptAngleOrStart": {
+    "description": "Command prompt (3DROTATE): a typed angle, or the first of two points round the axis."
+  },
+  "promptPlaneFirst": "Specify first point on the mirror plane",
+  "@promptPlaneFirst": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneSecond": "Specify second point on the mirror plane",
+  "@promptPlaneSecond": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneThird": "Specify third point on the mirror plane",
+  "@promptPlaneThird": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneThrough": "Specify a point on the plane",
+  "@promptPlaneThrough": {
+    "description": "Command prompt (MIRROR3D)."
+  },
+  "promptPlaneFacing": "Specify a point the plane faces",
+  "@promptPlaneFacing": {
+    "description": "Command prompt (MIRROR3D): the line to it is square to the plane."
+  },
+  "promptPlaneObject": "Select a circle, arc, flat polyline or face",
+  "@promptPlaneObject": {
+    "description": "Command prompt (MIRROR3D): the object to take the plane from."
+  },
+  "promptArrayType": "Specify the type of array",
+  "@promptArrayType": {
+    "description": "Command prompt (3DARRAY): Rectangular or Polar."
+  },
+  "promptArrayLevels": "Enter number of levels <1>",
+  "@promptArrayLevels": {
+    "description": "Command prompt (3DARRAY): how many times upwards; Enter gives 1."
+  },
+  "promptArrayLevelGap": "Specify the distance between levels",
+  "@promptArrayLevelGap": {
+    "description": "Command prompt (3DARRAY)."
+  },
+  "promptArrayTurn": "Rotate the copies?",
+  "@promptArrayTurn": {
+    "description": "Command prompt (3DARRAY): whether copies round an axis turn with it. Yes or No."
+  },
+  "noteNoAxis": "That has no axis",
+  "@noteNoAxis": {
+    "description": "Said when the object clicked can't give an axis (ROTATE3D)."
+  },
+  "noteNoPlane": "That isn't flat",
+  "@noteNoPlane": {
+    "description": "Said when the object clicked can't give a plane (MIRROR3D)."
+  },
+  "keywordXaxis": "X axis",
+  "@keywordXaxis": {
+    "description": "Command option: along the X axis."
+  },
+  "keywordYaxis": "Y axis",
+  "@keywordYaxis": {
+    "description": "Command option: along the Y axis."
+  },
+  "keywordZaxis": "Z axis",
+  "@keywordZaxis": {
+    "description": "Command option: along the Z axis, up and down."
+  },
+  "keywordFree": "Free",
+  "@keywordFree": {
+    "description": "Command option (3DMOVE): no longer kept to an axis."
+  },
+  "keywordView": "View",
+  "@keywordView": {
+    "description": "Command option: square to the screen, as the drawing is seen now."
+  },
+  "keywordPolar": "Polar",
+  "@keywordPolar": {
+    "description": "Command option (3DARRAY): copies round an axis."
+  },
+  "commandScanSlice": "Slice scan",
+  "@commandScanSlice": {
+    "description": "Undo label for SCANSLICE, which draws what a plane cuts a 3D scan in"
+  },
+  "helpScanSlice": "Cut a 3D scan into lines, arcs and circles",
+  "@helpScanSlice": {
+    "description": "Description of the SCANSLICE command in the command list"
+  },
+  "promptScanSlice": "Click the scan at the height to cut it, or type the height",
+  "@promptScanSlice": {
+    "description": "SCANSLICE prompt: a level cut"
+  },
+  "promptScanSliceFrom": "Click a point the upright cut goes through",
+  "@promptScanSliceFrom": {
+    "description": "SCANSLICE prompt: first point of a vertical cut"
+  },
+  "promptScanSliceTo": "Click a second point for the upright cut",
+  "@promptScanSliceTo": {
+    "description": "SCANSLICE prompt: second point of a vertical cut"
+  },
+  "promptScanThickness": "Type how thick a slice of points to use, or press Enter for automatic",
+  "@promptScanThickness": {
+    "description": "SCANSLICE prompt, for a scan made of points only"
+  },
+  "promptScanCutting": "Finding lines and arcs…",
+  "@promptScanCutting": {
+    "description": "SCANSLICE prompt while it works"
+  },
+  "keywordUpright": "Upright",
+  "@keywordUpright": {
+    "description": "Command option label (SCANSLICE): a vertical cut. The English first letter U still selects it."
+  },
+  "keywordLevel": "Level",
+  "@keywordLevel": {
+    "description": "Command option label (SCANSLICE): a horizontal cut. The English first letter L still selects it."
+  },
+  "keywordThickness": "Thickness",
+  "@keywordThickness": {
+    "description": "Command option label (SCANSLICE): how thick a slice of points counts. The English first letter T still selects it."
+  },
+  "noteScanNothingCut": "No lines found there. Try another height or place.",
+  "@noteScanNothingCut": {
+    "description": "Command line note after SCANSLICE found nothing to draw"
+  },
+  "noteScanCut": "{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice",
+  "@noteScanCut": {
+    "description": "Command line note after SCANSLICE. Scan slice is the name of a layer and stays English.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteSheetMetalSize": "Sheet metal isn't scaled: change its dimensions instead",
+  "@noteSheetMetalSize": {
+    "description": "Said when sheet metal parts were asked to be scaled, which would change their thickness."
+  },
+  "noteDimUnsure": "The real size between these points can't be told from this view, so the dimension shows a red question mark. Pick points on edges of the part, or a view that shows it from straight ahead.",
+  "@noteDimUnsure": {
+    "description": "Note when a new dimension on a 2D view of 3D parts would show a size or an angle that isn't the real one"
+  },
+  "noteDimAtAngle": "This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.",
+  "@noteDimAtAngle": {
+    "description": "Command history after a dimension is drawn over an isometric viewport of a layout with an end that is not on the model."
+  },
+  "commandHelix": "Helix",
+  "@commandHelix": {
+    "description": "Name of the command HELIX, which draws a helix (the line of a spring)."
+  },
+  "helpHelix": "Draw a helix, to sweep a spring or a thread along",
+  "@helpHelix": {
+    "description": "Help line for the command HELIX."
+  },
+  "promptHelixTopRadius": "Specify top radius <{radius}>",
+  "@promptHelixTopRadius": {
+    "description": "Command prompt (HELIX): the radius at the upper end. The value in <> is what Enter takes.",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixTopDiameter": "Specify top diameter <{diameter}>",
+  "@promptHelixTopDiameter": {
+    "description": "Command prompt (HELIX, Diameter option): the diameter at the upper end. The value in <> is what Enter takes.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixHeight": "Specify height of helix <{height}>",
+  "@promptHelixHeight": {
+    "description": "Command prompt (HELIX): the height of the whole helix. The value in <> is what Enter takes.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixTurns": "Specify number of turns <{turns}>",
+  "@promptHelixTurns": {
+    "description": "Command prompt (HELIX, Turns option): how many times it goes round. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "turns": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHelixPitch": "Specify height of each turn <{pitch}>",
+  "@promptHelixPitch": {
+    "description": "Command prompt (HELIX, Pitch option): how far each turn goes up. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "pitch": {
+        "type": "String"
+      }
+    }
+  },
+  "noteHelixTurns": "A helix can have up to 500 turns.",
+  "@noteHelixTurns": {
+    "description": "Note when the height and the pitch given to HELIX make too many turns."
+  },
+  "keywordTurns": "Turns",
+  "@keywordTurns": {
+    "description": "Command option (HELIX) and size of a sweep: how many times a helix goes round."
+  },
+  "keywordPitch": "Pitch",
+  "@keywordPitch": {
+    "description": "Command option (HELIX): how far each turn goes up."
+  },
+  "keywordLeftHand": "Left-hand",
+  "@keywordLeftHand": {
+    "description": "Command option (HELIX): wind it the left-hand way."
+  },
+  "keywordRightHand": "Right-hand",
+  "@keywordRightHand": {
+    "description": "Command option (HELIX): wind it the right-hand way."
+  },
+  "noteFitsRefuse": "The fits don't allow that, so nothing moved",
+  "@noteFitsRefuse": {
+    "description": "Note after moving or turning a part in 3D: parts it is fitted to are fixed in place, so it can't go there."
+  },
+  "noteFitsShort": "The fits kept it from going all the way there",
+  "@noteFitsShort": {
+    "description": "Note after moving or turning a part in 3D: it went only as far as what it is fitted to allows."
+  },
+  "noteFitsAlong": "Fitted parts moved along: {count}",
+  "@noteFitsAlong": {
+    "description": "Note after moving or turning a part in 3D: how many parts fitted to it went with it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteFitsLost": "Parts that lost their fits: {count}",
+  "@noteFitsLost": {
+    "description": "Note after mirroring or scaling parts that were fitted to others: they are other parts now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commandViewportSettings": "Viewport settings",
+  "@commandViewportSettings": {
+    "description": "Name of the VPSET command, which changes the name, scale, view and lock of a viewport, and of that edit after \"Undo\"."
+  },
+  "helpVpset": "Name, scale, view and lock of a viewport",
+  "@helpVpset": {
+    "description": "Command help: VPSET."
+  },
+  "promptViewportSetting": "What to change",
+  "@promptViewportSetting": {
+    "description": "VPSET: choose which setting of the viewport to change."
+  },
+  "promptViewportName": "Name of the viewport",
+  "@promptViewportName": {
+    "description": "VPSET: type a name for the viewport."
+  },
+  "promptViewportScale": "Scale, such as 1:50",
+  "@promptViewportScale": {
+    "description": "VPSET: type the scale of the viewport."
+  },
+  "promptViewportView": "Where to look from",
+  "@promptViewportView": {
+    "description": "VPSET: choose the side the viewport shows the model from."
+  },
+  "noteViewportLocked": "The viewport is locked. Unlock it to change its scale or view.",
+  "@noteViewportLocked": {
+    "description": "Command history when VPSET is to change what a locked viewport shows."
+  },
+  "keywordOn": "On",
+  "@keywordOn": {
+    "description": "Option of VPSET: shows the model in the viewport again. Typed as ON."
+  },
+  "keywordUnlock": "Unlock",
+  "@keywordUnlock": {
+    "description": "Option of VPSET: lets the view in the viewport change again. Typed as U."
+  },
+  "viewCurrent": "Current 3D view",
+  "@viewCurrent": {
+    "description": "Option of VPSET: the view that model space was last turned to. Typed as C."
+  },
+  "viewTop": "Top",
+  "@viewTop": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewBottom": "Bottom",
+  "@viewBottom": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewFront": "Front",
+  "@viewFront": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewBack": "Back",
+  "@viewBack": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewLeft": "Left",
+  "@viewLeft": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewRight": "Right",
+  "@viewRight": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewSouthwest": "Southwest isometric",
+  "@viewSouthwest": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewSoutheast": "Southeast isometric",
+  "@viewSoutheast": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewNortheast": "Northeast isometric",
+  "@viewNortheast": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewNorthwest": "Northwest isometric",
+  "@viewNorthwest": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "commandViewBase": "2D view",
+  "@commandViewBase": {
+    "description": "Name of the VIEWBASE command, which draws 3D parts as a 2D view on the drawing."
+  },
+  "commandViewProj": "Projected view",
+  "@commandViewProj": {
+    "description": "Name of the VIEWPROJ command: another side of the parts, drawn beside a 2D view."
+  },
+  "commandFlatshot": "Flat lines",
+  "@commandFlatshot": {
+    "description": "Name of the FLATSHOT command: 3D parts drawn as plain 2D lines."
+  },
+  "helpViewBase": "Draw 3D parts from one side, then the sides next to it",
+  "@helpViewBase": {
+    "description": "Command list: what VIEWBASE does."
+  },
+  "helpViewProj": "Draw the sides next to a 2D view",
+  "@helpViewProj": {
+    "description": "Command list: what VIEWPROJ does."
+  },
+  "helpFlatshot": "Draw 3D parts as seen now, as plain lines",
+  "@helpFlatshot": {
+    "description": "Command list: what FLATSHOT does."
+  },
+  "promptSelectParts": "Select 3D parts, or press Enter for the whole model",
+  "@promptSelectParts": {
+    "description": "Command prompt (VIEWBASE, FLATSHOT)."
+  },
+  "promptViewSide": "Choose the side to look at",
+  "@promptViewSide": {
+    "description": "Command prompt (VIEWBASE): the options are Front, Top, Left and so on."
+  },
+  "promptViewScale": "Specify scale of the view, such as 1:10 <{scale}>",
+  "@promptViewScale": {
+    "description": "Command prompt (VIEWBASE). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "promptSelectView": "Select a 2D view",
+  "@promptSelectView": {
+    "description": "Command prompt (VIEWPROJ): the view to draw other sides beside."
+  },
+  "promptViewPosition": "Specify position of the view",
+  "@promptViewPosition": {
+    "description": "Command prompt (VIEWBASE, FLATSHOT)."
+  },
+  "promptProjectedView": "Specify position of a projected view, or press Enter to finish",
+  "@promptProjectedView": {
+    "description": "Command prompt (VIEWBASE, VIEWPROJ). A projected view is another side of the same parts, in line with the first view."
+  },
+  "noteNoParts": "There are no 3D parts to draw",
+  "@noteNoParts": {
+    "description": "Command note (VIEWBASE, VIEWPROJ, FLATSHOT)."
+  },
+  "noteHiddenLinesOn": "Hidden lines will show",
+  "@noteHiddenLinesOn": {
+    "description": "Command note (VIEWBASE): lines behind other parts are drawn dashed."
+  },
+  "noteHiddenLinesOff": "Hidden lines won't show",
+  "@noteHiddenLinesOff": {
+    "description": "Command note (VIEWBASE)."
+  },
+  "noteTangentLinesOn": "Tangent lines will show",
+  "@noteTangentLinesOn": {
+    "description": "Command note (VIEWBASE): lines where a flat side runs smoothly into a bend."
+  },
+  "noteTangentLinesOff": "Tangent lines won't show",
+  "@noteTangentLinesOff": {
+    "description": "Command note (VIEWBASE)."
+  },
+  "noteNotAScale": "{text} is not a scale",
+  "@noteNotAScale": {
+    "description": "Command note: what was typed, such as \"abc\", when a scale like 1:10 was asked for.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordOrientation": "Orientation",
+  "@keywordOrientation": {
+    "description": "Command option (VIEWBASE): choose the side to look at."
+  },
+  "keywordHidden": "Hidden lines",
+  "@keywordHidden": {
+    "description": "Command option (VIEWBASE): show or leave out lines behind something."
+  },
+  "keywordTangent": "Tangent lines",
+  "@keywordTangent": {
+    "description": "Command option (VIEWBASE): show or leave out lines where a flat side runs smoothly into a bend."
+  },
+  "keywordThirdAngle": "Third angle",
+  "@keywordThirdAngle": {
+    "description": "Command option (VIEWBASE): third angle projection, where the view on the right shows the right side."
+  },
+  "keywordFirstAngle": "First angle",
+  "@keywordFirstAngle": {
+    "description": "Command option (VIEWBASE): first angle projection, where the view on the right shows the left side."
+  },
+  "keywordSwIso": "SW isometric",
+  "@keywordSwIso": {
+    "description": "Command option: a part seen from above and the south-west."
+  },
+  "keywordSeIso": "SE isometric",
+  "@keywordSeIso": {
+    "description": "Command option: a part seen from above and the south-east."
+  },
+  "keywordNeIso": "NE isometric",
+  "@keywordNeIso": {
+    "description": "Command option: a part seen from above and the north-east."
+  },
+  "keywordNwIso": "NW isometric",
+  "@keywordNwIso": {
+    "description": "Command option: a part seen from above and the north-west."
+  },
+  "promptExtrudeFrom": "Specify a point, then how far sideways the other end goes",
+  "@promptExtrudeFrom": {
+    "description": "Command prompt (EXTRUDE, Direction option): first of two points that show how far sideways the far end goes."
+  },
+  "promptExtrudeTo": "Specify where the other end goes from that point",
+  "@promptExtrudeTo": {
+    "description": "Command prompt (EXTRUDE, Direction option): second of the two points."
+  },
+  "promptExtrudePath": "Select a sloping line or a curve to follow",
+  "@promptExtrudePath": {
+    "description": "Command prompt (EXTRUDE, Path option)."
+  },
+  "keywordPath": "Path",
+  "@keywordPath": {
+    "description": "Command option (EXTRUDE): follow a line or curve."
+  },
+  "keywordSmooth": "Smooth",
+  "@keywordSmooth": {
+    "description": "Command option (LOFT): curved sides through all outlines."
+  },
+  "keywordStraight": "Straight",
+  "@keywordStraight": {
+    "description": "Command option (LOFT): straight sides from outline to outline."
+  },
+  "keywordNormal": "Square ends",
+  "@keywordNormal": {
+    "description": "Command option (LOFT): the sides start and end square to the outlines."
+  },
+  "noteDimsLost": "{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}",
+  "@noteDimsLost": {
+    "description": "Command history after an edit of the model, about dimensions on layouts that can no longer tell what they measure. They are drawn in red with a question mark for their size.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commandViewSection": "Section view",
+  "@commandViewSection": {
+    "description": "Name of the VIEWSECTION command: 3D parts cut along a line and drawn as a 2D view."
+  },
+  "helpViewSection": "Cut the parts along a line on a 2D view",
+  "@helpViewSection": {
+    "description": "Command list: what VIEWSECTION does."
+  },
+  "promptSectionStart": "Specify start of the cutting line",
+  "@promptSectionStart": {
+    "description": "Command prompt (VIEWSECTION)."
+  },
+  "promptSectionNext": "Specify next point of the cutting line",
+  "@promptSectionNext": {
+    "description": "Command prompt (VIEWSECTION)."
+  },
+  "promptSectionMiddle": "Specify where the cut ends, in the middle of the parts",
+  "@promptSectionMiddle": {
+    "description": "Command prompt (VIEWSECTION), for a half section."
+  },
+  "promptSectionPosition": "Specify position of the section view",
+  "@promptSectionPosition": {
+    "description": "Command prompt (VIEWSECTION): the side it is placed on is the side it looks from."
+  },
+  "keywordFullSection": "Full section",
+  "@keywordFullSection": {
+    "description": "Command option (VIEWSECTION): the cut goes right through."
+  },
+  "keywordHalfSection": "Half section",
+  "@keywordHalfSection": {
+    "description": "Command option (VIEWSECTION): the cut goes as far as the middle."
+  },
+  "keywordSteppedSection": "Stepped section",
+  "@keywordSteppedSection": {
+    "description": "Command option (VIEWSECTION): the cutting line has steps."
+  },
+  "commandScanFit": "Fit part to scan",
+  "@commandScanFit": {
+    "description": "Undo label for SCANFIT, which makes a sheet metal part that fits a 3D scan"
+  },
+  "helpScanFit": "Fit an editable sheet metal part to a 3D scan of one",
+  "@helpScanFit": {
+    "description": "Help for SCANFIT"
+  },
+  "commandScanCompare": "Compare scan with parts",
+  "@commandScanCompare": {
+    "description": "Name of SCANCOMPARE, which colours a 3D scan by how far it is from the parts"
+  },
+  "helpScanCompare": "Show in color how far a 3D scan is from the parts",
+  "@helpScanCompare": {
+    "description": "Help for SCANCOMPARE"
+  },
+  "keywordRound": "Round",
+  "@keywordRound": {
+    "description": "SCANFIT option: what sizes are rounded to"
+  },
+  "keywordOtherside": "Otherside",
+  "@keywordOtherside": {
+    "description": "SCANFIT option: puts the material on the other side of the scanned faces"
+  },
+  "promptScanFit": "Press Enter to fit a sheet metal part to the scan, with sizes rounded to {size}",
+  "@promptScanFit": {
+    "description": "SCANFIT prompt when there is one scan. A size of 0 means not rounded.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "promptScanFitPick": "Click the scan to fit a sheet metal part to, with sizes rounded to {size}",
+  "@promptScanFitPick": {
+    "description": "SCANFIT prompt when there are several scans. A size of 0 means not rounded.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "promptScanFitRound": "Type what to round sizes to, or 0 to keep them as measured",
+  "@promptScanFitRound": {
+    "description": "SCANFIT prompt"
+  },
+  "promptScanFitThickness": "Type how thick the sheet is, or press Enter to measure it",
+  "@promptScanFitThickness": {
+    "description": "SCANFIT prompt"
+  },
+  "promptScanFitting": "Finding flat sides, bends and holes…",
+  "@promptScanFitting": {
+    "description": "SCANFIT prompt while it works"
+  },
+  "promptScanComparing": "Measuring from the scan to the parts…",
+  "@promptScanComparing": {
+    "description": "SCANCOMPARE prompt while it works"
+  },
+  "noteScanFitted": "Sheet metal {thickness} thick (measured {measured}), {bends, plural, =0{no bends} =1{1 bend} other{{bends} bends}}, {holes, plural, =0{no holes} =1{1 hole} other{{holes} holes}}",
+  "@noteScanFitted": {
+    "description": "Command line note after SCANFIT: what part it made. The measured thickness is before rounding.",
+    "placeholders": {
+      "thickness": {
+        "type": "String"
+      },
+      "measured": {
+        "type": "String"
+      },
+      "bends": {
+        "type": "int"
+      },
+      "holes": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanFittedGiven": "Sheet metal {thickness} thick, {bends, plural, =0{no bends} =1{1 bend} other{{bends} bends}}, {holes, plural, =0{no holes} =1{1 hole} other{{holes} holes}}",
+  "@noteScanFittedGiven": {
+    "description": "Command line note after SCANFIT when the thickness was typed",
+    "placeholders": {
+      "thickness": {
+        "type": "String"
+      },
+      "bends": {
+        "type": "int"
+      },
+      "holes": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanDiffers": "Half of the scan is within {half} of the part, 95% within {most}",
+  "@noteScanDiffers": {
+    "description": "How far a 3D scan is from the parts. Points far from any part don't count.",
+    "placeholders": {
+      "half": {
+        "type": "String"
+      },
+      "most": {
+        "type": "String"
+      }
+    }
+  },
+  "noteScanUnproven": "Not proven on real scans yet. Check sizes on the real part before you make anything.",
+  "@noteScanUnproven": {
+    "description": "Warning after a part was fitted to a 3D scan or compared with one, and beside the colours that show the difference"
+  },
+  "noteScanSideUnknown": "The scan doesn't show which side the material is on. If it is wrong, undo and use Otherside.",
+  "@noteScanSideUnknown": {
+    "description": "Command line note after SCANFIT. Otherside is an option of it and is translated as keywordOtherside."
+  },
+  "noteScanOtherSideOn": "Material goes on the other side of the scan",
+  "@noteScanOtherSideOn": {
+    "description": "Command line note: the SCANFIT option Otherside was turned on"
+  },
+  "noteScanOtherSideOff": "Material goes on the likely side of the scan",
+  "@noteScanOtherSideOff": {
+    "description": "Command line note: the SCANFIT option Otherside was turned off"
+  },
+  "noteScanLeftOut": "{count, plural, =1{1 flat piece was} other{{count} flat pieces were}} left out, as no bend was found to join",
+  "@noteScanLeftOut": {
+    "description": "Command line note after SCANFIT",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanGaps": "{count, plural, =1{1 gap in the scan was} other{{count} gaps in the scan were}} filled. Check that none is a hole.",
+  "@noteScanGaps": {
+    "description": "Command line note after SCANFIT",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteScanFewEdges": "The edges of the sheet are hardly in the scan, so its outline is less certain",
+  "@noteScanFewEdges": {
+    "description": "Command line note after SCANFIT"
+  },
+  "noteScanOneSide": "Only one side of the sheet is in the scan, so its thickness can't be measured",
+  "@noteScanOneSide": {
+    "description": "Command line note: SCANFIT then asks for the thickness"
+  },
+  "noteScanNoSheet": "No flat sheet found in the scan",
+  "@noteScanNoSheet": {
+    "description": "Command line note after SCANFIT"
+  },
+  "noteScanNoFit": "No sheet metal part fits the scan",
+  "@noteScanNoFit": {
+    "description": "Command line note after SCANFIT"
+  },
+  "noteScanNoPart": "No part is near the scan",
+  "@noteScanNoPart": {
+    "description": "Command line note after SCANCOMPARE"
+  },
+  "scanLegendInside": "Inside",
+  "@scanLegendInside": {
+    "description": "Legend, before a distance: the scan is this far inside of the part"
+  },
+  "scanLegendOutside": "Outside",
+  "@scanLegendOutside": {
+    "description": "Legend, after a distance: the scan is this far outside of the part"
+  },
+  "scanLegendFar": "Gray isn't near a part",
+  "@scanLegendFar": {
+    "description": "Legend: what the gray points of a scan are"
+  },
+  "commandViewEdit": "Edit view",
+  "@commandViewEdit": {
+    "description": "Command name (VIEWEDIT): change a 2D view of 3D parts."
+  },
+  "helpViewEdit": "Change the lines and the scale of 2D views",
+  "@helpViewEdit": {
+    "description": "Command list: what VIEWEDIT does."
+  },
+  "promptSelectViews": "Select 2D views",
+  "@promptSelectViews": {
+    "description": "Command prompt (VIEWEDIT): the views to change."
+  },
+  "promptEditView": "Choose what to change, or press Enter to finish",
+  "@promptEditView": {
+    "description": "Command prompt (VIEWEDIT): the options are Hidden lines, Tangent lines, Center lines and Scale."
+  },
+  "noteNoViews": "There is no 2D view of 3D parts among these",
+  "@noteNoViews": {
+    "description": "Command note (VIEWEDIT): what was selected holds no 2D view."
+  },
+  "noteCenterLinesOn": "Center lines will show",
+  "@noteCenterLinesOn": {
+    "description": "Command note (VIEWBASE, VIEWEDIT): lines through the middle of round holes and sides."
+  },
+  "noteCenterLinesOff": "Center lines won't show",
+  "@noteCenterLinesOff": {
+    "description": "Command note (VIEWBASE, VIEWEDIT)."
+  },
+  "keywordCenterLines": "Center lines",
+  "@keywordCenterLines": {
+    "description": "Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides."
+  },
+  "commandFourViews": "Four views",
+  "@commandFourViews": {
+    "description": "Name of the VPORTS command, which puts four viewports on a layout: the front, top and side of the model, and all of it from a corner."
+  },
+  "helpVports": "Front, top, side and corner views of the model on a layout",
+  "@helpVports": {
+    "description": "Help text of the VPORTS command."
+  },
+  "promptFourViews": "First corner for the four views ({projection})",
+  "@promptFourViews": {
+    "description": "Prompt of the VPORTS command for the area to fill with four viewports. The name of the projection says how they are arranged.",
+    "placeholders": {
+      "projection": {
+        "type": "String",
+        "example": "Third angle"
+      }
+    }
+  },
+  "noteNothingToShow": "There is nothing in the model to show, or no room for the views.",
+  "@noteNothingToShow": {
+    "description": "Command history when VPORTS makes no viewports."
+  },
+  "commandAlignViewport": "Align viewports",
+  "@commandAlignViewport": {
+    "description": "Name of the VPALIGN command."
+  },
+  "helpVpalign": "Line up what a viewport shows with another",
+  "@helpVpalign": {
+    "description": "Help text of the VPALIGN command."
+  },
+  "promptAlignViewportTo": "Viewport to line up with",
+  "@promptAlignViewportTo": {
+    "description": "Prompt of the VPALIGN command: the viewport that stays as it is."
+  },
+  "promptAlignViewport": "Viewport to move into line",
+  "@promptAlignViewport": {
+    "description": "Prompt of the VPALIGN command: the viewport whose view is moved."
+  },
+  "noteViewportsNotInLine": "These two views have no direction in common to line up.",
+  "@noteViewportsNotInLine": {
+    "description": "Command history when VPALIGN is used on viewports such as one from the front and one from a corner."
+  },
+  "selectLayerObjects": "Select its objects",
+  "@selectLayerObjects": {
+    "description": "Layer menu: selects every object on the layer."
+  },
+  "zoomToLayer": "Zoom to layer",
+  "@zoomToLayer": {
+    "description": "Layer menu: zooms the drawing to show what is on the layer."
+  },
+  "noteNothingOnLayer": "Nothing on layer {layer} to show or select here.",
+  "@noteNothingOnLayer": {
+    "description": "Command history when objects of a layer are asked for and none can be shown or selected: it is empty, hidden or locked.",
+    "placeholders": {
+      "layer": {
+        "type": "String"
+      }
+    }
+  },
+  "commandLayerCurrent": "Make layer current",
+  "@commandLayerCurrent": {
+    "description": "Tool that makes the layer of a clicked object the current one (AutoCAD: LAYMCUR)."
+  },
+  "commandToCurrentLayer": "Move to current layer",
+  "@commandToCurrentLayer": {
+    "description": "Tool that puts the picked objects on the current layer (AutoCAD: LAYCUR); also its Undo label."
+  },
+  "commandThawLayers": "Thaw all layers",
+  "@commandThawLayers": {
+    "description": "Tool that thaws every layer (AutoCAD: LAYTHW)."
+  },
+  "commandTurnOnLayers": "Turn on all layers",
+  "@commandTurnOnLayers": {
+    "description": "Tool that turns every layer on (AutoCAD: LAYON)."
+  },
+  "promptLayerObject": "Select an object on the layer",
+  "@promptLayerObject": {
+    "description": "Prompt of LAYMCUR and LAYULK: click any object on the layer meant."
+  },
+  "noteCurrentLayer": "Current layer: {name}",
+  "@noteCurrentLayer": {
+    "description": "Command line note: which layer is the current one now.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCurrentLayerNotFrozen": "The current layer can't be frozen",
+  "@noteCurrentLayerNotFrozen": {
+    "description": "Said by LAYFRZ when the current layer was among those picked."
+  },
+  "commandViewportLayers": "Viewport layers",
+  "@commandViewportLayers": {
+    "description": "Name of the VPLAYER command, which changes layers in one viewport only."
+  },
+  "helpVplayer": "Hide or recolor layers in one viewport only",
+  "@helpVplayer": {
+    "description": "Help text of the VPLAYER command."
+  },
+  "promptViewportLayers": "Click an object on the layer, or type layer names",
+  "@promptViewportLayers": {
+    "description": "Prompt of VPLAYER for the layers to change in the viewport."
+  },
+  "promptViewportLayer": "{layers} in this viewport",
+  "@promptViewportLayer": {
+    "description": "Prompt of VPLAYER for what to do with the layers named, in the viewport chosen.",
+    "placeholders": {
+      "layers": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLayerColor": "Color number (1 to 255) or red,green,blue",
+  "@promptLayerColor": {
+    "description": "Prompt for a color, typed as a number or as three numbers with commas."
+  },
+  "noteNoSuchLayer": "No layer is called {name}",
+  "@noteNoSuchLayer": {
+    "description": "Shown when a layer name that was typed is not in the drawing.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoSuchColor": "{name} is not a color",
+  "@noteNoSuchColor": {
+    "description": "Shown when what was typed for a color can not be read as one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordReset": "Reset",
+  "@keywordReset": {
+    "description": "Option of VPLAYER: show the layer in the viewport as everywhere else."
+  },
+  "onlyInViewport": "Only in {viewport}",
+  "@onlyInViewport": {
+    "description": "Above the buttons of the layer list that change a layer in one viewport only; the name of the viewport.",
+    "placeholders": {
+      "viewport": {
+        "type": "String"
+      }
+    }
+  },
+  "colorInViewport": "Color in this viewport",
+  "@colorInViewport": {
+    "description": "Menu for the color a layer has in one viewport only."
+  },
+  "colorAsLayer": "Same as the layer",
+  "@colorAsLayer": {
+    "description": "Choice of color: the viewport shows the layer in its own color."
+  },
+  "undoRenameBlock": "Rename block",
+  "@undoRenameBlock": {
+    "description": "Block menu, title of the dialog it opens and Undo label: gives a block another name."
+  },
+  "undoDeleteBlock": "Delete block",
+  "@undoDeleteBlock": {
+    "description": "Block menu and Undo label: deletes the definition of a block that is used nowhere."
+  },
+  "selectBlockCopies": "Select its copies",
+  "@selectBlockCopies": {
+    "description": "Block menu: selects every placed copy of the block in the space shown."
+  },
+  "zoomToBlockCopies": "Zoom to its copies",
+  "@zoomToBlockCopies": {
+    "description": "Block menu: zooms the drawing to show the placed copies of the block."
+  },
+  "noteBlockNotHere": "Block \"{name}\" has no copy here to show or select.",
+  "@noteBlockNotHere": {
+    "description": "Command history when the copies of a block are asked for and none can be shown or selected in the space shown.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commandViewDetail": "Detail view",
+  "@commandViewDetail": {
+    "description": "Command name (VIEWDETAIL): a part of a 2D view drawn again at a larger scale."
+  },
+  "helpViewDetail": "Draw a part of a 2D view at a larger scale",
+  "@helpViewDetail": {
+    "description": "Command list: what VIEWDETAIL does."
+  },
+  "promptDetailCenter": "Specify center of the detail",
+  "@promptDetailCenter": {
+    "description": "Command prompt (VIEWDETAIL): the middle of the circle on the view."
+  },
+  "promptDetailRadius": "Specify radius of the detail",
+  "@promptDetailRadius": {
+    "description": "Command prompt (VIEWDETAIL)."
+  },
+  "promptDetailPosition": "Specify position of the detail view",
+  "@promptDetailPosition": {
+    "description": "Command prompt (VIEWDETAIL): where the larger view goes."
+  },
+  "commandViewBreak": "Break view",
+  "@commandViewBreak": {
+    "description": "Command name (VIEWBREAK): leave out the middle of a 2D view of something long."
+  },
+  "helpViewBreak": "Leave out the middle of a long 2D view",
+  "@helpViewBreak": {
+    "description": "Command list: what VIEWBREAK does."
+  },
+  "promptBreakStart": "Specify where the break starts",
+  "@promptBreakStart": {
+    "description": "Command prompt (VIEWBREAK): what is between the start and the end is left out of the view."
+  },
+  "promptBreakEnd": "Specify where the break ends",
+  "@promptBreakEnd": {
+    "description": "Command prompt (VIEWBREAK)."
+  },
+  "noteBreakTooShort": "The break is too short to leave anything out",
+  "@noteBreakTooShort": {
+    "description": "Command note (VIEWBREAK)."
+  },
+  "keywordRestoreView": "Restore",
+  "@keywordRestoreView": {
+    "description": "Command option (VIEWBREAK): show again what was left out of the view."
+  },
+  "commandViewUpdate": "Update views",
+  "@commandViewUpdate": {
+    "description": "Command name (VIEWUPDATE): draw 2D views of 3D parts again."
+  },
+  "helpViewUpdate": "Draw 2D views again after parts were changed",
+  "@helpViewUpdate": {
+    "description": "Command list: what VIEWUPDATE does."
+  },
+  "promptUpdateViews": "Select 2D views, or press Enter for all of them",
+  "@promptUpdateViews": {
+    "description": "Command prompt (VIEWUPDATE)."
+  },
+  "noteViewsUpdated": "The views are up to date",
+  "@noteViewsUpdated": {
+    "description": "Command note (VIEWUPDATE)."
+  },
+  "noteViewsKept": "Views of parts that are gone were left as they were. The others are up to date.",
+  "@noteViewsKept": {
+    "description": "Command note (VIEWUPDATE)."
+  },
+  "commandRuledShell": "Ruled shell",
+  "@commandRuledShell": {
+    "description": "Name of the SMRULED command, and heading of the settings of what it makes: a sheet metal part bent between two outlines at different heights, such as a duct from square to round. Also called a transition or a lofted bend."
+  },
+  "helpRuledShell": "Bend a sheet between two outlines, as for a duct",
+  "@helpRuledShell": {
+    "description": "Command list: what SMRULED does."
+  },
+  "keywordInside": "Inside",
+  "@keywordInside": {
+    "description": "Command option (SMRULED): the outlines are the inner side of the sheet."
+  },
+  "keywordOutside": "Outside",
+  "@keywordOutside": {
+    "description": "Command option (SMRULED): the outlines are the outer side of the sheet."
+  },
+  "promptRuledLower": "Select the lower outline, closed or open",
+  "@promptRuledLower": {
+    "description": "Command prompt (SMRULED)."
+  },
+  "promptRuledUpper": "Select the upper outline",
+  "@promptRuledUpper": {
+    "description": "Command prompt (SMRULED)."
+  },
+  "promptRuledHeight": "Specify height of the upper outline above the lower one <{distance}>",
+  "@promptRuledHeight": {
+    "description": "Command prompt (SMRULED). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRuledThickness": "Specify sheet thickness <{distance}>",
+  "@promptRuledThickness": {
+    "description": "Command prompt (SMRULED, Thickness option). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRuledRadius": "Specify inside bend radius <{distance}>",
+  "@promptRuledRadius": {
+    "description": "Command prompt (SMRULED, Radius option). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "noteRuledOutline": "Pick a circle, an arc or a polyline without free curves.",
+  "@noteRuledOutline": {
+    "description": "Note when what is picked for SMRULED is no outline it can use."
+  },
+  "noteRuledMixed": "Both outlines have to be closed, or both open.",
+  "@noteRuledMixed": {
+    "description": "Note when one outline for SMRULED is closed and the other is not."
+  },
+  "commandXattach": "Attach drawing",
+  "@commandXattach": {
+    "description": "Name of the XATTACH command, which shows another drawing file in this one as an external reference. Also its button, and the name of the undo step."
+  },
+  "commandXref": "External reference",
+  "@commandXref": {
+    "description": "Name of the -XREF command, which reloads, detaches or binds external references by typing. Also the name of the undo step when a reference gets another file."
+  },
+  "helpXref": "Reload, detach or bind an external reference",
+  "@helpXref": {
+    "description": "Command list: what -XREF does."
+  },
+  "promptXrefPlace": "Specify where {name} goes",
+  "@promptXrefPlace": {
+    "description": "Command prompt (XATTACH): click where the reference called name goes.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptXrefName": "Enter the name of the reference",
+  "@promptXrefName": {
+    "description": "Command prompt (-XREF)."
+  },
+  "promptXrefAction": "What to do with {name}?",
+  "@promptXrefAction": {
+    "description": "Command prompt (-XREF), before the options Reload, Detach and Bind.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoXrefs": "This drawing shows no other files.",
+  "@noteNoXrefs": {
+    "description": "Note, and text of the empty panel, when a drawing has no external references."
+  },
+  "noteXrefNotRead": "The file of {name} has not been read.",
+  "@noteXrefNotRead": {
+    "description": "Note when an external reference cannot be bound because its file was not read.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordReload": "Reload",
+  "@keywordReload": {
+    "description": "Command option and menu item: read the file of an external reference again."
+  },
+  "keywordDetach": "Detach",
+  "@keywordDetach": {
+    "description": "Command option and menu item: take an external reference out of the drawing."
+  },
+  "keywordBind": "Bind",
+  "@keywordBind": {
+    "description": "Command option: make an external reference a normal block of the drawing."
+  },
+  "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out.",
+  "@noteSheetJoinAlone": {
+    "description": "Note when more than one sheet metal part was picked to join solids to."
+  },
+  "commandPull": "Push and pull",
+  "@commandPull": {
+    "description": "Name of the PRESSPULL command, which pulls a face of a solid out or pushes it in."
+  },
+  "helpPull": "Pull a flat face of a solid out, or push it in",
+  "@helpPull": {
+    "description": "Command list: what PRESSPULL does."
+  },
+  "promptPullFace": "Select a flat face of a solid",
+  "@promptPullFace": {
+    "description": "Command prompt (PRESSPULL)."
+  },
+  "promptPullDistance": "Specify how far to pull the face out, below zero to push it in",
+  "@promptPullDistance": {
+    "description": "Command prompt (PRESSPULL). A number below zero pushes the face into the solid."
+  },
+  "notePullFlat": "Only the flat faces of solids can be pulled.",
+  "@notePullFlat": {
+    "description": "Note (PRESSPULL) when what was clicked is round, or no solid."
+  },
+  "notePullSheet": "Faces of sheet metal parts can't be pulled. Change the lengths of their flanges instead.",
+  "@notePullSheet": {
+    "description": "Note (PRESSPULL) when a sheet metal part was clicked."
+  },
+  "notePullLinked": "That part belongs to another file. Change it there.",
+  "@notePullLinked": {
+    "description": "Note (PRESSPULL) when the part clicked belongs to an external reference."
+  },
+  "notePullNone": "There is no solid at that point.",
+  "@notePullNone": {
+    "description": "Note (PRESSPULL) when no solid is at the point that was typed."
+  },
+  "commandCutView": "Cut open",
+  "@commandCutView": {
+    "description": "Name of the 3DCLIP command, which cuts the 3D view open with a plane to look inside. Also the title of a small bar."
+  },
+  "helpCutView": "Cut the 3D view open with a plane, to look inside",
+  "@helpCutView": {
+    "description": "Command list: what 3DCLIP does."
+  },
+  "promptCutFace": "Click a face to cut along, or the inside of a hole to cut through its middle",
+  "@promptCutFace": {
+    "description": "Command prompt (3DCLIP)."
+  },
+  "promptCutAt": "Click or type where to cut",
+  "@promptCutAt": {
+    "description": "Command prompt (3DCLIP): where the plane goes, by a click or a number."
+  },
+  "noteCutNothing": "There is nothing in 3D to cut open.",
+  "@noteCutNothing": {
+    "description": "Note (3DCLIP) when there is nothing in the 3D view."
+  },
+  "keywordFlip": "Flip",
+  "@keywordFlip": {
+    "description": "Option: take away the other side instead. Also a button."
+  },
+  "commandShell": "Hollow out",
+  "@commandShell": {
+    "description": "Name of the SHELL command, which hollows out a solid. Also the name of that step in its history."
+  },
+  "helpShell": "Hollow a solid out, with some of its faces left open",
+  "@helpShell": {
+    "description": "Command list: what SHELL does."
+  },
+  "promptShellFaces": "Click the faces of a solid to leave open",
+  "@promptShellFaces": {
+    "description": "Command prompt (SHELL)."
+  },
+  "promptShellWall": "Click more faces to leave open, or type how thick the walls are, below zero for walls outside <{thickness}>",
+  "@promptShellWall": {
+    "description": "Command prompt (SHELL), after a first face was clicked. The thickness is what Enter takes.",
+    "placeholders": {
+      "thickness": {
+        "type": "String"
+      }
+    }
+  },
+  "noteShellOther": "All of the faces have to be on one solid.",
+  "@noteShellOther": {
+    "description": "Note (SHELL) when a face of another solid is clicked."
+  },
+  "noteShellSheet": "Sheet metal parts can't be hollowed out.",
+  "@noteShellSheet": {
+    "description": "Note (SHELL) when a sheet metal part is clicked."
+  },
+  "keywordClosed": "Closed",
+  "@keywordClosed": {
+    "description": "Option (SHELL): leave no face open, so that the hollow is closed all round."
+  },
+  "commandMaterial": "Material",
+  "@commandMaterial": {
+    "description": "Name of the MATERIAL command, which says what parts are made of. Also the heading and a row in the properties panel, and the label in Undo."
+  },
+  "helpMaterial": "Say what parts are made of, for their looks and weight",
+  "@helpMaterial": {
+    "description": "Command list: what MATERIAL does."
+  },
+  "promptMaterialParts": "Select parts",
+  "@promptMaterialParts": {
+    "description": "Command prompt (MATERIAL)."
+  },
+  "promptMaterialNow": "Choose a material, now {material}",
+  "@promptMaterialNow": {
+    "description": "Command prompt (MATERIAL). The material is what the parts are made of so far.",
+    "placeholders": {
+      "material": {
+        "type": "String"
+      }
+    }
+  },
+  "promptMaterial": "Choose a material",
+  "@promptMaterial": {
+    "description": "Command prompt (MATERIAL)."
+  },
+  "promptMaterialName": "Type the name of the material",
+  "@promptMaterialName": {
+    "description": "Command prompt (MATERIAL), for one that is not in the list."
+  },
+  "promptMaterialDensity": "Type its density in g/cm³ <{density}>",
+  "@promptMaterialDensity": {
+    "description": "Command prompt (MATERIAL). The density is what Enter takes.",
+    "placeholders": {
+      "density": {
+        "type": "String"
+      }
+    }
+  },
+  "promptMaterialFinish": "Choose how the surface shines",
+  "@promptMaterialFinish": {
+    "description": "Command prompt (MATERIAL), for how the surface throws light back."
+  },
+  "noteMaterialNone": "None of these is a part that can have a material.",
+  "@noteMaterialNone": {
+    "description": "Note (MATERIAL) when nothing selected is a part."
+  },
+  "noteMaterialDensity": "A density has to be above zero.",
+  "@noteMaterialDensity": {
+    "description": "Note (MATERIAL) when the density typed is not above zero."
+  },
+  "noteMaterialMass": "Weight: {mass} kg",
+  "@noteMaterialMass": {
+    "description": "Note (MATERIAL): what the parts weigh together.",
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordOther": "Other",
+  "@keywordOther": {
+    "description": "Option (MATERIAL): a material that is not in the list. Also a button."
+  },
+  "keywordNone": "None",
+  "@keywordNone": {
+    "description": "Option (MATERIAL): no material. Also a button."
+  },
+  "keywordFinish": "Finish",
+  "@keywordFinish": {
+    "description": "Option (MATERIAL) and row in the properties panel: how the surface throws light back."
+  },
+  "materialSteel": "Steel",
+  "@materialSteel": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialStainless": "Stainless steel",
+  "@materialStainless": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialGalvanized": "Galvanized steel",
+  "@materialGalvanized": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialPainted": "Painted steel",
+  "@materialPainted": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialAluminum": "Aluminum",
+  "@materialAluminum": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialBrass": "Brass",
+  "@materialBrass": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialCopper": "Copper",
+  "@materialCopper": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialPlastic": "Plastic",
+  "@materialPlastic": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialRubber": "Rubber",
+  "@materialRubber": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialWood": "Wood",
+  "@materialWood": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "finishPlain": "Plain",
+  "@finishPlain": {
+    "description": "How a surface throws light back."
+  },
+  "finishMatte": "Matte",
+  "@finishMatte": {
+    "description": "How a surface throws light back."
+  },
+  "finishGlossy": "Glossy",
+  "@finishGlossy": {
+    "description": "How a surface throws light back."
+  },
+  "finishBrushed": "Brushed",
+  "@finishBrushed": {
+    "description": "How a surface throws light back."
+  },
+  "finishPolished": "Polished",
+  "@finishPolished": {
+    "description": "How a surface throws light back."
+  },
+  "commandLight": "Light",
+  "@commandLight": {
+    "description": "Name of the LIGHT command: where the light in the 3D view comes from."
+  },
+  "helpLight": "Choose where the light in the 3D view comes from",
+  "@helpLight": {
+    "description": "Command list: what LIGHT does."
+  },
+  "promptLight": "Click where the light comes from",
+  "@promptLight": {
+    "description": "Command prompt (LIGHT). The light follows the pointer."
+  },
+  "promptLightSide": "Type how far it comes from the right, in degrees, below zero for the left <{angle}>",
+  "@promptLightSide": {
+    "description": "Command prompt (LIGHT). The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightPlan": "Type its direction in the plan, in degrees from X <{angle}>",
+  "@promptLightPlan": {
+    "description": "Command prompt (LIGHT), for a light that stays with the model: an angle in the plan, from the X axis. The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightUp": "Type how far it comes from above, in degrees <{angle}>",
+  "@promptLightUp": {
+    "description": "Command prompt (LIGHT). The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightBrightness": "Type how bright it is, in percent <{percent}>",
+  "@promptLightBrightness": {
+    "description": "Command prompt (LIGHT). The number is what Enter takes.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "noteLightNoView": "Turn the drawing in 3D first.",
+  "@noteLightNoView": {
+    "description": "Note (LIGHT) without a 3D view."
+  },
+  "noteLightBrightness": "The brightness has to be from 20 to 300 percent.",
+  "@noteLightBrightness": {
+    "description": "Note (LIGHT) when the number is too small or too large."
+  },
+  "keywordBrightness": "Brightness",
+  "@keywordBrightness": {
+    "description": "Option (LIGHT): how bright the light is. Also a button."
+  },
+  "keywordViewer": "Viewer",
+  "@keywordViewer": {
+    "description": "Option (LIGHT): the light moves with the viewer. Also a button."
+  },
+  "keywordModel": "Model",
+  "@keywordModel": {
+    "description": "Option (LIGHT): the light stays with the model when that is turned. Also a button."
+  }
+}

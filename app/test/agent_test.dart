@@ -1,0 +1,880 @@
+// What agents (MCP) can do in the app.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:cad_edit/cad_edit.dart' show CadDefinitions, XrefContents;
+import 'package:cad_dxf/cad_dxf.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/main.dart';
+import 'package:dartcad/src/agent/agent_access.dart';
+import 'package:dartcad/src/agent/agent_tools.dart';
+import 'package:dartcad/src/devtools.dart';
+import 'package:dartcad/src/notices.dart';
+import 'package:dartcad/src/preferences.dart';
+import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/safe_save.dart';
+import 'package:dartcad/src/tools.dart';
+import 'package:dartcad/src/viewer_page.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+final _desktop = TargetPlatformVariant.only(.linux);
+
+/// The app with a new drawing, and an agent at it.
+class _Agent {
+  _Agent(this.t, this.access);
+  final WidgetTester t;
+  final AgentAccess access;
+
+  static Future<_Agent> start(
+    WidgetTester t, {
+    Preferences? preferences,
+  }) async {
+    setWindow(t, const Size(1400, 900));
+    final shared = SharedTools();
+    await t.pumpWidget(
+      DartCadApp(
+        recents: RecentFiles.memory(),
+        shared: shared,
+        preferences: preferences,
+      ),
+    );
+    return _Agent(t, shared.agents);
+  }
+
+  CadViewController get c => controllerOf(t);
+
+  /// Calls a tool, with the app going on meanwhile.
+  Future<AgentAnswer> answer(
+    String tool, [
+    Map<String, dynamic> inputs = const {},
+  ]) async {
+    AgentAnswer? answer;
+    access.tools.all
+        .singleWhere((x) => x.name == tool)
+        .call(inputs)
+        .then((a) => answer = a);
+    await waitUntil(t, () => answer != null);
+    // As it goes over the wire.
+    jsonEncode(answer!.json);
+    return answer!;
+  }
+
+  Future<Map<String, dynamic>> call(
+    String tool, [
+    Map<String, dynamic> inputs = const {},
+  ]) async {
+    final a = await answer(tool, inputs);
+    return jsonDecode(jsonEncode(a.json)) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> run(String command, [List<String>? inputs]) =>
+      call('run_command', {'command': command, 'inputs': ?inputs});
+}
+
+void main() {
+  testWidgets('an agent reads the developer tools', (t) async {
+    final a = await _Agent.start(t);
+    await t.tap(find.text('New drawing'));
+    await settle(t);
+    DevTools.instance
+      ..clearLog()
+      ..add('something odd', isError: true);
+    await a.run('LINE', ['0,0', '5,5', '']);
+    final all = await a.call('get_devtools');
+    expect(all['Open drawing']['Objects'], '1');
+    expect(all['App']['Build'], 'debug');
+    expect('${all['log']}', contains('Agent: run_command'));
+    final errors = await a.call('get_devtools', {
+      'errors_only': true,
+      'find': 'odd',
+    });
+    expect(errors['log'], [contains('something odd')]);
+  }, variant: _desktop);
+
+  testWidgets('draws, reads back, edits and undoes', (t) async {
+    final a = await _Agent.start(t);
+    expect((await a.run('LINE'))['error'], contains('_new'));
+    final opened = await a.run('_new');
+    expect(opened['now_on_screen'], 'Untitled');
+
+    final drawn = await a.run('LINE', ['0,0', '100,0', '@0,50', '']);
+    expect(drawn['finished'], true);
+    expect(drawn, isNot(contains('error')));
+    final [first, second] = drawn['added'] as List;
+    expect(first, containsPair('kind', 'line'));
+    expect(first, containsPair('length', 100));
+    expect(second, containsPair('end', [100, 50]));
+    expect(second, containsPair('bounds', [100, 0, 100, 50]));
+
+    // Keeps its id through an edit and through undo.
+    final id = second['id'];
+    await a.call('select_objects', {
+      'ids': [id],
+    });
+    final moved = await a.run('MOVE', ['0,0', '10,0']);
+    expect(moved, isNot(contains('added')));
+    expect(moved['changed'], [
+      allOf(containsPair('id', id), containsPair('end', [110, 50])),
+    ]);
+    final undone = await a.run('U');
+    expect(undone['changed'], [
+      allOf(containsPair('id', id), containsPair('end', [100, 50])),
+    ]);
+    final list = await a.call('list_objects', {'kind': 'line', 'limit': 1});
+    expect(list['count'], 2);
+    expect(list['next_offset'], 1);
+  });
+
+  testWidgets('reads notices', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    notify(t.element(find.byType(ViewerPage)), 'One font is missing');
+    await t.pump();
+    expect((await a.call('get_state'))['notices'], ['One font is missing']);
+    await t.pumpWidget(const SizedBox());
+  }, variant: _desktop);
+
+  testWidgets('goes on with a command, and says what it wants', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final asked = await a.run('CIRCLE', ['5,5']);
+    expect(asked['running'], containsPair('command', 'CIRCLE'));
+    expect(asked['running']['wants'], isNotEmpty);
+    expect(asked['running']['options'], isNotEmpty);
+
+    final wrong = await a.answer('run_command', {
+      'inputs': ['banana', '3'],
+    });
+    expect(wrong.isError, isTrue);
+    expect(wrong.json['error'], contains('banana'));
+    expect(wrong.json['at_input'], 1);
+    // It still runs.
+    final done = await a.call('run_command', {
+      'inputs': ['3'],
+    });
+    expect(done['added'], [containsPair('radius', 3)]);
+    expect((await a.call('run_command'))['error'], contains('No command'));
+
+    await a.run('LINE', ['0,0']);
+    expect((await a.call('cancel_command'))['cancelled'], 'LINE');
+    expect(a.c.command, isNull);
+    expect((await a.run('NONSENSE'))['error'], contains('NONSENSE'));
+    final long = await a.run('POINT', ['1,1', '2,2']);
+    expect(long['added'], isNotEmpty);
+  });
+
+  testWidgets('knows what is in other files shown here', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final part = PartSource.solids([
+      SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          for (final s in [SolidSize.length, SolidSize.width, SolidSize.height])
+            s: 10,
+        },
+      ),
+    ]);
+    final b = part.block('BOX')!;
+    CadInsert at(String name) =>
+        CadInsert(const CadEntityProps(), block: name, position: CadVec3.zero);
+    a.c.attachXref(
+      CadBlock('FRAME', isXref: true, xrefPath: 'frame.dxf'),
+      XrefContents(
+        [at('FRAME|BOX')],
+        CadDefinitions(
+          blocks: [
+            CadBlock(
+              'FRAME|BOX',
+              entities: b.entities,
+              source: b.source,
+              fromXref: true,
+            ),
+          ],
+        ),
+      ),
+      at('FRAME'),
+    );
+    final state = await a.call('get_state');
+    expect(state['drawing']['references'], [
+      {'name': 'FRAME', 'file': 'frame.dxf'},
+    ]);
+    expect(state['drawing']['blocks'], isEmpty);
+    final parts = await a.call('get_part');
+    expect(parts['parts'], [containsPair('in_reference', 'FRAME')]);
+    final no = await a.answer('change_part', {'part': part.id, 'name': 'New'});
+    expect(no.json['error'], contains('Open that file'));
+    final gone = await a.run('-XREF', ['D']);
+    expect(gone, isNot(contains('error')), reason: '$gone');
+    expect(a.c.entities, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('names objects to a command by id', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final box = await a.run('RECTANG', ['0,0', '40,20']);
+    final id = box['added'][0]['id'];
+    expect(box['added'][0], containsPair('area', 800));
+    final solid = await a.run('EXTRUDE', ['#$id', '', '5']);
+    expect(solid, isNot(contains('error')), reason: '$solid');
+    final part = (solid['added'] as List).singleWhere(
+      (e) => e['kind'] == 'insert',
+    );
+    expect(part['part'], containsPair('kind', 'solids'));
+    expect((await a.run('ERASE', ['#999']))['error'], contains('999'));
+
+    // With a view of it, which is drawn again when it moves.
+    await a.call('cancel_command');
+    final view = await a.run('VIEWBASE', ['', '0,-100', '']);
+    expect(view, isNot(contains('error')), reason: '$view');
+    for (final (command, x) in [('MOVE', 10), ('U', 0), ('REDO', 10)]) {
+      if (command == 'MOVE') {
+        await a.call('select_objects', {
+          'ids': [part['id']],
+        });
+      }
+      final moved = await a.run(command, [
+        if (command == 'MOVE') ...['0,0', '10,0'],
+      ]);
+      expect(moved, isNot(contains('added')), reason: command);
+      expect(moved['changed'], [
+        allOf(containsPair('id', part['id']), containsPair('position', [x, 0])),
+      ]);
+    }
+
+    await a.call('cancel_command');
+    final far = await a.run('LINE', ['100,0', '100,50', '']);
+    final near = await a.run('LINE', ['90,25', '80,25', '']);
+    final trimmed = await a.run('EXTEND', ['#${near['added'][0]['id']}']);
+    expect(far['added'], hasLength(1));
+    expect(trimmed, isNot(contains('error')), reason: '$trimmed');
+  });
+
+  testWidgets('sees the drawing, its layers and what is open', (t) async {
+    final a = await _Agent.start(t);
+    expect((await a.call('get_state'))['tabs'], isEmpty);
+    await a.run('_new');
+    await a.run('CIRCLE', ['0,0', '10']);
+    final state = await a.call('get_state');
+    expect(state['tabs'], [
+      {
+        'number': 1,
+        'title': 'Untitled',
+        'on_screen': true,
+        'unsaved_changes': true,
+      },
+    ]);
+    expect(state['drawing'], containsPair('units', 'millimeters'));
+    expect(state['drawing'], containsPair('objects', 1));
+    expect(state['command_line'], isNotEmpty);
+    await a.run('SWISO');
+    expect((await a.call('get_state'))['view_3d'], isNotNull);
+    expect(
+      (await a.call('get_picture', {
+        'box': [0, 0, 1, 1],
+      }))['error'],
+      contains('plan'),
+    );
+    await a.run('PLAN');
+
+    final picture = await a.answer('get_picture', {
+      'box': [-10, -10, 10, 10],
+    });
+    expect(picture.picture!.sublist(1, 4), 'PNG'.codeUnits);
+    expect(
+      a.c.toWorld(a.c.viewportSize.center(Offset.zero)).distance,
+      lessThan(1e-6),
+    );
+
+    // A dialog is in the way until it is closed.
+    final dialog = await a.run('DIMSTYLE');
+    expect(dialog, contains('open_over_the_drawing'));
+    expect((await a.run('LINE'))['error'], contains('dialog'));
+    final window = await a.answer('get_picture', {'of': 'window'});
+    expect(window.json['width'], closeTo(1568, 1));
+
+    expect((await a.call('show_drawing', {'tab': 4}))['error'], isNotNull);
+  });
+
+  testWidgets('every command is there for agents', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final c = a.c;
+    final listed = (await a.call('list_commands'))['commands'] as List;
+    final names = {
+      for (final x in listed) ...[x['command'], x['short']],
+    };
+    expect(names, containsAll(tools.keys));
+    expect(names, containsAll(c.hostCommands.keys));
+    // What the command line knows is in a switch, so it is read from there.
+    final source = File('../packages/dart_cad_viewer/lib/src/cad_commands.dart')
+        .readAsStringSync();
+    final start = source.indexOf('CadCommand? commandFor(');
+    final known = RegExp(
+      r"'([A-Z0-9-]+)'",
+    ).allMatches(source.substring(start, source.indexOf('_ => null', start)));
+    expect(known.length, greaterThan(150));
+    // Other names of a command that is listed.
+    final kinds = {
+      for (final n in names.whereType<String>())
+        if (commandFor(n, c) case final cmd?) (cmd.runtimeType, cmd.name),
+    };
+    for (final m in known) {
+      final cmd = commandFor(m[1]!, c)!;
+      expect(
+        kinds,
+        contains((cmd.runtimeType, cmd.name)),
+        reason: '${m[1]} is in neither tools.dart nor commandHelp',
+      );
+    }
+    for (final x in listed) {
+      expect(x['name'], isNotEmpty);
+    }
+    final flange = await a.call('list_commands', {'find': 'flange'});
+    expect([
+      for (final x in flange['commands']) x['command'],
+    ], contains('SMFLANGE'));
+  });
+
+  testWidgets('every command of the ribbon runs for agents', (t) async {
+    // These would open a window of the system's.
+    const system = {
+      '_open', '_save', '_saveDxf', '_fonts', 'PDFIMPORT', 'PHOTOTRACE', //
+      'PAPERTRACE',
+    };
+    for (final command in tools.keys.where((k) => !system.contains(k))) {
+      final a = await _Agent.start(t, preferences: Preferences.memory());
+      await a.run('_new');
+      final answer = await a.run(command);
+      final error = answer['error'] as String?;
+      expect(
+        error,
+        anyOf(isNull, contains("can't be used now")),
+        reason: '$command: $answer',
+      );
+      await t.pumpWidget(const SizedBox());
+      await settle(t);
+      expect(t.takeException(), isNull, reason: command);
+    }
+  }, variant: _desktop);
+
+  group('parts', () {
+    Map<String, Object?> design() => PartSource.sheetHistory(
+      SheetHistory.of(
+        SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 60),
+          thickness: 2,
+          flanges: const [SheetFlange(edge: 2, length: 20, angle: math.pi / 2)],
+        ),
+      ),
+    ).data;
+
+    testWidgets('makes, reads and changes sheet metal', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final made = await a.call('change_part', {
+        'design': jsonDecode(jsonEncode(design())),
+        'name': 'Bracket',
+        'at': [0, 0],
+      });
+      expect(made['name'], 'Bracket');
+      expect(made['added'], [containsPair('kind', 'insert')]);
+      final [_, flange] = made['steps'] as List;
+      expect(flange['type'], 'flange');
+      expect(flange['sizes'], containsPair('length', 20));
+      expect(flange['sizes'], containsPair('angle', 90));
+
+      final object = (made['added'] as List).single['id'];
+      final changed = await a.call('change_part', {
+        'part': object,
+        'named_sizes': {'height': 30},
+        'sizes': [
+          {'step': flange['step'], 'size': 'length', 'value': 'height + 5'},
+          {'step': '0', 'size': 'thickness', 'value': 3},
+        ],
+      });
+      expect(changed, isNot(contains('error')));
+      final read = await a.call('get_part', {'part': 'bracket'});
+      expect(read['steps'][1]['sizes'], containsPair('length', 35));
+      expect(read['steps'][1]['formulas'], {'length': 'height + 5'});
+      expect(read['steps'][0]['sizes'], containsPair('thickness', 3));
+      expect(read['named_sizes'], [
+        {'name': 'height', 'formula': '30', 'value': 30},
+      ]);
+
+      // By its name alone the formula follows.
+      final named = await a.call('change_part', {
+        'part': made['part'],
+        'named_sizes': {'height': 40},
+      });
+      expect(named['steps'][1]['sizes'], containsPair('length', 45));
+
+      // A material that is known brings the rest.
+      final steel = await a.call('change_part', {
+        'part': made['part'],
+        'material': 'Stainless steel',
+      });
+      expect(steel['density'], 7.9);
+      expect(steel['finish'], 'brushed');
+      final own = await a.call('change_part', {
+        'part': made['part'],
+        'material': 'Hardox',
+        'density': 7.8,
+        'finish': 'matte',
+      });
+      expect(own['material'], 'Hardox');
+      expect(own['density'], 7.8);
+      expect(own['finish'], 'matte');
+
+      // What can't be changes nothing.
+      for (final (inputs, why) in [
+        (
+          [
+            {'step': '9', 'size': 'length', 'value': 1},
+          ],
+          'no step 9',
+        ),
+        (
+          [
+            {'step': '1', 'size': 'girth', 'value': 1},
+          ],
+          'It has: length',
+        ),
+        (
+          [
+            {'step': '0', 'size': 'thickness', 'value': 1},
+            {'step': '1', 'size': 'length', 'value': 'nothing * 2'},
+          ],
+          'nothing',
+        ),
+      ]) {
+        final no = await a.answer('change_part', {
+          'part': object,
+          'sizes': inputs,
+        });
+        expect(no.json['error'], contains(why));
+      }
+      expect(await a.call('get_part', {'part': object}), {
+        for (final MapEntry(:key, :value) in own.entries)
+          if (key != 'notices') key: value,
+      });
+
+      // Each change is one step to undo.
+      await a.run('U');
+      await a.run('U');
+      await a.run('U');
+      await a.run('U');
+      final undone = await a.call('get_part', {'part': object});
+      expect(undone['steps'][1]['sizes'], containsPair('length', 20));
+      expect((await a.call('get_part'))['parts'], [
+        allOf(
+          containsPair('name', 'Bracket'),
+          containsPair('objects', [object]),
+        ),
+      ]);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('changes a solid of another program', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final part = PartSource.sheetMetal(
+        SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+      );
+      a.c.session.change(
+        a.c.entities,
+        add: [CadInsert(a.c.newProps, block: 'SOLID', position: CadVec3.zero)],
+        blocks: [
+          CadBlock(
+            'SOLID',
+            readSurfaces: () {
+              final m = part.mesh()!;
+              return [
+                for (final face in m.faces.toSet())
+                  CadSurface(
+                    const CadEntityProps(),
+                    points: m.points,
+                    faces: [
+                      for (var i = 0; i < m.triangleCount; i++)
+                        if (m.faces[i] == face)
+                          m.triangles.sublist(i * 3, i * 3 + 3),
+                    ],
+                  ),
+              ];
+            },
+          ),
+        ],
+        label: 'Solid',
+      );
+      await settle(t);
+      final read = await a.call('get_part', {'part': 1});
+      expect('$read', contains('made_in_another_program'));
+      final changed = await a.call('change_part', {
+        'part': 1,
+        'sizes': [
+          {'step': '0', 'size': 'thickness', 'value': 3},
+        ],
+      });
+      expect(changed, isNot(contains('error')));
+      final now = await a.call('get_part', {'part': 1});
+      expect(now, isNot(contains('made_in_another_program')));
+      expect('${now['steps']}', contains('thickness: 3'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('gives a chamfer a second distance or an angle', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      const block = SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          SolidSize.length: 60,
+          SolidSize.width: 40,
+          SolidSize.height: 20,
+        },
+      );
+      final solid = block.build();
+      final made = await a.call('change_part', {
+        'kind': 'solids',
+        'design': jsonDecode(
+          jsonEncode(
+            PartSource.solids([
+              SolidFeature(
+                kind: SolidKind.chamfer,
+                sizes: const {SolidSize.distance: 2},
+                parts: const [block],
+                edges: [EdgeMark.of(solid, solid.edges.first)],
+              ),
+            ]).data,
+          ),
+        ),
+      });
+      Future<Map<String, dynamic>> set(String size, num value) async {
+        final changed = await a.call('change_part', {
+          'part': made['part'],
+          'sizes': [
+            {'step': '0', 'size': size, 'value': value},
+          ],
+        });
+        return (changed['steps'] as List).first['sizes']
+            as Map<String, dynamic>;
+      }
+
+      expect(await set('secondDistance', 5), containsPair('distance', 2));
+      final angled = await set('angle', 30);
+      expect(angled, containsPair('angle', 30));
+      expect(angled, isNot(contains('secondDistance')));
+      final no = await a.answer('change_part', {
+        'part': made['part'],
+        'sizes': [
+          {'step': '0', 'size': 'taper', 'value': 1},
+        ],
+      });
+      expect(no.json['error'], contains('secondDistance'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('changes solids', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final data = PartSource.solids(const [
+        SolidFeature(
+          kind: SolidKind.box,
+          sizes: {
+            SolidSize.length: 60,
+            SolidSize.width: 40,
+            SolidSize.height: 20,
+          },
+        ),
+      ]).data;
+      final made = await a.call('change_part', {
+        'kind': 'solids',
+        'design': jsonDecode(jsonEncode(data)),
+      });
+      final changed = await a.call('change_part', {
+        'part': made['part'],
+        'sizes': [
+          {'step': '0', 'size': 'height', 'value': 25},
+          {'step': '0', 'size': 'rotationZ', 'value': 90},
+        ],
+      });
+      expect(changed['steps'].single['sizes'], containsPair('height', 25));
+      expect(changed['steps'].single['sizes'], containsPair('rotationZ', 90));
+      final whole = await a.call('get_part', {
+        'part': made['part'],
+        'design': true,
+      });
+      expect(whole['design'], contains('solids'));
+      final broken = await a.answer('change_part', {
+        'part': made['part'],
+        'design': {'solids': 'none'},
+      });
+      expect(broken.json['error'], contains('Nothing was changed'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+  });
+
+  group('screen', () {
+    List<Map<String, dynamic>> controls(Map<String, dynamic> answer) => [
+      for (final c
+          in (answer['controls'] ?? answer['new_on_screen'] ?? const [])
+              as List)
+        c as Map<String, dynamic>,
+    ];
+
+    testWidgets('changes a property in the panel', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      await a.run('CIRCLE', ['0,0', '10']);
+      await a.call('select_objects', {
+        'ids': [1],
+      });
+      final [radius] = controls(
+        await a.call('list_controls', {'find': 'radius'}),
+      );
+      expect(radius, containsPair('kind', 'field'));
+      expect(radius, containsPair('value', '10'));
+      final set = await a.call('use_control', {
+        'control': 'Radius',
+        'value': '25',
+        'enter': true,
+      });
+      expect(set, isNot(contains('error')));
+      expect(set['changed'], [containsPair('radius', 25)]);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('opens a dialog, fills it in and closes it', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final opened = await a.run('DIMSTYLE');
+      expect(opened['open_over_the_drawing'], isNotNull);
+      expect((await a.run('LINE'))['error'], contains('use_control'));
+      final there = controls(await a.call('list_controls'));
+      expect(there.map((c) => c['label']), contains('Cancel'));
+      final shut = await a.call('use_control', {'control': 'Cancel'});
+      expect(shut, isNot(contains('open_over_the_drawing')));
+      expect(shut['gone_from_screen'], greaterThan(3));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('draws with the pointer, and undoes with a key', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      await a.run('CIRCLE');
+      await a.call('use_pointer', {
+        'at': [600, 500],
+      });
+      final drawn = await a.call('use_pointer', {
+        'at': [700, 500],
+      });
+      expect(drawn['added'], [containsPair('kind', 'circle')]);
+      final keys = await a.call('press_key', {'key': 'ctrl+z'});
+      expect(keys['removed'], hasLength(1));
+      expect(
+        (await a.answer('press_key', {'key': 'ctrl+nothing'})).isError,
+        true,
+      );
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets("can't answer for the person", (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      await a.run('CIRCLE', ['0,0', '10']);
+      final asked = await a.call('press_key', {'key': 'ctrl+w'});
+      expect(asked['waiting_for_the_person'], contains('discard'));
+      final there = controls(await a.call('list_controls'));
+      final discard = there.firstWhere((c) => c['label'] == "Don't save");
+      for (final (tool, inputs) in [
+        ('use_control', {'control': discard['id']}),
+        (
+          'use_pointer',
+          {
+            'at': [
+              ((discard['box'][0] as int) + (discard['box'][2] as int)) / 2,
+              ((discard['box'][1] as int) + (discard['box'][3] as int)) / 2,
+            ],
+          },
+        ),
+        ('press_key', {'key': 'enter'}),
+        ('run_command', {'command': '_new'}),
+      ]) {
+        final no = await a.answer(tool, inputs);
+        expect(no.isError, true, reason: tool);
+        expect(no.json['error'], contains('only they can'), reason: tool);
+      }
+      expect(find.text("Don't save"), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect((await a.call('get_state'))['drawing']['objects'], 1);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+  });
+
+  group('files', () {
+    late Directory dir;
+    const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+    void folder(Future<Object?>? Function(MethodCall)? answer) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pathProvider, answer);
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('agent');
+      folder((_) async => dir.path);
+    });
+    tearDown(() {
+      folder(null);
+      SafeSaver.mayReplace = null;
+      dir.deleteSync(recursive: true);
+    });
+
+    testWidgets('asks the person before an agent replaces one', (t) async {
+      final path = '${dir.path}/a.dxf';
+      final original = encodeDxf(
+        CadDrawing(layers: {'0': const CadLayer('0')})
+          ..modelSpace.add(line(0, 0, 10, 0)),
+      );
+      File(path).writeAsBytesSync(original);
+      setWindow(t, const Size(1400, 900));
+      final shared = SharedTools();
+      final preferences = Preferences.memory({'agentAccess': true});
+      await t.pumpWidget(
+        DartCadApp(
+          recents: RecentFiles.memory(),
+          shared: shared,
+          preferences: preferences,
+          startupFile: path,
+        ),
+      );
+      await waitFor(t, find.byType(CadView));
+      await waitUntil(t, () => shared.agents.isRunning);
+      final a = _Agent(t, shared.agents);
+      await a.run('CIRCLE', ['0,0', '3']);
+      final saving = await a.run('_save');
+      expect(saving['waiting_for_the_person'], contains(path));
+      expect(File(path).readAsBytesSync(), original);
+      expect((await a.run('LINE'))['error'], isNotNull);
+
+      await t.tap(find.text('Cancel'));
+      await drain(t);
+      expect(File(path).readAsBytesSync(), original);
+      expect((await a.call('get_state'))['problem'], contains('a.dxf'));
+
+      await a.run('_save');
+      await t.tap(find.text('Overwrite'));
+      await drain(t);
+      expect(File(path).readAsBytesSync(), isNot(original));
+
+      // The person's own save isn't asked about.
+      final saved = File(path).readAsBytesSync();
+      await click(t, onCanvas(t, a.c, const Offset(50, 50)));
+      a.c.runCommand('CIRCLE');
+      a.c
+        ..commandInput('9,9')
+        ..commandInput('1');
+      await settle(t);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await drain(t);
+      expect(shared.agents.question, isNull);
+      expect(File(path).readAsBytesSync(), isNot(saved));
+      await t.runAsync(() => shared.agents.turn(false));
+      expect(SafeSaver.mayReplace, isNull);
+    }, variant: TargetPlatformVariant.only(.macOS));
+
+    testWidgets('opens and saves by path', (t) async {
+      final path = '${dir.path}/a.dxf', copy = '${dir.path}/b';
+      File(path).writeAsBytesSync(
+        encodeDxf(
+          CadDrawing(layers: {'0': const CadLayer('0')})
+            ..modelSpace.add(line(0, 0, 10, 0)),
+        ),
+      );
+      final system = FileSelectorPlatform.instance;
+      final a = await _Agent.start(
+        t,
+        preferences: Preferences.memory({'agentAccess': true}),
+      );
+      await waitUntil(t, () => a.access.isRunning);
+      Future<AgentAnswer> choose(List<String> paths) =>
+          a.answer('choose_file', {'paths': paths});
+
+      expect((await choose([path])).json['error'], contains('No file'));
+      final asked = await a.run('_open');
+      expect(asked['wants_file'], containsPair('for', 'files to open'));
+      expect((await a.run('_new'))['error'], contains('choose_file'));
+      for (final (wrong, why) in [
+        ('a.dxf', 'full path'),
+        ('${dir.path}/none.dxf', 'no file'),
+        (Platform.resolvedExecutable, 'isn\'t one of'),
+      ]) {
+        final no = await choose([wrong]);
+        expect(no.json['error'], contains(why));
+      }
+      final opened = await choose([path]);
+      expect(opened.json['now_on_screen'], contains('a'));
+      expect((await a.call('get_state'))['drawing']['objects'], 1);
+
+      // Nothing there yet, so nobody is asked.
+      final saving = await a.run('_saveDxf');
+      expect(saving['wants_file'], containsPair('for', 'the file to save as'));
+      final saved = await choose([copy]);
+      expect(saved.json, isNot(contains('waiting_for_the_person')));
+      expect(saved.json['notices'], contains(contains('b.dxf')));
+      await drain(t);
+      expect(File('$copy.dxf').existsSync(), isTrue);
+
+      final before = File(path).readAsBytesSync();
+      await a.run('_saveDxf');
+      final again = await choose([path]);
+      expect(again.json['waiting_for_the_person'], contains(path));
+      await t.tap(find.text('Cancel'));
+      await drain(t);
+      expect(File(path).readAsBytesSync(), before);
+
+      // No paths is Cancel.
+      await a.run('_open');
+      expect((await choose([])).json, isNot(contains('wants_file')));
+
+      await t.runAsync(() => a.access.turn(false));
+      expect(FileSelectorPlatform.instance, system);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+  });
+
+  testWidgets('is off until it is turned on', (t) async {
+    final a = await _Agent.start(t);
+    expect(a.access.isOn, isFalse);
+    expect(a.access.isRunning, isFalse);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('AI agents (MCP)'));
+    await settle(t);
+    expect(find.textContaining('claude mcp add'), findsNothing);
+    await t.runAsync(() => a.access.turn(true));
+    await settle(t);
+    expect(find.textContaining('claude mcp add'), findsOneWidget);
+    final key = a.access.key;
+    await t.tap(find.text('New key'));
+    await settle(t);
+    expect(a.access.key, isNot(key));
+    expect(find.textContaining(a.access.key), findsOneWidget);
+    await t.runAsync(() => a.access.turn(false));
+    await settle(t);
+    expect(find.textContaining('claude mcp add'), findsNothing);
+  }, variant: _desktop);
+
+  test('answers have pictures as bytes', () {
+    expect(AgentAnswer(const {}, picture: Uint8List(1)).isError, isFalse);
+  });
+}

@@ -1,0 +1,55 @@
+name: dart_cad_viewer
+description: >-
+  Flutter CAD viewer and editor for DWG, DXF and DGN drawings with layers, layouts, snapping, measurement and 3D views.
+version: 0.1.0
+homepage: https://dart-cad.com/developers
+repository: https://github.com/ben-milanko/dart-cad-sdk/tree/main/packages/dart_cad_viewer
+issue_tracker: https://github.com/ben-milanko/dart-cad-sdk/issues
+topics:
+  - cad
+  - flutter
+  - dwg
+  - dxf
+  - dgn
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Draws the 3D view on the graphics card, where Flutter has Impeller.
+  flutter_gpu:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cad_dgn: ^0.1.0
+  cad_dxf: ^0.1.0
+  cad_dwg: ^0.1.0
+  cad_edit: ^0.1.0
+  cad_fit: ^0.1.0
+  cad_graphics: ^0.1.0
+  cad_model: ^0.1.0
+  cad_scan: ^0.1.0
+  cad_solid: ^0.1.0
+  cad_trace: ^0.1.0
+  clock: ^1.1.2
+  # ICU message formatting (plurals/select) and NumberFormat for the
+  # shipped localizations; see lib/l10n/ and doc/i18n.md.
+  intl: ^0.20.2
+  material_ui: ^1.11.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # Generates DartCadViewerLocalizations from lib/l10n (see l10n.yaml). The
+  # generated Dart is checked in, so hosts never run codegen.
+  generate: true
+  # Built from shaders/ by tool/shaders.sh.
+  assets:
+    - assets/scene.shaderbundle

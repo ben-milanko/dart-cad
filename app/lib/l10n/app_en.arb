@@ -1,0 +1,3515 @@
+{
+  "@@locale": "en",
+  "appTitle": "DartCAD",
+  "@appTitle": {
+    "description": "App name in the window title and app bar. Product name: keep as is unless your script needs it transliterated."
+  },
+  "appTagline": "View and edit DWG, DXF and DGN drawings",
+  "@appTagline": {
+    "description": "Start screen subtitle."
+  },
+  "openDrawing": "Open drawing",
+  "@openDrawing": {
+    "description": "Start screen button."
+  },
+  "newDrawing": "New drawing",
+  "@newDrawing": {
+    "description": "Start screen button and File menu item; also the subtitle of an unsaved new drawing."
+  },
+  "sampleModel": "Sample model",
+  "@sampleModel": {
+    "description": "Button on the start screen, and a tool: opens the 3D model that comes with the app"
+  },
+  "dropHint": "or drop a file here · {shortcut}",
+  "@dropHint": {
+    "description": "Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF",
+  "@supportedFormats": {
+    "description": "Start screen hint on phones: the formats the app reads. Keep the format names."
+  },
+  "recentFiles": "Recent",
+  "@recentFiles": {
+    "description": "Heading of the recent files list."
+  },
+  "clearRecent": "Clear",
+  "@clearRecent": {
+    "description": "Button: clears the recent files list."
+  },
+  "removeFromList": "Remove from list",
+  "@removeFromList": {
+    "description": "Tooltip: removes one recent file."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Dialog button."
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Dialog button: accept the typed value."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Dialog button."
+  },
+  "discardTitle": "Discard changes?",
+  "@discardTitle": {
+    "description": "Title of the unsaved changes dialog."
+  },
+  "discardBody": "{name} has changes that haven't been saved.",
+  "@discardBody": {
+    "description": "Body of the unsaved changes dialog; name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discard": "Discard",
+  "@discard": {
+    "description": "Button: drop unsaved changes."
+  },
+  "overwriteTitle": "Overwrite {name}?",
+  "@overwriteTitle": {
+    "description": "Title of the warning shown before Save replaces a file that holds more than the app can write; name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteOmitted": "Will be removed from the file: {items}",
+  "@overwriteOmitted": {
+    "description": "In the overwrite warning: what the file will no longer have. items is a list of DXF type names with counts, such as MULTILEADER ×3.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteSimplified": "Will be saved in a simpler form: {items}",
+  "@overwriteSimplified": {
+    "description": "In the overwrite warning: what stays in the file as plainer objects. items is a list of DXF type names with counts, such as DIMENSION ×4.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteUnreadable": "Parts of this file could not be read and will be lost.",
+  "@overwriteUnreadable": {
+    "description": "In the overwrite warning, when the file is damaged."
+  },
+  "dgnUnsaved": "Changes that can't be saved as DGN: {items}",
+  "@dgnUnsaved": {
+    "description": "In the overwrite warning and in a snack bar after saving: edits the DGN file will not have. items is a list of type names with counts, such as LAYOUT ×1.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "dgnCheckFile": "Saving as DGN is new. Check the saved file in MicroStation before you rely on it.",
+  "@dgnCheckFile": {
+    "description": "In the overwrite warning, the first time a DGN is written over."
+  },
+  "saveCopy": "Save a copy…",
+  "@saveCopy": {
+    "description": "Button in the overwrite warning: save under another name, leaving the original alone."
+  },
+  "overwrite": "Overwrite",
+  "@overwrite": {
+    "description": "Button in the overwrite warning: replace the file anyway."
+  },
+  "untitled": "Untitled",
+  "@untitled": {
+    "description": "Name of a new drawing before it is saved; also used for the suggested file name."
+  },
+  "drawing": "Drawing",
+  "@drawing": {
+    "description": "Fallback name of the open drawing."
+  },
+  "dxfFileType": "DXF drawing",
+  "@dxfFileType": {
+    "description": "File type label in the save dialog."
+  },
+  "dgnFileType": "DGN drawing",
+  "@dgnFileType": {
+    "description": "File type label in the save dialog."
+  },
+  "drawingsFileType": "Drawings",
+  "@drawingsFileType": {
+    "description": "File type label in the open dialog."
+  },
+  "couldNotSave": "Could not save {name}: {error}",
+  "@couldNotSave": {
+    "description": "Error banner; error is a system message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Saved {name}",
+  "@saved": {
+    "description": "Snack bar after saving.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotOpenPicker": "Could not open the file picker: {error}",
+  "@couldNotOpenPicker": {
+    "description": "Error banner.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotReadMoved": "Could not read {name}. It may have been moved or deleted.",
+  "@couldNotReadMoved": {
+    "description": "Error banner when a recent file is gone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partsUnreadable": "{count, plural, =1{Parts of this drawing could not be read (1 error). See drawing info.} other{Parts of this drawing could not be read ({count} errors). See drawing info.}}",
+  "@partsUnreadable": {
+    "description": "Error banner after opening a damaged drawing.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "openFailed": "{name}: {message}",
+  "@openFailed": {
+    "description": "Error banner when a file cannot be opened; message is the reason.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "notADrawing": "Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file",
+  "@notADrawing": {
+    "description": "Reason a file cannot be opened."
+  },
+  "couldNotRead": "Could not read {name}: {error}",
+  "@couldNotRead": {
+    "description": "Error banner; error is a system message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "opening": "Opening {name}…",
+  "@opening": {
+    "description": "Shown while a drawing loads.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropToOpen": "Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it",
+  "@dropToOpen": {
+    "description": "Shown while a file is dragged over the window."
+  },
+  "info": "Info",
+  "@info": {
+    "description": "Button on the error banner: opens drawing info."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "Tooltip: closes the error banner."
+  },
+  "repeatCommand": "Repeat {command}",
+  "@repeatCommand": {
+    "description": "Context menu item; command is the English command name.",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Tooltip and context menu item."
+  },
+  "undoNamed": "Undo {label}",
+  "@undoNamed": {
+    "description": "Tooltip and context menu item; label names the change (e.g. Line).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "redo": "Redo",
+  "@redo": {
+    "description": "Tooltip."
+  },
+  "redoNamed": "Redo {label}",
+  "@redoNamed": {
+    "description": "Tooltip; label names the change.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "deselectAll": "Deselect all",
+  "@deselectAll": {
+    "description": "Context menu item."
+  },
+  "selectAll": "Select all",
+  "@selectAll": {
+    "description": "Context menu item."
+  },
+  "undoPaste": "Paste",
+  "@undoPaste": {
+    "description": "Undo label: objects pasted from the clipboard."
+  },
+  "propertiesTab": "Properties",
+  "@propertiesTab": {
+    "description": "Side panel tab (AutoCAD Properties palette)."
+  },
+  "layersTab": "Layers",
+  "@layersTab": {
+    "description": "Side panel tab and tooltip of the layers button on phones."
+  },
+  "zoomOut": "Zoom out (−)",
+  "@zoomOut": {
+    "description": "Toolbar tooltip; the key is in brackets."
+  },
+  "zoomIn": "Zoom in (+)",
+  "@zoomIn": {
+    "description": "Toolbar tooltip; the key is in brackets."
+  },
+  "zoomExtentsHome": "Zoom extents (Home)",
+  "@zoomExtentsHome": {
+    "description": "Toolbar tooltip; Home is the key."
+  },
+  "zoomExtents": "Zoom extents",
+  "@zoomExtents": {
+    "description": "Toolbar tooltip (phones)."
+  },
+  "zoomSelection": "Zoom to selection",
+  "@zoomSelection": {
+    "description": "Ribbon button and menu item: zooms to show the selected objects."
+  },
+  "propertiesAndLayers": "Properties and layers",
+  "@propertiesAndLayers": {
+    "description": "Toolbar tooltip: shows or hides the side panel."
+  },
+  "fileMenu": "File",
+  "@fileMenu": {
+    "description": "Tooltip of the File menu button."
+  },
+  "openFile": "Open…",
+  "@openFile": {
+    "description": "File menu item."
+  },
+  "save": "Save",
+  "@save": {
+    "description": "File menu item."
+  },
+  "saveAsDxf": "Save as DXF…",
+  "@saveAsDxf": {
+    "description": "File menu item."
+  },
+  "saveAsDgn": "Save as DGN…",
+  "@saveAsDgn": {
+    "description": "File menu item, for a drawing opened from a DGN."
+  },
+  "addShxFonts": "Add fonts…",
+  "@addShxFonts": {
+    "description": "File menu item: picks font files (.shx, .ttf, .otf) to draw text with."
+  },
+  "shxFontsAdded": "{count, plural, =1{1 font added} other{{count} fonts added}}",
+  "@shxFontsAdded": {
+    "description": "Brief message after adding font files.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noShxFonts": "None of those files is a font",
+  "@noShxFonts": {
+    "description": "Brief message when none of the files picked can be used."
+  },
+  "language": "Language",
+  "@language": {
+    "description": "File menu submenu: the app language."
+  },
+  "languageSystem": "System default",
+  "@languageSystem": {
+    "description": "Language menu item: follow the device language."
+  },
+  "toolSelect": "Select",
+  "@toolSelect": {
+    "description": "Tool tooltip: select objects."
+  },
+  "toolPan": "Pan",
+  "@toolPan": {
+    "description": "Tool tooltip: pan the view."
+  },
+  "toolZoomWindow": "Zoom to box (Z)",
+  "@toolZoomWindow": {
+    "description": "Tool tooltip; Z is the command alias."
+  },
+  "toolMeasure": "Measure (DI)",
+  "@toolMeasure": {
+    "description": "Tool tooltip; DI is the command alias."
+  },
+  "showLineweights": "Show lineweights",
+  "@showLineweights": {
+    "description": "Display menu item."
+  },
+  "darkBackground": "Dark background",
+  "@darkBackground": {
+    "description": "Display menu item."
+  },
+  "backgroundColors": "Background colors",
+  "@backgroundColors": {
+    "description": "Tool, display menu item and dialog title: what the model and the sheets are drawn on."
+  },
+  "colorTypedHint": "Pick a color, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don't change.",
+  "@colorTypedHint": {
+    "description": "Below the fields of the background colors dialog. Keep the two examples as they are."
+  },
+  "colorBlack": "Black",
+  "@colorBlack": {
+    "description": "Choice of background color."
+  },
+  "colorCream": "Cream",
+  "@colorCream": {
+    "description": "Choice of background color, a yellowish white."
+  },
+  "displayMenu": "Display",
+  "@displayMenu": {
+    "description": "Tooltip of the display menu button."
+  },
+  "drawingInfo": "Drawing info",
+  "@drawingInfo": {
+    "description": "Tooltip of the drawing info button."
+  },
+  "drawingInfoMessages": "{count, plural, =1{Drawing info (1 reader message)} other{Drawing info ({count} reader messages)}}",
+  "@drawingInfoMessages": {
+    "description": "Tooltip of the drawing info button when the reader reported problems.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "drawAndModify": "Draw and modify",
+  "@drawAndModify": {
+    "description": "Tooltip (phones): opens the draw and modify commands."
+  },
+  "paletteDraw": "Draw",
+  "@paletteDraw": {
+    "description": "Tool palette heading (AutoCAD Draw panel)."
+  },
+  "paletteModify": "Modify",
+  "@paletteModify": {
+    "description": "Tool palette heading (AutoCAD Modify panel)."
+  },
+  "hintDragZoomBox": "Drag a box to zoom to it",
+  "@hintDragZoomBox": {
+    "description": "Hint while the zoom window tool is active."
+  },
+  "hintMeasureFirstClick": "Click the first point · snaps to vertices",
+  "@hintMeasureFirstClick": {
+    "description": "Measure hint (mouse)."
+  },
+  "hintMeasureFirstTap": "Tap the first point · snaps to vertices",
+  "@hintMeasureFirstTap": {
+    "description": "Measure hint (touch)."
+  },
+  "hintMeasureSecondClick": "Click the second point",
+  "@hintMeasureSecondClick": {
+    "description": "Measure hint (mouse)."
+  },
+  "hintMeasureSecondTap": "Tap the second point",
+  "@hintMeasureSecondTap": {
+    "description": "Measure hint (touch)."
+  },
+  "doneEsc": "Done (Esc)",
+  "@doneEsc": {
+    "description": "Tooltip: ends the current tool; Esc is the key."
+  },
+  "statusLayers": "{total, plural, =1{{visible}/1 layer} other{{visible}/{total} layers}}",
+  "@statusLayers": {
+    "description": "Status bar: visible layers out of the layers in the current space.",
+    "placeholders": {
+      "visible": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statusSelected": "{count} selected",
+  "@statusSelected": {
+    "description": "Status bar: number of selected objects.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statusGrid": "GRID",
+  "@statusGrid": {
+    "description": "Status bar toggle label (AutoCAD GRID). Short, upper case where the script has case."
+  },
+  "statusSnap": "SNAP",
+  "@statusSnap": {
+    "description": "Status bar toggle label (AutoCAD SNAP)."
+  },
+  "statusPolar": "POLAR",
+  "@statusPolar": {
+    "description": "Status bar toggle label (AutoCAD POLAR)."
+  },
+  "statusOsnap": "OSNAP",
+  "@statusOsnap": {
+    "description": "Status bar toggle label (AutoCAD OSNAP)."
+  },
+  "statusOrtho": "ORTHO",
+  "@statusOrtho": {
+    "description": "Status bar toggle label (AutoCAD ORTHO)."
+  },
+  "statusGridTooltip": "Grid display (F7)",
+  "@statusGridTooltip": {
+    "description": "Status bar tooltip; F7 is the key."
+  },
+  "statusSnapTooltip": "Snap to grid (F9)",
+  "@statusSnapTooltip": {
+    "description": "Status bar tooltip; F9 is the key."
+  },
+  "statusPolarTooltip": "Polar tracking, {angle} (F10)",
+  "@statusPolarTooltip": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    },
+    "description": "Status bar tooltip; F10 is the key."
+  },
+  "statusOsnapTooltip": "Object snap (F3)",
+  "@statusOsnapTooltip": {
+    "description": "Status bar tooltip; F3 is the key."
+  },
+  "statusOrthoTooltip": "Ortho mode (F8)",
+  "@statusOrthoTooltip": {
+    "description": "Status bar tooltip; F8 is the key."
+  },
+  "typeACommand": "Type a command",
+  "@typeACommand": {
+    "description": "Hint of the empty command line."
+  },
+  "typeAValue": "Type a value",
+  "@typeAValue": {
+    "description": "Tooltip (phones): type a value for the running command."
+  },
+  "valueHint": "Value, x,y or @dx,dy",
+  "@valueHint": {
+    "description": "Hint of the value field. Keep x,y and @dx,dy: they are typed coordinate syntax."
+  },
+  "enterKey": "Enter",
+  "@enterKey": {
+    "description": "Tooltip (phones): the Enter key for the running command."
+  },
+  "infoFormat": "Format",
+  "@infoFormat": {
+    "description": "Drawing info row."
+  },
+  "infoVersion": "Version",
+  "@infoVersion": {
+    "description": "Drawing info row."
+  },
+  "infoUnits": "Units",
+  "@infoUnits": {
+    "description": "Drawing info row."
+  },
+  "infoModelEntities": "Model entities",
+  "@infoModelEntities": {
+    "description": "Drawing info row: number of objects in model space."
+  },
+  "infoLayers": "Layers",
+  "@infoLayers": {
+    "description": "Drawing info row."
+  },
+  "infoBlocks": "Blocks",
+  "@infoBlocks": {
+    "description": "Drawing info row."
+  },
+  "infoLayouts": "Layouts",
+  "@infoLayouts": {
+    "description": "Drawing info row."
+  },
+  "infoNone": "None",
+  "@infoNone": {
+    "description": "Drawing info value: no layouts."
+  },
+  "unitsNotSet": "Not set",
+  "@unitsNotSet": {
+    "description": "Drawing info value: the drawing does not say its units."
+  },
+  "unitName": "{unit, select, inches{Inches} feet{Feet} miles{Miles} millimeters{Millimeters} centimeters{Centimeters} meters{Meters} kilometers{Kilometers} other{Unitless}}",
+  "@unitName": {
+    "description": "Drawing info value: drawing units.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "readWithoutProblems": "Read without problems.",
+  "@readWithoutProblems": {
+    "description": "Drawing info: the reader reported nothing."
+  },
+  "readerMessages": "Reader messages ({count})",
+  "@readerMessages": {
+    "description": "Drawing info heading.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moreMessages": "…and {count} more",
+  "@moreMessages": {
+    "description": "Drawing info: messages not listed.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noSelection": "No selection",
+  "@noSelection": {
+    "description": "Properties palette heading when nothing is selected."
+  },
+  "currentLayer": "Current layer",
+  "@currentLayer": {
+    "description": "Properties row: the layer new objects go on."
+  },
+  "selectionHelp": "Select objects to see and change their properties. Click to pick, drag left-to-right for a window or right-to-left for a crossing selection.",
+  "@selectionHelp": {
+    "description": "Properties palette help when nothing is selected."
+  },
+  "selectionOfType": "{type} ({count})",
+  "@selectionOfType": {
+    "description": "Properties heading for several objects of one type.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "selectionAll": "All ({count})",
+  "@selectionAll": {
+    "description": "Properties heading for several objects of different types.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "typeCount": "{type} {count}",
+  "@typeCount": {
+    "description": "Selection breakdown item: an object type and how many are selected.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sectionGeneral": "General",
+  "@sectionGeneral": {
+    "description": "Properties section (AutoCAD General)."
+  },
+  "sectionGeometry": "Geometry",
+  "@sectionGeometry": {
+    "description": "Properties section (AutoCAD Geometry)."
+  },
+  "sectionAttributes": "Attributes",
+  "@sectionAttributes": {
+    "description": "Properties section listing the attribute values of a block."
+  },
+  "propLayer": "Layer",
+  "@propLayer": {
+    "description": "Properties row; also its Undo label."
+  },
+  "propColor": "Color",
+  "@propColor": {
+    "description": "Properties row; also its Undo label."
+  },
+  "propLinetype": "Linetype",
+  "@propLinetype": {
+    "description": "Properties row; also its Undo label."
+  },
+  "propLineweight": "Lineweight",
+  "@propLineweight": {
+    "description": "Properties row; also its Undo label."
+  },
+  "varies": "*VARIES*",
+  "@varies": {
+    "description": "Properties value when the selection differs (AutoCAD *VARIES*)."
+  },
+  "lineweightMm": "{value} mm",
+  "@lineweightMm": {
+    "description": "A lineweight in millimeters.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "propStartX": "Start X",
+  "@propStartX": {
+    "description": "Properties row."
+  },
+  "propStartY": "Start Y",
+  "@propStartY": {
+    "description": "Properties row."
+  },
+  "propEndX": "End X",
+  "@propEndX": {
+    "description": "Properties row."
+  },
+  "propEndY": "End Y",
+  "@propEndY": {
+    "description": "Properties row."
+  },
+  "propLength": "Length",
+  "@propLength": {
+    "description": "Properties row."
+  },
+  "propAngle": "Angle",
+  "@propAngle": {
+    "description": "Properties row."
+  },
+  "propCenterX": "Center X",
+  "@propCenterX": {
+    "description": "Properties row."
+  },
+  "propCenterY": "Center Y",
+  "@propCenterY": {
+    "description": "Properties row."
+  },
+  "propRadius": "Radius",
+  "@propRadius": {
+    "description": "Properties row."
+  },
+  "propDiameter": "Diameter",
+  "@propDiameter": {
+    "description": "Properties row."
+  },
+  "propCircumference": "Circumference",
+  "@propCircumference": {
+    "description": "Properties row."
+  },
+  "propArea": "Area",
+  "@propArea": {
+    "description": "Properties row."
+  },
+  "propStartAngle": "Start angle",
+  "@propStartAngle": {
+    "description": "Properties row."
+  },
+  "propEndAngle": "End angle",
+  "@propEndAngle": {
+    "description": "Properties row."
+  },
+  "propArcLength": "Arc length",
+  "@propArcLength": {
+    "description": "Properties row."
+  },
+  "propVertices": "Vertices",
+  "@propVertices": {
+    "description": "Properties row: number of vertices."
+  },
+  "propClosed": "Closed",
+  "@propClosed": {
+    "description": "Properties row: whether the polyline is closed."
+  },
+  "propGlobalWidth": "Global width",
+  "@propGlobalWidth": {
+    "description": "Properties row (AutoCAD polyline global width)."
+  },
+  "propContents": "Contents",
+  "@propContents": {
+    "description": "Properties row: text contents."
+  },
+  "propHeight": "Height",
+  "@propHeight": {
+    "description": "Properties row: text height."
+  },
+  "propRotation": "Rotation",
+  "@propRotation": {
+    "description": "Properties row."
+  },
+  "propPosition": "Position",
+  "@propPosition": {
+    "description": "Properties row."
+  },
+  "@propStyle": {
+    "description": "Properties row: text style."
+  },
+  "propName": "Name",
+  "@propName": {
+    "description": "Properties row: block name."
+  },
+  "propScale": "Scale",
+  "@propScale": {
+    "description": "Properties row: block scale."
+  },
+  "propScaleX": "Scale X",
+  "@propScaleX": {
+    "description": "Property row: a block's scale along its X axis."
+  },
+  "propScaleY": "Scale Y",
+  "@propScaleY": {
+    "description": "Property row: a block's scale along its Y axis."
+  },
+  "propAttribute": "Attribute",
+  "@propAttribute": {
+    "description": "Properties row: a block attribute value."
+  },
+  "propTag": "Tag",
+  "@propTag": {
+    "description": "Property row and dialog field: the name of a block attribute."
+  },
+  "propPrompt": "Prompt",
+  "@propPrompt": {
+    "description": "Property row and dialog field: the question asked for a block attribute."
+  },
+  "propDefault": "Default",
+  "@propDefault": {
+    "description": "Property row and dialog field: the value a block attribute has unless another is given."
+  },
+  "propInvisible": "Invisible",
+  "@propInvisible": {
+    "description": "Property row with a switch: the block attribute is kept as data but not drawn."
+  },
+  "propConstant": "Constant",
+  "@propConstant": {
+    "description": "Property row with a switch: the block attribute has the same value in every reference of the block."
+  },
+  "propPointX": "X",
+  "@propPointX": {
+    "description": "Properties row: X coordinate of a point object. Usually kept as X."
+  },
+  "propPointY": "Y",
+  "@propPointY": {
+    "description": "Properties row: Y coordinate of a point object. Usually kept as Y."
+  },
+  "propExtentsMin": "Extents min",
+  "@propExtentsMin": {
+    "description": "Properties row: lower-left corner of the object."
+  },
+  "propExtentsMax": "Extents max",
+  "@propExtentsMax": {
+    "description": "Properties row: upper-right corner of the object."
+  },
+  "editText": "Edit text",
+  "@editText": {
+    "description": "Dialog title and Undo label for editing text."
+  },
+  "editAttributes": "Edit attributes",
+  "@editAttributes": {
+    "description": "Title of the dialog that edits a block's attribute values, followed by a colon and the block's name; also the Undo label."
+  },
+  "editDefinition": "Edit attribute definition",
+  "@editDefinition": {
+    "description": "Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label."
+  },
+  "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
+  "@hintEditingBlock": {
+    "description": "Shown over the drawing while a block is being edited, before a button that closes it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "closeBlock": "Close block",
+  "@closeBlock": {
+    "description": "Button that ends editing a block and goes back to the drawing."
+  },
+  "attributesNeedBlock": "Select a block that has attributes first.",
+  "@attributesNeedBlock": {
+    "description": "Message when the ATTEDIT command runs and no block with attributes is selected."
+  },
+  "editNeedsText": "Select a text first.",
+  "@editNeedsText": {
+    "description": "Message when the DDEDIT command runs and no text is selected."
+  },
+  "cut": "Cut",
+  "@cut": {
+    "description": "Context menu item that moves the selection to the clipboard, and the Undo label for it."
+  },
+  "sheetMetal": "Sheet metal",
+  "@sheetMetal": {
+    "description": "Toolbar button and page title: the sheet metal designer."
+  },
+  "sheetNeedsOutline": "Select a closed outline first. Closed shapes inside it become holes.",
+  "@sheetNeedsOutline": {
+    "description": "Message when Sheet metal is started without a usable selection."
+  },
+  "sheetPart": "Part",
+  "@sheetPart": {
+    "description": "Sheet metal page: heading over the part's thickness and bend radius."
+  },
+  "sheetThickness": "Thickness",
+  "@sheetThickness": {
+    "description": "Sheet metal page: sheet thickness."
+  },
+  "sheetBendRadius": "Bend radius",
+  "@sheetBendRadius": {
+    "description": "Sheet metal page: default inside bend radius."
+  },
+  "sheetKFactor": "K-factor",
+  "@sheetKFactor": {
+    "description": "Sheet metal page: position of the neutral line in a bend, 0 to 1."
+  },
+  "sheetAddFlange": "Add flange",
+  "@sheetAddFlange": {
+    "description": "Sheet metal page: button that adds a flange to the selected edge."
+  },
+  "sheetFlange": "Flange {number}",
+  "@sheetFlange": {
+    "description": "Sheet metal page: a flange in the list.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sheetDirection": "Direction",
+  "@sheetDirection": {
+    "description": "Sheet metal page: whether a flange bends up or down."
+  },
+  "sheetUp": "Up",
+  "@sheetUp": {
+    "description": "Sheet metal page: bend direction."
+  },
+  "sheetDown": "Down",
+  "@sheetDown": {
+    "description": "Sheet metal page: bend direction."
+  },
+  "sheetBendOutside": "Bend outside",
+  "@sheetBendOutside": {
+    "description": "Sheet metal page: flange position; the bend starts at the edge."
+  },
+  "sheetMaterialOutside": "Material outside",
+  "@sheetMaterialOutside": {
+    "description": "Sheet metal page: flange position; its inside face lines up with the edge."
+  },
+  "sheetMaterialInside": "Material inside",
+  "@sheetMaterialInside": {
+    "description": "Sheet metal page: flange position; its outside face lines up with the edge."
+  },
+  "sheetStartInset": "Start inset",
+  "@sheetStartInset": {
+    "description": "Sheet metal page: distance from the start of the edge to the flange."
+  },
+  "sheetEndInset": "End inset",
+  "@sheetEndInset": {
+    "description": "Sheet metal page: distance from the flange to the end of the edge."
+  },
+  "sheetRelief": "Bend relief",
+  "@sheetRelief": {
+    "description": "Sheet metal page: the cut beside a bend."
+  },
+  "sheetReliefNone": "None",
+  "@sheetReliefNone": {
+    "description": "Sheet metal page: no bend relief."
+  },
+  "sheetReliefRectangular": "Rectangular",
+  "@sheetReliefRectangular": {
+    "description": "Sheet metal page: bend relief shape."
+  },
+  "sheetReliefRound": "Rounded",
+  "@sheetReliefRound": {
+    "description": "Sheet metal page: bend relief shape with a rounded end."
+  },
+  "sheetUnbend": "Unbend",
+  "@sheetUnbend": {
+    "description": "Sheet metal page: switch that shows one bend flat."
+  },
+  "sheetFlat": "Flat",
+  "@sheetFlat": {
+    "description": "Sheet metal page: left end of the folding slider."
+  },
+  "sheetFolded": "Folded",
+  "@sheetFolded": {
+    "description": "Sheet metal page: right end of the folding slider."
+  },
+  "sheetFlatPattern": "Flat pattern",
+  "@sheetFlatPattern": {
+    "description": "Sheet metal page: heading over the unfolded sheet's size."
+  },
+  "sheetFlatSize": "Size",
+  "@sheetFlatSize": {
+    "description": "Sheet metal page: width and height of the flat pattern."
+  },
+  "sheetBendTable": "Bend table",
+  "@sheetBendTable": {
+    "description": "Sheet metal page: heading over the table of bends."
+  },
+  "sheetAllowance": "Allowance",
+  "@sheetAllowance": {
+    "description": "Bend table column: flat length a bend uses (bend allowance)."
+  },
+  "sheetDeduction": "Deduction",
+  "@sheetDeduction": {
+    "description": "Bend table column: bend deduction."
+  },
+  "sheetProblemOverlap": "Flanges overlap in the flat pattern.",
+  "@sheetProblemOverlap": {
+    "description": "Sheet metal page: warning."
+  },
+  "sheetProblemHoleOutside": "A hole reaches past the edge.",
+  "@sheetProblemHoleOutside": {
+    "description": "Sheet metal page: warning."
+  },
+  "sheetProblemHoleNearBend": "A hole is close enough to a bend to distort.",
+  "@sheetProblemHoleNearBend": {
+    "description": "Sheet metal page: warning."
+  },
+  "sheetSquared": "The walls of this part meet at a slant through the sheet. Here they are cut square, as wide as their inner side.",
+  "@sheetSquared": {
+    "description": "Sheet metal page: message when a solid from another program was opened as a part. Its corner cuts through the sheet were made square to it."
+  },
+  "sheetCantMake": "That can't be made: {reason}",
+  "@sheetCantMake": {
+    "description": "Sheet metal page: a change was refused. The reason is in English.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetView3d": "3D",
+  "@sheetView3d": {
+    "description": "Sheet metal page: button for an angled view."
+  },
+  "sheetViewTop": "Top",
+  "@sheetViewTop": {
+    "description": "Sheet metal page: button for the view from above."
+  },
+  "sheetViewFront": "Front",
+  "@sheetViewFront": {
+    "description": "Sheet metal page: button for the view from the front."
+  },
+  "sheetViewRight": "Right",
+  "@sheetViewRight": {
+    "description": "Sheet metal page: button for the view from the right-hand side."
+  },
+  "sheetOpenPart": "Open part…",
+  "@sheetOpenPart": {
+    "description": "Sheet metal page menu."
+  },
+  "sheetPlaceFlat": "Place flat pattern in drawing",
+  "@sheetPlaceFlat": {
+    "description": "Sheet metal page menu, and Undo label in the drawing."
+  },
+  "sheetExportStl": "Export folded part (STL)…",
+  "@sheetExportStl": {
+    "description": "Sheet metal page menu."
+  },
+  "sheetPartFileType": "Sheet metal parts",
+  "@sheetPartFileType": {
+    "description": "File type name in open and save dialogs."
+  },
+  "exportPdf": "Export as PDF…",
+  "@exportPdf": {
+    "description": "File menu item."
+  },
+  "print": "Print…",
+  "@print": {
+    "description": "File menu item."
+  },
+  "exportPdfTitle": "Export as PDF",
+  "@exportPdfTitle": {
+    "description": "Title of the dialog that asks what goes in the PDF."
+  },
+  "printTitle": "Print",
+  "@printTitle": {
+    "description": "Title of the dialog that asks what to print."
+  },
+  "exportButton": "Export",
+  "@exportButton": {
+    "description": "Button that makes the PDF."
+  },
+  "printPreview": "Preview",
+  "@printPreview": {
+    "description": "Button that opens the print preview."
+  },
+  "pdfSheets": "Sheets",
+  "@pdfSheets": {
+    "description": "Heading above the list of model space and layouts to export or print."
+  },
+  "pdfPaper": "Paper size",
+  "@pdfPaper": {
+    "description": "Label of the paper size list."
+  },
+  "pdfPaperFromDrawing": "From the drawing",
+  "@pdfPaperFromDrawing": {
+    "description": "First choice in the paper size list: each layout's own paper and scale."
+  },
+  "pdfPaperFit": "The drawing is scaled to fit the paper.",
+  "@pdfPaperFit": {
+    "description": "Note under the paper size when one is chosen."
+  },
+  "pdfColors": "Colors",
+  "@pdfColors": {
+    "description": "Label of the list of ways to color an export."
+  },
+  "pdfColorsDrawn": "As drawn",
+  "@pdfColorsDrawn": {
+    "description": "Choice in the colors list: keep the drawing's colors."
+  },
+  "pdfColorsGray": "Grayscale",
+  "@pdfColorsGray": {
+    "description": "Choice in the colors list."
+  },
+  "pdfColorsBlack": "All black",
+  "@pdfColorsBlack": {
+    "description": "Choice in the colors list: every line black."
+  },
+  "pdfFileType": "PDF document",
+  "@pdfFileType": {
+    "description": "File type label in the save dialog."
+  },
+  "preparingPdf": "Preparing the PDF…",
+  "@preparingPdf": {
+    "description": "Progress message while a PDF is made for exporting or printing."
+  },
+  "pdfMissingCharacters": "These characters could not be included and show as ?: {characters}",
+  "@pdfMissingCharacters": {
+    "description": "Message after making a PDF. characters is a list of single characters.",
+    "placeholders": {
+      "characters": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMissingImages": "Images left out: {files}",
+  "@pdfMissingImages": {
+    "description": "Message after making a PDF. files is a list of file names.",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotPrint": "Could not print: {error}",
+  "@couldNotPrint": {
+    "description": "Error banner; error is a system message.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetBase": "Base",
+  "@sheetBase": {
+    "description": "List entry: the flat piece the flanges grow from."
+  },
+  "sheetAddHem": "Add hem",
+  "@sheetAddHem": {
+    "description": "Button: folds the sheet back over itself along the picked edge."
+  },
+  "sheetStartMiter": "Start miter",
+  "@sheetStartMiter": {
+    "description": "Number field: angle in degrees that narrows a flange at the start of its edge."
+  },
+  "sheetEndMiter": "End miter",
+  "@sheetEndMiter": {
+    "description": "Number field: angle in degrees that narrows a flange at the end of its edge."
+  },
+  "sheetReliefWidth": "Relief width",
+  "@sheetReliefWidth": {
+    "description": "Number field: width of the bend relief cut."
+  },
+  "sheetReliefDepth": "Relief depth",
+  "@sheetReliefDepth": {
+    "description": "Number field: how far the bend relief cut goes past the bend."
+  },
+  "sheetMeasure": "Length from",
+  "@sheetMeasure": {
+    "description": "Choice: where a flange's length is measured from."
+  },
+  "sheetMeasureOutside": "Outside faces",
+  "@sheetMeasureOutside": {
+    "description": "Length measured from the outside faces, as an outside dimension on a drawing."
+  },
+  "sheetMeasureTangent": "End of bend",
+  "@sheetMeasureTangent": {
+    "description": "Length measured from the end of the bend, the flat part only."
+  },
+  "sheetMeasureInside": "Inside faces",
+  "@sheetMeasureInside": {
+    "description": "Length measured from where the inside faces of the plate and the flange would meet."
+  },
+  "sheetBendOffset": "Offset",
+  "@sheetBendOffset": {
+    "description": "Number field: how much further out, or in when negative, the bend is than its position puts it."
+  },
+  "sheetEdgeOptions": "Edge options",
+  "@sheetEdgeOptions": {
+    "description": "Row in the tree of parts that opens to the less common settings of a flange: where its length is measured from, its position, insets, corners and relief."
+  },
+  "sheetRadiusType": "Radius type",
+  "@sheetRadiusType": {
+    "description": "Choice: which face the bend radius of a flange is that of."
+  },
+  "sheetRadiusInside": "Inside",
+  "@sheetRadiusInside": {
+    "description": "Bend radius of the inside face."
+  },
+  "sheetRadiusOutside": "Outside",
+  "@sheetRadiusOutside": {
+    "description": "Bend radius of the outside face."
+  },
+  "sheetAngleType": "Angle type",
+  "@sheetAngleType": {
+    "description": "Choice: which angle the angle of a flange is."
+  },
+  "sheetAngleBend": "Bend",
+  "@sheetAngleBend": {
+    "description": "How far the sheet turns at the bend."
+  },
+  "sheetAngleIncluded": "Included",
+  "@sheetAngleIncluded": {
+    "description": "The angle between the plate and the flange: 180 degrees less the bend angle."
+  },
+  "sheetBendTangent": "Tangent",
+  "@sheetBendTangent": {
+    "description": "Flange position: the outside of the bend is tangent to a plane square to the plate at the edge, so that the bend is all inside the edge."
+  },
+  "sheetStartExtension": "Start extension",
+  "@sheetStartExtension": {
+    "description": "Number field: how much wider than its bend the flange is at its start."
+  },
+  "sheetEndExtension": "End extension",
+  "@sheetEndExtension": {
+    "description": "Number field: how much wider than its bend the flange is at its end."
+  },
+  "sheetAsPart": "As the part",
+  "@sheetAsPart": {
+    "description": "Choice under Unfold by: the bend uses the rule of the whole part and has none of its own."
+  },
+  "sheetAddEdge": "Bend another edge",
+  "@sheetAddEdge": {
+    "description": "Sheet metal tool and button: the selected flange also bends the edges clicked next, with the same sizes."
+  },
+  "sheetHole": "Hole {number}",
+  "@sheetHole": {
+    "description": "List entry: a hole in a sheet metal piece.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetRoundHole": "Round hole",
+  "@sheetRoundHole": {
+    "description": "Button: adds a round hole."
+  },
+  "sheetRectangularHole": "Rectangular hole",
+  "@sheetRectangularHole": {
+    "description": "Button: adds a rectangular hole."
+  },
+  "sheetWidth": "Width",
+  "@sheetWidth": {
+    "description": "Number field: width of a rectangular hole."
+  },
+  "sheetStartCorner": "Start corner",
+  "@sheetStartCorner": {
+    "description": "Choice: how the flange meets its neighbor at the start of its edge."
+  },
+  "sheetEndCorner": "End corner",
+  "@sheetEndCorner": {
+    "description": "Choice: how the flange meets its neighbor at the end of its edge."
+  },
+  "sheetCornerOpen": "Open",
+  "@sheetCornerOpen": {
+    "description": "Corner between two flanges left open."
+  },
+  "sheetCornerMeet": "Edges meet",
+  "@sheetCornerMeet": {
+    "description": "Corner where the inside faces of two flanges meet."
+  },
+  "sheetCornerCovers": "Covers the other",
+  "@sheetCornerCovers": {
+    "description": "Corner where this flange covers the end of its neighbor."
+  },
+  "sheetCornerCovered": "Covered by the other",
+  "@sheetCornerCovered": {
+    "description": "Corner where the neighbor covers the end of this flange."
+  },
+  "sheetGap": "Gap",
+  "@sheetGap": {
+    "description": "Number field: space left between two flanges at a corner."
+  },
+  "sheetCloseCorners": "Close corners",
+  "@sheetCloseCorners": {
+    "description": "Button: closes every open corner between two flanges."
+  },
+  "propWidth": "Width",
+  "@propWidth": {
+    "description": "Properties palette: width of a viewport."
+  },
+  "propViewLocked": "View locked",
+  "@propViewLocked": {
+    "description": "Properties palette: switch that keeps zooming and panning in a viewport from changing what it shows."
+  },
+  "propViewOn": "On",
+  "@propViewOn": {
+    "description": "Properties palette: switch for whether a viewport shows the model."
+  },
+  "propFrozenLayers": "Frozen layers",
+  "@propFrozenLayers": {
+    "description": "Properties palette: names of the layers a viewport hides."
+  },
+  "statusHidden": "{count} hidden",
+  "@statusHidden": {
+    "description": "Status bar: how many objects are hidden.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solids": "Solids",
+  "@solids": {
+    "description": "Page title, heading and file type name: 3D solids."
+  },
+  "solidAdd": "Add",
+  "@solidAdd": {
+    "description": "Heading over the buttons that add a solid."
+  },
+  "solidBox": "Box",
+  "@solidBox": {
+    "description": "A box-shaped solid."
+  },
+  "solidWedge": "Wedge",
+  "@solidWedge": {
+    "description": "A wedge-shaped solid."
+  },
+  "solidCylinder": "Cylinder",
+  "@solidCylinder": {
+    "description": "A cylinder."
+  },
+  "solidCone": "Cone",
+  "@solidCone": {
+    "description": "A cone, or a cone cut off flat."
+  },
+  "solidSphere": "Sphere",
+  "@solidSphere": {
+    "description": "A sphere."
+  },
+  "solidTorus": "Torus",
+  "@solidTorus": {
+    "description": "A ring-shaped solid."
+  },
+  "solidExtrusion": "Extrusion",
+  "@solidExtrusion": {
+    "description": "A solid made by moving an outline up."
+  },
+  "solidRevolution": "Revolution",
+  "@solidRevolution": {
+    "description": "A solid made by turning an outline about a line."
+  },
+  "solidExtrude": "Extrude outline",
+  "@solidExtrude": {
+    "description": "Button: extrudes the outline selected in the drawing."
+  },
+  "solidRevolve": "Revolve outline",
+  "@solidRevolve": {
+    "description": "Button: revolves the outline selected in the drawing."
+  },
+  "solidOutlineHint": "To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.",
+  "@solidOutlineHint": {
+    "description": "Hint shown when no outline was selected."
+  },
+  "solidTopRadius": "Top radius",
+  "@solidTopRadius": {
+    "description": "Number field: radius of a cone at its top."
+  },
+  "solidTubeRadius": "Tube radius",
+  "@solidTubeRadius": {
+    "description": "Number field: radius of a torus's tube."
+  },
+  "solidVolume": "Volume",
+  "@solidVolume": {
+    "description": "Label of a solid's volume."
+  },
+  "solidDelete": "Delete solid",
+  "@solidDelete": {
+    "description": "Tooltip of the button that removes the solid."
+  },
+  "solidOpen": "Open solids…",
+  "@solidOpen": {
+    "description": "Menu item: opens a saved file of solids."
+  },
+  "solidExportStep": "Export STEP…",
+  "@solidExportStep": {
+    "description": "Menu item: exports the solids as a STEP file."
+  },
+  "solidExportStl": "Export STL…",
+  "@solidExportStl": {
+    "description": "Menu item: exports the solids as an STL file."
+  },
+  "solidNeedsOutline": "Select a closed outline first.",
+  "@solidNeedsOutline": {
+    "description": "Message when Extrude or Revolve is started without a usable selection."
+  },
+  "statusTrack": "TRACK",
+  "@statusTrack": {
+    "description": "Status bar toggle for object snap tracking; short, like OSNAP."
+  },
+  "statusTrackTooltip": "Object snap tracking (F11)",
+  "@statusTrackTooltip": {
+    "description": "Tooltip of the object snap tracking toggle."
+  },
+  "statusMenuTooltip": "{mode}. Right-click for settings",
+  "@statusMenuTooltip": {
+    "description": "Tooltip of a status bar toggle that has a menu. {mode} is what it toggles.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "viewportLeave": "Back to the sheet",
+  "@viewportLeave": {
+    "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
+  },
+  "textStyles": "Text styles",
+  "@textStyles": {
+    "description": "Title of the window that edits text styles (font, height, width), and its button on the ribbon."
+  },
+  "textStyle": "Text style",
+  "@textStyle": {
+    "description": "Properties row and window: the text style of a text or of new text."
+  },
+  "textStyleEdit": "Edit text styles",
+  "@textStyleEdit": {
+    "description": "Tooltip of the button beside the text style, and the Undo label of changing styles."
+  },
+  "propFont": "Font",
+  "@propFont": {
+    "description": "Properties row: the font a text is drawn in."
+  },
+  "fontDefault": "Default font",
+  "@fontDefault": {
+    "description": "In the list of fonts: text whose style names no font."
+  },
+  "fontsOfComputer": "Use this computer’s fonts…",
+  "@fontsOfComputer": {
+    "description": "First choice in the list of fonts in a browser. The browser then asks whether the page may see the installed fonts."
+  },
+  "fontBold": "Bold",
+  "@fontBold": {
+    "description": "Tick box: the bold version of a font."
+  },
+  "fontItalic": "Italic",
+  "@fontItalic": {
+    "description": "Tick box: the italic version of a font."
+  },
+  "textFixedHeight": "Fixed height (0: ask)",
+  "@textFixedHeight": {
+    "description": "Text style: a height that all its text gets. With 0 the height is asked for each text."
+  },
+  "textWidthFactor": "Width factor",
+  "@textWidthFactor": {
+    "description": "Text style: how wide its letters are drawn, 1 being the usual width."
+  },
+  "textSlant": "Slant (°)",
+  "@textSlant": {
+    "description": "Text style: angle in degrees that its letters lean to the right."
+  },
+  "dimStyles": "Dimension styles",
+  "@dimStyles": {
+    "description": "Title of the dialog that edits dimension styles (how dimensions look)."
+  },
+  "dimStyle": "Dimension style",
+  "@dimStyle": {
+    "description": "Label of the choice of dimension style, in the dialog and the Properties palette."
+  },
+  "dimStyleAuto": "Automatic",
+  "@dimStyleAuto": {
+    "description": "Choice of dimension style when none has been set: sizes follow the current text height."
+  },
+  "dimStyleNew": "New style",
+  "@dimStyleNew": {
+    "description": "Button that makes a new dimension style from the current one, and the title of the prompt for its name."
+  },
+  "dimStyleTaken": "There is already a style with that name.",
+  "@dimStyleTaken": {
+    "description": "Message when a new dimension style has the name of another."
+  },
+  "dimStyleEdit": "Edit dimension styles",
+  "@dimStyleEdit": {
+    "description": "Tooltip of the button that opens the dimension style dialog, and Undo label for its changes."
+  },
+  "dimTextHeight": "Text height",
+  "@dimTextHeight": {
+    "description": "Dimension style setting."
+  },
+  "dimArrowSize": "Arrow size",
+  "@dimArrowSize": {
+    "description": "Dimension style setting."
+  },
+  "dimDecimals": "Decimals",
+  "@dimDecimals": {
+    "description": "Dimension style setting: how many decimals measurements show."
+  },
+  "dimTrailingZeros": "Show trailing zeros",
+  "@dimTrailingZeros": {
+    "description": "Dimension style switch: write 2.50 instead of 2.5."
+  },
+  "dimScale": "Overall scale",
+  "@dimScale": {
+    "description": "Dimension style setting: multiplies the size of text, arrows and gaps."
+  },
+  "dimFactor": "Measurement factor",
+  "@dimFactor": {
+    "description": "Dimension style setting: measurements are multiplied by it."
+  },
+  "dimPrefix": "Prefix",
+  "@dimPrefix": {
+    "description": "Dimension style setting: text in front of measurements."
+  },
+  "dimSuffix": "Suffix",
+  "@dimSuffix": {
+    "description": "Dimension style setting: text after measurements, such as mm."
+  },
+  "dimArrowheads": "Arrowheads",
+  "@dimArrowheads": {
+    "description": "Dimension style setting."
+  },
+  "dimArrow": "Arrow",
+  "@dimArrow": {
+    "description": "Choice of arrowhead: a filled arrow."
+  },
+  "dimTick": "Tick",
+  "@dimTick": {
+    "description": "Choice of arrowhead: a short slanted line, as architects use."
+  },
+  "dimTextPlace": "Text position",
+  "@dimTextPlace": {
+    "description": "Dimension style setting."
+  },
+  "dimTextAbove": "Above the line",
+  "@dimTextAbove": {
+    "description": "Choice of text position on a dimension line."
+  },
+  "dimTextInLine": "In the line",
+  "@dimTextInLine": {
+    "description": "Choice of text position: in a gap in the dimension line."
+  },
+  "dimTextBelow": "Below the line",
+  "@dimTextBelow": {
+    "description": "Choice of text position on a dimension line."
+  },
+  "dimTextTurn": "Text direction",
+  "@dimTextTurn": {
+    "description": "Dimension style setting."
+  },
+  "dimTextAlong": "Along the line",
+  "@dimTextAlong": {
+    "description": "Choice of text direction: turned with the dimension line."
+  },
+  "dimTextLevel": "Level",
+  "@dimTextLevel": {
+    "description": "Choice of text direction: always horizontal."
+  },
+  "dimLineGap": "Gap from object",
+  "@dimLineGap": {
+    "description": "Dimension style setting: between the measured point and the extension line."
+  },
+  "dimLinePast": "Extension past line",
+  "@dimLinePast": {
+    "description": "Dimension style setting: how far extension lines go beyond the dimension line."
+  },
+  "sheetAddJog": "Add jog",
+  "@sheetAddJog": {
+    "description": "Button: steps the sheet up along the picked edge, to a level parallel to the rest."
+  },
+  "sheetJog": "Jog {number}",
+  "@sheetJog": {
+    "description": "List entry: a jog, a step in the sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetJogKeeps": "Keeps size",
+  "@sheetJogKeeps": {
+    "description": "Choice for a jog's position: the folded part stays as large as before."
+  },
+  "sheetJogAdds": "Adds size",
+  "@sheetJogAdds": {
+    "description": "Choice for a jog's position: the jog makes the part larger."
+  },
+  "sheetRoundStamp": "Round stamp",
+  "@sheetRoundStamp": {
+    "description": "Button: presses a round dish into the sheet."
+  },
+  "sheetRectangularStamp": "Rectangular stamp",
+  "@sheetRectangularStamp": {
+    "description": "Button: presses a rectangular dish into the sheet."
+  },
+  "sheetAddLouvre": "Louvre",
+  "@sheetAddLouvre": {
+    "description": "Button: presses a ventilation slot, cut along one side, into the sheet."
+  },
+  "sheetStamp": "Stamp {number}",
+  "@sheetStamp": {
+    "description": "List entry: a dish pressed into the sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetLouvre": "Louvre {number}",
+  "@sheetLouvre": {
+    "description": "List entry: a ventilation slot in the sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetDepth": "Depth",
+  "@sheetDepth": {
+    "description": "Number field: how far a stamp, louvre or bead goes out of the sheet."
+  },
+  "sheetCornerRadius": "Corner radius",
+  "@sheetCornerRadius": {
+    "description": "Number field: rounding of the corners of a stamp's outline."
+  },
+  "sheetOpenBottom": "Open bottom",
+  "@sheetOpenBottom": {
+    "description": "Switch: the stamp has walls but no bottom."
+  },
+  "sheetMakeStamp": "Make it a stamp",
+  "@sheetMakeStamp": {
+    "description": "Button: turns the selected hole into a pressed dish of the same outline."
+  },
+  "sheetDeleteForm": "Delete",
+  "@sheetDeleteForm": {
+    "description": "Tooltip of the button that removes a stamp, louvre or bead."
+  },
+  "sheetProblemFormNoRoom": "A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.",
+  "@sheetProblemFormNoRoom": {
+    "description": "Warning under the flat pattern."
+  },
+  "paperPortrait": "Portrait",
+  "@paperPortrait": {
+    "description": "Page setup of a layout: the paper stands upright."
+  },
+  "paperLandscape": "Landscape",
+  "@paperLandscape": {
+    "description": "Page setup of a layout: the paper lies on its side."
+  },
+  "solidUnion": "Union",
+  "@solidUnion": {
+    "description": "Two or more solids joined; names the result and the button."
+  },
+  "solidSubtraction": "Subtraction",
+  "@solidSubtraction": {
+    "description": "One solid with others cut out of it; names the result and the button."
+  },
+  "solidIntersection": "Intersection",
+  "@solidIntersection": {
+    "description": "What solids have in common; names the result and the button."
+  },
+  "solidPickOther": "Click the solid to combine it with.",
+  "@solidPickOther": {
+    "description": "Hint after Union or Intersection is chosen."
+  },
+  "solidPickTool": "Click the solid to cut away.",
+  "@solidPickTool": {
+    "description": "Hint after Subtraction is chosen: the picked solid is removed from the first."
+  },
+  "solidSeparate": "Separate",
+  "@solidSeparate": {
+    "description": "Button: takes a combined solid apart into the original ones."
+  },
+  "solidPickEdges": "Click edges in the view first.",
+  "@solidPickEdges": {
+    "description": "Hint beside the Fillet and Chamfer buttons, which stay off until an edge is picked in the 3D view."
+  },
+  "solidRestoreEdges": "Restore edges",
+  "@solidRestoreEdges": {
+    "description": "Button: removes a fillet or chamfer, so that the solid has its original edges."
+  },
+  "view3d": "3D view",
+  "@view3d": {
+    "description": "3D menu: shows the drawing in 3D in place of the plan."
+  },
+  "backToPlan": "Back to plan",
+  "@backToPlan": {
+    "description": "Button over the 3D view, and 3D menu: shows the flat drawing again."
+  },
+  "viewFrom": "View from",
+  "@viewFrom": {
+    "description": "Button over the 3D view that opens a list of directions to look from."
+  },
+  "viewSouthwest": "Southwest isometric",
+  "@viewSouthwest": {
+    "description": "3D view directions: from the south-west corner above, all three sides alike."
+  },
+  "viewSoutheast": "Southeast isometric",
+  "@viewSoutheast": {
+    "description": "3D view directions: from the south-east corner above."
+  },
+  "viewNortheast": "Northeast isometric",
+  "@viewNortheast": {
+    "description": "3D view directions: from the north-east corner above."
+  },
+  "viewNorthwest": "Northwest isometric",
+  "@viewNorthwest": {
+    "description": "3D view directions: from the north-west corner above."
+  },
+  "viewBottom": "Bottom",
+  "@viewBottom": {
+    "description": "3D view directions: from below."
+  },
+  "viewBack": "Back",
+  "@viewBack": {
+    "description": "3D view directions: from behind."
+  },
+  "viewLeft": "Left",
+  "@viewLeft": {
+    "description": "3D view directions: from the left-hand side."
+  },
+  "styleWireframe": "Wireframe",
+  "@styleWireframe": {
+    "description": "3D view style: all edges, see-through."
+  },
+  "styleHidden": "Hidden",
+  "@styleHidden": {
+    "description": "3D view style: only the edges that nothing covers."
+  },
+  "styleShaded": "Shaded",
+  "@styleShaded": {
+    "description": "3D view style: coloured faces without edges."
+  },
+  "styleShadedWithEdges": "Shaded with edges",
+  "@styleShadedWithEdges": {
+    "description": "3D view style: coloured faces with their edges."
+  },
+  "importPdf": "Import PDF…",
+  "@importPdf": {
+    "description": "File menu item, and tooltip of a button on the page that shows a PDF: turns a PDF's pages into objects of a drawing."
+  },
+  "importPdfAsDrawing": "Import as drawing…",
+  "@importPdfAsDrawing": {
+    "description": "Button on the page that shows a PDF: turns its pages into objects of a drawing."
+  },
+  "importPdfTitle": "Import PDF",
+  "@importPdfTitle": {
+    "description": "Title of the dialog that asks what to import from a PDF, and name of that change for Undo."
+  },
+  "importButton": "Import",
+  "@importButton": {
+    "description": "Button that imports from the PDF."
+  },
+  "importPdfPages": "Pages",
+  "@importPdfPages": {
+    "description": "Label of the choice of pages to import from a PDF."
+  },
+  "importPdfThisPage": "This page ({page})",
+  "@importPdfThisPage": {
+    "description": "Choice of pages: only the one being looked at. page is its number.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importPdfAllPages": "All {count} pages",
+  "@importPdfAllPages": {
+    "description": "Choice of pages to import. count is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importPdfScale": "Scale",
+  "@importPdfScale": {
+    "description": "Label of the field for a PDF page's scale, a number after 1:."
+  },
+  "importPdfScaleHelp": "The scale printed on the sheet, so that lengths come out at their real size.",
+  "@importPdfScaleHelp": {
+    "description": "Help under the scale field."
+  },
+  "importPdfScaleFound": "Found in the PDF.",
+  "@importPdfScaleFound": {
+    "description": "Help under the scale field while it has the scale the PDF itself gives."
+  },
+  "importPdfInto": "Import into",
+  "@importPdfInto": {
+    "description": "Label of the choice between a new drawing and the open one."
+  },
+  "importPdfInclude": "Include",
+  "@importPdfInclude": {
+    "description": "Heading over what to import from a PDF: text, filled areas, pictures."
+  },
+  "importPdfText": "Text",
+  "@importPdfText": {
+    "description": "What to import from a PDF: its text."
+  },
+  "importPdfFills": "Filled areas",
+  "@importPdfFills": {
+    "description": "What to import from a PDF: its filled areas."
+  },
+  "importPdfPictures": "Pictures",
+  "@importPdfPictures": {
+    "description": "What to import from a PDF: its pictures."
+  },
+  "importPdfDone": "{count, plural, =1{1 object imported from {name}} other{{count} objects imported from {name}}}",
+  "@importPdfDone": {
+    "description": "Message after importing from a PDF. name is its file name.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importPdfOnlyPictures": "This is a scan or a picture, so its lines can't be edited one by one.",
+  "@importPdfOnlyPictures": {
+    "description": "Added to the message after importing when the PDF had nothing but pictures."
+  },
+  "importPdfLeftOut": "Left out: {items}",
+  "@importPdfLeftOut": {
+    "description": "Added to the message after importing. items is a list of kinds of content with how many of each, in English.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "importPdfNothing": "Nothing to import was found in {name}",
+  "@importPdfNothing": {
+    "description": "Message when a PDF's pages were empty. name is its file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNeedsPassword": "{name} is protected with a password, so it can't be opened",
+  "@pdfNeedsPassword": {
+    "description": "Error message. name is a PDF's file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}",
+  "@picturesNotSaved": {
+    "description": "Added to the message after saving a drawing, when pictures imported from a PDF couldn't be written beside it. files is a list of file names.",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "sketch": "Sketch",
+  "@sketch": {
+    "description": "Title of the page where a part's flat outline is drawn"
+  },
+  "sketchEdit": "Edit sketch",
+  "@sketchEdit": {
+    "description": "Button in the sheet metal panel that opens the sketch of the selected piece"
+  },
+  "sketchFinish": "Finish",
+  "@sketchFinish": {
+    "description": "Button that closes the sketch and updates the part"
+  },
+  "sketchConflict": "That can't hold together with the other constraints and dimensions.",
+  "@sketchConflict": {
+    "description": "Message when a constraint or size is refused in a sketch"
+  },
+  "sketchNeedless": "The sketch already does that, so it isn't needed.",
+  "@sketchNeedless": {
+    "description": "Message when a constraint or dimension in a sketch would add nothing"
+  },
+  "sketchHintSelect": "Click lines and points to constrain them, or drag them. Shift adds to the selection.",
+  "@sketchHintSelect": {
+    "description": "Hint at the bottom of a sketch while selecting"
+  },
+  "sketchHintLine": "Click where each line starts and ends. Esc stops.",
+  "@sketchHintLine": {
+    "description": "Hint while drawing lines in a sketch"
+  },
+  "sketchHintRectangle": "Click two opposite corners.",
+  "@sketchHintRectangle": {
+    "description": "Hint while drawing a rectangle in a sketch"
+  },
+  "sketchHintCircle": "Click the center, then a point on the circle.",
+  "@sketchHintCircle": {
+    "description": "Hint while drawing a circle in a sketch"
+  },
+  "sketchHintArc": "Click both ends of the arc, then a point on it.",
+  "@sketchHintArc": {
+    "description": "Hint while drawing an arc in a sketch"
+  },
+  "sketchHintFillet": "Click a corner between two lines to round it.",
+  "@sketchHintFillet": {
+    "description": "Hint while rounding corners in a sketch"
+  },
+  "sketchHintDimension": "Click a line, a circle, or two things, then where the dimension goes.",
+  "@sketchHintDimension": {
+    "description": "Hint while adding dimensions to a sketch"
+  },
+  "sketchCoincident": "Coincident",
+  "@sketchCoincident": {
+    "description": "Constraint in a sketch: two points in one place, or a point on a line or circle"
+  },
+  "sketchParallel": "Parallel",
+  "@sketchParallel": {
+    "description": "Constraint in a sketch: two lines run the same way"
+  },
+  "sketchCollinear": "Collinear",
+  "@sketchCollinear": {
+    "description": "Constraint in a sketch: two lines lie on one line"
+  },
+  "sketchEqual": "Equal",
+  "@sketchEqual": {
+    "description": "Constraint in a sketch: two lines of one length or two circles of one radius"
+  },
+  "sketchSymmetric": "Symmetric",
+  "@sketchSymmetric": {
+    "description": "Constraint in a sketch: two points mirrored in a line"
+  },
+  "sketchConcentric": "Concentric",
+  "@sketchConcentric": {
+    "description": "Constraint in a sketch: two circles or arcs with one center"
+  },
+  "sketchFixed": "Fixed",
+  "@sketchFixed": {
+    "description": "Constraint in a sketch: a point that can't move"
+  },
+  "sketchConstruction": "Construction",
+  "@sketchConstruction": {
+    "description": "Switch in a sketch: the selected lines only help to place others and are not cut"
+  },
+  "sketchConstraints": "Constraints",
+  "@sketchConstraints": {
+    "description": "Heading of the constraints in a sketch"
+  },
+  "sketchPickFirst": "Select lines, circles or points to constrain them.",
+  "@sketchPickFirst": {
+    "description": "Under the constraints heading when nothing is selected in a sketch"
+  },
+  "sketchDimensions": "Dimensions",
+  "@sketchDimensions": {
+    "description": "Heading of the list of sizes in a sketch"
+  },
+  "sketchDefined": "Fully defined",
+  "@sketchDefined": {
+    "description": "Status of a sketch in which nothing can move any more"
+  },
+  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}",
+  "@sketchFree": {
+    "description": "Status of a sketch: how many more dimensions or constraints it takes to pin everything down",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfScaleFit": "Fit to the paper",
+  "@pdfScaleFit": {
+    "description": "Choice of scale when exporting a PDF or printing: whatever makes the drawing fill the paper."
+  },
+  "pdfScaleHelp": "For the model. Layouts keep their own scale.",
+  "@pdfScaleHelp": {
+    "description": "Help under the scale field when exporting a PDF or printing."
+  },
+  "pdfCutOff": "The drawing is bigger than the paper at this scale, so its edges are cut off.",
+  "@pdfCutOff": {
+    "description": "Message after exporting a PDF or before printing."
+  },
+  "pdfArea": "Part of the model",
+  "@pdfArea": {
+    "description": "Label of the choice of how much of the model to export as PDF or print."
+  },
+  "pdfAreaAll": "Everything",
+  "@pdfAreaAll": {
+    "description": "Choice of how much of the model to export or print."
+  },
+  "pdfAreaView": "What the window shows",
+  "@pdfAreaView": {
+    "description": "Choice of how much of the model to export or print: only the part visible on the screen now."
+  },
+  "workshopDrawing": "Workshop drawing",
+  "@workshopDrawing": {
+    "description": "Title of the dialog that makes a workshop drawing (a sheet with views, sizes and bend table) of a 3D part, and the name of that step in Undo."
+  },
+  "workshopDrawingMenu": "Make workshop drawing…",
+  "@workshopDrawingMenu": {
+    "description": "File menu of the sheet metal and solids pages: opens the workshop drawing dialog."
+  },
+  "workshopTitle": "Title",
+  "@workshopTitle": {
+    "description": "Workshop drawing dialog, and a cell of the title block: what the part is called."
+  },
+  "workshopNumber": "Drawing number",
+  "@workshopNumber": {
+    "description": "Workshop drawing dialog and title block."
+  },
+  "workshopRevision": "Revision",
+  "@workshopRevision": {
+    "description": "Workshop drawing dialog and title block: the issue of the drawing, such as A."
+  },
+  "workshopMaterial": "Material",
+  "@workshopMaterial": {
+    "description": "Workshop drawing dialog and title block: what the part is made of."
+  },
+  "workshopFinish": "Finish",
+  "@workshopFinish": {
+    "description": "Workshop drawing dialog and title block: surface finish, such as powder coat."
+  },
+  "workshopDrawnBy": "Drawn by",
+  "@workshopDrawnBy": {
+    "description": "Workshop drawing dialog and title block: who made the drawing."
+  },
+  "workshopDate": "Date",
+  "@workshopDate": {
+    "description": "Workshop drawing dialog and title block."
+  },
+  "workshopHidden": "Hidden lines",
+  "@workshopHidden": {
+    "description": "Workshop drawing dialog: check box to draw edges behind the part, dashed."
+  },
+  "workshopTangent": "Lines where bends start",
+  "@workshopTangent": {
+    "description": "Workshop drawing dialog: check box to draw thin lines where flat sheet runs into a bend."
+  },
+  "workshopSection": "Section view",
+  "@workshopSection": {
+    "description": "Workshop drawing dialog: check box to add a view of the part cut in half."
+  },
+  "workshopSectionName": "Section {letters}",
+  "@workshopSectionName": {
+    "description": "Name under a section view on the drawing, shown in capitals. letters is A-A.",
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopIsometric": "Isometric",
+  "@workshopIsometric": {
+    "description": "Name under the isometric view on the drawing, shown in capitals."
+  },
+  "workshopBend": "Bend",
+  "@workshopBend": {
+    "description": "Column of the bend table on the drawing: the number of the bend, such as B1. Keep it short."
+  },
+  "workshopSheet": "Sheet",
+  "@workshopSheet": {
+    "description": "Title block: which sheet of how many, such as 1 / 1."
+  },
+  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
+  "@sketchHintTrim": {
+    "description": "Hint while trimming curves in a sketch"
+  },
+  "viewPerspective": "Perspective",
+  "@viewPerspective": {
+    "description": "3D view, on or off: what is further away looks smaller."
+  },
+  "sketchHintNew": "Draw a closed outline for a plate, or the open side view of a part to fold it from.",
+  "@sketchHintNew": {
+    "description": "Hint in the empty sketch a new sheet metal part starts from"
+  },
+  "sheetProfile": "Profile",
+  "@sheetProfile": {
+    "description": "Heading for the open side view a sheet metal part is folded from"
+  },
+  "sheetEditProfile": "Edit profile",
+  "@sheetEditProfile": {
+    "description": "Button that opens the sketch of a sheet metal part's profile"
+  },
+  "sheetProfileFlip": "Sheet on the other side of the line",
+  "@sheetProfileFlip": {
+    "description": "Switch for which side of its drawn profile the sheet metal is on"
+  },
+  "sheetProfileDrives": "The profile sets its length and bend.",
+  "@sheetProfileDrives": {
+    "description": "Shown for a flange whose sizes come from the part's profile"
+  },
+  "assembly": "Assembly",
+  "@assembly": {
+    "description": "Button over the 3D view, and heading of the panel it opens, for putting the 3D parts of a drawing together."
+  },
+  "assemblyPart": "Part {number}",
+  "@assemblyPart": {
+    "description": "Assembly panel: what a 3D part without a name is called.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyNoParts": "There are no 3D parts in this drawing.",
+  "@assemblyNoParts": {
+    "description": "Assembly panel: shown in place of the tools."
+  },
+  "assemblyParts": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@assemblyParts": {
+    "description": "Assembly panel: how many 3D parts the drawing has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblySelect": "Select",
+  "@assemblySelect": {
+    "description": "Assembly panel: clicking in the 3D view selects parts. One of three modes; keep it short."
+  },
+  "assemblyDrag": "Drag",
+  "@assemblyDrag": {
+    "description": "Assembly panel: dragging in the 3D view moves parts. One of three modes; keep it short."
+  },
+  "assemblyFit": "Fit",
+  "@assemblyFit": {
+    "description": "Assembly panel: picking places on two parts brings them together. One of three modes; keep it short."
+  },
+  "assemblySelectHint": "Click parts to select them. Hold Shift to add more.",
+  "@assemblySelectHint": {
+    "description": "Assembly panel: what to do in Select mode."
+  },
+  "assemblyDragHint": "Drag a part to slide it along the face you take it by.",
+  "@assemblyDragHint": {
+    "description": "Assembly panel: what to do in Drag mode."
+  },
+  "assemblyFitFirst": "Click a face, hole or edge on the part to move.",
+  "@assemblyFitFirst": {
+    "description": "Assembly panel: first step of Fit mode."
+  },
+  "assemblyFitSecond": "Click where it goes on another part. {part} will move.",
+  "@assemblyFitSecond": {
+    "description": "Assembly panel: second step of Fit mode.",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "assemblyRefused": "That can't be done together with the fits before it.",
+  "@assemblyRefused": {
+    "description": "Assembly panel: a part can't be fitted there without breaking what it was fitted to just before."
+  },
+  "assemblyDistance": "Distance between",
+  "@assemblyDistance": {
+    "description": "Assembly panel: how far apart the last fit keeps the two places."
+  },
+  "assemblyFlip": "Flip",
+  "@assemblyFlip": {
+    "description": "Assembly panel button: turns the part that was just fitted the other way round."
+  },
+  "assemblyNoneSelected": "No parts selected",
+  "@assemblyNoneSelected": {
+    "description": "Assembly panel: heading over the fields that move and turn selected parts."
+  },
+  "assemblySelected": "{count, plural, =1{1 part selected} other{{count} parts selected}}",
+  "@assemblySelected": {
+    "description": "Assembly panel: heading over the fields that move and turn selected parts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyMove": "Move",
+  "@assemblyMove": {
+    "description": "Assembly panel button, and Undo label: moves the selected parts by the distances typed."
+  },
+  "assemblyAngle": "Angle",
+  "@assemblyAngle": {
+    "description": "Assembly panel: degrees to turn the selected parts by."
+  },
+  "assemblyTurn": "Turn about {axis}",
+  "@assemblyTurn": {
+    "description": "Assembly panel buttons: turn the selected parts about the X, Y or Z axis.",
+    "placeholders": {
+      "axis": {
+        "type": "String"
+      }
+    }
+  },
+  "assemblyTurned": "Turn",
+  "@assemblyTurned": {
+    "description": "Undo label: parts were turned."
+  },
+  "assemblyCopies": "Copies in a row",
+  "@assemblyCopies": {
+    "description": "Assembly panel: heading over the fields for making copies of parts."
+  },
+  "assemblyCount": "Number of copies",
+  "@assemblyCount": {
+    "description": "Assembly panel: how many copies to add."
+  },
+  "assemblySpacing": "Spacing",
+  "@assemblySpacing": {
+    "description": "Assembly panel: the distance from each copy to the next, in X, Y and Z."
+  },
+  "assemblyCopy": "Copy",
+  "@assemblyCopy": {
+    "description": "Assembly panel button, and Undo label: adds copies of the selected parts."
+  },
+  "assemblyCheck": "Check",
+  "@assemblyCheck": {
+    "description": "Assembly panel: heading over the clash check and the parts list."
+  },
+  "assemblyClashes": "Check for clashes",
+  "@assemblyClashes": {
+    "description": "Assembly panel button: finds parts that overlap."
+  },
+  "assemblyNoClash": "No parts overlap.",
+  "@assemblyNoClash": {
+    "description": "Assembly panel: result of the clash check."
+  },
+  "assemblyClashCount": "{count, plural, =1{1 pair of parts overlaps} other{{count} pairs of parts overlap}}",
+  "@assemblyClashCount": {
+    "description": "Assembly panel: result of the clash check, over a list of the pairs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyUnsure": "{count, plural, =1{1 part has gaps in its surface, so the check is not certain for it.} other{{count} parts have gaps in their surface, so the check is not certain for them.}}",
+  "@assemblyUnsure": {
+    "description": "Assembly panel: under the result of the clash check.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assemblyDepth": "At least {depth} deep",
+  "@assemblyDepth": {
+    "description": "Assembly panel: how far two overlapping parts reach into each other. {depth} is a length with its unit.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "assemblyPartsList": "Parts list",
+  "@assemblyPartsList": {
+    "description": "Assembly panel button and title of the dialog it opens, with a table of the parts and how many there are of each."
+  },
+  "assemblyItem": "Item",
+  "@assemblyItem": {
+    "description": "Parts list: heading of the column of numbers."
+  },
+  "assemblyName": "Name",
+  "@assemblyName": {
+    "description": "Parts list: heading of the column of part names."
+  },
+  "assemblyQuantity": "Quantity",
+  "@assemblyQuantity": {
+    "description": "Parts list: heading of the column that says how many there are of a part."
+  },
+  "assemblySize": "Overall size",
+  "@assemblySize": {
+    "description": "Parts list: heading of the column with length × width × height."
+  },
+  "assemblyCopyList": "Copy as text",
+  "@assemblyCopyList": {
+    "description": "Parts list button: puts the table on the clipboard, for pasting into a spreadsheet."
+  },
+  "lasercutMenu": "Make lasercut file…",
+  "@lasercutMenu": {
+    "description": "Sheet metal page menu and 3D menu: opens the window that makes the files for a laser cutter."
+  },
+  "lasercutFile": "Lasercut file",
+  "@lasercutFile": {
+    "description": "Title of the window that makes files for a laser cutter from sheet metal parts."
+  },
+  "lasercutQuantity": "Quantity",
+  "@lasercutQuantity": {
+    "description": "Lasercut window: how many of a part to cut."
+  },
+  "lasercutLeftOut": "{count, plural, =1{1 solid is left out: it isn't bent from one sheet.} other{{count} solids are left out: they aren't bent from one sheet.}}",
+  "@lasercutLeftOut": {
+    "description": "Lasercut window: 3D solids in the drawing that no flat sheet can be bent into.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "lasercutNone": "There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.",
+  "@lasercutNone": {
+    "description": "Message when the lasercut command finds no sheet metal part."
+  },
+  "visualStyle": "Visual style",
+  "@visualStyle": {
+    "description": "How 3D parts are shown (wireframe, shaded and so on): title of the list, label in the properties palette, and tooltip."
+  },
+  "styleRealistic": "Realistic",
+  "@styleRealistic": {
+    "description": "3D view style: shaded with a metal-like shine."
+  },
+  "styleConceptual": "Conceptual",
+  "@styleConceptual": {
+    "description": "3D view style: from cold to warm tones instead of dark to light."
+  },
+  "styleShadesOfGray": "Shades of gray",
+  "@styleShadesOfGray": {
+    "description": "3D view style: shaded in one grey, whatever the colours."
+  },
+  "styleXRay": "X-ray",
+  "@styleXRay": {
+    "description": "3D view style: see-through faces with every edge."
+  },
+  "styleSketchy": "Sketchy",
+  "@styleSketchy": {
+    "description": "3D view style: lines as if drawn by hand."
+  },
+  "styleNeedsViewport": "Select a viewport first.",
+  "@styleNeedsViewport": {
+    "description": "Command history: VSCURRENT on a sheet with several viewports and none chosen."
+  },
+  "editPart": "Edit part",
+  "@editPart": {
+    "description": "Right-click menu on a 3D part: opens the page to change it."
+  },
+  "turnOffLayer": "Turn off",
+  "@turnOffLayer": {
+    "description": "Right-click menu, under Layer: hides the layers of the selected objects."
+  },
+  "sheetNewPart": "New part",
+  "@sheetNewPart": {
+    "description": "Sheet metal tool: starts a new part."
+  },
+  "sheetHistory": "History",
+  "@sheetHistory": {
+    "description": "Heading over the list of a part's features, in the order they were made."
+  },
+  "sheetExport": "Export",
+  "@sheetExport": {
+    "description": "Sheet metal tool: writes the part to a file. Also the title of the dialog that asks which kind."
+  },
+  "sheetClickEdge": "Click an edge of the part.",
+  "@sheetClickEdge": {
+    "description": "Hint while a sheet metal tool waits: the user has to click an edge of the part, where the flange, hem or jog goes."
+  },
+  "sheetRename": "Rename",
+  "@sheetRename": {
+    "description": "Menu item and dialog title: gives a feature of a part another name."
+  },
+  "sheetRollBack": "Roll back to here",
+  "@sheetRollBack": {
+    "description": "Menu item: shows the part as it was right after this feature was made. New features go in there."
+  },
+  "sheetShowWhole": "Show the whole part",
+  "@sheetShowWhole": {
+    "description": "Button: ends rolling back, so that all features of the part show again."
+  },
+  "sheetLeaveOut": "Suppress",
+  "@sheetLeaveOut": {
+    "description": "Menu item: leaves a feature out of the part without deleting it (suppress, in other CAD programs)."
+  },
+  "sheetPutBack": "Unsuppress",
+  "@sheetPutBack": {
+    "description": "Menu item: puts a feature that was left out back into the part (unsuppress)."
+  },
+  "sheetFeatureMenu": "Options",
+  "@sheetFeatureMenu": {
+    "description": "Tooltip of the menu button of a feature, before a colon and the feature's name."
+  },
+  "sheetOtherStep": "Can't be changed here",
+  "@sheetOtherStep": {
+    "description": "Note under a feature that came from another program and is only listed."
+  },
+  "snapNextPoint": "Snap for next point",
+  "@snapNextPoint": {
+    "description": "Menu during a command: a submenu of object snaps, used for the next point only."
+  },
+  "copyHistory": "Copy history",
+  "@copyHistory": {
+    "description": "Command line menu: copies the lines of the command history as text."
+  },
+  "solidFaceAdd": "Add on face",
+  "@solidFaceAdd": {
+    "description": "Button on the solids page: sketch on the clicked flat face and add what is drawn to the solid"
+  },
+  "solidFaceCut": "Cut from face",
+  "@solidFaceCut": {
+    "description": "Button on the solids page: sketch on the clicked flat face and cut what is drawn out of the solid"
+  },
+  "solidPickFace": "Click a flat face to sketch on it.",
+  "@solidPickFace": {
+    "description": "Beside the buttons that sketch on a face of a solid, while no flat face is picked"
+  },
+  "solidFaceGone": "The face this was sketched on is gone, so it stays where it was.",
+  "@solidFaceGone": {
+    "description": "Under a part of a solid that was sketched on a face which no longer exists"
+  },
+  "solidSketchHint": "Draw one or more closed outlines.",
+  "@solidSketchHint": {
+    "description": "Hint in the empty sketch that a solid is made from"
+  },
+  "closeTab": "Close tab",
+  "@closeTab": {
+    "description": "Tooltip of a document tab's close button, and in the menu a right-click on the tab opens."
+  },
+  "closeOtherTabs": "Close other tabs",
+  "@closeOtherTabs": {
+    "description": "In the menu of a document tab: closes every tab but this one."
+  },
+  "closeTabsToRight": "Close tabs to the right",
+  "@closeTabsToRight": {
+    "description": "In the menu of a document tab: closes the tabs after this one."
+  },
+  "closeAllTabs": "Close all tabs",
+  "@closeAllTabs": {
+    "description": "In the menu of a document tab: closes every tab."
+  },
+  "sortTabsByName": "Sort tabs by name",
+  "@sortTabsByName": {
+    "description": "In the menu of a document tab: puts the tabs in order of file name."
+  },
+  "viewAllTabs": "View all tabs",
+  "@viewAllTabs": {
+    "description": "Tooltip of the button at the end of the tabs that shows them all with pictures."
+  },
+  "openTabs": "Open tabs",
+  "@openTabs": {
+    "description": "Tooltip of the button with the number of open tabs on phones."
+  },
+  "tabs": "Tabs",
+  "@tabs": {
+    "description": "Heading of the view of all open tabs."
+  },
+  "selectTabs": "Select tabs",
+  "@selectTabs": {
+    "description": "Tooltip in the view of all tabs: starts selecting several."
+  },
+  "searchTabs": "Search tabs",
+  "@searchTabs": {
+    "description": "Hint in the search field of the view of all tabs."
+  },
+  "clearTabSearch": "Clear search",
+  "@clearTabSearch": {
+    "description": "Tooltip of the button that clears that search field."
+  },
+  "noMatchingTabs": "No matching tabs",
+  "@noMatchingTabs": {
+    "description": "Shown when no tab matches the search."
+  },
+  "closeSelectedTabs": "Close selected",
+  "@closeSelectedTabs": {
+    "description": "Tooltip in the view of all tabs: closes the selected ones."
+  },
+  "tabsOpenCount": "{count} open",
+  "@tabsOpenCount": {
+    "description": "Below the view of all tabs: how many are open.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "saveCopies": "Save copies",
+  "@saveCopies": {
+    "description": "Tooltip in the view of all tabs: saves a copy of each selected document in a folder."
+  },
+  "saveChangesTitle": "Save changes?",
+  "@saveChangesTitle": {
+    "description": "Title of the dialog about unsaved changes, on closing a document, a window or the app."
+  },
+  "dontSave": "Don't save",
+  "@dontSave": {
+    "description": "Button: close without saving the changes."
+  },
+  "saveAll": "Save all",
+  "@saveAll": {
+    "description": "Button: save every document with unsaved changes, then close."
+  },
+  "discardMany": "{count, plural, =1{A document has unsaved changes.} other{{count} documents have unsaved changes.}}",
+  "@discardMany": {
+    "description": "Asked when closing several documents with unsaved changes at once.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "showInFolder": "Show in folder",
+  "@showInFolder": {
+    "description": "In the menu of a document tab: shows its file in Finder or the file manager."
+  },
+  "couldNotShowInFolder": "Could not show the file in its folder.",
+  "@couldNotShowInFolder": {
+    "description": "Shown when that failed."
+  },
+  "sheetAddBend": "Add bend",
+  "@sheetAddBend": {
+    "description": "Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks."
+  },
+  "sheetBend": "Bend {number}",
+  "@sheetBend": {
+    "description": "List entry: a bend across a piece of sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetFromEdge": "Distance from edge",
+  "@sheetFromEdge": {
+    "description": "Number field: how far the bend line is from the edge it is measured from."
+  },
+  "partFinishTip": "Put the part in the drawing and go back",
+  "@partFinishTip": {
+    "description": "Tooltip of the Finish button on the page of a 3D part."
+  },
+  "partSaveFile": "Save to a part file…",
+  "@partSaveFile": {
+    "description": "Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing."
+  },
+  "dockLeft": "Dock left",
+  "@dockLeft": {
+    "description": "Menu item on a panel's title: docks it to the left side of the window."
+  },
+  "dockRight": "Dock right",
+  "@dockRight": {
+    "description": "Menu item on a panel's title: docks it to the right side of the window."
+  },
+  "dockTop": "Dock at top",
+  "@dockTop": {
+    "description": "Menu item on a panel's title: docks it along the top, below the toolbar."
+  },
+  "dockBottom": "Dock at bottom",
+  "@dockBottom": {
+    "description": "Menu item on a panel's title: docks it along the bottom of the window."
+  },
+  "dockFloat": "Float",
+  "@dockFloat": {
+    "description": "Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing."
+  },
+  "dockCollapse": "Collapse",
+  "@dockCollapse": {
+    "description": "Button and menu item: shrinks a panel to its title."
+  },
+  "dockExpand": "Expand",
+  "@dockExpand": {
+    "description": "Button and menu item: shows a panel again that was shrunk to its title."
+  },
+  "dockReset": "Reset panel layout",
+  "@dockReset": {
+    "description": "Menu item: puts every panel back where it was at first."
+  },
+  "panels": "Panels",
+  "@panels": {
+    "description": "Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide."
+  },
+  "commandLinePanel": "Command line",
+  "@commandLinePanel": {
+    "description": "Name of the panel where commands are typed."
+  },
+  "solidThroughAll": "Through all",
+  "@solidThroughAll": {
+    "description": "Switch for a cut in a solid: it goes all the way through, whatever the thickness"
+  },
+  "assemblyFits": "Fits",
+  "@assemblyFits": {
+    "description": "Assembly panel: heading over the list of parts that are fitted together."
+  },
+  "assemblyRemoveFit": "Remove fit",
+  "@assemblyRemoveFit": {
+    "description": "Assembly panel button, and Undo label: two parts are no longer held together. They stay where they are."
+  },
+  "assemblyFixed": "Fixed in place",
+  "@assemblyFixed": {
+    "description": "Assembly panel checkbox, and Undo label: the selected parts don't move when others are fitted to them or moved."
+  },
+  "photoTitle": "Trace a photo",
+  "@photoTitle": {
+    "description": "Title of the page that turns a photo of a flat part into outlines, its menu item, and the label of the undo step"
+  },
+  "photoSheet": "Marker sheet",
+  "@photoSheet": {
+    "description": "Heading over the paper size and print button of the sheet with printed squares that parts are photographed on; also its file name"
+  },
+  "photoFile": "Photo",
+  "@photoFile": {
+    "description": "Heading over the button that opens the photo; also names the file type in the open dialog"
+  },
+  "photoStepPrint": "Print the marker sheet at full size.",
+  "@photoStepPrint": {
+    "description": "First step before there is a photo"
+  },
+  "photoStepLay": "Lay the part flat inside the squares, in soft light from all round. Hard shadows move edges.",
+  "@photoStepLay": {
+    "description": "Second step before there is a photo"
+  },
+  "photoStepTake": "Take the photo from above, with all the squares in it.",
+  "@photoStepTake": {
+    "description": "Third step before there is a photo"
+  },
+  "photoRulerAcross": "Ruler, across",
+  "@photoRulerAcross": {
+    "description": "Label of a length: what a ruler reads along the line printed across the marker sheet"
+  },
+  "photoRulerDown": "Ruler, down",
+  "@photoRulerDown": {
+    "description": "Label of a length: what a ruler reads along the line printed down the marker sheet"
+  },
+  "photoRulerHelp": "Printers seldom keep to size. Measure the two printed lines and enter what the ruler says.",
+  "@photoRulerHelp": {
+    "description": "Under the two ruler lengths"
+  },
+  "photoEdge": "Edge darkness",
+  "@photoEdge": {
+    "description": "Label of a slider: how dark something in the photo must be to count as part"
+  },
+  "photoRound": "Round sizes to",
+  "@photoRound": {
+    "description": "Label of a dropdown: sizes become multiples of this"
+  },
+  "photoLeaveOut": "Click a hole to leave it out.",
+  "@photoLeaveOut": {
+    "description": "Under the list of sizes"
+  },
+  "photoMakePart": "Make sheet metal part",
+  "@photoMakePart": {
+    "description": "Button: starts a sheet metal part from the traced outline"
+  },
+  "photoPlace": "Add to drawing",
+  "@photoPlace": {
+    "description": "Button: adds the traced outline to the drawing"
+  },
+  "photoUnreadable": "This picture can't be opened here. Try a JPEG or PNG.",
+  "@photoUnreadable": {
+    "description": "Message when the picture file can't be decoded"
+  },
+  "photoNoSheet": "The marker sheet wasn't found. At least four of its squares must be sharp and in full view.",
+  "@photoNoSheet": {
+    "description": "Message when the marker sheet isn't found in the photo"
+  },
+  "photoNotFlat": "The squares don't line up. Lay the sheet flat and take the photo again.",
+  "@photoNotFlat": {
+    "description": "Message when the printed squares don't line up"
+  },
+  "photoNoPart": "No part was found on the sheet. Try the edge darkness.",
+  "@photoNoPart": {
+    "description": "Message when nothing lies on the sheet"
+  },
+  "photoCutOff": "The part runs over the squares. Use a larger sheet, or move the part to the middle.",
+  "@photoCutOff": {
+    "description": "Message when the part isn't wholly inside the printed squares"
+  },
+  "sheetCut": "Cut {number}",
+  "@sheetCut": {
+    "description": "List entry: a solid cut out of a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanOpen": "Open",
+  "@scanOpen": {
+    "description": "Button in the dialog about a 3D scan file: opens it with the units chosen."
+  },
+  "scanUnits": "Units in the file",
+  "@scanUnits": {
+    "description": "Label of a dropdown in the dialog about a 3D scan file, with units such as millimeters and meters. The file itself doesn't say what its numbers mean."
+  },
+  "scanUp": "Up",
+  "@scanUp": {
+    "description": "Label of a dropdown in the dialog about a 3D scan file: which axis of the file, Y or Z, points up."
+  },
+  "scanSize": "Size: {size}",
+  "@scanSize": {
+    "description": "In the dialog about a 3D scan file: how large the scan is with the units chosen.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "5.2 × 4 × 2.6 m"
+      }
+    }
+  },
+  "scanPoints": "{count, plural, =1{1 point} other{{count} points}}",
+  "@scanPoints": {
+    "description": "In the dialog about a 3D scan file: how many points it has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanTriangles": "{count, plural, =1{1 triangle} other{{count} triangles}}",
+  "@scanTriangles": {
+    "description": "In the dialog about a 3D scan file: how many triangles its surface has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanThinned": "There are too many points, so 1 in {count} is shown.",
+  "@scanThinned": {
+    "description": "In the dialog about a 3D scan file with more points than can be held.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "scanCompressed": "Compressed LAZ scans can’t be opened. Export it as LAS.",
+  "@scanCompressed": {
+    "description": "Reason a 3D scan file can't be opened."
+  },
+  "scanEmpty": "There are no points in it.",
+  "@scanEmpty": {
+    "description": "Reason a 3D scan file can't be opened."
+  },
+  "scanUnreadable": "It is damaged, or not a kind of scan DartCAD knows.",
+  "@scanUnreadable": {
+    "description": "Reason a 3D scan file can't be opened."
+  },
+  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}",
+  "@scanKeepBeside": {
+    "description": "Added to the message after saving a drawing that shows a 3D scan, when the scan's file isn't in the folder it was saved to. files is a list of file names.",
+    "placeholders": {
+      "files": {
+        "type": "String",
+        "example": "room.ply"
+      }
+    }
+  },
+  "ribbonHome": "Home",
+  "@ribbonHome": {
+    "description": "Ribbon tab with the drawing and editing tools used most (AutoCAD: Home)."
+  },
+  "ribbonInsert": "Insert",
+  "@ribbonInsert": {
+    "description": "Ribbon tab for blocks and imported files (AutoCAD: Insert)."
+  },
+  "ribbonAnnotate": "Annotate",
+  "@ribbonAnnotate": {
+    "description": "Ribbon tab and group for text, dimensions and leaders (AutoCAD: Annotate)."
+  },
+  "ribbonView": "View",
+  "@ribbonView": {
+    "description": "Ribbon tab for zooming, view directions and visual styles."
+  },
+  "ribbonOutput": "Output",
+  "@ribbonOutput": {
+    "description": "Ribbon tab for printing, saving and exporting (AutoCAD: Output)."
+  },
+  "ribbonLayout": "Layout",
+  "@ribbonLayout": {
+    "description": "Ribbon tab shown while a paper layout is open."
+  },
+  "ribbonBlock": "Block editor",
+  "@ribbonBlock": {
+    "description": "Ribbon tab shown while a block definition is edited."
+  },
+  "ribbonCollapse": "Collapse the ribbon",
+  "@ribbonCollapse": {
+    "description": "Tooltip of the button that folds the ribbon away to its tabs."
+  },
+  "ribbonExpand": "Expand the ribbon",
+  "@ribbonExpand": {
+    "description": "Tooltip of the button that brings the folded ribbon back."
+  },
+  "ribbonSelection": "Selection",
+  "@ribbonSelection": {
+    "description": "Ribbon group of tools that select, hide and isolate objects."
+  },
+  "ribbonUtilities": "Utilities",
+  "@ribbonUtilities": {
+    "description": "Ribbon group of tools that measure and list objects."
+  },
+  "ribbonClipboard": "Clipboard",
+  "@ribbonClipboard": {
+    "description": "Ribbon group with Cut, Copy and Paste."
+  },
+  "ribbonMarkup": "Markup",
+  "@ribbonMarkup": {
+    "description": "Ribbon group with leaders, revision clouds and hatches."
+  },
+  "ribbonCombine": "Combine",
+  "@ribbonCombine": {
+    "description": "Ribbon group that joins, subtracts and intersects 3D solids."
+  },
+  "ribbonEdges": "Edges",
+  "@ribbonEdges": {
+    "description": "Ribbon group that rounds and bevels the edges of 3D solids."
+  },
+  "ribbonNavigate": "Navigate",
+  "@ribbonNavigate": {
+    "description": "Ribbon group with zoom, pan and orbit."
+  },
+  "ribbonViews2d": "2D views",
+  "@ribbonViews2d": {
+    "description": "Ribbon group with the tools that draw 3D parts as 2D views."
+  },
+  "ribbonViewports": "Viewports",
+  "@ribbonViewports": {
+    "description": "Ribbon group with the tools for viewports on a layout."
+  },
+  "toolPolarArray": "Polar array",
+  "@toolPolarArray": {
+    "description": "Tool that copies objects around a center (AutoCAD: ARRAYPOLAR)."
+  },
+  "toolDimLinear": "Linear",
+  "@toolDimLinear": {
+    "description": "Tool for a horizontal or vertical dimension (AutoCAD: DIMLINEAR)."
+  },
+  "toolDimAligned": "Aligned",
+  "@toolDimAligned": {
+    "description": "Tool for a dimension aligned to two points (AutoCAD: DIMALIGNED)."
+  },
+  "toolDimOrdinate": "Ordinate",
+  "@toolDimOrdinate": {
+    "description": "Tool for the X or Y coordinate of a point as a dimension (AutoCAD: DIMORDINATE)."
+  },
+  "toolDimContinue": "Continue",
+  "@toolDimContinue": {
+    "description": "Tool for dimensions in a row from the last one (AutoCAD: DIMCONTINUE)."
+  },
+  "toolDimBaseline": "Baseline",
+  "@toolDimBaseline": {
+    "description": "Tool for dimensions from the same start as the last one (AutoCAD: DIMBASELINE)."
+  },
+  "toolLayerIsolate": "Isolate layers",
+  "@toolLayerIsolate": {
+    "description": "Tool that shows only the layers of the picked objects (AutoCAD: LAYISO)."
+  },
+  "toolLayerRestore": "Restore layers",
+  "@toolLayerRestore": {
+    "description": "Tool that brings back the layers that were isolated away (AutoCAD: LAYUNISO)."
+  },
+  "toolLayerOff": "Turn off layers",
+  "@toolLayerOff": {
+    "description": "Tool that turns off the layers of the picked objects (AutoCAD: LAYOFF)."
+  },
+  "toolCopyClip": "Copy to clipboard",
+  "@toolCopyClip": {
+    "description": "Tool that copies the selected objects to the clipboard, unlike the Copy command."
+  },
+  "toolList": "List",
+  "@toolList": {
+    "description": "Tool that tells the layer, position and size of objects (AutoCAD: LIST)."
+  },
+  "toolCoordinates": "Coordinates",
+  "@toolCoordinates": {
+    "description": "Tool that tells the coordinates of a point (AutoCAD: ID)."
+  },
+  "toolCalculator": "Calculator",
+  "@toolCalculator": {
+    "description": "Tool that works out a sum (AutoCAD: CAL)."
+  },
+  "toolFind": "Find",
+  "@toolFind": {
+    "description": "Tool that finds text in the drawing."
+  },
+  "toolNewLayout": "New layout",
+  "@toolNewLayout": {
+    "description": "Tool that adds a paper layout."
+  },
+  "toolModelSpace": "Model in viewport",
+  "@toolModelSpace": {
+    "description": "Tool to work on the model through a viewport of the layout (AutoCAD: MSPACE)."
+  },
+  "toolFilletEdge": "Fillet edge",
+  "@toolFilletEdge": {
+    "description": "Tool that rounds an edge of a solid (AutoCAD: FILLETEDGE)."
+  },
+  "toolChamferEdge": "Chamfer edge",
+  "@toolChamferEdge": {
+    "description": "Tool that bevels an edge of a solid (AutoCAD: CHAMFEREDGE)."
+  },
+  "ribbonBends": "Bends",
+  "@ribbonBends": {
+    "description": "Ribbon group of the sheet metal tools that bend the sheet: flange, hem, jog, corners."
+  },
+  "ribbonCutouts": "Holes and stamps",
+  "@ribbonCutouts": {
+    "description": "Ribbon group of the sheet metal tools that cut or press the sheet: holes, stamps, louvres."
+  },
+  "ribbonCustomize": "Customize the ribbon",
+  "@ribbonCustomize": {
+    "description": "Title of the dialog that arranges the ribbon, and the button and menu item that open it."
+  },
+  "ribbonCustomizeHint": "Drag tools and sections where you want them, or double-click a tool to add it.",
+  "@ribbonCustomizeHint": {
+    "description": "Line at the top of the dialog that arranges the ribbon."
+  },
+  "ribbonFindTool": "Find a tool",
+  "@ribbonFindTool": {
+    "description": "Hint in the field that filters the list of all tools."
+  },
+  "ribbonAdd": "Add to the ribbon",
+  "@ribbonAdd": {
+    "description": "Button: put the chosen tool on the ribbon."
+  },
+  "ribbonRemove": "Remove from the ribbon",
+  "@ribbonRemove": {
+    "description": "Take a button, section or tab off the ribbon."
+  },
+  "ribbonLarge": "Large button",
+  "@ribbonLarge": {
+    "description": "Shows a ribbon button with a large icon."
+  },
+  "ribbonMoveUp": "Move up",
+  "@ribbonMoveUp": {
+    "description": "Moves a tab, section or button one place up in the list."
+  },
+  "ribbonMoveDown": "Move down",
+  "@ribbonMoveDown": {
+    "description": "Moves a tab, section or button one place down in the list."
+  },
+  "ribbonNewTab": "New tab",
+  "@ribbonNewTab": {
+    "description": "Button that adds a ribbon tab, and the name the tab starts with."
+  },
+  "ribbonNewGroup": "New section",
+  "@ribbonNewGroup": {
+    "description": "Button that adds a named group of tools to a ribbon tab, and the name it starts with."
+  },
+  "ribbonShowTab": "Show this tab",
+  "@ribbonShowTab": {
+    "description": "Tick box beside a ribbon tab."
+  },
+  "ribbonHideTab": "Hide this tab",
+  "@ribbonHideTab": {
+    "description": "Right-click menu of a ribbon tab."
+  },
+  "ribbonReset": "Reset to standard",
+  "@ribbonReset": {
+    "description": "Puts back the ribbon as it was before any change by the user."
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Submenu of the File menu: whether the interface is light or dark."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Choice in the Theme menu: a light interface."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Choice in the Theme menu: a dark interface."
+  },
+  "sheetAddBead": "Bead",
+  "@sheetAddBead": {
+    "description": "Sheet metal tool: presses a long groove with round ends into the selected piece, to stiffen it."
+  },
+  "sheetBead": "Bead {number}",
+  "@sheetBead": {
+    "description": "List entry: a bead, a long groove pressed into the sheet to stiffen it.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetSection": "Cross-section",
+  "@sheetSection": {
+    "description": "Dropdown: the shape of a bead's cross-section."
+  },
+  "sheetSectionRound": "Round",
+  "@sheetSectionRound": {
+    "description": "Choice for the cross-section of a bead: one arc from side to side."
+  },
+  "sheetSectionFlat": "Flat bottom",
+  "@sheetSectionFlat": {
+    "description": "Choice for the cross-section of a bead: two walls with a flat bottom between them."
+  },
+  "sheetSectionV": "V-shaped",
+  "@sheetSectionV": {
+    "description": "Choice for the cross-section of a bead: two walls that meet in a bend, like the letter V."
+  },
+  "moveToNewWindow": "Move to new window",
+  "@moveToNewWindow": {
+    "description": "In the menu of a document tab: shows the tab in a window of its own."
+  },
+  "newWindow": "New window",
+  "@newWindow": {
+    "description": "File menu: opens another, empty window of the app (desktop)."
+  },
+  "newView": "New view of this drawing",
+  "@newView": {
+    "description": "Tab menu: shows the same drawing a second time, so that its model and a sheet can be seen side by side."
+  },
+  "partEditing": "Editing {name}",
+  "@partEditing": {
+    "description": "Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperTitle": "Trace a drawing",
+  "@paperTitle": {
+    "description": "Title of the page that turns a photo or scan of a drawing on paper into lines, its menu item, and the label of the undo step"
+  },
+  "paperStepTake": "Open a scan, or a photo taken from above with all four corners of the paper in it.",
+  "@paperStepTake": {
+    "description": "First step before there is a photo"
+  },
+  "paperStepSize": "Choose the paper size, or enter the true length of one line.",
+  "@paperStepSize": {
+    "description": "Second step before there is a photo"
+  },
+  "paperOther": "Other",
+  "@paperOther": {
+    "description": "Choice of paper size: none of those listed"
+  },
+  "paperCorners": "Move corners",
+  "@paperCorners": {
+    "description": "Button: shows the photo with handles on the corners of the paper"
+  },
+  "paperUseCorners": "Use these corners",
+  "@paperUseCorners": {
+    "description": "Button: goes by the corners as they are placed now"
+  },
+  "paperCornersHelp": "Drag each handle near a corner of the paper. It then moves to the paper's edge.",
+  "@paperCornersHelp": {
+    "description": "While the corners can be dragged"
+  },
+  "paperSmooth": "Smooth wobbly lines",
+  "@paperSmooth": {
+    "description": "Label of a slider: makes straight what was drawn by hand"
+  },
+  "paperLetters": "Keep letters",
+  "@paperLetters": {
+    "description": "Label of a tick box: whether text comes along, as lines"
+  },
+  "paperLength": "Length",
+  "@paperLength": {
+    "description": "Label of the length of the selected line"
+  },
+  "paperDiameter": "Diameter",
+  "@paperDiameter": {
+    "description": "Label of the size of the selected circle"
+  },
+  "paperRadius": "Radius",
+  "@paperRadius": {
+    "description": "Label of the size of the selected arc"
+  },
+  "paperSizeHelp": "Click a line and enter its true length to set the scale.",
+  "@paperSizeHelp": {
+    "description": "Under the length of the selected line"
+  },
+  "paperNoLines": "No lines were found. Try the edge darkness.",
+  "@paperNoLines": {
+    "description": "Message when no lines are found"
+  },
+  "sheetAddStiffener": "Stiffener",
+  "@sheetAddStiffener": {
+    "description": "Sheet metal tool: presses a rib into the selected bend, from one side of it to the other, to keep it from opening."
+  },
+  "sheetStiffener": "Stiffener {number}",
+  "@sheetStiffener": {
+    "description": "List entry: a stiffener, a rib pressed into a bend.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAlongBend": "Distance along bend",
+  "@sheetAlongBend": {
+    "description": "Number field: where the middle of a stiffener is along its bend."
+  },
+  "sheetStiffenerLength": "Length of each side",
+  "@sheetStiffenerLength": {
+    "description": "Number field: how far a stiffener reaches along both sides of its bend, measured inside from the corner."
+  },
+  "ribbonModify3d": "Modify in 3D",
+  "@ribbonModify3d": {
+    "description": "Ribbon group that moves, turns, scales, mirrors and copies objects in space."
+  },
+  "ribbonRotateAxis": "Rotate about line",
+  "@ribbonRotateAxis": {
+    "description": "Ribbon button (ROTATE3D): turns objects about any line in space."
+  },
+  "namedSizes": "Named sizes",
+  "@namedSizes": {
+    "description": "Button and title of the table of sizes with names that formulas in a part can use"
+  },
+  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
+  "@namedSizesHint": {
+    "description": "Above the table of named sizes. Keep the formula as it is, but the word width may be translated"
+  },
+  "namedSizesFormula": "Size or formula",
+  "@namedSizesFormula": {
+    "description": "Heading of the column with the number or formula of a named size"
+  },
+  "namedSizesValue": "Value",
+  "@namedSizesValue": {
+    "description": "Heading of the column with what the formula of a named size gives"
+  },
+  "sheetBendRule": "Unfold by",
+  "@sheetBendRule": {
+    "description": "Dropdown: what the flat length of the bends is worked out by: a K-factor, DIN 6935 or a bend table."
+  },
+  "sheetOtherBends": "Other bends",
+  "@sheetOtherBends": {
+    "description": "Dropdown under a chosen bend table: what bends that aren't in the table are worked out by."
+  },
+  "sheetEditBendTable": "Edit bend table ({count})…",
+  "@sheetEditBendTable": {
+    "description": "Button: opens the table of measured bends, which has this many rows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetBendsNotInTable": "Bends not in the table: {count}",
+  "@sheetBendsNotInTable": {
+    "description": "Note: this many bends of the part aren't covered by the bend table.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetBendTableHelp": "Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.",
+  "@sheetBendTableHelp": {
+    "description": "Text above the table of measured bends."
+  },
+  "importCsv": "Import CSV…",
+  "@importCsv": {
+    "description": "Button: reads the table from a CSV file."
+  },
+  "exportCsv": "Export CSV…",
+  "@exportCsv": {
+    "description": "Button: saves the table as a CSV file."
+  },
+  "sheetBendTableColumns": "The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.",
+  "@sheetBendTableColumns": {
+    "description": "Why a CSV file can't be read. Keep the six column names in English, because the file has them so."
+  },
+  "sheetBendTableLine": "Line {line} is not a bend.",
+  "@sheetBendTableLine": {
+    "description": "Why a CSV file can't be read.",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "history3d": "Parts and history",
+  "@history3d": {
+    "description": "Title of the panel that lists the 3D parts of the drawing and the steps each was made in."
+  },
+  "historyFilterHint": "Filter parts and steps",
+  "@historyFilterHint": {
+    "description": "Hint of the field that filters that list."
+  },
+  "historyNone": "This drawing has no 3D parts.",
+  "@historyNone": {
+    "description": "Shown in that list for a drawing without 3D parts."
+  },
+  "historyNoMatch": "No part or step matches.",
+  "@historyNoMatch": {
+    "description": "Shown in that list when the filter finds nothing."
+  },
+  "historyEditPart": "Edit part",
+  "@historyEditPart": {
+    "description": "Menu item: opens a 3D part to edit it."
+  },
+  "historyHide": "Hide",
+  "@historyHide": {
+    "description": "Hides a 3D part in the drawing."
+  },
+  "historyShow": "Show",
+  "@historyShow": {
+    "description": "Shows a hidden 3D part again."
+  },
+  "scanAdd": "Add a 3D scan",
+  "@scanAdd": {
+    "description": "Tool that adds a 3D scan file (a point cloud or mesh) to the open drawing, and the label of the undo step"
+  },
+  "scanFileType": "3D scans",
+  "@scanFileType": {
+    "description": "Names the file type in the open dialog for 3D scan files"
+  },
+  "ribbonScans": "3D scans",
+  "@ribbonScans": {
+    "description": "Ribbon group with the tools for 3D scans: add, line up, slice"
+  },
+  "agents": "AI agents (MCP)",
+  "@agents": {
+    "description": "Entry in the File menu and title of its dialog, about letting AI agents such as Claude use the app. MCP is the name of the protocol and stays as it is."
+  },
+  "agentsAllow": "Let agents on this computer use DartCAD",
+  "@agentsAllow": {
+    "description": "Label of an on/off switch in the AI agents dialog."
+  },
+  "agentsAbout": "Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.",
+  "@agentsAbout": {
+    "description": "Explanation under the switch in the AI agents dialog."
+  },
+  "agentsConnect": "To connect Claude Code, run this once in a terminal:",
+  "@agentsConnect": {
+    "description": "In the AI agents dialog, above a command to copy. Claude Code is a product name."
+  },
+  "agentsCopy": "Copy command",
+  "@agentsCopy": {
+    "description": "Button in the AI agents dialog: copies the command for the terminal."
+  },
+  "agentsNewKey": "New key",
+  "@agentsNewKey": {
+    "description": "Button in the AI agents dialog: makes a new secret key, so that programs with the old one can no longer connect."
+  },
+  "agentsFailed": "Agents can't connect: {error}",
+  "@agentsFailed": {
+    "description": "Error in the AI agents dialog.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsReplaceTitle": "Let the agent replace this file?",
+  "@agentsReplaceTitle": {
+    "description": "Title of the question shown when an AI agent is about to save over a file."
+  },
+  "agentsReplaceBody": "An agent wants to save over {path}. What the file holds now would be lost.",
+  "@agentsReplaceBody": {
+    "description": "Question shown when an AI agent is about to save over a file. {path} is the file.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "viewportOtherView": "Other view",
+  "@viewportOtherView": {
+    "description": "Viewports panel: the side a viewport shows the model from, when it is none of the usual ones."
+  },
+  "viewportCurrentView": "Current 3D view",
+  "@viewportCurrentView": {
+    "description": "Viewports panel: makes a viewport show the model the way model space was last turned."
+  },
+  "viewportsFilter": "Find a viewport",
+  "@viewportsFilter": {
+    "description": "Hint of the field that filters the list of viewports."
+  },
+  "viewportsNone": "This layout has no viewports yet.",
+  "@viewportsNone": {
+    "description": "Shown in the Viewports panel of an empty layout."
+  },
+  "viewportsNoMatch": "No viewport matches.",
+  "@viewportsNoMatch": {
+    "description": "Shown in the Viewports panel when nothing fits what was typed in the filter."
+  },
+  "viewportsOnLayout": "Open a layout to see its viewports.",
+  "@viewportsOnLayout": {
+    "description": "Shown in the Viewports panel while model space is on screen."
+  },
+  "viewportShowAll": "Show all of the model",
+  "@viewportShowAll": {
+    "description": "Button in the Viewports panel: centres the model in a viewport, at the largest usual scale at which all of it shows."
+  },
+  "viewportWorkInside": "Work inside",
+  "@viewportWorkInside": {
+    "description": "Button in the Viewports panel: goes into the viewport, to work on the model from the layout."
+  },
+  "solidSlant": "Slant",
+  "@solidSlant": {
+    "description": "Size of an extrusion: how far its sides are off upright, as an angle."
+  },
+  "solidSlantDirection": "Slant direction",
+  "@solidSlantDirection": {
+    "description": "Size of a slanted extrusion: which way it leans, as an angle from the X axis."
+  },
+  "solidSmooth": "Smooth sides",
+  "@solidSmooth": {
+    "description": "Tick box of a loft: curved sides through all of its outlines instead of straight ones."
+  },
+  "solidSquareStart": "Square at the bottom",
+  "@solidSquareStart": {
+    "description": "Tick box of a smooth loft: its sides start square to the lowest outline."
+  },
+  "solidSquareEnd": "Square at the top",
+  "@solidSquareEnd": {
+    "description": "Tick box of a smooth loft: its sides end square to the highest outline."
+  },
+  "stepAdd": "Add a STEP, IGES or SAT file",
+  "@stepAdd": {
+    "description": "Tool that adds the 3D parts in a STEP, IGES or SAT file to the open drawing, and the label of the undo step"
+  },
+  "stepFileType": "STEP, IGES and SAT files",
+  "@stepFileType": {
+    "description": "Names the file type in the open dialog for STEP, IGES and SAT files, three formats for 3D parts"
+  },
+  "blockNameTaken": "There is already a block with that name.",
+  "@blockNameTaken": {
+    "description": "Error when renaming a block with 3D parts in it from the parts list to the name of another block"
+  },
+  "blocksFilter": "Find a block",
+  "@blocksFilter": {
+    "description": "Hint of the field that filters the list of blocks."
+  },
+  "blocksNoMatch": "No block matches.",
+  "@blocksNoMatch": {
+    "description": "Shown in the Blocks panel when nothing fits what was typed in the filter."
+  },
+  "blockOptions": "Block options",
+  "@blockOptions": {
+    "description": "Tooltip of the button at the end of a row in the Blocks panel that opens its menu."
+  },
+  "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}",
+  "@blockPlaced": {
+    "description": "Tooltip of the number beside a block in the Blocks panel: how many copies of it the whole drawing has, also inside other blocks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetShellStep": "Turn per bend in arcs (°)",
+  "@sheetShellStep": {
+    "description": "Number field of a ruled shell: how much one bend turns at most where the outline is an arc. A smaller angle makes more bends."
+  },
+  "sheetShellSeam": "Seam faces (°)",
+  "@sheetShellSeam": {
+    "description": "Number field of a ruled shell: the direction, seen from above, of the side that its seam is on."
+  },
+  "sheetShellOutside": "Outlines are the outer side",
+  "@sheetShellOutside": {
+    "description": "Tick box of a ruled shell: its two outlines are the outer side of the sheet instead of the inner side."
+  },
+  "linksTitle": "External references",
+  "@linksTitle": {
+    "description": "Title of the panel, and of the group in the ribbon, for external references: other drawing files shown in this one."
+  },
+  "linksReload": "Reload all",
+  "@linksReload": {
+    "description": "Button that reads the files of all external references again."
+  },
+  "linkOpen": "Open file",
+  "@linkOpen": {
+    "description": "Menu item: opens the file of an external reference in a tab of its own."
+  },
+  "linkFind": "Find file…",
+  "@linkFind": {
+    "description": "Menu item: picks the file of an external reference that was not found, or another one."
+  },
+  "linkBind": "Make part of this drawing",
+  "@linkBind": {
+    "description": "Menu item: makes an external reference a normal block of the drawing, which no longer follows the file."
+  },
+  "linkChanged": "File has changed",
+  "@linkChanged": {
+    "description": "State of an external reference in a list: its file was written since it was read."
+  },
+  "linkMissing": "File not found",
+  "@linkMissing": {
+    "description": "State of an external reference in a list: there is no such file."
+  },
+  "linkOutside": "In a folder not opened before: use Find file",
+  "@linkOutside": {
+    "description": "State of an external reference in a list: it is in a folder that the app does not read by itself until the person has picked a file there."
+  },
+  "linkUnreadable": "File can’t be read",
+  "@linkUnreadable": {
+    "description": "State of an external reference in a list: the file is there but cannot be read."
+  },
+  "linksChanged": "Files have changed: {names}",
+  "@linksChanged": {
+    "description": "Notice with a Reload button when files of external references were written by someone else. names lists the references.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "linksReloaded": "Loaded again: {names}",
+  "@linksReloaded": {
+    "description": "Note after external references were read again. names lists them.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "linksNotFound": "Referenced files not loaded: {names}",
+  "@linksNotFound": {
+    "description": "Notice when external references could not be read. names lists them.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "linksShow": "Show",
+  "@linksShow": {
+    "description": "Button of a notice: opens the panel with the external references."
+  },
+  "linkSelf": "A drawing can’t show itself.",
+  "@linkSelf": {
+    "description": "Notice when the drawing itself is picked as an external reference."
+  },
+  "chamferBy": "Size by",
+  "@chamferBy": {
+    "description": "Label of a choice in a panel: how the size of a chamfer on a solid is given. The choices are Equal distances, Two distances, and Distance and angle."
+  },
+  "chamferEqual": "Equal distances",
+  "@chamferEqual": {
+    "description": "Choice for a chamfer: the same distance along both faces."
+  },
+  "chamferTwo": "Two distances",
+  "@chamferTwo": {
+    "description": "Choice for a chamfer: another distance along each of the two faces."
+  },
+  "chamferAngle": "Distance and angle",
+  "@chamferAngle": {
+    "description": "Choice for a chamfer: a distance along one face, and the angle of the cut to that face."
+  },
+  "chamferSwap": "Swap sides",
+  "@chamferSwap": {
+    "description": "Button and menu item: measures the first distance of a chamfer along the other face."
+  },
+  "chamferSecond": "Second distance",
+  "@chamferSecond": {
+    "description": "Size of a chamfer: how far it is cut back along the second face."
+  },
+  "toolThread": "Thread",
+  "@toolThread": {
+    "description": "Tool that puts a screw thread on a hole or a round bar of a solid, and the name of that step in the history (AutoCAD: none, nanoCAD: 3D Thread)."
+  },
+  "threadSize": "Thread size",
+  "@threadSize": {
+    "description": "Label of a choice in a panel: which standard screw thread, such as M6 or M10x1."
+  },
+  "threadPitch": "Pitch",
+  "@threadPitch": {
+    "description": "Size of a screw thread: from one turn to the next."
+  },
+  "threadWhole": "Whole length",
+  "@threadWhole": {
+    "description": "Setting of a screw thread: whether it goes all the way along the hole or bar."
+  },
+  "threadRemove": "Remove thread",
+  "@threadRemove": {
+    "description": "Button and menu item: takes the screw thread off a solid."
+  },
+  "devTools": "Developer tools",
+  "@devTools": {
+    "description": "Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English."
+  },
+  "sheetBody": "Joined solid {number}",
+  "@sheetBody": {
+    "description": "List entry: a solid, such as a welded stud, joined to a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadNone": "None",
+  "@threadNone": {
+    "description": "Choice of a screw thread for a hole: a plain hole without one."
+  },
+  "solidPulled": "Pulled face",
+  "@solidPulled": {
+    "description": "Step in the history of a solid: a flat face of it that was pulled out."
+  },
+  "solidPushed": "Pushed face",
+  "@solidPushed": {
+    "description": "Step in the history of a solid: a flat face of it that was pushed in."
+  },
+  "cutViewOff": "Stop cutting open",
+  "@cutViewOff": {
+    "description": "Button that shows the 3D view whole again after 3DCLIP cut it open."
+  },
+  "shellRemove": "Fill it again",
+  "@shellRemove": {
+    "description": "Button and menu item: makes a solid that was hollowed out full again."
+  },
+  "propDensity": "Density (g/cm³)",
+  "@propDensity": {
+    "description": "Row in the properties panel for parts."
+  },
+  "propWeight": "Weight (kg)",
+  "@propWeight": {
+    "description": "Row in the properties panel for parts."
+  }
+}

@@ -1,0 +1,248 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_pdf/cad_pdf.dart';
+import 'package:cad_solid/cad_solid.dart' show unitsPerMm;
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdf_document/pdf_document.dart';
+
+import '../l10n/app_l10n.dart';
+import 'filter_dropdown.dart';
+import 'preferences.dart';
+import 'scale_field.dart';
+
+/// Whether [bytes] are a PDF. Some have a few bytes before the header.
+bool isPdf(Uint8List bytes) {
+  const header = [0x25, 0x50, 0x44, 0x46, 0x2D]; // %PDF-
+  final end = math.min(1024, bytes.length - header.length);
+  for (var i = 0; i <= end; i++) {
+    var k = 0;
+    while (k < header.length && bytes[i + k] == header[k]) {
+      k++;
+    }
+    if (k == header.length) return true;
+  }
+  return false;
+}
+
+/// What to bring in from a PDF, and how.
+class PdfImportChoices {
+  const PdfImportChoices({
+    required this.pages,
+    required this.scale,
+    required this.intoOpen,
+    this.text = true,
+    this.fills = true,
+    this.images = true,
+  });
+
+  /// Counted from 0.
+  final List<int> pages;
+
+  /// The length in the drawing of 1 on paper: 100 for 1:100.
+  final double scale;
+
+  /// Add to the open drawing, rather than start a new one.
+  final bool intoOpen;
+  final bool text, fills, images;
+}
+
+/// Makes a drawing in [units] of the PDF, off the UI thread where the
+/// platform allows it. Its pictures' names start with [prefix].
+Future<CadDrawing> readPdf(
+  Uint8List bytes,
+  PdfImportChoices choices, {
+  required CadUnits units,
+  required String prefix,
+}) => compute(_read, (
+  bytes: bytes,
+  pages: choices.pages,
+  options: PdfImportOptions(
+    unitsPerMm: choices.scale * unitsPerMm(units),
+    units: units,
+    text: choices.text,
+    fills: choices.fills,
+    images: choices.images,
+    imagePrefix: prefix,
+  ),
+), debugLabel: 'readPdf');
+
+Future<CadDrawing> _read(
+  ({Uint8List bytes, List<int> pages, PdfImportOptions options}) job,
+) => importPdf(
+  PdfDocument.open(job.bytes),
+  pages: job.pages,
+  options: job.options,
+);
+
+/// Asks what to import from [document], which is open at [page]. It can go
+/// into [openDrawing], if that names a drawing, and does unless told
+/// otherwise when [intoOpen].
+Future<PdfImportChoices?> askPdfImport(
+  BuildContext context, {
+  required PdfDocument document,
+  required int page,
+  String? openDrawing,
+  bool intoOpen = false,
+}) => showDialog<PdfImportChoices>(
+  context: context,
+  builder: (context) => _ImportDialog(
+    document: document,
+    page: page,
+    openDrawing: openDrawing,
+    intoOpen: intoOpen,
+  ),
+);
+
+class _ImportDialog extends StatefulWidget {
+  const _ImportDialog({
+    required this.document,
+    required this.page,
+    required this.openDrawing,
+    required this.intoOpen,
+  });
+  final PdfDocument document;
+  final int page;
+  final String? openDrawing;
+  final bool intoOpen;
+
+  @override
+  State<_ImportDialog> createState() => _ImportDialogState();
+}
+
+class _ImportDialogState extends State<_ImportDialog> {
+  /// What the PDF says its scale is.
+  late final double? _own = pdfPageScale(widget.document.page(widget.page));
+  late final _scale = TextEditingController(text: _short(_own ?? 1));
+  bool _all = false;
+  late bool _intoOpen = widget.openDrawing != null && widget.intoOpen;
+  // Chosen last time.
+  late final _preferences = Preferences.of(context);
+  late bool _text = _preferences.get('pdfImportText') ?? true;
+  late bool _fills = _preferences.get('pdfImportFills') ?? true;
+  late bool _images = _preferences.get('pdfImportPictures') ?? true;
+
+  /// To four digits, which hides how PDFs round.
+  static String _short(double v) {
+    final near = v.roundToDouble();
+    if (near > 0 && (v / near - 1).abs() < 2e-3) return near.toStringAsFixed(0);
+    return double.parse(v.toStringAsPrecision(4)).toString();
+  }
+
+  double? get _value => scaleOf(_scale.text);
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final scale = _value;
+    if (scale == null) return;
+    _preferences
+      ..set('pdfImportText', _text)
+      ..set('pdfImportFills', _fills)
+      ..set('pdfImportPictures', _images);
+    Navigator.pop(
+      context,
+      PdfImportChoices(
+        pages: _all
+            ? [for (var i = 0; i < widget.document.pageCount; i++) i]
+            : [widget.page],
+        scale: scale,
+        intoOpen: _intoOpen,
+        text: _text,
+        fills: _fills,
+        images: _images,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final labels = Theme.of(context).textTheme.labelLarge;
+    final count = widget.document.pageCount;
+    Widget check(String label, bool value, ValueChanged<bool> onChanged) =>
+        CheckboxListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: value,
+          onChanged: (v) => setState(() => onChanged(v ?? false)),
+          title: Text(label),
+        );
+    return CadAlertDialog(
+      title: Text(l.importPdfTitle),
+      content: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
+                if (count > 1) ...[
+                  FilterDropdown<bool>(
+                    value: _all,
+                    decoration: InputDecoration(labelText: l.importPdfPages),
+                    choices: [
+                      DropdownChoice(
+                        false,
+                        l.importPdfThisPage(widget.page + 1),
+                      ),
+                      DropdownChoice(true, l.importPdfAllPages(count)),
+                    ],
+                    onChanged: (v) => setState(() => _all = v),
+                  ),
+                  SizedBox(height: CadDensity.of(context).padding),
+                ],
+                ScaleField(
+                  controller: _scale,
+                  autofocus: true,
+                  helper: _own != null && _scale.text == _short(_own)
+                      ? l.importPdfScaleFound
+                      : l.importPdfScaleHelp,
+                  onChanged: () => setState(() {}),
+                  onSubmitted: _done,
+                ),
+                SizedBox(height: CadDensity.of(context).padding),
+                if (widget.openDrawing case final name?) ...[
+                  FilterDropdown<bool>(
+                    value: _intoOpen,
+                    decoration: InputDecoration(labelText: l.importPdfInto),
+                    choices: [
+                      DropdownChoice(false, l.newDrawing),
+                      DropdownChoice(true, name),
+                    ],
+                    onChanged: (v) => setState(() => _intoOpen = v),
+                  ),
+                  SizedBox(height: CadDensity.of(context).padding),
+                ],
+                Text(l.importPdfInclude, style: labels),
+                check(l.importPdfText, _text, (v) => _text = v),
+                check(l.importPdfFills, _fills, (v) => _fills = v),
+                check(l.importPdfPictures, _images, (v) => _images = v),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: _value == null ? null : _done,
+          child: Text(l.importButton),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,24 @@
+name: dart_cad_workspace
+description: Workspace for a pure-Dart DWG/DGN reader and Flutter CAD viewer.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/cad_model
+  - packages/cad_dwg
+  - packages/cad_dxf
+  - packages/cad_dgn
+  - packages/cad_fit
+  - packages/cad_graphics
+  - packages/cad_edit
+  - packages/cad_pdf
+  - packages/cad_scan
+  - packages/cad_solid
+  - packages/cad_trace
+  - packages/dart_cad_viewer
+  - app
+
+dev_dependencies:
+  lints: ^6.1.0
