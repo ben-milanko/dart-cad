@@ -34,9 +34,11 @@ Ben owns the project and uses nanoCAD every day.
 
 ## Working rules
 
-- Work on a branch and open a pull request. Merging, publishing the web
-  version, making a release and replacing the installed app each need Ben's word
-  for that piece of work, unless Ben has given a standing one.
+- Work on a branch and open a pull request. You may merge your own without
+  asking Ben, once every check passes on it together with the present `main`. While
+  GitHub starts no checks, run them yourself first and say so in the pull request.
+- Publishing the web version, making a release and replacing the installed app
+  each need Ben's word for that piece of work.
 - Drawings from Ben's work belong to clients. Their files, names, contents and
   pictures stay out of commits, pull requests, tests and online services.
 - Say what was tested and how. "Not tried on a Mac" or "not opened in nanoCAD"

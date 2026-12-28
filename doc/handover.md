@@ -83,7 +83,6 @@ Say so when it matters, and take a line out once it was tried.
 
 ## Ben's to decide
 
-- Whether Codex may merge its own pull requests. Until Ben says so, it may not.
 - Whether Codex works alone here or beside Claude. If both, agree on who has
   which area: `viewer_page.dart` and the translation files conflict at once.
 - "Default" lineweight at 0.25 mm, as AutoCAD plots it, instead of a hairline.
@@ -92,6 +91,8 @@ Say so when it matters, and take a line out once it was tried.
 
 ## Working on it
 
+- Codex may merge its own pull requests without asking (Ben, 28 December 2026),
+  under the rules in AGENTS.md. #333 still waits for its check on Windows.
 - Use merge commits. Two branches that both add translated text always conflict:
   keep both sets of keys and run gen-l10n again. Put the strings in one commit,
   added last.
