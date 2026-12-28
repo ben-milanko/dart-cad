@@ -49,6 +49,46 @@ var DARTCAD_STORE_URLS = {
     }
   });
 
+  function detectDownloadPlatform(nav) {
+    var platform = (nav.userAgentData && nav.userAgentData.platform) || nav.platform || '';
+    var device = platform + ' ' + (nav.userAgent || '');
+    if (/android/i.test(device)) return 'android';
+    // Safari on iPad can identify itself as a desktop Mac.
+    if (/iphone|ipad|ipod/i.test(device) || (/mac/i.test(platform) && nav.maxTouchPoints > 1)) return 'ios';
+    if (/windows|win32|win64/i.test(device)) return 'windows';
+    if (/mac/i.test(device)) return 'macos';
+    // The direct Linux builds are for x86-64 desktops only.
+    if (/cros|chrome os|arm|aarch64|i[3-6]86/i.test(device)) return 'web';
+    if (/linux|x11/i.test(device)) return 'linux';
+    return 'web';
+  }
+
+  // Use the live links configured above. Without JS the full list stays open.
+  function arrangeDownloads(platform) {
+    var download = document.getElementById('download');
+    var recommended = document.getElementById('recommendedDownloads');
+    var other = document.getElementById('otherDownloads');
+    if (!download || !recommended || !other) return;
+
+    var selector = '[data-platform="' + platform + '"]';
+    var card = other.querySelector('.dl-card' + selector);
+    if (!card) return;
+    recommended.appendChild(card);
+    other.querySelectorAll('.store-badge[href]' + selector).forEach(function (badge) {
+      recommended.appendChild(badge);
+    });
+    if (!card.href) {
+      // Keep the native status visible and give visitors a working alternative.
+      var browser = document.querySelector('.hero-cta a[href="https://app.dart-cad.com"]');
+      if (browser) recommended.appendChild(browser.cloneNode(true));
+    }
+    download.dataset.detectedPlatform = platform;
+    recommended.hidden = false;
+    other.open = false;
+  }
+
+  arrangeDownloads(detectDownloadPlatform(navigator));
+
   var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {

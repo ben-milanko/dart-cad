@@ -26,6 +26,15 @@ on the DartPDF site. Light and dark mode follow the visitor's system setting.
 
 ## Store links
 
+The download section shows the detected platform first. Each card and badge
+has a `data-platform` value. JavaScript moves the matching card and its live
+badges above **Other platforms**. If the native app is pending, the panel also
+offers the browser app. The full list starts open without JavaScript.
+
+After changing downloads, run `node --test tool/site/test_downloads.cjs` from
+the repository root with Playwright and Chromium installed. Set `CHROME_BIN`
+to use an existing Chrome executable. The test uses local pages.
+
 Only add public storefront URLs to `DARTCAD_STORE_URLS` in `site.js` once the
 listing is live. This activates the platform card and reveals its badge.
 The Mac and Linux archive cards stay available separately. Check the public
