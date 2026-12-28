@@ -39,7 +39,8 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   version and digest in `app/packaging/linux/flatpak.sh` for the next release.
 - The Snap Store name is `dartcad`. Revision 1 requested an unnecessary D-Bus
   service. Revision 2 removes that slot and passed the confined window test.
-  Check `snapcraft status dartcad` before advertising stable availability.
+  Ben asked to leave both revisions in the review queue. Check
+  `snapcraft status dartcad` before advertising stable availability.
 - The release ID is `dev.milanko.dartcad`. Store registrations are separate
   from a public listing. Microsoft Store submission 1
   for `9P7H4ZJNW8ZP` entered certification. Apple app `6852973813` is waiting
@@ -48,9 +49,10 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   and set to publish automatically on approval.
   Use `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
   A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
-- The Google Play production release is build 1, free worldwide. Play Console
-  saved the en-GB listing and five screenshots and accepted 12 changes for
-  review. The publisher API could read this app and upload into an edit, but
+- [Google Play](https://play.google.com/store/apps/details?id=dev.milanko.dartcad)
+  published build 1. Verified the signed-out listing, publisher and Install
+  action on 28 December. The website links to it from the Android card and
+  Google Play badge. The publisher API could upload into an edit, but
   returned 403 on commit. The remaining translations are staged locally.
   Use `tool/release/store_assets.py` to prepare the next batch.
   Keep store badges hidden until the listing URLs work. The Android upload

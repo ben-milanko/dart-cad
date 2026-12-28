@@ -2,7 +2,7 @@
 var DARTCAD_STORE_URLS = {
   appStore: '',        // iOS / iPadOS App Store
   macAppStore: '',     // Mac App Store
-  googlePlay: '',      // Google Play
+  googlePlay: 'https://play.google.com/store/apps/details?id=dev.milanko.dartcad',
   microsoftStore: '',  // Microsoft Store
   snapStore: ''        // Snap Store (Linux)
 };
@@ -39,7 +39,11 @@ var DARTCAD_STORE_URLS = {
       a.hidden = false;
       a.removeAttribute('aria-disabled');
       var label = a.querySelector('.pill');
-      if (label) label.remove();
+      if (label) {
+        label.classList.replace('soon', 'go');
+        label.setAttribute('data-i18n', 'hero_ctaDownload');
+        label.textContent = 'Download';
+      }
       a.removeAttribute('data-soon');
       a.removeAttribute('data-i18n-attr');
     }
