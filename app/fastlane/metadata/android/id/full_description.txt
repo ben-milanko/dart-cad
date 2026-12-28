@@ -25,6 +25,6 @@ Mengedit:
 • Panel properti untuk layer, warna, jenis garis, ketebalan garis, geometri, dan teks
 • Undo dan redo, salin dan tempel
 
-Gambar DWG dan DGN dapat dibuka untuk diedit dan disimpan sebagai salinan DXF (format R2000) yang bisa dibuka program CAD lain. DartCAD tidak menulis file DWG atau DGN.
+Simpan gambar sebagai DXF (R2000). DWG hanya dapat dibaca. Perubahan yang didukung dapat disimpan ke DGN V8. Simpan cadangan karena berkas belum diuji di MicroStation.
 
 Berjalan di Android, iPhone, iPad, dan Mac, juga di Windows, Linux, dan web. Membuka gambar dari pengelola file, atau dengan seret dan lepas di desktop. Dirancang untuk sentuhan di ponsel dan tablet serta keyboard dan mouse di desktop. Tema terang dan gelap.

@@ -25,6 +25,6 @@ Bewerken:
 • Een eigenschappenpaneel voor layer, kleur, lijntype, lijndikte, geometrie en tekst
 • Ongedaan maken en opnieuw, kopiëren en plakken
 
-DWG- en DGN-tekeningen openen om te bewerken en worden opgeslagen als DXF-kopie (R2000-formaat) die andere CAD-programma's kunnen openen. DartCAD schrijft geen DWG- of DGN-bestanden.
+Sla elke tekening op als DXF (R2000). DWG is alleen-lezen. Ondersteunde wijzigingen kun je opslaan in DGN V8. Bewaar een kopie, want deze bestanden zijn nog niet in MicroStation getest.
 
 Opent tekeningen vanuit de Bestanden-app, of via slepen en neerzetten op de Mac. Gemaakt voor aanraking op iPhone en iPad en voor toetsenbord en muis op de Mac. Licht en donker thema.

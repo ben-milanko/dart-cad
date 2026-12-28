@@ -25,6 +25,6 @@ Bearbeiten:
 • Eigenschaftenpalette für Layer, Farbe, Linientyp, Linienstärke, Geometrie und Text
 • Rückgängig und Wiederherstellen, Kopieren und Einfügen
 
-DWG- und DGN-Zeichnungen lassen sich bearbeiten und werden als DXF-Kopie (Format R2000) gespeichert, die andere CAD-Programme öffnen können. DartCAD schreibt keine DWG- oder DGN-Dateien.
+Jede Zeichnung lässt sich als DXF (R2000) speichern. DWG kann nur gelesen werden. Unterstützte Änderungen können in DGN V8 gespeichert werden. Behalten Sie eine Kopie, da diese Dateien noch nicht in MicroStation geprüft wurden.
 
 Öffnet Zeichnungen aus der Dateien-App oder per Drag & Drop auf dem Mac. Für Touch auf iPhone und iPad, für Tastatur und Maus auf dem Mac. Helles und dunkles Design.
