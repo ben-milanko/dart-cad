@@ -4,7 +4,7 @@
 
 Open DWG, DXF and DGN drawings, edit geometry with snaps and undo, or design a sheet metal part and export its flat pattern. Processing happens on your device.
 
-[Open the web app](https://app.dart-cad.com) · [Developer guide](https://dart-cad.com/developers) · [Support](https://dart-cad.com/support)
+[Open the web app](https://app.dart-cad.com) · [Downloads](https://dart-cad.com/#download) · [Developer guide](https://dart-cad.com/developers) · [Support](https://dart-cad.com/support)
 
 ## Getting started
 

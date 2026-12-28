@@ -28,7 +28,17 @@ on the DartPDF site. Light and dark mode follow the visitor's system setting.
 
 Only add public storefront URLs to `DARTCAD_STORE_URLS` in `site.js` once the
 listing is live. This activates the platform card and reveals its badge.
-Until then use the browser app.
+The Mac and Linux archive cards stay available separately. Check the public
+page while signed out and confirm that its platform is available for download
+before enabling each badge. Both Apple platforms use app ID `6852973813`.
+
+| Platform | Listing |
+| --- | --- |
+| iOS and iPadOS | https://apps.apple.com/app/id6852973813 |
+| macOS | https://apps.apple.com/app/id6852973813?platform=mac |
+| Google Play | https://play.google.com/store/apps/details?id=dev.milanko.dartcad |
+| Microsoft Store | https://apps.microsoft.com/detail/9p7h4zjnw8zp |
+| Snap Store | https://snapcraft.io/dartcad |
 
 ## Localization (i18n)
 

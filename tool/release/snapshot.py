@@ -11,6 +11,7 @@ dest.mkdir(parents=True, exist_ok=False)
 # release tooling, local build trees or untracked files.
 include = [
     ".github/workflows/desktop-packages.yml",
+    ".github/workflows/linux-flatpak.yml",
     ".fvmrc", ".gitignore", "LICENSE", "NOTICE", "README.md", "pubspec.yaml",
     "pubspec.lock", "doc/i18n.md", "doc/banner.png", "packages", "app",
 ]

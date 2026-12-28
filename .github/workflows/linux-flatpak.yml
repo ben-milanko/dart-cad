@@ -1,0 +1,44 @@
+name: Standalone Linux Flatpak
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  flatpak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install platform and display tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak dbus-x11 xdotool xvfb
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//50
+          flatpak install --user -y --noninteractive --no-related flathub org.gnome.Sdk//50
+      - name: Package the verified release
+        run: bash packaging/linux/flatpak.sh
+      - name: Install and test the sandboxed window
+        run: |
+          flatpak install --user -y --noninteractive --no-related --bundle build/DartCAD-*.flatpak
+          flatpak info --user --show-permissions dev.milanko.dartcad
+          xvfb-run -a dbus-run-session -- bash -eu -c '
+            flatpak run --user dev.milanko.dartcad > "$RUNNER_TEMP/dartcad.log" 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            if ! timeout 60 xdotool search --sync --onlyvisible --name "DartCAD"; then
+              cat "$RUNNER_TEMP/dartcad.log"
+              exit 1
+            fi
+            sleep 5
+            kill -0 "$pid"
+          '
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DartCAD-Flatpak
+          if-no-files-found: error
+          path: app/build/DartCAD-*.flatpak

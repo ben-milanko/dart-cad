@@ -1,3 +1,3 @@
 DartCAD 0.1.0
 
-The first release. Open DWG, DXF and DGN drawings, page through layouts and layers, and measure with object snaps. Draw and modify with familiar CAD commands and save your edits as DXF. Everything stays on your device.
+Open DWG, DXF and DGN drawings, page through layouts and layers, and measure with object snaps. Draw and modify with familiar CAD commands and save your edits as DXF. Everything stays on your device.
