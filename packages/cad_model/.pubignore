@@ -1,0 +1,11 @@
+# Only ship the library, example, assets and package documentation.
+.dart_tool/
+build/
+coverage/
+doc/api/
+test/
+tool/
+*.iml
+.idea/
+.DS_Store
+pubspec.lock

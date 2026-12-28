@@ -1,5 +1,5 @@
 name: dartcad
-description: DartCAD - view DWG and DGN drawings. Built on dart-cad.
+description: DartCAD - edit DWG, DXF and DGN drawings and design 3D parts.
 publish_to: none
 version: 0.1.0+1
 resolution: workspace
@@ -15,16 +15,16 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  cad_dgn: ^0.0.1
-  cad_dxf: ^0.0.1
-  cad_edit: ^0.0.1
-  cad_graphics: ^0.0.1
-  cad_model: ^0.0.1
-  cad_pdf: ^0.0.1
-  cad_scan: ^0.0.1
-  cad_solid: ^0.0.1
-  cad_trace: ^0.0.1
-  dart_cad_viewer: ^0.0.1
+  cad_dgn: ^0.1.0
+  cad_dxf: ^0.1.0
+  cad_edit: ^0.1.0
+  cad_graphics: ^0.1.0
+  cad_model: ^0.1.0
+  cad_pdf: ^0.1.0
+  cad_scan: ^0.1.0
+  cad_solid: ^0.1.0
+  cad_trace: ^0.1.0
+  dart_cad_viewer: ^0.1.0
   # Its strings, for the print preview.
   dart_pdf_editor: ^16.6.0
   dart_pdf_printing: ^0.14.0

@@ -205,7 +205,7 @@ String _findCorpus() {
     if (c.existsSync()) return c.path;
     dir = dir.parent;
   }
-  return '/Users/ben/repos/dart-cad/corpus';
+  return '../../corpus';
 }
 
 List<File> _list(String dir, String ext, bool recursive) {
