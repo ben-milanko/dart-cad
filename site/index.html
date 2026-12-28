@@ -366,88 +366,98 @@
           <h2 data-i18n="dl_h2">One app for every platform.</h2>
           <p data-i18n="dl_intro">Open a drawing in your browser or download DartCAD for your device.</p>
         </div>
-        <!-- Platform cards. Store URLs live in site.js (DARTCAD_STORE_URLS). -->
-        <div class="dl-grid reveal">
-          <a class="dl-card primary" href="https://app.dart-cad.com" target="_blank" rel="noopener">
-            <div class="top">
-              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.7 2.7 2.7 16.3 0 19M12 2.5c-2.7 2.7-2.7 16.3 0 19" /></svg>
-              <span class="pill go" data-i18n="dl_open">Open</span>
-            </div>
-            <div><div class="name" data-i18n="dlWeb_name">Web</div><div class="meta" data-i18n="dlWeb_meta">Runs in any modern browser</div></div>
-          </a>
-          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad/releases/download/v0.1.0/DartCAD-0.1.0-macOS.zip">
-            <div class="top">
-              <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
-              <span class="pill go" data-i18n="hero_ctaDownload">Download</span>
-            </div>
-            <div><div class="name">macOS</div><div class="meta">12+ · Intel / Apple silicon · ZIP</div></div>
-          </a>
-          <a class="dl-card" data-store="microsoftStore" aria-disabled="true">
-            <div class="top">
-              <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 3.5 10.4 2.2v9.2H1V3.5Zm10.5-1.4L23 .5v10.9H11.5V2.1ZM1 12.6h9.4v9.2L1 20.5v-7.9Zm10.5 0H23v10.9l-11.5-1.6v-9.3Z" /></svg>
-              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
-            </div>
-            <div><div class="name">Windows</div><div class="meta" data-i18n="dl_desktopMeta">Desktop app</div></div>
-          </a>
-          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad/releases/download/v0.1.0/DartCAD-0.1.0-linux-x64.tar.gz">
-            <div class="top">
-              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c-2.6 0-3.6 2.2-3.6 4.6 0 1.7-.6 2.6-1.8 4.3C5.3 13.3 4.6 15 5 16.9M12 2.5c2.6 0 3.6 2.2 3.6 4.6 0 1.7.6 2.6 1.8 4.3 1.3 1.9 2 3.6 1.6 5.5" /><path d="M5 16.9c-1 .4-2 .9-1.6 2 .4 1.2 2.6 1 3.9 2.1.9.7 2.1.3 2.4-.8M19 16.9c1 .4 2 .9 1.6 2-.4 1.2-2.6 1-3.9 2.1-.9.7-2.1.3-2.4-.8M9.7 20.2c.7.3 1.5.4 2.3.4s1.6-.1 2.3-.4" /><circle cx="10.4" cy="7" r=".6" fill="currentColor" /><circle cx="13.6" cy="7" r=".6" fill="currentColor" /><path d="M10.6 9.4c.8.6 2 .6 2.8 0" /></svg>
-              <span class="pill go" data-i18n="hero_ctaDownload">Download</span>
-            </div>
-            <div><div class="name">Linux</div><div class="meta">x86-64 · GTK 3 · tar.gz</div></div>
-          </a>
-          <a class="dl-card" data-store="appStore" aria-disabled="true">
-            <div class="top">
-              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
-              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
-            </div>
-            <div><div class="name">iOS &amp; iPadOS</div><div class="meta" data-i18n="dl_mobileMeta">Phone and tablet app</div></div>
-          </a>
-          <a class="dl-card" data-store="googlePlay" aria-disabled="true">
-            <div class="top">
-              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0v1H5v-1ZM7.5 5.5 6 3.5M16.5 5.5 18 3.5" /><path d="M5 14h14v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4Z" /><circle cx="9.3" cy="8.6" r=".6" fill="currentColor" /><circle cx="14.7" cy="8.6" r=".6" fill="currentColor" /></svg>
-              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
-            </div>
-            <div><div class="name">Android</div><div class="meta" data-i18n="dl_mobileMeta">Phone and tablet app</div></div>
-          </a>
-        </div>
+        <div class="recommended-downloads" id="recommendedDownloads" hidden></div>
+        <details class="other-downloads" id="otherDownloads" open>
+          <summary>
+            <span data-i18n="dl_otherPlatforms">Other platforms</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <!-- Platform cards. Store URLs live in site.js (DARTCAD_STORE_URLS). -->
+          <div class="dl-grid">
+            <a class="dl-card primary" data-platform="web" href="https://app.dart-cad.com" target="_blank" rel="noopener">
+              <div class="top">
+                <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.7 2.7 2.7 16.3 0 19M12 2.5c-2.7 2.7-2.7 16.3 0 19" /></svg>
+                <span class="pill go" data-i18n="dl_open">Open</span>
+              </div>
+              <div><div class="name" data-i18n="dlWeb_name">Web</div><div class="meta" data-i18n="dlWeb_meta">Runs in any modern browser</div></div>
+            </a>
+            <a class="dl-card" data-platform="macos" href="https://github.com/ben-milanko/dart-cad/releases/download/v0.1.0/DartCAD-0.1.0-macOS.zip">
+              <div class="top">
+                <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+                <span class="pill go" data-i18n="hero_ctaDownload">Download</span>
+              </div>
+              <div><div class="name">macOS</div><div class="meta">12+ · Intel / Apple silicon · ZIP</div></div>
+            </a>
+            <a class="dl-card" data-platform="windows" data-store="microsoftStore" aria-disabled="true">
+              <div class="top">
+                <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 3.5 10.4 2.2v9.2H1V3.5Zm10.5-1.4L23 .5v10.9H11.5V2.1ZM1 12.6h9.4v9.2L1 20.5v-7.9Zm10.5 0H23v10.9l-11.5-1.6v-9.3Z" /></svg>
+                <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+              </div>
+              <div><div class="name">Windows</div><div class="meta" data-i18n="dl_desktopMeta">Desktop app</div></div>
+            </a>
+            <a class="dl-card" data-platform="linux" href="https://github.com/ben-milanko/dart-cad/releases/download/v0.1.0/DartCAD-0.1.0-linux-x64.tar.gz">
+              <div class="top">
+                <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c-2.6 0-3.6 2.2-3.6 4.6 0 1.7-.6 2.6-1.8 4.3C5.3 13.3 4.6 15 5 16.9M12 2.5c2.6 0 3.6 2.2 3.6 4.6 0 1.7.6 2.6 1.8 4.3 1.3 1.9 2 3.6 1.6 5.5" /><path d="M5 16.9c-1 .4-2 .9-1.6 2 .4 1.2 2.6 1 3.9 2.1.9.7 2.1.3 2.4-.8M19 16.9c1 .4 2 .9 1.6 2-.4 1.2-2.6 1-3.9 2.1-.9.7-2.1.3-2.4-.8M9.7 20.2c.7.3 1.5.4 2.3.4s1.6-.1 2.3-.4" /><circle cx="10.4" cy="7" r=".6" fill="currentColor" /><circle cx="13.6" cy="7" r=".6" fill="currentColor" /><path d="M10.6 9.4c.8.6 2 .6 2.8 0" /></svg>
+                <span class="pill go" data-i18n="hero_ctaDownload">Download</span>
+              </div>
+              <div><div class="name">Linux</div><div class="meta">x86-64 · GTK 3 · tar.gz</div></div>
+            </a>
+            <a class="dl-card" data-platform="ios" data-store="appStore" aria-disabled="true">
+              <div class="top">
+                <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+                <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+              </div>
+              <div><div class="name">iOS &amp; iPadOS</div><div class="meta" data-i18n="dl_mobileMeta">Phone and tablet app</div></div>
+            </a>
+            <a class="dl-card" data-platform="android" data-store="googlePlay" aria-disabled="true">
+              <div class="top">
+                <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0v1H5v-1ZM7.5 5.5 6 3.5M16.5 5.5 18 3.5" /><path d="M5 14h14v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4Z" /><circle cx="9.3" cy="8.6" r=".6" fill="currentColor" /><circle cx="14.7" cy="8.6" r=".6" fill="currentColor" /></svg>
+                <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+              </div>
+              <div><div class="name">Android</div><div class="meta" data-i18n="dl_mobileMeta">Phone and tablet app</div></div>
+            </a>
+          </div>
 
-        <div class="store-row">
-          <a class="store-badge" href="https://github.com/ben-milanko/dart-cad/releases/download/v0.1.0/DartCAD-0.1.0-linux-x64.flatpak">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
-            </svg>
-            <span><span class="s1" data-i18n="hero_ctaDownload">Download</span><span class="s2">Linux Flatpak · x86-64</span></span>
-          </a>
-          <a class="store-badge" data-store="appStore" hidden
-            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on the App Store">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
-            <span><span class="s1">Download on the</span><span class="s2">App Store</span></span>
-          </a>
-          <a class="store-badge" data-store="macAppStore" hidden
-            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on the Mac App Store">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
-            <span><span class="s1">Download on the</span><span class="s2">Mac App Store</span></span>
-          </a>
-          <a class="store-badge" data-store="googlePlay" hidden
-            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on Google Play">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" /></svg>
-            <span><span class="s1">Get it on</span><span class="s2">Google Play</span></span>
-          </a>
-          <a class="store-badge" data-store="microsoftStore" hidden
-            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on Microsoft Store">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 3.5 10.4 2.2v9.2H1V3.5Zm10.5-1.4L23 .5v10.9H11.5V2.1ZM1 12.6h9.4v9.2L1 20.5v-7.9Zm10.5 0H23v10.9l-11.5-1.6v-9.3Z" /></svg>
-            <span><span class="s1">Get it from</span><span class="s2">Microsoft Store</span></span>
-          </a>
-          <a class="store-badge" data-store="snapStore" hidden aria-label="Get DartCAD from the Snap Store">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
-              <path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12.1V21" />
-            </svg>
-            <span><span class="s1">Get it from the</span><span class="s2">Snap Store</span></span>
-          </a>
-        </div>
+          <div class="store-row">
+            <a class="store-badge" data-platform="linux" href="https://github.com/ben-milanko/dart-cad/releases/download/v0.1.0/DartCAD-0.1.0-linux-x64.flatpak">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+              </svg>
+              <span><span class="s1" data-i18n="hero_ctaDownload">Download</span><span class="s2">Linux Flatpak · x86-64</span></span>
+            </a>
+            <a class="store-badge" data-platform="ios" data-store="appStore" hidden
+              data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on the App Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+              <span><span class="s1">Download on the</span><span class="s2">App Store</span></span>
+            </a>
+            <a class="store-badge" data-platform="macos" data-store="macAppStore" hidden
+              data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on the Mac App Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+              <span><span class="s1">Download on the</span><span class="s2">Mac App Store</span></span>
+            </a>
+            <a class="store-badge" data-platform="android" data-store="googlePlay" hidden
+              data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on Google Play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" /></svg>
+              <span><span class="s1">Get it on</span><span class="s2">Google Play</span></span>
+            </a>
+            <a class="store-badge" data-platform="windows" data-store="microsoftStore" hidden
+              data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on Microsoft Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 3.5 10.4 2.2v9.2H1V3.5Zm10.5-1.4L23 .5v10.9H11.5V2.1ZM1 12.6h9.4v9.2L1 20.5v-7.9Zm10.5 0H23v10.9l-11.5-1.6v-9.3Z" /></svg>
+              <span><span class="s1">Get it from</span><span class="s2">Microsoft Store</span></span>
+            </a>
+            <a class="store-badge" data-platform="linux" data-store="snapStore" hidden aria-label="Get DartCAD from the Snap Store">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+                <path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12.1V21" />
+              </svg>
+              <span><span class="s1">Get it from the</span><span class="s2">Snap Store</span></span>
+            </a>
+          </div>
+        </details>
 
         <p class="free-note">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="9" /></svg>
@@ -495,6 +505,12 @@
         <div class="foot-brand">
           <a class="brand" href="/"><img class="mark" src="/assets/logo.svg" alt="" width="30" height="30" />DartCAD</a>
           <p data-i18n="foot_tagline">Open and edit DWG, DXF and DGN drawings on any device.</p>
+          <a class="related-app" href="https://dart-pdf.com/" target="_blank" rel="noopener">
+            <img src="/assets/dartpdf.svg" width="22" height="22" alt="" />
+            DartPDF
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
         </div>
         <div class="foot-cols">
           <div class="foot-col">
