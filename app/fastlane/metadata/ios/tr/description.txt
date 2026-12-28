@@ -20,7 +20,7 @@ Düzenleme:
 • Çizgi, çoklu çizgi, daire, yay, dikdörtgen, metin, nokta, tarama ve doğrusal ölçü çizimi
 • Taşı, kopyala, döndür, ölçekle, aynala, ötele, buda, uzat, kavis, esnet, birleştir, patlat ve dizi
 • Nesne kenetleme, ortho, kutupsal izleme ve ızgara kenetleme
-• Koordinat girişi: mutlak, göreli (@dx,dy) veya kutupsal (@distance<angle)
+• Koordinat girişi: mutlak, göreli (@dx,dy) veya kutupsal
 • Pencere ve kesişim seçimi, tutamaçlar ve özellik eşleme
 • Katman, renk, çizgi tipi, çizgi kalınlığı, geometri ve metin için özellikler paneli
 • Geri al ve yinele, kopyala ve yapıştır

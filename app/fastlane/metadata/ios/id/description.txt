@@ -20,7 +20,7 @@ Mengedit:
 • Gambar garis, polyline, lingkaran, busur, persegi panjang, teks, titik, arsiran, dan dimensi linear
 • Pindahkan, salin, putar, skala, cerminkan, offset, trim, extend, fillet, stretch, join, explode, dan array
 • Object snap, ortho, polar tracking, dan grid snap
-• Ketik koordinat: absolut, relatif (@dx,dy), atau polar (@distance<angle)
+• Ketik koordinat: absolut, relatif (@dx,dy), atau polar
 • Seleksi window dan crossing, grip, dan Match Properties
 • Panel properti untuk layer, warna, jenis garis, ketebalan garis, geometri, dan teks
 • Undo dan redo, salin dan tempel

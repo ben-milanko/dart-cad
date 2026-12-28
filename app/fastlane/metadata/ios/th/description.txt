@@ -20,7 +20,7 @@ DartCAD เปิดแบบ CAD บน iPhone, iPad และ Mac ของค
 • เขียนเส้น โพลีไลน์ วงกลม ส่วนโค้ง สี่เหลี่ยม ข้อความ จุด แฮทช์ และไดเมนชั่นเชิงเส้น
 • Move, Copy, Rotate, Scale, Mirror, Offset, Trim, Extend, Fillet, Stretch, Join, Explode และ Array
 • Object Snap, Ortho, Polar Tracking และกริดสแนป
-• พิมพ์พิกัด: แบบสัมบูรณ์ แบบสัมพัทธ์ (@dx,dy) หรือแบบเชิงขั้ว (@distance<angle)
+• พิมพ์พิกัด: แบบสัมบูรณ์ แบบสัมพัทธ์ (@dx,dy) หรือแบบเชิงขั้ว
 • เลือกแบบ Window และ Crossing, กริป และ Match Properties
 • แผงคุณสมบัติสำหรับเลเยอร์ สี ชนิดเส้น น้ำหนักเส้น รูปทรง และข้อความ
 • เลิกทำและทำซ้ำ คัดลอกและวาง

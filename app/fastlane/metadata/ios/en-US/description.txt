@@ -20,7 +20,7 @@ Editing:
 • Draw lines, polylines, circles, arcs, rectangles, text, points, hatches and linear dimensions
 • Move, copy, rotate, scale, mirror, offset, trim, extend, fillet, stretch, join, explode and arrays
 • Object snaps, ortho, polar tracking and grid snap
-• Type coordinates: absolute, relative (@dx,dy) or polar (@distance<angle)
+• Type coordinates: absolute, relative (@dx,dy) or polar
 • Window and crossing selection, grips and Match Properties
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste

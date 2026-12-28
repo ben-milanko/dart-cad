@@ -95,7 +95,7 @@ cd site && firebase deploy --only hosting:dartcad-site --project dartcad-preview
 
 ## The web app
 
-The Flutter web build of `app/` is live at https://dartcad-app.web.app: the
+The Flutter web build of `app/` is live at https://app.dart-cad.com on
 Hosting site `dartcad-app` in the Firebase project `dartcad-preview`, set up in
 `app/firebase.json`. Nothing publishes it by itself. To publish a new version,
 from a commit that passed every test:

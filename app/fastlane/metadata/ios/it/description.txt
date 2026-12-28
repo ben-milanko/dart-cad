@@ -20,7 +20,7 @@ Modifica:
 • Disegna linee, polilinee, cerchi, archi, rettangoli, testo, punti, tratteggi e quote lineari
 • Sposta, copia, ruota, scala, specchio, offset, taglia, estendi, raccordo, stira, unisci, esplodi e serie
 • Snap ad oggetto, orto, puntamento polare e snap alla griglia
-• Inserimento coordinate: assolute, relative (@dx,dy) o polari (@distance<angle)
+• Inserimento coordinate: assolute, relative (@dx,dy) o polari
 • Selezione a finestra e intersecante, grip e corrispondenza proprietà
 • Pannello proprietà per layer, colore, tipo di linea, spessore di linea, geometria e testo
 • Annulla e ripeti, copia e incolla

@@ -20,7 +20,7 @@ Edição:
 • Desenhe linhas, polilinhas, círculos, arcos, retângulos, texto, pontos, hachuras e cotas lineares
 • Mover, copiar, rotacionar, escala, espelhar, deslocamento, aparar, estender, concordância, esticar, unir, explodir e matrizes
 • Snap ao objeto, orto, rastreamento polar e snap à grade
-• Digite coordenadas: absolutas, relativas (@dx,dy) ou polares (@distance<angle)
+• Digite coordenadas: absolutas, relativas (@dx,dy) ou polares
 • Seleção por janela e por cruzamento, grips e corresponder propriedades
 • Painel de propriedades para layer, cor, tipo de linha, espessura de linha, geometria e texto
 • Desfazer e refazer, copiar e colar
