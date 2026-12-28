@@ -79,8 +79,6 @@ Smaller work, ready to pick up. Limits of each part are in the notes.
 - `PartEditing` should move onto `PartInPlace`, as `SolidEditing` did.
 - A double-click on a part nested in a block opens the block editor.
 - WBLOCK, GROUP, DRAWORDER, OSNAP, LTSCALE and QSELECT aren't known when typed.
-- After an edit the graphics card gets the whole scene again, which large
-  drawings feel.
 
 ## Never checked
 

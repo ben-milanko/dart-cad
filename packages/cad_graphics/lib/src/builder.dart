@@ -27,6 +27,7 @@ class _Ctx {
     this.depth = 0,
     this.place,
     this.skins,
+    this.faceEdges,
     this.knownEdges = false,
   });
 
@@ -38,6 +39,11 @@ class _Ctx {
   /// The faces drawn one by one in this block so far, by layer, colour and
   /// opacity: together they are the skin of a part, which can be smooth.
   final Map<(String, int, int), CadSkin>? skins;
+
+  /// Visible edges of faces (and lines on parts with surfaces) in this block
+  /// so far, by layer, colour, lineweight and opacity: batched into one
+  /// [CadSegments] per style instead of thousands of 2-point [CadStroke]s.
+  final Map<(String, int, int, int), _FaceEdges>? faceEdges;
 
   /// Whether the faces here hide just those edges that aren't sharp. Other
   /// programs hide more or less than that.
@@ -1272,10 +1278,13 @@ class CadDisplayListBuilder {
             : [c[0], c[1], c[3], c[2]];
         _fill(layer, color, [ring], m * CadMatrix.ocs(normal));
       case CadFace(:final corners, :final hiddenEdges):
+        final wasOfPart = _ofPart;
+        var opacity = CadOpacity.opaque;
         if (spatial) {
           _layers.add(layer);
           _ofPart = true;
-          final key = (layer, color, _opacityOf(e.props, layer, ctx));
+          opacity = _opacityOf(e.props, layer, ctx);
+          final key = (layer, color, opacity);
           var skin = ctx.skins?[key];
           if (skin == null) {
             _out.add(
@@ -1285,12 +1294,14 @@ class CadDisplayListBuilder {
                 [],
                 [],
                 hiddenEdges: ctx.knownEdges ? [] : null,
-              ),
+              )..opacity = opacity,
             );
             ctx.skins?[key] = skin;
           }
           final n = skin.points.length;
-          skin.points.addAll([for (final c in corners) m.map(c)]);
+          for (var i = 0; i < 4; i++) {
+            skin.points.add(m.map(corners[i]));
+          }
           // Its corners needn't be in one plane.
           skin.faces
             ..add([n, n + 1, n + 2])
@@ -1319,20 +1330,44 @@ class CadDisplayListBuilder {
           _layers.add(layer);
           final (points, faces) = _faces[(layer, color)] ??= ([], []);
           final n = points.length;
-          points.addAll([for (final c in corners) m.map(c)]);
+          for (var i = 0; i < 4; i++) {
+            points.add(m.map(corners[i]));
+          }
           faces
             ..add([n, n + 1, n + 2])
             ..add([n, n + 2, n + 3]);
           _partEdges = true;
         }
-        for (var i = 0; i < 4; i++) {
-          if (hiddenEdges & (1 << i) != 0) continue;
-          final a = corners[i], b = corners[(i + 1) % 4];
-          if (a == b) continue;
-          _stroke(layer, color, lw, [a, b], m);
+        final edges = spatial && _pattern == null && !_partEdges
+            ? ctx.faceEdges
+            : null;
+        if (edges != null) {
+          _FaceEdges? buf;
+          final width = lw < 0 ? 0 : lw;
+          for (var i = 0; i < 4; i++) {
+            if (hiddenEdges & (1 << i) != 0) continue;
+            final a = corners[i], b = corners[(i + 1) & 3];
+            if (a == b) continue;
+            buf ??= edges[(layer, color, width, opacity)] ??= _FaceEdges();
+            buf.add(
+              m.mapX(a.x, a.y, a.z),
+              m.mapY(a.x, a.y, a.z),
+              m.mapZ(a.x, a.y, a.z),
+              m.mapX(b.x, b.y, b.z),
+              m.mapY(b.x, b.y, b.z),
+              m.mapZ(b.x, b.y, b.z),
+            );
+          }
+        } else {
+          for (var i = 0; i < 4; i++) {
+            if (hiddenEdges & (1 << i) != 0) continue;
+            final a = corners[i], b = corners[(i + 1) % 4];
+            if (a == b) continue;
+            _stroke(layer, color, lw, [a, b], m);
+          }
         }
         _partEdges = ofPart;
-        if (spatial) _ofPart = false;
+        if (spatial) _ofPart = wasOfPart;
       case CadSpline():
         _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
       case CadAttributeDefinition():
@@ -2175,6 +2210,7 @@ class CadDisplayListBuilder {
               ? CadPlace(ins, m, parent: ctx.place, row: r, column: c)
               : null,
           skins: spatial ? {} : null,
+          faceEdges: spatial ? {} : null,
           knownEdges: block.source != null,
         );
         first ??= child.place;
@@ -2224,6 +2260,17 @@ class CadDisplayListBuilder {
         }
         _partEdges = partEdges;
         _ofPart = ofPart;
+        if (child.faceEdges case final edges? when edges.isNotEmpty) {
+          for (final MapEntry(key: (l, col, w, op), value: buf)
+              in edges.entries) {
+            if (buf.length == 0) continue;
+            _out.add(
+              CadSegments(l, col, buf.xy, lineweight: w)
+                ..opacity = op
+                ..spatial = CadSpatial(lines: [buf.xyz], ofPart: true),
+            );
+          }
+        }
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
         // What nested references draw has its own by now.
         if (spatial) {
@@ -2262,4 +2309,35 @@ class CadDisplayListBuilder {
     }
     return first;
   }
+}
+
+/// Unboxed growable buffer for batched 3D part edges inside a block.
+class _FaceEdges {
+  var _xy = Float64List(64);
+  var _xyz = Float64List(96);
+  int length = 0;
+
+  void add(double ax, double ay, double az, double bx, double by, double bz) {
+    final n = length;
+    if ((n + 1) * 4 > _xy.length) {
+      _xy = Float64List(_xy.length * 2)..setRange(0, n * 4, _xy);
+      _xyz = Float64List(_xyz.length * 2)..setRange(0, n * 6, _xyz);
+    }
+    final i2 = n * 4;
+    _xy[i2] = ax;
+    _xy[i2 + 1] = ay;
+    _xy[i2 + 2] = bx;
+    _xy[i2 + 3] = by;
+    final i3 = n * 6;
+    _xyz[i3] = ax;
+    _xyz[i3 + 1] = ay;
+    _xyz[i3 + 2] = az;
+    _xyz[i3 + 3] = bx;
+    _xyz[i3 + 4] = by;
+    _xyz[i3 + 5] = bz;
+    length = n + 1;
+  }
+
+  Float64List get xy => _xy.sublist(0, length * 4);
+  Float64List get xyz => _xyz.sublist(0, length * 6);
 }
