@@ -4,6 +4,12 @@ Public brand and storefront assets for **DartCAD** (the app in `app/`) and
 **dart-cad** (the libraries). Everything here is generated from sources in
 this repository, so it can be rebuilt after any change.
 
+Keep approved screenshots, artwork, videos, public store copy and package
+metadata here or at their existing paths in the product repository. Keep
+campaign plans, growth reports, outreach drafts and store submission records
+in a separate private repository. Keep credentials and signing material out
+of both repositories.
+
 ## Brand
 
 | File | Size | Used for |

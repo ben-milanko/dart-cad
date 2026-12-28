@@ -3,8 +3,8 @@ description: >-
   Pure-Dart DXF reader and AutoCAD 2000 DXF writer for the cad_model drawing model. Web-ready.
 version: 0.1.0
 homepage: https://dart-cad.com/developers
-repository: https://github.com/ben-milanko/dart-cad-sdk/tree/main/packages/cad_dxf
-issue_tracker: https://github.com/ben-milanko/dart-cad-sdk/issues
+repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_dxf
+issue_tracker: https://github.com/ben-milanko/dart-cad/issues
 topics:
   - cad
   - dxf
