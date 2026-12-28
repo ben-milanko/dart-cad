@@ -125,7 +125,12 @@ void main() {
     final s = loft([at(0, polygon(3, 2)), at(3, polygon(6, 2))]);
     expect(s.faces, hasLength(8));
     final t = loft([at(0, polygon(6, 2)), at(3, polygon(3, 2))]);
-    expect(volumeOf(t), closeTo(volumeOf(s), 1e-6));
+    // The three alternating radii grow linearly from 1 to 2, the
+    // others stay at 2. Integrate that hexagon's area over height 3.
+    // Different triangulations approximate the ruled surfaces differently.
+    for (final solid in [s, t]) {
+      expect(volumeOf(solid), closeTo(13.5 * math.sqrt(3), 0.001));
+    }
     // Two half circles are divided to go with a square, and a letter D
     // before a circle.
     final slot = [v(-2, -1), v(2, -1, 1), v(2, 1), v(-2, 1, 1)];

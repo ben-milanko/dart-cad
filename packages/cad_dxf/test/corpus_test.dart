@@ -52,7 +52,23 @@ void main() {
     test('$name.dxf matches cad_dwg on $name.dwg', skip: skip, () {
       final dwg = readDwg(File('$dir/$name.dwg').readAsBytesSync());
       final dxf = readDxf(File('$dir/$name.dxf').readAsBytesSync());
-      expect(_counts(dxf.modelSpace), _counts(dwg.modelSpace));
+      // The DWGs also carry an ARC_DIMENSION proxy picture, and in
+      // 2013 and 2018 three sets of ACIS edges, each in its own block.
+      final pictures = dwg.modelSpace
+          .whereType<CadInsert>()
+          .where((e) => e.block.startsWith('*U'))
+          .toSet();
+      final extra = name.startsWith('sample')
+          ? 0
+          : (name == 'example_2013' || name == 'example_2018' ? 4 : 1);
+      expect(pictures, hasLength(extra));
+      for (final picture in pictures) {
+        expect(dwg.blocks[picture.block]!.entities, isNotEmpty);
+      }
+      expect(
+        _counts(dxf.modelSpace),
+        _counts(dwg.modelSpace.where((e) => !pictures.contains(e))),
+      );
       expect(dxf.layers.keys.toSet(), dwg.layers.keys.toSet());
       expect(dxf.layouts.map((l) => l.name), dwg.layouts.map((l) => l.name));
       expect(dxf.units, isNot(CadUnits.unitless));
@@ -67,7 +83,7 @@ void main() {
   });
 }
 
-Map<String, int> _counts(List<CadEntity> es) {
+Map<String, int> _counts(Iterable<CadEntity> es) {
   final m = <String, int>{};
   for (final e in es) {
     m.update(e.runtimeType.toString(), (v) => v + 1, ifAbsent: () => 1);

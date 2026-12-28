@@ -20,11 +20,11 @@ Bewerken:
 • Lijnen, polylijnen, cirkels, bogen, rechthoeken, tekst, punten, arceringen en lineaire maten tekenen
 • Verplaatsen, kopiëren, roteren, schalen, spiegelen, offset, trim, extend, fillet, stretch, join, explode en arrays
 • Objectsnap, ortho, polar tracking en gridsnap
-• Coördinaten typen: absoluut, relatief (@dx,dy) of polair (@distance<angle)
+• Coördinaten typen: absoluut, relatief (@dx,dy) of polair
 • Window- en crossing-selectie, grips en Match Properties
 • Een eigenschappenpaneel voor layer, kleur, lijntype, lijndikte, geometrie en tekst
 • Ongedaan maken en opnieuw, kopiëren en plakken
 
-DWG- en DGN-tekeningen openen om te bewerken en worden opgeslagen als DXF-kopie (R2000-formaat) die andere CAD-programma's kunnen openen. DartCAD schrijft geen DWG- of DGN-bestanden.
+Sla elke tekening op als DXF (R2000). DWG is alleen-lezen. Ondersteunde wijzigingen kun je opslaan in DGN V8. Bewaar een kopie, want deze bestanden zijn nog niet in MicroStation getest.
 
 Werkt op Android, iPhone, iPad en Mac, en ook op Windows, Linux en het web. Opent tekeningen vanuit je bestandsbeheer, of via slepen en neerzetten op de desktop. Gemaakt voor aanraking op telefoons en tablets en voor toetsenbord en muis op de desktop. Licht en donker thema.

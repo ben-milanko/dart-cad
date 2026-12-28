@@ -1,14 +1,42 @@
 {
   "hosting": {
-    "site": "dartcad",
+    "site": "dartcad-site",
     "public": ".",
-    "ignore": ["firebase.json", ".firebaserc", "**/.*", "README.md", "i18n/_validate.py", "firebase-debug*.log"],
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/.*",
+      "README.md",
+      "i18n/_validate.py",
+      "firebase-debug*.log",
+      "**/*.py",
+      "**/__pycache__/**",
+      "**/*.pyc"
+    ],
     "cleanUrls": true,
     "trailingSlash": false,
     "headers": [
       {
         "source": "assets/**",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
       }
     ]
   }

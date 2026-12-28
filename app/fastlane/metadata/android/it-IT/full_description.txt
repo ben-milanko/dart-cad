@@ -20,11 +20,11 @@ Modifica:
 • Disegna linee, polilinee, cerchi, archi, rettangoli, testo, punti, tratteggi e quote lineari
 • Sposta, copia, ruota, scala, specchio, offset, taglia, estendi, raccordo, stira, unisci, esplodi e serie
 • Snap ad oggetto, orto, puntamento polare e snap alla griglia
-• Inserimento coordinate: assolute, relative (@dx,dy) o polari (@distance<angle)
+• Inserimento coordinate: assolute, relative (@dx,dy) o polari
 • Selezione a finestra e intersecante, grip e corrispondenza proprietà
 • Pannello proprietà per layer, colore, tipo di linea, spessore di linea, geometria e testo
 • Annulla e ripeti, copia e incolla
 
-I disegni DWG e DGN si aprono in modifica e si salvano come copia DXF (formato R2000), leggibile da altri programmi CAD. DartCAD non scrive file DWG o DGN.
+Salva qualsiasi disegno in DXF (R2000). DWG è di sola lettura. Puoi salvare le modifiche supportate in DGN V8. Tieni una copia, perché i file non sono ancora stati verificati in MicroStation.
 
 Funziona su Android, iPhone, iPad e Mac, oltre che su Windows, Linux e sul web. Apre i disegni dal file manager o con il trascinamento su desktop. Pensato per il touch su smartphone e tablet e per tastiera e mouse su desktop. Tema chiaro e scuro.

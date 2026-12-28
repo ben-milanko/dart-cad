@@ -260,7 +260,11 @@ class StepRevolution extends StepSurface {
   @override
   (double, double) foot(CadVec3 p) {
     final l = axis.local(p);
-    final u = math.atan2(l.y, l.x) - _side;
+    // Measure from the generator in one atan2. Subtracting two angles
+    // puts a seam at the world's negative X axis as well as the model's,
+    // leaving sliver triangles near a cone's tip on some platforms.
+    final c = math.cos(_side), s = math.sin(_side);
+    final u = math.atan2(l.y * c - l.x * s, l.x * c + l.y * s);
     final v = curve.nearest(_turn(p, -u));
     if (curve is! EllipseCurve) return (u, v);
     // A circle across the axis is on both sides of it.

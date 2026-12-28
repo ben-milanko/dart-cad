@@ -83,6 +83,9 @@ void main() {
 
   test('without room for a copy, the original is left alone', () async {
     final f = openToAll('a.dxf', 'original');
+    // macOS preserves permissions on copy even with a restrictive umask.
+    // Block the swap directly to exercise the fallback on every filesystem.
+    Directory('${dir.path}/.a.dxf.$pid.tmp').createSync();
     final blocked = File('${support.path}/unfinished_saves')..createSync();
     await expectLater(
       saver.write(f.path, _bytes('new')),

@@ -14,13 +14,23 @@ PRODUCT_BUNDLE_IDENTIFIER = $(DARTCAD_ID_$(DARTCAD_BUILD))
 // FLUTTER_XCODE_DARTCAD_BUILD=install set for `flutter build macos`. With one
 // identifier for both, Finder would open drawings in whichever was built last.
 // Each has settings of its own.
+DEVELOPMENT_TEAM = N5K9GK8B27
 DARTCAD_BUILD = dev
 DARTCAD_NAME_dev = DartCAD Dev
-DARTCAD_ID_dev = com.dartcad.dartcad.dev
+DARTCAD_ID_dev = dev.milanko.dartcad.dev
 DARTCAD_RANK_dev = Alternate
 DARTCAD_NAME_install = DartCAD
-DARTCAD_ID_install = com.dartcad.dartcad
+DARTCAD_ID_install = dev.milanko.dartcad
 DARTCAD_RANK_install = Default
 
+// Restrict automatic development signing to the app during store archives.
+// A global override also signs SwiftPM privacy resources with a development
+// certificate which the distribution export doesn't replace (ITMS-90284).
+DARTCAD_STORE_ARCHIVE = NO
+DARTCAD_SIGN_NO = -
+DARTCAD_SIGN_YES = Apple Development
+DARTCAD_RUNTIME_NO = NO
+DARTCAD_RUNTIME_YES = YES
+
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.dartcad. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Railway Engineering Solutions Pty Ltd. All rights reserved.

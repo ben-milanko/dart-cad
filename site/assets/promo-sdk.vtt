@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Read a drawing in Dart with readDxf.
+
+00:00:03.000 --> 00:00:06.000
+Display the drawing with CadView in Flutter.
+
+00:00:06.000 --> 00:00:09.000
+Add undoable edits with CadEditSession.
+
+00:00:09.000 --> 00:00:13.500
+Use cad_solid to model a folded bracket.
+
+00:00:13.500 --> 00:00:17.000
+Export a flat pattern with exportCadPdf.
+
+00:00:17.000 --> 00:00:21.000
+DartCAD for Dart and Flutter.

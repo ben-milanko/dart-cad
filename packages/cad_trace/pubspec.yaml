@@ -2,17 +2,21 @@ name: cad_trace
 description: >-
   Turns a photo of a flat part on a printed sheet of markers into outlines of
   lines, arcs and circles at true size. Pure Dart.
-version: 0.0.1
-repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_trace
-issue_tracker: https://github.com/ben-milanko/dart-cad/issues
-publish_to: none
+version: 0.1.0
+homepage: https://dart-cad.com/developers
+repository: https://github.com/ben-milanko/dart-cad-sdk/tree/main/packages/cad_trace
+issue_tracker: https://github.com/ben-milanko/dart-cad-sdk/issues
+topics:
+  - cad
+  - geometry
+  - vector
 resolution: workspace
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
-  cad_model: ^0.0.1
+  cad_model: ^0.1.0
 
 dev_dependencies:
   coverage: ^1.15.0
