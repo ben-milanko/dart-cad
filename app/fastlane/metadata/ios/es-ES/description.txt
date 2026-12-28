@@ -25,6 +25,6 @@ Edición:
 • Panel de propiedades para capa, color, tipo de línea, grosor de línea, geometría y texto
 • Deshacer y rehacer, copiar y pegar
 
-Los dibujos DWG y DGN se abren para editar y se guardan como copia DXF (formato R2000) que otros programas CAD pueden abrir. DartCAD no escribe archivos DWG ni DGN.
+Guarda cualquier dibujo como DXF (R2000). DWG es de solo lectura. Puedes guardar cambios compatibles en DGN V8. Conserva una copia, ya que estos archivos aún no se han probado en MicroStation.
 
 Abre dibujos desde la app Archivos, o arrastrando y soltando en el Mac. Pensado para el uso táctil en iPhone y iPad, y para teclado y ratón en el Mac. Temas claro y oscuro.

@@ -20,7 +20,17 @@ for p in "${packages[@]}"; do
   if [[ $p == "$first" ]]; then skip=false; fi
   if $skip; then continue; fi
   version=$(awk '/^version:/ {print $2}' "packages/$p/pubspec.yaml")
-  (cd "packages/$p" && fvm dart pub publish --force)
+  # First publications have a stricter pub.dev quota. Back off only for an
+  # explicit rate-limit refusal, never for an ambiguous network failure.
+  for delay in 180 360 720 0; do
+    if result=$(cd "packages/$p" && fvm dart pub publish --force 2>&1); then
+      echo "$result"
+      break
+    fi
+    echo "$result" >&2
+    if [[ $delay == 0 || "$result" != *'rate limit has been reached'* ]]; then exit 1; fi
+    sleep "$delay"
+  done
   # Wait for the new version before publishing a package that needs it.
   for attempt in {1..30}; do
     if curl -fsS --max-time 15 "https://pub.dev/api/packages/$p/versions/$version" >/dev/null; then break; fi

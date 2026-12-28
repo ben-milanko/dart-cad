@@ -25,6 +25,6 @@ Edycja:
 • Panel właściwości: warstwa, kolor, rodzaj linii, szerokość linii, geometria i tekst
 • Cofnij i ponów, kopiuj i wklej
 
-Rysunki DWG i DGN otwierają się do edycji i zapisują jako kopia DXF (format R2000), którą otworzą inne programy CAD. DartCAD nie zapisuje plików DWG ani DGN.
+Zapisz dowolny rysunek jako DXF (R2000). DWG jest tylko do odczytu. Obsługiwane zmiany można zapisać w DGN V8. Zachowaj kopię, ponieważ plików nie sprawdzono jeszcze w MicroStation.
 
 Działa na Androidzie, iPhonie, iPadzie i Macu, a także w systemach Windows i Linux oraz w przeglądarce internetowej. Otwiera rysunki z menedżera plików lub przez przeciąganie i upuszczanie na komputerze. Stworzony do obsługi dotykiem na telefonach i tabletach oraz klawiaturą i myszą na komputerze. Jasny i ciemny motyw.

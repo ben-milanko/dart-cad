@@ -70,7 +70,7 @@ Editing:
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-DWG and DGN drawings open for editing and save as a DXF copy (R2000 format) that other CAD programs can open. DartCAD does not write DWG or DGN files.
+Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
 Opens drawings from the Files app, or by drag and drop on Mac. Built for touch on iPhone and iPad and for keyboard and mouse on Mac. Light and dark themes.
 ```
@@ -118,7 +118,7 @@ Editing:
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-DWG and DGN drawings open for editing and save as a DXF copy (R2000 format) that other CAD programs can open. DartCAD does not write DWG or DGN files.
+Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
 Runs on Android, iPhone, iPad and Mac, plus Windows, Linux and the web. Opens drawings from your file manager, or by drag and drop on desktop. Built for touch on phones and tablets and for keyboard and mouse on desktop. Light and dark themes.
 ```
