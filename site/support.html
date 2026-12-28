@@ -48,7 +48,7 @@
         </div>
         <div class="nav-right">
           <span data-i18n-switcher></span>
-          <a class="btn btn-ghost" href="https://app.dart-cad.com" target="_blank" rel="noopener">
+          <a class="btn btn-ghost" href="https://dartcad-app.web.app" target="_blank" rel="noopener">
             <span data-i18n="nav_openBrowser">Open in browser</span>
             <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
@@ -68,7 +68,7 @@
       <a href="/#commands" data-i18n="nav_commands">Commands</a>
       <a href="/developers" data-i18n="nav_developers">Developers</a>
       <a href="/support" data-i18n="nav_support">Support</a>
-      <a href="https://app.dart-cad.com" target="_blank" rel="noopener" data-i18n="nav_openBrowser">Open in browser</a>
+      <a href="https://dartcad-app.web.app" target="_blank" rel="noopener" data-i18n="nav_openBrowser">Open in browser</a>
       <a class="menu-cta" href="/#download" data-i18n="nav_download">Download</a>
     </div>
   </header>
@@ -81,7 +81,7 @@
     <div class="card">
       <h2 data-i18n="sp_contactH2">Contact us</h2>
       <p class="contact-row" data-i18n-html="sp_email_label"><strong>Email:</strong> <a href="mailto:ben.milanko@protonmail.com?subject=DartCAD%20support">ben.milanko@protonmail.com</a></p>
-      <p class="contact-row" data-i18n-html="sp_bug_label"><strong>Report a bug or request a feature:</strong> <a href="https://github.com/ben-milanko/dart-cad/issues" target="_blank" rel="noopener">github.com/ben-milanko/dart-cad/issues</a></p>
+      <p class="contact-row" data-i18n-html="sp_bug_label"><strong>Report a bug or request a feature:</strong> <a href="https://github.com/ben-milanko/dart-cad-sdk/issues" target="_blank" rel="noopener">github.com/ben-milanko/dart-cad-sdk/issues</a></p>
       <p data-i18n="sp_contact_note">It helps to include your device and operating system, the file format and version (the ⓘ button in the toolbar shows it, with any messages from the reader), and the steps that led to the problem. If you can share the drawing, that speeds things up, but it's never required.</p>
     </div>
 
@@ -97,7 +97,7 @@
       </details>
       <details>
         <summary data-i18n="sp_q_save">Can I save as DWG or DGN?</summary>
-        <p data-i18n-html="sp_a_save">No. DartCAD saves as AutoCAD 2000 DXF, which most CAD programs can open. <kbd>Ctrl+S</kbd> writes back over a DXF you opened. For a DWG or DGN, or with <strong>Save as DXF</strong> (<kbd>Ctrl+Shift+S</kbd>), DartCAD asks where to save: a save dialog on desktop, a download in the browser, and the share sheet on phones and tablets.</p>
+        <p data-i18n="sp_a_save">Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.</p>
       </details>
       <details>
         <summary data-i18n="sp_q_unsaved">How do I know if I have unsaved changes?</summary>
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary data-i18n="sp_q_missing">Why does something in my drawing look different?</summary>
-        <p data-i18n="sp_a_missing">Some things aren't supported yet: SHX fonts (text is drawn with a substitute font), multiline offset lines, and most DGN dimension types. Anything the reader skips is listed in the drawing info (ⓘ). If a drawing looks wrong, please report it.</p>
+        <p data-i18n="sp_a_missing">DartCAD lists skipped objects in Drawing info. Missing SHX fonts use a substitute. On desktop, place the original font beside your drawing or use Add fonts in the File menu.</p>
       </details>
       <details>
         <summary data-i18n="sp_q_private">Are my drawings private?</summary>
@@ -117,7 +117,7 @@
       </details>
       <details>
         <summary data-i18n="sp_q_cost">Does DartCAD cost anything?</summary>
-        <p data-i18n-html="sp_a_cost">No. DartCAD is free and open source under the Apache-2.0 license. The source is on <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a>.</p>
+        <p data-i18n-html="sp_a_cost">No. DartCAD is free and open source under the Apache-2.0 license. The source is on <a href="https://github.com/ben-milanko/dart-cad-sdk" target="_blank" rel="noopener">GitHub</a>.</p>
       </details>
     </div>
 
@@ -232,7 +232,7 @@
     <div class="wrap">
       <div class="foot-bottom">
         <span>© Ben Milanko</span>
-        <span><a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a> · <a href="/developers" data-i18n="foot_developers">Developers</a> · <a href="/privacy" data-i18n="foot_privacyPolicy">Privacy policy</a> · <a href="/">DartCAD</a></span>
+        <span><a href="https://github.com/ben-milanko/dart-cad-sdk" target="_blank" rel="noopener">GitHub</a> · <a href="/developers" data-i18n="foot_developers">Developers</a> · <a href="/privacy" data-i18n="foot_privacyPolicy">Privacy policy</a> · <a href="/">DartCAD</a></span>
       </div>
     </div>
   </footer>

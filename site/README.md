@@ -20,19 +20,15 @@ on the DartPDF site. Light and dark mode follow the visitor's system setting.
 - `site.css`, `site.js`: shared styles and behaviour (header, mobile menu,
   scroll reveal, store links).
 - `assets/`: logo/favicon, icons, `og-image.{svg,png}` (1200×630), and the hero
-  illustrations `hero-desktop.svg` / `hero-phone.svg`. These are drawn, not
-  captured: a fictional floor plan in an illustration of the app. Regenerate
-  everything with `python3 tool/site/make_assets.py` (needs `rsvg-convert` for
-  PNGs and ImageMagick for `favicon.ico`). Never use drawings from `corpus/`
-  in public assets.
+  screenshots in WebP from the generated house plan. The [motion sources](../doc/marketing/motion/README.md)
+  produce both films and posters. Keep client drawings out of these assets.
 - `firebase.json`, `robots.txt`, `sitemap.xml`, `site.webmanifest`.
 
 ## Store links
 
-Store badges and platform cards say "Coming soon" and link to the GitHub repo.
-When a store listing exists, set its URL in `DARTCAD_STORE_URLS` at the top of
-`site.js`; the badge then links there and drops the label. Update the platform
-cards in the `#download` section of `index.html` to match.
+Only add public storefront URLs to `DARTCAD_STORE_URLS` in `site.js` once the
+listing is live. This activates the platform card and reveals its badge.
+Until then use the browser app.
 
 ## Localization (i18n)
 
@@ -85,20 +81,17 @@ cd site && python3 -m http.server 8000   # http://localhost:8000
 
 The plain server has no clean URLs: open `/support.html` etc. locally.
 
-## Deploy (not set up yet)
+## Deploy
 
-`firebase.json` targets a Hosting site named `dartcad`; create it (and a
-`.firebaserc`) in the Firebase project of your choice, point `dart-cad.com`
-at it, then:
+The marketing site is `dartcad-site` in the `dartcad-preview` Firebase project.
+Its custom domain is `dart-cad.com` with `www` redirected to the apex. The separate
+`dartcad-app` hosting site serves the app on `app.dart-cad.com`.
 
 ```sh
+python3 site/i18n/_validate.py
 python3 tool/site/seo.py --write-sitemap
-cd site && firebase deploy --only hosting:dartcad --project <project>
+cd site && firebase deploy --only hosting:dartcad-site --project dartcad-preview
 ```
-
-The web app link (`https://app.dart-cad.com`) assumes the Flutter web build of
-`app/` is hosted there. The domain isn't registered yet, so for now the app is
-only at the address below.
 
 ## The web app
 

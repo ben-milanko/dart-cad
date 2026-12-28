@@ -4,6 +4,10 @@ Public brand and storefront assets for **DartCAD** (the app in `app/`) and
 **dart-cad** (the libraries). Everything here is generated from sources in
 this repository, so it can be rebuilt after any change.
 
+## Video
+
+See the [launch films and rendering instructions](motion/README.md).
+
 ## Brand
 
 | File | Size | Used for |

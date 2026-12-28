@@ -188,6 +188,7 @@ header.site.scrolled, header.site.solid { border-color: var(--line); }
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 52px; align-items: center;
 }
 .hero h1 { font-size: clamp(36px, 4.4vw, 56px); margin-top: 16px; }
+html:lang(en) .hero h1 .hl { display: inline-block; }
 .hl {
   background-image: linear-gradient(var(--amber), var(--amber));
   background-repeat: no-repeat; background-position: 0 92%; background-size: 100% .26em;
@@ -550,4 +551,19 @@ table.keys td.k { white-space: nowrap; }
 @media (max-width: 480px) {
   .nav-right .btn-primary { display: none; }
   .mobile-menu a.menu-cta { color: var(--blue); }
+}
+
+/* The films share a single 16:9 slot with their posters. */
+.film { width: min(100% - 32px, 1060px); margin: 48px auto 0; }
+.doc .film { width: 100%; margin: 32px 0; }
+.film video {
+  width: 100%; height: auto; aspect-ratio: 16 / 9; display: block;
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); background: #0b2856;
+}
+.store-badge[hidden], .store-row:not(:has(.store-badge:not([hidden]))) { display: none; }
+.dl-card[aria-disabled] { cursor: default; transform: none; box-shadow: none; }
+.dl-card[aria-disabled]:hover { border-color: var(--line); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
 }
