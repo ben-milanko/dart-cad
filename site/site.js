@@ -1,11 +1,4 @@
-/*
- * DartCAD site: header, mobile menu, scroll reveal and store links.
- *
- * STORE LINKS: the one place to fill in when DartCAD reaches a store.
- * Until a URL is set, its badge links to the GitHub repository and shows a
- * "Coming soon" label (the label text is localized via i18n key dl_soon).
- * Setting a URL here makes that badge point to the store and drops the label.
- */
+// Activate both the platform card and badge only after a store URL is live.
 var DARTCAD_STORE_URLS = {
   appStore: '',        // iOS / iPadOS App Store
   macAppStore: '',     // Mac App Store
@@ -43,6 +36,10 @@ var DARTCAD_STORE_URLS = {
     var url = DARTCAD_STORE_URLS[a.getAttribute('data-store')];
     if (url) {
       a.href = url;
+      a.hidden = false;
+      a.removeAttribute('aria-disabled');
+      var label = a.querySelector('.pill');
+      if (label) label.remove();
       a.removeAttribute('data-soon');
       a.removeAttribute('data-i18n-attr');
     }
@@ -59,4 +56,33 @@ var DARTCAD_STORE_URLS = {
   } else {
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
+})();
+
+// Preserve manual pauses, including when the page goes into the background.
+(function () {
+  var movie = document.querySelector('video[data-promo]');
+  if (!movie || !('IntersectionObserver' in window)) return;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  var visible = false, userPaused = false, autoPaused = false;
+  function sync() {
+    if (!visible || document.hidden || reduced.matches) {
+      if (!movie.paused) {
+        autoPaused = true;
+        movie.pause();
+      }
+    } else if (!userPaused && movie.paused) {
+      movie.play().catch(function () { /* Native controls remain available. */ });
+    }
+  }
+  movie.addEventListener('pause', function () {
+    userPaused = !autoPaused;
+    autoPaused = false;
+  });
+  movie.addEventListener('play', function () { userPaused = false; });
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  new IntersectionObserver(function (entries) {
+    visible = entries[0].intersectionRatio >= .35;
+    sync();
+  }, {threshold: [0, .35]}).observe(movie);
 })();

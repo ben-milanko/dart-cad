@@ -1,0 +1,223 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DartCAD · From drawing to part</title>
+<style>body{margin:0;background:#071a39}canvas{width:100%;display:block}</style>
+<canvas width="1920" height="1080"></canvas>
+<script>
+// All geometry is in millimetres. Time is in seconds. The fold rotates the
+// flanges around the two scoring lines, the camera projects orthographically.
+const c = document.querySelector('canvas').getContext('2d');
+const params = new URLSearchParams(location.search);
+const sdk = params.has('sdk');
+const white='#f2f8ff', blue='#78caff', amber='#ffb636', soft='#a8c9f0', ink='#0b2249';
+const {PI,sin,cos,min,max}=Math;
+const logo=new Image();
+logo.src=window.markUrl || '../../logo.svg';
+const clamp=v=>min(1,max(0,v));
+const ease=x=>x*x*x*(10+x*(-15+x*6));
+const anim=(a,b,t)=>ease(clamp((t-a)/(b-a)));
+const mix=(a,b,u)=>a+(b-a)*u;
+function path(points,close=false){
+  c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  if(close)c.closePath();
+}
+function stroke(col=white,w=3){ c.strokeStyle=col;c.lineWidth=w;c.stroke() }
+function line(p,q,col,w){path([p,q]);stroke(col,w)}
+function fill(col){c.fillStyle=col;c.fill('evenodd')}
+function text(s,x,y,size,col=white,weight=600,mono=false,align='left'){
+  c.font=weight+' '+size+'px '+(mono?'Menlo, monospace':'"Helvetica Neue", Arial, sans-serif');
+  c.fillStyle=col;c.textAlign=align;c.fillText(s,x,y);
+}
+function opacity(a,fn){ c.save();c.globalAlpha*=clamp(a);fn();c.restore() }
+function cross([x,y],r=34){
+  c.save();c.translate(x,y);c.shadowBlur=20;c.shadowColor='#ffb63680';
+  for(let i=0;i<4;i++){line([14,0],[r,0],amber,3);c.rotate(PI/2)}
+  c.strokeStyle=amber;c.strokeRect(-8,-8,16,16);c.restore();
+}
+function circle(x,y,r,a=1){c.beginPath();c.arc(x,y,r,-PI*.5,PI*(2*a-.5))}
+function mark(x,y,size){
+  c.drawImage(logo,x,y,size,size)
+}
+const scenes = sdk ? [
+ ['Read CAD','in Dart.','DWG   DXF   DGN','readDxf(bytes)'],
+ ['Draw it','in Flutter.','Pan, zoom and snap to geometry.','CadView(controller: view)'],
+ ['Edit with','undo.','Keep edits in the drawing model.','CadEditSession(drawing)'],
+ ['Build in 3D.','Fold a part.','Solids and sheet metal in Dart.','cad_solid'],
+ ['Export a','drawing.','Share a DXF or vector PDF.','exportCadPdf(drawing)'],
+] : [
+ ['Open a','drawing.','DWG   DXF   DGN','BRACKET.DXF'],
+ ['Snap to','a corner.','Check the distance in millimetres.','DIST'],
+ ['Draw once.','Copy across.','Place four mounting holes.','COPY'],
+ ['Bend the','flanges.','See the part from every side.','SHEET METAL'],
+ ['Share the','flat pattern.','Save a DXF or plot a PDF.','DXF   /   PDF'],
+];
+const starts=[0,3,6,9,13.5,17];
+function chapter(t,i){
+ const [a,b,d,tag]=scenes[i],dt=t-starts[i];
+ const alpha=anim(-.04,.42,dt)*(1-anim(starts[i+1]-.36,starts[i+1],t));
+ opacity(alpha,()=>{
+   c.translate(0,24*(1-alpha));
+   text('0'+(i+1)+'   /   05',117,307,26,amber,500,true);
+   text(a,110,435,91,white,700);text(b,110,536,91,blue,700);
+   text(d,115,628,34,white,400);
+   line([116,705],[150,705],amber,4);
+   text(tag,172,715,sdk?28:30,soft,500,true);
+ })
+}
+function drawing(t){
+ const orbit=anim(8.76,10.4,t)-anim(12.4,14.28,t);
+ const angle=(.65+.59*sin((t-10.4)*1.4))*orbit;
+ const elev=orbit*1.04;
+ const bend=PI/2*(anim(9.9,11.1,t)-anim(12.92,14.45,t));
+ const zoom=anim(2.6,3.65,t)-anim(5.05,6.05,t);
+ const sheet=anim(13.5,14.8,t);
+ const s=6.65-.18*orbit+.55*zoom-1.25*sheet;
+ const width=60, flange=24;
+ const cx=1310,cy=534+50*orbit+35*zoom+14*sheet;
+ function point(x,y,z=0){
+   const h=x*sin(angle)+y*cos(angle);
+   return [cx+s*(x*cos(angle)-y*sin(angle)),cy+s*(h*cos(elev)-z*sin(elev))];
+ }
+ const outline=[[-60,-54],[60,-54],[60,54],[-60,54],[-60,-54]];
+ const holes=[[-39,-15],[39,-15],[-39,15],[39,15]];
+ function panel(sign) {
+   function pos(x,y,z=0){
+     return sign?point(x,sign*(30+y*cos(bend)-z*sin(bend)),y*sin(bend)+z*cos(bend)):point(x,y,z)
+   }
+   const top=sign?0:-30,bot=sign?flange:30;
+   const rect=[[-width,top],[width,top],[width,bot],[-width,bot]];
+   const poly=rect.map(([x,y])=>pos(x,y));
+   const gradient=c.createLinearGradient(...poly[0],...poly[2]);
+   const front=sign===1 && bend+elev>PI/2;
+   gradient.addColorStop(0,front?'#397fd6':'#a0dcff');
+   gradient.addColorStop(1,front?'#1d4eac':sign?'#418ee4':'#2d72cd');
+   for(let i=0;i<4;i++){
+     const a=rect[i],b=rect[(i+1)%4];
+     path([poly[i],poly[(i+1)%4],pos(...b,-1.7),pos(...a,-1.7)],true);
+     fill('#20529b');stroke('#92cdff',1.6);
+   }
+   path(poly,true);
+   if(!sign) for(const [x,y] of holes){
+     for(let i=0;i<=64;i++){
+       const a=i*PI/32,p=pos(x+5*cos(a),y+5*sin(a));
+       if(i)c.lineTo(...p);else c.moveTo(...p);
+     }
+     c.closePath();
+   }
+   fill(gradient);stroke(white,2.5);
+   if(!sign)for(const [x,y] of holes){
+     path(Array.from({length:65},(_,i)=>pos(x+5*cos(i*PI/32),y+5*sin(i*PI/32))),true);
+     fill('#0a2346');stroke('#d2eeff',2);
+   }
+ }
+ if(sheet)opacity(sheet,()=>{
+   c.fillStyle='#eaf5ff'; c.fillRect(877,131,866,826);
+   c.strokeStyle='#6299bd';c.lineWidth=2;c.strokeRect(901,155,818,778);
+   line([901,859],[1719,859],'#6299bd',2);
+   text('MOUNTING BRACKET',927,905,24,ink,700,true);
+   text('01   /   01',1530,905,22,ink,500,true);
+ });
+ opacity(1-orbit,()=>{
+   const paper=sheet>.5, col=paper?'#124789':white;
+   const pts=outline.map(([x,y])=>point(x,y));
+   const progress=anim(-.24,1.55,t)*4;
+   for(let i=0;i<4;i++){
+     const a=pts[i],b=pts[i+1],k=clamp(progress-i);
+     line(a,[mix(a[0],b[0],k),mix(a[1],b[1],k)],col,4);
+   }
+   if(!paper)opacity(anim(1,1.65,t)*.13,()=>{path(pts);fill(blue)});
+   for(const y of [-30,30]){
+     c.setLineDash([22,11,4,11]);
+     line(point(-60,y),point(mix(-60,60,anim(1.1,2.05,t)),y),paper?'#167296':blue,2.7);
+     c.setLineDash([]);
+   }
+   opacity(anim(1.78,2.3,t)*(1-zoom)*(1-sheet),()=>{
+     text('UP 90°',cx,point(0,-42)[1]+10,25,blue,500,true,'center');
+     text('UP 90°',cx,point(0,42)[1]+10,25,blue,500,true,'center');
+   });
+   const dim=anim(3.53,4.64,t);
+   opacity(anim(3.28,3.6,t)*(1-anim(5.55,6.16,t))+sheet,()=>{
+     const [x0,y0]=point(-60,-54),x1=point(-60+120*dim, -54)[0],y=y0-(paper?44:55);
+     const d=paper?'#0e6997':amber;
+     for(const x of [x0,x1]){
+       line([x,y0+10],[x,y-12],d,2);line([x-9,y+9],[x+9,y-9],d,4);
+     }
+     line([x0,y],[x1,y],d,2);
+     text((120*dim).toFixed(1)+' mm',(x0+x1)/2,y-14,paper?25:36,d,600,true,'center');
+   });
+   holes.forEach(([x,y],i)=>{
+     const a=anim(6.22+i*.45,6.75+i*.45,t);
+     if(!a)return;
+     const p=point(x,y);
+     circle(...p,5*s,a);stroke(col,4);
+     for(const n of [0,1]){
+       const dx=n?0:8*a,dy=n?8*a:0;
+       line(point(x-dx,y-dy),point(x+dx,y+dy),paper?'#22799d':amber,2);
+     }
+   });
+   if(paper){
+     line(point(42,-19),point(50,-26),ink,2);
+     line(point(50,-26),point(57,-26),ink,2);
+     text('4 × Ø10',cx,cy+8,25,ink,500,true,'center');
+   }
+ });
+ opacity(orbit,()=>{
+   c.save();c.shadowColor='#00112899';c.shadowBlur=65;c.shadowOffsetY=45;
+   panel(-1);c.restore();panel(0);panel(1);
+ });
+ opacity(anim(.05,.49,t)*(1-anim(8.2,8.77,t)),()=>{
+   const ps=[[-60,-54],[60,-54],[-39,-15],...holes.slice(1)];
+   const times=[3.1,4.64,6.26,6.95,7.4,7.85];
+   let [x,y]=[-22,9];
+   for(let i=0;i<times.length;i++){
+     const u=anim(i?times[i-1]+.16:1.9,times[i],t);
+     x=mix(x,ps[i][0],u);y=mix(y,ps[i][1],u);
+   }
+   const p=point(x,y);cross(p,48);
+   for(const time of times){
+     const r=(t-time)/.5;
+     if(r>0&&r<1)opacity(1-r,()=>{circle(...p,18+58*r);stroke(amber,3)});
+   }
+ });
+}
+function frame(t){
+ c.resetTransform(); c.lineJoin='round'; c.lineCap='round';
+ const wash=c.createRadialGradient(1410,390,50,1120,490,1320);
+ wash.addColorStop(0,'#144995');wash.addColorStop(.69,'#0b2856');wash.addColorStop(1,'#071b39');
+ c.fillStyle=wash;c.fillRect(0,0,1920,1080);
+ const finish=anim(16.58,17.42,t);
+ for(let i=-1;i<43;i++){
+   const col=i%5?'#9fc9ff0d':'#9fc9ff1a',w=i%5?1:1.5;
+   line([i*48,0],[i*48,1080],col,w);line([0,i*48],[1920,i*48],col,w);
+ }
+ opacity(1-finish,()=>{
+   mark(115,82,64);text('DartCAD',200,129,43);
+   const scene=starts.findLastIndex(a=>t>=a);
+   if(scene<5)chapter(t,scene);
+   drawing(t);
+   for(let i=0;i<5;i++){
+     const x=116+100*i;
+     line([x,947],[x+75,947],'#baddff4a',6);
+     const p=clamp((t-starts[i])/(starts[i+1]-starts[i]));
+     if(p>0)line([x,947],[x+75*p,947],amber,6);
+   }
+ });
+ opacity(finish,()=>{
+   c.translate(960,516);
+   const k=anim(17,17.95,t);
+   const size=mix(160,220,k);
+   mark(-size/2,-290+32*(1-k),size);
+   opacity(anim(17.25,17.92,t),()=>text('DartCAD',0,94,154,white,700,false,'center'));
+   opacity(anim(17.65,18.46,t),()=>text(sdk?'CAD for Dart and Flutter.':'Your drawings stay on your device.',0,208,49,soft,400,false,'center'));
+   opacity(anim(18.12,18.74,t),()=>text(sdk?'dart-cad.com/developers':'dart-cad.com',0,352,41,amber,600,true,'center'));
+ });
+}
+logo.onload=()=>{
+ window.ready=true;
+ if(!params.has('render')){
+   function play(t){frame(t/1000%21);requestAnimationFrame(play)}
+   requestAnimationFrame(play)
+ }
+};
+</script>
