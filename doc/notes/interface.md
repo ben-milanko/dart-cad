@@ -1,0 +1,114 @@
+# Interface notes
+
+Read before changing a panel, bar, dialog, menu, list, button or shortcut.
+DartCAD is a professional desktop CAD tool, dense first; nanoCAD is the
+yardstick.
+
+## Sizes, colours, controls
+
+- `CadDensity.of(context)` is dense on macOS, Windows and Linux and roomy on
+  phones and tablets. Widget tests run as Android, so they see touch sizes;
+  use a desktop `TargetPlatformVariant` (Linux for pictures, since macOS shows
+  boxes for text). Opening a start-up file under a desktop override hangs in
+  tests: start a new drawing instead.
+- Every dropdown filters as you type: `FilterDropdown`, never `DropdownButton`.
+  No `Switch` on the desktop: `OnOff` or `PanelToggle`, whose label toggles too.
+- A list to pick from is `askChoice` (`part_widgets.dart`). Text that may be
+  cut off is `CutText`.
+- Anything drawn over a drawing must read on white and on dark paper: go by
+  `CadViewController.darkBackground`. Special colours in display lists are
+  negative, so test `c >= 0` before `c & translucentBit`.
+
+## Under the pointer
+
+- Nothing may move or take room on hover or when picked: no bold for what is
+  picked, use colour. `app/test/steady_test.dart` guards tabs and switches.
+- Never put `onDoubleTap` around something a single click acts on: it holds
+  each click back 0.3 s. `SecondClick` and `history_tree.dart` do without.
+- `CadView` hides the system pointer only while it draws the crosshair. A new
+  use of `SystemMouseCursors.none` must put the pointer back itself.
+- A quick right-click during a command means Enter; holding it opens the
+  command's menu. Keep that.
+
+## Lists act on the drawing
+
+Pointing at a row lights its objects up, a click selects, a second click zooms,
+and the menu renames and the rest. `CadHighlightRegion` goes round a row, with
+`CadHighlight.objects` for a few and `matching` for what may be much of the
+drawing. A highlight doesn't notify the controller's listeners.
+
+## Tools, ribbon and menus
+
+- A tool is a command name, listed in `tools.dart` and `commandHelp`, placed in
+  `ribbon_layout.dart`, drawn in `cad_icon_art.dart`. Names starting with `_`
+  are window buttons, run by `_ribbonActions` in `viewer_page.dart`.
+- Tab, group and panel ids are saved with the person's arrangement. Never
+  rename one.
+- One more large button on the View tab takes the label off another at common
+  widths (`zoom_extents_test.dart` notices). Add small ones.
+- Right-click menus: `drawing_menu.dart` (objects and empty space),
+  `command_menu.dart` (during a command), `CadContextMenu` for anything else.
+- Command options are translated by their name alone (`keywordLabel` in
+  `cad_l10n.dart`), so an option whose name exists with another meaning needs
+  another name.
+
+## Keys and the command line
+
+- A shortcut must not take a letter that starts a command. nanoCAD's and
+  AutoCAD's names and keys come first. Every shortcut works with Cmd and Ctrl:
+  `onShortcut` and `tipWithShortcut` in `shortcuts.dart`.
+- A view's own key handler must ignore keys held with Cmd, Ctrl or Alt, and a
+  page hears no shortcuts unless something on it has the focus.
+- ZOOM and DIST are tools (`CadTool`), so `controller.command` is null while
+  they run. For what is being asked, use `commandName`, `commandPrompt` and
+  `commandOptions` of the controller.
+- Zoom through the controller, not the scene's `fit`, or ZOOM Previous doesn't
+  know the view before.
+
+## Panels, tabs and windows
+
+- A panel is a `DockPanel` in `_panelsOf` (`viewer_page.dart`), with its first
+  place in the `DockLayout` defaults and an entry in the ribbon's Panels menu.
+- A setting is kept with `Preferences.of(context)`. Listen to
+  `Preferences.changesOf(key)`, never to all of them. Snaps, grid, ortho and
+  the like are one value, `CadAids`.
+- State of one view is a field on `DocumentTab`, disposed there. What belongs
+  to the file is on `tab.file` (`OpenFile`), shared by its views. What all
+  windows share is `SharedTools`.
+- After an await use the tab you started with, not `_tab`. Anything on a tab
+  that calls back into the page is set anew in `receive`, or it keeps talking
+  to the old window.
+- `_saveTab`, `_writeTo` and `_saved` return true only when all of the drawing
+  is in the file. Whatever a save can newly leave out must make `_saved` false,
+  and new unsaved work of a tab is put into the drawing in `_saveToClose`.
+- Several windows are macOS only (`windows.dart`, `Windows.swift`,
+  `FileAccess.swift`), in one isolate. The engine aborts if it shuts down while
+  a call of Dart's is running, so exit is asked for after `destroy()` returns.
+  Calls from the system's window into Dart run outside its event loop: start
+  such work with a `Timer`.
+
+## Agents over MCP
+
+- `app/lib/src/agent/`, off by default, on 127.0.0.1:47823 with a key. The
+  tools are general (run a command, list objects), not one for each command.
+- Every step of a command must be answerable by typing. Pick objects with the
+  shared `selecting` mode, so that they can be named by id. Results and
+  refusals go to `note()`.
+- Something drawn by hand that takes clicks needs `Semantics` or a command that
+  does the same. A question only the person may answer goes through
+  `PersonOnly.ask`.
+- Two app test runs at once can fail each other, because they share the port.
+
+## Speed
+
+- What shows a drawing's state listens to `CadViewController.changes` or
+  `CadSceneController.settings`. A `CadWhenChanged` must have everything it
+  shows in its record, or it goes stale.
+- Edits in 2D keep the picture in pieces (`CadPicturePieces`); all that a
+  picture depends on must be in its `look`. Edits in 3D gather only changed
+  blocks (`CadSceneKeeper`).
+- Known to be slow still: `CadPickIndex` is built anew after each edit, the
+  graphics card gets the whole scene again after each edit, switching to a
+  sheet takes about 0.3 s on a large drawing.
+- F12 opens the developer tools. `CadDiagnostics.time('Name', () => ...)` times
+  work and logs it above 100 ms.
