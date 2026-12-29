@@ -401,7 +401,7 @@ void main() {
 
       await t.tap(find.byTooltip('Measure (DI)'));
       await t.pump();
-      await t.tap(find.widgetWithText(TextButton, 'Area'));
+      await t.tap(find.widgetWithText(CommandOption, 'Area'));
       await t.pump();
       expect(c.command?.name, 'AREA');
       for (final p in ['0,0', '10,0', '10,10', '']) {
