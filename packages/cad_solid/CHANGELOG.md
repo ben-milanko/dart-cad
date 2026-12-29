@@ -1,5 +1,6 @@
 ## 0.1.1
 
+- Speed up meshing, projection, self-intersection checks and STEP parsing.
 - Reuse decoded part information when checking materials, appearance and mass.
 - Point the source and issue tracker links to the public DartCAD repository.
 
