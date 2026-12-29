@@ -32,7 +32,8 @@ class PartSize<M> {
 }
 
 /// The sizes of the steps [run] of [m]: one step, or a group, of which those
-/// that are the same in all of it. Those of a cut are its solid's.
+/// that are the same in all of it. Those of a cut or a
+/// joined solid are its solid's.
 List<PartSize<SheetMetalModel>> sheetSizes(
   AppLocalizations l,
   SheetMetalModel m,
@@ -102,7 +103,13 @@ List<(String, String)> _names(AppLocalizations l, SheetShape shape) {
       ('gap', l.sheetGap),
       ('seam', l.sheetShellSeam),
     ],
-    HoleShape(outline: final loop) => outline(loop),
+    HoleShape(outline: final loop, :final thread) => [
+      ...outline(loop),
+      if (thread != null) ...[
+        ('thread', l.toolThread),
+        ('pitch', l.threadPitch),
+      ],
+    ],
     FoldShape() => [
       ('distance', l.sheetFromEdge),
       ('rotation', l.propRotation),
@@ -137,7 +144,11 @@ List<(String, String)> _names(AppLocalizations l, SheetShape shape) {
       ('length', l.sheetStiffenerLength),
     ],
     // Flanges have options, see `flangeOptions`.
-    FlangeShape() || CutShape() || UnfoldShape() || OtherShape() => const [],
+    FlangeShape() ||
+    CutShape() ||
+    BodyShape() ||
+    UnfoldShape() ||
+    OtherShape() => const [],
   };
 }
 

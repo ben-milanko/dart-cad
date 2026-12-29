@@ -189,6 +189,7 @@ class SheetMetalPanel extends StatelessWidget {
                 context,
                 HoleSize.of(outline),
                 field,
+                row,
               ),
               FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
@@ -221,13 +222,14 @@ class SheetMetalPanel extends StatelessWidget {
                     size: name,
                   ),
               ],
-              CutShape(:final cut) => solidFields(
+              CutShape(cut: SheetCut(:final solid)) ||
+              BodyShape(body: SheetBody(:final solid)) => solidFields(
                 context,
-                cut.solid,
+                solid,
                 (label, name, value) => field(
                   label,
                   value,
-                  (v) => m.updateCut(cut.solid.withNumber(name, v)),
+                  (v) => m.updateSolid(solid.withNumber(name, v)),
                   key: step.id,
                   size: name,
                 ),
@@ -364,7 +366,7 @@ class SheetMetalPanel extends StatelessWidget {
       ];
       SheetShape hole(SheetShape s, {double? width, double? height}) {
         final outline = (s as HoleShape).outline;
-        return HoleShape(
+        return s.withOutline(
           HoleSize.of(outline).apply(outline, width: width, height: height),
         );
       }
@@ -377,6 +379,7 @@ class SheetMetalPanel extends StatelessWidget {
           (s) => s.width,
           (s, v) => hole(s, width: v),
         );
+        fields.add(_thread(l, row));
       } else if (sizes.every((s) => s.resizable && !s.round)) {
         number(
           l.sheetWidth,
@@ -409,7 +412,38 @@ class SheetMetalPanel extends StatelessWidget {
     ),
   );
 
-  List<Widget> _hole(BuildContext context, HoleSize h, _NumberRow field) {
+  /// Which thread is in the selected holes.
+  Widget _thread(AppLocalizations l, Widget Function(String, Widget) row) {
+    final now = m.thread;
+    return row(
+      l.toolThread,
+      FilterDropdown<ThreadSize?>(
+        key: ValueKey('thread ${m.step.id}'),
+        value: now,
+        choices: [
+          DropdownChoice(null, l.threadNone),
+          if (now != null && !ThreadSize.metric.contains(now))
+            DropdownChoice(now, now.name),
+          for (final t in _threads) DropdownChoice(t, t.name),
+        ],
+        onChanged: m.setThread,
+      ),
+    );
+  }
+
+  /// By size, each with its fine pitches after it.
+  static final _threads = [...ThreadSize.metric]
+    ..sort((a, b) {
+      final by = a.diameter.compareTo(b.diameter);
+      return by != 0 ? by : b.pitch.compareTo(a.pitch);
+    });
+
+  List<Widget> _hole(
+    BuildContext context,
+    HoleSize h,
+    _NumberRow field,
+    Widget Function(String, Widget) row,
+  ) {
     final l = appL10n(context);
     final key = m.step.id;
     return [
@@ -451,6 +485,7 @@ class SheetMetalPanel extends StatelessWidget {
           size: 'height',
         ),
       ],
+      if (h.round) _thread(l, row),
       Padding(
         padding: panelInsets(context),
         child: Align(

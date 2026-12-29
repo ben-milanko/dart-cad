@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.graphics-design</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<!-- Drawings that DartCAD opens from Finder. The types are other makers', so
@@ -16,7 +18,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
-			<string>Default</string>
+			<string>$(DARTCAD_RANK_$(DARTCAD_BUILD))</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.autodesk.dwg</string>
@@ -28,7 +30,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Default</string>
+			<string>$(DARTCAD_RANK_$(DARTCAD_BUILD))</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.autodesk.dxf</string>
@@ -41,7 +43,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Default</string>
+			<string>$(DARTCAD_RANK_$(DARTCAD_BUILD))</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.bentley.dgn</string>

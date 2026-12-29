@@ -85,6 +85,7 @@ class CadMatrix {
 
   double mapX(double x, double y, double z) => a * x + b * y + c * z + tx;
   double mapY(double x, double y, double z) => d * x + e * y + f * z + ty;
+  double mapZ(double x, double y, double z) => g * x + h * y + i * z + tz;
 
   CadVec3 map(CadVec3 p) => CadVec3(
     a * p.x + b * p.y + c * p.z + tx,

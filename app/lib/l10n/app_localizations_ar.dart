@@ -25,12 +25,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newDrawing => 'رسم جديد';
 
   @override
+  String get sampleModel => 'نموذج تجريبي';
+
+  @override
   String dropHint(String shortcut) {
     return 'أو أفلت ملفًا هنا · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8 وSTEP وPDF';
+  String get supportedFormats =>
+      'DWG R13–2018 وDXF وDGN V7 وV8 وSTEP وIGES وSAT وPDF';
 
   @override
   String get recentFiles => 'الأخيرة';
@@ -157,7 +161,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN أو STEP أو PDF';
+  String get notADrawing =>
+      'ليس ملف DWG أو DXF أو DGN أو STEP أو IGES أو SAT أو PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -170,7 +175,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN أو STEP أو PDF لفتحه';
+  String get dropToOpen =>
+      'أفلت ملف DWG أو DXF أو DGN أو STEP أو IGES أو SAT أو PDF لفتحه';
 
   @override
   String get info => 'معلومات';
@@ -248,7 +254,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveAsDgn => 'حفظ بتنسيق DGN…';
 
   @override
-  String get addShxFonts => 'إضافة خطوط SHX…';
+  String get addShxFonts => 'إضافة خطوط…';
 
   @override
   String shxFontsAdded(int count) {
@@ -259,18 +265,18 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تمت إضافة $countString خط SHX',
-      many: 'تمت إضافة $countString خط SHX',
-      few: 'تمت إضافة $countString خطوط SHX',
-      two: 'تمت إضافة خطي SHX',
-      one: 'تمت إضافة خط SHX واحد',
-      zero: 'لم تتم إضافة أي خط SHX',
+      other: 'تمت إضافة $countString خط',
+      many: 'تمت إضافة $countString خط',
+      few: 'تمت إضافة $countString خطوط',
+      two: 'تمت إضافة خطين',
+      one: 'تمت إضافة خط واحد',
+      zero: 'لم تتم إضافة أي خط',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'لا يوجد خط SHX بين هذه الملفات';
+  String get noShxFonts => 'لا يوجد خط بين هذه الملفات';
 
   @override
   String get language => 'اللغة';
@@ -630,9 +636,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get propPosition => 'الموضع';
-
-  @override
-  String get propStyle => 'النمط';
 
   @override
   String get propName => 'الاسم';
@@ -1100,6 +1103,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'العودة إلى الورقة';
+
+  @override
+  String get textStyles => 'أنماط النص';
+
+  @override
+  String get textStyle => 'نمط النص';
+
+  @override
+  String get textStyleEdit => 'تعديل أنماط النص';
+
+  @override
+  String get propFont => 'الخط';
+
+  @override
+  String get fontDefault => 'الخط الافتراضي';
+
+  @override
+  String get fontsOfComputer => 'استخدام خطوط هذا الكمبيوتر…';
+
+  @override
+  String get fontBold => 'غامق';
+
+  @override
+  String get fontItalic => 'مائل';
+
+  @override
+  String get textFixedHeight => 'ارتفاع ثابت (0: السؤال)';
+
+  @override
+  String get textWidthFactor => 'عامل العرض';
+
+  @override
+  String get textSlant => 'الميل (°)';
 
   @override
   String get dimStyles => 'أنماط الأبعاد';
@@ -2565,10 +2601,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get solidSquareEnd => 'متعامد عند الأعلى';
 
   @override
-  String get stepAdd => 'إضافة ملف STEP';
+  String get stepAdd => 'إضافة ملف STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'ملفات STEP';
+  String get stepFileType => 'ملفات STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'توجد كتلة بهذا الاسم بالفعل.';
@@ -2653,4 +2689,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkSelf => 'لا يمكن للرسم أن يعرض نفسه.';
+
+  @override
+  String get chamferBy => 'المقاس حسب';
+
+  @override
+  String get chamferEqual => 'مسافتان متساويتان';
+
+  @override
+  String get chamferTwo => 'مسافتان مختلفتان';
+
+  @override
+  String get chamferAngle => 'مسافة وزاوية';
+
+  @override
+  String get chamferSwap => 'تبديل الجانبين';
+
+  @override
+  String get chamferSecond => 'المسافة الثانية';
+
+  @override
+  String get toolThread => 'سن لولبي';
+
+  @override
+  String get threadSize => 'مقاس السن';
+
+  @override
+  String get threadPitch => 'الخطوة';
+
+  @override
+  String get threadWhole => 'الطول كاملاً';
+
+  @override
+  String get threadRemove => 'إزالة السن اللولبي';
+
+  @override
+  String get devTools => 'أدوات المطوّر';
+
+  @override
+  String sheetBody(int number) {
+    return 'مجسم مدمج $number';
+  }
+
+  @override
+  String get threadNone => 'بدون';
+
+  @override
+  String get solidPulled => 'وجه مسحوب';
+
+  @override
+  String get solidPushed => 'وجه مدفوع';
+
+  @override
+  String get cutViewOff => 'إيقاف القص';
+
+  @override
+  String get shellRemove => 'ملؤه من جديد';
+
+  @override
+  String get propDensity => 'الكثافة (g/cm³)';
+
+  @override
+  String get propWeight => 'الوزن (kg)';
 }

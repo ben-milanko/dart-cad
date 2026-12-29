@@ -612,6 +612,16 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get promptTextRotation => 'حدد زاوية دوران النص <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'أدخل اسم نمط النص <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'لا يوجد نمط نص باسم $name';
+  }
+
+  @override
   String get promptEnterText => 'أدخل النص';
 
   @override
@@ -2875,4 +2885,213 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'دمج';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'تُدمج المجسمات مع قطعة صفائح معدنية واحدة في كل مرة. تم استبعاد القطع الأخرى.';
+
+  @override
+  String get commandPull => 'الدفع والسحب';
+
+  @override
+  String get helpPull => 'سحب وجه مستوٍ من مجسم إلى الخارج أو دفعه إلى الداخل';
+
+  @override
+  String get promptPullFace => 'حدد وجهًا مستويًا من مجسم';
+
+  @override
+  String get promptPullDistance =>
+      'حدد مسافة سحب الوجه إلى الخارج، وأقل من صفر لدفعه إلى الداخل';
+
+  @override
+  String get notePullFlat => 'يمكن سحب الأوجه المستوية للمجسمات فقط.';
+
+  @override
+  String get notePullSheet =>
+      'لا يمكن سحب أوجه قطع الصفائح المعدنية. غيّر أطوال شفاهها بدلاً من ذلك.';
+
+  @override
+  String get notePullLinked => 'هذه القطعة تابعة لملف آخر. غيّرها هناك.';
+
+  @override
+  String get notePullNone => 'لا يوجد مجسم عند هذه النقطة.';
+
+  @override
+  String get commandCutView => 'قص العرض';
+
+  @override
+  String get helpCutView => 'قص العرض ثلاثي الأبعاد بمستوى للنظر إلى الداخل';
+
+  @override
+  String get promptCutFace =>
+      'انقر على وجه للقص بمحاذاته، أو داخل ثقب للقص عبر منتصفه';
+
+  @override
+  String get promptCutAt => 'انقر أو اكتب موضع القص';
+
+  @override
+  String get noteCutNothing => 'لا يوجد شيء ثلاثي الأبعاد لقصه.';
+
+  @override
+  String get keywordFlip => 'عكس';
+
+  @override
+  String get commandShell => 'تفريغ';
+
+  @override
+  String get helpShell => 'تفريغ مجسم مع ترك بعض وجوهه مفتوحة';
+
+  @override
+  String get promptShellFaces => 'انقر على وجوه المجسم التي تبقى مفتوحة';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'انقر على وجوه أخرى تبقى مفتوحة، أو اكتب سماكة الجدران، أقل من صفر لجدران من الخارج <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'يجب أن تكون كل الوجوه على مجسم واحد.';
+
+  @override
+  String get noteShellSheet => 'لا يمكن تفريغ قطع الصفائح المعدنية.';
+
+  @override
+  String get keywordClosed => 'مغلق';
+
+  @override
+  String get commandMaterial => 'المادة';
+
+  @override
+  String get helpMaterial => 'تحديد مادة الأجزاء لمظهرها ووزنها';
+
+  @override
+  String get promptMaterialParts => 'حدد الأجزاء';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'اختر مادة، الحالية $material';
+  }
+
+  @override
+  String get promptMaterial => 'اختر مادة';
+
+  @override
+  String get promptMaterialName => 'اكتب اسم المادة';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'اكتب الكثافة بوحدة g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'اختر لمعان السطح';
+
+  @override
+  String get noteMaterialNone => 'لا يوجد بينها جزء يمكن أن تكون له مادة.';
+
+  @override
+  String get noteMaterialDensity => 'يجب أن تكون الكثافة أكبر من صفر.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'الوزن: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'أخرى';
+
+  @override
+  String get keywordNone => 'بدون';
+
+  @override
+  String get keywordFinish => 'السطح';
+
+  @override
+  String get materialSteel => 'فولاذ';
+
+  @override
+  String get materialStainless => 'فولاذ مقاوم للصدأ';
+
+  @override
+  String get materialGalvanized => 'فولاذ مجلفن';
+
+  @override
+  String get materialPainted => 'فولاذ مطلي';
+
+  @override
+  String get materialAluminum => 'ألومنيوم';
+
+  @override
+  String get materialBrass => 'نحاس أصفر';
+
+  @override
+  String get materialCopper => 'نحاس';
+
+  @override
+  String get materialPlastic => 'بلاستيك';
+
+  @override
+  String get materialRubber => 'مطاط';
+
+  @override
+  String get materialWood => 'خشب';
+
+  @override
+  String get finishPlain => 'عادي';
+
+  @override
+  String get finishMatte => 'مطفأ';
+
+  @override
+  String get finishGlossy => 'لامع';
+
+  @override
+  String get finishBrushed => 'مصقول بالفرشاة';
+
+  @override
+  String get finishPolished => 'مصقول كالمرآة';
+
+  @override
+  String get commandLight => 'الإضاءة';
+
+  @override
+  String get helpLight => 'اختيار مصدر الضوء في العرض ثلاثي الأبعاد';
+
+  @override
+  String get promptLight => 'انقر حيث يأتي الضوء';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'اكتب مقدار مجيئه من اليمين بالدرجات، وأقل من صفر لليسار <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'اكتب اتجاهه في المسقط بالدرجات من X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'اكتب مقدار مجيئه من الأعلى بالدرجات <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'اكتب السطوع بالنسبة المئوية <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'أدر الرسم في العرض ثلاثي الأبعاد أولاً.';
+
+  @override
+  String get noteLightBrightness => 'يجب أن يكون السطوع بين 20 و300 بالمئة.';
+
+  @override
+  String get keywordBrightness => 'السطوع';
+
+  @override
+  String get keywordViewer => 'المشاهد';
+
+  @override
+  String get keywordModel => 'النموذج';
 }

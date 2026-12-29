@@ -1,11 +1,13 @@
 import 'dart:async' show scheduleMicrotask, unawaited;
-import 'dart:io' show File, FileSystemEntity, FileSystemException;
+import 'dart:io'
+    show File, FileSystemEntity, FileSystemException, PathNotFoundException;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
-import 'package:cad_graphics/cad_graphics.dart' show CadDisplayListBuilder;
+import 'package:cad_graphics/cad_graphics.dart'
+    show CadDisplayListBuilder, outlineFontsOf;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_scan/cad_scan.dart' show scanFormatOf;
@@ -39,9 +41,13 @@ import 'command_line.dart';
 import 'command_menu.dart';
 import 'command_sheet.dart';
 import 'corner_bar.dart';
+import 'device_fonts.dart' show fontFolders;
+import 'cut_bar.dart';
 import 'dim_style_dialog.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
+import 'devtools.dart';
+import 'devtools_panel.dart';
 import 'document_tab.dart';
 import 'drawing_links.dart';
 import 'drawing_menu.dart';
@@ -73,6 +79,7 @@ import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'ribbon.dart';
 import 'safe_save.dart';
+import 'sample_model.dart';
 import 'scan_legend.dart';
 import 'scan_open.dart';
 import 'scene_pane.dart';
@@ -94,8 +101,10 @@ import 'solid_files.dart';
 import 'solids_page.dart';
 import 'solids_panel.dart';
 import 'start_view.dart';
+import 'system_fonts.dart';
 import 'tab_widgets.dart';
 import 'text_prompt.dart';
+import 'text_style_dialog.dart';
 import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
@@ -129,6 +138,9 @@ class SharedTools extends ChangeNotifier {
   final saver = SafeSaver();
   final fonts = ShxFonts();
 
+  /// All that text can be put in, [fonts] among them.
+  late final systemFonts = SystemFonts(fonts);
+
   /// The way in for agents, one for all windows.
   final agents = AgentAccess();
 
@@ -151,6 +163,7 @@ class ViewerPage extends StatefulWidget {
     this.language,
     this.startupFile,
     this.openFiles = const [],
+    this.firstRun = false,
     this.shared,
     this.window,
     this.session,
@@ -171,6 +184,10 @@ class ViewerPage extends StatefulWidget {
 
   /// Opened on launch too: what the app was started with.
   final List<String> openFiles;
+
+  /// Whether the app may be used for the first time. The sample model then
+  /// opens if nothing else does, once.
+  final bool firstRun;
 
   final SharedTools? shared;
 
@@ -232,6 +249,9 @@ class _ViewerPageState extends State<ViewerPage>
   /// Round the drawing on screen, to keep a picture of it.
   final _canvas = GlobalKey();
 
+  /// The sample model, when it opened by itself.
+  DocumentTab? _welcome;
+
   /// Several tabs are being added, and only the last is to be shown.
   bool _adding = false;
 
@@ -239,6 +259,7 @@ class _ViewerPageState extends State<ViewerPage>
   String? _pageError;
   String? get _error => _tab == null ? _pageError : _tab!.error;
   set _error(String? error) {
+    if (error != null) DevTools.instance.add(error, isError: true);
     if (_tab case final tab?) {
       tab.error = error;
     } else {
@@ -275,29 +296,32 @@ class _ViewerPageState extends State<ViewerPage>
     _aids = SharedAids(_preferences);
     _dock = DockLayout(
       preferences: _preferences,
+      json: widget.session?.layout,
+      onSave: (json) => widget.session?.layout = json,
       defaults: const {
         DockSide.start: [
           ['history'],
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers', 'viewports', 'blocks', 'links'],
+          ['properties', 'layers', 'viewports', 'blocks', 'links', 'devtools'],
         ],
         DockSide.bottom: [
           ['command'],
         ],
       },
-      closedAtFirst: const {'blocks', 'links'},
+      closedAtFirst: const {'blocks', 'links', 'devtools'},
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
+    HardwareKeyboard.instance.addHandler(_devToolsKey);
     _shared.addListener(_filesChanged);
     _shared.agents.add(this, _preferences);
     OpenedFiles.add(this);
     _adding = true;
     final session = widget.session;
     for (final path in session?.paths ?? const <String>[]) {
-      _tabs.add(_fileTab(path), restored: true);
+      _tabs.add(_fileTab(path, fromLastRun: true), restored: true);
     }
     widget.window?.page = this;
     if (widget.window?.first case final tab?) receive(tab);
@@ -306,6 +330,12 @@ class _ViewerPageState extends State<ViewerPage>
     final f = widget.startupFile;
     if (f != null && f.isNotEmpty && !kIsWeb) _addFiles([_fileTab(f)]);
     if (!kIsWeb) _addFiles([for (final f in widget.openFiles) _fileTab(f)]);
+    if (widget.firstRun &&
+        _tabs.tabs.isEmpty &&
+        _preferences.get<bool>(sampleShownKey) == null) {
+      _preferences.set(sampleShownKey, true);
+      _addFiles([_welcome = sampleTab()]);
+    }
     _adding = false;
     // Reading needs the page's strings.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -315,16 +345,18 @@ class _ViewerPageState extends State<ViewerPage>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_devToolsKey);
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
     OpenedFiles.remove(this);
-    _watched?.removeListener(_panelsChanged);
+    _watched?.changes.removeListener(_panelsChanged);
     _watchedLinks?.watch(this, null);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
       ..removeListener(_filesChanged)
       ..changed();
+    if (widget.shared == null) _shared.systemFonts.dispose();
     _tabs
       ..removeListener(_tabsChanged)
       ..dispose();
@@ -353,7 +385,11 @@ class _ViewerPageState extends State<ViewerPage>
   @override
   Map<String, ToolAction> get toolActions => switch (_controller) {
     final c? => _ribbonActions(c),
-    null => {'_new': ToolAction(_newDrawing), '_open': ToolAction(_pick)},
+    null => {
+      '_new': ToolAction(_newDrawing),
+      '_open': ToolAction(_pick),
+      '_sample': ToolAction(_openSample),
+    },
   };
 
   @override
@@ -483,13 +519,22 @@ class _ViewerPageState extends State<ViewerPage>
 
   @override
   void takeFocus() {
-    final focus = FocusManager.instance.primaryFocus?.context;
-    final here = focus != null && View.maybeOf(focus) == View.of(context);
+    final focus = FocusManager.instance.primaryFocus;
+    // A scope by itself takes no keys: nothing in this window had them yet.
+    final here =
+        focus != null &&
+        focus is! FocusScopeNode &&
+        focus.context != null &&
+        View.maybeOf(focus.context!) == View.of(context);
     if (!here && (ModalRoute.isCurrentOf(context) ?? true)) _focusTab();
   }
 
   @override
-  Future<bool> mayClose() => _confirmClose();
+  Future<bool> mayClose() async {
+    if (!await _confirmClose()) return false;
+    await widget.recents.settled();
+    return true;
+  }
 
   /// The mouse is dragging [tab]. True outside the row of tabs.
   bool _dragTab(DocumentTab tab, Offset at, {required bool down}) {
@@ -545,10 +590,13 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   /// Desktop: the window is closing or the app is quitting.
-  Future<AppExitResponse> _exitRequested() async =>
-      await _confirmClose(_lost(_tabs.tabs, quitting: true))
-      ? AppExitResponse.exit
-      : AppExitResponse.cancel;
+  Future<AppExitResponse> _exitRequested() async {
+    if (!await _confirmClose(_lost(_tabs.tabs, quitting: true))) {
+      return AppExitResponse.cancel;
+    }
+    await widget.recents.settled();
+    return AppExitResponse.exit;
+  }
 
   /// Android: the back button or gesture, held back by unsaved edits.
   Future<void> _backBlocked() async {
@@ -581,7 +629,10 @@ class _ViewerPageState extends State<ViewerPage>
           for (final tab in dirty) {
             if (!await _saveToClose(tab)) return false;
           }
-          return mounted;
+          if (!mounted) return false;
+          // Where they were saved, while there is time to keep it.
+          _remember();
+          return true;
       }
     } finally {
       _confirming = false;
@@ -1055,9 +1106,16 @@ class _ViewerPageState extends State<ViewerPage>
         for (final n in ['SOLIDS', '3D']) n: _openSolids,
         'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
         'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
+        'THREAD': () => _blendEdges(SolidKind.thread),
+        for (final n in ['PRESSPULL', 'PULL']) n: _pull,
+        for (final n in ['SHELL', 'HOLLOW']) n: _hollow,
+        for (final n in ['3DCLIP', 'DVIEW', 'SECTIONPLANE'])
+          n: () => _inScene((c, scene) => CutViewCommand(c, lens: scene)),
+        for (final n in ['LIGHT', 'LIGHTS', 'DISTANTLIGHT']) n: _light,
         '3DHISTORY': _toggleParts,
         'VIEWPORTS': () => _dock.show('viewports'),
         'BLOCKS': () => _dock.show('blocks'),
+        'DEVTOOLS': () => _dock.show('devtools'),
         if (keepsParts(c.drawing)) ...{
           for (final n in ['XATTACH', 'XA', 'ATTACH']) n: _attachLinks,
           for (final n in ['XREF', 'XR', 'EXTERNALREFERENCES'])
@@ -1107,10 +1165,19 @@ class _ViewerPageState extends State<ViewerPage>
         'NEWWINDOW': ?_openWindow,
         'NEWVIEW': _newView,
         for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
-        for (final n in ['STEPIMPORT', 'STEPIN']) n: _addStep,
+        for (final n in [
+          'STEPIMPORT',
+          'STEPIN',
+          'IGESIMPORT',
+          'IGESIN',
+          'ACISIN',
+          'SATIMPORT',
+        ])
+          n: _addSolidFile,
         for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
         for (final n in ['PLOT', 'PRINT']) n: _print,
         for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
+        for (final n in ['STYLE', 'ST', 'DDSTYLE']) n: _editTextStyles,
         for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
         'BACKGROUND': _editBackgrounds,
         for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
@@ -1118,6 +1185,7 @@ class _ViewerPageState extends State<ViewerPage>
           n: () => _openPanel('properties'),
         for (final n in ['NEW', 'QNEW']) n: _newDrawing,
         'OPEN': _pick,
+        'SAMPLE': _openSample,
         for (final n in ['REGEN', 'RE', 'REGENALL', 'REA']) n: c.regenerate,
         for (final n in ['SAVE', 'QSAVE']) n: _save,
         'SAVEAS': _saveAs,
@@ -1332,7 +1400,7 @@ class _ViewerPageState extends State<ViewerPage>
     if (_solidEditing?.isOpen ?? false) return;
     if (_sketching?.sketch != null) return;
     // The plan can't show one.
-    if (scene.showsScan) return;
+    if (scene.showsScan || scene.cut != null) return;
     if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
   }
 
@@ -1377,6 +1445,12 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
+  }
+
+  void _editTextStyles() {
+    if (_controller case final c?) {
+      editTextStylesDialog(context, c, _shared.systemFonts);
+    }
   }
 
   void _editBackgrounds() {
@@ -1720,7 +1794,11 @@ class _ViewerPageState extends State<ViewerPage>
       case SheetTool.flat:
         _placeFlat(c, m.flat);
       case SheetTool.drawing:
-        final options = await askWorkshopDrawing(context, name: name);
+        final options = await askWorkshopDrawing(
+          context,
+          name: name,
+          material: m.source.material,
+        );
         if (options == null || !mounted || _controller != c) return;
         final part = m.workshopPart;
         final id = m.source.id;
@@ -2025,9 +2103,60 @@ class _ViewerPageState extends State<ViewerPage>
   /// Rounds the edges that are picked, or cuts them off. Opens the solids to
   /// pick some when none are being changed.
   Future<void> _blendEdges(SolidKind kind) async {
+    final sheet = _editing?.model;
+    if (kind == SolidKind.thread && sheet != null && sheet.canThread) {
+      sheet.addThread();
+      return _focusCanvas();
+    }
     final editing = _solidEditing;
     if (editing == null || !editing.isOpen) return _openSolids();
     editing.model!.blend(kind, editing.edges.picked());
+    _focusCanvas();
+  }
+
+  /// Pulls or pushes a face of a solid: the one that is picked where solids
+  /// are changed, which goes on afterwards.
+  void _pull() =>
+      _onFace((c, held, then) => PressPullCommand(c, face: held, then: then));
+
+  /// Hollows a solid out, likewise.
+  void _hollow() =>
+      _onFace((c, held, then) => ShellCommand(c, face: held, then: then));
+
+  void _onFace(
+    CadCommand Function(
+      CadViewController,
+      PartFace? held,
+      void Function(CadInsert)? then,
+    )
+    make,
+  ) {
+    final c = _controller!;
+    final editing = _solidEditing;
+    final held = editing?.pickedFace;
+    editing?.close();
+    _editing?.close();
+    _turnForPart(c);
+    c.startCommand(
+      make(c, held, held == null ? null : (part) => _goOnWith([part])),
+    );
+    _focusCanvas();
+  }
+
+  /// Chooses where the light comes from, in a style that shows it.
+  void _light() => _inScene((c, scene) {
+    if (!scene.style.isLit) scene.style = CadViewStyle.shadedWithEdges;
+    return LightCommand(c, lens: scene);
+  });
+
+  /// Runs what [make] makes for the 3D view, turning the plan first.
+  void _inScene(
+    CadCommand Function(CadViewController, CadSceneController) make,
+  ) {
+    final c = _controller!;
+    if (c.space is! CadModelSpace) c.space = const CadModelSpace();
+    if (_scene == null) _openScene();
+    c.startCommand(make(c, _scene!));
     _focusCanvas();
   }
 
@@ -2104,9 +2233,18 @@ class _ViewerPageState extends State<ViewerPage>
         }
       },
       onDraw: () async {
-        final options = await askWorkshopDrawing(context, name: name);
+        final options = await askWorkshopDrawing(
+          context,
+          name: name,
+          material: m.source.material,
+        );
         if (options == null || !mounted || _controller != c) return;
-        final part = WorkshopPart(m.mesh, m.units, rounds: m.source.rounds);
+        final part = WorkshopPart(
+          m.mesh,
+          m.units,
+          rounds: m.source.rounds,
+          threads: m.source.copyWith(frame: Frame3.world).threads,
+        );
         final id = m.source.id;
         editing.close();
         addWorkshopDrawing(context, c, part, options, follow: id);
@@ -2493,11 +2631,14 @@ class _ViewerPageState extends State<ViewerPage>
       // The progress shows before the drawing is copied to the other thread.
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return null;
+      final language = Localizations.localeOf(context).toLanguageTag();
+      final own = await _shared.fonts.folder();
       return await makePdf(
         c,
         choices,
         title: _nameAs('pdf'),
-        language: Localizations.localeOf(context).toLanguageTag(),
+        language: language,
+        fontFolders: kIsWeb ? null : [?own, ...fontFolders()],
       );
     } finally {
       if (mounted) setState(() => _makingPdf = false);
@@ -2783,7 +2924,12 @@ class _ViewerPageState extends State<ViewerPage>
           onProfile: () => _profileHere(_editing!),
           properties: SolidEditingPanel(
             editing: _solidEditing!,
-            otherwise: PropertiesPanel(controller: c),
+            onPull: () => c.runCommand('PRESSPULL'),
+            onShell: () => c.runCommand('SHELL'),
+            otherwise: PropertiesPanel(
+              controller: c,
+              fonts: _shared.systemFonts,
+            ),
           ),
         ),
       ),
@@ -2838,6 +2984,11 @@ class _ViewerPageState extends State<ViewerPage>
           builder: (_) => AssemblyPanel(model: assembly),
         ),
       DockPanel(
+        id: 'devtools',
+        title: _l.devTools,
+        builder: (_) => DevToolsPanel(tab: tab),
+      ),
+      DockPanel(
         id: 'command',
         title: _l.commandLinePanel,
         builder: (_) => CommandLine(
@@ -2849,6 +3000,82 @@ class _ViewerPageState extends State<ViewerPage>
       ),
     ];
   }
+
+  /// F12, wherever the focus is.
+  bool _devToolsKey(KeyEvent e) {
+    if (e is! KeyDownEvent ||
+        e.logicalKey != LogicalKeyboardKey.f12 ||
+        !isFront ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return false;
+    }
+    _toggleDevTools();
+    return true;
+  }
+
+  void _toggleDevTools() {
+    final tab = _tab;
+    final docked = tab?.controller != null && !_compact;
+    final shown = docked
+        ? _dock.isShown('devtools', {for (final p in _panelsOf(tab!)) p.id})
+        : _dock.isOpen('devtools');
+    shown ? _dock.close('devtools') : _dock.show('devtools');
+  }
+
+  /// The developer tools where there are no docks for them: beside the start
+  /// page or a PDF, or below anything on a small screen.
+  Widget _withDevTools(Widget page, {required bool docked}) =>
+      ListenableBuilder(
+        listenable: _dock,
+        child: page,
+        builder: (context, page) {
+          final open = !docked && _dock.isOpen('devtools');
+          final theme = Theme.of(context);
+          return Flex(
+            direction: _compact ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(key: const ValueKey('beside'), child: page!),
+              if (open)
+                SizedBox(
+                  width: _compact ? null : 320,
+                  height: _compact
+                      ? MediaQuery.sizeOf(context).height * 0.45
+                      : null,
+                  child: Material(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 8,
+                                ),
+                                child: Text(
+                                  _l.devTools,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: _l.close,
+                              icon: const Icon(Icons.close),
+                              onPressed: () => _dock.close('devtools'),
+                            ),
+                          ],
+                        ),
+                        Expanded(child: DevToolsPanel(tab: _tab)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
 
   /// F2: room for more of the history, or as little as at first again.
   void _toggleHistory() {
@@ -2884,7 +3111,7 @@ class _ViewerPageState extends State<ViewerPage>
   Future<void> _pick() async {
     final extensions = [
       ...['dwg', 'dxf', 'dgn', 'pdf'],
-      ..._stepExtensions,
+      ...solidFileExtensions,
       ...scanExtensions,
     ];
     final group = XTypeGroup(
@@ -2918,14 +3145,17 @@ class _ViewerPageState extends State<ViewerPage>
           },
         );
 
-  DocumentTab _fileTab(String path) => DocumentTab.file(
-    baseName(path),
-    path: path,
-    read: () async {
-      await _finishSave(path);
-      return File(path).readAsBytes();
-    },
-  );
+  DocumentTab _fileTab(String path, {bool fromLastRun = false}) =>
+      DocumentTab.file(
+        baseName(path),
+        path: path,
+        fromLastRun: fromLastRun,
+        read: () async {
+          if (fromLastRun) await widget.recents.restore(path);
+          await _finishSave(path);
+          return File(path).readAsBytes();
+        },
+      );
 
   /// Opens each of [files] in a tab, or shows the one it is open in already,
   /// and ends at the last. The others are read when they are first shown.
@@ -2960,8 +3190,16 @@ class _ViewerPageState extends State<ViewerPage>
   void _openPath(String path) => openPaths([path]);
 
   @override
-  void openPaths(List<String> paths) =>
-      _addFiles([for (final p in paths) _fileTab(p)]);
+  void openPaths(List<String> paths) {
+    // It may be behind others, or in the Dock.
+    if (!isFront) widget.window?.activate();
+    // The app was started with a file, which the system tells it of only now.
+    if (_welcome case final tab? when tab.isPlaceholder) _tabs.remove([tab]);
+    _welcome = null;
+    _addFiles([for (final p in paths) _fileTab(p)]);
+  }
+
+  void _openSample() => _addFiles([sampleTab()]);
 
   /// Reads the file of [tab], which is on screen for the first time.
   Future<void> _read(DocumentTab tab) async {
@@ -2970,18 +3208,37 @@ class _ViewerPageState extends State<ViewerPage>
       _show(tab, file);
       return;
     }
-    setState(() => tab.reading = true);
+    setState(() {
+      tab
+        ..reading = true
+        ..failed = false
+        ..error = null;
+    });
+    final clock = Stopwatch()..start();
+    final log = DevTools.instance;
     final Uint8List bytes;
     try {
       bytes = await tab.read!();
-    } catch (e) {
+    } catch (e, stack) {
+      log.addError(e, stack, 'reading $name');
+      if (tab.fromLastRun && e is! PathNotFoundException) {
+        // Showing it again tries again, now or on the next launch.
+        if (!mounted || !_tabs.contains(tab)) return;
+        setState(() {
+          tab
+            ..reading = false
+            ..failed = true
+            ..error = _l.couldNotRead(name, '$e');
+        });
+        return;
+      }
       if (path != null) widget.recents.remove(path);
       if (mounted) _notOpened(tab, _l.couldNotReadMoved(name));
       return;
     }
     final bool solid;
     try {
-      solid = isStep(bytes);
+      solid = isSolidFile(bytes);
       if (isPdf(bytes)) {
         final document = PdfDocument.open(bytes);
         if (document.pageCount == 0) throw const FormatException('no pages');
@@ -2990,7 +3247,7 @@ class _ViewerPageState extends State<ViewerPage>
       } else {
         final CadDrawing drawing;
         if (solid) {
-          drawing = await openStep(bytes, name: _stemOf(name));
+          drawing = await openSolidFile(bytes, name: _stemOf(name));
         } else if (scanFormatOf(name) != null) {
           if (!mounted) return;
           final scan = await askScan(context, name, bytes);
@@ -3018,6 +3275,7 @@ class _ViewerPageState extends State<ViewerPage>
             .where((d) => d.level == CadDiagnosticLevel.error)
             .length;
         tab.fill(_controllerFor(drawing));
+        unawaited(_shared.systemFonts.prepare(outlineFontsOf(drawing)));
         _shared.files.add(tab.file);
         _openAsSaved(tab);
         unawaited(_startLinks(tab));
@@ -3034,10 +3292,15 @@ class _ViewerPageState extends State<ViewerPage>
         );
       }
       return;
-    } catch (e) {
+    } catch (e, stack) {
+      log.addError(e, stack, 'opening $name');
       if (mounted) _notOpened(tab, _l.couldNotRead(name, '$e'));
       return;
     }
+    log.add(
+      'Opened $name, ${(bytes.length / 1024).ceil()} KB, '
+      'in ${clock.elapsedMilliseconds} ms',
+    );
     tab
       ..read = null
       ..reading = false
@@ -3270,22 +3533,20 @@ class _ViewerPageState extends State<ViewerPage>
     _addFiles([_pickedTab(file)..importInto = into]);
   }
 
-  static const _stepExtensions = ['step', 'stp'];
-
   static String _stemOf(String name) {
     final dot = name.lastIndexOf('.');
     return dot > 0 ? name.substring(0, dot) : name;
   }
 
-  /// Tells what of a STEP file isn't in [read].
+  /// Tells what of a 3D file isn't in [read].
   void _sayLeftOut(CadDrawing read) {
     for (final d in read.diagnostics) {
       if (d.level == CadDiagnosticLevel.warning) _say(d.message);
     }
   }
 
-  /// Adds the parts in STEP files to the open drawing.
-  Future<void> _addStep() async {
+  /// Adds the parts in STEP, IGES and SAT files to the open drawing.
+  Future<void> _addSolidFile() async {
     final c = _controller;
     if (c == null) return;
     final List<XFile> files;
@@ -3295,9 +3556,9 @@ class _ViewerPageState extends State<ViewerPage>
           XTypeGroup(
             label: _l.stepFileType,
             extensions: [
-              ..._stepExtensions,
+              ...solidFileExtensions,
               if (defaultTargetPlatform == TargetPlatform.linux)
-                for (final e in _stepExtensions) e.toUpperCase(),
+                for (final e in solidFileExtensions) e.toUpperCase(),
             ],
             uniformTypeIdentifiers: const ['public.data'],
           ),
@@ -3312,7 +3573,7 @@ class _ViewerPageState extends State<ViewerPage>
       final CadDrawing read;
       try {
         final bytes = await file.readAsBytes();
-        read = await openStep(
+        read = await openSolidFile(
           bytes,
           name: _stemOf(name),
           units: c.drawing.units,
@@ -3635,16 +3896,21 @@ class _ViewerPageState extends State<ViewerPage>
     return failed;
   }
 
-  /// Lets the user pick SHX fonts, for this drawing and later ones.
+  /// Lets the user pick fonts, for this drawing and later ones.
   Future<void> _addFonts() async {
     final List<XFile> picked;
     try {
       picked = await openFiles(
-        acceptedTypeGroups: const [
+        acceptedTypeGroups: [
           XTypeGroup(
-            label: 'SHX',
-            extensions: ['shx', 'SHX'],
-            uniformTypeIdentifiers: ['public.data'],
+            label: 'SHX, TTF, OTF',
+            extensions: [
+              for (final e in ['shx', 'ttf', 'otf', 'ttc']) ...[
+                e,
+                e.toUpperCase(),
+              ],
+            ],
+            uniformTypeIdentifiers: const ['public.data'],
           ),
         ],
       );
@@ -3666,6 +3932,16 @@ class _ViewerPageState extends State<ViewerPage>
     if (!mounted) return;
     for (final t in _tabs.tabs) {
       t.controller?.addFonts(find);
+    }
+    if (count > 0) {
+      unawaited(
+        _shared.systemFonts.reload().then(
+          (_) => _shared.systemFonts.prepare({
+            for (final t in _tabs.tabs)
+              if (t.controller case final c?) ...outlineFontsOf(c.drawing),
+          }),
+        ),
+      );
     }
     notify(
       context,
@@ -3758,7 +4034,8 @@ class _ViewerPageState extends State<ViewerPage>
     final tab = _tab;
     final c = tab?.controller;
     final loading =
-        tab?.loading ?? (tab?.isPlaceholder ?? false ? tab!.title : null);
+        tab?.loading ??
+        (tab != null && tab.isPlaceholder && !tab.failed ? tab.title : null);
     final compact = _compact;
     final ribbon = _hasRibbon;
     final panels = compact || tab == null ? null : _panelsOf(tab);
@@ -3813,10 +4090,12 @@ class _ViewerPageState extends State<ViewerPage>
                   if (tab?.pdf == null)
                     KeyedSubtree(
                       key: const ValueKey('drawing'),
-                      child: tab == null
+                      // To pick a file that couldn't be read once more.
+                      child: tab == null || tab.failed
                           ? StartView(
                               onOpen: _pick,
                               onNew: _newDrawing,
+                              onSample: _openSample,
                               onOpenRecent: _openPath,
                               recents: widget.recents,
                             )
@@ -4027,9 +4306,24 @@ class _ViewerPageState extends State<ViewerPage>
                                                       ? 12
                                                       : 64,
                                                   child: Center(
-                                                    child: ScanLegend(
-                                                      controller: c,
-                                                      onClosed: _focusCanvas,
+                                                    child: Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      spacing: 6,
+                                                      children: [
+                                                        if (_scene
+                                                            case final scene?)
+                                                          CutBar(
+                                                            scene: scene,
+                                                            onClosed:
+                                                                _focusCanvas,
+                                                          ),
+                                                        ScanLegend(
+                                                          controller: c,
+                                                          onClosed:
+                                                              _focusCanvas,
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ),
@@ -4176,11 +4470,14 @@ class _ViewerPageState extends State<ViewerPage>
               end: _wideActions(c),
             ),
           ),
-        Expanded(key: const ValueKey('page'), child: body),
+        Expanded(
+          key: const ValueKey('page'),
+          child: _withDevTools(body, docked: c != null && !compact),
+        ),
       ],
     );
 
-    if (!compact || kIsWeb) {
+    if (!compact || kIsWeb || _desktop) {
       body = FileDropTarget(
         window: widget.window,
         onEntered: () => setState(() => _dragging = true),
@@ -4356,17 +4653,17 @@ class _ViewerPageState extends State<ViewerPage>
         ),
       ),
     );
-    return ListenableBuilder(
+    return CadWhenChanged<bool>(
       listenable: Listenable.merge([c?.changes]),
-      builder: (context, child) => PopScope<Object?>(
+      value: () => kIsWeb || !_unsaved,
+      builder: (context, canPop) => PopScope<Object?>(
         // On the web, back leaves the page and [guardUnload] asks.
-        canPop: kIsWeb || !_unsaved,
+        canPop: canPop,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _backBlocked();
         },
-        child: child!,
+        child: page,
       ),
-      child: page,
     );
   }
 
@@ -4386,6 +4683,7 @@ class _ViewerPageState extends State<ViewerPage>
     onAgents: AgentAccess.isSupported
         ? () => showAgentDialog(context, _shared.agents)
         : null,
+    onDevTools: _toggleDevTools,
     language: widget.language,
   );
 
@@ -4633,6 +4931,7 @@ class _ViewerPageState extends State<ViewerPage>
       '_newLayout': ToolAction(c.newLayout),
       '_new': ToolAction(_newDrawing),
       '_open': ToolAction(_pick),
+      '_sample': ToolAction(_openSample),
       '_save': ToolAction(_save),
       '_saveDxf': ToolAction(() => _saveCopy('dxf')),
       '_lineweights': ToolAction(
@@ -4660,6 +4959,7 @@ class _ViewerPageState extends State<ViewerPage>
         enabled: _controller?.space is CadLayoutSpace,
       ),
       'BLOCKS': _frontAction('blocks'),
+      'DEVTOOLS': _frontAction('devtools'),
       'XREF': _frontAction('links', enabled: keepsParts(c.drawing)),
       'XATTACH': ToolAction(
         _attachLinks,
@@ -4741,8 +5041,9 @@ class _Title extends StatelessWidget {
       return Text(name ?? l.appTitle, overflow: TextOverflow.ellipsis);
     }
     final theme = Theme.of(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (c.session.dirty, c.drawing.format, c.drawing.version),
       builder: (context, _) {
         final title = Text(
           '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
@@ -4792,8 +5093,18 @@ class _UndoRedo extends StatelessWidget {
   final VoidCallback onUndo, onRedo;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) => CadWhenChanged(
     listenable: Listenable.merge([controller.changes, sketching]),
+    value: () {
+      final s = controller.session;
+      return (
+        sketching.sketch?.model,
+        controller.canUndo,
+        s.canRedo,
+        controller.undoLabel,
+        s.redoLabel,
+      );
+    },
     builder: (context, _) {
       final s = controller.session;
       return switch (sketching.sketch?.model) {
@@ -4864,12 +5175,13 @@ class _FileMenu extends StatelessWidget {
     this.onPrint,
     this.onFind,
     this.onAgents,
+    required this.onDevTools,
     this.language,
   });
 
   /// Shows its name, as the first tab of a ribbon does.
   final bool named;
-  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
+  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts, onDevTools;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
 
   /// Null where agents can't connect.
@@ -4996,6 +5308,12 @@ class _FileMenu extends StatelessWidget {
             onPressed: onAgents,
             child: Text(l.agents),
           ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.speed, size: 18),
+          shortcut: const SingleActivator(LogicalKeyboardKey.f12),
+          onPressed: onDevTools,
+          child: Text(l.devTools),
+        ),
         const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],
@@ -5059,8 +5377,15 @@ class _SpaceMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (
+        Object.hashAll(c.drawing.layouts),
+        c.space,
+        c.layout,
+        c.layout?.page,
+        c.editable,
+      ),
       builder: (context, _) {
         final spaces = c.spaces;
         if (spaces.length < 2 && !c.editable) return const SizedBox.shrink();
@@ -5139,8 +5464,9 @@ class _ToolSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final l = appL10n(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (c.tool, c.editable),
       builder: (context, _) => SegmentedButton<CadTool>(
         showSelectedIcon: false,
         style: ButtonStyle(
@@ -5196,8 +5522,13 @@ class _DisplayMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final l = appL10n(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (
+        c.showLineweights,
+        c.darkBackground,
+        c.displayList.unitsPerMm == null,
+      ),
       builder: (context, _) => MenuAnchor(
         menuChildren: [
           CheckboxMenuButton(
@@ -5306,9 +5637,10 @@ class _FindBar extends StatelessWidget {
   final VoidCallback onClosed;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) => CadWhenChanged<bool>(
     listenable: controller.changes,
-    builder: (context, _) => controller.finding
+    value: () => controller.finding,
+    builder: (context, finding) => finding
         ? Align(
             alignment: AlignmentDirectional.topEnd,
             child: Container(
@@ -5339,8 +5671,20 @@ class _ToolHint extends StatelessWidget {
       TargetPlatform.android,
     }.contains(defaultTargetPlatform);
     final l = appL10n(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (
+        c.tool,
+        c.measurement,
+        c.measureFrom,
+        c.measuredFrom,
+        c.editedBlock,
+        c.editedBlock?.attributeDefinitions.isNotEmpty,
+        showCommand ? c.command : null,
+        showCommand ? c.command?.result : null,
+        showCommand ? c.commandPrompt : null,
+        showCommand ? Object.hashAll(c.commandOptions) : null,
+      ),
       builder: (context, _) {
         final m = c.measurement;
         final cmd = c.command;
@@ -5485,160 +5829,174 @@ class _StatusBar extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerLow,
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
-      child: ListenableBuilder(
-        listenable: c.changes,
-        builder: (context, _) {
-          final units = c.unitLabel;
-          return LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                Expanded(
-                  child: Row(
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  // As much as they need, up to a share of the bar: past
+                  // that they scroll, cut off by a line rather than by
+                  // the text beside them.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
+                    child: CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => (
+                        Object.hashAll(c.drawing.layouts),
+                        c.space,
+                        c.editedBlock,
+                        c.layout,
+                        c.layout?.page,
+                      ),
+                      builder: (context, _) => _SpaceTabs(controller: c),
+                    ),
+                  ),
+                  SizedBox(width: sizes.padding),
+                  Expanded(
+                    child: CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => (
+                        c.unitLabel,
+                        c.visibleLayerCount,
+                        c.layers.length,
+                        c.selection.length,
+                        c.hiddenCount,
+                        c.activeViewport,
+                        c.drawing.format,
+                        c.drawing.version,
+                      ),
+                      builder: (context, _) {
+                        final units = c.unitLabel;
+                        return Row(
+                          children: [
+                            if (c.activeViewport != null)
+                              _ViewportBar(controller: c),
+                            Flexible(
+                              child: Text(
+                                '${c.drawing.format == CadFormat.unknown ? '' : '${describeDrawing(c.drawing, cadL10n(context))} · '}'
+                                '${units.isEmpty ? '' : '$units · '}'
+                                '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
+                                '${c.selection.isEmpty ? '' : '  ·  ${l.statusSelected(c.selection.length)}'}',
+                                style: style,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (c.hiddenCount > 0)
+                              _Toggle(
+                                label: l.statusHidden(c.hiddenCount),
+                                tooltip: cadL10n(context).commandShowHidden,
+                                on: true,
+                                onTap: () => c.runCommand('UNISOLATEOBJECTS'),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Coordinates and mode toggles scroll rather than overflow
+            // in narrow windows.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                child: CadWhenChanged(
+                  listenable: c.changes,
+                  value: () => (c.aids, c.gridOn),
+                  builder: (context, _) => Row(
                     children: [
-                      // As much as they need, up to a share of the bar: past
-                      // that they scroll, cut off by a line rather than by
-                      // the text beside them.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: box.maxWidth * 0.4,
-                        ),
-                        child: CadWhenChanged(
-                          listenable: c.changes,
-                          value: () =>
-                              (c.contentVersion, c.space, c.editedBlock),
-                          builder: (context, _) => _SpaceTabs(controller: c),
-                        ),
+                      ValueListenableBuilder(
+                        valueListenable: c.pointer,
+                        builder: (context, p, _) {
+                          if (p == null) return const SizedBox.shrink();
+                          final at = p.point;
+                          // Model coordinates read left to right in every
+                          // language.
+                          return Text(
+                            'X ${c.formatCoordinate(at.dx)}   '
+                            'Y ${c.formatCoordinate(at.dy)}',
+                            style: style,
+                            textDirection: TextDirection.ltr,
+                          );
+                        },
                       ),
-                      SizedBox(width: sizes.padding),
-                      if (c.activeViewport != null) _ViewportBar(controller: c),
-                      Flexible(
-                        child: Text(
-                          '${c.drawing.format == CadFormat.unknown ? '' : '${describeDrawing(c.drawing, cadL10n(context))} · '}'
-                          '${units.isEmpty ? '' : '$units · '}'
-                          '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
-                          '${c.selection.isEmpty ? '' : '  ·  ${l.statusSelected(c.selection.length)}'}',
-                          style: style,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      const SizedBox(width: 12),
+                      _Toggle(
+                        label: l.statusGrid,
+                        tooltip: l.statusGridTooltip,
+                        on: c.gridOn,
+                        onTap: c.toggleGrid,
                       ),
-                      if (c.hiddenCount > 0)
-                        _Toggle(
-                          label: l.statusHidden(c.hiddenCount),
-                          tooltip: cadL10n(context).commandShowHidden,
-                          on: true,
-                          onTap: () => c.runCommand('UNISOLATEOBJECTS'),
+                      _Toggle(
+                        label: l.statusSnap,
+                        tooltip: l.statusSnapTooltip,
+                        on: c.gridSnapOn,
+                        onTap: c.toggleGridSnap,
+                      ),
+                      _Toggle(
+                        label: l.statusPolar,
+                        tooltip: l.statusMenuTooltip(
+                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
                         ),
+                        on: c.polarOn,
+                        onTap: c.togglePolar,
+                        onMenu: (at) async {
+                          final pick = await _menuAt<double>(context, at, [
+                            for (final a in _polarSteps)
+                              CheckedPopupMenuItem(
+                                height: CadDensity.of(context).menuRow,
+                                value: a,
+                                checked: (a - c.polarStep).abs() < 1e-9,
+                                child: Text(_degrees(context, a)),
+                              ),
+                          ]);
+                          if (pick != null) c.setPolarStep(pick);
+                        },
+                      ),
+                      _Toggle(
+                        label: l.statusOsnap,
+                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+                        on: c.osnapOn,
+                        onTap: c.toggleOsnap,
+                        onMenu: (at) async {
+                          final s = cadL10n(context);
+                          final m = await _menuAt<CadOsnapMode>(context, at, [
+                            for (final m in CadOsnapMode.values)
+                              CheckedPopupMenuItem(
+                                height: CadDensity.of(context).menuRow,
+                                value: m,
+                                checked: c.osnapModes.contains(m),
+                                child: Text(osnapLabel(m, s)),
+                              ),
+                          ]);
+                          if (m == null) return;
+                          c.setOsnapMode(m, !c.osnapModes.contains(m));
+                        },
+                      ),
+                      _Toggle(
+                        label: l.statusTrack,
+                        tooltip: l.statusTrackTooltip,
+                        on: c.trackOn,
+                        onTap: c.toggleTrack,
+                      ),
+                      _Toggle(
+                        label: l.statusOrtho,
+                        tooltip: l.statusOrthoTooltip,
+                        on: c.orthoOn,
+                        onTap: c.toggleOrtho,
+                      ),
                     ],
                   ),
                 ),
-                // Coordinates and mode toggles scroll rather than overflow
-                // in narrow windows.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    reverse: true,
-                    child: CadWhenChanged(
-                      listenable: c.changes,
-                      value: () => (c.aids, c.gridOn, c.contentVersion),
-                      builder: (context, _) => Row(
-                        children: [
-                          ValueListenableBuilder(
-                            valueListenable: c.pointer,
-                            builder: (context, p, _) {
-                              if (p == null) return const SizedBox.shrink();
-                              final at = p.point;
-                              // Model coordinates read left to right in every
-                              // language.
-                              return Text(
-                                'X ${c.formatCoordinate(at.dx)}   '
-                                'Y ${c.formatCoordinate(at.dy)}',
-                                style: style,
-                                textDirection: TextDirection.ltr,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 12),
-                          _Toggle(
-                            label: l.statusGrid,
-                            tooltip: l.statusGridTooltip,
-                            on: c.gridOn,
-                            onTap: c.toggleGrid,
-                          ),
-                          _Toggle(
-                            label: l.statusSnap,
-                            tooltip: l.statusSnapTooltip,
-                            on: c.gridSnapOn,
-                            onTap: c.toggleGridSnap,
-                          ),
-                          _Toggle(
-                            label: l.statusPolar,
-                            tooltip: l.statusMenuTooltip(
-                              l.statusPolarTooltip(
-                                _degrees(context, c.polarStep),
-                              ),
-                            ),
-                            on: c.polarOn,
-                            onTap: c.togglePolar,
-                            onMenu: (at) async {
-                              final pick = await _menuAt<double>(context, at, [
-                                for (final a in _polarSteps)
-                                  CheckedPopupMenuItem(
-                                    height: CadDensity.of(context).menuRow,
-                                    value: a,
-                                    checked: (a - c.polarStep).abs() < 1e-9,
-                                    child: Text(_degrees(context, a)),
-                                  ),
-                              ]);
-                              if (pick != null) c.setPolarStep(pick);
-                            },
-                          ),
-                          _Toggle(
-                            label: l.statusOsnap,
-                            tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                            on: c.osnapOn,
-                            onTap: c.toggleOsnap,
-                            onMenu: (at) async {
-                              final s = cadL10n(context);
-                              final m = await _menuAt<CadOsnapMode>(
-                                context,
-                                at,
-                                [
-                                  for (final m in CadOsnapMode.values)
-                                    CheckedPopupMenuItem(
-                                      height: CadDensity.of(context).menuRow,
-                                      value: m,
-                                      checked: c.osnapModes.contains(m),
-                                      child: Text(osnapLabel(m, s)),
-                                    ),
-                                ],
-                              );
-                              if (m == null) return;
-                              c.setOsnapMode(m, !c.osnapModes.contains(m));
-                            },
-                          ),
-                          _Toggle(
-                            label: l.statusTrack,
-                            tooltip: l.statusTrackTooltip,
-                            on: c.trackOn,
-                            onTap: c.toggleTrack,
-                          ),
-                          _Toggle(
-                            label: l.statusOrtho,
-                            tooltip: l.statusOrthoTooltip,
-                            on: c.orthoOn,
-                            onTap: c.toggleOrtho,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }

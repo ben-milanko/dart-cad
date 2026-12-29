@@ -20,19 +20,34 @@ on the DartPDF site. Light and dark mode follow the visitor's system setting.
 - `site.css`, `site.js`: shared styles and behaviour (header, mobile menu,
   scroll reveal, store links).
 - `assets/`: logo/favicon, icons, `og-image.{svg,png}` (1200×630), and the hero
-  illustrations `hero-desktop.svg` / `hero-phone.svg`. These are drawn, not
-  captured: a fictional floor plan in an illustration of the app. Regenerate
-  everything with `python3 tool/site/make_assets.py` (needs `rsvg-convert` for
-  PNGs and ImageMagick for `favicon.ico`). Never use drawings from `corpus/`
-  in public assets.
+  screenshots in WebP from the generated house plan. The [motion sources](../doc/marketing/motion/README.md)
+  produce both films and posters. Keep client drawings out of these assets.
 - `firebase.json`, `robots.txt`, `sitemap.xml`, `site.webmanifest`.
 
 ## Store links
 
-Store badges and platform cards say "Coming soon" and link to the GitHub repo.
-When a store listing exists, set its URL in `DARTCAD_STORE_URLS` at the top of
-`site.js`; the badge then links there and drops the label. Update the platform
-cards in the `#download` section of `index.html` to match.
+The download section shows the detected platform first. Each card and badge
+has a `data-platform` value. JavaScript moves the matching card and its live
+badges above **Other platforms**. If the native app is pending, the panel also
+offers the browser app. The full list starts open without JavaScript.
+
+After changing downloads, run `node --test tool/site/test_downloads.cjs` from
+the repository root with Playwright and Chromium installed. Set `CHROME_BIN`
+to use an existing Chrome executable. The test uses local pages.
+
+Only add public storefront URLs to `DARTCAD_STORE_URLS` in `site.js` once the
+listing is live. This activates the platform card and reveals its badge.
+The Mac and Linux archive cards stay available separately. Check the public
+page while signed out and confirm that its platform is available for download
+before enabling each badge. Both Apple platforms use app ID `6852973813`.
+
+| Platform | Listing |
+| --- | --- |
+| iOS and iPadOS | https://apps.apple.com/app/id6852973813 |
+| macOS | https://apps.apple.com/app/id6852973813?platform=mac |
+| Google Play | https://play.google.com/store/apps/details?id=dev.milanko.dartcad |
+| Microsoft Store | https://apps.microsoft.com/detail/9p7h4zjnw8zp |
+| Snap Store | https://snapcraft.io/dartcad |
 
 ## Localization (i18n)
 
@@ -85,16 +100,30 @@ cd site && python3 -m http.server 8000   # http://localhost:8000
 
 The plain server has no clean URLs: open `/support.html` etc. locally.
 
-## Deploy (not set up yet)
+## Deploy
 
-`firebase.json` targets a Hosting site named `dartcad`; create it (and a
-`.firebaserc`) in the Firebase project of your choice, point `dart-cad.com`
-at it, then:
+The marketing site is `dartcad-site` in the `dartcad-preview` Firebase project.
+Its custom domain is `dart-cad.com` with `www` redirected to the apex. The separate
+`dartcad-app` hosting site serves the app on `app.dart-cad.com`.
 
 ```sh
+python3 site/i18n/_validate.py
 python3 tool/site/seo.py --write-sitemap
-cd site && firebase deploy --only hosting:dartcad --project <project>
+cd site && firebase deploy --only hosting:dartcad-site --project dartcad-preview
 ```
 
-The web app link (`https://app.dart-cad.com`) assumes the Flutter web build of
-`app/` is hosted there.
+## The web app
+
+The Flutter web build of `app/` is live at https://app.dart-cad.com on
+Hosting site `dartcad-app` in the Firebase project `dartcad-preview`, set up in
+`app/firebase.json`. Nothing publishes it by itself. To publish a new version,
+from a commit that passed every test:
+
+```sh
+cd app
+fvm flutter build web --release --no-web-resources-cdn
+firebase deploy --only hosting:dartcad-app --project dartcad-preview
+```
+
+Open the build locally and load a drawing first, because no check opens the
+web version. `--no-web-resources-cdn` serves CanvasKit from the site itself.

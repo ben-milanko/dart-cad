@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Chỉ định góc xoay văn bản <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Nhập tên kiểu chữ <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Không có kiểu chữ nào tên là $name';
+  }
+
+  @override
   String get promptEnterText => 'Nhập văn bản';
 
   @override
@@ -2902,4 +2912,216 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Nhập';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Mỗi lần chỉ ghép khối đặc vào một chi tiết kim loại tấm. Các chi tiết khác đã được bỏ qua.';
+
+  @override
+  String get commandPull => 'Đẩy và kéo';
+
+  @override
+  String get helpPull => 'Kéo một mặt phẳng của khối đặc ra hoặc đẩy vào';
+
+  @override
+  String get promptPullFace => 'Chọn một mặt phẳng của khối đặc';
+
+  @override
+  String get promptPullDistance =>
+      'Chỉ định khoảng kéo mặt ra, nhỏ hơn 0 để đẩy vào';
+
+  @override
+  String get notePullFlat => 'Chỉ có thể kéo các mặt phẳng của khối đặc.';
+
+  @override
+  String get notePullSheet =>
+      'Không thể kéo mặt của chi tiết kim loại tấm. Hãy thay đổi chiều dài các mép gập.';
+
+  @override
+  String get notePullLinked => 'Chi tiết đó thuộc tệp khác. Hãy thay đổi ở đó.';
+
+  @override
+  String get notePullNone => 'Không có khối đặc nào tại điểm đó.';
+
+  @override
+  String get commandCutView => 'Cắt mở';
+
+  @override
+  String get helpCutView =>
+      'Cắt khung nhìn 3D bằng một mặt phẳng để nhìn vào trong';
+
+  @override
+  String get promptCutFace =>
+      'Nhấp vào một mặt để cắt dọc theo nó, hoặc bên trong lỗ để cắt qua giữa lỗ';
+
+  @override
+  String get promptCutAt => 'Nhấp hoặc nhập vị trí cắt';
+
+  @override
+  String get noteCutNothing => 'Không có gì trong 3D để cắt.';
+
+  @override
+  String get keywordFlip => 'Lật';
+
+  @override
+  String get commandShell => 'Khoét rỗng';
+
+  @override
+  String get helpShell => 'Khoét rỗng khối đặc, để hở một số mặt';
+
+  @override
+  String get promptShellFaces => 'Nhấp vào các mặt của khối đặc sẽ để hở';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Nhấp thêm mặt để hở, hoặc nhập độ dày thành, nhỏ hơn 0 để thành ở bên ngoài <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Mọi mặt phải thuộc cùng một khối đặc.';
+
+  @override
+  String get noteShellSheet => 'Không thể khoét rỗng chi tiết kim loại tấm.';
+
+  @override
+  String get keywordClosed => 'Kín';
+
+  @override
+  String get commandMaterial => 'Vật liệu';
+
+  @override
+  String get helpMaterial =>
+      'Cho biết chi tiết làm bằng gì, để hiển thị và tính khối lượng';
+
+  @override
+  String get promptMaterialParts => 'Chọn chi tiết';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Chọn vật liệu, hiện tại $material';
+  }
+
+  @override
+  String get promptMaterial => 'Chọn vật liệu';
+
+  @override
+  String get promptMaterialName => 'Nhập tên vật liệu';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Nhập khối lượng riêng theo g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Chọn độ bóng của bề mặt';
+
+  @override
+  String get noteMaterialNone =>
+      'Không có đối tượng nào là chi tiết có thể gán vật liệu.';
+
+  @override
+  String get noteMaterialDensity => 'Khối lượng riêng phải lớn hơn không.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Khối lượng: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Khác';
+
+  @override
+  String get keywordNone => 'Không có';
+
+  @override
+  String get keywordFinish => 'Bề mặt';
+
+  @override
+  String get materialSteel => 'Thép';
+
+  @override
+  String get materialStainless => 'Thép không gỉ';
+
+  @override
+  String get materialGalvanized => 'Thép mạ kẽm';
+
+  @override
+  String get materialPainted => 'Thép sơn';
+
+  @override
+  String get materialAluminum => 'Nhôm';
+
+  @override
+  String get materialBrass => 'Đồng thau';
+
+  @override
+  String get materialCopper => 'Đồng';
+
+  @override
+  String get materialPlastic => 'Nhựa';
+
+  @override
+  String get materialRubber => 'Cao su';
+
+  @override
+  String get materialWood => 'Gỗ';
+
+  @override
+  String get finishPlain => 'Thường';
+
+  @override
+  String get finishMatte => 'Mờ';
+
+  @override
+  String get finishGlossy => 'Bóng';
+
+  @override
+  String get finishBrushed => 'Chải xước';
+
+  @override
+  String get finishPolished => 'Đánh bóng';
+
+  @override
+  String get commandLight => 'Ánh sáng';
+
+  @override
+  String get helpLight => 'Chọn hướng ánh sáng trong khung nhìn 3D';
+
+  @override
+  String get promptLight => 'Nhấp vào nơi ánh sáng chiếu tới';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Nhập góc từ bên phải, theo độ, âm cho bên trái <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Nhập hướng trên mặt bằng, theo độ tính từ X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Nhập góc từ phía trên, theo độ <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Nhập độ sáng theo phần trăm <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Hãy xoay bản vẽ trong 3D trước.';
+
+  @override
+  String get noteLightBrightness => 'Độ sáng phải từ 20 đến 300 phần trăm.';
+
+  @override
+  String get keywordBrightness => 'Độ sáng';
+
+  @override
+  String get keywordViewer => 'Người xem';
+
+  @override
+  String get keywordModel => 'Mô hình';
 }

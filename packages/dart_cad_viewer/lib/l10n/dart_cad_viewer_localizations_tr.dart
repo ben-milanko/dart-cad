@@ -618,6 +618,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Metnin döndürme açısını belirtin <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Yazı stili adını girin <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name adında bir yazı stili yok';
+  }
+
+  @override
   String get promptEnterText => 'Metni girin';
 
   @override
@@ -2903,4 +2913,218 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Bağla';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Katılar bir seferde tek bir sac parçaya birleştirilir. Diğer parçalar dışarıda bırakıldı.';
+
+  @override
+  String get commandPull => 'İtme ve çekme';
+
+  @override
+  String get helpPull => 'Bir katının düz yüzünü dışarı çeker veya içeri iter';
+
+  @override
+  String get promptPullFace => 'Bir katının düz yüzünü seçin';
+
+  @override
+  String get promptPullDistance =>
+      'Yüzün ne kadar dışarı çekileceğini belirtin; içeri itmek için sıfırın altında';
+
+  @override
+  String get notePullFlat => 'Yalnızca katıların düz yüzleri çekilebilir.';
+
+  @override
+  String get notePullSheet =>
+      'Sac parçaların yüzleri çekilemez. Bunun yerine kenar uzunluklarını değiştirin.';
+
+  @override
+  String get notePullLinked =>
+      'Bu parça başka bir dosyaya ait. Orada değiştirin.';
+
+  @override
+  String get notePullNone => 'Bu noktada katı yok.';
+
+  @override
+  String get commandCutView => 'Keserek göster';
+
+  @override
+  String get helpCutView => 'İçini görmek için 3D görünümü bir düzlemle keser';
+
+  @override
+  String get promptCutFace =>
+      'Boyunca kesmek için bir yüze, ortasından kesmek için bir deliğin içine tıklayın';
+
+  @override
+  String get promptCutAt => 'Kesilecek yeri tıklayın veya yazın';
+
+  @override
+  String get noteCutNothing => '3D’de kesilecek bir şey yok.';
+
+  @override
+  String get keywordFlip => 'Ters çevir';
+
+  @override
+  String get commandShell => 'İçini boşalt';
+
+  @override
+  String get helpShell =>
+      'Bazı yüzleri açık bırakarak bir katının içini boşaltır';
+
+  @override
+  String get promptShellFaces => 'Bir katının açık kalacak yüzlerine tıklayın';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Açık kalacak başka yüzlere tıklayın veya duvar kalınlığını yazın; dışarıdaki duvarlar için sıfırın altında <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Tüm yüzler aynı katıda olmalı.';
+
+  @override
+  String get noteShellSheet => 'Sac parçaların içi boşaltılamaz.';
+
+  @override
+  String get keywordClosed => 'Kapalı';
+
+  @override
+  String get commandMaterial => 'Malzeme';
+
+  @override
+  String get helpMaterial =>
+      'Parçaların neden yapıldığını belirt, görünüm ve ağırlık için';
+
+  @override
+  String get promptMaterialParts => 'Parçaları seçin';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Malzeme seçin, şu an $material';
+  }
+
+  @override
+  String get promptMaterial => 'Malzeme seçin';
+
+  @override
+  String get promptMaterialName => 'Malzemenin adını yazın';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Yoğunluğunu g/cm³ olarak yazın <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Yüzeyin parlaklığını seçin';
+
+  @override
+  String get noteMaterialNone =>
+      'Bunların hiçbiri malzemesi olabilen bir parça değil.';
+
+  @override
+  String get noteMaterialDensity => 'Yoğunluk sıfırdan büyük olmalıdır.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Ağırlık: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Diğer';
+
+  @override
+  String get keywordNone => 'Yok';
+
+  @override
+  String get keywordFinish => 'Yüzey';
+
+  @override
+  String get materialSteel => 'Çelik';
+
+  @override
+  String get materialStainless => 'Paslanmaz çelik';
+
+  @override
+  String get materialGalvanized => 'Galvanizli çelik';
+
+  @override
+  String get materialPainted => 'Boyalı çelik';
+
+  @override
+  String get materialAluminum => 'Alüminyum';
+
+  @override
+  String get materialBrass => 'Pirinç';
+
+  @override
+  String get materialCopper => 'Bakır';
+
+  @override
+  String get materialPlastic => 'Plastik';
+
+  @override
+  String get materialRubber => 'Kauçuk';
+
+  @override
+  String get materialWood => 'Ahşap';
+
+  @override
+  String get finishPlain => 'Sade';
+
+  @override
+  String get finishMatte => 'Mat';
+
+  @override
+  String get finishGlossy => 'Parlak';
+
+  @override
+  String get finishBrushed => 'Fırçalanmış';
+
+  @override
+  String get finishPolished => 'Cilalı';
+
+  @override
+  String get commandLight => 'Işık';
+
+  @override
+  String get helpLight => '3B görünümde ışığın nereden geldiğini seç';
+
+  @override
+  String get promptLight => 'Işığın geldiği yeri tıklayın';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Ne kadar sağdan geldiğini derece olarak yazın, sol için sıfırın altında <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Plandaki yönünü X’ten derece olarak yazın <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Ne kadar yukarıdan geldiğini derece olarak yazın <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Parlaklığını yüzde olarak yazın <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Önce çizimi 3B döndürün.';
+
+  @override
+  String get noteLightBrightness =>
+      'Parlaklık yüzde 20 ile 300 arasında olmalıdır.';
+
+  @override
+  String get keywordBrightness => 'Parlaklık';
+
+  @override
+  String get keywordViewer => 'İzleyici';
+
+  @override
+  String get keywordModel => 'Model';
 }

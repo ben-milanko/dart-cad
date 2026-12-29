@@ -464,6 +464,83 @@ void main() {
     expect(s.sizes[SolidSize.height], 30);
   });
 
+  testWidgets('gives a chamfer a second distance', (t) async {
+    const block = SolidFeature(
+      kind: SolidKind.box,
+      sizes: {SolidSize.length: 50, SolidSize.width: 20, SolidSize.height: 10},
+    );
+    final solid = block.build();
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.solids([
+            SolidFeature(
+              kind: SolidKind.chamfer,
+              sizes: const {SolidSize.distance: 2},
+              parts: const [block],
+              edges: [EdgeMark.of(solid, solid.edges.first)],
+            ),
+          ]).block('P')!,
+        ],
+        entities: [_place('P')],
+      ),
+    );
+    SolidFeature chamfer() =>
+        PartSource.decode(c.drawing.block('P')!.source)!.solids!.single;
+    await _open(t, 'P');
+    await _menu(t, 'Chamfer 2', 'Two distances');
+    expect(chamfer().extra, SolidSize.secondDistance);
+    await _open(t, 'Chamfer 2');
+    await _type(t, 'Second distance', '3');
+    expect(chamfer().sizes[SolidSize.secondDistance], 3);
+    final side = chamfer().edges.single.side!;
+    await _menu(t, 'Chamfer 2', 'Swap sides');
+    expect(side.dot(chamfer().edges.single.side!), closeTo(0, 1e-9));
+    await _menu(t, 'Chamfer 2', 'Equal distances');
+    expect(chamfer().sizes, {SolidSize.distance: 2});
+    c.undo();
+    await settle(t);
+    expect(chamfer().sizes[SolidSize.secondDistance], 3);
+  });
+
+  testWidgets('shows and changes the size of a thread', (t) async {
+    const bar = SolidFeature(
+      kind: SolidKind.cylinder,
+      sizes: {SolidSize.radius: 5, SolidSize.height: 30},
+    );
+    final solid = bar.build();
+    final rim = solid.edges.firstWhere((e) => e.curve is EllipseCurve);
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [
+          PartSource.solids([
+            SolidFeature(
+              kind: SolidKind.thread,
+              sizes: const {SolidSize.diameter: 10, SolidSize.pitch: 1.5},
+              parts: const [bar],
+              edges: [EdgeMark.of(solid, rim)],
+            ),
+          ]).block('P')!,
+        ],
+        entities: [_place('P')],
+      ),
+    );
+    SolidFeature thread() =>
+        PartSource.decode(c.drawing.block('P')!.source)!.solids!.single;
+    await _open(t, 'P');
+    expect(find.text('M10'), findsOneWidget);
+    await _menu(t, 'Thread 2', 'M10x1');
+    expect(thread().numbers, containsPair('pitch', 1));
+    expect(find.text('M10x1'), findsOneWidget);
+    await _menu(t, 'Thread 2', 'Whole length');
+    expect(thread().numbers, containsPair('length', 20));
+    await _open(t, 'Thread 2');
+    await _type(t, 'Pitch', '1.25');
+    expect(find.text('M10x1.25'), findsOneWidget);
+  });
+
   testWidgets('lists and changes the steps of a solid', (t) async {
     SolidFeature drill(double x) => SolidFeature(
       kind: SolidKind.cylinder,
@@ -1110,6 +1187,71 @@ void main() {
     expect(after.length, closeTo(bead.length - 2, 1e-9));
     expect(after.depth, 1.5);
     expect(after.width, bead.width);
+  });
+
+  testWidgets('a hole in sheet metal shows its thread', (t) async {
+    final c = await _show(t, one());
+    HoleShape hole() => _historyOf(c).steps[1].shape as HoleShape;
+    await _open(t, 'B');
+    await _menu(t, 'Hole 1', 'Thread');
+    expect(hole().thread, (diameter: 12.0, pitch: 1.75));
+    expect(find.text('M12'), findsOneWidget);
+    await _open(t, 'Hole 1');
+    await _type(t, 'Pitch', '1.5');
+    expect(find.text('M12x1.5'), findsOneWidget);
+    await _type(t, 'Thread', '10');
+    expect(hole().thread, (diameter: 10.0, pitch: 1.5));
+    await _menu(t, 'Hole 1', 'Remove thread');
+    expect(hole().thread, isNull);
+    expect(HoleSize.of(hole().outline).width, closeTo(8.5, 1e-9));
+  });
+
+  testWidgets('a solid joined to sheet metal is a step', (t) async {
+    final part = _bracket().build().part;
+    final joined = SheetHistory.of(
+      part.copyWith(
+        bodies: [
+          part.bodyFrom(
+            const SolidFeature(
+              kind: SolidKind.cylinder,
+              sizes: {SolidSize.radius: 4, SolidSize.height: 15},
+              position: CadVec3(60, 30, 2),
+            ),
+          ),
+        ],
+      ),
+    );
+    final c = await _show(
+      t,
+      _drawing(
+        blocks: [PartSource.sheetHistory(joined).block('B')!],
+        entities: [_place('B')],
+      ),
+    );
+    await _open(t, 'B');
+    expect(find.text('Cylinder'), findsOneWidget);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(t.getCenter(find.text('Joined solid 1')));
+    await settle(t);
+    final lit = c.highlight.value!;
+    expect(lit.lines, isNotEmpty);
+    expect(lit.triangles, isNotEmpty);
+    for (final p in lit.triangles) {
+      expect(p.x, inInclusiveRange(55.9, 64.1));
+      expect(p.z, inInclusiveRange(1.9, 17.1));
+    }
+    await _open(t, 'Joined solid 1');
+    await _type(t, 'Height', '20');
+    SheetBody body() => _historyOf(c).build().part.bodies.single;
+    expect(body().solid.numbers['height'], 20);
+    expect(body().at.x, closeTo(60, 4));
+
+    final m = SheetMetalModel.of(joined)..step = joined.steps.last;
+    m.updateSolid(body().solid);
+    expect(m.error, isNull);
+    expect(m.part.bodies.single.solid.numbers['height'], 20);
   });
 
   testWidgets('a stiffener has its sizes', (t) async {

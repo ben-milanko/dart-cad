@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'builtin_shx.dart';
+import 'fonts.dart';
+
 /// A character of a stroked font, in text heights: the baseline starts at
 /// the origin and capitals are 1 tall, Y up.
 class ShxGlyph {
@@ -25,7 +28,18 @@ class ShxFont {
     required this.isBigFont,
     required this._above,
     this._width = 0,
-  });
+    Map<int, ShxGlyph> glyphs = const {},
+  }) : _glyphs = {...glyphs};
+
+  /// A font of finished characters, numbered by Unicode.
+  ShxFont.ofGlyphs(Map<int, ShxGlyph> glyphs)
+    : this._(
+        const {},
+        isUnicode: true,
+        isBigFont: false,
+        above: 1,
+        glyphs: glyphs,
+      );
 
   /// Reads a font, or returns null when [bytes] aren't one: other files,
   /// and shapes for use in linetypes and SHAPE objects. A file cut short
@@ -150,7 +164,7 @@ class ShxFont {
   /// For an extended big font, the width its parts are drawn in; else 0.
   final int _width;
 
-  final _glyphs = <int, ShxGlyph?>{};
+  final Map<int, ShxGlyph?> _glyphs;
 
   /// The character numbered [code], or null when the font lacks it.
   ShxGlyph? glyph(int code) =>
@@ -435,7 +449,16 @@ class _Pen {
 /// The stroked font of a text style: a font, a big font for East Asian
 /// characters, or both.
 class CadStrokeFace {
-  CadStrokeFace._(this._font, this._bigFont, this._codePage);
+  CadStrokeFace._(
+    this._font,
+    this._bigFont,
+    this._codePage, {
+    this.isStandIn = false,
+  });
+
+  /// Whether the font is one of ours, in the place of a file that isn't
+  /// there.
+  final bool isStandIn;
 
   final ShxFont? _font, _bigFont;
 
@@ -571,15 +594,17 @@ class CadStrokePiece {
   }
 }
 
-/// The SHX fonts that came with a drawing (see [CadDrawing.fonts]).
+/// The SHX fonts that came with a drawing (see [CadDrawing.fonts]), and
+/// fonts of our own for those that didn't.
 class CadStrokeFonts {
   CadStrokeFonts._(this._files, this._codePage);
 
   static final _known = Expando<CadStrokeFonts>();
 
-  /// Null when [drawing] has no font files.
-  static CadStrokeFonts? of(CadDrawing drawing) => drawing.fonts.isEmpty
-      ? null
+  static final _none = CadStrokeFonts._(const {}, null);
+
+  static CadStrokeFonts of(CadDrawing drawing) => drawing.fonts.isEmpty
+      ? _none
       : _known[drawing.fonts] ??= CadStrokeFonts._(
           drawing.fonts,
           drawing.codePage,
@@ -591,7 +616,8 @@ class CadStrokeFonts {
   final _faces = <(String, String), CadStrokeFace?>{};
 
   /// The face for a text style's fonts, or for the fonts an MTEXT code
-  /// names (`romans,extfont`). Null when there is no file for either.
+  /// names (`romans,extfont`). Null when they aren't SHX fonts, as far as
+  /// their names and the files tell.
   CadStrokeFace? face(String font, String bigFont) =>
       _faces.putIfAbsent((font, bigFont), () {
         final names = font.split(',');
@@ -607,14 +633,25 @@ class CadStrokeFonts {
           main ??= big;
           big = null;
         }
-        if (main == null && big == null) return null;
+        final standIn = main == null ? _standIn(names.first) : null;
+        if (main == null && standIn == null && big == null) return null;
         final page = big == null ? null : _pageOf(names, bigFont);
         return CadStrokeFace._(
-          main,
+          main ?? standIn,
           big,
           page ?? _codePage ?? CadCodePage.windows1252,
+          isStandIn: standIn != null,
         );
       });
+
+  /// Without an extension only the names CAD programs' own fonts have are
+  /// taken for an SHX font: others can be a font of the computer.
+  static ShxFont? _standIn(String name) {
+    final file = shxFileName(name);
+    if (file == null) return null;
+    final named = name.trim().toLowerCase().endsWith('.shx');
+    return named || hasBuiltInShxFont(file) ? builtInShxFont(file) : null;
+  }
 
   ShxFont? _load(String name) {
     final file = shxFileName(name);
@@ -662,6 +699,40 @@ String? shxFileName(String name) {
 
 // Lower-case \f is for outline fonts, but may name an SHX file.
 final _fontCode = RegExp(r'\\(?:F([^|;\\{}]+)|f([^|;\\{}]+\.[sS][hH][xX]))');
+
+final _anyFontCode = RegExp(r'\\[fF]([^|;\\{}]+)');
+
+/// The fonts of the computer that [drawing] names, as [resolveCadFont] takes
+/// them: families, or files without an extension.
+Set<String> outlineFontsOf(CadDrawing drawing) {
+  final out = <String>{};
+  void add(String font) {
+    final family = resolveCadFont(font).family;
+    final file = shxFileName(font.split(',').first);
+    if (family == null ||
+        file != null &&
+            (font.toLowerCase().contains('.shx') || hasBuiltInShxFont(file))) {
+      return;
+    }
+    out.add(family);
+  }
+
+  for (final s in drawing.textStyles.values) {
+    add(s.shownFont);
+  }
+  for (final list in [
+    drawing.modelSpace,
+    for (final b in drawing.blocks.values) b.entities,
+  ]) {
+    for (final e in list) {
+      if (e is! CadMText || !e.text.contains(r'\')) continue;
+      for (final m in _anyFontCode.allMatches(e.text)) {
+        add(m[1]!);
+      }
+    }
+  }
+  return out;
+}
 
 /// Files of the SHX fonts [drawing] may use, in lower case, for a host to
 /// put in [CadDrawing.fonts]. A name without an extension is among them,

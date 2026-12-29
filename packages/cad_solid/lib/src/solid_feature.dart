@@ -6,6 +6,7 @@ import 'b_spline.dart';
 import 'blend.dart';
 import 'boolean.dart';
 import 'curve.dart';
+import 'face_graph.dart';
 import 'formula.dart';
 import 'frame.dart';
 import 'profile.dart';
@@ -14,24 +15,40 @@ import 'solid.dart';
 import 'solid_build.dart';
 import 'solid_loft.dart';
 import 'solid_mesh.dart';
+import 'solid_shell.dart';
 import 'solid_sweep.dart';
 import 'surface.dart';
+import 'thread.dart';
 
 /// A number that sets the size of a [SolidFeature].
 enum SolidSize {
+  /// Over the crests of a thread, as it is called: 6 for M6.
+  diameter,
+
+  /// From one turn of a thread to the next.
+  pitch,
   length,
   width,
   height,
   radius,
   topRadius,
   tube,
-  angle,
 
   /// How far back a chamfer cuts.
   distance,
 
+  /// How far back it cuts along the other face, where that differs.
+  secondDistance,
+
+  /// How far a revolution turns, or what a chamfer cuts off the first face at.
+  angle,
+
   /// How far the sides of an extrusion lean in, as an angle.
-  taper;
+  taper,
+
+  /// Of the walls of a solid that is hollowed out: inside of it, or outside
+  /// for one below zero.
+  thickness;
 
   /// Whether it is an angle, not a length.
   bool get isAngle => this == angle || this == taper;
@@ -64,9 +81,19 @@ enum SolidKind {
   subtraction({}, SolidOperation.subtract),
   intersection({}, SolidOperation.intersect),
 
-  /// Another solid with some of its edges rounded, or cut off flat.
+  /// Another solid with some of its edges rounded, or cut off flat. A
+  /// chamfer can also have one of [chamferExtras].
   fillet({SolidSize.radius}),
-  chamfer({SolidSize.distance});
+  chamfer({SolidSize.distance}),
+
+  /// Another solid with threads that start at some of its round edges. They
+  /// are only marked: the shape stays as it is, and [SolidFeature.threads]
+  /// has their lines. Without a length, one of the [extras], they go on to
+  /// the end.
+  thread({SolidSize.diameter, SolidSize.pitch}),
+
+  /// Another solid hollowed out, with some of its faces left open.
+  shell({SolidSize.thickness});
 
   const SolidKind(this.sizes, [this.operation]);
   final Set<SolidSize> sizes;
@@ -74,8 +101,21 @@ enum SolidKind {
   /// How [SolidFeature.parts] are combined, for a kind made from them.
   final SolidOperation? operation;
 
-  /// Whether it changes the edges of a single one of [SolidFeature.parts].
-  bool get isBlend => this == fillet || this == chamfer;
+  /// The sizes that say how a chamfer cuts the second face when that isn't
+  /// as far back as the first. It has one of these at most.
+  static const chamferExtras = {SolidSize.secondDistance, SolidSize.angle};
+
+  /// The sizes it can have besides [sizes].
+  Set<SolidSize> get extras => switch (this) {
+    chamfer => chamferExtras,
+    thread => const {SolidSize.length},
+    _ => const {},
+  };
+
+  /// Whether it does something at the edges, or the faces, of a single one of
+  /// [SolidFeature.parts].
+  bool get isBlend =>
+      this == fillet || this == chamfer || this == thread || this == shell;
 
   /// Whether it is made from other solids.
   bool get hasParts => operation != null || isBlend;
@@ -85,10 +125,18 @@ enum SolidKind {
       this == extrusion || this == revolution || this == sweep || this == loft;
 }
 
-/// An edge to round or cut off, in a way that finds it again after the solid
-/// it is on has changed.
+/// An edge to round or cut off, or a face to leave open, in a way that finds
+/// it again after the solid it is on has changed.
 class EdgeMark {
-  const EdgeMark(this.middle, this.index, this.count);
+  const EdgeMark(this.middle, this.index, this.count, [this.side]);
+
+  /// The mark of face number [index] of [solid].
+  factory EdgeMark.ofFace(Solid solid, int index) {
+    final f = solid.faces[index];
+    final inside = pointsInside(f, 1, 1e-7 * solid.bounds.diagonal);
+    final p = inside.firstOrNull ?? f.uses.first.at(0.5);
+    return EdgeMark(p, index, solid.faces.length, f.normal(p));
+  }
 
   factory EdgeMark.of(Solid solid, SolidEdge edge) => EdgeMark(
     edge.middle,
@@ -96,21 +144,54 @@ class EdgeMark {
     solid.edges.length,
   );
 
-  /// Halfway along it.
+  /// Halfway along it, or a place within a face.
   final CadVec3 middle;
 
-  /// Its number among the solid's edges, and how many there were: below zero
-  /// when only [middle] tells which it is.
+  /// Its number among the solid's edges or faces, and how many there were:
+  /// below zero when only [middle] tells which it is.
   final int index, count;
 
-  /// This in the numbers and the place that [edge] has on [solid] now.
-  EdgeMark _on(Solid solid, SolidEdge edge) {
-    final now = EdgeMark.of(solid, edge);
+  /// The direction out of the face, halfway along the edge, that the first
+  /// distance of a chamfer is measured along. Only needed where it matters.
+  /// Out of the face itself for the mark of one.
+  final CadVec3? side;
+
+  EdgeMark _along(CadVec3? side) => EdgeMark(middle, index, count, side);
+
+  /// This in the numbers and the place that [edge] has on [solid] now, with
+  /// [face] as its [side].
+  EdgeMark _on(Solid solid, SolidEdge edge, SolidFace? face) {
+    return _or(EdgeMark.of(solid, edge)._along(face?.normal(edge.middle)));
+  }
+
+  /// This, unless [now] says something else.
+  EdgeMark _or(EdgeMark now) {
+    final (a, b) = (side, now.side);
     return now.index == index &&
             now.count == count &&
-            (now.middle - middle).length < 1e-9
+            (now.middle - middle).length < 1e-9 &&
+            (a == null ? b == null : b != null && (a - b).length < 1e-9)
         ? this
         : now;
+  }
+
+  /// Which of the faces of [solid] next to [edge] is on this [side].
+  SolidFace? _face(Solid solid, SolidEdge edge) {
+    final way = side;
+    if (way == null) return null;
+    double off(SolidFace f) => (f.normal(edge.middle) - way).length;
+    return _beside(solid, edge).reduce((a, b) => off(b) < off(a) ? b : a);
+  }
+
+  /// The two faces next to [edge], first the one that goes round along it.
+  static List<SolidFace> _beside(Solid solid, SolidEdge edge) {
+    final out = <SolidFace>[];
+    for (final f in solid.faces) {
+      for (final u in f.uses) {
+        if (u.edge == edge) out.insert(u.reversed ? out.length : 0, f);
+      }
+    }
+    return out;
   }
 
   /// The edge with this number on a solid that was only moved or stretched,
@@ -126,6 +207,28 @@ class EdgeMark {
     );
   }
 
+  /// The number of the face with this mark, as [find] does for an edge. A flat
+  /// one may have moved up or down.
+  int findFace(Solid solid) {
+    final faces = solid.faces;
+    if (faces.length == count) return index;
+    final way = side ?? CadVec3.zero, near = 1e-6 * solid.bounds.diagonal;
+    int? best;
+    var least = double.infinity;
+    for (final (i, f) in faces.indexed) {
+      final off = f.surface.distance(middle).abs();
+      if (off >= least || off > near && f.surface is! PlaneSurface) continue;
+      if (f.normal(middle).dot(way) < 1 - 1e-6) continue;
+      final p = f.surface.project(middle);
+      if (f.locate(p, near) == Containment.outside) continue;
+      (best, least) = (i, off);
+    }
+    return best ??
+        (throw const SolidException(
+          'A face that was left open is no longer there',
+        ));
+  }
+
   /// The mark of the edge of [after] that this one of [before] is once it is
   /// mirrored in [plane].
   EdgeMark _mirrored(Solid before, Solid after, MirrorPlane plane) {
@@ -134,8 +237,14 @@ class EdgeMark {
     return EdgeMark.of(
       after,
       after.edges.reduce((a, b) => off(b) < off(a) ? b : a),
-    );
+    )._along(_sideIn(plane));
   }
+
+  /// The [side] mirrored in [plane].
+  CadVec3? _sideIn(MirrorPlane plane) => switch (side) {
+    final d? => plane.vector(d),
+    null => null,
+  };
 }
 
 extension on Sketch {
@@ -356,6 +465,7 @@ class SolidFeature {
     this.others = const [],
     this.sketch,
     this.face,
+    this.pulled = false,
     this.through = false,
     this.lean = CadVec3.zero,
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
@@ -378,7 +488,8 @@ class SolidFeature {
 
   final SolidKind kind;
 
-  /// One for each of [SolidKind.sizes]. Angles are in radians.
+  /// One for each of [SolidKind.sizes], and maybe one of [SolidKind.extras].
+  /// Angles are in radians.
   final Map<SolidSize, double> sizes;
 
   /// For an extrusion or a revolution, in its own XY plane. For a sweep,
@@ -397,6 +508,10 @@ class SolidFeature {
   /// The face it is sketched on, in a combination. [followFaces] keeps
   /// [position] and [rotation] on it.
   final FaceMark? face;
+
+  /// Whether an extrusion is all of the [face] it is on, pulled out or pushed
+  /// in. [followFaces] keeps its outlines at those of the face.
+  final bool pulled;
 
   /// Whether [followFaces] keeps its height at what it takes to go down
   /// through all that comes before it in a combination.
@@ -438,7 +553,8 @@ class SolidFeature {
   /// coordinates.
   final List<SolidFeature> parts;
 
-  /// The edges of its part that a blend changes.
+  /// The edges of its part that a blend changes, or for a shell the faces that
+  /// it leaves open.
   final List<EdgeMark> edges;
 
   /// As the user called it, or empty.
@@ -591,6 +707,22 @@ class SolidFeature {
       SolidKind.union ||
       SolidKind.subtraction ||
       SolidKind.intersection => _combined(kind.operation!),
+      SolidKind.thread => () {
+        final part = parts.single.build();
+        if (!_skipped) _seats(part);
+        return _placed(part);
+      }(),
+      SolidKind.shell => () {
+        final part = parts.single.build();
+        if (_skipped) return _placed(part);
+        return _placed(
+          shellSolid(
+            part,
+            size(SolidSize.thickness),
+            open: [for (final m in edges) part.faces[m.findFace(part)]],
+          ),
+        );
+      }(),
       SolidKind.fillet || SolidKind.chamfer => () {
         final part = parts.single.build();
         if (_skipped) return _placed(part);
@@ -598,9 +730,197 @@ class SolidFeature {
         return _placed(
           kind == SolidKind.fillet
               ? filletEdges(part, found, size(SolidSize.radius))
-              : chamferEdges(part, found, size(SolidSize.distance)),
+              : chamferEdges(
+                  part,
+                  found,
+                  size(SolidSize.distance),
+                  other: sizes[SolidSize.secondDistance],
+                  angle: sizes[SolidSize.angle],
+                  along: _firstFaces(part),
+                ),
         );
       }(),
+    };
+  }
+
+  /// The faces on [part] that a thread goes on, each once. Throws a
+  /// [SolidException] where it doesn't fit.
+  List<ThreadSeat> _seats(Solid part) {
+    final diameter = sizes[SolidSize.diameter]!;
+    final pitch = sizes[SolidSize.pitch]!, length = sizes[SolidSize.length];
+    if (!(pitch > 0) ||
+        !(diameter > pitch) ||
+        !(length == null || length > 0)) {
+      throw const SolidException(
+        'A thread needs a pitch, a larger diameter and a length above zero.',
+      );
+    }
+    final out = <ThreadSeat>[];
+    for (final m in edges) {
+      final s = ThreadSeat.at(part, m.find(part));
+      // A round edge is made of two halves.
+      if (out.any(
+        (o) =>
+            (o.frame.origin - s.frame.origin).length < 1e-9 * s.radius &&
+            o.frame.z.dot(s.frame.z) > 0 &&
+            (o.radius - s.radius).abs() < 1e-9 * s.radius,
+      )) {
+        continue;
+      }
+      if (!s.takes(diameter, pitch)) {
+        throw SolidException(
+          s.inside
+              ? 'That thread does not fit a hole of this diameter.'
+              : 'That thread does not fit a bar of this diameter.',
+        );
+      }
+      out.add(s);
+    }
+    return out;
+  }
+
+  /// The metric sizes that fit where this thread goes, where [mm] is a
+  /// millimetre, the likeliest first. Whether it has one of them now doesn't
+  /// matter.
+  List<ThreadSize> threadSizes(double mm) {
+    final part = parts.single.build();
+    final seats = [for (final m in edges) ThreadSeat.at(part, m.find(part))];
+    return [
+      for (final t in seats.first.sizes(mm))
+        if (seats.every((s) => s.takes(t.diameter * mm, t.pitch * mm))) t,
+    ];
+  }
+
+  /// The metric size of this thread, or null when it is none of those.
+  ThreadSize? threadSize(double mm) => ThreadSize.of(
+    sizes[SolidSize.diameter]! / mm,
+    sizes[SolidSize.pitch]! / mm,
+  );
+
+  /// This thread with [size] instead.
+  SolidFeature withThreadSize(ThreadSize size, double mm) => copyWith(
+    sizes: {
+      ...sizes,
+      SolidSize.diameter: size.diameter * mm,
+      SolidSize.pitch: size.pitch * mm,
+    },
+  );
+
+  /// This thread all the way along, or [length] from its start.
+  SolidFeature withThreadLength(double? length) => copyWith(
+    sizes: {
+      for (final s in kind.sizes) s: sizes[s]!,
+      SolidSize.length: ?length,
+    },
+  );
+
+  /// The threads on it, placed as [build] is, without what something later
+  /// took away.
+  List<PartThread> get threads {
+    if (isOut) return const [];
+    final inside = <PartThread>[];
+    final out = _partsOut;
+    for (final (i, p) in parts.indexed) {
+      if (!out[i]) inside.addAll(p.threads);
+    }
+    if (inside.isNotEmpty && (!kind.isBlend || !_skipped)) {
+      // Only what is still on the solid, in one or more pieces.
+      final whole = kind == SolidKind.thread
+          ? null
+          : build().moved(frame.inverse);
+      if (whole != null) {
+        final near = 1e-7 * whole.bounds.diagonal;
+        final left = <PartThread>[];
+        for (final t in inside) {
+          final runs = <List<CadVec3>>[];
+          for (final line in t.lines) {
+            var run = <CadVec3>[];
+            for (final p in line) {
+              if (whole.locate(p, tolerance: near) == Containment.boundary) {
+                run.add(p);
+                continue;
+              }
+              if (run.length > 1) runs.add(run);
+              run = [];
+            }
+            if (run.length > 1) runs.add(run);
+          }
+          if (runs.isNotEmpty) left.add(t.withLines(runs));
+        }
+        inside
+          ..clear()
+          ..addAll(left);
+      }
+    }
+    if (kind == SolidKind.thread && !_skipped) {
+      for (final s in _seats(parts.single.build())) {
+        inside.add(
+          PartThread.on(
+            s,
+            diameter: sizes[SolidSize.diameter]!,
+            pitch: sizes[SolidSize.pitch]!,
+            length: sizes[SolidSize.length],
+          ),
+        );
+      }
+    }
+    return [for (final t in inside) t.moved(frame)];
+  }
+
+  /// Which of [SolidKind.extras] it has.
+  SolidSize? get extra => kind.extras.where(sizes.containsKey).firstOrNull;
+
+  /// This chamfer with another [extra], or with none to go as far back along
+  /// both faces. It starts out as it was, where the faces are square.
+  SolidFeature withExtra(SolidSize? next) {
+    final first = sizes[SolidSize.distance]!, angle = sizes[SolidSize.angle];
+    final second =
+        sizes[SolidSize.secondDistance] ??
+        (angle == null || angle >= math.pi / 2
+            ? first
+            : first * math.tan(angle));
+    return copyWith(
+      sizes: {
+        SolidSize.distance: first,
+        if (next == SolidSize.secondDistance)
+          SolidSize.secondDistance: second
+        else if (next == SolidSize.angle)
+          SolidSize.angle: math.atan2(second, first),
+      },
+    );
+  }
+
+  /// This chamfer with its first distance along the other face at each edge.
+  SolidFeature withOtherSide() {
+    final solid = parts.single.build();
+    final faces = _firstFaces(solid);
+    return copyWith(
+      edges: [
+        for (final m in edges)
+          () {
+            final e = m.find(solid);
+            final [a, b] = EdgeMark._beside(solid, e);
+            return m._on(solid, e, identical(a, faces[e]) ? b : a);
+          }(),
+      ],
+    );
+  }
+
+  /// The face that the first distance goes along, for each of the [edges] on
+  /// [solid]. Where that was never said it is one that all of them share, or
+  /// else the one that goes round along the edge, so that upright edges all
+  /// have theirs on the same hand.
+  Map<SolidEdge, SolidFace> _firstFaces(Solid solid) {
+    final found = {for (final m in edges) m.find(solid): m};
+    final beside = [for (final e in found.keys) EdgeMark._beside(solid, e)];
+    final shared = beside.isEmpty
+        ? null
+        : beside.first
+              .where((f) => beside.every((b) => b.contains(f)))
+              .firstOrNull;
+    return {
+      for (final (i, MapEntry(key: e, value: m)) in found.entries.indexed)
+        e: m._face(solid, e) ?? shared ?? beside[i].first,
     };
   }
 
@@ -674,6 +994,7 @@ class SolidFeature {
       ],
       sketch: sketch?.scaled(by),
       face: face?._scaled(by),
+      pulled: pulled,
       through: through,
       lean: lean,
       axis: (axis.$1 * by, axis.$2 * by),
@@ -690,7 +1011,10 @@ class SolidFeature {
       position: position * by,
       rotation: rotation,
       parts: [for (final p in parts) p.scaled(by)],
-      edges: [for (final e in edges) EdgeMark(e.middle * by, e.index, e.count)],
+      edges: [
+        for (final e in edges)
+          EdgeMark(e.middle * by, e.index, e.count, e.side),
+      ],
       name: name,
       suppressed: suppressed,
       problem: problem,
@@ -740,13 +1064,17 @@ class SolidFeature {
         parts: next,
         edges: [
           for (final e in edges)
-            parts.single.isOut
-                ? EdgeMark(inside.point(e.middle), e.index, -1)
-                : e._mirrored(
-                    parts.single.build(),
-                    next.single.build(),
-                    inside,
-                  ),
+            if (EdgeMark(inside.point(e.middle), e.index, -1, e._sideIn(inside))
+                case final there)
+              if (parts.single.isOut)
+                there
+              else if (kind == SolidKind.shell)
+                EdgeMark.ofFace(
+                  next.single.build(),
+                  there.findFace(next.single.build()),
+                )
+              else
+                e._mirrored(parts.single.build(), next.single.build(), inside),
         ],
         name: name,
         suppressed: suppressed,
@@ -793,6 +1121,7 @@ class SolidFeature {
       ],
       sketch: drawn,
       face: face,
+      pulled: pulled,
       through: through,
       lean: CadVec3(0.0 - lean.x, lean.y),
       axis: kind == SolidKind.revolution
@@ -887,6 +1216,8 @@ class SolidFeature {
     others: outlines == null ? others : outlines.sublist(1),
     sketch: sketch,
     face: face,
+    // Drawn over, it goes its own way.
+    pulled: pulled && sketch == null,
     through: through ?? this.through,
     lean: lean,
     axis: axis ?? this.axis,
@@ -1059,10 +1390,38 @@ class SolidFeature {
     bool cut = false,
     bool through = false,
   }) {
+    return _onFace(
+      face,
+      frame,
+      cut: cut,
+      (mark) => SolidFeature(
+        kind: SolidKind.extrusion,
+        sizes: {SolidSize.height: cut ? -height : height, SolidSize.taper: 0},
+        position: frame.origin,
+        rotation: _turns(frame),
+        through: through,
+        face: mark,
+      ).withSketch(drawn),
+    );
+  }
+
+  /// This with what [make] makes of the mark for its face number [face],
+  /// where it is in [frame], added or with [cut] taken away. It is on the
+  /// face as it is on the [whole], or else on that of the part it comes from.
+  SolidFeature _onFace(
+    int face,
+    Frame3 frame,
+    SolidFeature Function(FaceMark) make, {
+    required bool cut,
+    bool whole = false,
+  }) {
     final how = cut ? SolidKind.subtraction : SolidKind.union;
     // Several of them make one list, not a nest.
     final into =
-        kind == how && position == CadVec3.zero && rotation == CadVec3.zero
+        !whole &&
+            kind == how &&
+            position == CadVec3.zero &&
+            rotation == CadVec3.zero
         ? _ownerOf(face)
         : null;
     final (part, own) = into ?? (0, face);
@@ -1073,22 +1432,173 @@ class SolidFeature {
       sizes: const {},
       parts: [
         ...before,
-        SolidFeature(
-          kind: SolidKind.extrusion,
-          sizes: {SolidSize.height: cut ? -height : height, SolidSize.taper: 0},
-          position: frame.origin,
-          rotation: _turns(frame),
-          through: through,
-          face: FaceMark(
+        make(
+          FaceMark(
             part,
             own,
             faces.length,
             faces[own].surface.frame.inverse.moveFrame(frame),
           ),
-        ).withSketch(drawn),
+        ),
       ],
     );
   }
+
+  /// This with its flat face number [face] pulled out by [distance], or
+  /// pushed in when that is below zero. A face that was pulled in the last
+  /// step goes on from there, or back. Throws a [SolidException] when it
+  /// can't be done.
+  SolidFeature withFacePulled(int face, double distance) {
+    if (distance == 0 || !distance.isFinite) {
+      throw const SolidException('A face has to be pulled some way.');
+    }
+    final again = _pulledAgain(face, distance);
+    if (again != null) return again.._checkPulled();
+    final on = sketchOn(face);
+    if (on == null) {
+      throw const SolidException('Only a flat face can be pulled or pushed.');
+    }
+    final (:frame, sketch: _) = on;
+    final outlines = _outlinesOf(build().faces[face], frame);
+    return _onFace(
+      face,
+      frame,
+      cut: distance < 0,
+      whole: true,
+      (mark) => SolidFeature(
+        kind: SolidKind.extrusion,
+        sizes: {SolidSize.height: distance, SolidSize.taper: 0},
+        outline: outlines.first,
+        holes: outlines.sublist(1),
+        position: frame.origin,
+        rotation: _turns(frame),
+        face: mark,
+        pulled: true,
+      ),
+    ).._checkPulled();
+  }
+
+  /// This hollowed out, with walls as thick as [thickness] says and none at
+  /// its faces with the numbers in [open]. Throws a [SolidException] when they
+  /// don't fit.
+  SolidFeature hollowed(Iterable<int> open, double thickness) {
+    final solid = build();
+    final whole = wholeFaces(solid, open.map((i) => solid.faces[i]));
+    return SolidFeature(
+      kind: SolidKind.shell,
+      sizes: {SolidSize.thickness: thickness},
+      parts: [this],
+      edges: [
+        for (final (i, f) in solid.faces.indexed)
+          if (whole.contains(f)) EdgeMark.ofFace(solid, i),
+      ],
+    )..build();
+  }
+
+  void _checkPulled() {
+    if (build().isEmpty) throw const SolidException(_nothing);
+  }
+
+  /// [withFacePulled] when the last step made that face by pulling it, and
+  /// can just go further or less far. Null when it can't.
+  SolidFeature? _pulledAgain(int face, double distance) {
+    if (kind != SolidKind.union && kind != SolidKind.subtraction) return null;
+    final last = parts.last;
+    if (!last.pulled || last._skipped) return null;
+    final to = frame.moveFrame(last.frame);
+    final height = last.sizes[SolidSize.height]!;
+    final f = build().faces[face], near = 1e-7 * build().bounds.diagonal;
+    if (f.surface is! PlaneSurface ||
+        f.normal(CadVec3.zero).dot(to.z) < 1 - 1e-9 ||
+        (to.local(f.uses.first.at(0)).z - height).abs() > near) {
+      return null;
+    }
+    // Another face can be level with it.
+    final flat = flattenLoop(last.outline);
+    final own = [for (final u in f.loops.first) to.local(u.at(0))];
+    if (own.any(
+      (p) =>
+          !loopContains(flat, p.x, p.y) &&
+          flat.every((v) => CadVec3(v.x - p.x, v.y - p.y).length > near) &&
+          !_isAlong(flat, p, near),
+    )) {
+      return null;
+    }
+    final next = height + distance;
+    if (next.abs() < near) {
+      // Back to where it was.
+      return parts.length > 2
+          ? copyWith(parts: parts.sublist(0, parts.length - 1))
+          : parts.first.moved(frame);
+    }
+    if (next.sign != height.sign) return null;
+    return copyWith(
+      parts: [
+        ...parts.take(parts.length - 1),
+        last.withNumber(SolidSize.height.name, next),
+      ],
+    );
+  }
+
+  static bool _isAlong(Loop loop, CadVec3 p, double near) {
+    for (final (i, a) in loop.indexed) {
+      final b = loop[(i + 1) % loop.length];
+      final d = CadVec3(b.x - a.x, b.y - a.y),
+          q = CadVec3(p.x - a.x, p.y - a.y);
+      final l = d.length;
+      if (l == 0) continue;
+      final t = (q.dot(d) / (l * l)).clamp(0.0, 1.0);
+      if ((q - d * t).length <= near) return true;
+    }
+    return false;
+  }
+
+  /// The outline of the flat face [f] in [frame], then its holes.
+  static List<Loop> _outlinesOf(SolidFace f, Frame3 frame) => [
+    for (final l in f.loops)
+      [
+        for (final u in l)
+          ...switch (u.edge.curve) {
+            LineCurve() => [_corner(frame.local(u.at(0)))],
+            EllipseCurve(isCircle: true, :final x, :final y) => () {
+              final turn = u.edge.to - u.edge.from;
+              // A bulge is for less than a whole turn.
+              final n = turn > 1.5 * math.pi ? 2 : 1;
+              final bulge =
+                  math.tan(turn * (u.reversed ? -1 : 1) / n / 4) *
+                  x.cross(y).dot(frame.z).sign;
+              return [
+                for (var i = 0; i < n; i++)
+                  _corner(frame.local(u.at(i / n)), bulge),
+              ];
+            }(),
+            final EllipseCurve c => _curved(
+              u,
+              c.arcs(u.edge.from, u.edge.to),
+              frame,
+            ),
+            SplineCurve(:final spline) => _curved(u, [
+              spline.part(u.edge.from, u.edge.to),
+            ], frame),
+            _ => throw const SolidException(
+              'A face with an edge like this can\'t be pulled.',
+            ),
+          },
+      ],
+  ];
+
+  static CadPolylineVertex _corner(CadVec3 p, [double bulge = 0]) =>
+      CadPolylineVertex(p.x, p.y, bulge: bulge);
+
+  static Loop _curved(EdgeUse u, List<BSpline> curves, Frame3 frame) => [
+    for (final c in u.reversed ? curves.reversed : curves)
+      ...splineSides(
+        (u.reversed ? c.reversed : c).map((p) {
+          final q = frame.local(p);
+          return CadVec3(q.x, q.y);
+        }),
+      ),
+  ];
 
   /// The part that face number [face] of this combination comes from, and
   /// its number there.
@@ -1153,7 +1663,19 @@ class SolidFeature {
     if (suppressed || part.isOut) return f;
     try {
       final solid = part.build();
-      final now = [for (final e in edges) e._on(solid, e.find(solid))];
+      final first = kind == SolidKind.chamfer && extra != null
+          ? _firstFaces(solid)
+          : null;
+      final now = [
+        for (final m in edges)
+          () {
+            if (kind == SolidKind.shell) {
+              return m._or(EdgeMark.ofFace(solid, m.findFace(solid)));
+            }
+            final e = m.find(solid);
+            return m._on(solid, e, first?[e] ?? m._face(solid, e));
+          }(),
+      ];
       final same = now.indexed.every((e) => identical(e.$2, edges[e.$1]));
       return (same ? f : f.copyWith(edges: now))..build();
     } on SolidException catch (e) {
@@ -1251,6 +1773,47 @@ class SolidFeature {
     return best == null ? null : _on(best)._followed(before, out, best);
   }
 
+  /// This, when it is a pulled face, on the nearest one that looks the same
+  /// way and is over or under it: a step that came before moved it there.
+  SolidFeature? _onMoved(
+    List<SolidFeature> before,
+    List<bool> out,
+    FaceMark mark,
+  ) {
+    if (!pulled) return null;
+    final own = frame;
+    final spots = [for (final v in flattenLoop(outline)) own.at(v.x, v.y)];
+    FaceMark? best;
+    var least = double.infinity;
+    for (final (i, p) in before.indexed) {
+      if (out[i]) continue;
+      final faces = p.build().faces;
+      for (final (j, f) in faces.indexed) {
+        if (f.surface is! PlaneSurface ||
+            f.normal(CadVec3.zero).dot(own.z) < 1 - 1e-9) {
+          continue;
+        }
+        final by = own.local(f.uses.first.at(0)).z;
+        if (by.abs() >= least ||
+            spots.every(
+              (s) => f.locate(s + own.z * by, 1e-7) == Containment.outside,
+            )) {
+          continue;
+        }
+        least = by.abs();
+        best = FaceMark(
+          i,
+          j,
+          faces.length,
+          f.surface.frame.inverse.moveFrame(
+            Frame3(own.origin + own.z * by, own.x, own.y, own.z),
+          ),
+        );
+      }
+    }
+    return best == null ? null : _on(best)._followed(before, out, best);
+  }
+
   SolidFeature _followed(
     List<SolidFeature> before,
     List<bool> out,
@@ -1259,7 +1822,9 @@ class SolidFeature {
     final last = frame;
     SolidFeature lost() => mark.lost ? this : _on(mark._as(lost: true));
     if (mark.part < 0 || mark.part >= before.length) return lost();
-    if (mark.count < 0) return _onAny(before, out, mark) ?? lost();
+    if (mark.count < 0) {
+      return _onAny(before, out, mark) ?? _onMoved(before, out, mark) ?? lost();
+    }
     final faces = before[mark.part].build().faces;
     bool flat(int i) => i < faces.length && faces[i].surface is PlaneSurface;
     // The ends of an extrusion come first, however many sides it has.
@@ -1270,7 +1835,7 @@ class SolidFeature {
     if (!known || !flat(mark.index)) {
       // With another number of faces it is the one in the old place.
       final i = faces.indexWhere(_liesIn);
-      if (i < 0) return lost();
+      if (i < 0) return _onMoved(before, out, mark) ?? lost();
       at = FaceMark(
         mark.part,
         i,
@@ -1297,6 +1862,20 @@ class SolidFeature {
         rotation: moved ? _turns(now) : null,
       );
     }
+    if (pulled) {
+      final [outline, ...holes] = _outlinesOf(face, now);
+      final same =
+          _alike(outline, this.outline) &&
+          holes.length == this.holes.length &&
+          holes.indexed.every((e) => _alike(e.$2, this.holes[e.$1]));
+      return same
+          ? f
+          : f._with(
+              outlines: [(outline: outline, holes: holes)],
+              sketch: null,
+              face: f.face,
+            );
+    }
     final drawn = sketch!, outline = _outlineOf(face, now);
     final frameStays =
         outline.length == drawn.frame.length &&
@@ -1313,6 +1892,16 @@ class SolidFeature {
     }
     return f.withSketch(solved.sketch);
   }
+
+  static bool _alike(Loop a, Loop b) =>
+      a.length == b.length &&
+      !hasSplines(a) &&
+      a.indexed.every((e) {
+        final v = b[e.$1];
+        return (e.$2.x - v.x).abs() < 1e-9 &&
+            (e.$2.y - v.y).abs() < 1e-9 &&
+            (e.$2.bulge - v.bulge).abs() < 1e-9;
+      });
 
   /// This as deep as it takes to go through [before].
   SolidFeature _deepened(List<SolidFeature> before) {
@@ -1413,7 +2002,9 @@ class SolidFeature {
           SolidKind.subtraction ||
           SolidKind.intersection ||
           SolidKind.fillet ||
-          SolidKind.chamfer:
+          SolidKind.chamfer ||
+          SolidKind.thread ||
+          SolidKind.shell:
         throw StateError('$kind is measured');
     }
   }
@@ -1443,6 +2034,7 @@ class SolidFeature {
     others: others,
     sketch: sketch,
     face: face ?? this.face,
+    pulled: pulled,
     through: through ?? this.through,
     lean: lean ?? this.lean,
     axis: axis,
@@ -1581,7 +2173,17 @@ class SolidFeature {
       ),
       _ => () {
         final size = SolidSize.values.byName(name);
-        return copyWith(sizes: {...sizes, size: size.isAngle ? angle : value});
+        // One of the extras takes the place of another.
+        final extras = kind.extras.contains(size)
+            ? kind.extras
+            : const <SolidSize>{};
+        return copyWith(
+          sizes: {
+            for (final MapEntry(:key, :value) in sizes.entries)
+              if (!extras.contains(key)) key: value,
+            size: size.isAngle ? angle : value,
+          },
+        );
       }(),
     };
   }
@@ -1669,6 +2271,7 @@ class SolidFeature {
           others: others,
           sketch: sketch,
           face: face,
+          pulled: pulled,
           through: through,
           lean: lean,
           axis: axis,
@@ -1713,6 +2316,7 @@ class SolidFeature {
     if (smooth) 'smooth': true,
     if (upright.$1 || upright.$2) 'upright': [upright.$1, upright.$2],
     if (face case final f?) 'face': f._toJson(),
+    if (pulled) 'pulled': true,
     if (through) 'through': true,
     if (lean.x != 0 || lean.y != 0) 'lean': [lean.x, lean.y],
     if (kind == SolidKind.revolution)
@@ -1728,7 +2332,13 @@ class SolidFeature {
     if (kind.hasParts) 'parts': [for (final p in parts) p.toJson()],
     if (kind.isBlend)
       'edges': [
-        for (final e in edges) [..._toList(e.middle), e.index, e.count],
+        for (final e in edges)
+          [
+            ..._toList(e.middle),
+            e.index,
+            e.count,
+            if (e.side case final s?) ..._toList(s),
+          ],
       ],
     if (name.isNotEmpty) 'name': name,
     if (suppressed) 'suppressed': true,
@@ -1755,6 +2365,8 @@ class SolidFeature {
             // Extrusions were saved without a taper at first.
             s: ((sizes[s.name] ?? (s == SolidSize.taper ? 0 : null)) as num)
                 .toDouble(),
+          for (final s in kind.extras)
+            if (sizes[s.name] case final num v) s: v.toDouble(),
         },
         outline: hasOne ? loopFromJson(m['outline']) : const [],
         holes: [
@@ -1772,9 +2384,10 @@ class SolidFeature {
         sketch: hasOne && m['sketch'] != null
             ? Sketch.fromJson(m['sketch'])
             : null,
-        face: m['face'] == null || m['sketch'] == null
+        face: m['face'] == null || m['sketch'] == null && m['pulled'] != true
             ? null
             : FaceMark._fromJson(m['face']! as Map<String, Object?>),
+        pulled: m['pulled'] == true,
         through: m['through'] == true,
         path: kind == SolidKind.sweep ? loopFromJson(m['path']) : const [],
         pathClosed: kind == SolidKind.sweep && m['pathClosed'] as bool,
@@ -1814,6 +2427,7 @@ class SolidFeature {
                 _fromList(e),
                 ((e as List)[3] as num).toInt(),
                 (e[4] as num).toInt(),
+                e.length > 5 ? _fromList(e.sublist(5)) : null,
               ),
         ],
         name: m['name'] as String? ?? '',

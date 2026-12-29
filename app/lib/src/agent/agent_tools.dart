@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_l10n.dart';
+import '../devtools.dart';
 import '../notices.dart';
 import '../parts.dart';
 import '../tools.dart';
@@ -243,6 +245,29 @@ class AgentTools {
       },
     ),
     _tool(
+      'get_devtools',
+      'See speed and log',
+      'What the developer tools (F12) show, for finding faults and what is '
+          'slow: frame times, memory, how long the parts of the viewer take, '
+          'facts on the drawing and the app, and the log with errors, '
+          'commands and slow work. Give find to search the log.',
+      _getDevTools,
+      readOnly: true,
+      inputs: {
+        'find': {
+          'type': 'string',
+          'description': 'Words that the lines of the log must have.',
+        },
+        'errors_only': {'type': 'boolean'},
+        'lines': {
+          'type': 'integer',
+          'minimum': 0,
+          'maximum': 1000,
+          'description': 'How many lines at most, the newest. 100 if left out.',
+        },
+      },
+    ),
+    _tool(
       'list_controls',
       'List what is on screen',
       'The buttons, fields, switches, menu items and texts on screen, with '
@@ -393,6 +418,8 @@ class AgentTools {
           'step to undo, and nothing changes when a step would no longer '
           'fit. With design it is made anew from that; without part this is '
           'a new part. Read a part with design first for how that looks. '
+          'A chamfer has a distance, and can be given a secondDistance or '
+          'an angle to the first face as well, one of the two. '
           'Most parts are easier to start with commands, such as EXTRUDE and '
           'those that start with SM.',
       _changePart,
@@ -420,7 +447,17 @@ class AgentTools {
               'to take it away. They are set before sizes.',
         },
         'name': {'type': 'string'},
-        'material': {'type': 'string'},
+        'material': {
+          'type': 'string',
+          'description':
+              'A usual one, such as "Stainless steel", brings its density, '
+              'colour and finish.',
+        },
+        'finish': {
+          'type': 'string',
+          'enum': [for (final f in CadFinish.values) f.name],
+          'description': 'How the surface shines in the realistic style.',
+        },
         'density': {'type': 'number', 'description': 'In g/cm³.'},
         'design': {'type': 'object'},
         'kind': {
@@ -467,6 +504,13 @@ class AgentTools {
     required: required,
     readOnly: readOnly,
     call: (given) {
+      if (!readOnly) {
+        final what = '$given';
+        DevTools.instance.add(
+          'Agent: $name '
+          '${what.length > 200 ? '${what.substring(0, 200)}…' : what}',
+        );
+      }
       Future<AgentAnswer> answer() async {
         try {
           return await run(given);
@@ -590,6 +634,25 @@ class AgentTools {
             line,
         ],
       },
+      ..._besides,
+    });
+  }
+
+  Future<AgentAnswer> _getDevTools(Map<String, dynamic> inputs) async {
+    final w = _window, tools = DevTools.instance;
+    final found = tools.find(
+      inputs['find'] as String? ?? '',
+      errorsOnly: inputs['errors_only'] == true,
+    );
+    final most = (inputs['lines'] as num?)?.toInt() ?? 100;
+    return AgentAnswer({
+      for (final MapEntry(key: heading, value: facts)
+          in tools.facts(w.context, w.shownTab).entries)
+        heading: {for (final f in facts) f.label: f.value},
+      'log_lines_found': found.length,
+      'log': [
+        for (final l in found.skip(math.max(0, found.length - most))) '$l',
+      ],
       ..._besides,
     });
   }
@@ -1171,9 +1234,14 @@ class AgentTools {
           ],
         );
       }
+      if (inputs['material'] case final String material) {
+        part = madeOfNamed(part, material);
+      }
+      if (CadFinish.named(inputs['finish'] as String?) case final finish?) {
+        part = finishedAs(part, finish);
+      }
       part = part.copyWith(
         name: inputs['name'] as String?,
-        material: inputs['material'] as String?,
         density: (inputs['density'] as num?)?.toDouble(),
       );
       final label = appL10n(w.context).editPart;

@@ -27,6 +27,8 @@ const englishSpellingPairs = {
   'centering': 'centring',
   'miter': 'mitre',
   'miters': 'mitres',
+  'galvanized': 'galvanised',
+  'aluminum': 'aluminium',
   'gray': 'grey',
   'grayscale': 'greyscale',
   'optimize': 'optimise',

@@ -5,6 +5,7 @@ export 'l10n/dart_cad_viewer_localizations.dart';
 export 'src/cad_commands.dart';
 export 'src/cad_context_menu.dart';
 export 'src/cad_density.dart';
+export 'src/cad_diagnostics.dart';
 export 'src/cad_dialog.dart';
 export 'src/cad_document.dart';
 export 'src/cad_find.dart';
@@ -22,7 +23,8 @@ export 'src/cad_scan_compare.dart'
     show CadScanComparison, compareScans, shadeOf;
 export 'src/cad_scans.dart';
 export 'src/cad_scene_view.dart';
-export 'src/cad_step.dart';
+export 'src/cad_solid_file.dart';
+export 'src/cad_text_layout.dart' show CadTextLayout;
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
 export 'src/cad_when_changed.dart';

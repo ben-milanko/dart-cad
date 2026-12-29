@@ -619,6 +619,16 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Кут повороту тексту <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Введіть назву текстового стилю <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Немає текстового стилю з назвою $name';
+  }
+
+  @override
   String get promptEnterText => 'Введіть текст';
 
   @override
@@ -2920,4 +2930,221 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Впровадити';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Тіла з’єднуються лише з однією листовою деталлю за раз. Інші деталі пропущено.';
+
+  @override
+  String get commandPull => 'Витягування та вдавлювання';
+
+  @override
+  String get helpPull => 'Витягнути плоску грань тіла назовні або вдавити її';
+
+  @override
+  String get promptPullFace => 'Виберіть плоску грань тіла';
+
+  @override
+  String get promptPullDistance =>
+      'Вкажіть, наскільки витягнути грань; менше нуля — вдавити';
+
+  @override
+  String get notePullFlat => 'Витягувати можна лише плоскі грані тіл.';
+
+  @override
+  String get notePullSheet =>
+      'Грані листових деталей не можна витягувати. Змініть довжину фланців.';
+
+  @override
+  String get notePullLinked =>
+      'Ця деталь належить до іншого файлу. Змініть її там.';
+
+  @override
+  String get notePullNone => 'У цій точці немає тіла.';
+
+  @override
+  String get commandCutView => 'Розріз вигляду';
+
+  @override
+  String get helpCutView =>
+      'Розрізати 3D-вигляд площиною, щоб зазирнути всередину';
+
+  @override
+  String get promptCutFace =>
+      'Клацніть грань, щоб різати вздовж неї, або всередині отвору, щоб різати через його середину';
+
+  @override
+  String get promptCutAt => 'Клацніть або введіть, де різати';
+
+  @override
+  String get noteCutNothing => 'У 3D немає чого розрізати.';
+
+  @override
+  String get keywordFlip => 'Перевернути';
+
+  @override
+  String get commandShell => 'Оболонка';
+
+  @override
+  String get helpShell =>
+      'Зробити тіло порожнистим, залишивши деякі грані відкритими';
+
+  @override
+  String get promptShellFaces =>
+      'Клацніть грані тіла, які залишаться відкритими';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Клацніть інші відкриті грані або введіть товщину стінок, менше нуля для стінок зовні <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Усі грані мають належати одному тілу.';
+
+  @override
+  String get noteShellSheet =>
+      'Деталі з листового металу не можна зробити порожнистими.';
+
+  @override
+  String get keywordClosed => 'Закрита';
+
+  @override
+  String get commandMaterial => 'Матеріал';
+
+  @override
+  String get helpMaterial =>
+      'Вказати, з чого зроблено деталі: для вигляду й ваги';
+
+  @override
+  String get promptMaterialParts => 'Виберіть деталі';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Виберіть матеріал, зараз $material';
+  }
+
+  @override
+  String get promptMaterial => 'Виберіть матеріал';
+
+  @override
+  String get promptMaterialName => 'Введіть назву матеріалу';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Введіть густину в г/см³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Виберіть блиск поверхні';
+
+  @override
+  String get noteMaterialNone =>
+      'Серед вибраного немає деталей, яким можна задати матеріал.';
+
+  @override
+  String get noteMaterialDensity => 'Густина має бути більшою за нуль.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Маса: $mass кг';
+  }
+
+  @override
+  String get keywordOther => 'Інший';
+
+  @override
+  String get keywordNone => 'Немає';
+
+  @override
+  String get keywordFinish => 'Поверхня';
+
+  @override
+  String get materialSteel => 'Сталь';
+
+  @override
+  String get materialStainless => 'Нержавна сталь';
+
+  @override
+  String get materialGalvanized => 'Оцинкована сталь';
+
+  @override
+  String get materialPainted => 'Фарбована сталь';
+
+  @override
+  String get materialAluminum => 'Алюміній';
+
+  @override
+  String get materialBrass => 'Латунь';
+
+  @override
+  String get materialCopper => 'Мідь';
+
+  @override
+  String get materialPlastic => 'Пластик';
+
+  @override
+  String get materialRubber => 'Гума';
+
+  @override
+  String get materialWood => 'Дерево';
+
+  @override
+  String get finishPlain => 'Звичайна';
+
+  @override
+  String get finishMatte => 'Матова';
+
+  @override
+  String get finishGlossy => 'Глянцева';
+
+  @override
+  String get finishBrushed => 'Шліфована';
+
+  @override
+  String get finishPolished => 'Полірована';
+
+  @override
+  String get commandLight => 'Світло';
+
+  @override
+  String get helpLight => 'Вибрати, звідки падає світло у 3D-вигляді';
+
+  @override
+  String get promptLight => 'Клацніть, звідки падає світло';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Введіть, наскільки воно падає справа, у градусах, менше нуля для лівого боку <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Введіть напрямок на плані, у градусах від X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Введіть, наскільки воно падає згори, у градусах <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Введіть яскравість у відсотках <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Спочатку поверніть креслення у 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'Яскравість має бути від 20 до 300 відсотків.';
+
+  @override
+  String get keywordBrightness => 'Яскравість';
+
+  @override
+  String get keywordViewer => 'Спостерігач';
+
+  @override
+  String get keywordModel => 'Модель';
 }

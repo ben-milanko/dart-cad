@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'drawing_view.dart';
 import 'flat_pattern.dart';
+import 'frame.dart';
 import 'mesh.dart';
 import 'openings.dart';
 import 'part_edges.dart';
@@ -11,6 +12,7 @@ import 'part_source.dart';
 import 'profile.dart';
 import 'projection.dart';
 import 'solid_outline.dart';
+import 'thread.dart';
 
 /// The words on a workshop drawing.
 class SheetWords {
@@ -149,12 +151,13 @@ class WorkshopSheet {
   static const dimensionLayer = 'DIMENSIONS';
 
   /// All layers a sheet can use.
-  static const layers = [
+  static final layers = [
     ...DrawingView.layers,
-    ...FlatPattern.layers,
-    CadLayer(dimensionLayer, color: CadIndexColor(5), lineweight: 18),
-    CadLayer(textLayer, lineweight: 18),
-    CadLayer(sheetLayer, color: CadIndexColor(8), lineweight: 25),
+    for (final l in FlatPattern.layers)
+      if (l.name != DrawingView.threadLayer) l,
+    const CadLayer(dimensionLayer, color: CadIndexColor(5), lineweight: 18),
+    const CadLayer(textLayer, lineweight: 18),
+    const CadLayer(sheetLayer, color: CadIndexColor(8), lineweight: 25),
   ];
 
   /// Draws [mesh], in units of which [unitsPerMm] make a millimetre, on
@@ -162,10 +165,11 @@ class WorkshopSheet {
   /// [sheetUnitsPerMm] to the millimetre. [flat] adds the flat pattern and
   /// the bend table. [thickness] is written in the title block, and is the
   /// flat pattern's if left out. [rounds] are the solids that [mesh] is of,
-  /// for exact outlines.
+  /// for exact outlines, and [threads] those on it.
   factory WorkshopSheet({
     required TriMesh mesh,
     RoundSides? rounds,
+    List<PartThread> threads = const [],
     FlatPattern? flat,
     double? thickness,
     double unitsPerMm = 1,
@@ -181,6 +185,7 @@ class WorkshopSheet {
   }) => _Composer(
     mesh,
     rounds,
+    threads,
     flat,
     thickness ?? flat?.thickness,
     unitsPerMm,
@@ -195,6 +200,35 @@ class WorkshopSheet {
     words,
   ).compose();
 }
+
+/// The middles of the [threads] that [view] looks along, in its X and Y, with
+/// the radius of the hole or bar each is on and what it is called. There are
+/// [unitsPerMm] to the millimetre. One without a usual size isn't there.
+List<(CadVec3, double, String)> threadCircles(
+  Iterable<PartThread> threads,
+  Frame3 view,
+  double unitsPerMm,
+) => [
+  for (final t in threads)
+    if (t.seat.frame.z.dot(view.z).abs() > 1 - 1e-9)
+      if ((t.name(unitsPerMm), view.local(t.seat.frame.origin)) case (
+        final name?,
+        final at,
+      ))
+        (CadVec3(at.x, at.y), t.seat.radius, name),
+];
+
+/// What the thread on the circle of [radius] round [center] is called, null
+/// when it has none.
+String? threadAt(
+  List<(CadVec3, double, String)> threads,
+  CadVec3 center,
+  double radius,
+  double near,
+) => threads
+    .where((t) => (t.$1 - center).length < near && (t.$2 - radius).abs() < near)
+    .firstOrNull
+    ?.$3;
 
 /// Scales drawings are made at, the largest first.
 const _scales = [
@@ -225,6 +259,7 @@ class _Composer {
   _Composer(
     this.mesh,
     this.rounds,
+    this.threads,
     this.flat,
     this.thickness,
     this.u,
@@ -241,6 +276,7 @@ class _Composer {
 
   final TriMesh mesh;
   final RoundSides? rounds;
+  final List<PartThread> threads;
   final FlatPattern? flat;
   final double? thickness;
 
@@ -462,7 +498,7 @@ class _Composer {
     bool sized = true,
     bool cutHere = false,
   }) {
-    final drawn = view.draw(mesh, rounds: rounds);
+    final drawn = view.draw(mesh, rounds: rounds, threads: threads);
     _place(name, view, drawn, label, size, x, y, scale, cutHere: cutHere);
     if (!dimensions || !sized) return;
     if (view.section) return;
@@ -527,12 +563,14 @@ class _Composer {
         holes.add(c);
       }
     }
-    final groups = <int, List<CadCircle>>{};
+    final named = threadCircles(threads, view.direction.frame, u);
+    final groups = <(int, String?), List<CadCircle>>{};
     for (final c in holes) {
-      (groups[(c.radius / u * 1e4).round()] ??= []).add(c);
+      final name = threadAt(named, c.center, c.radius, 1e-3 * c.radius);
+      (groups[((c.radius / u * 1e4).round(), name)] ??= []).add(c);
     }
     var turn = 0;
-    for (final same in groups.values) {
+    for (final MapEntry(key: (_, name), value: same) in groups.entries) {
       final c = same.reduce(
         (a, b) => a.center.x + a.center.y >= b.center.x + b.center.y ? a : b,
       );
@@ -548,7 +586,8 @@ class _Composer {
         CadDimensionKind.diameter,
         [center - way * r, center + way * r],
         scale,
-        text: same.length == 1 ? '' : '${same.length}x <>',
+        // A threaded hole goes by its thread, not by the drill.
+        text: same.length == 1 ? name ?? '' : '${same.length}x ${name ?? '<>'}',
         textAt: center + way * reach,
       );
       turn++;

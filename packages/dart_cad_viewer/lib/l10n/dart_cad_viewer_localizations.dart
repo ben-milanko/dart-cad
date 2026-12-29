@@ -1295,6 +1295,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Specify rotation angle of text <0>'**
   String get promptTextRotation;
 
+  /// Command prompt of TEXT and MTEXT after choosing Style; the name of the style in use is in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter text style name <{name}>'**
+  String promptTextStyle(String name);
+
+  /// Command line note when the text style that was typed doesn't exist.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no text style called {name}'**
+  String noteNoTextStyle(String name);
+
   /// Command prompt (TEXT): type the text.
   ///
   /// In en, this message translates to:
@@ -5157,6 +5169,384 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Bind'**
   String get keywordBind;
+
+  /// Note when more than one sheet metal part was picked to join solids to.
+  ///
+  /// In en, this message translates to:
+  /// **'Solids are joined to one sheet metal part at a time. The other parts were left out.'**
+  String get noteSheetJoinAlone;
+
+  /// Name of the PRESSPULL command, which pulls a face of a solid out or pushes it in.
+  ///
+  /// In en, this message translates to:
+  /// **'Push and pull'**
+  String get commandPull;
+
+  /// Command list: what PRESSPULL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull a flat face of a solid out, or push it in'**
+  String get helpPull;
+
+  /// Command prompt (PRESSPULL).
+  ///
+  /// In en, this message translates to:
+  /// **'Select a flat face of a solid'**
+  String get promptPullFace;
+
+  /// Command prompt (PRESSPULL). A number below zero pushes the face into the solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify how far to pull the face out, below zero to push it in'**
+  String get promptPullDistance;
+
+  /// Note (PRESSPULL) when what was clicked is round, or no solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the flat faces of solids can be pulled.'**
+  String get notePullFlat;
+
+  /// Note (PRESSPULL) when a sheet metal part was clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.'**
+  String get notePullSheet;
+
+  /// Note (PRESSPULL) when the part clicked belongs to an external reference.
+  ///
+  /// In en, this message translates to:
+  /// **'That part belongs to another file. Change it there.'**
+  String get notePullLinked;
+
+  /// Note (PRESSPULL) when no solid is at the point that was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no solid at that point.'**
+  String get notePullNone;
+
+  /// Name of the 3DCLIP command, which cuts the 3D view open with a plane to look inside. Also the title of a small bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut open'**
+  String get commandCutView;
+
+  /// Command list: what 3DCLIP does.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the 3D view open with a plane, to look inside'**
+  String get helpCutView;
+
+  /// Command prompt (3DCLIP).
+  ///
+  /// In en, this message translates to:
+  /// **'Click a face to cut along, or the inside of a hole to cut through its middle'**
+  String get promptCutFace;
+
+  /// Command prompt (3DCLIP): where the plane goes, by a click or a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Click or type where to cut'**
+  String get promptCutAt;
+
+  /// Note (3DCLIP) when there is nothing in the 3D view.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing in 3D to cut open.'**
+  String get noteCutNothing;
+
+  /// Option: take away the other side instead. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get keywordFlip;
+
+  /// Name of the SHELL command, which hollows out a solid. Also the name of that step in its history.
+  ///
+  /// In en, this message translates to:
+  /// **'Hollow out'**
+  String get commandShell;
+
+  /// Command list: what SHELL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Hollow a solid out, with some of its faces left open'**
+  String get helpShell;
+
+  /// Command prompt (SHELL).
+  ///
+  /// In en, this message translates to:
+  /// **'Click the faces of a solid to leave open'**
+  String get promptShellFaces;
+
+  /// Command prompt (SHELL), after a first face was clicked. The thickness is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <{thickness}>'**
+  String promptShellWall(String thickness);
+
+  /// Note (SHELL) when a face of another solid is clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'All of the faces have to be on one solid.'**
+  String get noteShellOther;
+
+  /// Note (SHELL) when a sheet metal part is clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal parts can\'t be hollowed out.'**
+  String get noteShellSheet;
+
+  /// Option (SHELL): leave no face open, so that the hollow is closed all round.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get keywordClosed;
+
+  /// Name of the MATERIAL command, which says what parts are made of. Also the heading and a row in the properties panel, and the label in Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get commandMaterial;
+
+  /// Command list: what MATERIAL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what parts are made of, for their looks and weight'**
+  String get helpMaterial;
+
+  /// Command prompt (MATERIAL).
+  ///
+  /// In en, this message translates to:
+  /// **'Select parts'**
+  String get promptMaterialParts;
+
+  /// Command prompt (MATERIAL). The material is what the parts are made of so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a material, now {material}'**
+  String promptMaterialNow(String material);
+
+  /// Command prompt (MATERIAL).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a material'**
+  String get promptMaterial;
+
+  /// Command prompt (MATERIAL), for one that is not in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the name of the material'**
+  String get promptMaterialName;
+
+  /// Command prompt (MATERIAL). The density is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type its density in g/cm³ <{density}>'**
+  String promptMaterialDensity(String density);
+
+  /// Command prompt (MATERIAL), for how the surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the surface shines'**
+  String get promptMaterialFinish;
+
+  /// Note (MATERIAL) when nothing selected is a part.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these is a part that can have a material.'**
+  String get noteMaterialNone;
+
+  /// Note (MATERIAL) when the density typed is not above zero.
+  ///
+  /// In en, this message translates to:
+  /// **'A density has to be above zero.'**
+  String get noteMaterialDensity;
+
+  /// Note (MATERIAL): what the parts weigh together.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight: {mass} kg'**
+  String noteMaterialMass(String mass);
+
+  /// Option (MATERIAL): a material that is not in the list. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get keywordOther;
+
+  /// Option (MATERIAL): no material. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get keywordNone;
+
+  /// Option (MATERIAL) and row in the properties panel: how the surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get keywordFinish;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Steel'**
+  String get materialSteel;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stainless steel'**
+  String get materialStainless;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Galvanized steel'**
+  String get materialGalvanized;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Painted steel'**
+  String get materialPainted;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Aluminum'**
+  String get materialAluminum;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Brass'**
+  String get materialBrass;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Copper'**
+  String get materialCopper;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get materialPlastic;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Rubber'**
+  String get materialRubber;
+
+  /// A material of parts, as drawings and lists of parts have it.
+  ///
+  /// In en, this message translates to:
+  /// **'Wood'**
+  String get materialWood;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get finishPlain;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Matte'**
+  String get finishMatte;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Glossy'**
+  String get finishGlossy;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Brushed'**
+  String get finishBrushed;
+
+  /// How a surface throws light back.
+  ///
+  /// In en, this message translates to:
+  /// **'Polished'**
+  String get finishPolished;
+
+  /// Name of the LIGHT command: where the light in the 3D view comes from.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get commandLight;
+
+  /// Command list: what LIGHT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the light in the 3D view comes from'**
+  String get helpLight;
+
+  /// Command prompt (LIGHT). The light follows the pointer.
+  ///
+  /// In en, this message translates to:
+  /// **'Click where the light comes from'**
+  String get promptLight;
+
+  /// Command prompt (LIGHT). The angle is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how far it comes from the right, in degrees, below zero for the left <{angle}>'**
+  String promptLightSide(String angle);
+
+  /// Command prompt (LIGHT), for a light that stays with the model: an angle in the plan, from the X axis. The angle is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type its direction in the plan, in degrees from X <{angle}>'**
+  String promptLightPlan(String angle);
+
+  /// Command prompt (LIGHT). The angle is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how far it comes from above, in degrees <{angle}>'**
+  String promptLightUp(String angle);
+
+  /// Command prompt (LIGHT). The number is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how bright it is, in percent <{percent}>'**
+  String promptLightBrightness(String percent);
+
+  /// Note (LIGHT) without a 3D view.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the drawing in 3D first.'**
+  String get noteLightNoView;
+
+  /// Note (LIGHT) when the number is too small or too large.
+  ///
+  /// In en, this message translates to:
+  /// **'The brightness has to be from 20 to 300 percent.'**
+  String get noteLightBrightness;
+
+  /// Option (LIGHT): how bright the light is. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get keywordBrightness;
+
+  /// Option (LIGHT): the light moves with the viewer. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get keywordViewer;
+
+  /// Option (LIGHT): the light stays with the model when that is turned. Also a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get keywordModel;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'New drawing'**
   String get newDrawing;
 
+  /// Button on the start screen, and a tool: opens the 3D model that comes with the app
+  ///
+  /// In en, this message translates to:
+  /// **'Sample model'**
+  String get sampleModel;
+
   /// Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).
   ///
   /// In en, this message translates to:
@@ -167,7 +173,7 @@ abstract class AppLocalizations {
   /// Start screen hint on phones: the formats the app reads. Keep the format names.
   ///
   /// In en, this message translates to:
-  /// **'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF'**
+  /// **'DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF'**
   String get supportedFormats;
 
   /// Heading of the recent files list.
@@ -341,7 +347,7 @@ abstract class AppLocalizations {
   /// Reason a file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'Not a DWG, DXF, DGN, STEP or PDF file'**
+  /// **'Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file'**
   String get notADrawing;
 
   /// Error banner; error is a system message.
@@ -359,7 +365,7 @@ abstract class AppLocalizations {
   /// Shown while a file is dragged over the window.
   ///
   /// In en, this message translates to:
-  /// **'Drop a DWG, DXF, DGN, STEP or PDF file to open it'**
+  /// **'Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it'**
   String get dropToOpen;
 
   /// Button on the error banner: opens drawing info.
@@ -500,22 +506,22 @@ abstract class AppLocalizations {
   /// **'Save as DGN…'**
   String get saveAsDgn;
 
-  /// File menu item: picks AutoCAD font files (.shx) to draw text with.
+  /// File menu item: picks font files (.shx, .ttf, .otf) to draw text with.
   ///
   /// In en, this message translates to:
-  /// **'Add SHX fonts…'**
+  /// **'Add fonts…'**
   String get addShxFonts;
 
   /// Brief message after adding font files.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}'**
+  /// **'{count, plural, =1{1 font added} other{{count} fonts added}}'**
   String shxFontsAdded(int count);
 
   /// Brief message when none of the files picked can be used.
   ///
   /// In en, this message translates to:
-  /// **'None of those files is an SHX font'**
+  /// **'None of those files is a font'**
   String get noShxFonts;
 
   /// File menu submenu: the app language.
@@ -1057,12 +1063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Position'**
   String get propPosition;
-
-  /// Properties row: text style.
-  ///
-  /// In en, this message translates to:
-  /// **'Style'**
-  String get propStyle;
 
   /// Properties row: block name.
   ///
@@ -1945,6 +1945,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the sheet'**
   String get viewportLeave;
+
+  /// Title of the window that edits text styles (font, height, width), and its button on the ribbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Text styles'**
+  String get textStyles;
+
+  /// Properties row and window: the text style of a text or of new text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text style'**
+  String get textStyle;
+
+  /// Tooltip of the button beside the text style, and the Undo label of changing styles.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text styles'**
+  String get textStyleEdit;
+
+  /// Properties row: the font a text is drawn in.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get propFont;
+
+  /// In the list of fonts: text whose style names no font.
+  ///
+  /// In en, this message translates to:
+  /// **'Default font'**
+  String get fontDefault;
+
+  /// First choice in the list of fonts in a browser. The browser then asks whether the page may see the installed fonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this computer’s fonts…'**
+  String get fontsOfComputer;
+
+  /// Tick box: the bold version of a font.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get fontBold;
+
+  /// Tick box: the italic version of a font.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get fontItalic;
+
+  /// Text style: a height that all its text gets. With 0 the height is asked for each text.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed height (0: ask)'**
+  String get textFixedHeight;
+
+  /// Text style: how wide its letters are drawn, 1 being the usual width.
+  ///
+  /// In en, this message translates to:
+  /// **'Width factor'**
+  String get textWidthFactor;
+
+  /// Text style: angle in degrees that its letters lean to the right.
+  ///
+  /// In en, this message translates to:
+  /// **'Slant (°)'**
+  String get textSlant;
 
   /// Title of the dialog that edits dimension styles (how dimensions look).
   ///
@@ -4394,16 +4460,16 @@ abstract class AppLocalizations {
   /// **'Square at the top'**
   String get solidSquareEnd;
 
-  /// Tool that adds the 3D parts in a STEP file to the open drawing, and the label of the undo step
+  /// Tool that adds the 3D parts in a STEP, IGES or SAT file to the open drawing, and the label of the undo step
   ///
   /// In en, this message translates to:
-  /// **'Add a STEP file'**
+  /// **'Add a STEP, IGES or SAT file'**
   String get stepAdd;
 
-  /// Names the file type in the open dialog for STEP files, a format for 3D parts
+  /// Names the file type in the open dialog for STEP, IGES and SAT files, three formats for 3D parts
   ///
   /// In en, this message translates to:
-  /// **'STEP files'**
+  /// **'STEP, IGES and SAT files'**
   String get stepFileType;
 
   /// Error when renaming a block with 3D parts in it from the parts list to the name of another block
@@ -4537,6 +4603,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A drawing can’t show itself.'**
   String get linkSelf;
+
+  /// Label of a choice in a panel: how the size of a chamfer on a solid is given. The choices are Equal distances, Two distances, and Distance and angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Size by'**
+  String get chamferBy;
+
+  /// Choice for a chamfer: the same distance along both faces.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal distances'**
+  String get chamferEqual;
+
+  /// Choice for a chamfer: another distance along each of the two faces.
+  ///
+  /// In en, this message translates to:
+  /// **'Two distances'**
+  String get chamferTwo;
+
+  /// Choice for a chamfer: a distance along one face, and the angle of the cut to that face.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance and angle'**
+  String get chamferAngle;
+
+  /// Button and menu item: measures the first distance of a chamfer along the other face.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap sides'**
+  String get chamferSwap;
+
+  /// Size of a chamfer: how far it is cut back along the second face.
+  ///
+  /// In en, this message translates to:
+  /// **'Second distance'**
+  String get chamferSecond;
+
+  /// Tool that puts a screw thread on a hole or a round bar of a solid, and the name of that step in the history (AutoCAD: none, nanoCAD: 3D Thread).
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get toolThread;
+
+  /// Label of a choice in a panel: which standard screw thread, such as M6 or M10x1.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread size'**
+  String get threadSize;
+
+  /// Size of a screw thread: from one turn to the next.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get threadPitch;
+
+  /// Setting of a screw thread: whether it goes all the way along the hole or bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole length'**
+  String get threadWhole;
+
+  /// Button and menu item: takes the screw thread off a solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove thread'**
+  String get threadRemove;
+
+  /// Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools'**
+  String get devTools;
+
+  /// List entry: a solid, such as a welded stud, joined to a sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined solid {number}'**
+  String sheetBody(int number);
+
+  /// Choice of a screw thread for a hole: a plain hole without one.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get threadNone;
+
+  /// Step in the history of a solid: a flat face of it that was pulled out.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulled face'**
+  String get solidPulled;
+
+  /// Step in the history of a solid: a flat face of it that was pushed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Pushed face'**
+  String get solidPushed;
+
+  /// Button that shows the 3D view whole again after 3DCLIP cut it open.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop cutting open'**
+  String get cutViewOff;
+
+  /// Button and menu item: makes a solid that was hollowed out full again.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill it again'**
+  String get shellRemove;
+
+  /// Row in the properties panel for parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Density (g/cm³)'**
+  String get propDensity;
+
+  /// Row in the properties panel for parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get propWeight;
 }
 
 class _AppLocalizationsDelegate

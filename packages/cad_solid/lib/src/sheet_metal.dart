@@ -22,11 +22,14 @@ import 'solid_build.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
 import 'surface.dart';
+import 'thread.dart';
 import 'triangulate.dart';
 
+part 'sheet_body.dart';
 part 'sheet_cut.dart';
 part 'sheet_folding.dart';
 part 'sheet_ribs.dart';
+part 'sheet_tap.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
 /// in English.
@@ -762,6 +765,8 @@ class SheetMetalPart {
     this.profile,
     this.shell,
     this.cuts = const [],
+    this.bodies = const [],
+    this.taps = const [],
   }) : outline = _outline(
          shell
                  ?.layout(
@@ -830,11 +835,24 @@ class SheetMetalPart {
   /// Solids cut out of the folded part, after everything else.
   final List<SheetCut> cuts;
 
+  /// Solids joined to the folded part.
+  final List<SheetBody> bodies;
+
+  /// Threads in its round holes.
+  final List<SheetTap> taps;
+
   late final _Piece _solved = _solve();
 
   /// The flat pattern with the [cuts] in it, if there are any.
   late final List<_Rib> _ribs = _findRibs();
   late final _CutFlat? _cut = cuts.isEmpty ? null : _cutFlat();
+
+  /// The [bodies] on the folded part.
+  late final List<Solid> _bodies = _placedBodies();
+
+  late final List<(SheetTap, FlatThread)> _taps = taps.isEmpty
+      ? const []
+      : _tapped();
 
   static Loop _outline(Loop loop) {
     _noSplines([loop]);
@@ -878,6 +896,8 @@ class SheetMetalPart {
     FoldProfile? profile,
     RuledShell? shell,
     List<SheetCut>? cuts,
+    List<SheetBody>? bodies,
+    List<SheetTap>? taps,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
     thickness: thickness ?? this.thickness,
@@ -891,6 +911,8 @@ class SheetMetalPart {
     profile: profile ?? this.profile,
     shell: shell ?? this.shell,
     cuts: cuts ?? this.cuts,
+    bodies: bodies ?? this.bodies,
+    taps: taps ?? this.taps,
   );
 
   /// The opposite hand of this part: the same blank, bent the other way.
@@ -904,6 +926,7 @@ class SheetMetalPart {
     profile: profile?.turnedOver,
     shell: shell?.turnedOver,
     cuts: [for (final c in cuts) c.mirrored(thickness)],
+    bodies: [for (final b in bodies) b.mirrored(thickness)],
   );
 
   /// Where [mirrored] has to be to look like this part at [place] mirrored
@@ -1366,6 +1389,28 @@ class SheetMetalPart {
   /// bend is part-way.
   /// The stiffeners are only in the folded part.
   TriMesh mesh({double tolerance = 0.05, double fold = 1}) {
+    if (bodies.isEmpty) return _sheetMesh(tolerance, fold);
+    try {
+      return _withBodies(tolerance, fold, () => _sheetMesh(tolerance, fold));
+    } on SolidException catch (e) {
+      throw SheetMetalException('The solid can\'t be joined: ${e.message}');
+    }
+  }
+
+  /// The part with its [bodies], or null when the sheet can't be made exact.
+  late final Solid? _whole = () {
+    final Solid sheet;
+    try {
+      sheet = _solid;
+    } on SolidException {
+      return null;
+    } on SheetMetalException {
+      return null;
+    }
+    return _join(sheet);
+  }();
+
+  TriMesh _sheetMesh(double tolerance, double fold) {
     if (_ribbed && fold >= 1) {
       try {
         return meshSolid(_solid, tolerance: tolerance);
@@ -1390,12 +1435,14 @@ class SheetMetalPart {
 
   static final _folding = Expando<SheetFolding>();
 
-  late final Solid _solid = solidOfSheetMetal(this);
+  /// Without the [bodies].
+  late final Solid _solid = solidOfSheet(this);
 
   /// Throws a [SheetMetalException] when the part can't be made.
   void check({double tolerance = 0.05}) {
     // Whether the walls of stamps fit only shows when they are built.
-    if (flatPattern(tolerance: tolerance).forms.isNotEmpty) {
+    if (flatPattern(tolerance: tolerance).forms.isNotEmpty ||
+        bodies.isNotEmpty) {
       mesh(tolerance: tolerance);
     }
   }
@@ -1424,6 +1471,7 @@ class SheetMetalPart {
       holes: cut?.holes ?? holes,
       bends: cut == null ? bends : _cutBends(bends, cut),
       forms: forms,
+      threads: [for (final (_, flat) in _taps) flat],
       thickness: thickness,
       problems: [
         if (loopsCross(flat)) FlatPatternProblem.overlap,
@@ -1455,6 +1503,8 @@ class SheetMetalPart {
     'profile': ?profile?.toJson(),
     'shell': ?shell?.toJson(),
     if (cuts.isNotEmpty) 'cuts': [for (final c in cuts) c.toJson()],
+    if (bodies.isNotEmpty) 'bodies': [for (final b in bodies) b.toJson()],
+    if (taps.isNotEmpty) 'taps': [for (final t in taps) t.toJson()],
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -1487,6 +1537,13 @@ class SheetMetalPart {
         },
         cuts: [
           for (final c in m['cuts'] as List? ?? const []) SheetCut.fromJson(c),
+        ],
+        bodies: [
+          for (final b in m['bodies'] as List? ?? const [])
+            SheetBody.fromJson(b),
+        ],
+        taps: [
+          for (final t in m['taps'] as List? ?? const []) SheetTap.fromJson(t),
         ],
       );
     } on TypeError {
@@ -2604,8 +2661,10 @@ class SheetMetalPart {
     List<Loop> holes,
     List<FlatBend> bends,
     List<FlatForm> forms,
-    double tolerance,
-  ) {
+    double tolerance, {
+    void Function(_Piece, _Flat, List<int> path)? each,
+  }) {
+    each?.call(piece, at, path);
     for (final h in piece.holes) {
       holes.add([for (final v in h) at.vertex(v)]);
     }
@@ -2681,7 +2740,17 @@ class SheetMetalPart {
           beside(bend.width + bend.pastStart(i / round), i / round);
         }
       }
-      _unfold(bend.child, child, id, outline, holes, bends, forms, tolerance);
+      _unfold(
+        bend.child,
+        child,
+        id,
+        outline,
+        holes,
+        bends,
+        forms,
+        tolerance,
+        each: each,
+      );
       final near = child.vertex(bend.child.path.first.vertex);
       outline.add(near);
       if ((f.bendEnd?.miter ?? 0) != 0) {

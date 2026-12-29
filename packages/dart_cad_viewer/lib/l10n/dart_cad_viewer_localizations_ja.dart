@@ -609,6 +609,16 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptTextRotation => '文字列の角度を指定 <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return '文字スタイル名を入力 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name という文字スタイルはありません';
+  }
+
+  @override
   String get promptEnterText => '文字を入力';
 
   @override
@@ -2793,4 +2803,209 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'バインド';
+
+  @override
+  String get noteSheetJoinAlone => 'ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。';
+
+  @override
+  String get commandPull => '押し出しと引き出し';
+
+  @override
+  String get helpPull => 'ソリッドの平らな面を引き出す、または押し込む';
+
+  @override
+  String get promptPullFace => 'ソリッドの平らな面を選択';
+
+  @override
+  String get promptPullDistance => '面を引き出す距離を指定(負の値で押し込み)';
+
+  @override
+  String get notePullFlat => '引き出せるのはソリッドの平らな面だけです。';
+
+  @override
+  String get notePullSheet => '板金部品の面は引き出せません。代わりにフランジの長さを変更してください。';
+
+  @override
+  String get notePullLinked => 'その部品は別のファイルのものです。そちらで変更してください。';
+
+  @override
+  String get notePullNone => 'その点にソリッドはありません。';
+
+  @override
+  String get commandCutView => '断面表示';
+
+  @override
+  String get helpCutView => '3Dビューを平面で切って内部を見る';
+
+  @override
+  String get promptCutFace => '切断する面をクリック、穴の内側をクリックするとその中心で切断';
+
+  @override
+  String get promptCutAt => '切断する位置をクリックまたは入力';
+
+  @override
+  String get noteCutNothing => '切断できる3Dのものがありません。';
+
+  @override
+  String get keywordFlip => '反転';
+
+  @override
+  String get commandShell => 'シェル';
+
+  @override
+  String get helpShell => '一部の面を開いたままソリッドを中空にする';
+
+  @override
+  String get promptShellFaces => '開いたままにするソリッドの面をクリック';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'さらに開く面をクリックするか、壁の厚さを入力(負の値で外側に壁) <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'すべての面が同じソリッドのものである必要があります。';
+
+  @override
+  String get noteShellSheet => '板金部品は中空にできません。';
+
+  @override
+  String get keywordClosed => '閉じる';
+
+  @override
+  String get commandMaterial => '材料';
+
+  @override
+  String get helpMaterial => '部品の材料を指定し、見た目と重さに使う';
+
+  @override
+  String get promptMaterialParts => '部品を選択';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '材料を選択、現在は $material';
+  }
+
+  @override
+  String get promptMaterial => '材料を選択';
+
+  @override
+  String get promptMaterialName => '材料の名前を入力';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '密度を g/cm³ で入力 <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '表面のつやを選択';
+
+  @override
+  String get noteMaterialNone => '材料を指定できる部品がありません。';
+
+  @override
+  String get noteMaterialDensity => '密度は 0 より大きくしてください。';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '重さ: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'その他';
+
+  @override
+  String get keywordNone => 'なし';
+
+  @override
+  String get keywordFinish => '仕上げ';
+
+  @override
+  String get materialSteel => '鋼';
+
+  @override
+  String get materialStainless => 'ステンレス鋼';
+
+  @override
+  String get materialGalvanized => '亜鉛めっき鋼';
+
+  @override
+  String get materialPainted => '塗装鋼';
+
+  @override
+  String get materialAluminum => 'アルミニウム';
+
+  @override
+  String get materialBrass => '真鍮';
+
+  @override
+  String get materialCopper => '銅';
+
+  @override
+  String get materialPlastic => 'プラスチック';
+
+  @override
+  String get materialRubber => 'ゴム';
+
+  @override
+  String get materialWood => '木材';
+
+  @override
+  String get finishPlain => '標準';
+
+  @override
+  String get finishMatte => 'つや消し';
+
+  @override
+  String get finishGlossy => '光沢';
+
+  @override
+  String get finishBrushed => 'ヘアライン';
+
+  @override
+  String get finishPolished => '鏡面';
+
+  @override
+  String get commandLight => '光源';
+
+  @override
+  String get helpLight => '3D ビューの光の向きを選ぶ';
+
+  @override
+  String get promptLight => '光が来る方向をクリック';
+
+  @override
+  String promptLightSide(String angle) {
+    return '右からの角度を度で入力、左は 0 未満 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '平面図での向きを X からの度で入力 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '上からの角度を度で入力 <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '明るさをパーセントで入力 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '先に図面を 3D で回転してください。';
+
+  @override
+  String get noteLightBrightness => '明るさは 20 から 300 パーセントにしてください。';
+
+  @override
+  String get keywordBrightness => '明るさ';
+
+  @override
+  String get keywordViewer => '視点';
+
+  @override
+  String get keywordModel => 'モデル';
 }

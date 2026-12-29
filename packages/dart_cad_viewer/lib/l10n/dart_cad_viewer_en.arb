@@ -802,6 +802,24 @@
   "@promptTextRotation": {
     "description": "Command prompt (TEXT)."
   },
+  "promptTextStyle": "Enter text style name <{name}>",
+  "@promptTextStyle": {
+    "description": "Command prompt of TEXT and MTEXT after choosing Style; the name of the style in use is in angle brackets.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoTextStyle": "There is no text style called {name}",
+  "@noteNoTextStyle": {
+    "description": "Command line note when the text style that was typed doesn't exist.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "promptEnterText": "Enter text",
   "@promptEnterText": {
     "description": "Command prompt (TEXT): type the text."
@@ -3838,5 +3856,297 @@
   "keywordBind": "Bind",
   "@keywordBind": {
     "description": "Command option: make an external reference a normal block of the drawing."
+  },
+  "noteSheetJoinAlone": "Solids are joined to one sheet metal part at a time. The other parts were left out.",
+  "@noteSheetJoinAlone": {
+    "description": "Note when more than one sheet metal part was picked to join solids to."
+  },
+  "commandPull": "Push and pull",
+  "@commandPull": {
+    "description": "Name of the PRESSPULL command, which pulls a face of a solid out or pushes it in."
+  },
+  "helpPull": "Pull a flat face of a solid out, or push it in",
+  "@helpPull": {
+    "description": "Command list: what PRESSPULL does."
+  },
+  "promptPullFace": "Select a flat face of a solid",
+  "@promptPullFace": {
+    "description": "Command prompt (PRESSPULL)."
+  },
+  "promptPullDistance": "Specify how far to pull the face out, below zero to push it in",
+  "@promptPullDistance": {
+    "description": "Command prompt (PRESSPULL). A number below zero pushes the face into the solid."
+  },
+  "notePullFlat": "Only the flat faces of solids can be pulled.",
+  "@notePullFlat": {
+    "description": "Note (PRESSPULL) when what was clicked is round, or no solid."
+  },
+  "notePullSheet": "Faces of sheet metal parts can't be pulled. Change the lengths of their flanges instead.",
+  "@notePullSheet": {
+    "description": "Note (PRESSPULL) when a sheet metal part was clicked."
+  },
+  "notePullLinked": "That part belongs to another file. Change it there.",
+  "@notePullLinked": {
+    "description": "Note (PRESSPULL) when the part clicked belongs to an external reference."
+  },
+  "notePullNone": "There is no solid at that point.",
+  "@notePullNone": {
+    "description": "Note (PRESSPULL) when no solid is at the point that was typed."
+  },
+  "commandCutView": "Cut open",
+  "@commandCutView": {
+    "description": "Name of the 3DCLIP command, which cuts the 3D view open with a plane to look inside. Also the title of a small bar."
+  },
+  "helpCutView": "Cut the 3D view open with a plane, to look inside",
+  "@helpCutView": {
+    "description": "Command list: what 3DCLIP does."
+  },
+  "promptCutFace": "Click a face to cut along, or the inside of a hole to cut through its middle",
+  "@promptCutFace": {
+    "description": "Command prompt (3DCLIP)."
+  },
+  "promptCutAt": "Click or type where to cut",
+  "@promptCutAt": {
+    "description": "Command prompt (3DCLIP): where the plane goes, by a click or a number."
+  },
+  "noteCutNothing": "There is nothing in 3D to cut open.",
+  "@noteCutNothing": {
+    "description": "Note (3DCLIP) when there is nothing in the 3D view."
+  },
+  "keywordFlip": "Flip",
+  "@keywordFlip": {
+    "description": "Option: take away the other side instead. Also a button."
+  },
+  "commandShell": "Hollow out",
+  "@commandShell": {
+    "description": "Name of the SHELL command, which hollows out a solid. Also the name of that step in its history."
+  },
+  "helpShell": "Hollow a solid out, with some of its faces left open",
+  "@helpShell": {
+    "description": "Command list: what SHELL does."
+  },
+  "promptShellFaces": "Click the faces of a solid to leave open",
+  "@promptShellFaces": {
+    "description": "Command prompt (SHELL)."
+  },
+  "promptShellWall": "Click more faces to leave open, or type how thick the walls are, below zero for walls outside <{thickness}>",
+  "@promptShellWall": {
+    "description": "Command prompt (SHELL), after a first face was clicked. The thickness is what Enter takes.",
+    "placeholders": {
+      "thickness": {
+        "type": "String"
+      }
+    }
+  },
+  "noteShellOther": "All of the faces have to be on one solid.",
+  "@noteShellOther": {
+    "description": "Note (SHELL) when a face of another solid is clicked."
+  },
+  "noteShellSheet": "Sheet metal parts can't be hollowed out.",
+  "@noteShellSheet": {
+    "description": "Note (SHELL) when a sheet metal part is clicked."
+  },
+  "keywordClosed": "Closed",
+  "@keywordClosed": {
+    "description": "Option (SHELL): leave no face open, so that the hollow is closed all round."
+  },
+  "commandMaterial": "Material",
+  "@commandMaterial": {
+    "description": "Name of the MATERIAL command, which says what parts are made of. Also the heading and a row in the properties panel, and the label in Undo."
+  },
+  "helpMaterial": "Say what parts are made of, for their looks and weight",
+  "@helpMaterial": {
+    "description": "Command list: what MATERIAL does."
+  },
+  "promptMaterialParts": "Select parts",
+  "@promptMaterialParts": {
+    "description": "Command prompt (MATERIAL)."
+  },
+  "promptMaterialNow": "Choose a material, now {material}",
+  "@promptMaterialNow": {
+    "description": "Command prompt (MATERIAL). The material is what the parts are made of so far.",
+    "placeholders": {
+      "material": {
+        "type": "String"
+      }
+    }
+  },
+  "promptMaterial": "Choose a material",
+  "@promptMaterial": {
+    "description": "Command prompt (MATERIAL)."
+  },
+  "promptMaterialName": "Type the name of the material",
+  "@promptMaterialName": {
+    "description": "Command prompt (MATERIAL), for one that is not in the list."
+  },
+  "promptMaterialDensity": "Type its density in g/cm³ <{density}>",
+  "@promptMaterialDensity": {
+    "description": "Command prompt (MATERIAL). The density is what Enter takes.",
+    "placeholders": {
+      "density": {
+        "type": "String"
+      }
+    }
+  },
+  "promptMaterialFinish": "Choose how the surface shines",
+  "@promptMaterialFinish": {
+    "description": "Command prompt (MATERIAL), for how the surface throws light back."
+  },
+  "noteMaterialNone": "None of these is a part that can have a material.",
+  "@noteMaterialNone": {
+    "description": "Note (MATERIAL) when nothing selected is a part."
+  },
+  "noteMaterialDensity": "A density has to be above zero.",
+  "@noteMaterialDensity": {
+    "description": "Note (MATERIAL) when the density typed is not above zero."
+  },
+  "noteMaterialMass": "Weight: {mass} kg",
+  "@noteMaterialMass": {
+    "description": "Note (MATERIAL): what the parts weigh together.",
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordOther": "Other",
+  "@keywordOther": {
+    "description": "Option (MATERIAL): a material that is not in the list. Also a button."
+  },
+  "keywordNone": "None",
+  "@keywordNone": {
+    "description": "Option (MATERIAL): no material. Also a button."
+  },
+  "keywordFinish": "Finish",
+  "@keywordFinish": {
+    "description": "Option (MATERIAL) and row in the properties panel: how the surface throws light back."
+  },
+  "materialSteel": "Steel",
+  "@materialSteel": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialStainless": "Stainless steel",
+  "@materialStainless": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialGalvanized": "Galvanized steel",
+  "@materialGalvanized": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialPainted": "Painted steel",
+  "@materialPainted": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialAluminum": "Aluminum",
+  "@materialAluminum": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialBrass": "Brass",
+  "@materialBrass": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialCopper": "Copper",
+  "@materialCopper": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialPlastic": "Plastic",
+  "@materialPlastic": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialRubber": "Rubber",
+  "@materialRubber": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "materialWood": "Wood",
+  "@materialWood": {
+    "description": "A material of parts, as drawings and lists of parts have it."
+  },
+  "finishPlain": "Plain",
+  "@finishPlain": {
+    "description": "How a surface throws light back."
+  },
+  "finishMatte": "Matte",
+  "@finishMatte": {
+    "description": "How a surface throws light back."
+  },
+  "finishGlossy": "Glossy",
+  "@finishGlossy": {
+    "description": "How a surface throws light back."
+  },
+  "finishBrushed": "Brushed",
+  "@finishBrushed": {
+    "description": "How a surface throws light back."
+  },
+  "finishPolished": "Polished",
+  "@finishPolished": {
+    "description": "How a surface throws light back."
+  },
+  "commandLight": "Light",
+  "@commandLight": {
+    "description": "Name of the LIGHT command: where the light in the 3D view comes from."
+  },
+  "helpLight": "Choose where the light in the 3D view comes from",
+  "@helpLight": {
+    "description": "Command list: what LIGHT does."
+  },
+  "promptLight": "Click where the light comes from",
+  "@promptLight": {
+    "description": "Command prompt (LIGHT). The light follows the pointer."
+  },
+  "promptLightSide": "Type how far it comes from the right, in degrees, below zero for the left <{angle}>",
+  "@promptLightSide": {
+    "description": "Command prompt (LIGHT). The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightPlan": "Type its direction in the plan, in degrees from X <{angle}>",
+  "@promptLightPlan": {
+    "description": "Command prompt (LIGHT), for a light that stays with the model: an angle in the plan, from the X axis. The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightUp": "Type how far it comes from above, in degrees <{angle}>",
+  "@promptLightUp": {
+    "description": "Command prompt (LIGHT). The angle is what Enter takes.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLightBrightness": "Type how bright it is, in percent <{percent}>",
+  "@promptLightBrightness": {
+    "description": "Command prompt (LIGHT). The number is what Enter takes.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "noteLightNoView": "Turn the drawing in 3D first.",
+  "@noteLightNoView": {
+    "description": "Note (LIGHT) without a 3D view."
+  },
+  "noteLightBrightness": "The brightness has to be from 20 to 300 percent.",
+  "@noteLightBrightness": {
+    "description": "Note (LIGHT) when the number is too small or too large."
+  },
+  "keywordBrightness": "Brightness",
+  "@keywordBrightness": {
+    "description": "Option (LIGHT): how bright the light is. Also a button."
+  },
+  "keywordViewer": "Viewer",
+  "@keywordViewer": {
+    "description": "Option (LIGHT): the light moves with the viewer. Also a button."
+  },
+  "keywordModel": "Model",
+  "@keywordModel": {
+    "description": "Option (LIGHT): the light stays with the model when that is turned. Also a button."
   }
 }

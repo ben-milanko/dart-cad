@@ -8,6 +8,7 @@
 //
 //   fvm dart tool/compose_marketing.dart                 # every platform, English
 //   fvm dart tool/compose_marketing.dart --locales all   # + every caption locale
+//   fvm dart tool/compose_marketing.dart --locales all --output output/shots
 //   fvm dart tool/compose_marketing.dart --platforms ios,macos --locales de,ja
 //
 // Reads  doc/screenshots/app/<platform>/NN-name.png (and, when present,
@@ -78,7 +79,7 @@ Future<void> main(List<String> argv) async {
   final args = _parseArgs(argv);
   final root = _repoRoot();
   final rawRoot = '$root/doc/screenshots/app';
-  final outRoot = '$root/doc/marketing/app';
+  final outRoot = args['output'] ?? '$root/doc/marketing/app';
   final captionsDir = '$root/doc/screenshots/captions';
 
   final platforms = (args['platforms'] ?? _canvases.keys.join(','))

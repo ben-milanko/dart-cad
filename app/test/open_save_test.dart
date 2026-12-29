@@ -811,7 +811,7 @@ void main() {
     );
     await waitFor(
       t,
-      find.textContaining('Not a DWG, DXF, DGN, STEP or PDF file'),
+      find.textContaining('Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file'),
     );
     expect(find.textContaining('notes.txt:'), findsOneWidget);
   });
@@ -1084,13 +1084,17 @@ void main() {
       await t.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
       await send(t, 'entered', [300.0, 300.0]);
       expect(
-        find.text('Drop a DWG, DXF, DGN, STEP or PDF file to open it'),
+        find.text(
+          'Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it',
+        ),
         findsOne,
       );
       await send(t, 'updated', [310.0, 310.0]);
       await send(t, 'exited', null);
       expect(
-        find.text('Drop a DWG, DXF, DGN, STEP or PDF file to open it'),
+        find.text(
+          'Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it',
+        ),
         findsNothing,
       );
 

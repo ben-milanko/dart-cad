@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_diagnostics.dart';
 import 'cad_document.dart';
 import 'cad_find.dart';
 import 'cad_handles.dart';
@@ -487,6 +488,7 @@ class CadViewController extends ChangeNotifier {
         _images[file] = image;
       }
       _contentVersion++;
+      _visualVersion++;
       notifyListeners();
       return true;
     });
@@ -1271,6 +1273,7 @@ class CadViewController extends ChangeNotifier {
   /// primitive. When editing, a cache of the drawing's layers; otherwise
   /// also what the user has shown and hidden.
   final Map<String, bool> _layerVisible = {};
+  final Map<String, bool> _layerLocked = {};
 
   /// Layers used by the current space, sorted by name.
   List<String> get layers =>
@@ -1290,7 +1293,8 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Locked layers draw and snap but can't be selected.
-  bool isLayerLocked(String layer) => drawing.layer(layer)?.locked ?? false;
+  bool isLayerLocked(String layer) =>
+      _layerLocked[layer] ??= drawing.layer(layer)?.locked ?? false;
 
   /// Whether objects on [layer] can be selected (visible and unlocked).
   bool isLayerSelectable(String layer) =>
@@ -1545,6 +1549,7 @@ class CadViewController extends ChangeNotifier {
     if (!editable) {
       _layerVisible.addAll(change);
       _contentVersion++;
+      _visualVersion++;
       notifyListeners();
       return;
     }
@@ -1568,6 +1573,7 @@ class CadViewController extends ChangeNotifier {
     if (value == _lineweights) return;
     _lineweights = value;
     _contentVersion++;
+    _visualVersion++;
     notifyListeners();
   }
 
@@ -1588,6 +1594,7 @@ class CadViewController extends ChangeNotifier {
     _modelColor = model;
     _sheetColor = sheet;
     _contentVersion++;
+    _visualVersion++;
     notifyListeners();
   }
 
@@ -1611,19 +1618,55 @@ class CadViewController extends ChangeNotifier {
   int get contentVersion => _contentVersion;
   int _contentVersion = 0;
 
+  /// Bumped when how a display list is drawn changes (visibility, colours,
+  /// lineweights, images, [redraw]), without changing the list itself.
+  int get visualVersion => _visualVersion;
+  int _visualVersion = 0;
+
+  /// Cached display lists per space so switching between model and sheets
+  /// reuses the built lists and feeds model space into layout viewports.
+  final _spaceLists = <CadSpace, CadDisplayList>{};
+  int _spaceCacheRev = -1;
+  Set<CadEntity>? _spaceCacheHidden;
+  int _spaceCacheFonts = -1;
+  int _regenCount = 0;
+  int _spaceCacheRegen = -1;
+
+  void _syncSpaceCache() {
+    if (_spaceCacheRev != session.revision ||
+        !identical(_spaceCacheHidden, _hidden) ||
+        _spaceCacheFonts != drawing.fonts.length ||
+        _spaceCacheRegen != _regenCount) {
+      _spaceLists.clear();
+      _spaceCacheRev = session.revision;
+      _spaceCacheHidden = _hidden;
+      _spaceCacheFonts = drawing.fonts.length;
+      _spaceCacheRegen = _regenCount;
+    }
+  }
+
   /// Draws text in the SHX fonts [find] has that the drawing names and
   /// came without. Returns how many there are.
   int addFonts(CadReferenceLoader find) {
     final count = addShxFonts(drawing, find);
     if (count > 0) {
+      _regenCount++;
       _rebuildList();
       notifyListeners();
     }
     return count;
   }
 
+  /// Draws the same again, when what it is drawn with has changed.
+  void redraw() {
+    _contentVersion++;
+    _visualVersion++;
+    notifyListeners();
+  }
+
   /// Draws everything afresh from the drawing (AutoCAD's REGEN).
   void regenerate() {
+    _regenCount++;
     _rebuildList();
     notifyListeners();
   }
@@ -1635,8 +1678,20 @@ class CadViewController extends ChangeNotifier {
     _measurement = null;
   }
 
-  void _rebuildList() {
+  void _rebuildList() =>
+      CadDiagnostics.time('Drawing list, whole', _rebuildWholeList);
+
+  void _rebuildWholeList() {
     final inside = _inside;
+    _syncSpaceCache();
+    if (inside == null) {
+      if (_spaceLists[_space] case final cached?) {
+        _displayList = cached;
+        _sheetList = null;
+        _listChanged();
+        return;
+      }
+    }
     final b = CadDisplayListBuilder(
       drawing,
       hidden: _hidden,
@@ -1646,20 +1701,24 @@ class CadViewController extends ChangeNotifier {
     _displayList = switch (_space) {
       CadLayoutSpace(:final layout) when inside == null => b.buildLayout(
         layout,
+        model: _spaceLists[const CadModelSpace()],
       ),
       CadBlockSpace(:final name) => b.buildBlock(
         drawing.block(name) ?? CadBlock(name),
       ),
       _ => b.buildModel(),
     };
+    if (inside == null) {
+      _spaceLists[_space] = _displayList;
+    }
     _sheetList = null;
     if (inside != null) _rebuildSheet();
     _listChanged();
   }
 
-  void _listChanged() {
+  void _listChanged({bool keepPick = false}) {
     _snapIndex = null;
-    _pickIndex = null;
+    if (!keepPick) _pickIndex = null;
     _osnapIndex = null;
     _hiddenHere = null;
     _selectionVersion++;
@@ -2107,9 +2166,23 @@ class CadViewController extends ChangeNotifier {
   /// What the view was last fitted to, and as it was then.
   (CadBounds, Offset, double)? _fitted;
 
+  bool _allLayersVisible(CadDisplayList list) {
+    for (final l in list.layers) {
+      if (!isLayerVisible(l)) return false;
+    }
+    return true;
+  }
+
   CadBounds _visibleBounds() {
+    final bool Function(String)? include;
+    if (_allLayersVisible(_displayList)) {
+      include = null;
+    } else {
+      final cache = <String, bool>{};
+      include = (l) => cache[l] ??= isLayerVisible(l);
+    }
     final b = CadBounds()
-      ..addBounds(_displayList.robustBounds(include: isLayerVisible));
+      ..addBounds(_displayList.robustBounds(include: include));
     if (_onSheet) {
       if (paper case final paper?) b.addBounds(paper.sheet);
     }
@@ -2549,7 +2622,9 @@ class CadViewController extends ChangeNotifier {
       return;
     }
     final p = _pointerAt(screen);
-    pointer.value = _dwell(p) ? _pointerAt(screen) : p;
+    final now = _dwell(p) ? _pointerAt(screen) : p;
+    if (_tool == CadTool.select) _command?.moved(now);
+    pointer.value = now;
   }
 
   // --- object snap tracking ---
@@ -2799,7 +2874,9 @@ class CadViewController extends ChangeNotifier {
     if (_wantsPoint) {
       final seen = lens == null ? null : _snapInSpace(lens, screen);
       final world = seen?.world ?? toWorld(screen);
-      final (snap, mode) = seen == null
+      final (snap, mode) = !(_command?.snaps ?? true)
+          ? (null, null)
+          : seen == null
           ? _snapAt(world)
           : (seen.snap, seen.mode);
       if (_command?.hold case final hold?) {
@@ -3188,6 +3265,7 @@ class CadViewController extends ChangeNotifier {
 
   void _follow() {
     if (editable) _layerVisible.clear();
+    _layerLocked.clear();
     _usedLayers = null;
     if (session.lastLayerChange?.renamedBlock case (final from, final to)) {
       _followBlockName(from, to);
@@ -3215,8 +3293,10 @@ class CadViewController extends ChangeNotifier {
     }
     if (layerChange case final layers?) {
       if (!layers.redraw) {
+        _spaceCacheRev = session.revision;
         _dropUnselectable();
         _contentVersion++;
+        _visualVersion++;
         notifyListeners();
         return;
       }
@@ -3233,17 +3313,42 @@ class CadViewController extends ChangeNotifier {
       }
     }
     final change = session.lastChange;
-    if (!sameLists && (change == null || !_spliceList(change))) _rebuildList();
+    if (!sameLists &&
+        (change == null ||
+            !CadDiagnostics.time(
+              'Drawing list, after an edit',
+              () => _spliceList(change),
+            ))) {
+      _rebuildList();
+    }
     // A selected hatch may have followed its boundary.
     final followed = session.lastFollowed;
     if (followed.isNotEmpty) {
       _selection = [for (final e in _selection) followed[e] ?? e];
     }
-    // Undo may remove selected entities.
+    // Undo may remove selected entities, and edits may move them onto a
+    // locked or hidden layer.
     if (layerChange != null) {
       _dropUnselectable();
-    } else {
-      _selection = _selection.where(isSelectable).toList();
+    } else if (_selection.isNotEmpty) {
+      if (change != null &&
+          identical(change.list, entities) &&
+          followed.isEmpty &&
+          _hidden.isEmpty) {
+        final removed = change.removed.isEmpty
+            ? const <CadEntity>{}
+            : (Set<CadEntity>.identity()..addAll(change.removed));
+        final added = change.added.isEmpty
+            ? const <CadEntity>{}
+            : (Set<CadEntity>.identity()..addAll(change.added));
+        _selection = [
+          for (final e in _selection)
+            if (!removed.contains(e) && (!added.contains(e) || isSelectable(e)))
+              e,
+        ];
+      } else {
+        _selection = _selection.where(isSelectable).toList();
+      }
     }
     if (session.lastLost > 0 && _editor[_session] == this) {
       _log(strings.noteDimsLost(session.lastLost));
@@ -3307,58 +3412,152 @@ class CadViewController extends ChangeNotifier {
         ).buildEntities(
           change.added,
           unitsPerMm: old.unitsPerMm,
-          around: old.bounds,
+          around: change.added.any((e) => e is CadRay) ? old.bounds : null,
         );
-    final groups = Map<CadEntity, List<CadPrimitive>>.identity();
-    for (final p in fresh.primitives) {
-      final s = p.source;
-      if (s == null) return false;
-      (groups[s] ??= []).add(p);
-    }
-    // The old ones are in the order of the entities, those that go behind
-    // everything first, so one walk along both puts them together.
-    final gone = Set<CadEntity>.identity()
-      ..addAll(change.removed)
-      ..addAll(change.added);
     final was = old.primitives;
-    final primitives = <CadPrimitive>[];
-    var at = 0;
-    for (final behind in [true, false]) {
-      bool isNext() => at < was.length && was[at].behind == behind;
-      for (final e in change.list) {
-        while (isNext() && !identical(was[at].source, e)) {
-          if (!gone.contains(was[at].source)) break;
-          at++;
-        }
-        if (gone.contains(e)) {
-          for (final p in groups[e] ?? const <CadPrimitive>[]) {
-            if (p.behind == behind) primitives.add(p);
-          }
-          continue;
-        }
-        while (isNext() && identical(was[at].source, e)) {
-          primitives.add(was[at++]);
-        }
+    final List<CadPrimitive> primitives;
+    Map<CadEntity, List<CadPrimitive>>? groups;
+    Map<CadEntity, List<CadPrimitive>>? buildGroups() {
+      final map = Map<CadEntity, List<CadPrimitive>>.identity();
+      for (final p in fresh.primitives) {
+        final s = p.source;
+        if (s == null) return null;
+        (map[s] ??= []).add(p);
       }
-      while (isNext() && gone.contains(was[at].source)) {
-        at++;
+      return map;
+    }
+
+    final hasBehind =
+        (was.isNotEmpty && was.first.behind) ||
+        fresh.primitives.any((p) => p.behind);
+    final allReplaced =
+        change.inPlace && change.added.length == change.list.length;
+    if (allReplaced) {
+      if (fresh.primitives.any((p) => p.source == null)) return false;
+      primitives = fresh.primitives;
+    } else if (!hasBehind &&
+        change.removed.isEmpty &&
+        change.list.length >= change.added.length &&
+        _endsWith(change.list, change.added)) {
+      if (fresh.primitives.any((p) => p.source == null)) return false;
+      primitives = [...was, ...fresh.primitives];
+    } else {
+      groups = buildGroups();
+      if (groups == null) return false;
+      final singleSplice =
+          !hasBehind &&
+              change.inPlace &&
+              change.removed.length == 1 &&
+              change.added.length == 1
+          ? _spliceSingle(was, change.removed.first, groups[change.added.first])
+          : null;
+      if (singleSplice != null) {
+        primitives = singleSplice;
+      } else {
+        // The old ones are in the order of the entities, those that go behind
+        // everything first, so one walk along both puts them together.
+        final gone = Set<CadEntity>.identity()
+          ..addAll(change.removed)
+          ..addAll(change.added);
+        primitives = <CadPrimitive>[];
+        var at = 0;
+        for (final behind in hasBehind ? const [true, false] : const [false]) {
+          bool isNext() => at < was.length && was[at].behind == behind;
+          for (final e in change.list) {
+            while (isNext() && !identical(was[at].source, e)) {
+              if (!gone.contains(was[at].source)) break;
+              at++;
+            }
+            if (gone.contains(e)) {
+              for (final p in groups[e] ?? const <CadPrimitive>[]) {
+                if (p.behind == behind) primitives.add(p);
+              }
+              continue;
+            }
+            while (isNext() && identical(was[at].source, e)) {
+              primitives.add(was[at++]);
+            }
+          }
+          while (isNext() && gone.contains(was[at].source)) {
+            at++;
+          }
+        }
+        // Something else is in another order.
+        if (at < was.length) return false;
       }
     }
-    // Something else is in another order.
-    if (at < was.length) return false;
     final layers = {...old.layers, ...fresh.layers}.toList();
     _displayList = CadDisplayList(
       primitives,
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );
+    if (_inside == null &&
+        identical(_spaceCacheHidden, _hidden) &&
+        _spaceCacheFonts == drawing.fonts.length &&
+        _spaceCacheRegen == _regenCount) {
+      if (_space is CadModelSpace) {
+        // Layouts show model space through viewports, so drop cached sheets.
+        _spaceLists.removeWhere((s, _) => s is CadLayoutSpace);
+      } else if (_space is CadBlockSpace) {
+        _spaceLists.clear();
+      }
+      _spaceLists[_space] = _displayList;
+      _spaceCacheRev = session.revision;
+    } else {
+      _spaceLists.clear();
+    }
     // Other viewports show the model too, and dimensions measure it.
     if (_inside != null &&
         (_showing.length > 1 || _sheetEntities.any(_seesModel))) {
       _rebuildSheet();
     }
-    _listChanged();
+    var keptPick = false;
+    if (_pickIndex case final pick? when !allReplaced) {
+      groups ??= buildGroups();
+      if (groups != null) keptPick = pick.apply(change, groups);
+    }
+    _listChanged(keepPick: keptPick);
     return true;
+  }
+
+  static bool _endsWith(List<CadEntity> list, List<CadEntity> tail) {
+    final base = list.length - tail.length;
+    for (var i = 0; i < tail.length; i++) {
+      if (!identical(list[base + i], tail[i])) return false;
+    }
+    return true;
+  }
+
+  /// Replaces [old]'s contiguous slice in [was] with [replacement]. Returns
+  /// null when [old] had no primitives in [was] (so its draw position isn't
+  /// obvious from [was] alone).
+  static List<CadPrimitive>? _spliceSingle(
+    List<CadPrimitive> was,
+    CadEntity old,
+    List<CadPrimitive>? replacement,
+  ) {
+    var start = -1;
+    for (var i = 0; i < was.length; i++) {
+      if (identical(was[i].source, old)) {
+        start = i;
+        break;
+      }
+    }
+    if (start < 0) return null;
+    var end = start + 1;
+    while (end < was.length && identical(was[end].source, old)) {
+      end++;
+    }
+    final next = replacement ?? const <CadPrimitive>[];
+    if (next.length == end - start) {
+      final out = List<CadPrimitive>.of(was);
+      for (var i = 0; i < next.length; i++) {
+        out[start + i] = next[i];
+      }
+      return out;
+    }
+    return [...was.sublist(0, start), ...next, ...was.sublist(end)];
   }
 
   /// The entity list being edited: the current space's, or model space
@@ -3373,7 +3572,10 @@ class CadViewController extends ChangeNotifier {
   };
 
   CadPickIndex? _pickIndex;
-  CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);
+  CadPickIndex get _pick => _pickIndex ??= CadDiagnostics.time<CadPickIndex>(
+    'Index for picking',
+    () => CadPickIndex(_displayList),
+  );
   CadOsnap? _osnapIndex;
   CadOsnap get _osnap => _osnapIndex ??= CadOsnap(_pick);
 
@@ -3604,10 +3806,12 @@ class CadViewController extends ChangeNotifier {
   void select(Iterable<CadEntity> es, {bool add = false}) {
     final next = add ? [..._selection] : <CadEntity>[];
     final seen = Set<CadEntity>.identity()..addAll(next);
+    final pick = _pick;
     for (final e in es) {
+      if (!_isPickable(e)) continue;
       // What draws nothing can't be hidden (a layout's own viewport).
-      final ok = _pick.boundsOf(e) == null ? _isPickable(e) : isSelectable(e);
-      if (ok && seen.add(e)) next.add(e);
+      final shown = pick.showsIfPresent(e, isLayerVisible);
+      if ((shown ?? true) && seen.add(e)) next.add(e);
     }
     _selection = next;
     _selectionVersion++;
@@ -3670,7 +3874,16 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Selects everything selectable in the current space.
-  void selectAll() => select(entities.where(isSelectable));
+  void selectAll() {
+    final pick = _pick;
+    final next = <CadEntity>[];
+    for (final e in entities) {
+      if (_isPickable(e) && pick.shows(e, isLayerVisible)) next.add(e);
+    }
+    _selection = next;
+    _selectionVersion++;
+    notifyListeners();
+  }
 
   // How the next click selects. Points are in drawing coordinates, so that
   // the view can move between clicks.
@@ -3992,16 +4205,21 @@ class CadViewController extends ChangeNotifier {
   /// What the last command worked on, for Previous: each object as it was
   /// and as edits have made it since, so that it is found after Undo too.
   List<List<CadEntity>> _previous = [];
+  final Map<CadEntity, List<CadEntity>> _previousIndex = Map.identity();
 
   /// Keeps the selection for the Previous option.
-  void rememberSelection() => _previous = [
-    for (final e in _selection) [e],
-  ];
+  void rememberSelection() {
+    _previousIndex.clear();
+    _previous = [
+      for (final e in _selection) _previousIndex[e] = [e],
+    ];
+  }
 
   void _followPrevious(CadEntity old, CadEntity next) {
-    for (final forms in _previous) {
-      if (forms.any((f) => identical(f, old))) forms.add(next);
-    }
+    final forms = _previousIndex[old];
+    if (forms == null) return;
+    forms.add(next);
+    _previousIndex[next] = forms;
   }
 
   List<CadEntity> get _previousNow => [
@@ -4035,6 +4253,89 @@ class CadViewController extends ChangeNotifier {
         );
   set textHeight(double v) => _onSheet ? _sheetTextHeight = v : _textHeight = v;
   double? _textHeight, _sheetTextHeight;
+
+  String? _textStyle;
+
+  /// The style new text gets: the one chosen, else Standard, which a drawing
+  /// need not define.
+  CadTextStyle get textStyle =>
+      textStyleNamed(drawing, _textStyle ?? '') ??
+      textStyleNamed(drawing, 'Standard') ??
+      const CadTextStyle('Standard');
+
+  /// Makes the style called [name] the one new text gets.
+  void useTextStyle(String name) {
+    _textStyle = name;
+    notifyListeners();
+  }
+
+  /// Defines or changes text styles, with every text in them.
+  void setTextStyles(Iterable<CadTextStyle> styles, {String? label}) =>
+      session.setTextStyles(styles, label: label ?? strings.undoEdit);
+
+  /// Puts [texts] in [font], or with none the text drawn from now on. As a
+  /// text only names a style, this looks for one in that font that is the
+  /// same otherwise, and adds it where there is none.
+  void setTextFont(
+    CadFontChoice font, {
+    List<CadEntity> texts = const [],
+    String? label,
+  }) {
+    final styles = <String, CadTextStyle>{};
+    final added = <CadTextStyle>[];
+    CadTextStyle inFont(CadTextStyle like) {
+      final style = textStyleInFont(drawing, font, like: like);
+      return added.where((s) => s.name == style.name).firstOrNull ?? style;
+    }
+
+    final undefined = const CadTextStyle('Standard');
+    if (texts.isEmpty) {
+      final style = inFont(textStyle);
+      if (textStyleNamed(drawing, style.name) == null) {
+        setTextStyles([style], label: label);
+      }
+      return useTextStyle(style.name);
+    }
+    final changes = <CadEntity, CadEntity>{};
+    for (final e in texts) {
+      final name = switch (e) {
+        CadText(:final style) || CadMText(:final style) => style,
+        _ => null,
+      };
+      if (name == null) continue;
+      final style = styles[name.toUpperCase()] ??= () {
+        final old = textStyleNamed(drawing, name) ?? undefined;
+        var style = inFont(old);
+        // Two styles that differ can't both become the first new one.
+        if (textStyleNamed(drawing, style.name) == null) {
+          final taken = added.where((s) => s.name == style.name);
+          if (taken.any(
+            (s) =>
+                s.height != old.height ||
+                s.widthFactor != old.widthFactor ||
+                s.oblique != old.oblique,
+          )) {
+            style = font
+                .applyTo(old)
+                .copyWith(name: '${style.name} (${old.name})', fromXref: false);
+          }
+          if (!added.any((s) => s.name == style.name)) added.add(style);
+        }
+        return style;
+      }();
+      // A text can be wider or more slanted than its style.
+      changes[e] = switch (e) {
+        CadText() => copyText(e, style: style.name),
+        CadMText() => withTextStyle(e, style, plain: true),
+        _ => e,
+      };
+    }
+    replaceEntities(
+      changes,
+      label: label,
+      define: CadDefinitions(textStyles: added),
+    );
+  }
 
   /// The style new dimensions get: the one chosen, or that of the last
   /// dimension in the space. Null when there is neither, and they are sized
@@ -4334,6 +4635,9 @@ class CadViewController extends ChangeNotifier {
   /// Radius FILLET uses (0 for a sharp corner).
   double filletRadius = 0;
 
+  /// The walls that SHELL made last, or null before the first.
+  double? shellThickness;
+
   /// Distances CHAMFER uses along the first and second line (0 and 0 for
   /// a sharp corner).
   (double, double) chamferDistances = (0, 0);
@@ -4589,6 +4893,9 @@ class CadViewController extends ChangeNotifier {
     if (fits != null && !fits.solved) return note(strings.noteFitsRefuse);
     final along = _alongWith(fits);
     final chosen = Set<CadEntity>.identity()..addAll(from);
+    // Avoid checking every replaced entity against the pick index in _follow()
+    // when we are about to replace _selection with [out].
+    if (!copy && from.length == _selection.length) _selection = const [];
     final out = session
         .transform(
           entities,
@@ -4846,7 +5153,11 @@ class CadViewController extends ChangeNotifier {
     replaceEntities({old: next}, label: label);
   }
 
-  void replaceEntities(Map<CadEntity, CadEntity> changes, {String? label}) {
+  void replaceEntities(
+    Map<CadEntity, CadEntity> changes, {
+    String? label,
+    CadDefinitions define = const CadDefinitions(),
+  }) {
     if (changes.isEmpty) return;
     final swap = Map<CadEntity, CadEntity>.identity()
       ..addAll(changes)
@@ -4870,6 +5181,7 @@ class CadViewController extends ChangeNotifier {
       entities,
       replace: swap,
       blocks: [?fits?.assembly.block(drawing)],
+      define: define,
       label: label ?? strings.undoEdit,
     );
     _noteFits(fits, chosen);
@@ -5089,6 +5401,7 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _log(String line) {
+    CadDiagnostics.log?.call(line);
     history.add(line);
     if (history.length > 200) history.removeAt(0);
   }
@@ -5162,7 +5475,10 @@ class CadViewController extends ChangeNotifier {
     _pointGiven();
     _height = 0;
     if (_command == null) return;
-    if (!_command!.done) _log(strings.historyCancel);
+    if (!_command!.done) {
+      _log(strings.historyCancel);
+      _command!.cancelled();
+    }
     _command = null;
   }
 

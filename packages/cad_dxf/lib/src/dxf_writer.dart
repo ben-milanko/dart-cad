@@ -27,30 +27,204 @@ import 'dxf_tags.dart';
 /// What a layout shows of model space through a cropped reference (a DGN
 /// sheet) is written as a viewport.
 String writeDxf(CadDrawing drawing) =>
-    _DxfWriter(sheetViewsAsViewports(drawing)).write();
+    const AsciiDecoder().convert(encodeDxf(drawing));
 
 /// [writeDxf] as bytes. The text is pure ASCII (non-ASCII characters are
 /// written as `\U+XXXX` escapes).
 Uint8List encodeDxf(CadDrawing drawing) =>
-    Uint8List.fromList(ascii.encode(writeDxf(drawing)));
+    _DxfWriter(sheetViewsAsViewports(drawing)).encode();
 
-/// Tag writer for one section.
+/// Pre-encoded ASCII group-code lines (`  0\n`, ` 10\n`, ..., `1079\n`).
+final List<Uint8List> _codeBytes = List.generate(1080, (c) {
+  final s = '${c.toString().padLeft(3)}\n';
+  final out = Uint8List(s.length);
+  for (var i = 0; i < s.length; i++) {
+    out[i] = s.codeUnitAt(i);
+  }
+  return out;
+}, growable: false);
+
+const _hexDigits = [
+  0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, // 0..7
+  0x38, 0x39, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, // 8..F
+];
+
+/// Scratch buffer for integer/hex formatting (single-threaded Dart isolate).
+final _numScratch = Uint8List(24);
+
+/// Tag writer for one section, writing pure ASCII directly to bytes so
+/// [encodeDxf] avoids intermediate String/StringBuffer/ascii.encode copies.
 class _Out {
-  final b = StringBuffer();
+  _Out([int capacity = 4096]) : _buf = Uint8List(capacity);
+
+  Uint8List _buf;
+  int _len = 0;
+
+  void _ensure(int extra) {
+    final need = _len + extra;
+    if (need <= _buf.length) return;
+    var cap = _buf.length * 2;
+    while (cap < need) {
+      cap *= 2;
+    }
+    _buf = Uint8List(cap)..setRange(0, _len, _buf);
+  }
+
+  void _writeCode(int code) {
+    if (code >= 0 && code < _codeBytes.length) {
+      final cb = _codeBytes[code];
+      final n = cb.length;
+      _ensure(n);
+      final buf = _buf;
+      var p = _len;
+      for (var i = 0; i < n; i++) {
+        buf[p++] = cb[i];
+      }
+      _len = p;
+      return;
+    }
+    _writeAscii(code.toString().padLeft(3));
+  }
+
+  void _writeAscii(String s) {
+    final n = s.length;
+    _ensure(n + 1);
+    final buf = _buf;
+    var p = _len;
+    for (var i = 0; i < n; i++) {
+      buf[p++] = s.codeUnitAt(i);
+    }
+    buf[p++] = 0x0A;
+    _len = p;
+  }
+
+  void _writeIntDigits(int v) {
+    if (v == 0) {
+      _ensure(1);
+      _buf[_len++] = 0x30;
+      return;
+    }
+    var n = v;
+    final neg = n < 0;
+    if (neg) {
+      // Handle min 64-bit int safely via toString fallback.
+      if (n == -n) {
+        final s = n.toString();
+        _ensure(s.length);
+        for (var i = 0; i < s.length; i++) {
+          _buf[_len++] = s.codeUnitAt(i);
+        }
+        return;
+      }
+      n = -n;
+    }
+    var k = 0;
+    while (n > 0) {
+      final q = n ~/ 10;
+      _numScratch[k++] = 0x30 + (n - q * 10);
+      n = q;
+    }
+    _ensure(k + (neg ? 1 : 0));
+    final buf = _buf;
+    var p = _len;
+    if (neg) buf[p++] = 0x2D;
+    for (var i = k - 1; i >= 0; i--) {
+      buf[p++] = _numScratch[i];
+    }
+    _len = p;
+  }
 
   void raw(int code, String value) {
-    b
-      ..write(code.toString().padLeft(3))
-      ..write('\n')
-      ..write(value)
-      ..write('\n');
+    _writeCode(code);
+    _writeAscii(value);
   }
 
   void str(int code, String value) => raw(code, escapeDxfString(value));
-  void i(int code, int value) => raw(code, value.toString());
-  void d(int code, double value) => raw(code, formatDxfDouble(value));
-  void h(int code, int handle) =>
-      raw(code, handle.toRadixString(16).toUpperCase());
+
+  void i(int code, int value) {
+    _writeCode(code);
+    _writeIntDigits(value);
+    _ensure(1);
+    _buf[_len++] = 0x0A;
+  }
+
+  void d(int code, double value) {
+    _writeCode(code);
+    if (!value.isFinite) {
+      _ensure(4);
+      final buf = _buf;
+      var p = _len;
+      buf[p++] = 0x30;
+      buf[p++] = 0x2E;
+      buf[p++] = 0x30;
+      buf[p++] = 0x0A;
+      _len = p;
+      return;
+    }
+    if (value == 0) {
+      if (value.isNegative) {
+        _ensure(5);
+        final buf = _buf;
+        var p = _len;
+        buf[p++] = 0x2D;
+        buf[p++] = 0x30;
+        buf[p++] = 0x2E;
+        buf[p++] = 0x30;
+        buf[p++] = 0x0A;
+        _len = p;
+      } else {
+        _ensure(4);
+        final buf = _buf;
+        var p = _len;
+        buf[p++] = 0x30;
+        buf[p++] = 0x2E;
+        buf[p++] = 0x30;
+        buf[p++] = 0x0A;
+        _len = p;
+      }
+      return;
+    }
+    if (value == value.truncateToDouble() && value.abs() < 1e15) {
+      _writeIntDigits(value.toInt());
+      _ensure(3);
+      final buf = _buf;
+      var p = _len;
+      buf[p++] = 0x2E;
+      buf[p++] = 0x30;
+      buf[p++] = 0x0A;
+      _len = p;
+      return;
+    }
+    _writeAscii(value.toString());
+  }
+
+  void h(int code, int handle) {
+    _writeCode(code);
+    if (handle == 0) {
+      _ensure(2);
+      final buf = _buf;
+      buf[_len++] = 0x30;
+      buf[_len++] = 0x0A;
+      return;
+    }
+    if (handle < 0) {
+      _writeAscii(handle.toRadixString(16).toUpperCase());
+      return;
+    }
+    var n = handle, k = 0;
+    while (n > 0) {
+      _numScratch[k++] = _hexDigits[n & 0xF];
+      n >>= 4;
+    }
+    _ensure(k + 1);
+    final buf = _buf;
+    var p = _len;
+    for (var i = k - 1; i >= 0; i--) {
+      buf[p++] = _numScratch[i];
+    }
+    buf[p++] = 0x0A;
+    _len = p;
+  }
 
   void pt(int code, CadVec3 p) {
     d(code, p.x);
@@ -63,8 +237,17 @@ class _Out {
     d(code + 10, y);
   }
 
-  @override
-  String toString() => b.toString();
+  void append(_Out other) {
+    final n = other._len;
+    if (n == 0) return;
+    _ensure(n);
+    _buf.setRange(_len, _len + n, other._buf, 0);
+    _len += n;
+  }
+
+  int get length => _len;
+
+  Uint8List toBytes() => Uint8List.sublistView(_buf, 0, _len);
 }
 
 /// The IMAGEDEF object for one image file, and the images showing it.
@@ -293,7 +476,7 @@ class _DxfWriter {
   final _userBlocks = <_BlockOut>[];
   final _blockByOriginal = <String, String>{};
 
-  String write() {
+  Uint8List encode() {
     _collectNames();
     _planBlocks();
 
@@ -387,15 +570,6 @@ class _DxfWriter {
     final header = _Out();
     _writeHeader(header);
 
-    final out = _Out();
-    void section(String name, _Out body) {
-      out.raw(0, 'SECTION');
-      out.raw(2, name);
-      out.b.write(body.b);
-      out.raw(0, 'ENDSEC');
-    }
-
-    section('HEADER', header);
     final classes = _Out()
       ..raw(0, 'CLASS')
       ..raw(1, 'LAYOUT')
@@ -445,29 +619,47 @@ class _DxfWriter {
         ..i(280, 0)
         ..i(281, 0);
     }
+    final total =
+        header.length +
+        classes.length +
+        tablesOut.length +
+        blocks.length +
+        entities.length +
+        objects.length +
+        256;
+    final out = _Out(total);
+    void section(String name, _Out body) {
+      out.raw(0, 'SECTION');
+      out.raw(2, name);
+      out.append(body);
+      out.raw(0, 'ENDSEC');
+    }
+
+    section('HEADER', header);
     section('CLASSES', classes);
     section('TABLES', tablesOut);
     section('BLOCKS', blocks);
     section('ENTITIES', entities);
     section('OBJECTS', objects);
     out.raw(0, 'EOF');
-    return out.toString();
+    return out.toBytes();
   }
 
   // ---------------------------------------------------------------- names
 
-  Iterable<CadEntity> _allEntities() sync* {
-    Iterable<CadEntity> all(List<CadEntity> list) sync* {
-      for (final e in list) {
-        yield e;
-        if (e is CadDimension) yield* all(e.picture);
-        if (e case CadViewport(:final boundary?)) yield boundary;
+  void _forEachEntity(void Function(CadEntity) visit) {
+    void walk(List<CadEntity> list) {
+      for (var i = 0; i < list.length; i++) {
+        final e = list[i];
+        visit(e);
+        if (e is CadDimension) walk(e.picture);
+        if (e case CadViewport(:final boundary?)) visit(boundary);
       }
     }
 
-    yield* all(d.modelSpace);
+    walk(d.modelSpace);
     for (final b in d.blocks.values) {
-      if (!b.isXref && !b.fromXref) yield* all(b.entities);
+      if (!b.isXref && !b.fromXref) walk(b.entities);
     }
   }
 
@@ -513,6 +705,7 @@ class _DxfWriter {
 
     // Names are case-insensitive: an object on `walls` is on `Walls`.
     void layer(String name) {
+      if (_layers.has(name)) return;
       final def = d.layer(name)?.name;
       if (def != null && _layers.has(def)) _layers.alias(name, _layers[def]);
       _layers[name];
@@ -528,7 +721,7 @@ class _DxfWriter {
     for (final s in d.dimStyles.values) {
       if (!_loaded(s.name, false)) _addDimStyle(s.name, s);
     }
-    for (final e in _allEntities()) {
+    _forEachEntity((e) {
       props(e.props);
       switch (e) {
         case CadText(:final style) || CadMText(:final style):
@@ -559,7 +752,7 @@ class _DxfWriter {
           }
         default:
       }
-    }
+    });
     // After the entities, which can use a layer that isn't the file's own.
     for (final n in _layers.order) {
       if (d.layers[n] case final l?) _ltype(l.linetype);
@@ -656,31 +849,34 @@ class _DxfWriter {
       _blockByOriginal[b.name] = name;
       _userBlocks.add(_BlockOut.of(name, b));
     }
-    // Every dimension has its picture in a block of its own.
+    // Every dimension has its picture in a block of its own, and blocks
+    // inserted but never defined get an empty definition.
     var number = 0;
-    for (final e in _allEntities()) {
-      if (e is! CadDimension || _dimensionBlocks.containsKey(e)) continue;
-      do {
-        number++;
-      } while (d.block('*D$number') != null);
-      final b = _BlockOut(
-        _blocks.add('\u0000dimension$number', fixed: '*D$number'),
-        e.picture,
-      );
-      _dimensionBlocks[e] = b;
-      _userBlocks.add(b);
-    }
-    // Blocks inserted but never defined get an empty definition.
-    for (final e in _allEntities()) {
-      if (e is CadInsert && _blockName(e.block) == null) {
-        if (_blocks.has(e.block)) {
-          _blockByOriginal[e.block] = _blocks[e.block];
-          continue;
-        }
-        final name = _blocks.add(e.block);
-        _blockByOriginal[e.block] = name;
-        _userBlocks.add(_BlockOut(name, const []));
+    final missingInserts = <CadInsert>[];
+    _forEachEntity((e) {
+      if (e is CadDimension && !_dimensionBlocks.containsKey(e)) {
+        do {
+          number++;
+        } while (d.block('*D$number') != null);
+        final b = _BlockOut(
+          _blocks.add('\u0000dimension$number', fixed: '*D$number'),
+          e.picture,
+        );
+        _dimensionBlocks[e] = b;
+        _userBlocks.add(b);
+      } else if (e is CadInsert && _blockName(e.block) == null) {
+        missingInserts.add(e);
       }
+    });
+    for (final e in missingInserts) {
+      if (_blockName(e.block) != null) continue;
+      if (_blocks.has(e.block)) {
+        _blockByOriginal[e.block] = _blocks[e.block];
+        continue;
+      }
+      final name = _blocks.add(e.block);
+      _blockByOriginal[e.block] = name;
+      _userBlocks.add(_BlockOut(name, const []));
     }
   }
 
@@ -932,8 +1128,15 @@ class _DxfWriter {
           ..d(50, (s?.oblique ?? 0) * radToDeg)
           ..i(71, 0)
           ..d(42, s == null || s.height == 0 ? 2.5 : s.height)
-          ..str(3, s?.font ?? 'txt')
+          // What such text is shown in.
+          ..str(3, s?.font ?? 'arial.ttf')
           ..str(4, s?.bigFont ?? '');
+        if (s != null && s.typeface.isNotEmpty) {
+          o
+            ..raw(1001, 'ACAD')
+            ..str(1000, s.typeface)
+            ..i(1071, (s.bold ? 0x2000000 : 0) | (s.italic ? 0x1000000 : 0));
+        }
       }
     });
 

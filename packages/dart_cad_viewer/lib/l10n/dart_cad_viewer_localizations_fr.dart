@@ -626,6 +626,16 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Spécifiez l\'angle de rotation du texte <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Entrez le nom du style de texte <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Aucun style de texte ne s’appelle $name';
+  }
+
+  @override
   String get promptEnterText => 'Entrez le texte';
 
   @override
@@ -2980,4 +2990,224 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Lier';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Les solides sont joints à une seule pièce de tôlerie à la fois. Les autres pièces ont été laissées de côté.';
+
+  @override
+  String get commandPull => 'Pousser et tirer';
+
+  @override
+  String get helpPull =>
+      'Tirer une face plane d’un solide vers l’extérieur, ou la pousser vers l’intérieur';
+
+  @override
+  String get promptPullFace => 'Sélectionnez une face plane d’un solide';
+
+  @override
+  String get promptPullDistance =>
+      'Indiquez de combien tirer la face, sous zéro pour la pousser';
+
+  @override
+  String get notePullFlat =>
+      'Seules les faces planes des solides peuvent être tirées.';
+
+  @override
+  String get notePullSheet =>
+      'Les faces des pièces de tôlerie ne peuvent pas être tirées. Modifiez plutôt la longueur de leurs plis.';
+
+  @override
+  String get notePullLinked =>
+      'Cette pièce appartient à un autre fichier. Modifiez-la là-bas.';
+
+  @override
+  String get notePullNone => 'Il n’y a pas de solide à ce point.';
+
+  @override
+  String get commandCutView => 'Vue coupée';
+
+  @override
+  String get helpCutView =>
+      'Couper la vue 3D par un plan pour voir à l’intérieur';
+
+  @override
+  String get promptCutFace =>
+      'Cliquez sur une face pour couper le long de celle-ci, ou dans un trou pour couper par son milieu';
+
+  @override
+  String get promptCutAt => 'Cliquez ou saisissez où couper';
+
+  @override
+  String get noteCutNothing => 'Il n’y a rien à couper en 3D.';
+
+  @override
+  String get keywordFlip => 'Inverser';
+
+  @override
+  String get commandShell => 'Évider';
+
+  @override
+  String get helpShell =>
+      'Évider un solide en laissant certaines faces ouvertes';
+
+  @override
+  String get promptShellFaces =>
+      'Cliquez sur les faces d’un solide à laisser ouvertes';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Cliquez sur d’autres faces à laisser ouvertes, ou saisissez l’épaisseur des parois, négative pour des parois à l’extérieur <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Toutes les faces doivent appartenir au même solide.';
+
+  @override
+  String get noteShellSheet =>
+      'Les pièces de tôlerie ne peuvent pas être évidées.';
+
+  @override
+  String get keywordClosed => 'Fermé';
+
+  @override
+  String get commandMaterial => 'Matériau';
+
+  @override
+  String get helpMaterial =>
+      'Indiquer la matière des pièces, pour leur aspect et leur poids';
+
+  @override
+  String get promptMaterialParts => 'Sélectionnez des pièces';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choisissez un matériau, actuellement $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choisissez un matériau';
+
+  @override
+  String get promptMaterialName => 'Tapez le nom du matériau';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Tapez sa densité en g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choisissez la brillance de la surface';
+
+  @override
+  String get noteMaterialNone =>
+      'Aucun de ces objets n’est une pièce pouvant avoir un matériau.';
+
+  @override
+  String get noteMaterialDensity => 'Une densité doit être supérieure à zéro.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Poids : $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Autre';
+
+  @override
+  String get keywordNone => 'Aucun';
+
+  @override
+  String get keywordFinish => 'Finition';
+
+  @override
+  String get materialSteel => 'Acier';
+
+  @override
+  String get materialStainless => 'Acier inoxydable';
+
+  @override
+  String get materialGalvanized => 'Acier galvanisé';
+
+  @override
+  String get materialPainted => 'Acier peint';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Laiton';
+
+  @override
+  String get materialCopper => 'Cuivre';
+
+  @override
+  String get materialPlastic => 'Plastique';
+
+  @override
+  String get materialRubber => 'Caoutchouc';
+
+  @override
+  String get materialWood => 'Bois';
+
+  @override
+  String get finishPlain => 'Simple';
+
+  @override
+  String get finishMatte => 'Mat';
+
+  @override
+  String get finishGlossy => 'Brillant';
+
+  @override
+  String get finishBrushed => 'Brossé';
+
+  @override
+  String get finishPolished => 'Poli';
+
+  @override
+  String get commandLight => 'Lumière';
+
+  @override
+  String get helpLight => 'Choisir d’où vient la lumière dans la vue 3D';
+
+  @override
+  String get promptLight => 'Cliquez d’où vient la lumière';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Tapez de combien elle vient de la droite, en degrés, négatif pour la gauche <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Tapez sa direction dans le plan, en degrés depuis X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Tapez de combien elle vient d’en haut, en degrés <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Tapez sa luminosité, en pour cent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Tournez d’abord le dessin en 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'La luminosité doit être comprise entre 20 et 300 pour cent.';
+
+  @override
+  String get keywordBrightness => 'Luminosité';
+
+  @override
+  String get keywordViewer => 'Observateur';
+
+  @override
+  String get keywordModel => 'Modèle';
 }

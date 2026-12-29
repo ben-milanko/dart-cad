@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cad_model/cad_model.dart';
 
 import 'profile.dart';
@@ -30,6 +32,18 @@ class FlatForm {
   final Loop outline;
   final double depth;
   final bool down;
+}
+
+/// A thread to cut in a hole of the flat pattern.
+class FlatThread {
+  const FlatThread({
+    required this.center,
+    required this.diameter,
+    required this.pitch,
+  });
+
+  final CadVec3 center;
+  final double diameter, pitch;
 }
 
 /// One bend of a flat pattern.
@@ -79,6 +93,7 @@ class FlatPattern {
     required this.holes,
     required this.bends,
     this.forms = const [],
+    this.threads = const [],
     required this.thickness,
     this.problems = const [],
   });
@@ -88,6 +103,7 @@ class FlatPattern {
   static const bendUpLayer = 'BEND_UP';
   static const bendDownLayer = 'BEND_DOWN';
   static const formLayer = 'FORMS';
+  static const threadLayer = 'THREADS';
 
   /// Counter-clockwise.
   final Loop outline;
@@ -100,6 +116,10 @@ class FlatPattern {
 
   /// Pressed after cutting. They don't change the area.
   final List<FlatForm> forms;
+
+  /// Cut after the holes they are in, which are as large as those are
+  /// drilled.
+  final List<FlatThread> threads;
   final double thickness;
 
   /// Empty when the blank can be cut and bent.
@@ -131,6 +151,15 @@ class FlatPattern {
           end: b.end,
         ),
       for (final f in forms) cut(f.outline, formLayer),
+      // As drawings show a thread in a hole, seen from its end.
+      for (final t in threads)
+        CadArc(
+          const CadEntityProps(layer: threadLayer),
+          center: t.center,
+          radius: t.diameter / 2,
+          startAngle: math.pi / 2,
+          endAngle: 2 * math.pi,
+        ),
     ];
   }
 
@@ -141,6 +170,7 @@ class FlatPattern {
     CadLayer(bendUpLayer, color: CadIndexColor(3), linetype: 'DASHED'),
     CadLayer(bendDownLayer, color: CadIndexColor(1), linetype: 'DASHED'),
     CadLayer(formLayer, color: CadIndexColor(5)),
+    CadLayer(threadLayer, lineweight: 18),
   ];
 
   /// The linetype of the bend layers, with dashes 6 mm long in a drawing

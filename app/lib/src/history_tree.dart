@@ -27,7 +27,8 @@ import 'sheet_metal_model.dart';
 import 'sheet_toolbar.dart';
 import 'solid_model.dart';
 import 'solid_editing.dart';
-import 'solids_panel.dart' show solidFields, solidKindName;
+import 'solids_panel.dart'
+    show solidOwnName, chamferItems, solidFields, solidKindName, threadItems;
 import 'text_prompt.dart';
 
 /// The 3D parts of a drawing and how each was made: its steps, and under
@@ -76,8 +77,11 @@ class _TreeState {
   final open = <String>{};
   final filter = TextEditingController();
 
-  /// The row chosen.
-  String? chosen;
+  /// The row chosen, notified independently so selection changes only rebuild
+  /// the 1–2 affected rows instead of every visible row in the tree.
+  final chosenNotifier = ValueNotifier<String?>(null);
+  String? get chosen => chosenNotifier.value;
+  set chosen(String? value) => chosenNotifier.value = value;
 
   int? _revision;
   List<_Part> parts = const [];
@@ -330,6 +334,7 @@ class _HistoryTreeState extends State<HistoryTree> {
 
   int? _revision, _selection;
   Set<CadEntity>? _hidden;
+  List<_Part>? _renderedParts;
 
   /// While this changes the selection itself.
   bool _choosing = false;
@@ -337,7 +342,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   @override
   void initState() {
     super.initState();
-    c.addListener(_changed);
+    c.changes.addListener(_changed);
     widget.editing?.addListener(_editingChanged);
     widget.solids?.addListener(_editingChanged);
     _state.filter.addListener(_filtered);
@@ -356,11 +361,12 @@ class _HistoryTreeState extends State<HistoryTree> {
       widget.solids?.addListener(_editingChanged);
     }
     if (identical(old.controller, c)) return;
-    old.controller.removeListener(_changed);
+    old.controller.changes.removeListener(_changed);
     _TreeState.of(old.controller).filter.removeListener(_filtered);
     old.controller.highlight.value = null;
     _over = null;
-    c.addListener(_changed);
+    _renderedParts = null;
+    c.changes.addListener(_changed);
     _state.filter.addListener(_filtered);
     _problem = null;
     _note();
@@ -368,7 +374,7 @@ class _HistoryTreeState extends State<HistoryTree> {
 
   @override
   void dispose() {
-    c.removeListener(_changed);
+    c.changes.removeListener(_changed);
     widget.editing?.removeListener(_editingChanged);
     widget.solids?.removeListener(_editingChanged);
     _state.filter.removeListener(_filtered);
@@ -386,15 +392,31 @@ class _HistoryTreeState extends State<HistoryTree> {
     _hidden = c.hiddenObjects;
   }
 
+  static bool _sameCollapsedParts(List<_Part> a, List<_Part> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].key != b[i].key ||
+          !identical(a[i].block, b[i].block) ||
+          a[i].parts.length != b[i].parts.length) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   void _changed() {
     if (_choosing) return;
     final edited = _revision != c.session.revision;
     final selected = _selection != c.selectionVersion;
-    if (!edited && !selected && _hidden?.length == c.hiddenObjects.length) {
+    final hiddenChanged = _hidden?.length != c.hiddenObjects.length;
+    if (!edited && !selected && !hiddenChanged) return;
+    _note();
+    if (!edited && !hiddenChanged) {
+      if (selected && !_holdsChoice) _choosePicked();
+      if (_over != null) _light();
       return;
     }
-    _note();
-    setState(() {});
+    final prev = _renderedParts;
     _state.read(c);
     if (selected && !_holdsChoice) {
       _choosePicked();
@@ -402,6 +424,16 @@ class _HistoryTreeState extends State<HistoryTree> {
       _outline();
     }
     if (_over != null) _light();
+    if (!hiddenChanged &&
+        _state.open.isEmpty &&
+        _state.filter.text.isEmpty &&
+        widget.editing?.part == null &&
+        widget.solids?.part == null &&
+        prev != null &&
+        _sameCollapsedParts(prev, _state.parts)) {
+      return;
+    }
+    setState(() {});
   }
 
   /// Whether what is chosen here is in what is selected.
@@ -664,21 +696,23 @@ class _HistoryTreeState extends State<HistoryTree> {
   String? _clicked;
   Timer? _forget;
 
+  _Part _livePart(_Node node) => _partOf(node.key) ?? node.part;
+
   void _choose(_Node node) {
+    final part = _livePart(node);
     _state.chosen = node.key;
     _choosing = true;
     // Selecting it would end the work on it.
-    if (_edited(node.part) case final m?) {
-      if (_chosenStep(node.part) case final step?) _select(m, step);
-    } else if (_editedSolids(node.part) case final m?) {
-      m.selected = _chosenSolid(node.part);
+    if (_edited(part) case final m?) {
+      if (_chosenStep(part) case final step?) _select(m, step);
+    } else if (_editedSolids(part) case final m?) {
+      m.selected = _chosenSolid(part);
     } else {
-      c.select([node.part.path.first]);
+      c.select([part.path.first]);
     }
     _outline();
     _choosing = false;
     _note();
-    setState(() {});
   }
 
   /// Draws lines round what the chosen step made.
@@ -916,6 +950,19 @@ class _HistoryTreeState extends State<HistoryTree> {
     void edit(void Function(SolidModel) change) =>
         _editSolid(node.part, owner, change);
     return [
+      if (step.feature.kind == SolidKind.chamfer)
+        ...chamferItems(
+          context,
+          step.feature,
+          (change) => edit((m) => m.update(change)),
+        ),
+      if (step.feature.kind == SolidKind.thread)
+        ...threadItems(
+          context,
+          step.feature,
+          unitsPerMm(m.units),
+          (change) => edit((m) => m.update(change)),
+        ),
       CadMenuItem(
         l.sheetRename,
         () => _rename(node),
@@ -1152,12 +1199,12 @@ class _HistoryTreeState extends State<HistoryTree> {
             : const <FlangeOption>[];
         final sizes = [
           ...sheetSizes(l, m, run),
-          if (step.shape case CutShape(:final cut) when !all)
+          if (SheetMetalModel.solidOf(step.shape) case final solid? when !all)
             ..._solidSizes<SheetMetalModel>(
-              cut.solid,
+              solid,
               (m, name, v) {
                 m.step = m.history.step(step.id);
-                m.updateCut(cut.solid.withNumber(name, v));
+                m.updateSolid(solid.withNumber(name, v));
               },
               formulas: step.formulas,
               calculate: (m, name, typed) {
@@ -1306,17 +1353,22 @@ class _HistoryTreeState extends State<HistoryTree> {
           '${p.key}:$i-$n',
           step.name.isNotEmpty
               ? step.name
-              : '${solidKindName(context, _ownKind(step))} ${before + n + 1}',
+              : '${_stepName(context, step)} ${before + n + 1}',
           part: p,
           icon: switch (step.combined) {
             SolidKind.union => Icons.add_circle_outline,
             SolidKind.subtraction => Icons.remove_circle_outline,
             SolidKind.intersection => Icons.join_inner,
-            _ when _isBlend(step) => Icons.rounded_corner,
+            _ when _isBlend(step) =>
+              step.feature.kind == SolidKind.shell
+                  ? Icons.check_box_outline_blank
+                  : Icons.rounded_corner,
             _ => Icons.view_in_ar,
           },
           detail: switch (step.combined) {
             final how? => solidKindName(context, how),
+            null when step.feature.kind == SolidKind.thread =>
+              step.feature.threadSize(unitsPerMm(m.units))?.name,
             null => null,
           },
           problem: step.problem,
@@ -1347,7 +1399,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     ];
   }
 
-  /// Whether [s] rounds or cuts edges of what came before.
+  /// Whether [s] rounds or cuts edges of what came before, or hollows it out.
   static bool _isBlend(SolidStep s) =>
       s.combined == null && s.feature.kind.isBlend;
 
@@ -1360,6 +1412,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
     return f.kind;
   }
+
+  static String _stepName(BuildContext context, SolidStep s) => s.feature.pulled
+      ? solidOwnName(context, s.feature)
+      : solidKindName(context, _ownKind(s));
 
   static bool _isPlace(String name) =>
       const {'x', 'y', 'z'}.contains(name) || name.startsWith('rotation');
@@ -1428,7 +1484,7 @@ class _HistoryTreeState extends State<HistoryTree> {
             '$key:part$i',
             part.name.isNotEmpty
                 ? part.name
-                : '${solidKindName(context, part.kind)} ${i + 1}',
+                : '${solidOwnName(context, part)} ${i + 1}',
             part: p,
             icon: Icons.view_in_ar,
             children: () => _featureNodes(p, '$key:part$i', part, [...path, i]),
@@ -1493,6 +1549,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   @override
   Widget build(BuildContext context) {
     _state.read(c);
+    _renderedParts = _state.parts;
     final l = appL10n(context);
     final cad = cadL10n(context);
     final theme = Theme.of(context);
@@ -1578,7 +1635,6 @@ class _HistoryTreeState extends State<HistoryTree> {
     final sizes = CadDensity.of(context);
     final colors = theme.colorScheme;
     final open = _state.open.contains(node.key);
-    final chosen = _state.chosen == node.key;
     final set = node.set;
     final material = MaterialLocalizations.of(context);
     final small = TextStyle(
@@ -1589,6 +1645,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       () => open ? _state.open.remove(node.key) : _state.open.add(node.key),
     );
 
+    final canRename = node.isPart && _canEdit(node.part);
     final row = Padding(
       padding: EdgeInsetsDirectional.only(
         start: depth * sizes.icon * 0.75,
@@ -1691,16 +1748,22 @@ class _HistoryTreeState extends State<HistoryTree> {
               message: appL10n(context).sheetOtherStep,
               child: Icon(Icons.lock_outline, size: sizes.icon * 0.75),
             ),
-          if (chosen && node.isPart && _canEdit(node.part))
-            IconButton(
-              tooltip: appL10n(context).sheetRename,
-              padding: EdgeInsets.zero,
-              constraints: BoxConstraints.tightFor(
-                width: sizes.row,
-                height: sizes.row,
-              ),
-              icon: Icon(Icons.edit_outlined, size: sizes.icon),
-              onPressed: () => _rename(node),
+          if (canRename)
+            CadWhenChanged<bool>(
+              listenable: _state.chosenNotifier,
+              value: () => _state.chosen == node.key,
+              builder: (context, chosen) => chosen
+                  ? IconButton(
+                      tooltip: appL10n(context).sheetRename,
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints.tightFor(
+                        width: sizes.row,
+                        height: sizes.row,
+                      ),
+                      icon: Icon(Icons.edit_outlined, size: sizes.icon),
+                      onPressed: () => _rename(node),
+                    )
+                  : const SizedBox.shrink(),
             ),
           if (node.isPart && node.part.path.length == 1)
             IconButton(
@@ -1718,7 +1781,10 @@ class _HistoryTreeState extends State<HistoryTree> {
                     : Icons.visibility_outlined,
                 size: sizes.icon,
               ),
-              onPressed: () => _show(node.part, _isHidden(node.part)),
+              onPressed: () {
+                final part = _livePart(node);
+                _show(part, _isHidden(part));
+              },
             ),
         ],
       ),
@@ -1726,45 +1792,52 @@ class _HistoryTreeState extends State<HistoryTree> {
 
     void menu(Offset at) {
       _choose(node);
-      final items = _items(node);
+      final live = node.isPart ? _partNode(_livePart(node)) : node;
+      final items = _items(live);
       if (items.lastOrNull is CadMenuDivider) items.removeLast();
       _menu.currentState?.open(at, items);
     }
 
-    Widget line(bool over) => DecoratedBox(
-      decoration: BoxDecoration(
-        color: chosen ? colors.secondaryContainer : null,
-        border: over || node.last
-            ? Border(bottom: BorderSide(color: colors.primary, width: 2))
-            : null,
-      ),
-      position: DecorationPosition.background,
-      child: InkWell(
-        canRequestFocus: false,
-        // Not onDoubleTap, which would hold back every click on the row to see
-        // if another comes.
-        onTap: set != null
-            ? null
-            : () {
-                final again = _clicked == node.key;
-                _clicked = again ? null : node.key;
-                _forget?.cancel();
-                _forget = Timer(kDoubleTapTimeout, () => _clicked = null);
-                if (again && node.isPart && node.children != null) {
-                  toggle();
-                } else {
-                  _choose(node);
-                }
-              },
-        onSecondaryTapUp: (d) => menu(d.globalPosition),
-        onLongPress: sizes.dense
-            ? null
-            : () => menu(
-                (context.findRenderObject()! as RenderBox).localToGlobal(
-                  Offset.zero,
-                ),
+    final clickable = InkWell(
+      canRequestFocus: false,
+      // Not onDoubleTap, which would hold back every click on the row to see
+      // if another comes.
+      onTap: set != null
+          ? null
+          : () {
+              final again = _clicked == node.key;
+              _clicked = again ? null : node.key;
+              _forget?.cancel();
+              _forget = Timer(kDoubleTapTimeout, () => _clicked = null);
+              if (again && node.isPart && node.children != null) {
+                toggle();
+              } else {
+                _choose(node);
+              }
+            },
+      onSecondaryTapUp: (d) => menu(d.globalPosition),
+      onLongPress: sizes.dense
+          ? null
+          : () => menu(
+              (context.findRenderObject()! as RenderBox).localToGlobal(
+                Offset.zero,
               ),
-        child: row,
+            ),
+      child: row,
+    );
+
+    Widget line(bool over) => CadWhenChanged<bool>(
+      listenable: _state.chosenNotifier,
+      value: () => _state.chosen == node.key,
+      builder: (context, chosen) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: chosen ? colors.secondaryContainer : null,
+          border: over || node.last
+              ? Border(bottom: BorderSide(color: colors.primary, width: 2))
+              : null,
+        ),
+        position: DecorationPosition.background,
+        child: clickable,
       ),
     );
 

@@ -25,12 +25,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get newDrawing => 'नई ड्रॉइंग';
 
   @override
+  String get sampleModel => 'नमूना मॉडल';
+
+  @override
   String dropHint(String shortcut) {
     return 'या फ़ाइल यहाँ छोड़ें · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 और V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 और V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'हाल की';
@@ -153,7 +157,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF, DGN, STEP या PDF फ़ाइल नहीं है';
+  String get notADrawing =>
+      'DWG, DXF, DGN, STEP, IGES, SAT या PDF फ़ाइल नहीं है';
 
   @override
   String couldNotRead(String name, String error) {
@@ -167,7 +172,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'खोलने के लिए DWG, DXF, DGN, STEP या PDF फ़ाइल छोड़ें';
+      'खोलने के लिए DWG, DXF, DGN, STEP, IGES, SAT या PDF फ़ाइल छोड़ें';
 
   @override
   String get info => 'जानकारी';
@@ -245,7 +250,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveAsDgn => 'DGN के रूप में सहेजें…';
 
   @override
-  String get addShxFonts => 'SHX फ़ॉन्ट जोड़ें…';
+  String get addShxFonts => 'फ़ॉन्ट जोड़ें…';
 
   @override
   String shxFontsAdded(int count) {
@@ -256,14 +261,14 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX फ़ॉन्ट जोड़े गए',
-      one: '$countString SHX फ़ॉन्ट जोड़ा गया',
+      other: '$countString फ़ॉन्ट जोड़े गए',
+      one: '$countString फ़ॉन्ट जोड़ा गया',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'इनमें से कोई भी फ़ाइल SHX फ़ॉन्ट नहीं है';
+  String get noShxFonts => 'इनमें से कोई भी फ़ाइल फ़ॉन्ट नहीं है';
 
   @override
   String get language => 'भाषा';
@@ -617,9 +622,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get propPosition => 'स्थिति';
-
-  @override
-  String get propStyle => 'शैली';
 
   @override
   String get propName => 'नाम';
@@ -1088,6 +1090,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'शीट पर वापस जाएँ';
+
+  @override
+  String get textStyles => 'टेक्स्ट शैलियाँ';
+
+  @override
+  String get textStyle => 'टेक्स्ट शैली';
+
+  @override
+  String get textStyleEdit => 'टेक्स्ट शैलियाँ संपादित करें';
+
+  @override
+  String get propFont => 'फ़ॉन्ट';
+
+  @override
+  String get fontDefault => 'डिफ़ॉल्ट फ़ॉन्ट';
+
+  @override
+  String get fontsOfComputer => 'इस कंप्यूटर के फ़ॉन्ट इस्तेमाल करें…';
+
+  @override
+  String get fontBold => 'बोल्ड';
+
+  @override
+  String get fontItalic => 'इटैलिक';
+
+  @override
+  String get textFixedHeight => 'निश्चित ऊँचाई (0: पूछें)';
+
+  @override
+  String get textWidthFactor => 'चौड़ाई गुणक';
+
+  @override
+  String get textSlant => 'झुकाव (°)';
 
   @override
   String get dimStyles => 'डाइमेंशन शैलियाँ';
@@ -2531,10 +2566,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get solidSquareEnd => 'ऊपर लंबवत';
 
   @override
-  String get stepAdd => 'STEP फ़ाइल जोड़ें';
+  String get stepAdd => 'STEP/IGES/SAT फ़ाइल जोड़ें';
 
   @override
-  String get stepFileType => 'STEP फ़ाइलें';
+  String get stepFileType => 'STEP/IGES/SAT फ़ाइलें';
 
   @override
   String get blockNameTaken => 'इस नाम का ब्लॉक पहले से है।';
@@ -2617,4 +2652,66 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get linkSelf => 'ड्रॉइंग स्वयं को नहीं दिखा सकती।';
+
+  @override
+  String get chamferBy => 'आकार का आधार';
+
+  @override
+  String get chamferEqual => 'बराबर दूरियाँ';
+
+  @override
+  String get chamferTwo => 'दो दूरियाँ';
+
+  @override
+  String get chamferAngle => 'दूरी और कोण';
+
+  @override
+  String get chamferSwap => 'पक्ष बदलें';
+
+  @override
+  String get chamferSecond => 'दूसरी दूरी';
+
+  @override
+  String get toolThread => 'चूड़ी';
+
+  @override
+  String get threadSize => 'चूड़ी का आकार';
+
+  @override
+  String get threadPitch => 'पिच';
+
+  @override
+  String get threadWhole => 'पूरी लंबाई';
+
+  @override
+  String get threadRemove => 'चूड़ी हटाएँ';
+
+  @override
+  String get devTools => 'डेवलपर टूल';
+
+  @override
+  String sheetBody(int number) {
+    return 'जुड़ा ठोस $number';
+  }
+
+  @override
+  String get threadNone => 'कोई नहीं';
+
+  @override
+  String get solidPulled => 'खींचा गया फलक';
+
+  @override
+  String get solidPushed => 'धकेला गया फलक';
+
+  @override
+  String get cutViewOff => 'काटना बंद करें';
+
+  @override
+  String get shellRemove => 'फिर से भरें';
+
+  @override
+  String get propDensity => 'घनत्व (g/cm³)';
+
+  @override
+  String get propWeight => 'वज़न (kg)';
 }

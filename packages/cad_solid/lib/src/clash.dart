@@ -138,6 +138,7 @@ TriMesh orientMesh(TriMesh mesh) {
     out,
     mesh.faces,
     seams: mesh.seams,
+    allSeams: mesh.allSeams,
     smoothFaces: mesh.smoothFaces,
   );
 }

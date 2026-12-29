@@ -86,6 +86,14 @@ Future<void> _enter(WidgetTester t, String label, String value) async {
   await _draw(t);
 }
 
+/// Room for all of the panel.
+Future<void> _makeTall(WidgetTester t) async {
+  final size = t.view.physicalSize;
+  t.view.physicalSize = Size(size.width, 2 * size.height);
+  await settle(t);
+  await _draw(t);
+}
+
 void main() {
   testWidgets('solids are changed where they stand', (t) async {
     final c = await _open(t);
@@ -124,6 +132,64 @@ void main() {
     expect(_scene(t).marks, isEmpty);
   });
 
+  testWidgets('a face is pulled, picked or not', (t) async {
+    final c = await _open(t);
+    await _click(t, _at(t, const CadVec3(30, 20, 20)));
+    await _makeTall(t);
+    await t.tap(find.text('Push and pull'));
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+    expect(c.command!.prompt, startsWith('Specify how far'));
+    c.commandInput('5');
+    await settle(t);
+    await _draw(t);
+    expect(_inDrawing(c).single.volume, closeTo(60 * 40 * 25, 1e-6));
+    // It goes on, with the step there.
+    expect(_editing(t).isOpen, isTrue);
+    final step = _editing(t).model!.solids.single.history.last;
+    expect(step.feature.pulled, isTrue);
+    _editing(t).model!.selected = [0, 1];
+    await settle(t);
+    await _enter(t, 'Distance', '8');
+    expect(_inDrawing(c).single.volume, closeTo(60 * 40 * 28, 1e-6));
+
+    // With none picked the command asks for one.
+    _editing(t).model!.selected = null;
+    c.runCommand('PRESSPULL');
+    await settle(t);
+    expect(_editing(t).isOpen, isFalse);
+    expect(c.command!.prompt, startsWith('Select a flat face'));
+    final at = (c.entities.first as CadInsert).position;
+    c.commandInput('${at.x + 60},${at.y + 20},${at.z + 10}');
+    c.commandInput('-10');
+    await settle(t);
+    expect(c.command, isNull);
+    expect(_editing(t).isOpen, isFalse);
+    expect(_inDrawing(c).single.volume, closeTo(50 * 40 * 28, 1e-6));
+  });
+
+  testWidgets('a solid is hollowed out, and gets thicker walls', (t) async {
+    final c = await _open(t);
+    await _click(t, _at(t, const CadVec3(30, 20, 20)));
+    await _makeTall(t);
+    await t.tap(find.text('Hollow out'));
+    await settle(t);
+    expect(c.command!.prompt, startsWith('Click more faces'));
+    c.commandInput('2');
+    await settle(t);
+    await _draw(t);
+    expect(_inDrawing(c).single.volume, closeTo(48000 - 56 * 36 * 18, 2));
+    // It goes on, with the step there.
+    expect(_editing(t).isOpen, isTrue);
+    _editing(t).model!.selected = [0];
+    await settle(t);
+    await _enter(t, 'Thickness', '4');
+    expect(_inDrawing(c).single.volume, closeTo(48000 - 52 * 32 * 16, 2));
+    await t.tap(find.text('Fill it again'));
+    await settle(t);
+    expect(_inDrawing(c).single.kind, SolidKind.box);
+  });
+
   testWidgets('edges are picked and rounded', (t) async {
     final c = await _open(t);
     await _click(t, _at(t, const CadVec3(30, 20, 20)));
@@ -146,6 +212,108 @@ void main() {
     expect(round.kind, SolidKind.fillet);
     expect(round.edges, hasLength(1));
     expect(_editing(t).edges.picked(), isEmpty);
+  });
+
+  testWidgets('chamfers take two distances, or an angle', (t) async {
+    final c = await _open(t);
+    await _click(t, _at(t, const CadVec3(30, 20, 20)));
+    await _click(t, _at(t, const CadVec3(30, 0, 20)));
+    c.runCommand('CHAMFEREDGE');
+    await settle(t);
+    await _draw(t);
+    await _makeTall(t);
+    SolidFeature chamfer() => _inDrawing(c).single;
+    expect(chamfer().sizes, {SolidSize.distance: 2});
+    expect(find.text('Second distance'), findsNothing);
+    expect(find.byTooltip('Swap sides'), findsNothing);
+
+    Future<void> choose(String now, String next) async {
+      await t.tap(find.text(now));
+      await settle(t);
+      await t.tap(find.text(next).last);
+      await settle(t);
+      await _draw(t);
+    }
+
+    await choose('Equal distances', 'Two distances');
+    await _enter(t, 'Second distance', '6');
+    expect(chamfer().volume, closeTo(60 * 40 * 20 - 60 * 6, 1e-6));
+    final side = chamfer().edges.single.side!;
+    await t.tap(find.byTooltip('Swap sides'));
+    await settle(t);
+    final other = chamfer().edges.single.side!;
+    expect(side.dot(other), closeTo(0, 1e-9));
+
+    await choose('Two distances', 'Distance and angle');
+    expect(find.text('Second distance'), findsNothing);
+    await _enter(t, 'Angle', '45');
+    expect(chamfer().volume, closeTo(60 * 40 * 20 - 60 * 2, 1e-6));
+    expect(chamfer().edges.single.side, other);
+    // A cut that can't be made is refused.
+    await _enter(t, 'Angle', '100');
+    expect(find.textContaining('does not reach the other face'), findsOne);
+    expect(chamfer().numbers['angle'], closeTo(45, 1e-9));
+
+    await choose('Distance and angle', 'Equal distances');
+    expect(chamfer().sizes, {SolidSize.distance: 2});
+  });
+
+  testWidgets('a bar gets a thread of its size', (t) async {
+    const bar = SolidFeature(
+      kind: SolidKind.cylinder,
+      sizes: {SolidSize.radius: 10, SolidSize.height: 30},
+    );
+    final c = await _open(t, [bar]);
+    await _makeTall(t);
+    SolidFeature first() => _inDrawing(c).single;
+
+    final m = _editing(t).model!..selected = [0];
+    final rim = m.edges.indexWhere(
+      (e) => e.curve is EllipseCurve && e.middle.z > 29,
+    );
+    m.blend(SolidKind.thread, {rim});
+    await settle(t);
+    await _draw(t);
+    expect(first().kind, SolidKind.thread);
+    expect(first().numbers, containsPair('diameter', 20));
+    expect(first().numbers, containsPair('pitch', 2.5));
+    final block = c.drawing.block((c.entities.first as CadInsert).block)!;
+    expect(block.entities.whereType<CadPolyline>(), hasLength(1));
+
+    await t.tap(find.text('M20').last);
+    await settle(t);
+    await t.tap(find.text('M20x1.5').last);
+    await settle(t);
+    expect(first().numbers, containsPair('pitch', 1.5));
+    await t.tap(find.text('Whole length'));
+    await settle(t);
+    await _enter(t, 'Length', '12');
+    expect(first().threads.single.lines.single.last.z, closeTo(18, 1e-9));
+    // Another thread that doesn't fit is refused.
+    await _enter(t, 'Diameter', '30');
+    expect(find.textContaining('does not fit a bar'), findsOne);
+    expect(first().numbers, containsPair('diameter', 20));
+
+    m.selected = [0, 0];
+    m.update((s) => s.withNumber('radius', 40));
+    await settle(t);
+    expect(first().problem, contains('does not fit a bar'));
+  });
+
+  testWidgets('a bar no thread fits stays as it is', (t) async {
+    final c = await _open(t, const [
+      SolidFeature(
+        kind: SolidKind.cylinder,
+        sizes: {SolidSize.radius: 100, SolidSize.height: 30},
+      ),
+    ]);
+    final m = _editing(t).model!..selected = [0];
+    m.blend(SolidKind.thread, {
+      m.edges.indexWhere((e) => e.curve is EllipseCurve),
+    });
+    await settle(t);
+    expect(find.textContaining('No metric thread fits'), findsOne);
+    expect(_inDrawing(c).single.kind, SolidKind.cylinder);
   });
 
   testWidgets('shapes are added and combined', (t) async {

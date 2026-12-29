@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -2932,6 +2942,220 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
+
+  @override
+  String get commandPull => 'Push and pull';
+
+  @override
+  String get helpPull => 'Pull a flat face of a solid out, or push it in';
+
+  @override
+  String get promptPullFace => 'Select a flat face of a solid';
+
+  @override
+  String get promptPullDistance =>
+      'Specify how far to pull the face out, below zero to push it in';
+
+  @override
+  String get notePullFlat => 'Only the flat faces of solids can be pulled.';
+
+  @override
+  String get notePullSheet =>
+      'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.';
+
+  @override
+  String get notePullLinked =>
+      'That part belongs to another file. Change it there.';
+
+  @override
+  String get notePullNone => 'There is no solid at that point.';
+
+  @override
+  String get commandCutView => 'Cut open';
+
+  @override
+  String get helpCutView => 'Cut the 3D view open with a plane, to look inside';
+
+  @override
+  String get promptCutFace =>
+      'Click a face to cut along, or the inside of a hole to cut through its middle';
+
+  @override
+  String get promptCutAt => 'Click or type where to cut';
+
+  @override
+  String get noteCutNothing => 'There is nothing in 3D to cut open.';
+
+  @override
+  String get keywordFlip => 'Flip';
+
+  @override
+  String get commandShell => 'Hollow out';
+
+  @override
+  String get helpShell =>
+      'Hollow a solid out, with some of its faces left open';
+
+  @override
+  String get promptShellFaces => 'Click the faces of a solid to leave open';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'All of the faces have to be on one solid.';
+
+  @override
+  String get noteShellSheet => 'Sheet metal parts can\'t be hollowed out.';
+
+  @override
+  String get keywordClosed => 'Closed';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Say what parts are made of, for their looks and weight';
+
+  @override
+  String get promptMaterialParts => 'Select parts';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choose a material, now $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choose a material';
+
+  @override
+  String get promptMaterialName => 'Type the name of the material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Type its density in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choose how the surface shines';
+
+  @override
+  String get noteMaterialNone =>
+      'None of these is a part that can have a material.';
+
+  @override
+  String get noteMaterialDensity => 'A density has to be above zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Weight: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Other';
+
+  @override
+  String get keywordNone => 'None';
+
+  @override
+  String get keywordFinish => 'Finish';
+
+  @override
+  String get materialSteel => 'Steel';
+
+  @override
+  String get materialStainless => 'Stainless steel';
+
+  @override
+  String get materialGalvanized => 'Galvanized steel';
+
+  @override
+  String get materialPainted => 'Painted steel';
+
+  @override
+  String get materialAluminum => 'Aluminum';
+
+  @override
+  String get materialBrass => 'Brass';
+
+  @override
+  String get materialCopper => 'Copper';
+
+  @override
+  String get materialPlastic => 'Plastic';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Wood';
+
+  @override
+  String get finishPlain => 'Plain';
+
+  @override
+  String get finishMatte => 'Matte';
+
+  @override
+  String get finishGlossy => 'Glossy';
+
+  @override
+  String get finishBrushed => 'Brushed';
+
+  @override
+  String get finishPolished => 'Polished';
+
+  @override
+  String get commandLight => 'Light';
+
+  @override
+  String get helpLight => 'Choose where the light in the 3D view comes from';
+
+  @override
+  String get promptLight => 'Click where the light comes from';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Type how far it comes from the right, in degrees, below zero for the left <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Type its direction in the plan, in degrees from X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Type how far it comes from above, in degrees <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Type how bright it is, in percent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Turn the drawing in 3D first.';
+
+  @override
+  String get noteLightBrightness =>
+      'The brightness has to be from 20 to 300 percent.';
+
+  @override
+  String get keywordBrightness => 'Brightness';
+
+  @override
+  String get keywordViewer => 'Viewer';
+
+  @override
+  String get keywordModel => 'Model';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3543,6 +3767,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -5858,6 +6092,220 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
+
+  @override
+  String get commandPull => 'Push and pull';
+
+  @override
+  String get helpPull => 'Pull a flat face of a solid out, or push it in';
+
+  @override
+  String get promptPullFace => 'Select a flat face of a solid';
+
+  @override
+  String get promptPullDistance =>
+      'Specify how far to pull the face out, below zero to push it in';
+
+  @override
+  String get notePullFlat => 'Only the flat faces of solids can be pulled.';
+
+  @override
+  String get notePullSheet =>
+      'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.';
+
+  @override
+  String get notePullLinked =>
+      'That part belongs to another file. Change it there.';
+
+  @override
+  String get notePullNone => 'There is no solid at that point.';
+
+  @override
+  String get commandCutView => 'Cut open';
+
+  @override
+  String get helpCutView => 'Cut the 3D view open with a plane, to look inside';
+
+  @override
+  String get promptCutFace =>
+      'Click a face to cut along, or the inside of a hole to cut through its middle';
+
+  @override
+  String get promptCutAt => 'Click or type where to cut';
+
+  @override
+  String get noteCutNothing => 'There is nothing in 3D to cut open.';
+
+  @override
+  String get keywordFlip => 'Flip';
+
+  @override
+  String get commandShell => 'Hollow out';
+
+  @override
+  String get helpShell =>
+      'Hollow a solid out, with some of its faces left open';
+
+  @override
+  String get promptShellFaces => 'Click the faces of a solid to leave open';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'All of the faces have to be on one solid.';
+
+  @override
+  String get noteShellSheet => 'Sheet metal parts can\'t be hollowed out.';
+
+  @override
+  String get keywordClosed => 'Closed';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Say what parts are made of, for their looks and weight';
+
+  @override
+  String get promptMaterialParts => 'Select parts';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choose a material, now $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choose a material';
+
+  @override
+  String get promptMaterialName => 'Type the name of the material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Type its density in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choose how the surface shines';
+
+  @override
+  String get noteMaterialNone =>
+      'None of these is a part that can have a material.';
+
+  @override
+  String get noteMaterialDensity => 'A density has to be above zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Weight: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Other';
+
+  @override
+  String get keywordNone => 'None';
+
+  @override
+  String get keywordFinish => 'Finish';
+
+  @override
+  String get materialSteel => 'Steel';
+
+  @override
+  String get materialStainless => 'Stainless steel';
+
+  @override
+  String get materialGalvanized => 'Galvanised steel';
+
+  @override
+  String get materialPainted => 'Painted steel';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Brass';
+
+  @override
+  String get materialCopper => 'Copper';
+
+  @override
+  String get materialPlastic => 'Plastic';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Wood';
+
+  @override
+  String get finishPlain => 'Plain';
+
+  @override
+  String get finishMatte => 'Matte';
+
+  @override
+  String get finishGlossy => 'Glossy';
+
+  @override
+  String get finishBrushed => 'Brushed';
+
+  @override
+  String get finishPolished => 'Polished';
+
+  @override
+  String get commandLight => 'Light';
+
+  @override
+  String get helpLight => 'Choose where the light in the 3D view comes from';
+
+  @override
+  String get promptLight => 'Click where the light comes from';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Type how far it comes from the right, in degrees, below zero for the left <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Type its direction in the plan, in degrees from X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Type how far it comes from above, in degrees <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Type how bright it is, in percent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Turn the drawing in 3D first.';
+
+  @override
+  String get noteLightBrightness =>
+      'The brightness has to be from 20 to 300 percent.';
+
+  @override
+  String get keywordBrightness => 'Brightness';
+
+  @override
+  String get keywordViewer => 'Viewer';
+
+  @override
+  String get keywordModel => 'Model';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6469,6 +6917,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -8784,4 +9242,218 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordBind => 'Bind';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solids are joined to one sheet metal part at a time. The other parts were left out.';
+
+  @override
+  String get commandPull => 'Push and pull';
+
+  @override
+  String get helpPull => 'Pull a flat face of a solid out, or push it in';
+
+  @override
+  String get promptPullFace => 'Select a flat face of a solid';
+
+  @override
+  String get promptPullDistance =>
+      'Specify how far to pull the face out, below zero to push it in';
+
+  @override
+  String get notePullFlat => 'Only the flat faces of solids can be pulled.';
+
+  @override
+  String get notePullSheet =>
+      'Faces of sheet metal parts can\'t be pulled. Change the lengths of their flanges instead.';
+
+  @override
+  String get notePullLinked =>
+      'That part belongs to another file. Change it there.';
+
+  @override
+  String get notePullNone => 'There is no solid at that point.';
+
+  @override
+  String get commandCutView => 'Cut open';
+
+  @override
+  String get helpCutView => 'Cut the 3D view open with a plane, to look inside';
+
+  @override
+  String get promptCutFace =>
+      'Click a face to cut along, or the inside of a hole to cut through its middle';
+
+  @override
+  String get promptCutAt => 'Click or type where to cut';
+
+  @override
+  String get noteCutNothing => 'There is nothing in 3D to cut open.';
+
+  @override
+  String get keywordFlip => 'Flip';
+
+  @override
+  String get commandShell => 'Hollow out';
+
+  @override
+  String get helpShell =>
+      'Hollow a solid out, with some of its faces left open';
+
+  @override
+  String get promptShellFaces => 'Click the faces of a solid to leave open';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Click more faces to leave open, or type how thick the walls are, below zero for walls outside <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'All of the faces have to be on one solid.';
+
+  @override
+  String get noteShellSheet => 'Sheet metal parts can\'t be hollowed out.';
+
+  @override
+  String get keywordClosed => 'Closed';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Say what parts are made of, for their looks and weight';
+
+  @override
+  String get promptMaterialParts => 'Select parts';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Choose a material, now $material';
+  }
+
+  @override
+  String get promptMaterial => 'Choose a material';
+
+  @override
+  String get promptMaterialName => 'Type the name of the material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Type its density in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Choose how the surface shines';
+
+  @override
+  String get noteMaterialNone =>
+      'None of these is a part that can have a material.';
+
+  @override
+  String get noteMaterialDensity => 'A density has to be above zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Weight: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Other';
+
+  @override
+  String get keywordNone => 'None';
+
+  @override
+  String get keywordFinish => 'Finish';
+
+  @override
+  String get materialSteel => 'Steel';
+
+  @override
+  String get materialStainless => 'Stainless steel';
+
+  @override
+  String get materialGalvanized => 'Galvanised steel';
+
+  @override
+  String get materialPainted => 'Painted steel';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Brass';
+
+  @override
+  String get materialCopper => 'Copper';
+
+  @override
+  String get materialPlastic => 'Plastic';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Wood';
+
+  @override
+  String get finishPlain => 'Plain';
+
+  @override
+  String get finishMatte => 'Matte';
+
+  @override
+  String get finishGlossy => 'Glossy';
+
+  @override
+  String get finishBrushed => 'Brushed';
+
+  @override
+  String get finishPolished => 'Polished';
+
+  @override
+  String get commandLight => 'Light';
+
+  @override
+  String get helpLight => 'Choose where the light in the 3D view comes from';
+
+  @override
+  String get promptLight => 'Click where the light comes from';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Type how far it comes from the right, in degrees, below zero for the left <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Type its direction in the plan, in degrees from X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Type how far it comes from above, in degrees <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Type how bright it is, in percent <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Turn the drawing in 3D first.';
+
+  @override
+  String get noteLightBrightness =>
+      'The brightness has to be from 20 to 300 percent.';
+
+  @override
+  String get keywordBrightness => 'Brightness';
+
+  @override
+  String get keywordViewer => 'Viewer';
+
+  @override
+  String get keywordModel => 'Model';
 }

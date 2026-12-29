@@ -126,6 +126,20 @@ abstract interface class CadLens implements Listenable {
   /// How high [e] is at its point nearest to [x], [y].
   double heightOf(CadEntity e, double x, double y);
 
+  /// The plane that the drawing is cut open with, to look inside; null for
+  /// none. What is past it doesn't show and can't be picked. The drawing
+  /// itself stays as it is.
+  CadSceneCut? get cut;
+  set cut(CadSceneCut? cut);
+
+  /// Where the light on the parts comes from.
+  CadLight get light;
+  set light(CadLight light);
+
+  /// The box round everything that shows, cut away or not: of the parts, if
+  /// there are any. Null for nothing.
+  CadBox? get modelBox;
+
   /// Where it is looked from, and how near.
   OrbitCamera get camera;
   set camera(OrbitCamera camera);

@@ -41,6 +41,7 @@ abstract class PartInPlace<M extends ChangeNotifier> extends ChangeNotifier {
   /// The reference that shows it, and those that one is inside of, from the
   /// one in model space. Empty for one that isn't in the drawing yet.
   List<CadInsert> _path = const [];
+  List<CadInsert> get path => _path;
   CadInsert? get part => _path.lastOrNull;
 
   /// What its block had for a source when the two were last the same.

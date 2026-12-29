@@ -822,12 +822,65 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   void updateHole({double? x, double? y, double? width, double? height}) {
     if (step.shape case HoleShape(:final outline)) {
       reshape(
-        (_) => HoleShape(
+        (s) => (s as HoleShape).withOutline(
           HoleSize.of(outline)
               .apply(outline, x: x, y: y, width: width, height: height),
         ),
       );
     }
+  }
+
+  /// The steps that a change goes to: the selected one, or its group.
+  List<SheetStep> get _chosen => _whole ? _history.run(_step) : [step];
+
+  /// Whether the selected hole, or every one of the group, is round.
+  bool get canThread => _chosen.every(
+    (s) => switch (s.shape) {
+      HoleShape(:final outline) => HoleSize.of(outline).round,
+      _ => false,
+    },
+  );
+
+  /// The thread in [hole], as a metric size where it is one.
+  ThreadSize? threadOf(HoleShape hole) {
+    final mm = unitsPerMm(units);
+    return switch (hole.thread) {
+      null => null,
+      (:final diameter, :final pitch) =>
+        ThreadSize.of(diameter / mm, pitch / mm) ??
+            ThreadSize(diameter / mm, pitch / mm),
+    };
+  }
+
+  /// The thread that the selected holes have in common, if any.
+  ThreadSize? get thread {
+    final all = {for (final s in _chosen) (s.shape as HoleShape).thread};
+    return all.length > 1 ? null : threadOf(step.shape as HoleShape);
+  }
+
+  /// Threads the selected holes, which become as large as is drilled for it.
+  /// Null takes their thread away.
+  void setThread(ThreadSize? size) {
+    final mm = unitsPerMm(units);
+    SheetShape cut(SheetShape s) => (s as HoleShape).withThread(
+      size == null
+          ? null
+          : (diameter: size.diameter * mm, pitch: size.pitch * mm),
+    );
+    _whole ? updateGroup(cut) : reshape(cut);
+  }
+
+  /// Threads the selected holes with the usual size nearest to theirs.
+  void addThread() {
+    final d =
+        HoleSize.of((step.shape as HoleShape).outline).width /
+        unitsPerMm(units);
+    double off(ThreadSize t) => (t.drill - d).abs();
+    setThread(
+      ThreadSize.metric
+          .where((t) => t.coarse)
+          .reduce((a, b) => off(b) < off(a) ? b : a),
+    );
   }
 
   /// Bends that suit a new stamp or louvre: 5 mm out at 60 degrees, or
@@ -928,9 +981,20 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     }
   }
 
-  /// Changes the solid that the selected cut takes away.
-  void updateCut(SolidFeature solid) =>
-      reshape((_) => CutShape(SheetCut(solid)));
+  /// The solid that a step of the shape [s] cuts out or joins, if any.
+  static SolidFeature? solidOf(SheetShape s) => switch (s) {
+    CutShape(:final cut) => cut.solid,
+    BodyShape(:final body) => body.solid,
+    _ => null,
+  };
+
+  /// Changes the [solidOf] the selected step.
+  void updateSolid(SolidFeature solid) => reshape(
+    (s) => switch (s) {
+      BodyShape(:final body) => BodyShape(body.copyWith(solid: solid)),
+      _ => CutShape(SheetCut(solid)),
+    },
+  );
 
   /// Applies [f] to the selected flange.
   void updateSelected(SheetFlange Function(SheetFlange) f) {

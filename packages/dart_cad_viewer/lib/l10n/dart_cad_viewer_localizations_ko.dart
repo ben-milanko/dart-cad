@@ -609,6 +609,16 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptTextRotation => '문자의 회전 각도 지정 <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return '문자 스타일 이름 입력 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name(이)라는 문자 스타일이 없습니다';
+  }
+
+  @override
   String get promptEnterText => '문자 입력';
 
   @override
@@ -2794,4 +2804,210 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => '결합';
+
+  @override
+  String get noteSheetJoinAlone =>
+      '솔리드는 한 번에 하나의 판금 부품에만 결합됩니다. 다른 부품은 제외되었습니다.';
+
+  @override
+  String get commandPull => '밀고 당기기';
+
+  @override
+  String get helpPull => '솔리드의 평평한 면을 당겨 내거나 밀어 넣기';
+
+  @override
+  String get promptPullFace => '솔리드의 평평한 면 선택';
+
+  @override
+  String get promptPullDistance => '면을 당길 거리 지정, 밀어 넣으려면 0보다 작은 값';
+
+  @override
+  String get notePullFlat => '솔리드의 평평한 면만 당길 수 있습니다.';
+
+  @override
+  String get notePullSheet => '판금 부품의 면은 당길 수 없습니다. 대신 플랜지 길이를 변경하세요.';
+
+  @override
+  String get notePullLinked => '이 부품은 다른 파일에 있습니다. 그 파일에서 변경하세요.';
+
+  @override
+  String get notePullNone => '그 점에는 솔리드가 없습니다.';
+
+  @override
+  String get commandCutView => '단면 보기';
+
+  @override
+  String get helpCutView => '3D 뷰를 평면으로 잘라 내부 보기';
+
+  @override
+  String get promptCutFace => '자를 면을 클릭하거나, 구멍 안쪽을 클릭해 그 중심으로 자르기';
+
+  @override
+  String get promptCutAt => '자를 위치를 클릭하거나 입력';
+
+  @override
+  String get noteCutNothing => '3D에 자를 것이 없습니다.';
+
+  @override
+  String get keywordFlip => '뒤집기';
+
+  @override
+  String get commandShell => '쉘';
+
+  @override
+  String get helpShell => '일부 면을 열어 둔 채 솔리드 속을 비우기';
+
+  @override
+  String get promptShellFaces => '열어 둘 솔리드 면을 클릭';
+
+  @override
+  String promptShellWall(String thickness) {
+    return '열어 둘 면을 더 클릭하거나 벽 두께를 입력(바깥쪽 벽은 0보다 작게) <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => '모든 면이 한 솔리드에 있어야 합니다.';
+
+  @override
+  String get noteShellSheet => '판금 부품은 속을 비울 수 없습니다.';
+
+  @override
+  String get keywordClosed => '닫힘';
+
+  @override
+  String get commandMaterial => '재질';
+
+  @override
+  String get helpMaterial => '부품의 재질을 지정해 모양과 무게에 사용';
+
+  @override
+  String get promptMaterialParts => '부품 선택';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '재질 선택, 현재 $material';
+  }
+
+  @override
+  String get promptMaterial => '재질 선택';
+
+  @override
+  String get promptMaterialName => '재질 이름 입력';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '밀도를 g/cm³로 입력 <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '표면 광택 선택';
+
+  @override
+  String get noteMaterialNone => '재질을 지정할 수 있는 부품이 없습니다.';
+
+  @override
+  String get noteMaterialDensity => '밀도는 0보다 커야 합니다.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '무게: $mass kg';
+  }
+
+  @override
+  String get keywordOther => '기타';
+
+  @override
+  String get keywordNone => '없음';
+
+  @override
+  String get keywordFinish => '마감';
+
+  @override
+  String get materialSteel => '강철';
+
+  @override
+  String get materialStainless => '스테인리스강';
+
+  @override
+  String get materialGalvanized => '아연도금강';
+
+  @override
+  String get materialPainted => '도장 강철';
+
+  @override
+  String get materialAluminum => '알루미늄';
+
+  @override
+  String get materialBrass => '황동';
+
+  @override
+  String get materialCopper => '구리';
+
+  @override
+  String get materialPlastic => '플라스틱';
+
+  @override
+  String get materialRubber => '고무';
+
+  @override
+  String get materialWood => '목재';
+
+  @override
+  String get finishPlain => '기본';
+
+  @override
+  String get finishMatte => '무광';
+
+  @override
+  String get finishGlossy => '유광';
+
+  @override
+  String get finishBrushed => '브러시';
+
+  @override
+  String get finishPolished => '연마';
+
+  @override
+  String get commandLight => '조명';
+
+  @override
+  String get helpLight => '3D 뷰에서 빛이 오는 방향 선택';
+
+  @override
+  String get promptLight => '빛이 오는 곳을 클릭';
+
+  @override
+  String promptLightSide(String angle) {
+    return '오른쪽에서 오는 각도를 도로 입력, 왼쪽은 0 미만 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '평면에서의 방향을 X 기준 도로 입력 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '위에서 오는 각도를 도로 입력 <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '밝기를 퍼센트로 입력 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '먼저 도면을 3D로 돌리세요.';
+
+  @override
+  String get noteLightBrightness => '밝기는 20에서 300퍼센트 사이여야 합니다.';
+
+  @override
+  String get keywordBrightness => '밝기';
+
+  @override
+  String get keywordViewer => '보는 사람';
+
+  @override
+  String get keywordModel => '모델';
 }

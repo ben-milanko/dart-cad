@@ -1,3 +1,4 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart' show CadView;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,12 +7,15 @@ import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/devtools.dart';
+import 'src/devtools_panel.dart';
 import 'src/drawing_links.dart';
 import 'src/file_access.dart';
 import 'src/notices.dart';
 import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
+import 'src/system_fonts.dart';
 import 'src/viewer_page.dart';
 import 'src/windows.dart';
 
@@ -30,7 +34,9 @@ final _takesFiles =
 /// [args] are the files to open, as Windows and Linux pass them for a drawing
 /// that was double-clicked.
 Future<void> main(List<String> args) async {
+  AppWindows.enable();
   DartCadBinding.ensureInitialized();
+  DevTools.instance.install();
   // The browser's own menu would cover the app's.
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   final access = await FileAccess.load();
@@ -43,6 +49,7 @@ Future<void> main(List<String> args) async {
     session.paths,
     DrawingLinks.allowed(preferences),
   ]);
+  if (kIsWeb) CadView.defaultFontFamily = SystemFonts.standIn;
   final shared = SharedTools();
   final first = session.windows.firstOrNull ?? session.add();
   Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(
@@ -53,6 +60,8 @@ Future<void> main(List<String> args) async {
     shared: shared,
     window: window,
     startupFile: files == first ? _startupFile : null,
+    // Those who have used the app before have opened files.
+    firstRun: files == first && recents.paths.isEmpty,
     openFiles: [
       if (files == first && _takesFiles)
         for (final a in args)
@@ -77,6 +86,7 @@ class DartCadApp extends StatefulWidget {
     this.window,
     this.startupFile,
     this.openFiles = const [],
+    this.firstRun = false,
   });
 
   final RecentFiles recents;
@@ -99,6 +109,9 @@ class DartCadApp extends StatefulWidget {
 
   /// Opened on launch too: what the app was started with.
   final List<String> openFiles;
+
+  /// See [ViewerPage.firstRun].
+  final bool firstRun;
 
   @override
   State<DartCadApp> createState() => _DartCadAppState();
@@ -141,8 +154,9 @@ class _DartCadAppState extends State<DartCadApp> {
           // WidgetsApp re-resolves as soon as the choice changes.
           locale: _language.locale,
           // The boundary is for pictures of the window with its dialogs.
-          builder: (context, child) =>
-              NoticeScope(child: RepaintBoundary(child: child)),
+          builder: (context, child) => NoticeScope(
+            child: RepaintBoundary(child: DevToolsOverlay(child: child!)),
+          ),
           home: ViewerPage(
             recents: widget.recents,
             language: _language,
@@ -151,6 +165,7 @@ class _DartCadAppState extends State<DartCadApp> {
             window: widget.window,
             startupFile: widget.startupFile,
             openFiles: widget.openFiles,
+            firstRun: widget.firstRun,
           ),
         ),
       ),

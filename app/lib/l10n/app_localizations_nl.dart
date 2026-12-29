@@ -25,12 +25,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get newDrawing => 'Nieuwe tekening';
 
   @override
+  String get sampleModel => 'Voorbeeldmodel';
+
+  @override
   String dropHint(String shortcut) {
     return 'of zet hier een bestand neer · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 en V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 en V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Recent';
@@ -152,7 +156,8 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Geen DWG-, DXF-, DGN-, STEP- of PDF-bestand';
+  String get notADrawing =>
+      'Geen DWG-, DXF-, DGN-, STEP-, IGES-, SAT- of PDF-bestand';
 
   @override
   String couldNotRead(String name, String error) {
@@ -166,7 +171,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Zet een DWG-, DXF-, DGN-, STEP- of PDF-bestand neer om het te openen';
+      'Zet een DWG-, DXF-, DGN-, STEP-, IGES-, SAT- of PDF-bestand neer om het te openen';
 
   @override
   String get info => 'Info';
@@ -244,7 +249,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get saveAsDgn => 'Opslaan als DGN…';
 
   @override
-  String get addShxFonts => 'SHX-lettertypen toevoegen…';
+  String get addShxFonts => 'Lettertypen toevoegen…';
 
   @override
   String shxFontsAdded(int count) {
@@ -255,14 +260,14 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX-lettertypen toegevoegd',
-      one: '1 SHX-lettertype toegevoegd',
+      other: '$countString lettertypen toegevoegd',
+      one: '1 lettertype toegevoegd',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Geen van deze bestanden is een SHX-lettertype';
+  String get noShxFonts => 'Geen van deze bestanden is een lettertype';
 
   @override
   String get language => 'Taal';
@@ -616,9 +621,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get propPosition => 'Positie';
-
-  @override
-  String get propStyle => 'Stijl';
 
   @override
   String get propName => 'Naam';
@@ -1087,6 +1089,39 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Terug naar het blad';
+
+  @override
+  String get textStyles => 'Tekststijlen';
+
+  @override
+  String get textStyle => 'Tekststijl';
+
+  @override
+  String get textStyleEdit => 'Tekststijlen bewerken';
+
+  @override
+  String get propFont => 'Lettertype';
+
+  @override
+  String get fontDefault => 'Standaardlettertype';
+
+  @override
+  String get fontsOfComputer => 'Lettertypen van deze computer gebruiken…';
+
+  @override
+  String get fontBold => 'Vet';
+
+  @override
+  String get fontItalic => 'Cursief';
+
+  @override
+  String get textFixedHeight => 'Vaste hoogte (0: vragen)';
+
+  @override
+  String get textWidthFactor => 'Breedtefactor';
+
+  @override
+  String get textSlant => 'Helling (°)';
 
   @override
   String get dimStyles => 'Maatstijlen';
@@ -2532,10 +2567,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get solidSquareEnd => 'Haaks aan de bovenkant';
 
   @override
-  String get stepAdd => 'STEP-bestand toevoegen';
+  String get stepAdd => 'STEP/IGES/SAT-bestand toevoegen';
 
   @override
-  String get stepFileType => 'STEP-bestanden';
+  String get stepFileType => 'STEP/IGES/SAT-bestanden';
 
   @override
   String get blockNameTaken => 'Er is al een blok met die naam.';
@@ -2618,4 +2653,66 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get linkSelf => 'Een tekening kan zichzelf niet tonen.';
+
+  @override
+  String get chamferBy => 'Maat via';
+
+  @override
+  String get chamferEqual => 'Gelijke afstanden';
+
+  @override
+  String get chamferTwo => 'Twee afstanden';
+
+  @override
+  String get chamferAngle => 'Afstand en hoek';
+
+  @override
+  String get chamferSwap => 'Zijden omwisselen';
+
+  @override
+  String get chamferSecond => 'Tweede afstand';
+
+  @override
+  String get toolThread => 'Schroefdraad';
+
+  @override
+  String get threadSize => 'Draadmaat';
+
+  @override
+  String get threadPitch => 'Spoed';
+
+  @override
+  String get threadWhole => 'Hele lengte';
+
+  @override
+  String get threadRemove => 'Schroefdraad verwijderen';
+
+  @override
+  String get devTools => 'Hulpprogramma’s voor ontwikkelaars';
+
+  @override
+  String sheetBody(int number) {
+    return 'Verbonden volume $number';
+  }
+
+  @override
+  String get threadNone => 'Geen';
+
+  @override
+  String get solidPulled => 'Uitgetrokken vlak';
+
+  @override
+  String get solidPushed => 'Ingeduwd vlak';
+
+  @override
+  String get cutViewOff => 'Niet meer opensnijden';
+
+  @override
+  String get shellRemove => 'Weer opvullen';
+
+  @override
+  String get propDensity => 'Dichtheid (g/cm³)';
+
+  @override
+  String get propWeight => 'Gewicht (kg)';
 }

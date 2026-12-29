@@ -177,12 +177,14 @@ final _all = <AppTool>[
     alias: 'DBA',
     label: (l) => l.toolDimBaseline,
   ),
+  AppTool('STYLE', CadGlyph.textStyle, alias: 'ST', label: (l) => l.textStyles),
   AppTool('DIMSTYLE', CadGlyph.dimStyle, alias: 'D', label: (l) => l.dimStyles),
 
   // Blocks, and what is brought in.
   const AppTool('BLOCK', CadGlyph.block, alias: 'B'),
   const AppTool('INSERT', CadGlyph.insert, alias: 'I'),
   AppTool('BLOCKS', CadGlyph.blockPanel, label: (l) => l.infoBlocks),
+  AppTool('DEVTOOLS', CadGlyph.devTools, label: (l) => l.devTools),
   const AppTool('XATTACH', CadGlyph.linkFile, alias: 'XA'),
   AppTool('XREF', CadGlyph.linkPanel, alias: 'XR', label: (l) => l.linksTitle),
   const AppTool('BEDIT', CadGlyph.editBlock, alias: 'BE'),
@@ -329,6 +331,12 @@ final _all = <AppTool>[
     shortcut: LogicalKeyboardKey.keyO,
   ),
   AppTool(
+    '_sample',
+    CadGlyph.sampleModel,
+    typed: 'SAMPLE',
+    label: (l) => l.sampleModel,
+  ),
+  AppTool(
     '_save',
     CadGlyph.save,
     typed: 'SAVE',
@@ -416,6 +424,8 @@ final _all = <AppTool>[
   AppTool('NEISO', CadGlyph.viewNortheast, label: (l) => l.viewNortheast),
   AppTool('NWISO', CadGlyph.viewNorthwest, label: (l) => l.viewNorthwest),
   AppTool('PERSPECTIVE', CadGlyph.perspective, label: (l) => l.viewPerspective),
+  const AppTool('3DCLIP', CadGlyph.cutView, alias: 'DVIEW'),
+  const AppTool('LIGHT', CadGlyph.light, alias: 'LIGHTS'),
   AppTool(
     'VSWIREFRAME',
     CadGlyph.styleWireframe,
@@ -480,6 +490,9 @@ final _all = <AppTool>[
   const AppTool('SWEEP', CadGlyph.sweep),
   const AppTool('HELIX', CadGlyph.helix),
   const AppTool('LOFT', CadGlyph.loft),
+  const AppTool('PRESSPULL', CadGlyph.pressPull, alias: 'PULL'),
+  const AppTool('SHELL', CadGlyph.shell, alias: 'HOLLOW'),
+  const AppTool('MATERIAL', CadGlyph.material, alias: 'MAT'),
   AppTool('UNION', CadGlyph.union, alias: 'UNI', label: (l) => l.solidUnion),
   AppTool(
     'SUBTRACT',
@@ -495,6 +508,7 @@ final _all = <AppTool>[
   ),
   AppTool('FILLETEDGE', CadGlyph.filletEdge, label: (l) => l.toolFilletEdge),
   AppTool('CHAMFEREDGE', CadGlyph.chamferEdge, label: (l) => l.toolChamferEdge),
+  AppTool('THREAD', CadGlyph.thread, label: (l) => l.toolThread),
 
   // Sheet metal.
   AppTool('SMNEW', CadGlyph.newSheetMetal, label: (l) => l.sheetNewPart),

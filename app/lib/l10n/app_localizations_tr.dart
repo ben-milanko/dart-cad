@@ -26,12 +26,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get newDrawing => 'Yeni çizim';
 
   @override
+  String get sampleModel => 'Örnek model';
+
+  @override
   String dropHint(String shortcut) {
     return 'veya bir dosyayı buraya bırakın · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 ve V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 ve V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Son kullanılanlar';
@@ -153,7 +157,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF, DGN, STEP veya PDF dosyası değil';
+  String get notADrawing =>
+      'DWG, DXF, DGN, STEP, IGES, SAT veya PDF dosyası değil';
 
   @override
   String couldNotRead(String name, String error) {
@@ -167,7 +172,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Açmak için bir DWG, DXF, DGN, STEP veya PDF dosyası bırakın';
+      'Açmak için bir DWG, DXF, DGN, STEP, IGES, SAT veya PDF dosyası bırakın';
 
   @override
   String get info => 'Bilgi';
@@ -245,7 +250,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveAsDgn => 'DGN olarak kaydet…';
 
   @override
-  String get addShxFonts => 'SHX yazı tipleri ekle…';
+  String get addShxFonts => 'Yazı tipleri ekle…';
 
   @override
   String shxFontsAdded(int count) {
@@ -256,13 +261,13 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString SHX yazı tipi eklendi',
+      other: '$countString yazı tipi eklendi',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Bu dosyaların hiçbiri SHX yazı tipi değil';
+  String get noShxFonts => 'Bu dosyaların hiçbiri yazı tipi değil';
 
   @override
   String get language => 'Dil';
@@ -615,9 +620,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get propPosition => 'Konum';
-
-  @override
-  String get propStyle => 'Stil';
 
   @override
   String get propName => 'Ad';
@@ -1085,6 +1087,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Sayfaya dön';
+
+  @override
+  String get textStyles => 'Yazı stilleri';
+
+  @override
+  String get textStyle => 'Yazı stili';
+
+  @override
+  String get textStyleEdit => 'Yazı stillerini düzenle';
+
+  @override
+  String get propFont => 'Yazı tipi';
+
+  @override
+  String get fontDefault => 'Varsayılan yazı tipi';
+
+  @override
+  String get fontsOfComputer => 'Bu bilgisayarın yazı tiplerini kullan…';
+
+  @override
+  String get fontBold => 'Kalın';
+
+  @override
+  String get fontItalic => 'İtalik';
+
+  @override
+  String get textFixedHeight => 'Sabit yükseklik (0: sor)';
+
+  @override
+  String get textWidthFactor => 'Genişlik çarpanı';
+
+  @override
+  String get textSlant => 'Eğim (°)';
 
   @override
   String get dimStyles => 'Ölçü stilleri';
@@ -2529,10 +2564,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get solidSquareEnd => 'Üstte dik';
 
   @override
-  String get stepAdd => 'STEP dosyası ekle';
+  String get stepAdd => 'STEP/IGES/SAT dosyası ekle';
 
   @override
-  String get stepFileType => 'STEP dosyaları';
+  String get stepFileType => 'STEP/IGES/SAT dosyaları';
 
   @override
   String get blockNameTaken => 'Bu adda bir blok zaten var.';
@@ -2615,4 +2650,66 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get linkSelf => 'Bir çizim kendisini gösteremez.';
+
+  @override
+  String get chamferBy => 'Boyut ölçütü';
+
+  @override
+  String get chamferEqual => 'Eşit mesafeler';
+
+  @override
+  String get chamferTwo => 'İki mesafe';
+
+  @override
+  String get chamferAngle => 'Mesafe ve açı';
+
+  @override
+  String get chamferSwap => 'Tarafları değiştir';
+
+  @override
+  String get chamferSecond => 'İkinci mesafe';
+
+  @override
+  String get toolThread => 'Diş';
+
+  @override
+  String get threadSize => 'Diş ölçüsü';
+
+  @override
+  String get threadPitch => 'Hatve';
+
+  @override
+  String get threadWhole => 'Tüm uzunluk';
+
+  @override
+  String get threadRemove => 'Dişi kaldır';
+
+  @override
+  String get devTools => 'Geliştirici araçları';
+
+  @override
+  String sheetBody(int number) {
+    return 'Birleştirilmiş katı $number';
+  }
+
+  @override
+  String get threadNone => 'Yok';
+
+  @override
+  String get solidPulled => 'Çekilen yüz';
+
+  @override
+  String get solidPushed => 'İtilen yüz';
+
+  @override
+  String get cutViewOff => 'Kesmeyi kapat';
+
+  @override
+  String get shellRemove => 'Yeniden doldur';
+
+  @override
+  String get propDensity => 'Yoğunluk (g/cm³)';
+
+  @override
+  String get propWeight => 'Ağırlık (kg)';
 }

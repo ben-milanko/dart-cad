@@ -16,6 +16,7 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
 import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/tab_widgets.dart';
+import 'package:dartcad/src/start_view.dart';
 import 'package:dartcad/src/viewer_page.dart';
 import 'package:dartcad/src/windows.dart';
 import 'package:flutter/foundation.dart';
@@ -334,6 +335,26 @@ void main() {
     expect([for (final p in session.paths) baseName(p)], titles(t));
   });
 
+  testWidgets('a window has its own panels again', (t) async {
+    setWindow(t, const Size(1400, 900));
+    final session = SessionWindow.memory([dxf('one.dxf', 1)])
+      ..layout = {
+        'closed': ['properties', 'layers'],
+      };
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), session: session),
+    );
+    await waitFor(t, find.byType(CadView));
+    expect(find.text('No selection'), findsNothing);
+    t.widget<Ribbon>(find.byType(Ribbon)).actions()['_panel']!.run();
+    await settle(t);
+    expect(find.text('No selection'), findsOneWidget);
+    expect(
+      session.layout!['closed'],
+      isNot(anyOf(contains('properties'), contains('layers'))),
+    );
+  });
+
   testWidgets('opens the last files again, each when it is shown', (t) async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -373,6 +394,34 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
     expect((await t.runAsync(OpenSession.load))!.paths, [two]);
+  });
+
+  testWidgets('a last file that can\'t be read keeps its tab', (t) async {
+    setWindow(t, const Size(1400, 900));
+    final one = dxf('one.dxf', 1), two = dxf('two.dxf', 2);
+    final session = SessionWindow.memory([one, two], two);
+    // Not gone, but not to be read either.
+    File(two).deleteSync();
+    Directory(two).createSync();
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), session: session),
+    );
+    await waitFor(t, find.textContaining('Could not read two.dxf'));
+    expect(titles(t), ['one.dxf', 'two.dxf']);
+    expect(session.paths, [one, two]);
+    // Not "Opening" any more, and there is a button to pick it again.
+    expect(find.textContaining('Opening'), findsNothing);
+    expect(find.byType(StartView), findsOne);
+
+    // Shown again once it is back, it opens.
+    await t.tap(tab('one.dxf'));
+    await waitFor(t, find.byType(CadView));
+    Directory(two).deleteSync();
+    dxf('two.dxf', 2);
+    await t.tap(tab('two.dxf'));
+    await waitFor(t, find.byType(CadView));
+    expect(controllerOf(t).entities, hasLength(2));
+    expect(find.textContaining('Could not read'), findsNothing);
   });
 
   testWidgets('files opened together are all kept within reach', (t) async {

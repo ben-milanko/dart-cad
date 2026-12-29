@@ -4,13 +4,14 @@ import 'dart:ui' as ui;
 
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
-import 'package:cad_solid/cad_solid.dart' show OrbitCamera;
+import 'package:cad_solid/cad_solid.dart' show OrbitCamera, lookOf;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'cad_diagnostics.dart';
 import 'cad_ghost.dart';
 import 'cad_highlight.dart';
 import 'cad_lens.dart';
@@ -72,9 +73,41 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       _style,
       _perspective,
       _tool,
+      _cutting.value != null,
       _usualViews.indexWhere(looksFrom),
     );
     super.notifyListeners();
+  }
+
+  /// The plane this is cut open with, for what shows it while it moves.
+  ValueListenable<CadSceneCut?> get cutting => _cutting;
+  final _cutting = ValueNotifier<CadSceneCut?>(null);
+
+  @override
+  CadSceneCut? get cut => _cutting.value;
+  @override
+  set cut(CadSceneCut? c) {
+    if (c == cut) return;
+    _cutting.value = c;
+    notifyListeners();
+  }
+
+  @override
+  CadLight get light => _light;
+  CadLight _light = CadLight.usual;
+  @override
+  set light(CadLight l) {
+    if (l == _light) return;
+    _light = l;
+    notifyListeners();
+  }
+
+  @override
+  CadBox? get modelBox {
+    bool isPart(CadSceneItem i) =>
+        (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
+    final box = scene.box(isPart) ?? scene.box(_shows), o = scene.origin;
+    return box == null ? null : CadBox(box.$1 + o, box.$2 + o);
   }
 
   static const _quarter = math.pi / 4;
@@ -177,12 +210,44 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene get scene {
     if (_scene case final s?) return s;
     _list = drawing.displayList;
-    return _scene = _keeper.of(
-      drawing.drawing,
-      hidden: drawing.hiddenObjects,
-      through: _through,
+    return _scene = CadDiagnostics.time<CadScene>(
+      '3D scene',
+      () => _keeper.of(
+        drawing.drawing,
+        hidden: drawing.hiddenObjects,
+        through: _through,
+      ),
     );
   }
+
+  /// What of [scene] shows: all of it, unless it is [cut].
+  CadScene get shown => _cutOpen(scene, _cutScene, (made) => _cutScene = made);
+  _CutScene? _cutScene, _cutStandIn;
+
+  /// [whole] cut by [cut], as in [was] if that is still right.
+  CadScene _cutOpen(
+    CadScene whole,
+    _CutScene? was,
+    void Function(_CutScene) keep,
+  ) {
+    final by = cut;
+    if (by == null) return whole;
+    if (was != null &&
+        identical(was.whole, whole) &&
+        was.moves == whole.moves &&
+        was.by == by) {
+      return was.scene;
+    }
+    final made = CadDiagnostics.time('3D cut', () => whole.cutBy(by));
+    keep((whole: whole, moves: whole.moves, by: by, scene: made));
+    return made;
+  }
+
+  /// What of the [standIn] shows.
+  CadScene? get _shownStandIn => switch (_standIn) {
+    null => null,
+    final s => _cutOpen(s.scene, _cutStandIn, (made) => _cutStandIn = made),
+  };
 
   /// Shown in place of what [scene] has in a block reference, while that is
   /// changed in a way the drawing doesn't keep, such as unfolding it. Made
@@ -196,20 +261,21 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     notifyListeners();
   }
 
-  /// [scene] with the [standIn] in it too. What that hides is still there: see
+  /// [shown] with the [standIn] in it too. What that hides is still there: see
   /// [_shows].
   CadScene get _whole {
-    final s = _standIn;
-    if (s == null) return scene;
-    if (_wholeOf case (final of, final whole) when identical(of, s.scene)) {
+    final own = _shownStandIn, scene = shown;
+    if (own == null) return scene;
+    if (_wholeOf case (final of, final from, final whole)
+        when identical(of, own) && identical(from, scene)) {
       return whole;
     }
-    final whole = scene.joined(s.scene);
-    _wholeOf = (s.scene, whole);
+    final whole = scene.joined(own);
+    _wholeOf = (own, scene, whole);
     return whole;
   }
 
-  (CadScene, CadScene)? _wholeOf;
+  (CadScene, CadScene, CadScene)? _wholeOf;
 
   /// What the colours of the scans say.
   CadScanComparison? _compared;
@@ -220,6 +286,8 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     _tints = const {};
     _standIn = null;
     _wholeOf = null;
+    _cutScene = null;
+    _cutStandIn = null;
   }
 
   void _drawingChanged() {
@@ -356,20 +424,10 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     return Offset(p.x, p.y);
   }
 
-  Map<CadEntity, List<CadSceneItem>>? _itemsBySource;
-  CadScene? _sourcesOf;
+  final _allItems = _ItemsBySource(), _shownItems = _ItemsBySource();
 
-  List<CadSceneItem> _itemsOf(CadEntity e) {
-    final scene = this.scene;
-    if (_sourcesOf != scene) {
-      _sourcesOf = scene;
-      final all = _itemsBySource = Map.identity();
-      for (final i in scene.items) {
-        if (i.source case final source?) (all[source] ??= []).add(i);
-      }
-    }
-    return _itemsBySource![e] ?? const [];
-  }
+  /// Everything drawn from [e], cut away or not.
+  List<CadSceneItem> _itemsOf(CadEntity e) => _allItems.of(scene, e);
 
   /// Gives the lines [items] show on the screen to [line], outlines of
   /// filled areas and boxes round text included, as if moved by [by].
@@ -479,8 +537,8 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   Float32List edgesOf(Iterable<CadEntity> es, [CadMatrix? by]) {
     final out = <double>[];
     _edges(
-      scene,
-      es.expand(_itemsOf).where(_shows),
+      shown,
+      es.expand((e) => _shownItems.of(shown, e)).where(_shows),
       by,
       (ax, ay, bx, by) => out
         ..add(ax)
@@ -497,6 +555,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
   @override
   Float32List edgesMatching(CadMatch match) {
+    final scene = shown;
     final items = [
       for (final i in scene.items)
         if (!i.isEmpty && match(i.primitive.layer, i.source)) i,
@@ -571,9 +630,10 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     }
 
     // Everything of an object has to be inside, or any of it.
+    final scene = shown;
     final out = <CadEntity>[];
     for (final e in drawing.entities) {
-      final items = _itemsOf(e).where(_shows);
+      final items = _shownItems.of(scene, e).where(_shows);
       var any = false, all = true, hit = false;
       for (final i in items) {
         if (crossing ? hit : !all) break;
@@ -707,6 +767,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       w,
       h,
       style: _style,
+      light: _light,
       eye: eye == null ? null : eye * k,
       colors: CadSceneColors(
         foreground: _foreground.toARGB32() & 0xFFFFFF,
@@ -852,7 +913,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     final s = _standIn;
     return s == null ||
         !(i.place?.isIn(s.place) ?? false) ||
-        s.scene.items.any((own) => identical(own.primitive, i.primitive));
+        [s.scene, ?_shownStandIn].any(
+          (own) => own.items.any((o) => identical(o.primitive, i.primitive)),
+        );
   }
 
   /// Whether there are parts with faces, which styles show in different
@@ -1001,20 +1064,27 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }) {
     bool isPart(CadSceneItem i) =>
         (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
+    // A cut leaves the view where it is.
+    final all = [...scene.items, ...?_standIn?.scene.items];
     final include = only != null
         ? (CadSceneItem i) => _shows(i) && (i.place?.isIn(only) ?? false)
-        : parts && _whole.items.any(isPart)
+        : parts && all.any(isPart)
         ? isPart
         : _shows;
     if (_size.isEmpty || (of?.isEmpty ?? false)) return c;
     // Of all there is, without the strays. What is asked for is all shown.
-    final box = of == null ? _whole.box(include) : null;
+    final box = of == null
+        ? switch ((scene.box(include), _standIn?.scene.box(include))) {
+            (final a?, final b?) => _around(a, b),
+            (final a, final b) => a ?? b,
+          }
+        : null;
     if (of == null && box == null) return c;
     _fitted = true;
     final axes = [c.rightAxis, c.upAxis, c.backAxis];
     final least = [for (final _ in axes) double.infinity];
     final most = [for (final _ in axes) double.negativeInfinity];
-    for (final i in of ?? _whole.items) {
+    for (final i in of ?? all) {
       if (of == null && (i.isEmpty || !include(i))) continue;
       final (a, b) = i.box;
       if (box case (final low, final high)?) {
@@ -1091,6 +1161,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     drawing.removeListener(_drawingChanged);
     _dropGhost();
     _settings.dispose();
+    _cutting.dispose();
     super.dispose();
   }
 }
@@ -1294,12 +1365,44 @@ class _Glide {
   }
 }
 
+/// The [scene] that [whole] is when cut [by] a plane.
+typedef _CutScene = ({
+  CadScene whole,
+  int moves,
+  CadSceneCut by,
+  CadScene scene,
+});
+
+(CadVec3, CadVec3) _around((CadVec3, CadVec3) a, (CadVec3, CadVec3) b) {
+  final both = CadBox(a.$1, a.$2) | CadBox(b.$1, b.$2);
+  return (both.low, both.high);
+}
+
+/// What a scene has of each object, found once.
+class _ItemsBySource {
+  CadScene? _scene;
+  Map<CadEntity, List<CadSceneItem>> _items = const {};
+
+  List<CadSceneItem> of(CadScene scene, CadEntity e) {
+    if (_scene != scene) {
+      _scene = scene;
+      _items = Map.identity();
+      for (final i in scene.items) {
+        if (i.source case final source?) (_items[source] ??= []).add(i);
+      }
+    }
+    return _items[e] ?? const [];
+  }
+}
+
 /// What a picture was drawn for.
 typedef _Shot = ({
   CadScene scene,
   CadScene? standIn,
   OrbitCamera camera,
+  Size size,
   CadViewStyle style,
+  CadLight light,
   double? eye,
   double ratio,
   bool smooth,
@@ -1308,6 +1411,17 @@ typedef _Shot = ({
   int marks,
   CadVec3? centre,
 });
+
+/// A piece of picture beside the one of the view, for moving across. In
+/// pixels of the view, from the corner of the picture it goes with.
+class _Tile {
+  _Tile(this.full, this.shown, this.image);
+
+  /// What [image] is of, and how much of that to show.
+  final Rect full;
+  Rect shown;
+  final ui.Image image;
+}
 
 class _CadSceneViewState extends State<CadSceneView>
     with SingleTickerProviderStateMixin {
@@ -1359,6 +1473,7 @@ class _CadSceneViewState extends State<CadSceneView>
       ..addListener(_changed)
       .._picker = _pick
       .._entityPicker = _entityAt;
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
     openSceneGpu().then((open) {
       if (mounted && open != null) setState(() => _gpu = open());
     });
@@ -1386,12 +1501,20 @@ class _CadSceneViewState extends State<CadSceneView>
       ..removeListener(_changed)
       .._picker = null
       .._entityPicker = null;
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _settle?.cancel();
     _ticker.dispose();
     _image?.dispose();
+    _dropTiles();
     _gpu?.dispose();
     _dropTexts();
     super.dispose();
+  }
+
+  /// A font was added that text may have been waiting for.
+  void _fontsChanged() {
+    CadPictureRecorder.clearLayoutCache();
+    if (mounted) setState(() {});
   }
 
   void _dropTexts() {
@@ -1404,6 +1527,7 @@ class _CadSceneViewState extends State<CadSceneView>
   OrbitCamera? _last;
   int _lastMoves = 0;
   CadScene? _lastStandIn;
+  CadSceneCut? _lastCut;
 
   static const _glideTime = Duration(milliseconds: 250);
 
@@ -1437,6 +1561,10 @@ class _CadSceneViewState extends State<CadSceneView>
     _glide();
     final moves = _c._scene?.moves ?? 0;
     final standIn = _c._standIn?.scene;
+    if (_c.cut != _lastCut) {
+      _lastCut = _c.cut;
+      _last = null;
+    }
     if (_c.camera != _last ||
         moves != _lastMoves ||
         !identical(standIn, _lastStandIn)) {
@@ -1458,7 +1586,7 @@ class _CadSceneViewState extends State<CadSceneView>
 
   /// Finds out what is visible and selected, if that may have changed.
   void _lookAgain() {
-    final scene = _c.scene;
+    final scene = _c.shown;
     final selection = _d.selection;
     final layers = [for (final l in scene.layers) _d.isLayerVisible(l)];
     final now = [
@@ -1466,6 +1594,7 @@ class _CadSceneViewState extends State<CadSceneView>
       _c._standIn?.place,
       _d.background,
       _d.selectionVersion,
+      CadPictureRecorder.fontsVersion,
       ...layers,
     ];
     if (listEquals(now, _lookedAt)) return;
@@ -1488,19 +1617,21 @@ class _CadSceneViewState extends State<CadSceneView>
     Uint8List visible,
     Uint8List selected,
     Int32List? tints,
+    List<CadMaterial?>? materials,
   })
   _plain() {
-    final scene = _c._whole, standIn = _c._standIn?.scene;
+    final scene = _c._whole, standIn = _c._shownStandIn;
     var renderer = _renderer;
     if (renderer?.scene != scene) renderer = null;
     renderer ??= _renderer = CadSceneRenderer(scene);
-    final tints = _tinted();
+    final tints = _tinted(), materials = _materialsOf(scene);
     if (standIn == null) {
       return (
         renderer: renderer,
         visible: _visible,
         selected: _selected,
         tints: tints,
+        materials: materials,
       );
     }
     final n = _visible.length, all = scene.items.length;
@@ -1515,6 +1646,7 @@ class _CadSceneViewState extends State<CadSceneView>
           : (Int32List(all)
               ..setAll(0, tints)
               ..setAll(n, _tintItems(standIn))),
+      materials: materials,
     );
   }
 
@@ -1522,16 +1654,23 @@ class _CadSceneViewState extends State<CadSceneView>
       Uint8List.fromList([for (final i in s.items) _c._shows(i) ? 1 : 0]);
 
   /// The present view.
-  _Shot _shotNow(double ratio, bool smooth, {bool marks = true}) => (
-    scene: _c.scene,
-    standIn: _c._standIn?.scene,
-    camera: _c.camera,
+  _Shot _shotNow(
+    double ratio,
+    bool smooth, {
+    bool marks = true,
+    OrbitCamera? camera,
+  }) => (
+    scene: _c.shown,
+    standIn: _c._shownStandIn,
+    camera: camera ?? _c.camera,
+    size: _size,
     style: _c.style,
+    light: _c.light,
     eye: _c._eye,
     ratio: ratio,
     smooth: smooth,
     look: _look,
-    moves: _c.scene.moves,
+    moves: _c.shown.moves,
     marks: marks ? _c._shown : 0,
     centre: marks ? _c.orbitCentre : null,
   );
@@ -1551,7 +1690,7 @@ class _CadSceneViewState extends State<CadSceneView>
   /// Whether the graphics card draws the scene.
   bool get _onGpu {
     if (_gpu == null) return false;
-    final scene = _c.scene;
+    final scene = _c.shown;
     if (_gpuDraws?.$1 != scene) _gpuDraws = (scene, SceneShot.canDraw(scene));
     return _gpuDraws!.$2;
   }
@@ -1580,36 +1719,44 @@ class _CadSceneViewState extends State<CadSceneView>
         visible: visible,
         selected: selected,
         tints: tints,
+        materials: _materialsOf(scene),
+        light: shot.light,
         look: (_look, _tintsLook),
         marks: marks,
         lineWidth: math.max(1, _ratio.round()),
         standIn: standIn,
       );
       try {
-        image = _gpu!.draw(
-          of(
-            shot.scene,
-            visible: _visible,
-            selected: _selected,
-            tints: tints,
-            marks: _marksOf(shot),
-            standIn: switch (shot.standIn) {
-              null => null,
-              final s => of(
-                s,
-                visible: _standInVisible(s),
-                tints: tints == null ? null : _tintItems(s),
-              ),
-            },
+        image = CadDiagnostics.time(
+          '3D picture, graphics card',
+          () => _gpu!.draw(
+            of(
+              shot.scene,
+              visible: _visible,
+              selected: _selected,
+              tints: tints,
+              marks: _marksOf(shot),
+              standIn: switch (shot.standIn) {
+                null => null,
+                final s => of(
+                  s,
+                  visible: _standInVisible(s),
+                  tints: tints == null ? null : _tintItems(s),
+                ),
+              },
+            ),
           ),
         );
+        CadDiagnostics.sceneOnGpu = true;
       } catch (e) {
         debugPrint('3D view: the graphics card gave up ($e)');
+        CadDiagnostics.noGpu = 'it gave up: $e';
         _gpu = null;
         _draw();
         return;
       }
       _image?.dispose();
+      _dropTiles();
       _image = image;
       _picture = null;
       _shown = shot;
@@ -1638,6 +1785,7 @@ class _CadSceneViewState extends State<CadSceneView>
         last.scene == scene &&
         last.standIn == shot.standIn &&
         last.camera == shot.camera &&
+        last.size == shot.size &&
         last.style == shot.style &&
         last.eye == shot.eye &&
         last.look == shot.look &&
@@ -1682,7 +1830,7 @@ class _CadSceneViewState extends State<CadSceneView>
       _drawOnGpu();
       return;
     }
-    if (_drawing != null) return;
+    if (_drawing != null || _slide()) return;
     final ratio = _moving ? math.min(_coarse, _ratio) : _ratio;
     // Without enough pixels for smooth edges, twice as many and an average.
     final smooth = !_moving && ratio < 2;
@@ -1695,19 +1843,25 @@ class _CadSceneViewState extends State<CadSceneView>
     final h = math.max(1, (_size.height * ratio).round());
     final clock = Stopwatch()..start();
     final plain = _plain();
-    final picture = plain.renderer.render(
-      _c._view(shot.camera, fine),
-      w * k,
-      h * k,
-      style: shot.style,
-      eye: shot.eye == null ? null : shot.eye! * fine,
-      colors: _colors,
-      visible: plain.visible,
-      selected: plain.selected,
-      tints: plain.tints,
-      marks: _marksOf(shot),
-      lineWidth: math.max(1, fine.round()),
-      mostOfScans: _moving ? _scanShare : 4000000,
+    CadDiagnostics.sceneOnGpu = false;
+    final picture = CadDiagnostics.time(
+      '3D picture, processor',
+      () => plain.renderer.render(
+        _c._view(shot.camera, fine),
+        w * k,
+        h * k,
+        style: shot.style,
+        eye: shot.eye == null ? null : shot.eye! * fine,
+        colors: _colors,
+        visible: plain.visible,
+        selected: plain.selected,
+        tints: plain.tints,
+        materials: plain.materials,
+        light: shot.light,
+        marks: _marksOf(shot),
+        lineWidth: math.max(1, fine.round()),
+        mostOfScans: _moving ? _scanShare : 4000000,
+      ),
     );
     if (_moving) {
       final ms = clock.elapsedMicroseconds / 1000;
@@ -1734,6 +1888,7 @@ class _CadSceneViewState extends State<CadSceneView>
         }
         setState(() {
           _image?.dispose();
+          _dropTiles();
           _image = image;
           _shown = shot;
         });
@@ -1746,6 +1901,237 @@ class _CadSceneViewState extends State<CadSceneView>
     );
   }
 
+  // --- moving across without the graphics card ---
+
+  /// What has come into view beside [_image] since that was drawn.
+  final _tiles = <_Tile>[];
+
+  /// What [_image] and the [_tiles] show, or soon will; null for just the
+  /// image.
+  Rect? _covers;
+
+  /// The part of [_image] that still shows.
+  Rect? _imageShown;
+
+  /// The texts on [_tiles] that are behind something.
+  final _behind = <int>{};
+
+  /// Draws what [_renderer] can't without losing the picture of the view.
+  CadSceneRenderer? _side;
+  Offset _slidTo = Offset.zero;
+
+  void _dropTiles() {
+    for (final t in _tiles) {
+      t.image.dispose();
+    }
+    _tiles.clear();
+    _behind.clear();
+    _covers = _imageShown = null;
+    _slidTo = Offset.zero;
+  }
+
+  /// How far a picture seen by [from] has moved in the present view; null
+  /// when it looks different now.
+  Offset? _movedSince(OrbitCamera from) {
+    final now = _c.camera;
+    if (now == from) return Offset.zero;
+    if (_c._eye != null ||
+        now.yaw != from.yaw ||
+        now.pitch != from.pitch ||
+        now.roll != from.roll ||
+        now.scale != from.scale) {
+      return null;
+    }
+    final a = _c._view(from, 1), b = _c._view(now, 1);
+    return Offset(b.tx - a.tx, b.ty - a.ty);
+  }
+
+  /// Where the picture on screen goes, in whole pixels of the screen so that
+  /// it stays sharp.
+  Offset get _slid {
+    final by = _shown == null || _onGpu ? null : _movedSince(_shown!.camera);
+    if (by == null) return Offset.zero;
+    double whole(double v) => (v * _ratio).roundToDouble() / _ratio;
+    return Offset(whole(by.dx), whole(by.dy));
+  }
+
+  /// When the view has only moved across, the picture of it can move along,
+  /// and only what comes into view needs drawing. False when that won't do.
+  bool _slide() {
+    final base = _shown;
+    if (base == null || _picture == null) return false;
+    if (_c.camera == base.camera) return false;
+    final by = _movedSince(base.camera);
+    if (by == null ||
+        _shotNow(base.ratio, base.smooth, camera: base.camera) != base ||
+        base.style == CadViewStyle.sketchy ||
+        // Of a scan fewer points may be drawn each time.
+        !SceneShot.canDraw(base.scene)) {
+      return false;
+    }
+    if (!_moving) {
+      // As good as a new picture, or not.
+      final off = (by - _slid) * _ratio;
+      if (base.ratio != _ratio ||
+          base.smooth != _ratio < 2 ||
+          off.distance > 0.05) {
+        return false;
+      }
+    }
+    final image = Offset.zero & _size;
+    final view = image.shift(-by);
+    final step = by - _slidTo;
+    _slidTo = by;
+    // Some way ahead, as a new piece takes a frame to get on screen.
+    double ahead(double d) => d == 0 ? 0 : math.max(48, 3 * d.abs());
+    final x = ahead(step.dx), y = ahead(step.dy);
+    final need = Rect.fromLTRB(
+      view.left - (step.dx > 0 ? x : 0),
+      view.top - (step.dy > 0 ? y : 0),
+      view.right + (step.dx < 0 ? x : 0),
+      view.bottom + (step.dy < 0 ? y : 0),
+    );
+    var covers = _covers ?? image;
+    if (covers.contains(need.topLeft) &&
+        need.right <= covers.right &&
+        need.bottom <= covers.bottom) {
+      return true;
+    }
+    // Further than what is there: better a new picture.
+    if (!covers.overlaps(view)) return false;
+    // What is far away goes, so that this doesn't grow without end.
+    final keep = view.inflate(_size.longestSide / 2);
+    double grid(double v) => (v * base.ratio).roundToDouble() / base.ratio;
+    covers = covers.intersect(
+      Rect.fromLTRB(
+        grid(keep.left),
+        grid(keep.top),
+        grid(keep.right),
+        grid(keep.bottom),
+      ),
+    );
+    _imageShown = (_imageShown ?? image).intersect(covers);
+    _tiles.removeWhere((t) {
+      t.shown = t.shown.intersect(covers);
+      if (!t.shown.isEmpty) return false;
+      t.image.dispose();
+      return true;
+    });
+    // More than needed, so that this is for once in a while.
+    const more = 160.0;
+    final wide = Rect.fromLTRB(
+      need.left < covers.left ? grid(need.left - more) : covers.left,
+      need.top < covers.top ? grid(need.top - more) : covers.top,
+      need.right > covers.right ? grid(need.right + more) : covers.right,
+      need.bottom > covers.bottom ? grid(need.bottom + more) : covers.bottom,
+    );
+    _covers = wide;
+    for (final piece in [
+      Rect.fromLTRB(wide.left, wide.top, wide.right, covers.top),
+      Rect.fromLTRB(wide.left, covers.bottom, wide.right, wide.bottom),
+      Rect.fromLTRB(wide.left, covers.top, covers.left, covers.bottom),
+      Rect.fromLTRB(covers.right, covers.top, wide.right, covers.bottom),
+    ]) {
+      if (piece.width > 0 && piece.height > 0) _addTile(base, piece);
+    }
+    return true;
+  }
+
+  /// Draws [area] of the picture that [base] is of.
+  void _addTile(_Shot base, Rect area) {
+    final w = (area.width * base.ratio).round();
+    final h = (area.height * base.ratio).round();
+    if (w == 0 || h == 0) return;
+    final k = base.smooth ? 2 : 1;
+    final picture = _drawPiece(
+      base,
+      area.topLeft,
+      base.ratio * k,
+      w * k,
+      h * k,
+      marks: _marksOf(base),
+    );
+    _patch = null;
+    _findBehind(base, area, picture, base.ratio * k);
+    ui.decodeImageFromPixels(
+      base.smooth
+          ? CadSceneRenderer.halved(picture.pixels, w, h)
+          : picture.pixels,
+      w,
+      h,
+      ui.PixelFormat.rgba8888,
+      (image) {
+        // What it goes with may be gone, or this part of it.
+        final shown = area.intersect(_covers ?? Rect.zero);
+        if (!mounted || _shown != base || shown.isEmpty) {
+          image.dispose();
+          return;
+        }
+        setState(() => _tiles.add(_Tile(area, shown, image)));
+      },
+    );
+  }
+
+  /// Notes the texts in [area] that are behind something in [picture].
+  void _findBehind(_Shot shot, Rect area, CadSceneImage picture, double k) {
+    if (shot.style == CadViewStyle.wireframe) return;
+    for (final i in shot.scene.texts) {
+      if (_visible[i] == 0) continue;
+      final item = shot.scene.items[i];
+      final b = (item.primitive as CadTextRun).bounds;
+      final at = _onScreen(
+        shot.camera,
+        shot.eye,
+        item,
+      ).at((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+      if (!area.contains(Offset(at.x, at.y))) continue;
+      final x = ((at.x - area.left) * k).floor();
+      final y = ((at.y - area.top) * k).floor();
+      if (picture.depthAt(x, y) / k > at.z + 2) {
+        _behind.add(i);
+      } else {
+        _behind.remove(i);
+      }
+    }
+  }
+
+  /// A piece of the picture of [shot], [wide] by [high] of its pixels from
+  /// [corner], [k] to one of the view.
+  CadSceneImage _drawPiece(
+    _Shot shot,
+    Offset corner,
+    double k,
+    int wide,
+    int high, {
+    List<CadSceneMark> marks = const [],
+  }) {
+    final plain = _plain();
+    var renderer = plain.renderer;
+    if (!_onGpu) {
+      if (_side?.scene != renderer.scene) {
+        _side = CadSceneRenderer(renderer.scene);
+      }
+      renderer = _side!;
+    }
+    final left = corner.dx * k, top = corner.dy * k;
+    return renderer.render(
+      CadMatrix.translation(-left, -top) * _c._view(shot.camera, k),
+      wide,
+      high,
+      style: shot.style,
+      eye: shot.eye == null ? null : shot.eye! * k,
+      middle: (_size.width * k / 2 - left, _size.height * k / 2 - top),
+      colors: _colors,
+      visible: plain.visible,
+      selected: plain.selected,
+      tints: plain.tints,
+      materials: plain.materials,
+      light: shot.light,
+      marks: marks,
+      lineWidth: math.max(1, k.round()),
+    );
+  }
+
   /// [CadSceneController.tints] by item, and what that was made from.
   Int32List? _tints;
   (CadScene, Map<CadPlace, int>)? _tintsOf;
@@ -1754,7 +2140,7 @@ class _CadSceneViewState extends State<CadSceneView>
   int _tintsLook = 0;
 
   Int32List? _tinted() {
-    final scene = _c.scene;
+    final scene = _c.shown;
     if (_tintsOf case (final of, final tints)
         when of == scene && identical(tints, _c.tints)) {
       return _tints;
@@ -1762,6 +2148,27 @@ class _CadSceneViewState extends State<CadSceneView>
     _tintsOf = (scene, _c.tints);
     _tintsLook++;
     return _tints = _c.tints.isEmpty ? null : _tintItems(scene);
+  }
+
+  final _materials = Expando<List<CadMaterial?>>();
+
+  /// What each item of [scene] is made of. A part that changes makes another
+  /// scene.
+  List<CadMaterial?>? _materialsOf(CadScene scene) {
+    if (!_c.style.hasMaterials) return null;
+    return _materials[scene] ??= [
+      for (final i in scene.items) _materialOf(i.place),
+    ];
+  }
+
+  /// Of the innermost part that says so.
+  CadMaterial? _materialOf(CadPlace? place) {
+    for (var p = place; p != null; p = p.parent) {
+      final block = _d.drawing.block(p.insert.block);
+      if (block == null) continue;
+      if (lookOf(block) case final look?) return look;
+    }
+    return null;
   }
 
   Int32List _tintItems(CadScene scene) {
@@ -1794,10 +2201,13 @@ class _CadSceneViewState extends State<CadSceneView>
     double reach,
   ) {
     if (!_onGpu) {
-      final picture = _picture;
-      if (picture == null) return null;
+      final picture = _picture, of = _drawing ?? _shown;
+      if (picture == null || of == null) return null;
       final k = _fine;
-      return (picture: picture, k: k, x: at.dx * k, y: at.dy * k);
+      final on = at - (_movedSince(of.camera) ?? Offset.zero);
+      if ((Offset.zero & _size).contains(on)) {
+        return (picture: picture, k: k, x: on.dx * k, y: on.dy * k);
+      }
     }
     if (_size.isEmpty) return null;
     // The graphics card doesn't tell, so the renderer draws just this place,
@@ -1815,21 +2225,10 @@ class _CadSceneViewState extends State<CadSceneView>
       final left = (at.dx * k).floorToDouble() - half;
       final top = (at.dy * k).floorToDouble() - half;
       final wide = 2 * half.toInt() + 1;
-      final plain = _plain();
       patch = _patch = (
         shot: shot,
         area: Rect.fromLTWH(left / k, top / k, wide / k, wide / k),
-        picture: plain.renderer.render(
-          CadMatrix.translation(-left, -top) * _c._view(shot.camera, k),
-          wide,
-          wide,
-          style: shot.style,
-          eye: shot.eye == null ? null : shot.eye! * k,
-          middle: (_size.width * k / 2 - left, _size.height * k / 2 - top),
-          visible: plain.visible,
-          selected: plain.selected,
-          lineWidth: math.max(1, k.round()),
-        ),
+        picture: _drawPiece(shot, Offset(left / k, top / k), k, wide, wide),
       );
     }
     return (
@@ -1856,9 +2255,9 @@ class _CadSceneViewState extends State<CadSceneView>
     final hit = picture.itemAt(x, y, reach: reach * k);
     if (hit != null) return _c._whole.items[hit].source;
     // Text isn't in the picture.
-    for (final i in _c.scene.texts.reversed) {
+    for (final i in _c.shown.texts.reversed) {
       if (_visible[i] == 0) continue;
-      final item = _c.scene.items[i];
+      final item = _c.shown.items[i];
       final run = item.primitive as CadTextRun;
       final m = _onScreen(_c.camera, _c._eye, item).across;
       // Undoes X = x / w and Y = y / w for the text's own X and Y.
@@ -2096,10 +2495,10 @@ class _CadSceneViewState extends State<CadSceneView>
   /// Writes the texts, except those behind something, over the picture.
   void _paintTexts(Canvas canvas) {
     final shot = _shown, picture = _picture;
-    if (shot == null || shot.look != _look || shot.scene != _c.scene) return;
+    if (shot == null || shot.look != _look || shot.scene != _c.shown) return;
     // The picture may already be the next one, a frame ahead.
     final k = shot == (_drawing ?? shot) ? _fine : 0.0;
-    final area = Offset.zero & _size;
+    final image = Offset.zero & _size, area = image.shift(-_slid);
     for (final i in shot.scene.texts) {
       if (_visible[i] == 0) continue;
       final run = shot.scene.items[i].primitive as CadTextRun;
@@ -2118,7 +2517,11 @@ class _CadSceneViewState extends State<CadSceneView>
       final at = place(x, y);
       final reach = math.max(b.width, b.height) * shot.camera.scale / away;
       if (!area.inflate(reach).contains(Offset(at.x, at.y))) continue;
-      if (k > 0 && picture != null && shot.style != CadViewStyle.wireframe) {
+      if (picture != null && !image.contains(Offset(at.x, at.y))) {
+        if (_behind.contains(i)) continue;
+      } else if (k > 0 &&
+          picture != null &&
+          shot.style != CadViewStyle.wireframe) {
         final z = picture.depthAt((at.x * k).floor(), (at.y * k).floor()) / k;
         if (z > at.z + 2) continue;
       }
@@ -2204,6 +2607,9 @@ class _CadSceneViewState extends State<CadSceneView>
                         size: Size.infinite,
                         painter: _ScenePainter(
                           image: _image,
+                          shown: _imageShown,
+                          tiles: _tiles,
+                          by: _slid,
                           background: _background,
                           foreground: _foreground,
                           texts: _paintTexts,
@@ -2224,12 +2630,21 @@ class _CadSceneViewState extends State<CadSceneView>
 class _ScenePainter extends CustomPainter {
   _ScenePainter({
     required this.image,
+    required this.shown,
+    required this.tiles,
+    required this.by,
     required this.background,
     required this.foreground,
     required this.texts,
   });
 
   final ui.Image? image;
+
+  /// How much of [image] to show, when not all, with what beside it, and
+  /// how far all of that has moved.
+  final Rect? shown;
+  final List<_Tile> tiles;
+  final Offset by;
   final Color background, foreground;
   final void Function(Canvas canvas) texts;
 
@@ -2237,15 +2652,36 @@ class _ScenePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final im = image;
     if (im == null) return;
-    canvas
-      ..drawRect(Offset.zero & size, Paint()..color = background)
-      ..drawImageRect(
-        im,
-        Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble()),
-        Offset.zero & size,
-        Paint()..filterQuality = FilterQuality.medium,
+    final paint = Paint()
+      ..filterQuality = FilterQuality.medium
+      ..isAntiAlias = false;
+    void draw(ui.Image image, Rect full, Rect shown) {
+      final x = image.width / full.width, y = image.height / full.height;
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTRB(
+          (shown.left - full.left) * x,
+          (shown.top - full.top) * y,
+          (shown.right - full.left) * x,
+          (shown.bottom - full.top) * y,
+        ),
+        shown,
+        paint,
       );
+    }
+
+    final all = Offset.zero & size;
+    canvas
+      ..drawRect(all, Paint()..color = background)
+      ..save()
+      ..translate(by.dx, by.dy);
+    final left = shown ?? all;
+    if (!left.isEmpty) draw(im, all, left);
+    for (final t in tiles) {
+      draw(t.image, t.full, t.shown);
+    }
     texts(canvas);
+    canvas.restore();
   }
 
   @override

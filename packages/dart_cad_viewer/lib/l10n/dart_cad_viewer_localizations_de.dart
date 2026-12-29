@@ -619,6 +619,16 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Drehwinkel des Texts angeben <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Name des Textstils eingeben <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Es gibt keinen Textstil namens $name';
+  }
+
+  @override
   String get promptEnterText => 'Text eingeben';
 
   @override
@@ -2952,4 +2962,223 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Binden';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen.';
+
+  @override
+  String get commandPull => 'Drücken und Ziehen';
+
+  @override
+  String get helpPull =>
+      'Eine ebene Fläche eines Körpers herausziehen oder hineindrücken';
+
+  @override
+  String get promptPullFace => 'Ebene Fläche eines Körpers wählen';
+
+  @override
+  String get promptPullDistance =>
+      'Angeben, wie weit die Fläche herausgezogen wird, unter null zum Hineindrücken';
+
+  @override
+  String get notePullFlat =>
+      'Nur ebene Flächen von Körpern können gezogen werden.';
+
+  @override
+  String get notePullSheet =>
+      'Flächen von Blechteilen können nicht gezogen werden. Ändern Sie stattdessen die Längen der Laschen.';
+
+  @override
+  String get notePullLinked =>
+      'Dieses Teil gehört zu einer anderen Datei. Ändern Sie es dort.';
+
+  @override
+  String get notePullNone => 'An diesem Punkt ist kein Körper.';
+
+  @override
+  String get commandCutView => 'Aufschneiden';
+
+  @override
+  String get helpCutView =>
+      'Die 3D-Ansicht mit einer Ebene aufschneiden, um hineinzusehen';
+
+  @override
+  String get promptCutFace =>
+      'Auf eine Fläche klicken, um entlang ihr zu schneiden, oder in eine Bohrung, um durch ihre Mitte zu schneiden';
+
+  @override
+  String get promptCutAt => 'Schnittstelle anklicken oder eingeben';
+
+  @override
+  String get noteCutNothing => 'In 3D gibt es nichts zum Aufschneiden.';
+
+  @override
+  String get keywordFlip => 'Umkehren';
+
+  @override
+  String get commandShell => 'Aushöhlen';
+
+  @override
+  String get helpShell =>
+      'Einen Volumenkörper aushöhlen und dabei Flächen offen lassen';
+
+  @override
+  String get promptShellFaces =>
+      'Auf die Flächen eines Volumenkörpers klicken, die offen bleiben sollen';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Weitere offene Flächen anklicken oder die Wandstärke eingeben, unter null für Wände außen <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Alle Flächen müssen zu einem Volumenkörper gehören.';
+
+  @override
+  String get noteShellSheet => 'Blechteile können nicht ausgehöhlt werden.';
+
+  @override
+  String get keywordClosed => 'Geschlossen';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Festlegen, woraus Teile bestehen, für Aussehen und Gewicht';
+
+  @override
+  String get promptMaterialParts => 'Teile wählen';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Material wählen, jetzt $material';
+  }
+
+  @override
+  String get promptMaterial => 'Material wählen';
+
+  @override
+  String get promptMaterialName => 'Namen des Materials eingeben';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Dichte in g/cm³ eingeben <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Glanz der Oberfläche wählen';
+
+  @override
+  String get noteMaterialNone =>
+      'Keines davon ist ein Teil, das ein Material haben kann.';
+
+  @override
+  String get noteMaterialDensity => 'Eine Dichte muss über null liegen.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Gewicht: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Anderes';
+
+  @override
+  String get keywordNone => 'Keines';
+
+  @override
+  String get keywordFinish => 'Oberfläche';
+
+  @override
+  String get materialSteel => 'Stahl';
+
+  @override
+  String get materialStainless => 'Edelstahl';
+
+  @override
+  String get materialGalvanized => 'Verzinkter Stahl';
+
+  @override
+  String get materialPainted => 'Lackierter Stahl';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Messing';
+
+  @override
+  String get materialCopper => 'Kupfer';
+
+  @override
+  String get materialPlastic => 'Kunststoff';
+
+  @override
+  String get materialRubber => 'Gummi';
+
+  @override
+  String get materialWood => 'Holz';
+
+  @override
+  String get finishPlain => 'Einfach';
+
+  @override
+  String get finishMatte => 'Matt';
+
+  @override
+  String get finishGlossy => 'Glänzend';
+
+  @override
+  String get finishBrushed => 'Gebürstet';
+
+  @override
+  String get finishPolished => 'Poliert';
+
+  @override
+  String get commandLight => 'Licht';
+
+  @override
+  String get helpLight => 'Festlegen, woher das Licht in der 3D-Ansicht kommt';
+
+  @override
+  String get promptLight => 'Klicken, woher das Licht kommt';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Eingeben, wie weit es von rechts kommt, in Grad, unter null für links <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Richtung im Grundriss eingeben, in Grad von X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Eingeben, wie weit es von oben kommt, in Grad <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Helligkeit in Prozent eingeben <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Zuerst die Zeichnung in 3D drehen.';
+
+  @override
+  String get noteLightBrightness =>
+      'Die Helligkeit muss zwischen 20 und 300 Prozent liegen.';
+
+  @override
+  String get keywordBrightness => 'Helligkeit';
+
+  @override
+  String get keywordViewer => 'Betrachter';
+
+  @override
+  String get keywordModel => 'Modell';
 }

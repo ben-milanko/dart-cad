@@ -41,6 +41,7 @@ Map<String, Object?> describePart(PartSource part, {bool design = false}) => {
   if (part.name.isNotEmpty) 'name': part.name,
   if (part.material.isNotEmpty) 'material': part.material,
   'density': ?part.density,
+  'finish': ?part.look?.finish.name,
   'units': part.units.name,
   if (part.uses.isNotEmpty) 'made_from': part.uses,
   ...switch (part.kind) {
@@ -174,7 +175,10 @@ PartSource changeSizes(
         final path = [for (final i in step.split('/')) int.tryParse(i) ?? -1];
         final s = _at(m.solids, path);
         if (s == null) throw PartRefusal('There is no step $step.');
-        _checkSize(size, s.numbers.keys, step);
+        _checkSize(size, {
+          ...s.numbers.keys,
+          for (final extra in s.kind.extras) extra.name,
+        }, step);
         m.selected = path;
         done(m.setFormula(size, value), m.error);
       }

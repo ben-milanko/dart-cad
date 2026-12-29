@@ -1,3 +1,4 @@
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ class StartView extends StatelessWidget {
     super.key,
     required this.onOpen,
     this.onNew,
+    this.onSample,
     required this.onOpenRecent,
     required this.recents,
   });
@@ -21,6 +23,9 @@ class StartView extends StatelessWidget {
 
   /// Starts an empty drawing.
   final VoidCallback? onNew;
+
+  /// Opens the model that comes with the app.
+  final VoidCallback? onSample;
   final ValueChanged<String> onOpenRecent;
   final RecentFiles recents;
 
@@ -79,6 +84,13 @@ class StartView extends StatelessWidget {
                       onPressed: onNew,
                       icon: const Icon(Icons.note_add_outlined),
                       label: Text(l.newDrawing),
+                      style: OutlinedButton.styleFrom(padding: roomy),
+                    ),
+                  if (onSample != null)
+                    OutlinedButton.icon(
+                      onPressed: onSample,
+                      icon: const Icon(Icons.view_in_ar),
+                      label: Text(l.sampleModel),
                       style: OutlinedButton.styleFrom(padding: roomy),
                     ),
                 ],
@@ -148,7 +160,9 @@ class StartView extends StatelessWidget {
                                     .last) {
                                   'dgn' => Icons.map_outlined,
                                   'pdf' => Icons.picture_as_pdf_outlined,
-                                  'step' || 'stp' => Icons.view_in_ar,
+                                  final e
+                                      when solidFileExtensions.contains(e) =>
+                                    Icons.view_in_ar,
                                   _ => Icons.description_outlined,
                                 }),
                                 title: Text(

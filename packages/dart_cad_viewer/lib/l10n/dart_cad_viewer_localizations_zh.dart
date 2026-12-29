@@ -609,6 +609,16 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptTextRotation => '指定文字的旋转角度 <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return '输入文字样式名 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '没有名为 $name 的文字样式';
+  }
+
+  @override
   String get promptEnterText => '输入文字';
 
   @override
@@ -2787,6 +2797,211 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => '绑定';
+
+  @override
+  String get noteSheetJoinAlone => '实体一次只能与一个钣金件合并。其他零件已忽略。';
+
+  @override
+  String get commandPull => '推拉';
+
+  @override
+  String get helpPull => '将实体的平面拉出或推入';
+
+  @override
+  String get promptPullFace => '选择实体的一个平面';
+
+  @override
+  String get promptPullDistance => '指定拉出的距离,小于零则推入';
+
+  @override
+  String get notePullFlat => '只能推拉实体的平面。';
+
+  @override
+  String get notePullSheet => '钣金件的面不能推拉。请改为修改其折边的长度。';
+
+  @override
+  String get notePullLinked => '该零件属于另一个文件。请在那里修改。';
+
+  @override
+  String get notePullNone => '该点处没有实体。';
+
+  @override
+  String get commandCutView => '剖开视图';
+
+  @override
+  String get helpCutView => '用平面剖开三维视图以查看内部';
+
+  @override
+  String get promptCutFace => '单击一个面以沿其剖开,或单击孔的内壁以从其中心剖开';
+
+  @override
+  String get promptCutAt => '单击或输入剖切位置';
+
+  @override
+  String get noteCutNothing => '三维中没有可剖开的内容。';
+
+  @override
+  String get keywordFlip => '翻转';
+
+  @override
+  String get commandShell => '抽壳';
+
+  @override
+  String get helpShell => '将实体抽空,并保留某些面敞开';
+
+  @override
+  String get promptShellFaces => '单击实体上要敞开的面';
+
+  @override
+  String promptShellWall(String thickness) {
+    return '单击更多要敞开的面,或输入壁厚,小于零则壁在外侧 <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => '所有面必须属于同一个实体。';
+
+  @override
+  String get noteShellSheet => '钣金零件不能抽壳。';
+
+  @override
+  String get keywordClosed => '封闭';
+
+  @override
+  String get commandMaterial => '材料';
+
+  @override
+  String get helpMaterial => '指定零件的材料，用于外观和重量';
+
+  @override
+  String get promptMaterialParts => '选择零件';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '选择材料，当前为 $material';
+  }
+
+  @override
+  String get promptMaterial => '选择材料';
+
+  @override
+  String get promptMaterialName => '输入材料名称';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '输入密度，单位 g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '选择表面光泽';
+
+  @override
+  String get noteMaterialNone => '其中没有可以指定材料的零件。';
+
+  @override
+  String get noteMaterialDensity => '密度必须大于零。';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '重量：$mass kg';
+  }
+
+  @override
+  String get keywordOther => '其他';
+
+  @override
+  String get keywordNone => '无';
+
+  @override
+  String get keywordFinish => '表面';
+
+  @override
+  String get materialSteel => '钢';
+
+  @override
+  String get materialStainless => '不锈钢';
+
+  @override
+  String get materialGalvanized => '镀锌钢';
+
+  @override
+  String get materialPainted => '喷漆钢';
+
+  @override
+  String get materialAluminum => '铝';
+
+  @override
+  String get materialBrass => '黄铜';
+
+  @override
+  String get materialCopper => '铜';
+
+  @override
+  String get materialPlastic => '塑料';
+
+  @override
+  String get materialRubber => '橡胶';
+
+  @override
+  String get materialWood => '木材';
+
+  @override
+  String get finishPlain => '普通';
+
+  @override
+  String get finishMatte => '哑光';
+
+  @override
+  String get finishGlossy => '光亮';
+
+  @override
+  String get finishBrushed => '拉丝';
+
+  @override
+  String get finishPolished => '抛光';
+
+  @override
+  String get commandLight => '光照';
+
+  @override
+  String get helpLight => '选择三维视图中光线的来向';
+
+  @override
+  String get promptLight => '单击光线的来向';
+
+  @override
+  String promptLightSide(String angle) {
+    return '输入光线从右侧来的角度（度），左侧小于零 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '输入光线在平面图中的方向，从 X 轴起的度数 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '输入光线从上方来的角度（度） <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '输入亮度百分比 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '请先在三维中旋转图形。';
+
+  @override
+  String get noteLightBrightness => '亮度必须在 20% 到 300% 之间。';
+
+  @override
+  String get keywordBrightness => '亮度';
+
+  @override
+  String get keywordViewer => '观察者';
+
+  @override
+  String get keywordModel => '模型';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3388,6 +3603,16 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptTextRotation => '指定文字的旋轉角度 <0>';
+
+  @override
+  String promptTextStyle(String name) {
+    return '輸入文字型式名稱 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '沒有名為 $name 的文字型式';
+  }
 
   @override
   String get promptEnterText => '輸入文字';
@@ -5568,4 +5793,209 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordBind => '併入';
+
+  @override
+  String get noteSheetJoinAlone => '實體一次只能與一個鈑金件合併。其他零件已略過。';
+
+  @override
+  String get commandPull => '推拉';
+
+  @override
+  String get helpPull => '將實體的平面拉出或推入';
+
+  @override
+  String get promptPullFace => '選擇實體的一個平面';
+
+  @override
+  String get promptPullDistance => '指定拉出的距離,小於零則推入';
+
+  @override
+  String get notePullFlat => '只能推拉實體的平面。';
+
+  @override
+  String get notePullSheet => '鈑金件的面不能推拉。請改為修改其凸緣的長度。';
+
+  @override
+  String get notePullLinked => '該零件屬於另一個檔案。請在那裡修改。';
+
+  @override
+  String get notePullNone => '該點處沒有實體。';
+
+  @override
+  String get commandCutView => '剖開視圖';
+
+  @override
+  String get helpCutView => '用平面剖開 3D 視圖以查看內部';
+
+  @override
+  String get promptCutFace => '按一下一個面以沿其剖開,或按一下孔的內壁以從其中心剖開';
+
+  @override
+  String get promptCutAt => '按一下或輸入剖切位置';
+
+  @override
+  String get noteCutNothing => '3D 中沒有可剖開的內容。';
+
+  @override
+  String get keywordFlip => '翻轉';
+
+  @override
+  String get commandShell => '薄殼';
+
+  @override
+  String get helpShell => '將實體挖空,並讓某些面敞開';
+
+  @override
+  String get promptShellFaces => '按一下實體上要敞開的面';
+
+  @override
+  String promptShellWall(String thickness) {
+    return '按一下更多要敞開的面,或輸入壁厚,小於零則壁在外側 <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => '所有面必須屬於同一個實體。';
+
+  @override
+  String get noteShellSheet => '鈑金零件不能挖空。';
+
+  @override
+  String get keywordClosed => '封閉';
+
+  @override
+  String get commandMaterial => '材料';
+
+  @override
+  String get helpMaterial => '指定零件的材料，用於外觀和重量';
+
+  @override
+  String get promptMaterialParts => '選擇零件';
+
+  @override
+  String promptMaterialNow(String material) {
+    return '選擇材料，目前為 $material';
+  }
+
+  @override
+  String get promptMaterial => '選擇材料';
+
+  @override
+  String get promptMaterialName => '輸入材料名稱';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return '輸入密度，單位 g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => '選擇表面光澤';
+
+  @override
+  String get noteMaterialNone => '其中沒有可以指定材料的零件。';
+
+  @override
+  String get noteMaterialDensity => '密度必須大於零。';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return '重量：$mass kg';
+  }
+
+  @override
+  String get keywordOther => '其他';
+
+  @override
+  String get keywordNone => '無';
+
+  @override
+  String get keywordFinish => '表面';
+
+  @override
+  String get materialSteel => '鋼';
+
+  @override
+  String get materialStainless => '不鏽鋼';
+
+  @override
+  String get materialGalvanized => '鍍鋅鋼';
+
+  @override
+  String get materialPainted => '烤漆鋼';
+
+  @override
+  String get materialAluminum => '鋁';
+
+  @override
+  String get materialBrass => '黃銅';
+
+  @override
+  String get materialCopper => '銅';
+
+  @override
+  String get materialPlastic => '塑膠';
+
+  @override
+  String get materialRubber => '橡膠';
+
+  @override
+  String get materialWood => '木材';
+
+  @override
+  String get finishPlain => '普通';
+
+  @override
+  String get finishMatte => '霧面';
+
+  @override
+  String get finishGlossy => '光亮';
+
+  @override
+  String get finishBrushed => '拉絲';
+
+  @override
+  String get finishPolished => '拋光';
+
+  @override
+  String get commandLight => '光源';
+
+  @override
+  String get helpLight => '選擇 3D 檢視中光線的來向';
+
+  @override
+  String get promptLight => '按一下光線的來向';
+
+  @override
+  String promptLightSide(String angle) {
+    return '輸入光線從右側來的角度（度），左側小於零 <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return '輸入光線在平面圖中的方向，從 X 軸起的度數 <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return '輸入光線從上方來的角度（度） <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return '輸入亮度百分比 <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => '請先在 3D 中旋轉圖面。';
+
+  @override
+  String get noteLightBrightness => '亮度必須在 20% 到 300% 之間。';
+
+  @override
+  String get keywordBrightness => '亮度';
+
+  @override
+  String get keywordViewer => '觀察者';
+
+  @override
+  String get keywordModel => '模型';
 }

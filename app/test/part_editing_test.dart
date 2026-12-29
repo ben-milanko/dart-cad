@@ -237,6 +237,44 @@ void main() {
     expect(source().sheetHistory!.parameters.isEmpty, isTrue);
   });
 
+  testWidgets('a hole gets a thread', (t) async {
+    final c = await _open(t);
+    c.runCommand('SMHOLE');
+    await settle(t);
+    HoleShape hole() => _editing(t).model!.step.shape as HoleShape;
+    final before = HoleSize.of(hole().outline).width;
+    c.runCommand('THREAD');
+    await settle(t);
+    final thread = hole().thread!;
+    expect(thread.diameter - thread.pitch, closeTo(before, 0.8));
+    expect(_inDrawing(c).taps, hasLength(1));
+    expect(
+      c.drawing.blocks.values.expand(
+        (b) => b.entities.whereType<CadPolyline>(),
+      ),
+      isNotEmpty,
+    );
+
+    // Any size can be chosen, and the hole follows.
+    final box = find.byKey(ValueKey('thread ${_editing(t).model!.step.id}'));
+    await t.ensureVisible(box);
+    await settle(t);
+    await t.tap(box);
+    await settle(t);
+    await t.enterText(
+      find.descendant(of: box, matching: find.byType(EditableText)),
+      'M5',
+    );
+    await settle(t);
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(hole().thread, (diameter: 5.0, pitch: 0.8));
+    expect(HoleSize.of(hole().outline).width, closeTo(4.2, 1e-9));
+    c.undo();
+    await settle(t);
+    expect(hole().thread, thread);
+  });
+
   testWidgets('tools go on the edge that is clicked', (t) async {
     final c = await _open(t);
     c.runCommand('SMFLANGE');

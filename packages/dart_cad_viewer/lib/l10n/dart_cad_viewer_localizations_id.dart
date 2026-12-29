@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Tentukan sudut rotasi teks <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Masukkan nama gaya teks <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Tidak ada gaya teks bernama $name';
+  }
+
+  @override
   String get promptEnterText => 'Masukkan teks';
 
   @override
@@ -2919,4 +2929,217 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Satukan';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Solid digabungkan ke satu komponen pelat logam setiap kali. Komponen lain dilewati.';
+
+  @override
+  String get commandPull => 'Dorong dan tarik';
+
+  @override
+  String get helpPull => 'Tarik muka datar solid ke luar, atau dorong ke dalam';
+
+  @override
+  String get promptPullFace => 'Pilih muka datar sebuah solid';
+
+  @override
+  String get promptPullDistance =>
+      'Tentukan seberapa jauh muka ditarik keluar, di bawah nol untuk mendorongnya';
+
+  @override
+  String get notePullFlat => 'Hanya muka datar solid yang dapat ditarik.';
+
+  @override
+  String get notePullSheet =>
+      'Muka komponen pelat logam tidak dapat ditarik. Ubah panjang flensanya saja.';
+
+  @override
+  String get notePullLinked => 'Komponen itu milik berkas lain. Ubah di sana.';
+
+  @override
+  String get notePullNone => 'Tidak ada solid di titik itu.';
+
+  @override
+  String get commandCutView => 'Tampilan terpotong';
+
+  @override
+  String get helpCutView =>
+      'Potong tampilan 3D dengan bidang untuk melihat ke dalam';
+
+  @override
+  String get promptCutFace =>
+      'Klik muka untuk memotong sepanjang muka itu, atau bagian dalam lubang untuk memotong lewat tengahnya';
+
+  @override
+  String get promptCutAt => 'Klik atau ketik tempat memotong';
+
+  @override
+  String get noteCutNothing => 'Tidak ada yang bisa dipotong dalam 3D.';
+
+  @override
+  String get keywordFlip => 'Balik';
+
+  @override
+  String get commandShell => 'Kosongkan';
+
+  @override
+  String get helpShell =>
+      'Kosongkan bagian dalam benda padat dengan beberapa muka tetap terbuka';
+
+  @override
+  String get promptShellFaces => 'Klik muka benda padat yang dibiarkan terbuka';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Klik muka terbuka lainnya, atau ketik tebal dinding, di bawah nol untuk dinding di luar <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Semua muka harus pada satu benda padat.';
+
+  @override
+  String get noteShellSheet => 'Komponen pelat logam tidak dapat dikosongkan.';
+
+  @override
+  String get keywordClosed => 'Tertutup';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Tentukan bahan komponen, untuk tampilan dan beratnya';
+
+  @override
+  String get promptMaterialParts => 'Pilih komponen';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Pilih material, sekarang $material';
+  }
+
+  @override
+  String get promptMaterial => 'Pilih material';
+
+  @override
+  String get promptMaterialName => 'Ketik nama material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Ketik massa jenis dalam g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Pilih kilap permukaan';
+
+  @override
+  String get noteMaterialNone =>
+      'Tidak ada yang merupakan komponen yang bisa diberi material.';
+
+  @override
+  String get noteMaterialDensity => 'Massa jenis harus di atas nol.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Berat: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Lainnya';
+
+  @override
+  String get keywordNone => 'Tidak ada';
+
+  @override
+  String get keywordFinish => 'Permukaan';
+
+  @override
+  String get materialSteel => 'Baja';
+
+  @override
+  String get materialStainless => 'Baja tahan karat';
+
+  @override
+  String get materialGalvanized => 'Baja galvanis';
+
+  @override
+  String get materialPainted => 'Baja dicat';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Kuningan';
+
+  @override
+  String get materialCopper => 'Tembaga';
+
+  @override
+  String get materialPlastic => 'Plastik';
+
+  @override
+  String get materialRubber => 'Karet';
+
+  @override
+  String get materialWood => 'Kayu';
+
+  @override
+  String get finishPlain => 'Biasa';
+
+  @override
+  String get finishMatte => 'Doff';
+
+  @override
+  String get finishGlossy => 'Mengilap';
+
+  @override
+  String get finishBrushed => 'Disikat';
+
+  @override
+  String get finishPolished => 'Dipoles';
+
+  @override
+  String get commandLight => 'Cahaya';
+
+  @override
+  String get helpLight => 'Pilih dari mana cahaya di tampilan 3D datang';
+
+  @override
+  String get promptLight => 'Klik dari mana cahaya datang';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Ketik seberapa jauh dari kanan, dalam derajat, di bawah nol untuk kiri <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Ketik arahnya pada denah, dalam derajat dari X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Ketik seberapa jauh dari atas, dalam derajat <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Ketik kecerahannya, dalam persen <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Putar gambar dalam 3D dahulu.';
+
+  @override
+  String get noteLightBrightness => 'Kecerahan harus antara 20 dan 300 persen.';
+
+  @override
+  String get keywordBrightness => 'Kecerahan';
+
+  @override
+  String get keywordViewer => 'Pengamat';
+
+  @override
+  String get keywordModel => 'Model';
 }

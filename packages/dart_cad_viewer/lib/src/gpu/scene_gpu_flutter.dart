@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gpu/gpu.dart' as gpu;
 
+import '../cad_diagnostics.dart';
 import 'scene_drawer.dart';
 
 /// Makes a [SceneDrawer]; null where there is no way to a graphics card.
@@ -18,20 +19,32 @@ import 'scene_drawer.dart';
 Future<SceneDrawer? Function()?> openSceneGpu() => _opened ??= _open();
 Future<SceneDrawer? Function()?>? _opened;
 
+/// `(uploadedChunks, reusedChunks, uploadedPaints)` of the most recent
+/// primary-scene draw, for tests.
+@visibleForTesting
+(int, int, int) sceneGpuLastStats() => (
+  _Shape.lastUploadedChunks,
+  _Shape.lastReusedChunks,
+  _Shape.lastUploadedPaints,
+);
+
 Future<SceneDrawer? Function()?> _open() async {
   final gpu.GpuContext context;
   try {
     context = gpu.gpuContext;
   } catch (_) {
     // There is no Impeller here, or no flag for it.
+    CadDiagnostics.noGpu = 'Flutter GPU is off in this build or platform';
     return null;
   }
   try {
     final device = await _Device.open(context);
     if (await _works(device)) return () => _GpuSceneDrawer(device);
     debugPrint('3D view: the graphics card drew a wrong picture, not using it');
+    CadDiagnostics.noGpu = 'it drew a wrong picture';
   } catch (e) {
     debugPrint('3D view: drawing without the graphics card ($e)');
+    CadDiagnostics.noGpu = '$e';
   }
   return null;
 }
@@ -213,30 +226,124 @@ class _Device {
 /// Numbers per corner of a face, and per line.
 const _cornerSize = 10, _lineSize = 7;
 
-/// Items one after the other that have been moved in the same way.
-class _Group {
-  _Group(this.moved, this.face0, this.line0) : face1 = face0, line1 = line0;
+/// A contiguous range of faces and lines within one [_Chunk] belonging to a
+/// [_Group].
+class _GroupSlice {
+  _GroupSlice(this.chunkIndex, this.face0, this.face1, this.line0, this.line1);
 
-  final CadMatrix? moved;
+  final int chunkIndex;
   final int face0, line0;
   int face1, line1;
+}
 
-  /// Its see-through triangles.
-  Int32List glass = Int32List(0);
+/// Items one after the other that have been moved in the same way.
+class _Group {
+  _Group(this.moved);
+
+  final CadMatrix? moved;
+  final slices = <_GroupSlice>[];
+
+  /// Its see-through triangles as parallel (chunk index, local triangle index)
+  /// arrays.
+  Int32List glassChunks = Int32List(0);
+  Int32List glassTris = Int32List(0);
+}
+
+/// A contiguous range of filled-area corners within one [_Chunk].
+class _AreaSlice {
+  _AreaSlice(this.chunkIndex, this.first, this.end);
+
+  final int chunkIndex;
+  final int first;
+  int end;
 }
 
 /// Areas one after the other in the same plane. These go in the drawing's
 /// order, and against others by depth.
 class _Areas {
-  _Areas(this.moved, this.through, this.behind, this.point, this.normal);
+  _Areas(
+    this.moved,
+    this.through,
+    this.behind,
+    this.point,
+    this.normal,
+    this.lastOrd,
+  );
 
   final CadMatrix? moved;
   final bool through, behind;
   final CadVec3 point, normal;
 
-  /// Its corners.
-  int first = 0, end = 0;
+  final slices = <_AreaSlice>[];
+  int lastOrd;
   int count = 0;
+}
+
+/// One slice of a [CadScene] uploaded to its own GPU buffers, so edits that
+/// touch one part leave all other chunks on the graphics card untouched.
+class _Chunk {
+  _Chunk({
+    required this.primitives,
+    required this.corners,
+    required this.lines,
+    required this.middles,
+    required this.areaCorners,
+    required this.areas,
+    required this.faceCount,
+    required this.cornerCount,
+    required this.lineCount,
+    required this.hasEndless,
+    required this.item0,
+    required this.item1,
+    required this.baseFace,
+    required this.baseLine,
+  });
+
+  final List<CadPrimitive> primitives;
+  final gpu.DeviceBuffer corners, lines;
+  final Float32List middles;
+
+  /// Local item index (0 .. primitives.length - 1) -> (first, end) corner
+  /// range inside [corners] (starting at `faceCount * 3`).
+  final Map<int, (int, int)> areaCorners;
+
+  /// Area triangle coordinates relative to [CadScene.origin].
+  final Float64List areas;
+  final int faceCount, cornerCount, lineCount;
+  final bool hasEndless;
+
+  int item0, item1;
+  int baseFace, baseLine;
+
+  // Per-chunk cached paint buffers and inputs.
+  gpu.DeviceBuffer? facePaint, linePaint;
+  CadViewStyle? _paintStyle;
+  int _paintFg = 0, _paintBg = 0, _paintSel = 0;
+  Uint8List? _vis, _sel, _isGlass;
+  Int32List? _tint;
+  List<CadMaterial?>? _mat;
+
+  bool matches(List<CadSceneItem> items, int start, int end) {
+    if (hasEndless || end - start != primitives.length) return false;
+    for (var i = 0; i < primitives.length; i++) {
+      if (!identical(primitives[i], items[start + i].primitive)) return false;
+    }
+    return true;
+  }
+
+  void copyPaintFrom(_Chunk other) {
+    facePaint = other.facePaint;
+    linePaint = other.linePaint;
+    _paintStyle = other._paintStyle;
+    _paintFg = other._paintFg;
+    _paintBg = other._paintBg;
+    _paintSel = other._paintSel;
+    _vis = other._vis;
+    _sel = other._sel;
+    _isGlass = other._isGlass;
+    _tint = other._tint;
+    _mat = other._mat;
+  }
 }
 
 /// Buffers that take turns, so that none changes while it is being drawn
@@ -278,7 +385,8 @@ class _GpuSceneDrawer implements SceneDrawer {
   gpu.GpuImageSurface? _surface;
   gpu.Texture? _color, _depth;
 
-  late final _whole = _Shape(_context), _standIn = _Shape(_context);
+  late final _whole = _Shape(_context, recordStats: true),
+      _standIn = _Shape(_context);
 
   late final gpu.HostBuffer _host = _context.createHostBuffer(
     blockLengthInBytes: 1 << 16,
@@ -333,7 +441,13 @@ class _GpuSceneDrawer implements SceneDrawer {
       return;
     }
     if (surface == null) {
-      _surface = _context.createImageSurface(width, height);
+      // Not the default one: on Macs with a wide colour display that is one
+      // that Flutter GPU has no name for and refuses.
+      _surface = _context.createImageSurface(
+        width,
+        height,
+        format: gpu.PixelFormat.r8g8b8a8UNormInt,
+      );
     } else {
       surface.resize(width, height);
     }
@@ -351,38 +465,52 @@ class _GpuSceneDrawer implements SceneDrawer {
   }
 }
 
-/// A scene on the graphics card.
+/// A scene on the graphics card, split into chunks so edits only upload what
+/// changed.
 class _Shape {
-  _Shape(this._context);
+  _Shape(this._context, {this.recordStats = false});
+
+  /// Diagnostic counters from the most recent main-scene draw, for tests.
+  @visibleForTesting
+  static int lastUploadedChunks = 0;
+  @visibleForTesting
+  static int lastReusedChunks = 0;
+  @visibleForTesting
+  static int lastUploadedPaints = 0;
+
+  static const _minChunkItems = 256;
+  static const _maxChunkItems = 2048;
+  static const _bigChunkGeom = 256;
+  static const _maxChunkGeom = 16384;
 
   final gpu.GpuContext _context;
+  final bool recordStats;
+
+  late final gpu.DeviceBuffer _emptyBuffer = _context
+      .createDeviceBufferWithCopy(ByteData.sublistView(Float32List(4)));
 
   // Its shape, as seen from [_base].
   CadScene? _scene;
   CadVec3 _base = CadVec3.zero;
   int _moves = -1;
-  late gpu.DeviceBuffer _corners, _lines;
-
-  /// Where the corners of each area are, by item, and which triangle of
-  /// [_middles] is where.
-  var _areaCorners = <int, (int, int)>{};
-  Float64List _areas = Float64List(0);
-  Float32List _middles = Float32List(0);
+  var _chunks = <_Chunk>[];
   var _groups = <_Group>[];
   var _planes = <_Areas>[];
 
   // Its colours.
   Object? _look;
   CadViewStyle? _style;
-  late gpu.BufferView _facePaint, _linePaint;
-  late final _facePaints = _Turns(_context), _linePaints = _Turns(_context);
   late final _orders = _Turns(_context);
   (CadVec3, CadVec3)? _box;
 
   void drop() {
     _scene = null;
-    _areas = Float64List(0);
-    _middles = Float32List(0);
+    _chunks = [];
+    _groups = [];
+    _planes = [];
+    _look = null;
+    _style = null;
+    _moves = -1;
   }
 
   /// Gets [shot] ready to be drawn.
@@ -391,7 +519,44 @@ class _Shape {
     _paint(shot);
   }
 
-  /// Copies the scene to the graphics card, unless it is there.
+  static int _entityEnd(List<CadSceneItem> items, int i) {
+    final s = items[i].source;
+    var end = i + 1;
+    if (s != null) {
+      while (end < items.length && identical(items[end].source, s)) {
+        end++;
+      }
+    }
+    return end;
+  }
+
+  static int _chunkEnd(List<CadSceneItem> items, int start) {
+    var end = _entityEnd(items, start);
+    var geom =
+        (items[end - 1].faces.$2 - items[start].faces.$1) +
+        (items[end - 1].lines.$2 - items[start].lines.$1);
+    if (geom >= _bigChunkGeom || end - start >= _maxChunkItems) return end;
+    while (end < items.length) {
+      if (end - start >= _minChunkItems &&
+          identityHashCode(items[end].primitive) & 1023 == 0) {
+        break;
+      }
+      final nextEnd = _entityEnd(items, end);
+      final nextGeom =
+          (items[nextEnd - 1].faces.$2 - items[end].faces.$1) +
+          (items[nextEnd - 1].lines.$2 - items[end].lines.$1);
+      if (nextGeom >= _bigChunkGeom ||
+          nextEnd - start > _maxChunkItems ||
+          geom + nextGeom > _maxChunkGeom) {
+        break;
+      }
+      end = nextEnd;
+      geom += nextGeom;
+    }
+    return end;
+  }
+
+  /// Copies the scene to the graphics card, reusing unchanged chunks.
   void _shape(SceneShot shot) {
     final scene = shot.scene, m = shot.view;
     // Numbers on the card have 24 bits. Zoomed in far away from where they
@@ -400,33 +565,87 @@ class _Shape {
     final middle = m.inverted().map(
       CadVec3(shot.width / 2, shot.height / 2, 0),
     );
+    final sameOrigin = _scene != null && scene.origin == _scene!.origin;
     final off = (middle - _base).length * scale / (1 << 23);
+    final keepBase = sameOrigin && off <= 0.2;
     // A part that is being folded: only where its corners are is new.
     final same =
         scene != _scene &&
-        _areaCorners.isEmpty &&
+        _chunks.length == 1 &&
+        _chunks.first.areaCorners.isEmpty &&
         identical(scene.faces, _scene?.faces) &&
         scene.lineCount == _scene!.lineCount &&
         scene.items.length == _scene!.items.length &&
         scene.moves == _moves;
-    if (scene != _scene || off > 0.2) {
-      if (scene != _scene) {
-        _scene = scene;
-        if (!same) _look = null;
-        _findAreas(scene);
-        final box = scene.box((_) => true);
-        _base = box == null ? CadVec3.zero : (box.$1 + box.$2) * 0.5;
-        if ((middle - _base).length * scale / (1 << 23) > 0.2) _base = middle;
-      } else {
-        _base = middle;
+
+    if (scene != _scene || !keepBase) {
+      if (!keepBase) {
+        if (!sameOrigin) {
+          final box = scene.box((_) => true);
+          _base = box == null ? CadVec3.zero : (box.$1 + box.$2) * 0.5;
+          if ((middle - _base).length * scale / (1 << 23) > 0.2) {
+            _base = middle;
+          }
+        } else {
+          _base = middle;
+        }
       }
-      _upload(scene);
       if (same) {
+        final prev = _chunks.first;
+        final next = _uploadChunk(scene, 0, scene.items.length)
+          ..copyPaintFrom(prev);
+        _chunks = [next];
+        _scene = scene;
         _box = _boxOf(scene, shot.visible);
+        if (recordStats) {
+          lastUploadedChunks = 1;
+          lastReusedChunks = 0;
+        }
       } else {
+        final old = Map<CadPrimitive, _Chunk>.identity();
+        if (keepBase) {
+          for (final c in _chunks) {
+            if (!c.hasEndless && c.primitives.isNotEmpty) {
+              old[c.primitives.first] = c;
+            }
+          }
+        }
+        final items = scene.items;
+        final next = <_Chunk>[];
+        var uploaded = 0, reused = 0;
+        for (var start = 0; start < items.length;) {
+          final end = _chunkEnd(items, start);
+          final first = items[start].primitive;
+          final candidate = old[first];
+          if (candidate != null && candidate.matches(items, start, end)) {
+            old.remove(first);
+            candidate
+              ..item0 = start
+              ..item1 = end
+              ..baseFace = items[start].faces.$1
+              ..baseLine = items[start].lines.$1;
+            next.add(candidate);
+            reused++;
+          } else {
+            next.add(_uploadChunk(scene, start, end));
+            uploaded++;
+          }
+          start = end;
+        }
+        _chunks = next;
+        _scene = scene;
+        _look = null;
         _moves = -1;
+        if (recordStats) {
+          lastUploadedChunks = uploaded;
+          lastReusedChunks = reused;
+        }
       }
+    } else if (recordStats) {
+      lastUploadedChunks = 0;
+      lastReusedChunks = _chunks.length;
     }
+
     if (_moves != scene.moves) {
       _moves = scene.moves;
       _group(scene);
@@ -434,31 +653,47 @@ class _Shape {
     }
   }
 
-  void _findAreas(CadScene scene) {
-    final all = <Float64List>[];
-    var at = scene.faceCount * 3;
-    _areaCorners = {};
-    for (final (i, item) in scene.items.indexed) {
+  _Chunk _uploadChunk(CadScene scene, int item0, int item1) {
+    final items = scene.items;
+    final n = item1 - item0;
+    final prims = List<CadPrimitive>.generate(
+      n,
+      (k) => items[item0 + k].primitive,
+      growable: false,
+    );
+    final baseFace = items[item0].faces.$1;
+    final faceCount = items[item1 - 1].faces.$2 - baseFace;
+    final baseLine = items[item0].lines.$1;
+    final lineCount = items[item1 - 1].lines.$2 - baseLine;
+
+    var hasEndless = false;
+    final areaParts = <Float64List>[];
+    final areaCorners = <int, (int, int)>{};
+    var at = faceCount * 3;
+    for (var k = 0; k < n; k++) {
+      final item = items[item0 + k];
+      final p = item.primitive;
+      if (p is CadStroke && p.endlessFrom != null) hasEndless = true;
       if (item.rings.$1 == item.rings.$2) continue;
       final t = areaTriangles(scene, item);
       if (t.isEmpty) continue;
-      all.add(t);
-      _areaCorners[i] = (at, at += t.length ~/ 3);
+      areaParts.add(t);
+      areaCorners[k] = (at, at += t.length ~/ 3);
     }
-    _areas = Float64List((at - scene.faceCount * 3) * 3);
-    var to = 0;
-    for (final t in all) {
-      _areas.setAll(to, t);
-      to += t.length;
+    final areas = Float64List((at - faceCount * 3) * 3);
+    var aTo = 0;
+    for (final t in areaParts) {
+      areas.setAll(aTo, t);
+      aTo += t.length;
     }
-  }
 
-  void _upload(CadScene scene) {
-    final c = scene.corners, f = scene.faces, n = scene.normals;
+    final c = scene.corners, f = scene.faces, norms = scene.normals;
     final bx = _base.x, by = _base.y, bz = _base.z;
-    final own = f.length;
-    final out = Float32List((own + _areas.length ~/ 3) * _cornerSize);
-    _middles = Float32List(own);
+    final own = faceCount * 3;
+    final cornerCount = own + areas.length ~/ 3;
+    final out = Float32List(cornerCount * _cornerSize);
+    final middles = Float32List(own);
+
     void flat(int at, double back) {
       final ax = out[at], ay = out[at + 1], az = out[at + 2];
       const b = _cornerSize, c = 2 * _cornerSize;
@@ -478,92 +713,143 @@ class _Shape {
     }
 
     var to = 0;
-    for (var i = 0; i < own; i++, to += _cornerSize) {
-      final p = f[i] * 3;
+    final faceStart = baseFace * 3;
+    for (var loc = 0; loc < own; loc++, to += _cornerSize) {
+      final gi = faceStart + loc;
+      final p = f[gi] * 3;
       out[to] = c[p] - bx;
       out[to + 1] = c[p + 1] - by;
       out[to + 2] = c[p + 2] - bz;
-      out[to + 3] = n[i * 3];
-      out[to + 4] = n[i * 3 + 1];
-      out[to + 5] = n[i * 3 + 2];
-      if (i % 3 != 2) continue;
+      out[to + 3] = norms[gi * 3];
+      out[to + 4] = norms[gi * 3 + 1];
+      out[to + 5] = norms[gi * 3 + 2];
+      if (loc % 3 != 2) continue;
       flat(to - 2 * _cornerSize, 1);
       const a = 2 * _cornerSize, b = _cornerSize;
       for (var k = 0; k < 3; k++) {
-        _middles[i - 2 + k] =
+        middles[loc - 2 + k] =
             (out[to - a + k] + out[to - b + k] + out[to + k]) / 3;
       }
     }
-    for (final MapEntry(key: i, value: (first, end)) in _areaCorners.entries) {
-      final behind = (scene.items[i].primitive as CadFill).behind;
+    for (final MapEntry(key: k, value: (first, end)) in areaCorners.entries) {
+      final behind = (items[item0 + k].primitive as CadFill).behind;
       for (var v = first; v < end; v++) {
-        final p = (v - own) * 3, to = v * _cornerSize;
-        out[to] = _areas[p] - bx;
-        out[to + 1] = _areas[p + 1] - by;
-        out[to + 2] = _areas[p + 2] - bz;
+        final p = (v - own) * 3, vto = v * _cornerSize;
+        out[vto] = areas[p] - bx;
+        out[vto + 1] = areas[p + 1] - by;
+        out[vto + 2] = areas[p + 2] - bz;
         if ((v - first) % 3 == 2) {
-          flat(to - 2 * _cornerSize, behind ? 1.5 : 1);
+          flat(vto - 2 * _cornerSize, behind ? 1.5 : 1);
         }
       }
     }
-    _corners = _copy(out);
+    final cornersBuf = _copy(out);
 
-    final l = scene.lines, count = scene.lineCount;
-    final lines = Float32List(count * _lineSize);
-    for (var i = 0, p = 0, to = 0; i < count; i++, p += 6, to += _lineSize) {
-      lines[to] = l[p] - bx;
-      lines[to + 1] = l[p + 1] - by;
-      lines[to + 2] = l[p + 2] - bz;
-      lines[to + 3] = l[p + 3] - bx;
-      lines[to + 4] = l[p + 4] - by;
-      lines[to + 5] = l[p + 5] - bz;
-      lines[to + 6] = i.toDouble();
+    final l = scene.lines;
+    final lines = Float32List(lineCount * _lineSize);
+    for (
+      var loc = 0, p = baseLine * 6, lto = 0;
+      loc < lineCount;
+      loc++, p += 6, lto += _lineSize
+    ) {
+      lines[lto] = l[p] - bx;
+      lines[lto + 1] = l[p + 1] - by;
+      lines[lto + 2] = l[p + 2] - bz;
+      lines[lto + 3] = l[p + 3] - bx;
+      lines[lto + 4] = l[p + 4] - by;
+      lines[lto + 5] = l[p + 5] - bz;
+      lines[lto + 6] = loc.toDouble();
     }
-    _lines = _copy(lines);
+    final linesBuf = _copy(lines);
+
+    return _Chunk(
+      primitives: prims,
+      corners: cornersBuf,
+      lines: linesBuf,
+      middles: middles,
+      areaCorners: areaCorners,
+      areas: areas,
+      faceCount: faceCount,
+      cornerCount: cornerCount,
+      lineCount: lineCount,
+      hasEndless: hasEndless,
+      item0: item0,
+      item1: item1,
+      baseFace: baseFace,
+      baseLine: baseLine,
+    );
   }
 
-  gpu.DeviceBuffer _copy(Float32List data) =>
-      _context.createDeviceBufferWithCopy(
-        ByteData.sublistView(data.isEmpty ? Float32List(4) : data),
-      );
+  gpu.DeviceBuffer _copy(Float32List data) => data.isEmpty
+      ? _emptyBuffer
+      : _context.createDeviceBufferWithCopy(ByteData.sublistView(data));
 
   /// Finds what can be drawn in one go.
   void _group(CadScene scene) {
     _groups = [];
-    for (final i in scene.items) {
-      if (_groups.isEmpty || !identical(_groups.last.moved, i.moved)) {
-        _groups.add(_Group(i.moved, i.faces.$1, i.lines.$1));
+    final items = scene.items;
+    for (var ci = 0; ci < _chunks.length; ci++) {
+      final chunk = _chunks[ci];
+      final bf = chunk.baseFace, bl = chunk.baseLine;
+      for (var i = chunk.item0; i < chunk.item1; i++) {
+        final item = items[i];
+        final lf0 = item.faces.$1 - bf, lf1 = item.faces.$2 - bf;
+        final ll0 = item.lines.$1 - bl, ll1 = item.lines.$2 - bl;
+        if (_groups.isEmpty || !identical(_groups.last.moved, item.moved)) {
+          _groups.add(_Group(item.moved));
+        }
+        final g = _groups.last;
+        if (g.slices.isEmpty || g.slices.last.chunkIndex != ci) {
+          g.slices.add(_GroupSlice(ci, lf0, lf1, ll0, ll1));
+        } else {
+          g.slices.last
+            ..face1 = lf1
+            ..line1 = ll1;
+        }
       }
-      _groups.last
-        ..face1 = i.faces.$2
-        ..line1 = i.lines.$2;
     }
     final solid = <_Areas>[], clear = <_Areas>[];
-    for (final MapEntry(key: i, value: (first, end)) in _areaCorners.entries) {
-      final item = scene.items[i], p = item.primitive as CadFill;
-      final at = (first - scene.faceCount * 3) * 3;
-      CadVec3 corner(int k) => CadVec3(
-        _areas[at + k * 3],
-        _areas[at + k * 3 + 1],
-        _areas[at + k * 3 + 2],
-      );
-      final a = corner(0);
-      final n = (corner(1) - a).cross(corner(2) - a).normalized();
-      final through = _alphaOf(p) < 256;
-      final all = through ? clear : solid;
-      final last = all.lastOrNull;
-      final size = (item.high - item.low).length + (a - item.low).length;
-      if (last == null ||
-          last.end != first ||
-          !identical(last.moved, item.moved) ||
-          last.behind != p.behind ||
-          last.normal.dot(n).abs() < 1 - 1e-9 ||
-          (a - last.point).dot(last.normal).abs() > 1e-7 * (size + 1)) {
-        all.add(_Areas(item.moved, through, p.behind, a, n)..first = first);
+    var areaOrd = 0;
+    for (var ci = 0; ci < _chunks.length; ci++) {
+      final chunk = _chunks[ci];
+      final areas = chunk.areas;
+      final own = chunk.faceCount * 3;
+      for (final MapEntry(key: k, value: (first, end))
+          in chunk.areaCorners.entries) {
+        final item = items[chunk.item0 + k], p = item.primitive as CadFill;
+        final at = (first - own) * 3;
+        CadVec3 corner(int j) => CadVec3(
+          areas[at + j * 3],
+          areas[at + j * 3 + 1],
+          areas[at + j * 3 + 2],
+        );
+        final a = corner(0);
+        final n = (corner(1) - a).cross(corner(2) - a).normalized();
+        final through = _alphaOf(p) < 256;
+        final all = through ? clear : solid;
+        final last = all.lastOrNull;
+        final size = (item.high - item.low).length + (a - item.low).length;
+        if (last == null ||
+            last.lastOrd + 1 != areaOrd ||
+            !identical(last.moved, item.moved) ||
+            last.behind != p.behind ||
+            last.normal.dot(n).abs() < 1 - 1e-9 ||
+            (a - last.point).dot(last.normal).abs() > 1e-7 * (size + 1)) {
+          all.add(_Areas(item.moved, through, p.behind, a, n, areaOrd));
+        }
+        final run = all.last;
+        if (run.slices.isNotEmpty &&
+            run.slices.last.chunkIndex == ci &&
+            run.slices.last.end == first) {
+          run.slices.last.end = end;
+        } else {
+          run.slices.add(_AreaSlice(ci, first, end));
+        }
+        run
+          ..lastOrd = areaOrd
+          ..count += 1;
+        areaOrd++;
       }
-      all.last
-        ..end = end
-        ..count += 1;
     }
     _planes = [...solid, ...clear];
   }
@@ -576,78 +862,193 @@ class _Shape {
     return ((tint ? 0.25 : 1) * p.opacity * 256) ~/ CadOpacity.opaque;
   }
 
-  /// Gives everything its colour, unless that is the same as last time.
+  static bool _chunkPaintMatches(
+    _Chunk c,
+    CadViewStyle style,
+    CadSceneColors colors,
+    Uint8List? visible,
+    Uint8List? selected,
+    Int32List? tints,
+    List<CadMaterial?>? materials,
+  ) {
+    if (c.facePaint == null ||
+        c.linePaint == null ||
+        c._paintStyle != style ||
+        c._paintFg != colors.foreground ||
+        c._paintBg != colors.background ||
+        c._paintSel != colors.selected) {
+      return false;
+    }
+    final vis = c._vis!, sel = c._sel!, tint = c._tint!;
+    final mat = c._mat;
+    final useMat = style.hasMaterials;
+    final n = c.primitives.length, base = c.item0;
+    for (var k = 0; k < n; k++) {
+      final i = base + k;
+      final v = visible == null ? 1 : visible[i];
+      if (vis[k] != v) return false;
+      final s = selected == null ? 0 : selected[i];
+      if (sel[k] != s) return false;
+      final t = tints == null ? -1 : tints[i];
+      if (tint[k] != t) return false;
+      if (useMat) {
+        final m = materials?[i];
+        final prev = mat?[k];
+        if (prev?.color != m?.color || prev?.finish != m?.finish) return false;
+      }
+    }
+    return true;
+  }
+
+  /// Gives everything its colour, updating only chunks whose look changed.
   void _paint(SceneShot shot) {
-    if (_look == shot.look && _style == shot.style) return;
+    if (_look == shot.look && _style == shot.style) {
+      if (recordStats) lastUploadedPaints = 0;
+      return;
+    }
     _look = shot.look;
     _style = shot.style;
     final scene = shot.scene, style = shot.style, colors = shot.colors;
     final visible = shot.visible, selected = shot.selected, tints = shot.tints;
-    final faces = Float32List((scene.faceCount * 3 + _areas.length ~/ 3) * 2);
-    final lines = Float32List(scene.lineCount * 2);
-    final glass = <int>[];
-    var group = 0;
-    void close() {
-      _groups[group].glass = Int32List.fromList(glass);
-      glass.clear();
+    final materials = shot.materials;
+    final items = scene.items;
+    var uploadedPaints = 0;
+
+    void fill(Float32List to, int first, int end, int color, double how) {
+      final c = color.toDouble();
+      for (var k = first * 2; k < end * 2; k += 2) {
+        to[k] = c;
+        to[k + 1] = how;
+      }
     }
 
-    for (final (i, item) in scene.items.indexed) {
-      while (!identical(item.moved, _groups[group].moved)) {
-        close();
-        group++;
+    for (var ci = 0; ci < _chunks.length; ci++) {
+      final chunk = _chunks[ci];
+      if (_chunkPaintMatches(
+        chunk,
+        style,
+        colors,
+        visible,
+        selected,
+        tints,
+        materials,
+      )) {
+        continue;
       }
-      if (visible != null && visible[i] == 0) continue;
-      final p = item.primitive;
-      final chosen = selected != null && selected[i] != 0;
-      int color(bool lit) {
-        if (chosen) return colors.selected;
-        if (tints != null && tints[i] >= 0) return tints[i];
-        if (p.color < 0) return lit ? 0xC0C0C0 : colors.foreground;
-        return p.color & 0xFFFFFF;
-      }
+      uploadedPaints++;
+      final n = chunk.primitives.length, base = chunk.item0;
+      final bf = chunk.baseFace, bl = chunk.baseLine;
+      final faces = Float32List(chunk.cornerCount * 2);
+      final lines = Float32List(chunk.lineCount * 2);
+      final visCache = Uint8List(n);
+      final selCache = Uint8List(n);
+      final tintCache = Int32List(n);
+      final isGlass = Uint8List(n);
+      final matCache = style.hasMaterials && materials != null
+          ? List<CadMaterial?>.filled(n, null)
+          : null;
 
-      void fill(Float32List to, int first, int end, int color, double how) {
-        final c = color.toDouble();
-        for (var k = first * 2; k < end * 2; k += 2) {
-          to[k] = c;
-          to[k + 1] = how;
+      for (var k = 0; k < n; k++) {
+        final i = base + k;
+        final v = visible == null ? 1 : visible[i];
+        final s = selected == null ? 0 : selected[i];
+        final t = tints == null ? -1 : tints[i];
+        visCache[k] = v;
+        selCache[k] = s;
+        tintCache[k] = t;
+        final m = matCache == null ? null : (matCache[k] = materials![i]);
+        if (v == 0) continue;
+
+        final item = items[i], p = item.primitive;
+        final chosen = s != 0;
+        int color(bool lit) {
+          if (chosen) return colors.selected;
+          if (t >= 0) return t;
+          if (p.color < 0) return lit ? 0xC0C0C0 : colors.foreground;
+          return p.color & 0xFFFFFF;
         }
-      }
 
-      if (p is CadSkin) {
-        final (f0, f1) = item.faces;
-        final alpha = style.isLit
-            ? (p.opacity * 256 * style.faceOpacity) ~/ CadOpacity.opaque
-            : 256;
-        fill(faces, f0 * 3, f1 * 3, color(true), alpha / 256);
-        if (alpha < 256) {
-          for (var t = f0; t < f1; t++) {
-            glass.add(t);
+        if (p is CadSkin) {
+          final f0 = item.faces.$1 - bf, f1 = item.faces.$2 - bf;
+          final alpha = style.isLit
+              ? (p.opacity * 256 * style.faceOpacity) ~/ CadOpacity.opaque
+              : 256;
+          final own = !chosen && t < 0;
+          final mat = own && style.hasMaterials ? m : null;
+          // The finish is in front of how solid it is, see face.vert.
+          fill(
+            faces,
+            f0 * 3,
+            f1 * 3,
+            mat?.color ?? color(true),
+            alpha / 256 + 2 * (mat?.finish ?? CadFinish.plain).index,
+          );
+          if (alpha < 256) isGlass[k] = 1;
+        } else if (chunk.areaCorners[k] case (final first, final end)?) {
+          fill(faces, first, end, color(false), _alphaOf(p) / 256);
+        }
+
+        final l0 = item.lines.$1 - bl, l1 = item.lines.$2 - bl;
+        if (l0 == l1 || item.ofPart && !style.hasEdges && !chosen) continue;
+        var c = color(false);
+        if (item.ofPart && style.isLit && !chosen) {
+          c = color(true);
+          // Edges would be lost against faces of their own colour.
+          if (style.faceOpacity == 1) {
+            c =
+                (c >> 16 & 0xFF) * 3 ~/ 10 << 16 |
+                (c >> 8 & 0xFF) * 3 ~/ 10 << 8 |
+                (c & 0xFF) * 3 ~/ 10;
           }
         }
-      } else if (_areaCorners[i] case (final first, final end)?) {
-        fill(faces, first, end, color(false), _alphaOf(p) / 256);
+        fill(lines, l0, l1, c, item.ofPart ? 2 : 1);
       }
 
-      final (l0, l1) = item.lines;
-      if (l0 == l1 || item.ofPart && !style.hasEdges && !chosen) continue;
-      var c = color(false);
-      if (item.ofPart && style.isLit && !chosen) {
-        c = color(true);
-        // Edges would be lost against faces of their own colour.
-        if (style.faceOpacity == 1) {
-          c =
-              (c >> 16 & 0xFF) * 3 ~/ 10 << 16 |
-              (c >> 8 & 0xFF) * 3 ~/ 10 << 8 |
-              (c & 0xFF) * 3 ~/ 10;
+      chunk
+        ..facePaint = _copy(faces)
+        ..linePaint = _copy(lines)
+        .._paintStyle = style
+        .._paintFg = colors.foreground
+        .._paintBg = colors.background
+        .._paintSel = colors.selected
+        .._vis = visCache
+        .._sel = selCache
+        .._tint = tintCache
+        .._mat = matCache
+        .._isGlass = isGlass;
+    }
+
+    if (recordStats) lastUploadedPaints = uploadedPaints;
+
+    final glassC = <int>[], glassT = <int>[];
+    var group = 0;
+    void close() {
+      _groups[group]
+        ..glassChunks = Int32List.fromList(glassC)
+        ..glassTris = Int32List.fromList(glassT);
+      glassC.clear();
+      glassT.clear();
+    }
+
+    for (var ci = 0; ci < _chunks.length; ci++) {
+      final chunk = _chunks[ci];
+      final isGlass = chunk._isGlass!;
+      final bf = chunk.baseFace;
+      for (var k = 0; k < chunk.primitives.length; k++) {
+        final item = items[chunk.item0 + k];
+        while (!identical(item.moved, _groups[group].moved)) {
+          close();
+          group++;
+        }
+        if (isGlass[k] == 0) continue;
+        final f0 = item.faces.$1 - bf, f1 = item.faces.$2 - bf;
+        for (var t = f0; t < f1; t++) {
+          glassC.add(ci);
+          glassT.add(t);
         }
       }
-      fill(lines, l0, l1, c, item.ofPart ? 2 : 1);
     }
     if (_groups.isNotEmpty) close();
-    _facePaint = _facePaints.put(faces);
-    _linePaint = _linePaints.put(lines);
 
     _box = _boxOf(scene, visible);
   }
@@ -668,13 +1069,16 @@ class _Shape {
     return x0 > x1 ? null : (CadVec3(x0, y0, z0), CadVec3(x1, y1, z1));
   }
 
-  /// The triangles [glass] from back to front as seen by [m].
-  gpu.BufferView _order(Int32List glass, CadMatrix m) {
-    final n = glass.length, at = _middles;
+  /// The triangles [g.glassChunks]/[g.glassTris] from back to front as seen by
+  /// [m], returning the sorted chunk index per triangle and the index buffer.
+  (Int32List, gpu.BufferView) _order(_Group g, CadMatrix m) {
+    final gc = g.glassChunks, gt = g.glassTris, n = gc.length;
     final z = Float32List(n);
     var low = double.infinity, high = double.negativeInfinity;
+    final chunks = _chunks;
     for (var i = 0; i < n; i++) {
-      final t = glass[i] * 3;
+      final at = chunks[gc[i]].middles;
+      final t = gt[i] * 3;
       final d = m.g * at[t] + m.h * at[t + 1] + m.i * at[t + 2];
       z[i] = d;
       if (d < low) low = d;
@@ -692,14 +1096,17 @@ class _Shape {
     for (var i = 0; i < steps; i++) {
       starts[i + 1] += starts[i];
     }
+    final sortedChunks = Int32List(n);
     final out = Uint32List(n * 3);
     for (var i = 0; i < n; i++) {
-      final to = starts[step[i]]++ * 3, t = glass[i] * 3;
+      final slot = starts[step[i]]++;
+      sortedChunks[slot] = gc[i];
+      final to = slot * 3, t = gt[i] * 3;
       out[to] = t;
       out[to + 1] = t + 1;
       out[to + 2] = t + 2;
     }
-    return _orders.put(out);
+    return (sortedChunks, _orders.put(out));
   }
 }
 
@@ -777,7 +1184,17 @@ class _Pass {
       _blend(false);
       for (of in shapes) {
         for (final g in of._groups) {
-          _faces(g.moved, g.face0 * 3, g.face1 * 3, _light);
+          var bound = false;
+          for (final s in g.slices) {
+            if (s.face0 == s.face1) continue;
+            if (!bound) {
+              _bindFaces(_viewOf(g.moved), _light, glass: false);
+              bound = true;
+            }
+            final c = of._chunks[s.chunkIndex];
+            _bindCorners(c.corners, c.facePaint!, s.face0 * 3, s.face1 * 3);
+            pass.draw((s.face1 - s.face0) * 3);
+          }
         }
       }
     }
@@ -787,7 +1204,7 @@ class _Pass {
       _depth(gpu.CompareFunction.greaterEqual, write: a.count == 1);
       _blend(a.through);
       if (a.through) pass.setDepthWriteEnable(false);
-      _faces(a.moved, a.first, a.end, _Light.none, glass: a.through);
+      _areaFaces(a.moved, a.slices, _Light.none, glass: a.through);
       if (a.through || a.count == 1) continue;
       // Now that they are over one another in the right order, their depth.
       pass
@@ -801,7 +1218,7 @@ class _Pass {
             destinationAlphaBlendFactor: gpu.BlendFactor.one,
           ),
         );
-      _faces(a.moved, a.first, a.end, _Light.none);
+      _areaFaces(a.moved, a.slices, _Light.none);
       pass.setColorBlendEquation(gpu.ColorBlendEquation());
     }
     if (style.isLit) {
@@ -809,12 +1226,31 @@ class _Pass {
       _blend(true);
       for (of in shapes) {
         for (final g in of._groups) {
-          if (g.glass.isEmpty) continue;
+          if (g.glassTris.isEmpty) continue;
           final m = _viewOf(g.moved);
+          final (sortedChunks, indices) = of._order(g, m);
           _bindFaces(m, _light, glass: true);
-          pass.bindIndexBuffer(of._order(g.glass, m), gpu.IndexType.int32);
-          _bindCorners(of._corners, of._facePaint, 0, _allCorners);
-          pass.drawIndexed(g.glass.length * 3);
+          final n = sortedChunks.length;
+          for (var run = 0; run < n;) {
+            final ci = sortedChunks[run];
+            var end = run + 1;
+            while (end < n && sortedChunks[end] == ci) {
+              end++;
+            }
+            final c = of._chunks[ci];
+            _bindCorners(c.corners, c.facePaint!, 0, c.cornerCount);
+            pass
+              ..bindIndexBuffer(
+                gpu.BufferView(
+                  indices.buffer,
+                  offsetInBytes: run * 12,
+                  lengthInBytes: (end - run) * 12,
+                ),
+                gpu.IndexType.int32,
+              )
+              ..drawIndexed((end - run) * 3);
+            run = end;
+          }
         }
       }
     }
@@ -830,18 +1266,25 @@ class _Pass {
     for (var stroke = 0; stroke <= (sketch ? 2 : 0); stroke++) {
       for (of in shapes) {
         for (final g in of._groups) {
-          if (g.line0 == g.line1) continue;
-          _bindLines(_viewOf(g.moved), shot.lineWidth, stroke, sketch);
-          pass
-            ..bindVertexBuffer(
-              _part(of._lines, g.line0, g.line1, _lineSize * 4),
-              slot: 1,
-            )
-            ..bindVertexBuffer(
-              _part(of._linePaint.buffer, g.line0, g.line1, 8),
-              slot: 2,
-            )
-            ..draw(6, instanceCount: g.line1 - g.line0);
+          var bound = false;
+          for (final s in g.slices) {
+            if (s.line0 == s.line1) continue;
+            if (!bound) {
+              _bindLines(_viewOf(g.moved), shot.lineWidth, stroke, sketch);
+              bound = true;
+            }
+            final c = of._chunks[s.chunkIndex];
+            pass
+              ..bindVertexBuffer(
+                _part(c.lines, s.line0, s.line1, _lineSize * 4),
+                slot: 1,
+              )
+              ..bindVertexBuffer(
+                _part(c.linePaint!, s.line0, s.line1, 8),
+                slot: 2,
+              )
+              ..draw(6, instanceCount: s.line1 - s.line0);
+          }
         }
       }
     }
@@ -851,7 +1294,7 @@ class _Pass {
     }
   }
 
-  int get _allCorners => of._corners.sizeInBytes ~/ (_cornerSize * 4);
+  late final _lamp = shot.light.seenBy(shot.view);
 
   _Light get _light => switch (shot.style) {
     CadViewStyle.wireframe ||
@@ -887,27 +1330,30 @@ class _Pass {
         CadMatrix.translation(b.x, b.y, b.z);
   }
 
-  void _faces(
+  void _areaFaces(
     CadMatrix? moved,
-    int first,
-    int end,
+    List<_AreaSlice> slices,
     _Light light, {
     bool glass = false,
   }) {
-    if (first == end) return;
+    if (slices.isEmpty) return;
     _bindFaces(_viewOf(moved), light, glass: glass);
-    _bindCorners(of._corners, of._facePaint, first, end);
-    pass.draw(end - first);
+    for (final s in slices) {
+      if (s.first == s.end) continue;
+      final c = of._chunks[s.chunkIndex];
+      _bindCorners(c.corners, c.facePaint!, s.first, s.end);
+      pass.draw(s.end - s.first);
+    }
   }
 
   void _bindCorners(
     gpu.DeviceBuffer corners,
-    gpu.BufferView paint,
+    gpu.DeviceBuffer paint,
     int first,
     int end,
   ) => pass
     ..bindVertexBuffer(_part(corners, first, end, _cornerSize * 4))
-    ..bindVertexBuffer(_part(paint.buffer, first, end, 8), slot: 1);
+    ..bindVertexBuffer(_part(paint, first, end, 8), slot: 1);
 
   void _bindFaces(
     CadMatrix m,
@@ -926,6 +1372,7 @@ class _Pass {
         (paper >> 8 & 0xFF) / 255,
         (paper & 0xFF) / 255,
         light.index.toDouble(),
+        ...[_lamp.x, _lamp.y, _lamp.z, _lamp.all],
       ],
     );
     pass

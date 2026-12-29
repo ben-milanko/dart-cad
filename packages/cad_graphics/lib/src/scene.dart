@@ -3,9 +3,12 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'area_triangles.dart';
 import 'builder.dart';
 import 'display_list.dart';
 import 'transform.dart';
+
+part 'scene_cut.dart';
 
 /// What a [CadScene] holds of one primitive of the drawing.
 class CadSceneItem {
@@ -38,6 +41,11 @@ class CadSceneItem {
   /// here, relative to [CadScene.origin].
   CadMatrix? get scanMatrix => _scanMatrix;
   CadMatrix? _scanMatrix;
+
+  /// For a [CadScanSkin] in a scene that is cut open, how far past the plane
+  /// its points are. Null when all of it shows.
+  CadPast? get scanPast => _scanPast;
+  CadPast? _scanPast;
 
   /// Its box, relative to [CadScene.origin]; empty when [low] is past
   /// [high].
@@ -83,7 +91,8 @@ class CadSceneItem {
         .._maxY = _maxY
         .._minZ = _minZ
         .._maxZ = _maxZ
-        .._scanMatrix = _scanMatrix;
+        .._scanMatrix = _scanMatrix
+        .._scanPast = _scanPast;
 
   void _grow(double x, double y, double z) {
     if (x < _minX) _minX = x;
@@ -323,7 +332,11 @@ class CadScene {
 
     if (used.length < 50) return around(used);
     (double, double) middle(double Function(CadSceneItem) at) {
-      final all = [for (final i in used) at(i)]..sort();
+      final all = Float64List(used.length);
+      for (var i = 0; i < used.length; i++) {
+        all[i] = at(used[i]);
+      }
+      all.sort();
       final skip = (all.length * 0.01).round();
       return (all[skip], all[all.length - 1 - skip]);
     }
@@ -664,56 +677,159 @@ class _SceneBuilder {
     final item = _start(p, false);
     final base = _corners.length ~/ 3;
     final face0 = _faces.length;
-    for (final c in p.points) {
+    final pts = p.points;
+    final count = pts.length;
+    _corners.room(count * 3);
+    for (var i = 0; i < count; i++) {
+      final c = pts[i];
       _corner(item, c.x, c.y, c.z);
     }
     // One number for the corners of neighbours, which come as points of
     // their own in most files.
-    final same = Int32List(p.points.length);
+    final same = Int32List(count);
     final seen = <CadVec3, int>{};
-    for (var i = 0; i < p.points.length; i++) {
-      same[i] = seen.putIfAbsent(p.points[i], () => i);
+    for (var i = 0; i < count; i++) {
+      same[i] = seen.putIfAbsent(pts[i], () => i);
     }
-    final weighted = <CadVec3>[], unit = <CadVec3>[];
-    final around = List.generate(p.points.length, (_) => const <int>[]);
+    // Estimate triangle count to avoid resizing typed arrays.
+    var estTris = 0;
     for (final f in p.faces) {
-      if (f.any((i) => i < 0 || i >= p.points.length)) continue;
-      for (var k = 1; k + 1 < f.length; k++) {
-        final a = p.points[f[0]], b = p.points[f[k]], c = p.points[f[k + 1]];
-        final n = (b - a).cross(c - a), l = n.length;
+      if (f.length >= 3) estTris += f.length - 2;
+    }
+    _faces.room(estTris * 3);
+    final wVec = Float64List(estTris * 3);
+    final uVec = Float64List(estTris * 3);
+    var triCount = 0;
+    // Sides of triangles that aren't to look smooth, as two of [same].
+    final sharp = <int>{};
+    final hidden = p.hiddenEdges;
+    int side(int a, int b) => a < b ? a * count + b : b * count + a;
+    final around = List<List<int>?>.filled(count, null);
+    for (var at = 0; at < p.faces.length; at++) {
+      final f = p.faces[at];
+      final flen = f.length;
+      var bad = false;
+      for (var i = 0; i < flen; i++) {
+        final idx = f[i];
+        if (idx < 0 || idx >= count) {
+          bad = true;
+          break;
+        }
+      }
+      if (bad) continue;
+      final f0 = f[0];
+      final a = pts[f0];
+      final ax = a.x, ay = a.y, az = a.z;
+      final s0 = same[f0];
+      final hid = hidden == null ? 0 : hidden[at];
+      for (var k = 1; k + 1 < flen; k++) {
+        final fk = f[k], fk1 = f[k + 1];
+        final b = pts[fk], c = pts[fk1];
+        final ux = b.x - ax, uy = b.y - ay, uz = b.z - az;
+        final vx = c.x - ax, vy = c.y - ay, vz = c.z - az;
+        final nx = uy * vz - uz * vy;
+        final ny = uz * vx - ux * vz;
+        final nz = ux * vy - uy * vx;
+        final l = math.sqrt(nx * nx + ny * ny + nz * nz);
         if (l == 0 || !l.isFinite) continue;
         if (_clips.isNotEmpty) {
-          final mid = (a + b + c) * (1 / 3);
-          if (_isOutside(mid.x, mid.y)) continue;
+          if (_isOutside((ax + b.x + c.x) / 3, (ay + b.y + c.y) / 3)) continue;
         }
-        for (final i in [f[0], f[k], f[k + 1]]) {
-          _faces.add(base + i);
-          final s = same[i];
-          if (around[s].isEmpty) around[s] = [];
-          around[s].add(weighted.length);
+        final t = triCount++;
+        final sk = same[fk], sk1 = same[fk1];
+        _faces
+          ..add(base + f0)
+          ..add(base + fk)
+          ..add(base + fk1);
+        (around[s0] ??= []).add(t);
+        (around[sk] ??= []).add(t);
+        (around[sk1] ??= []).add(t);
+        if (hidden != null) {
+          if (k == 1 && (hid & 1) == 0) {
+            sharp.add(side(s0, same[f[1]]));
+          }
+          if ((hid >> k & 1) == 0) {
+            sharp.add(side(sk, sk1));
+          }
+          if (k + 2 == flen && (hid >> (k + 1) & 1) == 0) {
+            sharp.add(side(sk1, s0));
+          }
         }
-        weighted.add(n);
-        unit.add(n * (1 / l));
+        final o = t * 3;
+        wVec[o] = nx;
+        wVec[o + 1] = ny;
+        wVec[o + 2] = nz;
+        final inv = 1 / l;
+        uVec[o] = nx * inv;
+        uVec[o + 1] = ny * inv;
+        uVec[o + 2] = nz * inv;
       }
     }
-    for (var i = face0; i < _faces.length; i++) {
-      final own = unit[(i - face0) ~/ 3];
+    // Those of [all], the triangles around the corner [s], that [from] goes
+    // over into without crossing a sharp side.
+    final queue = <int>[];
+    final hasSharp = sharp.isNotEmpty;
+    List<int> joined(int from, int s, List<int> all) {
+      if (!hasSharp || all.length <= 1) return all;
+      queue
+        ..clear()
+        ..add(from);
+      for (var qi = 0; qi < queue.length; qi++) {
+        final curBase = face0 + queue[qi] * 3;
+        for (var k = 0; k < 3; k++) {
+          final o = same[_faces[curBase + k] - base];
+          if (o == s || sharp.contains(side(s, o))) continue;
+          for (var ai = 0; ai < all.length; ai++) {
+            final t = all[ai];
+            var present = false;
+            for (var qj = 0; qj < queue.length; qj++) {
+              if (queue[qj] == t) {
+                present = true;
+                break;
+              }
+            }
+            if (present) continue;
+            final tBase = face0 + t * 3;
+            if (same[_faces[tBase] - base] == o ||
+                same[_faces[tBase + 1] - base] == o ||
+                same[_faces[tBase + 2] - base] == o) {
+              queue.add(t);
+            }
+          }
+        }
+      }
+      return queue;
+    }
+
+    final faceEnd = _faces.length;
+    _normals.room((faceEnd - face0) * 3);
+    for (var i = face0; i < faceEnd; i++) {
+      final from = (i - face0) ~/ 3;
+      final fo = from * 3;
+      final ox = uVec[fo], oy = uVec[fo + 1], oz = uVec[fo + 2];
+      final s = same[_faces[i] - base];
+      final tris = joined(from, s, around[s]!);
       var x = 0.0, y = 0.0, z = 0.0;
-      for (final t in around[same[_faces[i] - base]]) {
-        final d = unit[t].dot(own);
+      for (var ti = 0; ti < tris.length; ti++) {
+        final to = tris[ti] * 3;
+        final d = uVec[to] * ox + uVec[to + 1] * oy + uVec[to + 2] * oz;
         // Files don't always go round every face the same way.
         if (d.abs() < _smooth) continue;
-        final w = weighted[t];
-        final s = d < 0 ? -1.0 : 1.0;
-        x += w.x * s;
-        y += w.y * s;
-        z += w.z * s;
+        if (d < 0) {
+          x -= wVec[to];
+          y -= wVec[to + 1];
+          z -= wVec[to + 2];
+        } else {
+          x += wVec[to];
+          y += wVec[to + 1];
+          z += wVec[to + 2];
+        }
       }
-      final l = math.sqrt(x * x + y * y + z * z);
+      final inv = 1 / math.sqrt(x * x + y * y + z * z);
       _normals
-        ..add(x / l)
-        ..add(y / l)
-        ..add(z / l);
+        ..add(x * inv)
+        ..add(y * inv)
+        ..add(z * inv);
     }
     _end(item);
   }

@@ -25,12 +25,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get newDrawing => 'Нове креслення';
 
   @override
+  String get sampleModel => 'Зразок моделі';
+
+  @override
   String dropHint(String shortcut) {
     return 'або перетягніть файл сюди · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 і V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 і V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Нещодавні';
@@ -157,7 +161,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Це не файл DWG, DXF, DGN, STEP або PDF';
+  String get notADrawing => 'Це не файл DWG, DXF, DGN, STEP, IGES, SAT або PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -171,7 +175,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Перетягніть файл DWG, DXF, DGN, STEP або PDF, щоб відкрити його';
+      'Перетягніть файл DWG, DXF, DGN, STEP, IGES, SAT або PDF, щоб відкрити його';
 
   @override
   String get info => 'Відомості';
@@ -249,7 +253,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get saveAsDgn => 'Зберегти як DGN…';
 
   @override
-  String get addShxFonts => 'Додати шрифти SHX…';
+  String get addShxFonts => 'Додати шрифти…';
 
   @override
   String shxFontsAdded(int count) {
@@ -260,16 +264,16 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Додано $countString шрифту SHX',
-      many: 'Додано $countString шрифтів SHX',
-      few: 'Додано $countString шрифти SHX',
-      one: 'Додано $countString шрифт SHX',
+      other: 'Додано $countString шрифту',
+      many: 'Додано $countString шрифтів',
+      few: 'Додано $countString шрифти',
+      one: 'Додано $countString шрифт',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Серед цих файлів немає шрифтів SHX';
+  String get noShxFonts => 'Серед цих файлів немає шрифтів';
 
   @override
   String get language => 'Мова';
@@ -631,9 +635,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get propPosition => 'Положення';
-
-  @override
-  String get propStyle => 'Стиль';
 
   @override
   String get propName => 'Ім’я';
@@ -1101,6 +1102,39 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Повернутися на аркуш';
+
+  @override
+  String get textStyles => 'Текстові стилі';
+
+  @override
+  String get textStyle => 'Текстовий стиль';
+
+  @override
+  String get textStyleEdit => 'Змінити текстові стилі';
+
+  @override
+  String get propFont => 'Шрифт';
+
+  @override
+  String get fontDefault => 'Типовий шрифт';
+
+  @override
+  String get fontsOfComputer => 'Використати шрифти цього комп’ютера…';
+
+  @override
+  String get fontBold => 'Напівжирний';
+
+  @override
+  String get fontItalic => 'Курсив';
+
+  @override
+  String get textFixedHeight => 'Фіксована висота (0: питати)';
+
+  @override
+  String get textWidthFactor => 'Коефіцієнт ширини';
+
+  @override
+  String get textSlant => 'Нахил (°)';
 
   @override
   String get dimStyles => 'Розмірні стилі';
@@ -2564,10 +2598,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get solidSquareEnd => 'Перпендикулярно вгорі';
 
   @override
-  String get stepAdd => 'Додати файл STEP';
+  String get stepAdd => 'Додати файл STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'Файли STEP';
+  String get stepFileType => 'Файли STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Блок із такою назвою вже є.';
@@ -2652,4 +2686,66 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get linkSelf => 'Креслення не може посилатися саме на себе.';
+
+  @override
+  String get chamferBy => 'Розмір за';
+
+  @override
+  String get chamferEqual => 'Рівні відстані';
+
+  @override
+  String get chamferTwo => 'Дві відстані';
+
+  @override
+  String get chamferAngle => 'Відстань і кут';
+
+  @override
+  String get chamferSwap => 'Поміняти сторони';
+
+  @override
+  String get chamferSecond => 'Друга відстань';
+
+  @override
+  String get toolThread => 'Різьба';
+
+  @override
+  String get threadSize => 'Розмір різьби';
+
+  @override
+  String get threadPitch => 'Крок';
+
+  @override
+  String get threadWhole => 'По всій довжині';
+
+  @override
+  String get threadRemove => 'Прибрати різьбу';
+
+  @override
+  String get devTools => 'Інструменти розробника';
+
+  @override
+  String sheetBody(int number) {
+    return 'Приєднане тіло $number';
+  }
+
+  @override
+  String get threadNone => 'Немає';
+
+  @override
+  String get solidPulled => 'Витягнута грань';
+
+  @override
+  String get solidPushed => 'Вдавлена грань';
+
+  @override
+  String get cutViewOff => 'Прибрати розріз';
+
+  @override
+  String get shellRemove => 'Знову заповнити';
+
+  @override
+  String get propDensity => 'Густина (г/см³)';
+
+  @override
+  String get propWeight => 'Маса (кг)';
 }

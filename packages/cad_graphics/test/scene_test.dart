@@ -264,6 +264,45 @@ void main() {
     expect(row.toSet().length, greaterThan(10));
   });
 
+  test('parts look like what they are made of, in the realistic style', () {
+    final d = CadDrawing(
+      blocks: {'A': _plate('A', 60, 0)},
+      modelSpace: const [CadInsert(_red, block: 'A', position: CadVec3.zero)],
+    );
+    final s = CadScene.of(d);
+    int at(
+      CadMaterial? m, {
+      CadViewStyle style = CadViewStyle.realistic,
+      bool selected = false,
+      int? tint,
+    }) => _rgb(
+      CadSceneRenderer(s).render(
+        _above(s),
+        100,
+        100,
+        style: style,
+        materials: [for (final _ in s.items) m],
+        selected: selected ? (Uint8List(8)..fillRange(0, 8, 255)) : null,
+        tints: tint == null
+            ? null
+            : (Int32List(s.items.length)..fillRange(0, s.items.length, tint)),
+      ),
+      30,
+      70,
+    );
+    const blue = CadMaterial(color: 0x0000FF);
+    expect(at(null) >> 16, greaterThan(at(null) & 255));
+    expect(at(blue) >> 16, lessThan(at(blue) & 255));
+    // Without a colour it is its own, thrown back otherwise.
+    const matte = CadMaterial(finish: CadFinish.matte);
+    expect(at(matte), isNot(at(null)));
+    // Not in other styles, nor on what is selected or marked.
+    const shaded = CadViewStyle.shaded;
+    expect(at(blue, style: shaded), at(null, style: shaded));
+    expect(at(blue, selected: true), at(null, selected: true));
+    expect(at(blue, tint: 0x00FF00), at(null, tint: 0x00FF00));
+  });
+
   test('areas have holes, lie at their height and let through', () {
     List<CadPolylineVertex> square(double a, double b) => [
       CadPolylineVertex(a, a),
@@ -690,6 +729,74 @@ void main() {
       expect(green >> 8 & 0xFF, greaterThan(80));
     },
   );
+
+  test('a shallow edge of a part is sharp, and a curve beside it smooth', () {
+    // Along Y: flat, down by 11 degrees (a chamfer), then a curve in three
+    // steps of 10 degrees that starts as steep as the chamfer.
+    final xs = <double>[0, 20, 30], zs = <double>[0, 0, -2];
+    final start = math.atan2(2, 10);
+    for (var i = 0; i < 3; i++) {
+      final a = start + (i + 0.5) * math.pi / 18;
+      xs.add(xs.last + 3 * math.cos(a));
+      zs.add(zs.last - 3 * math.sin(a));
+    }
+    // Side 1 of a face is where it meets the next.
+    CadFace strip(int i, {required bool triangle}) {
+      CadVec3 at(int i, double y) => CadVec3(xs[i], y, zs[i]);
+      final before = i > 1 ? 1 : 0, after = i > 0 && i < 4 ? 1 : 0;
+      return triangle
+          ? CadFace(
+              _p,
+              corners: [at(i, 0), at(i + 1, 0), at(i + 1, 9), at(i + 1, 9)],
+              hiddenEdges: after << 1 | 4 | 8,
+            )
+          : CadFace(
+              _p,
+              corners: [at(i, 0), at(i + 1, 9), at(i, 9), at(i, 9)],
+              hiddenEdges: 1 | 4 | before << 3,
+            );
+    }
+
+    CadScene scene(String? source) => CadScene.of(
+      CadDrawing(
+        blocks: {
+          'B': CadBlock(
+            'B',
+            source: source,
+            entities: [
+              for (var i = 0; i < 5; i++) ...[
+                strip(i, triangle: true),
+                strip(i, triangle: false),
+              ],
+            ],
+          ),
+        },
+        modelSpace: const [
+          CadInsert(_p, block: 'B', position: CadVec3.zero, scale: _unit),
+        ],
+      ),
+    );
+
+    /// The directions that corners at [x] are shaded in, as angles.
+    Set<int> at(CadScene s, double x) => {
+      for (var i = 0; i < s.faces.length; i++)
+        if ((s.origin.x + s.corners[s.faces[i] * 3] - x).abs() < 1e-9)
+          (math.atan2(s.normals[i * 3].abs(), s.normals[i * 3 + 2].abs()) *
+                  180 /
+                  math.pi)
+              .round(),
+    };
+    // As good as one: unsmoothed, the steps of the curve are 10 apart.
+    int spread(Set<int> all) => all.reduce(math.max) - all.reduce(math.min);
+    final ours = scene('{}');
+    expect(at(ours, 0), {0});
+    expect(at(ours, 20), {0, 11}, reason: 'sharp, though shallow');
+    expect(spread(at(ours, xs[3])), lessThan(6), reason: 'within the curve');
+    expect(spread(at(ours, xs[4])), lessThan(6));
+    expect(spread(at(ours, 30)), lessThan(6), reason: 'into the curve');
+    // Other programs hide what they like: all of it looks smooth.
+    expect(spread(at(scene(null), 20)), lessThan(6));
+  });
 
   test('faces drawn one by one in a block are one smooth skin', () {
     CadFace strip(double a, double b) {

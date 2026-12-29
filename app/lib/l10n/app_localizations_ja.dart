@@ -25,12 +25,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newDrawing => '新規図面';
 
   @override
+  String get sampleModel => 'サンプルモデル';
+
+  @override
   String dropHint(String shortcut) {
     return 'またはここにファイルをドロップ · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8、STEP、PDF';
+  String get supportedFormats =>
+      'DWG R13–2018、DXF、DGN V7 および V8、STEP、IGES、SAT、PDF';
 
   @override
   String get recentFiles => '最近使用したファイル';
@@ -149,7 +153,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG、DXF、DGN、STEP、PDF ファイルではありません';
+  String get notADrawing => 'DWG、DXF、DGN、STEP、IGES、SAT、PDF ファイルではありません';
 
   @override
   String couldNotRead(String name, String error) {
@@ -162,7 +166,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG、DXF、DGN、STEP、PDF ファイルをドロップして開く';
+  String get dropToOpen => 'DWG、DXF、DGN、STEP、IGES、SAT、PDF ファイルをドロップして開く';
 
   @override
   String get info => '情報';
@@ -240,7 +244,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveAsDgn => 'DGN として保存…';
 
   @override
-  String get addShxFonts => 'SHX フォントを追加…';
+  String get addShxFonts => 'フォントを追加…';
 
   @override
   String shxFontsAdded(int count) {
@@ -251,13 +255,13 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString 個の SHX フォントを追加しました',
+      other: '$countString 個のフォントを追加しました',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '選択したファイルに SHX フォントはありません';
+  String get noShxFonts => '選択したファイルにフォントはありません';
 
   @override
   String get language => '言語';
@@ -607,9 +611,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get propPosition => '位置';
-
-  @override
-  String get propStyle => 'スタイル';
 
   @override
   String get propName => '名前';
@@ -1075,6 +1076,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewportLeave => 'シートに戻る';
+
+  @override
+  String get textStyles => '文字スタイル';
+
+  @override
+  String get textStyle => '文字スタイル';
+
+  @override
+  String get textStyleEdit => '文字スタイルを編集';
+
+  @override
+  String get propFont => 'フォント';
+
+  @override
+  String get fontDefault => '既定のフォント';
+
+  @override
+  String get fontsOfComputer => 'このコンピューターのフォントを使用…';
+
+  @override
+  String get fontBold => '太字';
+
+  @override
+  String get fontItalic => '斜体';
+
+  @override
+  String get textFixedHeight => '固定の高さ (0: 毎回入力)';
+
+  @override
+  String get textWidthFactor => '幅係数';
+
+  @override
+  String get textSlant => '傾斜角度 (°)';
 
   @override
   String get dimStyles => '寸法スタイル';
@@ -2472,10 +2506,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get solidSquareEnd => '上端を直角に';
 
   @override
-  String get stepAdd => 'STEP ファイルを追加';
+  String get stepAdd => 'STEP/IGES/SAT ファイルを追加';
 
   @override
-  String get stepFileType => 'STEP ファイル';
+  String get stepFileType => 'STEP/IGES/SAT ファイル';
 
   @override
   String get blockNameTaken => 'その名前のブロックは既にあります。';
@@ -2556,4 +2590,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get linkSelf => '図面自身は参照できません。';
+
+  @override
+  String get chamferBy => 'サイズの指定';
+
+  @override
+  String get chamferEqual => '等距離';
+
+  @override
+  String get chamferTwo => '2 つの距離';
+
+  @override
+  String get chamferAngle => '距離と角度';
+
+  @override
+  String get chamferSwap => '側を入れ替え';
+
+  @override
+  String get chamferSecond => '2 番目の距離';
+
+  @override
+  String get toolThread => 'ねじ';
+
+  @override
+  String get threadSize => 'ねじサイズ';
+
+  @override
+  String get threadPitch => 'ピッチ';
+
+  @override
+  String get threadWhole => '全長';
+
+  @override
+  String get threadRemove => 'ねじを削除';
+
+  @override
+  String get devTools => '開発者ツール';
+
+  @override
+  String sheetBody(int number) {
+    return '結合ソリッド $number';
+  }
+
+  @override
+  String get threadNone => 'なし';
+
+  @override
+  String get solidPulled => '引き出した面';
+
+  @override
+  String get solidPushed => '押し込んだ面';
+
+  @override
+  String get cutViewOff => '断面表示を終了';
+
+  @override
+  String get shellRemove => '中空を元に戻す';
+
+  @override
+  String get propDensity => '密度 (g/cm³)';
+
+  @override
+  String get propWeight => '重さ (kg)';
 }

@@ -270,4 +270,28 @@ void main() {
     final i = CadSceneRenderer(scene).render(down, 200, 200);
     expect(covered(i), closeTo(21 * 21, 60));
   });
+
+  test('a scan is cut open with everything else', () {
+    for (final faces in [false, true]) {
+      final whole = CadScene.of(
+        drawingOf(wall(size: 200, faces: faces, color: 0xFF0000)),
+      );
+      final cut = whole.cutBy(
+        const CadSceneCut(CadVec3(100.5, 0), CadVec3(1, 0)),
+      );
+      const down = CadMatrix(1, 0, 0, 0, 0, -1, 0, 200, 0, 0, 1, 0);
+      bool shows(CadScene s, int x) {
+        final i = CadSceneRenderer(s).render(down, 200, 200);
+        expect(
+          i.pick(x + 0.0, 100, reach: 0) != null,
+          i.pixels[(100 * 200 + x) * 4 + 3] > 0,
+        );
+        return i.pixels[(100 * 200 + x) * 4 + 3] > 0;
+      }
+
+      expect((shows(whole, 60), shows(whole, 150)), (true, true));
+      expect((shows(cut, 60), shows(cut, 150)), (true, false));
+      expect(cut.joined(whole).items.first.scanPast, isNotNull);
+    }
+  });
 }

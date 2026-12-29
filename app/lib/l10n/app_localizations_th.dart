@@ -25,12 +25,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get newDrawing => 'แบบใหม่';
 
   @override
+  String get sampleModel => 'โมเดลตัวอย่าง';
+
+  @override
   String dropHint(String shortcut) {
     return 'หรือวางไฟล์ที่นี่ · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 และ V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 และ V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'ล่าสุด';
@@ -149,7 +153,8 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ไม่ใช่ไฟล์ DWG, DXF, DGN, STEP หรือ PDF';
+  String get notADrawing =>
+      'ไม่ใช่ไฟล์ DWG, DXF, DGN, STEP, IGES, SAT หรือ PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -162,7 +167,8 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'วางไฟล์ DWG, DXF, DGN, STEP หรือ PDF เพื่อเปิด';
+  String get dropToOpen =>
+      'วางไฟล์ DWG, DXF, DGN, STEP, IGES, SAT หรือ PDF เพื่อเปิด';
 
   @override
   String get info => 'ข้อมูล';
@@ -240,7 +246,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get saveAsDgn => 'บันทึกเป็น DGN…';
 
   @override
-  String get addShxFonts => 'เพิ่มฟอนต์ SHX…';
+  String get addShxFonts => 'เพิ่มฟอนต์…';
 
   @override
   String shxFontsAdded(int count) {
@@ -251,13 +257,13 @@ class AppLocalizationsTh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'เพิ่มฟอนต์ SHX $countString รายการแล้ว',
+      other: 'เพิ่มฟอนต์ $countString รายการแล้ว',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'ไม่มีไฟล์ใดเป็นฟอนต์ SHX';
+  String get noShxFonts => 'ไม่มีไฟล์ใดเป็นฟอนต์';
 
   @override
   String get language => 'ภาษา';
@@ -607,9 +613,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get propPosition => 'ตำแหน่ง';
-
-  @override
-  String get propStyle => 'สไตล์';
 
   @override
   String get propName => 'ชื่อ';
@@ -1076,6 +1079,39 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewportLeave => 'กลับไปที่แผ่นงาน';
+
+  @override
+  String get textStyles => 'สไตล์ข้อความ';
+
+  @override
+  String get textStyle => 'สไตล์ข้อความ';
+
+  @override
+  String get textStyleEdit => 'แก้ไขสไตล์ข้อความ';
+
+  @override
+  String get propFont => 'ฟอนต์';
+
+  @override
+  String get fontDefault => 'ฟอนต์เริ่มต้น';
+
+  @override
+  String get fontsOfComputer => 'ใช้ฟอนต์ของคอมพิวเตอร์นี้…';
+
+  @override
+  String get fontBold => 'ตัวหนา';
+
+  @override
+  String get fontItalic => 'ตัวเอียง';
+
+  @override
+  String get textFixedHeight => 'ความสูงคงที่ (0: ถาม)';
+
+  @override
+  String get textWidthFactor => 'ตัวคูณความกว้าง';
+
+  @override
+  String get textSlant => 'ความเอียง (°)';
 
   @override
   String get dimStyles => 'สไตล์มิติ';
@@ -2494,10 +2530,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get solidSquareEnd => 'ตั้งฉากที่ด้านบน';
 
   @override
-  String get stepAdd => 'เพิ่มไฟล์ STEP';
+  String get stepAdd => 'เพิ่มไฟล์ STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'ไฟล์ STEP';
+  String get stepFileType => 'ไฟล์ STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'มีบล็อกชื่อนี้อยู่แล้ว';
@@ -2578,4 +2614,66 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get linkSelf => 'แบบวาดไม่สามารถแสดงตัวเองได้';
+
+  @override
+  String get chamferBy => 'กำหนดขนาดโดย';
+
+  @override
+  String get chamferEqual => 'ระยะเท่ากัน';
+
+  @override
+  String get chamferTwo => 'สองระยะ';
+
+  @override
+  String get chamferAngle => 'ระยะและมุม';
+
+  @override
+  String get chamferSwap => 'สลับด้าน';
+
+  @override
+  String get chamferSecond => 'ระยะที่สอง';
+
+  @override
+  String get toolThread => 'เกลียว';
+
+  @override
+  String get threadSize => 'ขนาดเกลียว';
+
+  @override
+  String get threadPitch => 'ระยะพิตช์';
+
+  @override
+  String get threadWhole => 'ตลอดความยาว';
+
+  @override
+  String get threadRemove => 'ลบเกลียว';
+
+  @override
+  String get devTools => 'เครื่องมือสำหรับนักพัฒนา';
+
+  @override
+  String sheetBody(int number) {
+    return 'ของแข็งที่เชื่อม $number';
+  }
+
+  @override
+  String get threadNone => 'ไม่มี';
+
+  @override
+  String get solidPulled => 'หน้าที่ดึงออก';
+
+  @override
+  String get solidPushed => 'หน้าที่ดันเข้า';
+
+  @override
+  String get cutViewOff => 'เลิกผ่า';
+
+  @override
+  String get shellRemove => 'เติมให้ตันอีกครั้ง';
+
+  @override
+  String get propDensity => 'ความหนาแน่น (g/cm³)';
+
+  @override
+  String get propWeight => 'น้ำหนัก (kg)';
 }

@@ -118,6 +118,7 @@ TriMesh _compact(
     out,
     owners,
     smoothFaces: true,
+    allSeams: true,
     seams: {
       for (final (i, j) in seams)
         if ((names[i], names[j]) case (final a?, final b?))

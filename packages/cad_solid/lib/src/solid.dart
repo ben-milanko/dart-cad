@@ -19,53 +19,66 @@ class SolidException implements Exception {
 
 /// An axis-aligned box in space. Empty until something is added.
 class Box3 {
-  var lo = const CadVec3(double.infinity, double.infinity, double.infinity);
-  var hi = const CadVec3(
-    double.negativeInfinity,
-    double.negativeInfinity,
-    double.negativeInfinity,
+  double _minX = double.infinity,
+      _minY = double.infinity,
+      _minZ = double.infinity;
+  double _maxX = double.negativeInfinity,
+      _maxY = double.negativeInfinity,
+      _maxZ = double.negativeInfinity;
+
+  CadVec3 get lo => CadVec3(_minX, _minY, _minZ);
+  CadVec3 get hi => CadVec3(_maxX, _maxY, _maxZ);
+
+  bool get isEmpty => _minX > _maxX;
+
+  double get diagonal {
+    if (_minX > _maxX) return 0;
+    final dx = _maxX - _minX, dy = _maxY - _minY, dz = _maxZ - _minZ;
+    return math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+
+  CadVec3 get center => CadVec3(
+    (_minX + _maxX) * 0.5,
+    (_minY + _maxY) * 0.5,
+    (_minZ + _maxZ) * 0.5,
   );
 
-  bool get isEmpty => lo.x > hi.x;
-
-  double get diagonal => isEmpty ? 0 : (hi - lo).length;
-
-  CadVec3 get center => (lo + hi) * 0.5;
-
   void add(CadVec3 p, [double margin = 0]) {
-    lo = CadVec3(
-      math.min(lo.x, p.x - margin),
-      math.min(lo.y, p.y - margin),
-      math.min(lo.z, p.z - margin),
-    );
-    hi = CadVec3(
-      math.max(hi.x, p.x + margin),
-      math.max(hi.y, p.y + margin),
-      math.max(hi.z, p.z + margin),
-    );
+    final lx = p.x - margin, ly = p.y - margin, lz = p.z - margin;
+    final hx = p.x + margin, hy = p.y + margin, hz = p.z + margin;
+    if (lx < _minX) _minX = lx;
+    if (ly < _minY) _minY = ly;
+    if (lz < _minZ) _minZ = lz;
+    if (hx > _maxX) _maxX = hx;
+    if (hy > _maxY) _maxY = hy;
+    if (hz > _maxZ) _maxZ = hz;
   }
 
   void addBox(Box3 o) {
-    if (o.isEmpty) return;
-    add(o.lo);
-    add(o.hi);
+    if (o._minX > o._maxX) return;
+    if (o._minX < _minX) _minX = o._minX;
+    if (o._minY < _minY) _minY = o._minY;
+    if (o._minZ < _minZ) _minZ = o._minZ;
+    if (o._maxX > _maxX) _maxX = o._maxX;
+    if (o._maxY > _maxY) _maxY = o._maxY;
+    if (o._maxZ > _maxZ) _maxZ = o._maxZ;
   }
 
   bool contains(CadVec3 p, [double margin = 0]) =>
-      p.x >= lo.x - margin &&
-      p.y >= lo.y - margin &&
-      p.z >= lo.z - margin &&
-      p.x <= hi.x + margin &&
-      p.y <= hi.y + margin &&
-      p.z <= hi.z + margin;
+      p.x >= _minX - margin &&
+      p.y >= _minY - margin &&
+      p.z >= _minZ - margin &&
+      p.x <= _maxX + margin &&
+      p.y <= _maxY + margin &&
+      p.z <= _maxZ + margin;
 
   bool touches(Box3 o, [double margin = 0]) =>
-      lo.x <= o.hi.x + margin &&
-      lo.y <= o.hi.y + margin &&
-      lo.z <= o.hi.z + margin &&
-      hi.x >= o.lo.x - margin &&
-      hi.y >= o.lo.y - margin &&
-      hi.z >= o.lo.z - margin;
+      _minX <= o._maxX + margin &&
+      _minY <= o._maxY + margin &&
+      _minZ <= o._maxZ + margin &&
+      _maxX >= o._minX - margin &&
+      _maxY >= o._minY - margin &&
+      _maxZ >= o._minZ - margin;
 }
 
 /// A corner of a solid.
@@ -305,13 +318,22 @@ class ChartSegment {
     CadVec3 Function(CadVec3) chart, [
     int depth = 0,
   ]) {
-    final u = a - q, v = b - q;
+    final ux = a.x - q.x, uy = a.y - q.y;
+    final vx = b.x - q.x, vy = b.y - q.y;
     if (sag > 0 && depth < 40) {
-      final d = b - a, l = d.dot(d);
-      final k = l == 0 ? 0.0 : (-u.dot(d) / l).clamp(0.0, 1.0);
-      if ((u + d * k).length <= 2 * sag) {
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final l = dx * dx + dy * dy;
+      var k = l == 0 ? 0.0 : -(ux * dx + uy * dy) / l;
+      if (k < 0) {
+        k = 0;
+      } else if (k > 1) {
+        k = 1;
+      }
+      final rx = ux + dx * k, ry = uy + dy * k;
+      if (rx * rx + ry * ry <= 4 * sag * sag) {
         final fm = (f0 + f1) / 2, m = chart(use.at(fm));
-        final s = (m - (a + b) * 0.5).length;
+        final mx = m.x - (a.x + b.x) * 0.5, my = m.y - (a.y + b.y) * 0.5;
+        final s = math.sqrt(mx * mx + my * my);
         // Halving a smooth curve leaves a quarter of the sag.
         final half = math.max(sag / 4, s * 0.4) * 1.05;
         return ChartSegment(
@@ -332,7 +354,7 @@ class ChartSegment {
             ).angleFrom(q, chart, depth + 1);
       }
     }
-    return math.atan2(u.x * v.y - u.y * v.x, u.x * v.x + u.y * v.y);
+    return math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
   }
 }
 
@@ -571,7 +593,7 @@ class Solid {
           if (l[i].end != l[(i + 1) % l.length].start) {
             out.add('A face has an outline that does not close.');
           }
-          for (final k in [0.0, 0.3, 0.5, 0.7, 1.0]) {
+          for (final k in const [0.0, 0.3, 0.5, 0.7, 1.0]) {
             final off = f.surface.distance(l[i].at(k)).abs();
             if (off > tolerance) out.add('An edge is $off off its face.');
           }
@@ -602,20 +624,40 @@ class Solid {
 /// The stretch of a ray within [margin] of a box, if any.
 (double, double)? _rayRange(Box3 b, CadVec3 p, CadVec3 d, double margin) {
   var lo = 0.0, hi = double.infinity;
-  for (final (o, v, a, c) in [
-    (p.x, d.x, b.lo.x, b.hi.x),
-    (p.y, d.y, b.lo.y, b.hi.y),
-    (p.z, d.z, b.lo.z, b.hi.z),
-  ]) {
-    if (v == 0) {
-      if (o < a - margin || o > c + margin) return null;
-      continue;
-    }
-    final s = (a - margin - o) / v, t = (c + margin - o) / v;
-    lo = math.max(lo, math.min(s, t));
-    hi = math.min(hi, math.max(s, t));
+  if (d.x == 0) {
+    if (p.x < b._minX - margin || p.x > b._maxX + margin) return null;
+  } else {
+    final inv = 1.0 / d.x;
+    final s = (b._minX - margin - p.x) * inv;
+    final t = (b._maxX + margin - p.x) * inv;
+    final mn = s < t ? s : t, mx = s < t ? t : s;
+    if (mn > lo) lo = mn;
+    if (mx < hi) hi = mx;
+    if (lo > hi) return null;
   }
-  return lo <= hi ? (lo, hi) : null;
+  if (d.y == 0) {
+    if (p.y < b._minY - margin || p.y > b._maxY + margin) return null;
+  } else {
+    final inv = 1.0 / d.y;
+    final s = (b._minY - margin - p.y) * inv;
+    final t = (b._maxY + margin - p.y) * inv;
+    final mn = s < t ? s : t, mx = s < t ? t : s;
+    if (mn > lo) lo = mn;
+    if (mx < hi) hi = mx;
+    if (lo > hi) return null;
+  }
+  if (d.z == 0) {
+    if (p.z < b._minZ - margin || p.z > b._maxZ + margin) return null;
+  } else {
+    final inv = 1.0 / d.z;
+    final s = (b._minZ - margin - p.z) * inv;
+    final t = (b._maxZ + margin - p.z) * inv;
+    final mn = s < t ? s : t, mx = s < t ? t : s;
+    if (mn > lo) lo = mn;
+    if (mx < hi) hi = mx;
+    if (lo > hi) return null;
+  }
+  return (lo, hi);
 }
 
 /// Distances from [p] along the unit vector [d], between [from] and [to],
@@ -636,6 +678,57 @@ List<double>? lineHits(
     }
     final t = -s.distance(p) / c;
     return t >= from && t <= to ? [t] : const [];
+  }
+  if (s is CylinderSurface) {
+    final f = s.frame;
+    final rel = p - f.origin;
+    final rx = rel.dot(f.x), ry = rel.dot(f.y);
+    final dx = d.dot(f.x), dy = d.dot(f.y);
+    final qa = dx * dx + dy * dy;
+    final r = s.radius;
+    final band = 1e-7 * (r + far);
+    if (qa > 1e-18) {
+      final qb = rx * dx + ry * dy;
+      final r2 = rx * rx + ry * ry;
+      final rMin2 = r2 - qb * qb / qa;
+      final rMin = rMin2 <= 0 ? 0.0 : math.sqrt(rMin2);
+      if (rMin > r + band) return const [];
+      if (rMin < r - band) {
+        final disc = qb * qb - qa * (r2 - r * r);
+        if (disc > 0) {
+          final sq = math.sqrt(disc);
+          final t1 = (-qb - sq) / qa, t2 = (-qb + sq) / qa;
+          if (t1 >= from && t1 <= to) {
+            return t2 >= from && t2 <= to ? [t1, t2] : [t1];
+          }
+          return t2 >= from && t2 <= to ? [t2] : const [];
+        }
+      }
+    } else {
+      final dist = math.sqrt(rx * rx + ry * ry) - r;
+      if (dist.abs() > band) return const [];
+    }
+  } else if (s is SphereSurface) {
+    final rel = p - s.frame.origin;
+    final qa = d.dot(d);
+    final qb = rel.dot(d);
+    final r2 = rel.dot(rel);
+    final r = s.radius;
+    final band = 1e-7 * (r + far);
+    final rMin2 = r2 - qb * qb / qa;
+    final rMin = rMin2 <= 0 ? 0.0 : math.sqrt(rMin2);
+    if (rMin > r + band) return const [];
+    if (rMin < r - band) {
+      final disc = qb * qb - qa * (r2 - r * r);
+      if (disc > 0) {
+        final sq = math.sqrt(disc);
+        final t1 = (-qb - sq) / qa, t2 = (-qb + sq) / qa;
+        if (t1 >= from && t1 <= to) {
+          return t2 >= from && t2 <= to ? [t1, t2] : [t1];
+        }
+        return t2 >= from && t2 <= to ? [t2] : const [];
+      }
+    }
   }
   final roots = functionRoots(
     (t) => s.distance(p + d * t),

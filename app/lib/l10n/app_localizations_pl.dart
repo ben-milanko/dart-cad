@@ -25,12 +25,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get newDrawing => 'Nowy rysunek';
 
   @override
+  String get sampleModel => 'Model przykładowy';
+
+  @override
   String dropHint(String shortcut) {
     return 'lub upuść tu plik · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 i V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 i V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Ostatnie';
@@ -156,7 +160,8 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'To nie jest plik DWG, DXF, DGN, STEP ani PDF';
+  String get notADrawing =>
+      'To nie jest plik DWG, DXF, DGN, STEP, IGES, SAT ani PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -170,7 +175,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Upuść plik DWG, DXF, DGN, STEP lub PDF, aby go otworzyć';
+      'Upuść plik DWG, DXF, DGN, STEP, IGES, SAT lub PDF, aby go otworzyć';
 
   @override
   String get info => 'Info';
@@ -248,7 +253,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveAsDgn => 'Zapisz jako DGN…';
 
   @override
-  String get addShxFonts => 'Dodaj czcionki SHX…';
+  String get addShxFonts => 'Dodaj czcionki…';
 
   @override
   String shxFontsAdded(int count) {
@@ -259,16 +264,16 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Dodano $countString czcionki SHX',
-      many: 'Dodano $countString czcionek SHX',
-      few: 'Dodano $countString czcionki SHX',
-      one: 'Dodano $countString czcionkę SHX',
+      other: 'Dodano $countString czcionki',
+      many: 'Dodano $countString czcionek',
+      few: 'Dodano $countString czcionki',
+      one: 'Dodano $countString czcionkę',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Żaden z tych plików nie jest czcionką SHX';
+  String get noShxFonts => 'Żaden z tych plików nie jest czcionką';
 
   @override
   String get language => 'Język';
@@ -626,9 +631,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get propPosition => 'Położenie';
-
-  @override
-  String get propStyle => 'Styl';
 
   @override
   String get propName => 'Nazwa';
@@ -1097,6 +1099,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Wróć do arkusza';
+
+  @override
+  String get textStyles => 'Style tekstu';
+
+  @override
+  String get textStyle => 'Styl tekstu';
+
+  @override
+  String get textStyleEdit => 'Edytuj style tekstu';
+
+  @override
+  String get propFont => 'Czcionka';
+
+  @override
+  String get fontDefault => 'Czcionka domyślna';
+
+  @override
+  String get fontsOfComputer => 'Użyj czcionek tego komputera…';
+
+  @override
+  String get fontBold => 'Pogrubienie';
+
+  @override
+  String get fontItalic => 'Kursywa';
+
+  @override
+  String get textFixedHeight => 'Stała wysokość (0: pytaj)';
+
+  @override
+  String get textWidthFactor => 'Współczynnik szerokości';
+
+  @override
+  String get textSlant => 'Pochylenie (°)';
 
   @override
   String get dimStyles => 'Style wymiarów';
@@ -2559,10 +2594,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get solidSquareEnd => 'Prostopadle na górze';
 
   @override
-  String get stepAdd => 'Dodaj plik STEP';
+  String get stepAdd => 'Dodaj plik STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'Pliki STEP';
+  String get stepFileType => 'Pliki STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Istnieje już blok o tej nazwie.';
@@ -2647,4 +2682,66 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get linkSelf => 'Rysunek nie może pokazywać sam siebie.';
+
+  @override
+  String get chamferBy => 'Rozmiar przez';
+
+  @override
+  String get chamferEqual => 'Równe odległości';
+
+  @override
+  String get chamferTwo => 'Dwie odległości';
+
+  @override
+  String get chamferAngle => 'Odległość i kąt';
+
+  @override
+  String get chamferSwap => 'Zamień strony';
+
+  @override
+  String get chamferSecond => 'Druga odległość';
+
+  @override
+  String get toolThread => 'Gwint';
+
+  @override
+  String get threadSize => 'Rozmiar gwintu';
+
+  @override
+  String get threadPitch => 'Skok';
+
+  @override
+  String get threadWhole => 'Cała długość';
+
+  @override
+  String get threadRemove => 'Usuń gwint';
+
+  @override
+  String get devTools => 'Narzędzia deweloperskie';
+
+  @override
+  String sheetBody(int number) {
+    return 'Dołączona bryła $number';
+  }
+
+  @override
+  String get threadNone => 'Brak';
+
+  @override
+  String get solidPulled => 'Wyciągnięta ściana';
+
+  @override
+  String get solidPushed => 'Wciśnięta ściana';
+
+  @override
+  String get cutViewOff => 'Wyłącz przekrój';
+
+  @override
+  String get shellRemove => 'Wypełnij ponownie';
+
+  @override
+  String get propDensity => 'Gęstość (g/cm³)';
+
+  @override
+  String get propWeight => 'Masa (kg)';
 }

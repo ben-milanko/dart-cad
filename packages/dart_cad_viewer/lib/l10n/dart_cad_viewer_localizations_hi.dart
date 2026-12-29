@@ -618,6 +618,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get promptTextRotation => 'टेक्स्ट का घूर्णन कोण निर्दिष्ट करें <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'टेक्स्ट शैली का नाम दर्ज करें <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name नाम की कोई टेक्स्ट शैली नहीं है';
+  }
+
+  @override
   String get promptEnterText => 'टेक्स्ट दर्ज करें';
 
   @override
@@ -2903,4 +2913,216 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'मिलाएँ';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'ठोस एक बार में एक ही शीट मेटल पार्ट से जोड़े जाते हैं। बाकी पार्ट छोड़ दिए गए।';
+
+  @override
+  String get commandPull => 'धकेलना और खींचना';
+
+  @override
+  String get helpPull => 'ठोस के समतल फलक को बाहर खींचें या अंदर धकेलें';
+
+  @override
+  String get promptPullFace => 'ठोस का एक समतल फलक चुनें';
+
+  @override
+  String get promptPullDistance =>
+      'बताएँ कि फलक को कितना बाहर खींचना है, अंदर धकेलने के लिए शून्य से कम';
+
+  @override
+  String get notePullFlat => 'केवल ठोस के समतल फलक खींचे जा सकते हैं।';
+
+  @override
+  String get notePullSheet =>
+      'शीट मेटल पार्ट के फलक नहीं खींचे जा सकते। इसके बजाय उनके फ्लैंज की लंबाई बदलें।';
+
+  @override
+  String get notePullLinked => 'यह पार्ट दूसरी फ़ाइल का है। इसे वहीं बदलें।';
+
+  @override
+  String get notePullNone => 'उस बिंदु पर कोई ठोस नहीं है।';
+
+  @override
+  String get commandCutView => 'काटकर देखें';
+
+  @override
+  String get helpCutView => 'अंदर देखने के लिए 3D दृश्य को एक तल से काटें';
+
+  @override
+  String get promptCutFace =>
+      'किसी फलक के साथ काटने के लिए उस पर क्लिक करें, या बीच से काटने के लिए छेद के अंदर';
+
+  @override
+  String get promptCutAt => 'कहाँ काटना है, क्लिक करें या लिखें';
+
+  @override
+  String get noteCutNothing => '3D में काटने के लिए कुछ नहीं है।';
+
+  @override
+  String get keywordFlip => 'पलटें';
+
+  @override
+  String get commandShell => 'खोखला करें';
+
+  @override
+  String get helpShell => 'कुछ फलक खुले छोड़कर ठोस को खोखला करें';
+
+  @override
+  String get promptShellFaces =>
+      'ठोस के जो फलक खुले छोड़ने हैं उन पर क्लिक करें';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'और खुले फलकों पर क्लिक करें, या दीवारों की मोटाई लिखें, बाहर की दीवारों के लिए शून्य से कम <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'सभी फलक एक ही ठोस पर होने चाहिए।';
+
+  @override
+  String get noteShellSheet => 'शीट मेटल के पुर्ज़े खोखले नहीं किए जा सकते।';
+
+  @override
+  String get keywordClosed => 'बंद';
+
+  @override
+  String get commandMaterial => 'सामग्री';
+
+  @override
+  String get helpMaterial =>
+      'बताएँ कि पुर्ज़े किससे बने हैं, रूप और वज़न के लिए';
+
+  @override
+  String get promptMaterialParts => 'पुर्ज़े चुनें';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'सामग्री चुनें, अभी $material';
+  }
+
+  @override
+  String get promptMaterial => 'सामग्री चुनें';
+
+  @override
+  String get promptMaterialName => 'सामग्री का नाम लिखें';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'घनत्व g/cm³ में लिखें <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'सतह की चमक चुनें';
+
+  @override
+  String get noteMaterialNone =>
+      'इनमें से कोई ऐसा पुर्ज़ा नहीं है जिसे सामग्री दी जा सके।';
+
+  @override
+  String get noteMaterialDensity => 'घनत्व शून्य से अधिक होना चाहिए।';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'वज़न: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'अन्य';
+
+  @override
+  String get keywordNone => 'कोई नहीं';
+
+  @override
+  String get keywordFinish => 'सतह';
+
+  @override
+  String get materialSteel => 'इस्पात';
+
+  @override
+  String get materialStainless => 'स्टेनलेस स्टील';
+
+  @override
+  String get materialGalvanized => 'गैल्वनाइज़्ड इस्पात';
+
+  @override
+  String get materialPainted => 'पेंट किया इस्पात';
+
+  @override
+  String get materialAluminum => 'एल्युमिनियम';
+
+  @override
+  String get materialBrass => 'पीतल';
+
+  @override
+  String get materialCopper => 'ताँबा';
+
+  @override
+  String get materialPlastic => 'प्लास्टिक';
+
+  @override
+  String get materialRubber => 'रबर';
+
+  @override
+  String get materialWood => 'लकड़ी';
+
+  @override
+  String get finishPlain => 'सादा';
+
+  @override
+  String get finishMatte => 'मैट';
+
+  @override
+  String get finishGlossy => 'चमकदार';
+
+  @override
+  String get finishBrushed => 'ब्रश किया हुआ';
+
+  @override
+  String get finishPolished => 'पॉलिश किया हुआ';
+
+  @override
+  String get commandLight => 'रोशनी';
+
+  @override
+  String get helpLight => 'चुनें कि 3D दृश्य में रोशनी कहाँ से आए';
+
+  @override
+  String get promptLight => 'क्लिक करें कि रोशनी कहाँ से आए';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'लिखें कि वह दाईं ओर से कितने अंश पर आए, बाईं ओर के लिए शून्य से कम <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'प्लान में उसकी दिशा लिखें, X से अंशों में <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'लिखें कि वह ऊपर से कितने अंश पर आए <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'चमक प्रतिशत में लिखें <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'पहले ड्रॉइंग को 3D में घुमाएँ।';
+
+  @override
+  String get noteLightBrightness => 'चमक 20 से 300 प्रतिशत के बीच होनी चाहिए।';
+
+  @override
+  String get keywordBrightness => 'चमक';
+
+  @override
+  String get keywordViewer => 'दर्शक';
+
+  @override
+  String get keywordModel => 'मॉडल';
 }

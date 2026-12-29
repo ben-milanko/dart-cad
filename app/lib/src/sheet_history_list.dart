@@ -9,7 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'part_widgets.dart' show panelInsets;
+import 'cad_icons.dart';
 import 'cut_text.dart';
+import 'part_sizes.dart' show selectRun;
 import 'sheet_metal_model.dart';
 import 'solids_panel.dart';
 import 'text_prompt.dart';
@@ -270,6 +272,7 @@ abstract final class SheetStepLook {
     FormShape(form: SheetBead()) => Icons.water_outlined,
     FormShape() => Icons.album_outlined,
     CutShape() => Icons.content_cut,
+    BodyShape() => Icons.view_in_ar_outlined,
     UnfoldShape() => Icons.unfold_more,
     OtherShape() => Icons.extension_outlined,
   };
@@ -300,13 +303,17 @@ abstract final class SheetStepLook {
       FoldShape(:final fold) =>
         '${angle.format(fold.angle * 180 / math.pi)}° · '
             '${number.format(fold.distance)}',
-      HoleShape(:final outline) => size(HoleSize.of(outline)),
+      final HoleShape hole =>
+        m.threadOf(hole)?.name ?? size(HoleSize.of(hole.outline)),
       FormShape(form: SheetStamp(:final outline)) => size(HoleSize.of(outline)),
       FormShape(form: SheetLouvre(:final length, :final width)) =>
         '${number.format(length)} × ${number.format(width)}',
       FormShape(form: final SheetBead bead) =>
         '${number.format(bead.length)} × ${number.format(bead.width)}',
-      CutShape(:final cut) => solidKindName(context, cut.solid.kind),
+      CutShape(cut: SheetCut(:final solid)) ||
+      BodyShape(
+        body: SheetBody(:final solid),
+      ) => solidKindName(context, solid.kind),
       UnfoldShape() || OtherShape() => null,
     };
   }
@@ -332,6 +339,7 @@ String sheetStepName(
     FormShape(form: SheetBead()) => l.sheetBead(n),
     FormShape() => l.sheetStamp(n),
     CutShape() => l.sheetCut(n),
+    BodyShape() => l.sheetBody(n),
     UnfoldShape() => l.sheetFlat,
     OtherShape(:final type) => type,
   };
@@ -372,6 +380,16 @@ List<Widget> sheetStepItems(
           : () => m.rollBack(run.last.id),
       child: Text(l.sheetRollBack),
     ),
+    if (step.shape case HoleShape(:final outline, :final thread)
+        when HoleSize.of(outline).round)
+      MenuItemButton(
+        leadingIcon: const CadIcon(CadGlyph.thread),
+        onPressed: () {
+          selectRun(m, run);
+          if (m.canThread) thread == null ? m.addThread() : m.setThread(null);
+        },
+        child: Text(thread == null ? l.toolThread : l.threadRemove),
+      ),
     if (step.on != null) ...[
       if (step.shape is! OtherShape)
         MenuItemButton(

@@ -11,6 +11,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/agent/agent_access.dart';
 import 'package:dartcad/src/agent/agent_tools.dart';
+import 'package:dartcad/src/devtools.dart';
 import 'package:dartcad/src/notices.dart';
 import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/recent_files.dart';
@@ -79,6 +80,25 @@ class _Agent {
 }
 
 void main() {
+  testWidgets('an agent reads the developer tools', (t) async {
+    final a = await _Agent.start(t);
+    await t.tap(find.text('New drawing'));
+    await settle(t);
+    DevTools.instance
+      ..clearLog()
+      ..add('something odd', isError: true);
+    await a.run('LINE', ['0,0', '5,5', '']);
+    final all = await a.call('get_devtools');
+    expect(all['Open drawing']['Objects'], '1');
+    expect(all['App']['Build'], 'debug');
+    expect('${all['log']}', contains('Agent: run_command'));
+    final errors = await a.call('get_devtools', {
+      'errors_only': true,
+      'find': 'odd',
+    });
+    expect(errors['log'], [contains('something odd')]);
+  }, variant: _desktop);
+
   testWidgets('draws, reads back, edits and undoes', (t) async {
     final a = await _Agent.start(t);
     expect((await a.run('LINE'))['error'], contains('_new'));
@@ -398,6 +418,23 @@ void main() {
       });
       expect(named['steps'][1]['sizes'], containsPair('length', 45));
 
+      // A material that is known brings the rest.
+      final steel = await a.call('change_part', {
+        'part': made['part'],
+        'material': 'Stainless steel',
+      });
+      expect(steel['density'], 7.9);
+      expect(steel['finish'], 'brushed');
+      final own = await a.call('change_part', {
+        'part': made['part'],
+        'material': 'Hardox',
+        'density': 7.8,
+        'finish': 'matte',
+      });
+      expect(own['material'], 'Hardox');
+      expect(own['density'], 7.8);
+      expect(own['finish'], 'matte');
+
       // What can't be changes nothing.
       for (final (inputs, why) in [
         (
@@ -427,11 +464,13 @@ void main() {
         expect(no.json['error'], contains(why));
       }
       expect(await a.call('get_part', {'part': object}), {
-        for (final MapEntry(:key, :value) in named.entries)
+        for (final MapEntry(:key, :value) in own.entries)
           if (key != 'notices') key: value,
       });
 
       // Each change is one step to undo.
+      await a.run('U');
+      await a.run('U');
       await a.run('U');
       await a.run('U');
       final undone = await a.call('get_part', {'part': object});
@@ -489,6 +528,58 @@ void main() {
       final now = await a.call('get_part', {'part': 1});
       expect(now, isNot(contains('made_in_another_program')));
       expect('${now['steps']}', contains('thickness: 3'));
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('gives a chamfer a second distance or an angle', (t) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      const block = SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          SolidSize.length: 60,
+          SolidSize.width: 40,
+          SolidSize.height: 20,
+        },
+      );
+      final solid = block.build();
+      final made = await a.call('change_part', {
+        'kind': 'solids',
+        'design': jsonDecode(
+          jsonEncode(
+            PartSource.solids([
+              SolidFeature(
+                kind: SolidKind.chamfer,
+                sizes: const {SolidSize.distance: 2},
+                parts: const [block],
+                edges: [EdgeMark.of(solid, solid.edges.first)],
+              ),
+            ]).data,
+          ),
+        ),
+      });
+      Future<Map<String, dynamic>> set(String size, num value) async {
+        final changed = await a.call('change_part', {
+          'part': made['part'],
+          'sizes': [
+            {'step': '0', 'size': size, 'value': value},
+          ],
+        });
+        return (changed['steps'] as List).first['sizes']
+            as Map<String, dynamic>;
+      }
+
+      expect(await set('secondDistance', 5), containsPair('distance', 2));
+      final angled = await set('angle', 30);
+      expect(angled, containsPair('angle', 30));
+      expect(angled, isNot(contains('secondDistance')));
+      final no = await a.answer('change_part', {
+        'part': made['part'],
+        'sizes': [
+          {'step': '0', 'size': 'taper', 'value': 1},
+        ],
+      });
+      expect(no.json['error'], contains('secondDistance'));
       await t.pumpWidget(const SizedBox());
     }, variant: _desktop);
 

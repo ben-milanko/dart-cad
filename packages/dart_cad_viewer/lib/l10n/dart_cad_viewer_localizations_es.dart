@@ -621,6 +621,16 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Precise ángulo de rotación del texto <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Escriba el nombre del estilo de texto <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'No hay ningún estilo de texto llamado $name';
+  }
+
+  @override
   String get promptEnterText => 'Escriba el texto';
 
   @override
@@ -2963,4 +2973,223 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Unir';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Los sólidos se unen a una sola pieza de chapa cada vez. Las demás piezas se dejaron fuera.';
+
+  @override
+  String get commandPull => 'Empujar y tirar';
+
+  @override
+  String get helpPull =>
+      'Tirar de una cara plana de un sólido hacia fuera o empujarla hacia dentro';
+
+  @override
+  String get promptPullFace => 'Seleccione una cara plana de un sólido';
+
+  @override
+  String get promptPullDistance =>
+      'Indique cuánto tirar de la cara, por debajo de cero para empujarla';
+
+  @override
+  String get notePullFlat =>
+      'Solo se puede tirar de las caras planas de los sólidos.';
+
+  @override
+  String get notePullSheet =>
+      'No se puede tirar de las caras de las piezas de chapa. Cambie la longitud de sus pestañas.';
+
+  @override
+  String get notePullLinked =>
+      'Esa pieza pertenece a otro archivo. Cámbiela allí.';
+
+  @override
+  String get notePullNone => 'No hay ningún sólido en ese punto.';
+
+  @override
+  String get commandCutView => 'Vista cortada';
+
+  @override
+  String get helpCutView =>
+      'Cortar la vista 3D con un plano para ver el interior';
+
+  @override
+  String get promptCutFace =>
+      'Haga clic en una cara para cortar a lo largo de ella, o dentro de un agujero para cortar por su centro';
+
+  @override
+  String get promptCutAt => 'Haga clic o escriba dónde cortar';
+
+  @override
+  String get noteCutNothing => 'No hay nada en 3D que cortar.';
+
+  @override
+  String get keywordFlip => 'Invertir';
+
+  @override
+  String get commandShell => 'Vaciar';
+
+  @override
+  String get helpShell =>
+      'Vaciar un sólido dejando abiertas algunas de sus caras';
+
+  @override
+  String get promptShellFaces =>
+      'Haga clic en las caras de un sólido que quedarán abiertas';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Haga clic en más caras abiertas o escriba el espesor de las paredes, menor que cero para paredes por fuera <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Todas las caras tienen que ser del mismo sólido.';
+
+  @override
+  String get noteShellSheet => 'Las piezas de chapa no se pueden vaciar.';
+
+  @override
+  String get keywordClosed => 'Cerrado';
+
+  @override
+  String get commandMaterial => 'Material';
+
+  @override
+  String get helpMaterial =>
+      'Indicar de qué están hechas las piezas, para su aspecto y peso';
+
+  @override
+  String get promptMaterialParts => 'Seleccione piezas';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Elija un material, ahora $material';
+  }
+
+  @override
+  String get promptMaterial => 'Elija un material';
+
+  @override
+  String get promptMaterialName => 'Escriba el nombre del material';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Escriba su densidad en g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Elija el brillo de la superficie';
+
+  @override
+  String get noteMaterialNone =>
+      'Nada de esto es una pieza que pueda tener material.';
+
+  @override
+  String get noteMaterialDensity => 'La densidad debe ser mayor que cero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Peso: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Otro';
+
+  @override
+  String get keywordNone => 'Ninguno';
+
+  @override
+  String get keywordFinish => 'Acabado';
+
+  @override
+  String get materialSteel => 'Acero';
+
+  @override
+  String get materialStainless => 'Acero inoxidable';
+
+  @override
+  String get materialGalvanized => 'Acero galvanizado';
+
+  @override
+  String get materialPainted => 'Acero pintado';
+
+  @override
+  String get materialAluminum => 'Aluminio';
+
+  @override
+  String get materialBrass => 'Latón';
+
+  @override
+  String get materialCopper => 'Cobre';
+
+  @override
+  String get materialPlastic => 'Plástico';
+
+  @override
+  String get materialRubber => 'Goma';
+
+  @override
+  String get materialWood => 'Madera';
+
+  @override
+  String get finishPlain => 'Simple';
+
+  @override
+  String get finishMatte => 'Mate';
+
+  @override
+  String get finishGlossy => 'Brillante';
+
+  @override
+  String get finishBrushed => 'Cepillado';
+
+  @override
+  String get finishPolished => 'Pulido';
+
+  @override
+  String get commandLight => 'Luz';
+
+  @override
+  String get helpLight => 'Elegir de dónde viene la luz en la vista 3D';
+
+  @override
+  String get promptLight => 'Haga clic de dónde viene la luz';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Escriba cuánto viene de la derecha, en grados, negativo para la izquierda <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Escriba su dirección en planta, en grados desde X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Escriba cuánto viene de arriba, en grados <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Escriba el brillo en tanto por ciento <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Primero gire el dibujo en 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'El brillo debe estar entre el 20 y el 300 por ciento.';
+
+  @override
+  String get keywordBrightness => 'Brillo';
+
+  @override
+  String get keywordViewer => 'Observador';
+
+  @override
+  String get keywordModel => 'Modelo';
 }

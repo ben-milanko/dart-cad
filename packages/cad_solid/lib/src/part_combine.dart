@@ -19,6 +19,12 @@ sealed class PlacedDesign {
   final Frame3 _place;
   final double _scale;
 
+  /// Where [p] of the part is in the space that the insert is in.
+  CadVec3 toSpace(CadVec3 p) => _place.movePoint(p * _scale);
+
+  /// Where [p] of that space is in the part.
+  CadVec3 fromSpace(CadVec3 p) => _place.local(p) * (1 / _scale);
+
   /// What [insert] shows in [d], or null when that isn't a sheet metal part
   /// or one made of solids, or is one that it mirrors, stretches, repeats or
   /// clips.
@@ -67,7 +73,7 @@ sealed class PlacedDesign {
 
 /// The solids of a part where an insert puts them.
 class PlacedSolids extends PlacedDesign {
-  const PlacedSolids._(
+  PlacedSolids._(
     super.insert,
     super.source,
     super._place,
@@ -77,6 +83,12 @@ class PlacedSolids extends PlacedDesign {
 
   /// In the part's own coordinates.
   final List<SolidFeature> solids;
+
+  /// The same as they are shown, one perhaps rolled back.
+  late final List<SolidFeature> shown = PartSource.shown(solids, source.rolled);
+
+  /// How much larger they are in the space that the insert is in.
+  double get scale => _scale;
 
   /// [solids] in the own coordinates of [other]. Formulas go when they are
   /// scaled.
@@ -107,6 +119,35 @@ SolidFeature _joined(SolidKind kind, List<SolidFeature> all) => all.length == 1
     ? all.single
     : SolidFeature(kind: kind, sizes: const {}, parts: all);
 
+/// The design of [sheet] with [solids] joined to it, each as a step at the end
+/// of its history, on the piece it touches most. It stays sheet metal with
+/// the same flat pattern, and keeps its id unless it is to be [separate].
+///
+/// Throws a [SheetMetalException] when one of them doesn't touch it.
+PartSource joinToSheetPart(
+  PlacedSheet sheet,
+  List<PlacedSolids> solids, {
+  bool separate = false,
+}) {
+  final history = sheet.history;
+  _checkFolded(history);
+  final built = history.build(), part = built.part;
+  final base = history.steps.first.id;
+  final on = {
+    for (final MapEntry(key: id, value: p) in built.places.entries)
+      if (p.index == null) p.path.join('.'): id,
+  };
+  return _withSteps(sheet, [
+    for (final s in solids)
+      () {
+        final body = part.bodyFrom(
+          _joined(SolidKind.union, s.seenFrom(sheet)).withoutFormulas(),
+        );
+        return (on[body.path.join('.')] ?? base, BodyShape(body));
+      }(),
+  ], separate);
+}
+
 /// The design of [sheet] with [tools] cut out of it, each as a step at the
 /// end of its history. It stays sheet metal, and keeps its id unless it is
 /// to be [separate].
@@ -117,29 +158,45 @@ PartSource cutSheetPart(
   List<PlacedSolids> tools, {
   bool separate = false,
 }) {
-  final steps = sheet.history.steps;
+  _checkFolded(sheet.history);
+  final base = sheet.history.steps.first.id;
+  return _withSteps(sheet, [
+    for (final t in tools)
+      (
+        base,
+        // The part has names of its own.
+        CutShape(
+          SheetCut(
+            _joined(SolidKind.union, t.seenFrom(sheet)).withoutFormulas(),
+          ),
+        ),
+      ),
+  ], separate);
+}
+
+/// Throws when some of the part is unbent.
+void _checkFolded(SheetHistory history) {
   bool opened(SheetStep s) => switch (s.shape) {
     FlangeShape(:final flange) => flange.unbent,
     UnfoldShape() => true,
     _ => false,
   };
-  if (steps.any((s) => !s.suppressed && opened(s))) {
+  if (history.steps.any((s) => !s.suppressed && opened(s))) {
     // It isn't where it will be in the finished part.
     throw SheetMetalException('Fold the unbent flanges first');
   }
+}
+
+PartSource _withSteps(
+  PlacedSheet sheet,
+  List<(int on, SheetShape shape)> shapes,
+  bool separate,
+) {
+  final steps = sheet.history.steps;
   var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
   final added = [
-    for (final t in tools)
-      SheetStep(
-        id: next++,
-        on: steps.first.id,
-        shape: CutShape(
-          SheetCut(
-            // The part has names of its own.
-            _joined(SolidKind.union, t.seenFrom(sheet)).withoutFormulas(),
-          ),
-        ),
-      ),
+    for (final (on, shape) in shapes)
+      SheetStep(id: next++, on: on, shape: shape),
   ];
   final history = SheetHistory([
     ...steps,
@@ -150,7 +207,7 @@ PartSource cutSheetPart(
   for (final s in added) {
     if (errors[s.id] case final why?) throw SheetMetalException(why);
   }
-  return _remade(
+  return remade(
     old,
     PartSource.sheetHistory(history, units: old.units),
     separate,
@@ -158,17 +215,17 @@ PartSource cutSheetPart(
 }
 
 /// [made] in the place of [old], or as a part of its own.
-PartSource _remade(PartSource old, PartSource made, bool separate) =>
-    PartSource(
-      id: separate ? made.id : old.id,
-      kind: made.kind,
-      data: made.data,
-      units: old.units,
-      name: old.name,
-      material: old.material,
-      density: old.density,
-      frame: old.frame,
-    );
+PartSource remade(PartSource old, PartSource made, bool separate) => PartSource(
+  id: separate ? made.id : old.id,
+  kind: made.kind,
+  data: made.data,
+  units: old.units,
+  name: old.name,
+  material: old.material,
+  density: old.density,
+  look: old.look,
+  frame: old.frame,
+);
 
 /// The design of the first of [parts] with all of them combined by [kind]:
 /// a union, an intersection, or a subtraction, which cuts [tools] away from
@@ -212,7 +269,7 @@ PartSource combineParts(
     _ => _joined(SolidKind.union, all(parts)),
   };
   final old = first.source;
-  return _remade(
+  return remade(
     old,
     PartSource.solids([whole], units: old.units, parameters: names),
     separate,

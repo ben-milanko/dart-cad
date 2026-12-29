@@ -13,6 +13,7 @@ import 'part_source.dart';
 import 'profile.dart';
 import 'projection.dart';
 import 'solid_outline.dart';
+import 'thread.dart';
 import 'workshop_sheet.dart';
 
 /// Builders for `changePart` that make the views of a [WorkshopSheet] in [d]
@@ -37,6 +38,12 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
   RoundSides? roundsOf(PartSource part) =>
       rounds.putIfAbsent(part, () => part.rounds);
 
+  final threads = Map<PartSource, List<PartThread>>.identity();
+  List<PartThread> threadsOf(PartSource part) => threads.putIfAbsent(
+    part,
+    () => part.copyWith(frame: Frame3.world).threads,
+  );
+
   /// The outline of what [view] shows of [part]; null for a table and such.
   _Shape? shapeOf(PartSource view, PartSource part) =>
       shapes.putIfAbsent((part, view.id), () {
@@ -53,6 +60,8 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
           edges.putIfAbsent(part, () => partEdges(mesh)),
           DrawingView.fromJson(view.data),
           roundsOf(part),
+          threadsOf(part),
+          unitsPerMm(part.units),
         );
       });
 
@@ -101,7 +110,7 @@ Map<String, PartBuilder> workshopBuilders(CadDrawing d) {
       final mesh = meshOf(part);
       if (mesh == null) return null;
       entities = DrawingView.fromJson(source.data)
-          .draw(mesh, rounds: roundsOf(part));
+          .draw(mesh, rounds: roundsOf(part), threads: threadsOf(part));
     }
     final replace = Map<List<CadEntity>, Map<CadEntity, CadEntity>>.identity();
     final shape = shapeOf(source, part);
@@ -223,6 +232,7 @@ class _Shape {
     this.cuts = const [],
     this.edges = const [],
     this.corners = const {},
+    this.threads = const [],
   });
 
   factory _Shape.view(
@@ -230,6 +240,8 @@ class _Shape {
     List<PartEdge> edges,
     DrawingView view,
     RoundSides? rounds,
+    List<PartThread> threads,
+    double unitsPerMm,
   ) {
     final f = view.direction.frame;
     CadVec3 flat(CadVec3 p) => CadVec3(p.dot(f.x), p.dot(f.y));
@@ -270,6 +282,7 @@ class _Shape {
       cuts: cuts,
       edges: edges,
       corners: corners,
+      threads: threadCircles(threads, f, unitsPerMm),
     );
   }
 
@@ -314,6 +327,9 @@ class _Shape {
   /// Centres and radii.
   final List<(CadVec3, double)> circles;
 
+  /// Those of [circles] with a thread; see [threadCircles].
+  final List<(CadVec3, double, String)> threads;
+
   /// Holes that aren't round.
   final List<CadBounds> cuts;
 
@@ -347,12 +363,14 @@ class _Shape {
   /// Which edges there are, whatever their size.
   final String form;
 
-  /// The centres of the circles of [radius], once each.
-  List<CadVec3> centers(double radius, double near) {
+  /// The centres of the circles of [radius] that have the [thread], or none,
+  /// once each.
+  List<CadVec3> centers(double radius, double near, String? thread) {
     final out = <CadVec3>[];
     for (final (c, r) in circles) {
       if ((r - radius).abs() < near &&
-          out.every((o) => (o - c).length > near)) {
+          out.every((o) => (o - c).length > near) &&
+          threadAt(threads, c, r, near) == thread) {
         out.add(c);
       }
     }
@@ -360,12 +378,22 @@ class _Shape {
   }
 
   /// The circle of [radius] closest to [center], to stand in for one that is
-  /// gone.
-  (CadVec3, double)? nearest(CadVec3 center, double radius, double near) {
-    final alike = [
+  /// gone and had this [thread]. One that has it too goes first.
+  (CadVec3, double)? nearest(
+    CadVec3 center,
+    double radius,
+    double near,
+    String? thread,
+  ) {
+    var alike = [
       for (final c in circles)
         if ((c.$2 - radius).abs() < near) c,
     ];
+    final same = [
+      for (final c in alike)
+        if (threadAt(threads, c.$1, c.$2, near) == thread) c,
+    ];
+    if (same.isNotEmpty) alike = same;
     return alike.isEmpty
         ? null
         : alike.reduce(
@@ -501,9 +529,14 @@ class _Move {
       // A radius can be drawn from anywhere on the way to its centre.
       bool here((CadVec3, double) c) =>
           (c.$1 - center).length < near && (c.$2 - radius).abs() < near;
+      final was = diameter
+          ? threadAt(from.threads, center, radius, near)
+          : null;
       final on =
           _circles.where((c) => here(c.$1)).firstOrNull?.$2 ??
-          (from.circles.any(here) ? to.nearest(center, radius, near) : null);
+          (from.circles.any(here)
+              ? to.nearest(center, radius, near, was)
+              : null);
       if (on == null) {
         points = [for (final p in d.points) _on(p)];
         if (textAt != null) textAt = _beside(textAt);
@@ -520,10 +553,13 @@ class _Move {
           final more = out.dot(way) < 0 ? radius - r : r - radius;
           textAt = view.world(c + out + way * more);
         }
+        final now = diameter ? threadAt(to.threads, c, r, near) : null;
         text = _counted(
           text,
-          from.centers(radius, near).length,
-          to.centers(r, near).length,
+          from.centers(radius, near, was).length,
+          to.centers(r, near, now).length,
+          was: was ?? '<>',
+          now: now ?? '<>',
         );
       }
     } else {
@@ -567,14 +603,22 @@ class _Move {
         .redrawn();
   }
 
-  /// [text] such as `15x <>`, when that was how many there [were].
-  static String _counted(String text, int were, int are) {
-    final m = RegExp(r'^(\d+)x <>$').firstMatch(text);
-    return m == null || int.parse(m[1]!) != were || are == 0
+  /// [text] such as `15x <>`, when that was how many there [were]. In place
+  /// of the size there can be a thread: what it [was] called and is [now].
+  static String _counted(
+    String text,
+    int were,
+    int are, {
+    String was = '<>',
+    String now = '<>',
+  }) {
+    final one = now == '<>' ? '' : now;
+    if ((text.isEmpty ? '<>' : text) == was) return was == now ? text : one;
+    return text != '${were}x $was' || are == 0
         ? text
         : are == 1
-        ? ''
-        : '${are}x <>';
+        ? one
+        : '${are}x $now';
   }
 
   /// Where a point on the part goes.

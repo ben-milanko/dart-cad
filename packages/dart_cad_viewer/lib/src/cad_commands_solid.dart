@@ -961,9 +961,9 @@ class CombineSolidsCommand extends _SelectionCommand {
       e is CadInsert && c.drawing.block(e.block)?.source != null;
 
   /// The parts picked, with a note when something was that can't be used.
-  /// Sheet metal can only be cut from.
+  /// Solids can be joined to sheet metal and cut out of it.
   List<PlacedDesign> _picked() {
-    final sheets = kind == SolidKind.subtraction && _from == null;
+    final sheets = kind != SolidKind.intersection && _from == null;
     final before = {for (final p in _from ?? const []) p.insert};
     final found = [
       for (final e in c.selection)
@@ -978,6 +978,11 @@ class CombineSolidsCommand extends _SelectionCommand {
     if (others > 0) c.note(s.noteNotSolids(others));
     final sheet = parts.whereType<PlacedSheet>().firstOrNull;
     if (sheet == null || parts.length == 1) return parts;
+    if (kind == SolidKind.union) {
+      final solids = parts.whereType<PlacedSolids>();
+      if (solids.length < parts.length - 1) c.note(s.noteSheetJoinAlone);
+      return [sheet, ...solids];
+    }
     c.note(s.noteSheetAlone);
     return [sheet];
   }
@@ -996,6 +1001,16 @@ class CombineSolidsCommand extends _SelectionCommand {
       return _again();
     }
     final solids = [...picked.whereType<PlacedSolids>()];
+    final sheet = [if (from == null) ...picked.whereType<PlacedSheet>()];
+    if (sheet.isNotEmpty && solids.isNotEmpty) {
+      if (_combine([...sheet, ...solids], const [])) {
+        c.clearSelection();
+        finish();
+      } else {
+        _again();
+      }
+      return;
+    }
     if (from == null
         ? solids.fold(0, (n, p) => n + p.solids.length) < 2
         : picked.isEmpty) {
@@ -1019,6 +1034,11 @@ class CombineSolidsCommand extends _SelectionCommand {
     final alone = timesShown(d, old.name) == 1;
     try {
       final source = switch (parts.first) {
+        final PlacedSheet sheet when kind == SolidKind.union => joinToSheetPart(
+          sheet,
+          [...parts.whereType<PlacedSolids>()],
+          separate: !alone,
+        ),
         final PlacedSheet sheet => cutSheetPart(sheet, tools, separate: !alone),
         PlacedSolids() => combineParts(
           kind,
@@ -1036,24 +1056,8 @@ class CombineSolidsCommand extends _SelectionCommand {
         blocks = change.blocks;
         elsewhere = change.replace;
       } else {
-        var i = 1;
-        while (d.block('PART$i') != null) {
-          i++;
-        }
-        final made = source.block(
-          'PART$i',
-          props: old.entities.firstOrNull?.props ?? const CadEntityProps(),
-          basePoint: old.basePoint,
-        )!;
-        now = CadInsert(
-          first.props,
-          block: made.name,
-          position: first.position,
-          scale: first.scale,
-          rotation: first.rotation,
-          normal: first.normal,
-          attributes: first.attributes,
-        );
+        final (copy, made) = _ownCopy(d, first, source);
+        now = copy;
         blocks = [made];
       }
       final gone = [
@@ -1081,4 +1085,370 @@ class CombineSolidsCommand extends _SelectionCommand {
     }
     return true;
   }
+}
+
+/// PRESSPULL: takes hold of a flat face of a solid and pulls it out or pushes
+/// it in, which is a step of the solid's history from then on. The face is
+/// clicked, or given by a point of it; without a height it is the top one
+/// there. How far is clicked or typed, below zero to push.
+class PressPullCommand extends CadCommand with _PicksFaces {
+  PressPullCommand(super.c, {PartFace? face, this.then}) {
+    if (face != null) {
+      final corner = face.lines.first;
+      _take(face, (corner.first + corner[corner.length ~/ 2]) * 0.5);
+    }
+  }
+
+  /// Told what shows the part once a face has been pulled.
+  final void Function(CadInsert)? then;
+
+  (PartFace, CadVec3 at, CadVec3 normal)? _held;
+
+  @override
+  String get name => 'PRESSPULL';
+
+  @override
+  String get prompt => _held == null ? s.promptPullFace : s.promptPullDistance;
+
+  @override
+  bool get picksSurface => _held == null && c.lens != null;
+
+  @override
+  bool get picksInside => _held == null;
+
+  @override
+  bool get inSpace => _held != null;
+
+  /// Tells a height that was typed from none.
+  @override
+  double? get restHeight => _held == null ? double.nan : null;
+
+  @override
+  CadVec3? get baseInSpace => _held?.$2;
+
+  @override
+  Offset? get base => switch (_held) {
+    (_, final at, _) => Offset(at.x, at.y),
+    null => null,
+  };
+
+  @override
+  CadHold? get hold => switch (_held) {
+    (_, final at, final normal) => CadLineHold(at, normal),
+    null => null,
+  };
+
+  void _take(PartFace face, CadVec3 at) {
+    final normal = face.normal;
+    if (normal == null) {
+      c.note(s.notePullFlat);
+    } else {
+      _held = (face, at, normal);
+    }
+  }
+
+  @override
+  void surface(CadSceneHit hit) {
+    final found = _faceHit(hit, none: s.notePullFlat, sheet: s.notePullSheet);
+    if (found != null) _take(found.$1, found.$2);
+  }
+
+  @override
+  void point(Offset p) {
+    if (_held case (final face, final at, final normal)?) {
+      _pull(face, (CadVec3(p.dx, p.dy, c.height) - at).dot(normal));
+    } else if (_faceAt(p) case (final face, final at)?) {
+      _take(face, at);
+    }
+  }
+
+  @override
+  bool value(double v) {
+    final held = _held;
+    if (held == null) return false;
+    _pull(held.$1, v);
+    return true;
+  }
+
+  void _pull(PartFace face, double by) {
+    if (by == 0) return;
+    final insert = _remake(
+      face,
+      ({required separate}) => face.pulled(by, separate: separate),
+    );
+    if (insert == null) return;
+    finish();
+    then?.call(insert);
+  }
+
+  @override
+  String? readout(Offset cursor) => switch ((_held, c.pointer.value)) {
+    ((_, final at, final normal)?, final p?) => c.formatLength(
+      (p.inSpace - at).dot(normal),
+    ),
+    _ => null,
+  };
+
+  /// The face at the pointer, or where the held one goes.
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final p = c.pointer.value;
+    if (_held case (final face, final at, final normal)?) {
+      final by = normal * ((p?.inSpace ?? at) - at).dot(normal);
+      return [
+        for (final l in face.lines) ..._drawn(l, by),
+        for (final v in face.corners)
+          CadLine(c.newProps, start: v, end: v + by),
+      ];
+    }
+    final face = _pointed;
+    if (face == null || face.normal == null) return const [];
+    return [for (final l in face.lines) ..._drawn(l, CadVec3.zero)];
+  }
+}
+
+/// SHELL: hollows a solid out, which is a step of its history from then on.
+/// Click the faces to leave open, each again to close it, or give a point of
+/// each; without a height it is the top one there. Then type how thick the
+/// walls are, below zero for walls round the outside.
+class ShellCommand extends CadCommand with _PicksFaces {
+  ShellCommand(super.c, {PartFace? face, this.then}) {
+    if (face != null) _take(face);
+  }
+
+  /// Told what shows the part once it is hollowed out.
+  final void Function(CadInsert)? then;
+
+  /// A face of the solid, which says which one it is.
+  PartFace? _on;
+
+  /// The faces to leave open.
+  final _open = <PartFace>[];
+
+  @override
+  String get name => 'SHELL';
+
+  @override
+  String get prompt => _on == null
+      ? s.promptShellFaces
+      : s.promptShellWall(c.formatLength(_wall));
+
+  @override
+  List<String> get keywords => _open.isEmpty ? const [] : const ['Closed'];
+
+  double get _wall => c.shellThickness ?? 2 * unitsPerMm(c.drawing.units);
+
+  @override
+  bool get picksSurface => c.lens != null;
+
+  @override
+  bool get picksInside => true;
+
+  /// Tells a height that was typed from none.
+  @override
+  double? get restHeight => double.nan;
+
+  void _take(PartFace face) {
+    final on = _on ??= face;
+    if (!identical(on.part.insert, face.part.insert) ||
+        on.solid != face.solid) {
+      return c.note(s.noteShellOther);
+    }
+    final had = _open.length;
+    _open.removeWhere((f) => f.whole.contains(face.face));
+    if (_open.length == had) _open.add(face);
+  }
+
+  @override
+  void surface(CadSceneHit hit) {
+    final found = _faceHit(hit, none: s.notePullNone, sheet: s.noteShellSheet);
+    if (found != null) _take(found.$1);
+  }
+
+  @override
+  void point(Offset p) {
+    if (_faceAt(p) case (final face, _)?) _take(face);
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    _open.clear();
+    return true;
+  }
+
+  @override
+  void enter() => _on == null ? finish() : _hollow(_wall);
+
+  @override
+  bool value(double v) {
+    if (_on == null) return false;
+    _hollow(v);
+    return true;
+  }
+
+  void _hollow(double wall) {
+    final on = _on!;
+    final insert = _remake(
+      on,
+      ({required separate}) => on.hollowed(
+        [for (final f in _open) ...f.whole],
+        wall,
+        separate: separate,
+      ),
+    );
+    if (insert == null) return;
+    c.shellThickness = wall;
+    finish();
+    then?.call(insert);
+  }
+
+  /// The open faces, and the one at the pointer.
+  @override
+  List<CadEntity> preview(Offset cursor) => [
+    for (final f in [..._open, ?_pointed])
+      for (final l in f.lines) ..._drawn(l, CadVec3.zero),
+  ];
+}
+
+/// Picks faces of the solids in the drawing, and changes the parts they are
+/// on.
+mixin _PicksFaces on CadCommand {
+  /// The solids that show. With [insert], only those of that one.
+  Iterable<PlacedSolids> _solids([CadInsert? insert]) => [
+    for (final e in insert == null ? c.entities : [insert])
+      if (e is CadInsert && (insert != null || c.isLayerVisible(e.props.layer)))
+        if (_designs[e] ??= PlacedDesign.of(c.drawing, e)
+            case final PlacedSolids p)
+          p,
+  ];
+
+  /// Worked out once, as the pointer passes over them many times.
+  final _designs = Map<CadInsert, PlacedDesign?>.identity();
+
+  /// The face of a solid that was clicked, and where on it that is. Says so
+  /// when there is [none], when that is a [sheet] metal part, and when the
+  /// part belongs to another file.
+  (PartFace, CadVec3)? _faceHit(
+    CadSceneHit hit, {
+    required String none,
+    required String sheet,
+  }) {
+    final insert = hit.place?.path.first ?? hit.item.source;
+    var why = none;
+    if (insert is CadInsert) {
+      if (_isLinked(insert)) {
+        why = s.notePullLinked;
+      } else if (PartFace.near(_solids(insert), hit.point) case final found?) {
+        return found;
+      } else if (PlacedDesign.of(c.drawing, insert) is PlacedSheet) {
+        why = sheet;
+      }
+    }
+    c.note(why);
+    return null;
+  }
+
+  /// The face at [p], the top one where no height is given. Says why there is
+  /// none.
+  (PartFace, CadVec3)? _faceAt(Offset p) {
+    final z = c.height;
+    final own = _solids().where((s) => !_isLinked(s.insert));
+    final found = z.isNaN
+        ? PartFace.above(own, p.dx, p.dy)
+        : PartFace.near(own, CadVec3(p.dx, p.dy, z));
+    if (found == null ||
+        !z.isNaN &&
+            (found.$2 - CadVec3(p.dx, p.dy, z)).length >
+                unitsPerMm(c.drawing.units)) {
+      c.note(s.notePullNone);
+      return null;
+    }
+    return found;
+  }
+
+  bool _isLinked(CadInsert e) => c.drawing.block(e.block)?.fromXref ?? false;
+
+  /// The face at the pointer in the 3D view.
+  PartFace? get _pointed {
+    final screen = c.pointer.value?.screen, lens = c.lens;
+    if (screen == null || lens == null) return null;
+    final hit = lens.pick(screen, reach: c.pickRadius);
+    final insert = hit?.place?.path.first ?? hit?.item.source;
+    if (hit == null || insert is! CadInsert) return null;
+    return PartFace.near(_solids(insert), hit.point)?.$1;
+  }
+
+  /// Puts what [make] makes in place of the part that [face] is on, and gives
+  /// what shows it now. Null when it can't be made, which it says.
+  CadInsert? _remake(
+    PartFace face,
+    PartSource Function({required bool separate}) make,
+  ) {
+    final d = c.drawing;
+    final insert = face.part.insert;
+    final label = commandLabel(name, s);
+    try {
+      // Where the part is shown again it stays as it is.
+      if (timesShown(d, d.block(insert.block)!.name) == 1) {
+        final change = changePart(
+          d,
+          make(separate: false),
+          builders: workshopBuilders(d),
+        );
+        c.session.redefine(
+          change.blocks,
+          replace: change.replace,
+          label: label,
+        );
+        return insert;
+      }
+      final (now, block) = _ownCopy(d, insert, make(separate: true));
+      c.session.change(
+        c.entities,
+        replace: {insert: now},
+        blocks: [block],
+        label: label,
+      );
+      return now;
+    } on SolidException catch (e) {
+      c.note(s.noteSolidFailed(e.message));
+      return null;
+    }
+  }
+
+  Iterable<CadEntity> _drawn(List<CadVec3> line, CadVec3 by) => [
+    for (var i = 1; i < line.length; i++)
+      CadLine(c.newProps, start: line[i - 1] + by, end: line[i] + by),
+  ];
+}
+
+/// [insert] showing [source] in a block of its own in [d], and that block.
+(CadInsert, CadBlock) _ownCopy(
+  CadDrawing d,
+  CadInsert insert,
+  PartSource source,
+) {
+  var i = 1;
+  while (d.block('PART$i') != null) {
+    i++;
+  }
+  final old = d.block(insert.block)!;
+  final made = source.block(
+    'PART$i',
+    props: old.entities.firstOrNull?.props ?? const CadEntityProps(),
+    basePoint: old.basePoint,
+  )!;
+  return (
+    CadInsert(
+      insert.props,
+      block: made.name,
+      position: insert.position,
+      scale: insert.scale,
+      rotation: insert.rotation,
+      normal: insert.normal,
+      attributes: insert.attributes,
+    ),
+    made,
+  );
 }

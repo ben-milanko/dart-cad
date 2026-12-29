@@ -25,12 +25,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get newDrawing => 'Bản vẽ mới';
 
   @override
+  String get sampleModel => 'Mô hình mẫu';
+
+  @override
   String dropHint(String shortcut) {
     return 'hoặc thả tệp vào đây · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 và V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Gần đây';
@@ -151,7 +155,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Không phải tệp DWG, DXF, DGN, STEP hoặc PDF';
+  String get notADrawing =>
+      'Không phải tệp DWG, DXF, DGN, STEP, IGES, SAT hoặc PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -164,7 +169,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Thả tệp DWG, DXF, DGN, STEP hoặc PDF để mở';
+  String get dropToOpen =>
+      'Thả tệp DWG, DXF, DGN, STEP, IGES, SAT hoặc PDF để mở';
 
   @override
   String get info => 'Thông tin';
@@ -242,7 +248,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveAsDgn => 'Lưu dưới dạng DGN…';
 
   @override
-  String get addShxFonts => 'Thêm phông chữ SHX…';
+  String get addShxFonts => 'Thêm phông chữ…';
 
   @override
   String shxFontsAdded(int count) {
@@ -253,13 +259,13 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Đã thêm $countString phông chữ SHX',
+      other: 'Đã thêm $countString phông chữ',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Không có tệp nào là phông chữ SHX';
+  String get noShxFonts => 'Không có tệp nào là phông chữ';
 
   @override
   String get language => 'Ngôn ngữ';
@@ -609,9 +615,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get propPosition => 'Vị trí';
-
-  @override
-  String get propStyle => 'Kiểu';
 
   @override
   String get propName => 'Tên';
@@ -1080,6 +1083,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Quay lại tờ giấy';
+
+  @override
+  String get textStyles => 'Kiểu chữ';
+
+  @override
+  String get textStyle => 'Kiểu chữ';
+
+  @override
+  String get textStyleEdit => 'Sửa kiểu chữ';
+
+  @override
+  String get propFont => 'Phông chữ';
+
+  @override
+  String get fontDefault => 'Phông chữ mặc định';
+
+  @override
+  String get fontsOfComputer => 'Dùng phông chữ của máy tính này…';
+
+  @override
+  String get fontBold => 'Đậm';
+
+  @override
+  String get fontItalic => 'Nghiêng';
+
+  @override
+  String get textFixedHeight => 'Chiều cao cố định (0: hỏi)';
+
+  @override
+  String get textWidthFactor => 'Hệ số chiều rộng';
+
+  @override
+  String get textSlant => 'Độ nghiêng (°)';
 
   @override
   String get dimStyles => 'Kiểu kích thước';
@@ -2509,10 +2545,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get solidSquareEnd => 'Vuông góc ở đỉnh';
 
   @override
-  String get stepAdd => 'Thêm tệp STEP';
+  String get stepAdd => 'Thêm tệp STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'Tệp STEP';
+  String get stepFileType => 'Tệp STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Đã có khối mang tên đó.';
@@ -2593,4 +2629,66 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get linkSelf => 'Bản vẽ không thể hiển thị chính nó.';
+
+  @override
+  String get chamferBy => 'Kích thước theo';
+
+  @override
+  String get chamferEqual => 'Khoảng cách bằng nhau';
+
+  @override
+  String get chamferTwo => 'Hai khoảng cách';
+
+  @override
+  String get chamferAngle => 'Khoảng cách và góc';
+
+  @override
+  String get chamferSwap => 'Đổi bên';
+
+  @override
+  String get chamferSecond => 'Khoảng cách thứ hai';
+
+  @override
+  String get toolThread => 'Ren';
+
+  @override
+  String get threadSize => 'Cỡ ren';
+
+  @override
+  String get threadPitch => 'Bước ren';
+
+  @override
+  String get threadWhole => 'Toàn bộ chiều dài';
+
+  @override
+  String get threadRemove => 'Bỏ ren';
+
+  @override
+  String get devTools => 'Công cụ cho nhà phát triển';
+
+  @override
+  String sheetBody(int number) {
+    return 'Khối ghép $number';
+  }
+
+  @override
+  String get threadNone => 'Không có';
+
+  @override
+  String get solidPulled => 'Mặt kéo ra';
+
+  @override
+  String get solidPushed => 'Mặt đẩy vào';
+
+  @override
+  String get cutViewOff => 'Ngừng cắt mở';
+
+  @override
+  String get shellRemove => 'Lấp đầy lại';
+
+  @override
+  String get propDensity => 'KL riêng (g/cm³)';
+
+  @override
+  String get propWeight => 'Khối lượng (kg)';
 }

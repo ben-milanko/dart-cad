@@ -7,6 +7,7 @@ param(
   [Parameter(Mandatory)][string]$Pictures
 )
 $ErrorActionPreference = 'Stop'
+$company = 'Railway Engineering Solutions Pty Ltd'
 
 function Check($ok, $what) {
   if (!$ok) { throw "Failed: $what" }
@@ -28,7 +29,7 @@ function Running { @(Get-Process dartcad -ErrorAction SilentlyContinue) }
 
 # Until the app remembers $file as open. It writes that down as it opens it.
 function WaitOpen($file) {
-  $settings = "$env:APPDATA\DartCAD\DartCAD\shared_preferences.json"
+  $settings = "$env:APPDATA\$company\DartCAD\shared_preferences.json"
   for ($i = 0; $i -lt 60; $i++) {
     if ((Test-Path $settings) -and (Get-Content $settings -Raw).Contains($file)) { return $true }
     Start-Sleep 1
@@ -67,6 +68,9 @@ $install = Start-Process $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 Check ($install.ExitCode -eq 0) "the installer ends well ($($install.ExitCode))"
 $app = "$env:LOCALAPPDATA\Programs\DartCAD\dartcad.exe"
 Check (Test-Path $app) 'the app is there'
+Check ((Get-Item $app).VersionInfo.CompanyName -eq $company) 'the app has the correct company name'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{B9C1F7A4-3E0D-4C55-9A86-2D7E51F0C3AD}_is1'
+Check ((Get-ItemProperty $uninstallKey).Publisher -eq $company) 'Windows lists the correct publisher'
 Check (Test-Path "$env:LOCALAPPDATA\Programs\DartCAD\vcruntime140.dll") 'its runtime is there'
 Check (Test-Path 'HKCU:\Software\Classes\DartCAD.Drawing\shell\open\command') 'it is offered for drawings'
 $command = (Get-Item 'HKCU:\Software\Classes\DartCAD.Drawing\shell\open\command').GetValue('')
@@ -113,4 +117,5 @@ $remove = Start-Process "$env:LOCALAPPDATA\Programs\DartCAD\unins000.exe" '/VERY
 Check ($remove.ExitCode -eq 0) 'it can be removed'
 for ($i = 0; $i -lt 20 -and (Test-Path $app); $i++) { Start-Sleep 1 }
 Check (!(Test-Path $app)) 'the app is gone'
+Check (!(Test-Path $uninstallKey)) 'the uninstall entry is gone'
 Check (!(Test-Path 'HKCU:\Software\Classes\DartCAD.Drawing')) 'and is offered no more'

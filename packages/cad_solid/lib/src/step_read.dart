@@ -5,16 +5,14 @@ import 'package:cad_model/cad_model.dart';
 
 import 'assembly.dart';
 import 'b_spline.dart';
+import 'brep_mesh.dart';
 import 'curve.dart';
 import 'frame.dart';
-import 'mesh.dart';
+import 'imported_parts.dart';
 import 'part_source.dart';
 import 'solid.dart';
-import 'solid_mesh.dart';
-import 'step_face.dart';
 import 'step_file.dart';
 import 'step_surface.dart';
-import 'surface.dart';
 
 /// Whether [bytes] are a STEP file.
 bool isStep(Uint8List bytes) => StepFile.matches(bytes);
@@ -40,9 +38,6 @@ CadDrawing readStep(
 /// Lengths in millimetres and angles in radians of one unit.
 typedef _Units = ({double length, double angle});
 
-/// Triangles, and how many each face of the solid has of them.
-typedef _Faces = ({List<CadFace> faces, List<int> sizes});
-
 /// One shape or assembly: representations that are the same thing.
 class _Group {
   _Group(this.reps);
@@ -54,23 +49,23 @@ class _Group {
 
 class _StepReader {
   _StepReader(this.file, this.fallback, CadUnits units)
-    : _drawing = CadDrawing(units: units),
+    : _parts = ImportedParts('step', units),
       _scale = unitsPerMm(units);
 
   final StepFile file;
   final String fallback;
-  final CadDrawing _drawing;
+  final ImportedParts _parts;
+
+  CadDrawing get _drawing => _parts.drawing;
 
   /// Everything is read in millimetres, and becomes the drawing's units in
   /// the end.
   final double _scale;
   final _blocks = <_Group, String?>{};
-  final _taken = <String>{};
-  final _missed = <String, int>{};
 
   late final Map<int, CadColor> _colors = _readColors();
 
-  void _miss(String what) => _missed[what] = (_missed[what] ?? 0) + 1;
+  void _miss(String what) => _parts.miss(what);
 
   CadDrawing read() {
     final groups = _readGroups();
@@ -90,20 +85,7 @@ class _StepReader {
         _insert(_drawing.modelSpace, g, Frame3.world, {});
       }
     }
-    for (final MapEntry(key: what, value: n) in _missed.entries) {
-      _drawing.diagnostics.add(
-        CadDiagnostic(CadDiagnosticLevel.warning, '$n x $what left out'),
-      );
-    }
-    if (_drawing.modelSpace.isEmpty) {
-      _drawing.diagnostics.add(
-        const CadDiagnostic(
-          CadDiagnosticLevel.error,
-          'There are no solids or surfaces in the file.',
-        ),
-      );
-    }
-    return _drawing;
+    return _parts.finish();
   }
 
   void _insert(
@@ -131,34 +113,11 @@ class _StepReader {
       _insert(entities, child, place, around);
     }
     if (entities.isEmpty) return _blocks[g] = null;
-    final name = _free(g.name.isEmpty ? fallback : g.name);
-    _drawing.blocks[name] = CadBlock(
-      name,
-      entities: entities,
-      source: isPart
-          ? PartSource.imported(
-              from: 'step',
-              faces: sizes,
-              name: name,
-              units: _drawing.units,
-            ).encode()
-          : null,
+    return _blocks[g] = _parts.block(
+      g.name.isEmpty ? fallback : g.name,
+      entities,
+      sizes: isPart ? sizes : null,
     );
-    return _blocks[g] = name;
-  }
-
-  /// [name] as a block can have it, and none has yet.
-  String _free(String name) {
-    var clean = name
-        .replaceAll(RegExp(r'[<>/\\":;?*|,=`\x00-\x1f]'), '_')
-        .trim();
-    if (clean.isEmpty) clean = 'Part';
-    if (clean.length > 200) clean = clean.substring(0, 200);
-    var out = clean;
-    for (var i = 2; !_taken.add(out.toUpperCase()); i++) {
-      out = '$clean ($i)';
-    }
-    return out;
   }
 
   // What the file is made of.
@@ -409,9 +368,9 @@ class _StepReader {
 
   // Shapes.
 
-  final _faces = <_Group, _Faces>{};
+  final _faces = <_Group, MeshedFaces>{};
 
-  _Faces _meshes(_Group g) => _faces[g] ??= () {
+  MeshedFaces _meshes(_Group g) => _faces[g] ??= () {
     final faces = <CadFace>[], sizes = <int>[];
     for (final rep in g.reps) {
       for (final item in file.one(StepRef(rep)).list(1)) {
@@ -425,7 +384,7 @@ class _StepReader {
     return (faces: faces, sizes: sizes);
   }();
 
-  _Faces? _solid(StepRef item, _Units units, CadColor? color) {
+  MeshedFaces? _solid(StepRef item, _Units units, CadColor? color) {
     final shells = <(StepRef, bool)>[];
     void shell(Object? v, [bool out = true]) {
       if (v is! StepRef) return;
@@ -698,55 +657,7 @@ class _Geometry {
     ];
     final rational =
         weights.length == poles.length && weights.every((r) => r.length == n);
-    return _clamped(du, ku, dv, kv, poles, rational ? weights : null);
-  }
-
-  /// The surface with its first and last knots as many times as
-  /// [SplineSurface] wants them.
-  static StepSurface? _clamped(
-    int du,
-    List<double> ku,
-    int dv,
-    List<double> kv,
-    List<List<CadVec3>> poles,
-    List<List<double>>? weights,
-  ) {
-    bool open(List<double> k, int d) =>
-        k[0] != k[d] || k[k.length - 1] != k[k.length - 1 - d];
-    if (open(kv, dv)) {
-      final rows = [
-        for (final (i, r) in poles.indexed)
-          BSpline(dv, kv, r, weights?[i]).part(kv[dv], kv[r.length]),
-      ];
-      poles = [for (final r in rows) r.poles];
-      if (weights != null) weights = [for (final r in rows) r.weights!];
-      kv = rows.first.knots;
-    }
-    if (open(ku, du)) {
-      final n = poles.first.length;
-      final columns = [
-        for (var j = 0; j < n; j++)
-          BSpline(
-            du,
-            ku,
-            [for (final r in poles) r[j]],
-            [for (var i = 0; i < poles.length; i++) weights?[i][j] ?? 1],
-          ).part(ku[du], ku[poles.length]),
-      ];
-      poles = [
-        for (var i = 0; i < columns.first.poles.length; i++)
-          [for (final c in columns) c.poles[i]],
-      ];
-      if (weights != null) {
-        weights = [
-          for (var i = 0; i < poles.length; i++)
-            [for (final c in columns) c.weights![i]],
-        ];
-      }
-      ku = columns.first.knots;
-    }
-    if (!(ku.first < ku.last && kv.first < kv.last)) return null;
-    return StepSpline(SplineSurface(du, ku, dv, kv, poles, weights));
+    return StepSpline.clamped(du, ku, dv, kv, poles, rational ? weights : null);
   }
 }
 
@@ -760,14 +671,9 @@ class _ShapeReader {
 
   StepFile get file => reader.file;
 
-  final _points = <CadVec3>[];
-  final _corners = <int, int>{};
-  final _edges = <int, List<int>>{};
+  late final BrepMesher _mesher;
 
-  double _tolerance = 0.05;
-  static const _angle = math.pi / 18;
-
-  _Faces mesh(
+  MeshedFaces mesh(
     List<(StepRef, bool)> shells,
     CadColor Function(int face) colorOf,
   ) {
@@ -787,79 +693,26 @@ class _ShapeReader {
         face(f, out);
       }
     }
-    _tolerance = math.max(0.02, _sizeOf(faces) / 4000);
-    final mesher = StepFaceMesher(
-      _points,
-      tolerance: _tolerance,
-      angle: _angle,
-    );
-    final triangles = <int>[], owners = <int>[];
-    final colors = <CadColor>[];
+    _mesher = BrepMesher(_sizeOf(faces));
     final doubtful = _doubtful(faces);
     for (final (f, out) in faces) {
       final r = file.one(f);
       final surface = geometry.surface(r[2]);
-      final same = r.flag(3);
       if (surface == null) {
         reader._miss('face on ${file.one(r[2]).name}');
         continue;
       }
-      final loops = [
-        for (final b in r.list(1))
-          if (_loop(file.one(b)) case final l?) same ? l : l.reversed.toList(),
-      ];
-      List<int>? made;
-      try {
-        made = mesher.fill(surface, loops, doubtful: doubtful.contains(f.id));
-      } on Error {
-        // Numbers that no surface can have.
-        made = null;
-      }
-      if (made == null) {
-        reader._miss('face');
-        continue;
-      }
-      for (var i = 0; i < made.length; i += 3) {
-        final (a, b, c) = (made[i], made[i + 1], made[i + 2]);
-        triangles.addAll(same == out ? [a, b, c] : [a, c, b]);
-        owners.add(colors.length);
-      }
-      colors.add(colorOf(f.id));
-    }
-    final builder = MeshBuilder(weld: 1e-6 * (1 + _sizeOf(faces)));
-    // Corners that the file gives twice become one, so that faces that meet
-    // are known to.
-    var last = -1;
-    final kept = <int>[];
-    for (var i = 0; i < owners.length; i++) {
-      if (owners[i] != last) {
-        builder.nextFace();
-        last = owners[i];
-        kept.add(last);
-      }
-      builder.triangle(
-        _points[triangles[i * 3]],
-        _points[triangles[i * 3 + 1]],
-        _points[triangles[i * 3 + 2]],
+      final made = _mesher.face(
+        surface,
+        [for (final b in r.list(1)) ?_loop(file.one(b))],
+        same: r.flag(3),
+        out: out,
+        doubtful: doubtful.contains(f.id),
+        color: colorOf(f.id),
       );
+      if (!made) reader._miss('face');
     }
-    final m = builder.build();
-    final scale = reader._scale;
-    final points = scale == 1
-        ? m.points
-        : [for (final p in m.points) p * scale];
-    final sizes = List.filled(kept.length, 0);
-    for (final f in m.faces) {
-      sizes[f]++;
-    }
-    return (
-      faces: meshFaces(
-        TriMesh(points, m.triangles, m.faces, smoothFaces: true),
-        const CadEntityProps(),
-        colorOf: (face) => colors[kept[face]],
-      ),
-      sizes: sizes,
-    );
+    return _mesher.finish(scale: reader._scale);
   }
 
   /// Faces whose outlines run the same way as those next to them. One of the
@@ -940,7 +793,7 @@ class _ShapeReader {
       case 'POLY_LOOP':
         out = [
           for (final v in loop.list(1))
-            if (v is StepRef) _corners[v.id] ??= _add(geometry.point(v)),
+            if (v is StepRef) _mesher.corner(v.id, () => geometry.point(v)),
         ];
       default:
         // A vertex, which bounds nothing.
@@ -949,85 +802,19 @@ class _ShapeReader {
     return bound.flag(2) ? out : out.reversed.toList();
   }
 
-  int _add(CadVec3 p) {
-    _points.add(p);
-    return _points.length - 1;
-  }
-
   int _corner(Object? v) => v is StepRef
-      ? _corners[v.id] ??= _add(geometry.point(file.one(v)[1]))
-      : _add(CadVec3.zero);
+      ? _mesher.corner(v.id, () => geometry.point(file.one(v)[1]))
+      : _mesher.add(CadVec3.zero);
 
-  List<int> _edge(int id) => _edges[id] ??= () {
+  List<int> _edge(int id) => _mesher.edge(id, () {
     final r = file.one(StepRef(id));
-    final a = _corner(r[1]), b = _corner(r[2]);
     final c = geometry.curve(r[3]);
-    if (c == null) {
-      reader._miss(file.one(r[3]).name);
-      return [a, b];
-    }
-    final out = [a];
-    for (final p in _between(
-      c.$1,
-      _points[a],
-      _points[b],
-      closed: a == b,
-      forward: c.$2 == r.flag(4),
-    )) {
-      // A curve can start over right where the edge begins or ends.
-      if ((p - _points[out.last]).length > 1e-3 * _tolerance &&
-          (p - _points[b]).length > 1e-3 * _tolerance) {
-        out.add(_add(p));
-      }
-    }
-    return out..add(b);
-  }();
-
-  /// Points along [c] from [p] to [q], without those.
-  List<CadVec3> _between(
-    Curve3 c,
-    CadVec3 p,
-    CadVec3 q, {
-    required bool closed,
-    required bool forward,
-  }) {
-    if (c is LineCurve) return const [];
-    var period = c.period;
-    BSpline? spline;
-    if (c is SplineCurve) {
-      spline = c.spline;
-      if ((spline.start - spline.end).length <= 1e-7 * spline.length) {
-        period = spline.to - spline.from;
-      }
-    }
-    // Always along the curve; the other way is turned round at the end.
-    final from = c.nearest(forward ? p : q);
-    var to = closed ? from : c.nearest(forward ? q : p);
-    if (period != null) {
-      if (spline != null && to == spline.from) to = spline.to;
-      final near = 1e-9 * period;
-      to -= period * ((to - from) / period).floorToDouble();
-      if (to <= from + near) to += period;
-    } else if (to < from) {
-      return _between(c, p, q, closed: closed, forward: !forward);
-    }
-    if (!(to > from)) return const [];
-    final out = <CadVec3>[];
-    void run(double a, double b) {
-      if (b - a <= 1e-9 * (b - a + a.abs())) return;
-      final e = SolidEdge(c, a, b, SolidVertex(c.at(a)), SolidVertex(c.at(b)));
-      for (final t in edgeStops(e, tolerance: _tolerance, angle: _angle)) {
-        out.add(c.at(t));
-      }
-    }
-
-    if (spline != null && period != null && to > spline.to + 1e-9 * period) {
-      run(from, spline.to);
-      out.add(spline.end);
-      run(spline.from, to - period);
-    } else {
-      run(from, to);
-    }
-    return forward ? out : out.reversed.toList();
-  }
+    if (c == null) reader._miss(file.one(r[3]).name);
+    return (
+      start: _corner(r[1]),
+      end: _corner(r[2]),
+      curve: c?.$1,
+      forward: c?.$2 == r.flag(4),
+    );
+  });
 }

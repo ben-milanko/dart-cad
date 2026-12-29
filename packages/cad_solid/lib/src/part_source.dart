@@ -11,6 +11,7 @@ import 'sheet_metal.dart';
 import 'solid.dart';
 import 'solid_feature.dart';
 import 'solid_mesh.dart';
+import 'thread.dart';
 import 'solid_outline.dart';
 import 'solid_steps.dart';
 
@@ -38,6 +39,7 @@ class PartSource {
     this.name = '',
     this.material = '',
     this.density,
+    this.look,
     this.frame = Frame3.world,
   });
 
@@ -149,6 +151,9 @@ class PartSource {
   final String name, material;
   final double? density;
 
+  /// How it looks in views that show materials.
+  final CadMaterial? look;
+
   /// Where the design's own coordinates are in the block. The world's unless
   /// the block was there before the design, as with a part recognised in
   /// another program's solid.
@@ -177,8 +182,24 @@ class PartSource {
     name: name ?? this.name,
     material: material ?? this.material,
     density: density ?? this.density,
+    look: look,
     frame: frame ?? this.frame,
   );
+
+  /// This made of something else, which can be nothing known.
+  PartSource madeOf(String material, {double? density, CadMaterial? look}) =>
+      PartSource(
+        id: id,
+        kind: kind,
+        units: units,
+        data: data,
+        uses: uses,
+        name: name,
+        material: material,
+        density: density,
+        look: look,
+        frame: frame,
+      );
 
   String encode() => jsonEncode({
     'dartcad': _version,
@@ -189,6 +210,8 @@ class PartSource {
     if (name.isNotEmpty) 'name': name,
     if (material.isNotEmpty) 'material': material,
     'density': ?density,
+    if (look case final l?)
+      'look': {'color': ?l.color, 'finish': l.finish.name},
     if (!identical(frame, Frame3.world))
       'frame': [
         for (final v in [frame.origin, frame.x, frame.z]) ...[v.x, v.y, v.z],
@@ -211,6 +234,13 @@ class PartSource {
         name: m['name'] as String? ?? '',
         material: m['material'] as String? ?? '',
         density: (m['density'] as num?)?.toDouble(),
+        look: switch (m['look']) {
+          final Map<String, Object?> l => CadMaterial(
+            color: l['color'] as int?,
+            finish: CadFinish.named('${l['finish']}') ?? CadFinish.plain,
+          ),
+          _ => null,
+        },
         frame: switch (m['frame']) {
           final List<Object?> n => () {
             CadVec3 at(int i) => CadVec3(
@@ -277,8 +307,10 @@ class PartSource {
 
   /// Its shape in the block, in [units], or null when it isn't a part
   /// itself.
-  TriMesh? mesh() {
-    final m = _mesh();
+  TriMesh? mesh() => _placed(sheetMetal);
+
+  TriMesh? _placed(SheetMetalPart? part) {
+    final m = _mesh(part);
     return m == null || identical(frame, Frame3.world)
         ? m
         : TriMesh(
@@ -286,13 +318,14 @@ class PartSource {
             m.triangles,
             m.faces,
             seams: m.seams,
+            allSeams: m.allSeams,
             smoothFaces: m.smoothFaces,
           );
   }
 
-  TriMesh? _mesh() {
+  TriMesh? _mesh(SheetMetalPart? part) {
     final fine = 0.02 * unitsPerMm(units);
-    if (sheetMetal case final part?) return part.mesh(tolerance: 2.5 * fine);
+    if (part != null) return part.mesh(tolerance: 2.5 * fine);
     if (solids case final all?) {
       return TriMesh.joined([
         for (final s in shown(all, rolled))
@@ -301,6 +334,15 @@ class PartSource {
     }
     return null;
   }
+
+  /// The threads on it, where they are in the block.
+  List<PartThread> get threads => _threads(sheetMetal);
+
+  List<PartThread> _threads(SheetMetalPart? part) => [
+    for (final t in part?.threads ?? const <PartThread>[]) t.moved(frame),
+    for (final s in shown(solids ?? const [], rolled))
+      for (final t in s.threads) t.moved(frame),
+  ];
 
   /// The solids that [mesh] is of, for views of it to have exact outlines.
   /// Null for sheet metal. They lie as on the part's own page, whatever the
@@ -326,13 +368,23 @@ class PartSource {
     CadEntityProps props = const CadEntityProps(),
     CadVec3 basePoint = CadVec3.zero,
   }) {
-    final m = mesh();
+    final part = sheetMetal, m = _placed(part);
     return m == null
         ? null
         : CadBlock(
             name,
             basePoint: basePoint,
-            entities: meshFaces(m, props),
+            entities: [
+              ...meshFaces(m, props),
+              for (final line in _threads(part).expand((t) => t.lines))
+                CadPolyline(
+                  props,
+                  is3d: true,
+                  vertices: [
+                    for (final p in line) CadPolylineVertex(p.x, p.y, z: p.z),
+                  ],
+                ),
+            ],
             source: encode(),
           );
   }

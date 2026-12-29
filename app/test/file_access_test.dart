@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -113,6 +114,26 @@ void main() {
     expect(await bookmarks(), {'/a.dwg': 'new'});
   });
 
+  test('waits for a file that was just saved, but not for ever', () async {
+    stored({});
+    final made = Completer<String>();
+    messenger.setMockMethodCallHandler(channel, (_) => made.future);
+    final recents = await RecentFiles.load(await FileAccess.load());
+    await recents.settled();
+    recents.add('/a.dwg');
+    var settled = false;
+    final wait = recents.settled().then((_) => settled = true);
+    await pumpEventQueue();
+    expect(settled, isFalse);
+    made.complete('new');
+    await wait;
+    expect(await bookmarks(), {'/a.dwg': 'new'});
+
+    messenger.setMockMethodCallHandler(channel, (_) => Completer().future);
+    recents.add('/slow.dwg');
+    await recents.settled();
+  });
+
   test('without a usable bookmark the path is tried', () async {
     final a = file('a.dwg');
     stored({
@@ -139,6 +160,47 @@ void main() {
       'fileBookmarks': 'not JSON',
     });
     expect((await OpenSession.load(await FileAccess.load())).paths, [a]);
+  });
+
+  test('a file that can\'t be read just now is not forgotten', () async {
+    final a = file('a.dwg');
+    // Reading a folder fails otherwise than reading what isn't there.
+    final odd = Directory('${dir.path}/odd.dwg')..createSync();
+    final files = [a, odd.path, '${dir.path}/gone.dwg'];
+    stored({
+      'openWindows': [
+        jsonEncode({'files': files, 'shown': odd.path}),
+      ],
+      'fileBookmarks': jsonEncode({for (final f in files) f: 'old'}),
+    });
+    var works = false, asked = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'bookmark') return 'new';
+      asked++;
+      if (!works) throw PlatformException(code: 'file_access');
+      return {'path': a};
+    });
+    final access = await FileAccess.load();
+    final recents = await RecentFiles.load(access);
+    final session = await OpenSession.load(access);
+    access.keepOnly([recents.paths, session.paths]);
+    expect(session.paths, [a, odd.path]);
+    expect(session.windows.single.active, odd.path);
+    await pumpEventQueue();
+    expect(await bookmarks(), {a: 'old', odd.path: 'old'});
+
+    // Picked again, it gets a bookmark that works.
+    await access.keep(odd.path);
+    expect(await bookmarks(), {a: 'old', odd.path: 'new'});
+
+    // Asked for again, it is tried again, until that works.
+    asked = 0;
+    works = true;
+    await recents.restore(a);
+    await recents.restore(a);
+    expect(asked, 1);
+    await access.keep(a);
+    expect(await bookmarks(), {a: 'old', odd.path: 'new'});
   });
 
   test('other systems need none', () async {

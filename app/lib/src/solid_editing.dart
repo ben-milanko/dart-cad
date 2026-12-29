@@ -87,6 +87,14 @@ class SolidEditing extends PartInPlace<SolidModel> {
   /// sketched on.
   int? get face => _face;
 
+  /// The same as the drawing has it. Null in a part inside of another.
+  PartFace? get pickedFace {
+    final face = _face, solid = model?.selected?.firstOrNull;
+    if (face == null || solid == null || path.length != 1) return null;
+    final placed = PlacedDesign.of(drawing.drawing, path.single);
+    return placed is PlacedSolids ? PartFace(placed, solid, face) : null;
+  }
+
   /// The solid that [_lines] are the edges of, and that the picks are on.
   SolidFeature? _linesOf;
   List<List<CadVec3>> _lines = const [];

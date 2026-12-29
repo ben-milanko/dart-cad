@@ -25,12 +25,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get newDrawing => '新建图形';
 
   @override
+  String get sampleModel => '示例模型';
+
+  @override
   String dropHint(String shortcut) {
     return '或将文件拖放到此处 · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF';
+  String get supportedFormats =>
+      'DWG R13–2018、DXF、DGN V7 和 V8、STEP、IGES、SAT、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -148,7 +152,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF、DGN、STEP 或 PDF 文件';
+  String get notADrawing => '不是 DWG、DXF、DGN、STEP、IGES、SAT 或 PDF 文件';
 
   @override
   String couldNotRead(String name, String error) {
@@ -161,7 +165,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP 或 PDF 文件以打开';
+  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP、IGES、SAT 或 PDF 文件以打开';
 
   @override
   String get info => '信息';
@@ -239,7 +243,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveAsDgn => '另存为 DGN…';
 
   @override
-  String get addShxFonts => '添加 SHX 字体…';
+  String get addShxFonts => '添加字体…';
 
   @override
   String shxFontsAdded(int count) {
@@ -250,13 +254,13 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已添加 $countString 个 SHX 字体',
+      other: '已添加 $countString 个字体',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '所选文件中没有 SHX 字体';
+  String get noShxFonts => '所选文件中没有字体';
 
   @override
   String get language => '语言';
@@ -605,9 +609,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get propPosition => '位置';
-
-  @override
-  String get propStyle => '样式';
 
   @override
   String get propName => '名称';
@@ -1071,6 +1072,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewportLeave => '返回图纸';
+
+  @override
+  String get textStyles => '文字样式';
+
+  @override
+  String get textStyle => '文字样式';
+
+  @override
+  String get textStyleEdit => '编辑文字样式';
+
+  @override
+  String get propFont => '字体';
+
+  @override
+  String get fontDefault => '默认字体';
+
+  @override
+  String get fontsOfComputer => '使用此计算机的字体…';
+
+  @override
+  String get fontBold => '粗体';
+
+  @override
+  String get fontItalic => '斜体';
+
+  @override
+  String get textFixedHeight => '固定高度（0：询问）';
+
+  @override
+  String get textWidthFactor => '宽度因子';
+
+  @override
+  String get textSlant => '倾斜角度 (°)';
 
   @override
   String get dimStyles => '标注样式';
@@ -2463,10 +2497,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get solidSquareEnd => '顶部垂直';
 
   @override
-  String get stepAdd => '添加 STEP 文件';
+  String get stepAdd => '添加 STEP/IGES/SAT 文件';
 
   @override
-  String get stepFileType => 'STEP 文件';
+  String get stepFileType => 'STEP/IGES/SAT 文件';
 
   @override
   String get blockNameTaken => '已有同名的块。';
@@ -2547,6 +2581,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get linkSelf => '图形不能参照自身。';
+
+  @override
+  String get chamferBy => '尺寸方式';
+
+  @override
+  String get chamferEqual => '等距离';
+
+  @override
+  String get chamferTwo => '两个距离';
+
+  @override
+  String get chamferAngle => '距离和角度';
+
+  @override
+  String get chamferSwap => '交换两侧';
+
+  @override
+  String get chamferSecond => '第二距离';
+
+  @override
+  String get toolThread => '螺纹';
+
+  @override
+  String get threadSize => '螺纹规格';
+
+  @override
+  String get threadPitch => '螺距';
+
+  @override
+  String get threadWhole => '全长';
+
+  @override
+  String get threadRemove => '移除螺纹';
+
+  @override
+  String get devTools => '开发者工具';
+
+  @override
+  String sheetBody(int number) {
+    return '合并实体 $number';
+  }
+
+  @override
+  String get threadNone => '无';
+
+  @override
+  String get solidPulled => '拉出的面';
+
+  @override
+  String get solidPushed => '推入的面';
+
+  @override
+  String get cutViewOff => '停止剖开';
+
+  @override
+  String get shellRemove => '重新填实';
+
+  @override
+  String get propDensity => '密度 (g/cm³)';
+
+  @override
+  String get propWeight => '重量 (kg)';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2566,12 +2662,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get newDrawing => '新圖面';
 
   @override
+  String get sampleModel => '範例模型';
+
+  @override
   String dropHint(String shortcut) {
     return '或將檔案拖放到這裡 · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF';
+  String get supportedFormats =>
+      'DWG R13–2018、DXF、DGN V7 和 V8、STEP、IGES、SAT、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -2689,7 +2789,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF、DGN、STEP 或 PDF 檔案';
+  String get notADrawing => '不是 DWG、DXF、DGN、STEP、IGES、SAT 或 PDF 檔案';
 
   @override
   String couldNotRead(String name, String error) {
@@ -2702,7 +2802,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP 或 PDF 檔案以開啟';
+  String get dropToOpen => '拖放 DWG、DXF、DGN、STEP、IGES、SAT 或 PDF 檔案以開啟';
 
   @override
   String get info => '資訊';
@@ -2780,7 +2880,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get saveAsDgn => '另存為 DGN…';
 
   @override
-  String get addShxFonts => '新增 SHX 字型…';
+  String get addShxFonts => '新增字型…';
 
   @override
   String shxFontsAdded(int count) {
@@ -2791,13 +2891,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已新增 $countString 個 SHX 字型',
+      other: '已新增 $countString 個字型',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '所選檔案中沒有 SHX 字型';
+  String get noShxFonts => '所選檔案中沒有字型';
 
   @override
   String get language => '語言';
@@ -3146,9 +3246,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get propPosition => '位置';
-
-  @override
-  String get propStyle => '型式';
 
   @override
   String get propName => '名稱';
@@ -3612,6 +3709,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewportLeave => '返回圖紙';
+
+  @override
+  String get textStyles => '文字型式';
+
+  @override
+  String get textStyle => '文字型式';
+
+  @override
+  String get textStyleEdit => '編輯文字型式';
+
+  @override
+  String get propFont => '字型';
+
+  @override
+  String get fontDefault => '預設字型';
+
+  @override
+  String get fontsOfComputer => '使用此電腦的字型…';
+
+  @override
+  String get fontBold => '粗體';
+
+  @override
+  String get fontItalic => '斜體';
+
+  @override
+  String get textFixedHeight => '固定高度（0：詢問）';
+
+  @override
+  String get textWidthFactor => '寬度係數';
+
+  @override
+  String get textSlant => '傾斜角度 (°)';
 
   @override
   String get dimStyles => '標註型式';
@@ -5004,10 +5134,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get solidSquareEnd => '頂部垂直';
 
   @override
-  String get stepAdd => '加入 STEP 檔案';
+  String get stepAdd => '加入 STEP/IGES/SAT 檔案';
 
   @override
-  String get stepFileType => 'STEP 檔案';
+  String get stepFileType => 'STEP/IGES/SAT 檔案';
 
   @override
   String get blockNameTaken => '已有同名的圖塊。';
@@ -5088,4 +5218,66 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get linkSelf => '圖面不能參考自身。';
+
+  @override
+  String get chamferBy => '尺寸方式';
+
+  @override
+  String get chamferEqual => '等距離';
+
+  @override
+  String get chamferTwo => '兩個距離';
+
+  @override
+  String get chamferAngle => '距離與角度';
+
+  @override
+  String get chamferSwap => '交換兩側';
+
+  @override
+  String get chamferSecond => '第二距離';
+
+  @override
+  String get toolThread => '螺紋';
+
+  @override
+  String get threadSize => '螺紋規格';
+
+  @override
+  String get threadPitch => '螺距';
+
+  @override
+  String get threadWhole => '全長';
+
+  @override
+  String get threadRemove => '移除螺紋';
+
+  @override
+  String get devTools => '開發人員工具';
+
+  @override
+  String sheetBody(int number) {
+    return '合併實體 $number';
+  }
+
+  @override
+  String get threadNone => '無';
+
+  @override
+  String get solidPulled => '拉出的面';
+
+  @override
+  String get solidPushed => '推入的面';
+
+  @override
+  String get cutViewOff => '停止剖開';
+
+  @override
+  String get shellRemove => '重新填實';
+
+  @override
+  String get propDensity => '密度 (g/cm³)';
+
+  @override
+  String get propWeight => '重量 (kg)';
 }

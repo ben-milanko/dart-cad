@@ -312,6 +312,132 @@ void main() {
       expect(back.copyWith(parts: [block(50)]).volume, closeTo(9980, 1e-6));
     });
 
+    /// The top edge along the front, cut 2 back along the one face and 1 along
+    /// the other.
+    SolidFeature uneven() {
+      final s = block(30).build();
+      final e = s.edges.firstWhere(
+        (e) => (e.middle - const CadVec3(15, 0, 10)).length < 1e-9,
+      );
+      return SolidFeature(
+        kind: SolidKind.chamfer,
+        sizes: const {SolidSize.distance: 2, SolidSize.secondDistance: 1},
+        parts: [block(30)],
+        edges: [EdgeMark.of(s, e)],
+      ).fitted();
+    }
+
+    /// How far [f] is cut back along its top and down its front.
+    (double, double) backs(SolidFeature f) {
+      final s = f.build();
+      final b = s.bounds;
+      double from(CadVec3 p, CadVec3 way) {
+        for (var i = 0; i < 100; i++) {
+          final q = p + way * (0.1 * i + 0.05);
+          if (s.locate(q) == Containment.boundary) return 0.1 * i;
+        }
+        return double.nan;
+      }
+
+      return (
+        from(CadVec3(b.center.x, b.lo.y, b.hi.z), const CadVec3(0, 1)),
+        from(CadVec3(b.center.x, b.lo.y, b.hi.z), CadVec3.unitZ * -1),
+      );
+    }
+
+    Matcher cutBack(double top, double front) => isA<(double, double)>()
+        .having((c) => c.$1, 'top', closeTo(top, 1e-9))
+        .having((c) => c.$2, 'front', closeTo(front, 1e-9));
+
+    test('take a second distance or an angle', () {
+      final f = uneven();
+      expect(f.extra, SolidSize.secondDistance);
+      final (top, front) = backs(f);
+      expect({top.round(), front.round()}, {1, 2});
+      final other = f.withOtherSide();
+      expect(backs(other), cutBack(front, top));
+      expect(backs(other.withOtherSide()), cutBack(top, front));
+
+      expect(f.volume, closeTo(6000 - 30, 1e-6));
+      final even = f.withExtra(null);
+      expect(even.extra, isNull);
+      expect(even.volume, closeTo(6000 - 60, 1e-6));
+      expect(even.withExtra(SolidSize.secondDistance).numbers, {
+        ...even.numbers,
+        'secondDistance': 2,
+      });
+      final angled = f.withExtra(SolidSize.angle);
+      expect(angled.numbers['angle'], closeTo(26.565051177, 1e-6));
+      expect(angled.numbers.containsKey('secondDistance'), isFalse);
+      expect(backs(angled), cutBack(top, front));
+      expect(
+        angled.withExtra(SolidSize.secondDistance).numbers['secondDistance'],
+        closeTo(1, 1e-9),
+      );
+      expect(
+        angled
+            .withNumber('angle', 120)
+            .withExtra(null)
+            .withExtra(SolidSize.angle)
+            .numbers['angle'],
+        closeTo(45, 1e-9),
+      );
+      expect(
+        angled
+            .withNumber('angle', 120)
+            .withExtra(SolidSize.secondDistance)
+            .numbers['secondDistance'],
+        2,
+      );
+      // Setting one takes the other away.
+      final set = angled.withNumber('secondDistance', 3);
+      expect(set.sizes, {SolidSize.distance: 2, SolidSize.secondDistance: 3});
+      expect(set.withNumber('angle', 45).extra, SolidSize.angle);
+    });
+
+    test('keep their sides when the part or the chamfer changes', () {
+      final f = uneven();
+      final (top, front) = backs(f);
+      final json = jsonDecode(jsonEncode(f.toJson()));
+      expect(backs(SolidFeature.fromJson(json)), cutBack(top, front));
+      expect(
+        backs(f.copyWith(parts: [block(50)]).fitted()),
+        cutBack(top, front),
+      );
+      expect(backs(f.scaled(3)), cutBack(3 * top, 3 * front));
+      final m = f.mirrored(MirrorPlane(CadVec3.zero, const CadVec3(1, 0)));
+      expect(backs(m), cutBack(top, front));
+      final out = f.copyWith(parts: [block(30).copyWith(suppressed: true)]);
+      expect(
+        out
+            .mirrored(MirrorPlane(CadVec3.zero, const CadVec3(1, 0)))
+            .edges
+            .single
+            .side,
+        f.edges.single.side,
+      );
+      // Fitting again changes nothing.
+      expect(f.fitted().edges.single, same(f.edges.single));
+      // Even ones don't say a side, unless it was given before.
+      expect(f.withExtra(null).fitted().edges.single.side, f.edges.single.side);
+    });
+
+    test('measure along the face that all their edges share', () {
+      final s = block(30).build();
+      final rim = [
+        for (final e in s.edges)
+          if ((e.middle.z - 10).abs() < 1e-9) e,
+      ];
+      final f = SolidFeature(
+        kind: SolidKind.chamfer,
+        sizes: const {SolidSize.distance: 2, SolidSize.secondDistance: 1},
+        parts: [block(30)],
+        edges: [for (final e in rim) EdgeMark.of(s, e)],
+      ).fitted();
+      expect(backs(f), cutBack(2, 1));
+      expect(f.edges.every((e) => e.side!.z > 0.99), isTrue);
+    });
+
     test('stay on their edge when another takes its place', () {
       final s = block(30).build();
       final top = s.edges.firstWhere(

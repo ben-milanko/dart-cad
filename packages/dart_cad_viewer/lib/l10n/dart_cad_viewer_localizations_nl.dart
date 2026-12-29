@@ -620,6 +620,16 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Geef rotatiehoek van tekst op <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Voer naam van tekststijl in <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Er is geen tekststijl met de naam $name';
+  }
+
+  @override
   String get promptEnterText => 'Voer tekst in';
 
   @override
@@ -2952,4 +2962,223 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Inbinden';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Volumes worden met één plaatwerkdeel tegelijk verbonden. De andere delen zijn weggelaten.';
+
+  @override
+  String get commandPull => 'Duwen en trekken';
+
+  @override
+  String get helpPull =>
+      'Een vlak van een volume naar buiten trekken of naar binnen duwen';
+
+  @override
+  String get promptPullFace => 'Selecteer een plat vlak van een volume';
+
+  @override
+  String get promptPullDistance =>
+      'Geef op hoe ver het vlak naar buiten gaat, onder nul om het in te duwen';
+
+  @override
+  String get notePullFlat =>
+      'Alleen platte vlakken van volumes kunnen worden getrokken.';
+
+  @override
+  String get notePullSheet =>
+      'Vlakken van plaatwerkdelen kunnen niet worden getrokken. Wijzig in plaats daarvan de lengte van de flenzen.';
+
+  @override
+  String get notePullLinked =>
+      'Dat deel hoort bij een ander bestand. Wijzig het daar.';
+
+  @override
+  String get notePullNone => 'Op dat punt is geen volume.';
+
+  @override
+  String get commandCutView => 'Opensnijden';
+
+  @override
+  String get helpCutView =>
+      'De 3D-weergave met een vlak opensnijden om erin te kijken';
+
+  @override
+  String get promptCutFace =>
+      'Klik op een vlak om daarlangs te snijden, of in een gat om door het midden te snijden';
+
+  @override
+  String get promptCutAt => 'Klik of typ waar er gesneden wordt';
+
+  @override
+  String get noteCutNothing => 'Er is niets in 3D om open te snijden.';
+
+  @override
+  String get keywordFlip => 'Omkeren';
+
+  @override
+  String get commandShell => 'Uithollen';
+
+  @override
+  String get helpShell => 'Een solid uithollen, met enkele vlakken open';
+
+  @override
+  String get promptShellFaces =>
+      'Klik op de vlakken van een solid die open blijven';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Klik op meer open vlakken, of typ de wanddikte, onder nul voor wanden aan de buitenkant <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'Alle vlakken moeten bij één solid horen.';
+
+  @override
+  String get noteShellSheet =>
+      'Plaatwerkonderdelen kunnen niet worden uitgehold.';
+
+  @override
+  String get keywordClosed => 'Gesloten';
+
+  @override
+  String get commandMaterial => 'Materiaal';
+
+  @override
+  String get helpMaterial =>
+      'Aangeven waarvan onderdelen gemaakt zijn, voor uiterlijk en gewicht';
+
+  @override
+  String get promptMaterialParts => 'Selecteer onderdelen';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Kies een materiaal, nu $material';
+  }
+
+  @override
+  String get promptMaterial => 'Kies een materiaal';
+
+  @override
+  String get promptMaterialName => 'Typ de naam van het materiaal';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Typ de dichtheid in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Kies hoe het oppervlak glanst';
+
+  @override
+  String get noteMaterialNone =>
+      'Geen van deze is een onderdeel dat een materiaal kan hebben.';
+
+  @override
+  String get noteMaterialDensity => 'Een dichtheid moet boven nul liggen.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Gewicht: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Ander';
+
+  @override
+  String get keywordNone => 'Geen';
+
+  @override
+  String get keywordFinish => 'Afwerking';
+
+  @override
+  String get materialSteel => 'Staal';
+
+  @override
+  String get materialStainless => 'Roestvast staal';
+
+  @override
+  String get materialGalvanized => 'Verzinkt staal';
+
+  @override
+  String get materialPainted => 'Gelakt staal';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Messing';
+
+  @override
+  String get materialCopper => 'Koper';
+
+  @override
+  String get materialPlastic => 'Kunststof';
+
+  @override
+  String get materialRubber => 'Rubber';
+
+  @override
+  String get materialWood => 'Hout';
+
+  @override
+  String get finishPlain => 'Gewoon';
+
+  @override
+  String get finishMatte => 'Mat';
+
+  @override
+  String get finishGlossy => 'Glanzend';
+
+  @override
+  String get finishBrushed => 'Geborsteld';
+
+  @override
+  String get finishPolished => 'Gepolijst';
+
+  @override
+  String get commandLight => 'Licht';
+
+  @override
+  String get helpLight =>
+      'Kiezen waar het licht in de 3D-weergave vandaan komt';
+
+  @override
+  String get promptLight => 'Klik waar het licht vandaan komt';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Typ hoe ver het van rechts komt, in graden, onder nul voor links <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Typ de richting in het bovenaanzicht, in graden vanaf X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Typ hoe ver het van boven komt, in graden <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Typ de helderheid in procenten <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Draai de tekening eerst in 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'De helderheid moet tussen 20 en 300 procent liggen.';
+
+  @override
+  String get keywordBrightness => 'Helderheid';
+
+  @override
+  String get keywordViewer => 'Kijker';
+
+  @override
+  String get keywordModel => 'Model';
 }

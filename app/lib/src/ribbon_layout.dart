@@ -180,6 +180,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('annotate.text', (l) => l.importPdfText, [
       _large('TEXT'),
       _large('MTEXT'),
+      _large('STYLE'),
       _large('_find'),
     ]),
     RibbonGroup('annotate.dimensions', (l) => l.sketchDimensions, [
@@ -213,6 +214,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('REVOLVE'),
       _large('SWEEP'),
       _large('LOFT'),
+      _large('PRESSPULL'),
       ..._small('HELIX'),
     ]),
     RibbonGroup(
@@ -223,12 +225,12 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       '3d.edges',
       (l) => l.ribbonEdges,
-      _small('FILLETEDGE CHAMFEREDGE'),
+      _small('FILLETEDGE CHAMFEREDGE THREAD SHELL'),
     ),
     RibbonGroup(
       '3d.assembly',
       (l) => l.assembly,
-      _small('ASSEMBLY ASSEMBLYMOVE INTERFERE'),
+      _small('ASSEMBLY ASSEMBLYMOVE INTERFERE MATERIAL'),
     ),
     RibbonGroup('3d.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),
@@ -298,7 +300,8 @@ final List<RibbonTab> ribbonTabs = [
       _large('VSHIDDEN'),
       _large('VSSHADED'),
       _large('VSSHADEDEDGES'),
-      ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY'),
+      _large('3DCLIP'),
+      ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY LIGHT'),
     ]),
     RibbonGroup('view.display', (l) => l.displayMenu, [
       ..._small('_lineweights _dark BACKGROUND NEWVIEW'),
@@ -312,6 +315,7 @@ final List<RibbonTab> ribbonTabs = [
           'BLOCKS',
           'XREF',
           '_commandLine',
+          'DEVTOOLS',
           '_resetPanels',
         ],
       ),
@@ -324,7 +328,7 @@ final List<RibbonTab> ribbonTabs = [
     ]),
     RibbonGroup('output.files', (l) => l.fileMenu, [
       _large('_save'),
-      ..._small('_saveDxf _new _open'),
+      ..._small('_saveDxf _new _open _sample'),
     ]),
     RibbonGroup('output.info', (l) => l.info, [_large('_info')]),
     RibbonGroup('output.layouts', (l) => l.infoLayouts, [_large('_newLayout')]),

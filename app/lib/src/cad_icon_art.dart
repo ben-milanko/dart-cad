@@ -389,6 +389,9 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
     case CadGlyph.dimStyle:
       _dimension(p, 4, 28, y: 9);
       _pencil(p);
+    case CadGlyph.textStyle:
+      p.letterA(4, 25, 19, _blue);
+      _pencil(p);
     case CadGlyph.leader:
       p
         ..arrow(18, 11, 4, 27)
@@ -414,6 +417,12 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..circle(10, 21, 3, _blue)
         ..line([17, 12, 25, 12], _blue)
         ..line([17, 21, 25, 21], _blue);
+    case CadGlyph.devTools:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)
+        ..fill([7, 18, 11, 18, 11, 24, 7, 24], _blue)
+        ..fill([14, 14, 18, 14, 18, 24, 14, 24], _blue)
+        ..fill([21, 9, 25, 9, 25, 24, 21, 24], _orange);
     case CadGlyph.linkFile:
       p
         ..shape([6, 3, 17, 3, 23, 9, 23, 20, 6, 20], _soft)
@@ -706,6 +715,10 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([4, 26, 4, 6, 12, 6, 15, 10, 25, 10, 25, 14])
         ..fill([9, 14, 30, 14, 25, 27, 4, 27], _orange, 0.45)
         ..shape([9, 14, 30, 14, 25, 27, 4, 27], _orange);
+    case CadGlyph.sampleModel:
+      p
+        ..page()
+        ..cube(16, 18, 7, 7, left: _orange, right: _orange);
     case CadGlyph.save:
       _disk(p, 4, 4, 24);
     case CadGlyph.saveAs:
@@ -1074,6 +1087,47 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([17, 29, 13, 9])
         ..line([17, 29, 19, 9])
         ..oval(16, 7, 7, 3, _ink, IconInk.top);
+    case CadGlyph.pressPull:
+      // A block whose top goes up, or down.
+      p
+        ..cube(12, 21, 9, 7, top: IconInk.top)
+        ..arrow(26, 15, 26, 3, _orange)
+        ..arrow(26, 17, 26, 29, _orange);
+    case CadGlyph.shell:
+      // A box without a lid.
+      p
+        ..fill([3, 11, 16, 17, 16, 30, 3, 24], IconInk.left)
+        ..fill([16, 17, 29, 11, 29, 24, 16, 30], IconInk.right)
+        ..fill([3, 11, 16, 5, 29, 11, 16, 17], IconInk.top)
+        ..fill([7, 11, 16, 7, 16, 15], IconInk.right)
+        ..fill([16, 7, 25, 11, 16, 15], IconInk.left)
+        ..shape([7, 11, 16, 7, 25, 11, 16, 15], _orange);
+    case CadGlyph.material:
+      // A ball as materials are shown on, half of it of another one.
+      p
+        ..disc(16, 16, 12, IconInk.left)
+        ..arc(16, 16, 6, 90, 180, _orange, 12)
+        ..disc(11, 11, 3, IconInk.top)
+        ..circle(16, 16, 12);
+    case CadGlyph.cutView:
+      // A box with the front of it cut away, and what is inside.
+      p
+        ..shape([3, 13, 20, 13, 20, 29, 3, 29], _orange)
+        ..shape([7, 17, 16, 17, 16, 25, 7, 25])
+        ..line([3, 13, 12, 4, 29, 4, 20, 13])
+        ..line([29, 4, 29, 20, 20, 29]);
+    case CadGlyph.light:
+      // The sun, and what it shines on.
+      p
+        ..disc(9, 9, 4, _orange)
+        ..line([9, 1, 9, 3], _orange)
+        ..line([1, 9, 3, 9], _orange)
+        ..line([3.5, 3.5, 4.5, 4.5], _orange)
+        ..line([14.5, 3.5, 13.5, 4.5], _orange)
+        ..line([3.5, 14.5, 4.5, 13.5], _orange)
+        ..disc(20, 20, 9, IconInk.left)
+        ..disc(17, 17, 3, IconInk.top)
+        ..circle(20, 20, 9);
     case CadGlyph.union:
       p.path(
         (q) => _two(q, (a, b) => .combine(.union, a, b)),
@@ -1119,6 +1173,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([4, 28, 4, 14, 14, 4, 28, 4, 28, 28], IconInk.left)
         ..shape([4, 28, 4, 14, 14, 4, 28, 4, 28, 28])
         ..line([4, 14, 14, 4], _orange);
+    case CadGlyph.thread:
+      p
+        ..fill([10, 3, 22, 3, 22, 29, 10, 29], IconInk.left)
+        ..shape([10, 3, 22, 3, 22, 29, 10, 29])
+        ..line([8, 11, 24, 7], _orange)
+        ..line([8, 18, 24, 14], _orange)
+        ..line([8, 25, 24, 21], _orange);
 
     // --- assemblies ---
     case CadGlyph.move3d:

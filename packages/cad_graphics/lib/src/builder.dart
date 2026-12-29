@@ -27,6 +27,8 @@ class _Ctx {
     this.depth = 0,
     this.place,
     this.skins,
+    this.faceEdges,
+    this.knownEdges = false,
   });
 
   final CadMatrix m;
@@ -37,6 +39,15 @@ class _Ctx {
   /// The faces drawn one by one in this block so far, by layer, colour and
   /// opacity: together they are the skin of a part, which can be smooth.
   final Map<(String, int, int), CadSkin>? skins;
+
+  /// Visible edges of faces (and lines on parts with surfaces) in this block
+  /// so far, by layer, colour, lineweight and opacity: batched into one
+  /// [CadSegments] per style instead of thousands of 2-point [CadStroke]s.
+  final Map<(String, int, int, int), _FaceEdges>? faceEdges;
+
+  /// Whether the faces here hide just those edges that aren't sharp. Other
+  /// programs hide more or less than that.
+  final bool knownEdges;
 
   /// Layer that layer-"0" entities inside the block take on.
   final String? layer;
@@ -146,7 +157,14 @@ class CadDisplayListBuilder {
 
   final _out = <CadPrimitive>[];
   var _layers = <String>{};
+  String? _lastLayer;
   final _expanding = <String>{};
+
+  void _noteLayer(String layer) {
+    if (identical(layer, _lastLayer)) return;
+    _lastLayer = layer;
+    _layers.add(layer);
+  }
 
   /// Builds model space. With [kept], in a list for [spatial] views, the
   /// objects it has are the same ones as before, and it gets the rest.
@@ -198,11 +216,65 @@ class CadDisplayListBuilder {
   /// How that viewport shows layers.
   late Map<String, CadLayerLook> _looks = _looksHere;
 
-  CadLayer? _layer(String name) {
-    final l = drawing.layer(name);
-    if (_looks.isEmpty) return l;
-    final look = _looks[name.toUpperCase()];
-    return look == null ? l : look.of(l ?? CadLayer(name));
+  /// Resolved layer defaults for the current [_looks], keyed by exact layer
+  /// name so repeated lookups avoid `toUpperCase()`.
+  final _layerStyles = <String, _LayerStyle>{};
+
+  /// Unscaled linetype patterns keyed by exact linetype name; null means
+  /// continuous/solid.
+  final _rawPatterns = <String, List<double>?>{};
+
+  late final double _drawingLinetypeScale = drawing.linetypeScale > 0
+      ? drawing.linetypeScale
+      : 1.0;
+
+  _LayerStyle _layerStyle(String name) {
+    final cached = _layerStyles[name];
+    if (cached != null) return cached;
+    final base = drawing.layer(name);
+    final CadLayer? l;
+    if (_looks.isEmpty) {
+      l = base;
+    } else {
+      final look = _looks[name.toUpperCase()];
+      l = look == null ? base : look.of(base ?? CadLayer(name));
+    }
+    final int color;
+    if (l == null) {
+      color = foregroundColor;
+    } else {
+      final c = l.color;
+      if (c is CadIndexColor && c.index == 7) {
+        color = foregroundColor;
+      } else if (c is CadBackgroundColor) {
+        color = backgroundColor;
+      } else {
+        color = c.rgb ?? foregroundColor;
+      }
+    }
+    final opacity = l?.opacity ?? CadOpacity.opaque;
+    final rawLw = l?.lineweight ?? CadLineweight.byDefault;
+    final lw = rawLw == CadLineweight.byDefault ? defaultLineweight : rawLw;
+    final lt = l?.linetype;
+    final pat = lt == null ? null : _rawPattern(lt);
+    return _layerStyles[name] = _LayerStyle(
+      layer: l,
+      color: color,
+      opacity: opacity,
+      rawLineweight: rawLw,
+      lineweight: lw,
+      linetype: lt,
+      rawPattern: pat,
+    );
+  }
+
+  List<double>? _rawPattern(String name) {
+    if (_rawPatterns.containsKey(name)) return _rawPatterns[name];
+    final lt = drawing.linetypes[name] ?? _linetypesUpper[name.toUpperCase()];
+    final pat = (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0)
+        ? null
+        : lt.pattern;
+    return _rawPatterns[name] = pat;
   }
 
   CadDisplayList _build(
@@ -217,6 +289,7 @@ class CadDisplayListBuilder {
     _behind.clear();
     _masks.clear();
     _layers.clear();
+    _lastLayer = null;
     var firstViewport = true;
     for (final e in entities) {
       if (e is CadViewport) {
@@ -246,7 +319,10 @@ class CadDisplayListBuilder {
         continue;
       }
       final layers = _layers;
-      if (kept != null) _layers = {};
+      if (kept != null) {
+        _layers = {};
+        _lastLayer = null;
+      }
       _entity(e, _root);
       for (var i = out0; i < _out.length; i++) {
         _out[i].source = e;
@@ -263,6 +339,7 @@ class CadDisplayListBuilder {
           layers: _layers,
         );
         _layers = layers..addAll(_layers);
+        _lastLayer = null;
       }
     }
     kept?._was = null;
@@ -324,6 +401,7 @@ class CadDisplayListBuilder {
     _masks.clear();
     _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
     _looks = _keyed(vp.layerLooks);
+    _layerStyles.clear();
     final shader = _hasSurfaces(vp) ? CadShader(vp.style) : null;
     _shader = shader;
     final ctx = _Ctx(m);
@@ -336,6 +414,7 @@ class CadDisplayListBuilder {
     _shader = null;
     _frozen = _frozenHere;
     _looks = _looksHere;
+    _layerStyles.clear();
     // Notes and flat drawing stay readable on top of the parts.
     final window = _around(vp.center, vp.width, vp.height);
     final children = [
@@ -443,6 +522,7 @@ class CadDisplayListBuilder {
     _behind.clear();
     _masks.clear();
     _layers.clear();
+    _lastLayer = null;
     for (final e in drawing.modelSpace) {
       if (hidden.contains(e)) continue;
       _entity(e, _root);
@@ -577,34 +657,20 @@ class CadDisplayListBuilder {
     CadTrueColor(:final rgb) => rgb,
   };
 
-  int _layerColor(String layer) {
-    final l = _layer(layer);
-    if (l == null) return foregroundColor;
-    final c = l.color;
-    if (c is CadIndexColor && c.index == 7) return foregroundColor;
-    if (c is CadBackgroundColor) return backgroundColor;
-    return c.rgb ?? foregroundColor;
-  }
+  int _layerColor(String layer) => _layerStyle(layer).color;
 
   int _opacityOf(CadEntityProps p, String layer, _Ctx ctx) =>
       switch (p.opacity) {
         CadOpacity.byBlock => ctx.opacity,
-        CadOpacity.byLayer => _layer(layer)?.opacity ?? CadOpacity.opaque,
+        CadOpacity.byLayer => _layerStyle(layer).opacity,
         final own => own,
       };
 
   int _lineweightOf(CadEntity e, String layer, _Ctx ctx) {
-    final lw = _ownLineweight(e, layer, ctx);
-    return lw == CadLineweight.byDefault ? defaultLineweight : lw;
-  }
-
-  int _ownLineweight(CadEntity e, String layer, _Ctx ctx) {
     final lw = e.props.lineweight;
-    if (lw == CadLineweight.byBlock) return ctx.lineweight;
-    if (lw == CadLineweight.byLayer) {
-      return _layer(layer)?.lineweight ?? CadLineweight.byDefault;
-    }
-    return lw;
+    if (lw == CadLineweight.byLayer) return _layerStyle(layer).lineweight;
+    final own = lw == CadLineweight.byBlock ? ctx.lineweight : lw;
+    return own == CadLineweight.byDefault ? defaultLineweight : own;
   }
 
   /// Dash pattern of the entity being drawn (linetype pattern times its
@@ -616,21 +682,13 @@ class CadDisplayListBuilder {
     for (final l in drawing.linetypes.values) l.name.toUpperCase(): l,
   };
 
-  String? _linetypeOf(CadEntity e, String layer, _Ctx ctx) {
-    final ref = e.props.linetype;
-    if (ref.isByBlock) return ctx.linetype;
-    return ref.isByLayer ? _layer(layer)?.linetype : ref.name;
-  }
-
   List<double>? _patternOf(CadEntity e, String? name) {
     if (name == null) return null;
-    final lt = drawing.linetypes[name] ?? _linetypesUpper[name.toUpperCase()];
-    if (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0) {
-      return null;
-    }
-    final own = e.props.linetypeScale, all = drawing.linetypeScale;
-    final scale = (own > 0 ? own : 1.0) * (all > 0 ? all : 1.0);
-    return [for (final d in lt.pattern) d * scale];
+    final pat = _rawPattern(name);
+    if (pat == null) return null;
+    final own = e.props.linetypeScale;
+    final scale = (own > 0 ? own : 1.0) * _drawingLinetypeScale;
+    return [for (final d in pat) d * scale];
   }
 
   /// Most dashes one stroke may be split into before it is drawn solid
@@ -1157,12 +1215,17 @@ class CadDisplayListBuilder {
     if (!e.props.visible) return;
     final layer = _layerOf(e, ctx);
     if (_frozen.isNotEmpty && _frozen.contains(layer.toUpperCase())) return;
-    final opacity = _opacityOf(e.props, layer, ctx);
+    final ls = _layerStyle(layer);
+    final opacity = switch (e.props.opacity) {
+      CadOpacity.byBlock => ctx.opacity,
+      CadOpacity.byLayer => ls.opacity,
+      final own => own,
+    };
     if (opacity == CadOpacity.opaque || e is CadInsert || e is CadDimension) {
-      return _shape(e, layer, ctx);
+      return _shape(e, layer, ls, ctx);
     }
     final out0 = _out.length, behind0 = _behind.length;
-    _shape(e, layer, ctx);
+    _shape(e, layer, ls, ctx);
     for (var i = out0; i < _out.length; i++) {
       // A mask hides what is under it all the same.
       if (_out[i].color != backgroundColor) _out[i].opacity = opacity;
@@ -1172,15 +1235,64 @@ class CadDisplayListBuilder {
     }
   }
 
-  void _shape(CadEntity e, String layer, _Ctx ctx) {
-    final color = _colorOf(e, layer, ctx);
-    final lw = _lineweightOf(e, layer, ctx);
+  void _shape(CadEntity e, String layer, _LayerStyle ls, _Ctx ctx) {
+    final props = e.props;
+    final color = switch (props.color) {
+      CadByLayer() => ls.color,
+      CadByBlock() => ctx.color,
+      CadIndexColor(:final index, :final rgb) =>
+        index == 7 ? foregroundColor : rgb,
+      CadBackgroundColor() => backgroundColor,
+      CadTrueColor(:final rgb) => rgb,
+    };
+    final rawLw = props.lineweight;
+    final lw = rawLw == CadLineweight.byLayer
+        ? ls.lineweight
+        : (rawLw == CadLineweight.byBlock ? ctx.lineweight : rawLw) ==
+              CadLineweight.byDefault
+        ? defaultLineweight
+        : (rawLw == CadLineweight.byBlock ? ctx.lineweight : rawLw);
     final m = ctx.m;
-    final lt = _linetypeOf(e, layer, ctx);
-    _pattern = e is CadInsert || e is CadDimension ? null : _patternOf(e, lt);
+    final ltRef = props.linetype;
+    final lt = ltRef.isByLayer
+        ? ls.linetype
+        : ltRef.isByBlock
+        ? ctx.linetype
+        : ltRef.name;
+    if (e is CadInsert || e is CadDimension) {
+      _pattern = null;
+    } else if (ltRef.isByLayer) {
+      final pat = ls.rawPattern;
+      if (pat == null) {
+        _pattern = null;
+      } else {
+        final own = props.linetypeScale;
+        final scale = (own > 0 ? own : 1.0) * _drawingLinetypeScale;
+        _pattern = [for (final d in pat) d * scale];
+      }
+    } else {
+      _pattern = _patternOf(e, lt);
+    }
     switch (e) {
       case CadLine(:final start, :final end):
-        _stroke(layer, color, lw, [start, end], m);
+        if (!spatial && !_partEdges && _pattern == null) {
+          _noteLayer(layer);
+          final xy = Float64List(4);
+          if (m.isIdentity) {
+            xy[0] = start.x;
+            xy[1] = start.y;
+            xy[2] = end.x;
+            xy[3] = end.y;
+          } else {
+            xy[0] = m.mapX(start.x, start.y, start.z);
+            xy[1] = m.mapY(start.x, start.y, start.z);
+            xy[2] = m.mapX(end.x, end.y, end.z);
+            xy[3] = m.mapY(end.x, end.y, end.z);
+          }
+          _out.add(CadStroke(layer, color, xy, lineweight: lw < 0 ? 0 : lw));
+        } else {
+          _stroke(layer, color, lw, [start, end], m);
+        }
       case CadPoint(:final position):
         _stroke(layer, color, lw, [position], m);
       case CadCircle(:final center, :final radius, :final normal):
@@ -1267,41 +1379,96 @@ class CadDisplayListBuilder {
             : [c[0], c[1], c[3], c[2]];
         _fill(layer, color, [ring], m * CadMatrix.ocs(normal));
       case CadFace(:final corners, :final hiddenEdges):
+        final wasOfPart = _ofPart;
+        var opacity = CadOpacity.opaque;
         if (spatial) {
           _layers.add(layer);
           _ofPart = true;
-          final key = (layer, color, _opacityOf(e.props, layer, ctx));
+          opacity = _opacityOf(e.props, layer, ctx);
+          final key = (layer, color, opacity);
           var skin = ctx.skins?[key];
           if (skin == null) {
-            _out.add(skin = CadSkin(layer, color, [], []));
+            _out.add(
+              skin = CadSkin(
+                layer,
+                color,
+                [],
+                [],
+                hiddenEdges: ctx.knownEdges ? [] : null,
+              )..opacity = opacity,
+            );
             ctx.skins?[key] = skin;
           }
           final n = skin.points.length;
-          skin.points.addAll([for (final c in corners) m.map(c)]);
+          for (var i = 0; i < 4; i++) {
+            skin.points.add(m.map(corners[i]));
+          }
           // Its corners needn't be in one plane.
           skin.faces
             ..add([n, n + 1, n + 2])
             ..add([n, n + 2, n + 3]);
+          if (skin.hiddenEdges case final hidden?) {
+            int side(int i) => hiddenEdges >> i & 1;
+            // The line across is a side where the other half has no size.
+            final [a, b, c, d] = corners;
+            final first = c == d
+                ? side(3)
+                : d == a
+                ? side(2)
+                : 1;
+            final second = a == b
+                ? side(1)
+                : b == c
+                ? side(0)
+                : 1;
+            hidden
+              ..add(side(0) | side(1) << 1 | first << 2)
+              ..add(second | side(2) << 1 | side(3) << 2);
+          }
         }
         final ofPart = _partEdges;
         if (_shader != null) {
           _layers.add(layer);
           final (points, faces) = _faces[(layer, color)] ??= ([], []);
           final n = points.length;
-          points.addAll([for (final c in corners) m.map(c)]);
+          for (var i = 0; i < 4; i++) {
+            points.add(m.map(corners[i]));
+          }
           faces
             ..add([n, n + 1, n + 2])
             ..add([n, n + 2, n + 3]);
           _partEdges = true;
         }
-        for (var i = 0; i < 4; i++) {
-          if (hiddenEdges & (1 << i) != 0) continue;
-          final a = corners[i], b = corners[(i + 1) % 4];
-          if (a == b) continue;
-          _stroke(layer, color, lw, [a, b], m);
+        final edges = spatial && _pattern == null && !_partEdges
+            ? ctx.faceEdges
+            : null;
+        if (edges != null) {
+          _FaceEdges? buf;
+          final width = lw < 0 ? 0 : lw;
+          for (var i = 0; i < 4; i++) {
+            if (hiddenEdges & (1 << i) != 0) continue;
+            final a = corners[i], b = corners[(i + 1) & 3];
+            if (a == b) continue;
+            buf ??= edges[(layer, color, width, opacity)] ??= _FaceEdges();
+            buf.add(
+              m.mapX(a.x, a.y, a.z),
+              m.mapY(a.x, a.y, a.z),
+              m.mapZ(a.x, a.y, a.z),
+              m.mapX(b.x, b.y, b.z),
+              m.mapY(b.x, b.y, b.z),
+              m.mapZ(b.x, b.y, b.z),
+            );
+          }
+        } else {
+          for (var i = 0; i < 4; i++) {
+            if (hiddenEdges & (1 << i) != 0) continue;
+            final a = corners[i], b = corners[(i + 1) % 4];
+            if (a == b) continue;
+            _stroke(layer, color, lw, [a, b], m);
+          }
         }
         _partEdges = ofPart;
-        if (spatial) _ofPart = false;
+        if (spatial) _ofPart = wasOfPart;
       case CadSpline():
         _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
       case CadAttributeDefinition():
@@ -1956,7 +2123,7 @@ class CadDisplayListBuilder {
         anchorX: ax,
         anchorY: ay,
         fitWidth: fit,
-        font: style?.font ?? '',
+        font: style?.shownFont ?? '',
         bigFont: style?.bigFont ?? '',
         strokeFonts: CadStrokeFonts.of(drawing),
         lineweight: math.max(0, lw),
@@ -2014,7 +2181,7 @@ class CadDisplayListBuilder {
         ][a ~/ 3],
         wrapWidth: t.width * scale,
         widthFactor: widthFactor,
-        font: style?.font ?? '',
+        font: style?.shownFont ?? '',
         bigFont: style?.bigFont ?? '',
         strokeFonts: CadStrokeFonts.of(drawing),
         lineweight: math.max(0, lw),
@@ -2144,6 +2311,8 @@ class CadDisplayListBuilder {
               ? CadPlace(ins, m, parent: ctx.place, row: r, column: c)
               : null,
           skins: spatial ? {} : null,
+          faceEdges: spatial ? {} : null,
+          knownEdges: block.source != null,
         );
         first ??= child.place;
         final out0 = _out.length, behind0 = _behind.length;
@@ -2192,6 +2361,17 @@ class CadDisplayListBuilder {
         }
         _partEdges = partEdges;
         _ofPart = ofPart;
+        if (child.faceEdges case final edges? when edges.isNotEmpty) {
+          for (final MapEntry(key: (l, col, w, op), value: buf)
+              in edges.entries) {
+            if (buf.length == 0) continue;
+            _out.add(
+              CadSegments(l, col, buf.xy, lineweight: w)
+                ..opacity = op
+                ..spatial = CadSpatial(lines: [buf.xyz], ofPart: true),
+            );
+          }
+        }
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
         // What nested references draw has its own by now.
         if (spatial) {
@@ -2230,4 +2410,56 @@ class CadDisplayListBuilder {
     }
     return first;
   }
+}
+
+/// Cached resolved defaults for one layer name under the current viewport look.
+class _LayerStyle {
+  const _LayerStyle({
+    required this.layer,
+    required this.color,
+    required this.opacity,
+    required this.rawLineweight,
+    required this.lineweight,
+    required this.linetype,
+    required this.rawPattern,
+  });
+
+  final CadLayer? layer;
+  final int color;
+  final int opacity;
+  final int rawLineweight;
+  final int lineweight;
+  final String? linetype;
+  final List<double>? rawPattern;
+}
+
+/// Unboxed growable buffer for batched 3D part edges inside a block.
+class _FaceEdges {
+  var _xy = Float64List(64);
+  var _xyz = Float64List(96);
+  int length = 0;
+
+  void add(double ax, double ay, double az, double bx, double by, double bz) {
+    final n = length;
+    if ((n + 1) * 4 > _xy.length) {
+      _xy = Float64List(_xy.length * 2)..setRange(0, n * 4, _xy);
+      _xyz = Float64List(_xyz.length * 2)..setRange(0, n * 6, _xyz);
+    }
+    final i2 = n * 4;
+    _xy[i2] = ax;
+    _xy[i2 + 1] = ay;
+    _xy[i2 + 2] = bx;
+    _xy[i2 + 3] = by;
+    final i3 = n * 6;
+    _xyz[i3] = ax;
+    _xyz[i3 + 1] = ay;
+    _xyz[i3 + 2] = az;
+    _xyz[i3 + 3] = bx;
+    _xyz[i3 + 4] = by;
+    _xyz[i3 + 5] = bz;
+    length = n + 1;
+  }
+
+  Float64List get xy => _xy.sublist(0, length * 4);
+  Float64List get xyz => _xyz.sublist(0, length * 6);
 }

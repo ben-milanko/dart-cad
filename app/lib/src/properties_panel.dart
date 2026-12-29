@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -12,102 +13,160 @@ import '../l10n/app_localizations.dart';
 import 'dim_style_dialog.dart';
 import 'filter_dropdown.dart';
 import 'property_grid.dart';
+import 'system_fonts.dart';
 import 'text_prompt.dart';
+import 'text_style_dialog.dart';
 import 'viewport_panel.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
 /// (layer, colour, linetype, lineweight) and the geometry of a single
 /// object, all editable. With nothing selected it sets the current layer.
-class PropertiesPanel extends StatelessWidget {
-  const PropertiesPanel({super.key, required this.controller});
+class PropertiesPanel extends StatefulWidget {
+  const PropertiesPanel({
+    super.key,
+    required this.controller,
+    required this.fonts,
+  });
 
   final CadViewController controller;
 
+  /// What text can be put in.
+  final SystemFonts fonts;
+
+  @override
+  State<PropertiesPanel> createState() => _PropertiesPanelState();
+}
+
+class _PropertiesPanelState extends State<PropertiesPanel> {
+  CadViewController get _c => widget.controller;
+  int _propsRevision = -1;
+  Object? _key;
+
+  Object _keyNow() {
+    final c = _c;
+    // Layer visibility/lock toggles don't change anything shown here.
+    if (c.session.revision != _propsRevision &&
+        c.session.lastLayerChange?.redraw != false) {
+      _propsRevision = c.session.revision;
+    }
+    return (
+      c.selectionVersion,
+      _propsRevision,
+      c.currentLayer,
+      c.editable,
+      c.space,
+      c.activeViewport,
+      c.dimStyle,
+      c.textStyle,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _c.changes.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(PropertiesPanel old) {
+    super.didUpdateWidget(old);
+    if (identical(old.controller, _c)) return;
+    old.controller.changes.removeListener(_changed);
+    _propsRevision = -1;
+    _key = null;
+    _c.changes.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _c.changes.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    final next = _keyNow();
+    if (next != _key) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = controller;
-    return ListenableBuilder(
-      listenable: c.changes,
-      builder: (context, _) {
-        final sel = c.selection;
-        final theme = Theme.of(context);
-        final sizes = CadDensity.of(context);
-        final l = appL10n(context);
-        final s = cadL10n(context);
-        final children = <Widget>[];
-        if (sel.isEmpty) {
-          children.addAll([
-            _Header(l.noSelection, theme),
+    final c = _c;
+    final fonts = widget.fonts;
+    _key = _keyNow();
+    final sel = c.selection;
+    final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
+    final l = appL10n(context);
+    final s = cadL10n(context);
+    final children = <Widget>[];
+    if (sel.isEmpty) {
+      children.addAll([
+        _Header(l.noSelection, theme),
+        PropertyRow(
+          l.currentLayer,
+          _LayerDropdown(
+            c: c,
+            value: c.currentLayer,
+            onChanged: (l) => c.currentLayer = l,
+          ),
+        ),
+        if (c.editable) ...[
+          PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
+          ...textStyleRows(context, c, fonts),
+        ],
+        if (c.editable)
+          Padding(
+            padding: EdgeInsets.all(sizes.padding),
+            child: Text(
+              l.selectionHelp,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ]);
+    } else {
+      final types = <String, int>{};
+      for (final e in sel) {
+        types.update(entityTypeLabel(e, s), (n) => n + 1, ifAbsent: () => 1);
+      }
+      children.addAll([
+        _Header(
+          sel.length == 1
+              ? entityTypeLabel(sel.single, s)
+              : types.length == 1
+              ? l.selectionOfType(types.keys.single, sel.length)
+              : l.selectionAll(sel.length),
+          theme,
+        ),
+        if (types.length > 1)
+          Padding(
+            padding: EdgeInsets.fromLTRB(sizes.padding, 0, sizes.padding, 6),
+            child: Text(
+              [
+                for (final MapEntry(:key, :value) in types.entries)
+                  l.typeCount(key, value),
+              ].join(' · '),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        PropertySection(l.sectionGeneral, [
+          ..._general(c, sel, l, s),
+          if (sel.every((e) => e is CadDimension))
             PropertyRow(
-              l.currentLayer,
-              _LayerDropdown(
-                c: c,
-                value: c.currentLayer,
-                onChanged: (l) => c.currentLayer = l,
-              ),
+              l.dimStyle,
+              DimStyleRow(controller: c, dimensions: sel.cast()),
             ),
-            if (c.editable) PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
-            if (c.editable)
-              Padding(
-                padding: EdgeInsets.all(sizes.padding),
-                child: Text(
-                  l.selectionHelp,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ]);
-        } else {
-          final types = <String, int>{};
-          for (final e in sel) {
-            types.update(
-              entityTypeLabel(e, s),
-              (n) => n + 1,
-              ifAbsent: () => 1,
-            );
-          }
-          children.addAll([
-            _Header(
-              sel.length == 1
-                  ? entityTypeLabel(sel.single, s)
-                  : types.length == 1
-                  ? l.selectionOfType(types.keys.single, sel.length)
-                  : l.selectionAll(sel.length),
-              theme,
-            ),
-            if (types.length > 1)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  sizes.padding,
-                  0,
-                  sizes.padding,
-                  6,
-                ),
-                child: Text(
-                  [
-                    for (final MapEntry(:key, :value) in types.entries)
-                      l.typeCount(key, value),
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            PropertySection(l.sectionGeneral, [
-              ..._general(c, sel, l, s),
-              if (sel.every((e) => e is CadDimension))
-                PropertyRow(
-                  l.dimStyle,
-                  DimStyleRow(controller: c, dimensions: sel.cast()),
-                ),
-            ]),
-            if (sel.length == 1) ..._geometry(c, sel.single, l),
-          ]);
-        }
-        return ListView(
-          padding: const EdgeInsets.only(bottom: 16),
-          children: children,
-        );
-      },
+          if (sel.every((e) => e is CadText || e is CadMText))
+            ...textStyleRows(context, c, fonts, texts: sel),
+        ]),
+        ..._material(c, sel, l, s),
+        if (sel.length == 1) ..._geometry(c, sel.single, l),
+      ]);
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 16),
+      children: children,
     );
   }
 
@@ -245,6 +304,98 @@ class PropertiesPanel extends StatelessWidget {
     CadLineweight.byDefault => s.lineweightDefault,
     _ => l.lineweightMm(formatDecimal(w / 100, 2, l.localeName)),
   };
+
+  /// What the parts of [sel] are made of, when all of it is parts.
+  List<Widget> _material(
+    CadViewController c,
+    List<CadEntity> sel,
+    AppLocalizations l,
+    DartCadViewerLocalizations s,
+  ) {
+    final blocks = <CadBlock>[];
+    for (final e in sel) {
+      final block = e is CadInsert ? c.drawing.block(e.block) : null;
+      if (block == null || !takesMaterial(block)) return const [];
+      blocks.add(block);
+    }
+    final parts = [for (final b in blocks) PartSource.decode(b.source)!];
+    final first = parts.first;
+    final material = first.material, density = first.density;
+    final finish = first.look?.finish ?? CadFinish.plain;
+    final same = parts.every((p) => p.material == material);
+    final names = {for (final m in PartMaterial.all) m: materialName(m, s)};
+    void change(PartSource Function(PartSource) to) =>
+        changeMaterial(c, blocks.toSet(), to);
+    final masses = [for (final b in blocks) massOfBlock(b, c.drawing.block)];
+    return [
+      PropertySection(s.commandMaterial, [
+        PropertyRow(
+          s.commandMaterial,
+          FilterDropdown<String>(
+            value: same && (material.isEmpty || names.containsValue(material))
+                ? material
+                : null,
+            hint: same ? material : l.varies,
+            choices: [
+              DropdownChoice('', s.keywordNone),
+              for (final MapEntry(key: m, value: name) in names.entries)
+                DropdownChoice(
+                  name,
+                  name,
+                  leading: ColorSwatchBox(m.look.color),
+                ),
+            ],
+            onChanged: c.editable
+                ? (name) => change((p) => madeOfNamed(p, name))
+                : null,
+            // One of their own, which weighs the same until told otherwise.
+            onText: (name) {
+              if (name.trim().isEmpty) return false;
+              change((p) => madeOfNamed(p, name));
+              return true;
+            },
+          ),
+        ),
+        PropertyRow(
+          s.keywordFinish,
+          FilterDropdown<CadFinish>(
+            value:
+                parts.every(
+                  (p) => (p.look?.finish ?? CadFinish.plain) == finish,
+                )
+                ? finish
+                : null,
+            hint: l.varies,
+            choices: [
+              for (final f in CadFinish.values)
+                DropdownChoice(f, finishName(f, s)),
+            ],
+            onChanged: c.editable
+                ? (f) => change((p) => finishedAs(p, f))
+                : null,
+          ),
+        ),
+        if (parts.every((p) => p.density == density))
+          PropertyRow(
+            l.propDensity,
+            c.editable
+                ? _NumberField(
+                    value: density ?? 0,
+                    format: (v) => v == 0 ? '' : '$v',
+                    onSubmit: (v) {
+                      if (v > 0) change((p) => p.copyWith(density: v));
+                    },
+                  )
+                : Text(density == null ? '' : '$density'),
+          ),
+        if (masses.every((m) => m != null))
+          PropertyRow(
+            l.propWeight,
+            Text(massText(masses.fold(0, (sum, m) => sum + m!))),
+          ),
+      ]),
+    ];
+  }
 
   List<Widget> _geometry(CadViewController c, CadEntity e, AppLocalizations l) {
     String f(double v) => c.formatCoordinate(v);
@@ -455,7 +606,6 @@ class PropertiesPanel extends StatelessWidget {
             (v) => copyText(e, rotation: v * math.pi / 180),
           ),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
-          ro(l.propStyle, e.style),
         ]);
       case CadMText():
         out.addAll([
@@ -464,24 +614,11 @@ class PropertiesPanel extends StatelessWidget {
             PropertyTextField(
               value: e.text,
               multiline: true,
-              onSubmit: (v) => c.replaceEntity(
-                e,
-                CadMText(
-                  e.props,
-                  text: v,
-                  position: e.position,
-                  height: e.height,
-                  xAxis: e.xAxis,
-                  width: e.width,
-                  attachment: e.attachment,
-                  style: e.style,
-                  normal: e.normal,
-                ),
-                label: l.editText,
-              ),
+              onSubmit: (v) =>
+                  c.replaceEntity(e, copyMText(e, text: v), label: l.editText),
             ),
           ),
-          ro(l.propHeight, c.formatMeasurement(e.height)),
+          num(l.propHeight, e.height, (v) => copyMText(e, height: v.abs())),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
         ]);
       case CadInsert(:final position, :final scale):
@@ -1081,17 +1218,7 @@ Future<void> editTextDialog(
     e,
     e is CadText
         ? copyText(e, text: result)
-        : CadMText(
-            e.props,
-            text: result,
-            position: (e as CadMText).position,
-            height: e.height,
-            xAxis: e.xAxis,
-            width: e.width,
-            attachment: e.attachment,
-            style: e.style,
-            normal: e.normal,
-          ),
+        : copyMText(e as CadMText, text: result),
     label: label,
   );
 }

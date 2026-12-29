@@ -67,7 +67,7 @@ class _Combination {
   double get near => 1.5 * tolerance;
 
   // Corners of the result, found by position.
-  final _corners = <(int, int, int), List<SolidVertex>>{};
+  final _corners = <int, List<SolidVertex>>{};
   final _all = <SolidVertex>[];
 
   /// The pieces edges and crossings are cut into, by their ends.
@@ -183,28 +183,39 @@ class _Combination {
     'Moving one of them slightly may help.',
   );
 
+  static int _cellHash(int x, int y, int z) =>
+      ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 0x3FFFFFFF;
+
   /// The corner at [p], new unless there is one within the tolerance.
   SolidVertex _corner(CadVec3 p) {
-    final size = 4 * tolerance;
-    (int, int) cells(double v) {
-      final f = v / size, c = f.floor();
-      return (c, f - c < 0.5 ? c - 1 : c + 1);
-    }
-
-    final (x, i) = cells(p.x);
-    final (y, j) = cells(p.y);
-    final (z, k) = cells(p.z);
-    for (final u in [x, i]) {
-      for (final v in [y, j]) {
-        for (final w in [z, k]) {
-          for (final c in _corners[(u, v, w)] ?? const <SolidVertex>[]) {
-            if ((c.point - p).length <= tolerance) return c;
+    final invSize = 0.25 / tolerance;
+    final fx = p.x * invSize, fy = p.y * invSize, fz = p.z * invSize;
+    final x0 = fx.floor(), y0 = fy.floor(), z0 = fz.floor();
+    final x1 = fx - x0 < 0.5 ? x0 - 1 : x0 + 1;
+    final y1 = fy - y0 < 0.5 ? y0 - 1 : y0 + 1;
+    final z1 = fz - z0 < 0.5 ? z0 - 1 : z0 + 1;
+    final px = p.x, py = p.y, pz = p.z, tol2 = tolerance * tolerance;
+    for (var ix = 0; ix < 2; ix++) {
+      final u = ix == 0 ? x0 : x1;
+      final hu = u * 73856093;
+      for (var iy = 0; iy < 2; iy++) {
+        final v = iy == 0 ? y0 : y1;
+        final huv = hu ^ (v * 19349663);
+        for (var iz = 0; iz < 2; iz++) {
+          final w = iz == 0 ? z0 : z1;
+          final bucket = _corners[(huv ^ (w * 83492791)) & 0x3FFFFFFF];
+          if (bucket == null) continue;
+          for (var b = 0; b < bucket.length; b++) {
+            final c = bucket[b];
+            final cp = c.point;
+            final dx = cp.x - px, dy = cp.y - py, dz = cp.z - pz;
+            if (dx * dx + dy * dy + dz * dz <= tol2) return c;
           }
         }
       }
     }
     final c = SolidVertex(p);
-    (_corners[(x, y, z)] ??= []).add(c);
+    (_corners[_cellHash(x0, y0, z0)] ??= []).add(c);
     _all.add(c);
     return c;
   }
@@ -219,15 +230,16 @@ class _Combination {
     Solid other,
     void Function(SolidFace, SolidFace, CadVec3) found,
   ) {
-    final beside = <SolidEdge, List<SolidFace>>{};
+    final beside = Map<SolidEdge, List<SolidFace>>.identity();
     for (final f in s.faces) {
       for (final u in f.uses) {
         (beside[u.edge] ??= []).add(f);
       }
     }
     for (final e in s.edges) {
+      final eb = e.bounds;
       for (final f in other.faces) {
-        if (!e.bounds.touches(f.bounds, tolerance)) continue;
+        if (!eb.touches(f.bounds, tolerance)) continue;
         for (final t in _hits(e, f.surface)) {
           final p = e.curve.at(t);
           if (f.locate(p, near) == Containment.outside) continue;
@@ -250,6 +262,60 @@ class _Combination {
       if (v.abs() <= tolerance * 1e-3) return [e.to];
       if (u < 0 == v < 0) return const [];
       return [e.from + (e.to - e.from) * u / (u - v)];
+    }
+    if (c is LineCurve && s is CylinderSurface) {
+      final sf = s.frame;
+      final rel = c.origin - sf.origin;
+      final rx = rel.dot(sf.x), ry = rel.dot(sf.y);
+      final dx = c.direction.dot(sf.x), dy = c.direction.dot(sf.y);
+      final qa = dx * dx + dy * dy;
+      final r = s.radius;
+      final band = 1e-6 * (r + e.to - e.from) + 10 * tolerance;
+      if (qa <= 1e-18) {
+        return const [];
+      }
+      final qb = rx * dx + ry * dy;
+      final r2 = rx * rx + ry * ry;
+      final rMin2 = r2 - qb * qb / qa;
+      final rMin = rMin2 <= 0 ? 0.0 : math.sqrt(rMin2);
+      if (rMin > r + band) return const [];
+      if (rMin < r - band) {
+        final disc = qb * qb - qa * (r2 - r * r);
+        if (disc > 0) {
+          final sq = math.sqrt(disc);
+          final t1 = (-qb - sq) / qa, t2 = (-qb + sq) / qa;
+          final out = <double>[];
+          if (t1 >= e.from && t1 <= e.to) out.add(t1);
+          if (t2 >= e.from && t2 <= e.to) out.add(t2);
+          return out;
+        }
+        return const [];
+      }
+    }
+    if (c is EllipseCurve && s is PlaneSurface) {
+      final n = s.frame.z;
+      final c0 = s.distance(c.center);
+      final ca = c.a * c.x.dot(n);
+      final cb = c.b * c.y.dot(n);
+      final amp = math.sqrt(ca * ca + cb * cb);
+      final band = 1e-6 * (amp + c0.abs()) + 10 * tolerance;
+      if (amp <= tolerance && c0.abs() <= tolerance) return const [];
+      if (c0.abs() > amp + band) return const [];
+      if (c0.abs() < amp - band) {
+        final phi = math.atan2(cb, ca);
+        final delta = math.acos((-c0 / amp).clamp(-1.0, 1.0));
+        final out = <double>[];
+        for (var sign = -1; sign <= 1; sign += 2) {
+          var t = phi + sign * delta;
+          t += 2 * math.pi * ((e.from - t) / (2 * math.pi)).ceil();
+          while (t <= e.to) {
+            out.add(t);
+            t += 2 * math.pi;
+          }
+        }
+        if (out.length > 1) out.sort();
+        return out;
+      }
     }
     final roots = functionRoots(
       (t) => s.distance(c.at(t)),
@@ -391,10 +457,19 @@ class _Combination {
   /// [e], or the piece already there that runs the same way or back.
   EdgeUse _piece(SolidEdge e) {
     final m = e.middle;
-    for (final back in [false, true]) {
-      final key = back ? (e.end, e.start) : (e.start, e.end);
-      for (final p in _pieces[key] ?? const <SolidEdge>[]) {
-        if (p.distance(m) <= 2 * near) return EdgeUse(p, reversed: back);
+    final limit = 2 * near;
+    final fwd = _pieces[(e.start, e.end)];
+    if (fwd != null) {
+      for (var i = 0; i < fwd.length; i++) {
+        final p = fwd[i];
+        if (p.distance(m) <= limit) return EdgeUse(p);
+      }
+    }
+    final rev = _pieces[(e.end, e.start)];
+    if (rev != null) {
+      for (var i = 0; i < rev.length; i++) {
+        final p = rev[i];
+        if (p.distance(m) <= limit) return EdgeUse(p, reversed: true);
       }
     }
     (_pieces[(e.start, e.end)] ??= []).add(e);

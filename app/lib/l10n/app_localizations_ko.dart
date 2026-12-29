@@ -25,12 +25,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get newDrawing => '새 도면';
 
   @override
+  String get sampleModel => '샘플 모델';
+
+  @override
   String dropHint(String shortcut) {
     return '또는 여기에 파일을 놓기 · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 및 V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 및 V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => '최근 파일';
@@ -149,7 +153,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF, DGN, STEP 또는 PDF 파일이 아닙니다';
+  String get notADrawing => 'DWG, DXF, DGN, STEP, IGES, SAT 또는 PDF 파일이 아닙니다';
 
   @override
   String couldNotRead(String name, String error) {
@@ -162,7 +166,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG, DXF, DGN, STEP 또는 PDF 파일을 놓아서 열기';
+  String get dropToOpen => 'DWG, DXF, DGN, STEP, IGES, SAT 또는 PDF 파일을 놓아서 열기';
 
   @override
   String get info => '정보';
@@ -240,7 +244,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveAsDgn => 'DGN으로 저장…';
 
   @override
-  String get addShxFonts => 'SHX 글꼴 추가…';
+  String get addShxFonts => '글꼴 추가…';
 
   @override
   String shxFontsAdded(int count) {
@@ -251,13 +255,13 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'SHX 글꼴 $countString개를 추가했습니다',
+      other: '글꼴 $countString개를 추가했습니다',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '선택한 파일 중 SHX 글꼴이 없습니다';
+  String get noShxFonts => '선택한 파일 중 글꼴이 없습니다';
 
   @override
   String get language => '언어';
@@ -607,9 +611,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get propPosition => '위치';
-
-  @override
-  String get propStyle => '스타일';
 
   @override
   String get propName => '이름';
@@ -1075,6 +1076,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get viewportLeave => '시트로 돌아가기';
+
+  @override
+  String get textStyles => '문자 스타일';
+
+  @override
+  String get textStyle => '문자 스타일';
+
+  @override
+  String get textStyleEdit => '문자 스타일 편집';
+
+  @override
+  String get propFont => '글꼴';
+
+  @override
+  String get fontDefault => '기본 글꼴';
+
+  @override
+  String get fontsOfComputer => '이 컴퓨터의 글꼴 사용…';
+
+  @override
+  String get fontBold => '굵게';
+
+  @override
+  String get fontItalic => '기울임꼴';
+
+  @override
+  String get textFixedHeight => '고정 높이(0: 묻기)';
+
+  @override
+  String get textWidthFactor => '폭 비율';
+
+  @override
+  String get textSlant => '기울기(°)';
 
   @override
   String get dimStyles => '치수 스타일';
@@ -2474,10 +2508,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get solidSquareEnd => '위쪽 직각';
 
   @override
-  String get stepAdd => 'STEP 파일 추가';
+  String get stepAdd => 'STEP/IGES/SAT 파일 추가';
 
   @override
-  String get stepFileType => 'STEP 파일';
+  String get stepFileType => 'STEP/IGES/SAT 파일';
 
   @override
   String get blockNameTaken => '그 이름의 블록이 이미 있습니다.';
@@ -2558,4 +2592,66 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get linkSelf => '도면은 자기 자신을 참조할 수 없습니다.';
+
+  @override
+  String get chamferBy => '크기 지정 방식';
+
+  @override
+  String get chamferEqual => '같은 거리';
+
+  @override
+  String get chamferTwo => '두 거리';
+
+  @override
+  String get chamferAngle => '거리와 각도';
+
+  @override
+  String get chamferSwap => '면 바꾸기';
+
+  @override
+  String get chamferSecond => '두 번째 거리';
+
+  @override
+  String get toolThread => '나사산';
+
+  @override
+  String get threadSize => '나사 크기';
+
+  @override
+  String get threadPitch => '피치';
+
+  @override
+  String get threadWhole => '전체 길이';
+
+  @override
+  String get threadRemove => '나사산 제거';
+
+  @override
+  String get devTools => '개발자 도구';
+
+  @override
+  String sheetBody(int number) {
+    return '결합된 솔리드 $number';
+  }
+
+  @override
+  String get threadNone => '없음';
+
+  @override
+  String get solidPulled => '당긴 면';
+
+  @override
+  String get solidPushed => '민 면';
+
+  @override
+  String get cutViewOff => '단면 보기 끄기';
+
+  @override
+  String get shellRemove => '다시 채우기';
+
+  @override
+  String get propDensity => '밀도 (g/cm³)';
+
+  @override
+  String get propWeight => '무게 (kg)';
 }

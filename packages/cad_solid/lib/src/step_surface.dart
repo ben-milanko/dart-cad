@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'surface.dart';
@@ -63,9 +64,10 @@ class StepPlane extends StepSurface {
   bool get straightV => true;
 }
 
-/// A cylinder, or with a [slope] one side of a cone.
+/// A cylinder, or with a [slope] one side of a cone. Across it is an ellipse
+/// when its [ratio] isn't 1.
 class StepCone extends StepSurface {
-  const StepCone(this.frame, this.radius, [this.slope = 0]);
+  const StepCone(this.frame, this.radius, [this.slope = 0, this.ratio = 1]);
 
   final Frame3 frame;
   final double radius;
@@ -73,16 +75,19 @@ class StepCone extends StepSurface {
   /// How much the radius grows for each unit up.
   final double slope;
 
+  /// The size along the frame's Y axis by that along X.
+  final double ratio;
+
   @override
   CadVec3 at(double u, double v) {
     final r = radius + v * slope;
-    return frame.at(r * math.cos(u), r * math.sin(u), v);
+    return frame.at(r * math.cos(u), ratio * r * math.sin(u), v);
   }
 
   @override
   (double, double) foot(CadVec3 p) {
     final l = frame.local(p);
-    return (math.atan2(l.y, l.x), l.z);
+    return (math.atan2(l.y / ratio, l.x), l.z);
   }
 
   @override
@@ -179,7 +184,8 @@ class StepExtrusion extends StepSurface {
 /// What [curve] passes over as it turns about the [axis]' Z axis: u is the
 /// angle and v is along the curve.
 class StepRevolution extends StepSurface {
-  StepRevolution(this.axis, this.curve) {
+  /// With a [range], only that part of the curve is used.
+  StepRevolution(this.axis, this.curve, {this.range}) {
     // The curve is on one side of the axis, but for what is on it. Its point
     // furthest out tells which. A circle across the axis is on both, and it
     // is where it starts that counts.
@@ -218,6 +224,7 @@ class StepRevolution extends StepSurface {
 
   final Frame3 axis;
   final Curve3 curve;
+  final (double, double)? range;
   double _side = 0;
 
   @override
@@ -229,6 +236,10 @@ class StepRevolution extends StepSurface {
   }
 
   late final List<double> _samples = switch (curve) {
+    _ when range != null => [
+      for (var i = 0; i <= 32; i++)
+        range!.$1 + (range!.$2 - range!.$1) * i / 32,
+    ],
     SplineCurve(:final spline) => [
       for (var i = 0; i <= 32; i++)
         spline.from + (spline.to - spline.from) * i / 32,
@@ -249,7 +260,11 @@ class StepRevolution extends StepSurface {
   @override
   (double, double) foot(CadVec3 p) {
     final l = axis.local(p);
-    final u = math.atan2(l.y, l.x) - _side;
+    // Measure from the generator in one atan2. Subtracting two angles
+    // puts a seam at the world's negative X axis as well as the model's,
+    // leaving sliver triangles near a cone's tip on some platforms.
+    final c = math.cos(_side), s = math.sin(_side);
+    final u = math.atan2(l.y * c - l.x * s, l.x * c + l.y * s);
     final v = curve.nearest(_turn(p, -u));
     if (curve is! EllipseCurve) return (u, v);
     // A circle across the axis is on both sides of it.
@@ -296,6 +311,64 @@ class StepSpline extends StepSurface {
     for (final u in [s.fromU, s.toU]) {
       if (vs.every((v) => same(at(u, v), at(u, vs.first)))) polesU.add(u);
     }
+  }
+
+  /// The surface with its first and last knots as many times as
+  /// [SplineSurface] wants them. With a [range], from and to u and then v, only
+  /// that part of it.
+  static StepSpline? clamped(
+    int du,
+    List<double> ku,
+    int dv,
+    List<double> kv,
+    List<List<CadVec3>> poles,
+    List<List<double>>? weights, [
+    (double, double, double, double)? range,
+  ]) {
+    if (!(ku[du] < ku[poles.length] && kv[dv] < kv[poles.first.length])) {
+      return null;
+    }
+    final (u0, u1, v0, v1) =
+        range ?? (ku[du], ku[poles.length], kv[dv], kv[poles.first.length]);
+    if (!(u0 < u1 && v0 < v1)) return null;
+    bool open(List<double> k, int d, double from, double to) =>
+        k[0] != from ||
+        k[d] != from ||
+        k.last != to ||
+        k[k.length - 1 - d] != to;
+    if (open(kv, dv, v0, v1)) {
+      final rows = [
+        for (final (i, r) in poles.indexed)
+          BSpline(dv, kv, r, weights?[i]).part(v0, v1),
+      ];
+      poles = [for (final r in rows) r.poles];
+      if (weights != null) weights = [for (final r in rows) r.weights!];
+      kv = rows.first.knots;
+    }
+    if (open(ku, du, u0, u1)) {
+      final n = poles.first.length;
+      final columns = [
+        for (var j = 0; j < n; j++)
+          BSpline(
+            du,
+            ku,
+            [for (final r in poles) r[j]],
+            [for (var i = 0; i < poles.length; i++) weights?[i][j] ?? 1],
+          ).part(u0, u1),
+      ];
+      poles = [
+        for (var i = 0; i < columns.first.poles.length; i++)
+          [for (final c in columns) c.poles[i]],
+      ];
+      if (weights != null) {
+        weights = [
+          for (var i = 0; i < poles.length; i++)
+            [for (final c in columns) c.weights![i]],
+        ];
+      }
+      ku = columns.first.knots;
+    }
+    return StepSpline(SplineSurface(du, ku, dv, kv, poles, weights));
   }
 
   final SplineSurface surface;

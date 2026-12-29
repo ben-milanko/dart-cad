@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -41,13 +42,25 @@ class FileAccess {
   final Map<String, String> _bookmarks;
 
   final _restored = <String, Future<String>>{};
-  final _keeping = <String>{};
+
+  /// Whose bookmark didn't work: it may only have been slow, so that it is
+  /// kept, but a new one is better once the user has picked the file again.
+  final _failed = <String>{};
+  final _keeping = <String, Future<void>>{};
 
   /// Brings the file kept as [path] within reach until the app quits, and
   /// gives where it is now. Gives [path] itself when there is nothing to
-  /// restore or that fails: it may be within reach all the same.
+  /// restore or that fails: it may be within reach all the same. Asking again
+  /// then tries again.
   Future<String> restore(String path) =>
-      _restored[path] ??= _restore(path).catchError((_) => path);
+      _restored[path] ??= _restore(path).catchError((_) => _notNow(path));
+
+  String _notNow(String path) {
+    _failed.add(path);
+    // Not here: it hasn't been put there yet.
+    Timer.run(() => _restored.remove(path));
+    return path;
+  }
 
   Future<String> _restore(String path) async {
     final bookmark = _bookmarks[path];
@@ -56,7 +69,8 @@ class FileAccess {
         .invokeMapMethod<String, String>('restore', bookmark)
         .timeout(_patience);
     final now = found?['path'];
-    if (now == null) return path;
+    if (now == null) return _notNow(path);
+    _failed.remove(path);
     // A new one comes back when the old one is out of date.
     final fresh = found?['bookmark'] ?? bookmark;
     if (now != path || fresh != bookmark) {
@@ -72,17 +86,32 @@ class FileAccess {
 
   /// Remembers [path], which must be within reach now.
   Future<void> keep(String path) async {
-    if (_prefs == null || _bookmarks.containsKey(path)) return;
-    if (!_keeping.add(path)) return;
+    if (_prefs == null) return;
+    if (_bookmarks.containsKey(path) && !_failed.contains(path)) return;
+    await (_keeping[path] ??= _keep(path));
+  }
+
+  Future<void> _keep(String path) async {
     try {
       final bookmark = await _channel.invokeMethod<String>('bookmark', path);
       if (bookmark == null) return;
       _bookmarks[path] = bookmark;
-      _save();
+      _failed.remove(path);
+      await _save();
     } on Exception {
       // It won't open again by itself.
     } finally {
-      _keeping.remove(path);
+      _keeping.remove(path)?.ignore();
+    }
+  }
+
+  /// Waits until the files opened or saved so far are kept, before the app
+  /// ends.
+  Future<void> settled() async {
+    try {
+      await Future.wait(_keeping.values.toList()).timeout(_patience);
+    } on TimeoutException {
+      // Ending matters more.
     }
   }
 
@@ -94,6 +123,11 @@ class FileAccess {
     if (_bookmarks.length != before) _save();
   }
 
-  void _save() =>
-      _prefs?.setString(_key, jsonEncode(_bookmarks)).catchError((_) {});
+  Future<void> _save() async {
+    try {
+      await _prefs?.setString(_key, jsonEncode(_bookmarks));
+    } catch (_) {
+      // They won't open again by themselves.
+    }
+  }
 }

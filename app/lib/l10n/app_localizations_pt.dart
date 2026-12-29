@@ -25,12 +25,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newDrawing => 'Novo desenho';
 
   @override
+  String get sampleModel => 'Modelo de exemplo';
+
+  @override
   String dropHint(String shortcut) {
     return 'ou solte um arquivo aqui · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 e V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 e V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Recentes';
@@ -152,7 +156,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Não é um arquivo DWG, DXF, DGN, STEP ou PDF';
+  String get notADrawing =>
+      'Não é um arquivo DWG, DXF, DGN, STEP, IGES, SAT ou PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -166,7 +171,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Solte um arquivo DWG, DXF, DGN, STEP ou PDF para abri-lo';
+      'Solte um arquivo DWG, DXF, DGN, STEP, IGES, SAT ou PDF para abri-lo';
 
   @override
   String get info => 'Info';
@@ -244,7 +249,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveAsDgn => 'Salvar como DGN…';
 
   @override
-  String get addShxFonts => 'Adicionar fontes SHX…';
+  String get addShxFonts => 'Adicionar fontes…';
 
   @override
   String shxFontsAdded(int count) {
@@ -255,14 +260,14 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString fontes SHX adicionadas',
-      one: '$countString fonte SHX adicionada',
+      other: '$countString fontes adicionadas',
+      one: '$countString fonte adicionada',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Nenhum desses arquivos é uma fonte SHX';
+  String get noShxFonts => 'Nenhum desses arquivos é uma fonte';
 
   @override
   String get language => 'Idioma';
@@ -616,9 +621,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get propPosition => 'Posição';
-
-  @override
-  String get propStyle => 'Estilo';
 
   @override
   String get propName => 'Nome';
@@ -1087,6 +1089,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Voltar à folha';
+
+  @override
+  String get textStyles => 'Estilos de texto';
+
+  @override
+  String get textStyle => 'Estilo de texto';
+
+  @override
+  String get textStyleEdit => 'Editar estilos de texto';
+
+  @override
+  String get propFont => 'Fonte';
+
+  @override
+  String get fontDefault => 'Fonte padrão';
+
+  @override
+  String get fontsOfComputer => 'Usar as fontes deste computador…';
+
+  @override
+  String get fontBold => 'Negrito';
+
+  @override
+  String get fontItalic => 'Itálico';
+
+  @override
+  String get textFixedHeight => 'Altura fixa (0: perguntar)';
+
+  @override
+  String get textWidthFactor => 'Fator de largura';
+
+  @override
+  String get textSlant => 'Inclinação (°)';
 
   @override
   String get dimStyles => 'Estilos de cota';
@@ -2546,10 +2581,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get solidSquareEnd => 'Perpendicular em cima';
 
   @override
-  String get stepAdd => 'Adicionar um arquivo STEP';
+  String get stepAdd => 'Adicionar um arquivo STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'Arquivos STEP';
+  String get stepFileType => 'Arquivos STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Já existe um bloco com esse nome.';
@@ -2632,4 +2667,66 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get linkSelf => 'Um desenho não pode mostrar a si mesmo.';
+
+  @override
+  String get chamferBy => 'Tamanho por';
+
+  @override
+  String get chamferEqual => 'Distâncias iguais';
+
+  @override
+  String get chamferTwo => 'Duas distâncias';
+
+  @override
+  String get chamferAngle => 'Distância e ângulo';
+
+  @override
+  String get chamferSwap => 'Trocar lados';
+
+  @override
+  String get chamferSecond => 'Segunda distância';
+
+  @override
+  String get toolThread => 'Rosca';
+
+  @override
+  String get threadSize => 'Tamanho da rosca';
+
+  @override
+  String get threadPitch => 'Passo';
+
+  @override
+  String get threadWhole => 'Todo o comprimento';
+
+  @override
+  String get threadRemove => 'Remover rosca';
+
+  @override
+  String get devTools => 'Ferramentas do desenvolvedor';
+
+  @override
+  String sheetBody(int number) {
+    return 'Sólido unido $number';
+  }
+
+  @override
+  String get threadNone => 'Nenhuma';
+
+  @override
+  String get solidPulled => 'Face puxada';
+
+  @override
+  String get solidPushed => 'Face empurrada';
+
+  @override
+  String get cutViewOff => 'Parar de cortar';
+
+  @override
+  String get shellRemove => 'Preencher de novo';
+
+  @override
+  String get propDensity => 'Densidade (g/cm³)';
+
+  @override
+  String get propWeight => 'Peso (kg)';
 }

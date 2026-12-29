@@ -618,6 +618,16 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Określ kąt obrotu tekstu <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Podaj nazwę stylu tekstu <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Nie ma stylu tekstu o nazwie $name';
+  }
+
+  @override
   String get promptEnterText => 'Wpisz tekst';
 
   @override
@@ -2921,4 +2931,219 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Zwiąż';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Bryły łączy się z jedną częścią blaszaną naraz. Pozostałe części pominięto.';
+
+  @override
+  String get commandPull => 'Wciskanie i wyciąganie';
+
+  @override
+  String get helpPull => 'Wyciągnij płaską ścianę bryły albo wciśnij ją';
+
+  @override
+  String get promptPullFace => 'Wybierz płaską ścianę bryły';
+
+  @override
+  String get promptPullDistance =>
+      'Podaj, jak daleko wyciągnąć ścianę; poniżej zera, aby ją wcisnąć';
+
+  @override
+  String get notePullFlat => 'Można wyciągać tylko płaskie ściany brył.';
+
+  @override
+  String get notePullSheet =>
+      'Ścian części blaszanych nie można wyciągać. Zmień zamiast tego długość ich kołnierzy.';
+
+  @override
+  String get notePullLinked => 'Ta część należy do innego pliku. Zmień ją tam.';
+
+  @override
+  String get notePullNone => 'W tym punkcie nie ma bryły.';
+
+  @override
+  String get commandCutView => 'Przekrój widoku';
+
+  @override
+  String get helpCutView =>
+      'Przetnij widok 3D płaszczyzną, aby zajrzeć do środka';
+
+  @override
+  String get promptCutFace =>
+      'Kliknij ścianę, aby ciąć wzdłuż niej, lub wnętrze otworu, aby ciąć przez jego środek';
+
+  @override
+  String get promptCutAt => 'Kliknij lub wpisz, gdzie ciąć';
+
+  @override
+  String get noteCutNothing => 'W 3D nie ma nic do przecięcia.';
+
+  @override
+  String get keywordFlip => 'Odwróć';
+
+  @override
+  String get commandShell => 'Wydrąż';
+
+  @override
+  String get helpShell => 'Wydrąż bryłę, zostawiając niektóre ściany otwarte';
+
+  @override
+  String get promptShellFaces =>
+      'Kliknij ściany bryły, które mają zostać otwarte';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Kliknij kolejne otwarte ściany lub wpisz grubość ścianek, poniżej zera dla ścianek na zewnątrz <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Wszystkie ściany muszą należeć do jednej bryły.';
+
+  @override
+  String get noteShellSheet => 'Części blaszanych nie można wydrążyć.';
+
+  @override
+  String get keywordClosed => 'Zamknięta';
+
+  @override
+  String get commandMaterial => 'Materiał';
+
+  @override
+  String get helpMaterial =>
+      'Określ, z czego są części, dla ich wyglądu i masy';
+
+  @override
+  String get promptMaterialParts => 'Wybierz części';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Wybierz materiał, teraz $material';
+  }
+
+  @override
+  String get promptMaterial => 'Wybierz materiał';
+
+  @override
+  String get promptMaterialName => 'Wpisz nazwę materiału';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Wpisz gęstość w g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Wybierz połysk powierzchni';
+
+  @override
+  String get noteMaterialNone =>
+      'Żaden z tych obiektów nie jest częścią, która może mieć materiał.';
+
+  @override
+  String get noteMaterialDensity => 'Gęstość musi być większa od zera.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Masa: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Inny';
+
+  @override
+  String get keywordNone => 'Brak';
+
+  @override
+  String get keywordFinish => 'Wykończenie';
+
+  @override
+  String get materialSteel => 'Stal';
+
+  @override
+  String get materialStainless => 'Stal nierdzewna';
+
+  @override
+  String get materialGalvanized => 'Stal ocynkowana';
+
+  @override
+  String get materialPainted => 'Stal malowana';
+
+  @override
+  String get materialAluminum => 'Aluminium';
+
+  @override
+  String get materialBrass => 'Mosiądz';
+
+  @override
+  String get materialCopper => 'Miedź';
+
+  @override
+  String get materialPlastic => 'Tworzywo sztuczne';
+
+  @override
+  String get materialRubber => 'Guma';
+
+  @override
+  String get materialWood => 'Drewno';
+
+  @override
+  String get finishPlain => 'Zwykłe';
+
+  @override
+  String get finishMatte => 'Matowe';
+
+  @override
+  String get finishGlossy => 'Błyszczące';
+
+  @override
+  String get finishBrushed => 'Szczotkowane';
+
+  @override
+  String get finishPolished => 'Polerowane';
+
+  @override
+  String get commandLight => 'Światło';
+
+  @override
+  String get helpLight => 'Wybierz, skąd pada światło w widoku 3D';
+
+  @override
+  String get promptLight => 'Kliknij, skąd pada światło';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Wpisz, jak daleko pada z prawej, w stopniach, poniżej zera dla lewej <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Wpisz kierunek na rzucie, w stopniach od X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Wpisz, jak wysoko pada z góry, w stopniach <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Wpisz jasność w procentach <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Najpierw obróć rysunek w 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'Jasność musi wynosić od 20 do 300 procent.';
+
+  @override
+  String get keywordBrightness => 'Jasność';
+
+  @override
+  String get keywordViewer => 'Obserwator';
+
+  @override
+  String get keywordModel => 'Model';
 }

@@ -29,8 +29,8 @@ metadata/
       <versionCode>.txt    (≤500) "What's New" (1 = 0.1.0+1)
 ```
 
-There is no `video.txt` yet: DartCAD has no preview video. Add one per Play
-locale when there is.
+The [app film](../../../site/assets/promo-app.mp4) is hosted on the website.
+Only add a Play `video.txt` when there is a public YouTube link.
 
 ## Checking
 
@@ -87,8 +87,8 @@ Play translations don't inherit later `en-US` changes.
   `release_notes` never mention Android, Windows, Linux or the web. The
   cross-platform sentence lives **only** in the Play `full_description`.
   This holds in every language.
-- **No trademarks of other products.** AutoCAD and MicroStation are not
-  named anywhere (Guideline 2.3.7 for keywords). Format names stay literal:
+- **Keywords** omit third-party product names. Descriptions mention
+  MicroStation only for the compatibility warning. Format names stay literal:
   DWG, DXF, DGN, R13, R2000, V7, V8. `DartCAD` is never translated, and
   neither are the command aliases (L, PL, TR…) or the coordinate syntax.
 - **CAD terminology** follows each language's localized AutoCAD edition
@@ -96,7 +96,7 @@ Play translations don't inherit later `en-US` changes.
   ja 画層/オブジェクトスナップ, zh-Hans 图层/对象捕捉, zh-Hant 圖層/物件鎖點).
   When the app UI is localized, align these with its ARB translations.
 - **Claims are exact.** Only what the English says: formats and versions,
-  DXF-only saving, nothing uploaded, no account. No ratings, reviews, prices
+  DXF export, limited DGN V8 write-back, local processing and no account. No ratings, reviews, prices
   or download counts.
 - **Localized names and subtitles may use shorter wording** to fit their
   limits. Keywords use commas without following spaces; spaces within a
@@ -117,3 +117,18 @@ Play translations don't inherit later `en-US` changes.
 
 The screenshot captions are localized separately; see
 [`doc/screenshots/README.md`](../../../doc/screenshots/README.md).
+
+
+## Staging screenshots
+
+From the repository root run
+
+```sh
+fvm dart tool/compose_marketing.dart --locales all --output output/launch/shots
+python3 tool/release/store_assets.py
+```
+
+This stages the text, Apple screenshots by platform, and Play graphics under
+`output/launch/store-assets/`. Captions use the store language. The pictured
+app uses English unless a localized capture is present. No credentials are
+stored with the assets. The scripts do not upload anything.

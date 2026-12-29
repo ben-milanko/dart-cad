@@ -1,20 +1,24 @@
 name: cad_fit
 description: >-
   Fits editable sheet metal parts to 3D scans, and measures how far a scan is from a part. Pure Dart.
-version: 0.0.1
+version: 0.1.0
+homepage: https://dart-cad.com/developers
 repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_fit
 issue_tracker: https://github.com/ben-milanko/dart-cad/issues
-publish_to: none
+topics:
+  - cad
+  - geometry
+  - point-cloud
 resolution: workspace
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
-  cad_model: ^0.0.1
-  cad_scan: ^0.0.1
-  cad_solid: ^0.0.1
-  cad_trace: ^0.0.1
+  cad_model: ^0.1.0
+  cad_scan: ^0.1.0
+  cad_solid: ^0.1.0
+  cad_trace: ^0.1.0
 
 dev_dependencies:
   lints: ^6.1.0

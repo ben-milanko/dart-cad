@@ -24,8 +24,11 @@ import 'outlines.dart';
 import 'sums.dart';
 import 'view_dimensions.dart';
 
+part 'cad_commands_cut.dart';
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
+part 'cad_commands_light.dart';
+part 'cad_commands_material.dart';
 part 'cad_commands_paste.dart';
 part 'cad_commands_scan.dart';
 part 'cad_commands_solid.dart';
@@ -101,6 +104,9 @@ abstract class CadCommand {
   /// counts, so no object snap, ortho or grid moves it.
   bool get picksInside => false;
 
+  /// Whether points snap to the objects near them.
+  bool get snaps => true;
+
   /// True when the next click is on something in space, a scan or a part,
   /// which goes to [surface].
   bool get picksSurface => false;
@@ -154,6 +160,13 @@ abstract class CadCommand {
   void finish() => _done = true;
 
   void point(Offset p) {}
+
+  /// The pointer is at [p], for a command that shows more than [preview]
+  /// does while it moves.
+  void moved(CadPointer p) {}
+
+  /// Given up before it was finished.
+  void cancelled() {}
 
   /// Called once the controller has made this the running command.
   void started() {}
@@ -310,6 +323,11 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'HELIX' => HelixCommand(c),
       'LOFT' => LoftCommand(c),
       'SMRULED' => RuledShellCommand(c),
+      'PRESSPULL' || 'PULL' => PressPullCommand(c),
+      'SHELL' || 'HOLLOW' => ShellCommand(c),
+      'MATERIAL' || 'MATERIALS' || 'MAT' || 'RMAT' => MaterialCommand(c),
+      '3DCLIP' || 'DVIEW' || 'SECTIONPLANE' => CutViewCommand(c),
+      'LIGHT' || 'LIGHTS' || 'DISTANTLIGHT' => LightCommand(c),
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
@@ -456,6 +474,11 @@ const commandHelp = <(String, String, String)>[
   ('HELIX', '', 'Draw a helix, to sweep a spring or a thread along'),
   ('LOFT', '', 'Make a solid between outlines above each other'),
   ('SMRULED', '', 'Bend a sheet between two outlines, as for a duct'),
+  ('PRESSPULL', 'PULL', 'Pull a flat face of a solid out, or push it in'),
+  ('SHELL', 'HOLLOW', 'Hollow a solid out, with some of its faces left open'),
+  ('MATERIAL', 'MAT', 'Say what parts are made of, for their looks and weight'),
+  ('3DCLIP', 'DVIEW', 'Cut the 3D view open with a plane, to look inside'),
+  ('LIGHT', 'LIGHTS', 'Choose where the light in the 3D view comes from'),
   ('UNION', 'UNI', 'Join solids into one'),
   ('SUBTRACT', 'SU', 'Cut solids away from others'),
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),
@@ -1783,6 +1806,7 @@ class TextCommand extends CadCommand {
   Offset? _at;
   double? _height;
   double? _rotation;
+  bool _askStyle = false;
 
   @override
   bool get atHeight => true;
@@ -1791,7 +1815,9 @@ class TextCommand extends CadCommand {
   String get name => 'TEXT';
 
   @override
-  String get prompt => _at == null
+  String get prompt => _askStyle
+      ? s.promptTextStyle(c.textStyle.name)
+      : _at == null
       ? s.promptTextStart
       : _height == null
       ? s.promptTextHeight(c.formatLength(c.textHeight))
@@ -1800,16 +1826,28 @@ class TextCommand extends CadCommand {
       : s.promptEnterText;
 
   @override
+  List<String> get keywords =>
+      _at == null && !_askStyle ? const ['Style'] : const [];
+
+  @override
+  bool keyword(String k) =>
+      k == 'S' && keywords.isNotEmpty && (_askStyle = true);
+
+  @override
   Offset? get base => _at != null && _rotation == null ? _at : null;
 
   @override
-  bool get acceptsText => _rotation != null;
+  bool get acceptsText => _askStyle || _rotation != null;
 
   @override
   void point(Offset p) {
+    if (_askStyle) return;
     final at = _at;
     if (at == null) {
       _at = p;
+      // A style can fix the height, and then it isn't asked for.
+      final own = c.textStyle.height;
+      if (own > 0) _height = own;
     } else if (_height == null) {
       final h = (p - at).distance;
       if (h > 0) _height = c.textHeight = h;
@@ -1835,6 +1873,10 @@ class TextCommand extends CadCommand {
 
   @override
   void text(String t) {
+    if (_askStyle) {
+      _askStyle = !_chooseStyle(c, t);
+      return;
+    }
     if (t.isEmpty) {
       finish();
       return;
@@ -1846,6 +1888,9 @@ class TextCommand extends CadCommand {
         position: _v(_at!),
         height: _height!,
         rotation: _rotation!,
+        widthFactor: c.textStyle.widthFactor,
+        oblique: c.textStyle.oblique,
+        style: c.textStyle.name,
       ),
     ], label: s.commandText);
     // Like DTEXT: the next line goes below.
@@ -1858,6 +1903,10 @@ class TextCommand extends CadCommand {
 
   @override
   void enter() {
+    if (_askStyle) {
+      _askStyle = false;
+      return;
+    }
     if (_at != null && _height == null) {
       _height = c.textHeight;
     } else if (_height != null && _rotation == null) {
@@ -1878,9 +1927,25 @@ class TextCommand extends CadCommand {
         position: _v(at),
         height: _height ?? c.textHeight,
         rotation: _rotation ?? 0,
+        widthFactor: c.textStyle.widthFactor,
+        oblique: c.textStyle.oblique,
+        style: c.textStyle.name,
       ),
     ];
   }
+}
+
+/// Makes the text style called [name] the one for new text. Says so and
+/// returns false when there is none.
+bool _chooseStyle(CadViewController c, String name) {
+  final trimmed = name.trim();
+  final style = textStyleNamed(c.drawing, trimmed);
+  if (style == null && trimmed.isNotEmpty) {
+    c.note(c.strings.noteNoTextStyle(trimmed));
+    return false;
+  }
+  if (style != null) c.useTextStyle(style.name);
+  return true;
 }
 
 /// MTEXT: a box for the text to wrap in, then its lines. Enter on an
@@ -1907,7 +1972,10 @@ class AttributeDefinitionCommand extends TextCommand {
       : super.prompt;
 
   @override
-  bool get acceptsText => !_described;
+  bool get acceptsText => !_described || _askStyle;
+
+  @override
+  List<String> get keywords => _described ? super.keywords : const [];
 
   @override
   void text(String t) {
@@ -1917,8 +1985,10 @@ class AttributeDefinitionCommand extends TextCommand {
       tag.isEmpty ? finish() : _tag = tag;
     } else if (_question == null) {
       _question = t.trim();
-    } else {
+    } else if (_default == null) {
       _default = t;
+    } else {
+      super.text(t);
     }
   }
 
@@ -1950,6 +2020,9 @@ class AttributeDefinitionCommand extends TextCommand {
     position: _v(at),
     height: _height ?? c.textHeight,
     rotation: _rotation ?? 0,
+    widthFactor: c.textStyle.widthFactor,
+    oblique: c.textStyle.oblique,
+    style: c.textStyle.name,
   );
 
   void _place() {
@@ -2298,7 +2371,7 @@ class MTextCommand extends CadCommand {
   MTextCommand(super.c);
 
   Offset? _corner;
-  bool _askHeight = false;
+  bool _askHeight = false, _askStyle = false;
   (Offset, double)? _box;
   final _lines = <String>[];
 
@@ -2309,7 +2382,9 @@ class MTextCommand extends CadCommand {
   String get name => 'MTEXT';
 
   @override
-  String get prompt => _askHeight
+  String get prompt => _askStyle
+      ? s.promptTextStyle(c.textStyle.name)
+      : _askHeight
       ? s.promptTextHeight(c.formatLength(c.textHeight))
       : _corner == null
       ? s.promptFirstCorner
@@ -2320,20 +2395,26 @@ class MTextCommand extends CadCommand {
       : s.promptMtextNext;
 
   @override
-  List<String> get keywords => _corner != null && _box == null && !_askHeight
-      ? const ['Height']
-      : const [];
+  List<String> get keywords => _askHeight || _askStyle || _box != null
+      ? const []
+      : _corner == null
+      ? const ['Style']
+      : const ['Height', 'Style'];
 
   @override
   Offset? get base => _box == null ? _corner : null;
 
   @override
-  bool get acceptsText => _box != null;
+  bool get acceptsText => _askStyle || _box != null;
 
   @override
   bool keyword(String k) {
-    if (k != 'H' || keywords.isEmpty) return false;
-    return _askHeight = true;
+    if (keywords.isEmpty) return false;
+    return switch (k) {
+      'H' when _corner != null => _askHeight = true,
+      'S' => _askStyle = true,
+      _ => false,
+    };
   }
 
   /// The top left of the box and its width.
@@ -2347,6 +2428,7 @@ class MTextCommand extends CadCommand {
 
   @override
   void point(Offset p) {
+    if (_askStyle) return;
     final a = _corner;
     if (a == null) {
       _corner = p;
@@ -2366,6 +2448,7 @@ class MTextCommand extends CadCommand {
       if (v <= 0) return false;
       c.textHeight = v;
       _askHeight = false;
+      _height = v;
       return true;
     }
     // A width to wrap at; 0 doesn't wrap.
@@ -2376,7 +2459,9 @@ class MTextCommand extends CadCommand {
 
   @override
   void enter() {
-    if (_askHeight) {
+    if (_askStyle) {
+      _askStyle = false;
+    } else if (_askHeight) {
       _askHeight = false;
     } else {
       finish();
@@ -2385,6 +2470,10 @@ class MTextCommand extends CadCommand {
 
   @override
   void text(String t) {
+    if (_askStyle) {
+      _askStyle = !_chooseStyle(c, t);
+      return;
+    }
     if (t.isNotEmpty) {
       _lines.add(t);
       return;
@@ -2395,13 +2484,20 @@ class MTextCommand extends CadCommand {
     finish();
   }
 
-  CadMText _make((Offset, double) box, List<String> lines) => CadMText(
-    c.newProps,
-    text: escapeMText(lines.join('\n')),
-    position: _v(box.$1),
-    height: c.textHeight,
-    width: box.$2,
-  );
+  /// Asked for, over that of the style.
+  double? _height;
+
+  CadMText _make((Offset, double) box, List<String> lines) {
+    final own = c.textStyle.height;
+    return CadMText(
+      c.newProps,
+      text: escapeMText(lines.join('\n')),
+      position: _v(box.$1),
+      height: _height ?? (own > 0 ? own : c.textHeight),
+      width: box.$2,
+      style: c.textStyle.name,
+    );
+  }
 
   @override
   List<CadEntity> preview(Offset cursor) {

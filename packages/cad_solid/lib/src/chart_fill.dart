@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:cad_model/cad_model.dart';
 
 import 'profile.dart';
@@ -144,8 +147,14 @@ class ChartFill {
     return points.length - 1;
   }
 
-  int _third(int t, int a, int b) =>
-      triangles[t].firstWhere((i) => i != a && i != b);
+  int _third(int t, int a, int b) {
+    final tri = triangles[t];
+    final v0 = tri[0];
+    if (v0 != a && v0 != b) return v0;
+    final v1 = tri[1];
+    if (v1 != a && v1 != b) return v1;
+    return tri[2];
+  }
 
   /// Swaps diagonals until no triangle can be made rounder.
   void _settle(List<int> edges) {
@@ -158,21 +167,28 @@ class ChartFill {
       final c = _third(t, a, b), d = _third(u, a, b);
       if (c == d) continue;
       final p = points[a], q = points[b], r = points[c], s = points[d];
-      final small = 1e-12 * ((q - p).dot(q - p) + (s - r).dot(s - r));
+      final pqx = q.x - p.x, pqy = q.y - p.y;
+      final rsx = s.x - r.x, rsy = s.y - r.y;
+      final small = 1e-12 * (pqx * pqx + pqy * pqy + rsx * rsx + rsy * rsy);
       if (_area(c, d, b) <= small || _area(d, c, a) <= small) continue;
       // Opposite angles over half a turn together: swap.
-      double cot(CadVec3 at, CadVec3 v, CadVec3 w) {
-        final m = v - at, n = w - at;
-        return m.dot(n) / (m.x * n.y - m.y * n.x).abs();
-      }
-
-      if (cot(r, p, q) + cot(s, p, q) >= -1e-9) continue;
+      final rpx = p.x - r.x, rpy = p.y - r.y;
+      final rqx = q.x - r.x, rqy = q.y - r.y;
+      final cotR = (rpx * rqx + rpy * rqy) / (rpx * rqy - rpy * rqx).abs();
+      final spx = p.x - s.x, spy = p.y - s.y;
+      final sqx = q.x - s.x, sqy = q.y - s.y;
+      final cotS = (spx * sqx + spy * sqy) / (spx * sqy - spy * sqx).abs();
+      if (cotR + cotS >= -1e-9) continue;
       _sides
         ..remove(e)
         ..remove(b * _k + a);
       _put(t, [c, d, b]);
       _put(u, [d, c, a]);
-      edges.addAll([a * _k + d, d * _k + b, b * _k + c, c * _k + a]);
+      edges
+        ..add(a * _k + d)
+        ..add(d * _k + b)
+        ..add(b * _k + c)
+        ..add(c * _k + a);
     }
   }
 
@@ -210,27 +226,68 @@ class ChartFill {
     final nx = (box.width / dx).round(), ny = (box.height / dy).round();
     // Finer than this is a mistake in the tolerance.
     if (nx * ny > 250000) return;
-    final edge = [
-      for (final r in rings)
-        for (var i = 0; i < r.length; i++) (r[i], r[(i + 1) % r.length]),
-    ];
+    var edgeCount = 0;
+    for (final r in rings) {
+      edgeCount += r.length;
+    }
+    // Precompute scaled endpoints and padded bounding boxes for fast rejection.
+    final invDx = 1.0 / dx, invDy = 1.0 / dy;
+    final edgeData = Float64List(edgeCount * 9);
+    var ei = 0;
+    for (final r in rings) {
+      final rl = r.length;
+      for (var i = 0; i < rl; i++) {
+        final a = r[i], b = r[(i + 1) % rl];
+        final ax = a.x * invDx, ay = a.y * invDy;
+        final bx = b.x * invDx, by = b.y * invDy;
+        final ux = bx - ax, uy = by - ay;
+        final l = ux * ux + uy * uy;
+        edgeData[ei] = ax;
+        edgeData[ei + 1] = ay;
+        edgeData[ei + 2] = ux;
+        edgeData[ei + 3] = uy;
+        edgeData[ei + 4] = l == 0 ? 0.0 : 1.0 / l;
+        edgeData[ei + 5] = (ax < bx ? ax : bx) - 0.5;
+        edgeData[ei + 6] = (ax > bx ? ax : bx) + 0.5;
+        edgeData[ei + 7] = (ay < by ? ay : by) - 0.5;
+        edgeData[ei + 8] = (ay > by ? ay : by) + 0.5;
+        ei += 9;
+      }
+    }
+    final edgeEnd = ei;
     var last = 0;
+    final stepX = box.width / nx, stepY = box.height / ny;
     for (var i = 1; i < nx; i++) {
+      final qx = box.minX + stepX * i;
+      final sqx = qx * invDx;
       for (var j = 1; j < ny; j++) {
-        final q = CadVec3(
-          box.minX + box.width * i / nx,
-          box.minY + box.height * j / ny,
-        );
-        final near = edge.any((e) {
-          final (a, b) = e;
-          final ux = (b.x - a.x) / dx, uy = (b.y - a.y) / dy;
-          final vx = (q.x - a.x) / dx, vy = (q.y - a.y) / dy;
-          final l = ux * ux + uy * uy;
-          final k = l == 0 ? 0.0 : ((ux * vx + uy * vy) / l).clamp(0.0, 1.0);
+        final qy = box.minY + stepY * j;
+        final sqy = qy * invDy;
+        var near = false;
+        for (var e = 0; e < edgeEnd; e += 9) {
+          if (sqx < edgeData[e + 5] ||
+              sqx > edgeData[e + 6] ||
+              sqy < edgeData[e + 7] ||
+              sqy > edgeData[e + 8]) {
+            continue;
+          }
+          final ux = edgeData[e + 2], uy = edgeData[e + 3];
+          final vx = sqx - edgeData[e], vy = sqy - edgeData[e + 1];
+          final invL = edgeData[e + 4];
+          var k = invL == 0 ? 0.0 : (ux * vx + uy * vy) * invL;
+          if (k < 0) {
+            k = 0;
+          } else if (k > 1) {
+            k = 1;
+          }
           final wx = vx - ux * k, wy = vy - uy * k;
-          return wx * wx + wy * wy < 0.25;
-        });
+          if (wx * wx + wy * wy < 0.25) {
+            near = true;
+            break;
+          }
+        }
         if (near) continue;
+        final q = CadVec3(qx, qy);
         final t = _find(q, last);
         if (t == null) continue;
         last = t;
@@ -241,30 +298,89 @@ class ChartFill {
 
   /// The triangle [q] is well inside of.
   int? _find(CadVec3 q, int from) {
+    final qx = q.x, qy = q.y;
     bool within(int i) {
       final t = triangles[i];
-      for (var k = 0; k < 3; k++) {
-        final a = points[t[k]], b = points[t[(k + 1) % 3]];
-        final c = (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x);
-        if (c <= 1e-9 * (b - a).dot(b - a)) return false;
+      final a = points[t[0]], b = points[t[1]], c = points[t[2]];
+      var dx = b.x - a.x, dy = b.y - a.y;
+      if (dx * (qy - a.y) - dy * (qx - a.x) <= 1e-9 * (dx * dx + dy * dy)) {
+        return false;
       }
-      return true;
+      dx = c.x - b.x;
+      dy = c.y - b.y;
+      if (dx * (qy - b.y) - dy * (qx - b.x) <= 1e-9 * (dx * dx + dy * dy)) {
+        return false;
+      }
+      dx = a.x - c.x;
+      dy = a.y - c.y;
+      return dx * (qy - c.y) - dy * (qx - c.x) > 1e-9 * (dx * dx + dy * dy);
     }
 
+    // Walk across adjacent triangles from [from]: usually 1-2 hops on a grid.
+    var cur = from, prev = -1;
+    final triCount = triangles.length;
+    if (cur >= 0 && cur < triCount) {
+      final limit = triCount < 256 ? triCount : 256;
+      for (var step = 0; step < limit; step++) {
+        final t = triangles[cur];
+        final t0 = t[0], t1 = t[1], t2 = t[2];
+        final a = points[t0], b = points[t1], c = points[t2];
+        final dx0 = b.x - a.x, dy0 = b.y - a.y;
+        if (dx0 * (qy - a.y) - dy0 * (qx - a.x) <=
+            1e-9 * (dx0 * dx0 + dy0 * dy0)) {
+          final next = _sides[t1 * _k + t0];
+          if (next == null || next == cur || next == prev) break;
+          prev = cur;
+          cur = next;
+          continue;
+        }
+        final dx1 = c.x - b.x, dy1 = c.y - b.y;
+        if (dx1 * (qy - b.y) - dy1 * (qx - b.x) <=
+            1e-9 * (dx1 * dx1 + dy1 * dy1)) {
+          final next = _sides[t2 * _k + t1];
+          if (next == null || next == cur || next == prev) break;
+          prev = cur;
+          cur = next;
+          continue;
+        }
+        final dx2 = a.x - c.x, dy2 = a.y - c.y;
+        if (dx2 * (qy - c.y) - dy2 * (qx - c.x) <=
+            1e-9 * (dx2 * dx2 + dy2 * dy2)) {
+          final next = _sides[t0 * _k + t2];
+          if (next == null || next == cur || next == prev) break;
+          prev = cur;
+          cur = next;
+          continue;
+        }
+        return cur;
+      }
+    }
     // New triangles are at the end and the next point is close by.
-    for (var i = triangles.length - 1; i >= 0; i--) {
+    for (var i = triCount - 1; i >= 0; i--) {
       if (within(i)) return i;
     }
-    return within(from) ? from : null;
+    return null;
   }
 
   /// Splits sides that cut across the surface too far below it.
   void refine() {
-    bool coarse(int a, int b) {
-      if (joined?.call(a, b) ?? false) return false;
-      final m = lift((points[a] + points[b]) * 0.5);
-      return (m - (solid[a] + solid[b]) * 0.5).length > tolerance * 1.05 ||
-          steep(a, b);
+    final limit2 = (tolerance * 1.05) * (tolerance * 1.05);
+    final good = <int>{};
+    bool coarse(int e, int a, int b) {
+      if (good.contains(e)) return false;
+      if (joined?.call(a, b) ?? false) {
+        good.add(e);
+        return false;
+      }
+      final pa = points[a], pb = points[b];
+      final m = lift(CadVec3((pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5));
+      final sa = solid[a], sb = solid[b];
+      final dx = m.x - (sa.x + sb.x) * 0.5;
+      final dy = m.y - (sa.y + sb.y) * 0.5;
+      final dz = m.z - (sa.z + sb.z) * 0.5;
+      if (dx * dx + dy * dy + dz * dz > limit2 || steep(a, b)) return true;
+      good.add(e);
+      return false;
     }
 
     for (var round = 0; round < 12; round++) {
@@ -272,19 +388,27 @@ class ChartFill {
         for (final e in _sides.keys)
           if (e ~/ _k < e % _k &&
               _sides.containsKey((e % _k) * _k + e ~/ _k) &&
-              coarse(e ~/ _k, e % _k))
+              coarse(e, e ~/ _k, e % _k))
             e,
       ];
       if (todo.isEmpty) return;
-      double length(int e) => (solid[e ~/ _k] - solid[e % _k]).length;
-      todo.sort((a, b) => length(b).compareTo(length(a)));
+      final len = <int, double>{
+        for (final e in todo)
+          e: () {
+            final sa = solid[e ~/ _k], sb = solid[e % _k];
+            final dx = sa.x - sb.x, dy = sa.y - sb.y, dz = sa.z - sb.z;
+            return math.sqrt(dx * dx + dy * dy + dz * dz);
+          }(),
+      };
+      todo.sort((a, b) => len[b]!.compareTo(len[a]!));
       for (final e in todo) {
         final a = e ~/ _k, b = e % _k;
         // Splitting one may have swapped or fixed others.
         if (!_sides.containsKey(e) || !_sides.containsKey(b * _k + a)) {
           continue;
         }
-        _split(a, b, (points[a] + points[b]) * 0.5);
+        final pa = points[a], pb = points[b];
+        _split(a, b, CadVec3((pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5));
       }
     }
   }

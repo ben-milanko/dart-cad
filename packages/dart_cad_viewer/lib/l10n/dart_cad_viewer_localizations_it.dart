@@ -624,6 +624,16 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Specificare angolo di rotazione del testo <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Immettere il nome dello stile di testo <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Non esiste uno stile di testo chiamato $name';
+  }
+
+  @override
   String get promptEnterText => 'Immettere testo';
 
   @override
@@ -2973,4 +2983,223 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Unisci';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'I solidi si uniscono a una sola parte in lamiera alla volta. Le altre parti sono state escluse.';
+
+  @override
+  String get commandPull => 'Spingi e tira';
+
+  @override
+  String get helpPull =>
+      'Tira fuori una faccia piana di un solido o spingila dentro';
+
+  @override
+  String get promptPullFace => 'Seleziona una faccia piana di un solido';
+
+  @override
+  String get promptPullDistance =>
+      'Specifica di quanto tirare la faccia, sotto zero per spingerla';
+
+  @override
+  String get notePullFlat =>
+      'Si possono tirare solo le facce piane dei solidi.';
+
+  @override
+  String get notePullSheet =>
+      'Le facce delle parti in lamiera non si possono tirare. Modifica invece la lunghezza delle flange.';
+
+  @override
+  String get notePullLinked =>
+      'Questa parte appartiene a un altro file. Modificala lì.';
+
+  @override
+  String get notePullNone => 'In quel punto non c’è nessun solido.';
+
+  @override
+  String get commandCutView => 'Vista tagliata';
+
+  @override
+  String get helpCutView =>
+      'Taglia la vista 3D con un piano per guardare all’interno';
+
+  @override
+  String get promptCutFace =>
+      'Fai clic su una faccia per tagliare lungo di essa, o dentro un foro per tagliarlo a metà';
+
+  @override
+  String get promptCutAt => 'Fai clic o digita dove tagliare';
+
+  @override
+  String get noteCutNothing => 'Non c’è nulla in 3D da tagliare.';
+
+  @override
+  String get keywordFlip => 'Inverti';
+
+  @override
+  String get commandShell => 'Svuota';
+
+  @override
+  String get helpShell => 'Svuota un solido lasciando aperte alcune facce';
+
+  @override
+  String get promptShellFaces =>
+      'Fai clic sulle facce di un solido da lasciare aperte';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'Fai clic su altre facce da lasciare aperte, o digita lo spessore delle pareti, sotto zero per pareti esterne <$thickness>';
+  }
+
+  @override
+  String get noteShellOther =>
+      'Tutte le facce devono essere dello stesso solido.';
+
+  @override
+  String get noteShellSheet =>
+      'Le parti in lamiera non possono essere svuotate.';
+
+  @override
+  String get keywordClosed => 'Chiuso';
+
+  @override
+  String get commandMaterial => 'Materiale';
+
+  @override
+  String get helpMaterial =>
+      'Indica di cosa sono fatte le parti, per aspetto e peso';
+
+  @override
+  String get promptMaterialParts => 'Seleziona le parti';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'Scegli un materiale, ora $material';
+  }
+
+  @override
+  String get promptMaterial => 'Scegli un materiale';
+
+  @override
+  String get promptMaterialName => 'Digita il nome del materiale';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'Digita la densità in g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'Scegli la lucentezza della superficie';
+
+  @override
+  String get noteMaterialNone =>
+      'Nessuno di questi è una parte che può avere un materiale.';
+
+  @override
+  String get noteMaterialDensity => 'La densità deve essere maggiore di zero.';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'Peso: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'Altro';
+
+  @override
+  String get keywordNone => 'Nessuno';
+
+  @override
+  String get keywordFinish => 'Finitura';
+
+  @override
+  String get materialSteel => 'Acciaio';
+
+  @override
+  String get materialStainless => 'Acciaio inox';
+
+  @override
+  String get materialGalvanized => 'Acciaio zincato';
+
+  @override
+  String get materialPainted => 'Acciaio verniciato';
+
+  @override
+  String get materialAluminum => 'Alluminio';
+
+  @override
+  String get materialBrass => 'Ottone';
+
+  @override
+  String get materialCopper => 'Rame';
+
+  @override
+  String get materialPlastic => 'Plastica';
+
+  @override
+  String get materialRubber => 'Gomma';
+
+  @override
+  String get materialWood => 'Legno';
+
+  @override
+  String get finishPlain => 'Semplice';
+
+  @override
+  String get finishMatte => 'Opaco';
+
+  @override
+  String get finishGlossy => 'Lucido';
+
+  @override
+  String get finishBrushed => 'Spazzolato';
+
+  @override
+  String get finishPolished => 'Lucidato a specchio';
+
+  @override
+  String get commandLight => 'Luce';
+
+  @override
+  String get helpLight => 'Scegli da dove viene la luce nella vista 3D';
+
+  @override
+  String get promptLight => 'Fai clic da dove viene la luce';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'Digita quanto viene da destra, in gradi, negativo per la sinistra <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'Digita la direzione in pianta, in gradi da X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'Digita quanto viene dall’alto, in gradi <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'Digita la luminosità in percentuale <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'Prima ruota il disegno in 3D.';
+
+  @override
+  String get noteLightBrightness =>
+      'La luminosità deve essere tra il 20 e il 300 per cento.';
+
+  @override
+  String get keywordBrightness => 'Luminosità';
+
+  @override
+  String get keywordViewer => 'Osservatore';
+
+  @override
+  String get keywordModel => 'Modello';
 }

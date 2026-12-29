@@ -173,12 +173,29 @@ class SolidModel extends ChangeNotifier with NamedSizes {
   ];
 
   /// Rounds the [edges] numbered [picked], or cuts them off when [kind] says
-  /// so, by 2 mm to start with.
+  /// so, by 2 mm to start with. Or puts threads on from there, of the metric
+  /// size that fits best.
   void blend(SolidKind kind, Set<int> picked) {
     final path = _selected, all = edges;
     if (path == null || picked.isEmpty) return;
     _grow(path.single, (part) {
       final solid = part.build();
+      if (kind == SolidKind.thread) {
+        final mm = unitsPerMm(units);
+        final f = SolidFeature(
+          kind: kind,
+          sizes: const {},
+          parts: [part],
+          edges: [for (final i in picked) EdgeMark.of(solid, all[i])],
+        );
+        final fits = f.threadSizes(mm);
+        if (fits.isEmpty) {
+          throw const SolidException(
+            'No metric thread fits a hole or a bar of this diameter.',
+          );
+        }
+        return f.withThreadSize(fits.first, mm);
+      }
       return SolidFeature(
         kind: kind,
         sizes: {for (final s in kind.sizes) s: 2 * unitsPerMm(units)},
@@ -442,8 +459,13 @@ class SolidModel extends ChangeNotifier with NamedSizes {
                 SolidSize.length => 60 * mm,
                 SolidSize.width || SolidSize.height => 40 * mm,
                 SolidSize.radius => 20 * mm,
+                SolidSize.diameter => 6 * mm,
+                SolidSize.pitch => 1 * mm,
+                SolidSize.thickness => 2 * mm,
                 SolidSize.topRadius || SolidSize.taper => 0,
-                SolidSize.tube || SolidSize.distance => 5 * mm,
+                SolidSize.tube ||
+                SolidSize.distance ||
+                SolidSize.secondDistance => 5 * mm,
                 SolidSize.angle => 2 * math.pi,
               },
           },
@@ -756,12 +778,13 @@ class SolidModel extends ChangeNotifier with NamedSizes {
     for (final (i, s) in _shown.indexed) {
       final m = meshOf(s);
       for (var t = 0; t < m.triangles.length; t += 3) {
-        final away = _awayFrom(
+        final at = nearestOnTriangle(
           p,
           m.points[m.triangles[t]],
           m.points[m.triangles[t + 1]],
           m.points[m.triangles[t + 2]],
         );
+        final away = (at - p).length;
         if (away < least) {
           least = away;
           best = (i, m.faces[t ~/ 3]);
@@ -824,10 +847,14 @@ class SolidModel extends ChangeNotifier with NamedSizes {
       return CadHighlight(
         triangles: [
           for (final (i, p) in mesh.triangles.indexed)
-            if (made?.contains(mesh.faces[i ~/ 3]) ?? true)
+            if (f.kind != SolidKind.thread &&
+                (made?.contains(mesh.faces[i ~/ 3]) ?? true))
               around.movePoint(mesh.points[p]),
         ],
         lines: [
+          if (blend && f.kind == SolidKind.thread)
+            for (final line in f.threads.expand((t) => t.lines))
+              [for (final p in line) around.movePoint(p)],
           if (built != null)
             for (final e in built.edges)
               if (!built.seams.contains(e))
@@ -854,7 +881,7 @@ class SolidModel extends ChangeNotifier with NamedSizes {
           (1 / 3);
       for (var j = 0; j < 3 * before.triangleCount; j += 3) {
         final (a, b, c) = (at(before, j), at(before, j + 1), at(before, j + 2));
-        if (_awayFrom(p, a, b, c) < near) return false;
+        if ((nearestOnTriangle(p, a, b, c) - p).length < near) return false;
       }
       return true;
     }
@@ -869,26 +896,6 @@ class SolidModel extends ChangeNotifier with NamedSizes {
         ].any(isNew))
           face,
     };
-  }
-
-  /// How far [p] is from the triangle [a], [b], [c].
-  static double _awayFrom(CadVec3 p, CadVec3 a, CadVec3 b, CadVec3 c) {
-    final n = (b - a).cross(c - a);
-    if (n.length > 0 &&
-        [
-          (a, b),
-          (b, c),
-          (c, a),
-        ].every((e) => (e.$2 - e.$1).cross(p - e.$1).dot(n) >= 0)) {
-      return (p - a).dot(n).abs() / n.length;
-    }
-    double toLine(CadVec3 a, CadVec3 b) {
-      final d = b - a, l = d.dot(d);
-      final t = l == 0 ? 0.0 : ((p - a).dot(d) / l).clamp(0.0, 1.0);
-      return (a + d * t - p).length;
-    }
-
-    return math.min(toLine(a, b), math.min(toLine(b, c), toLine(c, a)));
   }
 
   void undo() => _step(_undo, _redo);

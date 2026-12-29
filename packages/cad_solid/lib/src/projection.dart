@@ -9,6 +9,7 @@ import 'mesh.dart';
 import 'mesh_cut.dart';
 import 'part_edges.dart';
 import 'solid_outline.dart';
+import 'thread.dart';
 
 /// The directions a workshop drawing shows a part from. The front looks
 /// along +Y with Z up, as in AutoCAD.
@@ -44,6 +45,9 @@ enum ViewDirection {
 /// each other, the weaker one is left out.
 enum ViewLine {
   visible,
+
+  /// The bottom of a thread, where nothing is in front of it.
+  thread,
 
   /// Where a flat side runs smoothly into a bend, and nothing is in front.
   tangent,
@@ -116,23 +120,32 @@ typedef SectionStep = ({double from, double to, double depth});
 ///
 /// Where round sides turn away is found on the mesh, or on [rounds] when
 /// given, which makes lines, circles and smooth curves of it. The mesh has to
-/// be theirs.
+/// be theirs. Its [threads] are drawn as standards have them.
 PartView projectPart(
   TriMesh mesh,
   Frame3 view, {
   Frame3? section,
   RoundSides? rounds,
-}) => projectPieces([ModelPiece(mesh, rounds: rounds)], view, section: section);
+  List<PartThread> threads = const [],
+}) => projectPieces(
+  [ModelPiece(mesh, rounds: rounds, threads: threads)],
+  view,
+  section: section,
+);
 
 /// One of the things a view shows.
 class ModelPiece {
-  ModelPiece(this.mesh, {this.rounds, List<PartEdge>? edges})
-    : edges = edges ?? partEdges(mesh),
-      _cuts = const [];
+  ModelPiece(
+    this.mesh, {
+    this.rounds,
+    this.threads = const [],
+    List<PartEdge>? edges,
+  }) : edges = edges ?? partEdges(mesh),
+       _cuts = const [];
 
-  ModelPiece._(this.mesh, this.rounds, this.edges, this._cuts);
+  ModelPiece._(this.mesh, this.rounds, this.threads, this.edges, this._cuts);
 
-  /// Planes that [rounds] reach past and [mesh] doesn't, with Z towards what
+  /// Planes that [rounds] and [threads] reach past and [mesh] doesn't, with Z towards what
   /// is gone.
   final List<Frame3> _cuts;
 
@@ -140,6 +153,9 @@ class ModelPiece {
 
   /// The round sides that [mesh] is of, when they are known.
   final RoundSides? rounds;
+
+  /// Those on it.
+  final List<PartThread> threads;
 
   /// [mesh]'s own.
   final List<PartEdge> edges;
@@ -149,9 +165,12 @@ class ModelPiece {
     final m = mesh.moved(to);
     // Stretched, circles are no circles and round sides aren't round. In a
     // mirror they are, but turn the other way.
-    return m.hasShapeOf(mesh) && to.x.cross(to.y).dot(to.z) > 0
+    if (!m.hasShapeOf(mesh)) return ModelPiece(m);
+    final threads = [for (final t in this.threads) t.moved(to)];
+    return to.x.cross(to.y).dot(to.z) > 0
         ? ModelPiece(
             m,
+            threads: threads,
             edges: moveEdges(edges, to),
             rounds: switch (rounds) {
               null => null,
@@ -160,7 +179,7 @@ class ModelPiece {
               ], tolerance: r.tolerance),
             },
           )
-        : ModelPiece(m);
+        : ModelPiece(m, threads: threads);
   }
 }
 
@@ -219,7 +238,10 @@ PartView projectPieces(
   }
 
   return (
-    ModelPiece._(cut.mesh, p.rounds, partEdges(cut.mesh), [...p._cuts, plane]),
+    ModelPiece._(cut.mesh, p.rounds, p.threads, partEdges(cut.mesh), [
+      ...p._cuts,
+      plane,
+    ]),
     [
       for (final r in cut.regions)
         (
@@ -262,7 +284,7 @@ PartView projectPieces(
   if (sides.isEmpty || identical(piece, p)) return (piece, regions);
   final near = 1e-6 * p.mesh.size;
   return (
-    ModelPiece._(piece.mesh, piece.rounds, [
+    ModelPiece._(piece.mesh, piece.rounds, piece.threads, [
       for (final e in piece.edges)
         if (!sides.any((s) => e.points.every((q) => s.local(q).z.abs() < near)))
           e,
@@ -349,12 +371,30 @@ class _Projector {
   /// how much of X, of Y and of 1 make up how far inside it a point is.
   late final Float64List _sides;
 
+  /// Flattened view-space coordinates of [points] (x, y, z per point).
+  late final Float64List _pxyz;
+
+  /// Per-triangle plane data for occlusion tests (5 doubles per triangle:
+  /// px, py, pz, -nx/nz, -ny/nz; slot 3 is NaN when nz == 0).
+  late final Float64List _planes;
+
   void _front() {
+    final ptCount = points.length;
+    _pxyz = Float64List(ptCount * 3);
+    for (var i = 0, o = 0; i < ptCount; i++, o += 3) {
+      final p = points[i];
+      _pxyz[o] = p.x;
+      _pxyz[o + 1] = p.y;
+      _pxyz[o + 2] = p.z;
+    }
     final n = mesh.triangleCount;
     facing = Int8List(n);
+    final normals = mesh.normals;
+    final vzx = view.z.x, vzy = view.z.y, vzz = view.z.z;
     for (var i = 0; i < n; i++) {
       // The sine of the angle to the line of sight.
-      final z = mesh.normals[i].dot(view.z);
+      final nm = normals[i];
+      final z = nm.x * vzx + nm.y * vzy + nm.z * vzz;
       facing[i] = z.abs() < 1e-6 ? 0 : z.sign.toInt();
     }
     // What hides a line in a closed mesh always faces the viewer.
@@ -363,27 +403,52 @@ class _Projector {
       for (var i = 0; i < n; i++)
         if (closed ? facing[i] > 0 : facing[i] != 0) i,
     ];
-    grid = _Grid(points, mesh.triangles, use);
+    grid = _Grid(_pxyz, mesh.triangles, use);
     _sides = Float64List(n * 9);
+    _planes = Float64List(n * 5);
+    final tris = mesh.triangles;
     for (final i in use) {
-      for (var k = 0; k < 3; k++) {
-        final s = points[mesh.triangles[i * 3 + k]];
-        final e = points[mesh.triangles[i * 3 + (k + 1) % 3]];
-        final ex = e.x - s.x, ey = e.y - s.y;
-        final l = math.sqrt(ex * ex + ey * ey) * facing[i];
-        if (l == 0) continue;
-        _sides[i * 9 + k * 3] = -ey / l;
-        _sides[i * 9 + k * 3 + 1] = ex / l;
-        _sides[i * 9 + k * 3 + 2] = (ey * s.x - ex * s.y) / l;
+      final i3 = i * 3;
+      final a0 = tris[i3] * 3;
+      final a1 = tris[i3 + 1] * 3;
+      final a2 = tris[i3 + 2] * 3;
+      final px = _pxyz[a0], py = _pxyz[a0 + 1], pz = _pxyz[a0 + 2];
+      final qx = _pxyz[a1], qy = _pxyz[a1 + 1], qz = _pxyz[a1 + 2];
+      final rx = _pxyz[a2], ry = _pxyz[a2 + 1], rz = _pxyz[a2 + 2];
+      final fSign = facing[i];
+      final base = i * 9;
+      void putSide(int offset, double sx, double sy, double ex, double ey) {
+        final dx = ex - sx, dy = ey - sy;
+        final l = math.sqrt(dx * dx + dy * dy) * fSign;
+        if (l == 0) return;
+        final inv = 1.0 / l;
+        _sides[offset] = -dy * inv;
+        _sides[offset + 1] = dx * inv;
+        _sides[offset + 2] = (dy * sx - dx * sy) * inv;
+      }
+
+      putSide(base, px, py, qx, qy);
+      putSide(base + 3, qx, qy, rx, ry);
+      putSide(base + 6, rx, ry, px, py);
+
+      final pqx = qx - px, pqy = qy - py, pqz = qz - pz;
+      final prx = rx - px, pry = ry - py, prz = rz - pz;
+      final nx = pqy * prz - pqz * pry;
+      final ny = pqz * prx - pqx * prz;
+      final nz = pqx * pry - pqy * prx;
+      final po = i * 5;
+      _planes[po] = px;
+      _planes[po + 1] = py;
+      _planes[po + 2] = pz;
+      if (nz == 0) {
+        _planes[po + 3] = double.nan;
+      } else {
+        final invNz = -1.0 / nz;
+        _planes[po + 3] = nx * invNz;
+        _planes[po + 4] = ny * invNz;
       }
     }
   }
-
-  (CadVec3, CadVec3, CadVec3) _corners(int i) => (
-    points[mesh.triangles[i * 3]],
-    points[mesh.triangles[i * 3 + 1]],
-    points[mesh.triangles[i * 3 + 2]],
-  );
 
   /// Where outlines end or turn back, across the sheet. A round edge goes
   /// out of sight there.
@@ -406,6 +471,9 @@ class _Projector {
         }
       } else {
         _turning(p.mesh, firstPoint, firstTriangle);
+      }
+      for (final t in p.threads) {
+        _thread(t, p._cuts);
       }
       firstPoint += p.mesh.points.length;
       firstTriangle += p.mesh.triangleCount;
@@ -477,6 +545,120 @@ class _Projector {
     }
   }
 
+  /// Draws [t] the way ISO 6410 does, seen along its axis or from the side.
+  /// Seen at a slant it has no lines.
+  void _thread(PartThread t, List<Frame3> cuts) {
+    final along = t.seat.frame.z.dot(view.z).abs();
+    for (final (from, to) in t.spans) {
+      if (along > 1 - 1e-9) {
+        _threadRound(t, from, to, cuts);
+      } else if (along < 1e-9) {
+        _threadSide(t, from, to, cuts);
+      }
+    }
+  }
+
+  /// Three quarters of a circle, at both ends of the thread.
+  void _threadRound(PartThread t, double from, double to, List<Frame3> cuts) {
+    final f = t.seat.frame, r = t.depthRadius;
+    for (final c in cuts) {
+      final way = c.z.dot(f.z);
+      if (way.abs() < 1 - 1e-9) continue;
+      final at = (c.origin - f.origin).dot(f.z);
+      way > 0 ? to = math.min(to, at) : from = math.max(from, at);
+    }
+    if (to - from <= near) return;
+    // At the end that faces the viewer it is seen where the open hole is, or
+    // the space round the bar, unless the face goes on without a thread. The
+    // other end is behind the material.
+    final clear = t.seat.radius * (t.seat.inside ? 0.95 : 1.001) / r;
+    final up = f.z.dot(view.z) > 0;
+    for (final (h, open) in [(from, !up), (to, up && !t.endsAt(to))]) {
+      final o = f.origin + f.z * h;
+      final frame = Frame3(o, view.y, view.x * -1, view.z);
+      const n = 36, sweep = 1.5 * math.pi;
+      var left = [
+        [
+          for (var i = 0; i <= n; i++)
+            frame.at(r * math.cos(sweep * i / n), r * math.sin(sweep * i / n)),
+        ],
+      ];
+      for (final c in cuts) {
+        if (c.z.dot(f.z).abs() < 1 - 1e-9) {
+          left = [for (final l in left) ..._uncut(l, c)];
+        }
+      }
+      for (final points in left) {
+        _edge(
+          RoundEdge(
+            points: points,
+            tangent: false,
+            frame: frame,
+            radius: r,
+            sweep: sweep,
+          ),
+          [for (final p in points) view.local(open ? o + (p - o) * clear : p)],
+          ViewLine.thread,
+        );
+      }
+    }
+  }
+
+  /// A line at either side, and one across where a short thread ends.
+  void _threadSide(PartThread t, double from, double to, List<Frame3> cuts) {
+    final f = t.seat.frame, inside = t.seat.inside;
+    final side = view.z.cross(f.z);
+    final wide = inside ? t.depthRadius : t.seat.radius;
+    // How far in front of the axis the part is cut through.
+    var depth = double.infinity;
+    for (final c in cuts) {
+      if (c.z.dot(view.z) < 1 - 1e-9) continue;
+      depth = math.min(depth, (c.origin - f.origin).dot(view.z));
+    }
+    if (depth <= -wide) return;
+    final through = depth < wide;
+    final middle = f.origin + view.z * (through ? depth : 0);
+    // On a bar they are seen from in front of it.
+    final clear =
+        view.z *
+        (through
+            ? 1e-5 * size
+            : inside
+            ? 0
+            : t.seat.radius * 1.001);
+    double half(double r) =>
+        !through ? r : math.sqrt(math.max(0, r * r - depth * depth));
+    void line(CadVec3 a, CadVec3 b, ViewLine kind) {
+      var left = [
+        [a, b],
+      ];
+      for (final c in cuts) {
+        left = [for (final l in left) ..._uncut(l, c)];
+      }
+      for (final l in left) {
+        final p = view.local(l.first), q = view.local(l.last);
+        _steps(
+          p,
+          q,
+          kind,
+          free: false,
+          beside: (view.local(l.first + clear), view.local(l.last + clear)),
+        );
+      }
+    }
+
+    final low = middle + f.z * from, high = middle + f.z * to;
+    if (half(t.depthRadius) case final r when r > near) {
+      for (final out in [side * r, side * -r]) {
+        line(low + out, high + out, ViewLine.thread);
+      }
+    }
+    if (t.endsAt(to)) {
+      final out = side * half(wide);
+      line(high - out, high + out, ViewLine.visible);
+    }
+  }
+
   /// The stretches of a line along [points] behind the plane [s].
   List<List<CadVec3>> _uncut(List<CadVec3> points, Frame3 s) {
     final out = <List<CadVec3>>[];
@@ -504,8 +686,8 @@ class _Projector {
 
   /// Draws [e]. What is in front of it is looked for along [beside] instead,
   /// when that is given, step by step.
-  void _edge(PartEdge e, [List<CadVec3>? beside]) {
-    final kind = e.tangent ? ViewLine.tangent : ViewLine.visible;
+  void _edge(PartEdge e, [List<CadVec3>? beside, ViewLine? as]) {
+    final kind = as ?? (e.tangent ? ViewLine.tangent : ViewLine.visible);
     final steps = [for (final p in e.points) view.local(p)];
     final seen = beside ?? steps;
     if (e is RoundEdge) {
@@ -571,42 +753,61 @@ class _Projector {
   /// The stretches of [a] to [b] that are hidden and those that aren't, as
   /// fractions.
   List<(double, double, bool)> _visibility(CadVec3 a, CadVec3 b) {
-    final d = b - a;
-    final length = _flat(d);
+    final ax = a.x, ay = a.y, az = a.z;
+    final dx = b.x - ax, dy = b.y - ay, dz = b.z - az;
+    final len2 = dx * dx + dy * dy;
+    final length = math.sqrt(len2);
     if (length <= near) return const [];
+    final invLen2 = 1.0 / len2;
+    final hair = near / length;
+    final near10 = near * 10;
     final hidden = <(double, double)>[];
+    final sides = _sides, planes = _planes, pxyz = _pxyz, tris = mesh.triangles;
     // Whether triangle [i] hides all of it; what it hides goes in [hidden].
     bool hides(int i) {
       var from = 0.0, to = 1.0;
-      for (var k = i * 9; k < i * 9 + 9; k += 3) {
+      final base = i * 9;
+      for (var k = base; k < base + 9; k += 3) {
         // How far inside this side the ends are.
-        final x = _sides[k], y = _sides[k + 1], w = _sides[k + 2] + near;
-        final u = x * a.x + y * a.y + w, v = x * b.x + y * b.y + w;
+        final sx = sides[k], sy = sides[k + 1], w = sides[k + 2] + near;
+        final u = sx * ax + sy * ay + w;
+        final v = sx * b.x + sy * b.y + w;
         if (u < 0) {
           if (v < 0) return false;
-          from = math.max(from, u / (u - v));
+          final t = u / (u - v);
+          if (t > from) from = t;
         } else if (v < 0) {
-          to = math.min(to, u / (u - v));
+          final t = u / (u - v);
+          if (t < to) to = t;
         }
       }
-      final (p, q, r) = _corners(i);
+      if (from >= to) return false;
+      final po = i * 5;
+      final mx = planes[po + 3];
+      if (mx.isNaN) return false;
+      final i3 = i * 3;
+      final a0 = tris[i3] * 3, a1 = tris[i3 + 1] * 3, a2 = tris[i3 + 2] * 3;
       // The sides are let out by a hair, which at a sharp corner reaches far
       // past it. Nothing beyond the corners is hidden.
-      double reach(CadVec3 v) =>
-          ((v.x - a.x) * d.x + (v.y - a.y) * d.y) / (length * length);
-      final s0 = reach(p), s1 = reach(q), s2 = reach(r), hair = near / length;
-      from = math.max(from, math.min(s0, math.min(s1, s2)) - hair);
-      to = math.min(to, math.max(s0, math.max(s1, s2)) + hair);
+      final s0 = ((pxyz[a0] - ax) * dx + (pxyz[a0 + 1] - ay) * dy) * invLen2;
+      final s1 = ((pxyz[a1] - ax) * dx + (pxyz[a1 + 1] - ay) * dy) * invLen2;
+      final s2 = ((pxyz[a2] - ax) * dx + (pxyz[a2 + 1] - ay) * dy) * invLen2;
+      final loS = (s0 < s1 ? (s0 < s2 ? s0 : s2) : (s1 < s2 ? s1 : s2)) - hair;
+      final hiS = (s0 > s1 ? (s0 > s2 ? s0 : s2) : (s1 > s2 ? s1 : s2)) + hair;
+      if (loS > from) from = loS;
+      if (hiS < to) to = hiS;
       if (from >= to) return false;
       // How far the triangle's plane is in front.
-      final n = (q - p).cross(r - p);
-      if (n.z == 0) return false;
-      double ahead(double t) {
-        final x = a + d * t - p;
-        return -(n.x * x.x + n.y * x.y) / n.z - x.z;
-      }
-
-      final f = ahead(from) - near * 10, g = ahead(to) - near * 10;
+      final px = planes[po], py = planes[po + 1], pz = planes[po + 2];
+      final my = planes[po + 4];
+      final fx = ax + dx * from - px;
+      final fy = ay + dy * from - py;
+      final fz = az + dz * from - pz;
+      final f = mx * fx + my * fy - fz - near10;
+      final gx = ax + dx * to - px;
+      final gy = ay + dy * to - py;
+      final gz = az + dz * to - pz;
+      final g = mx * gx + my * gy - gz - near10;
       if (f <= 0 && g <= 0) return false;
       final cross = f == g ? from : from + (to - from) * f / (f - g);
       if (f <= 0) from = cross;
@@ -908,33 +1109,49 @@ class _Straights {
     required double near,
     required bool free,
   }) {
-    final p = CadVec3(a.x, a.y), q = CadVec3(b.x, b.y);
-    var way = (q - p).normalized();
-    if (way.x < -1e-9 || (way.x < 1e-9 && way.y < 0)) way = way * -1;
+    final px = a.x, py = a.y, qx = b.x, qy = b.y;
+    var wx = qx - px, wy = qy - py;
+    final wLen = math.sqrt(wx * wx + wy * wy);
+    if (wLen > 0) {
+      wx /= wLen;
+      wy /= wLen;
+    }
+    if (wx < -1e-9 || (wx < 1e-9 && wy < 0)) {
+      wx = -wx;
+      wy = -wy;
+    }
     // Sorted by direction, and by how far the line passes from the origin.
-    final turn = (math.atan2(way.y, way.x) / 1e-3).round();
-    final off = (way.x * p.y - way.y * p.x) / (near * 1e5);
+    final turn = (math.atan2(wy, wx) / 1e-3).round();
+    final off = ((wx * py - wy * px) / (near * 1e5)).floor();
+    final near10 = 10 * near;
     _Straight? line;
-    for (final t in [turn, turn - 1, turn + 1]) {
-      for (final o in [off.floor(), off.floor() - 1, off.floor() + 1]) {
-        for (final l in _near[(t, o)] ?? const <_Straight>[]) {
-          final d = l.way.cross(p - l.origin).z.abs();
-          final e = l.way.cross(q - l.origin).z.abs();
-          if (d <= 10 * near && e <= 10 * near) {
+    for (var t = turn - 1; t <= turn + 1; t++) {
+      for (var o = off - 1; o <= off + 1; o++) {
+        final bucket = _near[(t, o)];
+        if (bucket == null) continue;
+        for (var i = 0; i < bucket.length; i++) {
+          final l = bucket[i];
+          final lx = l.way.x, ly = l.way.y;
+          final ox = l.origin.x, oy = l.origin.y;
+          final d = (lx * (py - oy) - ly * (px - ox)).abs();
+          final e = (lx * (qy - oy) - ly * (qx - ox)).abs();
+          if (d <= near10 && e <= near10) {
             line = l;
           }
         }
       }
     }
     if (line == null) {
-      line = _Straight(p, way);
+      line = _Straight(CadVec3(px, py), CadVec3(wx, wy));
       _lines.add(line);
-      (_near[(turn, off.floor())] ??= []).add(line);
+      (_near[(turn, off)] ??= []).add(line);
     }
     if (!free) line.free = false;
-    final s = (p - line.origin).dot(line.way);
-    final t = (q - line.origin).dot(line.way);
-    line.spans[kind]!.add((math.min(s, t), math.max(s, t)));
+    final lx = line.way.x, ly = line.way.y;
+    final ox = line.origin.x, oy = line.origin.y;
+    final s = (px - ox) * lx + (py - oy) * ly;
+    final t = (qx - ox) * lx + (qy - oy) * ly;
+    line.spans[kind]!.add(s < t ? (s, t) : (t, s));
   }
 
   void collect(Map<ViewLine, List<CadEntity>> out, double near) {
@@ -1020,27 +1237,37 @@ class _Straights {
 
 /// Finds the triangles a line may pass behind.
 class _Grid {
-  _Grid(List<CadVec3> points, List<int> triangles, List<int> use)
+  _Grid(Float64List pxyz, List<int> triangles, List<int> use)
     : _seen = Int32List(triangles.length ~/ 3),
       _boxes = Float64List(triangles.length ~/ 3 * 5) {
-    final b = CadBounds();
-    for (final p in points) {
-      b.add(p.x, p.y);
+    var minX = double.infinity, minY = double.infinity;
+    var maxX = double.negativeInfinity, maxY = double.negativeInfinity;
+    for (var i = 0; i < pxyz.length; i += 3) {
+      final x = pxyz[i], y = pxyz[i + 1];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
     }
-    _x = b.minX;
-    _y = b.minY;
+    _x = minX;
+    _y = minY;
     _n = math.sqrt(use.length).ceil().clamp(1, 256);
-    _w = math.max(b.width, 1e-300) / _n;
-    _h = math.max(b.height, 1e-300) / _n;
+    _w = math.max(maxX - minX, 1e-300) / _n;
+    _h = math.max(maxY - minY, 1e-300) / _n;
     for (final t in use) {
-      final p = points[triangles[t * 3]];
-      final q = points[triangles[t * 3 + 1]];
-      final r = points[triangles[t * 3 + 2]];
-      _boxes[t * 5] = math.min(p.x, math.min(q.x, r.x));
-      _boxes[t * 5 + 1] = math.max(p.x, math.max(q.x, r.x));
-      _boxes[t * 5 + 2] = math.min(p.y, math.min(q.y, r.y));
-      _boxes[t * 5 + 3] = math.max(p.y, math.max(q.y, r.y));
-      _boxes[t * 5 + 4] = math.max(p.z, math.max(q.z, r.z));
+      final t3 = t * 3;
+      final a0 = triangles[t3] * 3;
+      final a1 = triangles[t3 + 1] * 3;
+      final a2 = triangles[t3 + 2] * 3;
+      final px = pxyz[a0], py = pxyz[a0 + 1], pz = pxyz[a0 + 2];
+      final qx = pxyz[a1], qy = pxyz[a1 + 1], qz = pxyz[a1 + 2];
+      final rx = pxyz[a2], ry = pxyz[a2 + 1], rz = pxyz[a2 + 2];
+      final b = t * 5;
+      _boxes[b] = px < qx ? (px < rx ? px : rx) : (qx < rx ? qx : rx);
+      _boxes[b + 1] = px > qx ? (px > rx ? px : rx) : (qx > rx ? qx : rx);
+      _boxes[b + 2] = py < qy ? (py < ry ? py : ry) : (qy < ry ? qy : ry);
+      _boxes[b + 3] = py > qy ? (py > ry ? py : ry) : (qy > ry ? qy : ry);
+      _boxes[b + 4] = pz > qz ? (pz > rz ? pz : rz) : (qz > rz ? qz : rz);
     }
     // Every cell has the triangles nearest the viewer first.
     use.sort((s, t) => _boxes[t * 5 + 4].compareTo(_boxes[s * 5 + 4]));

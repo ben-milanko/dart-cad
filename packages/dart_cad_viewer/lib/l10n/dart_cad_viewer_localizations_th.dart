@@ -612,6 +612,16 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get promptTextRotation => 'ระบุมุมหมุนของข้อความ <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'ป้อนชื่อสไตล์ข้อความ <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'ไม่มีสไตล์ข้อความชื่อ $name';
+  }
+
+  @override
   String get promptEnterText => 'ป้อนข้อความ';
 
   @override
@@ -2849,4 +2859,214 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'รวม';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'เชื่อมของแข็งเข้ากับชิ้นงานโลหะแผ่นได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
+
+  @override
+  String get commandPull => 'ดันและดึง';
+
+  @override
+  String get helpPull => 'ดึงหน้าเรียบของของแข็งออก หรือดันเข้า';
+
+  @override
+  String get promptPullFace => 'เลือกหน้าเรียบของของแข็ง';
+
+  @override
+  String get promptPullDistance =>
+      'ระบุระยะที่จะดึงหน้าออก ต่ำกว่าศูนย์เพื่อดันเข้า';
+
+  @override
+  String get notePullFlat => 'ดึงได้เฉพาะหน้าเรียบของของแข็งเท่านั้น';
+
+  @override
+  String get notePullSheet =>
+      'ดึงหน้าของชิ้นงานโลหะแผ่นไม่ได้ ให้เปลี่ยนความยาวปีกแทน';
+
+  @override
+  String get notePullLinked => 'ชิ้นส่วนนั้นอยู่ในไฟล์อื่น ให้แก้ไขที่นั่น';
+
+  @override
+  String get notePullNone => 'ไม่มีของแข็งที่จุดนั้น';
+
+  @override
+  String get commandCutView => 'ผ่าดูภายใน';
+
+  @override
+  String get helpCutView => 'ผ่ามุมมอง 3 มิติด้วยระนาบเพื่อดูภายใน';
+
+  @override
+  String get promptCutFace =>
+      'คลิกหน้าเพื่อผ่าตามแนวนั้น หรือคลิกด้านในรูเพื่อผ่าผ่านกึ่งกลาง';
+
+  @override
+  String get promptCutAt => 'คลิกหรือพิมพ์ตำแหน่งที่จะผ่า';
+
+  @override
+  String get noteCutNothing => 'ไม่มีสิ่งใดใน 3 มิติให้ผ่า';
+
+  @override
+  String get keywordFlip => 'กลับด้าน';
+
+  @override
+  String get commandShell => 'ทำให้กลวง';
+
+  @override
+  String get helpShell => 'ทำให้ทรงตันกลวงโดยเปิดบางหน้าไว้';
+
+  @override
+  String get promptShellFaces => 'คลิกหน้าของทรงตันที่จะเปิดไว้';
+
+  @override
+  String promptShellWall(String thickness) {
+    return 'คลิกหน้าที่จะเปิดเพิ่ม หรือพิมพ์ความหนาผนัง ต่ำกว่าศูนย์สำหรับผนังด้านนอก <$thickness>';
+  }
+
+  @override
+  String get noteShellOther => 'ทุกหน้าต้องอยู่บนทรงตันเดียวกัน';
+
+  @override
+  String get noteShellSheet => 'ชิ้นงานโลหะแผ่นทำให้กลวงไม่ได้';
+
+  @override
+  String get keywordClosed => 'ปิด';
+
+  @override
+  String get commandMaterial => 'วัสดุ';
+
+  @override
+  String get helpMaterial => 'ระบุวัสดุของชิ้นส่วน เพื่อรูปลักษณ์และน้ำหนัก';
+
+  @override
+  String get promptMaterialParts => 'เลือกชิ้นส่วน';
+
+  @override
+  String promptMaterialNow(String material) {
+    return 'เลือกวัสดุ ตอนนี้คือ $material';
+  }
+
+  @override
+  String get promptMaterial => 'เลือกวัสดุ';
+
+  @override
+  String get promptMaterialName => 'พิมพ์ชื่อวัสดุ';
+
+  @override
+  String promptMaterialDensity(String density) {
+    return 'พิมพ์ความหนาแน่นเป็น g/cm³ <$density>';
+  }
+
+  @override
+  String get promptMaterialFinish => 'เลือกความเงาของพื้นผิว';
+
+  @override
+  String get noteMaterialNone => 'ไม่มีชิ้นส่วนใดที่กำหนดวัสดุได้';
+
+  @override
+  String get noteMaterialDensity => 'ความหนาแน่นต้องมากกว่าศูนย์';
+
+  @override
+  String noteMaterialMass(String mass) {
+    return 'น้ำหนัก: $mass kg';
+  }
+
+  @override
+  String get keywordOther => 'อื่นๆ';
+
+  @override
+  String get keywordNone => 'ไม่มี';
+
+  @override
+  String get keywordFinish => 'พื้นผิว';
+
+  @override
+  String get materialSteel => 'เหล็กกล้า';
+
+  @override
+  String get materialStainless => 'สเตนเลส';
+
+  @override
+  String get materialGalvanized => 'เหล็กชุบสังกะสี';
+
+  @override
+  String get materialPainted => 'เหล็กพ่นสี';
+
+  @override
+  String get materialAluminum => 'อะลูมิเนียม';
+
+  @override
+  String get materialBrass => 'ทองเหลือง';
+
+  @override
+  String get materialCopper => 'ทองแดง';
+
+  @override
+  String get materialPlastic => 'พลาสติก';
+
+  @override
+  String get materialRubber => 'ยาง';
+
+  @override
+  String get materialWood => 'ไม้';
+
+  @override
+  String get finishPlain => 'ธรรมดา';
+
+  @override
+  String get finishMatte => 'ด้าน';
+
+  @override
+  String get finishGlossy => 'เงา';
+
+  @override
+  String get finishBrushed => 'ขัดลาย';
+
+  @override
+  String get finishPolished => 'ขัดเงา';
+
+  @override
+  String get commandLight => 'แสง';
+
+  @override
+  String get helpLight => 'เลือกว่าแสงในมุมมอง 3D มาจากทางใด';
+
+  @override
+  String get promptLight => 'คลิกตำแหน่งที่แสงส่องมา';
+
+  @override
+  String promptLightSide(String angle) {
+    return 'พิมพ์มุมที่แสงมาจากทางขวาเป็นองศา ต่ำกว่าศูนย์สำหรับทางซ้าย <$angle>';
+  }
+
+  @override
+  String promptLightPlan(String angle) {
+    return 'พิมพ์ทิศทางในแปลนเป็นองศาจาก X <$angle>';
+  }
+
+  @override
+  String promptLightUp(String angle) {
+    return 'พิมพ์มุมที่แสงมาจากด้านบนเป็นองศา <$angle>';
+  }
+
+  @override
+  String promptLightBrightness(String percent) {
+    return 'พิมพ์ความสว่างเป็นเปอร์เซ็นต์ <$percent>';
+  }
+
+  @override
+  String get noteLightNoView => 'หมุนแบบใน 3D ก่อน';
+
+  @override
+  String get noteLightBrightness =>
+      'ความสว่างต้องอยู่ระหว่าง 20 ถึง 300 เปอร์เซ็นต์';
+
+  @override
+  String get keywordBrightness => 'ความสว่าง';
+
+  @override
+  String get keywordViewer => 'ผู้ดู';
+
+  @override
+  String get keywordModel => 'โมเดล';
 }

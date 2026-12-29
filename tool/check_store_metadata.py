@@ -110,6 +110,8 @@ def check_ios() -> None:
                 continue
             check_limit(p, text, limit)
             check_no_platforms(p, text)
+            if field == "description.txt" and "<" in text:
+                problems.append(f"markup: {p.relative_to(ROOT)} must be plain text")
             if field == "keywords.txt" and re.search(r"[,，、]\s", text):
                 problems.append(f"keywords: {p.relative_to(ROOT)} has a space after a comma")
             if field in ("name.txt", "subtitle.txt", "keywords.txt") and "\n" in text:

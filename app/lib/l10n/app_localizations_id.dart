@@ -25,12 +25,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get newDrawing => 'Gambar baru';
 
   @override
+  String get sampleModel => 'Model contoh';
+
+  @override
   String dropHint(String shortcut) {
     return 'atau letakkan file di sini · $shortcut';
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 dan V8, STEP, PDF';
+  String get supportedFormats =>
+      'DWG R13–2018, DXF, DGN V7 dan V8, STEP, IGES, SAT, PDF';
 
   @override
   String get recentFiles => 'Terbaru';
@@ -152,7 +156,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Bukan file DWG, DXF, DGN, STEP, atau PDF';
+  String get notADrawing =>
+      'Bukan file DWG, DXF, DGN, STEP, IGES, SAT, atau PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -166,7 +171,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Letakkan file DWG, DXF, DGN, STEP, atau PDF untuk membukanya';
+      'Letakkan file DWG, DXF, DGN, STEP, IGES, SAT, atau PDF untuk membukanya';
 
   @override
   String get info => 'Info';
@@ -244,7 +249,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveAsDgn => 'Simpan sebagai DGN…';
 
   @override
-  String get addShxFonts => 'Tambahkan font SHX…';
+  String get addShxFonts => 'Tambahkan font…';
 
   @override
   String shxFontsAdded(int count) {
@@ -255,13 +260,13 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString font SHX ditambahkan',
+      other: '$countString font ditambahkan',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Tidak ada font SHX di antara file tersebut';
+  String get noShxFonts => 'Tidak ada font di antara file tersebut';
 
   @override
   String get language => 'Bahasa';
@@ -614,9 +619,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get propPosition => 'Posisi';
-
-  @override
-  String get propStyle => 'Gaya';
 
   @override
   String get propName => 'Nama';
@@ -1084,6 +1086,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Kembali ke lembar';
+
+  @override
+  String get textStyles => 'Gaya teks';
+
+  @override
+  String get textStyle => 'Gaya teks';
+
+  @override
+  String get textStyleEdit => 'Edit gaya teks';
+
+  @override
+  String get propFont => 'Font';
+
+  @override
+  String get fontDefault => 'Font default';
+
+  @override
+  String get fontsOfComputer => 'Gunakan font komputer ini…';
+
+  @override
+  String get fontBold => 'Tebal';
+
+  @override
+  String get fontItalic => 'Miring';
+
+  @override
+  String get textFixedHeight => 'Tinggi tetap (0: tanya)';
+
+  @override
+  String get textWidthFactor => 'Faktor lebar';
+
+  @override
+  String get textSlant => 'Kemiringan (°)';
 
   @override
   String get dimStyles => 'Gaya dimensi';
@@ -2521,10 +2556,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get solidSquareEnd => 'Tegak lurus di atas';
 
   @override
-  String get stepAdd => 'Tambahkan file STEP';
+  String get stepAdd => 'Tambahkan file STEP/IGES/SAT';
 
   @override
-  String get stepFileType => 'File STEP';
+  String get stepFileType => 'File STEP/IGES/SAT';
 
   @override
   String get blockNameTaken => 'Sudah ada blok dengan nama itu.';
@@ -2606,4 +2641,66 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get linkSelf => 'Gambar tidak dapat menampilkan dirinya sendiri.';
+
+  @override
+  String get chamferBy => 'Ukuran menurut';
+
+  @override
+  String get chamferEqual => 'Jarak sama';
+
+  @override
+  String get chamferTwo => 'Dua jarak';
+
+  @override
+  String get chamferAngle => 'Jarak dan sudut';
+
+  @override
+  String get chamferSwap => 'Tukar sisi';
+
+  @override
+  String get chamferSecond => 'Jarak kedua';
+
+  @override
+  String get toolThread => 'Ulir';
+
+  @override
+  String get threadSize => 'Ukuran ulir';
+
+  @override
+  String get threadPitch => 'Jarak ulir';
+
+  @override
+  String get threadWhole => 'Seluruh panjang';
+
+  @override
+  String get threadRemove => 'Hapus ulir';
+
+  @override
+  String get devTools => 'Alat pengembang';
+
+  @override
+  String sheetBody(int number) {
+    return 'Solid gabungan $number';
+  }
+
+  @override
+  String get threadNone => 'Tidak ada';
+
+  @override
+  String get solidPulled => 'Muka ditarik';
+
+  @override
+  String get solidPushed => 'Muka didorong';
+
+  @override
+  String get cutViewOff => 'Berhenti memotong';
+
+  @override
+  String get shellRemove => 'Isi kembali';
+
+  @override
+  String get propDensity => 'Massa jenis (g/cm³)';
+
+  @override
+  String get propWeight => 'Berat (kg)';
 }

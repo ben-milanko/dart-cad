@@ -14,6 +14,7 @@ export 'src/format.dart';
 export 'src/geometry.dart';
 export 'src/hatch_path.dart';
 export 'src/lineage.dart';
+export 'src/material.dart';
 export 'src/mline.dart';
 export 'src/model_view.dart';
 export 'src/multileader.dart';

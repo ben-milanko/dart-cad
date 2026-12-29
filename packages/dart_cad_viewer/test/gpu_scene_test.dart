@@ -179,7 +179,12 @@ void main() {
         double? eye,
         bool select = false,
         List<CadSceneMark> marks = const [],
+        CadMaterial? material,
+        CadLight light = CadLight.usual,
       }) async {
+        final materials = material == null
+            ? null
+            : [for (final _ in scene.items) material];
         final a = plain.render(
           _view(scene, 2),
           _w * 2,
@@ -188,6 +193,8 @@ void main() {
           eye: eye == null ? null : eye * 2,
           selected: select ? selected : null,
           marks: marks,
+          materials: materials,
+          light: light,
           lineWidth: 2,
         );
         final small = CadSceneRenderer.halved(a.pixels, _w, _h);
@@ -197,11 +204,13 @@ void main() {
             view: _view(scene, 1),
             width: _w,
             height: _h,
-            look: select,
+            look: (select, material),
             style: style,
             eye: eye,
             selected: select ? selected : null,
             marks: marks,
+            materials: materials,
+            light: light,
           ),
         );
         final b = (await image.toByteData())!;
@@ -209,6 +218,8 @@ void main() {
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
           File(
             '$dir/${style.name}${eye == null ? '' : '-eye'}'
+            '${material == null ? '' : '-${material.finish.name}'}'
+            '${light == CadLight.usual ? '' : '-light-${light.withModel}'}'
             '${select ? '-selected' : ''}${marks.isEmpty ? '' : '-marks'}.png',
           ).writeAsBytesSync(png!.buffer.asUint8List());
         }
@@ -231,6 +242,34 @@ void main() {
           lessThan(most),
           reason: '${style.name} in perspective',
         );
+      }
+      for (final finish in CadFinish.values) {
+        for (final color in [null, 0xC9A84A]) {
+          expect(
+            await compare(
+              CadViewStyle.realistic,
+              material: CadMaterial(color: color, finish: finish),
+            ),
+            lessThan(0.7),
+            reason: finish.name,
+          );
+        }
+      }
+      for (final withModel in [false, true]) {
+        for (final style in [CadViewStyle.realistic, CadViewStyle.shaded]) {
+          expect(
+            await compare(
+              style,
+              light: CadLight(
+                from: CadLight.towards(100, 10, withModel: withModel),
+                brightness: 1.2,
+                withModel: withModel,
+              ),
+            ),
+            lessThan(0.7),
+            reason: '${style.name}, light with the model: $withModel',
+          );
+        }
       }
       const style = CadViewStyle.shadedWithEdges;
       expect(await compare(style, select: true), lessThan(0.7));
@@ -263,6 +302,38 @@ void main() {
         expect(await compare(style, marks: many), lessThan(without + 0.1));
         // It covers more than this of the picture.
         expect(await compare(style, marks: marks), lessThan(without + 0.1));
+      }
+
+      // Cut open, so that the inside shows.
+      final cut = scene.cutBy(
+        CadSceneCut(
+          _far + const CadVec3(30, 12, 20),
+          const CadVec3(0.1, -1, 0.2).normalized(),
+        ),
+      );
+      expect(cut.faceCount, greaterThan(20));
+      for (final style in [style, CadViewStyle.xRay]) {
+        final a = CadSceneRenderer(cut)
+            .render(_view(cut, 2), _w * 2, _h * 2, style: style, lineWidth: 2);
+        final image = drawer.draw(
+          SceneShot(
+            scene: cut,
+            view: _view(cut, 1),
+            width: _w,
+            height: _h,
+            look: 0,
+            style: style,
+          ),
+        );
+        if (Platform.environment['GPU_PICTURES'] case final dir?) {
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/${style.name}-cut.png')
+              .writeAsBytesSync(png!.buffer.asUint8List());
+        }
+        final b = (await image.toByteData())!.buffer.asUint8List();
+        image.dispose();
+        final small = CadSceneRenderer.halved(a.pixels, _w, _h);
+        expect(_differ(small, b), lessThan(0.7), reason: 'cut, ${style.name}');
       }
 
       // A part shown another way than the scene has it, and then another.
@@ -325,6 +396,130 @@ void main() {
           );
         }
       }
+      drawer.dispose();
+    });
+  });
+
+  testWidgets('edits and selection only upload changed GPU chunks', (t) async {
+    await t.runAsync(() async {
+      final open = await openSceneGpu();
+      if (open == null) {
+        expect(Platform.environment['NEEDS_GPU'], isNull);
+        markTestSkipped('no graphics card here');
+        return;
+      }
+      // Four parts with >256 triangles each so each part gets its own chunk.
+      CadBlock gridPart(String name, int color, int opacity) {
+        final props = CadEntityProps(
+          color: CadIndexColor(color),
+          opacity: opacity,
+        );
+        const cells = 12; // 12*12*2 = 288 triangles
+        const step = 3.0;
+        return CadBlock(
+          name,
+          entities: [
+            for (var y = 0; y < cells; y++)
+              for (var x = 0; x < cells; x++)
+                CadFace(
+                  props,
+                  corners: [
+                    CadVec3(x * step, y * step, 0),
+                    CadVec3((x + 1) * step, y * step, 0),
+                    CadVec3((x + 1) * step, (y + 1) * step, 4),
+                    CadVec3(x * step, (y + 1) * step, 4),
+                  ],
+                ),
+          ],
+        );
+      }
+
+      final parts = [
+        const CadInsert(_p, block: 'P0', position: _far),
+        CadInsert(_p, block: 'P1', position: _far + const CadVec3(45, 0, 10)),
+        CadInsert(_p, block: 'P2', position: _far + const CadVec3(0, 45, 20)),
+        CadInsert(_p, block: 'P3', position: _far + const CadVec3(45, 45, 5)),
+      ];
+      final drawing = CadDrawing(
+        blocks: {
+          'P0': gridPart('P0', 1, 255),
+          'P1': gridPart('P1', 3, 255),
+          'P2': gridPart('P2', 5, 140),
+          'P3': gridPart('P3', 30, 255),
+        },
+        modelSpace: [...parts],
+      );
+      final keeper = CadSceneKeeper();
+      final drawer = open()!;
+      var scene = keeper.of(drawing);
+
+      Future<void> check(
+        CadScene s,
+        CadViewStyle style, {
+        Object look = 0,
+        Uint8List? selected,
+      }) async {
+        final plain = CadSceneRenderer(s).render(
+          _view(s, 2),
+          _w * 2,
+          _h * 2,
+          style: style,
+          selected: selected,
+          lineWidth: 2,
+        );
+        final image = drawer.draw(
+          SceneShot(
+            scene: s,
+            view: _view(s, 1),
+            width: _w,
+            height: _h,
+            look: look,
+            style: style,
+            selected: selected,
+          ),
+        );
+        final gpuBytes = (await image.toByteData())!.buffer.asUint8List();
+        image.dispose();
+        final small = CadSceneRenderer.halved(plain.pixels, _w, _h);
+        expect(
+          _differ(small, gpuBytes),
+          lessThan(0.7),
+          reason: '${style.name} $look',
+        );
+      }
+
+      // First draw uploads all 4 chunks.
+      await check(scene, CadViewStyle.shadedWithEdges, look: 'init');
+      expect(sceneGpuLastStats(), (4, 0, 4));
+
+      // Selecting one part uploads 0 geometry chunks and only 1 paint chunk.
+      final sel = Uint8List(scene.items.length);
+      for (var i = 0; i < scene.items.length; i++) {
+        if (identical(scene.items[i].source, drawing.modelSpace[1])) sel[i] = 1;
+      }
+      await check(
+        scene,
+        CadViewStyle.shadedWithEdges,
+        look: 'sel-1',
+        selected: sel,
+      );
+      expect(sceneGpuLastStats(), (0, 4, 1));
+
+      // Moving one part only uploads 1 chunk and reuses the other 3.
+      drawing.modelSpace[1] = CadInsert(
+        _p,
+        block: 'P1',
+        position: _far + const CadVec3(55, 10, 25),
+      );
+      scene = keeper.of(drawing);
+      await check(scene, CadViewStyle.shadedWithEdges, look: 'moved');
+      expect(sceneGpuLastStats(), (1, 3, 1));
+
+      // X-ray sorts translucent triangles across all 4 chunks without re-uploading
+      // geometry.
+      await check(scene, CadViewStyle.xRay, look: 'xray');
+      expect(sceneGpuLastStats(), (0, 4, 4));
+
       drawer.dispose();
     });
   });

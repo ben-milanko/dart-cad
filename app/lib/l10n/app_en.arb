@@ -16,6 +16,10 @@
   "@newDrawing": {
     "description": "Start screen button and File menu item; also the subtitle of an unsaved new drawing."
   },
+  "sampleModel": "Sample model",
+  "@sampleModel": {
+    "description": "Button on the start screen, and a tool: opens the 3D model that comes with the app"
+  },
   "dropHint": "or drop a file here · {shortcut}",
   "@dropHint": {
     "description": "Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).",
@@ -25,7 +29,7 @@
       }
     }
   },
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF",
   "@supportedFormats": {
     "description": "Start screen hint on phones: the formats the app reads. Keep the format names."
   },
@@ -203,7 +207,7 @@
       }
     }
   },
-  "notADrawing": "Not a DWG, DXF, DGN, STEP or PDF file",
+  "notADrawing": "Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file",
   "@notADrawing": {
     "description": "Reason a file cannot be opened."
   },
@@ -228,7 +232,7 @@
       }
     }
   },
-  "dropToOpen": "Drop a DWG, DXF, DGN, STEP or PDF file to open it",
+  "dropToOpen": "Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it",
   "@dropToOpen": {
     "description": "Shown while a file is dragged over the window."
   },
@@ -339,11 +343,11 @@
   "@saveAsDgn": {
     "description": "File menu item, for a drawing opened from a DGN."
   },
-  "addShxFonts": "Add SHX fonts…",
+  "addShxFonts": "Add fonts…",
   "@addShxFonts": {
-    "description": "File menu item: picks AutoCAD font files (.shx) to draw text with."
+    "description": "File menu item: picks font files (.shx, .ttf, .otf) to draw text with."
   },
-  "shxFontsAdded": "{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}",
+  "shxFontsAdded": "{count, plural, =1{1 font added} other{{count} fonts added}}",
   "@shxFontsAdded": {
     "description": "Brief message after adding font files.",
     "placeholders": {
@@ -353,7 +357,7 @@
       }
     }
   },
-  "noShxFonts": "None of those files is an SHX font",
+  "noShxFonts": "None of those files is a font",
   "@noShxFonts": {
     "description": "Brief message when none of the files picked can be used."
   },
@@ -790,7 +794,6 @@
   "@propPosition": {
     "description": "Properties row."
   },
-  "propStyle": "Style",
   "@propStyle": {
     "description": "Properties row: text style."
   },
@@ -1427,6 +1430,50 @@
   "viewportLeave": "Back to the sheet",
   "@viewportLeave": {
     "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
+  },
+  "textStyles": "Text styles",
+  "@textStyles": {
+    "description": "Title of the window that edits text styles (font, height, width), and its button on the ribbon."
+  },
+  "textStyle": "Text style",
+  "@textStyle": {
+    "description": "Properties row and window: the text style of a text or of new text."
+  },
+  "textStyleEdit": "Edit text styles",
+  "@textStyleEdit": {
+    "description": "Tooltip of the button beside the text style, and the Undo label of changing styles."
+  },
+  "propFont": "Font",
+  "@propFont": {
+    "description": "Properties row: the font a text is drawn in."
+  },
+  "fontDefault": "Default font",
+  "@fontDefault": {
+    "description": "In the list of fonts: text whose style names no font."
+  },
+  "fontsOfComputer": "Use this computer’s fonts…",
+  "@fontsOfComputer": {
+    "description": "First choice in the list of fonts in a browser. The browser then asks whether the page may see the installed fonts."
+  },
+  "fontBold": "Bold",
+  "@fontBold": {
+    "description": "Tick box: the bold version of a font."
+  },
+  "fontItalic": "Italic",
+  "@fontItalic": {
+    "description": "Tick box: the italic version of a font."
+  },
+  "textFixedHeight": "Fixed height (0: ask)",
+  "@textFixedHeight": {
+    "description": "Text style: a height that all its text gets. With 0 the height is asked for each text."
+  },
+  "textWidthFactor": "Width factor",
+  "@textWidthFactor": {
+    "description": "Text style: how wide its letters are drawn, 1 being the usual width."
+  },
+  "textSlant": "Slant (°)",
+  "@textSlant": {
+    "description": "Text style: angle in degrees that its letters lean to the right."
   },
   "dimStyles": "Dimension styles",
   "@dimStyles": {
@@ -3264,13 +3311,13 @@
   "@solidSquareEnd": {
     "description": "Tick box of a smooth loft: its sides end square to the highest outline."
   },
-  "stepAdd": "Add a STEP file",
+  "stepAdd": "Add a STEP, IGES or SAT file",
   "@stepAdd": {
-    "description": "Tool that adds the 3D parts in a STEP file to the open drawing, and the label of the undo step"
+    "description": "Tool that adds the 3D parts in a STEP, IGES or SAT file to the open drawing, and the label of the undo step"
   },
-  "stepFileType": "STEP files",
+  "stepFileType": "STEP, IGES and SAT files",
   "@stepFileType": {
-    "description": "Names the file type in the open dialog for STEP files, a format for 3D parts"
+    "description": "Names the file type in the open dialog for STEP, IGES and SAT files, three formats for 3D parts"
   },
   "blockNameTaken": "There is already a block with that name.",
   "@blockNameTaken": {
@@ -3379,5 +3426,90 @@
   "linkSelf": "A drawing can’t show itself.",
   "@linkSelf": {
     "description": "Notice when the drawing itself is picked as an external reference."
+  },
+  "chamferBy": "Size by",
+  "@chamferBy": {
+    "description": "Label of a choice in a panel: how the size of a chamfer on a solid is given. The choices are Equal distances, Two distances, and Distance and angle."
+  },
+  "chamferEqual": "Equal distances",
+  "@chamferEqual": {
+    "description": "Choice for a chamfer: the same distance along both faces."
+  },
+  "chamferTwo": "Two distances",
+  "@chamferTwo": {
+    "description": "Choice for a chamfer: another distance along each of the two faces."
+  },
+  "chamferAngle": "Distance and angle",
+  "@chamferAngle": {
+    "description": "Choice for a chamfer: a distance along one face, and the angle of the cut to that face."
+  },
+  "chamferSwap": "Swap sides",
+  "@chamferSwap": {
+    "description": "Button and menu item: measures the first distance of a chamfer along the other face."
+  },
+  "chamferSecond": "Second distance",
+  "@chamferSecond": {
+    "description": "Size of a chamfer: how far it is cut back along the second face."
+  },
+  "toolThread": "Thread",
+  "@toolThread": {
+    "description": "Tool that puts a screw thread on a hole or a round bar of a solid, and the name of that step in the history (AutoCAD: none, nanoCAD: 3D Thread)."
+  },
+  "threadSize": "Thread size",
+  "@threadSize": {
+    "description": "Label of a choice in a panel: which standard screw thread, such as M6 or M10x1."
+  },
+  "threadPitch": "Pitch",
+  "@threadPitch": {
+    "description": "Size of a screw thread: from one turn to the next."
+  },
+  "threadWhole": "Whole length",
+  "@threadWhole": {
+    "description": "Setting of a screw thread: whether it goes all the way along the hole or bar."
+  },
+  "threadRemove": "Remove thread",
+  "@threadRemove": {
+    "description": "Button and menu item: takes the screw thread off a solid."
+  },
+  "devTools": "Developer tools",
+  "@devTools": {
+    "description": "Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English."
+  },
+  "sheetBody": "Joined solid {number}",
+  "@sheetBody": {
+    "description": "List entry: a solid, such as a welded stud, joined to a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadNone": "None",
+  "@threadNone": {
+    "description": "Choice of a screw thread for a hole: a plain hole without one."
+  },
+  "solidPulled": "Pulled face",
+  "@solidPulled": {
+    "description": "Step in the history of a solid: a flat face of it that was pulled out."
+  },
+  "solidPushed": "Pushed face",
+  "@solidPushed": {
+    "description": "Step in the history of a solid: a flat face of it that was pushed in."
+  },
+  "cutViewOff": "Stop cutting open",
+  "@cutViewOff": {
+    "description": "Button that shows the 3D view whole again after 3DCLIP cut it open."
+  },
+  "shellRemove": "Fill it again",
+  "@shellRemove": {
+    "description": "Button and menu item: makes a solid that was hollowed out full again."
+  },
+  "propDensity": "Density (g/cm³)",
+  "@propDensity": {
+    "description": "Row in the properties panel for parts."
+  },
+  "propWeight": "Weight (kg)",
+  "@propWeight": {
+    "description": "Row in the properties panel for parts."
   }
 }

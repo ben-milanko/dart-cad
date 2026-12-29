@@ -207,7 +207,15 @@ List<_Step> _stepsOf(
             for (final e in f.edges)
               by == null
                   ? e
-                  : EdgeMark(by.movePoint(e.middle), e.index, e.count),
+                  : EdgeMark(
+                      by.movePoint(e.middle),
+                      e.index,
+                      e.count,
+                      switch (e.side) {
+                        final d? => by.moveVector(d),
+                        null => null,
+                      },
+                    ),
           ],
         ),
         null,
@@ -272,7 +280,8 @@ SolidFeature _join(List<_Step> steps) {
 
   for (final s in steps.skip(1)) {
     if (s.combined case final how?) {
-      final more = parts.isNotEmpty && made.kind == how;
+      // A pulled face is that of all there is before, not of a part.
+      final more = parts.isNotEmpty && made.kind == how && !s.feature.pulled;
       if (!more) {
         whole = [...done];
         parts = {if (done.length == 1) done.single: 0};
@@ -290,7 +299,7 @@ SolidFeature _join(List<_Step> steps) {
             ? null
             : [
                 for (final e in s.feature.edges)
-                  EdgeMark(e.middle, e.index, -1),
+                  EdgeMark(e.middle, e.index, -1, e.side),
               ],
       );
       parts = {};
