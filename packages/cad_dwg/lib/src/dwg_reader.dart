@@ -10,6 +10,7 @@ import 'header_vars.dart';
 import 'leaders.dart';
 import 'multilines.dart';
 import 'objects.dart';
+import 'part_record.dart';
 import 'proxy_graphics.dart';
 import 'solid_history.dart';
 import 'r2004.dart';
@@ -64,6 +65,7 @@ class _BlockInfo {
   bool isXref = false;
   bool isOverlay = false;
   String xrefPath = '';
+  String? source;
   List<int> owned = const [];
 }
 
@@ -390,6 +392,7 @@ class DwgDrawingBuilder {
           b.name,
           basePoint: b.base,
           entities: entities,
+          source: b.source,
           isXref: b.isXref,
           isOverlay: b.isOverlay,
           xrefPath: b.xrefPath,
@@ -1058,6 +1061,12 @@ class DwgDrawingBuilder {
     o.readHandle(); // BLOCK entity
     if (o.version.isR2004Plus) {
       info.owned = [for (var i = 0; i < ownedCount; i++) o.readHandle()];
+    }
+    if (o.dictionary != 0 && o.version.isR2000Plus && !info.isXref) {
+      // A broken design record mustn't take the visible block with it.
+      _guard('XRECORD', () {
+        info.source = readPartRecord(reader, o);
+      }, handle);
     }
   }
 

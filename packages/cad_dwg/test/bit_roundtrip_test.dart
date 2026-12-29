@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support/dwg_writer.dart';
 
-/// Every BitReader read, written by the test-side BitWriter at an odd bit
+/// Every BitReader read, written by BitWriter at an odd bit
 /// offset so the unaligned paths run too.
 void main() {
   BitReader reader(void Function(BitWriter w) write) {
