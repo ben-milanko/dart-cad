@@ -1,3 +1,9 @@
+## 0.1.1
+
+- Speed up CPU rendering, point picking, section cuts and shaded 2D views.
+- Reuse geometry across sheet changes, speed up snap queries and batch face edges in 3D scenes.
+- Point the source and issue tracker links to the public DartCAD repository.
+
 ## 0.1.0
 
 Initial public release of cad_graphics for display lists.

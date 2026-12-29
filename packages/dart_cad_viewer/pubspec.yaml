@@ -1,7 +1,7 @@
 name: dart_cad_viewer
 description: >-
   Flutter CAD viewer and editor for DWG, DXF and DGN drawings with layers, layouts, snapping, measurement and 3D views.
-version: 0.1.0
+version: 0.1.1
 homepage: https://dart-cad.com/developers
 repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/dart_cad_viewer
 issue_tracker: https://github.com/ben-milanko/dart-cad/issues
@@ -26,14 +26,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cad_dgn: ^0.1.0
-  cad_dxf: ^0.1.0
+  cad_dxf: ^0.1.1
   cad_dwg: ^0.1.0
-  cad_edit: ^0.1.0
+  cad_edit: ^0.1.1
   cad_fit: ^0.1.0
-  cad_graphics: ^0.1.0
+  cad_graphics: ^0.1.1
   cad_model: ^0.1.0
   cad_scan: ^0.1.0
-  cad_solid: ^0.1.0
+  cad_solid: ^0.1.1
   cad_trace: ^0.1.0
   clock: ^1.1.2
   # ICU message formatting (plurals/select) and NumberFormat for the

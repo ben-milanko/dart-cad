@@ -1,0 +1,1 @@
+Rysunki DXF otwierają się i zapisują szybciej. Przełączanie arkuszy, zaznaczanie obiektów i przyciąganie do punktów działa płynniej na dużych rysunkach. Szybciej można też obracać modele 3D i edytować wiele obiektów jednocześnie.
