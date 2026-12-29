@@ -1,23 +1,18 @@
 # Handover
 
-Where DartCAD stands on 28 December 2026, for whoever works on it next. The
+Where DartCAD stands on 29 December 2026, for whoever works on it next. The
 rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
 [notes/](notes/). Change this file when something here is done.
 
 ## State
 
-- The launch branch started from `a39cff33`, on Flutter 3.50.4. Every pull request is merged
-  except [#333](https://github.com/ben-milanko/dart-cad/pull/333). The many
-  `claude/...` branches left on GitHub belong to merged pull requests.
+- The launch branch started from `a39cff33`, on Flutter 3.50.4.
 - Everything `checks.yml` runs passed on that commit in a Linux container on
   28 December: formatting, analyzer, translations, store and website checks, and
   the tests of all packages, the viewer, the graphics card and the app. Tests
   that need the corpus or an outside program skip themselves.
-- **GitHub starts no checks.** Since 23 December every run ends after a few
-  seconds with "recent account payments have failed or your spending limit needs
-  to be increased". A red check without steps means that and not a fault. Ben
-  has to fix it at <https://github.com/settings/billing>. Until then run the
-  checks yourself (see AGENTS.md) and say so in the pull request.
+- GitHub Actions ran the Linux and Windows jobs again on 29 December.
+  Earlier runs that stopped before the first step hit a billing limit.
 - The installed Mac app was left unchanged. The web build of `919a8faf`
   is at <https://app.dart-cad.com>. The marketing site and both films are at
   <https://dart-cad.com>. HTTPS works for both, and www redirects to the apex.
@@ -64,12 +59,14 @@ use on real work.
 2. **Agents in the installed Mac app.** New release builds include the
    server entitlement for the opt-in listener. Check a complete local client
    session in a signed build before relying on it.
-3. **The Windows installer, #333.** Hold it until GitHub runs jobs again. Its own
-   workflow then builds, installs and opens drawings on Windows, which has never
-   happened. Merge once that has passed. A tag `v0.1.0` then drafts a release;
-   its notes and steps are in the pull request, under `app/release-notes/`.
-   Look at the 3D view and at a PDF in the pictures it keeps: Flutter warns that
-   a shader of `dart_pdf_editor` may fail on Windows. Publishing is Ben's step.
+3. **The Windows installer, #333.** The [Windows Server 2025 test](https://github.com/ben-milanko/dart-cad/actions/runs/52428506944)
+   installed for one user, verified Railway Engineering Solutions Pty Ltd as
+   the app company and installed publisher, and checked file registration,
+   restart and removal. The screenshots showed both DXFs, the PDF page and
+   thumbnail, and a shaded STEP part. All four tabs returned on restart.
+   The standalone installer is unsigned. A manual trial on Windows 10 or 11
+   is still open. The v0.1.0 tag already exists. Use a new version for the
+   next release (see `app/release-notes/`). Publishing is Ben's step.
 
 ## Known gaps
 
@@ -108,7 +105,7 @@ Say so when it matters, and take a line out once it was tried.
 ## Working on it
 
 - Codex may merge its own pull requests without asking (Ben, 28 December 2026),
-  under the rules in AGENTS.md. #333 still waits for its check on Windows.
+  under the rules in AGENTS.md.
 - Use merge commits. Two branches that both add translated text always conflict:
   keep both sets of keys and run gen-l10n again. Put the strings in one commit,
   added last.
