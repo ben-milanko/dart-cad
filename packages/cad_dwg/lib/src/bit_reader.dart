@@ -156,13 +156,42 @@ class BitReader {
 
   /// RS
   int readRS() {
-    final lo = readRC();
-    return ((readRC() << 8) | lo).toSigned(16);
+    _need(16);
+    final shift = _pos & 7;
+    final i = _pos >> 3;
+    _pos += 16;
+    final src = bytes;
+    if (shift == 0) {
+      return (src[i] | (src[i + 1] << 8)).toSigned(16);
+    }
+    final rShift = 8 - shift;
+    final b0 = src[i], b1 = src[i + 1], b2 = src[i + 2];
+    final lo = ((b0 << shift) | (b1 >> rShift)) & 0xFF;
+    final hi = ((b1 << shift) | (b2 >> rShift)) & 0xFF;
+    return ((hi << 8) | lo).toSigned(16);
   }
 
   /// RL
   int readRL() {
-    final b0 = readRC(), b1 = readRC(), b2 = readRC(), b3 = readRC();
+    _need(32);
+    final shift = _pos & 7;
+    final i = _pos >> 3;
+    _pos += 32;
+    final src = bytes;
+    if (shift == 0) {
+      return (src[i] |
+              (src[i + 1] << 8) |
+              (src[i + 2] << 16) |
+              (src[i + 3] << 24))
+          .toSigned(32);
+    }
+    final rShift = 8 - shift;
+    final s0 = src[i], s1 = src[i + 1], s2 = src[i + 2];
+    final s3 = src[i + 3], s4 = src[i + 4];
+    final b0 = ((s0 << shift) | (s1 >> rShift)) & 0xFF;
+    final b1 = ((s1 << shift) | (s2 >> rShift)) & 0xFF;
+    final b2 = ((s2 << shift) | (s3 >> rShift)) & 0xFF;
+    final b3 = ((s3 << shift) | (s4 >> rShift)) & 0xFF;
     return (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)).toSigned(32);
   }
 
@@ -174,17 +203,45 @@ class BitReader {
   double readRD() {
     _need(64);
     final out = _f64Bytes;
+    final src = bytes;
     final shift = _pos & 7;
     final at = _pos >> 3;
     _pos += 64;
     if (shift == 0) {
-      for (var k = 0; k < 8; k++) {
-        out[k] = bytes[at + k];
-      }
+      out[0] = src[at];
+      out[1] = src[at + 1];
+      out[2] = src[at + 2];
+      out[3] = src[at + 3];
+      out[4] = src[at + 4];
+      out[5] = src[at + 5];
+      out[6] = src[at + 6];
+      out[7] = src[at + 7];
     } else {
-      for (var k = 0; k < 8; k++) {
-        out[k] = (bytes[at + k] << shift) | (bytes[at + k + 1] >> (8 - shift));
-      }
+      final rShift = 8 - shift;
+      var b = src[at];
+      var n = src[at + 1];
+      out[0] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 2];
+      out[1] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 3];
+      out[2] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 4];
+      out[3] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 5];
+      out[4] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 6];
+      out[5] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 7];
+      out[6] = (b << shift) | (n >> rShift);
+      b = n;
+      n = src[at + 8];
+      out[7] = (b << shift) | (n >> rShift);
     }
     return _f64.getFloat64(0, Endian.little);
   }
@@ -229,19 +286,54 @@ class BitReader {
     final code = readBB();
     if (code == 0) return def;
     if (code == 3) return readRD();
-    final b = _f64..setFloat64(0, def, Endian.little);
+    _f64.setFloat64(0, def, Endian.little);
+    final out = _f64Bytes;
+    final src = bytes;
     if (code == 1) {
-      for (var i = 0; i < 4; i++) {
-        b.setUint8(i, readRC());
+      _need(32);
+      final shift = _pos & 7;
+      final at = _pos >> 3;
+      _pos += 32;
+      if (shift == 0) {
+        out[0] = src[at];
+        out[1] = src[at + 1];
+        out[2] = src[at + 2];
+        out[3] = src[at + 3];
+      } else {
+        final rShift = 8 - shift;
+        final s0 = src[at], s1 = src[at + 1], s2 = src[at + 2];
+        final s3 = src[at + 3], s4 = src[at + 4];
+        out[0] = (s0 << shift) | (s1 >> rShift);
+        out[1] = (s1 << shift) | (s2 >> rShift);
+        out[2] = (s2 << shift) | (s3 >> rShift);
+        out[3] = (s3 << shift) | (s4 >> rShift);
       }
     } else {
-      b.setUint8(4, readRC());
-      b.setUint8(5, readRC());
-      for (var i = 0; i < 4; i++) {
-        b.setUint8(i, readRC());
+      _need(48);
+      final shift = _pos & 7;
+      final at = _pos >> 3;
+      _pos += 48;
+      if (shift == 0) {
+        out[4] = src[at];
+        out[5] = src[at + 1];
+        out[0] = src[at + 2];
+        out[1] = src[at + 3];
+        out[2] = src[at + 4];
+        out[3] = src[at + 5];
+      } else {
+        final rShift = 8 - shift;
+        final s0 = src[at], s1 = src[at + 1], s2 = src[at + 2];
+        final s3 = src[at + 3], s4 = src[at + 4], s5 = src[at + 5];
+        final s6 = src[at + 6];
+        out[4] = (s0 << shift) | (s1 >> rShift);
+        out[5] = (s1 << shift) | (s2 >> rShift);
+        out[0] = (s2 << shift) | (s3 >> rShift);
+        out[1] = (s3 << shift) | (s4 >> rShift);
+        out[2] = (s4 << shift) | (s5 >> rShift);
+        out[3] = (s5 << shift) | (s6 >> rShift);
       }
     }
-    return b.getFloat64(0, Endian.little);
+    return _f64.getFloat64(0, Endian.little);
   }
 
   CadVec3 read2RD() => CadVec3(readRD(), readRD());
@@ -313,11 +405,35 @@ class BitReader {
   String readTU() {
     final len = readBS();
     if (len <= 0) return '';
-    final units = List<int>.generate(len, (_) => readRS() & 0xFFFF);
-    final end = units.indexOf(0);
-    return expandUnicodeEscapes(
-      String.fromCharCodes(end < 0 ? units : units.sublist(0, end)),
-    );
+    _need(len * 16);
+    final units = Uint16List(len);
+    final src = bytes;
+    final shift = _pos & 7;
+    var at = _pos >> 3;
+    _pos += len * 16;
+    var end = len;
+    if (shift == 0) {
+      for (var i = 0; i < len; i++, at += 2) {
+        final u = src[at] | (src[at + 1] << 8);
+        units[i] = u;
+        if (u == 0 && end == len) end = i;
+      }
+    } else {
+      final rShift = 8 - shift;
+      var prev = src[at];
+      for (var i = 0; i < len; i++) {
+        final m = src[at + 1];
+        final n = src[at + 2];
+        final lo = ((prev << shift) | (m >> rShift)) & 0xFF;
+        final hi = ((m << shift) | (n >> rShift)) & 0xFF;
+        prev = n;
+        at += 2;
+        final u = lo | (hi << 8);
+        units[i] = u;
+        if (u == 0 && end == len) end = i;
+      }
+    }
+    return expandUnicodeEscapes(String.fromCharCodes(units, 0, end));
   }
 
   /// BE
@@ -354,17 +470,20 @@ String expandUnicodeEscapes(String s) => s.contains(r'\')
 /// The 16-bit CRC used by R13+ (spec 2.14.1; CRC-16/ARC table).
 int dwgCrc16(Uint8List data, int seed, [int start = 0, int? end]) {
   var dx = seed & 0xFFFF;
-  for (var i = start; i < (end ?? data.length); i++) {
-    final al = (data[i] ^ dx) & 0xFF;
-    dx = (dx >> 8) ^ _crc16Table[al];
+  final stop = end ?? data.length;
+  final table = _crc16Table;
+  for (var i = start; i < stop; i++) {
+    dx = (dx >> 8) ^ table[(data[i] ^ dx) & 0xFF];
   }
   return dx;
 }
 
-final List<int> _crc16Table = List<int>.generate(256, (n) {
-  var c = n;
-  for (var k = 0; k < 8; k++) {
-    c = (c & 1) != 0 ? (c >> 1) ^ 0xA001 : c >> 1;
-  }
-  return c;
-});
+final Uint16List _crc16Table = Uint16List.fromList(
+  List<int>.generate(256, (n) {
+    var c = n;
+    for (var k = 0; k < 8; k++) {
+      c = (c & 1) != 0 ? (c >> 1) ^ 0xA001 : c >> 1;
+    }
+    return c;
+  }),
+);

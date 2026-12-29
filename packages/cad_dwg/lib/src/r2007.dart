@@ -46,7 +46,7 @@ const Map<int, List<(int, int)>> _literalLayout = {
 };
 
 /// Source index for each destination byte of an n-byte literal block.
-final List<List<int>> _literalMaps = List.generate(33, (n) {
+final List<Uint8List> _literalMaps = List.generate(33, (n) {
   List<int> expand(int count, int base) {
     if (count == 1) return [base];
     return [
@@ -54,8 +54,10 @@ final List<List<int>> _literalMaps = List.generate(33, (n) {
     ];
   }
 
-  return n == 0 ? const <int>[] : expand(n, 0);
+  return n == 0 ? Uint8List(0) : Uint8List.fromList(expand(n, 0));
 });
+
+final Uint8List _literalMap32 = _literalMaps[32];
 
 /// Decompresses the R2007 LZ77 variant (spec 5.10).
 ///
@@ -69,139 +71,146 @@ Uint8List decompressR2007(
   void Function(String reason)? onDamage,
 }) {
   final dst = Uint8List(outSize);
-  var ip = start;
-  final iend = math.min(end ?? src.length, src.length);
-  var op = 0;
-
-  int byte() {
-    if (ip >= iend) throw DwgFormatException('R2007 stream truncated');
-    return src[ip++];
+  try {
+    _runR2007(src, start, math.min(end ?? src.length, src.length), dst);
+  } on DwgFormatException catch (e) {
+    if (onDamage == null) rethrow;
+    onDamage(e.message);
   }
+  return dst;
+}
 
-  int literalLength(int opcode) {
-    var length = opcode + 8;
-    if (length == 0x17) {
-      var n = byte();
-      length += n;
-      if (n == 0xFF) {
-        do {
-          n = byte() | (byte() << 8);
-          length += n;
-        } while (n == 0xFFFF);
+void _runR2007(Uint8List src, int ip, int iend, Uint8List dst) {
+  final oend = dst.length;
+  final map32 = _literalMap32;
+  final maps = _literalMaps;
+  var op = 0;
+  var length = 0;
+  var opcode = ip < iend ? src[ip] : 0;
+  if ((opcode & 0xF0) == 0x20 && ip + 3 < iend) {
+    // The opcode byte and two more are skipped; the next byte's low bits
+    // give the first literal length.
+    length = src[ip + 3] & 7;
+    ip += 4;
+  }
+  while (ip < iend) {
+    if (length == 0) {
+      final litOp = src[ip++];
+      length = litOp + 8;
+      if (length == 0x17) {
+        if (ip >= iend) throw DwgFormatException('R2007 stream truncated');
+        var n = src[ip++];
+        length += n;
+        if (n == 0xFF) {
+          do {
+            if (ip + 2 > iend) {
+              throw DwgFormatException('R2007 stream truncated');
+            }
+            n = src[ip++] | (src[ip++] << 8);
+            length += n;
+          } while (n == 0xFFFF);
+        }
       }
     }
-    return length;
-  }
-
-  void copyLiteral(int n) {
-    if (ip + n > iend || op + n > dst.length) {
+    if (ip + length > iend || op + length > oend) {
       throw DwgFormatException('R2007 literal overruns');
     }
+    var n = length;
     while (n >= 32) {
-      final map = _literalMaps[32];
       for (var i = 0; i < 32; i++) {
-        dst[op + i] = src[ip + map[i]];
+        dst[op + i] = src[ip + map32[i]];
       }
       ip += 32;
       op += 32;
       n -= 32;
     }
     if (n > 0) {
-      final map = _literalMaps[n];
+      final map = maps[n];
       for (var i = 0; i < n; i++) {
         dst[op + i] = src[ip + map[i]];
       }
       ip += n;
       op += n;
     }
-  }
+    if (ip >= iend) break;
 
-  // Reads one back-reference instruction; returns (offset, length, next
-  // opcode).
-  (int, int, int) instruction(int opcode) {
-    int offset, length;
-    switch (opcode >> 4) {
-      case 0:
-        length = (opcode & 0xF) + 0x13;
-        offset = byte();
-        opcode = byte();
-        length += (opcode >> 3) & 0x10;
-        offset += ((opcode & 0x78) << 5) + 1;
-      case 1:
-        length = (opcode & 0xF) + 3;
-        offset = byte();
-        opcode = byte();
-        offset += ((opcode & 0xF8) << 5) + 1;
-      case 2:
-        offset = byte();
-        offset |= byte() << 8;
-        length = opcode & 7;
-        if (opcode & 8 == 0) {
-          opcode = byte();
-          length += opcode & 0xF8;
-        } else {
-          offset++;
-          length += byte() << 3;
-          opcode = byte();
-          length += ((opcode & 0xF8) << 8) + 0x100;
-        }
-      default:
-        length = opcode >> 4;
+    opcode = src[ip++];
+    while (true) {
+      int offset, count;
+      final hi = opcode >> 4;
+      if (hi >= 3) {
+        count = hi;
         offset = opcode & 0xF;
-        opcode = byte();
+        if (ip >= iend) throw DwgFormatException('R2007 stream truncated');
+        opcode = src[ip++];
         offset += ((opcode & 0xF8) << 1) + 1;
-    }
-    return (offset, length, opcode);
-  }
-
-  void run() {
-    var length = 0;
-    var opcode = ip < iend ? src[ip] : 0;
-    if (opcode & 0xF0 == 0x20 && ip + 3 < iend) {
-      // The opcode byte and two more are skipped; the next byte's low bits
-      // give the first literal length.
-      length = src[ip + 3] & 7;
-      ip += 4;
-    }
-    while (ip < iend) {
-      if (length == 0) length = literalLength(byte());
-      copyLiteral(length);
-      if (ip >= iend) break;
-
-      opcode = byte();
-      var (offset, count, next) = instruction(opcode);
-      opcode = next;
-      while (true) {
-        var from = op - offset;
-        if (from < 0 || op + count > dst.length) {
-          throw DwgFormatException(
-            'R2007 back-reference out of range (op $op offset $offset count $count ip $ip)',
-          );
+      } else if (hi == 0) {
+        count = (opcode & 0xF) + 0x13;
+        if (ip + 2 > iend) throw DwgFormatException('R2007 stream truncated');
+        offset = src[ip++];
+        opcode = src[ip++];
+        count += (opcode >> 3) & 0x10;
+        offset += ((opcode & 0x78) << 5) + 1;
+      } else if (hi == 1) {
+        count = (opcode & 0xF) + 3;
+        if (ip + 2 > iend) throw DwgFormatException('R2007 stream truncated');
+        offset = src[ip++];
+        opcode = src[ip++];
+        offset += ((opcode & 0xF8) << 5) + 1;
+      } else {
+        if (ip + 2 > iend) throw DwgFormatException('R2007 stream truncated');
+        offset = src[ip++] | (src[ip++] << 8);
+        count = opcode & 7;
+        if ((opcode & 8) == 0) {
+          if (ip >= iend) throw DwgFormatException('R2007 stream truncated');
+          opcode = src[ip++];
+          count += opcode & 0xF8;
+        } else {
+          if (ip + 2 > iend) throw DwgFormatException('R2007 stream truncated');
+          offset++;
+          count += src[ip++] << 3;
+          opcode = src[ip++];
+          count += ((opcode & 0xF8) << 8) + 0x100;
         }
+      }
+      var from = op - offset;
+      if (from < 0 || op + count > oend) {
+        throw DwgFormatException(
+          'R2007 back-reference out of range (op $op offset $offset count $count ip $ip)',
+        );
+      }
+      if (count > 16 && op - from >= count) {
+        dst.setRange(op, op + count, dst, from);
+        op += count;
+      } else {
         for (var i = 0; i < count; i++) {
           dst[op++] = dst[from++];
         }
-        length = opcode & 7;
-        if (length != 0 || ip >= iend) break;
-        opcode = byte();
-        if (opcode >> 4 == 0) {
-          length = literalLength(opcode);
-          break;
-        }
-        if (opcode >> 4 == 15) opcode &= 15;
-        (offset, count, next) = instruction(opcode);
-        opcode = next;
       }
+      length = opcode & 7;
+      if (length != 0 || ip >= iend) break;
+      opcode = src[ip++];
+      if ((opcode >> 4) == 0) {
+        length = opcode + 8;
+        if (length == 0x17) {
+          if (ip >= iend) throw DwgFormatException('R2007 stream truncated');
+          var extra = src[ip++];
+          length += extra;
+          if (extra == 0xFF) {
+            do {
+              if (ip + 2 > iend) {
+                throw DwgFormatException('R2007 stream truncated');
+              }
+              extra = src[ip++] | (src[ip++] << 8);
+              length += extra;
+            } while (extra == 0xFFFF);
+          }
+        }
+        break;
+      }
+      if ((opcode >> 4) == 15) opcode &= 15;
     }
   }
-
-  try {
-    run();
-  } on DwgFormatException catch (e) {
-    if (onDamage == null) rethrow;
-    onDamage(e.message);
-  }
-  return dst;
 }
 
 /// De-interleaves Reed-Solomon coded data: [blocks] codewords of 255 bytes,
@@ -218,11 +227,31 @@ Uint8List rsData(
   if (blocks < 0 || (blocks - 1) * k > src.length) {
     throw DwgFormatException('page of $blocks blocks is larger than the file');
   }
-  final out = Uint8List(blocks * k);
-  for (var b = 0; b < blocks; b++) {
+  final total = blocks * k;
+  final out = Uint8List(total);
+  if (total == 0) return out;
+  final srcLen = src.length;
+  if (!interleaved) {
+    final avail = srcLen - start;
+    if (avail > 0) {
+      out.setRange(0, avail < total ? avail : total, src, start);
+    }
+    return out;
+  }
+  if (start >= 0 && start + (k - 1) * blocks + blocks <= srcLen) {
     for (var i = 0; i < k; i++) {
-      final at = interleaved ? start + i * blocks + b : start + b * k + i;
-      out[b * k + i] = at < src.length ? src[at] : 0;
+      final srcRow = start + i * blocks;
+      for (var b = 0, dstIdx = i; b < blocks; b++, dstIdx += k) {
+        out[dstIdx] = src[srcRow + b];
+      }
+    }
+    return out;
+  }
+  for (var b = 0; b < blocks; b++) {
+    final dstBase = b * k;
+    for (var i = 0; i < k; i++) {
+      final at = start + i * blocks + b;
+      out[dstBase + i] = at < srcLen ? src[at] : 0;
     }
   }
   return out;
