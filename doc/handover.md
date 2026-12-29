@@ -1,23 +1,17 @@
 # Handover
 
-Where DartCAD stands on 28 December 2026, for whoever works on it next. The
+Where DartCAD stands on 29 December 2026, for whoever works on it next. The
 rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
 [notes/](notes/). Change this file when something here is done.
 
 ## State
 
-- The launch branch started from `a39cff33`, on Flutter 3.50.4. Every pull request is merged
-  except [#333](https://github.com/ben-milanko/dart-cad/pull/333). The many
-  `claude/...` branches left on GitHub belong to merged pull requests.
-- Everything `checks.yml` runs passed on that commit in a Linux container on
-  28 December: formatting, analyzer, translations, store and website checks, and
-  the tests of all packages, the viewer, the graphics card and the app. Tests
-  that need the corpus or an outside program skip themselves.
-- **GitHub starts no checks.** Since 23 December every run ends after a few
-  seconds with "recent account payments have failed or your spending limit needs
-  to be increased". A red check without steps means that and not a fault. Ben
-  has to fix it at <https://github.com/settings/billing>. Until then run the
-  checks yourself (see AGENTS.md) and say so in the pull request.
+- The 0.1.1 release uses Flutter 3.50.4 and build 3. It includes the
+  performance changes from #381, #382, #383, #385, #386 and #387 for picking and
+  snapping, 3D scenes, switching sheets, DXF input and output, the UI,
+  meshing and STEP parsing.
+- GitHub Actions is running again. The [checks before #387](https://github.com/ben-milanko/dart-cad/actions/runs/52417620852)
+  passed on `510c5edc`. Follow AGENTS.md for the local checks.
 - The installed Mac app was left unchanged. The web build of `919a8faf`
   is at <https://app.dart-cad.com>. The marketing site and both films are at
   <https://dart-cad.com>. HTTPS works for both, and www redirects to the apex.
@@ -33,9 +27,11 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   source snapshot, which has an independent history. Start new work on main.
   The desktop and Flatpak jobs checked startup, including visible windows
   under both Linux sandboxes. They did not exercise #333's installer or full
-  drawing workflows. The standalone Flatpak bundles the verified release
-  archive. Update the version and digest in `app/packaging/linux/flatpak.sh`
-  for the next release.
+  drawing workflows. To build the next Flatpak, first run Desktop packages.
+  Pin the version and SHA-256 of its Linux archive in
+  `app/packaging/linux/flatpak.sh`. Give Standalone Linux Flatpak the
+  `desktop_run_id` to test that exact archive before publishing. Leave the
+  input empty to rebuild from the published release.
 - The release ID is `dev.milanko.dartcad`. Use
   `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
   A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
@@ -64,10 +60,9 @@ use on real work.
 2. **Agents in the installed Mac app.** New release builds include the
    server entitlement for the opt-in listener. Check a complete local client
    session in a signed build before relying on it.
-3. **The Windows installer, #333.** Hold it until GitHub runs jobs again. Its own
-   workflow then builds, installs and opens drawings on Windows, which has never
-   happened. Merge once that has passed. A tag `v0.1.0` then drafts a release;
-   its notes and steps are in the pull request, under `app/release-notes/`.
+3. **The separate Windows installer, #333.** Keep it separate from the
+   Microsoft Store package. Check that its own workflow builds, installs
+   and opens drawings on Windows before merging it.
    Look at the 3D view and at a PDF in the pictures it keeps: Flutter warns that
    a shader of `dart_pdf_editor` may fail on Windows. Publishing is Ben's step.
 

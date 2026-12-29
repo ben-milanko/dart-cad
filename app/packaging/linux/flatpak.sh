@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# Build a standalone Flatpak from the exact portable archive on GitHub.
+# Build a standalone Flatpak from the verified portable archive. Before
+# publication, pass the directory containing the Desktop packages artifact.
 # Run from app/ on Linux with the GNOME 50 runtime and SDK installed for this user.
 set -euo pipefail
 app=dev.milanko.dartcad
 version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
-test "$version" = 0.1.0
+test "$version" = 0.1.1
 archive="DartCAD-$version-linux-x64.tar.gz"
 dir=$(mktemp -d)
-curl -fLsS --retry 3 "https://github.com/ben-milanko/dart-cad/releases/download/v$version/$archive" -o "$dir/$archive"
-echo "857304cad3de72cedbf767dffcf07791f6fd310c223c2f986476d3e1e5be0c8c  $dir/$archive" | sha256sum -c -
+trap 'rm -rf -- "$dir"' EXIT
+if [[ $# == 1 ]]; then
+  cp -- "$1/$archive" "$dir/$archive"
+elif [[ $# == 0 ]]; then
+  curl -fLsS --retry 3 "https://github.com/ben-milanko/dart-cad/releases/download/v$version/$archive" -o "$dir/$archive"
+else
+  echo "Usage: $0 [portable-archive-directory]" >&2
+  exit 2
+fi
+echo "167bd2e53d067f7e65d29686087984830bc74dc5feb0b8568a42f44b90c4df71  $dir/$archive" | sha256sum -c -
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
 mkdir -p "$prefix/dartcad" "$prefix/bin" build
