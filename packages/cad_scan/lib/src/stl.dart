@@ -15,20 +15,32 @@ CadScan readStl(Uint8List bytes) {
   final isText = _startsSolid(bytes) && says != fits;
   if (isText) return _text(bytes);
   final count = math.min(says == 0 ? fits : says, fits);
-  final sink = ScanSink(expect: count ~/ 2 + 3)..surface();
+  final sink = ScanSink(expect: count ~/ 2 + 3, expectTriangles: count)
+    ..surface();
   final index = PointIndex(count * 3);
-  final corners = Int32List(3);
-  for (var t = 0; t < count; t++) {
-    var at = 84 + t * 50 + 12;
-    for (var k = 0; k < 3; k++, at += 12) {
-      final x = data.getFloat32(at, Endian.little);
-      final y = data.getFloat32(at + 4, Endian.little);
-      final z = data.getFloat32(at + 8, Endian.little);
-      final (i, isNew) = index.add(x, y, z);
-      if (isNew) sink.point(x, y, z);
-      corners[k] = i;
-    }
-    sink.triangle(corners[0], corners[1], corners[2]);
+  for (var t = 0, at = 96; t < count; t++, at += 50) {
+    var x = data.getFloat32(at, Endian.little);
+    var y = data.getFloat32(at + 4, Endian.little);
+    var z = data.getFloat32(at + 8, Endian.little);
+    var prev = index.length;
+    final c0 = index.addIndex(x, y, z);
+    if (c0 == prev) sink.point(x, y, z);
+
+    x = data.getFloat32(at + 12, Endian.little);
+    y = data.getFloat32(at + 16, Endian.little);
+    z = data.getFloat32(at + 20, Endian.little);
+    prev = index.length;
+    final c1 = index.addIndex(x, y, z);
+    if (c1 == prev) sink.point(x, y, z);
+
+    x = data.getFloat32(at + 24, Endian.little);
+    y = data.getFloat32(at + 28, Endian.little);
+    z = data.getFloat32(at + 32, Endian.little);
+    prev = index.length;
+    final c2 = index.addIndex(x, y, z);
+    if (c2 == prev) sink.point(x, y, z);
+
+    sink.triangle(c0, c1, c2);
   }
   return sink.build();
 }
@@ -57,8 +69,9 @@ CadScan _text(Uint8List bytes) {
         final y = t.next() ? t.number : double.nan;
         final z = t.next() ? t.number : double.nan;
         if (k < 3 && (x + y + z).isFinite) {
-          final (i, isNew) = index.add(x, y, z);
-          if (isNew) sink.point(x, y, z);
+          final prev = index.length;
+          final i = index.addIndex(x, y, z);
+          if (i == prev) sink.point(x, y, z);
           corners[k++] = i;
           if (k == 3) sink.triangle(corners[0], corners[1], corners[2]);
         }

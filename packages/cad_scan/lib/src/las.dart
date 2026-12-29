@@ -63,23 +63,42 @@ CadScan readLas(Uint8List bytes, int most) {
   final shift = highest > 255 ? 8 : 0;
 
   final sink = ScanSink(most: most, expect: count);
-  for (var i = 0, p = start; i < count; i++, p += size) {
-    var color = -1;
-    if (highest > 0) {
-      color =
-          (d.getUint16(p + at, little) >> shift & 0xFF) << 16 |
-          (d.getUint16(p + at + 2, little) >> shift & 0xFF) << 8 |
-          (d.getUint16(p + at + 4, little) >> shift & 0xFF);
-    } else if (high > low) {
-      final v = (d.getUint16(p + 12, little) - low) / (high - low);
-      color = (40 + 215 * v.clamp(0, 1)).round() * 0x010101;
+  if (highest > 0) {
+    final atR = at, atG = at + 2, atB = at + 4;
+    for (var i = 0, p = start; i < count; i++, p += size) {
+      final color =
+          ((d.getUint16(p + atR, little) >> shift) & 0xFF) << 16 |
+          ((d.getUint16(p + atG, little) >> shift) & 0xFF) << 8 |
+          ((d.getUint16(p + atB, little) >> shift) & 0xFF);
+      sink.point(
+        d.getInt32(p, little) * sx + ox,
+        d.getInt32(p + 4, little) * sy + oy,
+        d.getInt32(p + 8, little) * sz + oz,
+        color,
+      );
     }
-    sink.point(
-      d.getInt32(p, little) * sx + ox,
-      d.getInt32(p + 4, little) * sy + oy,
-      d.getInt32(p + 8, little) * sz + oz,
-      color,
-    );
+  } else if (high > low) {
+    final invRange = 215.0 / (high - low);
+    for (var i = 0, p = start; i < count; i++, p += size) {
+      final raw = d.getUint16(p + 12, little);
+      final shade = raw <= low
+          ? 40
+          : (raw >= high ? 255 : (40.0 + (raw - low) * invRange).round());
+      sink.point(
+        d.getInt32(p, little) * sx + ox,
+        d.getInt32(p + 4, little) * sy + oy,
+        d.getInt32(p + 8, little) * sz + oz,
+        shade * 0x010101,
+      );
+    }
+  } else {
+    for (var i = 0, p = start; i < count; i++, p += size) {
+      sink.point(
+        d.getInt32(p, little) * sx + ox,
+        d.getInt32(p + 4, little) * sy + oy,
+        d.getInt32(p + 8, little) * sz + oz,
+      );
+    }
   }
   return sink.build();
 }

@@ -169,17 +169,19 @@ CadScan _body(
   final points = elements
       .where((e) => e.name == 'vertex')
       .fold(0, (n, e) => n + e.count);
+  final faces = elements.where(isFace).fold(0, (n, e) => n + e.count);
   final sink = ScanSink(
     most: most,
     expect: math.min(points, bytes.length ~/ 6),
+    expectTriangles: math.min(faces, bytes.length ~/ 4),
   );
   if (elements.any(isFace)) sink.surface();
   try {
     for (final e in elements) {
       if (e.name == 'vertex') {
-        _points(e, source, sink);
+        _points(e, source, bytes, sink);
       } else {
-        _faces(e, source, sink, isFace(e));
+        _faces(e, source, bytes, sink, isFace(e));
       }
     }
   } on RangeError {
@@ -188,7 +190,13 @@ CadScan _body(
   return sink.build();
 }
 
-void _points(_Element e, _Source source, ScanSink sink) {
+int _clampByte(double v, double scale) {
+  if (!v.isFinite) return 0;
+  final c = (v * scale).round();
+  return c < 0 ? 0 : (c > 255 ? 255 : c);
+}
+
+void _points(_Element e, _Source source, Uint8List bytes, ScanSink sink) {
   final all = e.properties;
   final x = e.find(['x']), y = e.find(['y']), z = e.find(['z']);
   if (x < 0 || y < 0 || z < 0) {
@@ -206,7 +214,10 @@ void _points(_Element e, _Source source, ScanSink sink) {
           _Type.uint16 || _Type.int16 => 1 / 257,
           _ => 1.0,
         };
-  int part(double v) => v.isFinite ? (v * scale).round().clamp(0, 255) : 0;
+  if (source is _Binary && all.every((p) => p.count == null)) {
+    _pointsBinary(e, source, bytes, sink, x, y, z, r, g, b, colored, scale);
+    return;
+  }
   final values = Float64List(all.length);
   for (var i = 0; i < e.count && !source.isDone; i++) {
     for (var k = 0; k < all.length; k++) {
@@ -225,13 +236,167 @@ void _points(_Element e, _Source source, ScanSink sink) {
       values[y],
       values[z],
       colored
-          ? part(values[r]) << 16 | part(values[g]) << 8 | part(values[b])
+          ? _clampByte(values[r], scale) << 16 |
+                _clampByte(values[g], scale) << 8 |
+                _clampByte(values[b], scale)
           : -1,
     );
   }
 }
 
-void _faces(_Element e, _Source source, ScanSink sink, bool wanted) {
+void _pointsBinary(
+  _Element e,
+  _Binary source,
+  Uint8List bytes,
+  ScanSink sink,
+  int x,
+  int y,
+  int z,
+  int r,
+  int g,
+  int b,
+  bool colored,
+  double scale,
+) {
+  final all = e.properties;
+  var stride = 0;
+  var xOff = 0, yOff = 0, zOff = 0, rOff = 0, gOff = 0, bOff = 0;
+  for (var k = 0; k < all.length; k++) {
+    if (k == x) xOff = stride;
+    if (k == y) yOff = stride;
+    if (k == z) zOff = stride;
+    if (k == r) rOff = stride;
+    if (k == g) gOff = stride;
+    if (k == b) bOff = stride;
+    stride += all[k].type.size;
+  }
+  final d = source.data;
+  final endian = source.endian;
+  var at = source.at;
+  final avail = stride == 0 ? e.count : (bytes.length - at) ~/ stride;
+  final count = math.min(e.count, math.max(0, avail));
+  final xType = all[x].type, yType = all[y].type, zType = all[z].type;
+  if (xType == _Type.float32 &&
+      yType == _Type.float32 &&
+      zType == _Type.float32) {
+    if (!colored) {
+      for (var i = 0; i < count; i++, at += stride) {
+        sink.point(
+          d.getFloat32(at + xOff, endian),
+          d.getFloat32(at + yOff, endian),
+          d.getFloat32(at + zOff, endian),
+        );
+      }
+    } else if (all[r].type == _Type.uint8 &&
+        all[g].type == _Type.uint8 &&
+        all[b].type == _Type.uint8) {
+      for (var i = 0; i < count; i++, at += stride) {
+        sink.point(
+          d.getFloat32(at + xOff, endian),
+          d.getFloat32(at + yOff, endian),
+          d.getFloat32(at + zOff, endian),
+          bytes[at + rOff] << 16 | bytes[at + gOff] << 8 | bytes[at + bOff],
+        );
+      }
+    } else {
+      final rType = all[r].type, gType = all[g].type, bType = all[b].type;
+      for (var i = 0; i < count; i++, at += stride) {
+        sink.point(
+          d.getFloat32(at + xOff, endian),
+          d.getFloat32(at + yOff, endian),
+          d.getFloat32(at + zOff, endian),
+          _clampByte(rType.read(d, at + rOff, endian), scale) << 16 |
+              _clampByte(gType.read(d, at + gOff, endian), scale) << 8 |
+              _clampByte(bType.read(d, at + bOff, endian), scale),
+        );
+      }
+    }
+  } else if (colored) {
+    final rType = all[r].type, gType = all[g].type, bType = all[b].type;
+    for (var i = 0; i < count; i++, at += stride) {
+      sink.point(
+        xType.read(d, at + xOff, endian),
+        yType.read(d, at + yOff, endian),
+        zType.read(d, at + zOff, endian),
+        _clampByte(rType.read(d, at + rOff, endian), scale) << 16 |
+            _clampByte(gType.read(d, at + gOff, endian), scale) << 8 |
+            _clampByte(bType.read(d, at + bOff, endian), scale),
+      );
+    }
+  } else {
+    for (var i = 0; i < count; i++, at += stride) {
+      sink.point(
+        xType.read(d, at + xOff, endian),
+        yType.read(d, at + yOff, endian),
+        zType.read(d, at + zOff, endian),
+      );
+    }
+  }
+  source.at = at;
+  if (count < e.count) throw RangeError('PLY vertex data truncated');
+}
+
+void _faces(
+  _Element e,
+  _Source source,
+  Uint8List bytes,
+  ScanSink sink,
+  bool wanted,
+) {
+  if (source is _Binary && e.properties.length == 1) {
+    final p = e.properties.first;
+    final countType = p.count;
+    if (wanted &&
+        countType != null &&
+        (p.name == 'vertex_indices' || p.name == 'vertex_index') &&
+        (countType == _Type.uint8 || countType == _Type.int8) &&
+        (p.type == _Type.int32 || p.type == _Type.uint32)) {
+      final d = source.data;
+      final endian = source.endian;
+      final len = bytes.length;
+      final signed = p.type == _Type.int32;
+      final countSigned = countType == _Type.int8;
+      var at = source.at;
+      for (var i = 0; i < e.count && at < len; i++) {
+        final rawN = bytes[at++];
+        final n = countSigned && rawN >= 128 ? rawN - 256 : rawN;
+        if (n <= 0) continue;
+        if (at + n * 4 > len) {
+          source.at = len;
+          throw RangeError('PLY face data truncated');
+        }
+        if (n == 3) {
+          final a = signed ? d.getInt32(at, endian) : d.getUint32(at, endian);
+          final b = signed
+              ? d.getInt32(at + 4, endian)
+              : d.getUint32(at + 4, endian);
+          final c = signed
+              ? d.getInt32(at + 8, endian)
+              : d.getUint32(at + 8, endian);
+          at += 12;
+          sink.triangle(a, b, c);
+        } else {
+          final first = signed
+              ? d.getInt32(at, endian)
+              : d.getUint32(at, endian);
+          at += 4;
+          var before = signed
+              ? d.getInt32(at, endian)
+              : d.getUint32(at, endian);
+          at += 4;
+          for (var k = 2; k < n; k++, at += 4) {
+            final cur = signed
+                ? d.getInt32(at, endian)
+                : d.getUint32(at, endian);
+            sink.triangle(first, before, cur);
+            before = cur;
+          }
+        }
+      }
+      source.at = at;
+      return;
+    }
+  }
   int index(double v) => v.isFinite ? v.toInt() : -1;
   for (var i = 0; i < e.count && !source.isDone; i++) {
     for (final p in e.properties) {

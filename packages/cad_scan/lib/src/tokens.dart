@@ -15,37 +15,60 @@ class Tokens {
 
   bool get isDone => at >= end;
 
-  static bool _separates(int c) =>
-      c == 0x20 || c == 0x09 || c == 0x2C || c == 0x3B || c == 0x0D;
+  // 0 = word char, 1 = separator, 2 = newline.
+  static final _cls = () {
+    final t = Uint8List(256);
+    t[0x20] = 1;
+    t[0x09] = 1;
+    t[0x2C] = 1;
+    t[0x3B] = 1;
+    t[0x0D] = 1;
+    t[0x0A] = 2;
+    return t;
+  }();
 
   /// Moves to the next word on this line; false when there is none.
   bool next() {
-    while (at < end && _separates(bytes[at])) {
-      at++;
+    final b = bytes;
+    final e = end;
+    final cls = _cls;
+    var p = at;
+    while (p < e && cls[b[p]] == 1) {
+      p++;
     }
-    if (at >= end || bytes[at] == 0x0A) return false;
-    from = at;
-    while (at < end && bytes[at] != 0x0A && !_separates(bytes[at])) {
-      at++;
+    if (p >= e || cls[b[p]] == 2) {
+      at = p;
+      return false;
     }
-    to = at;
+    from = p;
+    while (p < e && cls[b[p]] == 0) {
+      p++;
+    }
+    to = p;
+    at = p;
     return true;
   }
 
   /// Moves to the start of the next line.
   void line() {
-    while (at < end && bytes[at] != 0x0A) {
-      at++;
+    final b = bytes;
+    final e = end;
+    var p = at;
+    while (p < e && b[p] != 0x0A) {
+      p++;
     }
-    at++;
+    at = p + 1;
   }
 
   String get text => String.fromCharCodes(bytes, from, math.min(to, end));
 
   bool matches(String word) {
-    if (to - from != word.length) return false;
-    for (var i = 0; i < word.length; i++) {
-      if (bytes[from + i] | 0x20 != word.codeUnitAt(i) | 0x20) return false;
+    final len = word.length;
+    if (to - from != len) return false;
+    final b = bytes;
+    final start = from;
+    for (var i = 0; i < len; i++) {
+      if ((b[start + i] | 0x20) != (word.codeUnitAt(i) | 0x20)) return false;
     }
     return true;
   }
@@ -56,16 +79,19 @@ class Tokens {
 
   /// The word as a number, not a number when it isn't one.
   double get number {
+    final b = bytes;
+    final endTok = to;
     var i = from;
     var negative = false;
-    if (bytes[i] == 0x2D || bytes[i] == 0x2B) {
-      negative = bytes[i] == 0x2D;
+    final first = b[i];
+    if (first == 0x2D || first == 0x2B) {
+      negative = first == 0x2D;
       i++;
     }
     var digits = 0, value = 0, power = 0;
     var point = false;
-    for (; i < to; i++) {
-      final c = bytes[i];
+    for (; i < endTok; i++) {
+      final c = b[i];
       if (c >= 0x30 && c <= 0x39) {
         // As many as a double holds exactly.
         if (digits < 15) {
@@ -81,7 +107,7 @@ class Tokens {
         break;
       }
     }
-    if (i < to || power.abs() > 22) {
+    if (i < endTok || power < -22 || power > 22) {
       return double.tryParse(text) ?? double.nan;
     }
     final v = power < 0 ? value / _tens[-power] : value * _tens[power];
@@ -90,12 +116,17 @@ class Tokens {
 
   /// The word as a whole number up to a slash, as in the faces of an OBJ.
   int? get index {
+    final b = bytes;
+    final endTok = to;
     var i = from, value = 0;
-    final negative = bytes[i] == 0x2D;
+    final negative = b[i] == 0x2D;
     if (negative) i++;
     final start = i;
-    for (; i < to && bytes[i] >= 0x30 && bytes[i] <= 0x39; i++) {
-      value = value * 10 + bytes[i] - 0x30;
+    while (i < endTok) {
+      final d = b[i] - 0x30;
+      if (d < 0 || d > 9) break;
+      value = value * 10 + d;
+      i++;
     }
     if (i == start) return null;
     return negative ? -value : value;
