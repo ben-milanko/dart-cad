@@ -25,22 +25,36 @@ class CadScanCell {
   CadVec3 get high => CadVec3(_maxX, _maxY, _maxZ);
 
   void _growOver(Float32List points, Int32List? triangles) {
-    for (var i = start; i < end; i++) {
-      _grow(points, i);
+    var minX = _minX, maxX = _maxX;
+    var minY = _minY, maxY = _maxY;
+    var minZ = _minZ, maxZ = _maxZ;
+    for (var at = start * 3, endAt = end * 3; at < endAt; at += 3) {
+      final x = points[at], y = points[at + 1], z = points[at + 2];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
     }
-    for (var i = firstTriangle * 3; i < lastTriangle * 3; i++) {
-      _grow(points, triangles![i]);
+    if (triangles != null) {
+      for (var i = firstTriangle * 3, last = lastTriangle * 3; i < last; i++) {
+        final at = triangles[i] * 3;
+        final x = points[at], y = points[at + 1], z = points[at + 2];
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
     }
-  }
-
-  void _grow(Float32List p, int i) {
-    final x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
-    if (x < _minX) _minX = x;
-    if (x > _maxX) _maxX = x;
-    if (y < _minY) _minY = y;
-    if (y > _maxY) _maxY = y;
-    if (z < _minZ) _minZ = z;
-    if (z > _maxZ) _maxZ = z;
+    _minX = minX;
+    _maxX = maxX;
+    _minY = minY;
+    _maxY = maxY;
+    _minZ = minZ;
+    _maxZ = maxZ;
   }
 }
 
@@ -137,27 +151,31 @@ class CadScan {
     final t = triangles ?? Int32List(0);
     for (var i = 0; i < t.length; i += 3) {
       final a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3;
-      final ux = p[b] - p[a], uy = p[b + 1] - p[a + 1];
-      final uz = p[b + 2] - p[a + 2];
-      final vx = p[c] - p[a], vy = p[c + 1] - p[a + 1];
-      final vz = p[c + 2] - p[a + 2];
+      final ax = p[a], ay = p[a + 1], az = p[a + 2];
+      final ux = p[b] - ax, uy = p[b + 1] - ay, uz = p[b + 2] - az;
+      final vx = p[c] - ax, vy = p[c + 1] - ay, vz = p[c + 2] - az;
       // As long as the triangle is large, so that slivers don't count.
-      final x = uy * vz - uz * vy, y = uz * vx - ux * vz;
+      final x = uy * vz - uz * vy;
+      final y = uz * vx - ux * vz;
       final z = ux * vy - uy * vx;
-      for (var k = 0; k < 3; k++) {
-        final at = t[i + k] * 3;
-        out[at] += x;
-        out[at + 1] += y;
-        out[at + 2] += z;
-      }
+      out[a] += x;
+      out[a + 1] += y;
+      out[a + 2] += z;
+      out[b] += x;
+      out[b + 1] += y;
+      out[b + 2] += z;
+      out[c] += x;
+      out[c + 1] += y;
+      out[c + 2] += z;
     }
     for (var i = 0; i < out.length; i += 3) {
       final x = out[i], y = out[i + 1], z = out[i + 2];
       final l = math.sqrt(x * x + y * y + z * z);
       if (l == 0) continue;
-      out[i] = x / l;
-      out[i + 1] = y / l;
-      out[i + 2] = z / l;
+      final inv = 1.0 / l;
+      out[i] = x * inv;
+      out[i + 1] = y * inv;
+      out[i + 2] = z * inv;
     }
     return out;
   }();
@@ -209,10 +227,25 @@ class CadScan {
     // How many points come before those of each cell, then their order.
     final cellOf = Int32List(n);
     final starts = Int32List(count + 1);
-    for (var i = 0; i < n; i++) {
-      final c = grid.cellOf(from, i);
+    final gx = grid.x, gy = grid.y, gz = grid.z;
+    final invSize = 1.0 / grid.size;
+    final nx = grid.nx, ny = grid.ny;
+    final nx1 = nx - 1, ny1 = ny - 1, nz1 = grid.nz - 1;
+    for (var i = 0, pAt = 0; i < n; i++, pAt += 3) {
+      final px = from[pAt], py = from[pAt + 1], pz = from[pAt + 2];
+      if (!(px + py + pz).isFinite) {
+        cellOf[i] = -1;
+        continue;
+      }
+      final vx = (px - gx) * invSize;
+      final vy = (py - gy) * invSize;
+      final vz = (pz - gz) * invSize;
+      final ix = vx <= 0 ? 0 : (vx >= nx1 ? nx1 : vx.toInt());
+      final iy = vy <= 0 ? 0 : (vy >= ny1 ? ny1 : vy.toInt());
+      final iz = vz <= 0 ? 0 : (vz >= nz1 ? nz1 : vz.toInt());
+      final c = (iz * ny + iy) * nx + ix;
       cellOf[i] = c;
-      if (c >= 0) starts[c + 1]++;
+      starts[c + 1]++;
     }
     for (var c = 0; c < count; c++) {
       starts[c + 1] += starts[c];
@@ -240,12 +273,23 @@ class CadScan {
 
     final points = Float32List(kept * 3);
     final own = colors == null || colors.length < n ? null : Uint32List(kept);
-    for (var k = 0; k < kept; k++) {
-      final i = order[k];
-      points[k * 3] = from[i * 3];
-      points[k * 3 + 1] = from[i * 3 + 1];
-      points[k * 3 + 2] = from[i * 3 + 2];
-      if (own != null) own[k] = colors![i];
+    if (own != null) {
+      final srcColors = colors!;
+      for (var k = 0, dst = 0; k < kept; k++, dst += 3) {
+        final i = order[k];
+        final src = i * 3;
+        points[dst] = from[src];
+        points[dst + 1] = from[src + 1];
+        points[dst + 2] = from[src + 2];
+        own[k] = srcColors[i];
+      }
+    } else {
+      for (var k = 0, dst = 0; k < kept; k++, dst += 3) {
+        final src = order[k] * 3;
+        points[dst] = from[src];
+        points[dst + 1] = from[src + 1];
+        points[dst + 2] = from[src + 2];
+      }
     }
 
     // Triangles go with their first point.
@@ -256,25 +300,38 @@ class CadScan {
       for (var k = 0; k < kept; k++) {
         now[order[k]] = k;
       }
-      bool exists(int i) => i >= 0 && i < n && now[i] >= 0;
       final last = triangles.length - triangles.length % 3;
       for (var t = 0; t < last; t += 3) {
         final a = triangles[t];
-        if (!exists(a) || !exists(triangles[t + 1])) continue;
-        if (exists(triangles[t + 2])) faceStarts[cellOf[a] + 1]++;
+        if (a < 0 || a >= n || now[a] < 0) continue;
+        final b = triangles[t + 1];
+        if (b < 0 || b >= n || now[b] < 0) continue;
+        final c = triangles[t + 2];
+        if (c < 0 || c >= n || now[c] < 0) continue;
+        faceStarts[cellOf[a] + 1]++;
       }
       for (var c = 0; c < count; c++) {
         faceStarts[c + 1] += faceStarts[c];
       }
       final sorted = faces = Int32List(faceStarts[count] * 3);
-      final next = Int32List.fromList(faceStarts);
+      final nextFace = Int32List.fromList(faceStarts);
       for (var t = 0; t < last; t += 3) {
-        final a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
-        if (!exists(a) || !exists(b) || !exists(c)) continue;
-        final at = next[cellOf[a]]++ * 3;
-        sorted[at] = now[a];
-        sorted[at + 1] = now[b];
-        sorted[at + 2] = now[c];
+        final a = triangles[t];
+        if (a < 0 || a >= n) continue;
+        final na = now[a];
+        if (na < 0) continue;
+        final b = triangles[t + 1];
+        if (b < 0 || b >= n) continue;
+        final nb = now[b];
+        if (nb < 0) continue;
+        final c = triangles[t + 2];
+        if (c < 0 || c >= n) continue;
+        final nc = now[c];
+        if (nc < 0) continue;
+        final at = nextFace[cellOf[a]]++ * 3;
+        sorted[at] = na;
+        sorted[at + 1] = nb;
+        sorted[at + 2] = nc;
       }
     }
 

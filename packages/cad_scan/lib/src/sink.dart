@@ -6,9 +6,11 @@ import 'package:cad_model/cad_model.dart';
 /// it keeps every second one, then every fourth and so on, unless there are
 /// triangles, which need them all.
 class ScanSink {
-  ScanSink({this.most = 1 << 30, int expect = 0})
-    : _points = Float32List(3 * _within(expect, most)),
-      _triangles = Int32List(0);
+  ScanSink({this.most = 1 << 30, int expect = 0, int expectTriangles = 0})
+    : _cap = _within(expect, most),
+      _triCap = expectTriangles > 0 ? expectTriangles : 0,
+      _points = Float32List(3 * _within(expect, most)),
+      _triangles = Int32List(expectTriangles > 0 ? expectTriangles * 3 : 0);
 
   static int _within(int n, int most) => n < 1024
       ? 1024
@@ -18,10 +20,12 @@ class ScanSink {
 
   final int most;
 
+  int _cap;
+  int _triCap;
   Float32List _points;
   Uint32List? _colors;
   Int32List _triangles;
-  int _n = 0, _t = 0, _seen = 0, _step = 1;
+  int _n = 0, _t = 0, _seen = 0, _step = 1, _stepMask = 0;
   bool _hasTriangles = false;
   double _ox = 0, _oy = 0, _oz = 0;
 
@@ -31,7 +35,8 @@ class ScanSink {
   void surface() => _hasTriangles = true;
 
   void point(double x, double y, double z, [int color = -1]) {
-    if (_seen++ % _step != 0) return;
+    final seen = _seen++;
+    if ((seen & _stepMask) != 0) return;
     if (_n == 0) {
       // The first real point is near enough to all the others.
       if ((x + y + z).isFinite) {
@@ -42,12 +47,13 @@ class ScanSink {
     }
     if (_n >= most && !_hasTriangles) {
       _halve();
-      if ((_seen - 1) % _step != 0) return;
+      if ((seen & _stepMask) != 0) return;
     }
-    if (_n * 3 == _points.length) {
-      _points = Float32List(_points.length * 2)..setAll(0, _points);
+    if (_n == _cap) {
+      _cap *= 2;
+      _points = Float32List(_cap * 3)..setAll(0, _points);
       if (_colors case final c?) {
-        _colors = Uint32List(_points.length ~/ 3)..setAll(0, c);
+        _colors = Uint32List(_cap)..setAll(0, c);
       }
     }
     final at = _n * 3;
@@ -55,32 +61,37 @@ class ScanSink {
     _points[at + 1] = y - _oy;
     _points[at + 2] = z - _oz;
     if (color >= 0) {
-      (_colors ??= Uint32List(_points.length ~/ 3)
-            ..fillRange(0, _n, 0xC0C0C0))[_n] =
-          color;
-    } else {
-      _colors?[_n] = 0xC0C0C0;
+      final c = _colors ??= Uint32List(_cap)..fillRange(0, _n, 0xC0C0C0);
+      c[_n] = color;
+    } else if (_colors != null) {
+      _colors![_n] = 0xC0C0C0;
     }
     _n++;
   }
 
   void _halve() {
     final colors = _colors;
+    final pts = _points;
     var to = 0;
-    for (var i = 0; i < _n; i += 2, to++) {
-      _points[to * 3] = _points[i * 3];
-      _points[to * 3 + 1] = _points[i * 3 + 1];
-      _points[to * 3 + 2] = _points[i * 3 + 2];
+    for (
+      var i = 0, src = 0, dst = 0;
+      i < _n;
+      i += 2, to++, src += 6, dst += 3
+    ) {
+      pts[dst] = pts[src];
+      pts[dst + 1] = pts[src + 1];
+      pts[dst + 2] = pts[src + 2];
       if (colors != null) colors[to] = colors[i];
     }
     _n = to;
     _step *= 2;
+    _stepMask = _step - 1;
   }
 
   void triangle(int a, int b, int c) {
-    if (_t * 3 == _triangles.length) {
-      _triangles = Int32List(_t == 0 ? 3072 : _triangles.length * 2)
-        ..setAll(0, _triangles);
+    if (_t == _triCap) {
+      _triCap = _triCap == 0 ? 1024 : _triCap * 2;
+      _triangles = Int32List(_triCap * 3)..setAll(0, _triangles);
     }
     final at = _t++ * 3;
     _triangles[at] = a;
@@ -103,6 +114,7 @@ class ScanSink {
 class PointIndex {
   PointIndex(int expect)
     : _slots = Int32List(_powerAbove(expect * 2)),
+      _mask = _powerAbove(expect * 2) - 1,
       _x = Float32List(expect),
       _y = Float32List(expect),
       _z = Float32List(expect);
@@ -116,34 +128,49 @@ class PointIndex {
   }
 
   final Int32List _slots;
+  final int _mask;
   final Float32List _x, _y, _z;
   int _n = 0;
+
+  int get length => _n;
 
   static final _float = Float32List(3);
   static final _bits = Uint32List.sublistView(_float);
 
-  /// The number of the point, and whether it is new.
-  (int, bool) add(double x, double y, double z) {
+  /// The number of the point. It is new when it equals [length] before the
+  /// call.
+  int addIndex(double x, double y, double z) {
     // Adding zero makes one zero of the two there are.
     _float[0] = x + 0.0;
     _float[1] = y + 0.0;
     _float[2] = z + 0.0;
-    final mask = _slots.length - 1;
-    var h = _bits[0] ^ (_bits[1] << 7 & 0xFFFFFFFF) ^ (_bits[2] >>> 5);
+    final fx = _float[0], fy = _float[1], fz = _float[2];
+    final mask = _mask;
+    final slots = _slots;
+    var h = _bits[0] ^ ((_bits[1] << 7) & 0xFFFFFFFF) ^ (_bits[2] >>> 5);
     h = ((h & 0xFFFF) * 40503 + (h >>> 16) * 30011) & 0x7FFFFFFF;
-    var at = (h ^ h >>> 13) & mask;
+    var at = (h ^ (h >>> 13)) & mask;
+    final xs = _x, ys = _y, zs = _z;
     while (true) {
-      final i = _slots[at] - 1;
+      final i = slots[at] - 1;
       if (i < 0) break;
-      if (_x[i] == _float[0] && _y[i] == _float[1] && _z[i] == _float[2]) {
-        return (i, false);
+      if (xs[i] == fx && ys[i] == fy && zs[i] == fz) {
+        return i;
       }
       at = (at + 1) & mask;
     }
-    _x[_n] = _float[0];
-    _y[_n] = _float[1];
-    _z[_n] = _float[2];
-    _slots[at] = ++_n;
-    return (_n - 1, true);
+    final idx = _n++;
+    xs[idx] = fx;
+    ys[idx] = fy;
+    zs[idx] = fz;
+    slots[at] = idx + 1;
+    return idx;
+  }
+
+  /// The number of the point, and whether it is new.
+  (int, bool) add(double x, double y, double z) {
+    final before = _n;
+    final i = addIndex(x, y, z);
+    return (i, i == before);
   }
 }

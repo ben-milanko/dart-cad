@@ -11,44 +11,47 @@ CadScan readObj(Uint8List bytes, int most) {
   final sink = ScanSink(most: most);
   if (_hasFaces(bytes)) sink.surface();
   final t = Tokens(bytes);
+  final n = Float64List(7);
   while (!t.isDone) {
-    if (t.next()) {
-      if (t.matches('v')) {
-        final n = <double>[];
-        while (n.length < 7 && t.next()) {
-          n.add(t.number);
+    if (t.next() && t.to - t.from == 1) {
+      final tag = bytes[t.from] | 0x20;
+      if (tag == 0x76) {
+        // 'v'
+        var count = 0;
+        while (count < 7 && t.next()) {
+          n[count++] = t.number;
         }
         // Kept even when broken, as the faces count them.
-        while (n.length < 3) {
-          n.add(double.nan);
+        while (count < 3) {
+          n[count++] = double.nan;
         }
         sink.point(
           n[0],
           n[1],
           n[2],
-          n.length >= 6
-              ? _color(n[n.length - 3], n[n.length - 2], n[n.length - 1])
-              : -1,
+          count >= 6 ? _color(n[count - 3], n[count - 2], n[count - 1]) : -1,
         );
-      } else if (t.matches('f')) {
-        int? corner() {
-          if (!t.next()) return null;
-          final i = t.index;
-          // From 1, or back from the last one so far.
-          return i == null || i == 0
+      } else if (tag == 0x66) {
+        // 'f'
+        if (t.next()) {
+          final i0 = t.index;
+          final first = i0 == null || i0 == 0
               ? -1
-              : i > 0
-              ? i - 1
-              : sink.length + i;
-        }
-
-        final first = corner();
-        var before = corner();
-        while (first != null && before != null) {
-          final next = corner();
-          if (next == null) break;
-          sink.triangle(first, before, next);
-          before = next;
+              : (i0 > 0 ? i0 - 1 : sink.length + i0);
+          if (t.next()) {
+            final i1 = t.index;
+            var before = i1 == null || i1 == 0
+                ? -1
+                : (i1 > 0 ? i1 - 1 : sink.length + i1);
+            while (t.next()) {
+              final ik = t.index;
+              final next = ik == null || ik == 0
+                  ? -1
+                  : (ik > 0 ? ik - 1 : sink.length + ik);
+              sink.triangle(first, before, next);
+              before = next;
+            }
+          }
         }
       }
     }

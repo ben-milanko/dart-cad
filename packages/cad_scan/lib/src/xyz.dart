@@ -11,21 +11,40 @@ import 'tokens.dart';
 CadScan readXyz(Uint8List bytes, int most) {
   final sink = ScanSink(most: most);
   final layout = _Layout.of(bytes);
+  final at = layout.color;
+  final scale = layout.scale;
+  final needCols = at > 0 ? at + 3 : 3;
   final t = Tokens(bytes);
   final n = Float64List(7);
   while (!t.isDone) {
     var count = 0;
-    while (count < 7 && t.next()) {
+    while (count < needCols && t.next()) {
       final v = t.number;
       if (v.isNaN) break;
       n[count++] = v;
     }
     if (count >= 3) {
       var color = -1;
-      final at = layout.color;
       if (at > 0 && count >= at + 3) {
-        int part(double v) => (v * layout.scale).round().clamp(0, 255);
-        color = part(n[at]) << 16 | part(n[at + 1]) << 8 | part(n[at + 2]);
+        var r = (n[at] * scale).round();
+        if (r < 0) {
+          r = 0;
+        } else if (r > 255) {
+          r = 255;
+        }
+        var g = (n[at + 1] * scale).round();
+        if (g < 0) {
+          g = 0;
+        } else if (g > 255) {
+          g = 255;
+        }
+        var b = (n[at + 2] * scale).round();
+        if (b < 0) {
+          b = 0;
+        } else if (b > 255) {
+          b = 255;
+        }
+        color = r << 16 | g << 8 | b;
       }
       sink.point(n[0], n[1], n[2], color);
     }

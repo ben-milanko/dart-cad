@@ -44,33 +44,34 @@ ScanSlice sliceScan(
       if (_meets(c, origin, n, reach)) c,
   ];
   final p = scan.points;
+  final nx = n.x, ny = n.y, nz = n.z;
   final d = origin.dot(n);
-  double above(int i) =>
-      p[i * 3] * n.x + p[i * 3 + 1] * n.y + p[i * 3 + 2] * n.z - d;
 
   final t = scan.triangles;
-  if (t != null) return _cut(scan, t, cells, above, origin, x, y);
+  if (t != null) return _cut(scan, t, cells, nx, ny, nz, d, origin, x, y);
 
   final near = <int>[];
   for (final c in cells) {
-    for (var i = c.start; i < c.end; i++) {
-      if (above(i).abs() <= reach) near.add(i);
+    for (var i = c.start, at = c.start * 3; i < c.end; i++, at += 3) {
+      final h = p[at] * nx + p[at + 1] * ny + p[at + 2] * nz - d;
+      if (h >= -reach && h <= reach) near.add(i);
     }
   }
-  final each = near.length / math.max(1, math.min(most, near.length));
+  final nearLen = near.length;
+  final each = nearLen / math.max(1, math.min(most, nearLen));
+  final xx = x.x, xy = x.y, xz = x.z;
+  final yx = y.x, yy = y.y, yz = y.z;
   final ox = origin.dot(x), oy = origin.dot(y);
-  return ScanSlice(
-    points: [
-      for (var k = 0.0; k < near.length; k += each)
-        () {
-          final i = near[k.toInt()] * 3;
-          return (
-            x: p[i] * x.x + p[i + 1] * x.y + p[i + 2] * x.z - ox,
-            y: p[i] * y.x + p[i + 1] * y.y + p[i + 2] * y.z - oy,
-          );
-        }(),
-    ],
-  );
+  final out = <({double x, double y})>[];
+  for (var k = 0.0; k < nearLen; k += each) {
+    final i = near[k.toInt()] * 3;
+    final px = p[i], py = p[i + 1], pz = p[i + 2];
+    out.add((
+      x: px * xx + py * xy + pz * xz - ox,
+      y: px * yx + py * yy + pz * yz - oy,
+    ));
+  }
+  return ScanSlice(points: out);
 }
 
 bool _meets(CadScanCell c, CadVec3 o, CadVec3 n, double reach) {
@@ -83,7 +84,10 @@ ScanSlice _cut(
   CadScan scan,
   Int32List t,
   List<CadScanCell> cells,
-  double Function(int) above,
+  double nx,
+  double ny,
+  double nz,
+  double d,
   CadVec3 o,
   CadVec3 x,
   CadVec3 y,
@@ -93,9 +97,6 @@ ScanSlice _cut(
   final count = scan.pointCount;
   final ends = <int, List<int>>{};
   final p = scan.points;
-  // On the plane counts as above it, so that no edge is cut at its end by one
-  // triangle and not by the next.
-  bool up(int i) => above(i) >= 0;
   // Files may give each triangle, or each piece, corners of its own, so what
   // is at one place counts as one.
   final first = <(double, double, double), int>{};
@@ -111,27 +112,52 @@ ScanSlice _cut(
   }
 
   for (final c in cells) {
-    for (var i = c.firstTriangle * 3; i < c.lastTriangle * 3; i += 3) {
+    final endTri = c.lastTriangle * 3;
+    for (var i = c.firstTriangle * 3; i < endTri; i += 3) {
       final a = t[i], b = t[i + 1], e = t[i + 2];
-      final ua = up(a), ub = up(b), ue = up(e);
+      final a3 = a * 3, b3 = b * 3, e3 = e * 3;
+      // On the plane counts as above it, so that no edge is cut at its end by
+      // one triangle and not by the next.
+      final ua = p[a3] * nx + p[a3 + 1] * ny + p[a3 + 2] * nz >= d;
+      final ub = p[b3] * nx + p[b3 + 1] * ny + p[b3 + 2] * nz >= d;
+      final ue = p[e3] * nx + p[e3 + 1] * ny + p[e3 + 2] * nz >= d;
       if (ua == ub && ub == ue) continue;
       // The corner that is alone on its side has both edges.
-      final (alone, q, r) = ub == ue
-          ? (a, b, e)
-          : (ua == ue ? (b, e, a) : (e, a, b));
+      final int alone, q, r;
+      if (ub == ue) {
+        alone = a;
+        q = b;
+        r = e;
+      } else if (ua == ue) {
+        alone = b;
+        q = e;
+        r = a;
+      } else {
+        alone = e;
+        q = a;
+        r = b;
+      }
       final from = edge(alone, q), to = edge(alone, r);
       (ends[from] ??= []).add(to);
       (ends[to] ??= []).add(from);
     }
   }
+  final ox = o.x, oy = o.y, oz = o.z;
+  final xx = x.x, xy = x.y, xz = x.z;
+  final yx = y.x, yy = y.y, yz = y.z;
   final at = <int, ({double x, double y})>{};
   ({double x, double y}) point(int key) => at[key] ??= () {
-    final a = key ~/ count, b = key % count;
-    final ha = above(a), hb = above(b);
+    final a = key ~/ count, b = key - a * count;
+    final a3 = a * 3, b3 = b * 3;
+    final ax = p[a3], ay = p[a3 + 1], az = p[a3 + 2];
+    final bx = p[b3], by = p[b3 + 1], bz = p[b3 + 2];
+    final ha = ax * nx + ay * ny + az * nz - d;
+    final hb = bx * nx + by * ny + bz * nz - d;
     final s = ha == hb ? 0.5 : ha / (ha - hb);
-    double along(int k) => p[a * 3 + k] + (p[b * 3 + k] - p[a * 3 + k]) * s;
-    final v = CadVec3(along(0), along(1), along(2)) - o;
-    return (x: v.dot(x), y: v.dot(y));
+    final vx = ax + (bx - ax) * s - ox;
+    final vy = ay + (by - ay) * s - oy;
+    final vz = az + (bz - az) * s - oz;
+    return (x: vx * xx + vy * xy + vz * xz, y: vx * yx + vy * yy + vz * yz);
   }();
 
   final loops = <List<({double x, double y})>>[];
@@ -141,7 +167,15 @@ ScanSlice _cut(
     final run = [from];
     seen.add(from);
     for (var now = from; ;) {
-      final next = ends[now]!.where((k) => !seen.contains(k)).firstOrNull;
+      int? next;
+      final list = ends[now]!;
+      for (var i = 0; i < list.length; i++) {
+        final k = list[i];
+        if (!seen.contains(k)) {
+          next = k;
+          break;
+        }
+      }
       if (next == null) return run;
       seen.add(next);
       run.add(now = next);
