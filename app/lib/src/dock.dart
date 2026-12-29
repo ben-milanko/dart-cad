@@ -16,6 +16,7 @@ class DockPanel {
     required this.title,
     required this.builder,
     this.onClose,
+    this.keepWhen,
   });
 
   /// Names it in the saved layout, so it can't change later.
@@ -32,6 +33,11 @@ class DockPanel {
   /// putting parts together: ends that. Such a panel comes to the front when
   /// it turns up. Otherwise closing hides the panel until it is asked for.
   final VoidCallback? onClose;
+
+  /// When non-null and equal to the previous panel's [keepWhen] for the same
+  /// [id], [DockArea] reuses the already-built content widget when the panel
+  /// list updates instead of rebuilding it.
+  final Object? keepWhen;
 }
 
 /// [child] with panels docked around it and floating over it, as [layout]
@@ -123,10 +129,18 @@ class _DockAreaState extends State<DockArea> {
   @override
   void didUpdateWidget(DockArea old) {
     super.didUpdateWidget(old);
-    _built.clear();
-    final before = {for (final p in old.panels) p.id};
+    final oldById = {for (final p in old.panels) p.id: p};
+    final newById = {for (final p in widget.panels) p.id: p};
+    _built.removeWhere((id, _) {
+      final prev = oldById[id];
+      final next = newById[id];
+      return prev == null ||
+          next == null ||
+          next.keepWhen == null ||
+          prev.keepWhen != next.keepWhen;
+    });
     for (final p in widget.panels) {
-      if (p.onClose == null || before.contains(p.id)) continue;
+      if (p.onClose == null || oldById.containsKey(p.id)) continue;
       if (_layout.isShown(p.id, _ids)) continue;
       // It tells the listeners, which can't be during a build.
       WidgetsBinding.instance.addPostFrameCallback((_) {

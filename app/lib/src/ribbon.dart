@@ -84,6 +84,8 @@ class _RibbonState extends State<Ribbon> {
   @override
   void didUpdateWidget(Ribbon old) {
     super.didUpdateWidget(old);
+    // Parent rebuilds can change action state without going through _refresh().
+    _panelCache = null;
     old.listen?.removeListener(_refresh);
     widget.listen?.addListener(_refresh);
     if (old.controller != widget.controller) {
@@ -97,12 +99,33 @@ class _RibbonState extends State<Ribbon> {
   /// Which of the tabs that come and go there are.
   (bool, bool) _has = (false, false);
 
+  /// Rebuilt panel widget cached while the active tab, width, choices and
+  /// theme/locale dependencies stay the same (e.g. when a contextual tab
+  /// appears or disappears while another tab is active).
+  Object? _panelKey;
+  Widget? _panelCache;
+  int _depGen = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _depGen++;
+    _panelCache = null;
+  }
+
   (bool, bool) get _hasNow =>
       (widget.controller.layout != null, widget.controller.editedBlock != null);
 
   /// Every click in the drawing changes something, but seldom what the
   /// ribbon shows.
-  void _drawingChanged() => _has == _hasNow ? _refresh() : setState(() {});
+  void _drawingChanged() {
+    if (_has == _hasNow) {
+      _refresh();
+    } else {
+      _refresh();
+      setState(() {});
+    }
+  }
 
   @override
   void dispose() {
@@ -225,8 +248,6 @@ class _RibbonState extends State<Ribbon> {
           listenable: _choices,
           builder: (context, _) => LayoutBuilder(
             builder: (context, box) {
-              // Every button is built below, so none needs telling.
-              _actions.now = widget.actions();
               final tabs = [
                 for (final t in _choices.tabs)
                   if (!t.hidden &&
@@ -241,7 +262,7 @@ class _RibbonState extends State<Ribbon> {
                 (t) => t.id == _tab,
                 orElse: () => tabs.first,
               );
-              Widget panel(BuildContext context) => _Panel(
+              Widget buildPanel(BuildContext context) => _Panel(
                 tab: tab,
                 width: box.maxWidth,
                 tools: _Tools(
@@ -251,6 +272,19 @@ class _RibbonState extends State<Ribbon> {
                   (at, group, item) => _openMenu(at, tab, group, item),
                 ),
               );
+              final key = (tab, box.maxWidth, c, _choices.tabs, _depGen);
+              final reusePanel =
+                  !_collapsed && _panelKey == key && _panelCache != null;
+              if (!reusePanel) {
+                // Every button is built below, so none needs telling.
+                _actions.now = widget.actions();
+              }
+              final panelWidget = reusePanel
+                  ? _panelCache!
+                  : _collapsed
+                  ? null
+                  : (_panelCache = buildPanel(context));
+              if (!_collapsed) _panelKey = key;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -262,7 +296,7 @@ class _RibbonState extends State<Ribbon> {
                         SizedBox(
                           width: box.maxWidth,
                           height: CadDensity.of(context).panel,
-                          child: Builder(builder: panel),
+                          child: Builder(builder: buildPanel),
                         ),
                     ],
                     builder: (context, _, _) => SizedBox(
@@ -319,10 +353,10 @@ class _RibbonState extends State<Ribbon> {
                       ),
                     ),
                   ),
-                  if (!_collapsed)
+                  if (panelWidget != null)
                     SizedBox(
                       height: CadDensity.of(context).panel,
-                      child: panel(context),
+                      child: panelWidget,
                     ),
                   const Divider(height: 1),
                 ],
@@ -493,6 +527,24 @@ double _textWidth(BuildContext context, String text) {
 
 /// A group measured for each [_Room].
 class _Measured {
+  static final _cache = Expando<(Object, _Measured)>();
+
+  static _Measured of(BuildContext context, RibbonGroup group, int index) {
+    final key = (
+      index,
+      appL10n(context).localeName,
+      CadDensity.of(context).smallText,
+      Theme.of(context).textTheme.labelSmall?.fontFamily,
+      MediaQuery.textScalerOf(context),
+      Directionality.of(context),
+    );
+    final cached = _cache[group];
+    if (cached != null && cached.$1 == key) return cached.$2;
+    final built = _Measured(context, group, index);
+    _cache[group] = (key, built);
+    return built;
+  }
+
   _Measured(BuildContext context, this.group, this.index) {
     final l = appL10n(context);
     label = group.labelIn(l);
@@ -573,7 +625,7 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final groups = [
       for (final (i, g) in tab.groups.indexed)
-        if (g.items.isNotEmpty) _Measured(context, g, i),
+        if (g.items.isNotEmpty) _Measured.of(context, g, i),
     ];
     final rooms = List.filled(groups.length, _Room.full);
     double total() =>

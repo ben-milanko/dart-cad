@@ -363,6 +363,7 @@ class _ViewerPageState extends State<ViewerPage>
     _strip.dispose();
     _canvasFocus.dispose();
     _aids.dispose();
+    _panelSignal.dispose();
     _dock.dispose();
     _pageFocus.dispose();
     super.dispose();
@@ -425,6 +426,7 @@ class _ViewerPageState extends State<ViewerPage>
   /// the one for viewports.
   CadViewController? _watched;
   (bool, bool) _had = (false, false);
+  final _panelSignal = _PanelSignal();
 
   static (bool, bool) _has(CadViewController c) =>
       (HistoryTree.hasParts(c), c.space is CadLayoutSpace);
@@ -447,7 +449,8 @@ class _ViewerPageState extends State<ViewerPage>
   void _panelsChanged() {
     final has = _has(_watched!);
     if (has == _had || !mounted) return;
-    setState(() => _had = has);
+    _had = has;
+    _panelSignal.fire();
   }
 
   void _filesChanged() {
@@ -2917,6 +2920,7 @@ class _ViewerPageState extends State<ViewerPage>
       DockPanel(
         id: 'properties',
         title: _l.propertiesTab,
+        keepWhen: (c, _editing, _solidEditing),
         builder: (_) => PartEditingPanel(
           key: ObjectKey(c),
           editing: _editing!,
@@ -2936,23 +2940,27 @@ class _ViewerPageState extends State<ViewerPage>
       DockPanel(
         id: 'layers',
         title: _l.layersTab,
+        keepWhen: c,
         builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
       ),
       if (c.space is CadLayoutSpace)
         DockPanel(
           id: 'viewports',
           title: _l.ribbonViewports,
+          keepWhen: c,
           builder: (_) => ViewportPanel(key: ObjectKey(c), controller: c),
         ),
       DockPanel(
         id: 'blocks',
         title: _l.infoBlocks,
+        keepWhen: c,
         builder: (_) => BlockPanel(key: ObjectKey(c), controller: c),
       ),
       if (_linksOf(tab) case final links?)
         DockPanel(
           id: 'links',
           title: _l.linksTitle,
+          keepWhen: (c, links),
           builder: (_) => LinkPanel(
             key: ObjectKey(c),
             controller: c,
@@ -2967,6 +2975,7 @@ class _ViewerPageState extends State<ViewerPage>
         DockPanel(
           id: 'history',
           title: _l.history3d,
+          keepWhen: (c, _editing, _solidEditing),
           builder: (_) => HistoryTree(
             key: ObjectKey(c),
             controller: c,
@@ -2980,17 +2989,20 @@ class _ViewerPageState extends State<ViewerPage>
         DockPanel(
           id: 'assembly',
           title: _l.assembly,
+          keepWhen: assembly,
           onClose: _closeAssembly,
           builder: (_) => AssemblyPanel(model: assembly),
         ),
       DockPanel(
         id: 'devtools',
         title: _l.devTools,
+        keepWhen: tab,
         builder: (_) => DevToolsPanel(tab: tab),
       ),
       DockPanel(
         id: 'command',
         title: _l.commandLinePanel,
+        keepWhen: (c, tab.commandLine),
         builder: (_) => CommandLine(
           key: tab.commandLine,
           controller: c,
@@ -4038,7 +4050,6 @@ class _ViewerPageState extends State<ViewerPage>
         (tab != null && tab.isPlaceholder && !tab.failed ? tab.title : null);
     final compact = _compact;
     final ribbon = _hasRibbon;
-    final panels = compact || tab == null ? null : _panelsOf(tab);
     final theme = Theme.of(context);
     final l = appL10n(context);
     // Prompts and history follow the UI language (CadView does the same;
@@ -4109,7 +4120,7 @@ class _ViewerPageState extends State<ViewerPage>
                                     children: [
                                       Expanded(
                                         child: _around(
-                                          panels: panels,
+                                          tab: compact ? null : tab,
                                           view: RepaintBoundary(
                                             key: _canvas,
                                             child: Stack(
@@ -4277,22 +4288,29 @@ class _ViewerPageState extends State<ViewerPage>
                                                         onClosed: _focusCanvas,
                                                       ),
                                                       ListenableBuilder(
-                                                        listenable: _dock,
-                                                        builder: (context, _) =>
-                                                            _ToolHint(
-                                                              controller: c,
-                                                              showCommand:
-                                                                  panels ==
-                                                                      null ||
-                                                                  !_dock.isShown(
-                                                                    'command',
-                                                                    {
-                                                                      for (final p
-                                                                          in panels)
-                                                                        p.id,
-                                                                    },
-                                                                  ),
-                                                            ),
+                                                        listenable:
+                                                            Listenable.merge([
+                                                              _dock,
+                                                              _panelSignal,
+                                                            ]),
+                                                        builder: (context, _) {
+                                                          final p = compact
+                                                              ? null
+                                                              : _panelsOf(tab);
+                                                          return _ToolHint(
+                                                            controller: c,
+                                                            showCommand:
+                                                                p == null ||
+                                                                !_dock.isShown(
+                                                                  'command',
+                                                                  {
+                                                                    for (final x
+                                                                        in p)
+                                                                      x.id,
+                                                                  },
+                                                                ),
+                                                          );
+                                                        },
                                                       ),
                                                     ],
                                                   ),
@@ -4467,7 +4485,7 @@ class _ViewerPageState extends State<ViewerPage>
                 ),
                 const SizedBox(width: 8),
               ],
-              end: _wideActions(c),
+              end: _wideActions(tab!, c),
             ),
           ),
         Expanded(
@@ -4630,7 +4648,7 @@ class _ViewerPageState extends State<ViewerPage>
                         ),
                       if (tab?.pdf != null)
                         ..._pdfActions(tab!, compact: compact),
-                      if (c != null && !compact) ..._wideActions(c),
+                      if (c != null && !compact) ..._wideActions(tab!, c),
                       if (c != null && compact) ..._compactActions(c),
                       _fileMenu(c),
                       const SizedBox(width: 8),
@@ -4789,10 +4807,10 @@ class _ViewerPageState extends State<ViewerPage>
       ),
   ];
 
-  /// [view] with [panels] around it. Without them, on a small screen, only
-  /// the one for putting parts together shows, below it.
-  Widget _around({required List<DockPanel>? panels, required Widget view}) {
-    if (panels == null) {
+  /// [view] with [tab]'s panels around it. Without them, on a small screen,
+  /// only the one for putting parts together shows, below it.
+  Widget _around({required DocumentTab? tab, required Widget view}) {
+    if (tab == null) {
       return AssemblyBeside(
         model: _assembly,
         onClose: _closeAssembly,
@@ -4802,11 +4820,18 @@ class _ViewerPageState extends State<ViewerPage>
     final dense = CadDensity.of(context).dense;
     // A line of history over the one to type in.
     final text = MediaQuery.textScalerOf(context);
-    return DockArea(
-      layout: _dock,
-      panels: panels,
-      barHeight: dense ? 33 + text.scale(11) * 1.3 : 42 + text.scale(12) * 1.4,
+    final barHeight = dense
+        ? 33 + text.scale(11) * 1.3
+        : 42 + text.scale(12) * 1.4;
+    return ListenableBuilder(
+      listenable: _panelSignal,
       child: view,
+      builder: (context, child) => DockArea(
+        layout: _dock,
+        panels: _panelsOf(tab),
+        barHeight: barHeight,
+        child: child!,
+      ),
     );
   }
 
@@ -4989,7 +5014,7 @@ class _ViewerPageState extends State<ViewerPage>
     };
   }
 
-  List<Widget> _wideActions(CadViewController c) => [
+  List<Widget> _wideActions(DocumentTab tab, CadViewController c) => [
     if (!c.editable) ...[
       _ToolSelector(controller: c),
       const SizedBox(width: 8),
@@ -5001,7 +5026,11 @@ class _ViewerPageState extends State<ViewerPage>
       _DisplayMenu(controller: c),
     ],
     _InfoButton(controller: c, onPressed: _info),
-    DockMenuButton(layout: _dock, panels: _panelsOf(_tab!)),
+    ListenableBuilder(
+      listenable: _panelSignal,
+      builder: (context, _) =>
+          DockMenuButton(layout: _dock, panels: _panelsOf(tab)),
+    ),
   ];
 
   List<Widget> _compactActions(CadViewController c) => [
@@ -5009,6 +5038,12 @@ class _ViewerPageState extends State<ViewerPage>
     _InfoButton(controller: c, onPressed: _info),
     _DisplayMenu(controller: c),
   ];
+}
+
+/// Tells dock widgets when a drawing gains or loses a contextual panel
+/// (3D history or layout viewports) without rebuilding the whole page.
+class _PanelSignal extends ChangeNotifier {
+  void fire() => notifyListeners();
 }
 
 /// A shortcut for the drawing that text fields have too (Cut, Undo...).
@@ -5905,93 +5940,108 @@ class _StatusBar extends StatelessWidget {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 reverse: true,
-                child: CadWhenChanged(
-                  listenable: c.changes,
-                  value: () => (c.aids, c.gridOn),
-                  builder: (context, _) => Row(
-                    children: [
-                      ValueListenableBuilder(
-                        valueListenable: c.pointer,
-                        builder: (context, p, _) {
-                          if (p == null) return const SizedBox.shrink();
-                          final at = p.point;
-                          // Model coordinates read left to right in every
-                          // language.
-                          return Text(
-                            'X ${c.formatCoordinate(at.dx)}   '
-                            'Y ${c.formatCoordinate(at.dy)}',
-                            style: style,
-                            textDirection: TextDirection.ltr,
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 12),
-                      _Toggle(
+                child: Row(
+                  children: [
+                    ValueListenableBuilder(
+                      valueListenable: c.pointer,
+                      builder: (context, p, _) {
+                        if (p == null) return const SizedBox.shrink();
+                        final at = p.point;
+                        // Model coordinates read left to right in every
+                        // language.
+                        return Text(
+                          'X ${c.formatCoordinate(at.dx)}   '
+                          'Y ${c.formatCoordinate(at.dy)}',
+                          style: style,
+                          textDirection: TextDirection.ltr,
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 12),
+                    CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => c.gridOn,
+                      builder: (context, on) => _Toggle(
                         label: l.statusGrid,
                         tooltip: l.statusGridTooltip,
-                        on: c.gridOn,
+                        on: on,
                         onTap: c.toggleGrid,
                       ),
-                      _Toggle(
-                        label: l.statusSnap,
-                        tooltip: l.statusSnapTooltip,
-                        on: c.gridSnapOn,
-                        onTap: c.toggleGridSnap,
-                      ),
-                      _Toggle(
-                        label: l.statusPolar,
-                        tooltip: l.statusMenuTooltip(
-                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
-                        ),
-                        on: c.polarOn,
-                        onTap: c.togglePolar,
-                        onMenu: (at) async {
-                          final pick = await _menuAt<double>(context, at, [
-                            for (final a in _polarSteps)
-                              CheckedPopupMenuItem(
-                                height: CadDensity.of(context).menuRow,
-                                value: a,
-                                checked: (a - c.polarStep).abs() < 1e-9,
-                                child: Text(_degrees(context, a)),
+                    ),
+                    CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => c.aids,
+                      builder: (context, _) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _Toggle(
+                            label: l.statusSnap,
+                            tooltip: l.statusSnapTooltip,
+                            on: c.gridSnapOn,
+                            onTap: c.toggleGridSnap,
+                          ),
+                          _Toggle(
+                            label: l.statusPolar,
+                            tooltip: l.statusMenuTooltip(
+                              l.statusPolarTooltip(
+                                _degrees(context, c.polarStep),
                               ),
-                          ]);
-                          if (pick != null) c.setPolarStep(pick);
-                        },
+                            ),
+                            on: c.polarOn,
+                            onTap: c.togglePolar,
+                            onMenu: (at) async {
+                              final pick = await _menuAt<double>(context, at, [
+                                for (final a in _polarSteps)
+                                  CheckedPopupMenuItem(
+                                    height: CadDensity.of(context).menuRow,
+                                    value: a,
+                                    checked: (a - c.polarStep).abs() < 1e-9,
+                                    child: Text(_degrees(context, a)),
+                                  ),
+                              ]);
+                              if (pick != null) c.setPolarStep(pick);
+                            },
+                          ),
+                          _Toggle(
+                            label: l.statusOsnap,
+                            tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+                            on: c.osnapOn,
+                            onTap: c.toggleOsnap,
+                            onMenu: (at) async {
+                              final s = cadL10n(context);
+                              final m = await _menuAt<CadOsnapMode>(
+                                context,
+                                at,
+                                [
+                                  for (final m in CadOsnapMode.values)
+                                    CheckedPopupMenuItem(
+                                      height: CadDensity.of(context).menuRow,
+                                      value: m,
+                                      checked: c.osnapModes.contains(m),
+                                      child: Text(osnapLabel(m, s)),
+                                    ),
+                                ],
+                              );
+                              if (m == null) return;
+                              c.setOsnapMode(m, !c.osnapModes.contains(m));
+                            },
+                          ),
+                          _Toggle(
+                            label: l.statusTrack,
+                            tooltip: l.statusTrackTooltip,
+                            on: c.trackOn,
+                            onTap: c.toggleTrack,
+                          ),
+                          _Toggle(
+                            label: l.statusOrtho,
+                            tooltip: l.statusOrthoTooltip,
+                            on: c.orthoOn,
+                            onTap: c.toggleOrtho,
+                          ),
+                        ],
                       ),
-                      _Toggle(
-                        label: l.statusOsnap,
-                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                        on: c.osnapOn,
-                        onTap: c.toggleOsnap,
-                        onMenu: (at) async {
-                          final s = cadL10n(context);
-                          final m = await _menuAt<CadOsnapMode>(context, at, [
-                            for (final m in CadOsnapMode.values)
-                              CheckedPopupMenuItem(
-                                height: CadDensity.of(context).menuRow,
-                                value: m,
-                                checked: c.osnapModes.contains(m),
-                                child: Text(osnapLabel(m, s)),
-                              ),
-                          ]);
-                          if (m == null) return;
-                          c.setOsnapMode(m, !c.osnapModes.contains(m));
-                        },
-                      ),
-                      _Toggle(
-                        label: l.statusTrack,
-                        tooltip: l.statusTrackTooltip,
-                        on: c.trackOn,
-                        onTap: c.toggleTrack,
-                      ),
-                      _Toggle(
-                        label: l.statusOrtho,
-                        tooltip: l.statusOrthoTooltip,
-                        on: c.orthoOn,
-                        onTap: c.toggleOrtho,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

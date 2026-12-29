@@ -5388,6 +5388,11 @@ class CadViewController extends ChangeNotifier {
   /// Short history of what the command line said, newest last.
   final List<String> history = [];
 
+  int _historyVersion = 0;
+
+  /// Increments whenever a line is added to [history].
+  int get historyVersion => _historyVersion;
+
   /// What was typed on the command line, newest last, for the host's Up and
   /// Down keys to bring back.
   final List<String> typed = [];
@@ -5404,6 +5409,7 @@ class CadViewController extends ChangeNotifier {
     CadDiagnostics.log?.call(line);
     history.add(line);
     if (history.length > 200) history.removeAt(0);
+    _historyVersion++;
   }
 
   /// Whether CAL waits for a sum while [command] waits for its answer.

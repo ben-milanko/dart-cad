@@ -41,15 +41,38 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
   CadViewController get _c => widget.controller;
   int _propsRevision = -1;
   Object? _key;
+  int _depGen = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _depGen++;
+  }
 
   Object _keyNow() {
     final c = _c;
+    if (c.selection.isEmpty) {
+      // With nothing selected, only the current layer and style lists show;
+      // edits, undo/redo and space switches leave all of those alone unless
+      // their tables themselves change.
+      return (
+        false,
+        c.currentLayer,
+        c.editable,
+        c.dimStyle,
+        c.textStyle,
+        c.drawing.layers,
+        c.drawing.dimStyles,
+        c.drawing.textStyles,
+      );
+    }
     // Layer visibility/lock toggles don't change anything shown here.
     if (c.session.revision != _propsRevision &&
         c.session.lastLayerChange?.redraw != false) {
       _propsRevision = c.session.revision;
     }
     return (
+      true,
       c.selectionVersion,
       _propsRevision,
       c.currentLayer,
@@ -126,14 +149,32 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
           ),
       ]);
     } else {
-      final types = <String, int>{};
+      final byType = <Type, (CadEntity, int)>{};
+      var allDim = true, allText = true, allInsert = true;
       for (final e in sel) {
-        types.update(entityTypeLabel(e, s), (n) => n + 1, ifAbsent: () => 1);
+        final t = e.runtimeType;
+        final prev = byType[t];
+        if (prev == null) {
+          byType[t] = (e, 1);
+          if (e is! CadDimension) allDim = false;
+          if (e is! CadText && e is! CadMText) allText = false;
+          if (e is! CadInsert) allInsert = false;
+        } else {
+          byType[t] = (prev.$1, prev.$2 + 1);
+        }
+      }
+      final types = <String, int>{};
+      for (final (sample, count) in byType.values) {
+        types.update(
+          entityTypeLabel(sample, s),
+          (n) => n + count,
+          ifAbsent: () => count,
+        );
       }
       children.addAll([
         _Header(
           sel.length == 1
-              ? entityTypeLabel(sel.single, s)
+              ? types.keys.single
               : types.length == 1
               ? l.selectionOfType(types.keys.single, sel.length)
               : l.selectionAll(sel.length),
@@ -152,15 +193,14 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
           ),
         PropertySection(l.sectionGeneral, [
           ..._general(c, sel, l, s),
-          if (sel.every((e) => e is CadDimension))
+          if (allDim)
             PropertyRow(
               l.dimStyle,
               DimStyleRow(controller: c, dimensions: sel.cast()),
             ),
-          if (sel.every((e) => e is CadText || e is CadMText))
-            ...textStyleRows(context, c, fonts, texts: sel),
+          if (allText) ...textStyleRows(context, c, fonts, texts: sel),
         ]),
-        ..._material(c, sel, l, s),
+        if (allInsert) ..._material(c, sel, l, s),
         if (sel.length == 1) ..._geometry(c, sel.single, l),
       ]);
     }
@@ -170,98 +210,135 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
     );
   }
 
-  static T? _same<T>(List<CadEntity> sel, T Function(CadEntityProps) f) {
-    final v = f(sel.first.props);
-    return sel.every((e) => f(e.props) == v) ? v : null;
-  }
-
   List<Widget> _general(
     CadViewController c,
     List<CadEntity> sel,
     AppLocalizations l,
     DartCadViewerLocalizations s,
   ) {
-    final layer = _same(sel, (p) => p.layer);
-    final color = _same(sel, (p) => p.color);
-    final lw = _same(sel, (p) => p.lineweight);
-    final lt = _same(sel, (p) => p.linetype.toString());
+    final first = sel.first.props;
+    var layer = first.layer as String?;
+    var color = first.color as CadColor?;
+    var lw = first.lineweight as int?;
+    var ltRef = first.linetype as CadLinetypeRef?;
+    for (var i = 1; i < sel.length; i++) {
+      final p = sel[i].props;
+      if (layer != null && p.layer != layer) layer = null;
+      if (color != null && p.color != color) color = null;
+      if (lw != null && p.lineweight != lw) lw = null;
+      if (ltRef != null && p.linetype != ltRef) ltRef = null;
+      if (layer == null && color == null && lw == null && ltRef == null) break;
+    }
+    final lt = ltRef?.toString();
+    final gen = _depGen;
     return [
-      PropertyRow(
-        l.propLayer,
-        _LayerDropdown(
-          c: c,
-          value: layer,
-          onChanged: (v) => c.setSelectionProps(
-            (p) => p.copyWith(layer: v),
-            label: l.propLayer,
+      _Keep(
+        key: const ValueKey('gen.layer'),
+        when: (gen, c, c.drawing.layers, layer),
+        builder: (_) => PropertyRow(
+          l.propLayer,
+          _LayerDropdown(
+            c: c,
+            value: layer,
+            onChanged: (v) => c.setSelectionProps(
+              (p) => p.copyWith(layer: v),
+              label: l.propLayer,
+            ),
           ),
         ),
       ),
-      PropertyRow(
-        l.propColor,
-        _ColorDropdown(
-          value: color,
-          onChanged: (v) => c.setSelectionProps(
-            (p) => p.copyWith(color: v),
-            label: l.propColor,
+      _Keep(
+        key: const ValueKey('gen.color'),
+        when: (gen, c, color),
+        builder: (_) => PropertyRow(
+          l.propColor,
+          _ColorDropdown(
+            value: color,
+            onChanged: (v) => c.setSelectionProps(
+              (p) => p.copyWith(color: v),
+              label: l.propColor,
+            ),
           ),
         ),
       ),
-      PropertyRow(
-        l.propLinetype,
-        FilterDropdown<String>(
-          value: lt,
-          hint: l.varies,
-          choices: [
-            for (final name in {
-              'ByLayer',
-              'ByBlock',
-              'Continuous',
-              ...c.drawing.linetypes.keys.where(
-                (n) => !const {
-                  'BYLAYER',
-                  'BYBLOCK',
-                  'CONTINUOUS',
-                }.contains(n.toUpperCase()),
-              ),
-              ?lt,
-            })
-              DropdownChoice(name, switch (name) {
-                'ByLayer' => s.colorByLayer,
-                'ByBlock' => s.colorByBlock,
-                'Continuous' => s.linetypeContinuous,
-                _ => name,
-              }),
-          ],
-          onChanged: (v) {
-            final ref = switch (v) {
-              'ByLayer' => CadLinetypeRef.byLayer,
-              'ByBlock' => CadLinetypeRef.byBlock,
-              _ => CadLinetypeRef.named(v),
-            };
-            c.setSelectionProps(
-              (p) => p.copyWith(linetype: ref),
-              label: l.propLinetype,
-            );
-          },
+      _Keep(
+        key: const ValueKey('gen.linetype'),
+        when: (gen, c, c.drawing.linetypes, lt),
+        builder: (_) => PropertyRow(
+          l.propLinetype,
+          FilterDropdown<String>(
+            value: lt,
+            hint: l.varies,
+            choices: [
+              for (final name in {
+                'ByLayer',
+                'ByBlock',
+                'Continuous',
+                ...c.drawing.linetypes.keys.where(
+                  (n) => !const {
+                    'BYLAYER',
+                    'BYBLOCK',
+                    'CONTINUOUS',
+                  }.contains(n.toUpperCase()),
+                ),
+                ?lt,
+              })
+                DropdownChoice(name, switch (name) {
+                  'ByLayer' => s.colorByLayer,
+                  'ByBlock' => s.colorByBlock,
+                  'Continuous' => s.linetypeContinuous,
+                  _ => name,
+                }),
+            ],
+            onChanged: (v) {
+              final ref = switch (v) {
+                'ByLayer' => CadLinetypeRef.byLayer,
+                'ByBlock' => CadLinetypeRef.byBlock,
+                _ => CadLinetypeRef.named(v),
+              };
+              c.setSelectionProps(
+                (p) => p.copyWith(linetype: ref),
+                label: l.propLinetype,
+              );
+            },
+          ),
         ),
       ),
-      PropertyRow(
-        l.propLineweight,
-        FilterDropdown<int>(
-          value: lw,
-          hint: l.varies,
-          choices: [
-            for (final w in {..._lineweights, ?lw})
-              DropdownChoice(w, _lwLabel(w, l, s)),
-          ],
-          onChanged: (v) => c.setSelectionProps(
-            (p) => p.copyWith(lineweight: v),
-            label: l.propLineweight,
+      _Keep(
+        key: const ValueKey('gen.lineweight'),
+        when: (gen, c, lw),
+        builder: (_) => PropertyRow(
+          l.propLineweight,
+          FilterDropdown<int>(
+            value: lw,
+            hint: l.varies,
+            choices: _lineweightChoices(lw, l, s),
+            onChanged: (v) => c.setSelectionProps(
+              (p) => p.copyWith(lineweight: v),
+              label: l.propLineweight,
+            ),
           ),
         ),
       ),
     ];
+  }
+
+  static String? _lwLocale;
+  static List<DropdownChoice<int>> _lwBaseChoices = const [];
+
+  static List<DropdownChoice<int>> _lineweightChoices(
+    int? lw,
+    AppLocalizations l,
+    DartCadViewerLocalizations s,
+  ) {
+    if (_lwLocale != l.localeName) {
+      _lwLocale = l.localeName;
+      _lwBaseChoices = [
+        for (final w in _lineweights) DropdownChoice(w, _lwLabel(w, l, s)),
+      ];
+    }
+    if (lw == null || _lineweights.contains(lw)) return _lwBaseChoices;
+    return [..._lwBaseChoices, DropdownChoice(lw, _lwLabel(lw, l, s))];
   }
 
   static const _lineweights = [
@@ -312,104 +389,145 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
     AppLocalizations l,
     DartCadViewerLocalizations s,
   ) {
-    final blocks = <CadBlock>[];
+    final counts = <CadBlock, int>{};
     for (final e in sel) {
       final block = e is CadInsert ? c.drawing.block(e.block) : null;
       if (block == null || !takesMaterial(block)) return const [];
-      blocks.add(block);
+      counts[block] = (counts[block] ?? 0) + 1;
     }
-    final parts = [for (final b in blocks) PartSource.decode(b.source)!];
-    final first = parts.first;
-    final material = first.material, density = first.density;
-    final finish = first.look?.finish ?? CadFinish.plain;
-    final same = parts.every((p) => p.material == material);
-    final names = {for (final m in PartMaterial.all) m: materialName(m, s)};
-    void change(PartSource Function(PartSource) to) =>
-        changeMaterial(c, blocks.toSet(), to);
-    final masses = [for (final b in blocks) massOfBlock(b, c.drawing.block)];
+    final blocks = counts.keys.toList();
+    final blocksKey = blocks.length == 1
+        ? (blocks.single, counts[blocks.single]!)
+        : Object.hashAll([
+            for (final MapEntry(:key, :value) in counts.entries) ...[
+              identityHashCode(key),
+              value,
+            ],
+          ]);
+    final gen = _depGen;
     return [
-      PropertySection(s.commandMaterial, [
-        PropertyRow(
-          s.commandMaterial,
-          FilterDropdown<String>(
-            value: same && (material.isEmpty || names.containsValue(material))
-                ? material
-                : null,
-            hint: same ? material : l.varies,
-            choices: [
-              DropdownChoice('', s.keywordNone),
-              for (final MapEntry(key: m, value: name) in names.entries)
-                DropdownChoice(
-                  name,
-                  name,
-                  leading: ColorSwatchBox(m.look.color),
-                ),
-            ],
-            onChanged: c.editable
-                ? (name) => change((p) => madeOfNamed(p, name))
-                : null,
-            // One of their own, which weighs the same until told otherwise.
-            onText: (name) {
-              if (name.trim().isEmpty) return false;
-              change((p) => madeOfNamed(p, name));
-              return true;
-            },
-          ),
-        ),
-        PropertyRow(
-          s.keywordFinish,
-          FilterDropdown<CadFinish>(
-            value:
-                parts.every(
-                  (p) => (p.look?.finish ?? CadFinish.plain) == finish,
-                )
-                ? finish
-                : null,
-            hint: l.varies,
-            choices: [
-              for (final f in CadFinish.values)
-                DropdownChoice(f, finishName(f, s)),
-            ],
-            onChanged: c.editable
-                ? (f) => change((p) => finishedAs(p, f))
-                : null,
-          ),
-        ),
-        if (parts.every((p) => p.density == density))
-          PropertyRow(
-            l.propDensity,
-            c.editable
-                ? _NumberField(
-                    value: density ?? 0,
-                    format: (v) => v == 0 ? '' : '$v',
-                    onSubmit: (v) {
-                      if (v > 0) change((p) => p.copyWith(density: v));
-                    },
-                  )
-                : Text(density == null ? '' : '$density'),
-          ),
-        if (masses.every((m) => m != null))
-          PropertyRow(
-            l.propWeight,
-            Text(massText(masses.fold(0, (sum, m) => sum + m!))),
-          ),
-      ]),
+      _Keep(
+        key: const ValueKey('section.material'),
+        when: (gen, c, c.editable, blocksKey),
+        builder: (_) {
+          final parts = [for (final b in blocks) PartSource.decode(b.source)!];
+          final first = parts.first;
+          final material = first.material, density = first.density;
+          final finish = first.look?.finish ?? CadFinish.plain;
+          final same = parts.every((p) => p.material == material);
+          final names = {
+            for (final m in PartMaterial.all) m: materialName(m, s),
+          };
+          void change(PartSource Function(PartSource) to) =>
+              changeMaterial(c, counts.keys.toSet(), to);
+          double? totalMass = 0;
+          for (final MapEntry(key: b, value: n) in counts.entries) {
+            final m = massOfBlock(b, c.drawing.block);
+            if (m == null) {
+              totalMass = null;
+              break;
+            }
+            totalMass = totalMass! + m * n;
+          }
+          return PropertySection(s.commandMaterial, [
+            PropertyRow(
+              s.commandMaterial,
+              FilterDropdown<String>(
+                value:
+                    same && (material.isEmpty || names.containsValue(material))
+                    ? material
+                    : null,
+                hint: same ? material : l.varies,
+                choices: [
+                  DropdownChoice('', s.keywordNone),
+                  for (final MapEntry(key: m, value: name) in names.entries)
+                    DropdownChoice(
+                      name,
+                      name,
+                      leading: ColorSwatchBox(m.look.color),
+                    ),
+                ],
+                onChanged: c.editable
+                    ? (name) => change((p) => madeOfNamed(p, name))
+                    : null,
+                // One of their own, which weighs the same until told otherwise.
+                onText: (name) {
+                  if (name.trim().isEmpty) return false;
+                  change((p) => madeOfNamed(p, name));
+                  return true;
+                },
+              ),
+            ),
+            PropertyRow(
+              s.keywordFinish,
+              FilterDropdown<CadFinish>(
+                value:
+                    parts.every(
+                      (p) => (p.look?.finish ?? CadFinish.plain) == finish,
+                    )
+                    ? finish
+                    : null,
+                hint: l.varies,
+                choices: [
+                  for (final f in CadFinish.values)
+                    DropdownChoice(f, finishName(f, s)),
+                ],
+                onChanged: c.editable
+                    ? (f) => change((p) => finishedAs(p, f))
+                    : null,
+              ),
+            ),
+            if (parts.every((p) => p.density == density))
+              PropertyRow(
+                l.propDensity,
+                c.editable
+                    ? _NumberField(
+                        value: density ?? 0,
+                        format: (v) => v == 0 ? '' : '$v',
+                        onSubmit: (v) {
+                          if (v > 0) change((p) => p.copyWith(density: v));
+                        },
+                      )
+                    : Text(density == null ? '' : '$density'),
+              ),
+            if (totalMass != null)
+              PropertyRow(l.propWeight, Text(massText(totalMass))),
+          ]);
+        },
+      ),
     ];
   }
 
   List<Widget> _geometry(CadViewController c, CadEntity e, AppLocalizations l) {
     String f(double v) => c.formatCoordinate(v);
-    Widget num(String label, double v, CadEntity Function(double) apply) =>
-        PropertyRow(
-          label,
-          _NumberField(
-            value: v,
-            format: f,
-            onSubmit: (x) => c.replaceEntity(e, apply(x), label: label),
-          ),
-        );
-    Widget ro(String label, String v) =>
-        PropertyRow(label, SelectableText(v), fixed: true);
+    final gen = _depGen;
+    final kind = e.runtimeType;
+    Widget num(
+      String label,
+      double v,
+      CadEntity Function(CadEntity, double) apply,
+    ) => _Keep(
+      key: ValueKey((kind, label)),
+      when: (gen, c, v, f(v)),
+      builder: (_) => PropertyRow(
+        label,
+        _NumberField(
+          value: v,
+          format: f,
+          onSubmit: (x) {
+            if (c.selection.length != 1) return;
+            final now = c.selection.single;
+            if (now.runtimeType != kind) return;
+            c.replaceEntity(now, apply(now, x), label: label);
+          },
+        ),
+      ),
+    );
+    Widget ro(String label, String v) => _Keep(
+      key: ValueKey((kind, label)),
+      when: (gen, v),
+      builder: (_) => PropertyRow(label, SelectableText(v), fixed: true),
+    );
     double deg(double r) {
       final d = r * 180 / math.pi % 360;
       return d < 0 ? d + 360 : d;
@@ -420,30 +538,38 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
       case CadLine(:final start, :final end):
         final d = end - start;
         out.addAll([
-          num(
-            l.propStartX,
-            start.x,
-            (v) =>
-                CadLine(e.props, start: CadVec3(v, start.y, start.z), end: end),
-          ),
-          num(
-            l.propStartY,
-            start.y,
-            (v) =>
-                CadLine(e.props, start: CadVec3(start.x, v, start.z), end: end),
-          ),
-          num(
-            l.propEndX,
-            end.x,
-            (v) =>
-                CadLine(e.props, start: start, end: CadVec3(v, end.y, end.z)),
-          ),
-          num(
-            l.propEndY,
-            end.y,
-            (v) =>
-                CadLine(e.props, start: start, end: CadVec3(end.x, v, end.z)),
-          ),
+          num(l.propStartX, start.x, (now, v) {
+            final cur = now as CadLine;
+            return CadLine(
+              cur.props,
+              start: CadVec3(v, cur.start.y, cur.start.z),
+              end: cur.end,
+            );
+          }),
+          num(l.propStartY, start.y, (now, v) {
+            final cur = now as CadLine;
+            return CadLine(
+              cur.props,
+              start: CadVec3(cur.start.x, v, cur.start.z),
+              end: cur.end,
+            );
+          }),
+          num(l.propEndX, end.x, (now, v) {
+            final cur = now as CadLine;
+            return CadLine(
+              cur.props,
+              start: cur.start,
+              end: CadVec3(v, cur.end.y, cur.end.z),
+            );
+          }),
+          num(l.propEndY, end.y, (now, v) {
+            final cur = now as CadLine;
+            return CadLine(
+              cur.props,
+              start: cur.start,
+              end: CadVec3(cur.end.x, v, cur.end.z),
+            );
+          }),
           ro(
             l.propLength,
             c.formatMeasurement(math.sqrt(d.x * d.x + d.y * d.y)),
@@ -451,32 +577,53 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
           ro(l.propAngle, c.formatAngle(deg(math.atan2(d.y, d.x)), 2)),
         ]);
       case CadCircle(:final center, :final radius) when e.normal.isUnitZ:
-        CadCircle mk({CadVec3? cen, double? r}) =>
-            CadCircle(e.props, center: cen ?? center, radius: r ?? radius);
+        CadCircle mk(CadEntity now, {CadVec3? cen, double? r}) {
+          final cur = now as CadCircle;
+          return CadCircle(
+            cur.props,
+            center: cen ?? cur.center,
+            radius: r ?? cur.radius,
+          );
+        }
         out.addAll([
           num(
             l.propCenterX,
             center.x,
-            (v) => mk(cen: CadVec3(v, center.y, center.z)),
+            (now, v) => mk(
+              now,
+              cen: CadVec3(v, (now as CadCircle).center.y, now.center.z),
+            ),
           ),
           num(
             l.propCenterY,
             center.y,
-            (v) => mk(cen: CadVec3(center.x, v, center.z)),
+            (now, v) => mk(
+              now,
+              cen: CadVec3((now as CadCircle).center.x, v, now.center.z),
+            ),
           ),
-          num(l.propRadius, radius, (v) => mk(r: v.abs())),
-          num(l.propDiameter, radius * 2, (v) => mk(r: v.abs() / 2)),
+          num(l.propRadius, radius, (now, v) => mk(now, r: v.abs())),
+          num(l.propDiameter, radius * 2, (now, v) => mk(now, r: v.abs() / 2)),
           ro(l.propCircumference, c.formatMeasurement(2 * math.pi * radius)),
           ro(l.propArea, c.formatArea(math.pi * radius * radius)),
         ]);
       case CadArc(:final center, :final radius) when e.normal.isUnitZ:
-        CadArc mk({CadVec3? cen, double? r, double? a0, double? a1}) => CadArc(
-          e.props,
-          center: cen ?? center,
-          radius: r ?? radius,
-          startAngle: a0 ?? e.startAngle,
-          endAngle: a1 ?? e.endAngle,
-        );
+        CadArc mk(
+          CadEntity now, {
+          CadVec3? cen,
+          double? r,
+          double? a0,
+          double? a1,
+        }) {
+          final cur = now as CadArc;
+          return CadArc(
+            cur.props,
+            center: cen ?? cur.center,
+            radius: r ?? cur.radius,
+            startAngle: a0 ?? cur.startAngle,
+            endAngle: a1 ?? cur.endAngle,
+          );
+        }
         var sweep = e.endAngle - e.startAngle;
         while (sweep <= 0) {
           sweep += 2 * math.pi;
@@ -485,23 +632,29 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
           num(
             l.propCenterX,
             center.x,
-            (v) => mk(cen: CadVec3(v, center.y, center.z)),
+            (now, v) => mk(
+              now,
+              cen: CadVec3(v, (now as CadArc).center.y, now.center.z),
+            ),
           ),
           num(
             l.propCenterY,
             center.y,
-            (v) => mk(cen: CadVec3(center.x, v, center.z)),
+            (now, v) => mk(
+              now,
+              cen: CadVec3((now as CadArc).center.x, v, now.center.z),
+            ),
           ),
-          num(l.propRadius, radius, (v) => mk(r: v.abs())),
+          num(l.propRadius, radius, (now, v) => mk(now, r: v.abs())),
           num(
             l.propStartAngle,
             deg(e.startAngle),
-            (v) => mk(a0: v * math.pi / 180),
+            (now, v) => mk(now, a0: v * math.pi / 180),
           ),
           num(
             l.propEndAngle,
             deg(e.endAngle),
-            (v) => mk(a1: v * math.pi / 180),
+            (now, v) => mk(now, a1: v * math.pi / 180),
           ),
           ro(l.propArcLength, c.formatMeasurement(radius * sweep)),
         ]);
@@ -532,18 +685,17 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
               ),
             ),
           ),
-          num(
-            l.propGlobalWidth,
-            e.constantWidth,
-            (v) => CadPolyline(
-              e.props,
-              vertices: vertices,
-              closed: e.closed,
-              elevation: e.elevation,
+          num(l.propGlobalWidth, e.constantWidth, (now, v) {
+            final cur = now as CadPolyline;
+            return CadPolyline(
+              cur.props,
+              vertices: cur.vertices,
+              closed: cur.closed,
+              elevation: cur.elevation,
               constantWidth: v.abs(),
-              normal: e.normal,
-            ),
-          ),
+              normal: cur.normal,
+            );
+          }),
           ro(l.propLength, c.formatMeasurement(len)),
           if (area != null) ro(l.propArea, c.formatArea(area.area)),
         ]);
@@ -599,11 +751,15 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
                   c.replaceEntity(e, copyText(e, text: v), label: l.editText),
             ),
           ),
-          num(l.propHeight, e.height, (v) => copyText(e, height: v.abs())),
+          num(
+            l.propHeight,
+            e.height,
+            (now, v) => copyText(now as CadText, height: v.abs()),
+          ),
           num(
             l.propRotation,
             deg(e.rotation),
-            (v) => copyText(e, rotation: v * math.pi / 180),
+            (now, v) => copyText(now as CadText, rotation: v * math.pi / 180),
           ),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
         ]);
@@ -618,7 +774,11 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
                   c.replaceEntity(e, copyMText(e, text: v), label: l.editText),
             ),
           ),
-          num(l.propHeight, e.height, (v) => copyMText(e, height: v.abs())),
+          num(
+            l.propHeight,
+            e.height,
+            (now, v) => copyMText(now as CadMText, height: v.abs()),
+          ),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
         ]);
       case CadInsert(:final position, :final scale):
@@ -628,14 +788,31 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
         out.addAll([
           ro(l.propName, e.block),
           if (placeable) ...[
-            num(l.propPointX, position.x, (v) => placeInsert(e, x: v)),
-            num(l.propPointY, position.y, (v) => placeInsert(e, y: v)),
-            num(l.propScaleX, scale.x, (v) => placeInsert(e, scaleX: v)),
-            num(l.propScaleY, scale.y, (v) => placeInsert(e, scaleY: v)),
+            num(
+              l.propPointX,
+              position.x,
+              (now, v) => placeInsert(now as CadInsert, x: v),
+            ),
+            num(
+              l.propPointY,
+              position.y,
+              (now, v) => placeInsert(now as CadInsert, y: v),
+            ),
+            num(
+              l.propScaleX,
+              scale.x,
+              (now, v) => placeInsert(now as CadInsert, scaleX: v),
+            ),
+            num(
+              l.propScaleY,
+              scale.y,
+              (now, v) => placeInsert(now as CadInsert, scaleY: v),
+            ),
             num(
               l.propRotation,
               deg(e.rotation),
-              (v) => placeInsert(e, rotation: v * math.pi / 180),
+              (now, v) =>
+                  placeInsert(now as CadInsert, rotation: v * math.pi / 180),
             ),
           ] else ...[
             ro(l.propPosition, '${f(position.x)}, ${f(position.y)}'),
@@ -688,44 +865,60 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
             ),
         ]);
       case CadViewport(:final center):
-        final b = viewportBounds(e);
-        CadViewport sized(double width, double height) => resizeViewport(
-          e,
-          CadBounds()
-            ..add(b.minX, b.maxY)
-            ..add(b.minX + width, b.maxY - height),
-        );
+        CadViewport sized(CadViewport cur, double width, double height) {
+          final b = viewportBounds(cur);
+          return resizeViewport(
+            cur,
+            CadBounds()
+              ..add(b.minX, b.maxY)
+              ..add(b.minX + width, b.maxY - height),
+          );
+        }
         out.addAll([
           ...viewportRows(l, c, e),
           num(
             l.propCenterX,
             center.x,
-            (v) => transformEntity(e, CadTransforms.move(v - center.x, 0)),
+            (now, v) => transformEntity(
+              now,
+              CadTransforms.move(v - (now as CadViewport).center.x, 0),
+            ),
           ),
           num(
             l.propCenterY,
             center.y,
-            (v) => transformEntity(e, CadTransforms.move(0, v - center.y)),
+            (now, v) => transformEntity(
+              now,
+              CadTransforms.move(0, v - (now as CadViewport).center.y),
+            ),
           ),
-          num(l.propWidth, e.width, (v) => sized(v.abs(), e.height)),
-          num(l.propHeight, e.height, (v) => sized(e.width, v.abs())),
+          num(l.propWidth, e.width, (now, v) {
+            final cur = now as CadViewport;
+            return sized(cur, v.abs(), cur.height);
+          }),
+          num(l.propHeight, e.height, (now, v) {
+            final cur = now as CadViewport;
+            return sized(cur, cur.width, v.abs());
+          }),
           if (e.frozenLayers.isNotEmpty)
             ro(l.propFrozenLayers, e.frozenLayers.join(', ')),
         ]);
       case CadPoint(:final position):
         out.addAll([
-          num(
-            l.propPointX,
-            position.x,
-            (v) =>
-                CadPoint(e.props, position: CadVec3(v, position.y, position.z)),
-          ),
-          num(
-            l.propPointY,
-            position.y,
-            (v) =>
-                CadPoint(e.props, position: CadVec3(position.x, v, position.z)),
-          ),
+          num(l.propPointX, position.x, (now, v) {
+            final cur = now as CadPoint;
+            return CadPoint(
+              cur.props,
+              position: CadVec3(v, cur.position.y, cur.position.z),
+            );
+          }),
+          num(l.propPointY, position.y, (now, v) {
+            final cur = now as CadPoint;
+            return CadPoint(
+              cur.props,
+              position: CadVec3(cur.position.x, v, cur.position.z),
+            );
+          }),
         ]);
       default:
         final b = c.pickIndex.boundsOf(e);
@@ -743,6 +936,31 @@ class _PropertiesPanelState extends State<PropertiesPanel> {
         PropertySection(l.sectionAttributes, attributes),
     ];
   }
+}
+
+/// Caches the widget built by [builder] as long as [when] is equal to the
+/// previous build's [when], so Flutter skips rebuilding unchanged property rows.
+class _Keep extends StatefulWidget {
+  const _Keep({super.key, required this.when, required this.builder});
+
+  final Object when;
+  final WidgetBuilder builder;
+
+  @override
+  State<_Keep> createState() => _KeepState();
+}
+
+class _KeepState extends State<_Keep> {
+  Widget? _built;
+
+  @override
+  void didUpdateWidget(_Keep old) {
+    super.didUpdateWidget(old);
+    if (old.when != widget.when) _built = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => _built ??= widget.builder(context);
 }
 
 class _Header extends StatelessWidget {
@@ -775,21 +993,31 @@ class _LayerDropdown extends StatelessWidget {
   final String? value;
   final ValueChanged<String> onChanged;
 
+  static final _cachedChoices = Expando<List<DropdownChoice<String>>>();
+
+  static List<DropdownChoice<String>> _choicesFor(CadDrawing d, String? value) {
+    final base = _cachedChoices[d.layers] ??= () {
+      final names = d.layers.keys.toList()
+        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      return [
+        for (final n in names)
+          DropdownChoice(n, n, leading: ColorSwatchBox(d.layer(n)?.color.rgb)),
+      ];
+    }();
+    if (value == null || d.layers.containsKey(value)) return base;
+    final out = [
+      ...base,
+      DropdownChoice(value, value, leading: const ColorSwatchBox(null)),
+    ]..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final names = {...c.drawing.layers.keys, ?value}.toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return FilterDropdown<String>(
       value: value,
       hint: appL10n(context).varies,
-      choices: [
-        for (final n in names)
-          DropdownChoice(
-            n,
-            n,
-            leading: ColorSwatchBox(c.drawing.layer(n)?.color.rgb),
-          ),
-      ],
+      choices: _choicesFor(c.drawing, value),
       onChanged: onChanged,
     );
   }
@@ -930,6 +1158,10 @@ class _NumberFieldState extends State<_NumberField> {
     if (widget.format(v) != widget.format(widget.value)) widget.onSubmit(v);
   }
 
+  static final _formatters = [
+    FilteringTextInputFormatter.allow(RegExp(r'[-0-9.eE]')),
+  ];
+
   @override
   Widget build(BuildContext context) => TextField(
     controller: _text,
@@ -938,7 +1170,7 @@ class _NumberFieldState extends State<_NumberField> {
       decimal: true,
       signed: true,
     ),
-    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.eE]'))],
+    inputFormatters: _formatters,
     style: Theme.of(context).textTheme.bodyMedium,
     decoration: propertyField(context),
     onSubmitted: (_) => _commit(),
