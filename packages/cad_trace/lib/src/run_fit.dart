@@ -229,14 +229,35 @@ class _RunFitter {
     if (!(size > 0) || !size.isFinite) return false;
     final some = [for (var i = 0; i < 150; i++) _random.nextInt(p.length)];
     const eighth = 8;
+    final kTarget = math.min(eighth, p.length - 1);
+    final top = Float64List(kTarget + 1);
     final far = <double>[];
+    final nPts = p.length;
     for (final i in some) {
-      final d = Float64List(p.length);
-      for (var j = 0; j < p.length; j++) {
-        d[j] = _square2(p[i], p[j]);
+      final pi = p[i];
+      final ix = pi.x, iy = pi.y;
+      var count = 0;
+      for (var j = 0; j < nPts; j++) {
+        final pj = p[j];
+        final dx = ix - pj.x, dy = iy - pj.y;
+        final d2 = dx * dx + dy * dy;
+        if (count <= kTarget) {
+          var pos = count++;
+          while (pos > 0 && top[pos - 1] > d2) {
+            top[pos] = top[pos - 1];
+            pos--;
+          }
+          top[pos] = d2;
+        } else if (d2 < top[kTarget]) {
+          var pos = kTarget;
+          while (pos > 0 && top[pos - 1] > d2) {
+            top[pos] = top[pos - 1];
+            pos--;
+          }
+          top[pos] = d2;
+        }
       }
-      d.sort();
-      far.add(math.sqrt(d[math.min(eighth, d.length - 1)]));
+      far.add(math.sqrt(top[kTarget]));
     }
     far.sort();
     spacing = math.max(far[far.length ~/ 2], size * 1e-5);
@@ -245,9 +266,12 @@ class _RunFitter {
     _near = _Buckets(p, spacing * 3);
     final thick = <double>[];
     final reach = <double>[];
+    final scratch = <int>[];
     for (final i in some) {
       for (var r = spacing * 1.5; r < size * 0.1; r *= 1.5) {
-        final s = _spread(_near.within(p[i], r));
+        scratch.clear();
+        _near.withinInto(p[i], r, scratch);
+        final s = _spread(scratch);
         if (s == null || s.thin > s.long * 0.2) continue;
         thick.add(s.thin);
         reach.add(r);
@@ -271,19 +295,16 @@ class _RunFitter {
     gap = options.gap > 0 ? options.gap : math.max(4 * spacing, 6 * tolerance);
     shortest = options.shortest > 0 ? options.shortest : 2 * around;
     _near = _Buckets(p, around);
-    _way = [
-      for (final q in p)
-        switch (_spread(_near.within(q, around))) {
-          final s? when s.thin < s.long * 0.35 => (x: s.x, y: s.y),
-          _ => null,
-        },
-    ];
+    _way = List.filled(nPts, null);
+    for (var i = 0; i < nPts; i++) {
+      scratch.clear();
+      _near.withinInto(p[i], around, scratch);
+      final s = _spread(scratch);
+      if (s != null && s.thin < s.long * 0.35) {
+        _way[i] = (x: s.x, y: s.y);
+      }
+    }
     return true;
-  }
-
-  static double _square2(Pt a, Pt b) {
-    final x = a.x - b.x, y = a.y - b.y;
-    return x * x + y * y;
   }
 
   /// How [of] spread along the direction [x], [y] and across it.
@@ -535,23 +556,91 @@ class _RunFitter {
 
   (Pt, double)? _circle(List<(double, int)> of) {
     final o = p[of.first.$2];
-    final a = [for (var i = 0; i < 3; i++) Float64List(3)];
-    final b = Float64List(3);
-    for (final (_, i) in of) {
-      final x = p[i].x - o.x, y = p[i].y - o.y;
-      final row = [x, y, 1.0], z = x * x + y * y;
-      for (var r = 0; r < 3; r++) {
-        for (var c = 0; c < 3; c++) {
-          a[r][c] += row[r] * row[c];
-        }
-        b[r] += row[r] * z;
-      }
+    final ox = o.x, oy = o.y;
+    var a00 = 0.0, a01 = 0.0, a02 = 0.0, a11 = 0.0, a12 = 0.0, a22 = 0.0;
+    var b0 = 0.0, b1 = 0.0, b2 = 0.0;
+    for (var k = 0; k < of.length; k++) {
+      final q = p[of[k].$2];
+      final x = q.x - ox, y = q.y - oy;
+      final z = x * x + y * y;
+      a00 += x * x;
+      a01 += x * y;
+      a02 += x;
+      a11 += y * y;
+      a12 += y;
+      a22 += 1.0;
+      b0 += x * z;
+      b1 += y * z;
+      b2 += z;
     }
-    final s = solveLinear(a, b);
-    if (s == null) return null;
-    final x = s[0] / 2, y = s[1] / 2, r2 = s[2] + x * x + y * y;
+    var r00 = a00, r01 = a01, r02 = a02, rb0 = b0;
+    var r10 = a01, r11 = a11, r12 = a12, rb1 = b1;
+    var r20 = a02, r21 = a12, r22 = a22, rb2 = b2;
+    final p0 = r00.abs(), p1 = r10.abs(), p2 = r20.abs();
+    if (p1 > p0 && p1 >= p2) {
+      var t = r00;
+      r00 = r10;
+      r10 = t;
+      t = r01;
+      r01 = r11;
+      r11 = t;
+      t = r02;
+      r02 = r12;
+      r12 = t;
+      t = rb0;
+      rb0 = rb1;
+      rb1 = t;
+    } else if (p2 > p0) {
+      var t = r00;
+      r00 = r20;
+      r20 = t;
+      t = r01;
+      r01 = r21;
+      r21 = t;
+      t = r02;
+      r02 = r22;
+      r22 = t;
+      t = rb0;
+      rb0 = rb2;
+      rb2 = t;
+    }
+    if (r00.abs() < 1e-14) return null;
+    final f10 = r10 / r00;
+    if (f10 != 0) {
+      r11 -= f10 * r01;
+      r12 -= f10 * r02;
+      rb1 -= f10 * rb0;
+    }
+    final f20 = r20 / r00;
+    if (f20 != 0) {
+      r21 -= f20 * r01;
+      r22 -= f20 * r02;
+      rb2 -= f20 * rb0;
+    }
+    if (r21.abs() > r11.abs()) {
+      var t = r11;
+      r11 = r21;
+      r21 = t;
+      t = r12;
+      r12 = r22;
+      r22 = t;
+      t = rb1;
+      rb1 = rb2;
+      rb2 = t;
+    }
+    if (r11.abs() < 1e-14) return null;
+    final f21 = r21 / r11;
+    if (f21 != 0) {
+      r22 -= f21 * r12;
+      rb2 -= f21 * rb1;
+    }
+    if (r22.abs() < 1e-14) return null;
+    final s2 = rb2 / r22;
+    final s1 = (rb1 - r12 * s2) / r11;
+    final s0 = (rb0 - r01 * s1 - r02 * s2) / r00;
+    final x = s0 * 0.5, y = s1 * 0.5, r2 = s2 + x * x + y * y;
     if (!(r2 > 0)) return null;
-    return ((x: o.x + x, y: o.y + y), math.sqrt(r2));
+    return ((x: ox + x, y: oy + y), math.sqrt(r2));
   }
 
   /// Sorts [of] and gives those around [at] without a gap wider than [gap].
@@ -579,33 +668,51 @@ class _RunFitter {
 
 /// Points by where they are, to find those near others.
 class _Buckets {
-  _Buckets(this.p, this.size) {
+  _Buckets(this.p, this.size)
+    : _invSize = 1.0 / size,
+      _px = Float64List(p.length),
+      _py = Float64List(p.length) {
+    final inv = _invSize;
     for (var i = 0; i < p.length; i++) {
-      (_of[_key((p[i].x / size).floor(), (p[i].y / size).floor())] ??= []).add(
-        i,
-      );
+      final q = p[i];
+      _px[i] = q.x;
+      _py[i] = q.y;
+      (_of[_key((q.x * inv).floor(), (q.y * inv).floor())] ??= []).add(i);
     }
   }
 
   final List<Pt> p;
   final double size;
+  final double _invSize;
+  final Float64List _px, _py;
   final _of = <int, List<int>>{};
 
   // Far apart may share one, which only takes longer.
   static int _key(int x, int y) =>
       (x & 0x3FFFFFF) * 0x4000000 + (y & 0x3FFFFFF);
 
-  List<int> within(Pt at, double reach) {
-    final out = <int>[];
-    final n = (reach / size).ceil();
-    final cx = (at.x / size).floor(), cy = (at.y / size).floor();
+  void withinInto(Pt at, double reach, List<int> out) {
+    final n = (reach * _invSize).ceil();
+    final ax = at.x, ay = at.y;
+    final cx = (ax * _invSize).floor(), cy = (ay * _invSize).floor();
+    final r2 = reach * reach;
+    final px = _px, py = _py;
     for (var x = cx - n; x <= cx + n; x++) {
       for (var y = cy - n; y <= cy + n; y++) {
-        for (final i in _of[_key(x, y)] ?? const <int>[]) {
-          if (distance(p[i], at) <= reach) out.add(i);
+        final cell = _of[_key(x, y)];
+        if (cell == null) continue;
+        for (var k = 0; k < cell.length; k++) {
+          final i = cell[k];
+          final dx = px[i] - ax, dy = py[i] - ay;
+          if (dx * dx + dy * dy <= r2) out.add(i);
         }
       }
     }
+  }
+
+  List<int> within(Pt at, double reach) {
+    final out = <int>[];
+    withinInto(at, reach, out);
     return out;
   }
 }

@@ -606,19 +606,105 @@ Iterable<int> _span(_Piece p, int n) sync* {
   }
 }
 
+/// Solves a 3x3 linear system with partial pivoting, matching [solveLinear].
+(double, double, double)? _solve3(
+  double a00,
+  double a01,
+  double a02,
+  double a10,
+  double a11,
+  double a12,
+  double a20,
+  double a21,
+  double a22,
+  double b0,
+  double b1,
+  double b2,
+) {
+  // Column 0 pivot.
+  var p0 = a00.abs(), p1 = a10.abs(), p2 = a20.abs();
+  if (p1 > p0 && p1 >= p2) {
+    var t = a00;
+    a00 = a10;
+    a10 = t;
+    t = a01;
+    a01 = a11;
+    a11 = t;
+    t = a02;
+    a02 = a12;
+    a12 = t;
+    t = b0;
+    b0 = b1;
+    b1 = t;
+  } else if (p2 > p0) {
+    var t = a00;
+    a00 = a20;
+    a20 = t;
+    t = a01;
+    a01 = a21;
+    a21 = t;
+    t = a02;
+    a02 = a22;
+    a22 = t;
+    t = b0;
+    b0 = b2;
+    b2 = t;
+  }
+  if (a00.abs() < 1e-14) return null;
+  final f10 = a10 / a00;
+  if (f10 != 0) {
+    a11 -= f10 * a01;
+    a12 -= f10 * a02;
+    b1 -= f10 * b0;
+  }
+  final f20 = a20 / a00;
+  if (f20 != 0) {
+    a21 -= f20 * a01;
+    a22 -= f20 * a02;
+    b2 -= f20 * b0;
+  }
+  // Column 1 pivot.
+  if (a21.abs() > a11.abs()) {
+    var t = a11;
+    a11 = a21;
+    a21 = t;
+    t = a12;
+    a12 = a22;
+    a22 = t;
+    t = b1;
+    b1 = b2;
+    b2 = t;
+  }
+  if (a11.abs() < 1e-14) return null;
+  final f21 = a21 / a11;
+  if (f21 != 0) {
+    a22 -= f21 * a12;
+    b2 -= f21 * b1;
+  }
+  if (a22.abs() < 1e-14) return null;
+  final x2 = b2 / a22;
+  final x1 = (b1 - a12 * x2) / a11;
+  final x0 = (b0 - a01 * x1 - a02 * x2) / a00;
+  return (x0, x1, x2);
+}
+
 /// A circle fitted to points, by making small what their distances from it
 /// miss by.
 ({Pt center, double radius})? _circleOn(List<Pt> points) {
-  if (points.length < 3) return null;
   final n = points.length;
+  if (n < 3) return null;
+  final invN = 1.0 / n;
   var mx = 0.0, my = 0.0;
-  for (final p in points) {
-    mx += p.x / n;
-    my += p.y / n;
+  for (var i = 0; i < n; i++) {
+    mx += points[i].x;
+    my += points[i].y;
   }
+  mx *= invN;
+  my *= invN;
   // A first guess with squares of distances, which can be solved outright.
   var xx = 0.0, xy = 0.0, yy = 0.0, xz = 0.0, yz = 0.0, zz = 0.0;
-  for (final p in points) {
+  for (var i = 0; i < n; i++) {
+    final p = points[i];
     final x = p.x - mx, y = p.y - my, z = x * x + y * y;
     xx += x * x;
     xy += x * y;
@@ -630,28 +716,97 @@ Iterable<int> _span(_Piece p, int n) sync* {
   final d = 2 * (xx * yy - xy * xy);
   if (d.abs() < 1e-12) return null;
   var cx = (xz * yy - yz * xy) / d, cy = (yz * xx - xz * xy) / d;
-  var r = math.sqrt(cx * cx + cy * cy + zz / n);
+  var r = math.sqrt(cx * cx + cy * cy + zz * invN);
   for (var round = 0; round < 8; round++) {
-    final a = [for (var i = 0; i < 3; i++) Float64List(3)];
-    final b = Float64List(3);
-    for (final p in points) {
-      final x = p.x - mx - cx, y = p.y - my - cy;
+    var a00 = 0.0, a01 = 0.0, a02 = 0.0, a11 = 0.0, a12 = 0.0, a22 = 0.0;
+    var b0 = 0.0, b1 = 0.0, b2 = 0.0;
+    final ox = mx + cx, oy = my + cy;
+    for (var i = 0; i < n; i++) {
+      final p = points[i];
+      final x = p.x - ox, y = p.y - oy;
       final l = math.sqrt(x * x + y * y);
       if (l == 0) continue;
-      final j = [-x / l, -y / l, -1.0];
-      for (var i = 0; i < 3; i++) {
-        for (var k = 0; k < 3; k++) {
-          a[i][k] += j[i] * j[k];
-        }
-        b[i] -= j[i] * (l - r);
-      }
+      final invL = -1.0 / l;
+      final j0 = x * invL, j1 = y * invL;
+      final e = l - r;
+      a00 += j0 * j0;
+      a01 += j0 * j1;
+      a02 -= j0;
+      a11 += j1 * j1;
+      a12 -= j1;
+      a22 += 1.0;
+      b0 -= j0 * e;
+      b1 -= j1 * e;
+      b2 += e;
     }
-    final s = solveLinear(a, b);
+    final s = _solve3(a00, a01, a02, a01, a11, a12, a02, a12, a22, b0, b1, b2);
     if (s == null) break;
-    cx += s[0];
-    cy += s[1];
-    r += s[2];
-    if (s.every((v) => v.abs() < 1e-9)) break;
+    final (s0, s1, s2) = s;
+    cx += s0;
+    cy += s1;
+    r += s2;
+    if (s0.abs() < 1e-9 && s1.abs() < 1e-9 && s2.abs() < 1e-9) break;
+  }
+  if (!r.isFinite || r <= 0) return null;
+  return (center: (x: cx + mx, y: cy + my), radius: r);
+}
+
+({Pt center, double radius})? _circleOnBuf(
+  Float64List px,
+  Float64List py,
+  int n,
+) {
+  if (n < 3) return null;
+  final invN = 1.0 / n;
+  var mx = 0.0, my = 0.0;
+  for (var i = 0; i < n; i++) {
+    mx += px[i];
+    my += py[i];
+  }
+  mx *= invN;
+  my *= invN;
+  var xx = 0.0, xy = 0.0, yy = 0.0, xz = 0.0, yz = 0.0, zz = 0.0;
+  for (var i = 0; i < n; i++) {
+    final x = px[i] - mx, y = py[i] - my, z = x * x + y * y;
+    xx += x * x;
+    xy += x * y;
+    yy += y * y;
+    xz += x * z;
+    yz += y * z;
+    zz += z;
+  }
+  final d = 2 * (xx * yy - xy * xy);
+  if (d.abs() < 1e-12) return null;
+  var cx = (xz * yy - yz * xy) / d, cy = (yz * xx - xz * xy) / d;
+  var r = math.sqrt(cx * cx + cy * cy + zz * invN);
+  for (var round = 0; round < 8; round++) {
+    var a00 = 0.0, a01 = 0.0, a02 = 0.0, a11 = 0.0, a12 = 0.0, a22 = 0.0;
+    var b0 = 0.0, b1 = 0.0, b2 = 0.0;
+    final ox = mx + cx, oy = my + cy;
+    for (var i = 0; i < n; i++) {
+      final x = px[i] - ox, y = py[i] - oy;
+      final l = math.sqrt(x * x + y * y);
+      if (l == 0) continue;
+      final invL = -1.0 / l;
+      final j0 = x * invL, j1 = y * invL;
+      final e = l - r;
+      a00 += j0 * j0;
+      a01 += j0 * j1;
+      a02 -= j0;
+      a11 += j1 * j1;
+      a12 -= j1;
+      a22 += 1.0;
+      b0 -= j0 * e;
+      b1 -= j1 * e;
+      b2 += e;
+    }
+    final s = _solve3(a00, a01, a02, a01, a11, a12, a02, a12, a22, b0, b1, b2);
+    if (s == null) break;
+    final (s0, s1, s2) = s;
+    cx += s0;
+    cy += s1;
+    r += s2;
+    if (s0.abs() < 1e-9 && s1.abs() < 1e-9 && s2.abs() < 1e-9) break;
   }
   if (!r.isFinite || r <= 0) return null;
   return (center: (x: cx + mx, y: cy + my), radius: r);
@@ -659,16 +814,31 @@ Iterable<int> _span(_Piece p, int n) sync* {
 
 /// Splits one closed run of points into lines and arcs.
 class _Fitter {
-  _Fitter(this.points, this.o);
+  _Fitter(this.points, this.o)
+    : n = points.length,
+      _px = Float64List(points.length * 2),
+      _py = Float64List(points.length * 2) {
+    for (var i = 0; i < n; i++) {
+      final p = points[i];
+      _px[i] = _px[i + n] = p.x;
+      _py[i] = _py[i + n] = p.y;
+    }
+  }
   final List<Pt> points;
   final OutlineFitOptions o;
-  int get n => points.length;
+  final int n;
+  final Float64List _px, _py;
+  var _sx = Float64List(128);
+  var _sy = Float64List(128);
 
   /// How far along the outline each point is, twice round.
   late final along = () {
     final out = Float64List(2 * n + 1);
+    final px = _px, py = _py;
     for (var i = 0; i < 2 * n; i++) {
-      out[i + 1] = out[i] + distance(points[i % n], points[(i + 1) % n]);
+      final next = i + 1 < 2 * n ? i + 1 : 0;
+      final dx = px[next] - px[i], dy = py[next] - py[i];
+      out[i + 1] = out[i] + math.sqrt(dx * dx + dy * dy);
     }
     return out;
   }();
@@ -728,22 +898,41 @@ class _Fitter {
 
   /// [ends] and what is needed between them.
   List<int> _divided(List<int> ends) {
+    final px = _px, py = _py;
+    final len2 = 2 * n;
     var fine = o.tolerance / 4;
     while (true) {
       final out = <int>[ends.first];
       void divide(int i, int j) {
         // Indexes may run past the end.
-        final p = points[i % n], q = points[j % n];
-        final long = distance(p, q);
-        var best = -1, most = fine;
-        for (var k = i + 1; k < j; k++) {
-          final r = points[k % n];
-          // All the way round, there is no line across.
-          final d = long < 1e-9
-              ? distance(r, p)
-              : ((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)).abs() /
-                    long;
-          if (d > most) (best, most) = (k, d);
+        final pi = i < len2 ? i : i % n;
+        final pj = j < len2 ? j : j % n;
+        final x0 = px[pi], y0 = py[pi];
+        final x1 = px[pj], y1 = py[pj];
+        final dx = x1 - x0, dy = y1 - y0;
+        final long = math.sqrt(dx * dx + dy * dy);
+        var best = -1;
+        if (long < 1e-9) {
+          var most2 = fine * fine;
+          for (var k = i + 1; k < j; k++) {
+            final pk = k < len2 ? k : k % n;
+            final rx = px[pk] - x0, ry = py[pk] - y0;
+            final d2 = rx * rx + ry * ry;
+            if (d2 > most2) {
+              best = k;
+              most2 = d2;
+            }
+          }
+        } else {
+          var mostLong = fine * long;
+          for (var k = i + 1; k < j; k++) {
+            final pk = k < len2 ? k : k % n;
+            final cross = (dx * (py[pk] - y0) - dy * (px[pk] - x0)).abs();
+            if (cross > mostLong) {
+              best = k;
+              mostLong = cross;
+            }
+          }
         }
         if (best < 0) {
           out.add(j);
@@ -808,67 +997,116 @@ class _Fitter {
   /// The line or arc from point [i] to [j], counted on past the end, and how
   /// far from it a point is at most. Null when neither is near enough.
   (_Piece, double)? _piece(int i, int j) {
-    final long = along[j] - along[i];
-    final trim = math.min(o.blur, long / 5);
+    final al = along;
+    final ai = al[i], aj = al[j];
+    final long = aj - ai;
+    final trim = math.min(o.blur, long * 0.2);
     var a = i, b = j;
-    while (a < j - 1 && along[a] - along[i] < trim) {
+    while (a < j - 1 && al[a] - ai < trim) {
       a++;
     }
-    while (b > a + 1 && along[j] - along[b] < trim) {
+    while (b > a + 1 && aj - al[b] < trim) {
       b--;
     }
     // A sample is as good as all of a long run.
     final step = math.max(1, (b - a) ~/ 60);
-    final some = [for (var k = a; k <= b; k += step) points[k % n]];
-    if (some.length < 2) some.add(points[b % n]);
-    final fit = fitLine(some);
-    final p = points[i % n], q = points[j % n];
-    final ahead = (q.x - p.x) * fit.dx + (q.y - p.y) * fit.dy >= 0 ? 1 : -1;
-    final line = _Line(
-      i % n,
-      j % n,
-      fit.on,
-      fit.dx * ahead,
-      fit.dy * ahead,
-      long,
-    );
-    var worst = 0.0;
-    for (final r in some) {
-      worst = math.max(worst, line.off(r).abs());
+    final px = _px, py = _py;
+    final len2 = 2 * n;
+    final cap = (b - a) ~/ step + 2;
+    if (cap > _sx.length) {
+      _sx = Float64List(cap);
+      _sy = Float64List(cap);
     }
-    final (_Piece, double)? straight = worst < o.tolerance
-        ? (line, worst)
+    final sx = _sx, sy = _sy;
+    var m = 0;
+    var sumX = 0.0, sumY = 0.0;
+    for (var k = a; k <= b; k += step) {
+      final pk = k < len2 ? k : k % n;
+      final x = px[pk], y = py[pk];
+      sx[m] = x;
+      sy[m] = y;
+      sumX += x;
+      sumY += y;
+      m++;
+    }
+    if (m < 2) {
+      final pb = b < len2 ? b : b % n;
+      final x = px[pb], y = py[pb];
+      sx[m] = x;
+      sy[m] = y;
+      sumX += x;
+      sumY += y;
+      m++;
+    }
+    final invM = 1.0 / m;
+    final mx = sumX * invM, my = sumY * invM;
+    var xx = 0.0, xy = 0.0, yy = 0.0;
+    for (var k = 0; k < m; k++) {
+      final x = sx[k] - mx, y = sy[k] - my;
+      xx += x * x;
+      xy += x * y;
+      yy += y * y;
+    }
+    final angle = math.atan2(2 * xy, xx - yy) * 0.5;
+    var dx = math.cos(angle), dy = math.sin(angle);
+    final pi = i < len2 ? i : i % n;
+    final pj = j < len2 ? j : j % n;
+    if ((px[pj] - px[pi]) * dx + (py[pj] - py[pi]) * dy < 0) {
+      dx = -dx;
+      dy = -dy;
+    }
+    var worst = 0.0;
+    for (var k = 0; k < m; k++) {
+      final d = ((sy[k] - my) * dx - (sx[k] - mx) * dy).abs();
+      if (d > worst) worst = d;
+    }
+    final tol = o.tolerance;
+    (_Piece, double)? makeStraight() => worst < tol
+        ? (_Line(i % n, j % n, (x: mx, y: my), dx, dy, long), worst)
         : null;
     // Too short, or too nearly straight, to tell a radius.
-    if (some.length < 5 || worst < o.tolerance / 3) return straight;
-    final c = _circleOn(some);
-    if (c == null || c.radius > 20 * long) return straight;
-    var off = 0.0, turn = 0.0;
-    for (final (k, r) in some.indexed) {
-      off = math.max(off, (distance(r, c.center) - c.radius).abs());
-      if (k == 0) continue;
-      final s = some[k - 1];
-      final ax = s.x - c.center.x, ay = s.y - c.center.y;
-      final bx = r.x - c.center.x, by = r.y - c.center.y;
-      turn += math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+    if (m < 5 || worst < tol / 3) return makeStraight();
+    final c = _circleOnBuf(sx, sy, m);
+    if (c == null) return makeStraight();
+    final r = c.radius;
+    // A corner that is only blurred isn't a round.
+    if (r > 20 * long || r < o.blur * 1.5) return makeStraight();
+    final cx = c.center.x, cy = c.center.y;
+    // Quick annular-band rejection without sqrt or atan2.
+    final maxOff = math.min(tol, r * 0.25);
+    final lo = r - maxOff, hi = r + maxOff;
+    final lo2 = lo > 0 ? lo * lo : 0.0, hi2 = hi * hi;
+    for (var k = 0; k < m; k++) {
+      final ex = sx[k] - cx, ey = sy[k] - cy;
+      final d2 = ex * ex + ey * ey;
+      if (d2 < lo2 || d2 > hi2) return makeStraight();
     }
-    if (off >= o.tolerance ||
-        off > c.radius / 4 ||
+    var off = 0.0, turn = 0.0;
+    var ax = sx[0] - cx, ay = sy[0] - cy;
+    off = (math.sqrt(ax * ax + ay * ay) - r).abs();
+    for (var k = 1; k < m; k++) {
+      final bx = sx[k] - cx, by = sy[k] - cy;
+      final d = (math.sqrt(bx * bx + by * by) - r).abs();
+      if (d > off) off = d;
+      turn += math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+      ax = bx;
+      ay = by;
+    }
+    if (off >= tol ||
+        off > r * 0.25 ||
         turn.abs() > 1.95 * math.pi ||
         turn.abs() < 0.05) {
-      return straight;
+      return makeStraight();
     }
-    // A corner that is only blurred isn't a round.
-    if (c.radius < o.blur * 1.5) return straight;
+    if (worst < tol && worst < off * 2) return makeStraight();
     final arc = _Arc(
       i % n,
       j % n,
       c.center,
-      c.radius,
+      r,
       turn > 0,
       long * math.pow(turn.abs(), 3),
     );
-    if (straight != null && worst < off * 2) return straight;
     return (arc, off);
   }
 
@@ -1013,73 +1251,135 @@ class _Steady {
   (List<(int, int, _Piece)>, double) _from(int start) {
     // Sums of powers up to each point, from which anything between two is
     // fitted without going through them.
-    final sums = List.generate(9, (_) => Float64List(n + 2));
+    final len = n + 2;
+    final s0 = Float64List(len);
+    final s1 = Float64List(len);
+    final s2 = Float64List(len);
+    final s3 = Float64List(len);
+    final s4 = Float64List(len);
+    final s5 = Float64List(len);
+    final s6 = Float64List(len);
+    final s7 = Float64List(len);
     final o = points[start];
+    final ox = o.x, oy = o.y;
     for (var i = 0; i <= n; i++) {
-      final p = points[(start + i) % n];
-      final x = p.x - o.x, y = p.y - o.y, z = x * x + y * y;
-      for (final (k, v) in [
-        x,
-        y,
-        x * x,
-        x * y,
-        y * y,
-        x * z,
-        y * z,
-        z * z,
-      ].indexed) {
-        sums[k][i + 1] = sums[k][i] + v;
-      }
+      final idx = start + i;
+      final p = points[idx < n ? idx : idx - n];
+      final x = p.x - ox, y = p.y - oy;
+      final xx = x * x, yy = y * y, z = xx + yy;
+      s0[i + 1] = s0[i] + x;
+      s1[i + 1] = s1[i] + y;
+      s2[i + 1] = s2[i] + xx;
+      s3[i + 1] = s3[i] + x * y;
+      s4[i + 1] = s4[i] + yy;
+      s5[i + 1] = s5[i] + x * z;
+      s6[i + 1] = s6[i] + y * z;
+      s7[i + 1] = s7[i] + z * z;
     }
-    // What points i to j are off a line or an arc by, squared.
+    final invNoise2Worth = worth / (noise * noise);
+    final blur = fitter.o.blur;
+    final st = step;
+
+    double offCost(int i, int j) {
+      final m = j - i + 1.0;
+      final invM = 1.0 / m;
+      final j1 = j + 1;
+      final mx = (s0[j1] - s0[i]) * invM;
+      final my = (s1[j1] - s1[i]) * invM;
+      final mxx = (s2[j1] - s2[i]) * invM;
+      final myy = (s4[j1] - s4[i]) * invM;
+      final xx = mxx - mx * mx;
+      final xy = (s3[j1] - s3[i]) * invM - mx * my;
+      final yy = myy - my * my;
+      final diff = xx - yy;
+      final disc = diff * diff * 0.25 + xy * xy;
+      final least = (xx + yy) * 0.5 - (disc > 0 ? math.sqrt(disc) : 0.0);
+      final line = (least > 0.0 ? least : 0.0) * m * invNoise2Worth + _line;
+      final det = xx * yy - xy * xy;
+      if (m < 5 || det < 1e-12) return line;
+      final mz = mxx + myy;
+      final xz = (s5[j1] - s5[i]) * invM - mx * mz;
+      final yz = (s6[j1] - s6[i]) * invM - my * mz;
+      final invDet = 1.0 / det;
+      final a = (xz * yy - yz * xy) * invDet;
+      final b = (yz * xx - xz * xy) * invDet;
+      final zz = (s7[j1] - s7[i]) * invM - mz * mz;
+      final cx = a * 0.5, cy = b * 0.5;
+      final r2 = mz - a * mx - b * my + cx * cx + cy * cy;
+      if (!(r2 > 0)) return line;
+      final r = math.sqrt(r2);
+      final turn = (j - i) * st / r;
+      if (r < blur || turn < 0.3 || turn > 1.2 * math.pi) return line;
+      final missRaw = zz - a * xz - b * yz;
+      final miss = (missRaw > 0.0 ? missRaw : 0.0) / (4 * r2);
+      final arc = miss * m * invNoise2Worth + _arc;
+      return arc < line ? arc : line;
+    }
+
     (double, bool) off(int i, int j) {
       final m = j - i + 1.0;
-      double of(int k) => (sums[k][j + 1] - sums[k][i]) / m;
-      final mx = of(0), my = of(1);
-      final xx = of(2) - mx * mx, xy = of(3) - mx * my, yy = of(4) - my * my;
-      final least =
-          (xx + yy) / 2 -
-          math.sqrt(math.max(0, (xx - yy) * (xx - yy) / 4 + xy * xy));
-      final line = math.max(0.0, least) * m / (noise * noise) * worth + _line;
+      final invM = 1.0 / m;
+      final j1 = j + 1;
+      final mx = (s0[j1] - s0[i]) * invM;
+      final my = (s1[j1] - s1[i]) * invM;
+      final mxx = (s2[j1] - s2[i]) * invM;
+      final myy = (s4[j1] - s4[i]) * invM;
+      final xx = mxx - mx * mx;
+      final xy = (s3[j1] - s3[i]) * invM - mx * my;
+      final yy = myy - my * my;
+      final diff = xx - yy;
+      final disc = diff * diff * 0.25 + xy * xy;
+      final least = (xx + yy) * 0.5 - (disc > 0 ? math.sqrt(disc) : 0.0);
+      final line = (least > 0.0 ? least : 0.0) * m * invNoise2Worth + _line;
       final det = xx * yy - xy * xy;
-      final long = (j - i) * step;
       if (m < 5 || det < 1e-12) return (line, false);
-      final mz = of(2) + of(4);
-      final xz = of(5) - mx * mz, yz = of(6) - my * mz;
-      final a = (xz * yy - yz * xy) / det, b = (yz * xx - xz * xy) / det;
-      final zz = of(7) - mz * mz;
-      final cx = a / 2, cy = b / 2;
+      final mz = mxx + myy;
+      final xz = (s5[j1] - s5[i]) * invM - mx * mz;
+      final yz = (s6[j1] - s6[i]) * invM - my * mz;
+      final invDet = 1.0 / det;
+      final a = (xz * yy - yz * xy) * invDet;
+      final b = (yz * xx - xz * xy) * invDet;
+      final zz = (s7[j1] - s7[i]) * invM - mz * mz;
+      final cx = a * 0.5, cy = b * 0.5;
       final r2 = mz - a * mx - b * my + cx * cx + cy * cy;
       if (!(r2 > 0)) return (line, false);
       final r = math.sqrt(r2);
-      final miss = math.max(0.0, zz - a * xz - b * yz) / (4 * r2);
-      final turn = long / r;
-      if (r < fitter.o.blur || turn < 0.3 || turn > 1.2 * math.pi) {
-        return (line, false);
-      }
-      final arc = miss * m / (noise * noise) * worth + _arc;
+      final turn = (j - i) * st / r;
+      if (r < blur || turn < 0.3 || turn > 1.2 * math.pi) return (line, false);
+      final missRaw = zz - a * xz - b * yz;
+      final miss = (missRaw > 0.0 ? missRaw : 0.0) / (4 * r2);
+      final arc = miss * m * invNoise2Worth + _arc;
       return arc < line ? (arc, true) : (line, false);
     }
 
-    final skip = math.max(1, (fitter.o.blur * 1.3 / step).round());
+    final skip = math.max(1, (blur * 1.3 / st).round());
+    final skipStep = 2 * _skipped * worth;
     final cost = Float64List(n + 1)..fillRange(1, n + 1, double.infinity);
-    final from = List.filled(n + 1, 0);
+    final from = Int32List(n + 1);
     for (var j = 1; j <= n; j++) {
+      var bestJ = cost[j];
+      var fromJ = 0;
       for (var i = 0; i < j; i++) {
-        if (cost[i] + _line >= cost[j]) continue;
+        final ci = cost[i];
+        if (ci + _line >= bestJ) continue;
         // Points at both ends that are rounded off are left out.
-        for (var k = 0; k <= skip && j - i - 2 * k >= 2; k++) {
-          final c = cost[i] + off(i + k, j - k).$1 + 2 * k * _skipped * worth;
-          if (c < cost[j]) {
-            cost[j] = c;
-            from[j] = i;
+        final span = j - i;
+        var kLim = (span - 2) >> 1;
+        if (kLim > skip) kLim = skip;
+        for (var k = 0; k <= kLim; k++) {
+          final c = ci + offCost(i + k, j - k) + k * skipStep;
+          if (c < bestJ) {
+            bestJ = c;
+            fromJ = i;
           }
         }
-        if (j - i < 2 && cost[i] + _line * 2 < cost[j]) {
-          cost[j] = cost[i] + _line * 2;
-          from[j] = i;
+        if (span < 2 && ci + _line * 2 < bestJ) {
+          bestJ = ci + _line * 2;
+          fromJ = i;
         }
       }
+      cost[j] = bestJ;
+      from[j] = fromJ;
     }
     final out = <(int, int, _Piece)>[];
     for (var j = n; j > 0; j = from[j]) {
