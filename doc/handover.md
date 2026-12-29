@@ -72,8 +72,10 @@ use on real work.
 
 Smaller work, ready to pick up. Limits of each part are in the notes.
 
-- The DWG reader doesn't read DartCAD's own part record (`DARTCAD`), so a part
-  survives a DXF but not a DWG that another program saved.
+- The DWG reader now reads the DARTCAD part record in synthetic R2000 and
+  later files. Check that nanoCAD keeps it on a DXF to DWG save. Native DWG
+  output is still at the level of individual records (see the file format notes).
+  Keep DXF as the default until whole drawings round-trip safely.
 - 3DSOLIDs in DWGs show only edges, though there is an ACIS reader now.
 - `PartEditing` should move onto `PartInPlace`, as `SolidEditing` did.
 - A double-click on a part nested in a block opens the block editor.

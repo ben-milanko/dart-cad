@@ -4,7 +4,17 @@ The code's comments are the full account. This is what to look for.
 
 ## DWG and nanoCAD
 
-- DWG is read only. There is no DWG writer; drawings save as DXF (AC1015).
+- The app opens DWG and still saves as DXF (AC1015). Keep DXF as the default
+  until whole drawings round-trip through an independent DWG application.
+- `cad_dwg/lib/src/part_record.dart` reads and encodes the design kept on a
+  block. The DARTCAD XRECORD holds base64 UTF-8 in group 1 strings. R2007
+  and later store these as inline UTF-16LE, even though dictionary keys
+  move to the string stream. Check the owners before trusting the record.
+- Native DWG writing has started with the geometry of LINE, CIRCLE, ARC
+  and 3DFACE in `entity_writer.dart`. Tests supply the object headers and
+  container. A file writer still needs those, handles, tables, checksums,
+  loss detection and independent verification. Never offer test containers
+  for saving.
 - nanoCAD's own object types start with `MCS`. They are drawn from the picture
   stored in each object (`cad_dwg/lib/src/proxy_graphics.dart`).
 - `CadBlock.surfaces` has a part's faces and is lazy; `hasSurfaces` is cheap.

@@ -8,63 +8,14 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cad_dwg/src/bit_writer.dart';
 import 'package:cad_dwg/src/dwg_file.dart';
 import 'package:cad_model/cad_model.dart';
 
-/// Writes DWG bit-coded values, most significant bit first.
-class BitWriter {
-  final List<int> _bits = [];
+export 'package:cad_dwg/src/bit_writer.dart';
 
-  int get length => _bits.length;
-
-  void bit(bool b) => _bits.add(b ? 1 : 0);
-
-  void bits(int v, int n) {
-    for (var i = n - 1; i >= 0; i--) {
-      _bits.add((v >> i) & 1);
-    }
-  }
-
-  void bb(int v) => bits(v, 2);
-  void rc(int v) => bits(v & 0xFF, 8);
-  void rs(int v) {
-    rc(v);
-    rc(v >> 8);
-  }
-
-  void rl(int v) {
-    for (var i = 0; i < 4; i++) {
-      rc(v >> (8 * i));
-    }
-  }
-
-  void rd(double d) {
-    final b = ByteData(8)..setFloat64(0, d, Endian.little);
-    for (var i = 0; i < 8; i++) {
-      rc(b.getUint8(i));
-    }
-  }
-
-  void bytes(List<int> b) {
-    for (final x in b) {
-      rc(x);
-    }
-  }
-
-  void bs(int v) {
-    if (v == 0) {
-      bb(2);
-    } else if (v == 256) {
-      bb(3);
-    } else if (v > 0 && v < 256) {
-      bb(1);
-      rc(v);
-    } else {
-      bb(0);
-      rs(v);
-    }
-  }
-
+/// Additional fields and deliberately forced encodings for reader tests.
+extension FixtureBits on BitWriter {
   void bl(int v) {
     if (v == 0) {
       bb(2);
@@ -85,27 +36,6 @@ class BitWriter {
     bits(n, 3);
     for (var i = 0; i < n; i++) {
       rc(v >> (8 * i));
-    }
-  }
-
-  void bd(double v) {
-    if (v == 0 && !v.isNegative) {
-      bb(2);
-    } else if (v == 1) {
-      bb(1);
-    } else {
-      bb(0);
-      rd(v);
-    }
-  }
-
-  /// DD against [def]: unchanged, or a full RD.
-  void dd(double v, double def) {
-    if (v == def) {
-      bb(0);
-    } else {
-      bb(3);
-      rd(v);
     }
   }
 
@@ -181,29 +111,6 @@ class BitWriter {
     }
   }
 
-  void be(CadVec3 v) {
-    if (v == CadVec3.unitZ) {
-      bit(true);
-    } else {
-      bit(false);
-      bd3(v);
-    }
-  }
-
-  void bt(double v) {
-    if (v == 0) {
-      bit(true);
-    } else {
-      bit(false);
-      bd(v);
-    }
-  }
-
-  void rd2(CadVec3 v) {
-    rd(v.x);
-    rd(v.y);
-  }
-
   void rd3(CadVec3 v) {
     rd(v.x);
     rd(v.y);
@@ -213,32 +120,6 @@ class BitWriter {
   void bd2(CadVec3 v) {
     bd(v.x);
     bd(v.y);
-  }
-
-  void bd3(CadVec3 v) {
-    bd(v.x);
-    bd(v.y);
-    bd(v.z);
-  }
-
-  void append(BitWriter o) => _bits.addAll(o._bits);
-
-  /// Overwrites 32 bits at [pos] with an RL.
-  void patchRl(int pos, int v) {
-    for (var i = 0; i < 4; i++) {
-      final byte = (v >> (8 * i)) & 0xFF;
-      for (var k = 0; k < 8; k++) {
-        _bits[pos + i * 8 + k] = (byte >> (7 - k)) & 1;
-      }
-    }
-  }
-
-  Uint8List toBytes() {
-    final out = Uint8List((_bits.length + 7) ~/ 8);
-    for (var i = 0; i < _bits.length; i++) {
-      if (_bits[i] == 1) out[i >> 3] |= 0x80 >> (i & 7);
-    }
-    return out;
   }
 }
 
