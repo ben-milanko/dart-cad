@@ -12,15 +12,14 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
   input and output, interface updates, meshing and STEP parsing.
 - GitHub Actions is running again. The [checks before #387](https://github.com/ben-milanko/dart-cad/actions/runs/52417620852)
   passed on `510c5edc`. Follow AGENTS.md for the local checks.
-- The installed Mac app was left unchanged. The web build of `919a8faf`
-  is at <https://app.dart-cad.com>. The marketing site and both films are at
+- The installed Mac app was left unchanged. The web app is at <https://app.dart-cad.com>. The marketing site and both films are at
   <https://dart-cad.com>. HTTPS works for both, and www redirects to the apex.
   Use [site/README.md](../site/README.md) for deployment.
 - This repository is the source for the app and all twelve packages.
   Keep campaign plans, growth reports, outreach and submission records in
   the separate private marketing repository. See [marketing](marketing/README.md)
   for public assets.
-- The twelve 0.1.0 packages are live on pub.dev. A separate consumer project
+- The twelve packages first shipped as 0.1.0 on pub.dev. A separate consumer project
   resolved all twelve and analyzed the viewer example. The v0.1.0
   release includes a notarized universal Mac ZIP, a Linux x64 archive, a
   standalone Flatpak and checksums. Its tag identifies the original public

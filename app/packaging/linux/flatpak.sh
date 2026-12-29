@@ -17,7 +17,7 @@ else
   echo "Usage: $0 [portable-archive-directory]" >&2
   exit 2
 fi
-echo "167bd2e53d067f7e65d29686087984830bc74dc5feb0b8568a42f44b90c4df71  $dir/$archive" | sha256sum -c -
+echo "9b159f4c4ab605b30775453c02945a13d0627ebae3dccd04277d3b6c2a7ca890  $dir/$archive" | sha256sum -c -
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
 mkdir -p "$prefix/dartcad" "$prefix/bin" build
