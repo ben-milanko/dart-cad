@@ -178,34 +178,61 @@ class CadSceneImage {
       // What the pixel looks along, from its place at the depth of the
       // target: straight ahead, or away from the eye.
       final from = CadVec3(cx, cy);
-      final eye = CadVec3(_mx, _my, _eye ?? 0);
-      final ray = _eye == null ? const CadVec3(0, 0, 1) : eye - from;
+      final eyeZ = _eye;
+      final eye = CadVec3(_mx, _my, eyeZ ?? 0);
+      final rayX = eyeZ == null ? 0.0 : _mx - cx;
+      final rayY = eyeZ == null ? 0.0 : _my - cy;
+      final rayZ = eyeZ ?? 1.0;
       final f = _scene.faces, c = _scene.corners;
-      final most = (_eye ?? double.infinity) * _near;
+      final most = (eyeZ ?? double.infinity) * _near;
+      final ma = m.a, mb = m.b, mc = m.c, mtx = m.tx;
+      final md = m.d, me = m.e, mf = m.f, mty = m.ty;
+      final mg = m.g, mh = m.h, mi = m.i, mtz = m.tz;
       int? best;
       var bestZ = double.negativeInfinity;
-      late CadVec3 at;
+      var bestV = 0.0, bestW = 0.0;
       final (f0, f1) = item.faces;
       for (var t = f0; t < f1; t++) {
-        final p = corner(c, f[t * 3]), q = corner(c, f[t * 3 + 1]);
-        final r = corner(c, f[t * 3 + 2]);
-        final a = m.map(p), ab = m.map(q) - a, ad = m.map(r) - a;
-        final h = ray.cross(ad), area = ab.dot(h);
+        final t3 = t * 3;
+        final i0 = f[t3] * 3, i1 = f[t3 + 1] * 3, i2 = f[t3 + 2] * 3;
+        final px0 = c[i0], py0 = c[i0 + 1], pz0 = c[i0 + 2];
+        final qx0 = c[i1], qy0 = c[i1 + 1], qz0 = c[i1 + 2];
+        final rx0 = c[i2], ry0 = c[i2 + 1], rz0 = c[i2 + 2];
+        final ax = ma * px0 + mb * py0 + mc * pz0 + mtx;
+        final ay = md * px0 + me * py0 + mf * pz0 + mty;
+        final az = mg * px0 + mh * py0 + mi * pz0 + mtz;
+        final abx = ma * qx0 + mb * qy0 + mc * qz0 + mtx - ax;
+        final aby = md * qx0 + me * qy0 + mf * qz0 + mty - ay;
+        final abz = mg * qx0 + mh * qy0 + mi * qz0 + mtz - az;
+        final adx = ma * rx0 + mb * ry0 + mc * rz0 + mtx - ax;
+        final ady = md * rx0 + me * ry0 + mf * rz0 + mty - ay;
+        final adz = mg * rx0 + mh * ry0 + mi * rz0 + mtz - az;
+        final hx = rayY * adz - rayZ * ady;
+        final hy = rayZ * adx - rayX * adz;
+        final hz = rayX * ady - rayY * adx;
+        final area = abx * hx + aby * hy + abz * hz;
         if (area.abs() < 1e-12) continue;
-        final s = from - a, k = s.cross(ab);
-        final v = s.dot(h) / area, w = ray.dot(k) / area;
+        final invArea = 1.0 / area;
+        final sx = cx - ax, sy = cy - ay, sz = -az;
+        final v = (sx * hx + sy * hy + sz * hz) * invArea;
         const slack = -1e-6;
-        if (v < slack || w < slack || 1 - v - w < slack) continue;
-        final z = a.z + ab.z * v + ad.z * w;
+        if (v < slack) continue;
+        final kx = sy * abz - sz * aby;
+        final ky = sz * abx - sx * abz;
+        final kz = sx * aby - sy * abx;
+        final w = (rayX * kx + rayY * ky + rayZ * kz) * invArea;
+        if (w < slack || 1 - v - w < slack) continue;
+        final z = az + abz * v + adz * w;
         if (z <= bestZ || z > most) continue;
         bestZ = z;
         best = t;
-        at = p + (q - p) * v + (r - p) * w;
+        bestV = v;
+        bestW = w;
       }
       final back = _view.inverted();
       // Towards the eye from there.
       CadVec3 facing(CadVec3 n, CadVec3 at) {
-        final to = _eye == null
+        final to = eyeZ == null
             ? back.mapVector(const CadVec3(0, 0, 1))
             : back.map(eye) + o - at;
         return n.normalized() * (n.dot(to) < 0 ? -1 : 1);
@@ -214,6 +241,7 @@ class CadSceneImage {
       if (best != null) {
         final p = corner(c, f[best * 3]), q = corner(c, f[best * 3 + 1]);
         final r = corner(c, f[best * 3 + 2]);
+        final at = p + (q - p) * bestV + (r - p) * bestW;
         final (a, b, d) = (world(p), world(q), world(r));
         final point = world(at);
         return CadSceneHit(
@@ -235,7 +263,8 @@ class CadSceneImage {
           world(corner(c, i + 1)) - first,
         );
       }
-      final p = back.map(from) + o, d = back.mapVector(ray);
+      final p = back.map(from) + o,
+          d = back.mapVector(CadVec3(rayX, rayY, rayZ));
       final along = d.dot(n);
       if (along == 0) return null;
       final point = p + d * ((first - p).dot(n) / along);
@@ -246,21 +275,68 @@ class CadSceneImage {
     // the point nearest to what was asked.
     final (l0, l1) = item.lines;
     final all = _scene.lines;
-    (CadVec3, CadVec3)? best;
+    final ma = m.a, mb = m.b, mc = m.c, mtx = m.tx;
+    final md = m.d, me = m.e, mf = m.f, mty = m.ty;
+    final mg = m.g, mh = m.h, mi = m.i, mtz = m.tz;
+    final eye = _eye;
+    final invEye = eye == null ? 0.0 : 1.0 / eye;
+    final nearClip = eye == null ? 0.0 : eye * _near;
+    final mx = _mx, my = _my;
+    final cx = px + 0.5, cy = py + 0.5;
+    var bestIdx = -1;
     var bestAway = double.infinity, bestZ = double.negativeInfinity;
     for (var i = l0; i < l1; i++) {
-      final p = corner(all, i * 2), q = corner(all, i * 2 + 1);
-      final hit = _onLine(m.map(p), m.map(q), px + 0.5, py + 0.5);
-      if (hit == null) continue;
+      final o6 = i * 6;
+      final p0x = all[o6], p0y = all[o6 + 1], p0z = all[o6 + 2];
+      final q0x = all[o6 + 3], q0y = all[o6 + 4], q0z = all[o6 + 5];
+      var ax = ma * p0x + mb * p0y + mc * p0z + mtx;
+      var ay = md * p0x + me * p0y + mf * p0z + mty;
+      var az = mg * p0x + mh * p0y + mi * p0z + mtz;
+      var bx = ma * q0x + mb * q0y + mc * q0z + mtx;
+      var by = md * q0x + me * q0y + mf * q0z + mty;
+      var bz = mg * q0x + mh * q0y + mi * q0z + mtz;
+      if (eye != null) {
+        if (az > nearClip && bz > nearClip) continue;
+        if (az > nearClip) {
+          final t0 = (nearClip - az) / (bz - az);
+          ax += (bx - ax) * t0;
+          ay += (by - ay) * t0;
+          az = nearClip;
+        } else if (bz > nearClip) {
+          final t1 = (nearClip - az) / (bz - az);
+          bx = ax + (bx - ax) * t1;
+          by = ay + (by - ay) * t1;
+          bz = nearClip;
+        }
+        final ka = 1.0 / (1.0 - az * invEye);
+        ax = mx + (ax - mx) * ka;
+        ay = my + (ay - my) * ka;
+        az *= ka;
+        final kb = 1.0 / (1.0 - bz * invEye);
+        bx = mx + (bx - mx) * kb;
+        by = my + (by - my) * kb;
+        bz *= kb;
+      }
+      final dx = bx - ax, dy = by - ay;
+      final len2 = dx * dx + dy * dy;
+      var s = len2 < 1e-12 ? 0.0 : ((cx - ax) * dx + (cy - ay) * dy) / len2;
+      if (s < 0) {
+        s = 0;
+      } else if (s > 1) {
+        s = 1;
+      }
+      final ex = ax + dx * s - cx, ey = ay + dy * s - cy;
+      final rawAway = ex * ex + ey * ey;
       // Every line nearer than this can be the one drawn there.
-      final away = math.max(3.0, hit.away), z = hit.z;
-      if (away > bestAway || away == bestAway && z <= bestZ) continue;
+      final away = rawAway < 3.0 ? 3.0 : rawAway;
+      final z = az + (bz - az) * s;
+      if (away > bestAway || (away == bestAway && z <= bestZ)) continue;
       bestAway = away;
       bestZ = z;
-      best = (p, q);
+      bestIdx = i;
     }
-    if (best == null) return null;
-    final (p, q) = best;
+    if (bestIdx < 0) return null;
+    final p = corner(all, bestIdx * 2), q = corner(all, bestIdx * 2 + 1);
     final t = _onLine(m.map(p), m.map(q), x, y)!.t;
     return CadSceneHit(
       item: item,
@@ -631,39 +707,209 @@ class CadSceneRenderer {
     int Function(int item) color,
     CadMaterial? Function(int item) material,
   ) {
-    final f = scene.faces, v = _view;
-    final all = <(double, int, int)>[];
-    final cut = <int>{};
-    for (final i in glass) {
-      final item = scene.items[i];
+    final f = scene.faces, n = scene.normals, v = _view;
+    final lamp = _lamp;
+    final lampX = lamp.x, lampY = lamp.y, lampZ = lamp.z, lampAll = lamp.all;
+    final items = scene.items;
+    final gCount = glass.length;
+    var totalTris = 0;
+    for (var gi = 0; gi < gCount; gi++) {
+      final (f0, f1) = items[glass[gi]].faces;
+      totalTris += f1 - f0;
+    }
+    if (totalTris == 0) return;
+
+    // Precompute per-item shading state once instead of per triangle.
+    final itemIds = Int32List(gCount);
+    final itemAlpha = Int32List(gCount);
+    final itemCut = Uint8List(gCount);
+    final itemTones = List<Uint32List?>.filled(gCount, null);
+    final itemLight = Float64List(gCount * 6); // lx, ly, lz, za, zb, zc
+
+    final triZ = Float64List(totalTris);
+    final triGroup = Int32List(totalTris);
+    final triFace = Int32List(totalTris);
+    final wd = _w.toDouble(), hd = _h.toDouble();
+    var count = 0;
+
+    for (var gi = 0; gi < gCount; gi++) {
+      final i = glass[gi];
+      final item = items[i];
       _look(item);
       _project(item.corners.$1, item.corners.$2);
-      if (_cut) cut.add(i);
+      final isCut = _cut;
+      itemIds[gi] = i + 1;
+      itemCut[gi] = isCut ? 1 : 0;
+      itemAlpha[gi] =
+          (item.primitive.opacity * 256 * _style.faceOpacity) ~/
+          CadOpacity.opaque;
+      final mat = material(i);
+      itemTones[gi] = _tonesFor(
+        mat?.color ?? color(i),
+        mat?.finish ?? CadFinish.plain,
+      );
+      final m = _m;
+      final k = 1 / math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
+      final xa = m.a * k, xb = m.b * k, xc = m.c * k;
+      final ya = -m.d * k, yb = -m.e * k, yc = -m.f * k;
+      final za = m.g * k, zb = m.h * k, zc = m.i * k;
+      final lo = gi * 6;
+      itemLight[lo] = lampX * xa + lampY * ya + lampZ * za;
+      itemLight[lo + 1] = lampX * xb + lampY * yb + lampZ * zb;
+      itemLight[lo + 2] = lampX * xc + lampY * yc + lampZ * zc;
+      itemLight[lo + 3] = za;
+      itemLight[lo + 4] = zb;
+      itemLight[lo + 5] = zc;
+
       final (f0, f1) = item.faces;
       for (var t = f0; t < f1; t++) {
-        final z =
-            v[f[t * 3] * 3 + 2] +
-            v[f[t * 3 + 1] * 3 + 2] +
-            v[f[t * 3 + 2] * 3 + 2];
-        all.add((z, i, t));
+        final t3 = t * 3;
+        final a = f[t3] * 3, b = f[t3 + 1] * 3, c = f[t3 + 2] * 3;
+        if (!isCut) {
+          final ax = v[a], bx = v[b], cx = v[c];
+          if ((ax < 0.5 && bx < 0.5 && cx < 0.5) ||
+              (ax >= wd && bx >= wd && cx >= wd)) {
+            continue;
+          }
+          final ay = v[a + 1], by = v[b + 1], cy = v[c + 1];
+          if ((ay < 0.5 && by < 0.5 && cy < 0.5) ||
+              (ay >= hd && by >= hd && cy >= hd)) {
+            continue;
+          }
+        }
+        triZ[count] = v[a + 2] + v[b + 2] + v[c + 2];
+        triGroup[count] = gi;
+        triFace[count] = t;
+        count++;
       }
     }
-    all.sort((a, b) => a.$1.compareTo(b.$1));
-    for (final (_, i, t) in all) {
-      final item = scene.items[i];
-      _look(item);
-      _cut = cut.contains(i);
-      final m = material(i);
-      _shaded(
-        item,
-        i + 1,
-        m?.color ?? color(i),
-        finish: m?.finish ?? CadFinish.plain,
-        only: t,
-        alpha:
-            (item.primitive.opacity * 256 * _style.faceOpacity) ~/
-            CadOpacity.opaque,
+    if (count == 0) return;
+
+    final order = Int32List(count);
+    for (var i = 0; i < count; i++) {
+      order[i] = i;
+    }
+    _sortByDepth(triZ, order, 0, count - 1);
+
+    for (var oi = 0; oi < count; oi++) {
+      final idx = order[oi];
+      final gi = triGroup[idx];
+      final t = triFace[idx];
+      _cut = itemCut[gi] != 0;
+      final lo = gi * 6;
+      final lx = itemLight[lo], ly = itemLight[lo + 1], lz = itemLight[lo + 2];
+      final za = itemLight[lo + 3],
+          zb = itemLight[lo + 4],
+          zc = itemLight[lo + 5];
+      final tones = itemTones[gi]!;
+      final alpha = itemAlpha[gi];
+      final id = itemIds[gi];
+      final i = t * 3;
+      final at = i * 3;
+      final nx0 = n[at], ny0 = n[at + 1], nz0 = n[at + 2];
+      final nx1 = n[at + 3], ny1 = n[at + 4], nz1 = n[at + 5];
+      final nx2 = n[at + 6], ny2 = n[at + 7], nz2 = n[at + 8];
+      final vz0 = za * nx0 + zb * ny0 + zc * nz0;
+      final d0 = lx * nx0 + ly * ny0 + lz * nz0;
+      var s0 = vz0 < 0 ? lampAll - d0 : lampAll + d0;
+      if (s0 < 0.25) {
+        s0 = 0.25;
+      } else if (s0 > 1.0) {
+        s0 = 1.0;
+      }
+      if (nx0 == nx1 &&
+          ny0 == ny1 &&
+          nz0 == nz1 &&
+          nx0 == nx2 &&
+          ny0 == ny2 &&
+          nz0 == nz2) {
+        _triangle(
+          f[i] * 3,
+          f[i + 1] * 3,
+          f[i + 2] * 3,
+          id,
+          tones[(s0 * 255).round()],
+          alpha: alpha,
+          sa: s0,
+          sb: s0,
+          sc: s0,
+        );
+        continue;
+      }
+      final vz1 = za * nx1 + zb * ny1 + zc * nz1;
+      final d1 = lx * nx1 + ly * ny1 + lz * nz1;
+      var s1 = vz1 < 0 ? lampAll - d1 : lampAll + d1;
+      if (s1 < 0.25) {
+        s1 = 0.25;
+      } else if (s1 > 1.0) {
+        s1 = 1.0;
+      }
+      final vz2 = za * nx2 + zb * ny2 + zc * nz2;
+      final d2 = lx * nx2 + ly * ny2 + lz * nz2;
+      var s2 = vz2 < 0 ? lampAll - d2 : lampAll + d2;
+      if (s2 < 0.25) {
+        s2 = 0.25;
+      } else if (s2 > 1.0) {
+        s2 = 1.0;
+      }
+      final low = s0 < s1 ? (s0 < s2 ? s0 : s2) : (s1 < s2 ? s1 : s2);
+      final high = s0 > s1 ? (s0 > s2 ? s0 : s2) : (s1 > s2 ? s1 : s2);
+      final flat = high - low < 1 / 128;
+      _triangle(
+        f[i] * 3,
+        f[i + 1] * 3,
+        f[i + 2] * 3,
+        id,
+        flat ? tones[((s0 + s1 + s2) / 3 * 255).round()] : 0,
+        tones: flat ? null : tones,
+        alpha: alpha,
+        sa: s0,
+        sb: s1,
+        sc: s2,
       );
+    }
+  }
+
+  /// Sorts [order] ascending by `keys[order[k]]` without closure overhead.
+  static void _sortByDepth(Float64List keys, Int32List order, int lo, int hi) {
+    while (hi - lo > 16) {
+      final mid = (lo + hi) >> 1;
+      // Median-of-three pivot.
+      final a = keys[order[lo]], b = keys[order[mid]], c = keys[order[hi]];
+      final pivot = a < b
+          ? (b < c ? b : (a < c ? c : a))
+          : (a < c ? a : (b < c ? c : b));
+      var i = lo - 1, j = hi + 1;
+      while (true) {
+        do {
+          i++;
+        } while (keys[order[i]] < pivot);
+        do {
+          j--;
+        } while (keys[order[j]] > pivot);
+        if (i >= j) break;
+        final tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+      // Recurse on smaller side first to keep stack O(log n).
+      if (j - lo < hi - j) {
+        _sortByDepth(keys, order, lo, j);
+        lo = j + 1;
+      } else {
+        _sortByDepth(keys, order, j + 1, hi);
+        hi = j;
+      }
+    }
+    for (var i = lo + 1; i <= hi; i++) {
+      final v = order[i];
+      final kv = keys[v];
+      var j = i - 1;
+      while (j >= lo && keys[order[j]] > kv) {
+        order[j + 1] = order[j];
+        j--;
+      }
+      order[j + 1] = v;
     }
   }
 
@@ -700,13 +946,21 @@ class CadSceneRenderer {
     _look(i);
     // An endless line has no box.
     if (i.isEmpty) return i.lines.$1 != i.lines.$2;
-    final c = (i.low + i.high) * 0.5, r = (i.high - i.low) * 0.5;
-    var x = _m.mapX(c.x, c.y, c.z), y = _m.mapY(c.x, c.y, c.z);
-    var rx = _m.a.abs() * r.x + _m.b.abs() * r.y + _m.c.abs() * r.z + 2;
-    var ry = _m.d.abs() * r.x + _m.e.abs() * r.y + _m.f.abs() * r.z + 2;
+    final lo = i.low, hi = i.high;
+    final cx = (lo.x + hi.x) * 0.5;
+    final cy = (lo.y + hi.y) * 0.5;
+    final cz = (lo.z + hi.z) * 0.5;
+    final rx0 = (hi.x - lo.x) * 0.5;
+    final ry0 = (hi.y - lo.y) * 0.5;
+    final rz0 = (hi.z - lo.z) * 0.5;
+    final m = _m;
+    var x = m.a * cx + m.b * cy + m.c * cz + m.tx;
+    var y = m.d * cx + m.e * cy + m.f * cz + m.ty;
+    var rx = m.a.abs() * rx0 + m.b.abs() * ry0 + m.c.abs() * rz0 + 2;
+    var ry = m.d.abs() * rx0 + m.e.abs() * ry0 + m.f.abs() * rz0 + 2;
     if (_eye > 0) {
-      final z = _m.map(c).z;
-      final rz = _m.g.abs() * r.x + _m.h.abs() * r.y + _m.i.abs() * r.z;
+      final z = m.g * cx + m.h * cy + m.i * cz + m.tz;
+      final rz = m.g.abs() * rx0 + m.h.abs() * ry0 + m.i.abs() * rz0;
       if (z - rz > _eye * _near) return false;
       if (z + rz > _eye * _near) return true;
       // Its box is somewhere between these two sizes.
@@ -723,13 +977,38 @@ class CadSceneRenderer {
 
   void _project(int from, int to) {
     final p = scene.corners, v = _view, m = _m;
-    for (var i = from * 3; i < to * 3; i += 3) {
-      final x = p[i], y = p[i + 1], z = p[i + 2];
-      v[i] = m.a * x + m.b * y + m.c * z + m.tx;
-      v[i + 1] = m.d * x + m.e * y + m.f * z + m.ty;
-      v[i + 2] = m.g * x + m.h * y + m.i * z + m.tz;
+    final ma = m.a, mb = m.b, mc = m.c, mtx = m.tx;
+    final md = m.d, me = m.e, mf = m.f, mty = m.ty;
+    final mg = m.g, mh = m.h, mi = m.i, mtz = m.tz;
+    final start = from * 3, end = to * 3;
+    if (_eye == 0) {
+      _cut = false;
+      for (var i = start; i < end; i += 3) {
+        final x = p[i], y = p[i + 1], z = p[i + 2];
+        v[i] = ma * x + mb * y + mc * z + mtx;
+        v[i + 1] = md * x + me * y + mf * z + mty;
+        v[i + 2] = mg * x + mh * y + mi * z + mtz;
+      }
+      return;
     }
-    _toPicture(from, to);
+    final eye = _eye, invEye = 1 / eye, near = eye * _near;
+    var anyCut = false;
+    for (var i = start; i < end; i += 3) {
+      final x = p[i], y = p[i + 1], z = p[i + 2];
+      v[i] = ma * x + mb * y + mc * z + mtx;
+      v[i + 1] = md * x + me * y + mf * z + mty;
+      final vz = v[i + 2] = mg * x + mh * y + mi * z + mtz;
+      if (vz > near) anyCut = true;
+    }
+    _cut = anyCut;
+    if (anyCut) return;
+    final mx = _mx, my = _my;
+    for (var i = start; i < end; i += 3) {
+      final k = 1 / (1 - v[i + 2] * invEye);
+      v[i] = mx + (v[i] - mx) * k;
+      v[i + 1] = my + (v[i + 1] - my) * k;
+      v[i + 2] *= k;
+    }
   }
 
   /// Puts the corners [from] to [to] in [_view] in perspective, if any.
@@ -830,27 +1109,69 @@ class CadSceneRenderer {
     var (f0, f1) = item.faces;
     if (only != null) (f0, f1) = (only, only + 1);
     final f = scene.faces, n = scene.normals, m = _m;
-    final size = math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
+    final k = 1 / math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
     // Rows of the turn from the scene to right, up and towards the viewer.
-    final k = 1 / size;
     final xa = m.a * k, xb = m.b * k, xc = m.c * k;
     final ya = -m.d * k, yb = -m.e * k, yc = -m.f * k;
     final za = m.g * k, zb = m.h * k, zc = m.i * k;
     final lamp = _lamp;
-    double light(int i) {
-      final x = n[i], y = n[i + 1], z = n[i + 2];
-      final vx = xa * x + xb * y + xc * z;
-      final vy = ya * x + yb * y + yc * z;
-      final vz = za * x + zb * y + zc * z;
-      return vz < 0 ? lamp.on(-vx, -vy, -vz) : lamp.on(vx, vy, vz);
-    }
-
+    // Combine the light vector with the view rotation: one dot product per normal.
+    final lx = lamp.x * xa + lamp.y * ya + lamp.z * za;
+    final ly = lamp.x * xb + lamp.y * yb + lamp.z * zb;
+    final lz = lamp.x * xc + lamp.y * yc + lamp.z * zc;
+    final lampAll = lamp.all;
     final tones = _tonesFor(color, finish);
-    for (var i = f0 * 3; i < f1 * 3; i += 3) {
+    final end = f1 * 3;
+    for (var i = f0 * 3; i < end; i += 3) {
       final at = i * 3;
-      final s0 = light(at), s1 = light(at + 3), s2 = light(at + 6);
-      final low = math.min(s0, math.min(s1, s2));
-      final high = math.max(s0, math.max(s1, s2));
+      final nx0 = n[at], ny0 = n[at + 1], nz0 = n[at + 2];
+      final nx1 = n[at + 3], ny1 = n[at + 4], nz1 = n[at + 5];
+      final nx2 = n[at + 6], ny2 = n[at + 7], nz2 = n[at + 8];
+      final vz0 = za * nx0 + zb * ny0 + zc * nz0;
+      final d0 = lx * nx0 + ly * ny0 + lz * nz0;
+      var s0 = vz0 < 0 ? lampAll - d0 : lampAll + d0;
+      if (s0 < 0.25) {
+        s0 = 0.25;
+      } else if (s0 > 1.0) {
+        s0 = 1.0;
+      }
+      if (nx0 == nx1 &&
+          ny0 == ny1 &&
+          nz0 == nz1 &&
+          nx0 == nx2 &&
+          ny0 == ny2 &&
+          nz0 == nz2) {
+        _triangle(
+          f[i] * 3,
+          f[i + 1] * 3,
+          f[i + 2] * 3,
+          id,
+          tones[(s0 * 255).round()],
+          alpha: alpha,
+          sa: s0,
+          sb: s0,
+          sc: s0,
+        );
+        continue;
+      }
+      final vz1 = za * nx1 + zb * ny1 + zc * nz1;
+      final d1 = lx * nx1 + ly * ny1 + lz * nz1;
+      var s1 = vz1 < 0 ? lampAll - d1 : lampAll + d1;
+      if (s1 < 0.25) {
+        s1 = 0.25;
+      } else if (s1 > 1.0) {
+        s1 = 1.0;
+      }
+      final vz2 = za * nx2 + zb * ny2 + zc * nz2;
+      final d2 = lx * nx2 + ly * ny2 + lz * nz2;
+      var s2 = vz2 < 0 ? lampAll - d2 : lampAll + d2;
+      if (s2 < 0.25) {
+        s2 = 0.25;
+      } else if (s2 > 1.0) {
+        s2 = 1.0;
+      }
+      final low = s0 < s1 ? (s0 < s2 ? s0 : s2) : (s1 < s2 ? s1 : s2);
+      final high = s0 > s1 ? (s0 > s2 ? s0 : s2) : (s1 > s2 ? s1 : s2);
       final flat = high - low < 1 / 128;
       _triangle(
         f[i] * 3,
@@ -926,9 +1247,13 @@ class CadSceneRenderer {
     final ax = v[a], ay = v[a + 1], az = v[a + 2];
     final bx = v[b], by = v[b + 1], bz = v[b + 2];
     final cx = v[c], cy = v[c + 1], cz = v[c + 2];
-    final y0 = math.max(0, (ay - 0.5).ceil());
-    final y1 = math.min(_h - 1, (cy - 0.5).ceil() - 1);
+    final y0 = ay > 0.5 ? (ay - 0.5).ceil() : 0;
+    final y1 = cy - 0.5 < _h ? (cy - 0.5).ceil() - 1 : _h - 1;
     if (y0 > y1) return;
+    final w = _w;
+    if ((ax < 0.5 && bx < 0.5 && cx < 0.5) || (ax >= w && bx >= w && cx >= w)) {
+      return;
+    }
     final area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     if (area.abs() < 1e-9) return;
     // How depth and light change across and down.
@@ -945,7 +1270,7 @@ class CadSceneRenderer {
     final long = (cx - ax) / (cy - ay);
     final top = by > ay ? (bx - ax) / (by - ay) : 0.0;
     final bottom = cy > by ? (cx - bx) / (cy - by) : 0.0;
-    final depth = _depth, out = _out, ids = _ids, w = _w;
+    final depth = _depth, out = _out, ids = _ids;
     for (var y = y0; y <= y1; y++) {
       final py = y + 0.5;
       var left = ax + (py - ay) * long;
@@ -1114,83 +1439,150 @@ class CadSceneRenderer {
     int stroke = 0,
   }) {
     final m = _m;
+    final ma = m.a, mb = m.b, mc = m.c, mtx = m.tx;
+    final md = m.d, me = m.e, mf = m.f, mty = m.ty;
+    final mg = m.g, mh = m.h, mi = m.i, mtz = m.tz;
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
+    final wd = w.toDouble(), hd = h.toDouble();
     final wide = _line;
-    final shift = (wide - 1) / 2;
-    final ends = Float64List(6);
-    for (var i = from * 6; i < to * 6; i += 6) {
+    final shift = (wide - 1) * 0.5;
+    final minBound = -wide.toDouble();
+    final eye = _eye, mx = _mx, my = _my;
+    final invEye = eye > 0 ? 1 / eye : 0.0;
+    final near = eye * _near;
+    final end = to * 6;
+    for (var i = from * 6; i < end; i += 6) {
       final px = l[i], py = l[i + 1], pz = l[i + 2];
       final qx = l[i + 3], qy = l[i + 4], qz = l[i + 5];
-      var ax = m.a * px + m.b * py + m.c * pz + m.tx;
-      var ay = m.d * px + m.e * py + m.f * pz + m.ty;
-      var az = m.g * px + m.h * py + m.i * pz + m.tz;
-      var dx = m.a * qx + m.b * qy + m.c * qz + m.tx - ax;
-      var dy = m.d * qx + m.e * qy + m.f * qz + m.ty - ay;
-      var dz = m.g * qx + m.h * qy + m.i * qz + m.tz - az;
-      if (_eye > 0) {
-        final near = _eye * _near;
+      var ax = ma * px + mb * py + mc * pz + mtx;
+      var ay = md * px + me * py + mf * pz + mty;
+      var az = mg * px + mh * py + mi * pz + mtz;
+      var dx = ma * qx + mb * qy + mc * qz + mtx - ax;
+      var dy = md * qx + me * qy + mf * qz + mty - ay;
+      var dz = mg * qx + mh * qy + mi * qz + mtz - az;
+      if (eye > 0) {
         final bz = az + dz;
         if (az > near && bz > near) continue;
-        final s0 = az > near ? (near - az) / dz : 0.0;
-        final s1 = bz > near ? (near - az) / dz : 1.0;
-        ends[0] = ax + dx * s0;
-        ends[1] = ay + dy * s0;
-        ends[2] = az + dz * s0;
-        ends[3] = ax + dx * s1;
-        ends[4] = ay + dy * s1;
-        ends[5] = az + dz * s1;
-        _divide(ends, 0);
-        _divide(ends, 3);
-        ax = ends[0];
-        ay = ends[1];
-        az = ends[2];
-        dx = ends[3] - ax;
-        dy = ends[4] - ay;
-        dz = ends[5] - az;
+        var ex0 = ax, ey0 = ay, ez0 = az;
+        var ex1 = ax + dx, ey1 = ay + dy, ez1 = bz;
+        if (az > near) {
+          final s0 = (near - az) / dz;
+          ex0 = ax + dx * s0;
+          ey0 = ay + dy * s0;
+          ez0 = near;
+        } else if (bz > near) {
+          final s1 = (near - az) / dz;
+          ex1 = ax + dx * s1;
+          ey1 = ay + dy * s1;
+          ez1 = near;
+        }
+        final k0 = 1 / (1 - ez0 * invEye);
+        ax = mx + (ex0 - mx) * k0;
+        ay = my + (ey0 - my) * k0;
+        az = ez0 * k0;
+        final k1 = 1 / (1 - ez1 * invEye);
+        dx = mx + (ex1 - mx) * k1 - ax;
+        dy = my + (ey1 - my) * k1 - ay;
+        dz = ez1 * k1 - az;
       }
       if (stroke > 0) {
         final long = math.sqrt(dx * dx + dy * dy);
         // The pieces of a curve are too short to go astray one by one.
-        final off = long < 12 * wide ? 0.0 : 1.3 * wide;
-        final over = long < 12 * wide ? 0.0 : math.min(0.05, 9 * wide / long);
-        final seed = i ~/ 6 * 4 + stroke * 2;
-        ax += _slip(seed) * off - dx * over;
-        ay += _slip(seed + 1) * off - dy * over;
-        dx = dx * (1 + 2 * over) + _slip(seed + 2) * off;
-        dy = dy * (1 + 2 * over) + _slip(seed + 3) * off;
-        az -= dz * over;
-        dz *= 1 + 2 * over;
+        if (long >= 12 * wide) {
+          final off = 1.3 * wide;
+          final over = math.min(0.05, 9 * wide / long);
+          final seed = i ~/ 6 * 4 + stroke * 2;
+          ax += _slip(seed) * off - dx * over;
+          ay += _slip(seed + 1) * off - dy * over;
+          dx = dx * (1 + 2 * over) + _slip(seed + 2) * off;
+          dy = dy * (1 + 2 * over) + _slip(seed + 3) * off;
+          az -= dz * over;
+          dz *= 1 + 2 * over;
+        }
       }
       ax -= shift;
       ay -= shift;
+      // Fast rejection when both ends are on the same side outside the picture.
+      final bx = ax + dx, by = ay + dy;
+      if ((ax < minBound && bx < minBound) ||
+          (ax > wd && bx > wd) ||
+          (ay < minBound && by < minBound) ||
+          (ay > hd && by > hd)) {
+        continue;
+      }
       // The part of it on the picture.
       var t0 = 0.0, t1 = 1.0;
       if (dx == 0) {
-        if (ax < -wide || ax > w) continue;
+        if (ax < minBound || ax > wd) continue;
       } else {
-        final p = (-wide - ax) / dx, q = (w - ax) / dx;
-        t0 = math.max(t0, math.min(p, q));
-        t1 = math.min(t1, math.max(p, q));
+        final invDx = 1 / dx;
+        final p = (minBound - ax) * invDx, q = (wd - ax) * invDx;
+        final lo = p < q ? p : q, hi = p < q ? q : p;
+        if (lo > t0) t0 = lo;
+        if (hi < t1) t1 = hi;
       }
       if (dy == 0) {
-        if (ay < -wide || ay > h) continue;
+        if (ay < minBound || ay > hd) continue;
       } else {
-        final p = (-wide - ay) / dy, q = (h - ay) / dy;
-        t0 = math.max(t0, math.min(p, q));
-        t1 = math.min(t1, math.max(p, q));
+        final invDy = 1 / dy;
+        final p = (minBound - ay) * invDy, q = (hd - ay) * invDy;
+        final lo = p < q ? p : q, hi = p < q ? q : p;
+        if (lo > t0) t0 = lo;
+        if (hi < t1) t1 = hi;
       }
       if (!(t0 <= t1)) continue;
-      final steps = (math.max(dx.abs(), dy.abs()) * (t1 - t0)).ceil();
+      final adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
+      final steps = ((adx > ady ? adx : ady) * (t1 - t0)).ceil();
       final k = steps == 0 ? 0.0 : (t1 - t0) / steps;
       var x = ax + dx * t0, y = ay + dy * t0, z = az + dz * t0;
       final sx = dx * k, sy = dy * k, sz = dz * k;
+      if (wide == 1) {
+        if (hide) {
+          if (id != 0) {
+            for (var s = 0; s <= steps; s++, x += sx, y += sy, z += sz) {
+              if (x >= 0 && x < wd && y >= 0 && y < hd) {
+                final at = y.toInt() * w + x.toInt();
+                if (z >= depth[at]) {
+                  out[at] = pixel;
+                  ids[at] = id;
+                }
+              }
+            }
+          } else {
+            for (var s = 0; s <= steps; s++, x += sx, y += sy, z += sz) {
+              if (x >= 0 && x < wd && y >= 0 && y < hd) {
+                final at = y.toInt() * w + x.toInt();
+                if (z >= depth[at]) out[at] = pixel;
+              }
+            }
+          }
+        } else if (id != 0) {
+          for (var s = 0; s <= steps; s++, x += sx, y += sy) {
+            if (x >= 0 && x < wd && y >= 0 && y < hd) {
+              final at = y.toInt() * w + x.toInt();
+              out[at] = pixel;
+              ids[at] = id;
+            }
+          }
+        } else {
+          for (var s = 0; s <= steps; s++, x += sx, y += sy) {
+            if (x >= 0 && x < wd && y >= 0 && y < hd) {
+              out[y.toInt() * w + x.toInt()] = pixel;
+            }
+          }
+        }
+        continue;
+      }
       for (var s = 0; s <= steps; s++, x += sx, y += sy, z += sz) {
         final x0 = x.floor(), y0 = y.floor();
-        for (var j = y0; j < y0 + wide; j++) {
-          if (j < 0 || j >= h) continue;
-          for (var i = x0; i < x0 + wide; i++) {
-            if (i < 0 || i >= w) continue;
-            final at = j * w + i;
+        final j0 = y0 < 0 ? 0 : y0;
+        final j1 = y0 + wide > h ? h : y0 + wide;
+        final i0 = x0 < 0 ? 0 : x0;
+        final i1 = x0 + wide > w ? w : x0 + wide;
+        for (var j = j0; j < j1; j++) {
+          final row = j * w;
+          for (var col = i0; col < i1; col++) {
+            final at = row + col;
             if (hide && z < depth[at]) continue;
             out[at] = pixel;
             if (id != 0) ids[at] = id;

@@ -104,6 +104,8 @@ class CadOsnap {
           if (include != null && !p.isShown(include)) continue;
           if (p is CadStroke) {
             _piecesNear(p, x, y, radius, e, segs);
+          } else if (p is CadSegments && p.ofPart) {
+            _segmentsNear(p, x, y, radius, e, segs);
           }
         }
       }
@@ -336,6 +338,18 @@ class CadOsnap {
   void _drawn(CadEntity e, List<_Cand> out) {
     const end = CadOsnapMode.endpoint, mid = CadOsnapMode.midpoint;
     for (final p in pick.primitivesOf(e)) {
+      if (p is CadSegments) {
+        if (!p.ofPart) continue;
+        final pts = p.points;
+        for (var i = 0; i + 3 < pts.length; i += 4) {
+          final ax = pts[i], ay = pts[i + 1], bx = pts[i + 2], by = pts[i + 3];
+          out
+            ..add((ax, ay, end, p))
+            ..add((bx, by, end, p))
+            ..add(((ax + bx) * 0.5, (ay + by) * 0.5, mid, p));
+        }
+        continue;
+      }
       if (p is! CadStroke) continue;
       final pts = p.points;
       final n = pts.length ~/ 2;
@@ -386,6 +400,32 @@ class _Piece {
   final CadEntity entity;
   final double ax, ay, bx, by;
   final CadArcSpan? arc;
+}
+
+void _segmentsNear(
+  CadSegments p,
+  double x,
+  double y,
+  double r,
+  CadEntity e,
+  List<_Piece> out,
+) {
+  final pts = p.points;
+  final r2 = r * r;
+  final x0 = x - r, x1 = x + r, y0 = y - r, y1 = y + r;
+  for (var i = 0; i + 3 < pts.length; i += 4) {
+    final ax = pts[i], ay = pts[i + 1], bx = pts[i + 2], by = pts[i + 3];
+    if ((ax < bx ? ax : bx) > x1 ||
+        (ax > bx ? ax : bx) < x0 ||
+        (ay < by ? ay : by) > y1 ||
+        (ay > by ? ay : by) < y0) {
+      continue;
+    }
+    final f = _foot(x, y, ax, ay, bx, by, clamp: true);
+    if ((f.$1 - x) * (f.$1 - x) + (f.$2 - y) * (f.$2 - y) <= r2) {
+      out.add(_Piece(e, ax, ay, bx, by));
+    }
+  }
 }
 
 void _piecesNear(

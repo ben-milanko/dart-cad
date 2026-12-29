@@ -109,11 +109,23 @@ void main() {
         expect(history.build().errors, isEmpty, reason: block.name);
       }
       // What the file shows is what the design makes.
+      // The triangulation can differ across platforms. Compare the solid
+      // itself, allowing for coordinates rounded in the sample DXF.
+      final original = meshOfBlock(block, (name) => d.blocks[name]);
+      final rebuilt = meshOfBlock(
+        source.block(block.name)!,
+        (name) => d.blocks[name],
+      );
+      expect(original.isClosed && rebuilt.isClosed, isTrue, reason: block.name);
       expect(
-        source.block(block.name)!.entities.length,
-        block.entities.length,
+        rebuilt.volume,
+        closeTo(original.volume, original.volume * 2e-5),
         reason: block.name,
       );
+      final (lo, hi) = original.bounds;
+      final (a, b) = rebuilt.bounds;
+      expect((lo - a).length, lessThan(0.01), reason: block.name);
+      expect((hi - b).length, lessThan(0.01), reason: block.name);
     }
   });
 }

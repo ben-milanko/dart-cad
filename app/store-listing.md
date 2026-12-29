@@ -18,8 +18,8 @@ of truth for submissions.
 > ⚠️ **Apple Guideline 2.3.10: do not mention other platforms.** The App
 > Store name, subtitle, promotional text, keywords, description, release
 > notes and screenshots must not reference Android, Windows, Linux or the
-> web. The cross-platform sentence appears **only** in the Google Play
-> description below. Never copy the Play description into App Store Connect.
+> web. Keep the separate platform descriptions when updating App Store
+> Connect and Play Console.
 > (The sibling DartPDF app's 1.1.0 was rejected for exactly this.)
 
 ---
@@ -40,7 +40,7 @@ Apple already indexes the words in the name and subtitle (DWG, DXF, DGN,
 viewer, open, measure, edit, drawings), so the keywords don't repeat them.
 No competitor or trademark names (Guideline 2.3.7).
 
-**Description** (≤4000) _(1703)_:
+**Description** (≤4000) _(1709)_:
 
 ```
 DartCAD opens CAD drawings on your iPhone, iPad and Mac, and lets you edit them without uploading anything.
@@ -65,12 +65,12 @@ Editing:
 • Draw lines, polylines, circles, arcs, rectangles, text, points, hatches and linear dimensions
 • Move, copy, rotate, scale, mirror, offset, trim, extend, fillet, stretch, join, explode and arrays
 • Object snaps, ortho, polar tracking and grid snap
-• Type coordinates: absolute, relative (@dx,dy) or polar (@distance<angle)
+• Type coordinates: absolute, relative (@dx,dy) or polar
 • Window and crossing selection, grips and Match Properties
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-DWG and DGN drawings open for editing and save as a DXF copy (R2000 format) that other CAD programs can open. DartCAD does not write DWG or DGN files.
+Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
 Opens drawings from the Files app, or by drag and drop on Mac. Built for touch on iPhone and iPad and for keyboard and mouse on Mac. Light and dark themes.
 ```
@@ -88,7 +88,7 @@ jargon). Current (0.1.0): see
 **Short description** (≤80):
 `Open DWG, DXF and DGN drawings offline. Measure, check layers and make edits.` _(77)_
 
-**Full description** (≤4000) _(1795)_:
+**Full description** (≤4000) _(1662)_:
 
 ```
 DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them without uploading anything.
@@ -97,7 +97,7 @@ Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look
 
 Nothing is uploaded. There's no account, no sync and no ads.
 
-Viewing:
+Viewing
 
 • DWG (R13 to 2018), DXF (R12 to 2018) and DGN (V7 and V8)
 • Model space and paper-space layouts with their viewports
@@ -107,23 +107,23 @@ Viewing:
 • Layer list with search, show and hide, solo and lock
 • Drawing info, including anything the reader couldn't open
 
-Editing:
+Editing
 
-• A command line with the usual aliases: L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR and more
+• A command line with familiar aliases including L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F and AR
 • Draw lines, polylines, circles, arcs, rectangles, text, points, hatches and linear dimensions
 • Move, copy, rotate, scale, mirror, offset, trim, extend, fillet, stretch, join, explode and arrays
 • Object snaps, ortho, polar tracking and grid snap
-• Type coordinates: absolute, relative (@dx,dy) or polar (@distance<angle)
+• Type absolute, relative (@dx,dy) or polar coordinates
 • Window and crossing selection, grips and Match Properties
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-DWG and DGN drawings open for editing and save as a DXF copy (R2000 format) that other CAD programs can open. DartCAD does not write DWG or DGN files.
+Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
-Runs on Android, iPhone, iPad and Mac, plus Windows, Linux and the web. Opens drawings from your file manager, or by drag and drop on desktop. Built for touch on phones and tablets and for keyboard and mouse on desktop. Light and dark themes.
+Open drawings from your file manager. Built for touch on phones and tablets, with light and dark themes.
 ```
 
-**What's New** (≤500): [`release-notes/0.1.0-stores.txt`](release-notes/0.1.0-stores.txt)
+**What's New** (≤500): [`en-GB/changelogs/1.txt`](fastlane/metadata/android/en-GB/changelogs/1.txt)
 (version code 1).
 
 The en-US copy uses American spelling ("color"); the Play `en-GB` listing
@@ -133,8 +133,7 @@ uses British spelling.
 
 ## Microsoft Store
 
-- **Product name:** `DartCAD: DWG, DXF & DGN Viewer` (the App Store name). Reserve
-  it in Partner Center first.
+- **Product name** is `DartCAD`. Partner Center assigned Store ID `9P7H4ZJNW8ZP`.
 - **Short description:** `Open DWG, DXF and DGN drawings on your PC. Measure, check layers and edit, offline.` _(83)_
 - **Description:** the shared text above (everything before the final
   platform paragraph), followed by: `Runs on Windows 10 and Windows 11. Opens
@@ -148,12 +147,12 @@ uses British spelling.
   show the desktop layout and carry no Apple chrome, so they can stand in
   until native Windows captures exist (see `doc/screenshots/README.md`).
 
-## Snap Store and Flathub
+## Snap Store
 
-- **Title:** `DartCAD: DWG, DXF & DGN Viewer`.
-- **Summary** (Snap ≤78, AppStream `<summary>`): `View and edit DWG, DXF and DGN drawings offline` _(47)_
-- **Description:** the shared text above with Markdown list bullets,
-  followed by: `Runs on Linux. Opens drawings from your file manager, by drag and drop, or as a launch argument. Reads DGN reference attachments from the drawing's folder. Light and dark themes.`
+The [Snapcraft recipe](packaging/snap/snap/snapcraft.yaml) contains the
+title, summary and description. Upload these and the icon from the checked
+Snap using `snapcraft upload-metadata`. Keep the direct Linux archive and
+standalone Flatpak separate from the Snap Store listing.
 
 ---
 
@@ -163,19 +162,16 @@ uses British spelling.
   and binary), DGN V7 and V8. Pre-R13 DWG does not open; don't claim
   "every DWG". SHX fonts the user lacks are drawn in stroked fonts of
   our own that resemble them.
-- Saving: DXF only, AutoCAD 2000 (`AC1015`) format. DWG and DGN open for
-  editing and save as a DXF copy. Never claim DWG or DGN writing.
+- Saving supports DXF (AC1015) and limited write-back to an existing DGN V8.
+  Keep the DGN compatibility warning. DWG is import-only.
 - DGN reference attachments are read from the drawing's folder on desktop
   only (phone and tablet pickers hand over a single file), so the App Store
   and Play copy don't mention them.
 - Opening: the file picker (the Files app on iOS), and drag and drop on
-  desktop and the web. The app does not register document types, so don't
-  claim "open from the share sheet" or "open in" until it does.
-- Trademarks: AutoCAD and MicroStation are not named in any store field
-  (keywords especially, Guideline 2.3.7). "DWG", "DXF" and "DGN" are format
-  names.
-- Keep the privacy claims exact. They match [`PRIVACY.md`](PRIVACY.md): no
-  network access, no account, nothing collected; the recent-files list stays
-  on the device.
+  desktop and the web. Document associations depend on the platform.
+- Keep trademarks out of keywords. The DGN warning refers to MicroStation
+  only to explain the compatibility limitation.
+- Keep the privacy claims exact. They match [`PRIVACY.md`](PRIVACY.md): local file processing, no account and no analytics. Desktop AI access
+  is optional and disabled by default.
 - No ratings, reviews, download counts or prices appear anywhere in this
   copy; don't add any.

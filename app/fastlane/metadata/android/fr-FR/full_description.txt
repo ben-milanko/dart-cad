@@ -20,11 +20,11 @@ Affichage :
 • Lignes, polylignes, cercles, arcs, rectangles, texte, points, hachures et cotes linéaires
 • Déplacer, copier, rotation, échelle, miroir, décaler, ajuster, prolonger, raccord, étirer, joindre, décomposer et réseaux
 • Accrochage aux objets, ortho, repérage polaire et accrochage à la grille
-• Saisie des coordonnées : absolues, relatives (@dx,dy) ou polaires (@distance<angle)
+• Saisie des coordonnées : absolues, relatives (@dx,dy) ou polaires
 • Sélection par fenêtre et par capture, poignées et Copier les propriétés
 • Un panneau Propriétés pour le calque, la couleur, le type de ligne, l'épaisseur de ligne, la géométrie et le texte
 • Annuler et rétablir, copier et coller
 
-Les dessins DWG et DGN s'ouvrent en modification et s'enregistrent sous forme de copie DXF (format R2000) que les autres logiciels de CAO peuvent ouvrir. DartCAD n'écrit pas de fichiers DWG ni DGN.
+Enregistrez tout dessin en DXF (R2000). Le DWG est en lecture seule. Les modifications prises en charge peuvent être enregistrées en DGN V8. Gardez une copie, ces fichiers n’ont pas encore été vérifiés dans MicroStation.
 
 Fonctionne sur Android, iPhone, iPad et Mac, ainsi que sous Windows, Linux et sur le web. Ouvre les dessins depuis votre gestionnaire de fichiers, ou par glisser-déposer sur ordinateur. Conçu pour le tactile sur téléphone et tablette, et pour le clavier et la souris sur ordinateur. Thèmes clair et sombre.

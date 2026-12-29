@@ -49,7 +49,9 @@ class CadGridAxis {
     final want = math.max(8192, cells * 32);
     final Float64List sorted;
     if (values.length <= want) {
-      sorted = Float64List.fromList(values);
+      sorted = values is Float64List
+          ? (Float64List(values.length)..setAll(0, values))
+          : Float64List.fromList(values);
     } else {
       final random = math.Random(1);
       sorted = Float64List(want);

@@ -20,11 +20,11 @@ Edição:
 • Desenhe linhas, polilinhas, círculos, arcos, retângulos, texto, pontos, hachuras e cotas lineares
 • Mover, copiar, rotacionar, escala, espelhar, deslocamento, aparar, estender, concordância, esticar, unir, explodir e matrizes
 • Snap ao objeto, orto, rastreamento polar e snap à grade
-• Digite coordenadas: absolutas, relativas (@dx,dy) ou polares (@distance<angle)
+• Digite coordenadas: absolutas, relativas (@dx,dy) ou polares
 • Seleção por janela e por cruzamento, grips e corresponder propriedades
 • Painel de propriedades para layer, cor, tipo de linha, espessura de linha, geometria e texto
 • Desfazer e refazer, copiar e colar
 
-Desenhos DWG e DGN abrem para edição e são salvos como uma cópia DXF (formato R2000) que outros programas CAD conseguem abrir. O DartCAD não grava arquivos DWG nem DGN.
+Salve qualquer desenho em DXF (R2000). DWG é somente leitura. É possível salvar alterações compatíveis em DGN V8. Guarde uma cópia, pois esses arquivos ainda não foram verificados no MicroStation.
 
 Abre desenhos pelo app Arquivos ou arrastando e soltando no Mac. Feito para toque no iPhone e no iPad e para teclado e mouse no Mac. Temas claro e escuro.

@@ -20,11 +20,11 @@ Düzenleme:
 • Çizgi, çoklu çizgi, daire, yay, dikdörtgen, metin, nokta, tarama ve doğrusal ölçü çizimi
 • Taşı, kopyala, döndür, ölçekle, aynala, ötele, buda, uzat, kavis, esnet, birleştir, patlat ve dizi
 • Nesne kenetleme, ortho, kutupsal izleme ve ızgara kenetleme
-• Koordinat girişi: mutlak, göreli (@dx,dy) veya kutupsal (@distance<angle)
+• Koordinat girişi: mutlak, göreli (@dx,dy) veya kutupsal
 • Pencere ve kesişim seçimi, tutamaçlar ve özellik eşleme
 • Katman, renk, çizgi tipi, çizgi kalınlığı, geometri ve metin için özellikler paneli
 • Geri al ve yinele, kopyala ve yapıştır
 
-DWG ve DGN çizimleri düzenlemek için açılır ve diğer CAD programlarının açabileceği bir DXF kopyası (R2000 formatı) olarak kaydedilir. DartCAD, DWG veya DGN dosyası yazmaz.
+Her çizimi DXF (R2000) olarak kaydedin. DWG salt okunurdur. Desteklenen değişiklikleri DGN V8'e kaydedebilirsiniz. Dosyalar henüz MicroStation'da doğrulanmadığı için bir yedek saklayın.
 
 Çizimleri Dosyalar uygulamasından ya da Mac'te sürükle-bırak ile açar. iPhone ve iPad'de dokunmatik, Mac'te klavye ve fare kullanımı için tasarlandı. Açık ve koyu tema.

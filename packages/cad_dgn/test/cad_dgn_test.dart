@@ -84,9 +84,17 @@ void main() {
         final to = d.blocks[name]!.entities.whereType<CadLine>().toList();
         final now = again.blocks[name]!.entities.whereType<CadLine>().toList();
         expect(now, hasLength(to.length));
-        for (final (i, l) in now.indexed) {
-          expect((l.start - to[i].start).length, lessThan(1e-6));
-          expect((l.end - to[i].end).length, lessThan(1e-6));
+        // A replacement can come back at a different draw priority.
+        // Compare every moved segment once, including duplicates.
+        for (final l in now) {
+          final i = to.indexWhere(
+            (e) =>
+                (l.start - e.start).length < 1e-6 &&
+                (l.end - e.end).length < 1e-6 &&
+                l.props.layer == e.props.layer,
+          );
+          expect(i, isNonNegative);
+          to.removeAt(i);
         }
       }
     }
@@ -202,7 +210,7 @@ void main() {
       // clipped to the frame, next to its own title block tags.
       final sheet = d.blocks[d.layouts.single.block]!.entities;
       final ref = sheet.whereType<CadInsert>().firstWhere(
-        (i) => i.block == '*Model_Default',
+        (i) => (d.blocks[i.block]?.viewOf ?? i.block) == '*Model_Default',
       );
       expect(ref.scale.x, closeTo(1, 1e-9));
       expect(ref.clip, hasLength(5));
@@ -212,6 +220,7 @@ void main() {
       expect(tags.where((s) => s.isNotEmpty), isNotEmpty);
       // Template placeholders are invisible.
       expect(tags, isNot(contains('<COMPANY NAME>')));
+      // Some levels are off and some are visible.
       expect(d.layers.values.any((l) => !l.on), isTrue);
       expect(d.layers.values.any((l) => l.on), isTrue);
     },

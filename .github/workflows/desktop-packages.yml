@@ -1,0 +1,93 @@
+name: Desktop packages
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-14-dev libjsoncpp-dev libcups2-dev desktop-file-utils xvfb
+      - run: flutter pub get --enforce-lockfile
+      - if: runner.os == 'Windows'
+        run: |
+          flutter build windows --release
+          if ($LASTEXITCODE) { throw 'Flutter Windows build failed' }
+          ./packaging/windows/pack.ps1
+          $app = Start-Process build/windows/x64/runner/Release/dartcad.exe -PassThru
+          try {
+            Start-Sleep -Seconds 15
+            $app.Refresh()
+            if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw 'Window failed to open' }
+          } finally { if (!$app.HasExited) { $app.Kill() } }
+      - if: runner.os == 'Linux'
+        run: |
+          flutter build linux --release
+          bash packaging/linux/package.sh
+          result=0
+          xvfb-run -a timeout 15s build/linux/x64/release/bundle/dartcad || result=$?
+          test "$result" -eq 124
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DartCAD-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            app/build/DartCAD-*.msix
+            app/build/DartCAD-*.tar.gz
+      - if: runner.os == 'Linux'
+        working-directory: app/build/snap
+        run: |
+          sudo snap install snapcraft --classic
+          sudo snapcraft pack --destructive-mode
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: DartCAD-snap
+          if-no-files-found: error
+          path: app/build/snap/*.snap
+      - name: Check the confined Linux app opens a window
+        if: runner.os == 'Linux'
+        working-directory: app/build/snap
+        run: |
+          sudo apt-get install -y xdotool dbus-user-session
+          sudo snap install gnome-46-2404 mesa-2404 gtk-common-themes
+          sudo snap install --dangerous ./dartcad_*_amd64.snap
+          snap connections dartcad
+          # snapd uses the logged-in user's systemd bus to create a scope.
+          # A temporary dbus-run-session has no systemd owner.
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user start dbus.socket
+          xvfb-run -a bash -eu -c '
+            snap run dartcad > "$RUNNER_TEMP/dartcad.log" 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            for i in {1..75}; do
+              kill -0 "$pid" 2>/dev/null || break
+              if xdotool search --onlyvisible --name "DartCAD"; then
+                sleep 5
+                kill -0 "$pid"
+                exit 0
+              fi
+              sleep 1
+            done
+            cat "$RUNNER_TEMP/dartcad.log"
+            exit 1
+          '

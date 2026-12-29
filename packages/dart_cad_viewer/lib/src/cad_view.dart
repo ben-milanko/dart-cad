@@ -168,7 +168,10 @@ class _Recording {
 
 class _CadViewState extends State<CadView> {
   /// What is being edited, and the sheet round the viewport it is seen in.
-  final _content = _Recording(), _sheet = _Recording();
+  _Recording _content = _Recording();
+  CadSpace? _contentSpace;
+  final _savedSpaces = <CadSpace, _Recording>{};
+  final _sheet = _Recording();
   Offset get _origin => _content.origin;
 
   ui.Picture? _selPicture;
@@ -240,7 +243,30 @@ class _CadViewState extends State<CadView> {
       if (_c.isViewportTilted) _followSoon();
       widget.controller.strings = cadL10n(context);
       _selKey = null;
+      _clearSavedSpaces();
+      _contentSpace = null;
     }
+  }
+
+  void _clearSavedSpaces() {
+    for (final r in _savedSpaces.values) {
+      r.dispose();
+    }
+    _savedSpaces.clear();
+  }
+
+  void _selectContentSpace(CadSpace space) {
+    if (_contentSpace == space) return;
+    if (_contentSpace case final prev?) {
+      _savedSpaces.remove(prev)?.dispose();
+      _savedSpaces[prev] = _content;
+      while (_savedSpaces.length > 2) {
+        final oldest = _savedSpaces.keys.first;
+        _savedSpaces.remove(oldest)?.dispose();
+      }
+      _content = _savedSpaces.remove(space) ?? _Recording();
+    }
+    _contentSpace = space;
   }
 
   @override
@@ -250,6 +276,7 @@ class _CadViewState extends State<CadView> {
     _c.removeListener(_changed);
     if (_turned case final scene?) _forget(_c, scene);
     _content.dispose();
+    _clearSavedSpaces();
     _sheet.dispose();
     _selPicture?.dispose();
     _ghost.dispose();
@@ -373,7 +400,7 @@ class _CadViewState extends State<CadView> {
     // Recorded per power-of-two zoom step: weighted lines never drop below
     // a pixel, and text too small or too large to draw is left out.
     final zoom = scale > 0 ? (math.log(scale) / math.ln2).floor() : null;
-    final key = (_c, _c.contentVersion, list, zoom, viewScale, _c.background);
+    final key = (_c, _c.visualVersion, list, zoom, viewScale, _c.background);
     if (into._key == key) return false;
     into.picture?.dispose();
     final b = list.robustBounds();
@@ -402,6 +429,16 @@ class _CadViewState extends State<CadView> {
         list.unitsPerMm;
     final pixelsPerUnit = zoom == null ? null : math.pow(2, zoom) * viewScale;
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    Set<String>? hiddenLayers;
+    if (!all) {
+      hiddenLayers = <String>{};
+      for (final l in list.layers) {
+        if (!_c.isLayerVisible(l)) hiddenLayers.add(l.toUpperCase());
+      }
+      for (final l in _c.drawing.layers.keys) {
+        if (!_c.isLayerVisible(l)) hiddenLayers.add(l.toUpperCase());
+      }
+    }
     into.picture = CadDiagnostics.time(
       '2D picture',
       () => into._pieces.record(
@@ -413,17 +450,13 @@ class _CadViewState extends State<CadView> {
           _background,
           _c.showLineweights,
           unitsPerMm,
-          pixelsPerUnit,
           ratio,
           CadPictureRecorder.fontsVersion,
           Object.hashAll(_c.images.values),
-          all
-              ? null
-              : Object.hashAll([
-                  for (final l in {...list.layers, ..._c.drawing.layers.keys})
-                    if (!_c.isLayerVisible(l)) l,
-                ]),
         ),
+        zoom: pixelsPerUnit,
+        hiddenLayers: hiddenLayers,
+        showLineweights: _c.showLineweights,
         draw: (some) => CadPictureRecorder(
           displayList: CadDisplayList(some, layers: const []),
           origin: into.origin,
@@ -443,6 +476,7 @@ class _CadViewState extends State<CadView> {
 
   void _ensurePictures() {
     final v = _c.activeViewport;
+    if (v == null) _selectContentSpace(_c.space);
     var viewScale = 1.0;
     if (v != null) {
       _record(_sheet, _c.sheetList, _c.sheetScale);
@@ -478,6 +512,8 @@ class _CadViewState extends State<CadView> {
     _selPicture?.dispose();
     final pick = _c.pickIndex;
     final prims = [for (final e in sel) ...pick.primitivesOf(e)];
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final ppu = _c.scale > 0 ? math.pow(2, zoom / 2).toDouble() : null;
     _selPicture = CadPictureRecorder(
       displayList: CadDisplayList(prims, layers: const []),
       origin: _origin,
@@ -486,6 +522,8 @@ class _CadViewState extends State<CadView> {
       colorOverride: _selectionOn(_c.darkBackground),
       showLineweights: false,
       hairlineWidth: _c.scale > 0 ? 2 / _c.scale : 0,
+      pixelsPerUnit: ppu,
+      devicePixelRatio: ratio,
     ).record();
     _selKey = key;
     return _selPicture;

@@ -11,14 +11,26 @@ import 'package:cad_model/cad_model.dart';
 /// is how AutoCAD writes characters its code page lacks. Control characters
 /// are escaped the same way so a value never spans lines.
 String escapeDxfString(String s) {
-  var plain = !s.contains(r'\U+') && !s.toUpperCase().contains(r'\M+');
-  for (var i = 0; plain && i < s.length; i++) {
+  var plain = true;
+  final n = s.length;
+  for (var i = 0; i < n; i++) {
     final c = s.codeUnitAt(i);
-    if (c < 0x20 || c > 0x7E) plain = false;
+    if (c < 0x20 || c > 0x7E) {
+      plain = false;
+      break;
+    }
+    if (c == 0x5C && i + 2 < n) {
+      final next = s.codeUnitAt(i + 1);
+      if ((next == 0x55 || next == 0x4D || next == 0x6D) &&
+          s.codeUnitAt(i + 2) == 0x2B) {
+        plain = false;
+        break;
+      }
+    }
   }
   if (plain) return s;
   final b = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
+  for (var i = 0; i < n; i++) {
     final c = s.codeUnitAt(i);
     // A literal `\U+XXXX` or `\M+nXXXX` keeps its meaning by escaping the
     // backslash.
@@ -136,8 +148,9 @@ String? decodeUtf8(Uint8List bytes) {
 /// Formats a double so it reads back bit-for-bit.
 String formatDxfDouble(double v) {
   if (!v.isFinite) return '0.0';
+  if (v == 0) return v.isNegative ? '-0.0' : '0.0';
   if (v == v.truncateToDouble() && v.abs() < 1e15) {
-    return v.toStringAsFixed(1);
+    return '${v.toInt()}.0';
   }
   return v.toString();
 }
