@@ -560,7 +560,7 @@ List<AppTool> _named(String commands) => [
   for (final n in commands.split(' ')) tools[n]!,
 ];
 
-/// What a phone's sheet and the right-click menus list.
+/// The drawing commands in the context menu.
 final drawItems = _named(
   'LINE PLINE CIRCLE ARC RECTANG ELLIPSE POLYGON TEXT MTEXT POINT DIMLINEAR '
   'LEADER HATCH BLOCK INSERT BEDIT ATTDEF',

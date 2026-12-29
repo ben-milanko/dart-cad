@@ -142,13 +142,23 @@ goes to the next match and Shift+Enter to the previous one.
 
 ## Editing (AutoCAD style)
 
-Type a command anywhere over the drawing; it appears on the command line.
+Type a command anywhere over the drawing. It appears on the command line.
 Enter or Space runs it, and on an empty line repeats the last command.
 Right-click is Enter while a command runs, else a context menu. Esc
-cancels. The ribbon at the top starts the same commands; on phones
-the pencil button opens them, and the prompt shows at the top with
-Enter, Cancel and a keyboard button for values. Dragging a finger to
-place a point or a grip puts the cursor just above the fingertip.
+cancels. The ribbon at the top starts the same commands.
+
+On a phone, tap the command line below the drawing. Type a command or
+tap a suggestion. For example, enter `LINE`, tap a start point on the drawing,
+enter `@30,10` to draw 30 units to the right and 10 up, then tap Enter on the
+empty line to finish. Drag a point or grip to place it above your fingertip.
+The keyboard button hides the keyboard without ending the command. Tap the
+history button to see earlier prompts and results.
+
+The pencil opens the ribbon tools by tab. Search by name or alias, or tap a
+drafting aid such as ORTHO. Hold OSNAP or POLAR to change its settings.
+The bottom right button opens Layers, or Properties when objects are selected.
+Tap the panel title to switch to another panel, such as Blocks or Viewports
+on a layout.
 
 The ribbon can be arranged: right-click a button to remove it or change its
 size, or a tab to hide it. Customize the ribbon, in the same menu and beside the
