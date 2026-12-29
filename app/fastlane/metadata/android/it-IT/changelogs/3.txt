@@ -1,0 +1,1 @@
+I disegni DXF si aprono e si salvano più velocemente. Nei disegni grandi, il cambio di foglio, la selezione degli oggetti e lo snap ai punti sono più fluidi. Anche la rotazione dei modelli 3D e la modifica simultanea di più oggetti sono più reattive.

@@ -1,0 +1,1 @@
+Los dibujos DXF se abren y guardan más rápido. En dibujos grandes, cambiar de hoja, seleccionar objetos y ajustar a puntos resulta más fluido. También mejora la respuesta al girar modelos 3D y editar varios objetos a la vez.

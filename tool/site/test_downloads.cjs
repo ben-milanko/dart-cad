@@ -9,6 +9,12 @@ const publishedStores = {
   android: 'https://play.google.com/store/apps/details?id=dev.milanko.dartcad',
   windows: 'https://apps.microsoft.com/detail/9p7h4zjnw8zp',
 };
+const release = 'https://github.com/ben-milanko/dart-cad/releases/download/v0.1.1/DartCAD-0.1.1-';
+const archives = [
+  ['.dl-card[data-platform="macos"]', 'macOS.zip'],
+  ['.dl-card[data-platform="linux"]', 'linux-x64.tar.gz'],
+  ['.store-badge[data-platform="linux"]:not([data-store])', 'linux-x64.flatpak'],
+];
 const devices = [
   ['android', 'Linux armv8l', 'Android 15 Mobile', 5],
   ['ios', 'iPhone', 'iPhone OS 18 like Mac OS X', 5],
@@ -57,6 +63,11 @@ test('select the device, keep a working action and let users choose another plat
     assert.equal(await page.locator('#otherDownloads[open]').count(), 0);
     await page.locator('#otherDownloads summary').press('Enter');
     assert.equal(await page.locator('#download .dl-card:visible').count(), 6);
+    for (const [selector, file] of archives) {
+      const archive = page.locator(`#download ${selector}`);
+      assert.equal(await archive.getAttribute('href'), release + file);
+      assert.ok(await archive.isVisible());
+    }
     for (const [platform, url] of Object.entries(publishedStores)) {
       for (const selector of ['.dl-card', '.store-badge']) {
         const link = page.locator(`#download ${selector}[data-platform="${platform}"]`);

@@ -1,7 +1,14 @@
 name: Standalone Linux Flatpak
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      desktop_run_id:
+        description: Desktop packages run ID for a new release. Leave empty to use the published archive.
+        type: string
+        required: false
 permissions:
   contents: read
+  actions: read
 jobs:
   flatpak:
     runs-on: ubuntu-24.04
@@ -20,8 +27,23 @@ jobs:
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub org.gnome.Platform//50
           flatpak install --user -y --noninteractive --no-related flathub org.gnome.Sdk//50
+      - name: Download the portable archive before publication
+        if: inputs.desktop_run_id != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: DartCAD-Linux
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.desktop_run_id }}
+          path: ${{ runner.temp }}/portable
       - name: Package the verified release
-        run: bash packaging/linux/flatpak.sh
+        env:
+          DESKTOP_RUN_ID: ${{ inputs.desktop_run_id }}
+        run: |
+          if [[ -n "$DESKTOP_RUN_ID" ]]; then
+            bash packaging/linux/flatpak.sh "$RUNNER_TEMP/portable"
+          else
+            bash packaging/linux/flatpak.sh
+          fi
       - name: Install and test the sandboxed window
         run: |
           flatpak install --user -y --noninteractive --no-related --bundle build/DartCAD-*.flatpak

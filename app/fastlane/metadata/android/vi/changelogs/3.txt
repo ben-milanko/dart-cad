@@ -1,0 +1,1 @@
+Bản vẽ DXF mở và lưu nhanh hơn. Việc chuyển trang, chọn đối tượng và bắt điểm trong bản vẽ lớn mượt mà hơn. Ứng dụng cũng phản hồi nhanh hơn khi xoay mô hình 3D và chỉnh sửa nhiều đối tượng cùng lúc.

@@ -1,0 +1,1 @@
+DXF çizimleri daha hızlı açılıp kaydediliyor. Büyük çizimlerde pafta değiştirme, nesne seçme ve noktalara yakalama işlemleri daha akıcı. 3B modelleri döndürürken ve birden çok nesneyi aynı anda düzenlerken de uygulama daha hızlı yanıt veriyor.

@@ -29,7 +29,7 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
 ## Releasing on GitHub
 
 1. Set the version in `app/pubspec.yaml` and write `<version>-github.md`.
-2. Push a tag of that version, such as `v0.1.0`. `.github/workflows/windows.yml`
+2. Push a new tag matching that version. `.github/workflows/windows.yml`
    builds the Windows installer, installs it, opens drawings in it, and makes a
    draft release. Pictures of what it saw are with the run, as `pictures`.
 3. Look at the pictures and the draft, and publish it.
@@ -38,4 +38,5 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
 
 | Version | Build (version code) | Files |
 |---|---|---|
+| 0.1.1 | 3 | [`0.1.1-stores.txt`](0.1.1-stores.txt), [`0.1.1-appstore.txt`](0.1.1-appstore.txt) |
 | 0.1.0 | 1 | [`0.1.0-stores.txt`](0.1.0-stores.txt), [`0.1.0-appstore.txt`](0.1.0-appstore.txt), [`0.1.0-github.md`](0.1.0-github.md) |

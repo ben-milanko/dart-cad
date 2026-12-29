@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Update the pick index after edits and avoid repeated scans when snapping or editing several entities together.
+- Point the source and issue tracker links to the public DartCAD repository.
+
 ## 0.1.0
 
 Initial public release of cad_edit for editing and undo.

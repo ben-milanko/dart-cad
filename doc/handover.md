@@ -6,31 +6,31 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
 
 ## State
 
-- The launch branch started from `a39cff33`, on Flutter 3.50.4.
-- Everything `checks.yml` runs passed on that commit in a Linux container on
-  28 December: formatting, analyzer, translations, store and website checks, and
-  the tests of all packages, the viewer, the graphics card and the app. Tests
-  that need the corpus or an outside program skip themselves.
-- GitHub Actions ran the Linux and Windows jobs again on 29 December.
-  Earlier runs that stopped before the first step hit a billing limit.
-- The installed Mac app was left unchanged. The web build of `919a8faf`
-  is at <https://app.dart-cad.com>. The marketing site and both films are at
+- The 0.1.1 release uses Flutter 3.50.4 and build 3. It includes the
+  performance changes from #381, #382, #383, #385, #386, #387 and #388. These speed up
+  selection, snapping, 3D scenes, section cuts, switching sheets, DXF
+  input and output, interface updates, meshing and STEP parsing.
+- GitHub Actions is running again. The [checks before #387](https://github.com/ben-milanko/dart-cad/actions/runs/52417620852)
+  passed on `510c5edc`. Follow AGENTS.md for the local checks.
+- The installed Mac app was left unchanged. The web app is at <https://app.dart-cad.com>. The marketing site and both films are at
   <https://dart-cad.com>. HTTPS works for both, and www redirects to the apex.
   Use [site/README.md](../site/README.md) for deployment.
 - This repository is the source for the app and all twelve packages.
   Keep campaign plans, growth reports, outreach and submission records in
   the separate private marketing repository. See [marketing](marketing/README.md)
   for public assets.
-- The twelve 0.1.0 packages are live on pub.dev. A separate consumer project
+- The twelve packages first shipped as 0.1.0 on pub.dev. A separate consumer project
   resolved all twelve and analyzed the viewer example. The v0.1.0
   release includes a notarized universal Mac ZIP, a Linux x64 archive, a
   standalone Flatpak and checksums. Its tag identifies the original public
   source snapshot, which has an independent history. Start new work on main.
   The desktop and Flatpak jobs checked startup, including visible windows
   under both Linux sandboxes. They did not exercise #333's installer or full
-  drawing workflows. The standalone Flatpak bundles the verified release
-  archive. Update the version and digest in `app/packaging/linux/flatpak.sh`
-  for the next release.
+  drawing workflows. To build the next Flatpak, first run Desktop packages.
+  Pin the version and SHA-256 of its Linux archive in
+  `app/packaging/linux/flatpak.sh`. Give Standalone Linux Flatpak the
+  `desktop_run_id` to test that exact archive before publishing. Leave the
+  input empty to rebuild from the published release.
 - The release ID is `dev.milanko.dartcad`. Use
   `DARTCAD_BUILD=install DARTCAD_STORE_ARCHIVE=YES` for Mac store archives.
   A global signing identity incorrectly signs privacy resource bundles (ITMS-90284).
@@ -59,13 +59,14 @@ use on real work.
 2. **Agents in the installed Mac app.** New release builds include the
    server entitlement for the opt-in listener. Check a complete local client
    session in a signed build before relying on it.
-3. **The Windows installer, #333.** The [Windows Server 2025 test](https://github.com/ben-milanko/dart-cad/actions/runs/52428506944)
+3. **The separate Windows installer, #333.** Keep it separate from the
+   Microsoft Store package. The [Windows Server 2025 test](https://github.com/ben-milanko/dart-cad/actions/runs/52430421542)
    installed for one user, verified Railway Engineering Solutions Pty Ltd as
-   the app company and installed publisher, and checked file registration,
-   restart and removal. The screenshots showed both DXFs, the PDF page and
-   thumbnail, and a shaded STEP part. All four tabs returned on restart.
-   The standalone installer is unsigned. A manual trial on Windows 10 or 11
-   is still open. The v0.1.0 tag already exists. Use a new version for the
+   the company and installed publisher, and checked file registration,
+   restart and removal. All four tabs returned on restart. Despite Flutter's
+   warning about a PDF shader, the screenshots showed both DXFs, the PDF
+   page and thumbnail, and a shaded STEP part. The installer is unsigned.
+   A manual trial on Windows 10 or 11 remains open. Use a new tag for the
    next release (see `app/release-notes/`). Publishing is Ben's step.
 
 ## Known gaps
