@@ -5,52 +5,177 @@ import 'package:cad_model/cad_model.dart';
 /// DWG bit codes (ODA spec chapter 2). Bits fill each byte from the high
 /// end. Raw numbers are little endian, even at unaligned positions.
 class BitWriter {
-  final _double = ByteData(8);
+  static final _f64Bytes = Uint8List(8);
+  static final _f64 = ByteData.sublistView(_f64Bytes);
+
   Uint8List _bytes = Uint8List(64);
   int _length = 0;
 
   int get length => _length;
 
-  void bit(bool value) => bits(value ? 1 : 0, 1);
-
-  void bits(int v, int n) {
-    while (n > 0) {
-      final i = _length >> 3;
-      if (i == _bytes.length) {
-        _bytes = Uint8List(i * 2)..setAll(0, _bytes);
-      }
-      final room = 8 - (_length & 7);
-      final take = n < room ? n : room;
-      n -= take;
-      _bytes[i] |= ((v >> n) & ((1 << take) - 1)) << (room - take);
-      _length += take;
-    }
+  @pragma('vm:prefer-inline')
+  void _ensure(int extraBits) {
+    final need = (_length + extraBits + 7) >> 3;
+    if (need > _bytes.length) _grow(need);
   }
 
-  void bb(int v) => bits(v, 2);
-  void rc(int v) => bits(v & 0xFF, 8);
+  void _grow(int need) {
+    var cap = _bytes.length * 2;
+    while (cap < need) {
+      cap *= 2;
+    }
+    _bytes = Uint8List(cap)..setAll(0, _bytes);
+  }
+
+  void bit(bool value) {
+    _ensure(1);
+    if (value) _bytes[_length >> 3] |= 0x80 >> (_length & 7);
+    _length++;
+  }
+
+  void bits(int v, int n) {
+    if (n <= 0) return;
+    _ensure(n);
+    final dst = _bytes;
+    var len = _length;
+    var left = n;
+    while (left > 0) {
+      final i = len >> 3;
+      final room = 8 - (len & 7);
+      final take = left < room ? left : room;
+      left -= take;
+      dst[i] |= ((v >> left) & ((1 << take) - 1)) << (room - take);
+      len += take;
+    }
+    _length = len;
+  }
+
+  void bb(int v) {
+    _ensure(2);
+    final i = _length >> 3;
+    final shift = _length & 7;
+    final b = v & 3;
+    if (shift <= 6) {
+      _bytes[i] |= b << (6 - shift);
+    } else {
+      _bytes[i] |= b >> 1;
+      _bytes[i + 1] = (b & 1) << 7;
+    }
+    _length += 2;
+  }
+
+  void rc(int v) {
+    _ensure(8);
+    final i = _length >> 3;
+    final shift = _length & 7;
+    final b = v & 0xFF;
+    if (shift == 0) {
+      _bytes[i] = b;
+    } else {
+      _bytes[i] |= b >> shift;
+      _bytes[i + 1] = (b << (8 - shift)) & 0xFF;
+    }
+    _length += 8;
+  }
+
   void rs(int v) {
-    rc(v);
-    rc(v >> 8);
+    _ensure(16);
+    final i = _length >> 3;
+    final shift = _length & 7;
+    final dst = _bytes;
+    final b0 = v & 0xFF;
+    final b1 = (v >> 8) & 0xFF;
+    if (shift == 0) {
+      dst[i] = b0;
+      dst[i + 1] = b1;
+    } else {
+      final rShift = 8 - shift;
+      dst[i] |= b0 >> shift;
+      dst[i + 1] = ((b0 << rShift) | (b1 >> shift)) & 0xFF;
+      dst[i + 2] = (b1 << rShift) & 0xFF;
+    }
+    _length += 16;
   }
 
   void rl(int v) {
-    for (var i = 0; i < 4; i++) {
-      rc(v >> (8 * i));
+    _ensure(32);
+    final i = _length >> 3;
+    final shift = _length & 7;
+    final dst = _bytes;
+    final b0 = v & 0xFF;
+    final b1 = (v >> 8) & 0xFF;
+    final b2 = (v >> 16) & 0xFF;
+    final b3 = (v >> 24) & 0xFF;
+    if (shift == 0) {
+      dst[i] = b0;
+      dst[i + 1] = b1;
+      dst[i + 2] = b2;
+      dst[i + 3] = b3;
+    } else {
+      final rShift = 8 - shift;
+      dst[i] |= b0 >> shift;
+      dst[i + 1] = ((b0 << rShift) | (b1 >> shift)) & 0xFF;
+      dst[i + 2] = ((b1 << rShift) | (b2 >> shift)) & 0xFF;
+      dst[i + 3] = ((b2 << rShift) | (b3 >> shift)) & 0xFF;
+      dst[i + 4] = (b3 << rShift) & 0xFF;
     }
+    _length += 32;
   }
 
   void rd(double d) {
-    final b = _double..setFloat64(0, d, Endian.little);
-    for (var i = 0; i < 8; i++) {
-      rc(b.getUint8(i));
+    _f64.setFloat64(0, d, Endian.little);
+    _ensure(64);
+    final i = _length >> 3;
+    final shift = _length & 7;
+    final dst = _bytes;
+    final src = _f64Bytes;
+    if (shift == 0) {
+      dst[i] = src[0];
+      dst[i + 1] = src[1];
+      dst[i + 2] = src[2];
+      dst[i + 3] = src[3];
+      dst[i + 4] = src[4];
+      dst[i + 5] = src[5];
+      dst[i + 6] = src[6];
+      dst[i + 7] = src[7];
+    } else {
+      final rShift = 8 - shift;
+      final b0 = src[0], b1 = src[1], b2 = src[2], b3 = src[3];
+      final b4 = src[4], b5 = src[5], b6 = src[6], b7 = src[7];
+      dst[i] |= b0 >> shift;
+      dst[i + 1] = ((b0 << rShift) | (b1 >> shift)) & 0xFF;
+      dst[i + 2] = ((b1 << rShift) | (b2 >> shift)) & 0xFF;
+      dst[i + 3] = ((b2 << rShift) | (b3 >> shift)) & 0xFF;
+      dst[i + 4] = ((b3 << rShift) | (b4 >> shift)) & 0xFF;
+      dst[i + 5] = ((b4 << rShift) | (b5 >> shift)) & 0xFF;
+      dst[i + 6] = ((b5 << rShift) | (b6 >> shift)) & 0xFF;
+      dst[i + 7] = ((b6 << rShift) | (b7 >> shift)) & 0xFF;
+      dst[i + 8] = (b7 << rShift) & 0xFF;
     }
+    _length += 64;
   }
 
   void bytes(List<int> b) {
-    for (final x in b) {
-      rc(x);
+    final n = b.length;
+    if (n == 0) return;
+    _ensure(n * 8);
+    final i = _length >> 3;
+    final shift = _length & 7;
+    final dst = _bytes;
+    if (shift == 0) {
+      dst.setRange(i, i + n, b);
+    } else {
+      final rShift = 8 - shift;
+      var prev = b[0] & 0xFF;
+      dst[i] |= prev >> shift;
+      for (var k = 1; k < n; k++) {
+        final cur = b[k] & 0xFF;
+        dst[i + k] = ((prev << rShift) | (cur >> shift)) & 0xFF;
+        prev = cur;
+      }
+      dst[i + n] = (prev << rShift) & 0xFF;
     }
+    _length += n * 8;
   }
 
   void bs(int v) {
@@ -119,9 +244,30 @@ class BitWriter {
 
   /// Copies exactly the written bits, leaving out the padding of the last byte.
   void append(BitWriter other) {
-    final whole = other.length >> 3, tail = other.length & 7;
-    for (var i = 0; i < whole; i++) {
-      rc(other._bytes[i]);
+    final otherLen = other._length;
+    if (otherLen == 0) return;
+    _ensure(otherLen);
+    final whole = otherLen >> 3;
+    final tail = otherLen & 7;
+    if (whole > 0) {
+      final i = _length >> 3;
+      final shift = _length & 7;
+      final dst = _bytes;
+      final src = other._bytes;
+      if (shift == 0) {
+        dst.setRange(i, i + whole, src);
+      } else {
+        final rShift = 8 - shift;
+        var prev = src[0];
+        dst[i] |= prev >> shift;
+        for (var k = 1; k < whole; k++) {
+          final cur = src[k];
+          dst[i + k] = ((prev << rShift) | (cur >> shift)) & 0xFF;
+          prev = cur;
+        }
+        dst[i + whole] = (prev << rShift) & 0xFF;
+      }
+      _length += whole * 8;
     }
     if (tail != 0) bits(other._bytes[whole] >> (8 - tail), tail);
   }

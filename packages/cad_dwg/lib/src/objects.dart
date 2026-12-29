@@ -321,9 +321,10 @@ class DwgEntityHeader {
 
 /// Opens objects from a [DwgFile] by handle.
 class DwgObjectReader {
-  DwgObjectReader(this.file);
+  DwgObjectReader(this.file) : _scratch = BitReader(file.objectData);
 
   final DwgFile file;
+  final BitReader _scratch;
   DwgVersion get version => file.version;
 
   /// Resolves an object type code to its name (class DXF name for 500+).
@@ -361,7 +362,7 @@ class DwgObjectReader {
       return null;
     }
     try {
-      final r = BitReader(file.objectData, bitPosition: offset * 8);
+      final r = _scratch..bitPosition = offset * 8;
       r.readMS();
       if (version.isR2010Plus) {
         r.readUMC();
@@ -467,8 +468,8 @@ class DwgObjectReader {
   BitReader? _stringStream(Uint8List bytes, int start, int endBit) {
     final flagPos = endBit - 1;
     if (flagPos < start) return null;
-    final probe = BitReader(bytes, bitPosition: flagPos);
-    if (!probe.readBit()) return null;
+    if ((bytes[flagPos >> 3] & (0x80 >> (flagPos & 7))) == 0) return null;
+    final probe = _scratch;
     var pos = flagPos - 16;
     probe.bitPosition = pos;
     var size = probe.readRS() & 0xFFFF;

@@ -53,101 +53,181 @@ class _R2004Decoder {
   int ip;
   int op;
 
-  @pragma('vm:prefer-inline')
-  int byte() {
-    if (ip >= iend) {
-      throw DwgFormatException('compressed stream truncated');
-    }
-    return src[ip++];
-  }
-
-  void literal(int n) {
-    if (ip + n > iend || op + n > oend) {
-      throw DwgFormatException('literal run of $n overruns the buffer');
-    }
-    dst.setRange(op, op + n, src, ip);
-    ip += n;
-    op += n;
-  }
-
-  // Literal Length. Returns 0 (and pushes the byte back) when the next byte
-  // is really an opcode.
-  int literalLength() {
-    final b = byte();
-    if (b == 0) {
-      var total = 0x0F;
-      while (true) {
-        final c = byte();
-        if (c == 0) {
-          total += 0xFF;
-        } else {
-          return total + c + 3;
-        }
-      }
-    }
-    if (b & 0xF0 != 0) {
-      ip--;
-      return 0;
-    }
-    return b + 3;
-  }
-
-  int longCompressionOffset() {
-    var b = byte();
-    if (b != 0) return b;
-    var total = 0xFF;
-    while ((b = byte()) == 0) {
-      total += 0xFF;
-    }
-    return total + b;
-  }
-
   void run() {
-    literal(literalLength());
-    while (ip < iend) {
-      final op1 = byte();
-      int count, offset, lit;
-      if (op1 == 0x11) break;
-      if (op1 >= 0x40) {
-        count = (op1 >> 4) - 1;
-        final op2 = byte();
-        offset = (op2 << 2) | ((op1 & 0x0C) >> 2);
-        lit = op1 & 0x03;
-      } else {
-        if (op1 >= 0x21) {
-          count = op1 - 0x1E;
-        } else if (op1 == 0x20) {
-          count = longCompressionOffset() + 0x21;
-        } else if (op1 >= 0x12) {
-          count = (op1 & 0x0F) + 2;
-        } else if (op1 == 0x10) {
-          count = longCompressionOffset() + 9;
+    final s = src;
+    final d = dst;
+    final iEnd = iend;
+    final oEnd = oend;
+    final dStart = dstStart;
+    var ip = this.ip;
+    var op = this.op;
+    try {
+      // Initial literal length.
+      if (ip >= iEnd) throw DwgFormatException('compressed stream truncated');
+      var initLit = 0;
+      {
+        final b = s[ip++];
+        if (b == 0) {
+          var total = 0x0F;
+          while (true) {
+            if (ip >= iEnd) {
+              throw DwgFormatException('compressed stream truncated');
+            }
+            final c = s[ip++];
+            if (c == 0) {
+              total += 0xFF;
+            } else {
+              initLit = total + c + 3;
+              break;
+            }
+          }
+        } else if ((b & 0xF0) != 0) {
+          ip--;
         } else {
-          throw DwgFormatException('invalid opcode 0x${op1.toRadixString(16)}');
-        }
-        // Two-byte offset; opcodes below 0x20 add 0x3FFF.
-        final first = byte();
-        offset = (first >> 2) | (byte() << 6);
-        if (op1 < 0x20) offset += 0x3FFF;
-        lit = first & 0x03;
-      }
-      // Back-reference; may overlap its own output.
-      var from = op - offset - 1;
-      if (from < dstStart || op + count > oend) {
-        throw DwgFormatException('back-reference out of range');
-      }
-      if (op - from >= count) {
-        dst.setRange(op, op + count, dst, from);
-        op += count;
-      } else {
-        // Overlapping: copy forwards byte by byte to repeat the pattern.
-        final d = dst;
-        for (var i = 0; i < count; i++) {
-          d[op++] = d[from++];
+          initLit = b + 3;
         }
       }
-      if (lit == 0) lit = literalLength();
-      literal(lit);
+      if (initLit > 0) {
+        if (ip + initLit > iEnd || op + initLit > oEnd) {
+          throw DwgFormatException(
+            'literal run of $initLit overruns the buffer',
+          );
+        }
+        if (initLit <= 16) {
+          for (var i = 0; i < initLit; i++) {
+            d[op++] = s[ip++];
+          }
+        } else {
+          d.setRange(op, op + initLit, s, ip);
+          ip += initLit;
+          op += initLit;
+        }
+      }
+      while (ip < iEnd) {
+        final op1 = s[ip++];
+        if (op1 == 0x11) break;
+        int count, offset, lit;
+        if (op1 >= 0x40) {
+          count = (op1 >> 4) - 1;
+          if (ip >= iEnd) {
+            throw DwgFormatException('compressed stream truncated');
+          }
+          final op2 = s[ip++];
+          offset = (op2 << 2) | ((op1 & 0x0C) >> 2);
+          lit = op1 & 0x03;
+        } else {
+          if (op1 >= 0x21) {
+            count = op1 - 0x1E;
+          } else if (op1 == 0x20) {
+            if (ip >= iEnd) {
+              throw DwgFormatException('compressed stream truncated');
+            }
+            var b = s[ip++];
+            if (b == 0) {
+              var total = 0xFF;
+              while (true) {
+                if (ip >= iEnd) {
+                  throw DwgFormatException('compressed stream truncated');
+                }
+                b = s[ip++];
+                if (b != 0) break;
+                total += 0xFF;
+              }
+              count = total + b + 0x21;
+            } else {
+              count = b + 0x21;
+            }
+          } else if (op1 >= 0x12) {
+            count = (op1 & 0x0F) + 2;
+          } else if (op1 == 0x10) {
+            if (ip >= iEnd) {
+              throw DwgFormatException('compressed stream truncated');
+            }
+            var b = s[ip++];
+            if (b == 0) {
+              var total = 0xFF;
+              while (true) {
+                if (ip >= iEnd) {
+                  throw DwgFormatException('compressed stream truncated');
+                }
+                b = s[ip++];
+                if (b != 0) break;
+                total += 0xFF;
+              }
+              count = total + b + 9;
+            } else {
+              count = b + 9;
+            }
+          } else {
+            throw DwgFormatException(
+              'invalid opcode 0x${op1.toRadixString(16)}',
+            );
+          }
+          // Two-byte offset; opcodes below 0x20 add 0x3FFF.
+          if (ip + 2 > iEnd) {
+            throw DwgFormatException('compressed stream truncated');
+          }
+          final first = s[ip++];
+          offset = (first >> 2) | (s[ip++] << 6);
+          if (op1 < 0x20) offset += 0x3FFF;
+          lit = first & 0x03;
+        }
+        // Back-reference; may overlap its own output.
+        var from = op - offset - 1;
+        if (from < dStart || op + count > oEnd) {
+          throw DwgFormatException('back-reference out of range');
+        }
+        if (count > 16 && op - from >= count) {
+          d.setRange(op, op + count, d, from);
+          op += count;
+        } else {
+          for (var i = 0; i < count; i++) {
+            d[op++] = d[from++];
+          }
+        }
+        if (lit == 0) {
+          if (ip >= iEnd) {
+            throw DwgFormatException('compressed stream truncated');
+          }
+          final b = s[ip++];
+          if (b == 0) {
+            var total = 0x0F;
+            while (true) {
+              if (ip >= iEnd) {
+                throw DwgFormatException('compressed stream truncated');
+              }
+              final c = s[ip++];
+              if (c == 0) {
+                total += 0xFF;
+              } else {
+                lit = total + c + 3;
+                break;
+              }
+            }
+          } else if ((b & 0xF0) != 0) {
+            ip--;
+          } else {
+            lit = b + 3;
+          }
+        }
+        if (lit > 0) {
+          if (ip + lit > iEnd || op + lit > oEnd) {
+            throw DwgFormatException('literal run of $lit overruns the buffer');
+          }
+          if (lit <= 16) {
+            for (var i = 0; i < lit; i++) {
+              d[op++] = s[ip++];
+            }
+          } else {
+            d.setRange(op, op + lit, s, ip);
+            ip += lit;
+            op += lit;
+          }
+        }
+      }
+    } finally {
+      this.ip = ip;
+      this.op = op;
     }
   }
 }
