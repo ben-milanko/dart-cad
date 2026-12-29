@@ -82,18 +82,25 @@ Bend? _between(
 
   final bend = Bend._(a, b, origin, axis, into(a, pa), into(b, pb));
   final zone = t * 9;
+  final pts = s.p;
+  final ox = origin.x, oy = origin.y, oz = origin.z;
+  final ax = axis.x, ay = axis.y, az = axis.z;
   // How much of the axis each is beside.
   (double, double)? reach(Plate p) {
     final d = bend.into(p);
+    final dx0 = d.x, dy0 = d.y, dz0 = d.z;
     final at = <double>[];
     var behind = 0;
+    final behindLim = -t * 1.5;
     for (final r in p.regions) {
-      for (final i in r.samples) {
-        final e = s.at(i) - origin;
-        final x = e.dot(d);
+      final samples = r.samples;
+      for (var k = 0; k < samples.length; k++) {
+        final o = samples[k] * 3;
+        final ex = pts[o] - ox, ey = pts[o + 1] - oy, ez = pts[o + 2] - oz;
+        final x = ex * dx0 + ey * dy0 + ez * dz0;
         if (x > zone) continue;
-        if (x < -t * 1.5) behind++;
-        at.add(e.dot(axis));
+        if (x < behindLim) behind++;
+        at.add(ex * ax + ey * ay + ez * az);
       }
     }
     if (at.length < 15 || behind > at.length * 0.2) return null;
@@ -107,81 +114,95 @@ Bend? _between(
   if (high - low < math.max(t * 2, s.spacing * 4)) return null;
 
   final na = bend.inward(a), nb = bend.inward(b);
-  final near = <(double, double, double)>[];
-  for (var i = 0; i < s.length; i++) {
-    final e = s.at(i) - origin;
-    final z = e.dot(axis);
+  final iax = bend.intoA.x, iay = bend.intoA.y, iaz = bend.intoA.z;
+  final nax = na.x, nay = na.y, naz = na.z;
+  final zone2 = zone * zone;
+  final nearX = <double>[], nearY = <double>[], nearZ = <double>[];
+  for (var o = 0; o < pts.length; o += 3) {
+    final ex = pts[o] - ox, ey = pts[o + 1] - oy, ez = pts[o + 2] - oz;
+    final z = ex * ax + ey * ay + ez * az;
     if (z < low || z > high) continue;
-    final x = e.dot(bend.intoA), y = e.dot(na);
-    if (x * x + y * y > zone * zone) continue;
-    near.add((x, y, z));
+    final x = ex * iax + ey * iay + ez * iaz;
+    final y = ex * nax + ey * nay + ez * naz;
+    if (x * x + y * y > zone2) continue;
+    nearX.add(x);
+    nearY.add(y);
+    nearZ.add(z);
   }
-  if (near.length < 30) return null;
+  final nearLen = nearX.length;
+  if (nearLen < 30) return null;
   // Both in the plane square to the axis, with X into a and Y inwards.
   final bx = bend.intoB.dot(bend.intoA), by = bend.intoB.dot(na);
   final nx = nb.dot(bend.intoA), ny = nb.dot(na);
   final half = math.tan(bend.angle / 2);
+  final halfT = t * 0.5;
   final cap = math.max(off, t * 0.25);
+  final invCap = 1.0 / cap;
 
-  // How far x, y is from the sheet's faces if it is bent with this radius
-  // in the middle, and whether that is in the bend.
-  (double, bool) miss(double x, double y, double r) {
-    final cut = r * half;
-    var best = double.infinity, bent = false;
-    void leg(double along, double up) {
-      if (along < cut) return;
-      best = math.min(best, (up.abs() - t / 2).abs());
-    }
-
-    leg(x, y);
-    leg(x * bx + y * by, x * nx + y * ny);
-    final cx = x - cut, cy = y - r;
-    if (cx <= 0 && cx * bx + cy * by <= 0) {
-      final d = ((math.sqrt(cx * cx + cy * cy) - r).abs() - t / 2).abs();
-      if (d < best) (best, bent) = (d, true);
-    }
-    return (best, bent);
-  }
-
-  final step = math.max(1, near.length ~/ 3000);
+  final step = math.max(1, nearLen ~/ 3000);
   double cost(double r) {
+    final cut = r * half;
     var sum = 0.0, count = 0;
-    for (var i = 0; i < near.length; i += step) {
-      final d = math.min(cap, miss(near[i].$1, near[i].$2, r).$1) / cap;
+    for (var i = 0; i < nearLen; i += step) {
+      final x = nearX[i], y = nearY[i];
+      var best = double.infinity;
+      if (x >= cut) {
+        final d = (y.abs() - halfT).abs();
+        if (d < best) best = d;
+      }
+      final alongB = x * bx + y * by;
+      if (alongB >= cut) {
+        final d = ((x * nx + y * ny).abs() - halfT).abs();
+        if (d < best) best = d;
+      }
+      final cx = x - cut, cy = y - r;
+      if (cx <= 0 && cx * bx + cy * by <= 0) {
+        final d = ((math.sqrt(cx * cx + cy * cy) - r).abs() - halfT).abs();
+        if (d < best) best = d;
+      }
+      final d = (best < cap ? best : cap) * invCap;
       sum += d * d;
       count++;
     }
     return sum / count;
   }
 
-  var best = t / 2, least = double.infinity;
+  var best = halfT, least = double.infinity;
   final most = math.min(zone * 0.7 / math.max(half, 0.3), t * 25);
-  for (var r = t / 2; r < most; r += math.max(t * 0.1, r * 0.04)) {
+  for (var r = halfT; r < most; r += math.max(t * 0.1, r * 0.04)) {
     final c = cost(r);
     if (c < least) (best, least) = (r, c);
   }
   for (var d = math.max(t * 0.1, best * 0.04); d > t * 0.002; d /= 2) {
     for (final r in [best - d, best + d]) {
-      if (r < t / 2) continue;
+      if (r < halfT) continue;
       final c = cost(r);
       if (c < least) (best, least) = (r, c);
     }
   }
-  bend.radius = best - t / 2;
+  bend.radius = best - halfT;
   bend.error = least;
 
   // Which of its length was seen, well away from where it becomes flat.
   final size = math.max(s.spacing * 1.5, (high - low) / 400);
   final seen = List.filled(((high - low) / size).ceil() + 1, false);
   final edge = math.min(best * bend.angle * 0.2, off);
-  for (final (x, y, z) in near) {
-    final (d, bent) = miss(x, y, best);
-    if (!bent || d > off) continue;
+  final cutBest = best * half;
+  for (var i = 0; i < nearLen; i++) {
+    final x = nearX[i], y = nearY[i];
+    final cx = x - cutBest, cy = y - best;
+    if (cx > 0 || cx * bx + cy * by > 0) continue;
+    final bendD = ((math.sqrt(cx * cx + cy * cy) - best).abs() - halfT).abs();
+    if (bendD > off) continue;
+    if (x >= cutBest && (y.abs() - halfT).abs() <= bendD) continue;
+    final alongB = x * bx + y * by;
+    if (alongB >= cutBest && ((x * nx + y * ny).abs() - halfT).abs() <= bendD) {
+      continue;
+    }
     // From the lines where it starts and ends.
-    final cut = best * half;
-    if (cut - x < edge || cut - (x * bx + y * by) < edge) continue;
+    if (cutBest - x < edge || cutBest - alongB < edge) continue;
     // On the prolonged faces it would be a corner, not a bend.
-    seen[((z - low) / size).floor()] = true;
+    seen[((nearZ[i] - low) / size).floor()] = true;
   }
   final count = seen.where((v) => v).length;
   if (count < seen.length * 0.35) return null;

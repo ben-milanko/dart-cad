@@ -206,16 +206,35 @@ class _Fit {
   /// Says where the material is for plates of which one side was seen, from
   /// points on their edges.
   void _sides() {
+    final pts = s.p, nrm = s.n;
+    final minH = math.max(off, t * 0.25), maxH = t * 0.9;
+    final slack = s.spacing;
     for (final p in plates) {
       if (p.side == 0) {
         final r = p.regions.first;
+        final px = p.point.x, py = p.point.y, pz = p.point.z;
+        final pnx = p.normal.x, pny = p.normal.y, pnz = p.normal.z;
+        final rf = r.frame;
+        final rox = rf.origin.x, roy = rf.origin.y, roz = rf.origin.z;
+        final rxx = rf.x.x, rxy = rf.x.y, rxz = rf.x.z;
+        final ryx = rf.y.x, ryy = rf.y.y, ryz = rf.y.z;
+        final fp = r.footprint;
         var above = 0, below = 0;
-        for (var i = 0; i < s.length; i++) {
-          final h = p.heightOf(s.at(i));
-          if (h.abs() < math.max(off, t * 0.25) || h.abs() > t * 0.9) continue;
-          if (s.way(i).dot(p.normal).abs() > 0.5) continue;
-          final q = r.frame.local(s.at(i));
-          if (!r.footprint.covers(q.x, q.y, s.spacing)) continue;
+        for (var o = 0; o < pts.length; o += 3) {
+          final x = pts[o], y = pts[o + 1], z = pts[o + 2];
+          final h = (x - px) * pnx + (y - py) * pny + (z - pz) * pnz;
+          final ah = h < 0 ? -h : h;
+          if (ah < minH || ah > maxH) continue;
+          final dot = nrm[o] * pnx + nrm[o + 1] * pny + nrm[o + 2] * pnz;
+          if (dot.abs() > 0.5) continue;
+          final dx = x - rox, dy = y - roy, dz = z - roz;
+          if (!fp.covers(
+            dx * rxx + dy * rxy + dz * rxz,
+            dx * ryx + dy * ryy + dz * ryz,
+            slack,
+          )) {
+            continue;
+          }
           h > 0 ? above++ : below++;
         }
         if (math.max(above, below) > 25) {
@@ -1208,11 +1227,16 @@ class _Fit {
       at = _nearer(at, grid, math.max(off * 2, t * 0.4));
     }
     final local = Float32List(s.length * 3);
-    for (var i = 0; i < s.length; i++) {
-      final q = at.local(s.at(i));
-      local[i * 3] = q.x;
-      local[i * 3 + 1] = q.y;
-      local[i * 3 + 2] = q.z;
+    final pts = s.p;
+    final aox = at.origin.x, aoy = at.origin.y, aoz = at.origin.z;
+    final axx = at.x.x, axy = at.x.y, axz = at.x.z;
+    final ayx = at.y.x, ayy = at.y.y, ayz = at.y.z;
+    final azx = at.z.x, azy = at.z.y, azz = at.z.z;
+    for (var o = 0; o < local.length; o += 3) {
+      final dx = pts[o] - aox, dy = pts[o + 1] - aoy, dz = pts[o + 2] - aoz;
+      local[o] = dx * axx + dy * axy + dz * axz;
+      local[o + 1] = dx * ayx + dy * ayy + dz * ayz;
+      local[o + 2] = dx * azx + dy * azy + dz * azz;
     }
     return SheetFit(
       part: part,
