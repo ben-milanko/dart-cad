@@ -79,12 +79,18 @@ double massOf(double volume, CadUnits units, double density) {
   return volume * mm * mm * mm * density * 1e-6;
 }
 
+final _decodedSources = Expando<List<PartSource?>>();
+
+PartSource? _sourceOf(CadBlock block) => block.source == null
+    ? null
+    : (_decodedSources[block] ??= [PartSource.decode(block.source)]).single;
+
 final _volumes = Expando<List<double?>>();
 
 /// The mass in kilograms of the part that [block] is, by its density. Null
 /// when that isn't known, or its faces don't close. [find] looks up blocks.
 double? massOfBlock(CadBlock block, CadBlock? Function(String name) find) {
-  final part = PartSource.decode(block.source);
+  final part = _sourceOf(block);
   final density = part?.density;
   if (part == null || density == null) return null;
   final volume = (_volumes[block] ??= [
@@ -104,11 +110,7 @@ bool takesMaterial(CadBlock block) =>
       PartSource.sheetMetalKind,
       PartSource.solidsKind,
       PartSource.importedKind,
-    }.contains(PartSource.decode(block.source)?.kind);
-
-final _looks = Expando<List<CadMaterial?>>();
+    }.contains(_sourceOf(block)?.kind);
 
 /// How the part that [block] is looks where materials show, if it has one.
-CadMaterial? lookOf(CadBlock block) => block.source == null
-    ? null
-    : (_looks[block] ??= [PartSource.decode(block.source)?.look]).single;
+CadMaterial? lookOf(CadBlock block) => _sourceOf(block)?.look;

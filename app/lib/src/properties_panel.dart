@@ -21,7 +21,7 @@ import 'viewport_panel.dart';
 /// AutoCAD's Properties palette: common properties of the selection
 /// (layer, colour, linetype, lineweight) and the geometry of a single
 /// object, all editable. With nothing selected it sets the current layer.
-class PropertiesPanel extends StatelessWidget {
+class PropertiesPanel extends StatefulWidget {
   const PropertiesPanel({
     super.key,
     required this.controller,
@@ -34,96 +34,139 @@ class PropertiesPanel extends StatelessWidget {
   final SystemFonts fonts;
 
   @override
+  State<PropertiesPanel> createState() => _PropertiesPanelState();
+}
+
+class _PropertiesPanelState extends State<PropertiesPanel> {
+  CadViewController get _c => widget.controller;
+  int _propsRevision = -1;
+  Object? _key;
+
+  Object _keyNow() {
+    final c = _c;
+    // Layer visibility/lock toggles don't change anything shown here.
+    if (c.session.revision != _propsRevision &&
+        c.session.lastLayerChange?.redraw != false) {
+      _propsRevision = c.session.revision;
+    }
+    return (
+      c.selectionVersion,
+      _propsRevision,
+      c.currentLayer,
+      c.editable,
+      c.space,
+      c.activeViewport,
+      c.dimStyle,
+      c.textStyle,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _c.changes.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(PropertiesPanel old) {
+    super.didUpdateWidget(old);
+    if (identical(old.controller, _c)) return;
+    old.controller.changes.removeListener(_changed);
+    _propsRevision = -1;
+    _key = null;
+    _c.changes.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _c.changes.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    final next = _keyNow();
+    if (next != _key) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = controller;
-    return ListenableBuilder(
-      listenable: c.changes,
-      builder: (context, _) {
-        final sel = c.selection;
-        final theme = Theme.of(context);
-        final sizes = CadDensity.of(context);
-        final l = appL10n(context);
-        final s = cadL10n(context);
-        final children = <Widget>[];
-        if (sel.isEmpty) {
-          children.addAll([
-            _Header(l.noSelection, theme),
+    final c = _c;
+    final fonts = widget.fonts;
+    _key = _keyNow();
+    final sel = c.selection;
+    final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
+    final l = appL10n(context);
+    final s = cadL10n(context);
+    final children = <Widget>[];
+    if (sel.isEmpty) {
+      children.addAll([
+        _Header(l.noSelection, theme),
+        PropertyRow(
+          l.currentLayer,
+          _LayerDropdown(
+            c: c,
+            value: c.currentLayer,
+            onChanged: (l) => c.currentLayer = l,
+          ),
+        ),
+        if (c.editable) ...[
+          PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
+          ...textStyleRows(context, c, fonts),
+        ],
+        if (c.editable)
+          Padding(
+            padding: EdgeInsets.all(sizes.padding),
+            child: Text(
+              l.selectionHelp,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ]);
+    } else {
+      final types = <String, int>{};
+      for (final e in sel) {
+        types.update(entityTypeLabel(e, s), (n) => n + 1, ifAbsent: () => 1);
+      }
+      children.addAll([
+        _Header(
+          sel.length == 1
+              ? entityTypeLabel(sel.single, s)
+              : types.length == 1
+              ? l.selectionOfType(types.keys.single, sel.length)
+              : l.selectionAll(sel.length),
+          theme,
+        ),
+        if (types.length > 1)
+          Padding(
+            padding: EdgeInsets.fromLTRB(sizes.padding, 0, sizes.padding, 6),
+            child: Text(
+              [
+                for (final MapEntry(:key, :value) in types.entries)
+                  l.typeCount(key, value),
+              ].join(' · '),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        PropertySection(l.sectionGeneral, [
+          ..._general(c, sel, l, s),
+          if (sel.every((e) => e is CadDimension))
             PropertyRow(
-              l.currentLayer,
-              _LayerDropdown(
-                c: c,
-                value: c.currentLayer,
-                onChanged: (l) => c.currentLayer = l,
-              ),
+              l.dimStyle,
+              DimStyleRow(controller: c, dimensions: sel.cast()),
             ),
-            if (c.editable) ...[
-              PropertyRow(l.dimStyle, DimStyleRow(controller: c)),
-              ...textStyleRows(context, c, fonts),
-            ],
-            if (c.editable)
-              Padding(
-                padding: EdgeInsets.all(sizes.padding),
-                child: Text(
-                  l.selectionHelp,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ]);
-        } else {
-          final types = <String, int>{};
-          for (final e in sel) {
-            types.update(
-              entityTypeLabel(e, s),
-              (n) => n + 1,
-              ifAbsent: () => 1,
-            );
-          }
-          children.addAll([
-            _Header(
-              sel.length == 1
-                  ? entityTypeLabel(sel.single, s)
-                  : types.length == 1
-                  ? l.selectionOfType(types.keys.single, sel.length)
-                  : l.selectionAll(sel.length),
-              theme,
-            ),
-            if (types.length > 1)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  sizes.padding,
-                  0,
-                  sizes.padding,
-                  6,
-                ),
-                child: Text(
-                  [
-                    for (final MapEntry(:key, :value) in types.entries)
-                      l.typeCount(key, value),
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            PropertySection(l.sectionGeneral, [
-              ..._general(c, sel, l, s),
-              if (sel.every((e) => e is CadDimension))
-                PropertyRow(
-                  l.dimStyle,
-                  DimStyleRow(controller: c, dimensions: sel.cast()),
-                ),
-              if (sel.every((e) => e is CadText || e is CadMText))
-                ...textStyleRows(context, c, fonts, texts: sel),
-            ]),
-            ..._material(c, sel, l, s),
-            if (sel.length == 1) ..._geometry(c, sel.single, l),
-          ]);
-        }
-        return ListView(
-          padding: const EdgeInsets.only(bottom: 16),
-          children: children,
-        );
-      },
+          if (sel.every((e) => e is CadText || e is CadMText))
+            ...textStyleRows(context, c, fonts, texts: sel),
+        ]),
+        ..._material(c, sel, l, s),
+        if (sel.length == 1) ..._geometry(c, sel.single, l),
+      ]);
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 16),
+      children: children,
     );
   }
 

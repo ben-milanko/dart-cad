@@ -349,7 +349,7 @@ class _ViewerPageState extends State<ViewerPage>
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
     OpenedFiles.remove(this);
-    _watched?.removeListener(_panelsChanged);
+    _watched?.changes.removeListener(_panelsChanged);
     _watchedLinks?.watch(this, null);
     _lifecycle.dispose();
     _removeUnloadGuard();
@@ -4653,17 +4653,17 @@ class _ViewerPageState extends State<ViewerPage>
         ),
       ),
     );
-    return ListenableBuilder(
+    return CadWhenChanged<bool>(
       listenable: Listenable.merge([c?.changes]),
-      builder: (context, child) => PopScope<Object?>(
+      value: () => kIsWeb || !_unsaved,
+      builder: (context, canPop) => PopScope<Object?>(
         // On the web, back leaves the page and [guardUnload] asks.
-        canPop: kIsWeb || !_unsaved,
+        canPop: canPop,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _backBlocked();
         },
-        child: child!,
+        child: page,
       ),
-      child: page,
     );
   }
 
@@ -5041,8 +5041,9 @@ class _Title extends StatelessWidget {
       return Text(name ?? l.appTitle, overflow: TextOverflow.ellipsis);
     }
     final theme = Theme.of(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (c.session.dirty, c.drawing.format, c.drawing.version),
       builder: (context, _) {
         final title = Text(
           '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
@@ -5092,8 +5093,18 @@ class _UndoRedo extends StatelessWidget {
   final VoidCallback onUndo, onRedo;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) => CadWhenChanged(
     listenable: Listenable.merge([controller.changes, sketching]),
+    value: () {
+      final s = controller.session;
+      return (
+        sketching.sketch?.model,
+        controller.canUndo,
+        s.canRedo,
+        controller.undoLabel,
+        s.redoLabel,
+      );
+    },
     builder: (context, _) {
       final s = controller.session;
       return switch (sketching.sketch?.model) {
@@ -5366,8 +5377,15 @@ class _SpaceMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (
+        Object.hashAll(c.drawing.layouts),
+        c.space,
+        c.layout,
+        c.layout?.page,
+        c.editable,
+      ),
       builder: (context, _) {
         final spaces = c.spaces;
         if (spaces.length < 2 && !c.editable) return const SizedBox.shrink();
@@ -5446,8 +5464,9 @@ class _ToolSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final l = appL10n(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (c.tool, c.editable),
       builder: (context, _) => SegmentedButton<CadTool>(
         showSelectedIcon: false,
         style: ButtonStyle(
@@ -5503,8 +5522,13 @@ class _DisplayMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final l = appL10n(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (
+        c.showLineweights,
+        c.darkBackground,
+        c.displayList.unitsPerMm == null,
+      ),
       builder: (context, _) => MenuAnchor(
         menuChildren: [
           CheckboxMenuButton(
@@ -5613,9 +5637,10 @@ class _FindBar extends StatelessWidget {
   final VoidCallback onClosed;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) => CadWhenChanged<bool>(
     listenable: controller.changes,
-    builder: (context, _) => controller.finding
+    value: () => controller.finding,
+    builder: (context, finding) => finding
         ? Align(
             alignment: AlignmentDirectional.topEnd,
             child: Container(
@@ -5646,8 +5671,20 @@ class _ToolHint extends StatelessWidget {
       TargetPlatform.android,
     }.contains(defaultTargetPlatform);
     final l = appL10n(context);
-    return ListenableBuilder(
+    return CadWhenChanged(
       listenable: c.changes,
+      value: () => (
+        c.tool,
+        c.measurement,
+        c.measureFrom,
+        c.measuredFrom,
+        c.editedBlock,
+        c.editedBlock?.attributeDefinitions.isNotEmpty,
+        showCommand ? c.command : null,
+        showCommand ? c.command?.result : null,
+        showCommand ? c.commandPrompt : null,
+        showCommand ? Object.hashAll(c.commandOptions) : null,
+      ),
       builder: (context, _) {
         final m = c.measurement;
         final cmd = c.command;
@@ -5792,160 +5829,174 @@ class _StatusBar extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerLow,
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
-      child: ListenableBuilder(
-        listenable: c.changes,
-        builder: (context, _) {
-          final units = c.unitLabel;
-          return LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                Expanded(
-                  child: Row(
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  // As much as they need, up to a share of the bar: past
+                  // that they scroll, cut off by a line rather than by
+                  // the text beside them.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
+                    child: CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => (
+                        Object.hashAll(c.drawing.layouts),
+                        c.space,
+                        c.editedBlock,
+                        c.layout,
+                        c.layout?.page,
+                      ),
+                      builder: (context, _) => _SpaceTabs(controller: c),
+                    ),
+                  ),
+                  SizedBox(width: sizes.padding),
+                  Expanded(
+                    child: CadWhenChanged(
+                      listenable: c.changes,
+                      value: () => (
+                        c.unitLabel,
+                        c.visibleLayerCount,
+                        c.layers.length,
+                        c.selection.length,
+                        c.hiddenCount,
+                        c.activeViewport,
+                        c.drawing.format,
+                        c.drawing.version,
+                      ),
+                      builder: (context, _) {
+                        final units = c.unitLabel;
+                        return Row(
+                          children: [
+                            if (c.activeViewport != null)
+                              _ViewportBar(controller: c),
+                            Flexible(
+                              child: Text(
+                                '${c.drawing.format == CadFormat.unknown ? '' : '${describeDrawing(c.drawing, cadL10n(context))} · '}'
+                                '${units.isEmpty ? '' : '$units · '}'
+                                '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
+                                '${c.selection.isEmpty ? '' : '  ·  ${l.statusSelected(c.selection.length)}'}',
+                                style: style,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (c.hiddenCount > 0)
+                              _Toggle(
+                                label: l.statusHidden(c.hiddenCount),
+                                tooltip: cadL10n(context).commandShowHidden,
+                                on: true,
+                                onTap: () => c.runCommand('UNISOLATEOBJECTS'),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Coordinates and mode toggles scroll rather than overflow
+            // in narrow windows.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                child: CadWhenChanged(
+                  listenable: c.changes,
+                  value: () => (c.aids, c.gridOn),
+                  builder: (context, _) => Row(
                     children: [
-                      // As much as they need, up to a share of the bar: past
-                      // that they scroll, cut off by a line rather than by
-                      // the text beside them.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: box.maxWidth * 0.4,
-                        ),
-                        child: CadWhenChanged(
-                          listenable: c.changes,
-                          value: () =>
-                              (c.contentVersion, c.space, c.editedBlock),
-                          builder: (context, _) => _SpaceTabs(controller: c),
-                        ),
+                      ValueListenableBuilder(
+                        valueListenable: c.pointer,
+                        builder: (context, p, _) {
+                          if (p == null) return const SizedBox.shrink();
+                          final at = p.point;
+                          // Model coordinates read left to right in every
+                          // language.
+                          return Text(
+                            'X ${c.formatCoordinate(at.dx)}   '
+                            'Y ${c.formatCoordinate(at.dy)}',
+                            style: style,
+                            textDirection: TextDirection.ltr,
+                          );
+                        },
                       ),
-                      SizedBox(width: sizes.padding),
-                      if (c.activeViewport != null) _ViewportBar(controller: c),
-                      Flexible(
-                        child: Text(
-                          '${c.drawing.format == CadFormat.unknown ? '' : '${describeDrawing(c.drawing, cadL10n(context))} · '}'
-                          '${units.isEmpty ? '' : '$units · '}'
-                          '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
-                          '${c.selection.isEmpty ? '' : '  ·  ${l.statusSelected(c.selection.length)}'}',
-                          style: style,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      const SizedBox(width: 12),
+                      _Toggle(
+                        label: l.statusGrid,
+                        tooltip: l.statusGridTooltip,
+                        on: c.gridOn,
+                        onTap: c.toggleGrid,
                       ),
-                      if (c.hiddenCount > 0)
-                        _Toggle(
-                          label: l.statusHidden(c.hiddenCount),
-                          tooltip: cadL10n(context).commandShowHidden,
-                          on: true,
-                          onTap: () => c.runCommand('UNISOLATEOBJECTS'),
+                      _Toggle(
+                        label: l.statusSnap,
+                        tooltip: l.statusSnapTooltip,
+                        on: c.gridSnapOn,
+                        onTap: c.toggleGridSnap,
+                      ),
+                      _Toggle(
+                        label: l.statusPolar,
+                        tooltip: l.statusMenuTooltip(
+                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
                         ),
+                        on: c.polarOn,
+                        onTap: c.togglePolar,
+                        onMenu: (at) async {
+                          final pick = await _menuAt<double>(context, at, [
+                            for (final a in _polarSteps)
+                              CheckedPopupMenuItem(
+                                height: CadDensity.of(context).menuRow,
+                                value: a,
+                                checked: (a - c.polarStep).abs() < 1e-9,
+                                child: Text(_degrees(context, a)),
+                              ),
+                          ]);
+                          if (pick != null) c.setPolarStep(pick);
+                        },
+                      ),
+                      _Toggle(
+                        label: l.statusOsnap,
+                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+                        on: c.osnapOn,
+                        onTap: c.toggleOsnap,
+                        onMenu: (at) async {
+                          final s = cadL10n(context);
+                          final m = await _menuAt<CadOsnapMode>(context, at, [
+                            for (final m in CadOsnapMode.values)
+                              CheckedPopupMenuItem(
+                                height: CadDensity.of(context).menuRow,
+                                value: m,
+                                checked: c.osnapModes.contains(m),
+                                child: Text(osnapLabel(m, s)),
+                              ),
+                          ]);
+                          if (m == null) return;
+                          c.setOsnapMode(m, !c.osnapModes.contains(m));
+                        },
+                      ),
+                      _Toggle(
+                        label: l.statusTrack,
+                        tooltip: l.statusTrackTooltip,
+                        on: c.trackOn,
+                        onTap: c.toggleTrack,
+                      ),
+                      _Toggle(
+                        label: l.statusOrtho,
+                        tooltip: l.statusOrthoTooltip,
+                        on: c.orthoOn,
+                        onTap: c.toggleOrtho,
+                      ),
                     ],
                   ),
                 ),
-                // Coordinates and mode toggles scroll rather than overflow
-                // in narrow windows.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    reverse: true,
-                    child: CadWhenChanged(
-                      listenable: c.changes,
-                      value: () => (c.aids, c.gridOn, c.contentVersion),
-                      builder: (context, _) => Row(
-                        children: [
-                          ValueListenableBuilder(
-                            valueListenable: c.pointer,
-                            builder: (context, p, _) {
-                              if (p == null) return const SizedBox.shrink();
-                              final at = p.point;
-                              // Model coordinates read left to right in every
-                              // language.
-                              return Text(
-                                'X ${c.formatCoordinate(at.dx)}   '
-                                'Y ${c.formatCoordinate(at.dy)}',
-                                style: style,
-                                textDirection: TextDirection.ltr,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 12),
-                          _Toggle(
-                            label: l.statusGrid,
-                            tooltip: l.statusGridTooltip,
-                            on: c.gridOn,
-                            onTap: c.toggleGrid,
-                          ),
-                          _Toggle(
-                            label: l.statusSnap,
-                            tooltip: l.statusSnapTooltip,
-                            on: c.gridSnapOn,
-                            onTap: c.toggleGridSnap,
-                          ),
-                          _Toggle(
-                            label: l.statusPolar,
-                            tooltip: l.statusMenuTooltip(
-                              l.statusPolarTooltip(
-                                _degrees(context, c.polarStep),
-                              ),
-                            ),
-                            on: c.polarOn,
-                            onTap: c.togglePolar,
-                            onMenu: (at) async {
-                              final pick = await _menuAt<double>(context, at, [
-                                for (final a in _polarSteps)
-                                  CheckedPopupMenuItem(
-                                    height: CadDensity.of(context).menuRow,
-                                    value: a,
-                                    checked: (a - c.polarStep).abs() < 1e-9,
-                                    child: Text(_degrees(context, a)),
-                                  ),
-                              ]);
-                              if (pick != null) c.setPolarStep(pick);
-                            },
-                          ),
-                          _Toggle(
-                            label: l.statusOsnap,
-                            tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                            on: c.osnapOn,
-                            onTap: c.toggleOsnap,
-                            onMenu: (at) async {
-                              final s = cadL10n(context);
-                              final m = await _menuAt<CadOsnapMode>(
-                                context,
-                                at,
-                                [
-                                  for (final m in CadOsnapMode.values)
-                                    CheckedPopupMenuItem(
-                                      height: CadDensity.of(context).menuRow,
-                                      value: m,
-                                      checked: c.osnapModes.contains(m),
-                                      child: Text(osnapLabel(m, s)),
-                                    ),
-                                ],
-                              );
-                              if (m == null) return;
-                              c.setOsnapMode(m, !c.osnapModes.contains(m));
-                            },
-                          ),
-                          _Toggle(
-                            label: l.statusTrack,
-                            tooltip: l.statusTrackTooltip,
-                            on: c.trackOn,
-                            onTap: c.toggleTrack,
-                          ),
-                          _Toggle(
-                            label: l.statusOrtho,
-                            tooltip: l.statusOrthoTooltip,
-                            on: c.orthoOn,
-                            onTap: c.toggleOrtho,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
