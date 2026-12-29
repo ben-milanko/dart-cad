@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Cache 2D display lists when switching sheets and update only changed GPU buffers when selecting or editing 3D parts.
+- Point the source and issue tracker links to the public DartCAD repository.
+
 ## 0.1.0
 
 Initial public release of dart_cad_viewer for CAD in Flutter.

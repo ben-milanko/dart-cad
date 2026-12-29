@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Reuse decoded part information when checking materials, appearance and mass.
+- Point the source and issue tracker links to the public DartCAD repository.
+
 ## 0.1.0
 
 Initial public release of cad_solid for solid modelling.

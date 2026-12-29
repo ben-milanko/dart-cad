@@ -1,0 +1,1 @@
+DXF-Zeichnungen lassen sich schneller öffnen und speichern. In großen Zeichnungen laufen Blattwechsel, Objektauswahl und Punktfang flüssiger. Auch das Drehen von 3D-Modellen und das gleichzeitige Bearbeiten mehrerer Objekte gehen schneller.

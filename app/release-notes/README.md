@@ -29,4 +29,5 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
 
 | Version | Build (version code) | Files |
 |---|---|---|
+| 0.1.1 | 3 | [`0.1.1-stores.txt`](0.1.1-stores.txt), [`0.1.1-appstore.txt`](0.1.1-appstore.txt) |
 | 0.1.0 | 1 | [`0.1.0-stores.txt`](0.1.0-stores.txt), [`0.1.0-appstore.txt`](0.1.0-appstore.txt) |

@@ -26,9 +26,12 @@ META = ROOT / "app" / "fastlane" / "metadata"
 CAPTIONS = ROOT / "doc" / "screenshots" / "captions"
 NOTES = ROOT / "app" / "release-notes"
 
-# The first release's Play version code (the +build in app/pubspec.yaml).
-VERSION = "0.1.0"
-VERSION_CODE = "1"
+# Check the notes for the app version and Play build that will ship.
+manifest = (ROOT / "app" / "pubspec.yaml").read_text(encoding="utf-8")
+version = re.search(r"^version: (\d+\.\d+\.\d+)\+(\d+)$", manifest, re.MULTILINE)
+if not version:
+    sys.exit("Expected version: major.minor.patch+build in app/pubspec.yaml")
+VERSION, VERSION_CODE = version.groups()
 
 IOS_LOCALES = (
     "en-US ar-SA de-DE es-ES fr-FR hi id it ja ko nl-NL pl pt-BR ru th tr uk "
