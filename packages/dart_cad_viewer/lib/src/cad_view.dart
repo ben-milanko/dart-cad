@@ -512,6 +512,8 @@ class _CadViewState extends State<CadView> {
     _selPicture?.dispose();
     final pick = _c.pickIndex;
     final prims = [for (final e in sel) ...pick.primitivesOf(e)];
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final ppu = _c.scale > 0 ? math.pow(2, zoom / 2).toDouble() : null;
     _selPicture = CadPictureRecorder(
       displayList: CadDisplayList(prims, layers: const []),
       origin: _origin,
@@ -520,6 +522,8 @@ class _CadViewState extends State<CadView> {
       colorOverride: _selectionOn(_c.darkBackground),
       showLineweights: false,
       hairlineWidth: _c.scale > 0 ? 2 / _c.scale : 0,
+      pixelsPerUnit: ppu,
+      devicePixelRatio: ratio,
     ).record();
     _selKey = key;
     return _selPicture;

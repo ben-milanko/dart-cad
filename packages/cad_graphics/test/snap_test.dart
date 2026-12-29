@@ -69,6 +69,12 @@ void main() {
       final dl = CadDisplayList(
         [
           CadSegments('H', 0, Float64List.fromList([0, 0, 1, 1])),
+          CadSegments(
+            'P',
+            0,
+            Float64List.fromList([20, 20, 22, 20]),
+            ofPart: true,
+          ),
           CadClipGroup(
             'VP',
             Float64List.fromList([0, 0, 10, 0, 10, 10, 0, 10]),
@@ -77,11 +83,14 @@ void main() {
             ],
           ),
         ],
-        layers: ['H', 'VP', 'M'],
+        layers: ['H', 'P', 'VP', 'M'],
       );
       final idx = CadSnapIndex(dl);
-      expect(idx.length, 1);
+      expect(idx.length, 3);
+      expect(idx.nearest(0, 0, 0.5), isNull);
       expect(idx.nearest(5, 5, 1)!.layer, 'M');
+      expect(idx.nearest(20, 20, 0.5)!.layer, 'P');
+      expect(idx.nearest(22, 20, 0.5)!.layer, 'P');
     });
 
     test('works across many points', () {
