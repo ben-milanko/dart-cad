@@ -10,13 +10,12 @@ class Photo {
 
   /// From pixels of four bytes, red first, as image decoders give them.
   factory Photo.fromRgba(int width, int height, Uint8List rgba) {
-    final out = Uint16List(width * height);
-    for (var i = 0, at = 0; i < out.length; i++, at += 4) {
-      out[i] =
-          (_linear[rgba[at]] * 0.2126 +
-                  _linear[rgba[at + 1]] * 0.7152 +
-                  _linear[rgba[at + 2]] * 0.0722)
-              .round();
+    final len = width * height;
+    final out = Uint16List(len);
+    final linR = _linearR, linG = _linearG, linB = _linearB;
+    for (var i = 0, at = 0; i < len; i++, at += 4) {
+      out[i] = (linR[rgba[at]] + linG[rgba[at + 1]] + linB[rgba[at + 2]])
+          .round();
     }
     return Photo(width, height, out);
   }
@@ -26,7 +25,7 @@ class Photo {
   /// 0 to 65535, row by row from the top left.
   final Uint16List light;
 
-  /// The sRGB curve undone.
+  /// The sRGB curve undone, weighted for luminance.
   static final _linear = Float64List.fromList([
     for (var i = 0; i < 256; i++)
       65535 *
@@ -34,33 +33,70 @@ class Photo {
               ? i / 255 / 12.92
               : math.pow((i / 255 + 0.055) / 1.055, 2.4).toDouble()),
   ]);
+  static final _linearR = Float64List.fromList([
+    for (var i = 0; i < 256; i++) _linear[i] * 0.2126,
+  ]);
+  static final _linearG = Float64List.fromList([
+    for (var i = 0; i < 256; i++) _linear[i] * 0.7152,
+  ]);
+  static final _linearB = Float64List.fromList([
+    for (var i = 0; i < 256; i++) _linear[i] * 0.0722,
+  ]);
 
   /// The light at a point between pixels. Whole numbers are pixel centres.
   double at(double x, double y) {
-    final cx = x.clamp(0.0, width - 1.0), cy = y.clamp(0.0, height - 1.0);
-    final ix = math.min(cx.toInt(), width - 2);
-    final iy = math.min(cy.toInt(), height - 2);
+    final w = width, h = height;
+    final maxX = w - 1.0, maxY = h - 1.0;
+    final cx = x < 0.0 ? 0.0 : (x > maxX ? maxX : x);
+    final cy = y < 0.0 ? 0.0 : (y > maxY ? maxY : y);
+    var ix = cx.toInt();
+    if (ix > w - 2) ix = w - 2;
+    var iy = cy.toInt();
+    if (iy > h - 2) iy = h - 2;
     final fx = cx - ix, fy = cy - iy;
-    final i = iy * width + ix;
-    return (light[i] * (1 - fx) + light[i + 1] * fx) * (1 - fy) +
-        (light[i + width] * (1 - fx) + light[i + width + 1] * fx) * fy;
+    final fx1 = 1.0 - fx;
+    final i = iy * w + ix;
+    final l = light;
+    return (l[i] * fx1 + l[i + 1] * fx) * (1.0 - fy) +
+        (l[i + w] * fx1 + l[i + w + 1] * fx) * fy;
   }
 
   /// This made [by] times smaller, each pixel the mean of a square.
   Photo shrunk(int by) {
     if (by <= 1) return this;
-    final w = width ~/ by, h = height ~/ by;
+    final sw = width;
+    final w = sw ~/ by, h = height ~/ by;
     final out = Uint16List(w * h);
+    final src = light;
+    if (by == 2) {
+      for (var y = 0; y < h; y++) {
+        final r0 = (y * 2) * sw;
+        final r1 = r0 + sw;
+        final dst = y * w;
+        for (var x = 0, sx = 0; x < w; x++, sx += 2) {
+          out[dst + x] =
+              (src[r0 + sx] +
+                  src[r0 + sx + 1] +
+                  src[r1 + sx] +
+                  src[r1 + sx + 1]) >>
+              2;
+        }
+      }
+      return Photo(w, h, out);
+    }
+    final by2 = by * by;
     for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
+      final baseRow = y * by * sw;
+      final dst = y * w;
+      for (var x = 0, sx = 0; x < w; x++, sx += by) {
         var sum = 0;
-        for (var j = 0; j < by; j++) {
-          final row = (y * by + j) * width + x * by;
+        var row = baseRow + sx;
+        for (var j = 0; j < by; j++, row += sw) {
           for (var i = 0; i < by; i++) {
-            sum += light[row + i];
+            sum += src[row + i];
           }
         }
-        out[y * w + x] = sum ~/ (by * by);
+        out[dst + x] = sum ~/ by2;
       }
     }
     return Photo(w, h, out);

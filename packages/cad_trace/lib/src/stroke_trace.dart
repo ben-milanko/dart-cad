@@ -266,6 +266,7 @@ class _Ink {
       }
     }
     // A block that is mostly ink goes by its neighbours.
+    paper = Float64List(across * down);
     for (var by = 0; by < down; by++) {
       for (var bx = 0; bx < across; bx++) {
         final near = <double>[
@@ -281,19 +282,67 @@ class _Ink {
             )
               levels[y * across + x],
         ]..sort();
-        paper.add(math.max(levels[by * across + bx], near[near.length ~/ 2]));
+        paper[by * across + bx] = math.max(
+          levels[by * across + bx],
+          near[near.length ~/ 2],
+        );
       }
     }
     final rel = share = Float32List(w * h);
+    final light = photo.light;
+    final invBlock = 1.0 / block;
+    final maxAcross = across - 1.0;
+    final maxIx = math.max(0, across - 2);
+    final lastAcross = across - 1;
+    final maxDown = down - 1.0;
+    final maxIy = math.max(0, down - 2);
+    final lastDown = down - 1;
+    final ixTbl = Int32List(w);
+    final jxTbl = Int32List(w);
+    final txTbl = Float64List(w);
+    for (var x = 0; x < w; x++) {
+      var fx = (x + 0.5) * invBlock - 0.5;
+      if (fx < 0.0) {
+        fx = 0.0;
+      } else if (fx > maxAcross) {
+        fx = maxAcross;
+      }
+      var ix = fx.toInt();
+      if (ix > maxIx) ix = maxIx;
+      final jx = ix + 1 < lastAcross ? ix + 1 : lastAcross;
+      ixTbl[x] = ix;
+      jxTbl[x] = jx;
+      txTbl[x] = fx - ix;
+    }
     for (var y = 0; y < h; y++) {
+      var fy = (y + 0.5) * invBlock - 0.5;
+      if (fy < 0.0) {
+        fy = 0.0;
+      } else if (fy > maxDown) {
+        fy = maxDown;
+      }
+      var iy = fy.toInt();
+      if (iy > maxIy) iy = maxIy;
+      final jy = iy + 1 < lastDown ? iy + 1 : lastDown;
+      final ty = fy - iy;
+      final ty1 = 1.0 - ty;
+      final r0 = iy * across;
+      final r1 = jy * across;
+      final row = y * w;
       for (var x = 0; x < w; x++) {
-        rel[y * w + x] = photo.light[y * w + x] / _bright(x, y);
+        final ix = ixTbl[x], jx = jxTbl[x];
+        final tx = txTbl[x], tx1 = 1.0 - tx;
+        final b =
+            (paper[r0 + ix] * tx1 + paper[r0 + jx] * tx) * ty1 +
+            (paper[r1 + ix] * tx1 + paper[r1 + jx] * tx) * ty;
+        rel[row + x] = light[row + x] / b;
       }
     }
     threshold = given ?? _split();
     mask = Uint8List(w * h);
+    final thresh = threshold;
     for (var i = 0; i < mask.length; i++) {
-      if (rel[i] < threshold) mask[i] = 1;
+      if (rel[i] < thresh) mask[i] = 1;
     }
     // Nothing on the outermost pixels, so that all of it has neighbours.
     for (var y = 0; y < h; y++) {
@@ -308,7 +357,7 @@ class _Ink {
 
   final Photo photo;
   late final int block, across, down;
-  final paper = <double>[];
+  late final Float64List paper;
 
   /// Each pixel's brightness as a share of the paper's.
   late final Float32List share;
@@ -321,26 +370,20 @@ class _Ink {
   /// How wide most lines are.
   double width = 2;
 
-  double _bright(int x, int y) {
-    final fx = ((x + 0.5) / block - 0.5).clamp(0.0, across - 1.0);
-    final fy = ((y + 0.5) / block - 0.5).clamp(0.0, down - 1.0);
-    final ix = math.min(fx.toInt(), math.max(0, across - 2));
-    final iy = math.min(fy.toInt(), math.max(0, down - 2));
-    final jx = math.min(ix + 1, across - 1), jy = math.min(iy + 1, down - 1);
-    final tx = fx - ix, ty = fy - iy;
-    return (paper[iy * across + ix] * (1 - tx) + paper[iy * across + jx] * tx) *
-            (1 - ty) +
-        (paper[jy * across + ix] * (1 - tx) + paper[jy * across + jx] * tx) *
-            ty;
-  }
-
   /// Halfway from the paper to the darkest of the ink.
   double _split() {
     final counts = Int32List(256);
-    for (final v in share) {
-      counts[(v * 200).clamp(0, 255).toInt()]++;
+    final sh = share;
+    for (var i = 0; i < sh.length; i++) {
+      var idx = (sh[i] * 200).toInt();
+      if (idx < 0) {
+        idx = 0;
+      } else if (idx > 255) {
+        idx = 255;
+      }
+      counts[idx]++;
     }
-    var left = share.length * 0.003, i = 0;
+    var left = sh.length * 0.003, i = 0;
     while (i < 255 && (left -= counts[i]) > 0) {
       i++;
     }
@@ -349,25 +392,30 @@ class _Ink {
 
   double dark(double x, double y) {
     final w = photo.width, h = photo.height;
-    final cx = x.clamp(0.0, w - 1.001), cy = y.clamp(0.0, h - 1.001);
+    final maxX = w - 1.001, maxY = h - 1.001;
+    final cx = x < 0.0 ? 0.0 : (x > maxX ? maxX : x);
+    final cy = y < 0.0 ? 0.0 : (y > maxY ? maxY : y);
     final ix = cx.toInt(), iy = cy.toInt();
-    final fx = cx - ix, fy = cy - iy;
+    final fx = cx - ix, fy = cy - iy, fx1 = 1.0 - fx;
     final i = iy * w + ix;
+    final sh = share;
     final v =
-        (share[i] * (1 - fx) + share[i + 1] * fx) * (1 - fy) +
-        (share[i + w] * (1 - fx) + share[i + w + 1] * fx) * fy;
-    return math.max(0, 1 - v);
+        (sh[i] * fx1 + sh[i + 1] * fx) * (1.0 - fy) +
+        (sh[i + w] * fx1 + sh[i + w + 1] * fx) * fy;
+    return v < 1.0 ? 1.0 - v : 0.0;
   }
 
   /// Specks of paper in the ink would each become a loop.
   void _fillPinholes() {
     final w = photo.width;
-    final seen = Uint8List(mask.length);
+    final m = mask;
+    final len = m.length;
+    final seen = Uint8List(len);
     const most = 12;
-    for (var i = w; i < mask.length - w; i++) {
+    final end = len - w;
+    for (var i = w; i < end; i++) {
       // The first pixel of a hole has ink to its left and above it.
-      if (mask[i] != 0 || seen[i] != 0) continue;
-      if (mask[i - 1] == 0 || mask[i - w] == 0) continue;
+      if (m[i] != 0 || m[i - 1] == 0 || m[i - w] == 0 || seen[i] != 0) continue;
       final hole = [i];
       seen[i] = 1;
       var closed = true;
@@ -376,17 +424,27 @@ class _Ink {
           closed = false;
           break;
         }
-        for (final j in [hole[k] - 1, hole[k] + 1, hole[k] - w, hole[k] + w]) {
-          if (j < 0 || j >= mask.length) continue;
-          if (mask[j] == 0 && seen[j] == 0) {
-            seen[j] = 1;
-            hole.add(j);
-          }
+        final cur = hole[k];
+        if (cur > 0 && m[cur - 1] == 0 && seen[cur - 1] == 0) {
+          seen[cur - 1] = 1;
+          hole.add(cur - 1);
+        }
+        if (cur + 1 < len && m[cur + 1] == 0 && seen[cur + 1] == 0) {
+          seen[cur + 1] = 1;
+          hole.add(cur + 1);
+        }
+        if (cur >= w && m[cur - w] == 0 && seen[cur - w] == 0) {
+          seen[cur - w] = 1;
+          hole.add(cur - w);
+        }
+        if (cur + w < len && m[cur + w] == 0 && seen[cur + w] == 0) {
+          seen[cur + w] = 1;
+          hole.add(cur + w);
         }
       }
       if (closed) {
         for (final j in hole) {
-          mask[j] = 1;
+          m[j] = 1;
         }
       } else {
         for (final j in hole) {
@@ -398,25 +456,33 @@ class _Ink {
 
   void _measureDepth() {
     final w = photo.width;
-    final d = depth = Float32List(mask.length);
-    for (var i = 0; i < d.length; i++) {
-      if (mask[i] == 0) continue;
-      d[i] = [
-        d[i - 1] + 1,
-        d[i - w] + 1,
-        d[i - w - 1] + math.sqrt2,
-        d[i - w + 1] + math.sqrt2,
-      ].reduce(math.min);
+    final m = mask;
+    final len = m.length;
+    final d = depth = Float32List(len);
+    const s2 = math.sqrt2;
+    for (var i = 0; i < len; i++) {
+      if (m[i] == 0) continue;
+      var best = d[i - 1] + 1.0;
+      var v = d[i - w] + 1.0;
+      if (v < best) best = v;
+      v = d[i - w - 1] + s2;
+      if (v < best) best = v;
+      v = d[i - w + 1] + s2;
+      if (v < best) best = v;
+      d[i] = best;
     }
-    for (var i = d.length - 1; i >= 0; i--) {
-      if (mask[i] == 0) continue;
-      d[i] = [
-        d[i],
-        d[i + 1] + 1,
-        d[i + w] + 1,
-        d[i + w + 1] + math.sqrt2,
-        d[i + w - 1] + math.sqrt2,
-      ].reduce(math.min);
+    for (var i = len - 1; i >= 0; i--) {
+      if (m[i] == 0) continue;
+      var best = d[i];
+      var v = d[i + 1] + 1.0;
+      if (v < best) best = v;
+      v = d[i + w] + 1.0;
+      if (v < best) best = v;
+      v = d[i + w + 1] + s2;
+      if (v < best) best = v;
+      v = d[i + w - 1] + s2;
+      if (v < best) best = v;
+      d[i] = best;
     }
   }
 }
@@ -448,38 +514,65 @@ class _Graph {
   /// Takes ink off the sides until what is left is one pixel wide
   /// (Zhang and Suen, 1984).
   static void _thin(Uint8List mask, List<int> pixels, int w) {
-    final round = _round(w);
-    var left = pixels;
+    var leftLen = pixels.length;
+    if (leftLen == 0) return;
+    var left = Int32List(leftLen);
+    for (var k = 0; k < leftLen; k++) {
+      left[k] = pixels[k];
+    }
+    var nextLeft = Int32List(leftLen);
+    final off = Int32List(leftLen);
+    final w1 = w - 1, w2 = w + 1;
     var changed = true;
     while (changed) {
       changed = false;
-      for (final second in [false, true]) {
-        final off = <int>[];
-        for (final i in left) {
-          var n = 0, turns = 0;
-          for (var k = 0; k < 8; k++) {
-            final a = mask[i + round[k]];
-            n += a;
-            if (a == 0 && mask[i + round[(k + 1) % 8]] != 0) turns++;
-          }
-          if (n < 2 || n > 6 || turns != 1) continue;
-          final u = mask[i - w], r = mask[i + 1];
-          final d = mask[i + w], l = mask[i - 1];
+      for (var pass = 0; pass < 2; pass++) {
+        final second = pass == 1;
+        var offLen = 0;
+        for (var k = 0; k < leftLen; k++) {
+          final i = left[k];
+          final p0 = mask[i - w];
+          final p2 = mask[i + 1];
+          final p4 = mask[i + w];
+          final p6 = mask[i - 1];
           if (second
-              ? u * r * l == 0 && u * d * l == 0
-              : u * r * d == 0 && r * d * l == 0) {
-            off.add(i);
+              ? (p0 * p2 * p6 != 0 || p0 * p4 * p6 != 0)
+              : (p0 * p2 * p4 != 0 || p2 * p4 * p6 != 0)) {
+            continue;
+          }
+          final p1 = mask[i - w1];
+          final p3 = mask[i + w2];
+          final p5 = mask[i + w1];
+          final p7 = mask[i - w2];
+          final n = p0 + p1 + p2 + p3 + p4 + p5 + p6 + p7;
+          if (n < 2 || n > 6) continue;
+          var turns = 0;
+          if (p0 == 0 && p1 != 0) turns++;
+          if (p1 == 0 && p2 != 0) turns++;
+          if (p2 == 0 && p3 != 0) turns++;
+          if (p3 == 0 && p4 != 0) turns++;
+          if (p4 == 0 && p5 != 0) turns++;
+          if (p5 == 0 && p6 != 0) turns++;
+          if (p6 == 0 && p7 != 0) turns++;
+          if (p7 == 0 && p0 != 0) turns++;
+          if (turns == 1) {
+            off[offLen++] = i;
           }
         }
-        for (final i in off) {
-          mask[i] = 0;
-        }
-        if (off.isNotEmpty) {
+        if (offLen > 0) {
+          for (var k = 0; k < offLen; k++) {
+            mask[off[k]] = 0;
+          }
           changed = true;
-          left = [
-            for (final i in left)
-              if (mask[i] != 0) i,
-          ];
+          var nextLen = 0;
+          for (var k = 0; k < leftLen; k++) {
+            final i = left[k];
+            if (mask[i] != 0) nextLeft[nextLen++] = i;
+          }
+          final tmp = left;
+          left = nextLeft;
+          nextLeft = tmp;
+          leftLen = nextLen;
         }
       }
     }
@@ -490,24 +583,28 @@ class _Graph {
   /// Thins the ink, and sets small marks apart.
   void _dropMarks(int w, double smallest) {
     final mask = _bones = Uint8List.fromList(ink.mask);
-    final seen = Uint8List(mask.length);
+    final len = mask.length;
+    final seen = Uint8List(len);
     final round = _round(w);
     final large = <List<int>>[];
-    for (var i = 0; i < mask.length; i++) {
+    for (var i = 0; i < len; i++) {
       if (mask[i] == 0 || seen[i] != 0) continue;
       final all = [i];
       seen[i] = 1;
-      var x0 = w, x1 = 0, y0 = mask.length, y1 = 0;
+      var x0 = w, x1 = 0, y0 = len, y1 = 0;
       for (var k = 0; k < all.length; k++) {
         final at = all[k];
-        x0 = math.min(x0, at % w);
-        x1 = math.max(x1, at % w);
-        y0 = math.min(y0, at ~/ w);
-        y1 = math.max(y1, at ~/ w);
-        for (final o in round) {
-          if (mask[at + o] != 0 && seen[at + o] == 0) {
-            seen[at + o] = 1;
-            all.add(at + o);
+        final y = at ~/ w;
+        final x = at - y * w;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+        for (var r = 0; r < 8; r++) {
+          final nb = at + round[r];
+          if (mask[nb] != 0 && seen[nb] == 0) {
+            seen[nb] = 1;
+            all.add(nb);
           }
         }
       }
@@ -544,15 +641,19 @@ class _Graph {
   /// The pixels a line goes on to from [i]. Not aslant where it can go round
   /// by the side.
   static List<int> _next(Uint8List mask, int i, int w) {
-    final out = <int>[
-      for (final o in [-w, 1, w, -1])
-        if (mask[i + o] != 0) i + o,
-    ];
-    for (final (dx, dy) in [(1, -w), (1, w), (-1, w), (-1, -w)]) {
-      if (mask[i + dx + dy] != 0 && mask[i + dx] == 0 && mask[i + dy] == 0) {
-        out.add(i + dx + dy);
-      }
-    }
+    final out = <int>[];
+    final u = mask[i - w];
+    final r = mask[i + 1];
+    final d = mask[i + w];
+    final l = mask[i - 1];
+    if (u != 0) out.add(i - w);
+    if (r != 0) out.add(i + 1);
+    if (d != 0) out.add(i + w);
+    if (l != 0) out.add(i - 1);
+    if (r == 0 && u == 0 && mask[i + 1 - w] != 0) out.add(i + 1 - w);
+    if (r == 0 && d == 0 && mask[i + 1 + w] != 0) out.add(i + 1 + w);
+    if (l == 0 && d == 0 && mask[i - 1 + w] != 0) out.add(i - 1 + w);
+    if (l == 0 && u == 0 && mask[i - 1 - w] != 0) out.add(i - 1 - w);
     return out;
   }
 
@@ -793,34 +894,60 @@ class _Joined {
     final out = <Pt>[];
     // Where lines meet, the middle of the ink isn't the middle of either.
     final near = c.length < ink.width * 5 ? ink.width * 0.6 : ink.width * 1.2;
+    final near2 = near * near;
+    final width2 = ink.width * ink.width;
+    final w = ink.photo.width, h = ink.photo.height;
+    final maxX = w - 1.001, maxY = h - 1.001;
+    final sh = ink.share;
+    final cut = (1.0 - ink.threshold) * 0.3;
+    final side = ink.width * 0.5 + 2.0;
+    final ja = round ? null : joints[c.a!];
+    final jb = round ? null : joints[c.b!];
     for (var i = 0; i < n; i++) {
-      if (!round) {
-        final toA = distance(p[i], joints[c.a!]);
-        final toB = distance(p[i], joints[c.b!]);
-        if (math.min(toA, toB) < near && n > 4) continue;
+      final pi = p[i];
+      if (!round && n > 4) {
+        final dax = pi.x - ja!.x, day = pi.y - ja.y;
+        final dbx = pi.x - jb!.x, dby = pi.y - jb.y;
+        if (dax * dax + day * day < near2 || dbx * dbx + dby * dby < near2) {
+          continue;
+        }
       }
       final q = p[round ? (i - reach + n) % n : math.max(0, i - reach)];
       final r = p[round ? (i + reach) % n : math.min(n - 1, i + reach)];
-      final long = distance(q, r);
+      final dx = r.x - q.x, dy = r.y - q.y;
+      final long = math.sqrt(dx * dx + dy * dy);
       if (long < 1e-9) continue;
-      final nx = -(r.y - q.y) / long, ny = (r.x - q.x) / long;
-      var at = p[i];
+      final invLong = 1.0 / long;
+      final nx = -dy * invLong, ny = dx * invLong;
+      var ax = pi.x, ay = pi.y;
       for (var k = 0; k < 2; k++) {
         var sum = 0.0, moment = 0.0;
-        final side = ink.width * 0.5 + 2;
         for (var t = -side; t <= side; t += 0.5) {
-          final v = ink.dark(at.x + nx * t, at.y + ny * t);
+          final px = ax + nx * t, py = ay + ny * t;
+          final cx = px < 0.0 ? 0.0 : (px > maxX ? maxX : px);
+          final cy = py < 0.0 ? 0.0 : (py > maxY ? maxY : py);
+          final ix = cx.toInt(), iy = cy.toInt();
+          final fx = cx - ix, fy = cy - iy, fx1 = 1.0 - fx;
+          final idx = iy * w + ix;
+          final v =
+              (sh[idx] * fx1 + sh[idx + 1] * fx) * (1.0 - fy) +
+              (sh[idx + w] * fx1 + sh[idx + w + 1] * fx) * fy;
           // The paper's own grain says nothing.
-          final d = math.max(0, v - (1 - ink.threshold) * 0.3);
-          sum += d;
-          moment += d * t;
+          final dark = v < 1.0 ? 1.0 - v : 0.0;
+          final d = dark - cut;
+          if (d > 0.0) {
+            sum += d;
+            moment += d * t;
+          }
         }
         if (sum > 0) {
           final t = moment / sum;
-          at = (x: at.x + nx * t, y: at.y + ny * t);
+          ax += nx * t;
+          ay += ny * t;
         }
       }
-      if (distance(at, p[i]) < ink.width) out.add(at);
+      final ox = ax - pi.x, oy = ay - pi.y;
+      if (ox * ox + oy * oy < width2) out.add((x: ax, y: ay));
     }
     return out;
   }

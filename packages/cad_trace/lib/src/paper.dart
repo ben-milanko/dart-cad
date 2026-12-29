@@ -45,53 +45,96 @@ List<Pt> findPaper(Photo photo) {
   for (var i = 0; i < n; i++) {
     if (small.light[i] >= level) bright[i] = 1;
   }
-  for (final grow in [1, 1, 1, 0, 0, 0]) {
-    final next = Uint8List.fromList(bright);
+  var next = Uint8List(n);
+  for (final grow in const [1, 1, 1, 0, 0, 0]) {
+    next.setAll(0, bright);
     for (var y = 0; y < h; y++) {
+      final row = y * w;
+      final hasUp = y > 0;
+      final hasDown = y < h - 1;
       for (var x = 0; x < w; x++) {
-        final i = y * w + x;
+        final i = row + x;
         if (bright[i] == grow) continue;
-        if (x > 0 && bright[i - 1] == grow ||
-            x < w - 1 && bright[i + 1] == grow ||
-            y > 0 && bright[i - w] == grow ||
-            y < h - 1 && bright[i + w] == grow) {
+        if ((x > 0 && bright[i - 1] == grow) ||
+            (x < w - 1 && bright[i + 1] == grow) ||
+            (hasUp && bright[i - w] == grow) ||
+            (hasDown && bright[i + w] == grow)) {
           next[i] = grow;
         }
       }
     }
+    final tmp = bright;
     bright = next;
+    next = tmp;
   }
   // The largest bright patch.
   final seen = Uint8List(n);
   var paper = <int>[];
   for (var i = 0; i < n; i++) {
     if (seen[i] != 0 || bright[i] == 0) continue;
-    final patch = [i];
+    final patch = <int>[i];
     seen[i] = 1;
     for (var k = 0; k < patch.length; k++) {
-      final x = patch[k] % w, y = patch[k] ~/ w;
-      for (final (dx, dy) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
-        final u = x + dx, v = y + dy;
-        if (u < 0 || v < 0 || u >= w || v >= h) continue;
-        final j = v * w + u;
-        if (seen[j] == 0 && bright[j] != 0) {
-          seen[j] = 1;
-          patch.add(j);
-        }
+      final at = patch[k];
+      final y = at ~/ w;
+      final x = at - y * w;
+      if (x + 1 < w && seen[at + 1] == 0 && bright[at + 1] != 0) {
+        seen[at + 1] = 1;
+        patch.add(at + 1);
+      }
+      if (x > 0 && seen[at - 1] == 0 && bright[at - 1] != 0) {
+        seen[at - 1] = 1;
+        patch.add(at - 1);
+      }
+      if (y + 1 < h && seen[at + w] == 0 && bright[at + w] != 0) {
+        seen[at + w] = 1;
+        patch.add(at + w);
+      }
+      if (y > 0 && seen[at - w] == 0 && bright[at - w] != 0) {
+        seen[at - w] = 1;
+        patch.add(at - w);
       }
     }
     if (patch.length > paper.length) paper = patch;
   }
   if (paper.length < n * 0.15) return whole;
+  // Row endpoints contain every extreme point in any direction.
+  final rowMin = Int32List(h)..fillRange(0, h, w);
+  final rowMax = Int32List(h)..fillRange(0, h, -1);
+  for (final i in paper) {
+    final y = i ~/ w;
+    final x = i - y * w;
+    if (x < rowMin[y]) rowMin[y] = x;
+    if (x > rowMax[y]) rowMax[y] = x;
+  }
+  final hullX = <double>[];
+  final hullY = <double>[];
+  for (var y = 0; y < h; y++) {
+    final hi = rowMax[y];
+    if (hi < 0) continue;
+    final dy = y.toDouble();
+    final lo = rowMin[y];
+    hullX.add(lo.toDouble());
+    hullY.add(dy);
+    if (hi != lo) {
+      hullX.add(hi.toDouble());
+      hullY.add(dy);
+    }
+  }
   // Its farthest points towards the picture's corners, and then those that
   // take in the most, for a sheet that is turned.
   Pt farthest(double dx, double dy) {
-    var best = paper.first, most = double.negativeInfinity;
-    for (final i in paper) {
-      final v = (i % w) * dx + (i ~/ w) * dy;
-      if (v > most) (best, most) = (i, v);
+    var bestX = hullX[0], bestY = hullY[0], most = double.negativeInfinity;
+    for (var i = 0; i < hullX.length; i++) {
+      final hx = hullX[i], hy = hullY[i];
+      final v = hx * dx + hy * dy;
+      if (v > most) {
+        most = v;
+        bestX = hx;
+        bestY = hy;
+      }
     }
-    return (x: (best % w).toDouble(), y: (best ~/ w).toDouble());
+    return (x: bestX, y: bestY);
   }
 
   double area(List<Pt> p) {
@@ -204,10 +247,34 @@ Photo straighten(Photo photo, List<Pt> corners, {double? ratio}) {
   ], corners);
   if (p == null) return photo;
   final light = Uint16List(width * height);
+  final p0 = p[0], p1 = p[1], p2 = p[2];
+  final p3 = p[3], p4 = p[4], p5 = p[5];
+  final p6 = p[6], p7 = p[7], p8 = p[8];
+  final pw = photo.width, ph = photo.height;
+  final maxX = pw - 1.0, maxY = ph - 1.0;
+  final maxIx = pw - 2, maxIy = ph - 2;
+  final pLight = photo.light;
   for (var y = 0, i = 0; y < height; y++) {
-    for (var x = 0; x < width; x++, i++) {
-      final q = throughPerspective(p, x.toDouble(), y.toDouble());
-      light[i] = photo.at(q.x, q.y).round();
+    final dy = y.toDouble();
+    var numX = p1 * dy + p2;
+    var numY = p4 * dy + p5;
+    var den = p7 * dy + p8;
+    for (var x = 0; x < width; x++, i++, numX += p0, numY += p3, den += p6) {
+      final invDen = 1.0 / den;
+      final qx = numX * invDen;
+      final qy = numY * invDen;
+      final cx = qx < 0.0 ? 0.0 : (qx > maxX ? maxX : qx);
+      final cy = qy < 0.0 ? 0.0 : (qy > maxY ? maxY : qy);
+      var ix = cx.toInt();
+      if (ix > maxIx) ix = maxIx;
+      var iy = cy.toInt();
+      if (iy > maxIy) iy = maxIy;
+      final fx = cx - ix, fy = cy - iy, fx1 = 1.0 - fx;
+      final idx = iy * pw + ix;
+      light[i] =
+          ((pLight[idx] * fx1 + pLight[idx + 1] * fx) * (1.0 - fy) +
+                  (pLight[idx + pw] * fx1 + pLight[idx + pw + 1] * fx) * fy)
+              .round();
     }
   }
   return Photo(width, height, light);

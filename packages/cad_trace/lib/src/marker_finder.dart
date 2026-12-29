@@ -43,63 +43,103 @@ List<FoundMarker> findMarkers(Photo photo) {
 /// Four-cornered dark shapes, clockwise in the picture.
 Iterable<List<Pt>> _darkQuads(Photo p) sync* {
   final w = p.width, h = p.height;
+  final w1 = w + 1;
+  final light = p.light;
   // Dark next to what is around it, so that shade doesn't matter.
-  final sums = Float64List((w + 1) * (h + 1));
+  final sums = Float64List(w1 * (h + 1));
   for (var y = 0; y < h; y++) {
     var row = 0.0;
+    final inRow = y * w;
+    final prevSum = y * w1 + 1;
+    final currSum = (y + 1) * w1 + 1;
     for (var x = 0; x < w; x++) {
-      row += p.light[y * w + x];
-      sums[(y + 1) * (w + 1) + x + 1] = sums[y * (w + 1) + x + 1] + row;
+      row += light[inRow + x];
+      sums[currSum + x] = sums[prevSum + x] + row;
     }
   }
   final reach = math.max(12, math.max(w, h) ~/ 20);
   final dark = Uint8List(w * h);
   for (var y = 0; y < h; y++) {
-    final y0 = math.max(0, y - reach), y1 = math.min(h, y + reach + 1);
+    final y0 = y > reach ? y - reach : 0;
+    final y1 = y + reach + 1 < h ? y + reach + 1 : h;
+    final y0Row = y0 * w1;
+    final y1Row = y1 * w1;
+    final dy = y1 - y0;
+    final inRow = y * w;
     for (var x = 0; x < w; x++) {
-      final x0 = math.max(0, x - reach), x1 = math.min(w, x + reach + 1);
-      final mean =
-          (sums[y1 * (w + 1) + x1] -
-              sums[y0 * (w + 1) + x1] -
-              sums[y1 * (w + 1) + x0] +
-              sums[y0 * (w + 1) + x0]) /
-          ((x1 - x0) * (y1 - y0));
-      if (p.light[y * w + x] < mean * 0.6) dark[y * w + x] = 1;
+      final x0 = x > reach ? x - reach : 0;
+      final x1 = x + reach + 1 < w ? x + reach + 1 : w;
+      final areaSum =
+          sums[y1Row + x1] -
+          sums[y0Row + x1] -
+          sums[y1Row + x0] +
+          sums[y0Row + x0];
+      if (light[inRow + x] * ((x1 - x0) * dy) < areaSum * 0.6) {
+        dark[inRow + x] = 1;
+      }
     }
   }
   final todo = <int>[];
-  for (var start = 0; start < dark.length; start++) {
+  final rowMin = Int32List(h)..fillRange(0, h, w);
+  final rowMax = Int32List(h)..fillRange(0, h, -1);
+  final total = dark.length;
+  for (var start = 0; start < total; start++) {
     if (dark[start] != 1) continue;
     dark[start] = 2;
     todo.add(start);
     // The ends of each row are enough for the outside.
-    final left = <int, int>{}, right = <int, int>{};
-    var count = 0;
+    var yMin = h, yMax = -1, rows = 0, count = 0;
     while (todo.isNotEmpty) {
       final i = todo.removeLast();
       count++;
-      final x = i % w, y = i ~/ w;
-      left[y] = math.min(left[y] ?? x, x);
-      right[y] = math.max(right[y] ?? x, x);
-      void visit(int j) {
-        if (dark[j] == 1) {
-          dark[j] = 2;
-          todo.add(j);
-        }
+      final y = i ~/ w;
+      final x = i - y * w;
+      if (rowMax[y] < 0) {
+        rowMin[y] = x;
+        rowMax[y] = x;
+        rows++;
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      } else {
+        if (x < rowMin[y]) rowMin[y] = x;
+        if (x > rowMax[y]) rowMax[y] = x;
       }
-
-      if (x > 0) visit(i - 1);
-      if (x < w - 1) visit(i + 1);
-      if (y > 0) visit(i - w);
-      if (y < h - 1) visit(i + w);
+      if (x > 0 && dark[i - 1] == 1) {
+        dark[i - 1] = 2;
+        todo.add(i - 1);
+      }
+      if (x < w - 1 && dark[i + 1] == 1) {
+        dark[i + 1] = 2;
+        todo.add(i + 1);
+      }
+      if (y > 0 && dark[i - w] == 1) {
+        dark[i - w] = 2;
+        todo.add(i - w);
+      }
+      if (y < h - 1 && dark[i + w] == 1) {
+        dark[i + w] = 2;
+        todo.add(i + w);
+      }
     }
-    if (count < 80 || left.length < 10) continue;
-    final quad = _quad([
-      for (final MapEntry(key: y, value: x) in left.entries) ...[
-        (x: x.toDouble(), y: y.toDouble()),
-        (x: right[y]!.toDouble(), y: y.toDouble()),
-      ],
-    ]);
+    if (count < 80 || rows < 10) {
+      for (var y = yMin; y <= yMax; y++) {
+        rowMin[y] = w;
+        rowMax[y] = -1;
+      }
+      continue;
+    }
+    final pts = <Pt>[];
+    for (var y = yMin; y <= yMax; y++) {
+      final hi = rowMax[y];
+      if (hi >= 0) {
+        final dy = y.toDouble();
+        pts.add((x: rowMin[y].toDouble(), y: dy));
+        pts.add((x: hi.toDouble(), y: dy));
+        rowMin[y] = w;
+        rowMax[y] = -1;
+      }
+    }
+    final quad = _quad(pts);
     if (quad != null) yield quad;
   }
 }
@@ -261,22 +301,71 @@ double? edgeAlong(
 }) {
   final n = (reach * 4).ceil();
   final step = reach / n;
-  double at(int i) => p.at(x + nx * i * step, y + ny * i * step);
+  final w = p.width, h = p.height;
+  final maxX = w - 1.0, maxY = h - 1.0;
+  final maxIx = w - 2, maxIy = h - 2;
+  final l = p.light;
+  final sx = nx * step, sy = ny * step;
   // The levels to either side, away from the edge's blur.
   var inside = 0.0, outside = 0.0;
   final flat = math.max(1, n ~/ 3);
-  for (var i = 0; i < flat; i++) {
-    inside += at(-n + i) / flat;
-    outside += at(n - i) / flat;
+  final invFlat = 1.0 / flat;
+  var px = x - sx * n, py = y - sy * n;
+  var qx = x + sx * n, qy = y + sy * n;
+  for (var i = 0; i < flat; i++, px += sx, py += sy, qx -= sx, qy -= sy) {
+    var cx = px < 0.0 ? 0.0 : (px > maxX ? maxX : px);
+    var cy = py < 0.0 ? 0.0 : (py > maxY ? maxY : py);
+    var ix = cx.toInt();
+    if (ix > maxIx) ix = maxIx;
+    var iy = cy.toInt();
+    if (iy > maxIy) iy = maxIy;
+    var fx = cx - ix, fy = cy - iy, fx1 = 1.0 - fx;
+    var idx = iy * w + ix;
+    inside +=
+        ((l[idx] * fx1 + l[idx + 1] * fx) * (1.0 - fy) +
+            (l[idx + w] * fx1 + l[idx + w + 1] * fx) * fy) *
+        invFlat;
+
+    cx = qx < 0.0 ? 0.0 : (qx > maxX ? maxX : qx);
+    cy = qy < 0.0 ? 0.0 : (qy > maxY ? maxY : qy);
+    ix = cx.toInt();
+    if (ix > maxIx) ix = maxIx;
+    iy = cy.toInt();
+    if (iy > maxIy) iy = maxIy;
+    fx = cx - ix;
+    fy = cy - iy;
+    fx1 = 1.0 - fx;
+    idx = iy * w + ix;
+    outside +=
+        ((l[idx] * fx1 + l[idx + 1] * fx) * (1.0 - fy) +
+            (l[idx + w] * fx1 + l[idx + w + 1] * fx) * fy) *
+        invFlat;
   }
-  final high = math.max(inside, outside);
+  final high = inside > outside ? inside : outside;
   if ((outside - inside).abs() < high * least) return null;
-  final middle = (inside + outside) / 2;
+  final middle = (inside + outside) * 0.5;
   final up = outside > inside;
   double? best;
-  var before = at(-n);
+  px = x - sx * n;
+  py = y - sy * n;
+  double sample(double u, double v) {
+    final cx = u < 0.0 ? 0.0 : (u > maxX ? maxX : u);
+    final cy = v < 0.0 ? 0.0 : (v > maxY ? maxY : v);
+    var ix = cx.toInt();
+    if (ix > maxIx) ix = maxIx;
+    var iy = cy.toInt();
+    if (iy > maxIy) iy = maxIy;
+    final fx = cx - ix, fy = cy - iy, fx1 = 1.0 - fx;
+    final idx = iy * w + ix;
+    return (l[idx] * fx1 + l[idx + 1] * fx) * (1.0 - fy) +
+        (l[idx + w] * fx1 + l[idx + w + 1] * fx) * fy;
+  }
+
+  var before = sample(px, py);
   for (var i = -n + 1; i <= n; i++) {
-    final now = at(i);
+    px += sx;
+    py += sy;
+    final now = sample(px, py);
     if (up
         ? before < middle && now >= middle
         : before > middle && now <= middle) {

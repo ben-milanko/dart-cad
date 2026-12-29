@@ -95,19 +95,38 @@ FlatPhoto flattenPhoto(
   final w = ((right - left) * perMm).floor() + 1;
   final h = ((top - bottom) * perMm).floor() + 1;
   final light = Uint16List(w * h);
+  final pw = photo.width, ph = photo.height;
+  final maxX = pw - 1.0, maxY = ph - 1.0;
+  final maxIx = pw - 2, maxIy = ph - 2;
+  final pLight = photo.light;
+  final invPerMm = 1.0 / perMm;
   // The camera's sums for a few points of each row, and straight between
   // them, which is within a hundredth of a pixel.
   const every = 16;
+  const invEvery = 1.0 / every;
   for (var y = 0; y < h; y++) {
-    final sy = top - y / perMm;
+    final sy = top - y * invPerMm;
+    final rowOut = y * w;
     var a = camera.toPhoto(left, sy);
     for (var x = 0; x < w; x += every) {
-      final b = camera.toPhoto(left + (x + every) / perMm, sy);
-      for (var k = 0; k < every && x + k < w; k++) {
-        final t = k / every;
-        light[y * w + x + k] = photo
-            .at(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
-            .round();
+      final b = camera.toPhoto(left + (x + every) * invPerMm, sy);
+      final dx = (b.x - a.x) * invEvery;
+      final dy = (b.y - a.y) * invEvery;
+      final end = x + every < w ? x + every : w;
+      var px = a.x, py = a.y;
+      for (var ox = x; ox < end; ox++, px += dx, py += dy) {
+        final cx = px < 0.0 ? 0.0 : (px > maxX ? maxX : px);
+        final cy = py < 0.0 ? 0.0 : (py > maxY ? maxY : py);
+        var ix = cx.toInt();
+        if (ix > maxIx) ix = maxIx;
+        var iy = cy.toInt();
+        if (iy > maxIy) iy = maxIy;
+        final fx = cx - ix, fy = cy - iy, fx1 = 1.0 - fx;
+        final idx = iy * pw + ix;
+        light[rowOut + ox] =
+            ((pLight[idx] * fx1 + pLight[idx + 1] * fx) * (1.0 - fy) +
+                    (pLight[idx + pw] * fx1 + pLight[idx + pw + 1] * fx) * fy)
+                .round();
       }
       a = b;
     }
@@ -288,9 +307,11 @@ class _Paper {
     }
   }
 
-  double at(double px, double py) =>
-      flat.image.at(px, py) /
-      _bright(px / flat.image.width - 0.5, py / flat.image.height - 0.5);
+  double atInt(int px, int py) {
+    final img = flat.image;
+    return img.light[py * img.width + px] /
+        _bright(px / img.width - 0.5, py / img.height - 0.5);
+  }
 
   /// Halfway from the paper to the middle of what isn't paper.
   static double _split(List<double> levels) {
@@ -314,12 +335,26 @@ class _Paper {
   /// Which pixels are part. A pixel of paper all round closes outlines that
   /// run off.
   (Uint8List, int, int) mask(double threshold) {
-    final p = flat.image, w = p.width + 2, h = p.height + 2;
+    final p = flat.image;
+    final pw = p.width, ph = p.height;
+    final w = pw + 2, h = ph + 2;
     final out = Uint8List(w * h);
-    for (var y = 0; y < p.height; y++) {
-      for (var x = 0; x < p.width; x++) {
-        if (at(x.toDouble(), y.toDouble()) < threshold) {
-          out[(y + 1) * w + x + 1] = 1;
+    final pLight = p.light;
+    final k0 = _k[0], k1 = _k[1], k2 = _k[2];
+    final k3 = _k[3], k4 = _k[4], k5 = _k[5];
+    final invW = 1.0 / pw, invH = 1.0 / ph;
+    for (var y = 0; y < ph; y++) {
+      final ny = y * invH - 0.5;
+      final rowBase = k0 + k2 * ny + k5 * ny * ny;
+      final rowSlope = k1 + k4 * ny;
+      final inRow = y * pw;
+      final outRow = (y + 1) * w + 1;
+      for (var x = 0; x < pw; x++) {
+        final nx = x * invW - 0.5;
+        var b = rowBase + nx * (rowSlope + k3 * nx);
+        if (b < 1.0) b = 1.0;
+        if (pLight[inRow + x] < threshold * b) {
+          out[outRow + x] = 1;
         }
       }
     }
@@ -363,33 +398,78 @@ List<_Contour> _contours(_Paper paper, double threshold) {
       do {
         final open = ways[at];
         // Where two parts touch at a corner, turn to keep them apart.
-        final turns = switch (came) {
-          right => const [up, right, down],
-          up => const [left, up, right],
-          left => const [down, left, up],
-          _ => const [right, down, left],
-        };
-        final way = came == 0
-            ? open & -open
-            : turns.firstWhere(
-                (t) => open & t != 0,
-                orElse: () => open & -open,
-              );
+        final int way;
+        if (came == 0) {
+          way = open & -open;
+        } else if (came == right) {
+          way = (open & up) != 0
+              ? up
+              : (open & right) != 0
+              ? right
+              : (open & down) != 0
+              ? down
+              : open & -open;
+        } else if (came == up) {
+          way = (open & left) != 0
+              ? left
+              : (open & up) != 0
+              ? up
+              : (open & right) != 0
+              ? right
+              : open & -open;
+        } else if (came == left) {
+          way = (open & down) != 0
+              ? down
+              : (open & left) != 0
+              ? left
+              : (open & up) != 0
+              ? up
+              : open & -open;
+        } else {
+          way = (open & right) != 0
+              ? right
+              : (open & down) != 0
+              ? down
+              : (open & left) != 0
+              ? left
+              : open & -open;
+        }
         ways[at] &= ~way;
         // The pixels to either side of the step, part first.
-        final x = at % w - 1, y = at ~/ w - 1;
-        final (px, py, qx, qy, next) = switch (way) {
-          right => (x, y - 1, x, y, at + 1),
-          up => (x - 1, y - 1, x, y - 1, at - w),
-          left => (x - 1, y, x - 1, y - 1, at - 1),
-          _ => (x, y, x - 1, y, at + w),
-        };
+        final y = at ~/ w - 1;
+        final x = at - (y + 1) * w - 1;
+        final int px, py, qx, qy, next;
+        if (way == right) {
+          px = x;
+          py = y - 1;
+          qx = x;
+          qy = y;
+          next = at + 1;
+        } else if (way == up) {
+          px = x - 1;
+          py = y - 1;
+          qx = x;
+          qy = y - 1;
+          next = at - w;
+        } else if (way == left) {
+          px = x - 1;
+          py = y;
+          qx = x - 1;
+          qy = y - 1;
+          next = at - 1;
+        } else {
+          px = x;
+          py = y;
+          qx = x - 1;
+          qy = y;
+          next = at + w;
+        }
         if (qx < 0 || qy < 0 || qx >= image.width || qy >= image.height) {
           atEdge = true;
-          points.add((x: (px + qx) / 2, y: (py + qy) / 2));
+          points.add((x: (px + qx) * 0.5, y: (py + qy) * 0.5));
         } else {
-          final a = paper.at(px.toDouble(), py.toDouble());
-          final b = paper.at(qx.toDouble(), qy.toDouble());
+          final a = paper.atInt(px, py);
+          final b = paper.atInt(qx, qy);
           final t = b == a ? 0.5 : (threshold - a) / (b - a);
           points.add((x: px + (qx - px) * t, y: py + (qy - py) * t));
         }
