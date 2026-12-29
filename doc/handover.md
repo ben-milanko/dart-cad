@@ -7,9 +7,9 @@ rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
 ## State
 
 - The 0.1.1 release uses Flutter 3.50.4 and build 3. It includes the
-  performance changes from #381, #382, #383, #385, #386 and #387 for picking and
-  snapping, 3D scenes, switching sheets, DXF input and output, the UI,
-  meshing and STEP parsing.
+  performance changes from #381, #382, #383, #385, #386, #387 and #388. These speed up
+  selection, snapping, 3D scenes, section cuts, switching sheets, DXF
+  input and output, interface updates, meshing and STEP parsing.
 - GitHub Actions is running again. The [checks before #387](https://github.com/ben-milanko/dart-cad/actions/runs/52417620852)
   passed on `510c5edc`. Follow AGENTS.md for the local checks.
 - The installed Mac app was left unchanged. The web build of `919a8faf`
