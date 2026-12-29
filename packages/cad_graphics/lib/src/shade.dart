@@ -212,17 +212,22 @@ class _Face {
 
   /// Where this is of the plane: -1 behind, 1 before, 0 on it, 2 across it.
   int side(CadVec3 n, double d, double eps) {
+    final nx = n.x, ny = n.y, nz = n.z;
+    final negEps = -eps;
     var behind = false, before = false;
-    for (final p in points) {
-      final h = n.dot(p) - d;
-      if (h < -eps) behind = true;
-      if (h > eps) before = true;
+    final pts = points;
+    for (var i = 0; i < pts.length; i++) {
+      final p = pts[i];
+      final h = nx * p.x + ny * p.y + nz * p.z - d;
+      if (h < negEps) {
+        if (before) return 2;
+        behind = true;
+      } else if (h > eps) {
+        if (behind) return 2;
+        before = true;
+      }
     }
-    return behind
-        ? (before ? 2 : -1)
-        : before
-        ? 1
-        : 0;
+    return behind ? -1 : (before ? 1 : 0);
   }
 
   void split(
@@ -233,29 +238,58 @@ class _Face {
     List<_Face> back,
     List<_Face> front,
   ) {
-    switch (side(n, d, eps)) {
-      case -1:
-        back.add(this);
-      case 1:
-        front.add(this);
-      case 0:
-        on.add(this);
-      default:
-        final a = <CadVec3>[], b = <CadVec3>[];
-        for (var i = 0; i < points.length; i++) {
-          final p = points[i], q = points[(i + 1) % points.length];
-          final hp = n.dot(p) - d, hq = n.dot(q) - d;
-          if (hp <= eps) a.add(p);
-          if (hp >= -eps) b.add(p);
-          if (hp < -eps && hq > eps || hp > eps && hq < -eps) {
-            final x = p + (q - p) * (hp / (hp - hq));
-            a.add(x);
-            b.add(x);
-          }
-        }
-        if (a.length > 2) back.add(_Face(normal, offset, a, style));
-        if (b.length > 2) front.add(_Face(normal, offset, b, style));
+    final nx = n.x, ny = n.y, nz = n.z;
+    final negEps = -eps;
+    final pts = points;
+    final len = pts.length;
+    var behind = false, before = false;
+    // Fast classification without allocating distances unless the face crosses.
+    for (var i = 0; i < len; i++) {
+      final p = pts[i];
+      final h = nx * p.x + ny * p.y + nz * p.z - d;
+      if (h < negEps) {
+        behind = true;
+      } else if (h > eps) {
+        before = true;
+      }
     }
+    if (!behind && !before) {
+      on.add(this);
+      return;
+    }
+    if (!before) {
+      back.add(this);
+      return;
+    }
+    if (!behind) {
+      front.add(this);
+      return;
+    }
+    final a = <CadVec3>[], b = <CadVec3>[];
+    var p = pts[0];
+    var hp = nx * p.x + ny * p.y + nz * p.z - d;
+    final h0 = hp;
+    for (var i = 0; i < len; i++) {
+      final nextIdx = i + 1 == len ? 0 : i + 1;
+      final q = pts[nextIdx];
+      final hq = nextIdx == 0 ? h0 : nx * q.x + ny * q.y + nz * q.z - d;
+      if (hp <= eps) a.add(p);
+      if (hp >= negEps) b.add(p);
+      if (hp < negEps && hq > eps || hp > eps && hq < negEps) {
+        final t = hp / (hp - hq);
+        final x = CadVec3(
+          p.x + (q.x - p.x) * t,
+          p.y + (q.y - p.y) * t,
+          p.z + (q.z - p.z) * t,
+        );
+        a.add(x);
+        b.add(x);
+      }
+      p = q;
+      hp = hq;
+    }
+    if (a.length > 2) back.add(_Face(normal, offset, a, style));
+    if (b.length > 2) front.add(_Face(normal, offset, b, style));
   }
 }
 
@@ -273,13 +307,21 @@ class _Edge {
     List<_Edge> back,
     List<_Edge> front,
   ) {
-    final ha = n.dot(a) - d + near, hb = n.dot(b) - d + near;
+    final nx = n.x, ny = n.y, nz = n.z;
+    final off = near - d;
+    final ha = nx * a.x + ny * a.y + nz * a.z + off;
+    final hb = nx * b.x + ny * b.y + nz * b.z + off;
     if (ha >= 0 && hb >= 0) {
       front.add(this);
     } else if (ha <= 0 && hb <= 0) {
       back.add(this);
     } else {
-      final x = a + (b - a) * (ha / (ha - hb));
+      final t = ha / (ha - hb);
+      final x = CadVec3(
+        a.x + (b.x - a.x) * t,
+        a.y + (b.y - a.y) * t,
+        a.z + (b.z - a.z) * t,
+      );
       (ha < 0 ? back : front).add(_Edge(a, x, style));
       (ha < 0 ? front : back).add(_Edge(x, b, style));
     }
@@ -295,24 +337,53 @@ class _Out {
   final list = <CadPrimitive>[];
 
   void faces(List<_Face> faces) {
+    if (faces.isEmpty) return;
     // By surface: where two overlap in one plane, as one fill they would
     // cancel each other.
-    final done = List.filled(faces.length, false);
+    final groups = <(_Style, List<Float64List>)>[];
+    final bySurface = faces.length > 8
+        ? Map<Object?, List<int>>.identity()
+        : null;
     for (var i = 0; i < faces.length; i++) {
-      if (done[i]) continue;
-      final s = faces[i].style;
-      final rings = <Float64List>[];
-      for (var j = i; j < faces.length; j++) {
-        if (done[j] || !faces[j].style.matches(s)) continue;
-        done[j] = true;
-        final p = faces[j].points;
-        final xy = Float64List(p.length * 2);
-        for (var k = 0; k < p.length; k++) {
-          xy[2 * k] = p[k].x;
-          xy[2 * k + 1] = p[k].y;
-        }
-        rings.add(xy);
+      final f = faces[i];
+      final s = f.style;
+      final p = f.points;
+      final xy = Float64List(p.length * 2);
+      for (var k = 0; k < p.length; k++) {
+        xy[2 * k] = p[k].x;
+        xy[2 * k + 1] = p[k].y;
       }
+      var placed = false;
+      if (bySurface != null) {
+        final bucket = bySurface[s.surface];
+        if (bucket != null) {
+          for (var bi = 0; bi < bucket.length; bi++) {
+            final g = groups[bucket[bi]];
+            if (g.$1.matches(s)) {
+              g.$2.add(xy);
+              placed = true;
+              break;
+            }
+          }
+        }
+        if (!placed) {
+          (bySurface[s.surface] ??= []).add(groups.length);
+          groups.add((s, [xy]));
+        }
+      } else {
+        for (var gi = 0; gi < groups.length; gi++) {
+          final g = groups[gi];
+          if (g.$1.matches(s)) {
+            g.$2.add(xy);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) groups.add((s, [xy]));
+      }
+    }
+    for (var gi = 0; gi < groups.length; gi++) {
+      final (s, rings) = groups[gi];
       list.add(
         CadFill(s.layer, s.color, rings)
           ..frozenBy = s.frozenBy

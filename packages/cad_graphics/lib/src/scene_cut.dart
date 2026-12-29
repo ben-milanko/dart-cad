@@ -214,8 +214,8 @@ class _Cutter {
       default:
         final key = (i.source, i.place);
         if (i.ofPart) _edges[key] ??= i;
-        for (var l = i._line0; l < i._line1; l++) {
-          _line(item, l * 6, endless: i.isEmpty);
+        if (i._line1 > i._line0) {
+          _cutLines(item, i._line0, i._line1, endless: i.isEmpty);
         }
         for (var r = i._ring0; r < i._ring1; r++) {
           _ring(item, _was.rings[r * 2], _was.rings[r * 2 + 1]);
@@ -239,34 +239,71 @@ class _Cutter {
     .._maxY = from._maxY
     .._maxZ = from._maxZ;
 
-  void _line(CadSceneItem item, int at, {required bool endless}) {
+  void _cutLines(CadSceneItem item, int from, int to, {required bool endless}) {
     final l = _was.lines;
-    var ax = l[at], ay = l[at + 1], az = l[at + 2];
-    var bx = l[at + 3], by = l[at + 4], bz = l[at + 5];
-    final a = _at(ax, ay, az), b = _at(bx, by, bz);
-    // What lies in the plane stays, but edges of a part get new ones there.
-    if (a >= 0 && b >= 0 && (item.ofPart || a > 0 || b > 0)) return;
-    if (a > 0 || b > 0) {
-      final t = a / (a - b);
-      final x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
-      final z = az + (bz - az) * t;
-      if (a > 0) {
-        (ax, ay, az) = (x, y, z);
-      } else {
-        (bx, by, bz) = (x, y, z);
+    final ha = _here.a, hb = _here.b, hc = _here.c, hd = _here.d;
+    final tiny = _tiny, ofPart = item.ofPart;
+    var minX = item._minX, maxX = item._maxX;
+    var minY = item._minY, maxY = item._maxY;
+    var minZ = item._minZ, maxZ = item._maxZ;
+    final end = to * 6;
+    for (var at = from * 6; at < end; at += 6) {
+      var ax = l[at], ay = l[at + 1], az = l[at + 2];
+      var bx = l[at + 3], by = l[at + 4], bz = l[at + 5];
+      var a = ha * ax + hb * ay + hc * az + hd;
+      if (a.abs() <= tiny) a = 0;
+      var b = ha * bx + hb * by + hc * bz + hd;
+      if (b.abs() <= tiny) b = 0;
+      // What lies in the plane stays, but edges of a part get new ones there.
+      if (a >= 0 && b >= 0 && (ofPart || a > 0 || b > 0)) continue;
+      if (a > 0 || b > 0) {
+        final t = a / (a - b);
+        final x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+        final z = az + (bz - az) * t;
+        if (a > 0) {
+          ax = x;
+          ay = y;
+          az = z;
+        } else {
+          bx = x;
+          by = y;
+          bz = z;
+        }
+      }
+      _lines.room(6);
+      final out = _lines._all;
+      final len = _lines.length;
+      out[len] = ax;
+      out[len + 1] = ay;
+      out[len + 2] = az;
+      out[len + 3] = bx;
+      out[len + 4] = by;
+      out[len + 5] = bz;
+      _lines.length = len + 6;
+      if (!endless) {
+        if (ax < minX) minX = ax;
+        if (ax > maxX) maxX = ax;
+        if (ay < minY) minY = ay;
+        if (ay > maxY) maxY = ay;
+        if (az < minZ) minZ = az;
+        if (az > maxZ) maxZ = az;
+        if (bx < minX) minX = bx;
+        if (bx > maxX) maxX = bx;
+        if (by < minY) minY = by;
+        if (by > maxY) maxY = by;
+        if (bz < minZ) minZ = bz;
+        if (bz > maxZ) maxZ = bz;
       }
     }
-    _lines
-      ..add(ax)
-      ..add(ay)
-      ..add(az)
-      ..add(bx)
-      ..add(by)
-      ..add(bz);
-    if (endless) return;
-    item
-      .._grow(ax, ay, az)
-      .._grow(bx, by, bz);
+    if (!endless) {
+      item
+        .._minX = minX
+        .._maxX = maxX
+        .._minY = minY
+        .._maxY = maxY
+        .._minZ = minZ
+        .._maxZ = maxZ;
+    }
   }
 
   /// A side that runs along the plane may be there twice or more, which
@@ -300,24 +337,26 @@ class _Cutter {
   /// beyond leaves nothing.
   void _surface(CadSceneItem item, CadSceneItem i, List<CadVec3> pieces) {
     final c = _was.corners, f = _was.faces, n = _was.normals;
-    final count = i._corner1 - i._corner0;
+    final c0 = i._corner0;
+    final count = i._corner1 - c0;
     final past = Float64List(count);
-    for (var k = 0, p = i._corner0 * 3; k < count; k++, p += 3) {
-      past[k] = _at(c[p], c[p + 1], c[p + 2]);
+    final ha = _here.a, hb = _here.b, hc = _here.c, hd = _here.d;
+    final tiny = _tiny;
+    for (var k = 0, p = c0 * 3; k < count; k++, p += 3) {
+      final h = ha * c[p] + hb * c[p + 1] + hc * c[p + 2] + hd;
+      past[k] = h.abs() <= tiny ? 0 : h;
     }
     // Where each corner is now, plus one.
     final now = Int32List(count);
-    int kept(int k) => now[k] != 0
-        ? now[k] - 1
-        : (now[k] =
-                  _corner(
-                    item,
-                    c[(i._corner0 + k) * 3],
-                    c[(i._corner0 + k) * 3 + 1],
-                    c[(i._corner0 + k) * 3 + 2],
-                  ) +
-                  1) -
-              1;
+    int kept(int k) {
+      final idx = now[k];
+      if (idx != 0) return idx - 1;
+      final p = (c0 + k) * 3;
+      final id = _corner(item, c[p], c[p + 1], c[p + 2]);
+      now[k] = id + 1;
+      return id;
+    }
+
     void facing(double x, double y, double z) {
       final l = math.sqrt(x * x + y * y + z * z), s = l > 0 ? 1 / l : 0;
       _normals
@@ -328,66 +367,112 @@ class _Cutter {
 
     for (var t = i._face0; t < i._face1; t++) {
       final at = t * 3;
-      var below = 0;
-      for (var k = 0; k < 3; k++) {
-        if (past[f[at + k] - i._corner0] < 0) below++;
-      }
+      final k0 = f[at] - c0, k1 = f[at + 1] - c0, k2 = f[at + 2] - c0;
+      final b0 = past[k0] < 0, b1 = past[k1] < 0, b2 = past[k2] < 0;
+      final below = (b0 ? 1 : 0) + (b1 ? 1 : 0) + (b2 ? 1 : 0);
       if (below == 0) continue;
       if (below == 3) {
-        for (var k = 0; k < 3; k++) {
-          _faces.add(kept(f[at + k] - i._corner0));
-        }
+        _faces
+          ..add(kept(k0))
+          ..add(kept(k1))
+          ..add(kept(k2));
         _normals.copy(n, t * 9, t * 9 + 9);
         continue;
       }
       // Turned so that the one alone on its side comes first.
-      var first = 0;
-      while ((past[f[at + first] - i._corner0] < 0) != (below == 1)) {
-        first++;
+      final want = below == 1;
+      final int t0, t1, t2, o0, o1, o2;
+      if (b0 == want) {
+        t0 = 0;
+        t1 = 1;
+        t2 = 2;
+        o0 = k0;
+        o1 = k1;
+        o2 = k2;
+      } else if (b1 == want) {
+        t0 = 1;
+        t1 = 2;
+        t2 = 0;
+        o0 = k1;
+        o1 = k2;
+        o2 = k0;
+      } else {
+        t0 = 2;
+        t1 = 0;
+        t2 = 1;
+        o0 = k2;
+        o1 = k0;
+        o2 = k1;
       }
-      final turn = [for (var k = 0; k < 3; k++) (first + k) % 3];
-      final own = [for (final k in turn) f[at + k] - i._corner0];
 
       /// Where the side between two of them crosses, the first of which
       /// stays: the same for the triangle on the other side of it.
-      (CadVec3, CadVec3) cross(int stays, int goes) {
-        CadVec3 of(List<double> l, int p) =>
-            CadVec3(l[p * 3], l[p * 3 + 1], l[p * 3 + 2]);
-        final a = past[own[stays]], b = past[own[goes]];
-        final p = of(c, i._corner0 + own[stays]);
-        final q = of(c, i._corner0 + own[goes]);
-        final u = of(n, at + turn[stays]), v = of(n, at + turn[goes]);
-        if (b == 0) return (q, v);
+      (double, double, double, double, double, double) cross(
+        int stayOwn,
+        int stayTurn,
+        int goOwn,
+        int goTurn,
+      ) {
+        final a = past[stayOwn], b = past[goOwn];
+        final po = (c0 + stayOwn) * 3, qo = (c0 + goOwn) * 3;
+        final uo = (at + stayTurn) * 3, vo = (at + goTurn) * 3;
+        if (b == 0) {
+          return (c[qo], c[qo + 1], c[qo + 2], n[vo], n[vo + 1], n[vo + 2]);
+        }
         final s = a / (a - b);
-        return (p + (q - p) * s, u + (v - u) * s);
+        final px = c[po], py = c[po + 1], pz = c[po + 2];
+        final ux = n[uo], uy = n[uo + 1], uz = n[uo + 2];
+        return (
+          px + (c[qo] - px) * s,
+          py + (c[qo + 1] - py) * s,
+          pz + (c[qo + 2] - pz) * s,
+          ux + (n[vo] - ux) * s,
+          uy + (n[vo + 1] - uy) * s,
+          uz + (n[vo + 2] - uz) * s,
+        );
       }
 
-      final (p, u) = below == 1 ? cross(0, 1) : cross(1, 0);
-      final (q, v) = below == 1 ? cross(0, 2) : cross(2, 0);
-      if (p != q) pieces.addAll([p, q]);
-      void stays(int k) {
-        _faces.add(kept(own[k]));
-        final from = (at + turn[k]) * 3;
-        _normals.copy(n, from, from + 3);
+      final (px, py, pz, ux, uy, uz) = want
+          ? cross(o0, t0, o1, t1)
+          : cross(o1, t1, o0, t0);
+      final (qx, qy, qz, vx, vy, vz) = want
+          ? cross(o0, t0, o2, t2)
+          : cross(o2, t2, o0, t0);
+      final samePQ = px == qx && py == qy && pz == qz;
+      if (!samePQ) {
+        pieces
+          ..add(CadVec3(px, py, pz))
+          ..add(CadVec3(qx, qy, qz));
       }
-
-      final a = _corner(item, p.x, p.y, p.z);
-      final b = p == q ? a : _corner(item, q.x, q.y, q.z);
-      if (below == 1) {
-        stays(0);
-        _faces.addAll([a, b]);
-        facing(u.x, u.y, u.z);
-        facing(v.x, v.y, v.z);
+      final a = _corner(item, px, py, pz);
+      final b = samePQ ? a : _corner(item, qx, qy, qz);
+      if (want) {
+        _faces
+          ..add(kept(o0))
+          ..add(a)
+          ..add(b);
+        final from0 = (at + t0) * 3;
+        _normals.copy(n, from0, from0 + 3);
+        facing(ux, uy, uz);
+        facing(vx, vy, vz);
       } else {
-        stays(1);
-        stays(2);
-        _faces.add(a);
-        facing(u.x, u.y, u.z);
-        if (p == q) continue;
-        stays(2);
-        _faces.addAll([b, a]);
-        facing(v.x, v.y, v.z);
-        facing(u.x, u.y, u.z);
+        final from1 = (at + t1) * 3, from2 = (at + t2) * 3;
+        final kStay2 = kept(o2);
+        _faces
+          ..add(kept(o1))
+          ..add(kStay2)
+          ..add(a);
+        _normals.copy(n, from1, from1 + 3);
+        _normals.copy(n, from2, from2 + 3);
+        facing(ux, uy, uz);
+        if (samePQ) continue;
+        _faces
+          ..add(kStay2)
+          ..add(b)
+          ..add(a);
+        _normals.copy(n, from2, from2 + 3);
+        facing(vx, vy, vz);
+        facing(ux, uy, uz);
       }
     }
   }
@@ -474,8 +559,16 @@ class _Cutter {
     final out = <CadVec3>[];
     var p = from;
     while (true) {
-      final next = at[p]!.where((i) => used[i] == 0).firstOrNull;
-      if (next == null) return out;
+      final list = at[p]!;
+      var next = -1;
+      for (var k = 0; k < list.length; k++) {
+        final idx = list[k];
+        if (used[idx] == 0) {
+          next = idx;
+          break;
+        }
+      }
+      if (next < 0) return out;
       used[next] = 1;
       p = pieces[next * 2] == p ? pieces[next * 2 + 1] : pieces[next * 2];
       out.add(p);
@@ -509,40 +602,76 @@ class _Cutter {
 /// don't match, and moves what that closes to [closed].
 void _join(List<List<CadVec3>> open, List<List<CadVec3>> closed) {
   if (open.isEmpty || open.length > 2000) return;
-  var low = open.first.first, high = low;
-  for (final p in open.expand((l) => l)) {
-    low = CadVec3(
-      math.min(low.x, p.x),
-      math.min(low.y, p.y),
-      math.min(low.z, p.z),
-    );
-    high = CadVec3(
-      math.max(high.x, p.x),
-      math.max(high.y, p.y),
-      math.max(high.z, p.z),
-    );
+  final first = open.first.first;
+  var minX = first.x, minY = first.y, minZ = first.z;
+  var maxX = minX, maxY = minY, maxZ = minZ;
+  for (var li = 0; li < open.length; li++) {
+    final l = open[li];
+    for (var pi = 0; pi < l.length; pi++) {
+      final p = l[pi];
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.z < minZ) minZ = p.z;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+      if (p.z > maxZ) maxZ = p.z;
+    }
   }
-  final reach = 0.005 * (high - low).length;
+  final dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
+  final reach = 0.005 * math.sqrt(dx * dx + dy * dy + dz * dz);
+  final reach2 = reach * reach;
   for (var i = 0; i < open.length;) {
     final l = open[i];
+    final last = l.last;
+    final lx = last.x, ly = last.y, lz = last.z;
     // The nearest other end to where it stops, or its own start.
-    var best = (l.first - l.last).length, to = i;
+    var best2 = double.infinity;
+    var to = i;
     var turned = false;
     // A short piece on its own isn't round.
-    if (l.length < 4) best = double.infinity;
+    if (l.length >= 4) {
+      final f = l.first;
+      final fx = f.x - lx, fy = f.y - ly, fz = f.z - lz;
+      best2 = fx * fx + fy * fy + fz * fz;
+    }
     for (var j = i + 1; j < open.length; j++) {
-      for (final (p, back) in [(open[j].first, false), (open[j].last, true)]) {
-        final d = (p - l.last).length;
-        if (d < best) (best, to, turned) = (d, j, back);
+      final oj = open[j];
+      final a = oj.first;
+      final ax = a.x - lx, ay = a.y - ly, az = a.z - lz;
+      final da = ax * ax + ay * ay + az * az;
+      if (da < best2) {
+        best2 = da;
+        to = j;
+        turned = false;
+      }
+      final b = oj.last;
+      final bx = b.x - lx, by = b.y - ly, bz = b.z - lz;
+      final db = bx * bx + by * by + bz * bz;
+      if (db < best2) {
+        best2 = db;
+        to = j;
+        turned = true;
       }
     }
-    if (best > reach) {
+    if (best2 > reach2) {
       // Its other end may still go on.
+      final f = l.first;
+      final fx = f.x, fy = f.y, fz = f.z;
       var more = false;
-      for (var j = i + 1; j < open.length && !more; j++) {
-        more =
-            (open[j].first - l.first).length <= reach ||
-            (open[j].last - l.first).length <= reach;
+      for (var j = i + 1; j < open.length; j++) {
+        final oj = open[j];
+        final a = oj.first;
+        final ax = a.x - fx, ay = a.y - fy, az = a.z - fz;
+        if (ax * ax + ay * ay + az * az <= reach2) {
+          more = true;
+          break;
+        }
+        final b = oj.last;
+        final bx = b.x - fx, by = b.y - fy, bz = b.z - fz;
+        if (bx * bx + by * by + bz * bz <= reach2) {
+          more = true;
+          break;
+        }
       }
       if (more) {
         open[i] = l.reversed.toList();
