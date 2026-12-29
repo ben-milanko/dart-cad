@@ -54,6 +54,9 @@ class _Rec {
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
+  /// Non-zero thickness (group 39), cached during [_DxfReader._props].
+  bool? hasThickness;
+
   DxfTag? _first(int code) {
     for (final t in tags) {
       if (t.code == code) return t;
@@ -83,8 +86,25 @@ class _Rec {
   }
 
   CadVec3 p(int code, [CadVec3 def = CadVec3.zero]) {
-    if (!has(code) && !has(code + 10)) return def;
-    return CadVec3(d(code), d(code + 10), d(code + 20));
+    String? sx, sy, sz;
+    final cy = code + 10, cz = code + 20;
+    for (var k = 0; k < tags.length; k++) {
+      final t = tags[k];
+      final c = t.code;
+      if (c == code) {
+        sx ??= t.value;
+      } else if (c == cy) {
+        sy ??= t.value;
+      } else if (c == cz) {
+        sz ??= t.value;
+      }
+    }
+    if (sx == null && sy == null) return def;
+    return CadVec3(
+      sx == null ? 0 : reader.toDouble(sx, 0),
+      sy == null ? 0 : reader.toDouble(sy, 0),
+      sz == null ? 0 : reader.toDouble(sz, 0),
+    );
   }
 
   /// Every point of a repeated [code] group, in order.
@@ -217,7 +237,8 @@ class _DxfReader {
   final _layoutRecs = <_Rec>[];
 
   double toDouble(String v, double def) {
-    final r = double.tryParse(v.trim());
+    if (v == '0.0' || v == '0') return 0.0;
+    final r = double.tryParse(v);
     if (r == null || !r.isFinite) {
       _badNumbers++;
       return def;
@@ -226,10 +247,11 @@ class _DxfReader {
   }
 
   int toInt(String v, int def) {
-    final t = v.trim();
-    final r = int.tryParse(t);
+    if (v == '0') return 0;
+    if (v == '1') return 1;
+    final r = int.tryParse(v);
     if (r != null) return r;
-    final d = double.tryParse(t);
+    final d = double.tryParse(v);
     if (d == null || !d.isFinite) {
       _badNumbers++;
       return def;
@@ -524,33 +546,59 @@ class _DxfReader {
   void _warn(String m) =>
       _diag.add(CadDiagnostic(CadDiagnosticLevel.warning, m));
 
+  static String _upperTrimmed(String s) {
+    final n = s.length;
+    if (n == 0) return s;
+    if (s.codeUnitAt(0) > 0x20 && s.codeUnitAt(n - 1) > 0x20) {
+      var allUpper = true;
+      for (var i = 0; i < n; i++) {
+        final c = s.codeUnitAt(i);
+        if (c >= 0x61 && c <= 0x7A) {
+          allUpper = false;
+          break;
+        }
+      }
+      if (allUpper) return s;
+    }
+    return s.trim().toUpperCase();
+  }
+
   List<_Rec> _split(List<DxfTag> tags) {
     final recs = <_Rec>[];
+    final len = tags.length;
     var k = 0;
-    while (k < tags.length && tags[k].code != 0) {
+    while (k < len && tags[k].code != 0) {
       k++;
     }
-    while (k < tags.length) {
-      final type = tags[k].value.trim().toUpperCase();
+    while (k < len) {
+      final type = _upperTrimmed(tags[k].value);
       var e = k + 1;
-      while (e < tags.length && tags[e].code != 0) {
+      var dirty = false;
+      while (e < len) {
+        final c = tags[e].code;
+        if (c == 0) break;
+        if (c == 1001 || c == 101 || c == 102) dirty = true;
         e++;
       }
-      final body = tags.sublist(k + 1, e);
-      recs.add(type == 'SECTION' ? _Rec(type, body, this) : _clean(type, body));
+      if (!dirty || type == 'SECTION') {
+        recs.add(_Rec(type, tags.sublist(k + 1, e), this));
+      } else {
+        recs.add(_clean(type, tags, k + 1, e));
+      }
       k = e;
     }
     return recs;
   }
 
-  _Rec _clean(String type, List<DxfTag> tags) {
+  _Rec _clean(String type, List<DxfTag> tags, int start, int end) {
     final out = <DxfTag>[];
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
     var transparency = false, ownStyle = false, ownName = false;
     List<DxfTag>? embedded, acad, looks;
-    for (final t in tags) {
+    for (var idx = start; idx < end; idx++) {
+      final t = tags[idx];
       if (t.code == 1001) {
         xdata = true;
         acad = switch (t.value.trim().toUpperCase()) {
@@ -827,7 +875,7 @@ class _DxfReader {
 
   /// True when [r] has properties its model entity lacks.
   bool _losesDetail(_Rec r) {
-    if (r.d(39) != 0) return true; // thickness
+    if (r.hasThickness ?? (r.d(39) != 0)) return true; // thickness
     bool on(int code, int bits) => r.i(code) & bits != 0;
     return switch (r.type) {
       'TEXT' => r.i(71) != 0, // drawn backwards or upside down
@@ -853,10 +901,36 @@ class _DxfReader {
   };
 
   CadEntityProps _props(_Rec r) {
+    String? layer, lt, aciStr, rgbStr, lwStr, opStr, scaleStr, visStr, thickStr;
+    final tags = r.tags;
+    for (var k = 0; k < tags.length; k++) {
+      final t = tags[k];
+      switch (t.code) {
+        case 8:
+          layer ??= t.value;
+        case 6:
+          lt ??= t.value;
+        case 39:
+          thickStr ??= t.value;
+        case 62:
+          aciStr ??= t.value;
+        case 420:
+          rgbStr ??= t.value;
+        case 370:
+          lwStr ??= t.value;
+        case 440:
+          opStr ??= t.value;
+        case 48:
+          scaleStr ??= t.value;
+        case 60:
+          visStr ??= t.value;
+      }
+    }
+    r.hasThickness = thickStr != null && toDouble(thickStr, 0) != 0;
     CadColor color;
-    final aci = r.i(62, 256);
-    if (r.has(420)) {
-      color = CadTrueColor(r.i(420) & 0xFFFFFF);
+    final aci = aciStr == null ? 256 : toInt(aciStr, 256);
+    if (rgbStr != null) {
+      color = CadTrueColor(toInt(rgbStr, 0) & 0xFFFFFF);
     } else if (aci == 0) {
       color = CadColor.byBlock;
     } else if (aci.abs() >= 1 && aci.abs() <= 255) {
@@ -864,19 +938,23 @@ class _DxfReader {
     } else {
       color = CadColor.byLayer;
     }
-    final lt = r.s(6);
+    final decodedLt = lt == null ? null : unescapeDxfString(lt);
     return CadEntityProps(
-      layer: r.s(8) ?? '0',
+      layer: layer == null ? '0' : unescapeDxfString(layer),
       color: color,
-      linetype: switch (lt?.toUpperCase()) {
+      linetype: switch (decodedLt?.toUpperCase()) {
         null || 'BYLAYER' => CadLinetypeRef.byLayer,
         'BYBLOCK' => CadLinetypeRef.byBlock,
-        _ => CadLinetypeRef.named(lt!),
+        _ => CadLinetypeRef.named(decodedLt!),
       },
-      linetypeScale: r.d(48, 1),
-      lineweight: r.i(370, CadLineweight.byLayer),
-      opacity: _opacityFrom(r.i(440)),
-      visible: r.i(60) != 1,
+      linetypeScale: scaleStr == null ? 1 : toDouble(scaleStr, 1),
+      lineweight: lwStr == null
+          ? CadLineweight.byLayer
+          : toInt(lwStr, CadLineweight.byLayer),
+      opacity: opStr == null
+          ? CadOpacity.byLayer
+          : _opacityFrom(toInt(opStr, 0)),
+      visible: visStr == null ? true : toInt(visStr, 0) != 1,
     );
   }
 
@@ -884,7 +962,11 @@ class _DxfReader {
     final r = ent.rec;
     final out = _entities(ent);
     if (out.isNotEmpty) {
-      for (final x in [r, ...ent.followers]) {
+      if (r.foreignXdata) _omit('XDATA');
+      if (_losesDetail(r)) _simplify(r.type);
+      final followers = ent.followers;
+      for (var i = 0; i < followers.length; i++) {
+        final x = followers[i];
         if (x.foreignXdata) _omit('XDATA');
         if (_losesDetail(x)) _simplify(x.type);
       }
@@ -905,27 +987,134 @@ class _DxfReader {
     switch (r.type) {
       case 'LINE':
       case '3DLINE': // R10 and older
-        return [CadLine(p, start: r.p(10), end: r.p(11))];
+        String? x0, y0, z0, x1, y1, z1;
+        final tags = r.tags;
+        for (var k = 0; k < tags.length; k++) {
+          final t = tags[k];
+          switch (t.code) {
+            case 10:
+              x0 ??= t.value;
+            case 20:
+              y0 ??= t.value;
+            case 30:
+              z0 ??= t.value;
+            case 11:
+              x1 ??= t.value;
+            case 21:
+              y1 ??= t.value;
+            case 31:
+              z1 ??= t.value;
+          }
+        }
+        return [
+          CadLine(
+            p,
+            start: x0 == null && y0 == null
+                ? CadVec3.zero
+                : CadVec3(
+                    x0 == null ? 0 : toDouble(x0, 0),
+                    y0 == null ? 0 : toDouble(y0, 0),
+                    z0 == null ? 0 : toDouble(z0, 0),
+                  ),
+            end: x1 == null && y1 == null
+                ? CadVec3.zero
+                : CadVec3(
+                    x1 == null ? 0 : toDouble(x1, 0),
+                    y1 == null ? 0 : toDouble(y1, 0),
+                    z1 == null ? 0 : toDouble(z1, 0),
+                  ),
+          ),
+        ];
       case 'POINT':
         return [CadPoint(p, position: r.p(10))];
       case 'CIRCLE':
+        String? cx, cy, cz, rad, nx, ny, nz;
+        final tags = r.tags;
+        for (var k = 0; k < tags.length; k++) {
+          final t = tags[k];
+          switch (t.code) {
+            case 10:
+              cx ??= t.value;
+            case 20:
+              cy ??= t.value;
+            case 30:
+              cz ??= t.value;
+            case 40:
+              rad ??= t.value;
+            case 210:
+              nx ??= t.value;
+            case 220:
+              ny ??= t.value;
+            case 230:
+              nz ??= t.value;
+          }
+        }
         return [
           CadCircle(
             p,
-            center: r.p(10),
-            radius: r.d(40),
-            normal: r.p(210, CadVec3.unitZ),
+            center: cx == null && cy == null
+                ? CadVec3.zero
+                : CadVec3(
+                    cx == null ? 0 : toDouble(cx, 0),
+                    cy == null ? 0 : toDouble(cy, 0),
+                    cz == null ? 0 : toDouble(cz, 0),
+                  ),
+            radius: rad == null ? 0 : toDouble(rad, 0),
+            normal: nx == null && ny == null
+                ? CadVec3.unitZ
+                : CadVec3(
+                    nx == null ? 0 : toDouble(nx, 0),
+                    ny == null ? 0 : toDouble(ny, 0),
+                    nz == null ? 0 : toDouble(nz, 0),
+                  ),
           ),
         ];
       case 'ARC':
+        String? cx, cy, cz, rad, a0, a1, nx, ny, nz;
+        final tags = r.tags;
+        for (var k = 0; k < tags.length; k++) {
+          final t = tags[k];
+          switch (t.code) {
+            case 10:
+              cx ??= t.value;
+            case 20:
+              cy ??= t.value;
+            case 30:
+              cz ??= t.value;
+            case 40:
+              rad ??= t.value;
+            case 50:
+              a0 ??= t.value;
+            case 51:
+              a1 ??= t.value;
+            case 210:
+              nx ??= t.value;
+            case 220:
+              ny ??= t.value;
+            case 230:
+              nz ??= t.value;
+          }
+        }
         return [
           CadArc(
             p,
-            center: r.p(10),
-            radius: r.d(40),
-            startAngle: r.d(50) * degToRad,
-            endAngle: r.d(51) * degToRad,
-            normal: r.p(210, CadVec3.unitZ),
+            center: cx == null && cy == null
+                ? CadVec3.zero
+                : CadVec3(
+                    cx == null ? 0 : toDouble(cx, 0),
+                    cy == null ? 0 : toDouble(cy, 0),
+                    cz == null ? 0 : toDouble(cz, 0),
+                  ),
+            radius: rad == null ? 0 : toDouble(rad, 0),
+            startAngle: (a0 == null ? 0 : toDouble(a0, 0)) * degToRad,
+            endAngle: (a1 == null ? 0 : toDouble(a1, 0)) * degToRad,
+            normal: nx == null && ny == null
+                ? CadVec3.unitZ
+                : CadVec3(
+                    nx == null ? 0 : toDouble(nx, 0),
+                    ny == null ? 0 : toDouble(ny, 0),
+                    nz == null ? 0 : toDouble(nz, 0),
+                  ),
           ),
         ];
       case 'ELLIPSE':
@@ -946,9 +1135,59 @@ class _DxfReader {
         c.add(r.has(13) ? r.p(13) : c[2]);
         return [CadSolid(p, corners: c, normal: r.p(210, CadVec3.unitZ))];
       case '3DFACE':
-        final c = [for (var k = 10; k < 13; k++) r.p(k)];
-        c.add(r.has(13) ? r.p(13) : c[2]);
-        return [CadFace(p, corners: c, hiddenEdges: r.i(70))];
+        String? x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, hid;
+        final tags = r.tags;
+        for (var k = 0; k < tags.length; k++) {
+          final t = tags[k];
+          switch (t.code) {
+            case 10:
+              x0 ??= t.value;
+            case 20:
+              y0 ??= t.value;
+            case 30:
+              z0 ??= t.value;
+            case 11:
+              x1 ??= t.value;
+            case 21:
+              y1 ??= t.value;
+            case 31:
+              z1 ??= t.value;
+            case 12:
+              x2 ??= t.value;
+            case 22:
+              y2 ??= t.value;
+            case 32:
+              z2 ??= t.value;
+            case 13:
+              x3 ??= t.value;
+            case 23:
+              y3 ??= t.value;
+            case 33:
+              z3 ??= t.value;
+            case 70:
+              hid ??= t.value;
+          }
+        }
+        CadVec3 pt(String? x, String? y, String? z) => x == null && y == null
+            ? CadVec3.zero
+            : CadVec3(
+                x == null ? 0 : toDouble(x, 0),
+                y == null ? 0 : toDouble(y, 0),
+                z == null ? 0 : toDouble(z, 0),
+              );
+        final c2 = pt(x2, y2, z2);
+        return [
+          CadFace(
+            p,
+            corners: [
+              pt(x0, y0, z0),
+              pt(x1, y1, z1),
+              c2,
+              x3 != null ? pt(x3, y3, z3) : c2,
+            ],
+            hiddenEdges: hid == null ? 0 : toInt(hid, 0),
+          ),
+        ];
       case 'LWPOLYLINE':
         return [_lwpolyline(r, p)];
       case 'POLYLINE':
