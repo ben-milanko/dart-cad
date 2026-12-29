@@ -213,7 +213,8 @@ class CadStroke extends CadPrimitive {
 CadBounds? _pointBounds((double, double)? p) =>
     p == null ? null : (CadBounds()..add(p.$1, p.$2));
 
-/// Disjoint line segments (hatch patterns): pairs of points.
+/// Disjoint line segments (hatch patterns, dashed lines, or batched edges of a
+/// part): pairs of points.
 class CadSegments extends CadPrimitive {
   CadSegments(
     super.layer,
@@ -221,6 +222,7 @@ class CadSegments extends CadPrimitive {
     this.points, {
     this.lineweight = 0,
     this.endlessFrom,
+    this.ofPart = false,
   });
 
   /// See [CadStroke.endlessFrom].
@@ -228,6 +230,10 @@ class CadSegments extends CadPrimitive {
 
   /// Hundredths of a millimetre; 0 is the thinnest line.
   final int lineweight;
+
+  /// Whether these segments are visible edges of a 3D part (so snapping still
+  /// sees their vertices, unlike hatch pattern lines).
+  final bool ofPart;
 
   /// Interleaved x0, y0, x1, y1 per segment.
   final Float64List points;

@@ -147,13 +147,33 @@ class CadPictureRecorder {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    // Batch consecutive strokes of one colour and width into one path.
+    // Batch consecutive strokes of one colour and width: straight 2-point
+    // segments go through drawRawPoints(PointMode.lines) in a single engine
+    // call instead of building huge Paths verb by verb.
     Path? batch;
+    var segCoords = Float32List(256);
+    var segLen = 0;
     int? batchColor;
     var batchOpacity = CadOpacity.opaque;
     var batchWidth = 0.0;
     var batchPaint = foreground;
+    void flushSegs() {
+      if (segLen == 0) return;
+      canvas.drawRawPoints(
+        ui.PointMode.lines,
+        Float32List.sublistView(segCoords, 0, segLen),
+        stroke
+          ..color = batchPaint
+          ..strokeWidth = batchWidth,
+      );
+      segLen = 0;
+    }
+
     void flush() {
+      if (segLen != 0) {
+        flushSegs();
+        batchColor = null;
+      }
       if (batch != null) {
         canvas.drawPath(
           batch!,
@@ -166,9 +186,14 @@ class CadPictureRecorder {
       }
     }
 
-    void start(CadPrimitive p, double width) {
+    void startPath(CadPrimitive p, double width) {
       final color = p.color;
-      if (batchColor != color ||
+      if (segLen != 0) {
+        flushSegs();
+        batchColor = null;
+      }
+      if (batch == null ||
+          batchColor != color ||
           batchOpacity != p.opacity ||
           batchWidth != width) {
         flush();
@@ -180,15 +205,41 @@ class CadPictureRecorder {
       }
     }
 
+    void startSegs(CadPrimitive p, double width, int moreFloats) {
+      final color = p.color;
+      if (batch != null) flush();
+      if (batchColor != color ||
+          batchOpacity != p.opacity ||
+          batchWidth != width) {
+        flushSegs();
+        batchColor = color;
+        batchOpacity = p.opacity;
+        batchPaint = _color(color, p.opacity);
+        batchWidth = width;
+      }
+      final need = segLen + moreFloats;
+      if (need > segCoords.length) {
+        var cap = segCoords.length * 2;
+        while (cap < need) {
+          cap *= 2;
+        }
+        segCoords = Float32List(cap)..setRange(0, segLen, segCoords);
+      }
+    }
+
     void text(CadTextRun t) => _drawText(canvas, t, flush, (ink, matrix) {
       final width = _width(t.lineweight);
+      if (segLen != 0) {
+        flushSegs();
+        batchColor = null;
+      }
       if (batch == null || batchPaint != ink.color || batchWidth != width) {
         flush();
         batch = Path();
         batchPaint = ink.color;
         batchWidth = width;
       }
-      // Not a colour that [start] would add to.
+      // Not a colour that [startPath] or [startSegs] would add to.
       batchColor = null;
       batch!.addPath(ink.path, Offset.zero, matrix4: matrix);
     });
@@ -232,21 +283,33 @@ class CadPictureRecorder {
               );
               continue;
             }
-            start(p, _width(p.lineweight));
             if (xy.length == 4 && p.arcs == null && !p.closed) {
-              batch!
-                ..moveTo(xy[0] - ox, oy - xy[1])
-                ..lineTo(xy[2] - ox, oy - xy[3]);
+              startSegs(p, _width(p.lineweight), 4);
+              final s = segCoords;
+              s[segLen] = xy[0] - ox;
+              s[segLen + 1] = oy - xy[1];
+              s[segLen + 2] = xy[2] - ox;
+              s[segLen + 3] = oy - xy[3];
+              segLen += 4;
             } else {
+              startPath(p, _width(p.lineweight));
               addCadPath(batch!, xy, p.closed, p.arcs, origin);
             }
           case CadSegments():
-            start(p, _width(p.lineweight));
-            final xy = p.points, b = batch!;
-            for (var i = 0; i + 3 < xy.length; i += 4) {
-              b.moveTo(xy[i] - ox, oy - xy[i + 1]);
-              b.lineTo(xy[i + 2] - ox, oy - xy[i + 3]);
+            final xy = p.points;
+            final n = xy.length & ~3;
+            if (n == 0) continue;
+            startSegs(p, _width(p.lineweight), n);
+            final s = segCoords;
+            var dst = segLen;
+            for (var i = 0; i < n; i += 4) {
+              s[dst] = xy[i] - ox;
+              s[dst + 1] = oy - xy[i + 1];
+              s[dst + 2] = xy[i + 2] - ox;
+              s[dst + 3] = oy - xy[i + 3];
+              dst += 4;
             }
+            segLen = dst;
           case CadFill():
             // Highlights and previews show the frame of a mask alone.
             if (p.color == backgroundColor &&
@@ -255,7 +318,7 @@ class CadPictureRecorder {
             }
             final ppu = pixelsPerUnit;
             if (p.isBand && ppu != null && p.thickness * ppu < 1) {
-              start(p, hairlineWidth);
+              startPath(p, hairlineWidth);
               for (final (i, r) in p.rings.indexed) {
                 addCadPath(batch!, r, true, p.arcs?[i], origin);
               }
@@ -401,13 +464,15 @@ class CadPictureRecorder {
     // Scaled, slanted, turned, then moved to its place.
     final ux = c * sx, uy = -s * sx;
     final vx = (s - c * slant) * k, vy = (c + s * slant) * k;
-    final matrix = Float64List.fromList([
-      ux, uy, 0, 0, //
-      vx, vy, 0, 0,
-      0, 0, 1, 0,
-      t.x - origin.dx + ux * dx + vx * dy,
-      -(t.y - origin.dy) + uy * dx + vy * dy, 0, 1,
-    ]);
+    final matrix = Float64List(16)
+      ..[0] = ux
+      ..[1] = uy
+      ..[4] = vx
+      ..[5] = vy
+      ..[10] = 1
+      ..[12] = t.x - origin.dx + ux * dx + vx * dy
+      ..[13] = -(t.y - origin.dy) + uy * dx + vy * dy
+      ..[15] = 1;
     if (glyphs && layout.hasGlyphs) {
       flush();
       canvas.save();
@@ -536,10 +601,15 @@ class CadPictureRecorder {
               t.opacity,
             ),
     );
-    final hit = _layouts.remove(key);
-    if (hit != null) {
-      _layouts[key] = hit; // most recently used last
-      return hit;
+    if (_layouts.length < _maxLayouts ~/ 2) {
+      final hit = _layouts[key];
+      if (hit != null) return hit;
+    } else {
+      final hit = _layouts.remove(key);
+      if (hit != null) {
+        _layouts[key] = hit; // most recently used last
+        return hit;
+      }
     }
     final layout = CadTextLayout(
       t,
