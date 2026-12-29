@@ -46,6 +46,15 @@ class CommandLineState extends State<CommandLine> {
       : setState(() => _expanded = !_expanded);
 
   CadViewController get _c => widget.controller;
+  late Listenable _inputListenable = Listenable.merge([_c.changes, _text]);
+
+  @override
+  void didUpdateWidget(CommandLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      _inputListenable = Listenable.merge([_c.changes, _text]);
+    }
+  }
 
   @override
   void dispose() {
@@ -222,13 +231,14 @@ class CommandLineState extends State<CommandLine> {
   /// Whether what is typed answers ZOOM, and so is no command.
   bool get _zooming => _c.tool == CadTool.zoomWindow;
 
+  static final _knownCommands = {for (final (name, _, _) in commandHelp) name};
+
   /// Command names matching what's typed, with their short names and what
   /// they do, for the suggestion row. What is typed in full comes first.
   List<(String, String, String)> _suggestions(String t) {
     final q = t.trim().toUpperCase();
     if (q.isEmpty || _c.command != null || _zooming) return const [];
     final strings = cadL10n(context);
-    final known = {for (final (name, _, _) in commandHelp) name};
     final exact = <(String, String, String)>[], others = [...exact];
     void offer(String name, String alias, String Function() help) {
       if (!name.startsWith(q) && (alias.isEmpty || !alias.startsWith(q))) {
@@ -243,7 +253,9 @@ class CommandLineState extends State<CommandLine> {
     // And what the app does itself.
     for (final t in tools.values) {
       final name = t.typed ?? t.command;
-      if (known.contains(name) || !_c.hostCommands.containsKey(name)) continue;
+      if (_knownCommands.contains(name) || !_c.hostCommands.containsKey(name)) {
+        continue;
+      }
       offer(name, t.alias, () => t.labelIn(context));
     }
     return [...exact, ...others].take(6).toList();
@@ -311,117 +323,136 @@ class CommandLineState extends State<CommandLine> {
     )..layout();
     final line = measured.height;
     measured.dispose();
-    return Material(
-      color: scheme.surfaceContainerLow,
-      child: ListenableBuilder(
-        listenable: Listenable.merge([_c.changes, _text]),
-        builder: (context, _) {
-          final running = _c.commandName;
-          final strings = cadL10n(context), l = appL10n(context);
-          final hist = _c.history;
-          // Always one line, so that the drawing above stays put when the
-          // first command starts. Until then it says what is open.
-          final last = hist.isNotEmpty
-              ? hist.last
-              : [
-                  l.appTitle,
-                  if (_c.drawing.format != CadFormat.unknown)
-                    describeDrawing(_c.drawing, strings),
-                ].join(' · ');
-          final prompt = running == null
-              ? l.typeACommand
-              : '$running  ${_c.commandPrompt}';
-          final sugg = _suggestions(_query);
-          final side = EdgeInsets.symmetric(horizontal: sizes.padding);
-          final lines = SelectionArea(
-            // Inside, as a selection has a menu of its own.
-            child: CadContextMenu(
-              items: _historyItems,
-              child: ListView(
-                reverse: true, // starts at the newest
-                shrinkWrap: true,
-                padding: side.copyWith(top: 3, bottom: 3),
-                children: [for (final h in hist.reversed) Text(h, style: mono)],
+    final side = EdgeInsets.symmetric(horizontal: sizes.padding);
+    final strings = cadL10n(context), l = appL10n(context);
+    Widget historyPane({required bool bounded}) => CadWhenChanged(
+      listenable: _c.changes,
+      value: () => (
+        _c.historyVersion,
+        _c.lastCommand,
+        _c.command == null,
+        _c.drawing.format,
+        _c.drawing.version,
+      ),
+      builder: (context, _) {
+        final hist = _c.history;
+        Widget lines() => SelectionArea(
+          // Inside, as a selection has a menu of its own.
+          child: CadContextMenu(
+            items: _historyItems,
+            child: ListView(
+              reverse: true, // starts at the newest
+              shrinkWrap: true,
+              padding: side.copyWith(top: 3, bottom: 3),
+              children: [for (final h in hist.reversed) Text(h, style: mono)],
+            ),
+          ),
+        );
+        if (bounded) {
+          return CadContextMenu(
+            items: _historyItems,
+            child: LayoutBuilder(
+              builder: (context, box) => Align(
+                alignment: Alignment.bottomCenter,
+                // Whole lines, so that none is cut in half.
+                child: SizedBox(
+                  height: math.min(
+                    box.maxHeight,
+                    (math.max(0, box.maxHeight - 6) / line).floor() * line + 6,
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: lines(),
+                  ),
+                ),
               ),
             ),
           );
-          return LayoutBuilder(
-            builder: (context, box) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // A panel gives it a height of its own, for the history to fill.
-                if (box.hasBoundedHeight)
-                  Expanded(
-                    child: CadContextMenu(
-                      items: _historyItems,
-                      child: LayoutBuilder(
-                        builder: (context, box) => Align(
-                          alignment: Alignment.bottomCenter,
-                          // Whole lines, so that none is cut in half.
-                          child: SizedBox(
-                            height: math.min(
-                              box.maxHeight,
-                              (math.max(0, box.maxHeight - 6) / line).floor() *
-                                      line +
-                                  6,
-                            ),
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: lines,
-                            ),
-                          ),
-                        ),
-                      ),
+        }
+        if (_expanded) {
+          return CadContextMenu(
+            items: _historyItems,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: lines(),
+            ),
+          );
+        }
+        // Always one line, so that the drawing above stays put when the
+        // first command starts. Until then it says what is open.
+        final last = hist.isNotEmpty
+            ? hist.last
+            : [
+                l.appTitle,
+                if (_c.drawing.format != CadFormat.unknown)
+                  describeDrawing(_c.drawing, strings),
+              ].join(' · ');
+        return CadContextMenu(
+          items: _historyItems,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggleHistory,
+            child: Padding(
+              padding: side.copyWith(top: 3, bottom: 3),
+              child: Text(
+                last,
+                style: mono,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    return Material(
+      color: scheme.surfaceContainerLow,
+      child: LayoutBuilder(
+        builder: (context, box) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // A panel gives it a height of its own, for the history to fill.
+            if (box.hasBoundedHeight)
+              Expanded(child: historyPane(bounded: true))
+            else
+              historyPane(bounded: false),
+            Container(
+              height: sizes.dense ? sizes.field + 2 : 36,
+              padding: side.copyWith(right: 4),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLowest,
+                border: Border(top: BorderSide(color: scheme.outlineVariant)),
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    Icon(
+                      Icons.chevron_right,
+                      size: sizes.icon,
+                      color: scheme.primary,
                     ),
-                  )
-                else if (_expanded)
-                  CadContextMenu(
-                    items: _historyItems,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 200),
-                      child: lines,
-                    ),
-                  )
-                else
-                  CadContextMenu(
-                    items: _historyItems,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _toggleHistory,
-                      child: Padding(
-                        padding: side.copyWith(top: 3, bottom: 3),
-                        child: Text(
-                          last,
-                          style: mono,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ),
-                Container(
-                  height: sizes.dense ? sizes.field + 2 : 36,
-                  padding: side.copyWith(right: 4),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLowest,
-                    border: Border(
-                      top: BorderSide(color: scheme.outlineVariant),
-                    ),
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Row(
-                      children: [
-                        Icon(
-                          Icons.chevron_right,
-                          size: sizes.icon,
-                          color: scheme.primary,
-                        ),
-                        SizedBox(width: sizes.gap),
-                        Expanded(
-                          child: Focus(
-                            onKeyEvent: _onKey,
-                            child: TextField(
+                    SizedBox(width: sizes.gap),
+                    Expanded(
+                      child: Focus(
+                        onKeyEvent: _onKey,
+                        child: CadWhenChanged(
+                          listenable: _inputListenable,
+                          value: () {
+                            final running = _c.commandName;
+                            return (
+                              running,
+                              running == null ? null : _c.commandPrompt,
+                              running != null && _text.text.isNotEmpty,
+                            );
+                          },
+                          builder: (context, state) {
+                            final (running, cmdPrompt, hasPrefix) = state;
+                            final prompt = running == null
+                                ? l.typeACommand
+                                : '$running  $cmdPrompt';
+                            return TextField(
                               controller: _text,
                               focusNode: focus,
                               style: mono?.copyWith(color: scheme.onSurface),
@@ -436,36 +467,50 @@ class CommandLineState extends State<CommandLine> {
                                 hintStyle: running == null
                                     ? mono
                                     : mono?.copyWith(color: scheme.onSurface),
-                                prefixText:
-                                    running == null || _text.text.isEmpty
-                                    ? null
-                                    : '${_c.commandPrompt}: ',
+                                prefixText: hasPrefix ? '$cmdPrompt: ' : null,
                                 prefixStyle: mono,
                               ),
                               // Coming back from another window, one goes
                               // on where one was.
                               selectAllOnFocus: false,
                               onSubmitted: (v) => _submit(v),
-                            ),
-                          ),
+                            );
+                          },
                         ),
-                        // Options scroll rather than leave no room to type.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: constraints.maxWidth * 0.65,
-                          ),
-                          child: SingleChildScrollView(
+                      ),
+                    ),
+                    // Options scroll rather than leave no room to type.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth * 0.65,
+                      ),
+                      child: CadWhenChanged(
+                        listenable: _inputListenable,
+                        value: () => (
+                          _c.commandName,
+                          _zooming,
+                          _c.commandOptions.join('\u0000'),
+                          _query,
+                        ),
+                        builder: (context, _) {
+                          final options = _c.commandOptions;
+                          final zooms = _zoomSuggestions(_query);
+                          final sugg = _suggestions(_query);
+                          if (options.isEmpty &&
+                              zooms.isEmpty &&
+                              sugg.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                for (final k in _c.commandOptions)
+                                for (final k in options)
                                   CommandOption(
                                     keywordLabel(k, strings),
                                     onPressed: () => _submit(k),
                                   ),
-                                for (final (option, name) in _zoomSuggestions(
-                                  _query,
-                                ))
+                                for (final (option, name) in zooms)
                                   CommandOption(
                                     '${keywordLabel(option, strings)} ($name)',
                                     onPressed: () => _submit(name),
@@ -478,16 +523,16 @@ class CommandLineState extends State<CommandLine> {
                                   ),
                               ],
                             ),
-                          ),
-                        ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }

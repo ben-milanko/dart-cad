@@ -2289,7 +2289,7 @@ class InsertCommand extends _NamedBlockCommand {
         _number(_rotation * 180 / math.pi),
       );
     }
-    if (_at == null) return s.promptInsertionPoint;
+    if (_at == null || _questions.isEmpty) return s.promptInsertionPoint;
     final q = _questions.first;
     return _NamedBlockCommand._withDefault(
       q.prompt.isEmpty ? q.tag : q.prompt,
