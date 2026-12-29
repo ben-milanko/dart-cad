@@ -69,13 +69,35 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   static SheetMetalModel? fromEntities(
     Iterable<CadEntity> entities,
     CadUnits units,
-  ) {
-    final found = partOutline(entities);
+  ) => fromDrawing(entities, units)?.model;
+
+  /// Remember the placement and exactly which objects make up the blank, so
+  /// the drawing can swap them for the finished part in a single edit.
+  static ({SheetMetalModel model, CadVec3 at, List<CadEntity> used})?
+  fromDrawing(Iterable<CadEntity> entities, CadUnits units) {
+    final used = <CadEntity>[];
+    final found = partOutline(entities, used: used);
     if (found == null) return null;
     // The part gets its own origin: drawings can be far from theirs, where
     // STL's single precision runs out.
     final origin = lowerLeft([found.outline]);
-    return SheetMetalModel(
+    double height(CadEntity e) => switch (e) {
+      CadPolyline(:final elevation) => elevation,
+      CadCircle(:final center) || CadArc(:final center) => center.z,
+      CadLine(:final start) => start.z,
+      _ => 0,
+    };
+    final z = height(used.first);
+    if (used.any(
+      (e) =>
+          (height(e) - z).abs() > 1e-6 ||
+          e is CadLine && (e.end.z - z).abs() > 1e-6,
+    )) {
+      throw SheetMetalException(
+        'Put the outline and holes at the same elevation first.',
+      );
+    }
+    final model = SheetMetalModel(
       SheetMetalPart(
         outline: movedLoop(found.outline, origin),
         holes: [for (final h in found.holes) movedLoop(h, origin)],
@@ -84,6 +106,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
       ),
       units: units,
     );
+    return (model: model, at: CadVec3(origin.x, origin.y, z), used: used);
   }
 
   /// Reads a part file. Throws a [FormatException] or a

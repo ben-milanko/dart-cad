@@ -70,6 +70,21 @@ void main() {
   }
 
   group('model', () {
+    test('sheet metal rejects outlines at different heights', () {
+      const hole = CadCircle(_props, center: CadVec3(50, 50, 7), radius: 5);
+      expect(
+        () =>
+            SheetMetalModel.fromDrawing([hole, _plate()], CadUnits.millimeters),
+        throwsA(
+          isA<SheetMetalException>().having(
+            (e) => e.message,
+            'message',
+            contains('same elevation'),
+          ),
+        ),
+      );
+    });
+
     test('finds the outline and its holes, loose lines included', () {
       const hole = CadCircle(_props, center: CadVec3(50, 50), radius: 5);
       const outside = CadCircle(_props, center: CadVec3(500, 50), radius: 5);
@@ -1319,8 +1334,11 @@ void main() {
     expect(c.drawing.linetypes, contains('DASHED'));
     expect(c.drawing.layer('HOLES'), isNotNull);
     c
-      ..undo() // the part, which came after it
-      ..undo();
+      ..undo() // edits made on the part page
+      ..undo(); // placed flat pattern
+    expect(c.entities.single, isA<CadInsert>());
+    c.undo(); // replacing the sketch with the part
+    expect(c.entities.single, isA<CadPolyline>());
     expect(c.drawing.layer('BEND_DOWN'), isNull);
     expect(partsOf(c.drawing), isEmpty);
 
