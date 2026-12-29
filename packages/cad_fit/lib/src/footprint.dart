@@ -25,32 +25,41 @@ class Footprint {
     // Each grid point keeps how far the point nearest to it is, not just
     // which cell that is in, or the outline would be a cell out.
     final near = Float64List(_w * _h)..fillRange(0, _w * _h, far);
+    final invCell = 1.0 / cell;
     for (var i = 0; i < points.length; i += 2) {
-      final cx = ((points[i] - _x) / cell).round();
-      final cy = ((points[i + 1] - _y) / cell).round();
+      final px = (points[i] - _x) * invCell;
+      final py = (points[i + 1] - _y) * invCell;
+      final cx = px.round();
+      final cy = py.round();
       for (var y = cy - 1; y <= cy + 1; y++) {
+        final dy = py - y;
+        final dy2 = dy * dy;
+        final row = y * _w;
         for (var x = cx - 1; x <= cx + 1; x++) {
-          final dx = (points[i] - _x) / cell - x;
-          final dy = (points[i + 1] - _y) / cell - y;
-          final k = y * _w + x;
-          near[k] = math.min(near[k], dx * dx + dy * dy);
+          final dx = px - x;
+          final d2 = dx * dx + dy2;
+          final k = row + x;
+          if (d2 < near[k]) near[k] = d2;
         }
       }
     }
-    _spread(near);
+    final most = math.max(_w, _h);
+    final line = Float64List(most), d = Float64List(most);
+    final v = Int32List(most), z = Float64List(most + 1);
+    _spread(near, line, d, v, z);
     final r = reach / cell;
-    final out = Float64List(_w * _h);
+    final out = near;
     for (var k = 0; k < out.length; k++) {
-      final d = math.sqrt(near[k]) - r;
+      final dist = math.sqrt(out[k]) - r;
       // Just inside, how far it is to the outside is known better than a
       // cell.
-      out[k] = d >= 0
+      out[k] = dist >= 0
           ? 0
-          : d > -1.5
-          ? d * d
+          : dist > -1.5
+          ? dist * dist
           : far;
     }
-    _spread(out);
+    _spread(out, line, d, v, z);
     _in = out;
     for (var k = 0; k < out.length; k++) {
       _in[k] = math.sqrt(out[k]) - r;
@@ -83,25 +92,27 @@ class Footprint {
 
   /// To each, the least of the squared distance to any other plus what that
   /// one has.
-  void _spread(Float64List f) {
-    final most = math.max(_w, _h);
-    final line = Float64List(most), d = Float64List(most);
-    final v = Int32List(most), z = Float64List(most + 1);
+  void _spread(
+    Float64List f,
+    Float64List line,
+    Float64List d,
+    Int32List v,
+    Float64List z,
+  ) {
+    final w = _w, h = _h;
     void run(int n) {
       var k = 0;
       v[0] = 0;
       z[0] = double.negativeInfinity;
       z[1] = double.infinity;
       for (var q = 1; q < n; q++) {
-        double meet() {
-          final p = v[k];
-          return (line[q] + q * q - line[p] - p * p) / (2.0 * (q - p));
-        }
-
-        var s = meet();
+        final lq = line[q] + q * q;
+        var p = v[k];
+        var s = (lq - line[p] - p * p) / (2.0 * (q - p));
         while (s <= z[k]) {
           k--;
-          s = meet();
+          p = v[k];
+          s = (lq - line[p] - p * p) / (2.0 * (q - p));
         }
         k++;
         v[k] = q;
@@ -113,27 +124,29 @@ class Footprint {
         while (z[k + 1] < q) {
           k++;
         }
-        final p = q - v[k];
-        d[q] = p * p + line[v[k]];
+        final vk = v[k];
+        final p = q - vk;
+        d[q] = p * p + line[vk];
       }
     }
 
-    for (var y = 0; y < _h; y++) {
-      for (var x = 0; x < _w; x++) {
-        line[x] = f[y * _w + x];
+    for (var y = 0; y < h; y++) {
+      final row = y * w;
+      for (var x = 0; x < w; x++) {
+        line[x] = f[row + x];
       }
-      run(_w);
-      for (var x = 0; x < _w; x++) {
-        f[y * _w + x] = d[x];
+      run(w);
+      for (var x = 0; x < w; x++) {
+        f[row + x] = d[x];
       }
     }
-    for (var x = 0; x < _w; x++) {
-      for (var y = 0; y < _h; y++) {
-        line[y] = f[y * _w + x];
+    for (var x = 0; x < w; x++) {
+      for (var y = 0, idx = x; y < h; y++, idx += w) {
+        line[y] = f[idx];
       }
-      run(_h);
-      for (var y = 0; y < _h; y++) {
-        f[y * _w + x] = d[y];
+      run(h);
+      for (var y = 0, idx = x; y < h; y++, idx += w) {
+        f[idx] = d[y];
       }
     }
   }

@@ -24,22 +24,35 @@ class Region {
 
   void measure(Samples s) {
     final f = frameAt(point, normal);
+    final pts = s.p;
+    final ox = f.origin.x, oy = f.origin.y, oz = f.origin.z;
+    final fxx = f.x.x, fxy = f.x.y, fxz = f.x.z;
+    final fyx = f.y.x, fyy = f.y.y, fyz = f.y.z;
     // Its longest direction, from how the points are spread.
     var xx = 0.0, xy = 0.0, yy = 0.0;
-    for (final i in samples) {
-      final q = f.local(s.at(i));
-      xx += q.x * q.x;
-      xy += q.x * q.y;
-      yy += q.y * q.y;
+    for (var k = 0; k < samples.length; k++) {
+      final o = samples[k] * 3;
+      final dx = pts[o] - ox, dy = pts[o + 1] - oy, dz = pts[o + 2] - oz;
+      final qx = dx * fxx + dy * fxy + dz * fxz;
+      final qy = dx * fyx + dy * fyy + dz * fyz;
+      xx += qx * qx;
+      xy += qx * qy;
+      yy += qy * qy;
     }
     final a = math.atan2(2 * xy, xx - yy) / 2;
     frame = frameAt(point, normal, f.x * math.cos(a) + f.y * math.sin(a));
-    final flat = Float64List(samples.length * 2);
-    final x = Float64List(samples.length), y = Float64List(samples.length);
-    for (final (k, i) in samples.indexed) {
-      final q = frame.local(s.at(i));
-      flat[k * 2] = x[k] = q.x;
-      flat[k * 2 + 1] = y[k] = q.y;
+    final fx2x = frame.x.x, fx2y = frame.x.y, fx2z = frame.x.z;
+    final fy2x = frame.y.x, fy2y = frame.y.y, fy2z = frame.y.z;
+    final n = samples.length;
+    final flat = Float64List(n * 2);
+    final x = Float64List(n), y = Float64List(n);
+    for (var k = 0; k < n; k++) {
+      final o = samples[k] * 3;
+      final dx = pts[o] - ox, dy = pts[o + 1] - oy, dz = pts[o + 2] - oz;
+      final qx = dx * fx2x + dy * fx2y + dz * fx2z;
+      final qy = dx * fy2x + dy * fy2y + dz * fy2z;
+      flat[k * 2] = x[k] = qx;
+      flat[k * 2 + 1] = y[k] = qy;
     }
     x.sort();
     y.sort();
@@ -56,57 +69,161 @@ class Region {
 List<Region> findRegions(Samples s, double off) {
   final random = math.Random(4);
   final out = <Region>[];
+  final pts = s.p, nrm = s.n;
+  final outward = s.outward;
   final left = <int>[
-    for (var i = 0; i < s.length; i++)
-      if (s.way(i) != CadVec3.zero) i,
+    for (var i = 0, o = 0; i < s.length; i++, o += 3)
+      if (nrm[o] != 0 || nrm[o + 1] != 0 || nrm[o + 2] != 0) i,
   ];
   final least = math.max(40, s.length ~/ 1500);
   final taken = Uint8List(s.length);
+  final nearBuf = <int>[];
+  final fitBuf = <int>[];
+  final on = <int>[];
+  var someP = Float32List(15003);
+  var someN = Float32List(15003);
+  final reach7 = s.spacing * 7;
   var misses = 0;
   while (left.length > least && misses < 12 && out.length < 200) {
     final step = math.max(1, left.length ~/ 5000);
-    final some = [
-      for (var i = random.nextInt(step); i < left.length; i += step) left[i],
-    ];
+    var someLen = 0;
+    for (var i = random.nextInt(step); i < left.length; i += step) {
+      final o = left[i] * 3;
+      final dst = someLen * 3;
+      if (dst + 3 > someP.length) {
+        someP = Float32List(someP.length * 2)..setRange(0, dst, someP);
+        someN = Float32List(someN.length * 2)..setRange(0, dst, someN);
+      }
+      someP[dst] = pts[o];
+      someP[dst + 1] = pts[o + 1];
+      someP[dst + 2] = pts[o + 2];
+      someN[dst] = nrm[o];
+      someN[dst + 1] = nrm[o + 1];
+      someN[dst + 2] = nrm[o + 2];
+      someLen++;
+    }
+    final someEnd = someLen * 3;
     (CadVec3, CadVec3)? best;
     var most = 0;
     for (var tries = 0; tries < 80; tries++) {
       final i = left[random.nextInt(left.length)];
-      final n = s.way(i);
-      final p = s.at(i);
+      final io = i * 3;
+      final px = pts[io], py = pts[io + 1], pz = pts[io + 2];
+      final nx = nrm[io], ny = nrm[io + 1], nz = nrm[io + 2];
       // Not those of the sheet's other side.
-      final near = s.near.within(p, s.spacing * 7).where((j) {
-        if (taken[j] != 0 || s.way(j).dot(n).abs() < 0.8) return false;
-        final d = s.at(j) - p;
-        return d.dot(n).abs() < off + d.length * 0.08;
-      });
-      final f = s.planeOf(near);
+      s.near.withinInto(px, py, pz, reach7, nearBuf);
+      fitBuf.clear();
+      for (var a = 0; a < nearBuf.length; a++) {
+        final j = nearBuf[a];
+        if (taken[j] != 0) continue;
+        final jo = j * 3;
+        final dot = nrm[jo] * nx + nrm[jo + 1] * ny + nrm[jo + 2] * nz;
+        if (dot.abs() < 0.8) continue;
+        final dx = pts[jo] - px, dy = pts[jo + 1] - py, dz = pts[jo + 2] - pz;
+        final planeD = (dx * nx + dy * ny + dz * nz).abs();
+        if (planeD < off + math.sqrt(dx * dx + dy * dy + dz * dz) * 0.08) {
+          fitBuf.add(j);
+        }
+      }
+      final f = s.planeOfList(fitBuf);
       if (f == null || f.off > off) continue;
-      var normal = f.normal * (f.normal.dot(n) < 0 ? -1 : 1);
-      var point = f.point;
+      final sign0 = f.normal.x * nx + f.normal.y * ny + f.normal.z * nz < 0
+          ? -1.0
+          : 1.0;
+      var pnx = f.normal.x * sign0;
+      var pny = f.normal.y * sign0;
+      var pnz = f.normal.z * sign0;
+      var ppx = f.point.x, ppy = f.point.y, ppz = f.point.z;
       // Fitted again to all that is near it, as few points say little about
       // its direction.
       for (var k = 0; k < 2; k++) {
-        final g = s.planeOf(some.where((j) => _on(s, j, point, normal, off)));
-        if (g == null) break;
-        normal = g.normal * (g.normal.dot(normal) < 0 ? -1 : 1);
-        point = g.point;
+        var cnt = 0;
+        var ox = 0.0, oy = 0.0, oz = 0.0;
+        var sx = 0.0, sy = 0.0, sz = 0.0;
+        var xx = 0.0, xy = 0.0, xz = 0.0, yy = 0.0, yz = 0.0, zz = 0.0;
+        for (var o = 0; o < someEnd; o += 3) {
+          final qx = someP[o], qy = someP[o + 1], qz = someP[o + 2];
+          final d = (qx - ppx) * pnx + (qy - ppy) * pny + (qz - ppz) * pnz;
+          if (d < -off || d > off) continue;
+          final facing =
+              someN[o] * pnx + someN[o + 1] * pny + someN[o + 2] * pnz;
+          if ((outward ? facing : (facing < 0 ? -facing : facing)) <= 0.93) {
+            continue;
+          }
+          if (cnt == 0) {
+            ox = qx;
+            oy = qy;
+            oz = qz;
+            cnt = 1;
+            continue;
+          }
+          final x = qx - ox, y = qy - oy, z = qz - oz;
+          cnt++;
+          sx += x;
+          sy += y;
+          sz += z;
+          xx += x * x;
+          xy += x * y;
+          xz += x * z;
+          yy += y * y;
+          yz += y * z;
+          zz += z * z;
+        }
+        if (cnt < 5) break;
+        final inv = 1.0 / cnt;
+        final mx = sx * inv, my = sy * inv, mz = sz * inv;
+        final gNormal = Samples.flattestNormal(
+          xx * inv - mx * mx,
+          xy * inv - mx * my,
+          xz * inv - mx * mz,
+          yy * inv - my * my,
+          yz * inv - my * mz,
+          zz * inv - mz * mz,
+        );
+        final sg = gNormal.x * pnx + gNormal.y * pny + gNormal.z * pnz < 0
+            ? -1.0
+            : 1.0;
+        pnx = gNormal.x * sg;
+        pny = gNormal.y * sg;
+        pnz = gNormal.z * sg;
+        ppx = ox + mx;
+        ppy = oy + my;
+        ppz = oz + mz;
       }
       var count = 0;
-      for (final j in some) {
-        if (_on(s, j, point, normal, off)) count++;
+      for (var o = 0; o < someEnd; o += 3) {
+        final d =
+            (someP[o] - ppx) * pnx +
+            (someP[o + 1] - ppy) * pny +
+            (someP[o + 2] - ppz) * pnz;
+        if (d < -off || d > off) continue;
+        final facing = someN[o] * pnx + someN[o + 1] * pny + someN[o + 2] * pnz;
+        if ((outward ? facing : (facing < 0 ? -facing : facing)) > 0.93) {
+          count++;
+        }
       }
-      if (count > most) (most, best) = (count, (point, normal));
+      if (count > most) {
+        most = count;
+        best = (CadVec3(ppx, ppy, ppz), CadVec3(pnx, pny, pnz));
+      }
     }
     if (best == null) break;
     var (point, normal) = best;
-    var on = <int>[];
     for (var k = 0; k < 3; k++) {
-      on = [
-        for (final j in left)
-          if (_on(s, j, point, normal, off)) j,
-      ];
-      final g = s.planeOf(on);
+      on.clear();
+      final ppx = point.x, ppy = point.y, ppz = point.z;
+      final pnx = normal.x, pny = normal.y, pnz = normal.z;
+      for (var a = 0; a < left.length; a++) {
+        final j = left[a], jo = j * 3;
+        final d =
+            (pts[jo] - ppx) * pnx +
+            (pts[jo + 1] - ppy) * pny +
+            (pts[jo + 2] - ppz) * pnz;
+        if (d < -off || d > off) continue;
+        final facing = nrm[jo] * pnx + nrm[jo + 1] * pny + nrm[jo + 2] * pnz;
+        if ((outward ? facing : facing.abs()) > 0.93) on.add(j);
+      }
+      final g = s.planeOfList(on);
       if (g == null) break;
       normal = g.normal * (g.normal.dot(normal) < 0 ? -1 : 1);
       point = g.point;
@@ -123,7 +240,7 @@ List<Region> findRegions(Samples s, double off) {
     }
     for (final p in pieces) {
       if (p.length < least) break;
-      final g = s.planeOf(p)!;
+      final g = s.planeOfList(p)!;
       out.add(
         Region(g.point, g.normal * (g.normal.dot(normal) < 0 ? -1 : 1), p),
       );
@@ -140,18 +257,6 @@ List<Region> findRegions(Samples s, double off) {
   return out;
 }
 
-bool _on(Samples s, int j, CadVec3 point, CadVec3 normal, double off) {
-  final o = j * 3;
-  final d =
-      (s.p[o] - point.x) * normal.x +
-      (s.p[o + 1] - point.y) * normal.y +
-      (s.p[o + 2] - point.z) * normal.z;
-  if (d.abs() > off) return false;
-  final facing =
-      s.n[o] * normal.x + s.n[o + 1] * normal.y + s.n[o + 2] * normal.z;
-  return (s.outward ? facing : facing.abs()) > 0.93;
-}
-
 /// Splits samples of a plane where nothing joins them, most first.
 List<List<int>> _connected(
   Samples s,
@@ -160,21 +265,38 @@ List<List<int>> _connected(
   CadVec3 normal,
 ) {
   final f = frameAt(point, normal);
-  final size = s.spacing * 2.5;
-  final cells = <(int, int), List<int>>{};
-  for (final i in of) {
-    final q = f.local(s.at(i));
-    (cells[((q.x / size).floor(), (q.y / size).floor())] ??= []).add(i);
+  final invSize = 1.0 / (s.spacing * 2.5);
+  final pts = s.p;
+  final ox = f.origin.x, oy = f.origin.y, oz = f.origin.z;
+  final fxx = f.x.x, fxy = f.x.y, fxz = f.x.z;
+  final fyx = f.y.x, fyy = f.y.y, fyz = f.y.z;
+  const bias = 0x200000;
+  const stride = 0x400000;
+  final cells = <int, List<int>>{};
+  for (var k = 0; k < of.length; k++) {
+    final i = of[k], o = i * 3;
+    final dx = pts[o] - ox, dy = pts[o + 1] - oy, dz = pts[o + 2] - oz;
+    final cx = ((dx * fxx + dy * fxy + dz * fxz) * invSize).floor();
+    final cy = ((dx * fyx + dy * fyy + dz * fyz) * invSize).floor();
+    final key = (cx + bias) * stride + (cy + bias);
+    (cells[key] ??= []).add(i);
   }
   final out = <List<int>>[];
+  final todo = <int>[];
   while (cells.isNotEmpty) {
-    final todo = [cells.keys.first];
-    final piece = <int>[...cells.remove(todo.first)!];
+    final start = cells.keys.first;
+    todo
+      ..clear()
+      ..add(start);
+    final piece = <int>[...cells.remove(start)!];
     while (todo.isNotEmpty) {
-      final (x, y) = todo.removeLast();
+      final key = todo.removeLast();
+      final x = key ~/ stride - bias;
+      final y = key % stride - bias;
       for (var dx = -1; dx <= 1; dx++) {
+        final kx = (x + dx + bias) * stride;
         for (var dy = -1; dy <= 1; dy++) {
-          final k = (x + dx, y + dy);
+          final k = kx + (y + dy + bias);
           final more = cells.remove(k);
           if (more == null) continue;
           piece.addAll(more);
