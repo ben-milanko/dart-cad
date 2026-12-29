@@ -225,35 +225,57 @@ List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {
 List<(int, int)> _inOrder(TriMesh mesh, Iterable<(int, int)> edges) {
   int across(CadVec3 p, CadVec3 q) {
     // Points that are level can differ in their last digits.
-    for (final d in [p.x - q.x, p.y - q.y, p.z - q.z]) {
-      if (d.abs() > 1e-6) return d.sign.toInt();
-    }
+    final dx = p.x - q.x;
+    if (dx > 1e-6) return 1;
+    if (dx < -1e-6) return -1;
+    final dy = p.y - q.y;
+    if (dy > 1e-6) return 1;
+    if (dy < -1e-6) return -1;
+    final dz = p.z - q.z;
+    if (dz > 1e-6) return 1;
+    if (dz < -1e-6) return -1;
     return 0;
   }
 
+  final edgeTriangles = mesh.edgeTriangles;
+  final faces = mesh.faces;
+  final points = mesh.points;
+  final triangles = mesh.triangles;
   final keyed = [
     for (final e in edges)
       () {
-        final on = mesh.edgeTriangles[e]!;
-        var low = on.first;
-        for (final t in on) {
-          if (mesh.faces[t] < mesh.faces[low]) low = t;
+        final on = edgeTriangles[e]!;
+        var low = on[0];
+        var lowFace = faces[low];
+        var high = lowFace;
+        for (var i = 1; i < on.length; i++) {
+          final t = on[i];
+          final f = faces[t];
+          if (f < lowFace) {
+            low = t;
+            lowFace = f;
+          }
+          if (f > high) high = f;
         }
-        final high = on.map((t) => mesh.faces[t]).reduce(math.max);
         final (a, b) = e;
-        final p = mesh.points[a], q = mesh.points[b];
+        final p = points[a], q = points[b];
+        final dir = across(p, q);
         final bool turn;
-        if (mesh.faces[low] == high && on.length > 1) {
-          turn = across(p, q) > 0;
+        if (lowFace == high && on.length > 1) {
+          turn = dir > 0;
         } else {
-          final t = [for (var k = 0; k < 3; k++) mesh.triangles[low * 3 + k]];
-          turn = t[(t.indexOf(a) + 1) % 3] != b;
+          final base = low * 3;
+          final t0 = triangles[base],
+              t1 = triangles[base + 1],
+              t2 = triangles[base + 2];
+          final next = t0 == a ? t1 : (t1 == a ? t2 : t0);
+          turn = next != b;
         }
         return (
-          low: mesh.faces[low],
+          low: lowFace,
           high: high,
-          at: across(p, q) < 0 ? p : q,
-          to: across(p, q) < 0 ? q : p,
+          at: dir < 0 ? p : q,
+          to: dir < 0 ? q : p,
           edge: turn ? (b, a) : e,
         );
       }(),

@@ -61,7 +61,7 @@ class StepRecord {
 ///
 /// Nothing in it throws for a broken file: what can't be read is left out.
 class StepFile {
-  StepFile(this._bytes) {
+  StepFile(this._bytes) : _len = _bytes.length {
     _index();
   }
 
@@ -80,6 +80,7 @@ class StepFile {
   }
 
   final Uint8List _bytes;
+  final int _len;
 
   /// Where the text of each entity starts, after its `=`.
   final _starts = <int, int>{};
@@ -146,7 +147,7 @@ class StepFile {
       _slash = 0x2f,
       _star = 0x2a;
 
-  int get _peek => _at < _bytes.length ? _bytes[_at] : -1;
+  int get _peek => _at < _len ? _bytes[_at] : -1;
 
   static bool _digit(int c) => c >= 0x30 && c <= 0x39;
 
@@ -155,65 +156,87 @@ class StepFile {
 
   /// Skips white space and comments.
   void _space() {
-    while (_at < _bytes.length) {
-      final c = _bytes[_at];
+    final bytes = _bytes, len = _len;
+    var at = _at;
+    while (at < len) {
+      final c = bytes[at];
       if (c <= 0x20) {
-        _at++;
-      } else if (c == _slash &&
-          _at + 1 < _bytes.length &&
-          _bytes[_at + 1] == _star) {
-        _at += 2;
-        while (_at + 1 < _bytes.length &&
-            !(_bytes[_at] == _star && _bytes[_at + 1] == _slash)) {
-          _at++;
+        at++;
+      } else if (c == _slash && at + 1 < len && bytes[at + 1] == _star) {
+        at += 2;
+        while (at + 1 < len &&
+            !(bytes[at] == _star && bytes[at + 1] == _slash)) {
+          at++;
         }
-        _at += 2;
+        at += 2;
       } else {
-        return;
+        break;
       }
     }
+    _at = at;
   }
 
   void _index() {
-    while (_at < _bytes.length) {
+    final bytes = _bytes, len = _len;
+    while (_at < len) {
       _space();
-      if (_peek == _hash) {
+      if (_at < len && bytes[_at] == _hash) {
         _at++;
         final id = _whole();
         _space();
-        if (_peek == 0x3d) {
+        if (_at < len && bytes[_at] == 0x3d) {
           _at++;
           _starts[id] = _at;
         }
       }
       // To the end of the statement.
-      while (_at < _bytes.length && _bytes[_at] != _end) {
-        if (_bytes[_at] == _quote) {
-          _at++;
-          while (_at < _bytes.length && _bytes[_at] != _quote) {
-            _at++;
+      var at = _at;
+      while (at < len && bytes[at] != _end) {
+        if (bytes[at] == _quote) {
+          at++;
+          while (at < len && bytes[at] != _quote) {
+            at++;
           }
         }
-        _at++;
+        at++;
       }
-      _at++;
+      _at = at + 1;
     }
   }
 
   int _whole() {
-    var n = 0;
-    while (_digit(_peek)) {
-      n = n * 10 + _bytes[_at++] - 0x30;
+    final bytes = _bytes, len = _len;
+    var at = _at, n = 0;
+    while (at < len) {
+      final d = bytes[at] - 0x30;
+      if (d < 0 || d > 9) break;
+      n = n * 10 + d;
+      at++;
     }
+    _at = at;
     return n;
   }
 
   String _name() {
-    final from = _at;
-    while (_letter(_peek) || _digit(_peek) || _peek == 0x2d) {
-      _at++;
+    final bytes = _bytes, len = _len, from = _at;
+    var at = from, hasLower = false;
+    while (at < len) {
+      final c = bytes[at];
+      if ((c >= 0x41 && c <= 0x5a) ||
+          c == 0x5f ||
+          (c >= 0x30 && c <= 0x39) ||
+          c == 0x2d) {
+        at++;
+      } else if (c >= 0x61 && c <= 0x7a) {
+        hasLower = true;
+        at++;
+      } else {
+        break;
+      }
     }
-    return String.fromCharCodes(_bytes, from, _at).toUpperCase();
+    _at = at;
+    final raw = String.fromCharCodes(bytes, from, at);
+    return hasLower ? raw.toUpperCase() : raw;
   }
 
   StepRecord _record() {
@@ -263,17 +286,80 @@ class StepFile {
     return null;
   }
 
+  static const _pow10 = <double>[
+    1e0,
+    1e1,
+    1e2,
+    1e3,
+    1e4,
+    1e5,
+    1e6,
+    1e7,
+    1e8,
+    1e9,
+    1e10,
+    1e11,
+    1e12,
+    1e13,
+    1e14,
+    1e15,
+  ];
+
   double? _number() {
-    final from = _at;
-    while (_digit(_peek) ||
-        _peek == _dot ||
-        _peek == 0x2d ||
-        _peek == 0x2b ||
-        _peek == 0x45 ||
-        _peek == 0x65) {
-      _at++;
+    final bytes = _bytes, len = _len, from = _at;
+    var at = from;
+    var neg = false;
+    if (at < len) {
+      final c = bytes[at];
+      if (c == 0x2d) {
+        neg = true;
+        at++;
+      } else if (c == 0x2b) {
+        at++;
+      }
     }
-    return double.tryParse(String.fromCharCodes(_bytes, from, _at));
+    var mantissa = 0;
+    var digits = 0;
+    var frac = 0;
+    var dot = false;
+    var hasDigit = false;
+    var fast = true;
+    while (at < len) {
+      final c = bytes[at];
+      if (c >= 0x30 && c <= 0x39) {
+        hasDigit = true;
+        if (fast) {
+          if (mantissa != 0 || c != 0x30) {
+            digits++;
+            if (digits > 15) {
+              fast = false;
+            } else {
+              mantissa = mantissa * 10 + (c - 0x30);
+            }
+          }
+          if (dot) {
+            frac++;
+            if (frac > 15) fast = false;
+          }
+        }
+        at++;
+      } else if (c == _dot) {
+        if (dot) fast = false;
+        dot = true;
+        at++;
+      } else if (c == 0x45 || c == 0x65 || c == 0x2d || c == 0x2b) {
+        fast = false;
+        at++;
+      } else {
+        break;
+      }
+    }
+    _at = at;
+    if (fast && hasDigit) {
+      final v = frac == 0 ? mantissa.toDouble() : mantissa / _pow10[frac];
+      return neg ? -v : v;
+    }
+    return double.tryParse(String.fromCharCodes(bytes, from, at));
   }
 
   String _string() {
