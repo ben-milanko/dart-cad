@@ -31,11 +31,41 @@ List<DxfTag> tokenizeDxf(Uint8List bytes, List<CadDiagnostic> diag) {
     diag.add(const CadDiagnostic(CadDiagnosticLevel.info, 'binary DXF'));
     return _tokenizeBinary(bytes, diag);
   }
-  var text = decodeUtf8(bytes);
-  if (text == null || _isDoubleByteText(bytes, [text])) {
-    text = _codePageOf(bytes, diag).decode(bytes);
+  final String text;
+  if (_isPureAscii(bytes)) {
+    text = const Latin1Decoder().convert(bytes);
+  } else {
+    var decoded = decodeUtf8(bytes);
+    if (decoded == null || _isDoubleByteText(bytes, [decoded])) {
+      decoded = _codePageOf(bytes, diag).decode(bytes);
+    }
+    text = decoded;
   }
   return _tokenizeAscii(text, diag);
+}
+
+bool _isPureAscii(Uint8List bytes) {
+  final len = bytes.length;
+  var i = 0;
+  final aligned = (bytes.offsetInBytes & 3) == 0
+      ? 0
+      : 4 - (bytes.offsetInBytes & 3);
+  final head = aligned < len ? aligned : len;
+  for (; i < head; i++) {
+    if (bytes[i] >= 0x80) return false;
+  }
+  final words = (len - i) >> 2;
+  if (words > 0) {
+    final u32 = Uint32List.view(bytes.buffer, bytes.offsetInBytes + i, words);
+    for (var w = 0; w < words; w++) {
+      if ((u32[w] & 0x80808080) != 0) return false;
+    }
+    i += words << 2;
+  }
+  for (; i < len; i++) {
+    if (bytes[i] >= 0x80) return false;
+  }
+  return true;
 }
 
 /// Whether text that is valid UTF-8 is really in the double-byte code page
@@ -76,52 +106,118 @@ CadCodePage _codePageOf(Uint8List bytes, List<CadDiagnostic> diag) {
   return used;
 }
 
+/// Fast inline ASCII integer parse for group-code lines; falls back to
+/// [int.tryParse] only on non-ASCII whitespace.
+int? _parseCode(String text, int start, int end) {
+  var p = start;
+  while (p < end) {
+    final c = text.codeUnitAt(p);
+    if (c > 0x20) break;
+    p++;
+  }
+  var q = end;
+  while (q > p) {
+    final c = text.codeUnitAt(q - 1);
+    if (c > 0x20) break;
+    q--;
+  }
+  if (p >= q) return null;
+  var neg = false;
+  var c = text.codeUnitAt(p);
+  if (c == 0x2D) {
+    neg = true;
+    p++;
+  } else if (c == 0x2B) {
+    p++;
+  }
+  if (p >= q) return null;
+  var acc = 0;
+  for (var i = p; i < q; i++) {
+    c = text.codeUnitAt(i);
+    if (c < 0x30 || c > 0x39) {
+      if (c >= 0x80) return int.tryParse(text.substring(start, end).trim());
+      return null;
+    }
+    acc = acc * 10 + (c - 0x30);
+    if (acc > 0x3FFFFFFF) {
+      return int.tryParse(text.substring(start, end).trim());
+    }
+  }
+  return neg ? -acc : acc;
+}
+
+bool _isBlank(String text, int start, int end) {
+  for (var i = start; i < end; i++) {
+    final c = text.codeUnitAt(i);
+    if (c > 0x20) {
+      if (c >= 0x80) return text.substring(start, end).trim().isEmpty;
+      return false;
+    }
+  }
+  return true;
+}
+
 List<DxfTag> _tokenizeAscii(String text, List<CadDiagnostic> diag) {
   final tags = <DxfTag>[];
-  var start = 0;
-  if (text.startsWith('﻿')) start = 1;
-  final lines = <String>[];
-  for (var i = start; i < text.length; i++) {
-    final c = text.codeUnitAt(i);
-    if (c == 0x0A) {
-      var end = i;
-      if (end > start && text.codeUnitAt(end - 1) == 0x0D) end--;
-      lines.add(text.substring(start, end));
-      start = i + 1;
-    }
-  }
-  if (start < text.length) {
-    var last = text.substring(start);
-    if (last.endsWith('\r')) last = last.substring(0, last.length - 1);
-    lines.add(last);
-  }
+  final len = text.length;
+  var pos = 0;
+  if (len > 0 && text.codeUnitAt(0) == 0xFEFF) pos = 1;
   var bad = 0;
   String? firstBad;
-  var i = 0;
-  while (i + 1 < lines.length) {
-    final code = int.tryParse(lines[i].trim());
+  var lineNo = 0;
+
+  while (pos < len) {
+    // Line 1: group code.
+    final cStart = pos;
+    var cEnd = pos;
+    while (cEnd < len && text.codeUnitAt(cEnd) != 0x0A) {
+      cEnd++;
+    }
+    final nextPos = cEnd < len ? cEnd + 1 : len;
+    var cTrim = cEnd;
+    if (cTrim > cStart && text.codeUnitAt(cTrim - 1) == 0x0D) cTrim--;
+    lineNo++;
+
+    if (nextPos >= len) {
+      // Last line with no value line after it.
+      if (!_isBlank(text, cStart, cTrim)) {
+        diag.add(
+          const CadDiagnostic(
+            CadDiagnosticLevel.warning,
+            'file ends with a group code but no value',
+          ),
+        );
+      }
+      break;
+    }
+
+    final code = _parseCode(text, cStart, cTrim);
     if (code == null) {
       bad++;
-      firstBad ??= 'line ${i + 1}: "${_clip(lines[i])}"';
-      i++; // Resynchronise one line on.
+      firstBad ??= 'line $lineNo: "${_clip(text.substring(cStart, cTrim))}"';
+      pos = nextPos; // Resynchronise one line on.
       continue;
     }
-    tags.add(DxfTag(code, lines[i + 1]));
-    i += 2;
+
+    // Line 2: tag value.
+    final vStart = nextPos;
+    var vEnd = nextPos;
+    while (vEnd < len && text.codeUnitAt(vEnd) != 0x0A) {
+      vEnd++;
+    }
+    pos = vEnd < len ? vEnd + 1 : len;
+    var vTrim = vEnd;
+    if (vTrim > vStart && text.codeUnitAt(vTrim - 1) == 0x0D) vTrim--;
+    lineNo++;
+
+    tags.add(DxfTag(code, text.substring(vStart, vTrim)));
   }
+
   if (bad > 0) {
     diag.add(
       CadDiagnostic(
         CadDiagnosticLevel.warning,
         'skipped $bad malformed group code lines (first at $firstBad)',
-      ),
-    );
-  }
-  if (i < lines.length && lines[i].trim().isNotEmpty) {
-    diag.add(
-      const CadDiagnostic(
-        CadDiagnosticLevel.warning,
-        'file ends with a group code but no value',
       ),
     );
   }

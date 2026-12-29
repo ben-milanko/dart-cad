@@ -356,6 +356,7 @@ class _ViewerPageState extends State<ViewerPage>
     _shared
       ..removeListener(_filesChanged)
       ..changed();
+    if (widget.shared == null) _shared.systemFonts.dispose();
     _tabs
       ..removeListener(_tabsChanged)
       ..dispose();

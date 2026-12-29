@@ -43,6 +43,14 @@ class SystemFonts extends ChangeNotifier {
   /// Families, by alphabet. Empty until [load] is done.
   List<String> get families => _names;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   /// SHX files that text can be put in.
   List<String> get cadFonts => _cadFonts;
   List<String> _cadFonts = [...builtInShxFonts]..sort();
@@ -144,7 +152,7 @@ class SystemFonts extends ChangeNotifier {
     _names = names.values.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     _cadFonts = {...builtInShxFonts, ...await added.names()}.toList()..sort();
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// Fonts as wide as Arial, Times New Roman and Courier New, which the web
@@ -213,6 +221,7 @@ class SystemFonts extends ChangeNotifier {
   /// added, one that a drawing names by its file, or any in a browser.
   Future<void> prepare(Iterable<String> names) async {
     for (final name in {...names, if (kIsWeb) standIn}) {
+      if (_disposed) return;
       if (_prepared.contains(name.toLowerCase())) continue;
       final font = resolveCadFont(name);
       // The first that is there, as the text is drawn in that.
@@ -222,6 +231,7 @@ class SystemFonts extends ChangeNotifier {
         // Squeezed, it stands in for the narrow one.
         if (font.condensed) ...['Arial', ...resolveCadFont('Arial').fallback],
       ]) {
+        if (_disposed) return;
         if (await _prepare(own)) break;
       }
       _prepared.add(name.toLowerCase());
@@ -230,8 +240,10 @@ class SystemFonts extends ChangeNotifier {
 
   /// Whether text can be drawn in [name] now.
   Future<bool> _prepare(String name) async {
+    if (_disposed) return false;
     if (CadTextLayout.hasFontFamily(name)) return true;
     await load();
+    if (_disposed) return false;
     final key = name.toLowerCase();
     if (_ready.contains(key)) return true;
     final faces =
@@ -244,6 +256,7 @@ class SystemFonts extends ChangeNotifier {
     final loader = FontLoader(name);
     var any = false;
     for (final f in faces) {
+      if (_disposed) return false;
       try {
         final bytes = await f.read();
         if (bytes == null) continue;
@@ -254,7 +267,7 @@ class SystemFonts extends ChangeNotifier {
       }
     }
     try {
-      if (!any) return false;
+      if (!any || _disposed) return false;
       await loader.load();
     } catch (_) {
       return false; // Not a font the engine takes.
