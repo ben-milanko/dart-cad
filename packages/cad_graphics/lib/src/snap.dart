@@ -58,6 +58,10 @@ class CadSnapIndex {
             add(x, y, p, clip);
           case CadClipGroup(:final children):
             collect(children, p.bounds);
+          case CadSegments(ofPart: true, :final points):
+            for (var i = 0; i + 1 < points.length; i += 2) {
+              add(points[i], points[i + 1], p, clip);
+            }
           case CadSegments() || CadFill() || CadRaster():
             break;
         }
@@ -114,6 +118,8 @@ class CadSnapIndex {
           n++;
         case CadClipGroup(:final children):
           n += _count(children, p.bounds);
+        case CadSegments(ofPart: true, :final points):
+          n += points.length ~/ 2;
         case CadSegments() || CadFill() || CadRaster():
           break;
       }

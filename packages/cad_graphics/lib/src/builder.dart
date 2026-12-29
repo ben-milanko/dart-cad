@@ -579,6 +579,7 @@ class CadDisplayListBuilder {
         map(p.points),
         lineweight: p.lineweight,
         endlessFrom: from(p.endlessFrom),
+        ofPart: p.ofPart,
       ),
       CadFill() => CadFill(
         p.layer,
@@ -1439,9 +1440,7 @@ class CadDisplayListBuilder {
             ..add([n, n + 2, n + 3]);
           _partEdges = true;
         }
-        final edges = spatial && _pattern == null && !_partEdges
-            ? ctx.faceEdges
-            : null;
+        final edges = _pattern == null && !_partEdges ? ctx.faceEdges : null;
         if (edges != null) {
           _FaceEdges? buf;
           final width = lw < 0 ? 0 : lw;
@@ -1449,15 +1448,26 @@ class CadDisplayListBuilder {
             if (hiddenEdges & (1 << i) != 0) continue;
             final a = corners[i], b = corners[(i + 1) & 3];
             if (a == b) continue;
-            buf ??= edges[(layer, color, width, opacity)] ??= _FaceEdges();
-            buf.add(
-              m.mapX(a.x, a.y, a.z),
-              m.mapY(a.x, a.y, a.z),
-              m.mapZ(a.x, a.y, a.z),
-              m.mapX(b.x, b.y, b.z),
-              m.mapY(b.x, b.y, b.z),
-              m.mapZ(b.x, b.y, b.z),
+            buf ??= edges[(layer, color, width, opacity)] ??= _FaceEdges(
+              spatial: spatial,
             );
+            if (spatial) {
+              buf.add(
+                m.mapX(a.x, a.y, a.z),
+                m.mapY(a.x, a.y, a.z),
+                m.mapZ(a.x, a.y, a.z),
+                m.mapX(b.x, b.y, b.z),
+                m.mapY(b.x, b.y, b.z),
+                m.mapZ(b.x, b.y, b.z),
+              );
+            } else {
+              buf.add2d(
+                m.mapX(a.x, a.y, a.z),
+                m.mapY(a.x, a.y, a.z),
+                m.mapX(b.x, b.y, b.z),
+                m.mapY(b.x, b.y, b.z),
+              );
+            }
           }
         } else {
           for (var i = 0; i < 4; i++) {
@@ -2311,7 +2321,7 @@ class CadDisplayListBuilder {
               ? CadPlace(ins, m, parent: ctx.place, row: r, column: c)
               : null,
           skins: spatial ? {} : null,
-          faceEdges: spatial ? {} : null,
+          faceEdges: _shader == null ? {} : null,
           knownEdges: block.source != null,
         );
         first ??= child.place;
@@ -2365,11 +2375,17 @@ class CadDisplayListBuilder {
           for (final MapEntry(key: (l, col, w, op), value: buf)
               in edges.entries) {
             if (buf.length == 0) continue;
-            _out.add(
-              CadSegments(l, col, buf.xy, lineweight: w)
-                ..opacity = op
-                ..spatial = CadSpatial(lines: [buf.xyz], ofPart: true),
-            );
+            final segs = CadSegments(
+              l,
+              col,
+              buf.xy,
+              lineweight: w,
+              ofPart: true,
+            )..opacity = op;
+            if (spatial) {
+              segs.spatial = CadSpatial(lines: [buf.xyz], ofPart: true);
+            }
+            _out.add(segs);
           }
         }
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
@@ -2433,17 +2449,33 @@ class _LayerStyle {
   final List<double>? rawPattern;
 }
 
-/// Unboxed growable buffer for batched 3D part edges inside a block.
+/// Unboxed growable buffer for batched part edges inside a block.
 class _FaceEdges {
+  _FaceEdges({required bool spatial}) : _xyz = spatial ? Float64List(96) : null;
+
   var _xy = Float64List(64);
-  var _xyz = Float64List(96);
+  Float64List? _xyz;
   int length = 0;
 
-  void add(double ax, double ay, double az, double bx, double by, double bz) {
+  void add2d(double ax, double ay, double bx, double by) {
     final n = length;
     if ((n + 1) * 4 > _xy.length) {
       _xy = Float64List(_xy.length * 2)..setRange(0, n * 4, _xy);
-      _xyz = Float64List(_xyz.length * 2)..setRange(0, n * 6, _xyz);
+    }
+    final i2 = n * 4;
+    _xy[i2] = ax;
+    _xy[i2 + 1] = ay;
+    _xy[i2 + 2] = bx;
+    _xy[i2 + 3] = by;
+    length = n + 1;
+  }
+
+  void add(double ax, double ay, double az, double bx, double by, double bz) {
+    final n = length;
+    var xyz = _xyz!;
+    if ((n + 1) * 4 > _xy.length) {
+      _xy = Float64List(_xy.length * 2)..setRange(0, n * 4, _xy);
+      xyz = _xyz = Float64List(xyz.length * 2)..setRange(0, n * 6, xyz);
     }
     final i2 = n * 4;
     _xy[i2] = ax;
@@ -2451,15 +2483,15 @@ class _FaceEdges {
     _xy[i2 + 2] = bx;
     _xy[i2 + 3] = by;
     final i3 = n * 6;
-    _xyz[i3] = ax;
-    _xyz[i3 + 1] = ay;
-    _xyz[i3 + 2] = az;
-    _xyz[i3 + 3] = bx;
-    _xyz[i3 + 4] = by;
-    _xyz[i3 + 5] = bz;
+    xyz[i3] = ax;
+    xyz[i3 + 1] = ay;
+    xyz[i3 + 2] = az;
+    xyz[i3 + 3] = bx;
+    xyz[i3 + 4] = by;
+    xyz[i3 + 5] = bz;
     length = n + 1;
   }
 
   Float64List get xy => _xy.sublist(0, length * 4);
-  Float64List get xyz => _xyz.sublist(0, length * 6);
+  Float64List get xyz => _xyz!.sublist(0, length * 6);
 }

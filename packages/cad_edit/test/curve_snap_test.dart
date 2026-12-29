@@ -177,4 +177,45 @@ void main() {
     expect(find(50, 0.012, CadOsnapMode.node), isNotNull);
     expect(find(50, 0.02, CadOsnapMode.node), isNull);
   });
+
+  test('snaps to batched 2D part face edges inside a block', () {
+    const p = CadEntityProps();
+    final drawing = CadDrawing(
+      blocks: {
+        'PART': CadBlock(
+          'PART',
+          entities: [
+            CadFace(
+              p,
+              corners: const [
+                CadVec3(0, 0),
+                CadVec3(10, 0),
+                CadVec3(10, 10),
+                CadVec3(0, 10),
+              ],
+            ),
+          ],
+        ),
+      },
+      modelSpace: [
+        const CadInsert(p, block: 'PART', position: CadVec3(0, 0)),
+        const CadLine(p, start: CadVec3(5, -5), end: CadVec3(5, 5)),
+      ],
+    );
+    final dl = CadDisplayListBuilder(drawing).buildModel();
+    expect(dl.primitives.whereType<CadSegments>().any((s) => s.ofPart), isTrue);
+    final osnap = CadOsnap(CadPickIndex(dl));
+    final ep = osnap.find(0.1, 0.1, 1, modes: const {CadOsnapMode.endpoint});
+    expect((ep!.x, ep.y), (0, 0));
+    final mp = osnap.find(10, 5.1, 1, modes: const {CadOsnapMode.midpoint});
+    expect((mp!.x, mp.y), (10, 5));
+    final hit = osnap.find(
+      5.1,
+      0.1,
+      1,
+      modes: const {CadOsnapMode.intersection},
+    );
+    expect(hit!.x, closeTo(5, 1e-9));
+    expect(hit.y, closeTo(0, 1e-9));
+  });
 }
