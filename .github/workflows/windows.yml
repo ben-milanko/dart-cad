@@ -1,0 +1,118 @@
+name: Windows
+
+# Builds DartCAD for Windows and its installer, installs it and opens drawings
+# in it. A tag such as v0.1.0 also makes a draft release, for a person to look
+# at and publish.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/windows.yml
+      - app/windows/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  installer:
+    name: Build and try the installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      # Third-party action, so pinned to a commit (v2.24.0).
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Version
+        id: version
+        run: |
+          $version = (Select-String -Path app/pubspec.yaml -Pattern '^version: ([\d.]+)').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "The tag $env:GITHUB_REF_NAME is not the version in app/pubspec.yaml, $version"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Resolve packages
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build
+        working-directory: app
+        run: flutter build windows --release
+
+      # Not every PC has the Visual C++ runtime, and installing it needs an
+      # administrator.
+      - name: Add the Visual C++ runtime
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          if (!$crt) { throw 'No Visual C++ runtime found' }
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item (Join-Path $crt $dll) app/build/windows/x64/runner/Release -ErrorAction Stop
+          }
+
+      - name: Installer
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if (!$iscc) { throw 'Inno Setup is not on this machine' }
+          & $iscc "/DVersion=${{ steps.version.outputs.version }}" "/DSource=$pwd\app\build\windows\x64\runner\Release" "/DOutput=$pwd\dist" app\windows\installer\dartcad.iss
+          if ($LASTEXITCODE) { throw "Inno Setup failed: $LASTEXITCODE" }
+
+      # The same without installing, for PCs where that isn't allowed.
+      - name: Zip
+        run: |
+          Copy-Item LICENSE app/build/windows/x64/runner/Release/LICENSE.txt
+          Copy-Item NOTICE app/build/windows/x64/runner/Release/NOTICE.txt
+          Compress-Archive app/build/windows/x64/runner/Release/* "dist/DartCAD-${{ steps.version.outputs.version }}-windows-x64.zip"
+
+      - name: Install it and open drawings
+        run: app/windows/installer/try.ps1 -Setup (Get-Item dist/*-setup.exe) -Pictures pictures
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: ${{ github.ref_type == 'tag' }}
+    needs: installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: dist
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "DartCAD ${GITHUB_REF_NAME#v}" \
+            --notes-file "app/release-notes/${GITHUB_REF_NAME#v}-github.md"

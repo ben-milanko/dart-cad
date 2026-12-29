@@ -62,6 +62,11 @@ can be written (the macOS sandbox, read-only folders), the new version is
 kept in the app's folder until it is in place, and opening the drawing again
 finishes the save.
 
+On Windows and Linux, files named when the app is started open in it. On
+Windows a drawing that is double-clicked goes to the DartCAD that is running,
+and the installer (`windows/installer/dartcad.iss`) offers DartCAD for DWG, DXF
+and DGN files.
+
 ## Tabs
 
 Every file opens in a tab of its own, drawings and PDFs side by side, each

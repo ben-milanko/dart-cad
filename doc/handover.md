@@ -60,10 +60,14 @@ use on real work.
    server entitlement for the opt-in listener. Check a complete local client
    session in a signed build before relying on it.
 3. **The separate Windows installer, #333.** Keep it separate from the
-   Microsoft Store package. Check that its own workflow builds, installs
-   and opens drawings on Windows before merging it.
-   Look at the 3D view and at a PDF in the pictures it keeps: Flutter warns that
-   a shader of `dart_pdf_editor` may fail on Windows. Publishing is Ben's step.
+   Microsoft Store package. The [Windows Server 2025 test](https://github.com/ben-milanko/dart-cad/actions/runs/52430421542)
+   installed for one user, verified Railway Engineering Solutions Pty Ltd as
+   the company and installed publisher, and checked file registration,
+   restart and removal. All four tabs returned on restart. Despite Flutter's
+   warning about a PDF shader, the screenshots showed both DXFs, the PDF
+   page and thumbnail, and a shaded STEP part. The installer is unsigned.
+   A manual trial on Windows 10 or 11 remains open. Use a new tag for the
+   next release (see `app/release-notes/`). Publishing is Ben's step.
 
 ## Known gaps
 
@@ -104,7 +108,7 @@ Say so when it matters, and take a line out once it was tried.
 ## Working on it
 
 - Codex may merge its own pull requests without asking (Ben, 28 December 2026),
-  under the rules in AGENTS.md. #333 still waits for its check on Windows.
+  under the rules in AGENTS.md.
 - Use merge commits. Two branches that both add translated text always conflict:
   keep both sets of keys and run gen-l10n again. Put the strings in one commit,
   added last.

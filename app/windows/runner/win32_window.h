@@ -12,6 +12,9 @@
 // rendering and input handling
 class Win32Window {
  public:
+  // The window class, by which another start of the app finds this one.
+  static constexpr const wchar_t* kClassName = L"DARTCAD_WINDOW";
+
   struct Point {
     unsigned int x;
     unsigned int y;

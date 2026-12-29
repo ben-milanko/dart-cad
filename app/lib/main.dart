@@ -23,6 +23,14 @@ import 'src/windows.dart';
 /// `--dart-define=CAD_FILE=/path/to/drawing.dwg`.
 const _startupFile = String.fromEnvironment('CAD_FILE');
 
+/// macOS hands files over in another way, and has arguments of its own.
+final _takesFiles =
+    !kIsWeb &&
+    const {
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }.contains(defaultTargetPlatform);
+
 /// [args] are the files to open, as Windows and Linux pass them for a drawing
 /// that was double-clicked.
 Future<void> main(List<String> args) async {
@@ -55,7 +63,7 @@ Future<void> main(List<String> args) async {
     // Those who have used the app before have opened files.
     firstRun: files == first && recents.paths.isEmpty,
     openFiles: [
-      if (files == first)
+      if (files == first && _takesFiles)
         for (final a in args)
           if (!a.startsWith('-')) a,
     ],
