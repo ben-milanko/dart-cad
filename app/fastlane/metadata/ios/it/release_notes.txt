@@ -1,1 +1,1 @@
-I disegni DXF si aprono e si salvano più velocemente. Nei disegni grandi, il cambio di foglio, la selezione degli oggetti e lo snap ai punti sono più fluidi. Anche la rotazione dei modelli 3D e la modifica simultanea di più oggetti sono più reattive.
+Selezionare, spostare e annullare richiede meno tempo nei disegni grandi. Cambiare foglio e lavorare con parti 3D nelle viste 2D è più fluido. Le scansioni 3D si aprono prima, e ricalcare foto e adattare parti in lamiera alle scansioni è più veloce.

@@ -1,1 +1,1 @@
-DXF çizimleri daha hızlı açılıp kaydediliyor. Büyük çizimlerde pafta değiştirme, nesne seçme ve noktalara yakalama işlemleri daha akıcı. 3B modelleri döndürürken ve birden çok nesneyi aynı anda düzenlerken de uygulama daha hızlı yanıt veriyor.
+Büyük çizimlerde seçme, taşıma ve geri alma daha az zaman alır. Paftalar arasında geçiş ve 2D görünümlerde 3D parçalarla çalışma daha akıcıdır. 3D taramalar daha çabuk açılır; fotoğraflardan çizim çıkarma ve sac parçaları taramalara uydurma da daha hızlıdır.

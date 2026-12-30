@@ -1,1 +1,1 @@
-Bản vẽ DXF mở và lưu nhanh hơn. Việc chuyển trang, chọn đối tượng và bắt điểm trong bản vẽ lớn mượt mà hơn. Ứng dụng cũng phản hồi nhanh hơn khi xoay mô hình 3D và chỉnh sửa nhiều đối tượng cùng lúc.
+Chọn, di chuyển và hoàn tác tốn ít thời gian hơn trong bản vẽ lớn. Chuyển trang và làm việc với chi tiết 3D trong khung nhìn 2D mượt hơn. Bản quét 3D mở nhanh hơn, việc đồ lại ảnh và khớp chi tiết kim loại tấm với bản quét cũng nhanh hơn.

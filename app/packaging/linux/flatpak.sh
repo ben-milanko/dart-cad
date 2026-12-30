@@ -5,7 +5,7 @@
 set -euo pipefail
 app=dev.milanko.dartcad
 version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
-test "$version" = 0.1.1
+test "$version" = 0.1.2
 archive="DartCAD-$version-linux-x64.tar.gz"
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT

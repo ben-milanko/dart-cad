@@ -1,0 +1,1 @@
+Selecting, moving and undoing take less time in large drawings. Switching sheets and working with 3D parts in 2D views are smoother. 3D scans open sooner, and tracing photos and fitting sheet metal parts to scans are faster.

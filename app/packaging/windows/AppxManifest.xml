@@ -3,7 +3,7 @@
  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
  IgnorableNamespaces="uap rescap">
-  <Identity Name="RailwayEngineeringSolutio.DartCAD" Publisher="CN=20936336-0D04-4B84-A9AB-40739F8C1BD6" Version="0.1.1.0" ProcessorArchitecture="x64" />
+  <Identity Name="RailwayEngineeringSolutio.DartCAD" Publisher="CN=20936336-0D04-4B84-A9AB-40739F8C1BD6" Version="0.1.2.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>DartCAD</DisplayName>
     <PublisherDisplayName>Railway Engineering Solutions</PublisherDisplayName>

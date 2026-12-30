@@ -1,1 +1,1 @@
-Les dessins DXF s’ouvrent et s’enregistrent plus vite. Dans les grands dessins, le changement de feuille, la sélection et l’accrochage aux points sont plus fluides. La rotation des modèles 3D et la modification de plusieurs objets à la fois sont aussi plus réactives.
+Sélectionner, déplacer et annuler prend moins de temps dans les grands dessins. Le changement de feuille et le travail sur les pièces 3D en vue 2D sont plus fluides. Les scans 3D s’ouvrent plus vite, et le tracé à partir de photos et l’ajustement de pièces de tôlerie aux scans sont plus rapides.

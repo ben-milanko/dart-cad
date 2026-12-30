@@ -1,1 +1,1 @@
-Gambar DXF lebih cepat dibuka dan disimpan. Pada gambar besar, perpindahan lembar, pemilihan objek, dan penempelan ke titik lebih lancar. Memutar model 3D dan mengedit beberapa objek sekaligus juga lebih responsif.
+Memilih, memindahkan, dan mengurungkan lebih cepat pada gambar besar. Berpindah lembar dan bekerja dengan komponen 3D di tampilan 2D lebih lancar. Pindaian 3D terbuka lebih cepat, begitu pula menjiplak foto dan mencocokkan komponen pelat logam dengan pindaian.

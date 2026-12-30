@@ -1,0 +1,1 @@
+Büyük çizimlerde seçme, taşıma ve geri alma daha az zaman alır. Paftalar arasında geçiş ve 2D görünümlerde 3D parçalarla çalışma daha akıcıdır. 3D taramalar daha çabuk açılır; fotoğraflardan çizim çıkarma ve sac parçaları taramalara uydurma da daha hızlıdır.
