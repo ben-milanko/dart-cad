@@ -19,7 +19,7 @@ else
 fi
 # For pinning it below.
 sha256sum "$dir/$archive"
-echo "ab918f47bb6d18347451fa8c94682998745192e688751a49a4939916c67de2c6  $dir/$archive" | sha256sum -c -
+echo "a441cfdb32d8b74686a29890e5e1069bbeb44509c00bdb7023f4b1e472dc47a2  $dir/$archive" | sha256sum -c -
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
 mkdir -p "$prefix/dartcad" "$prefix/bin" build
