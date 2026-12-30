@@ -66,8 +66,10 @@ use on real work.
    restart and removal. All four tabs returned on restart. Despite Flutter's
    warning about a PDF shader, the screenshots showed both DXFs, the PDF
    page and thumbnail, and a shaded STEP part. The installer is unsigned.
-   A manual trial on Windows 10 or 11 remains open. Use a new tag for the
-   next release (see `app/release-notes/`). Publishing is Ben's step.
+   A manual trial on Windows 10 or 11 remains open. Ben decided on 30 December
+   to publish it with the next full release, together with the Mac and Linux
+   downloads, and not before. The steps are in `app/release-notes/README.md`.
+   Publishing is Ben's step.
 
 ## Known gaps
 
