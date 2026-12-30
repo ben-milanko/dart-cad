@@ -32,7 +32,17 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
 2. Push a new tag matching that version. `.github/workflows/windows.yml`
    builds the Windows installer, installs it, opens drawings in it, and makes a
    draft release. Pictures of what it saw are with the run, as `pictures`.
-3. Look at the pictures and the draft, and publish it.
+   The tag fails without `<version>-github.md`, and an existing tag can't be
+   used again.
+3. Add the Mac and Linux downloads and their checksums to that draft. The
+   Windows files are listed in its `SHA256SUMS.txt`.
+4. Look at the pictures and the draft, and publish it.
+5. Link the downloads on the website, the Windows installer too.
+
+Windows is in no release up to 0.1.1. For the first that has it, take the
+sections "Install on Windows" and "New on Windows" from `0.1.0-github.md`,
+which was written for the installer and never published, with the new version
+in the file names.
 
 ## Releases
 
