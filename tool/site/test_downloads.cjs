@@ -9,10 +9,11 @@ const publishedStores = {
   android: 'https://play.google.com/store/apps/details?id=dev.milanko.dartcad',
   windows: 'https://apps.microsoft.com/detail/9p7h4zjnw8zp',
 };
-const release = 'https://github.com/ben-milanko/dart-cad/releases/download/v0.1.1/DartCAD-0.1.1-';
+const release = 'https://github.com/ben-milanko/dart-cad/releases/download/v0.1.2/DartCAD-0.1.2-';
 const archives = [
   ['.dl-card[data-platform="macos"]', 'macOS.zip'],
   ['.dl-card[data-platform="linux"]', 'linux-x64.tar.gz'],
+  ['.store-badge[data-platform="windows"]:not([data-store])', 'windows-x64-setup.exe'],
   ['.store-badge[data-platform="linux"]:not([data-store])', 'linux-x64.flatpak'],
 ];
 const devices = [
@@ -54,7 +55,7 @@ test('select the device, keep a working action and let users choose another plat
     assert.equal(await card.getAttribute('data-platform'), os);
     if (publishedStores[os]) {
       assert.equal(await card.getAttribute('href'), publishedStores[os]);
-      assert.ok(await panel.locator('.store-badge').isVisible());
+      assert.ok(await panel.locator('.store-badge[data-store]').isVisible());
     }
     if (!await card.getAttribute('href')) {
       assert.equal(await card.getAttribute('aria-disabled'), 'true');
@@ -69,7 +70,7 @@ test('select the device, keep a working action and let users choose another plat
       assert.ok(await archive.isVisible());
     }
     for (const [platform, url] of Object.entries(publishedStores)) {
-      for (const selector of ['.dl-card', '.store-badge']) {
+      for (const selector of ['.dl-card', '.store-badge[data-store]']) {
         const link = page.locator(`#download ${selector}[data-platform="${platform}"]`);
         assert.equal(await link.getAttribute('href'), url);
         assert.equal(await link.getAttribute('aria-disabled'), null);
