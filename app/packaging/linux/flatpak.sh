@@ -17,6 +17,8 @@ else
   echo "Usage: $0 [portable-archive-directory]" >&2
   exit 2
 fi
+# For pinning it below.
+sha256sum "$dir/$archive"
 echo "9b159f4c4ab605b30775453c02945a13d0627ebae3dccd04277d3b6c2a7ca890  $dir/$archive" | sha256sum -c -
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
