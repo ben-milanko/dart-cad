@@ -34,19 +34,18 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
    draft release. Pictures of what it saw are with the run, as `pictures`.
    The tag fails without `<version>-github.md`, and an existing tag can't be
    used again.
-3. Add the Mac and Linux downloads and their checksums to that draft. The
-   Windows files are listed in its `SHA256SUMS.txt`.
+3. Add the Mac and Linux downloads to that draft, and replace its
+   `SHA256SUMS.txt` with one that lists every file.
 4. Look at the pictures and the draft, and publish it.
 5. Link the downloads on the website, the Windows installer too.
 
-Windows is in no release up to 0.1.1. For the first that has it, take the
-sections "Install on Windows" and "New on Windows" from `0.1.0-github.md`,
-which was written for the installer and never published, with the new version
-in the file names.
+0.1.2 is the first release with the Windows installer. `0.1.0-github.md` was
+written for it earlier and never published.
 
 ## Releases
 
 | Version | Build (version code) | Files |
 |---|---|---|
+| 0.1.2 | 4 | [`0.1.2-stores.txt`](0.1.2-stores.txt), [`0.1.2-appstore.txt`](0.1.2-appstore.txt), [`0.1.2-github.md`](0.1.2-github.md) |
 | 0.1.1 | 3 | [`0.1.1-stores.txt`](0.1.1-stores.txt), [`0.1.1-appstore.txt`](0.1.1-appstore.txt) |
 | 0.1.0 | 1 | [`0.1.0-stores.txt`](0.1.0-stores.txt), [`0.1.0-appstore.txt`](0.1.0-appstore.txt), [`0.1.0-github.md`](0.1.0-github.md) |

@@ -1,6 +1,6 @@
 name: dartcad
 base: core24
-version: '0.1.1'
+version: '0.1.2'
 title: DartCAD
 summary: View and edit CAD drawings and design sheet metal parts
 description: |

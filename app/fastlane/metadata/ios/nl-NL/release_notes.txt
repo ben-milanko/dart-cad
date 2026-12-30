@@ -1,1 +1,1 @@
-DXF-tekeningen openen en bewaren gaat sneller. In grote tekeningen verloopt het wisselen van blad, selecteren van objecten en uitlijnen op punten soepeler. Ook het draaien van 3D-modellen en het tegelijk bewerken van meerdere objecten gaat vlotter.
+Selecteren, verplaatsen en ongedaan maken kosten minder tijd in grote tekeningen. Wisselen van blad en werken met 3D-onderdelen in 2D-aanzichten gaan soepeler. 3D-scans openen sneller, en ook het overtrekken van foto’s en het passen van plaatwerkonderdelen op scans gaan sneller.

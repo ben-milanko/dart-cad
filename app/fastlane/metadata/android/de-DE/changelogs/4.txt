@@ -1,0 +1,1 @@
+Auswählen, Verschieben und Rückgängigmachen dauern in großen Zeichnungen weniger lange. Blattwechsel und die Arbeit mit 3D-Teilen in 2D-Ansichten laufen flüssiger. 3D-Scans öffnen sich schneller, und auch das Nachzeichnen von Fotos und das Einpassen von Blechteilen in Scans gehen schneller.

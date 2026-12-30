@@ -1,1 +1,1 @@
-DXF drawings open and save faster. Switching sheets, selecting objects and snapping to points are smoother in large drawings. Rotating 3D models and editing multiple objects at once also feel more responsive.
+Selecting, moving and undoing take less time in large drawings. Switching sheets and working with 3D parts in 2D views are smoother. 3D scans open sooner, and tracing photos and fitting sheet metal parts to scans are faster.

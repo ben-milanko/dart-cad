@@ -1,1 +1,1 @@
-Los dibujos DXF se abren y guardan más rápido. En dibujos grandes, cambiar de hoja, seleccionar objetos y ajustar a puntos resulta más fluido. También mejora la respuesta al girar modelos 3D y editar varios objetos a la vez.
+Seleccionar, mover y deshacer lleva menos tiempo en dibujos grandes. Cambiar de hoja y trabajar con piezas 3D en vistas 2D es más fluido. Los escaneos 3D se abren antes, y calcar fotos y ajustar piezas de chapa a los escaneos es más rápido.

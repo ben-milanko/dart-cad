@@ -1,7 +1,7 @@
 name: dartcad
 description: DartCAD - edit DWG, DXF and DGN drawings and design 3D parts.
 publish_to: none
-version: 0.1.1+3
+version: 0.1.2+4
 resolution: workspace
 
 environment:
