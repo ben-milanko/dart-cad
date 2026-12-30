@@ -22,6 +22,11 @@ including editing the history of parts made in nanoCAD.
 
 ## Sheet metal
 
+- When converting a selection, `SheetMetalModel.fromDrawing` returns the
+  placement and the objects that formed the outer loop and its holes.
+  `keepPart` replaces just those objects in the same undo step that adds
+  the block and its insert. DGN keeps the outline.
+
 - `SheetHistory` has ordered steps; `build()` leaves out a step that no longer
   fits and says why. A new `SheetHistory` made from another must pass
   `parameters` on.

@@ -7,7 +7,8 @@ import 'profile.dart';
 import 'solid.dart';
 
 /// The closed outlines that [entities] draw for a solid, and what is left
-/// over.
+/// over. If supplied, [sources] records the objects that actually closed
+/// each loop, including reversed segments and excluding unused runs.
 ///
 /// Circles, ellipses, closed polylines and closed splines are outlines by
 /// themselves. Lines, arcs, and open polylines, splines and arcs of ellipses
@@ -17,6 +18,7 @@ import 'solid.dart';
 ({List<Loop> loops, List<CadEntity> spare}) outlinesOf(
   Iterable<CadEntity> entities, {
   double tolerance = 1e-6,
+  Map<Loop, List<CadEntity>>? sources,
 }) {
   final loops = <Loop>[];
   final spare = <CadEntity>[];
@@ -27,6 +29,7 @@ import 'solid.dart';
       spare.add(e);
     } else if (_closed(run, tolerance)) {
       loops.add(_loop(run));
+      if (sources != null) sources[loops.last] = [e];
     } else {
       open.add((e, run));
     }
@@ -52,6 +55,9 @@ import 'solid.dart';
     }
     if (_closed(run, tolerance)) {
       loops.add(_loop(run));
+      if (sources != null) {
+        sources[loops.last] = [first, for (final (e, _) in used) e];
+      }
     } else {
       // The others may still close without this one.
       spare.add(first);

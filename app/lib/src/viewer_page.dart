@@ -1654,24 +1654,51 @@ class _ViewerPageState extends State<ViewerPage>
         _useSheetMetal(r.part);
       }
     } else {
-      final SheetMetalModel? next;
       try {
-        next = SheetMetalModel.fromEntities(c.selection, c.drawing.units);
+        final blank = SheetMetalModel.fromDrawing(c.selection, c.drawing.units);
+        if (blank == null) return _say(_l.sheetNeedsOutline);
+        if (_part?.dirty ?? false) {
+          if (!await askDiscard(context, _tab!.file.title)) return;
+          if (!mounted || _controller != c) return;
+        }
+        if (keepsParts(c.drawing)) {
+          if (!identical(c.entities, c.drawing.modelSpace)) {
+            throw SheetMetalException(
+              'Select the outline in Model to replace it with a sheet metal part.',
+            );
+          }
+          final available = c.entities.toSet();
+          if (!c.editable ||
+              blank.used.any(
+                (e) => !available.contains(e) || !c.isSelectable(e),
+              )) {
+            throw SheetMetalException(
+              'Select the outline again on a visible, unlocked layer in an editable drawing.',
+            );
+          }
+          keepPart(
+            c,
+            blank.model.source,
+            label: _l.sheetMetal,
+            at: blank.at,
+            outline: blank.used,
+          );
+          blank.model.markSaved(blank.model.history);
+          CadDiagnostics.log?.call(
+            'SHEETMETAL replaced ${blank.used.length} sketch objects with a part '
+            '(${blank.model.part.holes.length} holes)',
+          );
+        } else {
+          // A DGN cannot store the part, so the outline stays in the drawing.
+          c.clearSelection();
+        }
+        _recognized = null;
+        _part = blank.model;
       } on SheetMetalException catch (e) {
+        CadDiagnostics.log?.call('SHEETMETAL refused: ${e.message}');
         _say(_l.sheetCantMake(e.message));
         return;
       }
-      if (next == null) {
-        _say(_l.sheetNeedsOutline);
-        return;
-      }
-      if (_part?.dirty ?? false) {
-        if (!await askDiscard(context, _tab!.file.title)) return;
-        if (!mounted || _controller != c) return;
-      }
-      _part = next;
-      // So that coming back without selecting anything resumes this part.
-      c.clearSelection();
     }
     await _showSheetMetal(c, tool);
   }

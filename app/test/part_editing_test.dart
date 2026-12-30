@@ -85,6 +85,49 @@ Future<void> _enter(WidgetTester t, String label, String value) async {
 }
 
 void main() {
+  testWidgets(
+    'sheet metal replaces only the sketch in place and undo restores it',
+    (t) async {
+      final c = await newDrawing(t);
+      const hole = CadCircle(
+        CadEntityProps(),
+        center: CadVec3(120, 230, 5),
+        radius: 3,
+      );
+      final sides = rectangleLoop(100, 200, 100, 60);
+      CadVec3 at(int i) => CadVec3(sides[i % 4].x, sides[i % 4].y, 5);
+      final outline = [
+        for (var i = 0; i < 4; i++)
+          CadLine(const CadEntityProps(), start: at(i), end: at(i + 1)),
+      ];
+      final spare = [
+        line(0, 0, 20, 10),
+        const CadCircle(
+          CadEntityProps(),
+          center: CadVec3(300, 220),
+          radius: 10,
+        ),
+      ];
+      final all = [...spare, ...outline, hole];
+      c.addEntities(all, select: true);
+      c.runCommand('SHEETMETAL');
+      await settle(t);
+      await _draw(t);
+      final insert = c.entities.whereType<CadInsert>().single;
+      expect(insert.position, const CadVec3(100, 200, 5));
+      expect(c.entities, [...spare, insert]);
+      expect(_inDrawing(c, 2).holes, hasLength(1));
+      expect(_editing(t).part, same(insert));
+      c.undo();
+      await settle(t);
+      expect(c.entities, all);
+      expect(partsOf(c.drawing), isEmpty);
+      c.redo();
+      await settle(t);
+      expect(c.entities, [...spare, insert]);
+    },
+  );
+
   testWidgets('a part is changed where it stands', (t) async {
     final c = await _open(t);
     expect(find.byType(SheetMetalPage), findsNothing);

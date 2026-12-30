@@ -304,8 +304,13 @@ void main() {
       }
       const text = CadPoint(props, position: CadVec3.zero);
       final stray = line(0, 0, -30, 3);
-      final found = outlinesOf([stray, text, ...all, circle(100, 0, 3)]);
+      final round = circle(100, 0, 3);
+      final sources = Map<Loop, List<CadEntity>>.identity();
+      final found = outlinesOf([stray, text, ...all, round], sources: sources);
       expect(found.loops, hasLength(2));
+      expect(sources.keys, unorderedEquals(found.loops));
+      expect(sources[found.loops.first], [round]);
+      expect(sources[found.loops.last], unorderedEquals(all));
       expect(found.spare, unorderedEquals([stray, text]));
     });
 

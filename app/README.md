@@ -395,9 +395,11 @@ it. Typing a plain number takes the formula away.
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and choose
-Sheet metal on the ribbon's Sheet metal tab, or type `SM`. That turns the
-outline into a folded part in the drawing, and shows the model in 3D to work on
-it, among the other parts:
+Sheet metal on the ribbon's Sheet metal tab, or type `SM`. In a drawing
+that can store parts, the new part replaces the outline and its holes in
+Model, on the outline's layer and at the same elevation. Other selected
+objects stay where they are. Undo the conversion to restore the sketch.
+The part opens in 3D.
 
 - Click an edge or a face of the part to select what made it. Its sizes are in
   the panel on the right, with the history of the part. The other parts are grey

@@ -156,7 +156,8 @@ bool putPart(
 }
 
 /// Puts [part] into the drawing of [c] as [putPart] does, or else to the
-/// right of everything, or with its origin [at]. Selects it when nothing else
+/// right of everything, or with its origin [at]. When converting a sketch,
+/// [outline] is replaced by the new part. Selects it when nothing else
 /// is.
 void keepPart(
   CadViewController c,
@@ -164,6 +165,7 @@ void keepPart(
   required String label,
   RecognizedPart? recognized,
   CadVec3? at,
+  List<CadEntity> outline = const [],
 }) {
   final d = c.drawing;
   if (putPart(c, part, label: label, recognized: recognized)) {
@@ -190,7 +192,14 @@ void keepPart(
     if (d.block('PART$i') == null) name = 'PART$i';
   }
   final block = part.block(name);
-  if (block == null) return;
+  if (block == null) {
+    if (outline.isNotEmpty) {
+      throw SheetMetalException(
+        'The outline made an empty part. Check its dimensions.',
+      );
+    }
+    return;
+  }
   final size = CadBounds();
   for (final f in block.entities.cast<CadFace>()) {
     for (final p in f.corners) {
@@ -206,14 +215,22 @@ void keepPart(
           used.minY - size.minY * scale,
         );
   final insert = CadInsert(
-    c.newProps,
+    outline.isEmpty
+        ? c.newProps
+        : CadEntityProps(layer: outline.first.props.layer),
     block: block.name,
     position: at,
     scale: CadVec3(scale, scale, scale),
   );
-  c.session.change(c.entities, add: [insert], blocks: [block], label: label);
-  if (c.selection.isEmpty) c.select([insert]);
-  c.zoomExtents();
+  c.session.change(
+    c.entities,
+    remove: outline,
+    add: [insert],
+    blocks: [block],
+    label: label,
+  );
+  if (outline.isNotEmpty || c.selection.isEmpty) c.select([insert]);
+  if (outline.isEmpty) c.zoomExtents();
 }
 
 /// What [block] is called when it shows a part or holds some, or null when
