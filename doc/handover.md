@@ -1,12 +1,23 @@
 # Handover
 
-Where DartCAD stands on 29 December 2026, for whoever works on it next. The
+Where DartCAD stands on 30 December 2026, for whoever works on it next. The
 rules are in [AGENTS.md](../AGENTS.md) and the workings of each part in
 [notes/](notes/). Change this file when something here is done.
 
 ## State
 
-- The 0.1.1 release uses Flutter 3.50.4 and build 3. It includes the
+- [0.1.2](https://github.com/ben-milanko/dart-cad/releases/tag/v0.1.2), build 4,
+  is on GitHub for Windows (the first with the installer), Mac and Linux, and in
+  the web app. It adds the phone tools (#392) and sheet metal in place of its
+  sketch (#393). Nobody has tried it on a phone, or the installer on
+  Windows 10 or 11.
+- The stores are behind. Google Play has 0.1.1: the service account may upload
+  but not release to production. The Microsoft Store has 0.1.0 and needs an upload in
+  Partner Center. Snap holds 0.1.2 as revision 3 behind the review of revisions 1
+  and 2. Apple rejected the Mac version 0.1.0 (the reason is only in App Store
+  Connect), and the iPhone version 0.1.0 waits for review. Mac build 4 is taken by
+  0.1.1, so 0.1.2 is build 5 there.
+- The 0.1.1 release used Flutter 3.50.4 and build 3. It includes the
   performance changes from #381, #382, #383, #385, #386, #387 and #388. These speed up
   selection, snapping, 3D scenes, section cuts, switching sheets, DXF
   input and output, interface updates, meshing and STEP parsing.
@@ -59,17 +70,11 @@ use on real work.
 2. **Agents in the installed Mac app.** New release builds include the
    server entitlement for the opt-in listener. Check a complete local client
    session in a signed build before relying on it.
-3. **The separate Windows installer, #333.** Keep it separate from the
-   Microsoft Store package. The [Windows Server 2025 test](https://github.com/ben-milanko/dart-cad/actions/runs/52430421542)
-   installed for one user, verified Railway Engineering Solutions Pty Ltd as
-   the company and installed publisher, and checked file registration,
-   restart and removal. All four tabs returned on restart. Despite Flutter's
-   warning about a PDF shader, the screenshots showed both DXFs, the PDF
-   page and thumbnail, and a shaded STEP part. The installer is unsigned.
-   A manual trial on Windows 10 or 11 remains open. Ben decided on 30 December
-   to publish it with the next full release, together with the Mac and Linux
-   downloads, and not before. The steps are in `app/release-notes/README.md`.
-   Publishing is Ben's step.
+3. **The Windows installer.** Published with 0.1.2. It is separate from the Microsoft
+   Store package and unsigned. [GitHub's test](https://github.com/ben-milanko/dart-cad/actions/runs/52707299249)
+   installs it, opens two drawings, a PDF and a STEP part, restarts and removes it.
+   Try it by hand on Windows 10 or 11. The window opens wider than a
+   1024 x 768 screen.
 
 ## Known gaps
 
