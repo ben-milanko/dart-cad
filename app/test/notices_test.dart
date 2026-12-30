@@ -94,12 +94,19 @@ void main() {
     );
   });
 
-  testWidgets('a phone has no command line, so a notice says it', (t) async {
+  testWidgets('a phone keeps the explanation on the command line', (t) async {
     final c = await newDrawing(t, size: const Size(390, 800));
     c.runCommand('DDEDIT');
     await settle(t);
-    expect(find.text('Select a text first.'), findsOneWidget);
     await t.pump(const Duration(seconds: 10));
+    expect(c.history.last, 'Select a text first.');
+    expect(
+      find.descendant(
+        of: find.byType(CommandLine),
+        matching: find.text(c.history.last),
+      ),
+      findsOneWidget,
+    );
   });
 
   test('nothing uses the snack bars of Flutter', () {

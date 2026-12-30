@@ -447,6 +447,12 @@ class _ViewerPageState extends State<ViewerPage>
   /// The panel for parts comes with the first and goes with the last, and
   /// the one for viewports is only for layouts.
   void _panelsChanged() {
+    // A panel can start a command that needs a point in the drawing.
+    if (_watched?.command != null &&
+        _watched?.command != _drawerCommand &&
+        _scaffold.currentState?.isEndDrawerOpen == true) {
+      _scaffold.currentState?.closeEndDrawer();
+    }
     final has = _has(_watched!);
     if (has == _had || !mounted) return;
     _had = has;
@@ -1116,13 +1122,13 @@ class _ViewerPageState extends State<ViewerPage>
           n: () => _inScene((c, scene) => CutViewCommand(c, lens: scene)),
         for (final n in ['LIGHT', 'LIGHTS', 'DISTANTLIGHT']) n: _light,
         '3DHISTORY': _toggleParts,
-        'VIEWPORTS': () => _dock.show('viewports'),
-        'BLOCKS': () => _dock.show('blocks'),
+        'VIEWPORTS': () => _openPanel('viewports'),
+        'BLOCKS': () => _openPanel('blocks'),
         'DEVTOOLS': () => _dock.show('devtools'),
         if (keepsParts(c.drawing)) ...{
           for (final n in ['XATTACH', 'XA', 'ATTACH']) n: _attachLinks,
           for (final n in ['XREF', 'XR', 'EXTERNALREFERENCES'])
-            n: () => _dock.show('links'),
+            n: () => _openPanel('links'),
         },
         for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
         'PLAN': _closeScene,
@@ -1918,9 +1924,9 @@ class _ViewerPageState extends State<ViewerPage>
     SheetTool? tool, [
     CadInsert? picked,
   ]) async {
-    // A DGN has no place for a part, and a phone none for its sizes.
+    // In a compact window the part has a page of its own.
     if (keepsParts(c.drawing) &&
-        MediaQuery.sizeOf(context).width >= _compactWidth &&
+        !_compact &&
         await _editHere(c, tool, picked)) {
       return;
     }
@@ -1980,7 +1986,7 @@ class _ViewerPageState extends State<ViewerPage>
 
     // As for changing a part.
     if (keepsParts(c.drawing) &&
-        MediaQuery.sizeOf(context).width >= _compactWidth &&
+        !_compact &&
         _sketchPartHere(c, model, make, () => made!, tool)) {
       return;
     }
@@ -2265,7 +2271,7 @@ class _ViewerPageState extends State<ViewerPage>
     VoidCallback? change,
   }) async {
     if (keepsParts(c.drawing) &&
-        MediaQuery.sizeOf(context).width >= _compactWidth &&
+        !_compact &&
         _solidsHere(c, sketch, picked, change)) {
       return;
     }
@@ -2408,7 +2414,6 @@ class _ViewerPageState extends State<ViewerPage>
     if (_drawingKey(e)) return KeyEventResult.handled;
     if (e is! KeyDownEvent ||
         _controller == null ||
-        _compact ||
         _canvasFocus.hasPrimaryFocus ||
         keys.isControlPressed ||
         keys.isMetaPressed ||
@@ -2681,7 +2686,8 @@ class _ViewerPageState extends State<ViewerPage>
   void _say(String text) {
     final tab = _tab, c = _controller;
     if (tab == null || c == null) return notify(context, text);
-    final panels = _compact ? const <DockPanel>[] : _panelsOf(tab);
+    if (_compact) return c.note(text);
+    final panels = _panelsOf(tab);
     if (_dock.isShown('command', {for (final p in panels) p.id})) {
       c.note(text);
     } else {
@@ -2888,7 +2894,6 @@ class _ViewerPageState extends State<ViewerPage>
       ]);
       return;
     }
-    final compact = MediaQuery.sizeOf(context).width < _compactWidth;
     _drawingMenu.currentState?.open(
       global,
       DrawingMenu(
@@ -2904,15 +2909,15 @@ class _ViewerPageState extends State<ViewerPage>
         onChangeView: _changeView,
         onPlan: _closeScene,
         onInfo: _info,
-        onProperties: compact ? null : _showProperties,
+        onProperties: _showProperties,
         onDone: _focusCanvas,
       ).items(),
     );
   }
 
-  void _showProperties() => _dock.show('properties');
+  void _showProperties() => _openPanel('properties');
 
-  /// The panels there are for [tab]. A drawing on a small screen has none.
+  /// The panels for [tab], shared by the desktop docks and the phone drawer.
   List<DockPanel> _panelsOf(DocumentTab tab) {
     final c = tab.controller;
     if (c == null) return const [];
@@ -2971,7 +2976,7 @@ class _ViewerPageState extends State<ViewerPage>
             onOpen: _openLink,
           ),
         ),
-      if (_roomForParts && HistoryTree.hasParts(c))
+      if ((_compact || _roomForParts) && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
           title: _l.history3d,
@@ -2981,7 +2986,10 @@ class _ViewerPageState extends State<ViewerPage>
             controller: c,
             editing: _editing,
             solids: _solidEditing,
-            onEdit: (path, step, [tool]) => _editFromTree(c, path, step, tool),
+            onEdit: (path, step, [tool]) {
+              if (_compact) _scaffold.currentState?.closeEndDrawer();
+              _editFromTree(c, path, step, tool);
+            },
             onOpenLink: _openLink,
           ),
         ),
@@ -3667,7 +3675,7 @@ class _ViewerPageState extends State<ViewerPage>
       context,
       _l.linksNotFound(missing.join(', ')),
       kind: NoticeKind.problem,
-      action: _compact ? null : (_l.linksShow, () => _dock.show('links')),
+      action: (_l.linksShow, () => _openPanel('links')),
     );
   }
 
@@ -3964,7 +3972,7 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _toggleLayers(bool compact) {
     if (compact) {
-      _scaffold.currentState?.openEndDrawer();
+      _openPanel('layers');
       return;
     }
     final any = _sidePanels.any((id) => _dock.isShown(id, _sidePanels));
@@ -3974,8 +3982,105 @@ class _ViewerPageState extends State<ViewerPage>
   /// What the button for panels shows and hides together, the first in front.
   static const _sidePanels = {'layers', 'properties'};
 
-  /// Shows the side panel [id], in front of any other.
-  void _openPanel(String id) => _compact ? _toggleLayers(true) : _dock.show(id);
+  String _drawerPanel = 'layers';
+  CadCommand? _drawerCommand;
+
+  /// A narrow window uses the same panels without changing the saved docks.
+  void _openPanel(String id) {
+    if (!_compact) return _dock.show(id);
+    final c = _controller;
+    if (c == null) return;
+    if (id == 'viewports' && c.layout == null) {
+      return _say(_l.viewportsOnLayout);
+    }
+    if (id == 'history' && !HistoryTree.hasParts(c)) {
+      return _say(_l.historyNone);
+    }
+    _focusCanvas();
+    _drawerCommand = c.command;
+    setState(() => _drawerPanel = id);
+    _scaffold.currentState?.openEndDrawer();
+  }
+
+  Widget _drawer(DocumentTab tab) {
+    final panels = [
+      for (final panel in _panelsOf(tab))
+        if (!const {'command', 'assembly', 'devtools'}.contains(panel.id))
+          panel,
+    ];
+    final panel = panels.firstWhere(
+      (p) => p.id == _drawerPanel,
+      orElse: () => panels.first,
+    );
+    return Drawer(
+      width: 340,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: MenuAnchor(
+                      menuChildren: [
+                        for (final p in panels)
+                          MenuItemButton(
+                            onPressed: () =>
+                                setState(() => _drawerPanel = p.id),
+                            trailingIcon: panel == p
+                                ? const Icon(Icons.check)
+                                : null,
+                            child: Text(p.title),
+                          ),
+                      ],
+                      builder: (context, menu, _) => TextButton.icon(
+                        icon: const Icon(Icons.arrow_drop_down),
+                        label: Text(
+                          panel.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onPressed: () =>
+                            menu.isOpen ? menu.close() : menu.open(),
+                      ),
+                    ),
+                  ),
+                  CloseButton(
+                    onPressed: () => _scaffold.currentState?.closeEndDrawer(),
+                  ),
+                ],
+              ),
+              const Divider(height: 1),
+              Expanded(child: Builder(builder: panel.builder)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _chooseTool(CadViewController c) async {
+    _focusCanvas();
+    final name = await showCommandSheet(
+      context,
+      c,
+      _ribbonActions(c),
+      aids: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: _draftingAids(context, c),
+      ),
+    );
+    if (!mounted || _controller != c || name == null) return;
+    final action = _ribbonActions(c)[name];
+    if (action == null) {
+      c.runCommand(name);
+    } else if (action.enabled) {
+      action.run();
+    }
+  }
 
   /// Whether the tree of parts was asked for in a narrow window, where it
   /// would leave little of the drawing beside the other panels.
@@ -3984,18 +4089,34 @@ class _ViewerPageState extends State<ViewerPage>
       _partsAsked || MediaQuery.sizeOf(context).width >= 1000;
 
   void _toggleParts() {
+    if (_compact) return _openPanel('history');
     if (_roomForParts) return _panelAction('history').run();
     setState(() => _partsAsked = true);
     _dock.show('history');
   }
 
-  ToolAction _panelAction(String id) => ToolAction(
-    () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
-    on: _dock.isOpen(id),
-  );
+  ToolAction _panelAction(String id) {
+    if (_compact) {
+      return ToolAction(
+        id == 'command'
+            ? () => _tab?.commandLine.currentState?.focus.requestFocus()
+            : () => _openPanel(id),
+      );
+    }
+    return ToolAction(
+      () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
+      on: _dock.isOpen(id),
+    );
+  }
 
   /// Brings its panel to the front when it is behind another.
   ToolAction _frontAction(String id, {bool enabled = true}) {
+    if (_compact) {
+      return ToolAction(
+        id == 'devtools' ? _toggleDevTools : () => _openPanel(id),
+        enabled: enabled,
+      );
+    }
     final tab = _tab;
     final shown =
         tab != null &&
@@ -4034,7 +4155,11 @@ class _ViewerPageState extends State<ViewerPage>
 
   static const _viewBarKey = 'viewBar';
 
-  bool get _compact => MediaQuery.sizeOf(context).width < _compactWidth;
+  bool get _compact {
+    final size = MediaQuery.sizeOf(context);
+    return size.width < _compactWidth ||
+        (!CadDensity.of(context).dense && size.height < 500);
+  }
 
   void _info() {
     final c = _controller;
@@ -4050,17 +4175,13 @@ class _ViewerPageState extends State<ViewerPage>
         (tab != null && tab.isPlaceholder && !tab.failed ? tab.title : null);
     final compact = _compact;
     final ribbon = _hasRibbon;
+    final keyboard =
+        compact && c != null && MediaQuery.viewInsetsOf(context).bottom > 0;
     final theme = Theme.of(context);
     final l = appL10n(context);
     // Prompts and history follow the UI language (CadView does the same;
     // set here too so siblings built first, like the command line, see it).
     c?.strings = cadL10n(context);
-
-    // Typing goes to the command line.
-    bool Function(KeyEvent)? keys;
-    if (!compact) {
-      keys = _type;
-    }
 
     Widget body = Stack(
       children: [
@@ -4120,7 +4241,7 @@ class _ViewerPageState extends State<ViewerPage>
                                     children: [
                                       Expanded(
                                         child: _around(
-                                          tab: compact ? null : tab,
+                                          tab: tab,
                                           view: RepaintBoundary(
                                             key: _canvas,
                                             child: Stack(
@@ -4132,8 +4253,7 @@ class _ViewerPageState extends State<ViewerPage>
                                                       controller: scene,
                                                       autofocus: false,
                                                       keyInterceptor: (e) =>
-                                                          (keys?.call(e) ??
-                                                              false) ||
+                                                          _type(e) ||
                                                           _editing!.handleKey(
                                                             e,
                                                           ) ||
@@ -4171,7 +4291,7 @@ class _ViewerPageState extends State<ViewerPage>
                                                         turnable: true,
                                                         onTurned: _turned,
                                                         focusNode: _canvasFocus,
-                                                        keyInterceptor: keys,
+                                                        keyInterceptor: _type,
                                                         onContextMenu:
                                                             _contextMenu,
                                                         onCommandMenu:
@@ -4299,8 +4419,9 @@ class _ViewerPageState extends State<ViewerPage>
                                                               : _panelsOf(tab);
                                                           return _ToolHint(
                                                             controller: c,
+                                                            compact: compact,
                                                             showCommand:
-                                                                p == null ||
+                                                                p != null &&
                                                                 !_dock.isShown(
                                                                   'command',
                                                                   {
@@ -4591,7 +4712,7 @@ class _ViewerPageState extends State<ViewerPage>
           (LogicalKeyboardKey.braceRight, 1),
         ])
           SingleActivator(key, meta: true, shift: true): () => _stepTab(by),
-        if (c != null && !compact)
+        if (c != null)
           ...onShortcut(
             LogicalKeyboardKey.digit1,
             _panelAction('properties').run,
@@ -4623,48 +4744,56 @@ class _ViewerPageState extends State<ViewerPage>
         onKeyEvent: _onPageKey,
         child: Scaffold(
           key: _scaffold,
-          appBar: _withTabs(
-            compact: compact,
-            ribbon
-                ? null
-                : AppBar(
-                    primary: compact || tab == null,
-                    titleSpacing: compact && tab != null ? 0 : null,
-                    leading: !compact || tab == null
-                        ? null
-                        : DocumentTabsButton(
-                            count: _tabs.length,
-                            labels: tabLabels(context),
-                            onPressed: () => _showTabs(compact: true),
-                          ),
-                    title: _Title(name: _name, controller: c),
-                    actions: [
-                      if (c != null && c.editable)
-                        _UndoRedo(
-                          controller: c,
-                          sketching: _sketching!,
-                          onUndo: _undo,
-                          onRedo: _redo,
+          appBar: keyboard && MediaQuery.sizeOf(context).height < 500
+              ? null
+              : _withTabs(
+                  compact: compact,
+                  ribbon
+                      ? null
+                      : AppBar(
+                          primary: compact || tab == null,
+                          titleSpacing: compact && tab != null ? 0 : null,
+                          leading: !compact || tab == null
+                              ? null
+                              : DocumentTabsButton(
+                                  count: _tabs.length,
+                                  labels: tabLabels(context),
+                                  onPressed: () => _showTabs(compact: true),
+                                ),
+                          title: _Title(name: _name, controller: c),
+                          actions: [
+                            if (c != null && c.editable)
+                              _UndoRedo(
+                                controller: c,
+                                sketching: _sketching!,
+                                onUndo: _undo,
+                                onRedo: _redo,
+                              ),
+                            if (tab?.pdf != null)
+                              ..._pdfActions(tab!, compact: compact),
+                            if (c != null && !compact) ..._wideActions(tab!, c),
+                            if (c != null && compact) ..._compactActions(c),
+                            _fileMenu(c),
+                            const SizedBox(width: 8),
+                          ],
                         ),
-                      if (tab?.pdf != null)
-                        ..._pdfActions(tab!, compact: compact),
-                      if (c != null && !compact) ..._wideActions(tab!, c),
-                      if (c != null && compact) ..._compactActions(c),
-                      _fileMenu(c),
-                      const SizedBox(width: 8),
-                    ],
-                  ),
-          ),
+                ),
           endDrawer: c != null && compact
-              ? Drawer(
-                  width: 320,
-                  child: SafeArea(child: CadLayerList(controller: c)),
+              ? ListenableBuilder(
+                  listenable: _panelSignal,
+                  builder: (_, _) => _drawer(tab!),
                 )
               : null,
-          bottomNavigationBar: c != null && compact
+          onEndDrawerChanged: (open) {
+            if (!open) _drawerCommand = null;
+          },
+          bottomNavigationBar: c != null && compact && !keyboard
               ? _CompactToolbar(
                   controller: c,
                   onZoomExtents: () => _zoomExtents(c),
+                  onTools: () => _chooseTool(c),
+                  onLayers: () => _openPanel('layers'),
+                  onProperties: _showProperties,
                 )
               : null,
           body: Focus(focusNode: _pageFocus, autofocus: true, child: body),
@@ -4807,14 +4936,36 @@ class _ViewerPageState extends State<ViewerPage>
       ),
   ];
 
-  /// [view] with [tab]'s panels around it. Without them, on a small screen,
-  /// only the one for putting parts together shows, below it.
-  Widget _around({required DocumentTab? tab, required Widget view}) {
-    if (tab == null) {
-      return AssemblyBeside(
-        model: _assembly,
-        onClose: _closeAssembly,
-        view: view,
+  /// A phone keeps the command line and any assembly controls below the
+  /// drawing. The other panels live in the drawer.
+  Widget _around({required DocumentTab tab, required Widget view}) {
+    if (_compact) {
+      return SafeArea(
+        top: false,
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, box) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: AssemblyBeside(
+                  model: _assembly,
+                  onClose: _closeAssembly,
+                  view: view,
+                ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: box.maxHeight * 0.8),
+                child: CommandLine(
+                  key: tab.commandLine,
+                  controller: tab.controller!,
+                  compact: true,
+                  onDone: _focusCanvas,
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
     final dense = CadDensity.of(context).dense;
@@ -4969,14 +5120,20 @@ class _ViewerPageState extends State<ViewerPage>
         on: c.darkBackground,
       ),
       '_panel': ToolAction(
-        () => _toggleLayers(false),
-        on: _sidePanels.any((id) => _dock.isShown(id, _sidePanels)),
+        () => _toggleLayers(_compact),
+        on:
+            !_compact &&
+            _sidePanels.any((id) => _dock.isShown(id, _sidePanels)),
       ),
       '_properties': _panelAction('properties'),
       '_layers': _panelAction('layers'),
       '3DHISTORY': ToolAction(
         _toggleParts,
-        on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
+        on:
+            !_compact &&
+            _roomForParts &&
+            HistoryTree.hasParts(c) &&
+            _dock.isOpen('history'),
         enabled: HistoryTree.hasParts(c),
       ),
       'VIEWPORTS': _frontAction(
@@ -5623,9 +5780,12 @@ class _CompactToolbar extends StatelessWidget {
   const _CompactToolbar({
     required this.controller,
     required this.onZoomExtents,
+    required this.onTools,
+    required this.onLayers,
+    required this.onProperties,
   });
   final CadViewController controller;
-  final VoidCallback onZoomExtents;
+  final VoidCallback onZoomExtents, onTools, onLayers, onProperties;
 
   @override
   Widget build(BuildContext context) {
@@ -5647,17 +5807,21 @@ class _CompactToolbar extends StatelessWidget {
             IconButton(
               tooltip: l.drawAndModify,
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () => showCommandSheet(context, c),
+              onPressed: onTools,
             ),
           IconButton(
             tooltip: l.zoomExtents,
             icon: const Icon(Icons.fit_screen),
             onPressed: onZoomExtents,
           ),
-          IconButton(
-            tooltip: l.layersTab,
-            icon: const Icon(Icons.layers_outlined),
-            onPressed: () => Scaffold.of(context).openEndDrawer(),
+          CadWhenChanged(
+            listenable: c.changes,
+            value: () => c.selection.isNotEmpty,
+            builder: (context, selected) => IconButton(
+              tooltip: selected ? l.propertiesTab : l.layersTab,
+              icon: Icon(selected ? Icons.tune : Icons.layers_outlined),
+              onPressed: selected ? onProperties : onLayers,
+            ),
           ),
         ],
       ),
@@ -5690,11 +5854,15 @@ class _FindBar extends StatelessWidget {
 
 /// What the current tool wants next, and the measurement result.
 class _ToolHint extends StatelessWidget {
-  const _ToolHint({required this.controller, this.showCommand = false});
+  const _ToolHint({
+    required this.controller,
+    required this.compact,
+    this.showCommand = false,
+  });
+  final bool compact;
   final CadViewController controller;
 
-  /// Also shows the running command's prompt and options (phones, which
-  /// have no command line).
+  /// Show the prompt over the drawing when the command dock is hidden.
   final bool showCommand;
 
   @override
@@ -5767,15 +5935,16 @@ class _ToolHint extends StatelessWidget {
                       ),
                     ),
                   ),
-                  for (final k in c.commandOptions)
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.onInverseSurface,
-                        visualDensity: CadDensity.of(context).tight,
+                  if (!compact)
+                    for (final k in c.commandOptions)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: theme.colorScheme.onInverseSurface,
+                          visualDensity: CadDensity.of(context).tight,
+                        ),
+                        onPressed: () => c.commandInput(k),
+                        child: Text(keywordLabel(k, cadL10n(context))),
                       ),
-                      onPressed: () => c.commandInput(k),
-                      child: Text(keywordLabel(k, cadL10n(context))),
-                    ),
                   IconButton(
                     tooltip: l.doneEsc,
                     iconSize: 18,
@@ -5958,89 +6127,7 @@ class _StatusBar extends StatelessWidget {
                       },
                     ),
                     const SizedBox(width: 12),
-                    CadWhenChanged(
-                      listenable: c.changes,
-                      value: () => c.gridOn,
-                      builder: (context, on) => _Toggle(
-                        label: l.statusGrid,
-                        tooltip: l.statusGridTooltip,
-                        on: on,
-                        onTap: c.toggleGrid,
-                      ),
-                    ),
-                    CadWhenChanged(
-                      listenable: c.changes,
-                      value: () => c.aids,
-                      builder: (context, _) => Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _Toggle(
-                            label: l.statusSnap,
-                            tooltip: l.statusSnapTooltip,
-                            on: c.gridSnapOn,
-                            onTap: c.toggleGridSnap,
-                          ),
-                          _Toggle(
-                            label: l.statusPolar,
-                            tooltip: l.statusMenuTooltip(
-                              l.statusPolarTooltip(
-                                _degrees(context, c.polarStep),
-                              ),
-                            ),
-                            on: c.polarOn,
-                            onTap: c.togglePolar,
-                            onMenu: (at) async {
-                              final pick = await _menuAt<double>(context, at, [
-                                for (final a in _polarSteps)
-                                  CheckedPopupMenuItem(
-                                    height: CadDensity.of(context).menuRow,
-                                    value: a,
-                                    checked: (a - c.polarStep).abs() < 1e-9,
-                                    child: Text(_degrees(context, a)),
-                                  ),
-                              ]);
-                              if (pick != null) c.setPolarStep(pick);
-                            },
-                          ),
-                          _Toggle(
-                            label: l.statusOsnap,
-                            tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                            on: c.osnapOn,
-                            onTap: c.toggleOsnap,
-                            onMenu: (at) async {
-                              final s = cadL10n(context);
-                              final m = await _menuAt<CadOsnapMode>(
-                                context,
-                                at,
-                                [
-                                  for (final m in CadOsnapMode.values)
-                                    CheckedPopupMenuItem(
-                                      height: CadDensity.of(context).menuRow,
-                                      value: m,
-                                      checked: c.osnapModes.contains(m),
-                                      child: Text(osnapLabel(m, s)),
-                                    ),
-                                ],
-                              );
-                              if (m == null) return;
-                              c.setOsnapMode(m, !c.osnapModes.contains(m));
-                            },
-                          ),
-                          _Toggle(
-                            label: l.statusTrack,
-                            tooltip: l.statusTrackTooltip,
-                            on: c.trackOn,
-                            onTap: c.toggleTrack,
-                          ),
-                          _Toggle(
-                            label: l.statusOrtho,
-                            tooltip: l.statusOrthoTooltip,
-                            on: c.orthoOn,
-                            onTap: c.toggleOrtho,
-                          ),
-                        ],
-                      ),
-                    ),
+                    _draftingAids(context, c),
                   ],
                 ),
               ),
@@ -6050,6 +6137,92 @@ class _StatusBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shared between the status bar and the phone's tool sheet.
+Widget _draftingAids(BuildContext context, CadViewController c) {
+  final l = appL10n(context);
+  return Row(
+    children: [
+      CadWhenChanged(
+        listenable: c.changes,
+        value: () => c.gridOn,
+        builder: (context, on) => _Toggle(
+          label: l.statusGrid,
+          tooltip: l.statusGridTooltip,
+          on: on,
+          onTap: c.toggleGrid,
+        ),
+      ),
+      CadWhenChanged(
+        listenable: c.changes,
+        value: () => c.aids,
+        builder: (context, _) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Toggle(
+              label: l.statusSnap,
+              tooltip: l.statusSnapTooltip,
+              on: c.gridSnapOn,
+              onTap: c.toggleGridSnap,
+            ),
+            _Toggle(
+              label: l.statusPolar,
+              tooltip: l.statusMenuTooltip(
+                l.statusPolarTooltip(_degrees(context, c.polarStep)),
+              ),
+              on: c.polarOn,
+              onTap: c.togglePolar,
+              onMenu: (at) async {
+                final pick = await _menuAt<double>(context, at, [
+                  for (final a in _polarSteps)
+                    CheckedPopupMenuItem(
+                      height: CadDensity.of(context).menuRow,
+                      value: a,
+                      checked: (a - c.polarStep).abs() < 1e-9,
+                      child: Text(_degrees(context, a)),
+                    ),
+                ]);
+                if (pick != null) c.setPolarStep(pick);
+              },
+            ),
+            _Toggle(
+              label: l.statusOsnap,
+              tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+              on: c.osnapOn,
+              onTap: c.toggleOsnap,
+              onMenu: (at) async {
+                final s = cadL10n(context);
+                final m = await _menuAt<CadOsnapMode>(context, at, [
+                  for (final m in CadOsnapMode.values)
+                    CheckedPopupMenuItem(
+                      height: CadDensity.of(context).menuRow,
+                      value: m,
+                      checked: c.osnapModes.contains(m),
+                      child: Text(osnapLabel(m, s)),
+                    ),
+                ]);
+                if (m == null) return;
+                c.setOsnapMode(m, !c.osnapModes.contains(m));
+              },
+            ),
+            _Toggle(
+              label: l.statusTrack,
+              tooltip: l.statusTrackTooltip,
+              on: c.trackOn,
+              onTap: c.toggleTrack,
+            ),
+            _Toggle(
+              label: l.statusOrtho,
+              tooltip: l.statusOrthoTooltip,
+              on: c.orthoOn,
+              onTap: c.toggleOrtho,
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 /// The angles polar tracking can go by, as in AutoCAD.
@@ -6134,7 +6307,7 @@ class _Toggle extends StatelessWidget {
   }
 }
 
-/// The running command on phones: prompt, options, a way to type a value,
+/// The running command without a visible dock: prompt, options, a way to type a value,
 /// Enter and Cancel.
 class _CommandPill extends StatelessWidget {
   const _CommandPill({required this.controller});

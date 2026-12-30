@@ -18,9 +18,13 @@ class CommandLine extends StatefulWidget {
     required this.controller,
     this.onDone,
     this.onHistory,
+    this.compact = false,
   });
 
   final CadViewController controller;
+
+  /// Below a phone drawing, outside the desktop docks.
+  final bool compact;
 
   /// Called after input is submitted, so the host can give focus back to
   /// the drawing.
@@ -41,18 +45,27 @@ class CommandLineState extends State<CommandLine> {
   /// Shows more of the history than the last line (F2, or a click on it).
   bool _expanded = false;
 
-  void _toggleHistory() => widget.onHistory != null
-      ? widget.onHistory!()
-      : setState(() => _expanded = !_expanded);
+  void _toggleHistory() {
+    if (widget.compact && _c.history.isEmpty) return;
+    if (widget.onHistory != null) {
+      widget.onHistory!();
+    } else {
+      setState(() => _expanded = !_expanded);
+    }
+  }
 
   CadViewController get _c => widget.controller;
-  late Listenable _inputListenable = Listenable.merge([_c.changes, _text]);
+  late Listenable _inputListenable = Listenable.merge([
+    _c.changes,
+    _text,
+    focus,
+  ]);
 
   @override
   void didUpdateWidget(CommandLine oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.controller, widget.controller)) {
-      _inputListenable = Listenable.merge([_c.changes, _text]);
+      _inputListenable = Listenable.merge([_c.changes, _text, focus]);
     }
   }
 
@@ -207,8 +220,36 @@ class CommandLineState extends State<CommandLine> {
     _text.clear();
     _recalled = null;
     _c.keepTyped(v);
-    _c.commandInput(v);
+    // A series of coordinates should take one tap to start typing. A tap
+    // on the drawing gives focus back to it for placing points by hand.
+    final typing = focus.hasFocus && _touch;
+    final accepted = _c.commandInput(v);
+    if (typing && (!accepted || _c.commandName != null)) return;
     widget.onDone?.call();
+  }
+
+  bool get _touch => widget.compact || !CadDensity.of(context).dense;
+
+  void _cancel() {
+    _text.clear();
+    _c.cancel();
+    widget.onDone?.call();
+  }
+
+  void _insert(String symbol) {
+    final v = _text.value;
+    final range = v.selection.isValid
+        ? v.selection
+        : TextSelection.collapsed(offset: v.text.length);
+    _text.value = v
+        .replaced(range, symbol)
+        .copyWith(
+          selection: TextSelection.collapsed(
+            offset: range.start + symbol.length,
+          ),
+          composing: TextRange.empty,
+        );
+    focus.requestFocus();
   }
 
   /// ZOOM's options that have a name of their own, to be typed in one go.
@@ -294,9 +335,7 @@ class CommandLineState extends State<CommandLine> {
       return KeyEventResult.handled;
     }
     if (e.logicalKey == LogicalKeyboardKey.escape) {
-      _text.clear();
-      _c.cancel();
-      widget.onDone?.call();
+      _cancel();
       return KeyEventResult.handled;
     }
     if (e.logicalKey == LogicalKeyboardKey.space && !_c.takesText) {
@@ -325,6 +364,7 @@ class CommandLineState extends State<CommandLine> {
     measured.dispose();
     final side = EdgeInsets.symmetric(horizontal: sizes.padding);
     final strings = cadL10n(context), l = appL10n(context);
+    final compact = widget.compact;
     Widget historyPane({required bool bounded}) => CadWhenChanged(
       listenable: _c.changes,
       value: () => (
@@ -333,6 +373,8 @@ class CommandLineState extends State<CommandLine> {
         _c.command == null,
         _c.drawing.format,
         _c.drawing.version,
+        compact ? _c.commandName : null,
+        compact ? _c.commandPrompt : null,
       ),
       builder: (context, _) {
         final hist = _c.history;
@@ -348,6 +390,59 @@ class CommandLineState extends State<CommandLine> {
             ),
           ),
         );
+        if (compact) {
+          final running = _c.commandName;
+          final last = hist.lastOrNull;
+          final expanded = _expanded && hist.isNotEmpty;
+          final feedback =
+              !expanded &&
+              last != null &&
+              (running == null || last != strings.historyCommand(running));
+          if (!expanded && !feedback && running == null) {
+            return const SizedBox.shrink();
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (expanded)
+                Flexible(
+                  flex: 3,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 180),
+                    child: lines(),
+                  ),
+                ),
+              if (running != null || feedback)
+                Flexible(
+                  child: InkWell(
+                    onTap: _toggleHistory,
+                    child: SingleChildScrollView(
+                      reverse: true,
+                      padding: side.copyWith(top: 4, bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (feedback)
+                            Text(
+                              last,
+                              style: mono,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          if (running != null)
+                            Text(
+                              '$running  ${_c.commandPrompt}',
+                              style: mono?.copyWith(color: scheme.onSurface),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }
         if (bounded) {
           return CadContextMenu(
             items: _historyItems,
@@ -406,133 +501,185 @@ class CommandLineState extends State<CommandLine> {
       },
     );
 
+    final choices = CadWhenChanged(
+      listenable: _inputListenable,
+      value: () => (
+        _c.commandName,
+        _zooming,
+        _c.commandOptions.join('\u0000'),
+        _query,
+        compact && focus.hasFocus && _c.takesPoint,
+      ),
+      builder: (context, _) {
+        final running = _c.commandName;
+        final sugg = _suggestions(_query);
+        final options = <Widget>[
+          for (final k in _c.commandOptions)
+            CommandOption(
+              keywordLabel(k, strings),
+              onPressed: () => _submit(k),
+            ),
+          for (final (option, name) in _zoomSuggestions(_query))
+            CommandOption(
+              '${keywordLabel(option, strings)} ($name)',
+              onPressed: () => _submit(name),
+            ),
+          for (final (name, alias, help) in sugg)
+            CommandOption(
+              alias.isEmpty ? name : '$name ($alias)',
+              tooltip: help,
+              onPressed: () => _submit(name),
+            ),
+          if (compact && focus.hasFocus && _c.takesPoint)
+            for (final symbol in ['@', ',', '<', '-'])
+              CommandOption(symbol, onPressed: () => _insert(symbol)),
+        ];
+        if (options.isEmpty) return const SizedBox.shrink();
+        return TextFieldTapRegion(
+          child: SingleChildScrollView(
+            key: ValueKey((running, _c.commandPrompt)),
+            scrollDirection: Axis.horizontal,
+            child: Row(children: options),
+          ),
+        );
+      },
+    );
+    Widget input(double width) => CadWhenChanged(
+      listenable: _inputListenable,
+      value: () => (
+        _c.commandName,
+        _c.commandPrompt,
+        _c.commandName != null && _text.text.isNotEmpty,
+        compact && _c.history.isEmpty,
+        focus.hasFocus,
+      ),
+      builder: (context, _) {
+        final running = _c.commandName;
+        final prompt = running == null
+            ? l.typeACommand
+            : '$running  ${_c.commandPrompt}';
+        final field = Focus(
+          onKeyEvent: _onKey,
+          child: TextField(
+            controller: _text,
+            focusNode: focus,
+            style: mono?.copyWith(color: scheme.onSurface),
+            autocorrect: false,
+            enableSuggestions: false,
+            smartDashesType: SmartDashesType.disabled,
+            smartQuotesType: SmartQuotesType.disabled,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: false,
+              border: InputBorder.none,
+              contentPadding: sizes.dense || compact ? EdgeInsets.zero : null,
+              hintText: compact && running != null ? l.typeAValue : prompt,
+              hintStyle: running == null
+                  ? mono
+                  : mono?.copyWith(color: scheme.onSurface),
+              prefixText:
+                  compact ||
+                      running == null ||
+                      _text.text.isEmpty ||
+                      (_touch && MediaQuery.viewInsetsOf(context).bottom > 0)
+                  ? null
+                  : '${_c.commandPrompt}: ',
+              prefixStyle: mono,
+            ),
+            selectAllOnFocus: false,
+            // Let _submit decide when to dismiss the software keyboard.
+            onEditingComplete: _touch ? () {} : null,
+            onSubmitted: _submit,
+          ),
+        );
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLowest,
+            border: Border(top: BorderSide(color: scheme.outlineVariant)),
+          ),
+          child: Row(
+            children: [
+              if (compact)
+                IconButton(
+                  tooltip: l.sheetHistory,
+                  icon: Icon(
+                    _expanded ? Icons.expand_more : Icons.history,
+                    size: sizes.icon,
+                  ),
+                  onPressed: _c.history.isEmpty ? null : _toggleHistory,
+                )
+              else ...[
+                SizedBox(width: sizes.padding),
+                Icon(
+                  Icons.chevron_right,
+                  size: sizes.icon,
+                  color: scheme.primary,
+                ),
+                SizedBox(width: sizes.gap),
+              ],
+              Expanded(child: field),
+              if (!compact)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: width * (_touch ? 0.5 : 0.65),
+                  ),
+                  child: choices,
+                ),
+              if (_touch && focus.hasFocus)
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: Icon(Icons.keyboard_hide, size: sizes.icon),
+                  onPressed: widget.onDone ?? focus.unfocus,
+                ),
+              if (_touch && (compact || running != null || focus.hasFocus)) ...[
+                IconButton(
+                  tooltip: l.enterKey,
+                  color: scheme.primary,
+                  icon: Icon(Icons.keyboard_return, size: sizes.icon),
+                  onPressed: _submit,
+                ),
+                IconButton(
+                  tooltip: l.cancel,
+                  icon: Icon(Icons.close, size: sizes.icon),
+                  onPressed: _cancel,
+                ),
+              ],
+              if (!compact) const SizedBox(width: 4),
+            ],
+          ),
+        );
+      },
+    );
     return Material(
       color: scheme.surfaceContainerLow,
       child: LayoutBuilder(
-        builder: (context, box) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // A panel gives it a height of its own, for the history to fill.
-            if (box.hasBoundedHeight)
-              Expanded(child: historyPane(bounded: true))
-            else
-              historyPane(bounded: false),
-            Container(
-              height: sizes.dense ? sizes.field + 2 : 36,
-              padding: side.copyWith(right: 4),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLowest,
-                border: Border(top: BorderSide(color: scheme.outlineVariant)),
+        builder: (context, box) {
+          final height = compact
+              ? math.min(box.maxHeight, kMinInteractiveDimension)
+              : sizes.dense
+              ? sizes.field + 2
+              : sizes.row;
+          // Leave at least one prompt line above the input in landscape.
+          final roomForChoices = box.maxHeight - height >= sizes.row + line + 4;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (compact) ...[
+                Flexible(child: historyPane(bounded: false)),
+                if (roomForChoices) choices,
+              ] else if (box.hasBoundedHeight)
+                Expanded(child: historyPane(bounded: true))
+              else
+                historyPane(bounded: false),
+              SizedBox(
+                key: const ValueKey('input'),
+                height: height,
+                child: input(box.maxWidth),
               ),
-              child: LayoutBuilder(
-                builder: (context, constraints) => Row(
-                  children: [
-                    Icon(
-                      Icons.chevron_right,
-                      size: sizes.icon,
-                      color: scheme.primary,
-                    ),
-                    SizedBox(width: sizes.gap),
-                    Expanded(
-                      child: Focus(
-                        onKeyEvent: _onKey,
-                        child: CadWhenChanged(
-                          listenable: _inputListenable,
-                          value: () {
-                            final running = _c.commandName;
-                            return (
-                              running,
-                              running == null ? null : _c.commandPrompt,
-                              running != null && _text.text.isNotEmpty,
-                            );
-                          },
-                          builder: (context, state) {
-                            final (running, cmdPrompt, hasPrefix) = state;
-                            final prompt = running == null
-                                ? l.typeACommand
-                                : '$running  $cmdPrompt';
-                            return TextField(
-                              controller: _text,
-                              focusNode: focus,
-                              style: mono?.copyWith(color: scheme.onSurface),
-                              decoration: InputDecoration(
-                                isDense: true,
-                                filled: false,
-                                border: InputBorder.none,
-                                contentPadding: sizes.dense
-                                    ? EdgeInsets.zero
-                                    : null,
-                                hintText: prompt,
-                                hintStyle: running == null
-                                    ? mono
-                                    : mono?.copyWith(color: scheme.onSurface),
-                                prefixText: hasPrefix ? '$cmdPrompt: ' : null,
-                                prefixStyle: mono,
-                              ),
-                              // Coming back from another window, one goes
-                              // on where one was.
-                              selectAllOnFocus: false,
-                              onSubmitted: (v) => _submit(v),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    // Options scroll rather than leave no room to type.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth * 0.65,
-                      ),
-                      child: CadWhenChanged(
-                        listenable: _inputListenable,
-                        value: () => (
-                          _c.commandName,
-                          _zooming,
-                          _c.commandOptions.join('\u0000'),
-                          _query,
-                        ),
-                        builder: (context, _) {
-                          final options = _c.commandOptions;
-                          final zooms = _zoomSuggestions(_query);
-                          final sugg = _suggestions(_query);
-                          if (options.isEmpty &&
-                              zooms.isEmpty &&
-                              sugg.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (final k in options)
-                                  CommandOption(
-                                    keywordLabel(k, strings),
-                                    onPressed: () => _submit(k),
-                                  ),
-                                for (final (option, name) in zooms)
-                                  CommandOption(
-                                    '${keywordLabel(option, strings)} ($name)',
-                                    onPressed: () => _submit(name),
-                                  ),
-                                for (final (name, alias, help) in sugg)
-                                  CommandOption(
-                                    alias.isEmpty ? name : '$name ($alias)',
-                                    tooltip: help,
-                                    onPressed: () => _submit(name),
-                                  ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -569,7 +716,7 @@ class CommandOption extends StatelessWidget {
           canRequestFocus: false,
           onTap: onPressed,
           child: SizedBox(
-            height: sizes.dense ? 20 : 30,
+            height: sizes.dense ? 20 : sizes.row,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: sizes.padding - 1),
               child: Center(

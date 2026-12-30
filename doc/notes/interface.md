@@ -59,6 +59,12 @@ drawing. A highlight doesn't notify the controller's listeners.
   `onShortcut` and `tipWithShortcut` in `shortcuts.dart`.
 - A view's own key handler must ignore keys held with Cmd, Ctrl or Alt, and a
   page hears no shortcuts unless something on it has the focus.
+- A compact window uses the same `CommandLine` and tab key below the drawing
+  as the command dock. Keep the input keyed when options or history appear
+  above it, or the software keyboard loses focus. The keyboard stays up for
+  successive answers until the command finishes or the drawing takes focus.
+  The pencil lists `ribbonTabs`, including split buttons and contextual tabs,
+  with the same `_ribbonActions` as the desktop.
 - ZOOM and DIST are tools (`CadTool`), so `controller.command` is null while
   they run. For what is being asked, use `commandName`, `commandPrompt` and
   `commandOptions` of the controller.
@@ -69,6 +75,8 @@ drawing. A highlight doesn't notify the controller's listeners.
 
 - A panel is a `DockPanel` in `_panelsOf` (`viewer_page.dart`), with its first
   place in the `DockLayout` defaults and an entry in the ribbon's Panels menu.
+  Use `_openPanel` to show a panel in the drawer on a phone and in its dock
+  on a wide screen.
 - A setting is kept with `Preferences.of(context)`. Listen to
   `Preferences.changesOf(key)`, never to all of them. Snaps, grid, ortho and
   the like are one value, `CadAids`.
