@@ -48,7 +48,7 @@ including editing the history of parts made in nanoCAD.
 
 ## The solid engine
 
-- Our own, in Dart, with no native library. That was Ben's choice over Open
+- Our own, in Dart, with no native library. It was chosen over Open
   CASCADE. It throws `SolidException` rather than return a doubtful solid, and
   the app shows the message and keeps the originals.
 - Faces span at most half a turn, so a full cylinder has two sides.

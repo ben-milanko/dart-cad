@@ -35,7 +35,7 @@ The code's comments are the full account. This is what to look for.
   and throws on a mismatch. The link from object to element doesn't survive an
   isolate, so encode on the main one.
 - Saved DGN files have not been opened in MicroStation. Keep the app's warning
-  until Ben says they have.
+  until they have.
 - Not saved, and listed for the person: new or changed sheets, references,
   block definitions, draw order. Simplified: MTEXT, splines, leaders.
 - New DGN files and V7 can't be written.
