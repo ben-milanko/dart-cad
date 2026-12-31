@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -181,10 +182,22 @@ class AgentTools {
       'List objects',
       'The objects of the space on screen (model space, a layout or a block) '
           'with their id, kind, layer, position, size and bounds. Ids stay '
-          'the same while an object is edited.',
+          'the same while an object is edited. z_range gives the min and max Z '
+          'of the drawn geometry including insert transforms. bounds is the '
+          'conservative pick box. text_bounds measures laid-out width and cap '
+          'height (full layout for MTEXT), not individual glyph outlines. '
+          'Other spaces have negative read-only ids. List again after opening.',
       _listObjects,
       readOnly: true,
       inputs: {
+        'block': {
+          'type': 'string',
+          'description': 'Definition in block coordinates, before insertion.',
+        },
+        'space': {
+          'type': 'string',
+          'description': 'Model or layout name, in its own coordinates.',
+        },
         'ids': {
           'type': 'array',
           'items': {'type': 'integer'},
@@ -934,7 +947,7 @@ class AgentTools {
 
   /// Gives the running command one answer. Returns what went wrong.
   String? _give(CadViewController c, String answer) {
-    final object = RegExp(r'^#(\d+)$').firstMatch(answer.trim());
+    final object = RegExp(r'^#(-?\d+)$').firstMatch(answer.trim());
     if (object == null || (c.command?.acceptsText ?? false)) {
       return c.commandInput(answer)
           ? null
@@ -942,6 +955,7 @@ class AgentTools {
                 '${c.command?.selecting == true ? _finishSelection : ""}';
     }
     final id = int.parse(object[1]!), e = _objects.index(c.entities)[id];
+    if (id < 0) return _readOnlyId;
     if (e == null) return 'There is no object $id here.';
     final cmd = c.command;
     if (cmd == null || cmd.selecting) {
@@ -1025,7 +1039,34 @@ class AgentTools {
 
   Future<AgentAnswer> _listObjects(Map<String, dynamic> inputs) async {
     final c = _drawing;
-    final ids = (inputs['ids'] as List?)?.cast<num>().map((n) => n.toInt());
+    final block = inputs['block'] as String?,
+        space = inputs['space'] as String?;
+    final d = c.drawing;
+    final here = c.activeViewport == null ? c.space : const CadModelSpace();
+    CadSpace where = here;
+    if (block != null) {
+      if (space != null)
+        throw const AgentRefusal('Give block or space, not both.');
+      final b = d.block(block);
+      if (b == null)
+        throw const AgentRefusal(
+          'Unknown block. Check get_state for block names.',
+        );
+      where = CadBlockSpace(b.name);
+    } else if (space != null) {
+      where =
+          c.spaces
+              .where((s) => s.toString().toUpperCase() == space.toUpperCase())
+              .firstOrNull ??
+          (throw AgentRefusal('Choose a space from ${c.spaces.join(", ")}.'));
+    }
+    final away = where != here;
+    final entities = switch (where) {
+      CadModelSpace() => d.modelSpace,
+      CadLayoutSpace(:final layout) => c.session.entitiesOf(layout),
+      CadBlockSpace(:final name) => d.block(name)!.entities,
+    };
+    final ids = (inputs['ids'] as List?)?.cast<int>();
     final only = ids?.toSet();
     final kind = inputs['kind'] as String?, layer = inputs['layer'] as String?;
     final text = (inputs['text'] as String?)?.toLowerCase();
@@ -1034,19 +1075,25 @@ class AgentTools {
         : null;
     final found = [
       for (final MapEntry(key: id, value: e)
-          in _objects.index(c.entities).entries)
-        if ((only?.contains(id) ?? true) &&
+          in _objects.index(entities).entries)
+        if ((only?.contains(away ? -id : id) ?? true) &&
             (kind == null || kindOf(e) == kind.toLowerCase()) &&
             (layer == null ||
                 e.props.layer.toUpperCase() == layer.toUpperCase()) &&
             (selected?.contains(e) ?? true) &&
             (text == null || _textOf(e).toLowerCase().contains(text)))
-          (id, e),
+          (away ? -id : id, e),
     ];
     final offset = (inputs['offset'] as num? ?? 0).toInt();
     final limit = (inputs['limit'] as num? ?? 100).toInt().clamp(1, 500);
     return AgentAnswer({
-      'space': '${c.space}',
+      'space': space == null && block == null ? '${c.space}' : '$where',
+      'coordinates': where is CadBlockSpace
+          ? 'block, before insertion'
+          : where is CadLayoutSpace
+          ? 'paper'
+          : 'model',
+      if (away) 'read_only': true,
       'units': c.drawing.units.name,
       'count': found.length,
       'objects': [
@@ -1055,7 +1102,9 @@ class AgentTools {
             e,
             id: id,
             drawing: c.drawing,
-            bounds: c.pickIndex.boundsOf(e),
+            bounds: away
+                ? CadDisplayListBuilder(d).buildEntities([e]).bounds
+                : c.pickIndex.boundsOf(e),
           ),
       ],
       if (offset + limit < found.length) 'next_offset': offset + limit,
@@ -1075,12 +1124,16 @@ class AgentTools {
     _ => '',
   };
 
+  static const _readOnlyId =
+      'This id is read-only. Open its block or space and run list_objects again.';
+
   Future<AgentAnswer> _selectObjects(Map<String, dynamic> inputs) async {
     final c = _drawing;
     final here = _objects.index(c.entities);
     final chosen = <CadEntity>[];
-    for (final n in (inputs['ids'] as List).cast<num>()) {
-      final e = here[n.toInt()];
+    for (final n in (inputs['ids'] as List).cast<int>()) {
+      if (n < 0) throw const AgentRefusal(_readOnlyId);
+      final e = here[n];
       if (e == null) throw AgentRefusal('There is no object $n here.');
       if (!c.isSelectable(e)) {
         throw AgentRefusal(
@@ -1184,6 +1237,7 @@ class AgentTools {
   (PartSource, RecognizedPart?) _part(CadViewController c, Object which) {
     final d = c.drawing;
     if (which is num) {
+      if (which < 0) throw const AgentRefusal(_readOnlyId);
       final e = _objects.index(c.entities)[which.toInt()];
       if (e == null) throw AgentRefusal('There is no object $which here.');
       if (partIn(d, [e]) case final part?) return (part, null);

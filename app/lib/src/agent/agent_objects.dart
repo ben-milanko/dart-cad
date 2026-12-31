@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 
 /// Numbers for the objects of drawings, so that an agent can name them.
 ///
@@ -92,6 +94,28 @@ Map<String, Object?> describeObject(
   required CadDrawing drawing,
   CadBounds? bounds,
 }) {
+  final spatial = CadDisplayListBuilder(
+    drawing,
+    spatial: true,
+  ).buildEntities([e]);
+  final scene = CadScene.from(spatial);
+  var low = double.infinity, high = double.negativeInfinity;
+  for (final item in scene.items) {
+    if (item.isEmpty) continue;
+    low = math.min(low, item.low.z + scene.origin.z);
+    high = math.max(high, item.high.z + scene.origin.z);
+  }
+  final text = CadBounds();
+  if (e is CadText || e is CadMText) {
+    for (final run in spatial.primitives.whereType<CadTextRun>()) {
+      for (final p in CadPictureRecorder.textCorners(
+        run,
+        capBox: e is CadText,
+      )) {
+        text.add(p.dx, p.dy);
+      }
+    }
+  }
   final area = areaOf(e), length = pathOf(e)?.length;
   final normal = switch (e) {
     CadCircle(:final normal) ||
@@ -107,6 +131,15 @@ Map<String, Object?> describeObject(
   };
   return {
     'id': id,
+    if (id < 0) 'read_only': true,
+    if (low.isFinite && high.isFinite) 'z_range': [_n(low), _n(high)],
+    if (!text.isEmpty)
+      'text_bounds': [
+        _n(text.minX),
+        _n(text.minY),
+        _n(text.maxX),
+        _n(text.maxY),
+      ],
     'kind': kindOf(e),
     'layer': e.props.layer,
     if (e.props.color != CadColor.byLayer) 'color': '${e.props.color}',

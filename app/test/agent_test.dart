@@ -80,6 +80,68 @@ class _Agent {
 }
 
 void main() {
+  testWidgets('text has a measured cap box alongside the pick bounds', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.run('TEXT', ['0,27', '6', '0', 'LABEL', '']);
+    final e = (await a.call('list_objects'))['objects'].single;
+    expect(e['bounds'][1], closeTo(16.98, 0.01));
+    expect(e['text_bounds'], [0, 27, greaterThan(0), 33]);
+  });
+
+  testWidgets('insert heights and read-only block coordinates', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final c = a.c;
+    c.session.change(
+      c.entities,
+      add: [
+        CadInsert(
+          c.newProps,
+          block: 'Shape',
+          position: const CadVec3(7, 8, 10),
+          scale: const CadVec3(1, 1, -2),
+        ),
+      ],
+      blocks: [
+        CadBlock(
+          'Shape',
+          entities: [
+            CadLine(
+              c.newProps,
+              start: const CadVec3(1, 2, 3),
+              end: const CadVec3(5, 6, 8),
+            ),
+          ],
+        ),
+      ],
+    );
+    await settle(t);
+    final e = (await a.call('list_objects'))['objects'].single;
+    expect(e['z_range'], [-6, 4]);
+    expect(e['bounds'], hasLength(4));
+    await a.call('select_objects', {
+      'ids': [e['id']],
+    });
+    final before = await a.call('get_state');
+    final block = await a.call('list_objects', {'block': 'shape'});
+    final child = block['objects'].single;
+    expect(child['z_range'], [3, 8]);
+    expect(child['read_only'], true);
+    expect(child['bounds'], [1, 2, 5, 6]);
+    final id = child['id'];
+    expect(
+      (await a.call('select_objects', {
+        'ids': [id],
+      }))['error'],
+      contains('read-only'),
+    );
+    expect((await a.call('get_state')), before);
+    expect((await a.run('MOVE', ['#$id']))['error'], contains('read-only'));
+  });
+
   testWidgets('ARRAY preselection and SCALE selection prompts', (t) async {
     final a = await _Agent.start(t);
     await a.run('_new');
