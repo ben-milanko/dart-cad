@@ -7,8 +7,8 @@ Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
 This file is for every coding agent. Codex reads it as `AGENTS.md`, and Claude
 Code through `CLAUDE.md`, which only imports it: put new rules here.
 
-- **What is going on now:** [doc/handover.md](doc/handover.md): the state of
-  main, open work, what was never checked. Read it before picking up work.
+- **What it can't do yet, and what was never checked:**
+  [doc/known-limits.md](doc/known-limits.md). Read it before picking up work.
 - **How each part works, with its traps:** [doc/notes/](doc/notes/). Read the
   note of an area before changing it:
   [interface](doc/notes/interface.md), [2D drawing](doc/notes/drawing-2d.md),
@@ -19,13 +19,28 @@ Code through `CLAUDE.md`, which only imports it: put new rules here.
 - What the app does for people is in [app/README.md](app/README.md), and
   strings and languages in [doc/i18n.md](doc/i18n.md).
 
-## What Ben wants
+## This repository is public
 
-Ben owns the project and uses nanoCAD every day.
+Write pull requests, issues, commits, comments, code and docs for a stranger.
+Leave out anything a stranger has no use for or that is not ours to publish:
 
-- The aim is to do full 3D sheet metal design in DartCAD instead of nanoCAD,
-  from sketch to lasercut file, including editing the history of parts made in
-  nanoCAD. Where the two differ, follow nanoCAD's names, keys and behaviour.
+- business matters: growth and download numbers, store review status, billing,
+  launch and marketing plans;
+- other people's drawings: their files, names, contents and pictures, and the
+  companies they came from. Describe the shape instead ("a drawing with 40,000
+  lines") and use made-up ones in tests. Keep them out of online services too;
+- private set-up: machine names, accounts, local paths, session links, and
+  other products of the maintainer;
+- what the maintainer said, was asked or has to decide. State the decision and
+  its reason, not the conversation.
+
+Put those in your report to the maintainer instead.
+
+## What the project is for
+
+- The aim is full 3D sheet metal design, from sketch to lasercut file,
+  including editing the history of parts made in other CAD programs. Use the
+  command names, keys and behaviour people know from desktop CAD.
 - It is a professional desktop CAD tool, and the interface is dense first.
 - Every tool works for an AI agent too (see Design conventions).
 - The solid engine is our own, in Dart, with no native libraries.
@@ -35,14 +50,12 @@ Ben owns the project and uses nanoCAD every day.
 ## Working rules
 
 - Work on a branch and open a pull request. You may merge your own without
-  asking Ben, once every check passes on it together with the present `main`. While
+  asking, once every check passes on it together with the present `main`. While
   GitHub starts no checks, run them yourself first and say so in the pull request.
 - Publishing the web version, making a release and replacing the installed app
-  each need Ben's word for that piece of work.
-- Drawings from Ben's work belong to clients. Their files, names, contents and
-  pictures stay out of commits, pull requests, tests and online services.
+  each need the maintainer's word for that piece of work.
 - Say what was tested and how. "Not tried on a Mac" or "not opened in nanoCAD"
-  belongs in the pull request, not left for Ben to find out.
+  belongs in the pull request, not left for others to find out.
 - Mac code that was never compiled must not reach main: no check builds it.
 - When a result can't be told for certain (a dimension, a solid, a scan), refuse
   or mark it. Never show a guess as a size.

@@ -66,13 +66,13 @@ PDF.
 
 ## PDF
 
-- Export and import are in `cad_pdf`, on Ben's own DartPDF packages. The app's
+- Export and import are in `cad_pdf`, on the DartPDF packages. The app's
   viewer is `dart_pdf_editor`.
 - Arabic, Hebrew and Indic text comes out as "?": nothing here shapes text yet.
 - `import_fonts.dart` works around two faults in DartPDF 16.6.0: `/ToUnicode`
   given as the name `/Identity-H`, and single-letter glyph names in
-  `/Differences`. The fix belongs in DartPDF, whose repository is not part of
-  this work unless Ben says so.
+  `/Differences`. The fix belongs in DartPDF, which is a separate
+  repository.
 
 ## Names not known when typed
 

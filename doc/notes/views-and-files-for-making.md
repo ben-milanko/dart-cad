@@ -1,6 +1,6 @@
 # 2D views, workshop drawings and lasercut files
 
-Ben makes 2D views of 3D models all the time, so these matter.
+Making 2D views of 3D models is everyday work, so these matter.
 
 ## Views of the model
 
@@ -34,7 +34,7 @@ Ben makes 2D views of 3D models all the time, so these matter.
 
 ## Lasercut files
 
-Rules taken from files Ben really sends out:
+Rules taken from files that go to real workshops:
 
 - Only the flat outline: lines, arcs and circles in millimetres at full size,
   no text, dimensions or frame. Bend lines are dash-dot on layer BENDS.
