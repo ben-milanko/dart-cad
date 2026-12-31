@@ -13,6 +13,8 @@ PDF.
 - `CadEditSession.change` does nothing when only `blocks` are given.
 - `CadLayer.copyWith` drops `fromXref` on purpose: the DXF writer skips layers
   marked that way.
+- `defineLayer` can change a layer definition, its name and the current layer
+  in one step. Only the originating view follows the current-layer choice.
 - Move inserts only through `transformSelection` and `replaceEntities`, which
   take fitted 3D parts along.
 - A new `CadPrimitive` needs a case in `cad_pdf/lib/src/exporter.dart` and its
@@ -56,6 +58,9 @@ PDF.
 
 ## Text and fonts
 
+- `CadTextRun.bounds` allows room for different fonts. For the measured
+  single-line cap box use `CadPictureRecorder.textCorners(capBox: true)` on
+  demand. Keep font layout out of the pick index.
 - A text names a style, not a font. A new place that makes a `CadTextRun` from
   drawing text must pass `strokeFonts`, `bigFont` and `lineweight`, or it
   silently gets the stand-in font.

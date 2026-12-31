@@ -105,7 +105,12 @@ drawing. A highlight doesn't notify the controller's listeners.
 - Something drawn by hand that takes clicks needs `Semantics` or a command that
   does the same. A question only the person may answer goes through
   `PersonOnly.ask`.
-- Two app test runs at once can fail each other, because they share the port.
+- HTTP calls can be stateless. `list_windows` gives ids for the life of each
+  window. Pass `window` on each call. The async zone carries it through file
+  prompts. A closed target must fail even if another window has focus.
+- Agent tests use a fresh loopback port. Call `useFreePort()` on the test
+  instance before the first window can start the server.
+- See [MCP tool calls](agent-tools.md) for picks, edits and off-screen reads.
 
 ## Speed
 
