@@ -300,6 +300,34 @@ void main() {
     },
   );
 
+  test('test builds ignore even an explicit release endpoint', () async {
+    final device = _Device();
+    expect(kCrashNotesUrl, isEmpty);
+    expect(await CrashNotes(device, device.post).start(), isNull);
+    expect(device.reads, 0);
+    expect(device.requests, isEmpty);
+  });
+
+  test(
+    'release endpoint defaults to HTTPS and respects an empty override',
+    () async {
+      const overridden = bool.hasEnvironment('CRASH_NOTES_URL');
+      const override = String.fromEnvironment('CRASH_NOTES_URL');
+      expect(
+        kReleaseCrashNotesUrl,
+        overridden
+            ? override
+            : 'https://us-central1-dart-pdf-demo.cloudfunctions.net/crashNotes',
+      );
+      final device = _Device();
+      final notes = CrashNotes(device, device.post, url: kReleaseCrashNotesUrl);
+      await notes.start();
+      if (!overridden) expect(device.reads, 1);
+      if (overridden && override.isEmpty) expect(device.reads, 0);
+      expect(device.requests, isEmpty);
+    },
+  );
+
   test('disabled without a valid HTTPS endpoint', () async {
     final device = _Device();
     for (final bad in [

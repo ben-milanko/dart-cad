@@ -127,9 +127,11 @@ drawing. A highlight doesn't notify the controller's listeners.
 
 ## Crash notes
 
-- Off by default. Capture starts only when
-  [`kCrashNotesUrl`](../../app/lib/src/crash_note.dart) holds an HTTPS address.
-  `CrashPrompt` starts after DevTools so the web hooks can forward every
+- Release builds enable crash notes by default. To disable them, build with
+  `--dart-define=CRASH_NOTES_URL=`. An HTTPS address after the equals sign
+  replaces the [release endpoint](../../app/lib/src/crash_note.dart).
+  Debug builds, profile builds and tests never ask, even with an override.
+- `CrashPrompt` starts after DevTools so the web hooks can forward every
   error. Only the first window waits for the active tab and an uncovered
   route. Keep the dialog inside `PersonOnly.ask`, including retries.
 - All sources pass through `CrashNote.parse`. Delete malformed notes.
