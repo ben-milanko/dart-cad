@@ -519,6 +519,8 @@ which can't hold parts, the drawing stays as it is.
 
 ## Developer tools
 
+Crash notes are off by default. When enabled, DartCAD shows the whole note after a crash and sends it only if you choose Send.
+
 For finding out why something is slow or went wrong. Press F12, or choose
 Developer tools in the File menu.
 

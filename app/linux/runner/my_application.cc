@@ -1,4 +1,5 @@
 #include "my_application.h"
+#include "crash_note.h"
 
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
@@ -9,10 +10,29 @@
 
 struct _MyApplication {
   GtkApplication parent_instance;
+  FlMethodChannel* crash_channel;
   char** dart_entrypoint_arguments;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+static void crash_method_call_cb(FlMethodChannel*, FlMethodCall* call, gpointer) {
+  FlValue* args = fl_method_call_get_args(call);
+  if (strcmp(fl_method_call_get_name(call), "install") == 0 &&
+      args && fl_value_get_type(args) == FL_VALUE_TYPE_MAP) {
+    auto* path = fl_value_lookup_string(args, "path");
+    auto* header = fl_value_lookup_string(args, "header");
+    if (path && header && fl_value_get_type(path) == FL_VALUE_TYPE_STRING &&
+        fl_value_get_type(header) == FL_VALUE_TYPE_STRING &&
+        crash_note::Install(fl_value_get_string(path), fl_value_get_string(header))) {
+      g_timeout_add_seconds(5, [](gpointer) -> gboolean {
+        crash_note::RefreshModules();
+        return G_SOURCE_REMOVE;
+      }, nullptr);
+    }
+  }
+  fl_method_call_respond_success(call, nullptr, nullptr);
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -75,6 +95,13 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  auto* messenger = fl_engine_get_binary_messenger(fl_view_get_engine(view));
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->crash_channel = fl_method_channel_new(
+      messenger, "dartcad/crash_note", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->crash_channel, crash_method_call_cb, self, nullptr);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -120,6 +147,7 @@ static void my_application_shutdown(GApplication* application) {
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
+  g_clear_object(&self->crash_channel);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }

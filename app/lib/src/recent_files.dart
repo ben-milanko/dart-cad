@@ -36,8 +36,7 @@ class RecentFiles extends ChangeNotifier {
     }
   }
 
-  /// An empty, unsaved list (tests, web).
-  @visibleForTesting
+  /// An unsaved list for previews and tests.
   RecentFiles.memory([List<String>? paths]) : this._(null, paths ?? []);
 
   final SharedPreferencesAsync? _prefs;

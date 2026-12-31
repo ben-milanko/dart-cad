@@ -124,3 +124,28 @@ drawing. A highlight doesn't notify the controller's listeners.
   falling back to a full rebuild after large changes.
 - F12 opens the developer tools. `CadDiagnostics.time('Name', () => ...)` times
   work and logs it above 100 ms.
+
+## Crash notes
+
+- Off by default. Only an HTTPS address in `kCrashNotesUrl` starts capture.
+  `CrashPrompt` starts after DevTools so the web hooks can forward every
+  error. Only the first window waits for the active tab and an uncovered
+  route. Keep the dialog inside `PersonOnly.ask`, including retries.
+- All sources pass through `CrashNote.parse`. Delete malformed notes.
+  Send the very same text the person selects and reads. Never add the
+  developer log, exception messages, absolute addresses or drawing data.
+  Escape leaves the note for another launch. Remember the last 50 answers
+  by version, build, stop reason and first five frames. On the web wait
+  seven days between prompts, even after Escape.
+- Windows can miss fail-fast exits. Look for event 1000 on a worker only
+  when there is no file. Linux leaves VM signal handlers alone. Android
+  needs the previous launch's header for native exits. MetricKit can arrive
+  hours late. Save a late note for next launch without deleting it when
+  the person answers an older one.
+- For source lines, feed the `Where` lines to DartPDF's
+  `tool/crash_note_lines.py` with the exact build's Windows binaries and
+  matching PDBs, or its dSYMs with `--apple-arch arm64` or `x86_64`.
+  It matches module names and offsets directly. Keep symbols for each
+  build separately. The Windows release workflow doesn't archive PDBs.
+  Linux and Android need matching unstripped ELF files and an ELF
+  symbolizer, and web builds need their source maps.

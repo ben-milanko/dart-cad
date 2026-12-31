@@ -39,6 +39,8 @@ class FlutterWindow : public Win32Window {
   // Where drawings go that the app is asked to open while it runs.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       open_channel_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      crash_channel_;
   bool dart_ready_ = false;
   std::vector<std::string> opened_;
 };

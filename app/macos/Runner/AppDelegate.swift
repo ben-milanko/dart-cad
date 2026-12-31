@@ -29,6 +29,7 @@ class AppDelegate: FlutterAppDelegate {
     NotificationCenter.default.removeObserver(
       engine, name: NSApplication.willTerminateNotification, object: nil)
     RegisterGeneratedPlugins(registry: engine)
+    CrashNotes.shared.attach(engine.binaryMessenger)
     files.attach(to: engine.binaryMessenger)
     windows.attach(to: engine.binaryMessenger)
     OpenFiles.shared.attach(to: engine.binaryMessenger)

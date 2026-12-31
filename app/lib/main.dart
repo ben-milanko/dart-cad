@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'crash_note_dialog.dart';
 import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
@@ -37,6 +38,7 @@ Future<void> main(List<String> args) async {
   AppWindows.enable();
   DartCadBinding.ensureInitialized();
   DevTools.instance.install();
+  final crashPrompt = CrashPrompt.start();
   // The browser's own menu would cover the app's.
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   final access = await FileAccess.load();
@@ -57,6 +59,7 @@ Future<void> main(List<String> args) async {
     language: language,
     preferences: preferences,
     session: files,
+    crashPrompt: files == first ? crashPrompt : null,
     shared: shared,
     window: window,
     startupFile: files == first ? _startupFile : null,
@@ -87,6 +90,7 @@ class DartCadApp extends StatefulWidget {
     this.startupFile,
     this.openFiles = const [],
     this.firstRun = false,
+    this.crashPrompt,
   });
 
   final RecentFiles recents;
@@ -112,6 +116,7 @@ class DartCadApp extends StatefulWidget {
 
   /// See [ViewerPage.firstRun].
   final bool firstRun;
+  final CrashPrompt? crashPrompt;
 
   @override
   State<DartCadApp> createState() => _DartCadAppState();
@@ -166,6 +171,7 @@ class _DartCadAppState extends State<DartCadApp> {
             startupFile: widget.startupFile,
             openFiles: widget.openFiles,
             firstRun: widget.firstRun,
+            crashPrompt: widget.crashPrompt,
           ),
         ),
       ),

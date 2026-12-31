@@ -11,6 +11,9 @@ import 'file_access.dart';
 class OpenSession {
   OpenSession._(this._prefs);
 
+  /// An independent window for previews, without restoring or saving files.
+  OpenSession.memory() : this._(null);
+
   static const _key = 'openWindows';
 
   /// Loads the windows without the files that are gone.

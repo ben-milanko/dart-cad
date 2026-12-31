@@ -26,6 +26,7 @@ import 'package:pdf_cos/pdf_cos.dart' show CosPasswordException;
 import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 import 'package:share_plus/share_plus.dart';
 
+import '../crash_note_dialog.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'agent/agent_access.dart';
@@ -164,6 +165,7 @@ class ViewerPage extends StatefulWidget {
     this.startupFile,
     this.openFiles = const [],
     this.firstRun = false,
+    this.crashPrompt,
     this.shared,
     this.window,
     this.session,
@@ -188,6 +190,7 @@ class ViewerPage extends StatefulWidget {
   /// Whether the app may be used for the first time. The sample model then
   /// opens if nothing else does, once.
   final bool firstRun;
+  final CrashPrompt? crashPrompt;
 
   final SharedTools? shared;
 
@@ -339,7 +342,15 @@ class _ViewerPageState extends State<ViewerPage>
     _adding = false;
     // Reading needs the page's strings.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _tabsChanged();
+      if (!mounted) return;
+      _tabsChanged();
+      unawaited(
+        widget.crashPrompt?.showWhenReady(
+          context,
+          busy: () => isBusy,
+          open: () => widget.window?.isOpen ?? true,
+        ),
+      );
     });
   }
 
