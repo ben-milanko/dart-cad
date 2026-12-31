@@ -4,13 +4,16 @@ A call works in the front window, or the newest when another app is in
 front. To stay in one window, call `list_windows({})` and include its
 `window` id on every call, including answers to prompts. For example,
 `get_state({"window":2})` reports the tabs and drawing of window 2.
-A closed id fails. List again after restarting DartCAD.
+A closed id fails. List again after restarting DartCAD. Without a window
+id, `choose_file` answers the outstanding request even if focus has moved.
 
 ## Drawing and editing
 
 - `get_state` lists layer definitions, linetypes, text and dimension styles,
   the selection and any open command. `run_command` reports `selection`,
-  `running.wants` and, where needed, `running.finish`.
+  `running.wants` and, where needed, `running.finish`. The selection preview
+  shows the first 20 ids. Use `selection_count` for the total and
+  `list_objects({"selected":true})` for the rest.
 - ARRAY keeps the originals selected. SCALE can then start at the base
   point. To start over, cancel the command and call
   `select_objects({"ids":[]})`. At a selection prompt use `"#12"` for
@@ -22,6 +25,10 @@ A closed id fails. List again after restarting DartCAD.
   `change_layer({"name":"Cut","rename":"Outline","lineweight":25})`
   moves the objects along and sets a 0.25 mm line weight. Layer 0 and
   reference layers keep their names. Reference overrides are local.
+  As in the panels, a reference layer can be current or receive objects.
+  Missing layer fields mean colour 7, Continuous, default line weight,
+  opaque, on, thawed, unlocked, plotted and not current. On an object an
+  omitted line weight means ByLayer.
 - `set_properties({"ids":[1,2],"properties":{"height":6,"color":"#006633"}})`
   changes two labels together. Every field must suit every object. Give
   `font` alone. Material, density and finish apply to the part definition
@@ -42,6 +49,9 @@ A closed id fails. List again after restarting DartCAD.
   does not cut the model. Without a direction, a box uses the current
   3D direction or the plan. In 3D the projection is parallel. Omit the
   box and camera options for the actual screen, including overlays.
+  A boxed window picture leaves the view alone, so its drawing coordinates
+  in pixels are unsafe for clicks. Run ZOOM, then take a plain
+  `get_picture({"of":"window"})` before using `use_pointer`.
 
 ## Picking parts
 

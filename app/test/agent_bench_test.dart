@@ -31,10 +31,11 @@ void main() {
           .then((a) => answer = a);
       while (answer == null) {
         await t.pump(const Duration(milliseconds: 20));
-        if (answer == null)
+        if (answer == null) {
           await t.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 1)),
           );
+        }
       }
       final a = answer!;
       jsonEncode(a.json);
@@ -69,7 +70,7 @@ void main() {
       ],
     );
     final block = PartSource.solids([plate]).block('Plate')!;
-    print(
+    debugPrint(
       'Plate: ${block.entities.length} entities, ${block.surfaces.length} surfaces',
     );
     c.session.change(
@@ -93,7 +94,7 @@ void main() {
         times.add(watch.elapsedMicroseconds);
       }
       final warm = times.skip(1).toList()..sort();
-      print('$what cold and five warm (us) $times median ${warm[2]}');
+      debugPrint('$what cold and five warm (us) $times median ${warm[2]}');
     }
 
     await bench('list_objects', () async {

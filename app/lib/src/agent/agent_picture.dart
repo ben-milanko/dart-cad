@@ -22,8 +22,9 @@ class _PictureScenes {
   Future<CadScene> of(CadViewController c) async {
     final version = c.contentVersion, space = c.space;
     final saved = _saved[c];
-    if (saved != null && saved.$1 == version && saved.$2 == space)
+    if (saved != null && saved.$1 == version && saved.$2 == space) {
       return saved.$3;
+    }
     final job = (c.drawing, c.entities, c.hiddenObjects);
     final scene = await compute(_build, job, debugLabel: 'MCP area picture');
     if (version != c.contentVersion || space != c.space) {
