@@ -764,5 +764,13 @@
   "cutViewOff": "Wyłącz przekrój",
   "shellRemove": "Wypełnij ponownie",
   "propDensity": "Gęstość (g/cm³)",
-  "propWeight": "Masa (kg)"
+  "propWeight": "Masa (kg)",
+  "crashTitle": "Podczas ostatniego użycia wystąpiła awaria DartCAD",
+  "crashQuestion": "Wysłać ten raport, aby pomóc rozwiązać problem? Zostaną wysłane tylko poniższe dane.",
+  "crashSend": "Wyślij",
+  "crashDecline": "Nie wysyłaj",
+  "crashSent": "Wysłano raport o awarii",
+  "crashFailure": "Nie udało się wysłać raportu. Sprawdź połączenie i spróbuj ponownie.",
+  "privacyPolicy": "Polityka prywatności",
+  "crashWebTitle": "Podczas ostatniego użycia DartCAD wystąpił błąd"
 }

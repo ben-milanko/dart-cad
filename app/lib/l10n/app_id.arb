@@ -764,5 +764,13 @@
   "cutViewOff": "Berhenti memotong",
   "shellRemove": "Isi kembali",
   "propDensity": "Massa jenis (g/cm³)",
-  "propWeight": "Berat (kg)"
+  "propWeight": "Berat (kg)",
+  "crashTitle": "DartCAD berhenti tiba-tiba terakhir kali digunakan",
+  "crashQuestion": "Kirim laporan ini untuk membantu memperbaiki masalah? Hanya informasi berikut yang akan dikirim.",
+  "crashSend": "Kirim",
+  "crashDecline": "Jangan kirim",
+  "crashSent": "Laporan terkirim",
+  "crashFailure": "Laporan tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.",
+  "privacyPolicy": "Kebijakan privasi",
+  "crashWebTitle": "Terjadi kesalahan saat terakhir kali Anda menggunakan DartCAD"
 }

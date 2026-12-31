@@ -2691,4 +2691,30 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get propWeight => 'Khối lượng (kg)';
+
+  @override
+  String get crashTitle => 'DartCAD đã dừng đột ngột lần trước';
+
+  @override
+  String get crashQuestion =>
+      'Gửi báo cáo này để giúp khắc phục sự cố? Chỉ những thông tin dưới đây sẽ được gửi.';
+
+  @override
+  String get crashSend => 'Gửi';
+
+  @override
+  String get crashDecline => 'Không gửi';
+
+  @override
+  String get crashSent => 'Đã gửi báo cáo sự cố';
+
+  @override
+  String get crashFailure =>
+      'Không gửi được báo cáo. Hãy kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get privacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get crashWebTitle => 'Đã xảy ra lỗi trong lần dùng DartCAD trước';
 }

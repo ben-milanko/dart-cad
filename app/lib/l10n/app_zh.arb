@@ -764,5 +764,13 @@
   "cutViewOff": "停止剖开",
   "shellRemove": "重新填实",
   "propDensity": "密度 (g/cm³)",
-  "propWeight": "重量 (kg)"
+  "propWeight": "重量 (kg)",
+  "crashTitle": "DartCAD 上次崩溃了",
+  "crashQuestion": "是否发送这份报告，帮助解决问题？只会发送以下内容。",
+  "crashSend": "发送",
+  "crashDecline": "不发送",
+  "crashSent": "已发送崩溃报告",
+  "crashFailure": "无法发送报告。请检查网络连接后重试。",
+  "privacyPolicy": "隐私政策",
+  "crashWebTitle": "上次使用 DartCAD 时发生了错误"
 }
