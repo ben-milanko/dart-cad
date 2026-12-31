@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'crash_note_dialog.dart';
 import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/crash_note_dialog.dart';
 import 'src/devtools.dart';
 import 'src/devtools_panel.dart';
 import 'src/drawing_links.dart';

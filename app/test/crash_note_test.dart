@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dartcad/crash_note.dart';
-import 'package:dartcad/crash_note_dialog.dart';
-import 'package:dartcad/crash_note_io.dart';
 import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/src/agent/agent_access.dart';
 import 'package:dartcad/src/app_theme.dart';
+import 'package:dartcad/src/crash_note.dart';
+import 'package:dartcad/src/crash_note_dialog.dart';
+import 'package:dartcad/src/crash_note_io.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -4,9 +4,9 @@ library;
 import 'dart:convert';
 import 'dart:js_interop';
 
-import 'package:dartcad/crash_note.dart';
-import 'package:dartcad/crash_note_browser.dart';
-import 'package:dartcad/crash_note_web.dart';
+import 'package:dartcad/src/crash_note.dart';
+import 'package:dartcad/src/crash_note_browser.dart';
+import 'package:dartcad/src/crash_note_web.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';

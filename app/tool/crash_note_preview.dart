@@ -2,11 +2,11 @@
 //   --dart-define=LOCALE=zh_Hant --dart-define=DARK=true --dart-define=WEB=true
 import 'dart:convert';
 
-import 'package:dartcad/crash_note.dart';
-import 'package:dartcad/crash_note_dialog.dart';
 import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/src/app_theme.dart';
+import 'package:dartcad/src/crash_note.dart';
+import 'package:dartcad/src/crash_note_dialog.dart';
 import 'package:dartcad/src/open_session.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/start_view.dart';

@@ -519,8 +519,6 @@ which can't hold parts, the drawing stays as it is.
 
 ## Developer tools
 
-Crash notes are off by default. When enabled, DartCAD shows the whole note after a crash and sends it only if you choose Send.
-
 For finding out why something is slow or went wrong. Press F12, or choose
 Developer tools in the File menu.
 
@@ -531,6 +529,15 @@ Developer tools in the File menu.
 - **Log** has errors, slow work, files opened and the lines of the command line.
 - Copy report and Save report put all of it in one text. It can hold file names
   and what was typed, and stays on the computer until you share it.
+
+## Crash notes
+
+When crash notes are enabled (off by default), DartCAD shows the full note
+on the first launch after a crash and sends it only if you choose Send.
+It lists the app version, where you got the app, system and graphics details,
+the type of failure and where it happened in the code. It never includes
+drawing names or contents, file paths, account or device IDs, error messages
+or memory contents.
 
 ## AI agents
 

@@ -26,7 +26,6 @@ import 'package:pdf_cos/pdf_cos.dart' show CosPasswordException;
 import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 import 'package:share_plus/share_plus.dart';
 
-import '../crash_note_dialog.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'agent/agent_access.dart';
@@ -43,6 +42,7 @@ import 'command_menu.dart';
 import 'command_sheet.dart';
 import 'corner_bar.dart';
 import 'device_fonts.dart' show fontFolders;
+import 'crash_note_dialog.dart';
 import 'cut_bar.dart';
 import 'dim_style_dialog.dart';
 import 'dock.dart';

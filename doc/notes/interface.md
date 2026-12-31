@@ -127,7 +127,8 @@ drawing. A highlight doesn't notify the controller's listeners.
 
 ## Crash notes
 
-- Off by default. Only an HTTPS address in `kCrashNotesUrl` starts capture.
+- Off by default. Capture starts only when
+  [`kCrashNotesUrl`](../../app/lib/src/crash_note.dart) holds an HTTPS address.
   `CrashPrompt` starts after DevTools so the web hooks can forward every
   error. Only the first window waits for the active tab and an uncovered
   route. Keep the dialog inside `PersonOnly.ask`, including retries.

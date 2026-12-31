@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/crash-note-native.yml
-      - app/lib/crash_note*.dart
+      - app/lib/src/crash_note*.dart
       - app/windows/runner/crash_note.*
       - app/windows/test/crash_note*
       - app/linux/runner/crash_note.*
@@ -14,7 +14,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/crash-note-native.yml
-      - app/lib/crash_note*.dart
+      - app/lib/src/crash_note*.dart
       - app/windows/runner/crash_note.*
       - app/windows/test/crash_note*
       - app/linux/runner/crash_note.*

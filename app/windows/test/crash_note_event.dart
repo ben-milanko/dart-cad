@@ -3,7 +3,7 @@
 import 'dart:io';
 
 // ignore: avoid_relative_lib_imports
-import '../../lib/crash_note_event.dart';
+import '../../lib/src/crash_note_event.dart';
 
 void main(List<String> args) {
   final text = windowsEventNote(

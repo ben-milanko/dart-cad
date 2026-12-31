@@ -3,13 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_l10n.dart';
+import 'agent/person_only.dart';
 import 'crash_note.dart';
 import 'crash_note_stub.dart'
     if (dart.library.io) 'crash_note_io.dart'
     if (dart.library.js_interop) 'crash_note_web.dart';
-import 'l10n/app_l10n.dart';
-import 'src/agent/person_only.dart';
-import 'src/notices.dart';
+import 'notices.dart';
 
 /// Capture starts after DevTools, before the session is read. Only the first
 /// window gets this object, even if it closes before the note arrives.

@@ -18,8 +18,8 @@ done or tried.
 ## Never checked
 
 - **Crash notes** after a real crash on a Mac, iPhone, iPad, Android device
-  or in an installed Store package.
-
+  or in an installed Store package. They also haven't been tried in a signed
+  or sandboxed Mac app.
 - **On a Mac:** most of the interface and the 3D tools were only tried in tests,
   on Linux or in the web build. Cmd+` between two windows failed with simulated
   key presses. Phones, tablets, Safari and Firefox weren't tried at all.
