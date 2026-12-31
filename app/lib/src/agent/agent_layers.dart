@@ -44,10 +44,11 @@ class _Fields {
 
   void check(Iterable<String> allowed) {
     for (final key in values.keys) {
-      if (!allowed.contains(key))
+      if (!allowed.contains(key)) {
         throw AgentRefusal(
           'Cannot set $key here. Choose from ${allowed.join(", ")}.',
         );
+      }
     }
   }
 
@@ -58,8 +59,9 @@ class _Fields {
     if (v is String) {
       if (object && v.toLowerCase() == 'bylayer') return CadColor.byLayer;
       if (object && v.toLowerCase() == 'byblock') return CadColor.byBlock;
-      if (RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(v))
+      if (RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(v)) {
         return CadTrueColor(int.parse(v.substring(1), radix: 16));
+      }
     }
     throw const AgentRefusal('Use color 1 to 255 or "#RRGGBB".');
   }
@@ -94,8 +96,9 @@ class _Fields {
           158,
           200,
           211,
-        }.contains(w))
+        }.contains(w)) {
       return w;
+    }
     throw const AgentRefusal(
       'Choose a standard lineweight in hundredths of a mm, e.g. 25.',
     );
@@ -143,8 +146,9 @@ extension _LayerEdits on AgentTools {
   CadViewController get _editable {
     _checkQuestion();
     final c = _drawing;
-    if (!c.editable)
+    if (!c.editable) {
       throw const AgentRefusal('This drawing can only be looked at.');
+    }
     if (AgentTools._waits(c) ||
         !(ModalRoute.isCurrentOf(_window.context) ?? true)) {
       throw const AgentRefusal(
@@ -165,8 +169,9 @@ extension _LayerEdits on AgentTools {
         n == '0' ||
         d.layer(n) != null ||
         c.session.layersInUse().contains(n.toUpperCase());
-    if (create && rename != null)
+    if (create && rename != null) {
       throw const AgentRefusal('Give the new name with create alone.');
+    }
     if (create || rename != null) {
       final to = rename ?? name;
       if (to.isEmpty ||
@@ -176,13 +181,15 @@ extension _LayerEdits on AgentTools {
           'Use a nonempty layer name of up to 255 characters without reserved punctuation.',
         );
       }
-      if ((create || to.toUpperCase() != key) && taken(to))
+      if ((create || to.toUpperCase() != key) && taken(to)) {
         throw AgentRefusal('Layer "$to" is in use. Choose a free name.');
+      }
     }
-    if (!create && !taken(name))
+    if (!create && !taken(name)) {
       throw const AgentRefusal(
         'Unknown layer. Check get_state or give create true.',
       );
+    }
     final was = d.layer(name) ?? CadLayer(name);
     if (rename != null && (!c.canRenameLayer(was.name) || was.fromXref)) {
       throw const AgentRefusal(
@@ -191,17 +198,20 @@ extension _LayerEdits on AgentTools {
     }
     final current = f.get<bool>('current') ?? create;
     final already = c.currentLayer.toUpperCase() == key;
-    if (!current && already && inputs.containsKey('current'))
+    if (!current && already && inputs.containsKey('current')) {
       throw const AgentRefusal('Make another layer current instead.');
+    }
     final on = f.get<bool>('on');
     final frozen = f.get<bool>('frozen') ?? (on == true ? false : was.frozen);
-    if (frozen && (current || already))
+    if (frozen && (current || already)) {
       throw const AgentRefusal(
         'Thaw the layer or make another layer current first.',
       );
+    }
     final opacity = f.get<int>('opacity') ?? was.opacity;
-    if (opacity < 0 || opacity > 255)
+    if (opacity < 0 || opacity > 255) {
       throw const AgentRefusal('Give opacity from 0 to 255.');
+    }
     if (!create &&
         !inputs.keys.any(
           (k) => !const {'window', 'name', 'create', 'current'}.contains(k),

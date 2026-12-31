@@ -24,10 +24,12 @@ extension _ObjectEdits on AgentTools {
     CadEntity lookup(int id) {
       if (id < 0) throw const AgentRefusal(AgentTools._readOnlyId);
       final e = was[id];
-      if (e == null)
+      if (e == null) {
         throw AgentRefusal('Unknown object $id. List this space again.');
-      if (!c.isSelectable(e))
+      }
+      if (!c.isSelectable(e)) {
         throw AgentRefusal('Object $id is hidden or locked. Check its layer.');
+      }
       return e;
     }
 
@@ -39,10 +41,11 @@ extension _ObjectEdits on AgentTools {
       final blocks = <CadBlock>{};
       for (final e in objects) {
         final b = e is CadInsert ? c.drawing.block(e.block) : null;
-        if (b == null || b.fromXref || !takesMaterial(b))
+        if (b == null || b.fromXref || !takesMaterial(b)) {
           throw const AgentRefusal(
             'Choose only editable parts for material, finish or density.',
           );
+        }
         blocks.add(b);
       }
       final material = f.get<String>('material');
@@ -72,10 +75,11 @@ extension _ObjectEdits on AgentTools {
       final replacements = {for (final e in objects) e: f.changed(c, e)};
       c.replaceEntities(replacements, label: c.strings.undoProperties);
     }
-    if (c.session.revision == revision)
+    if (c.session.revision == revision) {
       throw const AgentRefusal(
         'Nothing changed. Check the values and any assembly constraints.',
       );
+    }
     return AgentAnswer({'updated': ids, ..._changes(c, was), ..._running(c)});
   }
 }
@@ -109,8 +113,9 @@ extension _PropertyValues on _Fields {
               c.listedLayers
                   .where((l) => l.toUpperCase() == layer.toUpperCase())
                   .firstOrNull;
-    if (layer != null && target == null)
+    if (layer != null && target == null) {
       throw const AgentRefusal('Choose an existing layer from get_state.');
+    }
     final props = original.props.copyWith(
       layer: target,
       color: color(object: true),
@@ -129,8 +134,9 @@ extension _PropertyValues on _Fields {
       final name = get<String>('style');
       if (name == null) return text;
       final style = textStyleNamed(d, name);
-      if (style == null)
+      if (style == null) {
         throw const AgentRefusal('Choose a defined text style from get_state.');
+      }
       return withTextStyle(text, style);
     }
 
@@ -138,16 +144,18 @@ extension _PropertyValues on _Fields {
       case CadLine():
         allow('start_x start_y end_x end_y');
         final a = point(e.start, 'start_'), b = point(e.end, 'end_');
-        if (a == b)
+        if (a == b) {
           throw const AgentRefusal('Choose two different line endpoints.');
+        }
         return CadLine(props, start: a, end: b);
       case CadPoint():
         allow('x y');
         return CadPoint(props, position: point(e.position));
       case CadCircle():
         allow('center_x center_y radius diameter');
-        if (values.containsKey('radius') && values.containsKey('diameter'))
+        if (values.containsKey('radius') && values.containsKey('diameter')) {
           throw const AgentRefusal('Give either radius or diameter.');
+        }
         return CadCircle(
           props,
           center: point(e.center, 'center_'),
@@ -167,8 +175,9 @@ extension _PropertyValues on _Fields {
       case CadPolyline() when !e.is3d:
         allow('closed width');
         final width = number('width') ?? e.constantWidth;
-        if (width < 0)
+        if (width < 0) {
           throw const AgentRefusal('Give a nonnegative polyline width.');
+        }
         return CadPolyline(
           props,
           vertices: e.vertices,
@@ -194,8 +203,9 @@ extension _PropertyValues on _Fields {
             ?.trim()
             .toUpperCase()
             .replaceAll(RegExp(r'\s+'), '_');
-        if (tag == '')
+        if (tag == '') {
           throw const AgentRefusal('Give a nonempty attribute tag.');
+        }
         return copyDefinition(
           text,
           tag: tag,
@@ -217,8 +227,9 @@ extension _PropertyValues on _Fields {
               : 'attributes',
         );
         final sx = number('scale_x'), sy = number('scale_y');
-        if (sx == 0 || sy == 0)
+        if (sx == 0 || sy == 0) {
           throw const AgentRefusal('Give nonzero insert scales.');
+        }
         var insert = placeInsert(
           e,
           x: number('x'),
@@ -228,8 +239,9 @@ extension _PropertyValues on _Fields {
           rotation: angle('rotation'),
         );
         if (get<Map<String, dynamic>>('attributes') case final attributes?) {
-          if (attributes.isEmpty)
+          if (attributes.isEmpty) {
             throw const AgentRefusal('Supply attribute tags and text.');
+          }
           final texts = List<String?>.filled(e.attributes.length, null);
           for (final MapEntry(:key, :value) in attributes.entries) {
             final match = e.attributes.indexed
@@ -240,10 +252,11 @@ extension _PropertyValues on _Fields {
                 .singleOrNull;
             if (match == null ||
                 (match.$2 as CadAttribute).constant ||
-                value is! String)
+                value is! String) {
               throw AgentRefusal(
                 'Give text for a unique editable attribute. Check "$key".',
               );
+            }
             texts[match.$1] = value;
           }
           insert = withAttributeValues(insert, texts);
@@ -254,10 +267,11 @@ extension _PropertyValues on _Fields {
         var dim = e;
         if (get<String>('style') case final name?) {
           final style = d.dimStyle(name);
-          if (style == null)
+          if (style == null) {
             throw const AgentRefusal(
               'Choose a defined dimension style from get_state.',
             );
+          }
           dim = restyleDimension(e, style);
         }
         final text = get<String>('text');
@@ -271,10 +285,11 @@ extension _PropertyValues on _Fields {
           'name center_x center_y width height scale direction style on locked',
         );
         if (e.locked &&
-            (values.containsKey('direction') || values.containsKey('scale')))
+            (values.containsKey('direction') || values.containsKey('scale'))) {
           throw const AgentRefusal(
             'Unlock the viewport before setting direction or scale.',
           );
+        }
         var v = e;
         if (values.containsKey('width') || values.containsKey('height')) {
           final b = viewportBounds(v);
@@ -292,13 +307,15 @@ extension _PropertyValues on _Fields {
           final by = point(v.center, 'center_') - v.center;
           v = transformEntity(v, CadTransforms.move(by.x, by.y)) as CadViewport;
         }
-        if (choice('direction', CadStandardView.values) case final from?)
+        if (choice('direction', CadStandardView.values) case final from?) {
           v = c.viewportFrom(v, from);
-        if (size('scale') case final s?)
+        }
+        if (size('scale') case final s?) {
           v = scaleViewport(
             v,
             s * (c.layout == null ? 1 : fullSizeScale(d, c.layout!)),
           );
+        }
         return copyViewport(
           v,
           name: get<String>('name')?.trim(),

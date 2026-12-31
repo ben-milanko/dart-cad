@@ -23,16 +23,18 @@ Future<ui.Image> _areaPicture(
   const problem = AgentRefusal(
     'Give box [minX,minY,maxX,maxY] with positive spans and optional z_range [low,high]. Use finite coordinates within ±1e12.',
   );
-  if (inputs['of'] == 'window')
+  if (inputs['of'] == 'window') {
     throw const AgentRefusal(
       'Use of "drawing" for an area. Window pictures always show the screen.',
     );
+  }
   List<double> numbers(String key, int count) {
     final v = inputs[key];
     if (v is! List ||
         v.length != count ||
-        v.any((n) => n is! num || !n.isFinite || n.abs() > 1e12))
+        v.any((n) => n is! num || !n.isFinite || n.abs() > 1e12)) {
       throw problem;
+    }
     return v.cast<num>().map((n) => n.toDouble()).toList();
   }
 
@@ -41,8 +43,9 @@ Future<ui.Image> _areaPicture(
   if (dx < 1e-9 || dy < 1e-9) throw problem;
   final view = inputs['direction'];
   final from = view == null ? live?.camera : _directions[view];
-  if (view != null && from == null)
+  if (view != null && from == null) {
     throw const AgentRefusal('Choose a direction such as front or swiso.');
+  }
   final size = c.viewportSize;
   if (size.isEmpty) throw const AgentRefusal('Open a drawing first.');
   final ratio = AgentTools._pictureScale(size);
@@ -54,8 +57,9 @@ Future<ui.Image> _areaPicture(
   final canvas = Canvas(rec);
   canvas.drawColor(background, BlendMode.src);
   if (from == null) {
-    if (inputs.containsKey('z_range'))
+    if (inputs.containsKey('z_range')) {
       throw const AgentRefusal('Give a 3D direction with z_range.');
+    }
     final scale = math.min(w / dx, h / dy);
     final picture = CadPictureRecorder(
       displayList: c.displayList,
