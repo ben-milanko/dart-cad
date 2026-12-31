@@ -31,7 +31,7 @@ of truth for submissions.
 **Subtitle** (≤30): `Open, measure & edit drawings` _(29)_
 
 **Promotional text** (≤170, editable without review):
-`A CAD viewer and editor that runs entirely on your device. Open DWG, DXF and DGN drawings, measure, edit with familiar commands, and save as DXF. No account, no uploads.` _(169)_
+`A CAD viewer and editor that runs on your device. Open DWG, DXF and DGN drawings, measure, edit with familiar commands, and save as DXF. No account, no drawing uploads.` _(168)_
 
 **Keywords** (≤100, comma-separated, no spaces after commas):
 `cad,blueprint,floor plan,plans,layers,layout,engineering,architect,survey,dimension,draft,2d,site` _(97)_
@@ -40,14 +40,14 @@ Apple already indexes the words in the name and subtitle (DWG, DXF, DGN,
 viewer, open, measure, edit, drawings), so the keywords don't repeat them.
 No competitor or trademark names (Guideline 2.3.7).
 
-**Description** (≤4000) _(1709)_:
+**Description** (≤4000) _(1710)_:
 
 ```
-DartCAD opens CAD drawings on your iPhone, iPad and Mac, and lets you edit them without uploading anything.
+DartCAD opens CAD drawings on your iPhone, iPad and Mac, and lets you edit them on your device.
 
 Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
 
-Nothing is uploaded. There's no account, no sync and no ads.
+Your drawings are never uploaded. There's no account, no sync and no ads.
 
 Viewing:
 
@@ -88,14 +88,14 @@ jargon). Current (0.1.0): see
 **Short description** (≤80):
 `Open DWG, DXF and DGN drawings offline. Measure, check layers and make edits.` _(77)_
 
-**Full description** (≤4000) _(1662)_:
+**Full description** (≤4000) _(1663)_:
 
 ```
-DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them without uploading anything.
+DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them on your device.
 
 Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
 
-Nothing is uploaded. There's no account, no sync and no ads.
+Your drawings are never uploaded. There's no account, no sync and no ads.
 
 Viewing
 
@@ -156,6 +156,25 @@ standalone Flatpak separate from the Snap Store listing.
 
 ---
 
+## Privacy answers
+
+Before releasing the first build that can send crash notes, make sure the
+server accepts DartCAD notes, publish the [privacy policy](PRIVACY.md),
+then enter the answers by hand in each store. Release the build only after
+those steps are complete.
+
+- **App Store Connect (iPhone, iPad and Mac)** — Select **Diagnostics > Crash
+  Data** for **App Functionality**. The data is not linked to identity or
+  used for tracking.
+- **Google Play Data safety** — Select **App info and performance > Crash
+  logs**. Mark the data as collected, not shared, and not processed
+  ephemerally. Collection is optional and the purpose is **App functionality**.
+  Answer **Yes** to encryption in transit.
+- **Microsoft Store** — Set the privacy policy address to
+  <https://dart-cad.com/privacy>. To err on the side of disclosure, answer
+  **Yes** to accessing, collecting or transmitting personal information.
+- **Snap Store** — No privacy answers are required.
+
 ## Notes for whoever fills the listing
 
 - Formats: DWG R13 to 2018 (`AC1012`–`AC1032`), DXF R12 to 2018 (ASCII
@@ -171,7 +190,8 @@ standalone Flatpak separate from the Snap Store listing.
   desktop and the web. Document associations depend on the platform.
 - Keep trademarks out of keywords. The DGN warning refers to MicroStation
   only to explain the compatibility limitation.
-- Keep the privacy claims exact. They match [`PRIVACY.md`](PRIVACY.md): local file processing, no account and no analytics. Desktop AI access
-  is optional and disabled by default.
+- Keep the privacy claims consistent with [`PRIVACY.md`](PRIVACY.md).
+  DartCAD processes drawings locally and never uploads them. It has no
+  accounts or analytics. Desktop AI access is optional and disabled by default.
 - No ratings, reviews, download counts or prices appear anywhere in this
   copy; don't add any.

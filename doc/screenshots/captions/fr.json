@@ -4,7 +4,7 @@
   "captions": {
     "app/01-drawing": {
       "headline": "Ouvrez DWG, DXF et DGN",
-      "subtitle": "Vos dessins CAO sur l'appareil.\nSans compte. Sans envoi."
+      "subtitle": "Vos dessins CAO sur l'appareil.\nSans compte. Sans envoi de dessins."
     },
     "app/02-command": {
       "headline": "Les commandes habituelles",

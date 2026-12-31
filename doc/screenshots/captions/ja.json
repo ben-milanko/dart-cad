@@ -4,7 +4,7 @@
   "captions": {
     "app/01-drawing": {
       "headline": "DWG・DXF・DGNを開く",
-      "subtitle": "CAD図面をデバイス上で。\nアカウント不要、アップロードなし。"
+      "subtitle": "CAD図面をデバイス上で。\nアカウント不要、図面のアップロードなし。"
     },
     "app/02-command": {
       "headline": "おなじみのコマンドで作図",

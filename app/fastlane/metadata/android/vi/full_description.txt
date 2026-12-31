@@ -1,8 +1,8 @@
-DartCAD mở bản vẽ CAD trên điện thoại, máy tính bảng hoặc máy tính, đồng thời cho phép bạn chỉnh sửa mà không tải lên bất cứ thứ gì.
+DartCAD mở bản vẽ CAD trên điện thoại, máy tính bảng hoặc máy tính, đồng thời cho phép bạn chỉnh sửa mà không cần tải bản vẽ lên.
 
 Mở tệp DWG, DXF hoặc DGN để kiểm tra kích thước, bật tắt layer, xem qua các layout bản vẽ, hoặc sửa nhanh bằng những lệnh bạn đã quen. Các thay đổi được lưu thành tệp DXF.
 
-Không có gì bị tải lên. Không tài khoản, không đồng bộ, không quảng cáo.
+Bản vẽ của bạn không bao giờ được tải lên. Không tài khoản, không đồng bộ, không quảng cáo.
 
 Xem bản vẽ:
 

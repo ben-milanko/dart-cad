@@ -1,1 +1,1 @@
-Een CAD-viewer en -editor die volledig op je apparaat draait. Open DWG, DXF en DGN, meet, bewerk met bekende commando's en sla op als DXF. Geen account, geen uploads.
+CAD-viewer en -editor op je apparaat. Open DWG, DXF en DGN, meet, bewerk met bekende commando's en sla op als DXF. Geen account, geen uploads van tekeningen.

@@ -4,7 +4,7 @@
   "captions": {
     "app/01-drawing": {
       "headline": "開啟 DWG、DXF、DGN",
-      "subtitle": "在裝置上檢視 CAD 圖面。\n不需帳號，不會上傳。"
+      "subtitle": "在裝置上檢視 CAD 圖面。\n不需帳號，不會上傳圖面。"
     },
     "app/02-command": {
       "headline": "用熟悉的指令繪圖",
