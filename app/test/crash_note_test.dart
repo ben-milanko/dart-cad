@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
@@ -354,6 +355,77 @@ void main() {
     expect(device.requests, isEmpty);
   }
 
+  for (final long in [true, false]) {
+    testWidgets(
+      long
+          ? '32 frames have a persistent thumb and scroll to the last line'
+          : 'a short note has no visible thumb',
+      (tester) async {
+        tester.view.physicalSize = const Size(1000, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final device = _Device();
+        if (long) {
+          device.text = [
+            example,
+            for (var i = 3; i <= 32; i++)
+              'dartcad.exe+0x${i.toRadixString(16)}',
+          ].join('\n');
+        }
+        await open(tester, device);
+        await tester.pump(const Duration(seconds: 3));
+        final text = find.byType(SelectableText);
+        final bar = find.ancestor(
+          of: text,
+          matching: find.byWidgetPredicate(
+            (w) => w is Scrollbar && w.thumbVisibility == true,
+          ),
+        );
+        final position = tester.widget<Scrollbar>(bar).controller!.position;
+        final box = tester.getRect(bar);
+        // The outermost painter belongs to the box. SelectableText has
+        // its own. A thumb is only painted when the note overflows.
+        final painter = tester
+            .widgetList<CustomPaint>(
+              find.descendant(of: bar, matching: find.byType(CustomPaint)),
+            )
+            .map((w) => w.foregroundPainter)
+            .whereType<ScrollbarPainter>()
+            .first;
+        bool thumbAt(double y) => painter.hitTestOnlyThumbInteractive(
+          Offset(
+            box.width - painter.crossAxisMargin - painter.thickness / 2,
+            y,
+          ),
+          PointerDeviceKind.mouse,
+        );
+        expect(thumbAt(12), long);
+        if (long) {
+          expect(box.height, inInclusiveRange(340, 360));
+          expect(position.maxScrollExtent, greaterThan(0));
+          await tester.drag(bar, const Offset(0, -1000));
+          await tester.pumpAndSettle();
+          expect(position.extentAfter, 0);
+          expect(thumbAt(box.height - 12), isTrue);
+          expect(tester.getBottomRight(text).dy, lessThanOrEqualTo(box.bottom));
+          expect(find.text('Send').hitTestable(), findsOneWidget);
+          expect(find.text("Don't send").hitTestable(), findsOneWidget);
+          tester.view.physicalSize = const Size(600, 400);
+          await tester.pumpAndSettle();
+          expect(tester.getSize(bar).height, lessThan(box.height));
+          expect(find.text('Send').hitTestable(), findsOneWidget);
+          expect(find.text("Don't send").hitTestable(), findsOneWidget);
+        } else {
+          expect(position.maxScrollExtent, 0);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
+  }
+
   testWidgets('empty address skips the source and the dialog', (tester) async {
     final device = _Device();
     final prompt = CrashPrompt(CrashNotes(device, device.post, url: ''));
@@ -435,6 +507,11 @@ void main() {
       findsOneWidget,
     );
     expect(Directionality.of(context), TextDirection.rtl);
+    expect(find.text(appL10n(context).crashSend).hitTestable(), findsOneWidget);
+    expect(
+      find.text(appL10n(context).crashDecline).hitTestable(),
+      findsOneWidget,
+    );
     final text = find.byType(SelectableText);
     expect(Directionality.of(tester.element(text)), TextDirection.ltr);
     expect(tester.widget<SelectableText>(text).data, device.text);

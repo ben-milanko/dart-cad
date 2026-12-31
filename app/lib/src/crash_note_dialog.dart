@@ -117,32 +117,7 @@ Future<CrashAnswer?> showCrashNote(
                         ],
                         Text(strings.crashQuestion),
                         SizedBox(height: sizes.padding),
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Container(
-                            constraints: BoxConstraints(
-                              maxHeight: sizes.row * 7,
-                            ),
-                            width: double.infinity,
-                            padding: EdgeInsets.all(sizes.padding),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerLowest,
-                              borderRadius: BorderRadius.circular(sizes.radius),
-                            ),
-                            child: SingleChildScrollView(
-                              primary: false,
-                              child: SelectableText(
-                                note.text,
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: sizes.smallText,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                        _NoteBox(note.text),
                         TextButton(
                           // Line the label up with the text above it.
                           style: TextButton.styleFrom(padding: EdgeInsets.zero),
@@ -179,4 +154,70 @@ Future<CrashAnswer?> showCrashNote(
       ),
     ),
   );
+}
+
+class _NoteBox extends StatefulWidget {
+  const _NoteBox(this.text);
+
+  final String text;
+
+  @override
+  State<_NoteBox> createState() => _NoteBoxState();
+}
+
+class _NoteBoxState extends State<_NoteBox> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sizes = CadDensity.of(context);
+    final limit = sizes.row * (sizes.dense ? 16 : 7);
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: (MediaQuery.sizeOf(context).height * 0.55).clamp(
+            0.0,
+            limit,
+          ),
+        ),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(sizes.radius),
+        ),
+        // The desktop scroll behavior would add a second, fading thumb.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: Scrollbar(
+            controller: _scroll,
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              primary: false,
+              padding: EdgeInsets.fromLTRB(
+                sizes.padding,
+                sizes.padding,
+                sizes.padding + sizes.gap,
+                sizes.padding,
+              ),
+              child: SelectableText(
+                widget.text,
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: sizes.smallText,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
