@@ -174,6 +174,62 @@ void main() {
       }, variant: _desktop);
     }
 
+    testWidgets(
+      'changing sizes invalidates picks even with the same edge count',
+      (t) async {
+        final a = await drawing(t);
+        final edges = await geometry(a, 'edge');
+        final changed = await a.call('change_part', {
+          'part': 1,
+          'sizes': [
+            {'step': '0', 'size': 'height', 'value': 25},
+          ],
+        });
+        expect(changed, isNot(contains('error')), reason: '$changed');
+        final next = await geometry(a, 'edge');
+        expect(next['count'], edges['count']);
+        final old = edges['items'].first['id'];
+        expect((await use(a, 'FILLETEDGE', [old]))['error'], contains('stale'));
+        final rev = a.c.session.revision;
+        final result = await a.call('set_properties', {
+          'ids': [1],
+          'properties': {
+            'material': 'steel',
+            'finish': 'matte',
+            'density': 7800,
+          },
+        });
+        expect(result['updated'], [1], reason: '$result');
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        await a.run('REDO');
+        expect((await a.call('get_part', {'part': 1}))['density'], 7800);
+      },
+    );
+
+    testWidgets('SMADDEDGE extends the chosen flange in one edit', (t) async {
+      final a = await drawing(t, sheet: true);
+      final base = (await geometry(a, 'edge'))['items'].first;
+      await use(a, 'SMFLANGE', [base['id']]);
+      final rev = a.c.session.revision;
+      final part = await a.call('get_part', {'part': 1});
+      final step = part['steps'].last['step'];
+      final other = (await geometry(a, 'edge'))['items'].firstWhere(
+        (e) =>
+            !e['used'] &&
+            e['step'] == base['step'] &&
+            (e['length'] - base['length']).abs() < 1e-6,
+      );
+      final result = await use(a, 'SMADDEDGE', [other['id']], [step]);
+      expect(result['finished'], true, reason: '$result');
+      final changed = a.c.session.revision;
+      expect(changed, isNot(rev));
+      await a.run('U');
+      expect(a.c.session.revision, rev);
+      await a.run('REDO');
+      expect(a.c.session.revision, changed);
+    });
+
     testWidgets('3DCLIP takes a face without editing the drawing', (t) async {
       final a = await drawing(t);
       await a.run('SWISO');
@@ -250,6 +306,15 @@ void main() {
     expect((a.c.entities.last as CadText).text, 'A');
     await a.run('REDO');
     expect((a.c.entities.last as CadText).text, 'B');
+    final beforeFont = a.c.session.revision;
+    final font = await set([2], {'font': 'Example Sans'});
+    expect(font['updated'], [2], reason: '$font');
+    final afterFont = a.c.session.revision;
+    expect(afterFont, isNot(beforeFont));
+    await a.run('U');
+    expect(a.c.session.revision, beforeFont);
+    await a.run('REDO');
+    expect(a.c.session.revision, afterFont);
     final rev = a.c.session.revision;
     for (final ids in [
       [],
@@ -347,6 +412,20 @@ void main() {
     final e = (await a.call('list_objects'))['objects'].single;
     expect(e['bounds'][1], closeTo(16.98, 0.01));
     expect(e['text_bounds'], [0, 27, greaterThan(0), 33]);
+    a.c.session.markSaved();
+    final before = await a.call('get_state');
+    final label = await a.answer('get_picture', {
+      'direction': 'top',
+      'box': [-10, 0, 80, 50],
+    });
+    final blank = await a.answer('get_picture', {
+      'direction': 'top',
+      'box': [500, 0, 590, 50],
+    });
+    expect(label.picture, isNotEmpty, reason: '${label.json}');
+    expect(label.picture, isNot(orderedEquals(blank.picture!)));
+    expect(await a.call('get_state'), before);
+    expect(a.c.session.dirty, isFalse);
   });
 
   testWidgets('insert heights and read-only block coordinates', (t) async {
@@ -560,6 +639,7 @@ void main() {
       XrefContents(
         [at('FRAME|BOX')],
         CadDefinitions(
+          layers: const [CadLayer('FRAME|CUT', fromXref: true)],
           blocks: [
             CadBlock(
               'FRAME|BOX',
@@ -577,6 +657,19 @@ void main() {
       {'name': 'FRAME', 'file': 'frame.dxf'},
     ]);
     expect(state['drawing']['blocks'], isEmpty);
+    final refused = await a.call('change_layer', {
+      'name': 'FRAME|CUT',
+      'rename': 'Cut',
+    });
+    expect(refused['error'], contains('reference'));
+    final local = await a.call('change_layer', {
+      'name': 'FRAME|CUT',
+      'color': 4,
+    });
+    expect(local['layer']['color'], 4);
+    expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, false);
+    await a.run('U');
+    expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, true);
     final parts = await a.call('get_part');
     expect(parts['parts'], [containsPair('in_reference', 'FRAME')]);
     final no = await a.answer('change_part', {'part': part.id, 'name': 'New'});

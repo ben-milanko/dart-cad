@@ -102,25 +102,27 @@ Future<ui.Image> _areaPicture(
     double span(CadVec3 v) =>
         v.x.abs() * dx + v.y.abs() * dy + v.z.abs() * (hi - lo);
     final s = math.min(w / span(r), h / span(u));
+    final projection = CadMatrix(
+      r.x * s,
+      r.y * s,
+      r.z * s,
+      w / 2 - middle.dot(r) * s,
+      -u.x * s,
+      -u.y * s,
+      -u.z * s,
+      h / 2 + middle.dot(u) * s,
+      b.x * s,
+      b.y * s,
+      b.z * s,
+      -middle.dot(b) * s,
+    );
+    final style = live?.style ?? CadViewStyle.shadedWithEdges;
     final pixels = CadSceneRenderer(scene).render(
-      CadMatrix(
-        r.x * s,
-        r.y * s,
-        r.z * s,
-        w / 2 - middle.dot(r) * s,
-        -u.x * s,
-        -u.y * s,
-        -u.z * s,
-        h / 2 + middle.dot(u) * s,
-        b.x * s,
-        b.y * s,
-        b.z * s,
-        -middle.dot(b) * s,
-      ),
+      projection,
       w,
       h,
       visible: visible,
-      style: live?.style ?? CadViewStyle.shadedWithEdges,
+      style: style,
       colors: CadSceneColors(background: c.background, foreground: foreground),
     );
     final decoded = Completer<ui.Image>();
@@ -134,6 +136,60 @@ Future<ui.Image> _areaPicture(
     final image = await decoded.future;
     canvas.drawImage(image, Offset.zero, Paint());
     image.dispose();
+
+    // The scene renderer leaves labels to Flutter. Project their own
+    // planes and check the depth at the centre, as CadSceneView does.
+    final o = scene.origin;
+    for (final i in scene.texts) {
+      if (visible[i] == 0) continue;
+      final item = scene.items[i], run = item.primitive as CadTextRun;
+      if (run.height * s < 3 || run.height * s > 400) continue;
+      final plane =
+          projection *
+          (item.moved ?? CadMatrix.identity) *
+          CadMatrix.translation(-o.x, -o.y, -o.z) *
+          run.spatial!.plane!;
+      final box = run.bounds;
+      final mid = plane.map(
+        CadVec3((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2),
+      );
+      if (style != CadViewStyle.wireframe &&
+          pixels.depthAt(mid.x.floor(), mid.y.floor()) > mid.z + 2) {
+        continue;
+      }
+      final label = CadPictureRecorder(
+        displayList: CadDisplayList([run], layers: const []),
+        origin: Offset(run.x, run.y),
+        isLayerVisible: (_) => true,
+        foreground: Color(0xff000000 | foreground),
+      ).record();
+      final at = plane.map(CadVec3(run.x, run.y));
+      canvas
+        ..save()
+        ..transform(
+          Float64List.fromList([
+            plane.a,
+            plane.d,
+            0,
+            0,
+            -plane.b,
+            -plane.e,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            at.x,
+            at.y,
+            0,
+            1,
+          ]),
+        )
+        ..drawPicture(label)
+        ..restore();
+      label.dispose();
+    }
   }
   final picture = rec.endRecording();
   try {
