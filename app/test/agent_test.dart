@@ -230,6 +230,35 @@ void main() {
       expect(a.c.session.revision, changed);
     });
 
+    for (final type in ['edge', 'face']) {
+      testWidgets('ASSEMBLY fits two parts by $type id', (t) async {
+        final a = await drawing(t);
+        await a.call('select_objects', {'ids': []});
+        final copy = await a.run('COPY', ['#1', '', '0,0', '100,0', '']);
+        expect(copy['added'], hasLength(1), reason: '$copy');
+        final second = copy['added'].single['id'];
+        await a.run('ASSEMBLY');
+        final rev = a.c.session.revision;
+        final one = (await geometry(a, type))['items'].first['id'];
+        final two = (await a.call('list_geometry', {
+          'object': second,
+          'type': type,
+        }))['items'].first['id'];
+        expect((await use(a, 'ASSEMBLY', [one, 'stale']))['error'], isNotNull);
+        expect(a.c.session.revision, rev);
+        final result = await use(a, 'ASSEMBLY', [one, two]);
+        expect(result['finished'], true, reason: '$result');
+        int fits() => DrawingAssembly.of(a.c.drawing).assembly.mates.length;
+        expect(fits(), 1);
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        expect(fits(), 0);
+        await a.run('REDO');
+        expect(fits(), 1);
+        await t.pumpWidget(const SizedBox());
+      }, variant: _desktop);
+    }
+
     testWidgets('3DCLIP takes a face without editing the drawing', (t) async {
       final a = await drawing(t);
       await a.run('SWISO');

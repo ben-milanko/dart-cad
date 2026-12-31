@@ -206,7 +206,7 @@ class AgentTools {
           'minItems': 1,
           'items': {'type': 'string'},
           'description':
-              'IDs from list_geometry on one solid. PRESSPULL takes one face and distance, '
+              'IDs from list_geometry on one part, or two parts for ASSEMBLY. PRESSPULL takes one face and distance, '
               'SHELL takes faces and wall thickness (optional Closed first), in inputs. '
               'FILLETEDGE, CHAMFEREDGE and THREAD take edges at editor defaults. '
               'Sheet tools take one edge or face. SMADDEDGE also needs a flange step in inputs.',

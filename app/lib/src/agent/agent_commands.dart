@@ -61,6 +61,7 @@ String? agentHelp(String command) =>
       'REA' ||
       'REGEN' ||
       'REGENALL' => 'Rebuilds the display of the drawing.',
+      'ASSEMBLY' => 'Open the assembly panel, then run ASSEMBLY with two geometry ids to fit the first part to the second.',
       'NEWWINDOW' => 'Opens a new window.',
       'DISTANTLIGHT' => 'Sets the light direction in the 3D view.',
       'ATTACH' => 'Attach a drawing as a reference.',

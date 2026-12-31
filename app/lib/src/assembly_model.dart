@@ -470,15 +470,25 @@ class AssemblyModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    fitAnchors(first.$1, first.$2.anchor, part, feature.anchor);
+  }
+
+  /// Fit two features expressed in their respective block coordinates.
+  void fitAnchors(
+    ScenePart a,
+    MateAnchor from,
+    ScenePart b,
+    MateAnchor target,
+  ) {
     final d = _drawing.drawing;
-    final (one, moving) = _assembly.having(d, first.$1.insert);
-    final (both, to) = one.having(d, part.insert);
+    final (one, moving) = _assembly.having(d, a.insert);
+    final (both, to) = one.having(d, b.insert);
     final id = both.assembly.nextId;
     _fit(
       both.assembly.addMate(
         MateKind.touch,
-        MateEnd(moving, first.$2.anchor),
-        MateEnd(to, feature.anchor),
+        MateEnd(moving, from),
+        MateEnd(to, target),
       ),
       id,
       parts: both,

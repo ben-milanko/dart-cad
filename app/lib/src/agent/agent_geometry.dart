@@ -23,6 +23,7 @@ class _Geometry {
     int index,
     String type,
     Map<String, Object?> data, {
+    required MateAnchor? Function() anchor,
     SheetEdge? edge,
     int? step,
   }) {
@@ -34,6 +35,7 @@ class _Geometry {
       {'id': id, 'type': type, 'body': body, ...data},
       edge,
       step,
+      anchor,
     );
   }
 
@@ -50,7 +52,21 @@ class _Geometry {
           );
           solid.selected = [i];
           for (final (j, e) in solid.edges.indexed) {
-            _add(i, j, 'edge', _edge(e, p.scale));
+            _add(
+              i,
+              j,
+              'edge',
+              _edge(e, p.scale),
+              anchor: () => switch (e.curve) {
+                LineCurve() => _line(e.at(0), e.at(1)),
+                EllipseCurve c when c.isCircle => MateAnchor.axis(
+                  c.center,
+                  c.x.cross(c.y),
+                  radius: c.a,
+                ),
+                _ => null,
+              },
+            );
           }
         }
       case PlacedSheet():
@@ -58,17 +74,27 @@ class _Geometry {
         _faces(0, mesh, steps: steps);
         for (final (i, e) in sheet.edges().indexed) {
           final a = part.toSpace(e.start), b = part.toSpace(e.end);
-          _add(0, i, 'edge', {
-            'kind': 'line',
-            'start': _xyz(a),
-            'end': _xyz(b),
-            'length': (b - a).length,
-            'used': e.used,
-            'step': '${sheet.stepAt(e.path).id}',
-          }, edge: e);
+          _add(
+            0,
+            i,
+            'edge',
+            {
+              'kind': 'line',
+              'start': _xyz(a),
+              'end': _xyz(b),
+              'length': (b - a).length,
+              'used': e.used,
+              'step': '${sheet.stepAt(e.path).id}',
+            },
+            edge: e,
+            anchor: () => _line(e.start, e.end),
+          );
         }
     }
   }
+
+  static MateAnchor _line(CadVec3 a, CadVec3 b) =>
+      MateAnchor.axis((a + b) * 0.5, (b - a).normalized());
 
   Map<String, Object?> _edge(SolidEdge e, double scale) {
     final a = part.toSpace(e.at(0)), b = part.toSpace(e.at(1));
@@ -114,6 +140,7 @@ class _Geometry {
     final points = mesh.points.map(part.toSpace).toList();
     final areas = List.filled(mesh.faceCount, 0.0);
     final largest = List.filled(mesh.faceCount, 0.0);
+    final triangle = List.filled(mesh.faceCount, 0);
     final positions = List.filled(mesh.faceCount, CadVec3.zero);
     final normals = List.filled(mesh.faceCount, CadVec3.zero);
     for (final (i, f) in mesh.faces.indexed) {
@@ -126,6 +153,7 @@ class _Geometry {
       areas[f] += area;
       if (area <= largest[f]) continue;
       largest[f] = area;
+      triangle[f] = i;
       positions[f] = (a + b + c) * (1 / 3);
       normals[f] = n.normalized();
     }
@@ -146,16 +174,23 @@ class _Geometry {
         BendEndSurface() => 'bend_end',
         null => 'sheet',
       };
-      _add(body, i, 'face', {
-        'kind': kind,
-        'position': _xyz(positions[i]),
-        'normal': _xyz(normals[i]),
-        'area': area,
-        if (kind != 'plane' ||
-            face!.uses.any((u) => u.edge.curve is! LineCurve))
-          'approximate': true,
-        if (step != null) 'step': '$step',
-      }, step: step);
+      _add(
+        body,
+        i,
+        'face',
+        {
+          'kind': kind,
+          'position': _xyz(positions[i]),
+          'normal': _xyz(normals[i]),
+          'area': area,
+          if (kind != 'plane' ||
+              face!.uses.any((u) => u.edge.curve is! LineCurve))
+            'approximate': true,
+          if (step != null) 'step': '$step',
+        },
+        step: step,
+        anchor: () => PartFeatures.of(mesh).faceOf(triangle[i])?.anchor,
+      );
     }
   }
 }
@@ -168,16 +203,18 @@ class _Pick {
     this.data,
     this.edge,
     this.step,
+    this.anchor,
   );
   final int body, index;
   final String type;
   final Map<String, Object?> data;
   final SheetEdge? edge;
   final int? step;
+  final MateAnchor? Function() anchor;
 }
 
 const _stale = AgentRefusal(
-  'Unknown or stale pick. Run list_geometry again for this insert and use ids from one part.',
+  'Unknown or stale pick. Run list_geometry again for each insert.',
 );
 
 extension _PartGeometry on AgentTools {
@@ -250,15 +287,59 @@ extension _PartGeometry on AgentTools {
       );
     }
     final was = _objects.index(c.entities);
-    final id = int.tryParse((ids.first as String).split(':').first);
-    final insert = was[id];
-    if (insert is! CadInsert) throw _stale;
-    final g = _geometry[insert];
-    if (g == null || !g.current(c)) throw _stale;
-    if (!keepsParts(c.drawing) || g.block.fromXref || !c.isSelectable(insert)) {
-      throw const AgentRefusal(
-        'Choose a visible, unlocked part in an editable drawing outside references.',
+    _Geometry snapshot(String key) {
+      final insert = was[int.tryParse(key.split(':').first)];
+      if (insert is! CadInsert) throw _stale;
+      final g = _geometry[insert];
+      if (g == null || !g.current(c) || !g.items.containsKey(key)) throw _stale;
+      if (!keepsParts(c.drawing) ||
+          g.block.fromXref ||
+          !c.isSelectable(insert)) {
+        throw const AgentRefusal(
+          'Choose a visible, unlocked part in an editable drawing outside references.',
+        );
+      }
+      return g;
+    }
+
+    final g = snapshot(ids.first as String);
+    final id = g.object, insert = g.part.insert;
+    if (name == 'ASSEMBLY') {
+      final model = _window.shownTab?.assembly;
+      if (model == null || ids.length != 2 || answers.isNotEmpty) {
+        throw const AgentRefusal(
+          'Open ASSEMBLY first, then pass two picks from different parts and no inputs.',
+        );
+      }
+      final other = snapshot(ids.last as String);
+      final a = model.partOf(insert), b = model.partOf(other.part.insert);
+      if (a == null || b == null || identical(a, b)) {
+        throw const AgentRefusal(
+          'Choose two distinct unscaled parts in model space.',
+        );
+      }
+      MateAnchor anchor(_Geometry owner, String key) =>
+          owner.items[key]!.anchor()?.moved(owner.part.source.frame) ??
+          (throw const AgentRefusal(
+            'Pick a flat or cylindrical face, straight edge or circular edge.',
+          ));
+      final revision = c.session.revision;
+      model.fitAnchors(
+        a,
+        anchor(g, ids.first as String),
+        b,
+        anchor(other, ids.last as String),
       );
+      if (c.session.revision == revision) {
+        throw const AgentRefusal(
+          'These parts cannot fit there. Check their other constraints.',
+        );
+      }
+      return AgentAnswer({
+        'finished': true,
+        ..._changes(c, was),
+        ..._running(c),
+      });
     }
     final picks = [for (final key in ids) g.items[key] ?? (throw _stale)];
     final first = picks.first;
