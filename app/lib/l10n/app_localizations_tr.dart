@@ -2712,4 +2712,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get propWeight => 'Ağırlık (kg)';
+
+  @override
+  String get crashTitle => 'DartCAD son kullanımda çöktü';
+
+  @override
+  String get crashQuestion =>
+      'Sorunu çözmemize yardımcı olmak için bu raporu göndermek ister misiniz? Yalnızca aşağıdaki bilgiler gönderilecek.';
+
+  @override
+  String get crashSend => 'Gönder';
+
+  @override
+  String get crashDecline => 'Gönderme';
+
+  @override
+  String get crashSent => 'Çökme raporu gönderildi';
+
+  @override
+  String get crashFailure =>
+      'Rapor gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get privacyPolicy => 'Gizlilik politikası';
+
+  @override
+  String get crashWebTitle => 'DartCAD son kullanımda bir hatayla karşılaştı';
 }

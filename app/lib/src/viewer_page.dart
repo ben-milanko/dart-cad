@@ -42,6 +42,7 @@ import 'command_menu.dart';
 import 'command_sheet.dart';
 import 'corner_bar.dart';
 import 'device_fonts.dart' show fontFolders;
+import 'crash_note_dialog.dart';
 import 'cut_bar.dart';
 import 'dim_style_dialog.dart';
 import 'dock.dart';
@@ -164,6 +165,7 @@ class ViewerPage extends StatefulWidget {
     this.startupFile,
     this.openFiles = const [],
     this.firstRun = false,
+    this.crashPrompt,
     this.shared,
     this.window,
     this.session,
@@ -188,6 +190,7 @@ class ViewerPage extends StatefulWidget {
   /// Whether the app may be used for the first time. The sample model then
   /// opens if nothing else does, once.
   final bool firstRun;
+  final CrashPrompt? crashPrompt;
 
   final SharedTools? shared;
 
@@ -339,7 +342,15 @@ class _ViewerPageState extends State<ViewerPage>
     _adding = false;
     // Reading needs the page's strings.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _tabsChanged();
+      if (!mounted) return;
+      _tabsChanged();
+      unawaited(
+        widget.crashPrompt?.showWhenReady(
+          context,
+          busy: () => isBusy,
+          open: () => widget.window?.isOpen ?? true,
+        ),
+      );
     });
   }
 

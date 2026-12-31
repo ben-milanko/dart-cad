@@ -764,5 +764,13 @@
   "cutViewOff": "Ngừng cắt mở",
   "shellRemove": "Lấp đầy lại",
   "propDensity": "KL riêng (g/cm³)",
-  "propWeight": "Khối lượng (kg)"
+  "propWeight": "Khối lượng (kg)",
+  "crashTitle": "DartCAD đã dừng đột ngột lần trước",
+  "crashQuestion": "Gửi báo cáo này để giúp khắc phục sự cố? Chỉ những thông tin dưới đây sẽ được gửi.",
+  "crashSend": "Gửi",
+  "crashDecline": "Không gửi",
+  "crashSent": "Đã gửi báo cáo sự cố",
+  "crashFailure": "Không gửi được báo cáo. Hãy kiểm tra kết nối rồi thử lại.",
+  "privacyPolicy": "Chính sách quyền riêng tư",
+  "crashWebTitle": "Đã xảy ra lỗi trong lần dùng DartCAD trước"
 }

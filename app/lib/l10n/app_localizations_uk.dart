@@ -2748,4 +2748,30 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get propWeight => 'Маса (кг)';
+
+  @override
+  String get crashTitle => 'Минулого разу в DartCAD стався збій';
+
+  @override
+  String get crashQuestion =>
+      'Надіслати цей звіт, щоб допомогти усунути проблему? Буде надіслано лише ці дані.';
+
+  @override
+  String get crashSend => 'Надіслати';
+
+  @override
+  String get crashDecline => 'Не надсилати';
+
+  @override
+  String get crashSent => 'Звіт про збій надіслано';
+
+  @override
+  String get crashFailure =>
+      'Не вдалося надіслати звіт. Перевірте з’єднання та спробуйте ще раз.';
+
+  @override
+  String get privacyPolicy => 'Політика конфіденційності';
+
+  @override
+  String get crashWebTitle => 'Минулого разу в DartCAD сталася помилка';
 }

@@ -530,6 +530,15 @@ Developer tools in the File menu.
 - Copy report and Save report put all of it in one text. It can hold file names
   and what was typed, and stays on the computer until you share it.
 
+## Crash notes
+
+When crash notes are enabled (off by default), DartCAD shows the full note
+on the first launch after a crash and sends it only if you choose Send.
+It lists the app version, where you got the app, system and graphics details,
+the type of failure and where it happened in the code. It never includes
+drawing names or contents, file paths, account or device IDs, error messages
+or memory contents.
+
 ## AI agents
 
 An AI agent on the same computer, such as Claude Code, can draw with you over

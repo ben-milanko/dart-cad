@@ -764,5 +764,13 @@
   "cutViewOff": "断面表示を終了",
   "shellRemove": "中空を元に戻す",
   "propDensity": "密度 (g/cm³)",
-  "propWeight": "重さ (kg)"
+  "propWeight": "重さ (kg)",
+  "crashTitle": "前回、DartCAD がクラッシュしました",
+  "crashQuestion": "問題の解決に役立てるため、このレポートを送信しますか？送信されるのは以下の内容だけです。",
+  "crashSend": "送信",
+  "crashDecline": "送信しない",
+  "crashSent": "クラッシュレポートを送信しました",
+  "crashFailure": "レポートを送信できませんでした。接続を確認して、もう一度お試しください。",
+  "privacyPolicy": "プライバシーポリシー",
+  "crashWebTitle": "前回、DartCAD でエラーが発生しました"
 }

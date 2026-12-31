@@ -764,5 +764,13 @@
   "cutViewOff": "Kesmeyi kapat",
   "shellRemove": "Yeniden doldur",
   "propDensity": "Yoğunluk (g/cm³)",
-  "propWeight": "Ağırlık (kg)"
+  "propWeight": "Ağırlık (kg)",
+  "crashTitle": "DartCAD son kullanımda çöktü",
+  "crashQuestion": "Sorunu çözmemize yardımcı olmak için bu raporu göndermek ister misiniz? Yalnızca aşağıdaki bilgiler gönderilecek.",
+  "crashSend": "Gönder",
+  "crashDecline": "Gönderme",
+  "crashSent": "Çökme raporu gönderildi",
+  "crashFailure": "Rapor gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "privacyPolicy": "Gizlilik politikası",
+  "crashWebTitle": "DartCAD son kullanımda bir hatayla karşılaştı"
 }

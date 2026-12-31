@@ -764,5 +764,13 @@
   "cutViewOff": "إيقاف القص",
   "shellRemove": "ملؤه من جديد",
   "propDensity": "الكثافة (g/cm³)",
-  "propWeight": "الوزن (kg)"
+  "propWeight": "الوزن (kg)",
+  "crashTitle": "تعطّل DartCAD في المرة السابقة",
+  "crashQuestion": "هل تريد إرسال هذا التقرير للمساعدة في إصلاح المشكلة؟ هذا كل ما سيُرسل.",
+  "crashSend": "إرسال",
+  "crashDecline": "عدم الإرسال",
+  "crashSent": "تم إرسال تقرير التعطّل",
+  "crashFailure": "تعذّر إرسال التقرير. تحقّق من اتصالك وحاول مرة أخرى.",
+  "privacyPolicy": "سياسة الخصوصية",
+  "crashWebTitle": "حدث خطأ في DartCAD في المرة السابقة"
 }

@@ -2714,4 +2714,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get propWeight => 'वज़न (kg)';
+
+  @override
+  String get crashTitle => 'पिछली बार DartCAD क्रैश हो गया था';
+
+  @override
+  String get crashQuestion =>
+      'क्या समस्या ठीक करने में मदद के लिए यह रिपोर्ट भेजें? सिर्फ़ यही जानकारी भेजी जाएगी।';
+
+  @override
+  String get crashSend => 'भेजें';
+
+  @override
+  String get crashDecline => 'न भेजें';
+
+  @override
+  String get crashSent => 'क्रैश रिपोर्ट भेज दी गई';
+
+  @override
+  String get crashFailure =>
+      'रिपोर्ट नहीं भेजी जा सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get privacyPolicy => 'निजता नीति';
+
+  @override
+  String get crashWebTitle => 'पिछली बार DartCAD में कोई गड़बड़ी हुई थी';
 }

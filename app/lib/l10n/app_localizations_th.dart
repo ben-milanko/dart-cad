@@ -2676,4 +2676,30 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get propWeight => 'น้ำหนัก (kg)';
+
+  @override
+  String get crashTitle => 'ครั้งที่แล้ว DartCAD ขัดข้อง';
+
+  @override
+  String get crashQuestion =>
+      'ส่งรายงานนี้เพื่อช่วยแก้ปัญหาไหม ข้อมูลที่จะส่งมีเพียงเท่านี้';
+
+  @override
+  String get crashSend => 'ส่ง';
+
+  @override
+  String get crashDecline => 'ไม่ส่ง';
+
+  @override
+  String get crashSent => 'ส่งรายงานข้อขัดข้องแล้ว';
+
+  @override
+  String get crashFailure =>
+      'ส่งรายงานไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get privacyPolicy => 'นโยบายความเป็นส่วนตัว';
+
+  @override
+  String get crashWebTitle => 'ครั้งที่แล้วเกิดข้อผิดพลาดใน DartCAD';
 }
