@@ -212,11 +212,10 @@ extension _LayerEdits on AgentTools {
     if (opacity < 0 || opacity > 255) {
       throw const AgentRefusal('Give opacity from 0 to 255.');
     }
-    if (!create &&
-        !inputs.keys.any(
-          (k) => !const {'window', 'name', 'create', 'current'}.contains(k),
-        ) &&
-        !current) {
+    final editsDefinition = inputs.keys.any(
+      (k) => !const {'window', 'name', 'create', 'current'}.contains(k),
+    );
+    if (!create && !editsDefinition && !current) {
       throw const AgentRefusal('Give a property to change or current true.');
     }
     final next = CadLayer(
@@ -229,11 +228,7 @@ extension _LayerEdits on AgentTools {
       locked: f.get<bool>('locked') ?? was.locked,
       frozen: frozen,
       plottable: f.get<bool>('plot') ?? was.plottable,
-      fromXref:
-          was.fromXref &&
-          !inputs.keys.any(
-            (k) => !const {'window', 'name', 'create', 'current'}.contains(k),
-          ),
+      fromXref: was.fromXref && !editsDefinition,
     );
     c.defineLayer(
       next,

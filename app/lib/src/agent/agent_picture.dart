@@ -23,11 +23,6 @@ Future<ui.Image> _areaPicture(
   const problem = AgentRefusal(
     'Give box [minX,minY,maxX,maxY] with positive spans and optional z_range [low,high]. Use finite coordinates within ±1e12.',
   );
-  if (inputs['of'] == 'window') {
-    throw const AgentRefusal(
-      'Use of "drawing" for an area. Window pictures always show the screen.',
-    );
-  }
   List<double> numbers(String key, int count) {
     final v = inputs[key];
     if (v is! List ||
@@ -145,5 +140,41 @@ Future<ui.Image> _areaPicture(
     return await picture.toImage(w, h);
   } finally {
     picture.dispose();
+  }
+}
+
+/// Compose the requested area into a copy of the window. The off-screen
+/// drawing occupies the same rectangle as the live drawing.
+Future<ui.Image> _windowPicture(AgentWindow window, ui.Image area) async {
+  final root = AgentTools._boundary(window, window: true);
+  final drawing = window.drawingBoundary;
+  if (root == null || drawing == null || !root.hasSize || !drawing.hasSize) {
+    throw const AgentRefusal(
+      'Show the drawing before requesting a window picture.',
+    );
+  }
+  final scale = AgentTools._pictureScale(root.size);
+  final rect =
+      drawing.localToGlobal(Offset.zero, ancestor: root) & drawing.size;
+  final frame = await root.toImage(pixelRatio: scale);
+  try {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawImage(frame, Offset.zero, Paint())
+      ..scale(scale)
+      ..drawImageRect(
+        area,
+        Rect.fromLTWH(0, 0, area.width.toDouble(), area.height.toDouble()),
+        rect,
+        Paint(),
+      );
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(frame.width, frame.height);
+    } finally {
+      picture.dispose();
+    }
+  } finally {
+    frame.dispose();
   }
 }

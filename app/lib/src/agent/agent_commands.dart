@@ -62,6 +62,29 @@ String? agentHelp(String command) =>
       'REGEN' ||
       'REGENALL' => 'Rebuilds the display of the drawing.',
       'NEWWINDOW' => 'Opens a new window.',
+      'DISTANTLIGHT' => 'Sets the light direction in the 3D view.',
+      'ATTACH' => 'Attach a drawing as a reference.',
+      'EXTERNALREFERENCES' => 'Opens the references panel.',
+      'VSCURRENT' ||
+      'VS' ||
+      'SHADEMODE' ||
+      'VISUALSTYLES' => 'Choose how solids and their edges are drawn.',
+      'PDFATTACH' => 'Choose a PDF to import.',
+      'STEPIN' ||
+      'IGESIMPORT' ||
+      'IGESIN' ||
+      'ACISIN' ||
+      'SATIMPORT' => 'Import a STEP, IGES or SAT part.',
+      'POINTCLOUDATTACH' => 'Choose a scan to attach.',
+      'PRINT' => 'Opens print settings.',
+      'EPDF' => 'Export the drawing to PDF.',
+      'DDSTYLE' => 'Edit text styles.',
+      'DST' || 'DDIM' => 'Edit dimension styles.',
+      'SAMPLE' => 'Opens the sample drawing.',
+      'SAVEAS' => 'Choose a path to save a copy of this drawing.',
+      'CLOSE' => 'Close the current drawing tab.',
+      'EATTEDIT' || 'DDATTE' => 'Edit the attributes of a block insert.',
+      'DDEDIT' || 'ED' || 'TEXTEDIT' => 'Edit the text of a label.',
       'NEWVIEW' => 'Opens another view of this drawing.',
       _ => null,
     };

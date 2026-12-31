@@ -397,6 +397,8 @@ void main() {
       contains('read-only'),
     );
     expect((await a.call('get_state')), before);
+    expect((await a.run('ERASE', ['#$id']))['error'], contains('read-only'));
+    expect((await a.call('get_state')), before);
     expect((await a.run('MOVE', ['#$id']))['error'], contains('read-only'));
   });
 
@@ -423,6 +425,10 @@ void main() {
     final a = await _Agent.start(t);
     await a.run('_new');
     final commands = (await a.call('list_commands'))['commands'] as List;
+    expect([
+      for (final c in commands)
+        if (c['does'] == c['command']) c['command'],
+    ], isEmpty);
     for (final command in [
       'BOX',
       'WEDGE',
@@ -649,6 +655,13 @@ void main() {
       'direction': 'seiso',
     });
     expect(iso.picture, isNotEmpty, reason: '${iso.json}');
+    final empty = await a.answer('get_picture', {
+      'box': [500, 500, 540, 540],
+      'z_range': [0, 5],
+      'direction': 'seiso',
+    });
+    expect(empty.picture, isNotEmpty);
+    expect(iso.picture, isNot(orderedEquals(empty.picture!)));
     expect(scene.camera, same(camera));
     await a.run('PLAN');
     await a.call('select_objects', {
@@ -666,6 +679,11 @@ void main() {
       'box': [5, 6, 20, 30],
     });
     expect(picture.picture!.sublist(1, 4), 'PNG'.codeUnits);
+    final framed = await a.answer('get_picture', {
+      'of': 'window',
+      'box': [0, 0, 20, 20],
+    });
+    expect(framed.json['width'], closeTo(1568, 1), reason: '${framed.json}');
     expect((
       c.center,
       c.scale,
@@ -1147,6 +1165,11 @@ void main() {
       await a.run('CIRCLE', ['0,0', '3']);
       final saving = await a.run('_save');
       expect(saving['waiting_for_the_person'], contains(path));
+      final denied = await a.call('use_control', {
+        'control': 'Overwrite',
+        'window': (await a.call('get_state'))['window'],
+      });
+      expect(denied['error'], contains('only they can'));
       expect(File(path).readAsBytesSync(), original);
       expect((await a.run('LINE'))['error'], isNotNull);
 
@@ -1251,6 +1274,12 @@ void main() {
     await settle(t);
     expect(find.textContaining('claude mcp add'), findsOneWidget);
     final key = a.access.key;
+    final denied = await a.call('use_control', {
+      'control': 'New key',
+      'window': (await a.call('get_state'))['window'],
+    });
+    expect(denied['error'], contains('only they can'));
+    expect(a.access.key, key);
     await t.tap(find.text('New key'));
     await settle(t);
     expect(a.access.key, isNot(key));

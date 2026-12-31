@@ -127,7 +127,10 @@ class AgentAccess extends ChangeNotifier {
 
   void remove(AgentWindow window) {
     _windows.remove(window);
-    _ids.remove(window);
+    final id = _ids.remove(window);
+    if (id != null && AgentFiles.wanted?.window == id) {
+      AgentFiles.choose(const []);
+    }
     if (_windows.isEmpty) {
       _stop();
       _preferences = null;
@@ -169,7 +172,7 @@ class AgentAccess extends ChangeNotifier {
       if (!isOn) return await started.stop();
       _server = started;
       SafeSaver.mayReplace = _mayReplace;
-      AgentFiles.install(() => agentActs);
+      AgentFiles.install(() => agentActs, () => _ids[target ?? window]);
       GestureBinding.instance.pointerRouter.addGlobalRoute(_pointed);
       HardwareKeyboard.instance.addHandler(_typed);
     } catch (e) {

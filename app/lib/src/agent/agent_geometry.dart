@@ -366,6 +366,8 @@ extension _PartGeometry on AgentTools {
           );
         }
         final m = g.solid..selected = [first.body];
+        // blend mutates the cached model, even if saving it later fails.
+        _geometry[insert] = null;
         m.blend(kind, {for (final pick in picks) pick.index});
         if (m.error case final why?) throw AgentRefusal(why);
         putPart(c, m.source, label: tools[name]!.labelIn(_window.context));

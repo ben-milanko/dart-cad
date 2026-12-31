@@ -684,6 +684,7 @@ class AgentTools {
         try {
           if (!given.containsKey('window')) return await run(given);
           final id = given['window'];
+          if (id is! int) throw _closed;
           final w = _access.windows
               .where((w) => _access.idOf(w) == id)
               .firstOrNull;
@@ -995,6 +996,12 @@ class AgentTools {
         'with list_controls and use_control.',
       );
     }
+    // ERASE, for example, can act on a preselection before its first prompt.
+    if (name.isNotEmpty &&
+        answers.isNotEmpty &&
+        RegExp(r'^#-\d+$').hasMatch(answers.first.trim())) {
+      throw const AgentRefusal(_readOnlyId);
+    }
     w.shownTab?.error = null;
     // Kept, as the command can open another drawing.
     final before = w.shownTab?.controller;
@@ -1293,7 +1300,16 @@ class AgentTools {
     final w = _window;
     final ui.Image image;
     if (inputs.keys.any({'box', 'direction', 'z_range'}.contains)) {
-      image = await _areaPicture(_drawing, w.shownTab?.scene, inputs);
+      final area = await _areaPicture(_drawing, w.shownTab?.scene, inputs);
+      if (inputs['of'] == 'window') {
+        try {
+          image = await _windowPicture(w, area);
+        } finally {
+          area.dispose();
+        }
+      } else {
+        image = area;
+      }
     } else {
       await _settle();
       final boundary = _boundary(w, window: inputs['of'] == 'window');
@@ -1360,7 +1376,8 @@ class AgentTools {
     final d = c.drawing;
     if (which is num) {
       if (which < 0) throw const AgentRefusal(_readOnlyId);
-      final e = _objects.index(c.entities)[which.toInt()];
+      if (which is! int) throw const AgentRefusal('Give an integer object id.');
+      final e = _objects.index(c.entities)[which];
       if (e == null) throw AgentRefusal('There is no object $which here.');
       if (partIn(d, [e]) case final part?) return (part, null);
       try {
@@ -1764,7 +1781,7 @@ class AgentTools {
         'No file is wanted. Run the command first, such as _open.',
       );
     }
-    if (_access.target != null && wanted.window != _window) {
+    if (wanted.window != null && wanted.window != _access.idOf(_window)) {
       throw const AgentRefusal(
         'Choose the file in the window that asked for it.',
       );
