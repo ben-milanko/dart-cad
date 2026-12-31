@@ -1,10 +1,17 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Leave empty until reporting is enabled. Only an HTTPS endpoint starts capture.
-const kCrashNotesUrl = String.fromEnvironment('CRASH_NOTES_URL');
+// An explicitly empty --dart-define=CRASH_NOTES_URL= disables release capture.
+// Debug, profile and test builds ignore the address even when supplied.
+const kReleaseCrashNotesUrl = String.fromEnvironment(
+  'CRASH_NOTES_URL',
+  defaultValue:
+      'https://us-central1-dart-pdf-demo.cloudfunctions.net/crashNotes',
+);
+const kCrashNotesUrl = kReleaseMode ? kReleaseCrashNotesUrl : '';
 
 /// One source per launch. Install capture and return at most one validated
 /// note from a previous run. Discard invalid input within the source.

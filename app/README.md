@@ -532,12 +532,15 @@ Developer tools in the File menu.
 
 ## Crash notes
 
-When crash notes are enabled (off by default), DartCAD shows the full note
-on the first launch after a crash and sends it only if you choose Send.
+Release builds show the full note the next time you open DartCAD after a
+crash and send it only if you choose Send.
 It lists the app version, where you got the app, system and graphics details,
 the type of failure and where it happened in the code. It never includes
 drawing names or contents, file paths, account or device IDs, error messages
 or memory contents.
+
+Debug and profile builds never ask. To build a release without crash notes,
+add `--dart-define=CRASH_NOTES_URL=` to the Flutter build command.
 
 ## AI agents
 
