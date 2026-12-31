@@ -24,6 +24,8 @@ import 'agent_objects.dart';
 import 'agent_parts.dart';
 import 'agent_screen.dart';
 
+part 'agent_picture.dart';
+
 /// What an agent is told about the app when it connects.
 const agentInstructions =
     'DartCAD is a CAD program that the person has open on this computer. '
@@ -251,10 +253,24 @@ class AgentTools {
       'get_picture',
       'Take a picture',
       'A picture of the drawing as it is on screen, or of the whole window '
-          'with its panels and dialogs. In the plan, box shows that part of '
-          'the drawing first; the view stays there.',
+          'with its panels and dialogs. With box, render the drawing off screen '
+          'without moving the view. In 3D this frames the box in parallel '
+          'projection from the current or specified direction.',
       _getPicture,
+      readOnly: true,
       inputs: {
+        'direction': {
+          'type': 'string',
+          'enum': _directions.keys.toList(),
+          'description': 'With box, look from this 3D direction.',
+        },
+        'z_range': {
+          'type': 'array',
+          'items': {'type': 'number'},
+          'minItems': 2,
+          'maxItems': 2,
+          'description': 'Min and max Z to frame. Defaults to scene height.',
+        },
         'of': {
           'type': 'string',
           'enum': ['drawing', 'window'],
@@ -1157,29 +1173,17 @@ class AgentTools {
 
   Future<AgentAnswer> _getPicture(Map<String, dynamic> inputs) async {
     final w = _window;
-    if (inputs['box'] case final List<dynamic> box) {
-      final [x0, y0, x1, y1] = [for (final v in box) (v as num).toDouble()];
-      final c = _drawing;
-      if (w.shownTab?.scene != null) {
-        throw const AgentRefusal(
-          'box only works in the plan. Here run a view command first, such '
-          'as TOP, SWISO or _zoomExtents.',
-        );
+    final ui.Image image;
+    if (inputs.keys.any({'box', 'direction', 'z_range'}.contains)) {
+      image = await _areaPicture(_drawing, w.shownTab?.scene, inputs);
+    } else {
+      await _settle();
+      final boundary = _boundary(w, window: inputs['of'] == 'window');
+      if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
+        throw const AgentRefusal('There is nothing to take a picture of.');
       }
-      if (x1 <= x0 || y1 <= y0 || c.viewportSize.isEmpty) {
-        throw const AgentRefusal('box is min x, min y, max x, max y.');
-      }
-      final size = c.viewportSize;
-      final across = size.width / (x1 - x0), up = size.height / (y1 - y0);
-      c.lookAt(Offset((x0 + x1) / 2, (y0 + y1) / 2), across < up ? across : up);
+      image = await boundary.toImage(pixelRatio: _pictureScale(boundary.size));
     }
-    await _settle();
-    final boundary = _boundary(w, window: inputs['of'] == 'window');
-    if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
-      throw const AgentRefusal('There is nothing to take a picture of.');
-    }
-    final ratio = _pictureScale(boundary.size);
-    final image = await boundary.toImage(pixelRatio: ratio);
     try {
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       return AgentAnswer({

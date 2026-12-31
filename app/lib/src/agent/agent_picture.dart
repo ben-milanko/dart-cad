@@ -1,0 +1,145 @@
+part of 'agent_tools.dart';
+
+final _directions = {
+  'top': CadSceneController.top,
+  'bottom': CadSceneController.bottom,
+  'front': CadSceneController.front,
+  'back': CadSceneController.back,
+  'left': CadSceneController.left,
+  'right': CadSceneController.right,
+  'swiso': CadSceneController.southWest,
+  'seiso': CadSceneController.southEast,
+  'neiso': CadSceneController.northEast,
+  'nwiso': CadSceneController.northWest,
+};
+
+/// An independent drawing picture. Never install this camera on a view,
+/// even temporarily: doing so can also edit a paper-space viewport.
+Future<ui.Image> _areaPicture(
+  CadViewController c,
+  CadSceneController? live,
+  Map<String, dynamic> inputs,
+) async {
+  const problem = AgentRefusal(
+    'Give box [minX,minY,maxX,maxY] with positive spans and optional z_range [low,high]. Use finite coordinates within ±1e12.',
+  );
+  if (inputs['of'] == 'window')
+    throw const AgentRefusal(
+      'Use of "drawing" for an area. Window pictures always show the screen.',
+    );
+  List<double> numbers(String key, int count) {
+    final v = inputs[key];
+    if (v is! List ||
+        v.length != count ||
+        v.any((n) => n is! num || !n.isFinite || n.abs() > 1e12))
+      throw problem;
+    return v.cast<num>().map((n) => n.toDouble()).toList();
+  }
+
+  final [x, y, x1, y1] = numbers('box', 4);
+  final dx = x1 - x, dy = y1 - y;
+  if (dx < 1e-9 || dy < 1e-9) throw problem;
+  final view = inputs['direction'];
+  final from = view == null ? live?.camera : _directions[view];
+  if (view != null && from == null)
+    throw const AgentRefusal('Choose a direction such as front or swiso.');
+  final size = c.viewportSize;
+  if (size.isEmpty) throw const AgentRefusal('Open a drawing first.');
+  final ratio = AgentTools._pictureScale(size);
+  final w = (size.width * ratio).round().clamp(1, 1568);
+  final h = (size.height * ratio).round().clamp(1, 1568);
+  final background = Color(0xff000000 | c.background);
+  final foreground = c.darkBackground ? 0xffffff : 0;
+  final rec = ui.PictureRecorder();
+  final canvas = Canvas(rec);
+  canvas.drawColor(background, BlendMode.src);
+  if (from == null) {
+    if (inputs.containsKey('z_range'))
+      throw const AgentRefusal('Give a 3D direction with z_range.');
+    final scale = math.min(w / dx, h / dy);
+    final picture = CadPictureRecorder(
+      displayList: c.displayList,
+      origin: Offset(x + dx / 2, y + dy / 2),
+      isLayerVisible: c.isLayerVisible,
+      foreground: Color(0xff000000 | foreground),
+      background: background,
+      pixelsPerUnit: scale,
+      images: c.images,
+      showLineweights: c.showLineweights,
+    ).record();
+    canvas
+      ..translate(w / 2, h / 2)
+      ..scale(scale)
+      ..drawPicture(picture);
+    picture.dispose();
+  } else {
+    final scene =
+        live?.shown ??
+        CadScene.from(
+          CadDisplayListBuilder(
+            c.drawing,
+            spatial: true,
+            hidden: c.hiddenObjects,
+          ).buildEntities(c.entities),
+        );
+    final visible = Uint8List(scene.items.length);
+    var lo = double.infinity, hi = double.negativeInfinity;
+    for (final (i, item) in scene.items.indexed) {
+      if (!item.primitive.isShown(c.isLayerVisible) || item.isEmpty) continue;
+      visible[i] = 1;
+      final (a, b) = item.box;
+      lo = math.min(lo, a.z + scene.origin.z);
+      hi = math.max(hi, b.z + scene.origin.z);
+    }
+    if (inputs.containsKey('z_range')) {
+      [lo, hi] = numbers('z_range', 2);
+      if (hi < lo) throw problem;
+    } else if (!lo.isFinite) {
+      lo = hi = 0;
+    }
+    final middle =
+        CadVec3(x + dx / 2, y + dy / 2, (lo + hi) / 2) - scene.origin;
+    final (r, u, b) = (from.rightAxis, from.upAxis, from.backAxis);
+    double span(CadVec3 v) =>
+        v.x.abs() * dx + v.y.abs() * dy + v.z.abs() * (hi - lo);
+    final s = math.min(w / span(r), h / span(u));
+    final pixels = CadSceneRenderer(scene).render(
+      CadMatrix(
+        r.x * s,
+        r.y * s,
+        r.z * s,
+        w / 2 - middle.dot(r) * s,
+        -u.x * s,
+        -u.y * s,
+        -u.z * s,
+        h / 2 + middle.dot(u) * s,
+        b.x * s,
+        b.y * s,
+        b.z * s,
+        -middle.dot(b) * s,
+      ),
+      w,
+      h,
+      visible: visible,
+      style: live?.style ?? CadViewStyle.shadedWithEdges,
+      colors: CadSceneColors(background: c.background, foreground: foreground),
+    );
+    final decoded = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      pixels.pixels,
+      w,
+      h,
+      ui.PixelFormat.rgba8888,
+      decoded.complete,
+    );
+    final image = await decoded.future;
+    canvas.drawImage(image, Offset.zero, Paint());
+    image.dispose();
+  }
+  final picture = rec.endRecording();
+  try {
+    return await picture.toImage(w, h);
+  } finally {
+    picture.dispose();
+  }
+}

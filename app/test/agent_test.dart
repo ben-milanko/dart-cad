@@ -383,22 +383,45 @@ void main() {
     expect(state['command_line'], isNotEmpty);
     await a.run('SWISO');
     expect((await a.call('get_state'))['view_3d'], isNotNull);
-    expect(
-      (await a.call('get_picture', {
-        'box': [0, 0, 1, 1],
-      }))['error'],
-      contains('plan'),
-    );
+    final scene = a.access.window!.shownTab!.scene!;
+    final camera = scene.camera;
+    final iso = await a.answer('get_picture', {
+      'box': [-20, -20, 20, 20],
+      'z_range': [0, 5],
+      'direction': 'seiso',
+    });
+    expect(iso.picture, isNotEmpty, reason: '${iso.json}');
+    expect(scene.camera, same(camera));
     await a.run('PLAN');
-
+    await a.call('select_objects', {
+      'ids': [1],
+    });
+    final c = a.c;
+    final before = (
+      c.center,
+      c.scale,
+      c.space,
+      c.session.revision,
+      c.selection.single,
+    );
     final picture = await a.answer('get_picture', {
-      'box': [-10, -10, 10, 10],
+      'box': [5, 6, 20, 30],
     });
     expect(picture.picture!.sublist(1, 4), 'PNG'.codeUnits);
-    expect(
-      a.c.toWorld(a.c.viewportSize.center(Offset.zero)).distance,
-      lessThan(1e-6),
-    );
+    expect((
+      c.center,
+      c.scale,
+      c.space,
+      c.session.revision,
+      c.selection.single,
+    ), before);
+    for (final box in [
+      [0, 0, 0, 1],
+      [0, 0, double.nan, 1],
+      [0, 0, 1e100, 1],
+    ]) {
+      expect((await a.answer('get_picture', {'box': box})).isError, true);
+    }
 
     // A dialog is in the way until it is closed.
     final dialog = await a.run('DIMSTYLE');
