@@ -1,8 +1,8 @@
-O DartCAD abre desenhos CAD no seu celular, tablet ou computador e permite editá-los sem enviar nada para a internet.
+O DartCAD abre desenhos CAD no seu celular, tablet ou computador e permite editá-los sem enviá-los para a internet.
 
 Abra um arquivo DWG, DXF ou DGN para conferir uma cota, ligar e desligar layers, percorrer os layouts das pranchas ou fazer uma alteração rápida com os comandos que você já conhece. Suas edições são salvas em um arquivo DXF.
 
-Nada é enviado. Sem conta, sem sincronização e sem anúncios.
+Seus desenhos nunca são enviados. Sem conta, sem sincronização e sem anúncios.
 
 Visualização:
 

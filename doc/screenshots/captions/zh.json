@@ -4,7 +4,7 @@
   "captions": {
     "app/01-drawing": {
       "headline": "打开 DWG、DXF、DGN",
-      "subtitle": "在设备上查看 CAD 图纸。\n无需账户，不上传。"
+      "subtitle": "在设备上查看 CAD 图纸。\n无需账户，不上传图纸。"
     },
     "app/02-command": {
       "headline": "熟悉的命令绘图",

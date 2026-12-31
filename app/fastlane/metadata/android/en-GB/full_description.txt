@@ -1,8 +1,8 @@
-DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them without uploading anything.
+DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them on your device.
 
 Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
 
-Nothing is uploaded. There's no account, no sync and no ads.
+Your drawings are never uploaded. There's no account, no sync and no ads.
 
 Viewing
 

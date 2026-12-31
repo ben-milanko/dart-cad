@@ -1,8 +1,8 @@
-DartCAD, CAD çizimlerini iPhone, iPad ve Mac'inizde açar ve hiçbir şey yüklemeden düzenlemenizi sağlar.
+DartCAD, CAD çizimlerini iPhone, iPad ve Mac'inizde açar ve çizimleri yüklemeden düzenlemenizi sağlar.
 
 Bir ölçüyü kontrol etmek, katmanları açıp kapatmak, pafta düzenlerine göz atmak ya da bildiğiniz komutlarla hızlı bir değişiklik yapmak için DWG, DXF veya DGN dosyası açın. Düzenlemeleriniz DXF dosyası olarak kaydedilir.
 
-Hiçbir şey yüklenmez. Hesap yok, eşitleme yok, reklam yok.
+Çizimleriniz asla yüklenmez. Hesap yok, eşitleme yok, reklam yok.
 
 Görüntüleme:
 

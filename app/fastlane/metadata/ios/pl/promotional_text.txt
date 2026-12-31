@@ -1,1 +1,1 @@
-Przeglądarka i edytor CAD działające w całości na Twoim urządzeniu. Otwieraj DWG, DXF i DGN, mierz, edytuj znanymi poleceniami i zapisuj jako DXF. Bez konta i wysyłania.
+Przeglądarka i edytor CAD działające na Twoim urządzeniu. Otwieraj DWG, DXF i DGN, mierz, edytuj znanymi poleceniami i zapisuj jako DXF. Bez konta i wysyłania rysunków.

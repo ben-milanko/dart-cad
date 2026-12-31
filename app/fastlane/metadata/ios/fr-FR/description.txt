@@ -1,8 +1,8 @@
-DartCAD ouvre les dessins CAO sur votre iPhone, iPad et Mac, et vous permet de les modifier sans rien envoyer en ligne.
+DartCAD ouvre les dessins CAO sur votre iPhone, iPad et Mac, et vous permet de les modifier sans les envoyer en ligne.
 
 Ouvrez un fichier DWG, DXF ou DGN pour vérifier une cote, activer ou désactiver des calques, parcourir les présentations ou faire une modification rapide avec les commandes que vous connaissez déjà. Vos modifications sont enregistrées dans un fichier DXF.
 
-Rien n'est envoyé en ligne. Pas de compte, pas de synchronisation, pas de publicité.
+Vos dessins ne sont jamais envoyés en ligne. Pas de compte, pas de synchronisation, pas de publicité.
 
 Affichage :
 

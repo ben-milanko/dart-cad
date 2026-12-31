@@ -1,8 +1,8 @@
-DartCAD membuka gambar CAD di ponsel, tablet, atau komputer Anda, serta memungkinkan Anda mengeditnya tanpa mengunggah apa pun.
+DartCAD membuka gambar CAD di ponsel, tablet, atau komputer Anda, serta memungkinkan Anda mengeditnya tanpa mengunggahnya.
 
 Buka file DWG, DXF, atau DGN untuk mengecek dimensi, menyalakan dan mematikan layer, melihat layout lembar gambar, atau membuat perubahan cepat dengan perintah yang sudah Anda kenal. Hasil edit disimpan sebagai file DXF.
 
-Tidak ada yang diunggah. Tanpa akun, tanpa sinkronisasi, dan tanpa iklan.
+Gambar Anda tidak pernah diunggah. Tanpa akun, tanpa sinkronisasi, dan tanpa iklan.
 
 Melihat:
 
