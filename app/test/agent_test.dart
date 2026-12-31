@@ -80,6 +80,75 @@ class _Agent {
 }
 
 void main() {
+  testWidgets('layer properties, rename and current are one edit', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    Future<Map> layer(Map<String, dynamic> p) => a.call('change_layer', p);
+    final made = await layer({
+      'name': 'Cut',
+      'create': true,
+      'color': '#123456',
+      'lineweight': 25,
+      'plot': false,
+    });
+    expect(made['layer']['color'], '#123456');
+    expect(a.c.currentLayer, 'Cut');
+    await a.run('U');
+    expect(a.c.drawing.layer('Cut'), isNull);
+    await a.run('REDO');
+    expect(a.c.currentLayer, 'Cut');
+    await a.run('CIRCLE', ['0,0', '5']);
+    final renamed = await layer({
+      'name': 'cut',
+      'rename': 'Edge',
+      'color': 3,
+      'locked': true,
+    });
+    expect(renamed['layer']['locked'], true);
+    expect(a.c.entities.single.props.layer, 'Edge');
+    await a.run('U');
+    expect(a.c.entities.single.props.layer, 'Cut');
+    await a.run('REDO');
+    expect(a.c.currentLayer, 'Edge');
+    final layers = (await a.call('get_state'))['drawing']['layers'] as List;
+    expect(
+      layers,
+      contains(
+        allOf(
+          containsPair('color', 3),
+          containsPair('plot', false),
+          containsPair('lineweight', 25),
+        ),
+      ),
+    );
+    final rev = a.c.session.revision;
+    for (final p in <Map<String, dynamic>>[
+      {'name': '0', 'rename': 'bad'},
+      {'name': 'Edge', 'rename': '0'},
+      {'name': 'edge', 'create': true},
+      {'name': 'Edge', 'frozen': true},
+      {'name': 'bad|name', 'create': true},
+      {'name': 'Edge', 'on': 'yes'},
+      {'name': 'Edge', 'lineweight': 999},
+      {'name': 'Edge', 'color': 256},
+    ]) {
+      expect((await layer(p))['error'], isNotNull, reason: '$p');
+    }
+    expect(a.c.session.revision, rev);
+    await layer({'name': '0', 'current': true});
+    expect(a.c.currentLayer, '0');
+    await a.run('U');
+    expect(a.c.currentLayer, 'Edge');
+    await a.run('REDO');
+    expect(a.c.currentLayer, '0');
+    await layer({'name': 'Edge', 'frozen': true, 'locked': false});
+    expect(a.c.isLayerFrozen('Edge'), true);
+    await a.run('U');
+    expect(a.c.isLayerFrozen('Edge'), false);
+    await a.run('REDO');
+    expect(a.c.isLayerFrozen('Edge'), true);
+  });
+
   testWidgets('text has a measured cap box alongside the pick bounds', (
     t,
   ) async {

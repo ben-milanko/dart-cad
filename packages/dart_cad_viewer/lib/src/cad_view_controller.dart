@@ -1394,6 +1394,22 @@ class CadViewController extends ChangeNotifier {
   bool _isCurrent(String layer) =>
       currentLayer.toUpperCase() == layer.toUpperCase();
 
+  final _layerView = Object();
+
+  /// Applies a checked layer definition and optional change of current
+  /// layer together, including when another view undoes the edit.
+  void defineLayer(
+    CadLayer layer, {
+    String? from,
+    bool current = false,
+    required String label,
+  }) => session.defineLayer(
+    layer,
+    from: from,
+    label: label,
+    previous: current ? (view: _layerView, name: currentLayer) : null,
+  );
+
   /// Adds a layer (white, continuous) and makes it current. Returns false
   /// when the name is empty or taken.
   bool addLayer(String name) {
@@ -3303,6 +3319,10 @@ class CadViewController extends ChangeNotifier {
       if (layers.renamed case (final from, final to)
           when _currentLayer?.toUpperCase() == from.toUpperCase()) {
         _currentLayer = to;
+      }
+      if (layers.current case (view: final view, name: final name)?
+          when view == _layerView) {
+        _currentLayer = name;
       }
       if (layers.replaced.isNotEmpty) {
         // A command or grip drag may hold entities that are gone now.

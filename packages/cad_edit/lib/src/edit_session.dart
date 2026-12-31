@@ -95,6 +95,7 @@ class CadLayerChange {
   const CadLayerChange({
     this.redraw = true,
     this.renamed,
+    this.current,
     this.renamedBlock,
     this.replaced = const {},
   });
@@ -103,6 +104,10 @@ class CadLayerChange {
   /// which hides what is inside its block references). False when layers
   /// were only turned on or off or locked: the display list still holds.
   final bool redraw;
+
+  /// Optional choice of current layer for the view that made the edit.
+  /// A token identifies the view without retaining its controller.
+  final ({Object view, String name})? current;
 
   /// The old and new name of a renamed layer.
   final (String, String)? renamed;
@@ -1552,19 +1557,45 @@ class CadEditSession {
     };
   }
 
-  void _changeLayer(CadLayer old, CadLayer? next, String label) {
+  /// Sets a definition, optionally renaming it and making it current in
+  /// one view. The caller checks the name and supplies that view's old
+  /// choice for undo.
+  void defineLayer(
+    CadLayer layer, {
+    String? from,
+    required String label,
+    ({Object view, String name})? previous,
+  }) {
+    final name = from ?? layer.name;
+    _changeLayer(
+      drawing.layer(name) ?? CadLayer(name),
+      layer,
+      label,
+      previous: previous,
+    );
+  }
+
+  void _changeLayer(
+    CadLayer old,
+    CadLayer? next,
+    String label, {
+    ({Object view, String name})? previous,
+  }) {
     lastFollowed = const {};
     final forward = Map<CadEntity, CadEntity>.identity();
     final backward = Map<CadEntity, CadEntity>.identity();
     final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
-    for (final list in _lists) {
-      for (final e in list) {
-        final n = forward[e] ?? withLayerRenamed(e, old.name, next?.name);
-        if (identical(n, e)) continue;
-        forward[e] = n;
+    final rename = next?.name != old.name;
+    if (rename) {
+      for (final list in _lists) {
+        for (final e in list) {
+          final n = forward[e] ?? withLayerRenamed(e, old.name, next?.name);
+          if (identical(n, e)) continue;
+          forward[e] = n;
+        }
       }
+      _replaceEverywhere(forward, backward, swaps);
     }
-    _replaceEverywhere(forward, backward, swaps);
     // Where the definition is, to keep the table's order.
     final at = drawing.layers.keys.toList().indexOf(old.name);
     void table(CadLayer? out, CadLayer? into) {
@@ -1600,11 +1631,15 @@ class CadEditSession {
           table(next, at < 0 ? null : old);
         },
         CadLayerChange(
-          renamed: next == null ? null : (old.name, next.name),
+          renamed: next == null || !rename ? null : (old.name, next.name),
+          current: previous == null
+              ? null
+              : (view: previous.view, name: next!.name),
           replaced: forward,
         ),
         CadLayerChange(
-          renamed: next == null ? null : (next.name, old.name),
+          renamed: next == null || !rename ? null : (next.name, old.name),
+          current: previous,
           replaced: backward,
         ),
       ),

@@ -19,7 +19,12 @@ class AgentObjects {
   void watch(CadEditSession session) {
     if (_watched[session] ?? false) return;
     _watched[session] = true;
-    session.addListener(() => session.lastSwaps.forEach(_follow));
+    session.addListener(() {
+      session.lastSwaps.forEach(_follow);
+      session.lastLayerChange?.replaced.forEach((old, next) {
+        if (_numbers[old] case final id?) _numbers[next] = id;
+      });
+    });
   }
 
   void _follow(CadEditChange change) {

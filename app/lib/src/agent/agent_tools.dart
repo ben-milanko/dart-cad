@@ -25,6 +25,7 @@ import 'agent_parts.dart';
 import 'agent_screen.dart';
 
 part 'agent_picture.dart';
+part 'agent_layers.dart';
 
 /// What an agent is told about the app when it connects.
 const agentInstructions =
@@ -131,6 +132,16 @@ class AgentTools {
           'the latest lines of the command line.',
       _getState,
       readOnly: true,
+    ),
+    _tool(
+      'change_layer',
+      'Set a layer',
+      'Give name and properties to change together. create true adds a new '
+          'layer and makes it current unless current is false. rename moves all '
+          'objects. Reference layer overrides belong to this drawing.',
+      _changeLayer,
+      inputs: _layerFields,
+      required: ['name'],
     ),
     _tool(
       'list_commands',
@@ -762,13 +773,14 @@ class AgentTools {
       if (!b.isEmpty) 'bounds': [b.minX, b.minY, b.maxX, b.maxY],
       'current_layer': c.currentLayer,
       'layers': [
-        for (final name in c.layers)
-          {
-            'name': name,
-            if (!c.isLayerVisible(name)) 'hidden': true,
-            if (c.isLayerLocked(name)) 'locked': true,
-          },
+        for (final name in {
+          ...c.listedLayers,
+          ...d.layers.keys,
+          c.currentLayer,
+        })
+          _layerDetails(c, name),
       ],
+      'linetypes': {'Continuous', ...d.linetypes.keys}.toList(),
       'blocks': [
         for (final b in d.blocks.values)
           if (!b.isAnonymous && !b.isXref && !b.fromXref) b.name,

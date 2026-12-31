@@ -78,6 +78,29 @@ List<String> _names(CadDrawing d) => [
 ];
 
 void main() {
+  test('combined definitions carry the previous choice through undo', () {
+    final d = _drawing(), view = Object();
+    final s = CadEditSession(d);
+    const layer = CadLayer('Outline', locked: true);
+    s.defineLayer(
+      layer,
+      from: 'Walls',
+      label: 'Set',
+      previous: (view: view, name: 'Doors'),
+    );
+    expect(d.modelSpace.first.props.layer, 'Outline');
+    expect(s.lastLayerChange!.current, (view: view, name: 'Outline'));
+    s.undo();
+    expect(d.modelSpace.first.props.layer, 'Walls');
+    expect(s.lastLayerChange!.current, (view: view, name: 'Doors'));
+    s.redo();
+    expect(d.layer('Outline'), same(layer));
+    s.defineLayer(const CadLayer('New'), label: 'Add');
+    expect(s.lastLayerChange!.renamed, isNull);
+    s.undo();
+    expect(d.layer('New'), isNull);
+  });
+
   test('putLayers is one step, and says whether to redraw', () {
     final d = _drawing();
     final s = CadEditSession(d);
