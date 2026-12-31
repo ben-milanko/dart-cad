@@ -997,18 +997,27 @@ class AgentTools {
         'with list_controls and use_control.',
       );
     }
-    // ERASE, for example, can act on a preselection before its first prompt.
-    if (name.isNotEmpty &&
-        answers.isNotEmpty &&
-        RegExp(r'^#-\d+$').hasMatch(answers.first.trim())) {
-      throw const AgentRefusal(_readOnlyId);
-    }
-    w.shownTab?.error = null;
     // Kept, as the command can open another drawing.
     final before = w.shownTab?.controller;
     if (before != null) _objects.watch(before.session);
     final space = before?.space;
     final was = before == null ? null : _objects.index(before.entities);
+    // ERASE can act on a preselection before the first prompt. Validate
+    // the leading object ids together, leaving later text answers alone.
+    if (name.isNotEmpty && was != null) {
+      for (final answer in answers) {
+        final match = _objectInput.firstMatch(answer.trim());
+        if (match == null) break;
+        final id = int.tryParse(match[1]!);
+        if (id != null && id < 0) throw const AgentRefusal(_readOnlyId);
+        if (!was.containsKey(id)) {
+          throw AgentRefusal(
+            'There is no object $answer here. Check list_objects.',
+          );
+        }
+      }
+    }
+    w.shownTab?.error = null;
     final said = [...?before?.history];
 
     String? problem;
@@ -1082,19 +1091,22 @@ class AgentTools {
     return null;
   }
 
+  static final _objectInput = RegExp(r'^#(-?\d+)$');
   static const _finishSelection =
       'Send "" (Enter) to finish selecting before the next value.';
 
   /// Gives the running command one answer. Returns what went wrong.
   String? _give(CadViewController c, String answer) {
-    final object = RegExp(r'^#(-?\d+)$').firstMatch(answer.trim());
+    final object = _objectInput.firstMatch(answer.trim());
     if (object == null || (c.command?.acceptsText ?? false)) {
       return c.commandInput(answer)
           ? null
           : '"$answer" isn\'t what the command wants: ${c.commandPrompt} '
                 '${c.command?.selecting == true ? _finishSelection : ""}';
     }
-    final id = int.parse(object[1]!), e = _objects.index(c.entities)[id];
+    final id = int.tryParse(object[1]!);
+    if (id == null) return 'Give an object id from list_objects.';
+    final e = _objects.index(c.entities)[id];
     if (id < 0) return _readOnlyId;
     if (e == null) return 'There is no object $id here.';
     final cmd = c.command;
@@ -1208,7 +1220,7 @@ class AgentTools {
       CadLayoutSpace(:final layout) => c.session.entitiesOf(layout),
       CadBlockSpace(:final name) => d.block(name)!.entities,
     };
-    final ids = (inputs['ids'] as List?)?.cast<int>();
+    final ids = inputs.containsKey('ids') ? _objectIds(inputs['ids']) : null;
     final only = ids?.toSet();
     final kind = inputs['kind'] as String?, layer = inputs['layer'] as String?;
     final text = (inputs['text'] as String?)?.toLowerCase();
@@ -1266,6 +1278,18 @@ class AgentTools {
     _ => '',
   };
 
+  // Some clients encode an integer id as 1.0. Never truncate a fraction
+  // to the id of a different object.
+  static Iterable<int> _objectIds(Object? ids) sync* {
+    if (ids is! List) throw const AgentRefusal('Give ids as an array.');
+    for (final n in ids) {
+      if (n is! num || !n.isFinite || n != n.toInt()) {
+        throw const AgentRefusal('Use integer ids from list_objects.');
+      }
+      yield n.toInt();
+    }
+  }
+
   static const _readOnlyId =
       'This id is read-only. Open its block or space and run list_objects again.';
 
@@ -1273,7 +1297,7 @@ class AgentTools {
     final c = _drawing;
     final here = _objects.index(c.entities);
     final chosen = <CadEntity>[];
-    for (final n in (inputs['ids'] as List).cast<int>()) {
+    for (final n in _objectIds(inputs['ids'])) {
       if (n < 0) throw const AgentRefusal(_readOnlyId);
       final e = here[n];
       if (e == null) throw AgentRefusal('There is no object $n here.');
@@ -1377,8 +1401,8 @@ class AgentTools {
     final d = c.drawing;
     if (which is num) {
       if (which < 0) throw const AgentRefusal(_readOnlyId);
-      if (which is! int) throw const AgentRefusal('Give an integer object id.');
-      final e = _objects.index(c.entities)[which];
+      final id = _objectIds([which]).single;
+      final e = _objects.index(c.entities)[id];
       if (e == null) throw AgentRefusal('There is no object $which here.');
       if (partIn(d, [e]) case final part?) return (part, null);
       try {

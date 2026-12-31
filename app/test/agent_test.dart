@@ -505,6 +505,13 @@ void main() {
       contains('read-only'),
     );
     expect((await a.call('get_state')), before);
+    expect(
+      (await a.call('select_objects', {
+        'ids': [1, 1.5],
+      }))['error'],
+      contains('integer'),
+    );
+    expect((await a.run('ERASE', ['#1', '#999']))['error'], contains('999'));
     expect((await a.run('ERASE', ['#$id']))['error'], contains('read-only'));
     expect((await a.call('get_state')), before);
     expect((await a.run('MOVE', ['#$id']))['error'], contains('read-only'));
