@@ -1,1 +1,1 @@
-Viewer ed editor CAD che funziona interamente sul dispositivo. Apri DWG, DXF e DGN, misura, modifica con i comandi di sempre e salva in DXF. Niente account né upload.
+Viewer ed editor CAD che funziona sul dispositivo. Apri DWG, DXF e DGN, misura, modifica con i comandi di sempre e salva in DXF. Niente account né upload dei disegni.

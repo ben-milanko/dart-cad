@@ -4,7 +4,7 @@
   "captions": {
     "app/01-drawing": {
       "headline": "DWG, DXF ve DGN açın",
-      "subtitle": "CAD çizimleri cihazınızda.\nHesap yok. Yükleme yok."
+      "subtitle": "CAD çizimleri cihazınızda.\nHesap yok. Çizimler yüklenmez."
     },
     "app/02-command": {
       "headline": "Tanıdık komutlarla çizin",

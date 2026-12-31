@@ -1,1 +1,1 @@
-A CAD viewer and editor that runs entirely on your device. Open DWG, DXF and DGN drawings, measure, edit with familiar commands, and save as DXF. No account, no uploads.
+A CAD viewer and editor that runs on your device. Open DWG, DXF and DGN drawings, measure, edit with familiar commands, and save as DXF. No account, no drawing uploads.

@@ -1,1 +1,1 @@
-Tamamen cihazınızda çalışan CAD görüntüleyici ve düzenleyici. DWG, DXF ve DGN açın, ölçün, tanıdık komutlarla düzenleyin, DXF olarak kaydedin. Hesap yok, yükleme yok.
+Cihazınızda çalışan CAD görüntüleyici ve düzenleyici. DWG, DXF ve DGN açın, ölçün, tanıdık komutlarla düzenleyin, DXF olarak kaydedin. Hesap yok, çizimler yüklenmez.

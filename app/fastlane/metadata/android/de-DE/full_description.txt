@@ -1,8 +1,8 @@
-DartCAD öffnet CAD-Zeichnungen auf Smartphone, Tablet oder Computer und lässt Sie sie bearbeiten, ohne etwas hochzuladen.
+DartCAD öffnet CAD-Zeichnungen auf Smartphone, Tablet oder Computer und lässt Sie sie bearbeiten, ohne sie hochzuladen.
 
 Öffnen Sie eine DWG-, DXF- oder DGN-Datei, um ein Maß zu prüfen, Layer ein- und auszuschalten, die Layouts durchzusehen oder schnell etwas zu ändern, mit den Befehlen, die Sie schon kennen. Ihre Änderungen werden als DXF-Datei gespeichert.
 
-Es wird nichts hochgeladen. Kein Konto, keine Synchronisierung, keine Werbung.
+Ihre Zeichnungen werden nie hochgeladen. Kein Konto, keine Synchronisierung, keine Werbung.
 
 Anzeigen:
 

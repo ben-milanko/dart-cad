@@ -1,1 +1,1 @@
-Visualizador e editor CAD que roda inteiramente no seu aparelho. Abra DWG, DXF e DGN, meça, edite com os comandos de sempre e salve em DXF. Sem conta e sem uploads.
+Visualizador e editor CAD que roda no seu aparelho. Abra DWG, DXF e DGN, meça, edite com os comandos de sempre e salve em DXF. Sem conta e sem upload de desenhos.

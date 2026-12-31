@@ -36,7 +36,10 @@ the repository root with Playwright and Chromium installed. Set `CHROME_BIN`
 to use an existing Chrome executable. The test uses local pages.
 
 Only add public storefront URLs to `DARTCAD_STORE_URLS` in `site.js` once the
-listing is live. This activates the platform card and reveals its badge.
+listing is live. Keep the card and badge in `index.html` in sync so they work
+without JavaScript. When the iOS App Store listing is live, add iOS back to
+the hero’s **Runs on** line and the JSON-LD `operatingSystem` list.
+
 The Mac and Linux archive cards stay available separately. Check the public
 page while signed out and confirm that its platform is available for download
 before enabling each badge. Both Apple platforms use app ID `6852973813`.

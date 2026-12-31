@@ -4,7 +4,7 @@
   "captions": {
     "app/01-drawing": {
       "headline": "DWG, DXF, DGN 열기",
-      "subtitle": "기기에서 바로 보는 CAD 도면.\n계정 없이, 업로드 없이."
+      "subtitle": "기기에서 바로 보는 CAD 도면.\n계정 없이, 도면 업로드 없이."
     },
     "app/02-command": {
       "headline": "익숙한 명령으로 그리기",

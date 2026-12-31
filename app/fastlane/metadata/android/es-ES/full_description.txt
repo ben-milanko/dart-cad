@@ -1,8 +1,8 @@
-DartCAD abre dibujos CAD en tu móvil, tablet u ordenador, y te permite editarlos sin subir nada.
+DartCAD abre dibujos CAD en tu móvil, tablet u ordenador, y te permite editarlos sin subirlos.
 
 Abre un archivo DWG, DXF o DGN para comprobar una cota, activar y desactivar capas, revisar las presentaciones o hacer un cambio rápido con los comandos que ya conoces. Tus cambios se guardan en un archivo DXF.
 
-No se sube nada. Sin cuenta, sin sincronización y sin anuncios.
+Tus dibujos nunca se suben. Sin cuenta, sin sincronización y sin anuncios.
 
 Visualización:
 
