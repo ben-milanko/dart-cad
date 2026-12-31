@@ -1,0 +1,76 @@
+name: Native crash notes
+
+# Exercise desktop faults in child processes and the Android handler in a JVM.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/crash-note-native.yml
+      - app/android/**
+      - app/lib/src/crash_note*.dart
+      - app/windows/runner/crash_note.*
+      - app/windows/test/crash_note*
+      - app/linux/runner/crash_note.*
+      - app/linux/test/crash_note*
+  pull_request:
+    paths:
+      - .github/workflows/crash-note-native.yml
+      - app/android/**
+      - app/lib/src/crash_note*.dart
+      - app/windows/runner/crash_note.*
+      - app/windows/test/crash_note*
+      - app/linux/runner/crash_note.*
+      - app/linux/test/crash_note*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crash-note-native-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Build the debug APK
+        working-directory: app
+        run: flutter build apk --debug
+      - name: Test Android crash capture
+        working-directory: app/android
+        run: ./gradlew :app:testDebugUnitTest --tests dev.milanko.dartcad.CrashHandlerTest
+
+  windows-crash-note:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
+      - name: Test Windows crash capture and reporting
+        shell: cmd
+        working-directory: app/windows/test
+        run: |
+          rc /nologo crash_note_test.rc || exit /b 1
+          cl /nologo /std:c++17 /EHsc /W4 /Od crash_note_test.cc ..\runner\crash_note.cpp crash_note_test.res /Fe:%RUNNER_TEMP%\dartcad.exe /link user32.lib || exit /b 1
+          python crash_note_test.py "%RUNNER_TEMP%\dartcad.exe"
+
+  linux-crash-note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Test fatal signals in child processes
+        working-directory: app/linux/test
+        run: |
+          g++ -std=c++14 -Wall -Werror -fno-omit-frame-pointer -pthread \
+            crash_note_test.cc ../runner/crash_note.cc -ldl -o "$RUNNER_TEMP/dartcad"
+          python3 crash_note_test.py "$RUNNER_TEMP/dartcad"

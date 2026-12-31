@@ -764,5 +764,13 @@
   "cutViewOff": "Niet meer opensnijden",
   "shellRemove": "Weer opvullen",
   "propDensity": "Dichtheid (g/cm³)",
-  "propWeight": "Gewicht (kg)"
+  "propWeight": "Gewicht (kg)",
+  "crashTitle": "DartCAD is de vorige keer gecrasht",
+  "crashQuestion": "Wil je deze melding verzenden om het probleem te helpen oplossen? Dit is alles wat er wordt verzonden.",
+  "crashSend": "Verzenden",
+  "crashDecline": "Niet verzenden",
+  "crashSent": "Crashmelding verzonden",
+  "crashFailure": "De melding kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.",
+  "privacyPolicy": "Privacybeleid",
+  "crashWebTitle": "De vorige keer is er een fout opgetreden in DartCAD"
 }

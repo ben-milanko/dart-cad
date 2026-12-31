@@ -764,5 +764,13 @@
   "cutViewOff": "Stop cutting open",
   "shellRemove": "Fill it again",
   "propDensity": "Density (g/cm³)",
-  "propWeight": "Weight (kg)"
+  "propWeight": "Weight (kg)",
+  "crashTitle": "DartCAD crashed last time",
+  "crashQuestion": "Send this note to help fix it? This is everything that gets sent.",
+  "crashSend": "Send",
+  "crashDecline": "Don't send",
+  "crashSent": "Crash note sent",
+  "crashFailure": "The note couldn't be sent. Check your connection and try again.",
+  "privacyPolicy": "Privacy policy",
+  "crashWebTitle": "DartCAD ran into an error last time"
 }

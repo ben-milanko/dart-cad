@@ -4723,6 +4723,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weight (kg)'**
   String get propWeight;
+
+  /// Title after an unexpected exit.
+  ///
+  /// In en, this message translates to:
+  /// **'DartCAD crashed last time'**
+  String get crashTitle;
+
+  /// Consent question above the complete crash note.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this note to help fix it? This is everything that gets sent.'**
+  String get crashQuestion;
+
+  /// Button to send the displayed note.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get crashSend;
+
+  /// Button to delete the note locally.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t send'**
+  String get crashDecline;
+
+  /// Notice after a successful submission.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash note sent'**
+  String get crashSent;
+
+  /// Failure to send a crash note.
+  ///
+  /// In en, this message translates to:
+  /// **'The note couldn\'t be sent. Check your connection and try again.'**
+  String get crashFailure;
+
+  /// Link to the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// Title for an uncaught web error from the previous session.
+  ///
+  /// In en, this message translates to:
+  /// **'DartCAD ran into an error last time'**
+  String get crashWebTitle;
 }
 
 class _AppLocalizationsDelegate

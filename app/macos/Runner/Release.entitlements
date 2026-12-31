@@ -13,5 +13,8 @@
 	<!-- The opt-in desktop MCP listener binds only to loopback. -->
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- DartCAD sends a crash note only when the person chooses Send. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
 </dict>
 </plist>
