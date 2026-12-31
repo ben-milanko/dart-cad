@@ -80,6 +80,152 @@ class _Agent {
 }
 
 void main() {
+  group('part geometry', () {
+    Future<_Agent> drawing(
+      WidgetTester t, {
+      bool sheet = false,
+      SolidKind kind = SolidKind.box,
+    }) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final part = sheet
+          ? PartSource.sheetMetal(
+              SheetMetalPart(
+                outline: rectangleLoop(0, 0, 80, 50),
+                thickness: 2,
+              ),
+            )
+          : PartSource.solids([
+              SolidFeature(
+                kind: kind,
+                sizes: {
+                  if (kind == SolidKind.box) ...{
+                    SolidSize.length: 60,
+                    SolidSize.width: 40,
+                  } else
+                    SolidSize.radius: 5,
+                  SolidSize.height: 15,
+                },
+              ),
+            ]);
+      final created = await a.call('change_part', {
+        'kind': part.kind,
+        'design': jsonDecode(jsonEncode(part.data)),
+        'at': [10, 20, 7],
+      });
+      expect(created['added'].single['z_range'], [7, sheet ? 9 : 22]);
+      return a;
+    }
+
+    Future<Map> geometry(_Agent a, String type, {int limit = 100}) =>
+        a.call('list_geometry', {'object': 1, 'type': type, 'limit': limit});
+    Future<Map> use(
+      _Agent a,
+      String command,
+      List ids, [
+      List<String> inputs = const [],
+    ]) => a.call('run_command', {
+      'command': command,
+      'geometry': ids,
+      'inputs': inputs,
+    });
+
+    for (final command in ['FILLETEDGE', 'CHAMFEREDGE', 'PRESSPULL', 'SHELL']) {
+      testWidgets('$command by id, atomic refusals, undo and redo', (t) async {
+        final a = await drawing(t);
+        final before = await a.call('get_state');
+        final edges = await geometry(a, 'edge', limit: 2);
+        expect(edges['count'], 12);
+        expect(edges['next_offset'], 2);
+        expect(edges['items'].first['length'], greaterThan(0));
+        final edge = edges['items'].first['id'];
+        final faces = await geometry(a, 'face');
+        expect(faces['count'], 6);
+        final top = faces['items'].firstWhere((f) => f['normal'][2] == 1);
+        expect(top['position'][2], closeTo(22, 1e-6));
+        expect(top['area'], closeTo(2400, 1e-6));
+        expect(await a.call('get_state'), before);
+        final rev = a.c.session.revision;
+        for (final bad in [
+          [],
+          [edge, 'stale'],
+          [edge, edge],
+          [edge, top['id']],
+          [false],
+        ]) {
+          expect((await use(a, 'FILLETEDGE', bad))['error'], isNotNull);
+        }
+        expect(a.c.session.revision, rev);
+        final face = !command.endsWith('EDGE');
+        final changed = await use(a, command, [
+          face ? top['id'] : edge,
+        ], face ? ['2'] : []);
+        expect(changed['finished'], true, reason: '$changed');
+        final after = a.c.session.revision;
+        expect(after, isNot(rev));
+        expect(
+          (await use(a, 'FILLETEDGE', [edge]))['error'],
+          contains('list_geometry'),
+        );
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        await a.run('REDO');
+        expect(a.c.session.revision, after);
+      }, variant: _desktop);
+    }
+
+    testWidgets('3DCLIP takes a face without editing the drawing', (t) async {
+      final a = await drawing(t);
+      await a.run('SWISO');
+      final rev = a.c.session.revision;
+      final face = (await geometry(a, 'face'))['items'].first;
+      final result = await use(a, '3DCLIP', [face['id']], ['1']);
+      expect(result['finished'], true, reason: '$result');
+      expect(a.c.lens!.cut, isNotNull);
+      expect(a.c.session.revision, rev);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('round edges identify centre, radius and thread', (t) async {
+      final a = await drawing(t, kind: SolidKind.cylinder);
+      final edges = await geometry(a, 'edge');
+      final arc = edges['items'].firstWhere((e) => e['kind'] == 'arc');
+      expect(arc['radius'], 5);
+      expect(arc['center'], hasLength(3));
+      final answer = await use(a, 'THREAD', [arc['id']]);
+      expect(answer['finished'], true, reason: '$answer');
+      await a.run('U');
+      await a.run('REDO');
+      expect(
+        (await a.call('get_part', {'part': 1}))['steps'].first['type'],
+        'thread',
+      );
+    });
+
+    testWidgets('sheet metal tools take the edge or owning face', (t) async {
+      final a = await drawing(t, sheet: true);
+      final rev = a.c.session.revision;
+      for (final command in [
+        'SMFLANGE',
+        'SMHEM',
+        'SMJOG',
+        'SMBEND',
+        'SMHOLE',
+      ]) {
+        final g = await geometry(a, command == 'SMHOLE' ? 'face' : 'edge');
+        final answer = await use(a, command, [g['items'].first['id']]);
+        expect(answer['finished'], true, reason: '$command $answer');
+        final changed = a.c.session.revision;
+        expect(changed, isNot(rev));
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        await a.run('REDO');
+        expect(a.c.session.revision, changed);
+        await a.run('U');
+      }
+    });
+  });
+
   testWidgets('multi-object properties validate before one replacement', (
     t,
   ) async {

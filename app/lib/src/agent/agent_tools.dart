@@ -16,6 +16,10 @@ import '../../l10n/app_l10n.dart';
 import '../devtools.dart';
 import '../notices.dart';
 import '../parts.dart';
+import '../sheet_metal_model.dart';
+import '../sheet_tool_actions.dart';
+import '../sheet_toolbar.dart';
+import '../solid_model.dart';
 import '../tools.dart';
 import 'agent_access.dart';
 import 'agent_commands.dart';
@@ -27,6 +31,7 @@ import 'agent_screen.dart';
 part 'agent_picture.dart';
 part 'agent_properties.dart';
 part 'agent_layers.dart';
+part 'agent_geometry.dart';
 
 /// What an agent is told about the app when it connects.
 const agentInstructions =
@@ -40,8 +45,8 @@ const agentInstructions =
     'command wants next, what it reported and which objects changed. '
     'Read the drawing with get_state and list_objects, and check your work '
     'with get_picture. Dialogs, panels, menus and pages are used with '
-    'list_controls and use_control; what has no control, such as an edge in '
-    'the 3D view, with use_pointer at a point in a picture of the window. '
+    'list_controls and use_control. Pick faces and edges with list_geometry '
+    'and pass their ids to run_command. '
     'Lengths are in drawing units, angles in degrees, '
     'counter-clockwise from the x axis. '
     'Sheet metal parts and solids are read and changed by their steps and '
@@ -100,6 +105,7 @@ class AgentTools {
 
   final AgentAccess _access;
   final _objects = AgentObjects();
+  final _geometry = Expando<_Geometry>();
   final screen = AgentScreen();
 
   /// Calls run one after another, in the order they came.
@@ -159,6 +165,26 @@ class AgentTools {
       },
     ),
     _tool(
+      'list_geometry',
+      'List part faces and edges',
+      'Give the object id of a placed solid or sheet metal part. Positions '
+          'are in drawing coordinates. Sheet edges are bend targets. Mesh areas '
+          'and curved lengths marked approximate are estimates. Pass ids to '
+          'run_command geometry before editing. List again after any edit.',
+      _listGeometry,
+      readOnly: true,
+      required: ['object'],
+      inputs: {
+        'object': {'type': 'integer'},
+        'type': {
+          'type': 'string',
+          'enum': ['face', 'edge'],
+        },
+        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 500},
+        'offset': {'type': 'integer', 'minimum': 0},
+      },
+    ),
+    _tool(
       'run_command',
       'Run a command',
       'Runs a command and answers what it asks for, as typed on the command '
@@ -174,6 +200,17 @@ class AgentTools {
           'inputs ["0,0", "100,0", "@0,50", ""].',
       _runCommand,
       inputs: {
+        'geometry': {
+          'type': 'array',
+          'minItems': 1,
+          'items': {'type': 'string'},
+          'description':
+              'IDs from list_geometry on one solid. PRESSPULL takes one face and distance, '
+              'SHELL takes faces and wall thickness (optional Closed first), in inputs. '
+              'FILLETEDGE, CHAMFEREDGE and THREAD take edges at editor defaults. '
+              'Sheet tools take one edge or face. SMADDEDGE also needs a flange step in inputs.',
+        },
+
         'command': {
           'type': 'string',
           'description': 'Its name or short name, from list_commands.',
@@ -945,6 +982,9 @@ class AgentTools {
   Future<AgentAnswer> _runCommand(Map<String, dynamic> inputs) async {
     final w = _window;
     final name = '${inputs['command'] ?? ''}'.trim();
+    if (inputs.containsKey('geometry')) {
+      return _useGeometry(name.toUpperCase(), inputs);
+    }
     final answers = [
       for (final i in inputs['inputs'] as List? ?? const []) '$i',
     ];
@@ -1137,13 +1177,15 @@ class AgentTools {
     final here = c.activeViewport == null ? c.space : const CadModelSpace();
     CadSpace where = here;
     if (block != null) {
-      if (space != null)
+      if (space != null) {
         throw const AgentRefusal('Give block or space, not both.');
+      }
       final b = d.block(block);
-      if (b == null)
+      if (b == null) {
         throw const AgentRefusal(
           'Unknown block. Check get_state for block names.',
         );
+      }
       where = CadBlockSpace(b.name);
     } else if (space != null) {
       where =

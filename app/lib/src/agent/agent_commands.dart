@@ -21,7 +21,16 @@ String? agentHelp(String command) =>
       'ARRAY' || 'ARRAYRECT' || 'ARRAYPOLAR' => 'Copies objects in an array. The original selection stays selected for the next command.',
       'TEXT' ||
       'DTEXT' => 'One label per line. Send "" (Enter) after the last line.',
-      'LAYER' || 'LA' => 'Opens the Layers panel.',
+      'FILLETEDGE' || 'CHAMFEREDGE' => 'Rounds or bevels picked solid edges at 2 mm. Pass list_geometry edge ids in geometry and adjust with change_part.',
+      'PRESSPULL' || 'PULL' => 'Pull a flat face. Pass one face in geometry and a signed distance in inputs.',
+      'SHELL' || 'HOLLOW' => 'Hollow a solid. Pass opening faces in geometry and wall thickness in inputs. Use Closed before thickness for no openings.',
+      'THREAD' => 'Fit metric threads to round solid edges or a sheet hole face from list_geometry.',
+      '3DCLIP' || 'DVIEW' || 'SECTIONPLANE' => 'Cut a 3D view along one face in geometry with optional offset. Use a 3D view first.',
+      'SMFLANGE' || 'SMHEM' || 'SMJOG' || 'SMBEND' =>
+        'Apply $command to one sheet edge in geometry with editor defaults.',
+      'SMADDEDGE' => 'Extend a flange. Pass one edge in geometry and its existing flange step in inputs.',
+      'LAYER' ||
+      'LA' => 'Opens the Layers panel. Edit directly with change_layer.',
       'PROPERTIES' ||
       'PROPS' ||
       'MO' ||
