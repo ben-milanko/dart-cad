@@ -80,6 +80,49 @@ class _Agent {
 }
 
 void main() {
+  testWidgets('multi-object properties validate before one replacement', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.run('CIRCLE', ['0,0', '5']);
+    await a.run('TEXT', ['0,10', '3', '0', 'A', '']);
+    Future<Map> set(List ids, Map<String, dynamic> p) =>
+        a.call('set_properties', {'ids': ids, 'properties': p});
+    final changed = await set(
+      [1, 2],
+      {'color': 2, 'lineweight': 35, 'linetype': 'Continuous'},
+    );
+    expect(changed['changed'], hasLength(2), reason: '$changed');
+    await a.run('U');
+    expect(a.c.entities.every((e) => e.props.color == CadColor.byLayer), true);
+    await a.run('REDO');
+    expect(a.c.entities.every((e) => e.props.lineweight == 35), true);
+    await set([2], {'height': 6, 'rotation': 90, 'text': 'B'});
+    expect((a.c.entities.last as CadText).height, 6);
+    await a.run('U');
+    expect((a.c.entities.last as CadText).text, 'A');
+    await a.run('REDO');
+    expect((a.c.entities.last as CadText).text, 'B');
+    final rev = a.c.session.revision;
+    for (final ids in [
+      [],
+      [1, 999],
+      [1, 2],
+      ['1'],
+      [1, 1],
+    ]) {
+      expect((await set(ids, {'radius': 10}))['error'], isNotNull);
+    }
+    for (final bad in [0, -1, 1e100, double.nan, '5']) {
+      expect((await set([1], {'radius': bad}))['error'], isNotNull);
+    }
+    expect(a.c.session.revision, rev);
+    await a.call('change_layer', {'name': '0', 'locked': true});
+    expect((await set([1], {'radius': 10}))['error'], contains('locked'));
+    expect((a.c.entities.first as CadCircle).radius, 5);
+  });
+
   testWidgets('layer properties, rename and current are one edit', (t) async {
     final a = await _Agent.start(t);
     await a.run('_new');

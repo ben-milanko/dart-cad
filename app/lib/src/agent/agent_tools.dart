@@ -25,6 +25,7 @@ import 'agent_parts.dart';
 import 'agent_screen.dart';
 
 part 'agent_picture.dart';
+part 'agent_properties.dart';
 part 'agent_layers.dart';
 
 /// What an agent is told about the app when it connects.
@@ -239,6 +240,67 @@ class AgentTools {
           'minimum': 1,
           'maximum': 500,
           'description': 'How many to give, 100 if left out.',
+        },
+      },
+    ),
+    _tool(
+      'set_properties',
+      'Edit objects by id',
+      'Apply the same Properties fields to all ids as one edit. Coordinates '
+          'are in object axes, angles in degrees. Give font alone, or material, '
+          'density and finish together for part definitions (all instances).',
+      _setProperties,
+      required: ['ids', 'properties'],
+      inputs: {
+        'ids': {
+          'type': 'array',
+          'items': {'type': 'integer'},
+          'minItems': 1,
+        },
+        'properties': {
+          'type': 'object',
+          'additionalProperties': false,
+          'properties': {
+            ..._appearance,
+            for (final key in [
+              'layer',
+              'text',
+              'style',
+              'font',
+              'name',
+              'direction',
+              'tag',
+              'prompt',
+              'material',
+              'finish',
+            ])
+              key: _string,
+            for (final key in [
+              'x',
+              'y',
+              'start_x',
+              'start_y',
+              'end_x',
+              'end_y',
+              'center_x',
+              'center_y',
+              'radius',
+              'diameter',
+              'start_angle',
+              'end_angle',
+              'rotation',
+              'width',
+              'height',
+              'scale_x',
+              'scale_y',
+              'scale',
+              'density',
+            ])
+              key: {'type': 'number'},
+            for (final key in ['closed', 'hidden', 'constant', 'on', 'locked'])
+              key: _flag,
+            'attributes': {'type': 'object', 'description': 'Text by tag.'},
+          },
         },
       },
     ),
@@ -780,6 +842,8 @@ class AgentTools {
         })
           _layerDetails(c, name),
       ],
+      'text_styles': d.textStyles.keys.toList(),
+      'dimension_styles': d.dimStyles.keys.toList(),
       'linetypes': {'Continuous', ...d.linetypes.keys}.toList(),
       'blocks': [
         for (final b in d.blocks.values)
