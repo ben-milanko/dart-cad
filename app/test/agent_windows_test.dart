@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartcad/main.dart';
+import 'package:dartcad/src/agent/agent_files.dart';
 import 'package:dartcad/src/agent/agent_tools.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:dartcad/src/agent/agent_server.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/viewer_page.dart';
@@ -102,6 +104,20 @@ void main() {
         await server.stop();
       }
     });
+    // The newest window is the default, but the first requested the file.
+    AgentFiles.install(() => true, () => first as int);
+    addTearDown(AgentFiles.remove);
+    final pending = FileSelectorPlatform.instance.openFiles();
+    final choose = tools.singleWhere((tool) => tool.name == 'choose_file');
+    final wrong = await choose.call({'window': second, 'paths': []});
+    expect(wrong.json['error'], contains('window'));
+    expect(AgentFiles.wanted, isNotNull);
+    AgentAnswer? reply;
+    choose.call({'paths': []}).then((a) => reply = a);
+    await waitUntil(t, () => reply != null);
+    expect(reply!.isError, false, reason: '${reply!.json}');
+    expect(await pending, isEmpty);
+    AgentFiles.remove();
     await t.pumpWidget(windows(1));
     await settle(t);
     final run = tools.singleWhere((t) => t.name == 'run_command');

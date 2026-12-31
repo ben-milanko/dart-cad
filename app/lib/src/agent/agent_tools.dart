@@ -112,6 +112,13 @@ class AgentTools {
   /// Calls run one after another, in the order they came.
   Future<void> _last = Future.value();
 
+  static const _pointerWarning =
+      'Drawing points in a boxed window picture are not screen points. '
+      'Run ZOOM first, then take a plain window picture without box for use_pointer.';
+  static const _layerDefaults =
+      'Omitted layer fields mean color 7, Continuous, default lineweight, '
+      'opaque, on, thawed, unlocked, plotted and not current.';
+
   late final List<AgentTool> all = [
     _tool(
       'list_windows',
@@ -137,7 +144,7 @@ class AgentTools {
       'See what is open',
       'The open drawings, and of the one on screen: format, units, layers, '
           'layouts, selection, the running command with what it wants, and '
-          'the latest lines of the command line.',
+          'the latest lines of the command line. $_layerDefaults',
       _getState,
       readOnly: true,
     ),
@@ -146,7 +153,7 @@ class AgentTools {
       'Set a layer',
       'Give name and properties to change together. create true adds a new '
           'layer and makes it current unless current is false. rename moves all '
-          'objects. Reference layer overrides belong to this drawing.',
+          'objects. Reference layer overrides belong to this drawing. $_layerDefaults',
       _changeLayer,
       inputs: _layerFields,
       required: ['name'],
@@ -195,7 +202,8 @@ class AgentTools {
           '"Close"; text; "#12" for the object with the id 12 where the '
           'command wants objects; or "" for Enter, which ends a selection or '
           'the command. Most commands that change objects also take what was '
-          'selected before, skipping selection. Check selection or clear it '
+          'selected before, skipping selection. selection gives the first 20 ids '
+          'of selection_count. Use list_objects selected true for more. Clear it '
           'with select_objects ids []. TEXT takes another line until "". '
           'BOX and similar solids use defaults immediately. Example: command "LINE", '
           'inputs ["0,0", "100,0", "@0,50", ""].',
@@ -238,6 +246,7 @@ class AgentTools {
           'of the drawn geometry including insert transforms. bounds is the '
           'conservative pick box. text_bounds measures laid-out width and cap '
           'height (full layout for MTEXT), not individual glyph outlines. '
+          'An omitted object lineweight means ByLayer. '
           'Other spaces have negative read-only ids. List again after opening.',
       _listObjects,
       readOnly: true,
@@ -366,7 +375,7 @@ class AgentTools {
       'A picture of the drawing as it is on screen, or of the whole window '
           'with its panels and dialogs. With box, render the drawing off screen '
           'without moving the view. In 3D this frames the box in parallel '
-          'projection from the current or specified direction.',
+          'projection from the current or specified direction. $_pointerWarning',
       _getPicture,
       readOnly: true,
       inputs: {
@@ -494,7 +503,7 @@ class AgentTools {
       'Clicks, drags, rests or turns the wheel at a point of the window, '
           'measured in pixels of get_picture with of "window", from the top '
           'left. For what has no command and no control: picking an edge or '
-          'face of a part, sketching, dragging a grip.',
+          'face of a part, sketching, dragging a grip. $_pointerWarning',
       _usePointer,
       inputs: {
         'at': _point,
@@ -908,7 +917,7 @@ class AgentTools {
   Map<String, Object?> _running(CadViewController c) {
     final cmd = c.command, name = c.commandName, options = c.commandOptions;
     return {
-      'selection': [for (final e in c.selection.take(500)) _objects.of(e)],
+      'selection': [for (final e in c.selection.take(20)) _objects.of(e)],
       'selection_count': c.selection.length,
       if (name != null)
         'running': {
@@ -1004,7 +1013,11 @@ class AgentTools {
     final was = before == null ? null : _objects.index(before.entities);
     // ERASE can act on a preselection before the first prompt. Validate
     // the leading object ids together, leaving later text answers alone.
-    if (name.isNotEmpty && was != null) {
+    if (name.isNotEmpty &&
+        was != null &&
+        answers.isNotEmpty &&
+        _objectInput.hasMatch(answers.first.trim()) &&
+        !(commandFor(name, before!)?.acceptsText ?? false)) {
       for (final answer in answers) {
         final match = _objectInput.firstMatch(answer.trim());
         if (match == null) break;
@@ -1348,6 +1361,8 @@ class AgentTools {
       return AgentAnswer({
         'width': image.width,
         'height': image.height,
+        if (inputs['of'] == 'window' && inputs.containsKey('box'))
+          'warning': _pointerWarning,
         ..._besides,
       }, picture: png!.buffer.asUint8List());
     } finally {
@@ -1806,7 +1821,9 @@ class AgentTools {
         'No file is wanted. Run the command first, such as _open.',
       );
     }
-    if (wanted.window != null && wanted.window != _access.idOf(_window)) {
+    if (inputs.containsKey('window') &&
+        wanted.window != null &&
+        wanted.window != inputs['window']) {
       throw const AgentRefusal(
         'Choose the file in the window that asked for it.',
       );

@@ -124,19 +124,20 @@ Map<String, Object?> _layerDetails(CadViewController c, String name) {
   final l = c.drawing.layer(name) ?? CadLayer(name);
   return {
     'name': name,
-    'color': switch (l.color) {
-      CadIndexColor(:final index) => index,
-      CadTrueColor(:final rgb) => '#${rgb.toRadixString(16).padLeft(6, "0")}',
-      _ => '${l.color}',
-    },
-    'linetype': l.linetype,
-    'lineweight': l.lineweight,
-    'opacity': l.opacity,
-    'current': name.toUpperCase() == c.currentLayer.toUpperCase(),
-    'on': l.on,
-    'frozen': l.frozen,
-    'plot': l.plottable,
-    'locked': c.isLayerLocked(name),
+    if (l.color != const CadIndexColor(7))
+      'color': switch (l.color) {
+        CadIndexColor(:final index) => index,
+        CadTrueColor(:final rgb) => '#${rgb.toRadixString(16).padLeft(6, "0")}',
+        _ => '${l.color}',
+      },
+    if (l.linetype.toUpperCase() != 'CONTINUOUS') 'linetype': l.linetype,
+    if (l.lineweight != CadLineweight.byDefault) 'lineweight': l.lineweight,
+    if (l.opacity != CadOpacity.opaque) 'opacity': l.opacity,
+    if (name.toUpperCase() == c.currentLayer.toUpperCase()) 'current': true,
+    if (!l.on) 'on': false,
+    if (l.frozen) 'frozen': true,
+    if (!l.plottable) 'plot': false,
+    if (c.isLayerLocked(name)) 'locked': true,
     if (l.fromXref || name.contains('|')) 'reference': true,
     if (!c.isLayerVisible(name)) 'hidden': true,
   };

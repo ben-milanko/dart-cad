@@ -517,6 +517,54 @@ void main() {
     expect((await a.run('MOVE', ['#$id']))['error'], contains('read-only'));
   });
 
+  testWidgets('an initial text prompt accepts a literal object-like name', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final tag = await a.run('ATTDEF', ['#12']);
+    expect(tag, isNot(contains('error')), reason: '$tag');
+    expect(tag['running']['wants'], a.c.strings.promptAttributeQuestion);
+    await a.call('cancel_command');
+    await a.run('CIRCLE', ['0,0', '5']);
+    await a.call('select_objects', {
+      'ids': [1],
+    });
+    final block = await a.run('B', ['#12', '0,0']);
+    expect(block, isNot(contains('error')), reason: '$block');
+    expect(a.c.drawing.block('#12'), isNotNull);
+  });
+
+  testWidgets('default fields and large selections stay compact', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.call('change_layer', {
+      'create': true,
+      'name': 'Points',
+      'current': false,
+    });
+    final c = a.c;
+    c.session.change(
+      c.entities,
+      add: [
+        for (var i = 0; i < 80; i++)
+          CadPoint(c.newProps, position: CadVec3(i.toDouble(), 0)),
+      ],
+    );
+    c.select(c.entities);
+    final state = await a.call('get_state');
+    final layers = state['drawing']['layers'] as List;
+    expect(layers.singleWhere((l) => l['name'] == 'Points'), {
+      'name': 'Points',
+    });
+    final points = await a.call('list_objects', {'limit': 1});
+    expect(points['objects'].single, isNot(contains('lineweight')));
+    final result = await a.run('SCALE');
+    expect(result['selection_count'], 80);
+    expect(result['selection'].length, lessThanOrEqualTo(20));
+    expect((await a.call('list_objects', {'selected': true}))['count'], 80);
+  });
+
   testWidgets('ARRAY preselection and SCALE selection prompts', (t) async {
     final a = await _Agent.start(t);
     await a.run('_new');
@@ -706,10 +754,25 @@ void main() {
     expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, false);
     await a.run('U');
     expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, true);
+    // The panel offers every defined layer for these two operations.
+    await a.call('change_layer', {'name': 'FRAME|CUT', 'current': true});
+    expect(a.c.currentLayer, 'FRAME|CUT');
+    expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, true);
+    await a.run('U');
+    final id = (await a.call('list_objects'))['objects'].single['id'];
+    final moved = await a.call('set_properties', {
+      'ids': [id],
+      'properties': {'layer': 'FRAME|CUT'},
+    });
+    expect(a.c.entities.single.props.layer, 'FRAME|CUT', reason: '$moved');
+    await a.run('U');
     final parts = await a.call('get_part');
     expect(parts['parts'], [containsPair('in_reference', 'FRAME')]);
     final no = await a.answer('change_part', {'part': part.id, 'name': 'New'});
     expect(no.json['error'], contains('Open that file'));
+    await a.call('select_objects', {
+      'ids': [id],
+    });
     final gone = await a.run('-XREF', ['D']);
     expect(gone, isNot(contains('error')), reason: '$gone');
     expect(a.c.entities, isEmpty);
@@ -812,6 +875,17 @@ void main() {
       'of': 'window',
       'box': [0, 0, 20, 20],
     });
+    expect(framed.json['warning'], contains('screen points'));
+    for (final name in ['get_picture', 'use_pointer']) {
+      final description = a.access.tools.all
+          .singleWhere((t) => t.name == name)
+          .description;
+      expect(description, contains('plain window picture'));
+    }
+    expect(
+      (await a.answer('get_picture', {'of': 'window'})).json,
+      isNot(contains('warning')),
+    );
     expect(framed.json['width'], closeTo(1568, 1), reason: '${framed.json}');
     expect((
       c.center,

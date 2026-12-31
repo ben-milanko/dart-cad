@@ -147,7 +147,8 @@ Map<String, Object?> describeObject(
       ],
     'kind': kindOf(e),
     'layer': e.props.layer,
-    'lineweight': e.props.lineweight,
+    if (e.props.lineweight != CadLineweight.byLayer)
+      'lineweight': e.props.lineweight,
     if (e.props.color != CadColor.byLayer) 'color': '${e.props.color}',
     if (!e.props.linetype.isByLayer) 'linetype': '${e.props.linetype}',
     ...switch (e) {
