@@ -91,25 +91,57 @@ String kindOf(CadEntity e) => switch (e) {
   CadDimension() => 'dimension',
 };
 
+/// Shared only within one answer. Identically transformed placements differ
+/// in Z by their insertion heights. Clip polygons and attribute positions
+/// belong to individual inserts and must be measured separately.
+class AgentHeights {
+  final _ranges = <(String, String, CadVec3, double), (double, double)>{};
+
+  (double, double) of(CadEntity e, CadDisplayList Function() build) {
+    (double, double) measure() {
+      final scene = CadScene.from(build());
+      var low = double.infinity, high = double.negativeInfinity;
+      for (final item in scene.items) {
+        if (item.isEmpty) continue;
+        low = math.min(low, item.low.z + scene.origin.z);
+        high = math.max(high, item.high.z + scene.origin.z);
+      }
+      return (low, high);
+    }
+
+    if (e is! CadInsert ||
+        !e.normal.isUnitZ ||
+        !e.props.visible ||
+        e.clip.isNotEmpty ||
+        e.attributes.isNotEmpty ||
+        e.rows != 1 ||
+        e.columns != 1) {
+      return measure();
+    }
+    final z = e.position.z;
+    final key = (e.block, e.props.layer, e.scale, e.rotation);
+    final (lo, hi) = _ranges.putIfAbsent(key, () {
+      final (a, b) = measure();
+      return (a - z, b - z);
+    });
+    return (lo + z, hi + z);
+  }
+}
+
 /// [e] for an agent: what it is, where, and how large. Lengths are in
 /// drawing units and angles in degrees.
 Map<String, Object?> describeObject(
   CadEntity e, {
   required int id,
   required CadDrawing drawing,
+  required AgentHeights heights,
   CadBounds? bounds,
 }) {
-  final spatial = CadDisplayListBuilder(
+  late final spatial = CadDisplayListBuilder(
     drawing,
     spatial: true,
   ).buildEntities([e]);
-  final scene = CadScene.from(spatial);
-  var low = double.infinity, high = double.negativeInfinity;
-  for (final item in scene.items) {
-    if (item.isEmpty) continue;
-    low = math.min(low, item.low.z + scene.origin.z);
-    high = math.max(high, item.high.z + scene.origin.z);
-  }
+  final (low, high) = heights.of(e, () => spatial);
   final text = CadBounds();
   if (e is CadText || e is CadMText) {
     for (final run in spatial.primitives.whereType<CadTextRun>()) {

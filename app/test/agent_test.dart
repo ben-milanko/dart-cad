@@ -455,6 +455,61 @@ void main() {
     expect(label.picture, isNot(orderedEquals(blank.picture!)));
     expect(await a.call('get_state'), before);
     expect(a.c.session.dirty, isFalse);
+    await a.run('MOVE', ['#1', '', '0,0', '510,0']);
+    final moved = await a.answer('get_picture', {
+      'direction': 'top',
+      'box': [500, 0, 590, 50],
+    });
+    expect(moved.picture, isNotEmpty);
+    expect(moved.picture, isNot(orderedEquals(blank.picture!)));
+  });
+
+  testWidgets('placement heights use each elevation and scale in the page', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final c = a.c;
+    c.session.change(
+      c.entities,
+      blocks: [
+        CadBlock(
+          'Part',
+          basePoint: const CadVec3(0, 0, 2),
+          entities: [
+            CadLine(
+              c.newProps,
+              start: const CadVec3(0, 0, 3),
+              end: const CadVec3(2, 3, 8),
+            ),
+          ],
+        ),
+      ],
+      add: [
+        for (final (z, sz) in [
+          (1.0, 1.0),
+          (10.0, 1.0),
+          (6.0, -2.0),
+          (5.0, -2.0),
+        ])
+          CadInsert(
+            c.newProps,
+            block: 'Part',
+            position: CadVec3(0, 0, z),
+            scale: CadVec3(1, 1, sz),
+          ),
+      ],
+    );
+    final list = await a.call('list_objects');
+    expect(
+      [for (final e in list['objects']) e['z_range']],
+      [
+        [2, 7],
+        [11, 16],
+        [-6, 4],
+        [-7, 3],
+      ],
+    );
   });
 
   testWidgets('insert heights and read-only block coordinates', (t) async {

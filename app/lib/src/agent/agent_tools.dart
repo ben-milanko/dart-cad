@@ -8,6 +8,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -107,6 +108,7 @@ class AgentTools {
   final AgentAccess _access;
   final _objects = AgentObjects();
   final _geometry = Expando<_Geometry>();
+  final _pictures = _PictureScenes();
   final screen = AgentScreen();
 
   /// Calls run one after another, in the order they came.
@@ -1162,6 +1164,7 @@ class AgentTools {
   static const _mostChanges = 50;
 
   Map<String, Object?> _changes(CadViewController c, Map<int, CadEntity> was) {
+    final heights = AgentHeights();
     final now = _objects.index(c.entities);
     final added = [
       for (final MapEntry(:key, :value) in now.entries)
@@ -1184,6 +1187,7 @@ class AgentTools {
                 e,
                 id: id,
                 drawing: c.drawing,
+                heights: heights,
                 bounds: c.pickIndex.boundsOf(e),
               ),
           ],
@@ -1251,6 +1255,7 @@ class AgentTools {
             (text == null || _textOf(e).toLowerCase().contains(text)))
           (away ? -id : id, e),
     ];
+    final heights = AgentHeights();
     final offset = (inputs['offset'] as num? ?? 0).toInt();
     final limit = (inputs['limit'] as num? ?? 100).toInt().clamp(1, 500);
     return AgentAnswer({
@@ -1269,6 +1274,7 @@ class AgentTools {
             e,
             id: id,
             drawing: c.drawing,
+            heights: heights,
             bounds: away
                 ? CadDisplayListBuilder(d).buildEntities([e]).bounds
                 : c.pickIndex.boundsOf(e),
@@ -1338,7 +1344,12 @@ class AgentTools {
     final w = _window;
     final ui.Image image;
     if (inputs.keys.any({'box', 'direction', 'z_range'}.contains)) {
-      final area = await _areaPicture(_drawing, w.shownTab?.scene, inputs);
+      final area = await _areaPicture(
+        _drawing,
+        w.shownTab?.scene,
+        inputs,
+        _pictures,
+      );
       if (inputs['of'] == 'window') {
         try {
           image = await _windowPicture(w, area);

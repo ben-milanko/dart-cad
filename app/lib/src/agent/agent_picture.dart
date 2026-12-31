@@ -13,12 +13,45 @@ final _directions = {
   'nwiso': CadSceneController.northWest,
 };
 
+/// An off-screen 3D picture from the plan needs a scene of its own.
+/// Reuse it across camera changes, never across edits or space changes.
+/// Keep the worker's copies of entities out of picking and editing.
+class _PictureScenes {
+  final _saved = Expando<(int, CadSpace, CadScene)>();
+
+  Future<CadScene> of(CadViewController c) async {
+    final version = c.contentVersion, space = c.space;
+    final saved = _saved[c];
+    if (saved != null && saved.$1 == version && saved.$2 == space)
+      return saved.$3;
+    final job = (c.drawing, c.entities, c.hiddenObjects);
+    final scene = await compute(_build, job, debugLabel: 'MCP area picture');
+    if (version != c.contentVersion || space != c.space) {
+      throw const AgentRefusal(
+        'The drawing changed while preparing the picture. Request it again.',
+      );
+    }
+    _saved[c] = (version, space, scene);
+    return scene;
+  }
+
+  static CadScene _build((CadDrawing, List<CadEntity>, Set<CadEntity>) job) =>
+      CadScene.from(
+        CadDisplayListBuilder(
+          job.$1,
+          spatial: true,
+          hidden: job.$3,
+        ).buildEntities(job.$2),
+      );
+}
+
 /// An independent drawing picture. Never install this camera on a view,
 /// even temporarily: doing so can also edit a paper-space viewport.
 Future<ui.Image> _areaPicture(
   CadViewController c,
   CadSceneController? live,
   Map<String, dynamic> inputs,
+  _PictureScenes pictures,
 ) async {
   const problem = AgentRefusal(
     'Give box [minX,minY,maxX,maxY] with positive spans and optional z_range [low,high]. Use finite coordinates within ±1e12.',
@@ -72,15 +105,7 @@ Future<ui.Image> _areaPicture(
       ..drawPicture(picture);
     picture.dispose();
   } else {
-    final scene =
-        live?.shown ??
-        CadScene.from(
-          CadDisplayListBuilder(
-            c.drawing,
-            spatial: true,
-            hidden: c.hiddenObjects,
-          ).buildEntities(c.entities),
-        );
+    final scene = live?.shown ?? await pictures.of(c);
     final visible = Uint8List(scene.items.length);
     var lo = double.infinity, hi = double.negativeInfinity;
     for (final (i, item) in scene.items.indexed) {
