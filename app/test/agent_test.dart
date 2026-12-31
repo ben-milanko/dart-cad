@@ -80,6 +80,49 @@ class _Agent {
 }
 
 void main() {
+  testWidgets('ARRAY preselection and SCALE selection prompts', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.run('CIRCLE', ['0,0', '5']);
+    final array = await a.run('ARRAY', ['#1', '', '2', '3', '20', '20']);
+    expect(array['selection'], [1], reason: '$array');
+    final skipped = await a.run('SCALE', ['#1']);
+    expect(skipped['error'], contains('already selected'));
+    expect(skipped['running']['wants'], isNotEmpty);
+    await a.call('cancel_command');
+    await a.call('select_objects', {'ids': []});
+    final waiting = await a.run('SCALE', ['#1', '2']);
+    expect(waiting['error'], contains('Enter'));
+    expect(waiting['running']['finish'], contains('""'));
+    expect((await a.run('', ['', '0,0', '2']))['finished'], true);
+  });
+
+  testWidgets('describes immediate solids and explains how TEXT ends', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final commands = (await a.call('list_commands'))['commands'] as List;
+    for (final command in [
+      'BOX',
+      'WEDGE',
+      'CYLINDER',
+      'CONE',
+      'SPHERE',
+      'TORUS',
+    ]) {
+      expect(
+        commands.singleWhere((c) => c['command'] == command)['does'],
+        contains('3D'),
+      );
+    }
+    final text = await a.run('TEXT', ['0,27', '6', '0', 'LABEL']);
+    expect(text['running']['finish'], contains('another line'));
+    expect((await a.run('', ['']))['finished'], true);
+    final made = await a.run('BOX', ['1,2']);
+    expect(made['error'], contains('60'));
+  }, variant: _desktop);
+
   testWidgets('an agent reads the developer tools', (t) async {
     final a = await _Agent.start(t);
     await t.tap(find.text('New drawing'));

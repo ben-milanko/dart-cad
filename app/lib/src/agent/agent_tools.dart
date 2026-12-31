@@ -17,6 +17,7 @@ import '../notices.dart';
 import '../parts.dart';
 import '../tools.dart';
 import 'agent_access.dart';
+import 'agent_commands.dart';
 import 'agent_files.dart';
 import 'agent_objects.dart';
 import 'agent_parts.dart';
@@ -152,7 +153,9 @@ class AgentTools {
           '"Close"; text; "#12" for the object with the id 12 where the '
           'command wants objects; or "" for Enter, which ends a selection or '
           'the command. Most commands that change objects also take what was '
-          'selected before with select_objects. Example: command "LINE", '
+          'selected before, skipping selection. Check selection or clear it '
+          'with select_objects ids []. TEXT takes another line until "". '
+          'BOX and similar solids use defaults immediately. Example: command "LINE", '
           'inputs ["0,0", "100,0", "@0,50", ""].',
       _runCommand,
       inputs: {
@@ -761,8 +764,15 @@ class AgentTools {
   Map<String, Object?> _running(CadViewController c) {
     final cmd = c.command, name = c.commandName, options = c.commandOptions;
     return {
+      'selection': [for (final e in c.selection.take(500)) _objects.of(e)],
+      'selection_count': c.selection.length,
       if (name != null)
         'running': {
+          if (cmd?.selecting ?? false)
+            'finish': _finishSelection
+          else if (name == 'TEXT' &&
+              c.commandPrompt == c.strings.promptEnterText)
+            'finish': 'Type another line or send "" (Enter) to finish TEXT.',
           'command': name,
           'wants': c.commandPrompt,
           if (options.isNotEmpty) 'options': options,
@@ -807,7 +817,7 @@ class AgentTools {
         'command': command,
         if (short.isNotEmpty) 'short': short,
         'name': name,
-        'does': ?(does == name ? null : does),
+        'does': agentHelp(command) ?? does ?? name,
         if (c == null ? action == null : !(action?.enabled ?? true))
           'usable_now': false,
         if (action?.on ?? false) 'on': true,
@@ -861,7 +871,8 @@ class AgentTools {
       for (final a in answers) {
         final c = w.shownTab?.controller;
         if (c == null || c != before || !_waits(c)) {
-          problem = 'The command ended before this input.';
+          problem =
+              immediateSolid(name) ?? 'The command ended before this input.';
           break;
         }
         problem = _give(c, a);
@@ -918,13 +929,17 @@ class AgentTools {
     return null;
   }
 
+  static const _finishSelection =
+      'Send "" (Enter) to finish selecting before the next value.';
+
   /// Gives the running command one answer. Returns what went wrong.
   String? _give(CadViewController c, String answer) {
     final object = RegExp(r'^#(\d+)$').firstMatch(answer.trim());
     if (object == null || (c.command?.acceptsText ?? false)) {
       return c.commandInput(answer)
           ? null
-          : '"$answer" isn\'t what the command wants: ${c.commandPrompt}';
+          : '"$answer" isn\'t what the command wants: ${c.commandPrompt} '
+                '${c.command?.selecting == true ? _finishSelection : ""}';
     }
     final id = int.parse(object[1]!), e = _objects.index(c.entities)[id];
     if (e == null) return 'There is no object $id here.';
@@ -936,7 +951,12 @@ class AgentTools {
       c.select([e], add: true);
       return null;
     }
-    if (!cmd.picksObjects) return 'The command wants ${c.commandPrompt}';
+    if (!cmd.picksObjects) {
+      final why = c.selection.isEmpty
+          ? ''
+          : 'Objects are already selected. Give the next value, or cancel and clear with select_objects ids []. ';
+      return '${why}The command wants ${c.commandPrompt}';
+    }
     final path = pathOf(e);
     final at = path?.at(path.length / 2);
     if (at == null || c.entityAt(Offset(at.x, at.y)) != e) {

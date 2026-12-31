@@ -1,0 +1,58 @@
+/// These start the solids editor with a feature already added. The sizes
+/// match SolidModel.add, which converts millimetres to drawing units.
+String? immediateSolid(String name) {
+  final sizes = switch (name.toUpperCase()) {
+    'BOX' || 'WEDGE' || 'WE' => '60 x 40 x 40 mm',
+    'CYLINDER' || 'CYL' => 'radius 20 mm, height 40 mm',
+    'CONE' => 'base radius 20 mm, top radius 0, height 40 mm',
+    'SPHERE' => 'radius 20 mm',
+    'TORUS' || 'TOR' => 'radius 20 mm, tube radius 5 mm',
+    _ => null,
+  };
+  return sizes == null
+      ? null
+      : 'Adds a solid ($sizes) in the 3D editor, without size or position prompts. '
+            'Can add to the part being edited. Use change_part for sizes or a new design at a point.';
+}
+
+String? agentHelp(String command) =>
+    immediateSolid(command) ??
+    switch (command) {
+      'ARRAY' || 'ARRAYRECT' || 'ARRAYPOLAR' => 'Copies objects in an array. The original selection stays selected for the next command.',
+      'TEXT' ||
+      'DTEXT' => 'One label per line. Send "" (Enter) after the last line.',
+      'LAYER' || 'LA' => 'Opens the Layers panel.',
+      'PROPERTIES' ||
+      'PROPS' ||
+      'MO' ||
+      'CH' ||
+      'PR' => 'Opens the Properties panel.',
+      'SOLIDS' ||
+      '3D' => 'Opens the solids editor for the selected part or a new part.',
+      'SHEETMETAL' || 'SM' => 'Opens the sheet metal editor.',
+      '3DORBIT' || 'ORBIT' || '3DO' || '3DVIEW' => 'Turns the model in 3D.',
+      'PLAN' => 'Returns to the 2D plan.',
+      'TOP' ||
+      'BOTTOM' ||
+      'LEFT' ||
+      'RIGHT' ||
+      'FRONT' ||
+      'BACK' ||
+      'SWISO' ||
+      'SEISO' ||
+      'NEISO' ||
+      'NWISO' => 'Turns to the $command view and fits the model.',
+      'PERSPECTIVE' => 'Toggles perspective in 3D.',
+      'NEW' || 'QNEW' || '_new' => 'Starts an empty drawing.',
+      'SAVE' ||
+      'QSAVE' ||
+      '_save' => 'Saves the drawing. Only the person can approve replacement.',
+      'OPEN' || '_open' => 'Opens files supplied through choose_file.',
+      'RE' ||
+      'REA' ||
+      'REGEN' ||
+      'REGENALL' => 'Rebuilds the display of the drawing.',
+      'NEWWINDOW' => 'Opens a new window.',
+      'NEWVIEW' => 'Opens another view of this drawing.',
+      _ => null,
+    };
