@@ -15,6 +15,7 @@ class FileRequest {
   });
 
   /// To write to rather than to read.
+  final window = Zone.current[#dartCadWindow];
   final bool save;
   final bool folder;
   final bool many;

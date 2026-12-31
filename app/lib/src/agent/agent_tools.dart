@@ -26,7 +26,8 @@ import 'agent_screen.dart';
 const agentInstructions =
     'DartCAD is a CAD program that the person has open on this computer. '
     'These tools work in its window, in the drawing the person sees, and '
-    'every edit can be undone with the command U. '
+    'every edit can be undone with the command U. Use list_windows and pass '
+    'window on each call to target a particular window. '
     'Every tool of the app is a command, as in AutoCAD: find it with '
     'list_commands and run it with run_command, giving points, numbers and '
     'options in the order the command asks for them. The answer says what the '
@@ -99,6 +100,25 @@ class AgentTools {
   Future<void> _last = Future.value();
 
   late final List<AgentTool> all = [
+    _tool(
+      'list_windows',
+      'List windows',
+      'Open windows with stable ids. Without window, calls use the front '
+          'window or the newest when another app is in front.',
+      (_) async => AgentAnswer({
+        'windows': [
+          for (final w in _access.windows)
+            {
+              'id': _access.idOf(w),
+              'front': w.isFront,
+              'default': w == _access.window,
+              'drawing': ?w.shownTab?.title,
+              'tabs': [for (final t in w.openTabs) t.title],
+            },
+        ],
+      }),
+      readOnly: true,
+    ),
     _tool(
       'get_state',
       'See what is open',
@@ -500,7 +520,14 @@ class AgentTools {
     name: name,
     title: title,
     description: description,
-    inputs: inputs,
+    inputs: {
+      ...inputs,
+      if (name != 'list_windows')
+        'window': {
+          'type': 'integer',
+          'description': 'Id from list_windows, for this call only.',
+        },
+    },
     required: required,
     readOnly: readOnly,
     call: (given) {
@@ -513,7 +540,15 @@ class AgentTools {
       }
       Future<AgentAnswer> answer() async {
         try {
-          return await run(given);
+          if (!given.containsKey('window')) return await run(given);
+          final id = given['window'];
+          final w = _access.windows
+              .where((w) => _access.idOf(w) == id)
+              .firstOrNull;
+          if (w == null) throw _closed;
+          final result = await _access.inWindow(w, () => run(given));
+          if (!_access.windows.contains(w)) throw _closed;
+          return result;
         } on AgentRefusal catch (e) {
           return AgentAnswer.error(e.message);
         } catch (e) {
@@ -544,8 +579,32 @@ class AgentTools {
     }
   }
 
+  static const _closed = AgentRefusal(
+    'That window is closed or unknown. Choose an open id with list_windows.',
+  );
+
+  AgentWindow? get _chosen {
+    final w = _access.target;
+    if (w == null) return _access.window;
+    if (!_access.windows.contains(w)) throw _closed;
+    return w;
+  }
+
+  // Keystrokes go to the global focus, unlike a pointer or semantics action.
+  void _checkFocus() {
+    if (_access.target == null) return;
+    final at = FocusManager.instance.primaryFocus?.context;
+    if (at == null ||
+        !at.mounted ||
+        View.maybeOf(at) != View.of(_window.context)) {
+      throw const AgentRefusal(
+        'Focus that window first, then try the key or field again.',
+      );
+    }
+  }
+
   AgentWindow get _window =>
-      _access.window ?? (throw const AgentRefusal('No window is open.'));
+      _chosen ?? (throw const AgentRefusal('No window is open.'));
 
   CadViewController get _drawing {
     final c = _window.shownTab?.controller;
@@ -566,7 +625,7 @@ class AgentTools {
     final until = DateTime.now().add(const Duration(seconds: 20));
     while (_access.question == null &&
         AgentFiles.wanted == null &&
-        (_access.window?.isBusy ?? false) &&
+        (_chosen?.isBusy ?? false) &&
         DateTime.now().isBefore(until)) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await _frame();
@@ -585,7 +644,7 @@ class AgentTools {
 
   /// What the agent has to know besides what it asked for.
   Map<String, Object?> get _besides {
-    final w = _access.window;
+    final w = _chosen;
     final open =
         w != null && w.mounted && !(ModalRoute.isCurrentOf(w.context) ?? true);
     return {
@@ -612,6 +671,7 @@ class AgentTools {
     final w = _window;
     final tab = w.shownTab, c = tab?.controller;
     return AgentAnswer({
+      'window': _access.idOf(w),
       'tabs': [
         for (final (i, t) in w.openTabs.indexed)
           {
@@ -1402,12 +1462,14 @@ class AgentTools {
           }
           if (c.can(SemanticsAction.tap)) screen.act(c, SemanticsAction.tap);
           await _settle();
+          _checkFocus();
           if (!AgentScreen.type(value)) {
             throw AgentRefusal('"${c.label}" can only be read.');
           }
           if (inputs['enter'] == true) {
             await _settle();
             _checkQuestion();
+            _checkFocus();
             AgentScreen.press('enter');
           }
         case 'increase' || 'decrease':
@@ -1471,6 +1533,7 @@ class AgentTools {
         AgentScreen.scroll(_window, at, Offset(0, by.toDouble()));
         return;
       }
+      if ((inputs['keys'] as List?)?.isNotEmpty ?? false) _checkFocus();
       await _pointAt(
         at,
         to: point('to'),
@@ -1505,6 +1568,11 @@ class AgentTools {
         'No file is wanted. Run the command first, such as _open.',
       );
     }
+    if (_access.target != null && wanted.window != _window) {
+      throw const AgentRefusal(
+        'Choose the file in the window that asked for it.',
+      );
+    }
     final paths = [for (final p in inputs['paths'] as List) '$p'];
     if (await wanted.problem(paths) case final problem?) {
       throw AgentRefusal(problem);
@@ -1526,6 +1594,7 @@ class AgentTools {
     _checkQuestion();
     final here = await _controls();
     return _changing(here, () async {
+      _checkFocus();
       if (!AgentScreen.press('${inputs['key']}')) {
         throw AgentRefusal('There is no key ${inputs['key']}.');
       }
@@ -1549,7 +1618,7 @@ class AgentTools {
     if (!choosing) _checkQuestion();
     await act();
     final now = await _controls();
-    final shown = _access.window?.shownTab;
+    final shown = _chosen?.shownTab;
     final scale = _windowScale;
     final fresh = [
       for (final x in now)
