@@ -18,4 +18,4 @@ DRAW AND MODIFY
 SAVE
 • Save your edits as a DXF file. DWG and DGN drawings save as a DXF copy.
 
-Everything runs on your device. There's no account and nothing is uploaded.
+Everything runs on your device. There's no account. Your drawings are never uploaded.

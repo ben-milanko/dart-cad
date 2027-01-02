@@ -1,1 +1,5 @@
-Selecting, moving and undoing take less time in large drawings. Switching sheets and working with 3D parts in 2D views are smoother. 3D scans open sooner, and tracing photos and fitting sheet metal parts to scans are faster. On phones, a command line sits below the drawing, and the pencil opens every ribbon tool. A new sheet metal part now takes the place of its sketch.
+Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original.
+
+After a crash, DartCAD can show a short note the next time it opens. It sends the note only if you press Send. On a phone, tap the pencil for drawing tools. A sheet metal part now replaces its sketch.
+
+On Mac, a connected AI agent can pick faces and edges, read and change layers and properties, and take pictures of part of a drawing. Agent access is off until you turn it on. An agent can start Save as DWG, but only you can confirm the save.

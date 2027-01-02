@@ -54,7 +54,8 @@ PDF.
 - Everything drawn on the canvas must allow for `rotation`.
 - A new `CadViewport` field goes in both `copyViewport` (`cad_edit`) and
   `CadViewport.withBoundary` (`cad_model`), or it gets lost.
-- Layer looks in one viewport are written to DXF; DWG is read only.
+- Layer overrides in a viewport are written to DXF. Check the loss report
+  before saving a DWG copy.
 
 ## Text and fonts
 

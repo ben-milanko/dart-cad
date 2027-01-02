@@ -1,4 +1,4 @@
-## Unreleased
+## 0.1.2
 
 - Add `encodeDwg` and `DwgSave` for checked AutoCAD 2000 drawing copies,
   with counts of omissions and simplifications.

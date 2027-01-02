@@ -49,7 +49,7 @@ class AgentServer {
 
   static McpServer _serverWith(List<AgentTool> tools) {
     final server = McpServer(
-      const Implementation(name: 'dartcad', version: '0.1.2'),
+      const Implementation(name: 'dartcad', version: '0.2.0'),
       options: const McpServerOptions(
         capabilities: ServerCapabilities(tools: ServerCapabilitiesTools()),
         instructions: agentInstructions,

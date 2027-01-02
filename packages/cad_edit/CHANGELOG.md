@@ -1,3 +1,8 @@
+## 0.1.2
+
+- Snap to endpoints, midpoints and intersections on batched part edges.
+- Use `CadEditSession.defineLayer` to change a layer definition, rename it and make it current in one undoable edit.
+
 ## 0.1.1
 
 - Update the pick index after edits and avoid repeated scans when snapping or editing several entities together.

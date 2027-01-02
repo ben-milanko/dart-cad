@@ -514,7 +514,7 @@ def og():
              f'letter-spacing="-1">DartCAD</text>')
     o.append(f'<text font-family="{SANS}" font-size="46" font-weight="700" fill="#fff" letter-spacing="-1">'
              f'<tspan x="72" y="246">Open DWG, DXF</tspan><tspan x="72" y="302">and DGN.</tspan>'
-             f'<tspan x="72" y="358" fill="#FFC35C">Edit and save as DXF.</tspan></text>')
+             f'<tspan x="72" y="358" fill="#FFC35C">Save as DXF or DWG.</tspan></text>')
     x = 72
     for label in ("DWG  R13–2018", "DXF  R12–2018", "DGN  V7 · V8"):
         w = 18 + len(label) * 10.4

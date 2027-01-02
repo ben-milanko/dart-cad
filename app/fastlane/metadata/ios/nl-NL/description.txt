@@ -1,6 +1,6 @@
 DartCAD opent CAD-tekeningen op je iPhone, iPad en Mac, en je kunt ze bewerken zonder ze te uploaden.
 
-Open een DWG-, DXF- of DGN-bestand om een maat te controleren, layers aan en uit te zetten, de layouts door te bladeren of snel iets aan te passen met de commando's die je al kent. Je wijzigingen worden opgeslagen als DXF-bestand.
+Open een DWG-, DXF- of DGN-bestand om een maat te controleren, layers aan en uit te zetten, de layouts door te bladeren of snel iets aan te passen met de commando's die je al kent.
 
 Je tekeningen worden nooit geüpload. Geen account, geen synchronisatie en geen advertenties.
 
@@ -25,6 +25,6 @@ Bewerken:
 • Een eigenschappenpaneel voor layer, kleur, lijntype, lijndikte, geometrie en tekst
 • Ongedaan maken en opnieuw, kopiëren en plakken
 
-Sla elke tekening op als DXF (R2000). DWG is alleen-lezen. Ondersteunde wijzigingen kun je opslaan in DGN V8. Bewaar een kopie, want deze bestanden zijn nog niet in MicroStation getest.
+Sla een kopie op als DXF of DWG (AutoCAD 2000). Voordat je een DWG opslaat, laat DartCAD zien wat verloren kan gaan. Bewaar het origineel. Ondersteunde wijzigingen kun je opslaan in DGN V8. Bewaar een kopie, want deze bestanden zijn nog niet in MicroStation getest.
 
 Opent tekeningen vanuit de Bestanden-app, of via slepen en neerzetten op de Mac. Gemaakt voor aanraking op iPhone en iPad en voor toetsenbord en muis op de Mac. Licht en donker thema.

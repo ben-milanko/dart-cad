@@ -21,7 +21,7 @@ To build this checkout, use the Flutter version in `.fvmrc`. Run `fvm flutter pu
 
 ## File support
 
-DWG opens from R13 through the 2018 format, DXF from R12 through 2018, and DGN from V7 and V8. Save a DXF copy for interchange. An edited V8 drawing can also be saved in its original format. Check the app's warnings and keep the original, as V8 output has not been verified in MicroStation. File → Save as DWG… writes an AutoCAD 2000 copy. Review the [DWG limits](packages/cad_dwg/README.md#saving-a-copy) and check it in the receiving CAD program. DGN V7 output is unsupported. Missing fonts, images, references and unsupported objects can affect the result.
+DWG opens from R13 through the 2018 format, DXF from R12 through 2018, and DGN from V7 and V8. Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original. An edited V8 drawing can also be saved in its original format. Check the app's warnings and keep the original, as V8 output has not been verified in MicroStation. Review the [DWG limits](packages/cad_dwg/README.md#saving-a-copy) and check it in the receiving CAD program. DGN V7 output is unsupported. Missing fonts, images, references and unsupported objects can affect the result.
 
 ## Packages
 

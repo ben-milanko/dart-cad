@@ -1,0 +1,3 @@
+Bir kopyayı DXF veya DWG (AutoCAD 2000) olarak kaydedin. DartCAD, DWG olarak kaydetmeden önce nelerin kaybolabileceğini listeler. Asıl dosyayı saklayın.
+
+Çökmeden sonraki ilk açılışta DartCAD kısa bir not gösterebilir. Not yalnızca Gönder’e basarsanız gönderilir. Telefonda çizim araçları için kaleme dokunun. Sac metal parça artık eskizinin yerini alır.

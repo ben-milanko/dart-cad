@@ -14,6 +14,8 @@ id, `choose_file` answers the outstanding request even if focus has moved.
   `running.wants` and, where needed, `running.finish`. The selection preview
   shows the first 20 ids. Use `selection_count` for the total and
   `list_objects({"selected":true})` for the rest.
+- `run_command({"command":"_saveDwg"})` starts **File → Save as DWG**.
+  Only the user can confirm the save. Wait for their decision.
 - ARRAY keeps the originals selected. SCALE can then start at the base
   point. To start over, cancel the command and call
   `select_objects({"ids":[]})`. At a selection prompt use `"#12"` for

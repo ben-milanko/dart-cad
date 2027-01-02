@@ -5,7 +5,7 @@
 set -euo pipefail
 app=dev.milanko.dartcad
 version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
-test "$version" = 0.1.2
+test "$version" = 0.2.0
 archive="DartCAD-$version-linux-x64.tar.gz"
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
@@ -19,7 +19,7 @@ else
 fi
 # For pinning it below.
 sha256sum "$dir/$archive"
-echo "a441cfdb32d8b74686a29890e5e1069bbeb44509c00bdb7023f4b1e472dc47a2  $dir/$archive" | sha256sum -c -
+echo "2363f93190fd9bcf67b118439f3b95dacc020c5912cc00c965d273ca6684650c  $dir/$archive" | sha256sum -c -
 flatpak build-init "$dir/app" "$app" org.gnome.Sdk org.gnome.Platform 50
 prefix="$dir/app/files"
 mkdir -p "$prefix/dartcad" "$prefix/bin" build

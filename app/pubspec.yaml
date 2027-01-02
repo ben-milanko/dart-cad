@@ -1,7 +1,7 @@
 name: dartcad
 description: DartCAD - edit DWG, DXF and DGN drawings and design 3D parts.
 publish_to: none
-version: 0.1.2+4
+version: 0.2.0+6
 resolution: workspace
 
 environment:
@@ -19,7 +19,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cad_dgn: ^0.1.1
-  cad_dwg: ^0.1.1
+  cad_dwg: ^0.1.2
   cad_dxf: ^0.1.1
   cad_edit: ^0.1.1
   cad_graphics: ^0.1.1
@@ -28,7 +28,7 @@ dependencies:
   cad_scan: ^0.1.1
   cad_solid: ^0.1.1
   cad_trace: ^0.1.1
-  dart_cad_viewer: ^0.1.1
+  dart_cad_viewer: ^0.1.2
   # Its strings, for the print preview.
   dart_pdf_editor: ^16.6.0
   dart_pdf_printing: ^0.14.0

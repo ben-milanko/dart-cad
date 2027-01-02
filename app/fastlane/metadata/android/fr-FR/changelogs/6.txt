@@ -1,0 +1,3 @@
+Enregistrez une copie au format DXF ou DWG (AutoCAD 2000). Avant l’enregistrement en DWG, DartCAD liste les éléments qui risquent de disparaître. Gardez l’original.
+
+Après un plantage, DartCAD peut afficher une courte note au prochain démarrage. Elle ne part que si vous appuyez sur Envoyer. Sur téléphone, touchez le crayon pour ouvrir les outils de dessin. La pièce de tôlerie remplace désormais son esquisse.

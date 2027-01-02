@@ -1,1 +1,1 @@
-Trình xem và sửa CAD chạy trên thiết bị. Mở bản vẽ DWG, DXF và DGN, đo đạc, chỉnh sửa bằng lệnh quen thuộc và lưu thành DXF. Không tài khoản, không tải bản vẽ lên.
+Mở bản vẽ DWG, DXF và DGN, đo đạc, chỉnh sửa bằng lệnh quen thuộc và lưu thành DXF hoặc DWG. Không tài khoản, không tải bản vẽ lên.

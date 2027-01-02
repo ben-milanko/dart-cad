@@ -1,6 +1,6 @@
 DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them on your device.
 
-Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
+Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know.
 
 Your drawings are never uploaded. There's no account, no sync and no ads.
 
@@ -25,6 +25,6 @@ Editing
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
+Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
 Open drawings from your file manager. Built for touch on phones and tablets, with light and dark themes.

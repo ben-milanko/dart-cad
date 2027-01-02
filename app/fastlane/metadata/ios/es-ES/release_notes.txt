@@ -1,1 +1,5 @@
-Seleccionar, mover y deshacer lleva menos tiempo en dibujos grandes. Cambiar de hoja y trabajar con piezas 3D en vistas 2D es más fluido. Los escaneos 3D se abren antes, y calcar fotos y ajustar piezas de chapa a los escaneos es más rápido. En el teléfono hay una línea de comandos bajo el dibujo, y el lápiz abre todas las herramientas de la cinta. Una pieza de chapa nueva ocupa ahora el lugar de su boceto.
+Guarda una copia en DXF o DWG (AutoCAD 2000). Antes de guardar en DWG, DartCAD enumera lo que podría perderse. Conserva el original.
+
+Tras un cierre inesperado, DartCAD puede mostrar una nota breve al volver a abrirse. Solo la envía si pulsas Enviar. En el teléfono, toca el lápiz para ver las herramientas de dibujo. La pieza de chapa ahora sustituye a su boceto.
+
+En Mac, un agente de IA conectado puede seleccionar caras y aristas, consultar y modificar capas y propiedades y capturar parte del dibujo. El acceso está desactivado hasta que lo actives. El agente puede iniciar el guardado en DWG, pero solo tú puedes confirmarlo.

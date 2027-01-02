@@ -31,7 +31,7 @@ of truth for submissions.
 **Subtitle** (≤30): `Open, measure & edit drawings` _(29)_
 
 **Promotional text** (≤170, editable without review):
-`A CAD viewer and editor that runs on your device. Open DWG, DXF and DGN drawings, measure, edit with familiar commands, and save as DXF. No account, no drawing uploads.` _(168)_
+`Open DWG, DXF and DGN drawings, measure, edit with familiar commands, and save as DXF or DWG. No account, no drawing uploads.` _(125)_
 
 **Keywords** (≤100, comma-separated, no spaces after commas):
 `cad,blueprint,floor plan,plans,layers,layout,engineering,architect,survey,dimension,draft,2d,site` _(97)_
@@ -45,7 +45,7 @@ No competitor or trademark names (Guideline 2.3.7).
 ```
 DartCAD opens CAD drawings on your iPhone, iPad and Mac, and lets you edit them on your device.
 
-Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
+Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know.
 
 Your drawings are never uploaded. There's no account, no sync and no ads.
 
@@ -70,7 +70,7 @@ Editing:
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
+Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
 Opens drawings from the Files app, or by drag and drop on Mac. Built for touch on iPhone and iPad and for keyboard and mouse on Mac. Light and dark themes.
 ```
@@ -93,7 +93,7 @@ jargon). Current (0.1.0): see
 ```
 DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them on your device.
 
-Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
+Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know.
 
 Your drawings are never uploaded. There's no account, no sync and no ads.
 
@@ -118,7 +118,7 @@ Editing
 • A properties panel for layer, color, linetype, lineweight, geometry and text
 • Undo and redo, copy and paste
 
-Save a DXF (R2000) copy from any drawing. DWG is read-only. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
+Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original. You can save supported edits back to DGN V8. Keep a backup, as these files have yet to be checked in MicroStation.
 
 Open drawings from your file manager. Built for touch on phones and tablets, with light and dark themes.
 ```
@@ -181,8 +181,8 @@ those steps are complete.
   and binary), DGN V7 and V8. Pre-R13 DWG does not open; don't claim
   "every DWG". SHX fonts the user lacks are drawn in stroked fonts of
   our own that resemble them.
-- Saving supports DXF (AC1015) and limited write-back to an existing DGN V8.
-  Keep the DGN compatibility warning. DWG is import-only.
+- Save copies as DXF or DWG (AC1015), or supported edits to an existing DGN V8.
+  Keep the DGN compatibility warning. List potential DWG losses before saving.
 - DGN reference attachments are read from the drawing's folder on desktop
   only (phone and tablet pickers hand over a single file), so the App Store
   and Play copy don't mention them.

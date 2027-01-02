@@ -1,0 +1,3 @@
+Salva una copia in DXF o DWG (AutoCAD 2000). Prima di salvare in DWG, DartCAD elenca ciò che potrebbe andare perso. Conserva l’originale.
+
+Dopo una chiusura imprevista, DartCAD può mostrare una breve nota alla riapertura. La invia solo se premi Invia. Sul telefono, tocca la matita per aprire gli strumenti di disegno. La parte in lamiera ora sostituisce il suo schizzo.

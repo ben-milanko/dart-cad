@@ -1,1 +1,1 @@
-Penampil dan editor CAD yang berjalan di perangkat. Buka DWG, DXF, dan DGN, ukur, edit dengan perintah familier, simpan sebagai DXF. Tanpa akun, tanpa unggahan gambar.
+Buka DWG, DXF, dan DGN, ukur, edit dengan perintah familier, simpan sebagai DXF atau DWG. Tanpa akun, tanpa unggahan gambar.

@@ -15,7 +15,7 @@
       "subtitle": "顯示、隱藏、單獨顯示與鎖住圖層。\n切換到圖紙配置。"
     },
     "app/04-edit": {
-      "headline": "編輯後存成 DXF",
+      "headline": "編輯後存成 DXF或DWG",
       "subtitle": "掣點、性質、修剪、偏移、\n圓角等功能。"
     },
     "app/05-measure": {

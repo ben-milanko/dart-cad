@@ -9,7 +9,7 @@ const publishedStores = {
   android: 'https://play.google.com/store/apps/details?id=dev.milanko.dartcad',
   windows: 'https://apps.microsoft.com/detail/9p7h4zjnw8zp',
 };
-const release = 'https://github.com/ben-milanko/dart-cad/releases/download/v0.1.2/DartCAD-0.1.2-';
+const release = 'https://github.com/ben-milanko/dart-cad/releases/download/v0.2.0/DartCAD-0.2.0-';
 const archives = [
   ['.dl-card[data-platform="macos"]', 'macOS.zip'],
   ['.dl-card[data-platform="linux"]', 'linux-x64.tar.gz'],

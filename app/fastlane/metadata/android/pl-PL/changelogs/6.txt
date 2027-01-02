@@ -1,0 +1,3 @@
+Zapisz kopię jako DXF lub DWG (AutoCAD 2000). Przed zapisem DWG DartCAD wyświetla listę elementów, które mogą zostać utracone. Zachowaj oryginał.
+
+Po awarii przy kolejnym uruchomieniu DartCAD może wyświetlić krótką notatkę. Wyśle ją tylko po naciśnięciu przycisku Wyślij. Na telefonie dotknij ołówka, aby otworzyć narzędzia do rysowania. Część z blachy zastępuje teraz swój szkic.

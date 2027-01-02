@@ -1,1 +1,1 @@
-Visionneuse et éditeur CAO qui fonctionne entièrement sur votre appareil. Ouvrez DWG, DXF et DGN, mesurez, modifiez avec les commandes habituelles, enregistrez en DXF.
+Ouvrez DWG, DXF et DGN, mesurez, modifiez avec les commandes habituelles, enregistrez en DXF ou DWG.

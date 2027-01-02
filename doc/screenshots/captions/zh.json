@@ -15,7 +15,7 @@
       "subtitle": "显示、隐藏、单独显示和锁定图层。\n切换到图纸布局。"
     },
     "app/04-edit": {
-      "headline": "编辑后存为 DXF",
+      "headline": "编辑后存为 DXF或DWG",
       "subtitle": "夹点、特性、修剪、偏移、\n圆角等。"
     },
     "app/05-measure": {

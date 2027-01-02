@@ -1,0 +1,3 @@
+Save a copy as DXF or DWG (AutoCAD 2000). Before saving a DWG, DartCAD lists what could be lost. Keep the original.
+
+After a crash, DartCAD can show a short note the next time it opens. It sends the note only if you press Send. On a phone, tap the pencil for drawing tools. A sheet metal part now replaces its sketch.

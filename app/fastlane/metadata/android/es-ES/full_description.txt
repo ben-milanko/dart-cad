@@ -1,6 +1,6 @@
 DartCAD abre dibujos CAD en tu móvil, tablet u ordenador, y te permite editarlos sin subirlos.
 
-Abre un archivo DWG, DXF o DGN para comprobar una cota, activar y desactivar capas, revisar las presentaciones o hacer un cambio rápido con los comandos que ya conoces. Tus cambios se guardan en un archivo DXF.
+Abre un archivo DWG, DXF o DGN para comprobar una cota, activar y desactivar capas, revisar las presentaciones o hacer un cambio rápido con los comandos que ya conoces.
 
 Tus dibujos nunca se suben. Sin cuenta, sin sincronización y sin anuncios.
 
@@ -25,6 +25,6 @@ Edición:
 • Panel de propiedades para capa, color, tipo de línea, grosor de línea, geometría y texto
 • Deshacer y rehacer, copiar y pegar
 
-Guarda cualquier dibujo como DXF (R2000). DWG es de solo lectura. Puedes guardar cambios compatibles en DGN V8. Conserva una copia, ya que estos archivos aún no se han probado en MicroStation.
+Guarda una copia en DXF o DWG (AutoCAD 2000). Antes de guardar en DWG, DartCAD enumera lo que podría perderse. Conserva el original. Puedes guardar cambios compatibles en DGN V8. Conserva una copia, ya que estos archivos aún no se han probado en MicroStation.
 
 Funciona en Android, iPhone, iPad y Mac, además de Windows, Linux y la web. Abre dibujos desde tu gestor de archivos, o arrastrando y soltando en el ordenador. Pensado para el uso táctil en móviles y tablets, y para teclado y ratón en el ordenador. Temas claro y oscuro.
