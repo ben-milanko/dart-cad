@@ -80,6 +80,593 @@ class _Agent {
 }
 
 void main() {
+  group('part geometry', () {
+    Future<_Agent> drawing(
+      WidgetTester t, {
+      bool sheet = false,
+      SolidKind kind = SolidKind.box,
+    }) async {
+      final a = await _Agent.start(t);
+      await a.run('_new');
+      final part = sheet
+          ? PartSource.sheetMetal(
+              SheetMetalPart(
+                outline: rectangleLoop(0, 0, 80, 50),
+                thickness: 2,
+              ),
+            )
+          : PartSource.solids([
+              SolidFeature(
+                kind: kind,
+                sizes: {
+                  if (kind == SolidKind.box) ...{
+                    SolidSize.length: 60,
+                    SolidSize.width: 40,
+                  } else
+                    SolidSize.radius: 5,
+                  SolidSize.height: 15,
+                },
+              ),
+            ]);
+      final created = await a.call('change_part', {
+        'kind': part.kind,
+        'design': jsonDecode(jsonEncode(part.data)),
+        'at': [10, 20, 7],
+      });
+      expect(created['added'].single['z_range'], [7, sheet ? 9 : 22]);
+      return a;
+    }
+
+    Future<Map> geometry(_Agent a, String type, {int limit = 100}) =>
+        a.call('list_geometry', {'object': 1, 'type': type, 'limit': limit});
+    Future<Map> use(
+      _Agent a,
+      String command,
+      List ids, [
+      List<String> inputs = const [],
+    ]) => a.call('run_command', {
+      'command': command,
+      'geometry': ids,
+      'inputs': inputs,
+    });
+
+    for (final command in ['FILLETEDGE', 'CHAMFEREDGE', 'PRESSPULL', 'SHELL']) {
+      testWidgets('$command by id, atomic refusals, undo and redo', (t) async {
+        final a = await drawing(t);
+        final before = await a.call('get_state');
+        final edges = await geometry(a, 'edge', limit: 2);
+        expect(edges['count'], 12);
+        expect(edges['next_offset'], 2);
+        expect(edges['items'].first['length'], greaterThan(0));
+        final edge = edges['items'].first['id'];
+        final faces = await geometry(a, 'face');
+        expect(faces['count'], 6);
+        final top = faces['items'].firstWhere((f) => f['normal'][2] == 1);
+        expect(top['position'][2], closeTo(22, 1e-6));
+        expect(top['area'], closeTo(2400, 1e-6));
+        expect(await a.call('get_state'), before);
+        final rev = a.c.session.revision;
+        for (final bad in [
+          [],
+          [edge, 'stale'],
+          [edge, edge],
+          [edge, top['id']],
+          [false],
+        ]) {
+          expect((await use(a, 'FILLETEDGE', bad))['error'], isNotNull);
+        }
+        expect(a.c.session.revision, rev);
+        final face = !command.endsWith('EDGE');
+        final changed = await use(a, command, [
+          face ? top['id'] : edge,
+        ], face ? ['2'] : []);
+        expect(changed['finished'], true, reason: '$changed');
+        final after = a.c.session.revision;
+        expect(after, isNot(rev));
+        expect(
+          (await use(a, 'FILLETEDGE', [edge]))['error'],
+          contains('list_geometry'),
+        );
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        await a.run('REDO');
+        expect(a.c.session.revision, after);
+      }, variant: _desktop);
+    }
+
+    testWidgets(
+      'changing sizes invalidates picks even with the same edge count',
+      (t) async {
+        final a = await drawing(t);
+        final edges = await geometry(a, 'edge');
+        final changed = await a.call('change_part', {
+          'part': 1,
+          'sizes': [
+            {'step': '0', 'size': 'height', 'value': 25},
+          ],
+        });
+        expect(changed, isNot(contains('error')), reason: '$changed');
+        final next = await geometry(a, 'edge');
+        expect(next['count'], edges['count']);
+        final old = edges['items'].first['id'];
+        expect((await use(a, 'FILLETEDGE', [old]))['error'], contains('stale'));
+        final rev = a.c.session.revision;
+        final result = await a.call('set_properties', {
+          'ids': [1],
+          'properties': {
+            'material': 'steel',
+            'finish': 'matte',
+            'density': 7800,
+          },
+        });
+        expect(result['updated'], [1], reason: '$result');
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        await a.run('REDO');
+        expect((await a.call('get_part', {'part': 1}))['density'], 7800);
+      },
+    );
+
+    testWidgets('SMADDEDGE extends the chosen flange in one edit', (t) async {
+      final a = await drawing(t, sheet: true);
+      final base = (await geometry(a, 'edge'))['items'].first;
+      await use(a, 'SMFLANGE', [base['id']]);
+      final rev = a.c.session.revision;
+      final part = await a.call('get_part', {'part': 1});
+      final step = part['steps'].last['step'];
+      final other = (await geometry(a, 'edge'))['items'].firstWhere(
+        (e) =>
+            !e['used'] &&
+            e['step'] == base['step'] &&
+            (e['length'] - base['length']).abs() < 1e-6,
+      );
+      final result = await use(a, 'SMADDEDGE', [other['id']], [step]);
+      expect(result['finished'], true, reason: '$result');
+      final changed = a.c.session.revision;
+      expect(changed, isNot(rev));
+      await a.run('U');
+      expect(a.c.session.revision, rev);
+      await a.run('REDO');
+      expect(a.c.session.revision, changed);
+    });
+
+    for (final type in ['edge', 'face']) {
+      testWidgets('ASSEMBLY fits two parts by $type id', (t) async {
+        final a = await drawing(t);
+        await a.call('select_objects', {'ids': []});
+        final copy = await a.run('COPY', ['#1', '', '0,0', '100,0', '']);
+        expect(copy['added'], hasLength(1), reason: '$copy');
+        final second = copy['added'].single['id'];
+        await a.run('ASSEMBLY');
+        final rev = a.c.session.revision;
+        final one = (await geometry(a, type))['items'].first['id'];
+        final two = (await a.call('list_geometry', {
+          'object': second,
+          'type': type,
+        }))['items'].first['id'];
+        expect((await use(a, 'ASSEMBLY', [one, 'stale']))['error'], isNotNull);
+        expect(a.c.session.revision, rev);
+        final result = await use(a, 'ASSEMBLY', [one, two]);
+        expect(result['finished'], true, reason: '$result');
+        int fits() => DrawingAssembly.of(a.c.drawing).assembly.mates.length;
+        expect(fits(), 1);
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        expect(fits(), 0);
+        await a.run('REDO');
+        expect(fits(), 1);
+        await t.pumpWidget(const SizedBox());
+      }, variant: _desktop);
+    }
+
+    testWidgets('3DCLIP takes a face without editing the drawing', (t) async {
+      final a = await drawing(t);
+      await a.run('SWISO');
+      final rev = a.c.session.revision;
+      final face = (await geometry(a, 'face'))['items'].first;
+      final result = await use(a, '3DCLIP', [face['id']], ['1']);
+      expect(result['finished'], true, reason: '$result');
+      expect(a.c.lens!.cut, isNotNull);
+      expect(a.c.session.revision, rev);
+      await t.pumpWidget(const SizedBox());
+    }, variant: _desktop);
+
+    testWidgets('round edges identify centre, radius and thread', (t) async {
+      final a = await drawing(t, kind: SolidKind.cylinder);
+      final edges = await geometry(a, 'edge');
+      final arc = edges['items'].firstWhere((e) => e['kind'] == 'arc');
+      expect(arc['radius'], 5);
+      expect(arc['center'], hasLength(3));
+      final answer = await use(a, 'THREAD', [arc['id']]);
+      expect(answer['finished'], true, reason: '$answer');
+      await a.run('U');
+      await a.run('REDO');
+      expect(
+        (await a.call('get_part', {'part': 1}))['steps'].first['type'],
+        'thread',
+      );
+    });
+
+    testWidgets('sheet metal tools take the edge or owning face', (t) async {
+      final a = await drawing(t, sheet: true);
+      final rev = a.c.session.revision;
+      for (final command in [
+        'SMFLANGE',
+        'SMHEM',
+        'SMJOG',
+        'SMBEND',
+        'SMHOLE',
+      ]) {
+        final g = await geometry(a, command == 'SMHOLE' ? 'face' : 'edge');
+        final answer = await use(a, command, [g['items'].first['id']]);
+        expect(answer['finished'], true, reason: '$command $answer');
+        final changed = a.c.session.revision;
+        expect(changed, isNot(rev));
+        await a.run('U');
+        expect(a.c.session.revision, rev);
+        await a.run('REDO');
+        expect(a.c.session.revision, changed);
+        await a.run('U');
+      }
+    });
+  });
+
+  testWidgets('multi-object properties validate before one replacement', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.run('CIRCLE', ['0,0', '5']);
+    await a.run('TEXT', ['0,10', '3', '0', 'A', '']);
+    Future<Map> set(List ids, Map<String, dynamic> p) =>
+        a.call('set_properties', {'ids': ids, 'properties': p});
+    final changed = await set(
+      [1, 2],
+      {'color': 2, 'lineweight': 35, 'linetype': 'Continuous'},
+    );
+    expect(changed['changed'], hasLength(2), reason: '$changed');
+    await a.run('U');
+    expect(a.c.entities.every((e) => e.props.color == CadColor.byLayer), true);
+    await a.run('REDO');
+    expect(a.c.entities.every((e) => e.props.lineweight == 35), true);
+    await set([2], {'height': 6, 'rotation': 90, 'text': 'B'});
+    expect((a.c.entities.last as CadText).height, 6);
+    await a.run('U');
+    expect((a.c.entities.last as CadText).text, 'A');
+    await a.run('REDO');
+    expect((a.c.entities.last as CadText).text, 'B');
+    final beforeFont = a.c.session.revision;
+    final font = await set([2], {'font': 'Example Sans'});
+    expect(font['updated'], [2], reason: '$font');
+    final afterFont = a.c.session.revision;
+    expect(afterFont, isNot(beforeFont));
+    await a.run('U');
+    expect(a.c.session.revision, beforeFont);
+    await a.run('REDO');
+    expect(a.c.session.revision, afterFont);
+    final rev = a.c.session.revision;
+    for (final ids in [
+      [],
+      [1, 999],
+      [1, 2],
+      ['1'],
+      [1, 1],
+    ]) {
+      expect((await set(ids, {'radius': 10}))['error'], isNotNull);
+    }
+    for (final bad in [0, -1, 1e100, double.nan, '5']) {
+      expect((await set([1], {'radius': bad}))['error'], isNotNull);
+    }
+    expect(a.c.session.revision, rev);
+    await a.call('change_layer', {'name': '0', 'locked': true});
+    expect((await set([1], {'radius': 10}))['error'], contains('locked'));
+    expect((a.c.entities.first as CadCircle).radius, 5);
+  });
+
+  testWidgets('layer properties, rename and current are one edit', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    Future<Map> layer(Map<String, dynamic> p) => a.call('change_layer', p);
+    final made = await layer({
+      'name': 'Cut',
+      'create': true,
+      'color': '#123456',
+      'lineweight': 25,
+      'plot': false,
+    });
+    expect(made['layer']['color'], '#123456');
+    expect(a.c.currentLayer, 'Cut');
+    await a.run('U');
+    expect(a.c.drawing.layer('Cut'), isNull);
+    await a.run('REDO');
+    expect(a.c.currentLayer, 'Cut');
+    await a.run('CIRCLE', ['0,0', '5']);
+    final renamed = await layer({
+      'name': 'cut',
+      'rename': 'Edge',
+      'color': 3,
+      'locked': true,
+    });
+    expect(renamed['layer']['locked'], true);
+    expect(a.c.entities.single.props.layer, 'Edge');
+    await a.run('U');
+    expect(a.c.entities.single.props.layer, 'Cut');
+    await a.run('REDO');
+    expect(a.c.currentLayer, 'Edge');
+    final layers = (await a.call('get_state'))['drawing']['layers'] as List;
+    expect(
+      layers,
+      contains(
+        allOf(
+          containsPair('color', 3),
+          containsPair('plot', false),
+          containsPair('lineweight', 25),
+        ),
+      ),
+    );
+    final rev = a.c.session.revision;
+    for (final p in <Map<String, dynamic>>[
+      {'name': '0', 'rename': 'bad'},
+      {'name': 'Edge', 'rename': '0'},
+      {'name': 'edge', 'create': true},
+      {'name': 'Edge', 'frozen': true},
+      {'name': 'bad|name', 'create': true},
+      {'name': 'Edge', 'on': 'yes'},
+      {'name': 'Edge', 'lineweight': 999},
+      {'name': 'Edge', 'color': 256},
+    ]) {
+      expect((await layer(p))['error'], isNotNull, reason: '$p');
+    }
+    expect(a.c.session.revision, rev);
+    await layer({'name': '0', 'current': true});
+    expect(a.c.currentLayer, '0');
+    await a.run('U');
+    expect(a.c.currentLayer, 'Edge');
+    await a.run('REDO');
+    expect(a.c.currentLayer, '0');
+    await layer({'name': 'Edge', 'frozen': true, 'locked': false});
+    expect(a.c.isLayerFrozen('Edge'), true);
+    await a.run('U');
+    expect(a.c.isLayerFrozen('Edge'), false);
+    await a.run('REDO');
+    expect(a.c.isLayerFrozen('Edge'), true);
+  });
+
+  testWidgets('text has a measured cap box alongside the pick bounds', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.run('TEXT', ['0,27', '6', '0', 'LABEL', '']);
+    final e = (await a.call('list_objects'))['objects'].single;
+    expect(e['bounds'][1], closeTo(16.98, 0.01));
+    expect(e['text_bounds'], [0, 27, greaterThan(0), 33]);
+    a.c.session.markSaved();
+    final before = await a.call('get_state');
+    final label = await a.answer('get_picture', {
+      'direction': 'top',
+      'box': [-10, 0, 80, 50],
+    });
+    final blank = await a.answer('get_picture', {
+      'direction': 'top',
+      'box': [500, 0, 590, 50],
+    });
+    expect(label.picture, isNotEmpty, reason: '${label.json}');
+    expect(label.picture, isNot(orderedEquals(blank.picture!)));
+    expect(await a.call('get_state'), before);
+    expect(a.c.session.dirty, isFalse);
+    await a.run('MOVE', ['#1', '', '0,0', '510,0']);
+    final moved = await a.answer('get_picture', {
+      'direction': 'top',
+      'box': [500, 0, 590, 50],
+    });
+    expect(moved.picture, isNotEmpty);
+    expect(moved.picture, isNot(orderedEquals(blank.picture!)));
+  });
+
+  testWidgets('placement heights use each elevation and scale in the page', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final c = a.c;
+    c.session.change(
+      c.entities,
+      blocks: [
+        CadBlock(
+          'Part',
+          basePoint: const CadVec3(0, 0, 2),
+          entities: [
+            CadLine(
+              c.newProps,
+              start: const CadVec3(0, 0, 3),
+              end: const CadVec3(2, 3, 8),
+            ),
+          ],
+        ),
+      ],
+      add: [
+        for (final (z, sz) in [
+          (1.0, 1.0),
+          (10.0, 1.0),
+          (6.0, -2.0),
+          (5.0, -2.0),
+        ])
+          CadInsert(
+            c.newProps,
+            block: 'Part',
+            position: CadVec3(0, 0, z),
+            scale: CadVec3(1, 1, sz),
+          ),
+      ],
+    );
+    final list = await a.call('list_objects');
+    expect(
+      [for (final e in list['objects']) e['z_range']],
+      [
+        [2, 7],
+        [11, 16],
+        [-6, 4],
+        [-7, 3],
+      ],
+    );
+  });
+
+  testWidgets('insert heights and read-only block coordinates', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final c = a.c;
+    c.session.change(
+      c.entities,
+      add: [
+        CadInsert(
+          c.newProps,
+          block: 'Shape',
+          position: const CadVec3(7, 8, 10),
+          scale: const CadVec3(1, 1, -2),
+        ),
+      ],
+      blocks: [
+        CadBlock(
+          'Shape',
+          entities: [
+            CadLine(
+              c.newProps,
+              start: const CadVec3(1, 2, 3),
+              end: const CadVec3(5, 6, 8),
+            ),
+          ],
+        ),
+      ],
+    );
+    await settle(t);
+    final e = (await a.call('list_objects'))['objects'].single;
+    expect(e['z_range'], [-6, 4]);
+    expect(e['bounds'], hasLength(4));
+    await a.call('select_objects', {
+      'ids': [e['id']],
+    });
+    final before = await a.call('get_state');
+    final block = await a.call('list_objects', {'block': 'shape'});
+    final child = block['objects'].single;
+    expect(child['z_range'], [3, 8]);
+    expect(child['read_only'], true);
+    expect(child['bounds'], [1, 2, 5, 6]);
+    final id = child['id'];
+    expect(
+      (await a.call('select_objects', {
+        'ids': [id],
+      }))['error'],
+      contains('read-only'),
+    );
+    expect((await a.call('get_state')), before);
+    expect(
+      (await a.call('select_objects', {
+        'ids': [1, 1.5],
+      }))['error'],
+      contains('integer'),
+    );
+    expect((await a.run('ERASE', ['#1', '#999']))['error'], contains('999'));
+    expect((await a.run('ERASE', ['#$id']))['error'], contains('read-only'));
+    expect((await a.call('get_state')), before);
+    expect((await a.run('MOVE', ['#$id']))['error'], contains('read-only'));
+  });
+
+  testWidgets('an initial text prompt accepts a literal object-like name', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final tag = await a.run('ATTDEF', ['#12']);
+    expect(tag, isNot(contains('error')), reason: '$tag');
+    expect(tag['running']['wants'], a.c.strings.promptAttributeQuestion);
+    await a.call('cancel_command');
+    await a.run('CIRCLE', ['0,0', '5']);
+    await a.call('select_objects', {
+      'ids': [1],
+    });
+    final block = await a.run('B', ['#12', '0,0']);
+    expect(block, isNot(contains('error')), reason: '$block');
+    expect(a.c.drawing.block('#12'), isNotNull);
+  });
+
+  testWidgets('default fields and large selections stay compact', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.call('change_layer', {
+      'create': true,
+      'name': 'Points',
+      'current': false,
+    });
+    final c = a.c;
+    c.session.change(
+      c.entities,
+      add: [
+        for (var i = 0; i < 80; i++)
+          CadPoint(c.newProps, position: CadVec3(i.toDouble(), 0)),
+      ],
+    );
+    c.select(c.entities);
+    final state = await a.call('get_state');
+    final layers = state['drawing']['layers'] as List;
+    expect(layers.singleWhere((l) => l['name'] == 'Points'), {
+      'name': 'Points',
+    });
+    final points = await a.call('list_objects', {'limit': 1});
+    expect(points['objects'].single, isNot(contains('lineweight')));
+    final result = await a.run('SCALE');
+    expect(result['selection_count'], 80);
+    expect(result['selection'].length, lessThanOrEqualTo(20));
+    expect((await a.call('list_objects', {'selected': true}))['count'], 80);
+  });
+
+  testWidgets('ARRAY preselection and SCALE selection prompts', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    await a.run('CIRCLE', ['0,0', '5']);
+    final array = await a.run('ARRAY', ['#1', '', '2', '3', '20', '20']);
+    expect(array['selection'], [1], reason: '$array');
+    final skipped = await a.run('SCALE', ['#1']);
+    expect(skipped['error'], contains('already selected'));
+    expect(skipped['running']['wants'], isNotEmpty);
+    await a.call('cancel_command');
+    await a.call('select_objects', {'ids': []});
+    final waiting = await a.run('SCALE', ['#1', '2']);
+    expect(waiting['error'], contains('Enter'));
+    expect(waiting['running']['finish'], contains('""'));
+    expect((await a.run('', ['', '0,0', '2']))['finished'], true);
+  });
+
+  testWidgets('describes immediate solids and explains how TEXT ends', (
+    t,
+  ) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final commands = (await a.call('list_commands'))['commands'] as List;
+    expect([
+      for (final c in commands)
+        if (c['does'] == c['command']) c['command'],
+    ], isEmpty);
+    for (final command in [
+      'BOX',
+      'WEDGE',
+      'CYLINDER',
+      'CONE',
+      'SPHERE',
+      'TORUS',
+    ]) {
+      expect(
+        commands.singleWhere((c) => c['command'] == command)['does'],
+        contains('3D'),
+      );
+    }
+    final text = await a.run('TEXT', ['0,27', '6', '0', 'LABEL']);
+    expect(text['running']['finish'], contains('another line'));
+    expect((await a.run('', ['']))['finished'], true);
+    final made = await a.run('BOX', ['1,2']);
+    expect(made['error'], contains('60'));
+  }, variant: _desktop);
+
   testWidgets('an agent reads the developer tools', (t) async {
     final a = await _Agent.start(t);
     await t.tap(find.text('New drawing'));
@@ -191,6 +778,7 @@ void main() {
       XrefContents(
         [at('FRAME|BOX')],
         CadDefinitions(
+          layers: const [CadLayer('FRAME|CUT', fromXref: true)],
           blocks: [
             CadBlock(
               'FRAME|BOX',
@@ -208,10 +796,38 @@ void main() {
       {'name': 'FRAME', 'file': 'frame.dxf'},
     ]);
     expect(state['drawing']['blocks'], isEmpty);
+    final refused = await a.call('change_layer', {
+      'name': 'FRAME|CUT',
+      'rename': 'Cut',
+    });
+    expect(refused['error'], contains('reference'));
+    final local = await a.call('change_layer', {
+      'name': 'FRAME|CUT',
+      'color': 4,
+    });
+    expect(local['layer']['color'], 4);
+    expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, false);
+    await a.run('U');
+    expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, true);
+    // The panel offers every defined layer for these two operations.
+    await a.call('change_layer', {'name': 'FRAME|CUT', 'current': true});
+    expect(a.c.currentLayer, 'FRAME|CUT');
+    expect(a.c.drawing.layer('FRAME|CUT')!.fromXref, true);
+    await a.run('U');
+    final id = (await a.call('list_objects'))['objects'].single['id'];
+    final moved = await a.call('set_properties', {
+      'ids': [id],
+      'properties': {'layer': 'FRAME|CUT'},
+    });
+    expect(a.c.entities.single.props.layer, 'FRAME|CUT', reason: '$moved');
+    await a.run('U');
     final parts = await a.call('get_part');
     expect(parts['parts'], [containsPair('in_reference', 'FRAME')]);
     final no = await a.answer('change_part', {'part': part.id, 'name': 'New'});
     expect(no.json['error'], contains('Open that file'));
+    await a.call('select_objects', {
+      'ids': [id],
+    });
     final gone = await a.run('-XREF', ['D']);
     expect(gone, isNot(contains('error')), reason: '$gone');
     expect(a.c.entities, isEmpty);
@@ -278,22 +894,68 @@ void main() {
     expect(state['command_line'], isNotEmpty);
     await a.run('SWISO');
     expect((await a.call('get_state'))['view_3d'], isNotNull);
-    expect(
-      (await a.call('get_picture', {
-        'box': [0, 0, 1, 1],
-      }))['error'],
-      contains('plan'),
-    );
+    final scene = a.access.window!.shownTab!.scene!;
+    final camera = scene.camera;
+    final iso = await a.answer('get_picture', {
+      'box': [-20, -20, 20, 20],
+      'z_range': [0, 5],
+      'direction': 'seiso',
+    });
+    expect(iso.picture, isNotEmpty, reason: '${iso.json}');
+    final empty = await a.answer('get_picture', {
+      'box': [500, 500, 540, 540],
+      'z_range': [0, 5],
+      'direction': 'seiso',
+    });
+    expect(empty.picture, isNotEmpty);
+    expect(iso.picture, isNot(orderedEquals(empty.picture!)));
+    expect(scene.camera, same(camera));
     await a.run('PLAN');
-
+    await a.call('select_objects', {
+      'ids': [1],
+    });
+    final c = a.c;
+    final before = (
+      c.center,
+      c.scale,
+      c.space,
+      c.session.revision,
+      c.selection.single,
+    );
     final picture = await a.answer('get_picture', {
-      'box': [-10, -10, 10, 10],
+      'box': [5, 6, 20, 30],
     });
     expect(picture.picture!.sublist(1, 4), 'PNG'.codeUnits);
+    final framed = await a.answer('get_picture', {
+      'of': 'window',
+      'box': [0, 0, 20, 20],
+    });
+    expect(framed.json['warning'], contains('screen points'));
+    for (final name in ['get_picture', 'use_pointer']) {
+      final description = a.access.tools.all
+          .singleWhere((t) => t.name == name)
+          .description;
+      expect(description, contains('plain window picture'));
+    }
     expect(
-      a.c.toWorld(a.c.viewportSize.center(Offset.zero)).distance,
-      lessThan(1e-6),
+      (await a.answer('get_picture', {'of': 'window'})).json,
+      isNot(contains('warning')),
     );
+    expect(framed.json['width'], closeTo(1568, 1), reason: '${framed.json}');
+    expect((
+      c.center,
+      c.scale,
+      c.space,
+      c.session.revision,
+      c.selection.single,
+    ), before);
+    for (final box in [
+      [0, 0, 0, 1],
+      [0, 0, double.nan, 1],
+      [0, 0, 1e100, 1],
+    ]) {
+      expect((await a.answer('get_picture', {'box': box})).isError, true);
+    }
 
     // A dialog is in the way until it is closed.
     final dialog = await a.run('DIMSTYLE');
@@ -766,6 +1428,11 @@ void main() {
       await a.run('CIRCLE', ['0,0', '3']);
       final saving = await a.run('_save');
       expect(saving['waiting_for_the_person'], contains(path));
+      final denied = await a.call('use_control', {
+        'control': 'Overwrite',
+        'window': (await a.call('get_state'))['window'],
+      });
+      expect(denied['error'], contains('only they can'));
       expect(File(path).readAsBytesSync(), original);
       expect((await a.run('LINE'))['error'], isNotNull);
 
@@ -870,6 +1537,12 @@ void main() {
     await settle(t);
     expect(find.textContaining('claude mcp add'), findsOneWidget);
     final key = a.access.key;
+    final denied = await a.call('use_control', {
+      'control': 'New key',
+      'window': (await a.call('get_state'))['window'],
+    });
+    expect(denied['error'], contains('only they can'));
+    expect(a.access.key, key);
     await t.tap(find.text('New key'));
     await settle(t);
     expect(a.access.key, isNot(key));

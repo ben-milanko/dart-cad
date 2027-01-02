@@ -1212,8 +1212,14 @@ class PressPullCommand extends CadCommand with _PicksFaces {
 /// each; without a height it is the top one there. Then type how thick the
 /// walls are, below zero for walls round the outside.
 class ShellCommand extends CadCommand with _PicksFaces {
-  ShellCommand(super.c, {PartFace? face, this.then}) {
+  ShellCommand(
+    super.c, {
+    PartFace? face,
+    Iterable<PartFace> openings = const [],
+    this.then,
+  }) {
     if (face != null) _take(face);
+    openings.forEach(_take);
   }
 
   /// Told what shows the part once it is hollowed out.

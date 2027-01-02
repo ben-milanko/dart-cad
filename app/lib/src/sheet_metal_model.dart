@@ -240,7 +240,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     return CadHighlight(
       triangles: [
         if (_fold == 1)
-          if (_folded case (final mesh, final made))
+          if (foldedFaces case (final mesh, final made))
             for (final (i, p) in mesh.triangles.indexed)
               if (ids.contains(made[mesh.faces[i ~/ 3]])) mesh.points[p],
       ],
@@ -253,7 +253,7 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
 
   /// The folded part, and the step that made each of its faces, by
   /// [SheetStep.id].
-  (TriMesh, List<int?>) get _folded => _foldedOf[_build] ??= () {
+  (TriMesh, List<int?>) get foldedFaces => _foldedOf[_build] ??= () {
     final mesh = this.mesh();
     final out = List<int?>.filled(mesh.faceCount, null);
     final size = List.filled(out.length, 0.0);

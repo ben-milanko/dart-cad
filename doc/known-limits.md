@@ -68,4 +68,8 @@ done or tried.
   bearer_token_env_var = "DARTCAD_MCP_KEY"
   ```
 
-  This was not tried with Codex. The key belongs in no file of the repository.
+  The key belongs in no file of the repository. Window routing has been
+  tested with two HTTP clients and widget windows. Native focus changes and
+  a live Codex session with these [MCP tools](notes/agent-tools.md) remain
+  unchecked. Face and edge ids require a placed DartCAD part. A mesh alone
+  has no editable history.
