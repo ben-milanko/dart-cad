@@ -70,7 +70,8 @@ rendered pages or guarantee another program will display them the same way.
   Text outside Windows-1252 uses `\U+XXXX` escapes.
 - Attached and overlaid external drawings retain their paths, block base
   points and insertions. Keep referenced files with the copy. Relative paths
-  resolve from the copy's directory. Moving it can break the links.
+  resolve from the copy's directory. Pass `xrefPaths` to `encodeDwg` to
+  change paths by block name for the copy alone.
 - Linear, aligned, angular (two lines or three points), diameter, radius
   and ordinate dimensions with picture blocks and styles. Solid and patterned
   hatches can have holes. Boundaries use polyline loops with bulges.
@@ -117,9 +118,9 @@ are per space and exclude generated bookkeeping and dimension pictures.
 Keep `xrefs.dwg`, `Frame.dwg` and `Plan.dwg` together. The manifest lists
 both xref modes, paths and insertion points.
 
-The original 11 samples opened in ACadSharp 3.8.67. GDAL 3.8.4 opened them after
-adding the four trailing header fields. The revised six-section files were
-checked with `dwgread` and GDAL 3.13.4. GDAL's CAD driver shows only
+All 14 samples opened in `dwgread`, ACadSharp 3.8.67 and GDAL 3.8.4
+and 3.13.4 after adding the four trailing header fields. ACadSharp
+confirmed both reference modes, paths and insertion points. GDAL's CAD driver shows only
 supported geometry and text in model space. It skips dimensions and
 hatches and can warn about unclosed rings on faces. These files have
 not been opened in AutoCAD, nanoCAD or BricsCAD. Check the copy in its

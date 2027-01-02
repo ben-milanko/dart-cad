@@ -136,6 +136,11 @@ void main() {
       });
       c.drawing.simplified.addAll({'NAME': 1, '3DSOLID': 1});
       c.drawing.simplified['SPLINE'] = 1;
+      c.drawing.blocks['Link'] = CadBlock(
+        'Link',
+        isXref: true,
+        xrefPath: r'parts\image.dwg',
+      );
       c.drawing.diagnostics.add(
         CadDiagnostic(CadDiagnosticLevel.warning, 'damage'),
       );
@@ -149,6 +154,10 @@ void main() {
       shared.download = (file, downloadName) async {
         name = downloadName;
         expect(file.mimeType, 'image/vnd.dwg');
+        expect(
+          readDwg(await file.readAsBytes()).block('Link')!.xrefPath,
+          r'parts\image.dwg',
+        );
         expect(
           readDwg(await file.readAsBytes()).modelSpace.single,
           isA<CadPoint>(),
@@ -186,6 +195,132 @@ void main() {
       await settle(t);
     },
   );
+
+  for (final (folder, expected) in [
+    ('job/out', r'..\parts\frame.dwg'),
+    ('other', r'..\job\parts\frame.dwg'),
+  ]) {
+    testWidgets('a DWG copy in $folder rebases only its own links', (t) async {
+      setWindow(t, const Size(1400, 900));
+      final part = File('${dir.path}/job/parts/frame.dwg')
+        ..createSync(recursive: true);
+      part.writeAsBytesSync(
+        encodeDwg(CadDrawing(modelSpace: [line(1, 2, 3, 4)])).bytes,
+      );
+      const stored = r'parts\frame.dwg';
+      final host = File('${dir.path}/job/input.dwg');
+      final bytes = encodeDwg(
+        CadDrawing(
+          blocks: {
+            'Frame': CadBlock(
+              'Frame',
+              isXref: true,
+              isOverlay: true,
+              xrefPath: stored,
+            ),
+          },
+          modelSpace: [
+            const CadInsert(
+              CadEntityProps(),
+              block: 'Frame',
+              position: CadVec3(10, 20),
+            ),
+          ],
+        ),
+      ).bytes;
+      host.writeAsBytesSync(bytes);
+      final shared = SharedTools();
+      await t.pumpWidget(
+        DartCadApp(
+          shared: shared,
+          recents: RecentFiles.memory(),
+          startupFile: host.path,
+        ),
+      );
+      await waitFor(t, find.byType(CadView));
+      await drain(t);
+      final c = controllerOf(t);
+      final original = c.drawing.block('Frame')!;
+      final view = c.drawing.modelView;
+      c.addEntities([line(5, 6, 7, 8)]);
+      await settle(t);
+      final revision = c.session.revision;
+      final destination = File('${dir.path}/$folder/copy.dwg');
+      destination.parent.createSync(recursive: true);
+      messenger.setMockMethodCallHandler(
+        _selector,
+        (_) async => destination.path,
+      );
+      await chooseDwg(t);
+      await t.tap(find.text(_copy));
+      await waitFor(t, find.text('Saved copy.dwg'));
+      final copy = readDwg(destination.readAsBytesSync());
+      final link = copy.block('Frame')!;
+      expect(link.xrefPath, expected);
+      expect(link.isOverlay, isTrue);
+      expect(link.entities, isEmpty);
+      expect(copy.modelSpace, hasLength(2));
+      expect(c.drawing.block('Frame'), same(original));
+      expect(original.xrefPath, stored);
+      expect(c.drawing.modelView, same(view));
+      expect(host.readAsBytesSync(), bytes);
+      expect(shared.files.single.path, host.path);
+      expect(c.session.revision, revision);
+      expect(c.session.dirty, isFalse);
+      expect(c.undo(), isTrue);
+      expect(c.drawing.modelSpace, hasLength(1));
+      await t.pumpWidget(const SizedBox());
+    }, variant: TargetPlatformVariant.only(.macOS));
+  }
+
+  testWidgets('missing DWG links are reported after writing the copy', (
+    t,
+  ) async {
+    setWindow(t, const Size(1400, 900));
+    final host = File('${dir.path}/main.dwg');
+    host.writeAsBytesSync(
+      encodeDwg(
+        CadDrawing(
+          blocks: {
+            'Gone': CadBlock('Gone', isXref: true, xrefPath: 'missing.dwg'),
+          },
+          modelSpace: [
+            const CadInsert(
+              CadEntityProps(),
+              block: 'Gone',
+              position: CadVec3.zero,
+            ),
+          ],
+        ),
+      ).bytes,
+    );
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), startupFile: host.path),
+    );
+    await waitFor(t, find.byType(CadView));
+    await drain(t);
+    final c = controllerOf(t);
+    c.addEntities([line(1, 2, 3, 4)]);
+    await settle(t);
+    final dest = File('${dir.path}/out/copy.dwg');
+    dest.parent.createSync();
+    messenger.setMockMethodCallHandler(_selector, (_) async => dest.path);
+    await chooseDwg(t);
+    await t.tap(find.text(_copy));
+    await waitFor(
+      t,
+      find.textContaining(
+        'Saved copy.dwg\nCould not verify these reference paths in the copy\nGone',
+      ),
+    );
+    expect(
+      readDwg(dest.readAsBytesSync()).block('Gone')!.xrefPath,
+      r'..\missing.dwg',
+    );
+    expect(c.drawing.block('Gone')!.xrefPath, 'missing.dwg');
+    expect(c.session.dirty, isTrue);
+    await t.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(.macOS));
 
   testWidgets('DXF in, DWG copy out keeps model geometry and layer names', (
     t,
@@ -225,10 +360,16 @@ void main() {
   testWidgets('phone shares an AC1015 file', (t) async {
     final c = await newDrawing(t, size: const Size(390, 844));
     c.addEntities([line(0, 0, 1, 1)]);
+    c.drawing.blocks['Link'] = CadBlock(
+      'Link',
+      isXref: true,
+      xrefPath: 'parts/phone.dwg',
+    );
     var sent = false;
     messenger.setMockMethodCallHandler(_share, (call) async {
       final paths = (call.arguments as Map)['paths'] as List;
       final data = File(paths.single as String).readAsBytesSync();
+      expect(readDwg(data).block('Link')!.xrefPath, 'parts/phone.dwg');
       sent = readDwg(data).modelSpace.length == 1;
       return 'com.example.saved';
     });

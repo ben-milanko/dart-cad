@@ -354,6 +354,24 @@ void main() {
     expect((copy.block('Pair')!.entities.single as CadInsert).block, 'Part');
   });
 
+  test('copy paths and view apply only to the output', () {
+    final drawing = CadDrawing(
+      blocks: {'Frame': CadBlock('Frame', isXref: true, xrefPath: 'Frame.dwg')},
+    );
+    const view = CadModelView(height: 25, center: a);
+    final copy = readDwg(
+      encodeDwg(
+        drawing,
+        modelView: view,
+        xrefPaths: const {'Frame': r'..\Frame.dwg'},
+      ).bytes,
+    );
+    expect(copy.block('Frame')!.xrefPath, r'..\Frame.dwg');
+    expect(copy.modelView!.height, 25);
+    expect(drawing.block('Frame')!.xrefPath, 'Frame.dwg');
+    expect(drawing.modelView, isNull);
+  });
+
   test('lists losses inside sheets, blocks and tables', () {
     const props = CadEntityProps(
       layer: 'Missing',

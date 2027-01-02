@@ -52,6 +52,9 @@ The code's comments are the full account. This is what to look for.
   ENDBLK and the list of INSERT handles. Never embed loaded geometry, layers
   or cached part data. Check `xrefs.dwg` alongside its references. GDAL
   only exposes host geometry. Use `dwgread` to check modes and paths.
+  Desktop DWG copies use `DrawingLinks.pathsForCopy` after the chooser.
+  Re-encode with path overrides only when needed. Keep the source drawing
+  and undo history untouched. DXF's `moveTo` changes both.
 
 - nanoCAD's own object types start with `MCS`. They are drawn from the picture
   stored in each object (`cad_dwg/lib/src/proxy_graphics.dart`).

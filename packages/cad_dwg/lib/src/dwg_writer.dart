@@ -26,8 +26,14 @@ class DwgSave {
 
 /// Encodes a whole AC1015 drawing in memory and verifies it on read-back.
 /// Throws [StateError] rather than returning a copy that failed verification.
-DwgSave encodeDwg(CadDrawing drawing) =>
-    _Writer(sheetViewsAsViewports(drawing)).write();
+///
+/// [modelView] and [xrefPaths] (keyed by block name) apply only to the
+/// copy. The caller can resolve relative paths after choosing a destination.
+DwgSave encodeDwg(
+  CadDrawing drawing, {
+  CadModelView? modelView,
+  Map<String, String> xrefPaths = const {},
+}) => _Writer(sheetViewsAsViewports(drawing), modelView, xrefPaths).write();
 
 const _zero = CadVec3.zero, _x = CadVec3(1, 0), _y = CadVec3(0, 1);
 const _defaultProps = CadEntityProps();
@@ -106,7 +112,9 @@ class _Table<T> {
 }
 
 class _Writer {
-  _Writer(this.d);
+  _Writer(this.d, this.modelView, this.xrefPaths);
+  final CadModelView? modelView;
+  final Map<String, String> xrefPaths;
   final CadDrawing d;
   final unsaved = <String, int>{}, simplified = <String, int>{};
   void omit(String kind, [int n = 1]) {
@@ -304,12 +312,13 @@ class _Writer {
     paper = spaces[1];
     for (final b in d.blocks.values) {
       if (b.fromXref && _dependent(b.name)) continue;
+      final path = xrefPaths[b.name] ?? b.xrefPath;
       if (b.fromXref ||
           _dependent(b.name) ||
           b.isXref &&
-              (b.xrefPath.trim().isEmpty ||
-                  b.xrefPath.contains('\x00') ||
-                  ansi(b.xrefPath).length > 32766 ||
+              (path.trim().isEmpty ||
+                  path.contains('\x00') ||
+                  ansi(path).length > 32766 ||
                   !_point(b.basePoint))) {
         omit('XREF');
         continue;
@@ -340,7 +349,7 @@ class _Writer {
                 basePoint: b.basePoint,
                 isXref: true,
                 isOverlay: b.isOverlay,
-                xrefPath: b.xrefPath,
+                xrefPath: path,
               )
             : b;
         final space = _Space(next++, name, definition);

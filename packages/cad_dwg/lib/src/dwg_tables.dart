@@ -271,7 +271,7 @@ extension _Tables on _Writer {
 
   void activeView() {
     final b = model.box;
-    final v = d.modelView;
+    final v = modelView ?? d.modelView;
     if (v != null &&
         _direction(v.direction) &&
         _point(v.target) &&

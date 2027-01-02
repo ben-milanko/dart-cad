@@ -57,8 +57,10 @@ The first time, check the reminder to open the copy in the CAD program
 that will use it. The same dialog lists known losses from opening and
 saving, with counts, before you choose a destination. Cancel stops the save.
 A copy with losses leaves unsaved edits marked. For example, true colours
-become indexed colours and images are left out. Linked DWGs keep their
-paths. Send those files too and keep the same relative folder layout.
+become indexed colours and images are left out. On desktop, the copy points
+to linked files from its new folder. Check the paths named in any warning
+after saving. Downloads and phone shares keep the original paths. Send the
+linked files too and keep the same relative folder layout.
 See [DWG support and checks](../packages/cad_dwg/README.md#saving-a-copy).
 
 A drawing opened from a DGN V8 file also has Save as DGN, which has the

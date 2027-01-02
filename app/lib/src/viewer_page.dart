@@ -2545,8 +2545,10 @@ class _ViewerPageState extends State<ViewerPage>
       await c.viewsDrawn;
       if (!mounted || !current()) return;
       final revision = c.session.revision;
-      _keepModelView(tab);
-      final save = encodeDwg(c.drawing);
+      final view = _modelViewForSave(tab);
+      var save = encodeDwg(c.drawing, modelView: view);
+      final unchecked = <String>{};
+      final references = _desktop ? ownXrefs(c.drawing) : const <CadBlock>[];
       final losses = dwgLosses(context, c.drawing, save, tab.partDirty);
       if (losses.isNotEmpty || !file.dwgWarned) {
         final accepted = await confirmDwgCopy(context, [
@@ -2577,18 +2579,50 @@ class _ViewerPageState extends State<ViewerPage>
           } while (baseName(path) == name);
         }
         name = baseName(path);
+        if (references.isNotEmpty) {
+          // The chooser can stay open while another view edits the file.
+          // Never export new edits under an earlier loss confirmation.
+          if (revision != c.session.revision) {
+            if (tab == _tab) await _saveDwg();
+            return;
+          }
+          final links = _linksOf(tab);
+          if (links == null) {
+            unchecked.addAll(references.map((b) => b.name));
+          } else {
+            final copy = links.pathsForCopy(path);
+            unchecked.addAll(copy.unchecked);
+            if (copy.paths.isNotEmpty) {
+              final moved = encodeDwg(
+                c.drawing,
+                modelView: view,
+                xrefPaths: copy.paths,
+              );
+              if (mapEquals(save.unsaved, moved.unsaved) &&
+                  mapEquals(save.simplified, moved.simplified)) {
+                save = moved;
+              } else {
+                // A longer path may exceed the R2000 string limit.
+                unchecked.addAll(copy.paths.keys);
+              }
+            }
+          }
+        }
         await _shared.saver.write(path, save.bytes);
         widget.recents.add(path);
       } else if (!await _handOver(save.bytes, name, 'image/vnd.dwg')) {
         return;
       }
       if (!current()) return;
-      if (losses.isEmpty) {
+      if (losses.isEmpty && unchecked.isEmpty) {
         c.session.markSaved(revision);
         setState(() {});
         _shared.changed();
       }
-      _tell([_l.saved(name)], path: path);
+      _tell([
+        _l.saved(name),
+        if (unchecked.isNotEmpty) _l.dwgCheckLinks(unchecked.join(', ')),
+      ], path: path);
     } catch (e) {
       if (current()) setState(() => tab.error = _l.couldNotSave(name, '$e'));
     }
@@ -2648,23 +2682,24 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   /// Keeps how model space is looked at now, for it to open that way again.
-  void _keepModelView(DocumentTab tab) {
+  CadModelView? _modelViewForSave(DocumentTab tab) {
     final c = tab.controller!;
     final size = c.viewportSize;
     if (c.space is CadModelSpace && c.scale > 0 && !size.isEmpty) {
-      c.drawing.modelView =
-          tab.scene?.modelView ??
+      return tab.scene?.modelView ??
           CadModelView(
             center: CadVec3(c.center.dx, c.center.dy),
             height: size.height / c.scale,
             aspect: size.width / size.height,
           );
     }
+    return c.drawing.modelView;
   }
 
   Uint8List _encodeDxf(DocumentTab tab) {
-    _keepModelView(tab);
-    return encodeDxf(tab.controller!.drawing);
+    final drawing = tab.controller!.drawing;
+    drawing.modelView = _modelViewForSave(tab);
+    return encodeDxf(drawing);
   }
 
   static DgnSave _encodeDgn(CadViewController c) =>
