@@ -2747,7 +2747,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'DWG olarak kaydetme yeni bir özelliktir. Kopyayı kullanmadan önce hedef CAD programında kontrol edin.';
 
   @override
-  String get dwgInUse => 'Bu dosya açık. Başka bir ad seçin.';
+  String get dwgInUse => 'Bu dosya açık';
+
+  @override
+  String get dwgChooseAnother => 'Başka bir ad seç';
 
   @override
   String get dwgTransparency => 'Saydamlığını kaybeden nesneler ve katmanlar';

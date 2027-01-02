@@ -2687,7 +2687,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'DWG로 저장은 새 기능입니다. 사본을 사용하기 전에 사용할 CAD 프로그램에서 확인하세요.';
 
   @override
-  String get dwgInUse => '이 파일은 열려 있습니다. 다른 이름을 선택하세요.';
+  String get dwgInUse => '이 파일은 열려 있습니다';
+
+  @override
+  String get dwgChooseAnother => '다른 이름 선택';
 
   @override
   String get dwgTransparency => '투명도가 사라지는 객체 및 도면층';

@@ -2749,7 +2749,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'DWG के रूप में सहेजना नई सुविधा है। कॉपी पर भरोसा करने से पहले उसे उस CAD प्रोग्राम में जाँच लें जिसमें आप काम करेंगे।';
 
   @override
-  String get dwgInUse => 'यह फ़ाइल खुली है। कोई और नाम चुनें।';
+  String get dwgInUse => 'यह फ़ाइल खुली है';
+
+  @override
+  String get dwgChooseAnother => 'दूसरा नाम चुनें';
 
   @override
   String get dwgTransparency => 'ऑब्जेक्ट और लेयर जिनकी पारदर्शिता हट जाएगी';

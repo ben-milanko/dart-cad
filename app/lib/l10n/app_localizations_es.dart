@@ -2762,7 +2762,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guardar como DWG es una función nueva. Compruebe la copia en el programa CAD de destino antes de usarla.';
 
   @override
-  String get dwgInUse => 'Este archivo está abierto. Elija otro nombre.';
+  String get dwgInUse => 'Este archivo está abierto';
+
+  @override
+  String get dwgChooseAnother => 'Elegir otro nombre';
 
   @override
   String get dwgTransparency => 'Objetos y capas que pierden transparencia';

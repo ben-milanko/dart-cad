@@ -2675,7 +2675,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dwgCheckFile => '另存为 DWG 是一项新功能。正式使用前，请在目标 CAD 软件中检查副本。';
 
   @override
-  String get dwgInUse => '此文件已打开。请选择其他名称。';
+  String get dwgInUse => '此文件已打开';
+
+  @override
+  String get dwgChooseAnother => '选择其他名称';
 
   @override
   String get dwgTransparency => '将失去透明度的对象和图层';
@@ -5383,7 +5386,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dwgCheckFile => '另存為 DWG 是新功能。正式使用前，請在目標 CAD 軟體中檢查副本。';
 
   @override
-  String get dwgInUse => '此檔案已開啟。請選擇其他名稱。';
+  String get dwgInUse => '此檔案已開啟';
+
+  @override
+  String get dwgChooseAnother => '選擇其他名稱';
 
   @override
   String get dwgTransparency => '將失去透明度的物件和圖層';

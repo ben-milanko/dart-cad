@@ -2763,8 +2763,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Speichern als DWG ist neu. Prüfen Sie die Kopie vor der Verwendung im vorgesehenen CAD-Programm.';
 
   @override
-  String get dwgInUse =>
-      'Diese Datei ist geöffnet. Wählen Sie einen anderen Namen.';
+  String get dwgInUse => 'Diese Datei ist geöffnet';
+
+  @override
+  String get dwgChooseAnother => 'Anderen Namen wählen';
 
   @override
   String get dwgTransparency =>

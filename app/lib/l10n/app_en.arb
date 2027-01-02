@@ -3552,9 +3552,13 @@
   "@dwgCheckFile": {
     "description": "First DWG export warning, shown once per drawing."
   },
-  "dwgInUse": "This file is open. Choose another name.",
+  "dwgInUse": "This file is open",
   "@dwgInUse": {
-    "description": "Shown if the chosen DWG path belongs to an open drawing."
+    "description": "Title above the file name when the chosen DWG is open."
+  },
+  "dwgChooseAnother": "Choose another name",
+  "@dwgChooseAnother": {
+    "description": "Button to reopen the file picker for a DWG copy."
   },
   "dwgTransparency": "Objects and layers that lose transparency",
   "@dwgTransparency": {

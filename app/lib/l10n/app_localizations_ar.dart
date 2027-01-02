@@ -2786,7 +2786,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الحفظ بتنسيق DWG ميزة جديدة. تحقق من النسخة في برنامج CAD الذي ستستخدمه قبل الاعتماد عليها.';
 
   @override
-  String get dwgInUse => 'هذا الملف مفتوح. اختر اسمًا آخر.';
+  String get dwgInUse => 'هذا الملف مفتوح';
+
+  @override
+  String get dwgChooseAnother => 'اختيار اسم آخر';
 
   @override
   String get dwgTransparency => 'عناصر وطبقات ستفقد الشفافية';

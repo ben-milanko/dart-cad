@@ -2685,7 +2685,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'DWG 形式での保存は新機能です。使用する前に、目的の CAD ソフトでコピーを確認してください。';
 
   @override
-  String get dwgInUse => 'このファイルは開いています。別の名前を選んでください。';
+  String get dwgInUse => 'このファイルは開いています';
+
+  @override
+  String get dwgChooseAnother => '別の名前を選択';
 
   @override
   String get dwgTransparency => '透明度が失われるオブジェクトと画層';

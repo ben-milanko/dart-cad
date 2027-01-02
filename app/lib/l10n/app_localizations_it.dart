@@ -2758,7 +2758,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il salvataggio in DWG è nuovo. Controlla la copia nel programma CAD di destinazione prima di usarla.';
 
   @override
-  String get dwgInUse => 'Questo file è aperto. Scegli un altro nome.';
+  String get dwgInUse => 'Questo file è aperto';
+
+  @override
+  String get dwgChooseAnother => 'Scegli un altro nome';
 
   @override
   String get dwgTransparency => 'Oggetti e layer che perdono la trasparenza';

@@ -2782,7 +2782,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Теперь можно сохранять в DWG. Перед использованием проверьте копию в нужной программе САПР.';
 
   @override
-  String get dwgInUse => 'Этот файл открыт. Выберите другое имя.';
+  String get dwgInUse => 'Этот файл открыт';
+
+  @override
+  String get dwgChooseAnother => 'Выбрать другое имя';
 
   @override
   String get dwgTransparency => 'Объекты и слои, которые потеряют прозрачность';

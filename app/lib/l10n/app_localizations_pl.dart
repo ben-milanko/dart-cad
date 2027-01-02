@@ -2779,7 +2779,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zapisywanie w formacie DWG to nowa funkcja. Przed użyciem sprawdź kopię w docelowym programie CAD.';
 
   @override
-  String get dwgInUse => 'Ten plik jest otwarty. Wybierz inną nazwę.';
+  String get dwgInUse => 'Ten plik jest otwarty';
+
+  @override
+  String get dwgChooseAnother => 'Wybierz inną nazwę';
 
   @override
   String get dwgTransparency =>

@@ -2743,7 +2743,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
 
   @override
-  String get dwgInUse => 'This file is open. Choose another name.';
+  String get dwgInUse => 'This file is open';
+
+  @override
+  String get dwgChooseAnother => 'Choose another name';
 
   @override
   String get dwgTransparency => 'Objects and layers that lose transparency';
@@ -5521,7 +5524,10 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
       'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
 
   @override
-  String get dwgInUse => 'This file is open. Choose another name.';
+  String get dwgInUse => 'This file is open';
+
+  @override
+  String get dwgChooseAnother => 'Choose another name';
 
   @override
   String get dwgTransparency => 'Objects and layers that lose transparency';
@@ -8299,7 +8305,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
       'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
 
   @override
-  String get dwgInUse => 'This file is open. Choose another name.';
+  String get dwgInUse => 'This file is open';
+
+  @override
+  String get dwgChooseAnother => 'Choose another name';
 
   @override
   String get dwgTransparency => 'Objects and layers that lose transparency';

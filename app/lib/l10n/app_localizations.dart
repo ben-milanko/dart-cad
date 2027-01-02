@@ -4784,11 +4784,17 @@ abstract class AppLocalizations {
   /// **'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.'**
   String get dwgCheckFile;
 
-  /// Shown if the chosen DWG path belongs to an open drawing.
+  /// Title above the file name when the chosen DWG is open.
   ///
   /// In en, this message translates to:
-  /// **'This file is open. Choose another name.'**
+  /// **'This file is open'**
   String get dwgInUse;
+
+  /// Button to reopen the file picker for a DWG copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another name'**
+  String get dwgChooseAnother;
 
   /// DWG warning for transparency that cannot be preserved.
   ///

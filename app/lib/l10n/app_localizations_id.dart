@@ -2739,7 +2739,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan sebagai DWG adalah fitur baru. Periksa salinan di program CAD tujuan sebelum menggunakannya.';
 
   @override
-  String get dwgInUse => 'File ini terbuka. Pilih nama lain.';
+  String get dwgInUse => 'File ini terbuka';
+
+  @override
+  String get dwgChooseAnother => 'Pilih nama lain';
 
   @override
   String get dwgTransparency =>

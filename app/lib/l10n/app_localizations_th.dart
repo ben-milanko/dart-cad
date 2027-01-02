@@ -2711,7 +2711,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'การบันทึกเป็น DWG เป็นฟีเจอร์ใหม่ โปรดตรวจสอบสำเนาในโปรแกรม CAD ปลายทางก่อนใช้งานจริง';
 
   @override
-  String get dwgInUse => 'ไฟล์นี้เปิดอยู่ โปรดเลือกชื่ออื่น';
+  String get dwgInUse => 'ไฟล์นี้เปิดอยู่';
+
+  @override
+  String get dwgChooseAnother => 'เลือกชื่ออื่น';
 
   @override
   String get dwgTransparency => 'วัตถุและเลเยอร์ที่จะสูญเสียความโปร่งใส';

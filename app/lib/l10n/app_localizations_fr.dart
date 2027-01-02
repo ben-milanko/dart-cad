@@ -2765,7 +2765,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’enregistrement au format DWG est nouveau. Vérifiez la copie dans le logiciel de CAO prévu avant de l’utiliser.';
 
   @override
-  String get dwgInUse => 'Ce fichier est ouvert. Choisissez un autre nom.';
+  String get dwgInUse => 'Ce fichier est ouvert';
+
+  @override
+  String get dwgChooseAnother => 'Choisir un autre nom';
 
   @override
   String get dwgTransparency =>

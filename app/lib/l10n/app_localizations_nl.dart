@@ -2751,7 +2751,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Opslaan als DWG is nieuw. Controleer de kopie vóór gebruik in het beoogde CAD-programma.';
 
   @override
-  String get dwgInUse => 'Dit bestand is geopend. Kies een andere naam.';
+  String get dwgInUse => 'Dit bestand is geopend';
+
+  @override
+  String get dwgChooseAnother => 'Andere naam kiezen';
 
   @override
   String get dwgTransparency =>

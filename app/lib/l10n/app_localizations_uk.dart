@@ -2783,7 +2783,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Збереження у форматі DWG є новою функцією. Перед використанням перевірте копію в потрібній програмі САПР.';
 
   @override
-  String get dwgInUse => 'Цей файл відкрито. Виберіть інше ім’я.';
+  String get dwgInUse => 'Цей файл відкрито';
+
+  @override
+  String get dwgChooseAnother => 'Вибрати інше ім’я';
 
   @override
   String get dwgTransparency => 'Об’єкти й шари, які втратять прозорість';

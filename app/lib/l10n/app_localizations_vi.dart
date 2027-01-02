@@ -2726,7 +2726,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lưu dưới dạng DWG là tính năng mới. Hãy kiểm tra bản sao trong chương trình CAD đích trước khi sử dụng.';
 
   @override
-  String get dwgInUse => 'Tệp này đang mở. Hãy chọn tên khác.';
+  String get dwgInUse => 'Tệp này đang mở';
+
+  @override
+  String get dwgChooseAnother => 'Chọn tên khác';
 
   @override
   String get dwgTransparency => 'Đối tượng và lớp sẽ mất độ trong suốt';
