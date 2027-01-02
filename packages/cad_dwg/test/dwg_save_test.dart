@@ -233,6 +233,46 @@ void main() {
     },
   );
 
+  test('unverified xrefs leave no loaded geometry or dependent tables', () {
+    final drawing = CadDrawing(
+      blocks: {
+        for (final n in ['Frame', 'Plan'])
+          n: CadBlock(
+            n,
+            isXref: true,
+            isOverlay: n == 'Plan',
+            xrefPath: '$n.dwg',
+            entities: [outline],
+          ),
+        'Frame|Symbol': CadBlock('Frame|Symbol', entities: [outline]),
+      },
+      layers: {
+        'frame|Grid': const CadLayer('frame|Grid'),
+        'Plan|Hidden': const CadLayer('Plan|Hidden', fromXref: true),
+      },
+      textStyles: {'Plan|Letters': const CadTextStyle('Plan|Letters')},
+      dimStyles: {'Frame|Dims': const CadDimStyle('Frame|Dims')},
+      linetypes: {'Frame|Dash': const CadLinetype('Frame|Dash')},
+      modelSpace: [
+        for (final name in ['Frame', 'Plan'])
+          CadInsert(p, block: name, position: a),
+      ],
+    );
+    final save = encodeDwg(drawing);
+    expect(save.unsaved, {
+      'XREF': 3,
+      'INSERT': 2,
+      'LAYER': 2,
+      'STYLE': 1,
+      'LTYPE': 1,
+      'DIMSTYLE': 1,
+    });
+    final copy = readDwg(save.bytes);
+    expect(copy.blocks.keys, ['*Paper_Space']);
+    expect(copy.layers.keys, ['0']);
+    expect(copy.modelSpace, isEmpty);
+  });
+
   test('lists losses inside sheets, blocks and tables', () {
     const props = CadEntityProps(
       layer: 'Missing',
@@ -515,8 +555,16 @@ void checkContainer(Uint8List bytes) {
   expect(vars.problem, isNull);
   final tail = BitReader(
     bytes,
-    bitPosition: (pos(0) + 20) * 8 + vars.r2000Tail!,
+    bitPosition: (pos(0) + 20) * 8 + vars.afterPlotStyleType!,
   );
+  // The writer uses CEPSNTYPE 0, so CPSNID is absent.
+  expect(tail.readT(), isEmpty);
+  expect(tail.readT(), isEmpty);
+  for (var i = 0; i < 5; i++) {
+    final ref = tail.readHandle();
+    expect(ref.code, 5);
+    expect(map, contains(ref.value));
+  }
   expect([for (var i = 0; i < 4; i++) tail.readBS()], [-1, -1, -1, -1]);
   expect((tail.bitPosition + 7) ~/ 8, pos(0) + len(0) - 18);
   final aux = pos(5);

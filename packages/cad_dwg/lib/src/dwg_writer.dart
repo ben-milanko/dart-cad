@@ -175,6 +175,13 @@ class _Writer {
     return DwgSave._(bytes, unsaved, simplified);
   }
 
+  // Xref tables in a DWG can be qualified even before the application
+  // loads the reference and marks its records as coming from an xref.
+  bool _dependent(String name) {
+    final bar = name.indexOf('|');
+    return bar > 0 && d.block(name.substring(0, bar))?.isXref == true;
+  }
+
   void _plan() {
     scale = d.linetypeScale;
     if (!(scale > 1e-9 && scale < 1e9)) {
@@ -184,7 +191,7 @@ class _Writer {
     if (d.initialLayout != null) reduce('CTAB');
     if (d.modelUnitsPerMm != null) omit('MODEL SCALE');
     for (final t in d.linetypes.values) {
-      if (t.fromXref) {
+      if (t.fromXref || _dependent(t.name)) {
         omit('LTYPE');
         continue;
       }
@@ -196,7 +203,7 @@ class _Writer {
       }
     }
     for (final l in d.layers.values) {
-      if (l.fromXref) {
+      if (l.fromXref || _dependent(l.name)) {
         omit('LAYER');
         continue;
       }
@@ -204,7 +211,7 @@ class _Writer {
     }
     layers.add('0', const CadLayer('0'));
     for (final s in d.textStyles.values) {
-      if (s.fromXref) {
+      if (s.fromXref || _dependent(s.name)) {
         omit('STYLE');
         continue;
       }
@@ -214,6 +221,10 @@ class _Writer {
       styles.add('Standard', const CadTextStyle('Standard'));
     }
     for (final s in d.dimStyles.values) {
+      if (_dependent(s.name)) {
+        omit('DIMSTYLE');
+        continue;
+      }
       dims.add(s.name, s);
     }
     if (!dims.ids.containsKey(dims.key('Standard'))) {
@@ -289,7 +300,7 @@ class _Writer {
     }
     paper = spaces[1];
     for (final b in d.blocks.values) {
-      if (b.isXref || b.fromXref) {
+      if (b.isXref || b.fromXref || _dependent(b.name)) {
         omit('XREF');
         continue;
       }

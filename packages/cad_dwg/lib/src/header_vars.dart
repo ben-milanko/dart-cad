@@ -17,8 +17,8 @@ Uint8List? headerVarsOf(Uint8List? section, {required bool extraSizeWord}) {
 class DwgHeaderVars {
   double ltScale = 1;
 
-  /// Bit offset of the four trailing R2000 shorts, when present.
-  int? r2000Tail;
+  /// Bit offset immediately after CEPSNTYPE, if reached.
+  int? afterPlotStyleType;
 
   /// `$INSUNITS`, or null before R2000 or when it could not be read.
   int? insUnits;
@@ -194,12 +194,7 @@ class _HeaderWalker {
       );
     }
     out.insUnits = insUnits;
-    if (v == DwgVersion.r2000 && r.bitsRemaining >= 8) {
-      if (plotStyleType == 3) _h(1);
-      _tv(2); // fingerprint and version GUIDs
-      _h(5); // paper, model, ByLayer, ByBlock, Continuous
-      out.r2000Tail = r.bitPosition;
-    }
+    out.afterPlotStyleType = r.bitPosition;
   }
 
   /// DIMPOST to DIMLWE, R2000 and later.
