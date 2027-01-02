@@ -1,1 +1,5 @@
-Büyük çizimlerde seçme, taşıma ve geri alma daha az zaman alır. Paftalar arasında geçiş ve 2D görünümlerde 3D parçalarla çalışma daha akıcıdır. 3D taramalar daha çabuk açılır; fotoğraflardan çizim çıkarma ve sac parçaları taramalara uydurma da daha hızlıdır. Telefonda çizimin altında bir komut satırı bulunur ve kalem düğmesi şeritteki tüm araçları açar. Yeni bir sac parça artık taslağının yerini alır.
+Bir kopyayı DXF veya DWG (AutoCAD 2000) olarak kaydedin. DartCAD, DWG olarak kaydetmeden önce nelerin kaybolabileceğini listeler. Asıl dosyayı saklayın.
+
+Çökmeden sonraki ilk açılışta DartCAD kısa bir not gösterebilir. Not yalnızca Gönder’e basarsanız gönderilir. Telefonda çizim araçları için kaleme dokunun. Sac metal parça artık eskizinin yerini alır.
+
+Mac’te bağlı bir yapay zekâ aracısı yüzleri ve kenarları seçebilir, katmanları ve özellikleri okuyup değiştirebilir ve çizimin bir kısmının görüntüsünü alabilir. Siz açana kadar erişim kapalıdır.

@@ -1,6 +1,6 @@
 DartCAD mở bản vẽ CAD trên điện thoại, máy tính bảng hoặc máy tính, đồng thời cho phép bạn chỉnh sửa mà không cần tải bản vẽ lên.
 
-Mở tệp DWG, DXF hoặc DGN để kiểm tra kích thước, bật tắt layer, xem qua các layout bản vẽ, hoặc sửa nhanh bằng những lệnh bạn đã quen. Các thay đổi được lưu thành tệp DXF.
+Mở tệp DWG, DXF hoặc DGN để kiểm tra kích thước, bật tắt layer, xem qua các layout bản vẽ, hoặc sửa nhanh bằng những lệnh bạn đã quen.
 
 Bản vẽ của bạn không bao giờ được tải lên. Không tài khoản, không đồng bộ, không quảng cáo.
 
@@ -25,6 +25,6 @@ Chỉnh sửa:
 • Bảng thuộc tính cho layer, màu, kiểu đường, độ dày nét, hình học và văn bản
 • Hoàn tác và làm lại, sao chép và dán
 
-Lưu bản vẽ bất kỳ dưới dạng DXF (R2000). DWG chỉ đọc. Bạn có thể lưu các chỉnh sửa được hỗ trợ vào DGN V8. Hãy giữ bản sao vì các tệp này chưa được kiểm tra trong MicroStation.
+Lưu bản sao dưới dạng DXF hoặc DWG (AutoCAD 2000). Trước khi lưu DWG, DartCAD liệt kê những nội dung có thể bị mất. Hãy giữ bản gốc. Bạn có thể lưu các chỉnh sửa được hỗ trợ vào DGN V8. Hãy giữ bản sao vì các tệp này chưa được kiểm tra trong MicroStation.
 
 Chạy trên Android, iPhone, iPad và Mac, cùng với Windows, Linux và trình duyệt web. Mở bản vẽ từ trình quản lý tệp, hoặc kéo thả trên máy tính. Thiết kế cho cảm ứng trên điện thoại và máy tính bảng, bàn phím và chuột trên máy tính. Giao diện sáng và tối.

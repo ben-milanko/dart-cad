@@ -1,0 +1,3 @@
+Salve uma cópia em DXF ou DWG (AutoCAD 2000). Antes de salvar em DWG, o DartCAD lista o que pode ser perdido. Guarde o original.
+
+Após uma falha, o DartCAD pode mostrar uma breve nota na próxima vez que abrir. A nota só é enviada se você tocar em Enviar. No celular, toque no lápis para abrir as ferramentas de desenho. A peça de chapa metálica agora substitui seu esboço.

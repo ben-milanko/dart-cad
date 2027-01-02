@@ -1,0 +1,3 @@
+Speichern Sie eine Kopie als DXF oder DWG (AutoCAD 2000). Vor dem Speichern als DWG zeigt DartCAD, was verloren gehen kann. Behalten Sie das Original.
+
+Nach einem Absturz kann DartCAD beim nächsten Start eine kurze Meldung anzeigen. Sie wird nur gesendet, wenn Sie auf „Senden“ tippen. Auf dem Handy öffnet der Stift die Zeichenwerkzeuge. Ein Blechteil ersetzt nun seine Skizze.

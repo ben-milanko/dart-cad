@@ -1,1 +1,5 @@
-Auswählen, Verschieben und Rückgängigmachen dauern in großen Zeichnungen weniger lange. Blattwechsel und die Arbeit mit 3D-Teilen in 2D-Ansichten laufen flüssiger. 3D-Scans öffnen sich schneller, und auch das Nachzeichnen von Fotos und das Einpassen von Blechteilen in Scans gehen schneller. Auf dem Smartphone liegt jetzt eine Befehlszeile unter der Zeichnung, und der Stift öffnet alle Werkzeuge des Menübands. Ein neues Blechteil ersetzt nun seine Skizze.
+Speichern Sie eine Kopie als DXF oder DWG (AutoCAD 2000). Vor dem Speichern als DWG zeigt DartCAD, was verloren gehen kann. Behalten Sie das Original.
+
+Nach einem Absturz kann DartCAD beim nächsten Start eine kurze Meldung anzeigen. Sie wird nur gesendet, wenn Sie auf „Senden“ tippen. Auf dem Handy öffnet der Stift die Zeichenwerkzeuge. Ein Blechteil ersetzt nun seine Skizze.
+
+Auf dem Mac kann ein verbundener KI-Agent Flächen und Kanten auswählen, Layer und Eigenschaften lesen und ändern sowie Zeichnungsausschnitte aufnehmen. Sie müssen den Zugriff zuerst aktivieren.

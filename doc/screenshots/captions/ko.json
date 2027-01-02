@@ -15,7 +15,7 @@
       "subtitle": "도면층 켜기/끄기, 단독 표시, 잠금.\n시트 배치로 전환."
     },
     "app/04-edit": {
-      "headline": "편집하고 DXF로 저장",
+      "headline": "편집하고 DXF 또는 DWG로 저장",
       "subtitle": "그립, 특성, 자르기, 간격띄우기,\n모깎기 등."
     },
     "app/05-measure": {

@@ -1,6 +1,6 @@
 DartCAD öffnet CAD-Zeichnungen auf iPhone, iPad und Mac und lässt Sie sie bearbeiten, ohne sie hochzuladen.
 
-Öffnen Sie eine DWG-, DXF- oder DGN-Datei, um ein Maß zu prüfen, Layer ein- und auszuschalten, die Layouts durchzusehen oder schnell etwas zu ändern, mit den Befehlen, die Sie schon kennen. Ihre Änderungen werden als DXF-Datei gespeichert.
+Öffnen Sie eine DWG-, DXF- oder DGN-Datei, um ein Maß zu prüfen, Layer ein- und auszuschalten, die Layouts durchzusehen oder schnell etwas zu ändern, mit den Befehlen, die Sie schon kennen.
 
 Ihre Zeichnungen werden nie hochgeladen. Kein Konto, keine Synchronisierung, keine Werbung.
 
@@ -25,6 +25,6 @@ Bearbeiten:
 • Eigenschaftenpalette für Layer, Farbe, Linientyp, Linienstärke, Geometrie und Text
 • Rückgängig und Wiederherstellen, Kopieren und Einfügen
 
-Jede Zeichnung lässt sich als DXF (R2000) speichern. DWG kann nur gelesen werden. Unterstützte Änderungen können in DGN V8 gespeichert werden. Behalten Sie eine Kopie, da diese Dateien noch nicht in MicroStation geprüft wurden.
+Speichern Sie eine Kopie als DXF oder DWG (AutoCAD 2000). Vor dem Speichern als DWG zeigt DartCAD, was verloren gehen kann. Behalten Sie das Original. Unterstützte Änderungen können in DGN V8 gespeichert werden. Behalten Sie eine Kopie, da diese Dateien noch nicht in MicroStation geprüft wurden.
 
 Öffnet Zeichnungen aus der Dateien-App oder per Drag & Drop auf dem Mac. Für Touch auf iPhone und iPad, für Tastatur und Maus auf dem Mac. Helles und dunkles Design.

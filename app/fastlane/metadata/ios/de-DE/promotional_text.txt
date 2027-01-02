@@ -1,1 +1,1 @@
-CAD-Viewer und -Editor auf Ihrem Gerät. DWG, DXF und DGN öffnen, messen, mit vertrauten Befehlen ändern und als DXF speichern. Ohne Konto und Zeichnungsupload.
+CAD-Viewer und -Editor auf Ihrem Gerät. DWG, DXF und DGN öffnen, messen, mit vertrauten Befehlen ändern und als DXF oder DWG speichern. Ohne Konto und Zeichnungsupload.

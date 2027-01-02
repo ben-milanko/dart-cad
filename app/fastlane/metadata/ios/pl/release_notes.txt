@@ -1,1 +1,5 @@
-Zaznaczanie, przesuwanie i cofanie zajmują mniej czasu w dużych rysunkach. Przełączanie arkuszy i praca z częściami 3D w widokach 2D są płynniejsze. Skany 3D otwierają się szybciej, a obrysowywanie zdjęć i dopasowywanie części blaszanych do skanów trwa krócej. Na telefonie pod rysunkiem jest wiersz poleceń, a ołówek otwiera wszystkie narzędzia wstążki. Nowa część blaszana zastępuje teraz swój szkic.
+Zapisz kopię jako DXF lub DWG (AutoCAD 2000). Przed zapisem DWG DartCAD wyświetla listę elementów, które mogą zostać utracone. Zachowaj oryginał.
+
+Po awarii przy kolejnym uruchomieniu DartCAD może wyświetlić krótką notatkę. Wyśle ją tylko po naciśnięciu przycisku Wyślij. Na telefonie dotknij ołówka, aby otworzyć narzędzia do rysowania. Część z blachy zastępuje teraz swój szkic.
+
+Na Macu połączony agent AI może wybierać ściany i krawędzie, odczytywać i zmieniać warstwy oraz właściwości i robić zdjęcia fragmentu rysunku. Dostęp jest wyłączony, dopóki go nie włączysz.

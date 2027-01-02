@@ -1,0 +1,3 @@
+Sla een kopie op als DXF of DWG (AutoCAD 2000). Voordat je een DWG opslaat, laat DartCAD zien wat verloren kan gaan. Bewaar het origineel.
+
+Na een crash kan DartCAD bij de volgende start een korte melding tonen. Die wordt alleen verstuurd als je op Verzenden drukt. Tik op je telefoon op het potlood voor de tekengereedschappen. Een plaatwerkonderdeel vervangt nu de schets.

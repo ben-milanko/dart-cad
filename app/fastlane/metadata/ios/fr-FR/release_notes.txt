@@ -1,1 +1,5 @@
-Sélectionner, déplacer et annuler prend moins de temps dans les grands dessins. Le changement de feuille et le travail sur les pièces 3D en vue 2D sont plus fluides. Les scans 3D s’ouvrent plus vite, et le tracé à partir de photos et l’ajustement de pièces de tôlerie aux scans sont plus rapides. Sur téléphone, une ligne de commande se trouve sous le dessin et le crayon ouvre tous les outils du ruban. Une nouvelle pièce de tôlerie prend désormais la place de son esquisse.
+Enregistrez une copie au format DXF ou DWG (AutoCAD 2000). Avant l’enregistrement en DWG, DartCAD liste les éléments qui risquent de disparaître. Gardez l’original.
+
+Après un plantage, DartCAD peut afficher une courte note au prochain démarrage. Elle ne part que si vous appuyez sur Envoyer. Sur téléphone, touchez le crayon pour ouvrir les outils de dessin. La pièce de tôlerie remplace désormais son esquisse.
+
+Sur Mac, un agent IA connecté peut sélectionner des faces et des arêtes, lire et modifier les calques et les propriétés et capturer une partie du dessin. L’accès reste désactivé tant que vous ne l’activez pas.

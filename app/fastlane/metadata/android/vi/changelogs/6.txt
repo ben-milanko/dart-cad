@@ -1,0 +1,3 @@
+Lưu bản sao dưới dạng DXF hoặc DWG (AutoCAD 2000). Trước khi lưu DWG, DartCAD liệt kê những nội dung có thể bị mất. Hãy giữ bản gốc.
+
+Sau khi gặp sự cố, DartCAD có thể hiện ghi chú ngắn vào lần mở tiếp theo. Ghi chú chỉ được gửi khi bạn nhấn Gửi. Trên điện thoại, chạm vào bút chì để mở công cụ vẽ. Chi tiết kim loại tấm giờ thay thế bản phác thảo.

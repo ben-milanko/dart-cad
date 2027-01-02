@@ -17,8 +17,9 @@ file) and `../fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
 
 ## Rules for the text
 
-- **Never name another platform** (Apple Guideline 2.3.10). Both store files
-  are written platform-neutral so the same text is safe everywhere.
+- **Never name another platform** (Apple Guideline 2.3.10). Keep Play notes platform-neutral.
+  The shared Apple notes can label Mac-only features. Leave desktop-only
+  features out of the localized Play copies.
 - **User-facing, not commit-facing.** Engineering detail belongs in the
   package changelogs; this text says only what someone using the app would
   notice.
@@ -46,6 +47,7 @@ written for it earlier and never published.
 
 | Version | Build (version code) | Files |
 |---|---|---|
+| 0.2.0 | 6 | [`0.2.0-stores.txt`](0.2.0-stores.txt), [`0.2.0-appstore.txt`](0.2.0-appstore.txt), [`0.2.0-github.md`](0.2.0-github.md) |
 | 0.1.2 | 4 | [`0.1.2-stores.txt`](0.1.2-stores.txt), [`0.1.2-appstore.txt`](0.1.2-appstore.txt), [`0.1.2-github.md`](0.1.2-github.md) |
 | 0.1.1 | 3 | [`0.1.1-stores.txt`](0.1.1-stores.txt), [`0.1.1-appstore.txt`](0.1.1-appstore.txt) |
 | 0.1.0 | 1 | [`0.1.0-stores.txt`](0.1.0-stores.txt), [`0.1.0-appstore.txt`](0.1.0-appstore.txt), [`0.1.0-github.md`](0.1.0-github.md) |

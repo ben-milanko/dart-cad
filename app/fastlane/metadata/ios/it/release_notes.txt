@@ -1,1 +1,5 @@
-Selezionare, spostare e annullare richiede meno tempo nei disegni grandi. Cambiare foglio e lavorare con parti 3D nelle viste 2D è più fluido. Le scansioni 3D si aprono prima, e ricalcare foto e adattare parti in lamiera alle scansioni è più veloce. Sul telefono c’è una riga di comando sotto il disegno, e la matita apre tutti gli strumenti della barra multifunzione. Una nuova parte in lamiera ora prende il posto del suo schizzo.
+Salva una copia in DXF o DWG (AutoCAD 2000). Prima di salvare in DWG, DartCAD elenca ciò che potrebbe andare perso. Conserva l’originale.
+
+Dopo una chiusura imprevista, DartCAD può mostrare una breve nota alla riapertura. La invia solo se premi Invia. Sul telefono, tocca la matita per aprire gli strumenti di disegno. La parte in lamiera ora sostituisce il suo schizzo.
+
+Su Mac, un agente IA connesso può selezionare facce e spigoli, leggere e modificare layer e proprietà e acquisire immagini di una parte del disegno. L’accesso resta disattivato finché non lo abiliti.

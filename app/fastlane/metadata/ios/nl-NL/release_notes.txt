@@ -1,1 +1,5 @@
-Selecteren, verplaatsen en ongedaan maken kosten minder tijd in grote tekeningen. Wisselen van blad en werken met 3D-onderdelen in 2D-aanzichten gaan soepeler. 3D-scans openen sneller, en ook het overtrekken van foto’s en het passen van plaatwerkonderdelen op scans gaan sneller. Op telefoons staat er een opdrachtregel onder de tekening en opent het potlood alle gereedschappen van het lint. Een nieuw plaatwerkonderdeel komt nu in de plaats van zijn schets.
+Sla een kopie op als DXF of DWG (AutoCAD 2000). Voordat je een DWG opslaat, laat DartCAD zien wat verloren kan gaan. Bewaar het origineel.
+
+Na een crash kan DartCAD bij de volgende start een korte melding tonen. Die wordt alleen verstuurd als je op Verzenden drukt. Tik op je telefoon op het potlood voor de tekengereedschappen. Een plaatwerkonderdeel vervangt nu de schets.
+
+Op de Mac kan een gekoppelde AI-agent vlakken en randen selecteren, lagen en eigenschappen lezen en wijzigen en een deel van de tekening vastleggen. Toegang staat uit totdat je die inschakelt.

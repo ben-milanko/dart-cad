@@ -1,6 +1,6 @@
 DartCAD, CAD çizimlerini iPhone, iPad ve Mac'inizde açar ve çizimleri yüklemeden düzenlemenizi sağlar.
 
-Bir ölçüyü kontrol etmek, katmanları açıp kapatmak, pafta düzenlerine göz atmak ya da bildiğiniz komutlarla hızlı bir değişiklik yapmak için DWG, DXF veya DGN dosyası açın. Düzenlemeleriniz DXF dosyası olarak kaydedilir.
+Bir ölçüyü kontrol etmek, katmanları açıp kapatmak, pafta düzenlerine göz atmak ya da bildiğiniz komutlarla hızlı bir değişiklik yapmak için DWG, DXF veya DGN dosyası açın.
 
 Çizimleriniz asla yüklenmez. Hesap yok, eşitleme yok, reklam yok.
 
@@ -25,6 +25,6 @@ Düzenleme:
 • Katman, renk, çizgi tipi, çizgi kalınlığı, geometri ve metin için özellikler paneli
 • Geri al ve yinele, kopyala ve yapıştır
 
-Her çizimi DXF (R2000) olarak kaydedin. DWG salt okunurdur. Desteklenen değişiklikleri DGN V8'e kaydedebilirsiniz. Dosyalar henüz MicroStation'da doğrulanmadığı için bir yedek saklayın.
+Bir kopyayı DXF veya DWG (AutoCAD 2000) olarak kaydedin. DartCAD, DWG olarak kaydetmeden önce nelerin kaybolabileceğini listeler. Asıl dosyayı saklayın. Desteklenen değişiklikleri DGN V8'e kaydedebilirsiniz. Dosyalar henüz MicroStation'da doğrulanmadığı için bir yedek saklayın.
 
 Çizimleri Dosyalar uygulamasından ya da Mac'te sürükle-bırak ile açar. iPhone ve iPad'de dokunmatik, Mac'te klavye ve fare kullanımı için tasarlandı. Açık ve koyu tema.

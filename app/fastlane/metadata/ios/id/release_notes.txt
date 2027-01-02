@@ -1,1 +1,5 @@
-Memilih, memindahkan, dan mengurungkan lebih cepat pada gambar besar. Berpindah lembar dan bekerja dengan komponen 3D di tampilan 2D lebih lancar. Pindaian 3D terbuka lebih cepat, begitu pula menjiplak foto dan mencocokkan komponen pelat logam dengan pindaian. Di ponsel, baris perintah ada di bawah gambar, dan tombol pensil membuka semua alat pita. Komponen pelat logam baru kini menggantikan sketsanya.
+Simpan salinan sebagai DXF atau DWG (AutoCAD 2000). Sebelum menyimpan DWG, DartCAD menampilkan daftar isi yang mungkin hilang. Simpan berkas asli.
+
+Setelah aplikasi berhenti mendadak, DartCAD dapat menampilkan catatan singkat saat dibuka kembali. Catatan hanya dikirim jika Anda menekan Kirim. Di ponsel, ketuk pensil untuk membuka alat gambar. Komponen pelat logam kini menggantikan sketsanya.
+
+Di Mac, agen AI yang terhubung dapat memilih muka dan tepi, membaca dan mengubah lapisan serta properti, dan mengambil gambar sebagian area gambar. Akses dinonaktifkan hingga Anda mengaktifkannya.

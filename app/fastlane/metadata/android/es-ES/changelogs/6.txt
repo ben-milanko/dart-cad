@@ -1,0 +1,3 @@
+Guarda una copia en DXF o DWG (AutoCAD 2000). Antes de guardar en DWG, DartCAD enumera lo que podría perderse. Conserva el original.
+
+Tras un cierre inesperado, DartCAD puede mostrar una nota breve al volver a abrirse. Solo la envía si pulsas Enviar. En el teléfono, toca el lápiz para ver las herramientas de dibujo. La pieza de chapa ahora sustituye a su boceto.
