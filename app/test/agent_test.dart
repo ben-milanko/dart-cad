@@ -38,7 +38,7 @@ class _Agent {
     Preferences? preferences,
   }) async {
     setWindow(t, const Size(1400, 900));
-    final shared = SharedTools();
+    final shared = SharedTools(agents: AgentAccess(port: 0));
     await t.pumpWidget(
       DartCadApp(
         recents: RecentFiles.memory(),
@@ -355,6 +355,11 @@ void main() {
       final a = await _Agent.start(t, preferences: Preferences.memory());
       await a.run('_new');
       final answer = await a.run(command);
+      if (command == '_saveDwg') {
+        expect(answer['waiting_for_the_person'], contains('DWG'));
+        await t.tap(find.text('Cancel'));
+        await drain(t);
+      }
       final error = answer['error'] as String?;
       expect(
         error,
@@ -745,7 +750,7 @@ void main() {
       );
       File(path).writeAsBytesSync(original);
       setWindow(t, const Size(1400, 900));
-      final shared = SharedTools();
+      final shared = SharedTools(agents: AgentAccess(port: 0));
       final preferences = Preferences.memory({'agentAccess': true});
       await t.pumpWidget(
         DartCadApp(

@@ -1,0 +1,108 @@
+import 'package:cad_dwg/cad_dwg.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
+import 'agent/person_only.dart';
+import 'document_tab.dart';
+
+List<String> dwgLosses(
+  BuildContext context,
+  CadDrawing d,
+  DwgSave save,
+  bool partDirty,
+) {
+  final l = appL10n(context), s = cadL10n(context);
+  String label(String key) => switch (key) {
+    'RGB' || 'ACI' => l.propColor,
+    'TRANSPARENCY' => l.dwgTransparency,
+    'NAME' => l.propName,
+    'LAYER' || 'LAYER OVERRIDE' => l.propLayer,
+    'LTYPE' => l.propLinetype,
+    'LINEWEIGHT' => l.propLineweight,
+    'STYLE' => l.textStyle,
+    'DIMSTYLE' => l.dimStyle,
+    'ARROW' => l.dimArrowheads,
+    'INSUNITS' => l.infoUnits,
+    'FONT' => l.propFont,
+    'SCAN' => l.scanFileType,
+    'XREF' => l.linksTitle,
+    'HISTORY' || 'DARTCAD' || 'SURFACE' || '3DSOLID' => l.history3d,
+    'BLOCK' => l.infoBlocks,
+    'LAYOUT' || 'CTAB' || 'PAGE' => l.infoLayouts,
+    'VIEW' => l.view3d,
+    'LTSCALE' || 'MODEL SCALE' || 'PLOT SCALE' => l.propScale,
+    'CLIP' => l.dwgClip,
+    'ASSOCIATION' => l.dwgLinks,
+    'HATCH' || 'SEED' => s.entityHatch,
+    'ATTRIB' || 'ATTDEF' => s.entityAttributeDefinition,
+    'LINE' => s.entityLine,
+    'POINT' => s.entityPoint,
+    'ARC' => s.entityArc,
+    'CIRCLE' => s.entityCircle,
+    'ELLIPSE' => s.entityEllipse,
+    'POLYLINE' || 'LWPOLYLINE' => s.entityPolyline,
+    'SOLID' => s.entitySolid,
+    '3DFACE' => s.entity3dFace,
+    'SPLINE' => s.entitySpline,
+    'TEXT' => s.entityText,
+    'MTEXT' => s.entityMText,
+    'DIMENSION' => s.entityDimension,
+    'INSERT' => s.entityBlockReference,
+    'VIEWPORT' => s.entityViewport,
+    'LEADER' => s.entityLeader,
+    'IMAGE' => s.entityImage,
+    'WIPEOUT' => s.entityWipeout,
+    'MLINE' => s.entityMultiline,
+    'RAY' => s.entityRay,
+    'XLINE' => s.entityConstructionLine,
+    'TOLERANCE' => s.entityTolerance,
+    'XDATA' || 'XRECORD' || 'OBJECT' => l.dwgOtherData,
+    _ => '${l.dwgOtherData} ($key)',
+  };
+  String list(Map<String, int> a, Map<String, int> b) {
+    final counts = <String, int>{};
+    for (final e in [...a.entries, ...b.entries]) {
+      final name = label(e.key);
+      counts[name] = (counts[name] ?? 0) + e.value;
+    }
+    return counts.entries.map((e) => '${e.key} ×${e.value}').join(', ');
+  }
+
+  final lost = list(d.omitted, save.unsaved);
+  final simpler = list(d.simplified, save.simplified);
+  return [
+    if (lost.isNotEmpty) l.importPdfLeftOut(lost),
+    if (simpler.isNotEmpty) l.overwriteSimplified(simpler),
+    if (DocumentTab.damaged(d)) l.overwriteUnreadable,
+    if (partDirty) l.dwgPartEdits,
+  ];
+}
+
+Future<bool> confirmDwgCopy(BuildContext context, List<String> lines) =>
+    PersonOnly.ask(
+      'Save a DWG copy?',
+      () async =>
+          await showDialog<bool>(
+            context: context,
+            builder: (context) {
+              final l = appL10n(context);
+              return CadAlertDialog(
+                title: Text(l.saveAsDwg),
+                content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: Text(l.cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: Text(l.saveCopy),
+                  ),
+                ],
+              );
+            },
+          ) ??
+          false,
+    );

@@ -49,12 +49,12 @@ abstract interface class AgentWindow {
 /// It is off until the person turns it on. It only listens on this computer
 /// and only to programs that send [key].
 class AgentAccess extends ChangeNotifier {
-  AgentAccess();
+  AgentAccess({this.port = 47823});
 
   static const _onKey = 'agentAccess', _secretKey = 'agentKey';
 
-  /// Always the same, because the agent's settings have it.
-  static const port = 47823;
+  /// Tests bind port zero so they cannot use a running app's address.
+  final int port;
 
   static bool get isSupported => server.isSupported;
 

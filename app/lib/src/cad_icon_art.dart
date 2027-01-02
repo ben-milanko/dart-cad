@@ -724,6 +724,9 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
     case CadGlyph.saveAs:
       _disk(p, 3, 3, 21);
       _pencil(p);
+    case CadGlyph.saveDwg:
+      _disk(p, 3, 3, 21);
+      p.cube(23, 23, 7, 7, left: _blue, right: _blue);
     case CadGlyph.exportPdf:
       p.page();
       _pdfMark(p);
