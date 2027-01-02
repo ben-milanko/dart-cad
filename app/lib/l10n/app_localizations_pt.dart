@@ -2755,4 +2755,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'Ocorreu um erro no DartCAD da última vez';
+
+  @override
+  String get saveAsDwg => 'Salvar como DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Salvar como DWG é um recurso novo. Confira a cópia no programa CAD de destino antes de usá-la.';
+
+  @override
+  String get dwgInUse => 'Este arquivo está aberto. Escolha outro nome.';
+
+  @override
+  String get dwgTransparency => 'Transparência';
+
+  @override
+  String get dwgClip => 'Limites de recorte';
+
+  @override
+  String get dwgLinks => 'Vínculos entre objetos';
+
+  @override
+  String get dwgPartEdits =>
+      'A cópia não incluirá todas as alterações da peça.';
+
+  @override
+  String get dwgOtherData => 'Outros dados';
 }

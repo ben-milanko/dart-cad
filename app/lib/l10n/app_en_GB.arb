@@ -772,5 +772,13 @@
   "crashSent": "Crash note sent",
   "crashFailure": "The note couldn't be sent. Check your connection and try again.",
   "privacyPolicy": "Privacy policy",
-  "crashWebTitle": "DartCAD ran into an error last time"
+  "crashWebTitle": "DartCAD ran into an error last time",
+  "saveAsDwg": "Save as DWG…",
+  "dwgCheckFile": "Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.",
+  "dwgInUse": "This file is open. Choose another name.",
+  "dwgTransparency": "Transparency",
+  "dwgClip": "Clip boundaries",
+  "dwgLinks": "Links between objects",
+  "dwgPartEdits": "The copy will not include all part edits.",
+  "dwgOtherData": "Other data"
 }

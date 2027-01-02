@@ -2702,4 +2702,29 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'ครั้งที่แล้วเกิดข้อผิดพลาดใน DartCAD';
+
+  @override
+  String get saveAsDwg => 'บันทึกเป็น DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'การบันทึกเป็น DWG เป็นฟีเจอร์ใหม่ โปรดตรวจสอบสำเนาในโปรแกรม CAD ปลายทางก่อนใช้งานจริง';
+
+  @override
+  String get dwgInUse => 'ไฟล์นี้เปิดอยู่ โปรดเลือกชื่ออื่น';
+
+  @override
+  String get dwgTransparency => 'ความโปร่งใส';
+
+  @override
+  String get dwgClip => 'ขอบเขตการตัด';
+
+  @override
+  String get dwgLinks => 'การเชื่อมโยงระหว่างวัตถุ';
+
+  @override
+  String get dwgPartEdits => 'สำเนาจะไม่รวมการแก้ไขชิ้นส่วนทั้งหมด';
+
+  @override
+  String get dwgOtherData => 'ข้อมูลอื่น';
 }

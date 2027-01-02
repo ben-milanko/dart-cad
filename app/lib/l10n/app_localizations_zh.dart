@@ -2667,6 +2667,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get crashWebTitle => '上次使用 DartCAD 时发生了错误';
+
+  @override
+  String get saveAsDwg => '另存为 DWG…';
+
+  @override
+  String get dwgCheckFile => '另存为 DWG 是一项新功能。正式使用前，请在目标 CAD 软件中检查副本。';
+
+  @override
+  String get dwgInUse => '此文件已打开。请选择其他名称。';
+
+  @override
+  String get dwgTransparency => '透明度';
+
+  @override
+  String get dwgClip => '裁剪边界';
+
+  @override
+  String get dwgLinks => '对象间的关联';
+
+  @override
+  String get dwgPartEdits => '副本不会包含对零件的所有更改。';
+
+  @override
+  String get dwgOtherData => '其他数据';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5328,4 +5352,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get crashWebTitle => '上次使用 DartCAD 時發生錯誤';
+
+  @override
+  String get saveAsDwg => '另存為 DWG…';
+
+  @override
+  String get dwgCheckFile => '另存為 DWG 是新功能。正式使用前，請在目標 CAD 軟體中檢查副本。';
+
+  @override
+  String get dwgInUse => '此檔案已開啟。請選擇其他名稱。';
+
+  @override
+  String get dwgTransparency => '透明度';
+
+  @override
+  String get dwgClip => '裁剪邊界';
+
+  @override
+  String get dwgLinks => '物件之間的關聯';
+
+  @override
+  String get dwgPartEdits => '副本不會包含零件的所有變更。';
+
+  @override
+  String get dwgOtherData => '其他資料';
 }

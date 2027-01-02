@@ -772,5 +772,13 @@
   "crashSent": "Crashmelding verzonden",
   "crashFailure": "De melding kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.",
   "privacyPolicy": "Privacybeleid",
-  "crashWebTitle": "De vorige keer is er een fout opgetreden in DartCAD"
+  "crashWebTitle": "De vorige keer is er een fout opgetreden in DartCAD",
+  "saveAsDwg": "Opslaan als DWG…",
+  "dwgCheckFile": "Opslaan als DWG is nieuw. Controleer de kopie vóór gebruik in het beoogde CAD-programma.",
+  "dwgInUse": "Dit bestand is geopend. Kies een andere naam.",
+  "dwgTransparency": "Transparantie",
+  "dwgClip": "Bijsnijdgrenzen",
+  "dwgLinks": "Koppelingen tussen objecten",
+  "dwgPartEdits": "De kopie bevat niet alle wijzigingen aan het onderdeel.",
+  "dwgOtherData": "Overige gegevens"
 }

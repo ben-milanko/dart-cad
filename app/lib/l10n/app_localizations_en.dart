@@ -2734,6 +2734,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'DartCAD ran into an error last time';
+
+  @override
+  String get saveAsDwg => 'Save as DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
+
+  @override
+  String get dwgInUse => 'This file is open. Choose another name.';
+
+  @override
+  String get dwgTransparency => 'Transparency';
+
+  @override
+  String get dwgClip => 'Clip boundaries';
+
+  @override
+  String get dwgLinks => 'Links between objects';
+
+  @override
+  String get dwgPartEdits => 'The copy will not include all part edits.';
+
+  @override
+  String get dwgOtherData => 'Other data';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5462,6 +5487,31 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get crashWebTitle => 'DartCAD ran into an error last time';
+
+  @override
+  String get saveAsDwg => 'Save as DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
+
+  @override
+  String get dwgInUse => 'This file is open. Choose another name.';
+
+  @override
+  String get dwgTransparency => 'Transparency';
+
+  @override
+  String get dwgClip => 'Clip boundaries';
+
+  @override
+  String get dwgLinks => 'Links between objects';
+
+  @override
+  String get dwgPartEdits => 'The copy will not include all part edits.';
+
+  @override
+  String get dwgOtherData => 'Other data';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8190,4 +8240,29 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get crashWebTitle => 'DartCAD ran into an error last time';
+
+  @override
+  String get saveAsDwg => 'Save as DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.';
+
+  @override
+  String get dwgInUse => 'This file is open. Choose another name.';
+
+  @override
+  String get dwgTransparency => 'Transparency';
+
+  @override
+  String get dwgClip => 'Clip boundaries';
+
+  @override
+  String get dwgLinks => 'Links between objects';
+
+  @override
+  String get dwgPartEdits => 'The copy will not include all part edits.';
+
+  @override
+  String get dwgOtherData => 'Other data';
 }

@@ -772,5 +772,13 @@
   "crashSent": "비정상 종료 보고서를 보냈습니다",
   "crashFailure": "보고서를 보내지 못했습니다. 연결을 확인하고 다시 시도하세요.",
   "privacyPolicy": "개인정보 처리방침",
-  "crashWebTitle": "지난번에 DartCAD에서 오류가 발생했습니다"
+  "crashWebTitle": "지난번에 DartCAD에서 오류가 발생했습니다",
+  "saveAsDwg": "DWG로 저장…",
+  "dwgCheckFile": "DWG로 저장은 새 기능입니다. 사본을 사용하기 전에 사용할 CAD 프로그램에서 확인하세요.",
+  "dwgInUse": "이 파일은 열려 있습니다. 다른 이름을 선택하세요.",
+  "dwgTransparency": "투명도",
+  "dwgClip": "자르기 경계",
+  "dwgLinks": "객체 간 연결",
+  "dwgPartEdits": "부품 변경 사항 중 일부는 사본에 포함되지 않습니다.",
+  "dwgOtherData": "기타 데이터"
 }

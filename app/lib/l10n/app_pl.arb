@@ -772,5 +772,13 @@
   "crashSent": "Wysłano raport o awarii",
   "crashFailure": "Nie udało się wysłać raportu. Sprawdź połączenie i spróbuj ponownie.",
   "privacyPolicy": "Polityka prywatności",
-  "crashWebTitle": "Podczas ostatniego użycia DartCAD wystąpił błąd"
+  "crashWebTitle": "Podczas ostatniego użycia DartCAD wystąpił błąd",
+  "saveAsDwg": "Zapisz jako DWG…",
+  "dwgCheckFile": "Zapisywanie w formacie DWG to nowa funkcja. Przed użyciem sprawdź kopię w docelowym programie CAD.",
+  "dwgInUse": "Ten plik jest otwarty. Wybierz inną nazwę.",
+  "dwgTransparency": "Przezroczystość",
+  "dwgClip": "Granice przycięcia",
+  "dwgLinks": "Powiązania między obiektami",
+  "dwgPartEdits": "Kopia nie będzie zawierać wszystkich zmian części.",
+  "dwgOtherData": "Inne dane"
 }

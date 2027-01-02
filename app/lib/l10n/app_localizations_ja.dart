@@ -2676,4 +2676,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get crashWebTitle => '前回、DartCAD でエラーが発生しました';
+
+  @override
+  String get saveAsDwg => 'DWG として保存…';
+
+  @override
+  String get dwgCheckFile =>
+      'DWG 形式での保存は新機能です。使用する前に、目的の CAD ソフトでコピーを確認してください。';
+
+  @override
+  String get dwgInUse => 'このファイルは開いています。別の名前を選んでください。';
+
+  @override
+  String get dwgTransparency => '透明度';
+
+  @override
+  String get dwgClip => 'クリップ境界';
+
+  @override
+  String get dwgLinks => 'オブジェクト間のリンク';
+
+  @override
+  String get dwgPartEdits => '部品の変更の一部はコピーに含まれません。';
+
+  @override
+  String get dwgOtherData => 'その他のデータ';
 }

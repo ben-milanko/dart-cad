@@ -772,5 +772,13 @@
   "crashSent": "Çökme raporu gönderildi",
   "crashFailure": "Rapor gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "privacyPolicy": "Gizlilik politikası",
-  "crashWebTitle": "DartCAD son kullanımda bir hatayla karşılaştı"
+  "crashWebTitle": "DartCAD son kullanımda bir hatayla karşılaştı",
+  "saveAsDwg": "DWG olarak kaydet…",
+  "dwgCheckFile": "DWG olarak kaydetme yeni bir özelliktir. Kopyayı kullanmadan önce hedef CAD programında kontrol edin.",
+  "dwgInUse": "Bu dosya açık. Başka bir ad seçin.",
+  "dwgTransparency": "Saydamlık",
+  "dwgClip": "Kırpma sınırları",
+  "dwgLinks": "Nesneler arasındaki bağlantılar",
+  "dwgPartEdits": "Kopya, parçadaki tüm değişiklikleri içermeyecek.",
+  "dwgOtherData": "Diğer veriler"
 }

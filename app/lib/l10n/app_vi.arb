@@ -772,5 +772,13 @@
   "crashSent": "Đã gửi báo cáo sự cố",
   "crashFailure": "Không gửi được báo cáo. Hãy kiểm tra kết nối rồi thử lại.",
   "privacyPolicy": "Chính sách quyền riêng tư",
-  "crashWebTitle": "Đã xảy ra lỗi trong lần dùng DartCAD trước"
+  "crashWebTitle": "Đã xảy ra lỗi trong lần dùng DartCAD trước",
+  "saveAsDwg": "Lưu dưới dạng DWG…",
+  "dwgCheckFile": "Lưu dưới dạng DWG là tính năng mới. Hãy kiểm tra bản sao trong chương trình CAD đích trước khi sử dụng.",
+  "dwgInUse": "Tệp này đang mở. Hãy chọn tên khác.",
+  "dwgTransparency": "Độ trong suốt",
+  "dwgClip": "Đường bao cắt",
+  "dwgLinks": "Liên kết giữa các đối tượng",
+  "dwgPartEdits": "Bản sao sẽ không chứa tất cả thay đổi của chi tiết.",
+  "dwgOtherData": "Dữ liệu khác"
 }

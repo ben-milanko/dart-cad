@@ -2730,4 +2730,30 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get crashWebTitle =>
       'Terjadi kesalahan saat terakhir kali Anda menggunakan DartCAD';
+
+  @override
+  String get saveAsDwg => 'Simpan sebagai DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Menyimpan sebagai DWG adalah fitur baru. Periksa salinan di program CAD tujuan sebelum menggunakannya.';
+
+  @override
+  String get dwgInUse => 'File ini terbuka. Pilih nama lain.';
+
+  @override
+  String get dwgTransparency => 'Transparansi';
+
+  @override
+  String get dwgClip => 'Batas pemotongan';
+
+  @override
+  String get dwgLinks => 'Tautan antarobjek';
+
+  @override
+  String get dwgPartEdits =>
+      'Salinan tidak akan memuat semua perubahan komponen.';
+
+  @override
+  String get dwgOtherData => 'Data lain';
 }

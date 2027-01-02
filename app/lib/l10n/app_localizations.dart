@@ -4771,6 +4771,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DartCAD ran into an error last time'**
   String get crashWebTitle;
+
+  /// File menu and tool that save a separate DWG copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as DWG…'**
+  String get saveAsDwg;
+
+  /// First DWG export warning, shown once per drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.'**
+  String get dwgCheckFile;
+
+  /// Shown if the chosen DWG path belongs to an open drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is open. Choose another name.'**
+  String get dwgInUse;
+
+  /// DWG warning for transparency that cannot be preserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparency'**
+  String get dwgTransparency;
+
+  /// DWG warning for omitted clipping boundaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip boundaries'**
+  String get dwgClip;
+
+  /// DWG warning for lost associations such as dimensions following an object.
+  ///
+  /// In en, this message translates to:
+  /// **'Links between objects'**
+  String get dwgLinks;
+
+  /// DWG warning about edits still in the part editor.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy will not include all part edits.'**
+  String get dwgPartEdits;
+
+  /// Data from another program or an unknown object in a DWG.
+  ///
+  /// In en, this message translates to:
+  /// **'Other data'**
+  String get dwgOtherData;
 }
 
 class _AppLocalizationsDelegate

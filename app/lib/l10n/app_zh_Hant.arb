@@ -772,5 +772,13 @@
   "crashSent": "已傳送當機報告",
   "crashFailure": "無法傳送報告。請檢查網路連線後再試一次。",
   "privacyPolicy": "隱私權政策",
-  "crashWebTitle": "上次使用 DartCAD 時發生錯誤"
+  "crashWebTitle": "上次使用 DartCAD 時發生錯誤",
+  "saveAsDwg": "另存為 DWG…",
+  "dwgCheckFile": "另存為 DWG 是新功能。正式使用前，請在目標 CAD 軟體中檢查副本。",
+  "dwgInUse": "此檔案已開啟。請選擇其他名稱。",
+  "dwgTransparency": "透明度",
+  "dwgClip": "裁剪邊界",
+  "dwgLinks": "物件之間的關聯",
+  "dwgPartEdits": "副本不會包含零件的所有變更。",
+  "dwgOtherData": "其他資料"
 }

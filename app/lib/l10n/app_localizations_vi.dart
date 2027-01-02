@@ -2717,4 +2717,30 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'Đã xảy ra lỗi trong lần dùng DartCAD trước';
+
+  @override
+  String get saveAsDwg => 'Lưu dưới dạng DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Lưu dưới dạng DWG là tính năng mới. Hãy kiểm tra bản sao trong chương trình CAD đích trước khi sử dụng.';
+
+  @override
+  String get dwgInUse => 'Tệp này đang mở. Hãy chọn tên khác.';
+
+  @override
+  String get dwgTransparency => 'Độ trong suốt';
+
+  @override
+  String get dwgClip => 'Đường bao cắt';
+
+  @override
+  String get dwgLinks => 'Liên kết giữa các đối tượng';
+
+  @override
+  String get dwgPartEdits =>
+      'Bản sao sẽ không chứa tất cả thay đổi của chi tiết.';
+
+  @override
+  String get dwgOtherData => 'Dữ liệu khác';
 }
