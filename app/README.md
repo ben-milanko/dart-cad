@@ -51,7 +51,8 @@ as does Back on Android. Swiping the app away on a phone can't ask.
 **File → Save as DWG…** (`_saveDwg`) makes an AutoCAD 2000 copy. It uses
 the same picker, download or share sheet as DXF. It leaves the tab and its
 path alone. Save still defaults to DXF for a drawing opened from DWG.
-On desktop, choose a different name from any open drawing's source.
+On desktop, if you pick a DWG that is open, DartCAD shows its name.
+Choose another name or cancel to leave the file untouched.
 
 The first time, check the reminder to open the copy in the CAD program
 that will use it. The same dialog lists known losses from opening and

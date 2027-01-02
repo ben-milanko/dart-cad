@@ -95,29 +95,40 @@ List<String> dwgLosses(
   ];
 }
 
-Future<bool> confirmDwgCopy(BuildContext context, List<String> lines) =>
-    PersonOnly.ask(
-      'Save a DWG copy?',
-      () async =>
-          await showDialog<bool>(
-            context: context,
-            builder: (context) {
-              final l = appL10n(context);
-              return CadAlertDialog(
-                title: Text(l.dwgCopyTitle),
-                content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: Text(l.cancel),
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(l.saveCopy),
-                  ),
-                ],
-              );
-            },
-          ) ??
-          false,
-    );
+Future<bool> confirmDwgCopy(BuildContext context, List<String> lines) {
+  final l = appL10n(context);
+  return _ask(context, l.dwgCopyTitle, lines.join('\n\n'), l.saveCopy);
+}
+
+Future<bool> chooseAnotherDwgName(BuildContext context, String name) {
+  final l = appL10n(context);
+  return _ask(context, l.dwgInUse, name, l.dwgChooseAnother);
+}
+
+Future<bool> _ask(
+  BuildContext context,
+  String title,
+  String message,
+  String action,
+) => PersonOnly.ask(
+  title,
+  () async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => CadAlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(child: Text(message)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(appL10n(context).cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ??
+      false,
+);

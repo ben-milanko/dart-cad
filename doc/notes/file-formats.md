@@ -8,7 +8,8 @@ The code's comments are the full account. This is what to look for.
   Check the [support list](../../packages/cad_dwg/README.md#saving-a-copy).
   Combine import and export loss counts and reader warnings before choosing
   a name. A copy never changes the source path. Check all windows, including
-  tabs still loading, before writing.
+  tabs still loading, before writing. If the file is open, show its name
+  and wait for a retry or cancel. A native chooser covers app notices.
 - `cad_dwg/lib/src/part_record.dart` reads and encodes the design kept on a
   block. The DARTCAD XRECORD holds base64 UTF-8 in group 1 strings. R2007
   and later store these as inline UTF-16LE, even though dictionary keys

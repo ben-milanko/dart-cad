@@ -2573,7 +2573,8 @@ class _ViewerPageState extends State<ViewerPage>
               ? loc.path
               : '${loc.path}.dwg';
           if (!_dwgInUse(path)) break;
-          notify(context, _l.dwgInUse, kind: NoticeKind.problem);
+          final retry = await chooseAnotherDwgName(context, baseName(path));
+          if (!retry || !current()) return;
           do {
             name = '$stem-${suffix++}.dwg';
           } while (baseName(path) == name);

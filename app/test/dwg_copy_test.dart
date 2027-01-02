@@ -7,6 +7,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/agent/person_only.dart';
+import 'package:dartcad/src/dwg_copy.dart';
 import 'package:dartcad/src/preferences.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/viewer_page.dart';
@@ -71,10 +72,10 @@ void main() {
       messenger.setMockMethodCallHandler(_selector, (call) async {
         choices.add((call.arguments as Map)['suggestedName'] as String);
         return switch (choices.length) {
-          1 => source.path,
-          2 => other.path,
-          3 => '${dir.path}/out',
-          4 => null,
+          1 || 2 => source.path,
+          3 => other.path,
+          4 => '${dir.path}/out',
+          5 => null,
           _ => '${dir.path}/other.dxf',
         };
       });
@@ -90,8 +91,39 @@ void main() {
       expect(c.session.dirty, isTrue);
       await chooseDwg(t);
       await t.tap(find.text(_copy));
+      Future<void> expectConflict(String name, int calls) async {
+        await settle(t);
+        expect(find.text('This file is open'), findsOneWidget);
+        expect(PersonOnly.question, isNotNull);
+        expect(
+          find.descendant(
+            of: find.byType(CadAlertDialog),
+            matching: find.text(name),
+          ),
+          findsOneWidget,
+        );
+        expect(choices, hasLength(calls));
+      }
+
+      await expectConflict('plan.dwg', 1);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(choices, hasLength(1));
+      expect(c.session.dirty, isTrue);
+      expect(source.readAsBytesSync(), bytes);
+      expect(find.text('This file is open'), findsNothing);
+      expect(PersonOnly.question, isNull);
+
+      await chooseDwg(t);
+      await expectConflict('plan.dwg', 2);
+      await t.tap(find.text('Choose another name'));
+      await expectConflict('earlier.dwg', 3);
+      await t.tap(find.text('Choose another name'));
       await waitFor(t, find.text('Saved out.dwg'));
-      expect(choices, ['plan-2.dwg', 'plan-2.dwg', 'plan-3.dwg']);
+      await settle(t);
+      expect(find.textContaining('This file is open'), findsNothing);
+      expect(PersonOnly.question, isNull);
+      expect(choices, ['plan-2.dwg', 'plan-2.dwg', 'plan-2.dwg', 'plan-3.dwg']);
       expect(other.readAsBytesSync(), bytes);
       expect(source.readAsBytesSync(), bytes);
       expect(
@@ -102,7 +134,7 @@ void main() {
       expect(tab('plan.dwg'), findsOneWidget);
       expect(c.session.dirty, isFalse);
       await chooseDwg(t);
-      expect(choices, hasLength(4));
+      expect(choices, hasLength(5));
       expect(find.text(_copy), findsNothing);
       await t.tap(find.byTooltip('File'));
       await settle(t);
@@ -450,6 +482,15 @@ void main() {
             await capture('dialog');
             await t.tap(find.text('Cancel'));
             await settle(t);
+            final answer = chooseAnotherDwgName(
+              t.element(find.byType(CadView)),
+              'bracket.dwg',
+            );
+            await settle(t);
+            await capture('open');
+            await t.tap(find.text('Cancel'));
+            await settle(t);
+            expect(await answer, isFalse);
           },
           variant: TargetPlatformVariant.only(
             width == 390 ? TargetPlatform.android : TargetPlatform.linux,
