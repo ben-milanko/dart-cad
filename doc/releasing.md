@@ -24,14 +24,42 @@ the same version on the same main commit with only unfinished targets, e.g.
 skipped. Never move an existing tag, retry a submitted store, or edit an API
 draft in the portal. Resolve a pending submission or partial GitHub draft
 before retrying. There is no cross-store rollback. Avoid concurrent portal edits.
+The `incomplete` job fails the run if a requested job fails or is unexpectedly
+skipped. On success `incomplete` itself is skipped.
 
 ## One-time setup
 
-Protect main and changes to release code. On macOS with Python 3 and a GitHub
-CLI admin login run `tool/release/setup-github.sh --check`, then
-`tool/release/setup-github.sh`. It checks branch policies, offers to restrict
-them and asks before each upload. Give a raw file path or a unique generic
-Keychain item as `keychain:SERVICE`. Binary files are encoded in memory.
+Protect main and changes to release code. Use macOS, Python 3 and a GitHub
+CLI admin login. Run `tool/release/setup-github.sh --help` for instructions
+on obtaining each input, including the two separate Apple P12 exports.
+
+For batch setup, save a private JSON file **outside every Git checkout**.
+Map any subset of the names below to absolute paths, paths starting with
+`~/`, or unique generic Keychain services. Use raw files even for names ending
+in `_BASE64`. The helper encodes them in memory. Keep values out of the JSON.
+For example, replace these placeholders with locations.
+
+```json
+{
+  "ASC_API_KEY_P8": "~/PRIVATE_FOLDER/KEY_FILE",
+  "APPLE_CERTIFICATE_PASSWORD": "keychain:SERVICE"
+}
+```
+
+1. Run `tool/release/setup-github.sh --check --locations FILE` for a
+   noninteractive inventory. It checks file and Keychain metadata, reports
+   names only and lists missing sources at the end. It exits nonzero until
+   both environments are restricted and all secrets are set on GitHub.
+2. Run `tool/release/setup-github.sh --locations FILE`. Add `--prompt` to
+   type passwords and IDs omitted from the file and missing on GitHub.
+   Review the summary and confirm the batch once. Each environment change
+   and each replacement needs separate approval. Values go to GitHub one
+   at a time through standard input. A blank hidden value skips that item.
+3. Repeat the check to verify the inventory. To set or rotate individual
+   secrets without a file, run `tool/release/setup-github.sh`, enter `?` for
+   help or `type` for a hidden password or ID prompt, and skip others with
+   Enter. This mode confirms each upload.
+
 Store secrets only in **storeflight-production**, restricted to the **branch**
 `main`. Remove same-named repository or organization secrets. Keep signing
 files outside the checkout. Set repository variable `ANDROID_UPLOAD_SHA256`

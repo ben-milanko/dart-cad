@@ -50,7 +50,7 @@ class Policy(unittest.TestCase):
             self.assertNotIn('push', doc[True])
             for name, job in doc['jobs'].items():
                 self.assertNotIn('self-hosted', str(job))
-                if job.get('permissions', doc['permissions'])['contents'] == 'write':
+                if job.get('permissions', doc['permissions']).get('contents') == 'write':
                     self.assertEqual((path, name), ('storeflight', 'publish'))
                 if 'secrets.' in str(job):
                     self.assertEqual(job['environment'], setup.ENV)
@@ -64,6 +64,25 @@ class Policy(unittest.TestCase):
             job = workflow['jobs'][name]
             self.assertNotIn('upload-artifact', str(job))
             self.assertEqual(job['steps'][-1]['if'], generate.ACCESS)
+
+    def test_optional_job_dependencies(self):
+        jobs = yaml.safe_load(Path('.github/workflows/storeflight.yml').read_text())['jobs']
+        for name, job in jobs.items():
+            needs = job.get('needs', [])
+            if isinstance(needs, str):
+                needs = [needs]
+            # Even a successful parent can have a skipped ancestor. Require
+            # explicit gating at every edge, including the conditional guard.
+            if needs:
+                with self.subTest(job=name):
+                    condition = job.get('if', '')
+                    self.assertIn('!cancelled()', condition)
+                    for parent in needs:
+                        comparison = '!=' if name == 'incomplete' else '=='
+                        self.assertIn(f"needs.{parent}.result {comparison} 'success'", condition)
+        self.assertIn("needs.guard.outputs.pub == 'true'", jobs['packages']['if'])
+        self.assertNotIn('outputs.github', jobs['packages']['if'])
+        self.assertEqual(set(jobs['incomplete']['needs']), set(jobs) - {'incomplete'})
 
     def test_stores(self):
         config = yaml.safe_load(Path('storeflight.yaml').read_text())
@@ -125,7 +144,7 @@ class Policy(unittest.TestCase):
         for rules in [[], [dict(main, type='tag')], [main, dict(main, name='*')]]:
             self.assertFalse(setup.limited(policy, rules))
         with patch.object(setup, 'inspect', return_value=(policy, [main])), \
-                patch.object(setup, 'gh', return_value=b'') as gh, patch.object(setup, 'locate', return_value=None), \
+                patch.object(setup, 'gh', return_value=b'') as gh, patch.object(setup, 'ask_location', return_value=None), \
                 patch.object(setup, 'api') as api, patch.object(setup, 'upload') as upload, patch('builtins.print'):
             self.assertEqual(setup.setup(True), 1)
             self.assertEqual(gh.call_args.args[:2], ('secret', 'list'))

@@ -97,7 +97,8 @@ def lane(config, key, source):
         {'if': ACCESS, 'working-directory': '.storeflight-cli', 'run': 'dart pub get --enforce-lockfile'},
         {'if': ACCESS, 'run': f'python tool/release/store.py {destination} {platform}', 'env': values},
     ])
-    return {'name': title, 'needs': 'guard', 'if': f"needs.guard.outputs.{target} == 'true'",
+    return {'name': title, 'needs': 'guard',
+            'if': f"needs.guard.result == 'success' && !cancelled() && needs.guard.outputs.{target} == 'true'",
             'runs-on': runner, 'environment': ci['environment'], 'timeout-minutes': 150,
             'env': env, 'steps': steps}
 

@@ -64,14 +64,16 @@ jobs:
 
   windows:
     needs: guard
-    if: needs.guard.outputs.github == 'true' && inputs.mode != 'rehearsal'
+    if: >-
+      !cancelled() && needs.guard.result == 'success' && needs.guard.outputs.github == 'true' && inputs.mode != 'rehearsal'
     uses: ./.github/workflows/windows.yml
     with:
       attach: ${{ inputs.mode == 'release' }}
 
   linux:
     needs: guard
-    if: needs.guard.outputs.github == 'true' && inputs.mode != 'rehearsal'
+    if: >-
+      !cancelled() && needs.guard.result == 'success' && needs.guard.outputs.github == 'true' && inputs.mode != 'rehearsal'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -97,7 +99,8 @@ jobs:
 
   mac_zip:
     needs: guard
-    if: needs.guard.outputs.github == 'true'
+    if: >-
+      !cancelled() && needs.guard.result == 'success' && needs.guard.outputs.github == 'true'
     runs-on: macos-15
     environment: storeflight-production
     timeout-minutes: 120
@@ -166,7 +169,9 @@ jobs:
 
   packages:
     needs: [guard, publish]
-    if: needs.guard.outputs.pub == 'true' && inputs.mode == 'release'
+    if: >-
+      !cancelled() && needs.guard.result == 'success' && needs.publish.result == 'success' &&
+      needs.guard.outputs.pub == 'true' && inputs.mode == 'release'
     permissions:
       contents: read
       actions: write
@@ -221,12 +226,38 @@ jobs:
           FIREBASE_HOSTING_JSON: ${{ secrets.FIREBASE_HOSTING_JSON }}
         run: bash tool/release/web.sh site
 
+  # A skipped job counts as green on GitHub. Fail if a requested job
+  # did not complete, even when its own condition prevented it starting.
+  incomplete:
+    needs: [guard, windows, linux, mac_zip, publish, packages, web, apple_ios, apple_macos, google_play, microsoft_store, snap]
+    if: >-
+      !cancelled() && (
+        needs.guard.result != 'success' ||
+        (needs.guard.outputs.ios == 'true' && needs.apple_ios.result != 'success') ||
+        (needs.guard.outputs.macos == 'true' && needs.apple_macos.result != 'success') ||
+        (needs.guard.outputs.play == 'true' && needs.google_play.result != 'success') ||
+        (needs.guard.outputs.microsoft == 'true' && needs.microsoft_store.result != 'success') ||
+        (needs.guard.outputs.snap == 'true' && needs.snap.result != 'success') ||
+        ((needs.guard.outputs.app == 'true' || needs.guard.outputs.site == 'true') && needs.web.result != 'success') ||
+        (needs.guard.outputs.github == 'true' && (
+          needs.mac_zip.result != 'success' ||
+          (inputs.mode != 'rehearsal' && (needs.windows.result != 'success' || needs.linux.result != 'success')))) ||
+        (inputs.mode == 'release' && (
+          ((needs.guard.outputs.github == 'true' || needs.guard.outputs.pub == 'true') && needs.publish.result != 'success') ||
+          (needs.guard.outputs.pub == 'true' && needs.packages.result != 'success'))))
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - run: |
+          echo "::error::The release guard or a requested job failed or was skipped. Check job results before resuming."
+          exit 1
+
   # Generated Storeflight jobs. See tool/release/generate.py.
   # storeflight.yaml SHA256 16149eea8aeea7643cf2f8b3fad3d5fd661a465c6aead6b1b1e4102aae10351b
   apple_ios:
     name: Apple iOS
     needs: guard
-    if: needs.guard.outputs.ios == 'true'
+    if: needs.guard.result == 'success' && !cancelled() && needs.guard.outputs.ios == 'true'
     runs-on: macos-15
     environment: storeflight-production
     timeout-minutes: 150
@@ -278,7 +309,7 @@ jobs:
   apple_macos:
     name: Apple macOS
     needs: guard
-    if: needs.guard.outputs.macos == 'true'
+    if: needs.guard.result == 'success' && !cancelled() && needs.guard.outputs.macos == 'true'
     runs-on: macos-15
     environment: storeflight-production
     timeout-minutes: 150
@@ -330,7 +361,7 @@ jobs:
   google_play:
     name: Google Play
     needs: guard
-    if: needs.guard.outputs.play == 'true'
+    if: needs.guard.result == 'success' && !cancelled() && needs.guard.outputs.play == 'true'
     runs-on: ubuntu-24.04
     environment: storeflight-production
     timeout-minutes: 150
@@ -376,7 +407,7 @@ jobs:
   microsoft_store:
     name: Microsoft Store
     needs: guard
-    if: needs.guard.outputs.microsoft == 'true'
+    if: needs.guard.result == 'success' && !cancelled() && needs.guard.outputs.microsoft == 'true'
     runs-on: windows-2025
     environment: storeflight-production
     timeout-minutes: 150
@@ -426,7 +457,7 @@ jobs:
   snap:
     name: Snap Store
     needs: guard
-    if: needs.guard.outputs.snap == 'true'
+    if: needs.guard.result == 'success' && !cancelled() && needs.guard.outputs.snap == 'true'
     runs-on: ubuntu-24.04
     environment: storeflight-production
     timeout-minutes: 150
