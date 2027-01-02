@@ -471,8 +471,8 @@ class CadDrawing {
   final CadCodePage? codePage;
 
   /// What the file holds and this model doesn't, as counts by the format's
-  /// own type names. Saving over the file would remove it. Only the DXF
-  /// reader fills this and [simplified], as DXF is the format we write.
+  /// own type names. Saving over the file would remove it. The DXF and DWG
+  /// readers fill this and [simplified].
   final Map<String, int> omitted;
 
   /// What this model holds in a plainer form than the file does (a table

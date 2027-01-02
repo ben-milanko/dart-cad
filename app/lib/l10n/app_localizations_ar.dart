@@ -2777,4 +2777,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'حدث خطأ في DartCAD في المرة السابقة';
+
+  @override
+  String get saveAsDwg => 'حفظ بتنسيق DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'الحفظ بتنسيق DWG ميزة جديدة. تحقق من النسخة في برنامج CAD الذي ستستخدمه قبل الاعتماد عليها.';
+
+  @override
+  String get dwgInUse => 'هذا الملف مفتوح';
+
+  @override
+  String get dwgChooseAnother => 'اختيار اسم آخر';
+
+  @override
+  String get dwgTransparency => 'عناصر وطبقات ستفقد الشفافية';
+
+  @override
+  String get dwgClip => 'حدود القص';
+
+  @override
+  String get dwgLinks => 'الروابط بين العناصر';
+
+  @override
+  String get dwgPartEdits => 'لن تتضمن النسخة كل تعديلات القطعة.';
+
+  @override
+  String get dwgOtherData => 'بيانات خزّنتها برامج أخرى ولا يعرضها DartCAD';
+
+  @override
+  String get dwgCopyTitle => 'هل تريد حفظ نسخة DWG؟';
+
+  @override
+  String get dwgNearestColor =>
+      'ألوان ستتغير إلى أقرب لون من الألوان القياسية البالغ عددها 255';
+
+  @override
+  String get dwgRenamed => 'عناصر ستتغير أسماؤها';
+
+  @override
+  String get dwgViewportLayers => 'إعدادات الطبقات في منفذ العرض';
+
+  @override
+  String get dwgSolidEdges => 'مجسمات ثلاثية الأبعاد ستُحفظ حوافها فقط';
+
+  @override
+  String get dwgSolidFaces => 'أوجه المجسمات ثلاثية الأبعاد';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'تعذر التحقق من مسارات المراجع التالية في النسخة\n$names';
+  }
 }

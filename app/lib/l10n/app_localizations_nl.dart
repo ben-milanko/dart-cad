@@ -2742,4 +2742,59 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get crashWebTitle =>
       'De vorige keer is er een fout opgetreden in DartCAD';
+
+  @override
+  String get saveAsDwg => 'Opslaan als DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Opslaan als DWG is nieuw. Controleer de kopie vóór gebruik in het beoogde CAD-programma.';
+
+  @override
+  String get dwgInUse => 'Dit bestand is geopend';
+
+  @override
+  String get dwgChooseAnother => 'Andere naam kiezen';
+
+  @override
+  String get dwgTransparency =>
+      'Objecten en lagen die hun transparantie verliezen';
+
+  @override
+  String get dwgClip => 'Bijsnijdgrenzen';
+
+  @override
+  String get dwgLinks => 'Koppelingen tussen objecten';
+
+  @override
+  String get dwgPartEdits =>
+      'De kopie bevat niet alle wijzigingen aan het onderdeel.';
+
+  @override
+  String get dwgOtherData =>
+      'Gegevens uit andere programma’s die DartCAD niet toont';
+
+  @override
+  String get dwgCopyTitle => 'Een DWG-kopie opslaan?';
+
+  @override
+  String get dwgNearestColor =>
+      'Kleuren vervangen door de dichtstbijzijnde van 255 standaardkleuren';
+
+  @override
+  String get dwgRenamed => 'Hernoemde items';
+
+  @override
+  String get dwgViewportLayers => 'Laaginstellingen van het kijkvenster';
+
+  @override
+  String get dwgSolidEdges => '3D-volumes waarvan alleen de randen blijven';
+
+  @override
+  String get dwgSolidFaces => 'Vlakken van 3D-volumes';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Deze verwijzingspaden in de kopie konden niet worden gecontroleerd\n$names';
+  }
 }

@@ -6,10 +6,15 @@ done or tried.
 
 ## Gaps
 
-- The DWG reader now reads the DARTCAD part record in synthetic R2000 and
-  later files. Check that nanoCAD keeps it on a DXF to DWG save. Native DWG
-  output is still at the level of individual records (see the file format notes).
-  Keep DXF as the default until whole drawings round-trip safely.
+- [DWG copies](../packages/cad_dwg/README.md#saving-a-copy) use R2000.
+  True colours and opacity change. Images, wipeouts, xref layer overrides,
+  clipping, associations, scans and native solid history can be lost.
+  Counts cover known losses. Keep the source and check the receiving program.
+  Synthetic samples opened in `dwgread`, ACadSharp and GDAL (after fixing
+  the end of the header variables). GDAL only exposes a subset of model
+  geometry and text. These files have not been opened or
+  resaved in AutoCAD, nanoCAD or BricsCAD. Check the DARTCAD part record
+  after an external save, including a DXF to DWG conversion in nanoCAD.
 - 3DSOLIDs in DWGs show only edges, though there is an ACIS reader now.
 - `PartEditing` should move onto `PartInPlace`, as `SolidEditing` did.
 - A double-click on a part nested in a block opens the block editor.

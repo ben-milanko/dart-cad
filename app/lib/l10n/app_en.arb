@@ -3543,5 +3543,74 @@
   "crashWebTitle": "DartCAD ran into an error last time",
   "@crashWebTitle": {
     "description": "Title for an uncaught web error from the previous session."
+  },
+  "saveAsDwg": "Save as DWG…",
+  "@saveAsDwg": {
+    "description": "File menu and tool that save a separate DWG copy."
+  },
+  "dwgCheckFile": "Saving as DWG is new. Check the copy in the CAD program you plan to use before you rely on it.",
+  "@dwgCheckFile": {
+    "description": "First DWG export warning, shown once per drawing."
+  },
+  "dwgInUse": "This file is open",
+  "@dwgInUse": {
+    "description": "Title above the file name when the chosen DWG is open."
+  },
+  "dwgChooseAnother": "Choose another name",
+  "@dwgChooseAnother": {
+    "description": "Button to reopen the file picker for a DWG copy."
+  },
+  "dwgTransparency": "Objects and layers that lose transparency",
+  "@dwgTransparency": {
+    "description": "DWG warning for transparency that cannot be preserved."
+  },
+  "dwgClip": "Clip boundaries",
+  "@dwgClip": {
+    "description": "DWG warning for omitted clipping boundaries."
+  },
+  "dwgLinks": "Links between objects",
+  "@dwgLinks": {
+    "description": "DWG warning for lost associations such as dimensions following an object."
+  },
+  "dwgPartEdits": "The copy will not include all part edits.",
+  "@dwgPartEdits": {
+    "description": "DWG warning about edits still in the part editor."
+  },
+  "dwgOtherData": "Data stored by other programs that DartCAD doesn't show",
+  "@dwgOtherData": {
+    "description": "Data from another program or an unknown object in a DWG."
+  },
+  "dwgCopyTitle": "Save a DWG copy?",
+  "@dwgCopyTitle": {
+    "description": "Title of the DWG copy confirmation."
+  },
+  "dwgNearestColor": "Colors changed to the nearest of 255 standard colors",
+  "@dwgNearestColor": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgRenamed": "Renamed items",
+  "@dwgRenamed": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgViewportLayers": "Viewport layer settings",
+  "@dwgViewportLayers": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgSolidEdges": "3D solids kept as edges only",
+  "@dwgSolidEdges": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgSolidFaces": "Faces of 3D solids",
+  "@dwgSolidFaces": {
+    "description": "DWG copy warning. Followed by a count of affected items."
+  },
+  "dwgCheckLinks": "Could not verify these reference paths in the copy\n{names}",
+  "@dwgCheckLinks": {
+    "description": "After saving a DWG copy, list the external drawings whose paths could not be verified.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
   }
 }

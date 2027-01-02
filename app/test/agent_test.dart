@@ -1017,6 +1017,11 @@ void main() {
       final a = await _Agent.start(t, preferences: Preferences.memory());
       await a.run('_new');
       final answer = await a.run(command);
+      if (command == '_saveDwg') {
+        expect(answer['waiting_for_the_person'], contains('DWG'));
+        await t.tap(find.text('Cancel'));
+        await drain(t);
+      }
       final error = answer['error'] as String?;
       expect(
         error,

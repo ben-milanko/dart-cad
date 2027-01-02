@@ -178,6 +178,57 @@ class BitWriter {
     _length += n * 8;
   }
 
+  void bl(int v) {
+    if (v == 0) {
+      bb(2);
+    } else if (v > 0 && v < 256) {
+      bb(1);
+      rc(v);
+    } else {
+      bb(0);
+      rl(v);
+    }
+  }
+
+  void mc(int v) {
+    var x = v.abs();
+    while (x >= 0x40) {
+      rc(0x80 | (x & 0x7F));
+      x >>= 7;
+    }
+    rc(x | (v < 0 ? 0x40 : 0));
+  }
+
+  void umc(int v) {
+    var x = v;
+    while (x >= 0x80) {
+      rc(0x80 | (x & 0x7F));
+      x >>= 7;
+    }
+    rc(x);
+  }
+
+  void ms(int v) {
+    if (v < 0x8000) {
+      rs(v);
+    } else {
+      rs(0x8000 | (v & 0x7FFF));
+      rs(v >> 15);
+    }
+  }
+
+  void handle(int code, int value) {
+    final out = <int>[];
+    var x = value;
+    while (x != 0) {
+      out.insert(0, x & 0xFF);
+      x >>= 8;
+    }
+    bits(code, 4);
+    bits(out.length, 4);
+    bytes(out);
+  }
+
   void bs(int v) {
     if (v == 0) {
       bb(2);

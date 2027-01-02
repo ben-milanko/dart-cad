@@ -772,5 +772,21 @@
   "crashSent": "已傳送當機報告",
   "crashFailure": "無法傳送報告。請檢查網路連線後再試一次。",
   "privacyPolicy": "隱私權政策",
-  "crashWebTitle": "上次使用 DartCAD 時發生錯誤"
+  "crashWebTitle": "上次使用 DartCAD 時發生錯誤",
+  "saveAsDwg": "另存為 DWG…",
+  "dwgCheckFile": "另存為 DWG 是新功能。正式使用前，請在目標 CAD 軟體中檢查副本。",
+  "dwgInUse": "此檔案已開啟",
+  "dwgChooseAnother": "選擇其他名稱",
+  "dwgTransparency": "將失去透明度的物件和圖層",
+  "dwgClip": "裁剪邊界",
+  "dwgLinks": "物件之間的關聯",
+  "dwgPartEdits": "副本不會包含零件的所有變更。",
+  "dwgOtherData": "其他程式儲存但 DartCAD 未顯示的資料",
+  "dwgCopyTitle": "儲存 DWG 副本？",
+  "dwgNearestColor": "改為 255 種標準色中最接近的顏色",
+  "dwgRenamed": "重新命名的項目",
+  "dwgViewportLayers": "視埠圖層設定",
+  "dwgSolidEdges": "僅保留邊的 3D 實體",
+  "dwgSolidFaces": "3D 實體的面",
+  "dwgCheckLinks": "無法驗證副本中的下列參考路徑\n{names}"
 }

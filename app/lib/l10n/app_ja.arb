@@ -772,5 +772,21 @@
   "crashSent": "クラッシュレポートを送信しました",
   "crashFailure": "レポートを送信できませんでした。接続を確認して、もう一度お試しください。",
   "privacyPolicy": "プライバシーポリシー",
-  "crashWebTitle": "前回、DartCAD でエラーが発生しました"
+  "crashWebTitle": "前回、DartCAD でエラーが発生しました",
+  "saveAsDwg": "DWG として保存…",
+  "dwgCheckFile": "DWG 形式での保存は新機能です。使用する前に、目的の CAD ソフトでコピーを確認してください。",
+  "dwgInUse": "このファイルは開いています",
+  "dwgChooseAnother": "別の名前を選択",
+  "dwgTransparency": "透明度が失われるオブジェクトと画層",
+  "dwgClip": "クリップ境界",
+  "dwgLinks": "オブジェクト間のリンク",
+  "dwgPartEdits": "部品の変更の一部はコピーに含まれません。",
+  "dwgOtherData": "他のプログラムが保存したデータのうち DartCAD で表示されないもの",
+  "dwgCopyTitle": "DWG のコピーを保存しますか？",
+  "dwgNearestColor": "標準の 255 色のうち最も近い色に変更される色",
+  "dwgRenamed": "名前が変わる項目",
+  "dwgViewportLayers": "ビューポートの画層設定",
+  "dwgSolidEdges": "エッジのみが保存される 3D ソリッド",
+  "dwgSolidFaces": "3D ソリッドの面",
+  "dwgCheckLinks": "コピー内の次の参照パスを確認できませんでした\n{names}"
 }

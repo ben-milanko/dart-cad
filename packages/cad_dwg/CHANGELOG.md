@@ -1,3 +1,11 @@
+## Unreleased
+
+- Add `encodeDwg` and `DwgSave` for checked AutoCAD 2000 drawing copies,
+  with counts of omissions and simplifications.
+- Report known import losses on `CadDrawing`, retain unused dimension
+  styles and warn about damaged R2000 object checksums.
+- Add generated comparison drawings and a JSON manifest in `tool/write_samples.dart`.
+
 ## 0.1.1
 
 - Point the source and issue tracker links to the public DartCAD repository.

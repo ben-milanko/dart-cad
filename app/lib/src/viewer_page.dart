@@ -4,6 +4,7 @@ import 'dart:io'
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dgn/cad_dgn.dart';
+import 'package:cad_dwg/cad_dwg.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart'
@@ -52,6 +53,7 @@ import 'devtools_panel.dart';
 import 'document_tab.dart';
 import 'drawing_links.dart';
 import 'drawing_menu.dart';
+import 'dwg_copy.dart';
 import 'export_file.dart';
 import 'file_drop.dart';
 import 'history_tree.dart';
@@ -151,6 +153,12 @@ class SharedTools extends ChangeNotifier {
   /// The drawings that were read, for each to be open only once: a second tab
   /// is another view of it.
   final files = <OpenFile>{};
+
+  // Include tabs waiting to be read, which aren't in files yet.
+  final _pages = <_ViewerPageState>{};
+
+  @visibleForTesting
+  Future<void> Function(XFile, String)? download;
 
   /// A file has got another name or number of views. Told a little later,
   /// because a window may just be going away.
@@ -318,6 +326,7 @@ class _ViewerPageState extends State<ViewerPage>
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
     HardwareKeyboard.instance.addHandler(_devToolsKey);
+    _shared._pages.add(this);
     _shared.addListener(_filesChanged);
     _shared.agents.add(this, _preferences);
     OpenedFiles.add(this);
@@ -358,6 +367,7 @@ class _ViewerPageState extends State<ViewerPage>
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_devToolsKey);
     if (widget.window?.page == this) widget.window!.page = null;
+    _shared._pages.remove(this);
     _shared.agents.remove(this);
     OpenedFiles.remove(this);
     _watched?.changes.removeListener(_panelsChanged);
@@ -2512,6 +2522,111 @@ class _ViewerPageState extends State<ViewerPage>
     if (_tab case final tab?) await _saveTabAs(tab, extension);
   }
 
+  bool _dwgInUse(String path) => _shared._pages.any(
+    (page) => page._tabs.tabs.any(
+      (tab) => [
+        tab.file.dwgSource,
+        tab.path,
+      ].any((source) => source != null && _sameFile(path, source)),
+    ),
+  );
+
+  /// A DWG is always a copy. Its name never becomes the target of Save.
+  Future<void> _saveDwg() async {
+    final tab = _tab, c = tab?.controller;
+    if (tab == null || c == null || !_leaveSketch()) return;
+    final file = tab.file;
+    bool current() => mounted && _tabs.contains(tab) && tab.controller == c;
+    final stem = baseNameWithoutExtension(file.title);
+    var name = file.dwgSource == null ? '$stem.dwg' : '$stem-2.dwg';
+    try {
+      await c.viewsDrawn;
+      if (!mounted || !current()) return;
+      final revision = c.session.revision;
+      final view = _modelViewForSave(tab);
+      var save = encodeDwg(c.drawing, modelView: view);
+      final unchecked = <String>{};
+      final references = _desktop ? ownXrefs(c.drawing) : const <CadBlock>[];
+      final losses = dwgLosses(context, c.drawing, save, tab.partDirty);
+      if (losses.isNotEmpty || !file.dwgWarned) {
+        final accepted = await confirmDwgCopy(context, [
+          if (!file.dwgWarned) _l.dwgCheckFile,
+          ...losses,
+        ]);
+        if (!current() || !accepted) return;
+        file.dwgWarned = true;
+      }
+      String? path;
+      if (_desktop) {
+        var suffix = 2;
+        while (true) {
+          final loc = await getSaveLocation(
+            suggestedName: name,
+            acceptedTypeGroups: [
+              const XTypeGroup(label: 'DWG', extensions: ['dwg']),
+            ],
+          );
+          if (loc == null || !mounted || !current()) return;
+          path = loc.path.toLowerCase().endsWith('.dwg')
+              ? loc.path
+              : '${loc.path}.dwg';
+          if (!_dwgInUse(path)) break;
+          final retry = await chooseAnotherDwgName(context, baseName(path));
+          if (!retry || !current()) return;
+          do {
+            name = '$stem-${suffix++}.dwg';
+          } while (baseName(path) == name);
+        }
+        name = baseName(path);
+        if (references.isNotEmpty) {
+          // The chooser can stay open while another view edits the file.
+          // Never export new edits under an earlier loss confirmation.
+          if (revision != c.session.revision) {
+            if (tab == _tab) await _saveDwg();
+            return;
+          }
+          final links = _linksOf(tab);
+          if (links == null) {
+            unchecked.addAll(references.map((b) => b.name));
+          } else {
+            final copy = links.pathsForCopy(path);
+            unchecked.addAll(copy.unchecked);
+            if (copy.paths.isNotEmpty) {
+              final moved = encodeDwg(
+                c.drawing,
+                modelView: view,
+                xrefPaths: copy.paths,
+              );
+              if (mapEquals(save.unsaved, moved.unsaved) &&
+                  mapEquals(save.simplified, moved.simplified)) {
+                save = moved;
+              } else {
+                // A longer path may exceed the R2000 string limit.
+                unchecked.addAll(copy.paths.keys);
+              }
+            }
+          }
+        }
+        await _shared.saver.write(path, save.bytes);
+        widget.recents.add(path);
+      } else if (!await _handOver(save.bytes, name, 'image/vnd.dwg')) {
+        return;
+      }
+      if (!current()) return;
+      if (losses.isEmpty && unchecked.isEmpty) {
+        c.session.markSaved(revision);
+        setState(() {});
+        _shared.changed();
+      }
+      _tell([
+        _l.saved(name),
+        if (unchecked.isNotEmpty) _l.dwgCheckLinks(unchecked.join(', ')),
+      ], path: path);
+    } catch (e) {
+      if (current()) setState(() => tab.error = _l.couldNotSave(name, '$e'));
+    }
+  }
+
   /// Saves a copy as DXF (AutoCAD 2000) or, for a drawing that came from
   /// one, DGN, choosing where: a save dialog on desktop, a download on the
   /// web, the share sheet on phones. [suggested] is the file name to offer.
@@ -2566,19 +2681,24 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   /// Keeps how model space is looked at now, for it to open that way again.
-  Uint8List _encodeDxf(DocumentTab tab) {
+  CadModelView? _modelViewForSave(DocumentTab tab) {
     final c = tab.controller!;
     final size = c.viewportSize;
     if (c.space is CadModelSpace && c.scale > 0 && !size.isEmpty) {
-      c.drawing.modelView =
-          tab.scene?.modelView ??
+      return tab.scene?.modelView ??
           CadModelView(
             center: CadVec3(c.center.dx, c.center.dy),
             height: size.height / c.scale,
             aspect: size.width / size.height,
           );
     }
-    return encodeDxf(c.drawing);
+    return c.drawing.modelView;
+  }
+
+  Uint8List _encodeDxf(DocumentTab tab) {
+    final drawing = tab.controller!.drawing;
+    drawing.modelView = _modelViewForSave(tab);
+    return encodeDxf(drawing);
   }
 
   static DgnSave _encodeDgn(CadViewController c) =>
@@ -2588,8 +2708,8 @@ class _ViewerPageState extends State<ViewerPage>
   /// False when that was dismissed.
   Future<bool> _handOver(Uint8List bytes, String name, String mimeType) async {
     final file = XFile.fromData(bytes, mimeType: mimeType, name: name);
-    if (kIsWeb) {
-      await file.saveTo(name);
+    if (kIsWeb || _shared.download != null) {
+      await (_shared.download?.call(file, name) ?? file.saveTo(name));
       return true;
     }
     final box = context.findRenderObject() as RenderBox?;
@@ -4860,6 +4980,7 @@ class _ViewerPageState extends State<ViewerPage>
     onImportPdf: _pickPdf,
     onSave: c == null ? null : _save,
     onSaveDgn: _savesDgn ? _saveAs : null,
+    onSaveDwg: c == null ? null : _saveDwg,
     onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
     onExportPdf: c == null ? null : _exportPdf,
     onPrint: c == null && _tab?.pdf == null ? null : _print,
@@ -5147,6 +5268,7 @@ class _ViewerPageState extends State<ViewerPage>
       '_open': ToolAction(_pick),
       '_sample': ToolAction(_openSample),
       '_save': ToolAction(_save),
+      '_saveDwg': ToolAction(_saveDwg),
       '_saveDxf': ToolAction(() => _saveCopy('dxf')),
       '_lineweights': ToolAction(
         () => c.showLineweights = !c.showLineweights,
@@ -5401,6 +5523,7 @@ class _FileMenu extends StatelessWidget {
     this.onSave,
     this.onSaveDgn,
     this.onSaveDxf,
+    this.onSaveDwg,
     this.onExportPdf,
     this.onPrint,
     this.onFind,
@@ -5423,6 +5546,7 @@ class _FileMenu extends StatelessWidget {
   /// Null for a drawing that didn't come from a DGN.
   final VoidCallback? onSaveDgn;
   final VoidCallback? onSaveDxf;
+  final VoidCallback? onSaveDwg;
   final AppLanguage? language;
 
   @override
@@ -5499,6 +5623,11 @@ class _FileMenu extends StatelessWidget {
           shortcut: onSaveDgn == null ? saveAs : null,
           onPressed: onSaveDxf,
           child: Text(l.saveAsDxf),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.save_as_outlined, size: 18),
+          onPressed: onSaveDwg,
+          child: Text(l.saveAsDwg),
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.picture_as_pdf_outlined, size: 18),

@@ -2740,4 +2740,57 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'पिछली बार DartCAD में कोई गड़बड़ी हुई थी';
+
+  @override
+  String get saveAsDwg => 'DWG के रूप में सहेजें…';
+
+  @override
+  String get dwgCheckFile =>
+      'DWG के रूप में सहेजना नई सुविधा है। कॉपी पर भरोसा करने से पहले उसे उस CAD प्रोग्राम में जाँच लें जिसमें आप काम करेंगे।';
+
+  @override
+  String get dwgInUse => 'यह फ़ाइल खुली है';
+
+  @override
+  String get dwgChooseAnother => 'दूसरा नाम चुनें';
+
+  @override
+  String get dwgTransparency => 'ऑब्जेक्ट और लेयर जिनकी पारदर्शिता हट जाएगी';
+
+  @override
+  String get dwgClip => 'क्लिप की सीमाएँ';
+
+  @override
+  String get dwgLinks => 'ऑब्जेक्ट के बीच लिंक';
+
+  @override
+  String get dwgPartEdits => 'कॉपी में पुर्जे के सभी बदलाव शामिल नहीं होंगे।';
+
+  @override
+  String get dwgOtherData =>
+      'दूसरे प्रोग्राम का सेव किया गया डेटा जो DartCAD नहीं दिखाता';
+
+  @override
+  String get dwgCopyTitle => 'DWG कॉपी सेव करें?';
+
+  @override
+  String get dwgNearestColor =>
+      '255 मानक रंगों में से सबसे नज़दीकी रंग में बदले गए रंग';
+
+  @override
+  String get dwgRenamed => 'बदले गए नाम';
+
+  @override
+  String get dwgViewportLayers => 'व्यूपोर्ट की लेयर सेटिंग';
+
+  @override
+  String get dwgSolidEdges => '3D ठोस जिनके सिर्फ़ किनारे सेव होंगे';
+
+  @override
+  String get dwgSolidFaces => '3D ठोस के फलक';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'कॉपी में इन संदर्भ पथों की पुष्टि नहीं हो सकी\n$names';
+  }
 }

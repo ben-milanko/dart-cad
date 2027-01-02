@@ -2756,4 +2756,61 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get crashWebTitle =>
       'Une erreur s’est produite dans DartCAD lors de la dernière utilisation';
+
+  @override
+  String get saveAsDwg => 'Enregistrer en DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'L’enregistrement au format DWG est nouveau. Vérifiez la copie dans le logiciel de CAO prévu avant de l’utiliser.';
+
+  @override
+  String get dwgInUse => 'Ce fichier est ouvert';
+
+  @override
+  String get dwgChooseAnother => 'Choisir un autre nom';
+
+  @override
+  String get dwgTransparency =>
+      'Objets et calques qui perdent leur transparence';
+
+  @override
+  String get dwgClip => 'Limites de découpe';
+
+  @override
+  String get dwgLinks => 'Liens entre objets';
+
+  @override
+  String get dwgPartEdits =>
+      'La copie ne contiendra pas toutes les modifications de la pièce.';
+
+  @override
+  String get dwgOtherData =>
+      'Données enregistrées par d’autres logiciels que DartCAD n’affiche pas';
+
+  @override
+  String get dwgCopyTitle => 'Enregistrer une copie DWG ?';
+
+  @override
+  String get dwgNearestColor =>
+      'Couleurs remplacées par la plus proche des 255 couleurs standard';
+
+  @override
+  String get dwgRenamed => 'Éléments renommés';
+
+  @override
+  String get dwgViewportLayers =>
+      'Paramètres des calques de la fenêtre de présentation';
+
+  @override
+  String get dwgSolidEdges =>
+      'Solides 3D dont seules les arêtes sont conservées';
+
+  @override
+  String get dwgSolidFaces => 'Faces des solides 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Impossible de vérifier ces chemins de référence dans la copie\n$names';
+  }
 }

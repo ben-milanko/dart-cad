@@ -355,6 +355,28 @@ class DrawingLinks extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Rebase relative links for a separate file without changing the
+  /// session or adding an undo step. Missing files keep their intended
+  /// location where possible, but the person needs to check them.
+  ({Map<String, String> paths, List<String> unchecked}) pathsForCopy(
+    String path,
+  ) {
+    final paths = <String, String>{}, unchecked = <String>[];
+    final from = pathOf();
+    final stored = LinkedFiles(from, const []);
+    for (final b in all) {
+      final file = fileOf(b);
+      final found = file != null && isWholePath(file);
+      if (!found) unchecked.add(b.name);
+      if (!found && isWholePath(b.xrefPath)) continue;
+      final target = found ? file : stored.targetOf(b.xrefPath);
+      if (target == null || !isWholePath(target)) continue;
+      final relative = linkPath(path, target);
+      if (relative != b.xrefPath) paths[b.name] = relative;
+    }
+    return (paths: paths, unchecked: unchecked);
+  }
+
   /// Names the files as they are seen from [path], where the drawing is about
   /// to be saved.
   void moveTo(String path) {

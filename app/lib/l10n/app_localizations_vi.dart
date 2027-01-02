@@ -2717,4 +2717,58 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'Đã xảy ra lỗi trong lần dùng DartCAD trước';
+
+  @override
+  String get saveAsDwg => 'Lưu dưới dạng DWG…';
+
+  @override
+  String get dwgCheckFile =>
+      'Lưu dưới dạng DWG là tính năng mới. Hãy kiểm tra bản sao trong chương trình CAD đích trước khi sử dụng.';
+
+  @override
+  String get dwgInUse => 'Tệp này đang mở';
+
+  @override
+  String get dwgChooseAnother => 'Chọn tên khác';
+
+  @override
+  String get dwgTransparency => 'Đối tượng và lớp sẽ mất độ trong suốt';
+
+  @override
+  String get dwgClip => 'Đường bao cắt';
+
+  @override
+  String get dwgLinks => 'Liên kết giữa các đối tượng';
+
+  @override
+  String get dwgPartEdits =>
+      'Bản sao sẽ không chứa tất cả thay đổi của chi tiết.';
+
+  @override
+  String get dwgOtherData =>
+      'Dữ liệu do chương trình khác lưu mà DartCAD không hiển thị';
+
+  @override
+  String get dwgCopyTitle => 'Lưu bản sao DWG?';
+
+  @override
+  String get dwgNearestColor =>
+      'Màu được đổi thành màu gần nhất trong 255 màu chuẩn';
+
+  @override
+  String get dwgRenamed => 'Mục được đổi tên';
+
+  @override
+  String get dwgViewportLayers => 'Thiết lập lớp của khung nhìn';
+
+  @override
+  String get dwgSolidEdges => 'Khối 3D chỉ giữ lại các cạnh';
+
+  @override
+  String get dwgSolidFaces => 'Các mặt của khối 3D';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Không thể xác minh các đường dẫn tham chiếu này trong bản sao\n$names';
+  }
 }

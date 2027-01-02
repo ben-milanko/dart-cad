@@ -2676,4 +2676,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get crashWebTitle => '前回、DartCAD でエラーが発生しました';
+
+  @override
+  String get saveAsDwg => 'DWG として保存…';
+
+  @override
+  String get dwgCheckFile =>
+      'DWG 形式での保存は新機能です。使用する前に、目的の CAD ソフトでコピーを確認してください。';
+
+  @override
+  String get dwgInUse => 'このファイルは開いています';
+
+  @override
+  String get dwgChooseAnother => '別の名前を選択';
+
+  @override
+  String get dwgTransparency => '透明度が失われるオブジェクトと画層';
+
+  @override
+  String get dwgClip => 'クリップ境界';
+
+  @override
+  String get dwgLinks => 'オブジェクト間のリンク';
+
+  @override
+  String get dwgPartEdits => '部品の変更の一部はコピーに含まれません。';
+
+  @override
+  String get dwgOtherData => '他のプログラムが保存したデータのうち DartCAD で表示されないもの';
+
+  @override
+  String get dwgCopyTitle => 'DWG のコピーを保存しますか？';
+
+  @override
+  String get dwgNearestColor => '標準の 255 色のうち最も近い色に変更される色';
+
+  @override
+  String get dwgRenamed => '名前が変わる項目';
+
+  @override
+  String get dwgViewportLayers => 'ビューポートの画層設定';
+
+  @override
+  String get dwgSolidEdges => 'エッジのみが保存される 3D ソリッド';
+
+  @override
+  String get dwgSolidFaces => '3D ソリッドの面';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'コピー内の次の参照パスを確認できませんでした\n$names';
+  }
 }

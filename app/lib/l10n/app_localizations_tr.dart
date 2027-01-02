@@ -2738,4 +2738,57 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get crashWebTitle => 'DartCAD son kullanımda bir hatayla karşılaştı';
+
+  @override
+  String get saveAsDwg => 'DWG olarak kaydet…';
+
+  @override
+  String get dwgCheckFile =>
+      'DWG olarak kaydetme yeni bir özelliktir. Kopyayı kullanmadan önce hedef CAD programında kontrol edin.';
+
+  @override
+  String get dwgInUse => 'Bu dosya açık';
+
+  @override
+  String get dwgChooseAnother => 'Başka bir ad seç';
+
+  @override
+  String get dwgTransparency => 'Saydamlığını kaybeden nesneler ve katmanlar';
+
+  @override
+  String get dwgClip => 'Kırpma sınırları';
+
+  @override
+  String get dwgLinks => 'Nesneler arasındaki bağlantılar';
+
+  @override
+  String get dwgPartEdits => 'Kopya, parçadaki tüm değişiklikleri içermeyecek.';
+
+  @override
+  String get dwgOtherData =>
+      'Diğer programların kaydettiği ve DartCAD’in göstermediği veriler';
+
+  @override
+  String get dwgCopyTitle => 'DWG kopyası kaydedilsin mi?';
+
+  @override
+  String get dwgNearestColor =>
+      '255 standart renkten en yakınıyla değiştirilen renkler';
+
+  @override
+  String get dwgRenamed => 'Yeniden adlandırılan öğeler';
+
+  @override
+  String get dwgViewportLayers => 'Görünüm penceresinin katman ayarları';
+
+  @override
+  String get dwgSolidEdges => 'Yalnızca kenarları kaydedilen 3B katılar';
+
+  @override
+  String get dwgSolidFaces => '3B katıların yüzleri';
+
+  @override
+  String dwgCheckLinks(String names) {
+    return 'Kopyadaki şu referans yolları doğrulanamadı\n$names';
+  }
 }

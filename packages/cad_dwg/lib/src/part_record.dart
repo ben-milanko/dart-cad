@@ -11,7 +11,11 @@ const _key = 'DARTCAD';
 
 /// Looks up the design by name in this block's own dictionary. Never infer
 /// it from a block name, object order or another application's XRECORD.
-String? readPartRecord(DwgObjectReader reader, DwgObject block) {
+String? readPartRecord(
+  DwgObjectReader reader,
+  DwgObject block, {
+  void Function(int)? onRead,
+}) {
   final dict = reader.open(block.dictionary)?.$1;
   if (dict == null || dict.type != DwgType.dictionary) return null;
   final count = dict.data.readBL();
@@ -67,7 +71,9 @@ String? readPartRecord(DwgObjectReader reader, DwgObject block) {
     if (bytes.isEmpty || base64.encode(bytes) != encoded) {
       throw const FormatException();
     }
-    return utf8.decode(bytes);
+    final source = utf8.decode(bytes);
+    onRead?.call(handle);
+    return source;
   } on FormatException {
     throw DwgFormatException('damaged $_key data');
   }

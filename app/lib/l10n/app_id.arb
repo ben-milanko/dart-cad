@@ -772,5 +772,21 @@
   "crashSent": "Laporan terkirim",
   "crashFailure": "Laporan tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.",
   "privacyPolicy": "Kebijakan privasi",
-  "crashWebTitle": "Terjadi kesalahan saat terakhir kali Anda menggunakan DartCAD"
+  "crashWebTitle": "Terjadi kesalahan saat terakhir kali Anda menggunakan DartCAD",
+  "saveAsDwg": "Simpan sebagai DWG…",
+  "dwgCheckFile": "Menyimpan sebagai DWG adalah fitur baru. Periksa salinan di program CAD tujuan sebelum menggunakannya.",
+  "dwgInUse": "File ini terbuka",
+  "dwgChooseAnother": "Pilih nama lain",
+  "dwgTransparency": "Objek dan lapisan yang kehilangan transparansi",
+  "dwgClip": "Batas pemotongan",
+  "dwgLinks": "Tautan antarobjek",
+  "dwgPartEdits": "Salinan tidak akan memuat semua perubahan komponen.",
+  "dwgOtherData": "Data dari program lain yang tidak ditampilkan DartCAD",
+  "dwgCopyTitle": "Simpan salinan DWG?",
+  "dwgNearestColor": "Warna yang diubah ke warna terdekat dari 255 warna standar",
+  "dwgRenamed": "Item yang diganti namanya",
+  "dwgViewportLayers": "Pengaturan lapisan viewport",
+  "dwgSolidEdges": "Objek padat 3D yang hanya disimpan rusuknya",
+  "dwgSolidFaces": "Sisi objek padat 3D",
+  "dwgCheckLinks": "Jalur referensi ini tidak dapat diverifikasi dalam salinan\n{names}"
 }
