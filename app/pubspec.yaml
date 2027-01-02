@@ -52,6 +52,14 @@ dependencies:
   # The browser's leave-page prompt for unsaved edits.
   web: ^1.1.1
 
+dependency_overrides:
+  # Remove once a version with the Windows shutdown fix is on pub.dev.
+  dart_pdf_printing:
+    git:
+      url: https://github.com/ben-milanko/dart-pdf.git
+      path: packages/dart_pdf_printing
+      ref: d10bd992d6b4b460e4f643f1012cef41cc59661a
+
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:

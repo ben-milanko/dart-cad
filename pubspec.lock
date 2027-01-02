@@ -154,12 +154,13 @@ packages:
     source: hosted
     version: "16.6.0"
   dart_pdf_printing:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: dart_pdf_printing
-      sha256: "84ddc70cc16c231995031fe934cd6db088905c6f35282738558e890807e186ef"
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/dart_pdf_printing"
+      ref: d10bd992d6b4b460e4f643f1012cef41cc59661a
+      resolved-ref: d10bd992d6b4b460e4f643f1012cef41cc59661a
+      url: "https://github.com/ben-milanko/dart-pdf.git"
+    source: git
     version: "0.14.0"
   dart_pdf_tabs:
     dependency: transitive
